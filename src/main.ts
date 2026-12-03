@@ -1,7 +1,9 @@
 import '@fontsource-variable/plus-jakarta-sans';
 import './styles.css';
 import type { AppContext } from './apps/context';
-import { faviconHref, puzzleFromUrl, puzzleTabsHtml } from './ui/puzzleTabs';
+import { getCuboidSpec } from './cuboids/catalog';
+import { mountPuzzleSwitcher } from './ui/puzzleLibrary';
+import { cuboidFaviconHref, faviconHref, puzzleFromUrl } from './ui/puzzleTabs';
 
 // Light / dark theme: the initial value (light unless the visitor chose dark) is set by the inline
 // script in index.html.
@@ -39,11 +41,21 @@ const ctx: AppContext = {
   params,
 };
 
-// The puzzle selector above the 3D view.
+// The permanent searchable puzzle library switcher above the 3D view.
 const puzzle = puzzleFromUrl(params);
-document.getElementById('puzzles')!.innerHTML = puzzleTabsHtml(puzzle);
-// Each puzzle has its own browser-tab icon (a scrambled face of it); index.html links the default tab's.
-document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.setAttribute('href', faviconHref(puzzle, import.meta.env.BASE_URL));
+const switcher = mountPuzzleSwitcher(
+  document.getElementById('puzzles')!,
+  puzzle,
+  params,
+  import.meta.env.BASE_URL,
+);
+Object.assign(window as unknown as Record<string, unknown>, { puzzleSwitcher: switcher });
+// Each puzzle (including every cuboid model!) has its own scrambled browser-tab icon.
+const initialFavicon =
+  puzzle === 'cuboids'
+    ? cuboidFaviconHref(getCuboidSpec(params.get('cuboid')).id, import.meta.env.BASE_URL)
+    : faviconHref(puzzle, import.meta.env.BASE_URL);
+document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.setAttribute('href', initialFavicon);
 
 // Each puzzle is its own lazily loaded app, so a tab only downloads what it needs
 // (the curved and geared puzzles bring a WebAssembly geometry kernel the Tangram never loads).
@@ -54,7 +66,11 @@ const boot =
       ? import('./maltese/app').then((m) => m.start(ctx))
       : puzzle === 'davids-gear-cube'
         ? import('./david/app').then((m) => m.start(ctx))
-        : import('./curvy/app').then((m) => m.start(ctx, puzzle === 'curvy-copter' ? 'cc' : 'plus'));
+        : puzzle === 'crazybad-4x4x5'
+          ? import('./crazybad/app').then((m) => m.start(ctx))
+          : puzzle === 'cuboids'
+            ? import('./cuboids/app').then((m) => m.start(ctx))
+            : import('./curvy/app').then((m) => m.start(ctx, puzzle === 'curvy-copter' ? 'cc' : 'plus'));
 boot.catch((err: unknown) => {
   console.error(err);
   ctx.panelEl.textContent = 'Sorry, the puzzle failed to load. Try reloading the page.';

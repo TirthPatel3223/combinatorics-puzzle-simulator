@@ -33,6 +33,16 @@ import { buildCoreMesh as buildDavidCoreMesh, buildDavidVisuals, setPieceTransfo
 import { buildDavidGeometry, defaultFillet as defaultDavidFillet } from '../../src/david/render/pieces';
 import { generateScramble as generateDavidScramble } from '../../src/david/scramble';
 import { DavidState } from '../../src/david/state';
+import { buildCoreMesh as buildCrazyBadCoreMesh, buildCrazyBadVisuals, setPieceTransform as setCrazyBadTransform } from '../../src/crazybad/render/meshes';
+import { buildCrazyBadGeometry } from '../../src/crazybad/render/pieces';
+import { generateScramble as generateCrazyBadScramble } from '../../src/crazybad/scramble';
+import { CrazyBadState } from '../../src/crazybad/state';
+import { getCuboidSpec } from '../../src/cuboids/catalog';
+import { buildCuboidModel } from '../../src/cuboids/model';
+import { buildCuboidSceneAssets, setPieceTransform as setCuboidTransform } from '../../src/cuboids/render/meshes';
+import { buildCuboidGeometry } from '../../src/cuboids/render/pieces';
+import { generateScramble as generateCuboidScramble } from '../../src/cuboids/scramble';
+import { CuboidState } from '../../src/cuboids/state';
 
 const OUT = join(__dirname, 'out');
 /** Half-width of the rendered square, in model units (the cube face is [-1, 1]). */
@@ -396,3 +406,34 @@ it("david's gear cube face", async () => {
     return rasterise(root, IDENTITY, size);
   });
 }, 900_000);
+
+it('crazybad 4x4x5 face', () => {
+  const geo = buildCrazyBadGeometry(true);
+  const visuals = buildCrazyBadVisuals(geo);
+  const root = new THREE.Group();
+  for (const vis of visuals) root.add(vis.group);
+  root.add(buildCrazyBadCoreMesh(geo));
+  best('crazybad-4x4x5', 200, (seed, size) => {
+    const st = CrazyBadState.solved();
+    st.applyAll(generateCrazyBadScramble(mulberry32(seed), { capMixRounds: 2, shapeShiftTurns: 0 }));
+    st.apply({ token: 'R', amount: 2 });
+    for (const vis of visuals) setCrazyBadTransform(vis, st.pos[vis.pieceId], st.ori[vis.pieceId]);
+    return rasterise(root, IDENTITY, size);
+  });
+});
+
+it('cuboids (extended 3x5x7) face', () => {
+  const model = buildCuboidModel(getCuboidSpec('3x5x7-extended'));
+  const geo = buildCuboidGeometry(model, true);
+  const assets = buildCuboidSceneAssets(model, geo);
+  const root = new THREE.Group();
+  for (const vis of assets.visuals) root.add(vis.group);
+  if (assets.coreMesh) root.add(assets.coreMesh);
+  best('cuboids', 120, (seed, size) => {
+    const st = CuboidState.solved(model);
+    st.applyAll(generateCuboidScramble(model, mulberry32(seed)));
+    for (const vis of assets.visuals) setCuboidTransform(vis, model, st.boxes[vis.pieceId], st.ori[vis.pieceId]);
+    return rasterise(root, IDENTITY, size);
+  });
+  assets.dispose();
+});

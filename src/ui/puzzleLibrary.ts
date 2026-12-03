@@ -1,0 +1,507 @@
+import { CUBOID_CATALOG, CUBOID_FAMILIES, type CuboidFamilyId, getCuboidSpec } from '../cuboids/catalog';
+import { type PuzzleTabId, cuboidFaviconHref, faviconHref, puzzleHref } from './puzzleTabs';
+
+/**
+ * Unified, scalable Puzzle Library & Switcher.
+ *
+ * Designed to scale cleanly to 100+ puzzles — both standalone one-off puzzles (which use
+ * `category: 'standalone'` or any new category id) and multi-puzzle families (like Cuboids,
+ * Gear Cubes, Curvy Copter, Tangram).
+ *
+ * Adding a new standalone puzzle later requires only adding ONE entry to `NON_CUBOID_ENTRIES`
+ * (and a matching lazy import in `src/main.ts`) — zero layout changes, zero top-bar overflow.
+ */
+
+export type LibraryCategoryId = 'tangram' | 'curvy' | 'gears' | 'cuboids' | 'standalone';
+
+export interface LibraryEntry {
+  /** Unique entry id across the entire site (matches `?puzzle=` or `cuboid:<id>`). */
+  readonly id: string;
+  readonly tabId: PuzzleTabId;
+  /** Optional cuboid model id when `tabId === 'cuboids'`. */
+  readonly cuboidId?: string;
+  readonly title: string;
+  readonly subtitle: string;
+  readonly category: LibraryCategoryId;
+  /** Optional sub-group label (e.g. cuboid family name). */
+  readonly subGroup?: string;
+  readonly subGroupId?: CuboidFamilyId;
+  /** Short corner badge (e.g. '60°', 'Jumble', 'Geared', 'Ext', 'Shift', '90°'). */
+  readonly badge?: string;
+  /** Compact visual tile text (for cuboids, e.g. '3×5×7') or favicon path. */
+  readonly tileLabel?: string;
+  readonly href: string;
+  /** Lowercased search haystack (name, designer, family, mechanics, aliases). */
+  readonly searchText: string;
+}
+
+export interface CategoryMeta {
+  readonly id: LibraryCategoryId;
+  readonly label: string;
+}
+
+export const LIBRARY_CATEGORIES: readonly CategoryMeta[] = [
+  { id: 'tangram', label: 'Tangram' },
+  { id: 'curvy', label: 'Curvy Copter' },
+  { id: 'gears', label: 'Gear Cubes' },
+  { id: 'cuboids', label: 'Cuboids' },
+  { id: 'standalone', label: 'Standalone' },
+];
+
+const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] = [
+  {
+    id: 'tangram-cube-extreme',
+    tabId: 'tangram-cube-extreme',
+    title: 'Tangram Cube Extreme',
+    subtitle: 'DaYan · Daqing Bao · 60° shape-shifting corners & edge flips',
+    category: 'tangram',
+    badge: '60°',
+  },
+  {
+    id: 'tangram-cube',
+    tabId: 'tangram-cube',
+    title: 'Tangram Cube',
+    subtitle: 'DaYan · Daqing Bao · 120° corner turns & edge flips',
+    category: 'tangram',
+    badge: '120°',
+  },
+  {
+    id: 'curvy-copter-plus',
+    tabId: 'curvy-copter-plus',
+    title: 'Curvy Copter Plus',
+    subtitle: "Meffert's · Split X-pieces, jumbling & real bandaging",
+    category: 'curvy',
+    badge: 'Jumble',
+  },
+  {
+    id: 'curvy-copter',
+    tabId: 'curvy-copter',
+    title: 'Curvy Copter',
+    subtitle: "Meffert's · Tom van der Zanden · Curved edge-turning & jumbling",
+    category: 'curvy',
+    badge: 'Jumble',
+  },
+  {
+    id: 'maltese-gear-cube',
+    tabId: 'maltese-gear-cube',
+    title: 'Maltese Gear Cube',
+    subtitle: "Meffert's · Oskar van Deventer · 90° geared faces & 24 tilting gears",
+    category: 'gears',
+    badge: 'Geared',
+  },
+  {
+    id: 'davids-gear-cube',
+    tabId: 'davids-gear-cube',
+    title: "David's Gear Cube",
+    subtitle: "Meffert's · David Tzur & Oskar van Deventer · 9:12 corner-to-centre gears",
+    category: 'gears',
+    badge: 'Geared',
+  },
+];
+
+const FAMILY_LABEL = new Map<CuboidFamilyId, string>(CUBOID_FAMILIES.map((f) => [f.id, f.label]));
+
+function buildAllEntries(): readonly LibraryEntry[] {
+  const entries: LibraryEntry[] = [];
+
+  for (const item of NON_CUBOID_ENTRIES) {
+    const href = puzzleHref(item.tabId);
+    entries.push({
+      ...item,
+      href,
+      searchText: `${item.title} ${item.subtitle} ${item.category} ${item.badge ?? ''}`.toLowerCase(),
+    });
+  }
+
+  for (const spec of CUBOID_CATALOG) {
+    // Route CrazyBad 4×4×5 straight to its dedicated high-detail app so there is zero duplication!
+    const isCrazyBadDedicated = spec.id === '4x4x5-crazybad';
+    const tabId: PuzzleTabId = isCrazyBadDedicated ? 'crazybad-4x4x5' : 'cuboids';
+    const href = isCrazyBadDedicated
+      ? puzzleHref('crazybad-4x4x5')
+      : `?puzzle=cuboids&cuboid=${encodeURIComponent(spec.id)}`;
+    const subGroup = FAMILY_LABEL.get(spec.family) ?? 'Cuboids';
+    const badge =
+      spec.capFaces
+        ? `${spec.capFaces.length}-Cap`
+        : spec.splitStyle === 'roadblock-v1' || spec.splitStyle === 'roadblock-v2'
+          ? 'RB'
+          : spec.splitStyle === 'rotated-mid-3' || spec.splitStyle === 'split-centers-9'
+            ? 'Type II'
+            : spec.rule === 'extended'
+              ? 'Ext'
+              : spec.shiftY
+                ? 'Shift'
+                : spec.rule !== 'domino'
+                  ? '90°'
+                  : '180°';
+    const tileLabel = spec.dimsLabel.split(' · ')[0];
+    const dimsAscii = spec.dimsLabel.replace(/×/g, 'x');
+    const nameAscii = spec.name.replace(/×/g, 'x');
+
+    entries.push({
+      id: isCrazyBadDedicated ? 'crazybad-4x4x5' : `cuboid:${spec.id}`,
+      tabId,
+      cuboidId: isCrazyBadDedicated ? undefined : spec.id,
+      title: isCrazyBadDedicated ? 'CrazyBad 4×4×5 Cuboid' : spec.name,
+      subtitle: `${spec.designer} · ${spec.dimsLabel}`,
+      category: 'cuboids',
+      subGroup,
+      subGroupId: spec.family,
+      badge,
+      tileLabel,
+      href,
+      searchText: `${spec.name} ${nameAscii} ${spec.shortName} ${spec.dimsLabel} ${dimsAscii} ${spec.designer} ${subGroup} ${spec.rule} ${spec.summary} cuboid`.toLowerCase(),
+    });
+  }
+
+  return entries;
+}
+
+export const PUZZLE_LIBRARY: readonly LibraryEntry[] = buildAllEntries();
+
+/** Filter the puzzle library by optional search text, category, and cuboid sub-family. */
+export function filterPuzzleLibrary(
+  query: string,
+  category: LibraryCategoryId | 'all',
+  cuboidSubFamily: CuboidFamilyId | 'all' = 'all',
+): LibraryEntry[] {
+  const terms = query
+    .trim()
+    .toLowerCase()
+    .replace(/×/g, 'x')
+    .split(/\s+/)
+    .filter(Boolean);
+
+  return PUZZLE_LIBRARY.filter((entry) => {
+    if (category !== 'all' && entry.category !== category) return false;
+    if (category === 'cuboids' && cuboidSubFamily !== 'all' && entry.subGroupId !== cuboidSubFamily) {
+      return false;
+    }
+    for (const term of terms) {
+      if (!entry.searchText.includes(term)) return false;
+    }
+    return true;
+  });
+}
+
+/** Resolve the currently active library entry from URL tab + params. */
+export function activeLibraryEntry(tabId: PuzzleTabId, params: URLSearchParams): LibraryEntry {
+  if (tabId === 'cuboids') {
+    const spec = getCuboidSpec(params.get('cuboid'));
+    if (spec.id === '4x4x5-crazybad') {
+      return PUZZLE_LIBRARY.find((e) => e.id === 'crazybad-4x4x5')!;
+    }
+    return PUZZLE_LIBRARY.find((e) => e.cuboidId === spec.id) ?? PUZZLE_LIBRARY[0];
+  }
+  return PUZZLE_LIBRARY.find((e) => e.tabId === tabId) ?? PUZZLE_LIBRARY[0];
+}
+
+function esc(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+const ICON_SEARCH =
+  '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+const ICON_CHEVRON =
+  '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+const ICON_CLOSE =
+  '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+const ICON_GRID =
+  '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
+
+export interface PuzzleSwitcherHandle {
+  open(): void;
+  close(): void;
+  setActiveEntry(entry: LibraryEntry): void;
+}
+
+/**
+ * Mount the permanent, uncluttered top Switcher Pill into `navEl` and attach the searchable
+ * Glassmorphism Puzzle Library modal to `document.body`.
+ */
+export function mountPuzzleSwitcher(
+  navEl: HTMLElement,
+  initialTab: PuzzleTabId,
+  params: URLSearchParams,
+  base = './',
+): PuzzleSwitcherHandle {
+  let current = activeLibraryEntry(initialTab, params);
+  let activeCat: LibraryCategoryId | 'all' = 'all';
+  let activeSubFam: CuboidFamilyId | 'all' = 'all';
+  let query = '';
+  let isOpen = false;
+
+  // 1. Sleek floating trigger pill replacing the overflowing horizontal tab bar.
+  navEl.className = 'puzzles puzzles--switcher';
+  navEl.innerHTML = /* html */ `
+    <button type="button" class="switcher__trigger" data-ref="trigger" aria-haspopup="dialog" aria-expanded="false" title="Browse all ${PUZZLE_LIBRARY.length} puzzles (Ctrl+K or /)">
+      <span class="switcher__icon" data-ref="icon">${ICON_GRID}</span>
+      <span class="switcher__text">
+        <span class="switcher__name" data-ref="name"></span>
+        <span class="switcher__cat" data-ref="cat"></span>
+      </span>
+      <span class="switcher__count">${PUZZLE_LIBRARY.length}</span>
+      <kbd class="switcher__kbd">/</kbd>
+      <span class="switcher__chev">${ICON_CHEVRON}</span>
+    </button>
+  `;
+
+  const triggerBtn = navEl.querySelector<HTMLButtonElement>('[data-ref="trigger"]')!;
+  const iconEl = navEl.querySelector<HTMLElement>('[data-ref="icon"]')!;
+  const nameEl = navEl.querySelector<HTMLElement>('[data-ref="name"]')!;
+  const catEl = navEl.querySelector<HTMLElement>('[data-ref="cat"]')!;
+
+  // 2. Full searchable Puzzle Library modal/drawer (only categories with >= 1 puzzle render chips).
+  const activeCategories = LIBRARY_CATEGORIES.filter((c) =>
+    PUZZLE_LIBRARY.some((e) => e.category === c.id),
+  );
+
+  const modal = document.createElement('div');
+  modal.className = 'plib-backdrop';
+  modal.id = 'puzzle-library';
+  modal.hidden = true;
+  modal.innerHTML = /* html */ `
+    <div class="plib" role="dialog" aria-modal="true" aria-labelledby="plib-title">
+      <div class="plib__top">
+        <div class="plib__head">
+          <h2 id="plib-title" class="plib__title">Puzzle Library</h2>
+          <span class="plib__meta" data-ref="matchCount"></span>
+          <button type="button" class="plib__close" data-ref="close" aria-label="Close puzzle library">${ICON_CLOSE}</button>
+        </div>
+        <div class="plib__search-wrap">
+          <span class="plib__search-icon">${ICON_SEARCH}</span>
+          <input type="search" class="plib__search" data-ref="search" placeholder="Search ${PUZZLE_LIBRARY.length} puzzles (e.g. 3x5x7, gear, floppy, shifted, Oskar…)" autocomplete="off" spellcheck="false" />
+        </div>
+        <div class="plib__cats" role="tablist" aria-label="Puzzle categories">
+          <button type="button" class="plib__chip is-on" data-cat="all" role="tab" aria-selected="true">All (${PUZZLE_LIBRARY.length})</button>
+          ${activeCategories
+            .map((c) => {
+              const n = PUZZLE_LIBRARY.filter((e) => e.category === c.id).length;
+              return `<button type="button" class="plib__chip" data-cat="${c.id}" role="tab" aria-selected="false">${esc(c.label)} (${n})</button>`;
+            })
+            .join('')}
+        </div>
+        <div class="plib__subcats" data-ref="subcats" hidden>
+          <button type="button" class="plib__subchip is-on" data-sub="all">All cuboids</button>
+          ${CUBOID_FAMILIES.map(
+            (f) =>
+              `<button type="button" class="plib__subchip" data-sub="${f.id}">${esc(f.shortLabel)}</button>`,
+          ).join('')}
+        </div>
+      </div>
+      <div class="plib__body" data-ref="body"></div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  const searchInput = modal.querySelector<HTMLInputElement>('[data-ref="search"]')!;
+  const matchCountEl = modal.querySelector<HTMLElement>('[data-ref="matchCount"]')!;
+  const subcatsEl = modal.querySelector<HTMLElement>('[data-ref="subcats"]')!;
+  const bodyEl = modal.querySelector<HTMLElement>('[data-ref="body"]')!;
+  const closeBtn = modal.querySelector<HTMLButtonElement>('[data-ref="close"]')!;
+
+  function categoryLabel(id: LibraryCategoryId): string {
+    return LIBRARY_CATEGORIES.find((c) => c.id === id)?.label ?? id;
+  }
+
+  function entryIconHref(entry: LibraryEntry): string {
+    return entry.cuboidId ? cuboidFaviconHref(entry.cuboidId, base) : faviconHref(entry.tabId, base);
+  }
+
+  function updateTrigger(): void {
+    nameEl.textContent = current.title;
+    catEl.textContent = current.subGroup ?? categoryLabel(current.category);
+    const fav = entryIconHref(current);
+    iconEl.innerHTML = `<img src="${esc(fav)}" alt="" width="20" height="20" class="switcher__fav" />`;
+  }
+
+  function renderList(): void {
+    const items = filterPuzzleLibrary(query, activeCat, activeSubFam);
+    matchCountEl.textContent =
+      items.length === PUZZLE_LIBRARY.length
+        ? `${items.length} puzzles`
+        : `${items.length} of ${PUZZLE_LIBRARY.length}`;
+    subcatsEl.hidden = activeCat !== 'cuboids';
+
+    if (items.length === 0) {
+      bodyEl.innerHTML = `<p class="plib__empty">No puzzles match “${esc(query)}”. Try searching by dimensions (like <code>3x5x7</code> or <code>2x2x4</code>), mechanic (<code>shifted</code>, <code>gear</code>), or designer.</p>`;
+      return;
+    }
+
+    // Group items cleanly by section label (preserving catalog order).
+    const sections = new Map<string, LibraryEntry[]>();
+    for (const item of items) {
+      const heading =
+        item.category === 'cuboids'
+          ? activeCat === 'cuboids'
+            ? (item.subGroup ?? 'Cuboids')
+            : `Cuboids · ${item.subGroup ?? ''}`
+          : categoryLabel(item.category);
+      let list = sections.get(heading);
+      if (!list) {
+        list = [];
+        sections.set(heading, list);
+      }
+      list.push(item);
+    }
+
+    const html: string[] = [];
+    for (const [heading, group] of sections) {
+      const isCompact = group.every((g) => g.category === 'cuboids');
+      html.push(`
+        <section class="plib__section">
+          <h3 class="plib__section-head"><span>${esc(heading)}</span><span class="plib__section-n">${group.length}</span></h3>
+          <div class="plib__grid${isCompact ? ' plib__grid--cuboids' : ''}">
+            ${group
+              .map((item) => {
+                const isActive = item.id === current.id;
+                const visual = `<img class="plib__thumb" src="${esc(entryIconHref(item))}" alt="" width="34" height="34" loading="lazy" />`;
+                return `<a class="plib__card${isActive ? ' is-current' : ''}" href="${esc(item.href)}" data-entry="${esc(item.id)}"${item.cuboidId ? ` data-cuboid="${esc(item.cuboidId)}"` : ''}${isActive ? ' aria-current="page"' : ''}>
+                  ${visual}
+                  <span class="plib__card-info">
+                    <span class="plib__card-title">${esc(item.title)}</span>
+                    <span class="plib__card-sub">${esc(item.subtitle)}</span>
+                  </span>
+                  ${item.badge ? `<span class="plib__badge">${esc(item.badge)}</span>` : ''}
+                </a>`;
+              })
+              .join('')}
+          </div>
+        </section>
+      `);
+    }
+    bodyEl.innerHTML = html.join('');
+
+    // Fast in-place cuboid switch when already inside the Cuboids tab (normal left-click only;
+    // middle-click / Ctrl-click still opens a new browser tab natively!).
+    bodyEl.querySelectorAll<HTMLAnchorElement>('a.plib__card[data-cuboid]').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        const win = window as unknown as { cuboids?: { select?: (id: string) => void } };
+        if (initialTab === 'cuboids' && win.cuboids?.select) {
+          e.preventDefault();
+          win.cuboids.select(a.dataset.cuboid!);
+          close();
+        }
+      });
+    });
+  }
+
+  function open(): void {
+    if (isOpen) return;
+    isOpen = true;
+    modal.hidden = false;
+    triggerBtn.setAttribute('aria-expanded', 'true');
+    renderList();
+    searchInput.focus();
+    searchInput.select();
+  }
+
+  function close(): void {
+    if (!isOpen) return;
+    isOpen = false;
+    modal.hidden = true;
+    triggerBtn.setAttribute('aria-expanded', 'false');
+    triggerBtn.focus();
+  }
+
+  triggerBtn.addEventListener('click', () => (isOpen ? close() : open()));
+  closeBtn.addEventListener('click', close);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) close();
+  });
+
+  searchInput.addEventListener('input', () => {
+    query = searchInput.value;
+    renderList();
+  });
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const first = bodyEl.querySelector<HTMLAnchorElement>('a.plib__card');
+      if (first) {
+        e.preventDefault();
+        first.click();
+      }
+    }
+  });
+
+  modal.querySelectorAll<HTMLButtonElement>('[data-cat]').forEach((b) => {
+    b.addEventListener('click', () => {
+      activeCat = b.dataset.cat as LibraryCategoryId | 'all';
+      if (activeCat !== 'cuboids') activeSubFam = 'all';
+      modal.querySelectorAll<HTMLButtonElement>('[data-cat]').forEach((x) => {
+        const on = x.dataset.cat === activeCat;
+        x.classList.toggle('is-on', on);
+        x.setAttribute('aria-selected', String(on));
+      });
+      modal.querySelectorAll<HTMLButtonElement>('[data-sub]').forEach((x) =>
+        x.classList.toggle('is-on', x.dataset.sub === activeSubFam),
+      );
+      renderList();
+    });
+  });
+
+  modal.querySelectorAll<HTMLButtonElement>('[data-sub]').forEach((b) => {
+    b.addEventListener('click', () => {
+      activeSubFam = b.dataset.sub as CuboidFamilyId | 'all';
+      modal.querySelectorAll<HTMLButtonElement>('[data-sub]').forEach((x) =>
+        x.classList.toggle('is-on', x.dataset.sub === activeSubFam),
+      );
+      renderList();
+    });
+  });
+
+  // Global keyboard shortcut: Ctrl+K / Cmd+K or `/` opens the library; Escape closes it.
+  window.addEventListener('keydown', (e) => {
+    if (isOpen && e.key === 'Escape') {
+      e.preventDefault();
+      close();
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (isOpen) close();
+      else open();
+      return;
+    }
+    const target = e.target as HTMLElement | null;
+    const typing =
+      target &&
+      (target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable);
+    if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === '/') {
+      e.preventDefault();
+      open();
+    }
+  });
+
+  // Keep the trigger pill synchronized whenever the Cuboids app switches models in-place.
+  window.addEventListener('cuboid-selected', (e: Event) => {
+    const id = (e as CustomEvent<{ id?: string }>).detail?.id;
+    if (!id) return;
+    const next =
+      id === '4x4x5-crazybad'
+        ? PUZZLE_LIBRARY.find((entry) => entry.id === 'crazybad-4x4x5')
+        : PUZZLE_LIBRARY.find((entry) => entry.cuboidId === id);
+    if (next) {
+      current = next;
+      updateTrigger();
+      if (isOpen) renderList();
+    }
+  });
+
+  updateTrigger();
+
+  return {
+    open,
+    close,
+    setActiveEntry(entry: LibraryEntry) {
+      current = entry;
+      updateTrigger();
+      if (isOpen) renderList();
+    },
+  };
+}

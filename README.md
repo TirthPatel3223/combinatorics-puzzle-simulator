@@ -10,6 +10,8 @@ Interactive 3D recreations of real twisty puzzles in the browser (three.js). Pic
 | **Curvy Copter** | Meffert's Curvy Copter (design by Tom van der Zanden) | Curved (conical) cuts, 12 edges turning 180°, jumbling |
 | **Maltese Gear Cube** | Meffert's Maltese Gear Cube (design by Oskar van Deventer) | 90° face turns gear the middle layer 45°: centres and edges trade places, 24 gears spin and tilt |
 | **David's Gear Cube** | Meffert's David's Gear Cube (David Tzur & Oskar van Deventer) | 2×2×2 face turns (`U`, `F`, `L`) plus a 9:12 corner gear turn (`G`) driving all 8 corners 120° and 6 face centres 90° |
+| **CrazyBad 4×4×5** | Calvin's CrazyBad 4×4×5 Cuboid (Dan Fast / CrazyBadCuber, on TomZ's 4×4×6 mechanism) | Center-shifted 4×4×5 cuboid: rotating a 4×5 side face swings the 5th top layer out of the puzzle and dynamically bandages `U` / `2U` |
+| **Cuboids** | Full Cuboid Family Gallery (68 models across 8 families, including the Extended 3×5×7, WitEden 3×3×10–17 I/II, Cube4You Roadblock V1/V2, Camouflage, and Calvin's 3×3×5 Multi-Cap Extensions) | Every major cuboid type: Ideal Cubes & Floppies (`1×1×2`–`1×7×7` & Super Floppy), Dominoes & Camouflage, `2×2×3`–`2×2×7`, `3×3×4`–`3×3×17` (Proportional, Cubic, Split-Center, Rotated-Mid), `4×4×5`–`4×4×6`, Bricks (`2×3×4`, `2×3×5`, `3×4×5`, `4×5×6`, `2×4×6`, **Extended `3×5×7`**), Center-Shifted iCubes, Roadblock V1/V2, and `3×3×5` Multi-Cap Mods (`L`, `T`, `Trio`, `Crossoid`, `Temple`, `Cross`) |
 
 **Live site:** https://tirthpatel3223.github.io/combinatorics-puzzle-simulator/
 
@@ -69,6 +71,32 @@ See [`docs/maltese-gear-cube.md`](docs/maltese-gear-cube.md).
   - Verified against Martywolfman's centre-swapping algorithms `(F G F' G' L2) (G F G' F' L2)` and `(G' F' G F L2) (F' G' F G L2)`.
 
 See [`docs/davids-gear-cube.md`](docs/davids-gear-cube.md).
+
+## CrazyBad 4×4×5 Cuboid (Center-Shifted)
+
+- **Center-shifted 4×4×6 minus one outer layer.**
+  - Built on a 4×4×4 Rubik's Revenge core (`56` pieces, always free across all 12 slices) plus `16` extended cap pieces on the 5th top layer (`72` pieces, `112` stickers).
+  - The four 4×5 side axes pass through the 4×4×4 core centre (between layers 2 and 3), so `R2` pushes the top layer out below the bottom plane and `R` (90°) swings it out the back face, fully shape-shifting the puzzle.
+- **Dynamic bandaging.**
+  - `U` (the 5th cap layer alone) and `2U` (2nd layer from top alone) are unlocked only when all 16 cap pieces sit on `+Y` forming a complete 4×4 circular track; moving even 1 cap off top bandages `U` and `2U` while leaving `Uw` and all core slices free.
+  - Gathering all 16 caps onto any other face (`D`, `R`, `L`, `F`, `B`) unlocks that face's cap layer (`Dc`, `Rc`, `Lc`, `Fc`, `Bc`).
+
+See [`docs/crazybad-4x4x5.md`](docs/crazybad-4x4x5.md).
+
+## Cuboids Gallery (68 Models)
+
+- **All 8 cuboid families in one seamless interactive gallery (`?puzzle=cuboids&cuboid=<id>`), accessible from the searchable Puzzle Library switcher (`/` or `Ctrl+K`):**
+  - **Bricks & Ultimate Shape-Shifters:** **Extended `3×5×7` (Cube Corners)** (`[3,1,3] × [3,1,1,1,3] × [3,1,1,1,1,1,3]`, `7×9×11` with exact `3×3×3` cube corners and real-time AABB straddle bandaging), **Calvin's Flat `2×4×6`** (`[1,1,1,1] × [1⁶] × [2,2]` on TomZ's `4×4×6` core with straddle & cap bandaging), `2×3×4`, **Maass `2×3×5`**, `3×4×5`, and `4×5×6`.
+  - **`2×2×N` Towers:** `2×2×3`, `2×2×4` (Rubik's Tower), `2×2×5`, `2×2×6`, `2×2×7`.
+  - **`3×3×N` Towers:** `3×3×4`, `3×3×5` (Proportional & Cubic), `3×3×6`, `3×3×7` (Proportional & Cubic), `3×3×8`, `3×3×9` (Proportional, Cubic I & **WitEden II Split Centers**), and **WitEden `3×3×10`, `3×3×11`, `3×3×13`, `3×3×15`, `3×3×17` Type I & Type II (Rotated Middle)**.
+  - **`4×4×N` Cuboids:** `4×4×5` (Ayi Centered), `4×4×6` (TomZ).
+  - **Floppies & Ideal Cubes:** **Calvin's Ideal `1×1×2` & `1×1×3`**, `1×2×3`, `2×2×1`, `1×3×3` Floppy, `1×3×3` Super Floppy (90° shape-shifting), `1×4×4`, `1×5×5`, **ZePuzzles `1×6×6` & `1×7×7`**.
+  - **Dominoes & Flats:** `3×3×2` (Rubik's Domino), `4×4×2`, **WitEden `4×4×2` Camouflage**, `4×4×3`, `5×5×3` (Kanyon shape-shifting), `5×5×4` (Ayi).
+  - **Center-Shifted (iCubes):** `2×2×3` Asymmetric, `2×2×5` Shifted, **WitEden `2×2×6 II` (+1)**, **WitEden `2×2×7` Shifted**, **WitEden `3×3×2` Camouflage**, `3×3×4` i-Cube, `3×3×5 II` (2-layer shifted), `3×3×6 II`, `4×4×5` CrazyBad.
+  - **`3×3×5` Mods & Roadblock:** **Cube4You Roadblock `3×3×5` & `3×3×7` V1 & V2**, plus **Calvin's `3×3×5` L-Cube, T-Cube, Trio Cube, Crossoid (X-Cube), Temple Cube, and 6-Arm Cross Cube**.
+- **Authentic multi-phase algorithmic scrambling:** uses cuboid-preserving piece-swap algorithms `(R2 U R2 U' R2)`, full-orbit cap J-swaps `(R2 D R2 D2 F2 D R2)`, 4×4 inner wing/center swaps, and `Aa`-perm 3-corner cycles for center-shifted iCubes, split-center & roadblock-unlocking sequences (`F B' 2R2 F' B`, `R2 L2 F2 B2`, C4 pinwheel & rotated-middle unlocks), multi-cap transfer conjugates for Calvin's `3×3×5` extensions, Kevin Sadler's 3-stage `180° → 90° Y-swap → shape-shift` scramble for Calvin's Flat `2×4×6`, and axis-crossing orbit-exchange conjugates `(F B' U2 F' B)` for Extended `3×5×7` & Cubic `3×3×N` before shape-shifting.
+
+See [`docs/cuboids.md`](docs/cuboids.md).
 
 ## Common controls
 
@@ -130,8 +158,9 @@ Every puzzle here belongs to its designer and producer. This project rebuilds th
 | Curvy Copter, Curvy Copter Plus | [Tom van der Zanden](https://www.tomvanderzanden.nl/) (2010) | [Meffert's](https://www.mefferts.com/) |
 | Maltese Gear Cube | [Oskar van Deventer](https://oskarvandeventer.nl/) (2013) | [Meffert's](https://www.mefferts.com/) |
 | David's Gear Cube | Conceived by David Tzur (Alex Polonsky), engineered by [Oskar van Deventer](https://oskarvandeventer.nl/) (2012) | [Meffert's](https://www.mefferts.com/) |
+| CrazyBad 4×4×5 Cuboid | Dan Fast (CrazyBadCuber), on [Tom van der Zanden](https://www.tomvanderzanden.nl/)'s 4×4×6 mechanism | Calvin's Puzzle (2018) |
 
-This is an unofficial fan project. It is not affiliated with or endorsed by DaYan, Meffert's or the puzzle designers, and it uses no logos or official artwork. Puzzle names and trademarks belong to their owners.
+This is an unofficial fan project. It is not affiliated with or endorsed by DaYan, Meffert's, Calvin's Puzzle or the puzzle designers, and it uses no logos or official artwork. Puzzle names and trademarks belong to their owners.
 
 ## Develop
 
@@ -163,6 +192,10 @@ src/maltese/     Maltese Gear Cube engine (slots and frames, exact move tables, 
                  solids on a hollow core, rounded edges, animator with gear spin, picking, labels) and ui/
 src/david/       David's Gear Cube engine (8 octants, 24-element CUBE_GROUP poses, U/F/L + G move tables,
                  state, notation, scramble), fitted 12-tooth centre and 9-tooth corner sketches, render/ and ui/
+src/crazybad/    CrazyBad 4×4×5 Cuboid engine (72 pieces, 24-element CUBE_GROUP exact grid poses, dynamic cap
+                 bandaging, 2-phase scramble, cuboid notation), rounded cubie & sticker meshes, render/ and ui/
+src/cuboids/     Unified 68-cuboid gallery engine (exact integer Box6 AABBs, CUBE_GROUP, parity/cap/straddle/
+                 connectivity mechanics, dynamic notation & scrambles), generalized rounded-prism renderer & ui/
 tools/maltese/   sticker tools (Python): the star fit to a top-down photo, and the gear traced from a drawing
 tools/david/     sticker fitter and clearance checker (Python) for David's Gear Cube
 tools/favicons/  renders each puzzle's scrambled face from its real meshes and traces it into public/favicons/

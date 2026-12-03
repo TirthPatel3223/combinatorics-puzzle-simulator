@@ -1,13 +1,28 @@
 import { describe, expect, it } from 'vitest';
 import indexHtml from '../index.html?raw';
-import { DEFAULT_PUZZLE, PUZZLE_TABS, faviconHref, puzzleFromUrl, puzzleHref, puzzleTabsHtml } from '../src/ui/puzzleTabs';
+import { CUBOID_CATALOG } from '../src/cuboids/catalog';
+import { PUZZLE_LIBRARY, activeLibraryEntry, filterPuzzleLibrary } from '../src/ui/puzzleLibrary';
+import {
+  DEFAULT_PUZZLE,
+  PUZZLE_TABS,
+  cuboidFaviconHref,
+  faviconHref,
+  puzzleFromUrl,
+  puzzleHref,
+  puzzleTabsHtml,
+} from '../src/ui/puzzleTabs';
 
 const FAVICONS = import.meta.glob<string>('../public/favicons/*.svg', { query: '?raw', import: 'default', eager: true });
+const CUBOID_FAVICONS = import.meta.glob<string>('../public/favicons/cuboids/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
 
 const from = (query: string) => puzzleFromUrl(new URLSearchParams(query));
 
 describe('puzzle selector', () => {
-  it('lists the six puzzles, the Extreme first', () => {
+  it('lists the eight puzzles, the Extreme first', () => {
     expect(PUZZLE_TABS.map((t) => t.label)).toEqual([
       'Tangram Cube Extreme',
       'Tangram Cube',
@@ -15,6 +30,8 @@ describe('puzzle selector', () => {
       'Curvy Copter',
       'Maltese Gear Cube',
       "David's Gear Cube",
+      'CrazyBad 4×4×5',
+      'Cuboids',
     ]);
     expect(DEFAULT_PUZZLE).toBe('tangram-cube-extreme');
   });
@@ -56,5 +73,68 @@ describe('puzzle selector', () => {
     expect(faviconHref('maltese-gear-cube', '/')).toBe('/favicons/maltese-gear-cube.svg');
     // index.html links the default tab's icon, so the right one shows before the app script runs.
     expect(indexHtml).toContain(`href="/favicons/${DEFAULT_PUZZLE}.svg"`);
+  });
+});
+
+describe('searchable puzzle library', () => {
+  it('indexes all 74 unique puzzles (6 non-cuboids + 68 cuboids) with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(74);
+    expect(new Set(PUZZLE_LIBRARY.map((e) => e.id)).size).toBe(PUZZLE_LIBRARY.length);
+    // CrazyBad 4×4×5 routes cleanly to its dedicated app without duplicating inside Cuboids.
+    const cbMatches = PUZZLE_LIBRARY.filter((e) => e.title.toLowerCase().includes('crazybad'));
+    expect(cbMatches).toHaveLength(1);
+    expect(cbMatches[0].href).toBe('?puzzle=crazybad-4x4x5');
+    // Impossible non-EXT 3×5×7 is absent.
+    expect(PUZZLE_LIBRARY.find((e) => e.cuboidId === '3x5x7')).toBeUndefined();
+  });
+
+  it('filters by search query (ASCII x or ×, designer, mechanic), category, and cuboid sub-family', () => {
+    expect(filterPuzzleLibrary('3x5x7', 'all').map((e) => e.cuboidId)).toEqual(['3x5x7-extended']);
+    expect(filterPuzzleLibrary('3×5×7', 'all').map((e) => e.cuboidId)).toEqual(['3x5x7-extended']);
+    expect(filterPuzzleLibrary('cube4you roadblock', 'all')).toHaveLength(4);
+    expect(filterPuzzleLibrary('camouflage', 'all')).toHaveLength(2);
+    expect(filterPuzzleLibrary('crossoid', 'all').map((e) => e.cuboidId)).toEqual(['3x3x5-crossoid']);
+    expect(filterPuzzleLibrary('3x3x17', 'all').map((e) => e.cuboidId)).toEqual(['3x3x17-i', '3x3x17-ii']);
+    expect(filterPuzzleLibrary('oskar', 'all').map((e) => e.id)).toEqual([
+      'maltese-gear-cube',
+      'davids-gear-cube',
+    ]);
+    expect(filterPuzzleLibrary('', 'gears')).toHaveLength(2);
+    expect(filterPuzzleLibrary('', 'cuboids')).toHaveLength(68);
+    expect(filterPuzzleLibrary('', 'cuboids', '2x2xN')).toHaveLength(5);
+    expect(filterPuzzleLibrary('', 'cuboids', 'shifted')).toHaveLength(9);
+    expect(filterPuzzleLibrary('', 'cuboids', 'extensions')).toHaveLength(10);
+  });
+
+  it('resolves the active library entry from URL tab and cuboid param', () => {
+    expect(activeLibraryEntry('tangram-cube-extreme', new URLSearchParams()).id).toBe('tangram-cube-extreme');
+    expect(activeLibraryEntry('crazybad-4x4x5', new URLSearchParams()).id).toBe('crazybad-4x4x5');
+    expect(activeLibraryEntry('cuboids', new URLSearchParams('cuboid=2x2x7')).cuboidId).toBe('2x2x7');
+    expect(activeLibraryEntry('cuboids', new URLSearchParams()).cuboidId).toBe('3x5x7-extended');
+  });
+
+  it('gives every single cuboid in CUBOID_CATALOG its own unique scrambled 64×64 SVG favicon', () => {
+    const svgs = CUBOID_CATALOG.map((spec) => {
+      const expectedHref =
+        spec.id === '4x4x5-crazybad'
+          ? './favicons/crazybad-4x4x5.svg'
+          : `./favicons/cuboids/${spec.id}.svg`;
+      expect(cuboidFaviconHref(spec.id)).toBe(expectedHref);
+
+      const svg = CUBOID_FAVICONS[`../public/favicons/cuboids/${spec.id}.svg`];
+      expect(svg, spec.id).toBeTypeOf('string');
+      expect(svg, spec.id).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 64 64">/);
+      expect(svg, spec.id).toContain(`<title>${spec.name}</title>`);
+      expect(svg, spec.id).toContain('fill="#141416"');
+      // Must be scrambled: at least 2 distinct non-black sticker colors visible!
+      const fills = new Set(
+        Array.from(svg.matchAll(/fill="(#[0-9a-fA-F]{6})"/g), (m) => m[1].toLowerCase()).filter(
+          (c) => c !== '#141416',
+        ),
+      );
+      expect(fills.size, `${spec.id} scrambled color count`).toBeGreaterThanOrEqual(2);
+      return svg;
+    });
+    expect(new Set(svgs).size).toBe(CUBOID_CATALOG.length);
   });
 });

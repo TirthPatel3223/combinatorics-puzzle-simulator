@@ -186,6 +186,449 @@ svg {
   outline-offset: 2px;
 }
 
+/* ---------- Permanent Puzzle Switcher pill & searchable Puzzle Library modal ---------- */
+
+.puzzles--switcher {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  max-width: min(480px, calc(100% - 2 * 76px));
+}
+
+.switcher__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  min-height: 46px;
+  padding: 6px 14px 6px 10px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--glass);
+  color: var(--title);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.06s;
+}
+
+.switcher__trigger:hover {
+  background: var(--glass-hover);
+  border-color: var(--line-strong);
+  box-shadow:
+    0 0 0 4px var(--ring),
+    var(--shadow-card);
+}
+
+.switcher__trigger:active {
+  transform: scale(0.985);
+}
+
+.switcher__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--fill-subtle);
+  border: 1px solid var(--line);
+}
+
+.switcher__fav {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+}
+
+.switcher__text {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.switcher__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--title);
+}
+
+.switcher__cat {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.switcher__count {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--pill);
+  color: var(--pill-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.switcher__kbd {
+  flex: none;
+  opacity: 0.72;
+}
+
+.switcher__chev {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--ink-muted);
+}
+
+.plib-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: start center;
+  padding: min(6vh, 52px) 16px 24px;
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+:root[data-theme='dark'] .plib-backdrop {
+  background: rgba(2, 6, 12, 0.65);
+}
+
+.plib {
+  display: flex;
+  flex-direction: column;
+  width: min(820px, 100%);
+  max-height: min(84vh, 760px);
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--bg) 92%, var(--glass));
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.34);
+}
+
+.plib__top {
+  flex: none;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--glass);
+}
+
+.plib__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.plib__title {
+  margin: 0;
+  color: var(--title);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.plib__meta {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.plib__close {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--fill-subtle);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.14s, border-color 0.14s;
+}
+
+.plib__close:hover {
+  background: var(--glass-hover);
+  border-color: var(--line-strong);
+  color: var(--title);
+}
+
+.plib__search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.plib__search-icon {
+  position: absolute;
+  left: 14px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.plib__search {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px 0 42px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-field);
+  background: var(--bg);
+  color: var(--title);
+  font: 550 15px/1 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.plib__search::placeholder {
+  color: var(--placeholder);
+}
+
+.plib__search:focus {
+  outline: none;
+  border-color: var(--glass-border-strong);
+  box-shadow: 0 0 0 4px var(--ring);
+}
+
+.plib__cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.plib__chip {
+  height: 32px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--fill-subtle);
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 0.14s, color 0.14s, border-color 0.14s;
+}
+
+.plib__chip:hover:not(.is-on) {
+  background: var(--glass-hover);
+  border-color: var(--line-strong);
+  color: var(--title);
+}
+
+.plib__chip.is-on {
+  background: var(--pill);
+  border-color: transparent;
+  color: var(--pill-ink);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+}
+
+.plib__subcats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+
+.plib__subchip {
+  height: 27px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 0.14s, color 0.14s, border-color 0.14s;
+}
+
+.plib__subchip:hover:not(.is-on) {
+  background: var(--glass-hover);
+  color: var(--title);
+}
+
+.plib__subchip.is-on {
+  background: var(--fill);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.plib__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 16px 20px 22px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll) transparent;
+}
+
+.plib__section + .plib__section {
+  margin-top: 20px;
+}
+
+.plib__section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.plib__section-n {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--fill);
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+.plib__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.plib__grid--cuboids {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.plib__card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  background: var(--glass);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    background-color 0.14s,
+    border-color 0.14s,
+    box-shadow 0.14s,
+    transform 0.06s;
+}
+
+.plib__card:hover {
+  background: var(--glass-hover);
+  border-color: var(--line-strong);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+}
+
+.plib__card:active {
+  transform: scale(0.985);
+}
+
+.plib__card.is-current {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--glass));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.plib__thumb {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+}
+
+.plib__tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 48px;
+  height: 34px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--fill-subtle);
+  color: var(--title);
+  font: 750 11.5px/1 var(--mono);
+  letter-spacing: -0.02em;
+}
+
+.plib__card.is-current .plib__tile {
+  background: var(--pill);
+  border-color: transparent;
+  color: var(--pill-ink);
+}
+
+.plib__card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.plib__card-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--title);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.plib__card-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-muted);
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+
+.plib__badge {
+  flex: none;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--fill-subtle);
+  color: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.plib__empty {
+  margin: 24px 0;
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
 .stage {
   position: relative;
   overflow: hidden;
@@ -452,6 +895,49 @@ svg {
   height: 46px;
   padding: 0 2px;
   font-size: 17px;
+}
+
+/* ---------- CrazyBad 4×4×5: grouped axis slice buttons ---------- */
+
+.slice-group + .slice-group {
+  margin-top: 12px;
+}
+
+.slice-group__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.mv--slice {
+  min-width: 0;
+  height: 42px;
+  padding: 0 2px;
+  font-size: 14.5px;
+}
+
+.tag--danger {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+
+.tag--muted {
+  color: var(--ink-muted);
+  background: var(--fill-subtle);
+}
+
+/* ---------- Cuboids Gallery: compact title & slice grid ---------- */
+
+.brand__title--cuboid {
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.cuboid-slice-grid {
+  gap: 6px;
 }
 
 /* ---------- Curvy Copter: 12 edge buttons in three rows ---------- */
@@ -967,6 +1453,46 @@ input:focus-visible {
     max-width: none;
     margin: 16px 16px 0 72px;
     transform: none;
+  }
+
+  .puzzles--switcher {
+    display: flex;
+    align-items: center;
+  }
+
+  .puzzles--switcher .switcher__trigger {
+    width: 100%;
+  }
+
+  .puzzles--switcher .switcher__text {
+    flex: 1 1 auto;
+  }
+
+  .switcher__cat,
+  .switcher__kbd {
+    display: none;
+  }
+
+  .plib-backdrop {
+    padding: 12px 10px;
+  }
+
+  .plib {
+    max-height: 90svh;
+    border-radius: 18px;
+  }
+
+  .plib__top {
+    padding: 14px 14px 12px;
+  }
+
+  .plib__body {
+    padding: 12px 14px 18px;
+  }
+
+  .plib__grid,
+  .plib__grid--cuboids {
+    grid-template-columns: 1fr;
   }
 
   .puzzles__tab {

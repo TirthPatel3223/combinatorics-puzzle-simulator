@@ -8,7 +8,9 @@ export type PuzzleTabId =
   | 'curvy-copter'
   | 'curvy-copter-plus'
   | 'maltese-gear-cube'
-  | 'davids-gear-cube';
+  | 'davids-gear-cube'
+  | 'crazybad-4x4x5'
+  | 'cuboids';
 
 export const PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label: string }> = [
   { id: 'tangram-cube-extreme', label: 'Tangram Cube Extreme' },
@@ -17,6 +19,8 @@ export const PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly lab
   { id: 'curvy-copter', label: 'Curvy Copter' },
   { id: 'maltese-gear-cube', label: 'Maltese Gear Cube' },
   { id: 'davids-gear-cube', label: "David's Gear Cube" },
+  { id: 'crazybad-4x4x5', label: 'CrazyBad 4×4×5' },
+  { id: 'cuboids', label: 'Cuboids' },
 ];
 
 /** The puzzle the bare site URL opens. */
@@ -45,6 +49,12 @@ export function puzzleFromUrl(params: URLSearchParams): PuzzleTabId {
  */
 export function faviconHref(id: PuzzleTabId, base = './'): string {
   return `${base}favicons/${id}.svg`;
+}
+
+/** Browser-tab and library icon for a specific cuboid model (`public/favicons/cuboids/<id>.svg`). */
+export function cuboidFaviconHref(cuboidId: string, base = './'): string {
+  if (cuboidId === '4x4x5-crazybad') return `${base}favicons/crazybad-4x4x5.svg`;
+  return `${base}favicons/cuboids/${cuboidId}.svg`;
 }
 
 export function puzzleTabsHtml(active: PuzzleTabId): string {
