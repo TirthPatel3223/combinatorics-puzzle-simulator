@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import indexHtml from '../index.html?raw';
 import { CUBOID_CATALOG } from '../src/cuboids/catalog';
+import { GEAR3_CATALOG } from '../src/gear3/catalog';
 import { PUZZLE_LIBRARY, activeLibraryEntry, filterPuzzleLibrary } from '../src/ui/puzzleLibrary';
 import {
   DEFAULT_PUZZLE,
   PUZZLE_TABS,
   cuboidFaviconHref,
   faviconHref,
+  gear3FaviconHref,
   puzzleFromUrl,
   puzzleHref,
   puzzleTabsHtml,
@@ -18,11 +20,16 @@ const CUBOID_FAVICONS = import.meta.glob<string>('../public/favicons/cuboids/*.s
   import: 'default',
   eager: true,
 });
+const GEAR_FAVICONS = import.meta.glob<string>('../public/favicons/gears/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
 
 const from = (query: string) => puzzleFromUrl(new URLSearchParams(query));
 
 describe('puzzle selector', () => {
-  it('lists the eight puzzles, the Extreme first', () => {
+  it('lists all 14 puzzle tabs, the Extreme first', () => {
     expect(PUZZLE_TABS.map((t) => t.label)).toEqual([
       'Tangram Cube Extreme',
       'Tangram Cube',
@@ -30,6 +37,12 @@ describe('puzzle selector', () => {
       'Curvy Copter',
       'Maltese Gear Cube',
       "David's Gear Cube",
+      'Geared Mixup',
+      'Gear Shift',
+      'Bram & Oskar Gear 2×2',
+      'Bram & Oskar Gear 2×2 Plus',
+      'Gear 5×5×5',
+      'Gear Cubes (3×3)',
       'CrazyBad 4×4×5',
       'Cuboids',
     ]);
@@ -65,8 +78,9 @@ describe('puzzle selector', () => {
       expect(href).toBe(`./favicons/${t.id}.svg`);
       const svg = FAVICONS[`../public/favicons/${t.id}.svg`];
       expect(svg, t.id).toBeTypeOf('string');
-      expect(svg).toMatch(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg" viewBox="0 0 64 64">/);
-      expect(svg).toContain(`<title>${t.label}</title>`);
+      expect(svg).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 64 64">/);
+      const xmlLabel = t.label.replace(/&/g, '&amp;');
+      expect(svg).toContain(`<title>${xmlLabel}</title>`);
       return svg;
     });
     expect(new Set(svgs).size).toBe(PUZZLE_TABS.length);
@@ -77,40 +91,52 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 74 unique puzzles (6 non-cuboids + 68 cuboids) with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(74);
+  it('indexes all 96 unique puzzles (4 non-gear non-cuboids + 24 gear puzzles + 68 cuboids) with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(96);
     expect(new Set(PUZZLE_LIBRARY.map((e) => e.id)).size).toBe(PUZZLE_LIBRARY.length);
     // CrazyBad 4×4×5 routes cleanly to its dedicated app without duplicating inside Cuboids.
     const cbMatches = PUZZLE_LIBRARY.filter((e) => e.title.toLowerCase().includes('crazybad'));
     expect(cbMatches).toHaveLength(1);
-    expect(cbMatches[0].href).toBe('?puzzle=crazybad-4x4x5');
+    expect(cbMatches[0]!.href).toBe('?puzzle=crazybad-4x4x5');
     // Impossible non-EXT 3×5×7 is absent.
     expect(PUZZLE_LIBRARY.find((e) => e.cuboidId === '3x5x7')).toBeUndefined();
   });
 
-  it('filters by search query (ASCII x or ×, designer, mechanic), category, and cuboid sub-family', () => {
+  it('filters by search query (ASCII x or ×, designer, mechanic), category, and cuboid/gear sub-family', () => {
     expect(filterPuzzleLibrary('3x5x7', 'all').map((e) => e.cuboidId)).toEqual(['3x5x7-extended']);
     expect(filterPuzzleLibrary('3×5×7', 'all').map((e) => e.cuboidId)).toEqual(['3x5x7-extended']);
     expect(filterPuzzleLibrary('cube4you roadblock', 'all')).toHaveLength(4);
     expect(filterPuzzleLibrary('camouflage', 'all')).toHaveLength(2);
     expect(filterPuzzleLibrary('crossoid', 'all').map((e) => e.cuboidId)).toEqual(['3x3x5-crossoid']);
     expect(filterPuzzleLibrary('3x3x17', 'all').map((e) => e.cuboidId)).toEqual(['3x3x17-i', '3x3x17-ii']);
-    expect(filterPuzzleLibrary('oskar', 'all').map((e) => e.id)).toEqual([
-      'maltese-gear-cube',
-      'davids-gear-cube',
+    // Gear puzzles: 2 existing (Maltese, David's) + 22 Tier 1 (17 unified 3x3 + 5 standalone) = 24
+    expect(filterPuzzleLibrary('', 'gears')).toHaveLength(24);
+    expect(filterPuzzleLibrary('', 'gears', 'core-cubic')).toHaveLength(5);
+    expect(filterPuzzleLibrary('', 'gears', 'curved-mods')).toHaveLength(4);
+    expect(filterPuzzleLibrary('', 'gears', 'polyhedral-mods')).toHaveLength(8);
+    expect(filterPuzzleLibrary('', 'gears', 'standalone-gears')).toHaveLength(7);
+    expect(filterPuzzleLibrary('bram 2x2', 'gears').map((e) => e.id)).toEqual([
+      'brams-gear-2x2',
+      'brams-gear-2x2-plus',
     ]);
-    expect(filterPuzzleLibrary('', 'gears')).toHaveLength(2);
+    expect(filterPuzzleLibrary('pull-apart', 'gears').map((e) => e.id)).toEqual(['gear-shift']);
+    expect(filterPuzzleLibrary('gear 5x5', 'gears').map((e) => e.id)).toEqual(['gear-5x5']);
+    // Cuboids
     expect(filterPuzzleLibrary('', 'cuboids')).toHaveLength(68);
     expect(filterPuzzleLibrary('', 'cuboids', '2x2xN')).toHaveLength(5);
     expect(filterPuzzleLibrary('', 'cuboids', 'shifted')).toHaveLength(9);
     expect(filterPuzzleLibrary('', 'cuboids', 'extensions')).toHaveLength(10);
   });
 
-  it('resolves the active library entry from URL tab and cuboid param', () => {
+  it('resolves the active library entry from URL tab and cuboid/gear param', () => {
     expect(activeLibraryEntry('tangram-cube-extreme', new URLSearchParams()).id).toBe('tangram-cube-extreme');
     expect(activeLibraryEntry('crazybad-4x4x5', new URLSearchParams()).id).toBe('crazybad-4x4x5');
     expect(activeLibraryEntry('cuboids', new URLSearchParams('cuboid=2x2x7')).cuboidId).toBe('2x2x7');
     expect(activeLibraryEntry('cuboids', new URLSearchParams()).cuboidId).toBe('3x5x7-extended');
+    expect(activeLibraryEntry('gear-3x3', new URLSearchParams('gear=gear-icosahedron')).gear3Id).toBe('gear-icosahedron');
+    expect(activeLibraryEntry('gear-3x3', new URLSearchParams()).gear3Id).toBe('gear-cube');
+    expect(activeLibraryEntry('gear-shift', new URLSearchParams()).id).toBe('gear-shift');
+    expect(activeLibraryEntry('gear-5x5', new URLSearchParams()).id).toBe('gear-5x5');
   });
 
   it('gives every single cuboid in CUBOID_CATALOG its own unique scrambled 64×64 SVG favicon', () => {
@@ -126,9 +152,8 @@ describe('searchable puzzle library', () => {
       expect(svg, spec.id).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 64 64">/);
       expect(svg, spec.id).toContain(`<title>${spec.name}</title>`);
       expect(svg, spec.id).toContain('fill="#141416"');
-      // Must be scrambled: at least 2 distinct non-black sticker colors visible!
       const fills = new Set(
-        Array.from(svg.matchAll(/fill="(#[0-9a-fA-F]{6})"/g), (m) => m[1].toLowerCase()).filter(
+        Array.from(svg.matchAll(/fill="(#[0-9a-fA-F]{6})"/g), (m) => m[1]!.toLowerCase()).filter(
           (c) => c !== '#141416',
         ),
       );
@@ -136,5 +161,26 @@ describe('searchable puzzle library', () => {
       return svg;
     });
     expect(new Set(svgs).size).toBe(CUBOID_CATALOG.length);
+  });
+
+  it('gives every single 3×3 Gear Family model in GEAR3_CATALOG its own unique scrambled 64×64 SVG favicon', () => {
+    const svgs = GEAR3_CATALOG.map((spec) => {
+      expect(gear3FaviconHref(spec.id)).toBe(`./favicons/gears/${spec.id}.svg`);
+      const svg = GEAR_FAVICONS[`../public/favicons/gears/${spec.id}.svg`];
+      expect(svg, spec.id).toBeTypeOf('string');
+      expect(svg, spec.id).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 64 64">/);
+      expect(svg, spec.id).toContain(`<title>${spec.name}</title>`);
+      expect(svg, spec.id).toContain('fill="#141416"');
+      const fills = new Set(
+        Array.from(svg.matchAll(/fill="(#[0-9a-fA-F]{6})"/g), (m) => m[1]!.toLowerCase()).filter(
+          (c) => c !== '#141416',
+        ),
+      );
+      // Monochrome crimson Gear Egg has 1 sticker color; all 16 other models show >= 2 scrambled colors
+      const minColors = spec.id === 'gear-egg' ? 1 : 2;
+      expect(fills.size, `${spec.id} scrambled color count`).toBeGreaterThanOrEqual(minColors);
+      return svg;
+    });
+    expect(new Set(svgs).size).toBe(GEAR3_CATALOG.length);
   });
 });

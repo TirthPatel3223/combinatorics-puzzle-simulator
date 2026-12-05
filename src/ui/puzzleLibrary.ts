@@ -1,5 +1,11 @@
 import { CUBOID_CATALOG, CUBOID_FAMILIES, type CuboidFamilyId, getCuboidSpec } from '../cuboids/catalog';
-import { type PuzzleTabId, cuboidFaviconHref, faviconHref, puzzleHref } from './puzzleTabs';
+import {
+  GEAR3_FAMILIES,
+  GEAR3_RELEASED_CATALOG,
+  type Gear3FamilyId,
+  getReleasedGear3Spec,
+} from '../gear3/catalog';
+import { type PuzzleTabId, cuboidFaviconHref, faviconHref, gear3FaviconHref, puzzleHref } from './puzzleTabs';
 
 /**
  * Unified, scalable Puzzle Library & Switcher.
@@ -20,12 +26,14 @@ export interface LibraryEntry {
   readonly tabId: PuzzleTabId;
   /** Optional cuboid model id when `tabId === 'cuboids'`. */
   readonly cuboidId?: string;
+  /** Optional 3×3 Gear Family model id when `tabId === 'gear-3x3'`. */
+  readonly gear3Id?: string;
   readonly title: string;
   readonly subtitle: string;
   readonly category: LibraryCategoryId;
-  /** Optional sub-group label (e.g. cuboid family name). */
+  /** Optional sub-group label (e.g. cuboid or gear sub-family name). */
   readonly subGroup?: string;
-  readonly subGroupId?: CuboidFamilyId;
+  readonly subGroupId?: CuboidFamilyId | Gear3FamilyId | 'standalone-gears';
   /** Short corner badge (e.g. '60°', 'Jumble', 'Geared', 'Ext', 'Shift', '90°'). */
   readonly badge?: string;
   /** Compact visual tile text (for cuboids, e.g. '3×5×7') or favicon path. */
@@ -87,6 +95,8 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     title: 'Maltese Gear Cube',
     subtitle: "Meffert's · Oskar van Deventer · 90° geared faces & 24 tilting gears",
     category: 'gears',
+    subGroup: 'Standalone Gear Engines',
+    subGroupId: 'standalone-gears',
     badge: 'Geared',
   },
   {
@@ -95,11 +105,64 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     title: "David's Gear Cube",
     subtitle: "Meffert's · David Tzur & Oskar van Deventer · 9:12 corner-to-centre gears",
     category: 'gears',
+    subGroup: 'Standalone Gear Engines',
+    subGroupId: 'standalone-gears',
     badge: 'Geared',
+  },
+  {
+    id: 'geared-mixup',
+    tabId: 'geared-mixup',
+    title: 'Geared Mixup',
+    subtitle: "Meffert's · Oskar van Deventer · 16:4 geared corners, 18 four-tooth gears & 78 stickers",
+    category: 'gears',
+    subGroup: 'Standalone Gear Engines',
+    subGroupId: 'standalone-gears',
+    badge: '45° Mixup',
+  },
+  {
+    id: 'gear-shift',
+    tabId: 'gear-shift',
+    title: 'Gear Shift',
+    subtitle: "Meffert's · Oskar van Deventer (Bram Cohen) · Pull-apart 8-tooth & 5-tooth corner gears",
+    category: 'gears',
+    subGroup: 'Standalone Gear Engines',
+    subGroupId: 'standalone-gears',
+    badge: 'Pull-Apart',
+  },
+  {
+    id: 'brams-gear-2x2',
+    tabId: 'brams-gear-2x2',
+    title: 'Bram & Oskar Gear 2×2',
+    subtitle: "Calvin's Puzzle · Bram Cohen & Oskar van Deventer · 2×2 + 8 seven-tooth equatorial gears",
+    category: 'gears',
+    subGroup: 'Standalone Gear Engines',
+    subGroupId: 'standalone-gears',
+    badge: '7-Tooth 2×2',
+  },
+  {
+    id: 'brams-gear-2x2-plus',
+    tabId: 'brams-gear-2x2-plus',
+    title: 'Bram & Oskar Gear 2×2 Plus',
+    subtitle: "Calvin's Puzzle · Bram Cohen & Oskar van Deventer · 6-tooth gears + 8 exposed stickered sliders",
+    category: 'gears',
+    subGroup: 'Standalone Gear Engines',
+    subGroupId: 'standalone-gears',
+    badge: '6T + Sliders',
+  },
+  {
+    id: 'gear-5x5',
+    tabId: 'gear-5x5',
+    title: 'Gear 5×5×5',
+    subtitle: 'CubeTwist · Oskar van Deventer · 4:40 geared wing layers turning at half speed',
+    category: 'gears',
+    subGroup: 'Standalone Gear Engines',
+    subGroupId: 'standalone-gears',
+    badge: '5×5 Geared',
   },
 ];
 
 const FAMILY_LABEL = new Map<CuboidFamilyId, string>(CUBOID_FAMILIES.map((f) => [f.id, f.label]));
+const GEAR3_FAMILY_LABEL = new Map<Gear3FamilyId, string>(GEAR3_FAMILIES.map((f) => [f.id, f.label]));
 
 function buildAllEntries(): readonly LibraryEntry[] {
   const entries: LibraryEntry[] = [];
@@ -109,7 +172,29 @@ function buildAllEntries(): readonly LibraryEntry[] {
     entries.push({
       ...item,
       href,
-      searchText: `${item.title} ${item.subtitle} ${item.category} ${item.badge ?? ''}`.toLowerCase(),
+      searchText: `${item.title} ${item.subtitle} ${item.category} ${item.subGroup ?? ''} ${item.badge ?? ''}`
+        .toLowerCase()
+        .replace(/×/g, 'x'),
+    });
+  }
+
+  for (const spec of GEAR3_RELEASED_CATALOG) {
+    const subGroup = GEAR3_FAMILY_LABEL.get(spec.family) ?? 'Gear Cubes';
+    const href = `?puzzle=gear-3x3&gear=${encodeURIComponent(spec.id)}`;
+    entries.push({
+      id: `gear3:${spec.id}`,
+      tabId: 'gear-3x3',
+      gear3Id: spec.id,
+      title: spec.name,
+      subtitle: `${spec.producer} · ${spec.designer} · ${spec.dimsLabel}`,
+      category: 'gears',
+      subGroup,
+      subGroupId: spec.family,
+      badge: spec.badge,
+      href,
+      searchText: `${spec.name} ${spec.shortName} ${spec.designer} ${spec.producer} ${spec.dimsLabel} ${spec.summary} ${subGroup} gear 3x3`
+        .toLowerCase()
+        .replace(/×/g, 'x'),
     });
   }
 
@@ -160,11 +245,13 @@ function buildAllEntries(): readonly LibraryEntry[] {
 
 export const PUZZLE_LIBRARY: readonly LibraryEntry[] = buildAllEntries();
 
-/** Filter the puzzle library by optional search text, category, and cuboid sub-family. */
+export type GearSubFamilyId = Gear3FamilyId | 'standalone-gears';
+
+/** Filter the puzzle library by optional search text, category, and cuboid/gear sub-family. */
 export function filterPuzzleLibrary(
   query: string,
   category: LibraryCategoryId | 'all',
-  cuboidSubFamily: CuboidFamilyId | 'all' = 'all',
+  subFamily: CuboidFamilyId | GearSubFamilyId | 'all' = 'all',
 ): LibraryEntry[] {
   const terms = query
     .trim()
@@ -175,7 +262,7 @@ export function filterPuzzleLibrary(
 
   return PUZZLE_LIBRARY.filter((entry) => {
     if (category !== 'all' && entry.category !== category) return false;
-    if (category === 'cuboids' && cuboidSubFamily !== 'all' && entry.subGroupId !== cuboidSubFamily) {
+    if ((category === 'cuboids' || category === 'gears') && subFamily !== 'all' && entry.subGroupId !== subFamily) {
       return false;
     }
     for (const term of terms) {
@@ -193,6 +280,10 @@ export function activeLibraryEntry(tabId: PuzzleTabId, params: URLSearchParams):
       return PUZZLE_LIBRARY.find((e) => e.id === 'crazybad-4x4x5')!;
     }
     return PUZZLE_LIBRARY.find((e) => e.cuboidId === spec.id) ?? PUZZLE_LIBRARY[0];
+  }
+  if (tabId === 'gear-3x3') {
+    const spec = getReleasedGear3Spec(params.get('gear'));
+    return PUZZLE_LIBRARY.find((e) => e.gear3Id === spec.id) ?? PUZZLE_LIBRARY[0];
   }
   return PUZZLE_LIBRARY.find((e) => e.tabId === tabId) ?? PUZZLE_LIBRARY[0];
 }
@@ -228,7 +319,7 @@ export function mountPuzzleSwitcher(
 ): PuzzleSwitcherHandle {
   let current = activeLibraryEntry(initialTab, params);
   let activeCat: LibraryCategoryId | 'all' = 'all';
-  let activeSubFam: CuboidFamilyId | 'all' = 'all';
+  let activeSubFam: CuboidFamilyId | GearSubFamilyId | 'all' = 'all';
   let query = '';
   let isOpen = false;
 
@@ -289,6 +380,14 @@ export function mountPuzzleSwitcher(
               `<button type="button" class="plib__subchip" data-sub="${f.id}">${esc(f.shortLabel)}</button>`,
           ).join('')}
         </div>
+        <div class="plib__subcats" data-ref="gearSubcats" hidden>
+          <button type="button" class="plib__subchip is-on" data-gsub="all">All gear puzzles</button>
+          ${GEAR3_FAMILIES.map(
+            (f) =>
+              `<button type="button" class="plib__subchip" data-gsub="${f.id}">${esc(f.shortLabel)}</button>`,
+          ).join('')}
+          <button type="button" class="plib__subchip" data-gsub="standalone-gears">Standalone</button>
+        </div>
       </div>
       <div class="plib__body" data-ref="body"></div>
     </div>
@@ -298,6 +397,7 @@ export function mountPuzzleSwitcher(
   const searchInput = modal.querySelector<HTMLInputElement>('[data-ref="search"]')!;
   const matchCountEl = modal.querySelector<HTMLElement>('[data-ref="matchCount"]')!;
   const subcatsEl = modal.querySelector<HTMLElement>('[data-ref="subcats"]')!;
+  const gearSubcatsEl = modal.querySelector<HTMLElement>('[data-ref="gearSubcats"]')!;
   const bodyEl = modal.querySelector<HTMLElement>('[data-ref="body"]')!;
   const closeBtn = modal.querySelector<HTMLButtonElement>('[data-ref="close"]')!;
 
@@ -306,7 +406,9 @@ export function mountPuzzleSwitcher(
   }
 
   function entryIconHref(entry: LibraryEntry): string {
-    return entry.cuboidId ? cuboidFaviconHref(entry.cuboidId, base) : faviconHref(entry.tabId, base);
+    if (entry.cuboidId) return cuboidFaviconHref(entry.cuboidId, base);
+    if (entry.gear3Id) return gear3FaviconHref(entry.gear3Id, base);
+    return faviconHref(entry.tabId, base);
   }
 
   function updateTrigger(): void {
@@ -323,6 +425,7 @@ export function mountPuzzleSwitcher(
         ? `${items.length} puzzles`
         : `${items.length} of ${PUZZLE_LIBRARY.length}`;
     subcatsEl.hidden = activeCat !== 'cuboids';
+    gearSubcatsEl.hidden = activeCat !== 'gears';
 
     if (items.length === 0) {
       bodyEl.innerHTML = `<p class="plib__empty">No puzzles match “${esc(query)}”. Try searching by dimensions (like <code>3x5x7</code> or <code>2x2x4</code>), mechanic (<code>shifted</code>, <code>gear</code>), or designer.</p>`;
@@ -337,7 +440,11 @@ export function mountPuzzleSwitcher(
           ? activeCat === 'cuboids'
             ? (item.subGroup ?? 'Cuboids')
             : `Cuboids · ${item.subGroup ?? ''}`
-          : categoryLabel(item.category);
+          : item.category === 'gears' && item.subGroup
+            ? activeCat === 'gears'
+              ? item.subGroup
+              : `Gear Cubes · ${item.subGroup}`
+            : categoryLabel(item.category);
       let list = sections.get(heading);
       if (!list) {
         list = [];
@@ -357,7 +464,7 @@ export function mountPuzzleSwitcher(
               .map((item) => {
                 const isActive = item.id === current.id;
                 const visual = `<img class="plib__thumb" src="${esc(entryIconHref(item))}" alt="" width="34" height="34" loading="lazy" />`;
-                return `<a class="plib__card${isActive ? ' is-current' : ''}" href="${esc(item.href)}" data-entry="${esc(item.id)}"${item.cuboidId ? ` data-cuboid="${esc(item.cuboidId)}"` : ''}${isActive ? ' aria-current="page"' : ''}>
+                return `<a class="plib__card${isActive ? ' is-current' : ''}" href="${esc(item.href)}" data-entry="${esc(item.id)}"${item.cuboidId ? ` data-cuboid="${esc(item.cuboidId)}"` : ''}${item.gear3Id ? ` data-gear3="${esc(item.gear3Id)}"` : ''}${isActive ? ' aria-current="page"' : ''}>
                   ${visual}
                   <span class="plib__card-info">
                     <span class="plib__card-title">${esc(item.title)}</span>
@@ -382,6 +489,18 @@ export function mountPuzzleSwitcher(
         if (initialTab === 'cuboids' && win.cuboids?.select) {
           e.preventDefault();
           win.cuboids.select(a.dataset.cuboid!);
+          close();
+        }
+      });
+    });
+
+    bodyEl.querySelectorAll<HTMLAnchorElement>('a.plib__card[data-gear3]').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        const win = window as unknown as { gear3?: { select?: (id: string) => void } };
+        if (initialTab === 'gear-3x3' && win.gear3?.select) {
+          e.preventDefault();
+          win.gear3.select(a.dataset.gear3!);
           close();
         }
       });
@@ -429,14 +548,17 @@ export function mountPuzzleSwitcher(
   modal.querySelectorAll<HTMLButtonElement>('[data-cat]').forEach((b) => {
     b.addEventListener('click', () => {
       activeCat = b.dataset.cat as LibraryCategoryId | 'all';
-      if (activeCat !== 'cuboids') activeSubFam = 'all';
+      activeSubFam = 'all';
       modal.querySelectorAll<HTMLButtonElement>('[data-cat]').forEach((x) => {
         const on = x.dataset.cat === activeCat;
         x.classList.toggle('is-on', on);
         x.setAttribute('aria-selected', String(on));
       });
       modal.querySelectorAll<HTMLButtonElement>('[data-sub]').forEach((x) =>
-        x.classList.toggle('is-on', x.dataset.sub === activeSubFam),
+        x.classList.toggle('is-on', x.dataset.sub === 'all'),
+      );
+      modal.querySelectorAll<HTMLButtonElement>('[data-gsub]').forEach((x) =>
+        x.classList.toggle('is-on', x.dataset.gsub === 'all'),
       );
       renderList();
     });
@@ -447,6 +569,16 @@ export function mountPuzzleSwitcher(
       activeSubFam = b.dataset.sub as CuboidFamilyId | 'all';
       modal.querySelectorAll<HTMLButtonElement>('[data-sub]').forEach((x) =>
         x.classList.toggle('is-on', x.dataset.sub === activeSubFam),
+      );
+      renderList();
+    });
+  });
+
+  modal.querySelectorAll<HTMLButtonElement>('[data-gsub]').forEach((b) => {
+    b.addEventListener('click', () => {
+      activeSubFam = b.dataset.gsub as GearSubFamilyId | 'all';
+      modal.querySelectorAll<HTMLButtonElement>('[data-gsub]').forEach((x) =>
+        x.classList.toggle('is-on', x.dataset.gsub === activeSubFam),
       );
       renderList();
     });
@@ -478,7 +610,7 @@ export function mountPuzzleSwitcher(
     }
   });
 
-  // Keep the trigger pill synchronized whenever the Cuboids app switches models in-place.
+  // Keep the trigger pill synchronized whenever the Cuboids or 3×3 Gear Family app switches models in-place.
   window.addEventListener('cuboid-selected', (e: Event) => {
     const id = (e as CustomEvent<{ id?: string }>).detail?.id;
     if (!id) return;
@@ -486,6 +618,16 @@ export function mountPuzzleSwitcher(
       id === '4x4x5-crazybad'
         ? PUZZLE_LIBRARY.find((entry) => entry.id === 'crazybad-4x4x5')
         : PUZZLE_LIBRARY.find((entry) => entry.cuboidId === id);
+    if (next) {
+      current = next;
+      updateTrigger();
+      if (isOpen) renderList();
+    }
+  });
+  window.addEventListener('gear3-selected', (e: Event) => {
+    const id = (e as CustomEvent<{ id?: string }>).detail?.id;
+    if (!id) return;
+    const next = PUZZLE_LIBRARY.find((entry) => entry.gear3Id === id);
     if (next) {
       current = next;
       updateTrigger();

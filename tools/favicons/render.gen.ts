@@ -16,8 +16,9 @@ import { it } from 'vitest';
 import { CUT_S } from '../../src/config';
 import { type PuzzleModel, createModel } from '../../src/puzzle/model';
 import { type Axis, type Move, inRegion, mulberry32 } from '../../src/puzzle/moves';
+import { type FaceId } from '../../src/puzzle/pieces';
 import { PuzzleState } from '../../src/puzzle/state';
-import { mat3Vec } from '../../src/puzzle/vec';
+import { type Vec3, mat3Vec } from '../../src/puzzle/vec';
 import { buildPieceVisuals } from '../../src/render/meshes';
 import { buildModel } from '../../src/curvy/pieces';
 import { buildShapeGeometry, defaultCsgOptions, loadManifold } from '../../src/curvy/render/csg';
@@ -33,6 +34,12 @@ import { buildCoreMesh as buildDavidCoreMesh, buildDavidVisuals, setPieceTransfo
 import { buildDavidGeometry, defaultFillet as defaultDavidFillet } from '../../src/david/render/pieces';
 import { generateScramble as generateDavidScramble } from '../../src/david/scramble';
 import { DavidState } from '../../src/david/state';
+import { CENTRE_SLOT_COUNT as MIXUP_CENTRE_SLOT_COUNT, RADIAL_SLOTS as MIXUP_RADIAL_SLOTS } from '../../src/geared-mixup/geometry';
+import { PIECES as MIXUP_PIECES } from '../../src/geared-mixup/model';
+import { buildCoreMesh as buildMixupCoreMesh, buildMixupVisuals, setPieceTransform as setMixupTransform } from '../../src/geared-mixup/render/meshes';
+import { buildGearedMixupGeometry, defaultFillet as defaultMixupFillet } from '../../src/geared-mixup/render/pieces';
+import { generateScramble as generateMixupScramble } from '../../src/geared-mixup/scramble';
+import { GearedMixupState } from '../../src/geared-mixup/state';
 import { buildCoreMesh as buildCrazyBadCoreMesh, buildCrazyBadVisuals, setPieceTransform as setCrazyBadTransform } from '../../src/crazybad/render/meshes';
 import { buildCrazyBadGeometry } from '../../src/crazybad/render/pieces';
 import { generateScramble as generateCrazyBadScramble } from '../../src/crazybad/scramble';
@@ -43,6 +50,21 @@ import { buildCuboidSceneAssets, setPieceTransform as setCuboidTransform } from 
 import { buildCuboidGeometry } from '../../src/cuboids/render/pieces';
 import { generateScramble as generateCuboidScramble } from '../../src/cuboids/scramble';
 import { CuboidState } from '../../src/cuboids/state';
+import { GearShiftAnimator } from '../../src/gear-shift/render/animator';
+import { buildCoreGroup as buildGearShiftCoreGroup, buildCornerVisuals as buildGearShiftVisuals } from '../../src/gear-shift/render/meshes';
+import { buildGearShiftGeometry, defaultFillet as defaultGearShiftFillet } from '../../src/gear-shift/render/pieces';
+import { generateScramble as generateGearShiftScramble } from '../../src/gear-shift/scramble';
+import { GearShiftState } from '../../src/gear-shift/state';
+import { BramGear2Animator } from '../../src/bram-gear2/render/animator';
+import { buildBramGear2Visuals } from '../../src/bram-gear2/render/meshes';
+import { buildBramGear2Geometry } from '../../src/bram-gear2/render/pieces';
+import { generateScramble as generateBramScramble } from '../../src/bram-gear2/scramble';
+import { BramGear2State } from '../../src/bram-gear2/state';
+import { Gear5Animator } from '../../src/gear5/render/animator';
+import { buildGear5Visuals } from '../../src/gear5/render/meshes';
+import { buildGear5Geometry } from '../../src/gear5/render/pieces';
+import { generateScramble as generateGear5Scramble } from '../../src/gear5/scramble';
+import { Gear5State } from '../../src/gear5/state';
 
 const OUT = join(__dirname, 'out');
 /** Half-width of the rendered square, in model units (the cube face is [-1, 1]). */
@@ -75,6 +97,8 @@ interface Raster {
 
 const BODY = '#141416';
 const CORE = '#0b0b0d';
+const BODY_COLORS = new Set([BODY, '#15161a', '#1a1c22']);
+const CORE_COLORS = new Set([CORE, '#0b0c0f', '#0e0f12', '#17191f']);
 /**
  * Every cube edge is bare plastic (bevel, sticker margin), so nothing coloured shows this close to
  * the face's edge; what the render finds there is a neighbouring face's sticker seen edge-on.
@@ -82,7 +106,7 @@ const CORE = '#0b0b0d';
 const STICKER_LIMIT = 0.985;
 
 /** Orthographic z-buffer render of every visible (layer 0) mesh under `root`, one colour per material. */
-function rasterise(root: THREE.Object3D, rows: Rows, size: number): Raster {
+function rasterise(root: THREE.Object3D, rows: Rows, size: number, stickerLimit = STICKER_LIMIT): Raster {
   root.updateMatrixWorld(true);
   const depth = new Float64Array(size * size).fill(-Infinity);
   const index = new Uint8Array(size * size); // 0 = background
@@ -101,7 +125,9 @@ function rasterise(root: THREE.Object3D, rows: Rows, size: number): Raster {
     const mesh = obj as THREE.Mesh;
     if (!mesh.isMesh || !mesh.layers.test(camLayers) || !mesh.visible) return;
     const mat = mesh.material as THREE.MeshStandardMaterial;
-    const hex = '#' + mat.color.getHexString();
+    let hex = '#' + mat.color.getHexString();
+    if (BODY_COLORS.has(hex)) hex = BODY;
+    else if (CORE_COLORS.has(hex)) hex = CORE;
     const mi = ++meshCount;
     let ci = palette.indexOf(hex);
     if (ci < 0) ci = palette.push(hex) - 1;
@@ -151,7 +177,7 @@ function rasterise(root: THREE.Object3D, rows: Rows, size: number): Raster {
       if (u > 1 || w > 1) {
         index[k] = 0;
         meshId[k] = 0;
-      } else if (index[k] === 0 || palette[index[k]] === CORE || u > STICKER_LIMIT || w > STICKER_LIMIT) {
+      } else if (index[k] === 0 || palette[index[k]] === CORE || u > stickerLimit || w > stickerLimit) {
         index[k] = body;
         meshId[k] = 0;
       }
@@ -305,17 +331,87 @@ function cubeScramble(model: PuzzleModel, rng: () => number, blocks: number): { 
   return { state, moves };
 }
 
+function stickerAreaYZ(pts: readonly Vec3[]): number {
+  let area = 0;
+  for (let i = 1; i + 1 < pts.length; i++) {
+    const ux = pts[i][1] - pts[0][1];
+    const uy = pts[i][2] - pts[0][2];
+    const vx = pts[i + 1][1] - pts[0][1];
+    const vy = pts[i + 1][2] - pts[0][2];
+    area += ux * vy - uy * vx;
+  }
+  return Math.abs(area) / 2;
+}
+
+function pointSegDist2D(p: readonly [number, number], u: readonly [number, number], v: readonly [number, number]): number {
+  const dx = v[0] - u[0];
+  const dy = v[1] - u[1];
+  const l2 = dx * dx + dy * dy;
+  const t = l2 > 0 ? Math.max(0, Math.min(1, ((p[0] - u[0]) * dx + (p[1] - u[1]) * dy) / l2)) : 0;
+  return Math.hypot(p[0] - (u[0] + t * dx), p[1] - (u[1] + t * dy));
+}
+
+function minPolygonDist2D(a: readonly [number, number][], b: readonly [number, number][]): number {
+  let d = Infinity;
+  for (const p of a) for (let i = 0; i < b.length; i++) d = Math.min(d, pointSegDist2D(p, b[i], b[(i + 1) % b.length]));
+  for (const p of b) for (let i = 0; i < a.length; i++) d = Math.min(d, pointSegDist2D(p, a[i], a[(i + 1) % a.length]));
+  return d;
+}
+
+/**
+ * Whether a cube-shaped Tangram +x face has balanced, high-contrast colours: all 6 colours
+ * present, at most 2 stickers of any colour, no two same-colour stickers touching (even at a
+ * corner), and on the original variant a non-white, unique colour on the large pentagon.
+ */
+function cleanTangramFace(model: PuzzleModel, st: PuzzleState, isOriginal: boolean): boolean {
+  const stickers: { color: FaceId; area: number; pts: [number, number][] }[] = [];
+  const counts = new Map<FaceId, number>();
+  let totalArea = 0;
+  for (const p of model.pieces) {
+    const m = model.group.elements[st.orient[p.id]];
+    for (const s of p.stickers) {
+      const worldPts = s.polygon.map((v) => mat3Vec(m, v));
+      if (!worldPts.every((v) => Math.abs(v[0] - 1) < 1e-4)) continue;
+      const area = stickerAreaYZ(worldPts);
+      totalArea += area;
+      counts.set(s.face, (counts.get(s.face) ?? 0) + 1);
+      stickers.push({ color: s.face, area, pts: worldPts.map((v) => [v[1], v[2]]) });
+    }
+  }
+  if (counts.size !== 6) return false;
+  for (const c of counts.values()) if (c > 2) return false;
+
+  const largest = stickers.reduce((a, b) => (b.area > a.area ? b : a));
+  if (isOriginal && (largest.color === '-y' || (counts.get(largest.color) ?? 0) > 1)) return false;
+
+  const areaByColor = new Map<FaceId, number>();
+  for (const s of stickers) areaByColor.set(s.color, (areaByColor.get(s.color) ?? 0) + s.area);
+  if (!isOriginal) {
+    for (const a of areaByColor.values()) if (a / totalArea > 0.255) return false;
+  }
+
+  for (let i = 0; i < stickers.length; i++) {
+    for (let j = i + 1; j < stickers.length; j++) {
+      if (stickers[i].color === stickers[j].color && minPolygonDist2D(stickers[i].pts, stickers[j].pts) < 0.05) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 it('tangram faces', () => {
-  for (const [name, variant] of [
-    ['tangram-cube-extreme', 'extreme'],
-    ['tangram-cube', 'original'],
+  for (const [name, variant, seeds] of [
+    ['tangram-cube-extreme', 'extreme', 20000],
+    ['tangram-cube', 'original', 2000],
   ] as const) {
     const model = createModel(variant, CUT_S);
     const visuals = buildPieceVisuals(model);
     const root = new THREE.Group();
     for (const vis of visuals) root.add(vis.group);
-    best(name, 2000, (seed, size) => {
+    best(name, seeds, (seed, size) => {
       const st = cubeScramble(model, mulberry32(seed), 14).state;
+      if (!cleanTangramFace(model, st, variant === 'original')) return null;
       for (const vis of visuals) {
         const [x, y, z, w] = model.group.quats[st.orient[vis.pieceId]];
         vis.group.quaternion.set(x, y, z, w);
@@ -407,6 +503,36 @@ it("david's gear cube face", async () => {
   });
 }, 900_000);
 
+/**
+ * Whether a scrambled Geared Mixup front face (F) reads cleanly at favicon size: the F centre
+ * slot holds a '+' centre and the four F edge slots hold 'T' edges lying flat along their ridge.
+ */
+function cleanMixupFace(st: GearedMixupState): boolean {
+  for (const p of MIXUP_PIECES) {
+    if (p.kind !== 'centre' && p.kind !== 'edge') continue;
+    const slot = st.slot[p.id];
+    if (MIXUP_RADIAL_SLOTS[slot].dir[2] < 0.2) continue; // not on the F face
+    if (slot < MIXUP_CENTRE_SLOT_COUNT ? p.kind !== 'centre' : p.kind !== 'edge' || st.ori[p.id] % 2 !== 0) return false;
+  }
+  return true;
+}
+
+it('geared mixup face', async () => {
+  const wasm = await loadManifold();
+  const geo = buildGearedMixupGeometry(wasm, defaultMixupFillet());
+  const visuals = buildMixupVisuals(geo);
+  const root = new THREE.Group();
+  for (const vis of visuals) root.add(vis.group);
+  root.add(buildMixupCoreMesh(geo));
+  best('geared-mixup', 2000, (seed, size) => {
+    const st = GearedMixupState.solved();
+    st.applyAll(generateMixupScramble(mulberry32(seed)));
+    if (!cleanMixupFace(st)) return null;
+    for (const vis of visuals) setMixupTransform(vis, st.matrix(vis.pieceId));
+    return rasterise(root, IDENTITY, size);
+  }, 1);
+}, 900_000);
+
 it('crazybad 4x4x5 face', () => {
   const geo = buildCrazyBadGeometry(true);
   const visuals = buildCrazyBadVisuals(geo);
@@ -437,3 +563,78 @@ it('cuboids (extended 3x5x7) face', () => {
   });
   assets.dispose();
 });
+
+const U_FACE: Rows = [
+  [1, 0, 0],
+  [0, 0, -1],
+  [0, 1, 0],
+];
+
+it('gear shift face', async () => {
+  const wasm = await loadManifold();
+  const geo = buildGearShiftGeometry(wasm, defaultGearShiftFillet());
+  const visuals = buildGearShiftVisuals(geo);
+  const root = new THREE.Group();
+  for (const vis of visuals) root.add(vis.group);
+  root.add(buildGearShiftCoreGroup(geo));
+  const anim = new GearShiftAnimator(visuals, GearShiftState.solved());
+  // Render the iconic 3-tooth-large / 2-tooth-small U face straight-on in a vibrant scrambled state.
+  // Prefer states where every corner is turned away from solved so 4+ distinct fluorescent colours
+  // read crisply while still keeping teeth prominent inside the square face.
+  best('gear-shift', 600, (seed, size) => {
+    const st = GearShiftState.solved().applySequence(generateGearShiftScramble(10, mulberry32(seed)));
+    // Require all 4 U-face corners (0, 1, 4, 5) to be twisted away from solved (0) so it looks unmistakably scrambled
+    if (st.ori[0] === 0 || st.ori[1] === 0 || st.ori[4] === 0 || st.ori[5] === 0) return null;
+    anim.jumpTo(st, null);
+    return rasterise(root, U_FACE, size);
+  }, 0.25);
+}, 300_000);
+
+it('bram & oskar gear 2x2 faces', async () => {
+  const wasm = await loadManifold();
+  for (const [name, variant] of [
+    ['brams-gear-2x2', 'original'],
+    ['brams-gear-2x2-plus', 'plus'],
+  ] as const) {
+    const geo = buildBramGear2Geometry(wasm, variant);
+    const visuals = buildBramGear2Visuals(geo);
+    const root = new THREE.Group();
+    for (const c of visuals.corners) root.add(c.group);
+    for (const g of visuals.gears) root.add(g.carrierGroup);
+    root.add(visuals.core);
+    const anim = new BramGear2Animator(visuals, BramGear2State.solved(variant));
+    // Render the geared front face (F) straight-on in a vibrant scrambled state with beltPhase === 0
+    // so both front 7-tooth/6-tooth gears (+ both curved sliders on Plus) read crisply at favicon size.
+    best(name, 2000, (seed, size) => {
+      const st = BramGear2State.solved(variant).applySequence(generateBramScramble(18, mulberry32(seed)));
+      if (st.beltPhase !== 0) return null;
+      // Require the front gears (FL, FR) and adjacent front-side gears (RF, LF) to sit flush so the
+      // face-on favicon shows crisp full 7-tooth/6-tooth cogs with zero tilted-tooth slivers at edges.
+      for (const sId of [0, 1, 2, 7]) {
+        const g = st.gears.find((x) => x.slot === sId)!;
+        const expected = sId % 2 === 1 ? st.spec.spinFlipHalfTurn : 0;
+        if (g.spin !== expected) return null;
+      }
+      anim.jumpTo(st);
+      return rasterise(root, IDENTITY, size);
+    }, 0.8);
+  }
+}, 300_000);
+
+it('gear 5x5x5 face', async () => {
+  const wasm = await loadManifold();
+  const geo = buildGear5Geometry(wasm);
+  const visuals = buildGear5Visuals(geo);
+  const root = new THREE.Group();
+  for (const p of visuals.pieces) {
+    root.add(p.group);
+    if (p.carrierGroup) root.add(p.carrierGroup);
+  }
+  root.add(visuals.core);
+  const anim = new Gear5Animator(visuals, Gear5State.solved());
+  best('gear-5x5', 250, (seed, size) => {
+    const st = Gear5State.solved().applySequence(generateGear5Scramble(22, mulberry32(seed)));
+    anim.jumpTo(st);
+    return rasterise(root, IDENTITY, size, 0.989);
+  }, 0.25);
+}, 300_000);

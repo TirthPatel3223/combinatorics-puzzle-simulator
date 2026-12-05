@@ -1201,7 +1201,6 @@ kbd {
   border-radius: 999px;
   background: var(--pill);
   color: var(--pill-ink);
-  background: var(--pill);
   font-size: 13px;
   font-weight: 700;
   text-align: center;

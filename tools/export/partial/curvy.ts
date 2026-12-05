@@ -92,7 +92,7 @@ const newPart = (): Part => ({ moving: [], stationary: [], deepMoving: [], deepS
 export type Rule = 'engine' | 'clean-cut' | 'no-collision';
 
 /** A stop candidate of one piece: the raw aligning turn (state.ts:323) and the edge it aligns with. */
-interface PieceCand {
+export interface PieceCand {
   readonly raw: number;
   readonly c: number;
   readonly s: number;
@@ -328,7 +328,7 @@ export class CurvyTables {
   }
 
   /** Every symmetric representative of an xform's placement, as xform ids (created if needed). */
-  private repsOf(t: number): Int32Array {
+  repsOf(t: number): Int32Array {
     const pl = this.xfPl[t];
     const reps = this.plReps[pl];
     for (let r = 0; r < reps.length; r++) {
@@ -436,7 +436,7 @@ export class CurvyTables {
     return this.apply(s, this.partB.moving, turn);
   }
 
-  private applyXf(t: number, turn: number): number {
+  applyXf(t: number, turn: number): number {
     const k = t * MAX_TURNS + turn;
     let out = this.applied.get(k);
     if (out === undefined) {
@@ -522,7 +522,7 @@ export class CurvyTables {
     return out;
   }
 
-  private candsOf(t: number, axis: number): PieceCand[] {
+  candsOf(t: number, axis: number): PieceCand[] {
     const k = t * NAX + axis;
     const hit = this.cands[k];
     if (hit) return hit;
@@ -539,8 +539,13 @@ export class CurvyTables {
     return mine;
   }
 
+  /** `straddles` on every symmetric representative of the piece's placement (the engine on each twist). */
+  probeVariants(t: number, axis: number, turn: number, e: number, probe: number, rot: Mat3): boolean[] {
+    return this.repsOf(t).map((u) => this.straddles(u, axis, turn, e, probe, rot));
+  }
+
   /** Does one piece cross a cone after a rotation (one term of `movingClearOf`, state.ts:295-298)? */
-  private straddles(t: number, axis: number, turn: number, e: number, probe: number, rot: Mat3): boolean {
+  straddles(t: number, axis: number, turn: number, e: number, probe: number, rot: Mat3): boolean {
     const k = `${t},${axis},${turn},${e},${probe}`;
     const hit = this.probes.get(k);
     if (hit !== undefined) return hit;
@@ -582,7 +587,7 @@ export class CurvyTables {
     return hits.length > 0;
   }
 
-  private collides(role: number, ts: number, tj: number, axis: number, angle: number): boolean {
+  collides(role: number, ts: number, tj: number, axis: number, angle: number): boolean {
     if (this.neverMeet(role, ts, tj, axis)) {
       this.stats.pairsSkipped++;
       return false;
@@ -611,6 +616,18 @@ export class CurvyTables {
       this.note('pair', { role, straddler: this.xfPl[ts], other: this.xfPl[tj], axis: EDGES[axis], angle: (angle * 180) / Math.PI, values: vals });
     }
     return mine;
+  }
+
+  /**
+   * One pair's swept collision on these two representatives only: no memo and no comparison with the other
+   * symmetric representatives (facts.gen.ts samples that comparison instead of making it for every pair).
+   */
+  collidesOnce(role: number, ts: number, tj: number, axis: number, angle: number): boolean {
+    if (this.neverMeet(role, ts, tj, axis)) {
+      this.stats.pairsSkipped++;
+      return false;
+    }
+    return this.evalPair(role, ts, tj, axis, angle);
   }
 
   /**

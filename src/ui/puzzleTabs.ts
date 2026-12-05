@@ -9,6 +9,12 @@ export type PuzzleTabId =
   | 'curvy-copter-plus'
   | 'maltese-gear-cube'
   | 'davids-gear-cube'
+  | 'geared-mixup'
+  | 'gear-shift'
+  | 'brams-gear-2x2'
+  | 'brams-gear-2x2-plus'
+  | 'gear-5x5'
+  | 'gear-3x3'
   | 'crazybad-4x4x5'
   | 'cuboids';
 
@@ -19,6 +25,12 @@ export const PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly lab
   { id: 'curvy-copter', label: 'Curvy Copter' },
   { id: 'maltese-gear-cube', label: 'Maltese Gear Cube' },
   { id: 'davids-gear-cube', label: "David's Gear Cube" },
+  { id: 'geared-mixup', label: 'Geared Mixup' },
+  { id: 'gear-shift', label: 'Gear Shift' },
+  { id: 'brams-gear-2x2', label: 'Bram & Oskar Gear 2×2' },
+  { id: 'brams-gear-2x2-plus', label: 'Bram & Oskar Gear 2×2 Plus' },
+  { id: 'gear-5x5', label: 'Gear 5×5×5' },
+  { id: 'gear-3x3', label: 'Gear Cubes (3×3)' },
   { id: 'crazybad-4x4x5', label: 'CrazyBad 4×4×5' },
   { id: 'cuboids', label: 'Cuboids' },
 ];
@@ -55,6 +67,11 @@ export function faviconHref(id: PuzzleTabId, base = './'): string {
 export function cuboidFaviconHref(cuboidId: string, base = './'): string {
   if (cuboidId === '4x4x5-crazybad') return `${base}favicons/crazybad-4x4x5.svg`;
   return `${base}favicons/cuboids/${cuboidId}.svg`;
+}
+
+/** Browser-tab and library icon for a specific 3×3 Gear Family model (`public/favicons/gears/<id>.svg`). */
+export function gear3FaviconHref(gearId: string, base = './'): string {
+  return `${base}favicons/gears/${gearId}.svg`;
 }
 
 export function puzzleTabsHtml(active: PuzzleTabId): string {

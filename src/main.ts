@@ -2,8 +2,9 @@ import '@fontsource-variable/plus-jakarta-sans';
 import './styles.css';
 import type { AppContext } from './apps/context';
 import { getCuboidSpec } from './cuboids/catalog';
+import { getReleasedGear3Spec } from './gear3/catalog';
 import { mountPuzzleSwitcher } from './ui/puzzleLibrary';
-import { cuboidFaviconHref, faviconHref, puzzleFromUrl } from './ui/puzzleTabs';
+import { cuboidFaviconHref, faviconHref, gear3FaviconHref, puzzleFromUrl } from './ui/puzzleTabs';
 
 // Light / dark theme: the initial value (light unless the visitor chose dark) is set by the inline
 // script in index.html.
@@ -54,7 +55,9 @@ Object.assign(window as unknown as Record<string, unknown>, { puzzleSwitcher: sw
 const initialFavicon =
   puzzle === 'cuboids'
     ? cuboidFaviconHref(getCuboidSpec(params.get('cuboid')).id, import.meta.env.BASE_URL)
-    : faviconHref(puzzle, import.meta.env.BASE_URL);
+    : puzzle === 'gear-3x3'
+      ? gear3FaviconHref(getReleasedGear3Spec(params.get('gear')).id, import.meta.env.BASE_URL)
+      : faviconHref(puzzle, import.meta.env.BASE_URL);
 document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.setAttribute('href', initialFavicon);
 
 // Each puzzle is its own lazily loaded app, so a tab only downloads what it needs
@@ -66,11 +69,23 @@ const boot =
       ? import('./maltese/app').then((m) => m.start(ctx))
       : puzzle === 'davids-gear-cube'
         ? import('./david/app').then((m) => m.start(ctx))
-        : puzzle === 'crazybad-4x4x5'
-          ? import('./crazybad/app').then((m) => m.start(ctx))
-          : puzzle === 'cuboids'
-            ? import('./cuboids/app').then((m) => m.start(ctx))
-            : import('./curvy/app').then((m) => m.start(ctx, puzzle === 'curvy-copter' ? 'cc' : 'plus'));
+        : puzzle === 'geared-mixup'
+          ? import('./geared-mixup/app').then((m) => m.start(ctx))
+          : puzzle === 'gear-shift'
+            ? import('./gear-shift/app').then((m) => m.start(ctx))
+            : puzzle === 'brams-gear-2x2' || puzzle === 'brams-gear-2x2-plus'
+              ? import('./bram-gear2/app').then((m) =>
+                  m.start(ctx, puzzle === 'brams-gear-2x2-plus' ? 'plus' : 'original'),
+                )
+              : puzzle === 'gear-5x5'
+                ? import('./gear5/app').then((m) => m.start(ctx))
+                : puzzle === 'gear-3x3'
+          ? import('./gear3/app').then((m) => m.start(ctx))
+          : puzzle === 'crazybad-4x4x5'
+            ? import('./crazybad/app').then((m) => m.start(ctx))
+            : puzzle === 'cuboids'
+              ? import('./cuboids/app').then((m) => m.start(ctx))
+              : import('./curvy/app').then((m) => m.start(ctx, puzzle === 'curvy-copter' ? 'cc' : 'plus'));
 boot.catch((err: unknown) => {
   console.error(err);
   ctx.panelEl.textContent = 'Sorry, the puzzle failed to load. Try reloading the page.';

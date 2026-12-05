@@ -24,6 +24,7 @@ export const OSKAR = creditLink('Oskar van Deventer', CREDIT_LINKS.oskar);
 export const TOM = creditLink('Tom van der Zanden', CREDIT_LINKS.tom);
 export const CALVINS = creditLink('Calvin&#39;s Puzzle', CREDIT_LINKS.calvins);
 export const CRAZYBAD = creditLink('Dan Fast (CrazyBadCuber)', CREDIT_LINKS.crazybad);
+export const BRAM = 'Bram Cohen';
 
 export const DISCLAIMER =
   'Fan-made simulator. Not affiliated with or endorsed by DaYan, Meffert’s, Calvin’s Puzzle or the puzzle designers. ' +
