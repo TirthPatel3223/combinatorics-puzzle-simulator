@@ -952,6 +952,14 @@ svg {
   font-size: 13.5px;
 }
 
+/* Two small switches side by side, wrapping when the panel is narrow. */
+.seg-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
 .mode-note {
   margin: 0 0 12px;
   color: var(--ink-muted);

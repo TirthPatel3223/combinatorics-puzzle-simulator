@@ -114,6 +114,14 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: '20-Axis Hybrid',
   },
   {
+    id: 'lanlan-master-clover-cube',
+    tabId: 'lanlan-master-clover-cube',
+    title: 'LanLan Master Clover Cube',
+    subtitle: 'LanLan · Runchuan Lan · Two-layer clover edge-turner with jumbling · 120 stickers',
+    category: 'curvy',
+    badge: 'Jumble',
+  },
+  {
     id: 'dayan-bagua-cube',
     tabId: 'dayan-bagua-cube',
     title: 'DaYan Bagua Cube',
