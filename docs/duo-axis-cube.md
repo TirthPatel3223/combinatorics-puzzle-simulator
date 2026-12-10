@@ -50,15 +50,31 @@ Over 19 registered views of all six faces:
 
 | Measure | Result |
 | --- | --- |
-| Sticker-area Dice | 0.89 to 0.94 |
-| Gap-line F1 (6 px at 600 px per face) | 0.93 to 1.00 |
-| Same, render mirrored (control) | 0.22 to 0.34 |
-| Sticker regions per face, render | 12 on every face |
+| Sticker-area Dice | 0.88 to 0.95 |
+| Gap-line F1 (6 px at 600 px per face) | 0.95 to 1.00 |
+| Same, render mirrored (control) | 0.27 to 0.40 |
+| Sticker regions per face | render: 12 on every face; automatic count on the photos: 6 to 14 |
+
+The photo count is noisy because the gap detector merges stickers across thin or glare-lit gaps and
+the AJ and mf8 logos split them. Judged by eye on the layover sheet, each face shows the same 12.
+The logos themselves are not modelled.
 
 `tools/duoaxis/shape_match.py` goes further and searches for the state (up to two moves from
 solved) and camera angle that reproduce a photo of the shape-shifted puzzle.
 
-<!-- shape-match results -->
+| Photo | State found | Colour-class agreement | Best other state |
+| --- | --- | --- | --- |
+| ZiiCube shot 6 | `F2` (half turn of a mechanism face) | 0.79 | 0.77 |
+| CubeIn shot 1 | `1U'` (quarter turn of the thin outer layer) | 0.79 | 0.77, the same plus a `D` thin turn hidden at the back |
+| ZiiCube shot 4 | none within two moves | 0.62 (no state stands out) | 0.62 |
+
+Both matches line up by eye in silhouette, moved layer and stickers. The third photo is further from
+solved than the search reaches, so it says nothing either way.
+
+### Sticker border
+
+Every sticker has the same 1.3 mm border of bare plastic on all sides, measured from the edge of its
+own piece (`LOOK.stickerMarginMm`).
 
 ## Moves
 

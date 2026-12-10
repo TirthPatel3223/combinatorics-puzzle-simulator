@@ -56,8 +56,8 @@ export const LOOK = {
   gapMm: 0.32,
   bevelOuterMm: 0.5,
   bevelCutMm: 0.3,
-  stickerOuterMarginMm: 1.45,
-  stickerCutMarginMm: 0.82,
+  /** Bare plastic around every sticker, the same on all sides, measured from the piece's own edge. */
+  stickerMarginMm: 1.3,
   stickerLiftMm: 0.06,
   stickerCornerMm: 0.9,
 } as const;

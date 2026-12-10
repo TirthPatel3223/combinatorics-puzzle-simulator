@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { polyhedronFromPlanes } from '../../src/puzzle/polyhedron';
-import { mat3Vec, type Vec3 } from '../../src/puzzle/vec';
-import { COLOR_FACES, CUT_SPLIT } from '../../src/duoaxis/config';
+import { cross, dot, length, mat3Vec, normalize, sub, type Vec3 } from '../../src/puzzle/vec';
+import { COLOR_FACES, CUT_SPLIT, LOOK, MM } from '../../src/duoaxis/config';
 import {
   COLOR_NORMALS,
   MECH_FACES,
@@ -13,7 +13,7 @@ import {
 } from '../../src/duoaxis/geometry';
 import { formatMove, invertAlgorithm, parseAlgorithm, parseMove } from '../../src/duoaxis/notation';
 import { DUO_PIECES, splitAxisOf } from '../../src/duoaxis/pieces';
-import { stickerOutline } from '../../src/duoaxis/render/pieces';
+import { shrunkPiece, stickerWorldPolygons } from '../../src/duoaxis/render/pieces';
 import {
   SWAP_SEQUENCES,
   generateDuoScramble,
@@ -72,8 +72,34 @@ describe('Duo Axis pieces', () => {
   });
 
   it('shows twelve stickers on every face, as the real puzzle does', () => {
-    const shown = DUO_PIECES.flatMap((p) => p.stickers).filter((s) => stickerOutline(s) !== null);
+    const shown = DUO_PIECES.flatMap((p) => {
+      const outlines = stickerWorldPolygons(p);
+      return p.stickers.filter((_, i) => outlines[i].length > 0);
+    });
     for (const face of COLOR_FACES) expect(shown.filter((s) => s.face === face), face).toHaveLength(12);
+  });
+
+  it('leaves the same border of bare plastic on every side of every sticker', () => {
+    const margin = LOOK.stickerMarginMm * MM;
+    for (const p of DUO_PIECES) {
+      const shrunk = shrunkPiece(p.poly);
+      stickerWorldPolygons(p).forEach((outline, i) => {
+        const normal = p.stickers[i].normal;
+        const face = shrunk.faces.find((f) => f.plane.n.every((c, k) => Math.abs(c - normal[k]) < 1e-6))!;
+        const verts = face.verts.map((v) => shrunk.vertices[v]);
+        verts.forEach((a, e) => {
+          // Inward direction of this edge of the plastic face.
+          const b = verts[(e + 1) % verts.length];
+          const edge = sub(b, a);
+          if (length(edge) < 1e-6) return;
+          const inward = normalize(cross(normal, edge));
+          const closest = Math.min(...outline.map((v) => dot(sub(v, a), inward)));
+          // No side is tighter than the margin, and the sticker reaches it on every long side.
+          expect(closest).toBeGreaterThan(margin - 1e-6);
+          if (length(edge) > 8 * margin) expect(closest).toBeLessThan(margin + 1e-3);
+        });
+      });
+    }
   });
 
   it('names the mechanism centres by the colours they carry', () => {

@@ -135,6 +135,8 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     title: 'MF8 Duo Axis Cube',
     subtitle: 'mf8 · AJ Lu · Axis Cube frame over a 3×3×5, every corner and edge split in two',
     category: 'standalone',
+    // Shown in the selector chip in place of the group's own name.
+    subGroup: 'Shape Mod',
     badge: 'Shape Mod',
   },
   {

@@ -227,7 +227,11 @@ def main():
         runner = next((s for s, si, _ in third[1:] if si != best_state), 0.0)
         label = states[best_state]["name"]
         print(name, "best", label, "agreement %.3f (next state %.3f), %.0f s" % (best_score, runner, time.time() - start))
-        results[name] = {"state": label, "agreement": best_score, "next": runner}
+        leaders = {}
+        for s, si, _ in third:
+            leaders.setdefault(states[si]["name"], round(s, 3))
+        print(name, "leaders", list(leaders.items())[:5])
+        results[name] = {"state": label, "agreement": best_score, "next": runner, "leaders": leaders}
         json.dump(results, open(result_path, "w"), indent=1)
 
         img = PREVIEW[render(model, posed[best_state], best_p, big.shape)]
