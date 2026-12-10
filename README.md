@@ -13,6 +13,7 @@ Interactive 3D recreations of real twisty puzzles in the browser (three.js). Pic
 | **CrazyBad 4×4×5** | Calvin's CrazyBad 4×4×5 Cuboid (Dan Fast / CrazyBadCuber, on TomZ's 4×4×6 mechanism) | Center-shifted 4×4×5 cuboid: rotating a 4×5 side face swings the 5th top layer out of the puzzle and dynamically bandages `U` / `2U` |
 | **Carl's Bubbloid 5×5×4** | Calvin's Puzzle Bubbloid (design by Carl Hoff) | Corner-turning cuboid with spherical cuts: 8 corners turn 120°, 60 moving pieces, never jumbles |
 | **LanLan Andromeda Cube** | LanLan Andromeda Cube (design by David Pitcher) | 24 snub-cube axes cut by spheres, 116 moving pieces; jumbling only, with real blocking |
+| **MF8 DeCETH Cube** | MF8 DeCETH Cube (design by Grégoire Pfennig) | 12 edges cut much deeper than a Helicopter Cube, 98 pieces, 180° turns, jumbling and middle slices |
 | **Cuboids** | Full Cuboid Family Gallery (68 models across 8 families, including the Extended 3×5×7, WitEden 3×3×10–17 I/II, Cube4You Roadblock V1/V2, Camouflage, and Calvin's 3×3×5 Multi-Cap Extensions) | Every major cuboid type: Ideal Cubes & Floppies (`1×1×2`–`1×7×7` & Super Floppy), Dominoes & Camouflage, `2×2×3`–`2×2×7`, `3×3×4`–`3×3×17` (Proportional, Cubic, Split-Center, Rotated-Mid), `4×4×5`–`4×4×6`, Bricks (`2×3×4`, `2×3×5`, `3×4×5`, `4×5×6`, `2×4×6`, **Extended `3×5×7`**), Center-Shifted iCubes, Roadblock V1/V2, and `3×3×5` Multi-Cap Mods (`L`, `T`, `Trio`, `Crossoid`, `Temple`, `Cross`) |
 
 **Live site:** https://tirthpatel3223.github.io/combinatorics-puzzle-simulator/
@@ -103,6 +104,14 @@ See [`docs/bubbloid-5x5x4.md`](docs/bubbloid-5x5x4.md).
 
 See [`docs/andromeda-cube.md`](docs/andromeda-cube.md).
 
+## MF8 DeCETH Cube
+
+- **Flat cuts fitted to photos.** 12 planes at half the edge distance, 21 stickers per face, checked by laying the app's meshes over four photos of the real puzzle (face-on sticker Dice 0.94–0.96).
+- **180° turns, jumbling and middle slices.** A turn is blocked while a piece lies across its cut; the pieces in the way glow red.
+- **Scramble.** 80 or 81 random 180° turns, as solvers mix the real one, all animated; an optional jumble scramble also shape-shifts it.
+
+See [`docs/deceth-cube.md`](docs/deceth-cube.md).
+
 ## Cuboids Gallery (68 Models)
 
 - **All 8 cuboid families in one seamless interactive gallery (`?puzzle=cuboids&cuboid=<id>`), accessible from the searchable Puzzle Library switcher (`/` or `Ctrl+K`):**
@@ -168,6 +177,14 @@ Keys `U D F B L R` turn faces, and `Shift` gives the counterclockwise turn.
 
 Keys `U F L G` trigger moves, and `Shift` gives the `'` turn.
 
+**MF8 DeCETH Cube.** The same edge names as the Curvy Copter.
+
+| Move | Meaning |
+|---|---|
+| `UF` | Turn the part beyond the UF cut 180°. |
+| `UF+`, `UF-` | To the next jumble stop, clockwise or anticlockwise seen from outside the edge. |
+| `UF&2` | The middle slice under UF. |
+
 **LanLan Andromeda Cube.** An axis is a face and a quadrant of that face (`Ufr` = Up face, front right).
 
 | Move | Meaning |
@@ -188,6 +205,7 @@ Every puzzle here belongs to its designer and producer. This project rebuilds th
 | David's Gear Cube | Conceived by David Tzur (Alex Polonsky), engineered by [Oskar van Deventer](https://oskarvandeventer.nl/) (2012) | [Meffert's](https://www.mefferts.com/) |
 | CrazyBad 4×4×5 Cuboid | Dan Fast (CrazyBadCuber), on [Tom van der Zanden](https://www.tomvanderzanden.nl/)'s 4×4×6 mechanism | Calvin's Puzzle (2018) |
 | LanLan Andromeda Cube | David Pitcher (2017) | LanLan |
+| DeCETH Cube | Grégoire Pfennig (2012) | MF8 (2024) |
 
 This is an unofficial fan project. It is not affiliated with or endorsed by DaYan, Meffert's, Calvin's Puzzle, LanLan or the puzzle designers, and it uses no logos or official artwork. Puzzle names and trademarks belong to their owners.
 

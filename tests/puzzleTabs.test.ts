@@ -36,7 +36,7 @@ const MIXUP_FAVICONS = import.meta.glob<string>('../public/favicons/mixup/*.svg'
 const from = (query: string) => puzzleFromUrl(new URLSearchParams(query));
 
 describe('puzzle selector', () => {
-  it('lists all 27 puzzle tabs, the Extreme first', () => {
+  it('lists all 28 puzzle tabs, the Extreme first', () => {
     expect(PUZZLE_TABS.map((t) => t.label)).toEqual([
       'Tangram Cube Extreme',
       'Tangram Cube',
@@ -58,6 +58,7 @@ describe('puzzle selector', () => {
       'MF8 Sun Cube',
       'MF8 Bandaged Sun Cube',
       'MF8 Duo Axis Cube',
+      'MF8 DeCETH Cube',
       'Pitcher Insanity Cube',
       'LanLan Andromeda Cube',
       'LanLan Butterflower Cube',
@@ -111,9 +112,12 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 121 unique puzzles (15 standalone + 24 gear + 69 cuboids + 13 mixup) with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(121);
+  it('indexes all 122 unique puzzles (16 standalone + 24 gear + 69 cuboids + 13 mixup) with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(122);
     expect(filterPuzzleLibrary('bubbloid', 'cuboids').map((e) => e.id)).toEqual(['carls-bubbloid-5x5x4']);
+    expect(filterPuzzleLibrary('deceth', 'all').map((e) => e.id)).toEqual(['mf8-deceth-cube']);
+    // Shown in the top bar instead of the catch-all category's name.
+    expect(PUZZLE_LIBRARY.find((e) => e.id === 'mf8-deceth-cube')?.subGroup).toBe('Edge-Turning');
     expect(new Set(PUZZLE_LIBRARY.map((e) => e.id)).size).toBe(PUZZLE_LIBRARY.length);
     expect(filterPuzzleLibrary('butterflower', 'all').map((e) => e.id)).toEqual(['lanlan-butterflower-cube']);
     expect(filterPuzzleLibrary('shuangfeiyan', 'all').map((e) => e.id)).toEqual(['dayan-shuangfeiyan']);

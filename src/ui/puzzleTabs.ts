@@ -23,6 +23,7 @@ export type PuzzleTabId =
   | 'mf8-sun-cube'
   | 'mf8-sun-cube-bandaged'
   | 'mf8-duo-axis-cube'
+  | 'mf8-deceth-cube'
   | 'pitcher-insanity-cube'
   | 'lanlan-andromeda-cube'
   | 'lanlan-butterflower-cube'
@@ -52,6 +53,7 @@ export const PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly lab
   { id: 'mf8-sun-cube', label: 'MF8 Sun Cube' },
   { id: 'mf8-sun-cube-bandaged', label: 'MF8 Bandaged Sun Cube' },
   { id: 'mf8-duo-axis-cube', label: 'MF8 Duo Axis Cube' },
+  { id: 'mf8-deceth-cube', label: 'MF8 DeCETH Cube' },
   { id: 'pitcher-insanity-cube', label: 'Pitcher Insanity Cube' },
   { id: 'lanlan-andromeda-cube', label: 'LanLan Andromeda Cube' },
   { id: 'lanlan-butterflower-cube', label: 'LanLan Butterflower Cube' },
