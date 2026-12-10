@@ -130,6 +130,14 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Bandaged 45°',
   },
   {
+    id: 'mf8-duo-axis-cube',
+    tabId: 'mf8-duo-axis-cube',
+    title: 'MF8 Duo Axis Cube',
+    subtitle: 'mf8 · AJ Lu · Axis Cube frame over a 3×3×5, every corner and edge split in two',
+    category: 'standalone',
+    badge: 'Shape Mod',
+  },
+  {
     id: 'pitcher-insanity-cube',
     tabId: 'pitcher-insanity-cube',
     title: 'Pitcher Insanity Cube',
