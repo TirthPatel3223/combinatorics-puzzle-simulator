@@ -187,6 +187,7 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     title: 'LanLan Mosaic Cube',
     subtitle: 'LanLan · corner-turning cube, two spherical cut depths per corner, 52 moving pieces · Curvy Mosaic Cube',
     category: 'standalone',
+    subGroup: 'Corner-Turning',
     badge: 'Corner-turning',
   },
   {

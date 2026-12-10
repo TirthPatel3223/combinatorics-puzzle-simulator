@@ -18,8 +18,36 @@ from fit import LEFT_OF_CUBE, OUT, PHOTOS, SCALE, sticker_mask
 WIDTH = 480
 # values written by render.gen.ts
 FAMILIES = {"corner": 255, "petal": 224, "edge": 192}
+FACE = 420
+
+
+def faces_on(cam, photo, mask):
+    """The three photographed faces flattened to squares, with the model's sticker outlines on top."""
+    R, t = np.array(cam["R"]).reshape(3, 3), np.array(cam["t"])
+    eye = -R.T @ t
+    squares = []
+    for axis in range(3):
+        corners = np.zeros((4, 3))
+        corners[:, axis] = np.sign(eye[axis])
+        corners[:, (axis + 1) % 3] = [-1, 1, 1, -1]
+        corners[:, (axis + 2) % 3] = [-1, -1, 1, 1]
+        p = corners @ R.T + t
+        uv = (np.array(cam["f"]) * p[:, :2] / p[:, 2:] + np.array(cam["c"])).astype(np.float32)
+        # clockwise on screen, starting top left, so the square is not mirrored
+        uv = uv[np.argsort(np.arctan2(*(uv - uv.mean(axis=0)).T[::-1]))]
+        uv = np.roll(uv, -int(np.argmin(uv.sum(axis=1))), axis=0)
+        square = np.float32([[0, 0], [FACE, 0], [FACE, FACE], [0, FACE]])
+        H = cv2.getPerspectiveTransform(uv, square)
+        face = cv2.warpPerspective(photo, H, (FACE, FACE))
+        stickers = cv2.warpPerspective((mask > 128).astype(np.uint8) * 255, H, (FACE, FACE)) > 128
+        contours = cv2.findContours(stickers.astype(np.uint8), cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)[0]
+        cv2.drawContours(face, contours, -1, (255, 0, 255), 2)
+        squares.append(cv2.copyMakeBorder(face, 8, 8, 8, 8, cv2.BORDER_CONSTANT, value=(255, 255, 255)))
+    return np.hstack(squares)
+
 
 rows = []
+face_rows = []
 for cam in json.loads((OUT / "cameras.json").read_text()):
     name = cam["name"]
     img = cv2.imread(str(PHOTOS / f"{name}.jpg"))
@@ -60,6 +88,7 @@ for cam in json.loads((OUT / "cameras.json").read_text()):
     print(f"{name:22s} silhouette IoU {iou:.3f}  sticker Dice {dice:.3f}  " +
           "  ".join(f"{f} {m:.3f} (worst {w:.3f}, n={n})" for f, (m, w, n) in per_family.items()))
 
+    face_rows.append(faces_on(cam, photo, mask))
     blend = cv2.addWeighted(photo, 0.5, render, 0.5, 0)
     lines = photo.copy()
     contours = cv2.findContours(sticker_model.astype(np.uint8), cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)[0]
@@ -79,3 +108,4 @@ for cam in json.loads((OUT / "cameras.json").read_text()):
 height = max(r.shape[0] for r in rows)
 rows = [cv2.copyMakeBorder(r, 0, height - r.shape[0], 0, 0, cv2.BORDER_CONSTANT, value=(255, 255, 255)) for r in rows]
 cv2.imwrite(str(OUT / "layover-sheet.png"), np.vstack(rows))
+cv2.imwrite(str(OUT / "layover-faces.png"), np.vstack(face_rows))
