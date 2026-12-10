@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { type Mat3 } from '../../src/puzzle/vec';
 import { MM } from '../../src/quantum4/config';
+import { parseAlgorithm } from '../../src/quantum4/notation';
 import { axisTurnAngleMat3 } from '../../src/quantum4/orient';
 import { ALL_STICKER_COUNT, QUANTUM_PIECES } from '../../src/quantum4/pieces';
 import { buildAllPieceMeshSpecs } from '../../src/quantum4/render/pieces';
@@ -190,6 +191,44 @@ describe('MF8 Quantum Cube V4 3D meshes, manifold integrity & solid clearance', 
         checkZeroOverlap(posed, `F+B-_UR${deg.toFixed(1)}deg`);
       }
 
+      // Plain quarter turns of two opposite faces, then the stops of one freed edge per family,
+      // then a face swept through the quarter-turned edge block
+      for (const [alg, axis, across] of [['R L', 'UR', 'F'], ['U D', 'UF', 'R'], ['F B', 'FR', 'U']] as const) {
+        const st = new QuantumState(QUANTUM_PIECES);
+        for (const m of parseAlgorithm(alg)) expect(st.applyMut(m).ok).toBe(true);
+        verifyState(st, alg);
+        const chk = st.checkTurn(axis);
+        expect(chk.ok).toBe(true);
+        const set = new Set(chk.moving);
+        for (const deg of [25, 70.528779, 90, 109.471221, 180]) {
+          const rot = axisTurnAngleMat3(axis, (deg * Math.PI) / 180);
+          const posed = base.map((m, idx) =>
+            keep(
+              m.transform(
+                mat3ToColMajorMat4(set.has(idx) ? mulMat3(rot, st.orientation(idx)) : st.orientation(idx)),
+              ),
+            ),
+          );
+          checkZeroOverlap(posed, `${alg} ${axis}${deg.toFixed(1)}deg`);
+        }
+
+        expect(st.applyMut({ kind: 'edge', axis, stop: 'q+' }).ok).toBe(true);
+        const faceChk = st.checkTurn(across);
+        expect(faceChk.ok).toBe(true);
+        const faceSet = new Set(faceChk.moving);
+        for (const deg of [20, 45, 90]) {
+          const rot = axisTurnAngleMat3(across, (deg * Math.PI) / 180);
+          const posed = base.map((m, idx) =>
+            keep(
+              m.transform(
+                mat3ToColMajorMat4(faceSet.has(idx) ? mulMat3(rot, st.orientation(idx)) : st.orientation(idx)),
+              ),
+            ),
+          );
+          checkZeroOverlap(posed, `${alg} ${axis}q ${across}${deg}deg`);
+        }
+      }
+
       // Shape-shifted jumbled state
       expect(setup.applyMut({ kind: 'edge', axis: 'UR', stop: 'q+' }).ok).toBe(true);
       verifyState(setup, 'F+B- URq');
@@ -207,5 +246,5 @@ describe('MF8 Quantum Cube V4 3D meshes, manifold integrity & solid clearance', 
       sp.pickGeo.dispose();
       for (const s of sp.stickerGeos) s.dispose();
     }
-  }, 120_000);
+  }, 300_000);
 });

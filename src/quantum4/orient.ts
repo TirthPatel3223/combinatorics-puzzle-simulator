@@ -109,7 +109,7 @@ export function axisTurnAngleMat3(axis: AxisId, cwAngleRad: number): Mat3 {
 export class OrientationTable {
   private readonly mats: Mat3[] = [IDENTITY3];
   private readonly keys = new Map<string, number>([[OrientationTable.key(IDENTITY3), 0]]);
-  private readonly products = new Map<string, number>();
+  private readonly products = new Map<number, Map<number, number>>();
 
   private static key(m: Mat3): string {
     let s = '';
@@ -148,13 +148,15 @@ export class OrientationTable {
     return this.mats.length - 1;
   }
 
-  compose(rot: Mat3, id: number): number {
-    const rotId = this.intern(rot);
-    const k = `${rotId},${id}`;
-    const hit = this.products.get(k);
-    if (hit !== undefined) return hit;
-    const out = this.intern(mat3Mul(rot, this.mats[id]));
-    this.products.set(k, out);
+  /** Id of `rot * mats[id]`, where `rotId` comes from `intern(rot)`: one lookup per moved piece. */
+  compose(rotId: number, id: number): number {
+    let byId = this.products.get(rotId);
+    if (!byId) this.products.set(rotId, (byId = new Map()));
+    let out = byId.get(id);
+    if (out === undefined) {
+      out = this.intern(mat3Mul(this.mats[rotId], this.mats[id]));
+      byId.set(id, out);
+    }
     return out;
   }
 }

@@ -126,7 +126,7 @@ export async function start(ctx: AppContext): Promise<void> {
         const chk = state.applyMut(m);
         if (!chk.ok) break;
         history.push(m);
-        animator.enqueue(m, chk.moving, TIMING.fastMoveMs / speed);
+        animator.enqueue(m, chk.moving, TIMING.scrambleMoveMs / speed);
       }
       refreshReport();
     },
@@ -149,7 +149,7 @@ export async function start(ctx: AppContext): Promise<void> {
       } catch (err) {
         return err instanceof Error ? err.message : 'Invalid algorithm';
       }
-      if (moves.length === 0) return "Enter at least one move (e.g. R L F+ B- UR F UR F3- B+ L' R')";
+      if (moves.length === 0) return 'Enter at least one move (e.g. R L UR)';
 
       const dry = state.clone();
       const plans: { move: QuantumMove; moving: readonly number[] }[] = [];

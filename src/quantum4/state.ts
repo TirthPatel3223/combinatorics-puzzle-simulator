@@ -100,6 +100,17 @@ function projectBounds(
   return [min, max];
 }
 
+const STAYS = 1;
+const TURNS = 2;
+const STRADDLES = 3;
+const AXIS_INDEX = new Map<AxisId, number>([...FACE_ORDER, ...EDGE_ORDER].map((a, i) => [a, i]));
+
+/**
+ * Which side of each cut every piece lies on, remembered per orientation (a piece's side depends on
+ * nothing else), so the many turn checks of a scramble cost a table lookup. 0 means not computed yet.
+ */
+const SIDES = new WeakMap<OrientationTable, Uint8Array[]>();
+
 export class QuantumState {
   readonly pieces: readonly QuantumPiece[];
   readonly orients: Int32Array;
@@ -131,17 +142,14 @@ export class QuantumState {
    * sufficient for collision-free rotation to any stop angle.
    */
   checkTurn(axis: AxisId): TurnCheckResult {
-    const n = axisNormal(axis);
+    const sideOf = this.sideLookup(axis);
     const moving: number[] = [];
     const straddlers: number[] = [];
 
     for (let i = 0; i < this.pieces.length; i++) {
-      const [minP, maxP] = projectBounds(this.pieces[i].samples, this.table.get(this.orients[i]), n);
-      if (minP > CUT_D - STRADDLE_TOL) {
-        moving.push(i);
-      } else if (maxP > CUT_D + STRADDLE_TOL) {
-        straddlers.push(i);
-      }
+      const side = sideOf(i);
+      if (side === TURNS) moving.push(i);
+      else if (side === STRADDLES) straddlers.push(i);
     }
 
     if (straddlers.length > 0) {
@@ -151,7 +159,30 @@ export class QuantumState {
   }
 
   canTurn(axis: AxisId): boolean {
-    return this.checkTurn(axis).ok;
+    const sideOf = this.sideLookup(axis);
+    for (let i = 0; i < this.pieces.length; i++) if (sideOf(i) === STRADDLES) return false;
+    return true;
+  }
+
+  /** Which side of `axis`'s cut each piece lies on in its present orientation. */
+  private sideLookup(axis: AxisId): (piece: number) => number {
+    const n = axisNormal(axis);
+    const axisIndex = AXIS_INDEX.get(axis)!;
+    let byOrient = SIDES.get(this.table);
+    if (!byOrient) SIDES.set(this.table, (byOrient = []));
+
+    return (i) => {
+      const orient = this.orients[i];
+      const sides = (byOrient[orient] ??= new Uint8Array(this.pieces.length * AXIS_INDEX.size));
+      const key = i * AXIS_INDEX.size + axisIndex;
+      let side = sides[key];
+      if (side === 0) {
+        const [minP, maxP] = projectBounds(this.pieces[i].samples, this.table.get(orient), n);
+        side = minP > CUT_D - STRADDLE_TOL ? TURNS : maxP > CUT_D + STRADDLE_TOL ? STRADDLES : STAYS;
+        sides[key] = side;
+      }
+      return side;
+    };
   }
 
   unlockedFaces(): FaceId[] {
@@ -173,7 +204,7 @@ export class QuantumState {
     const check = this.checkTurn(move.axis);
     if (!check.ok) return this.clone();
     const next = this.clone();
-    const rot = moveMatrix(move);
+    const rot = this.table.intern(moveMatrix(move));
     for (const id of check.moving) {
       next.orients[id] = this.table.compose(rot, this.orients[id]);
     }
@@ -184,7 +215,7 @@ export class QuantumState {
   applyMut(move: QuantumMove): TurnCheckResult {
     const check = this.checkTurn(move.axis);
     if (!check.ok) return check;
-    const rot = moveMatrix(move);
+    const rot = this.table.intern(moveMatrix(move));
     for (const id of check.moving) {
       this.orients[id] = this.table.compose(rot, this.orients[id]);
     }

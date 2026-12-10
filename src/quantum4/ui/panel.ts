@@ -175,14 +175,14 @@ function template(): string {
   </div>
 
   <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble <span class="tag">45° setup · edge-center algs · 70.5°/109.5° jumble</span></div>
-    <code class="scramble__text" data-ref="scrambleText"></code>
+    <div class="field-label">Scramble <span class="tag">mixed as a cube, then shape-shifted</span></div>
+    <code class="scramble__text scramble__text--long" data-ref="scrambleText"></code>
   </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
     <form class="alg" data-ref="algForm" autocomplete="off">
-      <input id="alg-input" class="alg__input" data-ref="alg" type="text" spellcheck="false" placeholder="R L F+ B- UR F UR F3- B+ L' R'" />
+      <input id="alg-input" class="alg__input" data-ref="alg" type="text" spellcheck="false" placeholder="R L UR" />
       <button type="submit" class="btn btn--pill">Apply</button>
     </form>
     <p class="alg__error" data-ref="algError" role="alert" hidden></p>
@@ -214,7 +214,7 @@ function template(): string {
     <label class="range"><span>Speed</span><input type="range" data-ref="speed" min="0.4" max="2.5" step="0.1" value="1" /></label>
   </section>
 
-  <footer class="about">6 face axes (45° stops) + 12 edge axes (70.53°, 90°, 109.47°, 180° stops) with mf8 Quantum V4’s chiral D2 central-X cuts. Turning side faces 90° + ±45° setups (e.g. <code>R L F+ B-</code>) unlocks orthogonal edge axes; 90° edge turns trade pieces cleanly between corners, edges, and centers.</footer>
+  <footer class="about">6 face axes (45° stops) + 12 edge axes (90° and 180° turns, 70.53° and 109.47° jumbling) with mf8 Quantum V4’s chiral D2 central-X cuts. All edges are bandaged when solved; a quarter turn of two opposite faces (<code>R L</code>, <code>U D</code> or <code>F B</code>) frees four of them.</footer>
   ${DISCLAIMER_HTML}
 `;
 }
@@ -277,7 +277,7 @@ export function createQuantumPanel(
         break;
       case 'quarter':
         modeNote.textContent =
-          'Faces ±90° · Edges ±90° quarter turn. All 12 edges start bandaged until 45° face setups.';
+          'Faces ±90° · Edges ±90°. Turn R and L to free UR, UL, DR, DL (likewise U D, F B).';
         break;
       case 'jumble':
         modeNote.textContent =

@@ -8,8 +8,10 @@ import {
   FACE_ORDER,
   type FaceId,
 } from '../../src/quantum4/config';
+import { EDGES } from '../../src/quantum4/geometry';
+import { NEIGHBOUR_PAIRS, stillJoined } from '../../src/quantum4/neighbours';
 import { formatAlgorithm, invertAlgorithm, parseAlgorithm } from '../../src/quantum4/notation';
-import { ALL_STICKER_COUNT, QUANTUM_PIECES, SURFACE_PIECES } from '../../src/quantum4/pieces';
+import { ALL_STICKER_COUNT, QUANTUM_PIECES, REMOVED_SLIVERS, SURFACE_PIECES } from '../../src/quantum4/pieces';
 import { generateQuantumScramble } from '../../src/quantum4/scramble';
 import { QuantumState } from '../../src/quantum4/state';
 
@@ -58,11 +60,62 @@ describe('MF8 Quantum Cube V4 geometry, bandaging, commutators & scramble engine
       }
     }
     expect(byFace).toEqual({ U: 28, D: 28, F: 28, B: 28, R: 28, L: 28 });
+    // 48 cutting slivers are trimmed: one at each corner of the 12 pentagons and 24 small triangles
+    // where the face cut, band seam and edge diagonal nearly meet (8 per face).
+    expect(REMOVED_SLIVERS.count).toBe(48);
+    expect(REMOVED_SLIVERS.volume).toBeLessThan(5e-4);
     // Total cube surface area = 6 * (2 * 2) = 24.0
-    expect(areaSum).toBeCloseTo(24, 5);
+    expect(areaSum + REMOVED_SLIVERS.area).toBeCloseTo(24, 5);
     // Total cube volume = 2^3 = 8.0
     const volSum = QUANTUM_PIECES.reduce((s, p) => s + p.volume, 0);
-    expect(volSum).toBeCloseTo(8, 5);
+    expect(volSum + REMOVED_SLIVERS.volume).toBeCloseTo(8, 5);
+  });
+
+  it('frees edge axes after plain quarter turns of the faces, as on the real puzzle', () => {
+    const cases: readonly (readonly [string, readonly string[]])[] = [
+      ['R', ['UR', 'DR']],
+      ['R L', ['UR', 'UL', 'DR', 'DL']],
+      ["R L'", ['UR', 'UL', 'DR', 'DL']],
+      ['U', ['UF', 'UB']],
+      ['U D', ['UF', 'UB', 'DF', 'DB']],
+      ['F', ['FR', 'FL']],
+      ['F B', ['FR', 'FL', 'BR', 'BL']],
+      // A half turn restores a face's orientation, so it frees nothing.
+      ['R2 L2', []],
+    ];
+    for (const [setup, edges] of cases) {
+      const st = new QuantumState(QUANTUM_PIECES);
+      for (const m of parseAlgorithm(setup)) expect(st.applyMut(m).ok).toBe(true);
+      expect(st.unlockedEdges(), setup).toEqual(edges);
+      for (const axis of st.unlockedEdges()) {
+        const flipped = st.apply({ kind: 'edge', axis, stop: '2' });
+        expect(flipped.isCubeShape(), `${setup} ${axis}`).toBe(true);
+        expect(flipped.unlockedFaces(), `${setup} ${axis}`).toEqual([...FACE_ORDER]);
+        expect(flipped.canTurn(axis), `${setup} ${axis}`).toBe(true);
+      }
+    }
+  });
+
+  it('turns edges by 90°, locking only the two faces that share the edge', () => {
+    for (const setup of ['R L', 'U D', 'F B']) {
+      const start = new QuantumState(QUANTUM_PIECES);
+      for (const m of parseAlgorithm(setup)) expect(start.applyMut(m).ok).toBe(true);
+      for (const axis of start.unlockedEdges()) {
+        for (const stop of ['q+', 'q-'] as const) {
+          const label = `${setup} ${axis} ${stop}`;
+          const st = start.apply({ kind: 'edge', axis, stop });
+          const free = FACE_ORDER.filter((f) => f !== EDGES[axis].f1 && f !== EDGES[axis].f2);
+          expect(st.isCubeShape(), label).toBe(false);
+          expect(st.unlockedFaces(), label).toEqual(free);
+          expect(st.unlockedEdges(), label).toEqual(start.unlockedEdges());
+          for (const f of free) {
+            expect(st.apply({ kind: 'face', axis: f, steps: 2 }).orients, `${label} ${f}`).not.toEqual(st.orients);
+          }
+          const back = st.apply({ kind: 'edge', axis, stop: stop === 'q+' ? 'q-' : 'q+' });
+          expect(back.orients, label).toEqual(start.orients);
+        }
+      }
+    }
   });
 
   it('allows all 6 faces at solved, bandages all 12 edges, and selectively unlocks edge families via 45° setups', () => {
@@ -111,7 +164,7 @@ describe('MF8 Quantum Cube V4 geometry, bandaging, commutators & scramble engine
     expect(st.isSolved()).toBe(true);
   });
 
-  it('generates valid multi-phase algorithmic scrambles across 20 seeds unlocking all families and separating every piece type', () => {
+  it('generates only legal scrambles across 20 seeds, moving every piece type between faces', () => {
     const solved = new QuantumState(QUANTUM_PIECES);
     const faceMixedByKind: Record<string, number> = {};
 
@@ -166,7 +219,45 @@ describe('MF8 Quantum Cube V4 geometry, bandaging, commutators & scramble engine
     expect(faceMixedByKind.small_tri / 20).toBeGreaterThanOrEqual(15);
     expect(faceMixedByKind.cent_pent / 20).toBeGreaterThanOrEqual(7.5);
     expect(faceMixedByKind.cent_tri / 20).toBeGreaterThanOrEqual(7.5);
-  });
+  }, 60_000);
+
+  it('scrambles so that almost no solved neighbours stay together, using 90° edge turns', () => {
+    const kindsOf = (pair: readonly number[]) => pair.map((id) => QUANTUM_PIECES[id].kind).sort().join('+');
+    // No cut runs between a centre triangle and its pentagons (that seam passes through the cube
+    // centre), so these 24 pairs can never be split; every other pair can.
+    const permanent = NEIGHBOUR_PAIRS.filter((p) => kindsOf(p) === 'cent_pent+cent_tri');
+    const small = NEIGHBOUR_PAIRS.filter((p) => p.some((id) => QUANTUM_PIECES[id].kind === 'small_tri'));
+    expect(NEIGHBOUR_PAIRS.length).toBe(228);
+    expect(permanent.length).toBe(24);
+
+    let smallShare = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const st = new QuantumState(QUANTUM_PIECES);
+      let lifted = new Set<number>();
+      let quarterTurns = 0;
+      let carried = 0;
+      for (const m of generateQuantumScramble(seed)) {
+        const chk = st.applyMut(m);
+        expect(chk.ok).toBe(true);
+        if (m.kind === 'edge' && (m.stop === 'q+' || m.stop === 'q-')) {
+          quarterTurns++;
+          lifted = new Set(chk.moving);
+        } else if (m.kind === 'face' && chk.moving.some((id) => lifted.has(id))) {
+          carried++;
+        }
+      }
+
+      const joined = NEIGHBOUR_PAIRS.filter((p) => stillJoined(st, p)).length / NEIGHBOUR_PAIRS.length;
+      expect(joined, `seed ${seed}`).toBeLessThan(0.18);
+      smallShare += small.filter((p) => stillJoined(st, p)).length / small.length / 20;
+      expect(permanent.every((p) => stillJoined(st, p)), `seed ${seed}`).toBe(true);
+      expect(quarterTurns, `seed ${seed}`).toBeGreaterThanOrEqual(2);
+      expect(carried, `seed ${seed}`).toBeGreaterThanOrEqual(1);
+      expect(st.isCubeShape(), `seed ${seed}`).toBe(false);
+      expect(st.unlockedFaces().length, `seed ${seed}`).toBeGreaterThanOrEqual(2);
+    }
+    expect(smallShare).toBeLessThan(0.07);
+  }, 60_000);
 
   it('decouples neighboring rigid super-groups across faces so no large monochrome blocks remain', () => {
     const groupOf = (p: (typeof SURFACE_PIECES)[number]): string => {
@@ -306,5 +397,5 @@ describe('MF8 Quantum Cube V4 geometry, bandaging, commutators & scramble engine
 
     expect(crossGroupSameColorRate).toBeLessThan(0.24);
     expect(avgMaxShare).toBeLessThan(0.5);
-  });
+  }, 60_000);
 });

@@ -13,6 +13,14 @@ export const EDGE_LINE = Math.SQRT2 * CUT_D;
 /** Central X cut slope |u| / |v| = 1 / sqrt(2) (~35.2644 deg), exact tetrahedral/cubic angle. */
 export const CENTER_X_SLOPE = Math.SQRT1_2;
 
+/**
+ * Surface atoms smaller than this are cutting slivers, not plastic. The face-cut line, the band seam and
+ * the edge diagonal nearly (not exactly) meet at 48 points, leaving a ~1 mm triangle on every Central-X
+ * pentagon and small triangle (6.9e-6 each; the smallest real atom is 5.4e-3). Real pieces have no such
+ * point, and keeping it bandages every edge turn that follows a face quarter turn.
+ */
+export const SLIVER_MAX_VOLUME = 1e-4;
+
 /** Straddle tolerance in normalized units (~0.26 mm on a 66 mm cube). */
 export const STRADDLE_TOL = 0.008;
 
@@ -81,6 +89,8 @@ export const LOOK = {
 export const TIMING = {
   moveMs: 260,
   fastMoveMs: 165,
+  /** A scramble is over 200 moves, all of them played: about 20 s at this pace. */
+  scrambleMoveMs: 90,
 } as const;
 
 export const SCRAMBLE_DEFAULT_SEED = 20260421;

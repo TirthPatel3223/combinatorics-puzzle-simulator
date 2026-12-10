@@ -1,6 +1,6 @@
 import { type Plane, complement, halfSpace, signedDistance } from '../puzzle/planes';
 import { type ConvexPolyhedron, polyhedronFromPlanes } from '../puzzle/polyhedron';
-import { type Vec3, add, dot, scale } from '../puzzle/vec';
+import { type Vec3, add, cross, dot, length, scale, sub } from '../puzzle/vec';
 import {
   CENTER_X_SLOPE,
   CUT_CROSS,
@@ -9,6 +9,7 @@ import {
   EDGE_ORDER,
   FACE_ORDER,
   type FaceId,
+  SLIVER_MAX_VOLUME,
 } from './config';
 import { CUBE_BOUNDS, EDGES, FACES } from './geometry';
 
@@ -147,6 +148,14 @@ function classifyFaceSticker(
   return { label: `${face}_C_${v > 0 ? 'Vp' : 'Vm'}_tri`, kind: 'cent_tri' };
 }
 
+/** An atom on the cube surface that is only a cutting sliver (see `SLIVER_MAX_VOLUME`). */
+function isSurfaceSliver(poly: ConvexPolyhedron): boolean {
+  return poly.volume < SLIVER_MAX_VOLUME && poly.faces.some((f) => Math.abs(f.plane.d - 1) < 1e-5);
+}
+
+/** Totals of the trimmed slivers, so the cube's volume and area invariants can account for them. */
+export const REMOVED_SLIVERS = { count: 0, volume: 0, area: 0 };
+
 function buildQuantumPieces(): readonly QuantumPiece[] {
   const baseCube = polyhedronFromPlanes(CUBE_BOUNDS, 1e-7);
   if (!baseCube) throw new Error('Failed to build base cube');
@@ -191,6 +200,21 @@ function buildQuantumPieces(): readonly QuantumPiece[] {
       atoms = next;
     }
   }
+
+  // Trim the cutting slivers before gluing, so no piece, sticker or clearance sample ever includes them.
+  atoms = atoms.filter((poly) => {
+    if (!isSurfaceSliver(poly)) return true;
+    REMOVED_SLIVERS.count++;
+    REMOVED_SLIVERS.volume += poly.volume;
+    for (const pf of poly.faces) {
+      if (Math.abs(pf.plane.d - 1) > 1e-5) continue;
+      const v = pf.verts.map((vi) => poly.vertices[vi]);
+      for (let i = 1; i + 1 < v.length; i++) {
+        REMOVED_SLIVERS.area += length(cross(sub(v[i], v[0]), sub(v[i + 1], v[0]))) / 2;
+      }
+    }
+    return false;
+  });
 
   interface SurfaceSubFace {
     atomIdx: number;
