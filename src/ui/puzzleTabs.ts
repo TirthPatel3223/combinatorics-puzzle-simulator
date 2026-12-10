@@ -31,6 +31,7 @@ export type PuzzleTabId =
   | 'lanlan-butterflower-cube'
   | 'lanlan-master-clover-cube'
   | 'lanlan-mosaic-cube'
+  | 'yuxin-multi-skewb-cube'
   | 'moyu-puppet-cube-1'
   | 'moyu-puppet-cube-2'
   | 'cuboids'
@@ -65,6 +66,7 @@ export const PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly lab
   { id: 'lanlan-butterflower-cube', label: 'LanLan Butterflower Cube' },
   { id: 'lanlan-master-clover-cube', label: 'LanLan Master Clover Cube' },
   { id: 'lanlan-mosaic-cube', label: 'LanLan Mosaic Cube' },
+  { id: 'yuxin-multi-skewb-cube', label: 'YuXin Multi-Skewb Cube' },
   { id: 'moyu-puppet-cube-1', label: 'MoYu Puppet Cube I' },
   { id: 'moyu-puppet-cube-2', label: 'MoYu Puppet Cube II' },
   { id: 'cuboids', label: 'Cuboids' },

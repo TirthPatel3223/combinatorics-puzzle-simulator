@@ -95,6 +95,8 @@ const boot =
             ? import('./mosaic/app').then((m) => m.start(ctx))
           : puzzle === 'mf8-elite-skewb-cube'
             ? import('./eliteskewb/app').then((m) => m.start(ctx))
+          : puzzle === 'yuxin-multi-skewb-cube'
+            ? import('./multiskewb/app').then((m) => m.start(ctx))
           : puzzle === 'crazybad-4x4x5'
             ? import('./crazybad/app').then((m) => m.start(ctx))
             : puzzle === 'dayan-bagua-cube'
