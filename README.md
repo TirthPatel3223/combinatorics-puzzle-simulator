@@ -12,6 +12,7 @@ Interactive 3D recreations of real twisty puzzles in the browser (three.js). Pic
 | **David's Gear Cube** | Meffert's David's Gear Cube (David Tzur & Oskar van Deventer) | 2×2×2 face turns (`U`, `F`, `L`) plus a 9:12 corner gear turn (`G`) driving all 8 corners 120° and 6 face centres 90° |
 | **CrazyBad 4×4×5** | Calvin's CrazyBad 4×4×5 Cuboid (Dan Fast / CrazyBadCuber, on TomZ's 4×4×6 mechanism) | Center-shifted 4×4×5 cuboid: rotating a 4×5 side face swings the 5th top layer out of the puzzle and dynamically bandages `U` / `2U` |
 | **Carl's Bubbloid 5×5×4** | Calvin's Puzzle Bubbloid (design by Carl Hoff) | Corner-turning cuboid with spherical cuts: 8 corners turn 120°, 60 moving pieces, never jumbles |
+| **LanLan Mosaic Cube** | LanLan Mosaic Cube (also sold as the Curvy Mosaic Cube) | Corner-turning cube with two spherical cut depths per corner, 52 moving pieces, never jumbles |
 | **LanLan Andromeda Cube** | LanLan Andromeda Cube (design by David Pitcher) | 24 snub-cube axes cut by spheres, 116 moving pieces; jumbling only, with real blocking |
 | **MF8 DeCETH Cube** | MF8 DeCETH Cube (design by Grégoire Pfennig) | 12 edges cut much deeper than a Helicopter Cube, 98 pieces, 180° turns, jumbling and middle slices |
 | **MF8 Quantum Cube V4** | MF8 Quantum Cube V4 (`Quantum Air V4`, `mf8-6-221`) | 251-piece 18-axis hybrid (6 faces 45° + 12 edges jumbling ±70.53°/±90°/±109.47°/180°, chiral D₂ Central-X cuts, 28 shapes/face) and two-stage animated scramble |
@@ -95,6 +96,14 @@ See [`docs/crazybad-4x4x5.md`](docs/crazybad-4x4x5.md).
 - **Views.** Corner, Top, Front and Edge.
 
 See [`docs/bubbloid-5x5x4.md`](docs/bubbloid-5x5x4.md).
+
+## LanLan Mosaic Cube
+
+- **Geometry.** Two spheres centred on each cube corner: radius half an edge cuts the tip, radius √2 half-edges cuts deep. 52 moving pieces, 96 stickers, checked against photos by overlaying the app's own meshes (sticker Dice 0.89–0.94).
+- **Moves.** Click a corner piece to twist its tip, any other piece to turn the nearest corner deep. Keys `1`–`8` turn deep and `Q`–`I` turn tips.
+- **Scramble.** 120 random turns from solved, all listed and played.
+
+See [`docs/lanlan-mosaic-cube.md`](docs/lanlan-mosaic-cube.md).
 
 ## LanLan Andromeda Cube
 
@@ -203,6 +212,13 @@ Keys `U F L G` trigger moves, and `Shift` gives the `'` turn.
 | `Ufr2`, `Ufr3` | To stop 2 or 3. |
 | `Ufr*` | To the in-between stop. |
 
+**LanLan Mosaic Cube.** A corner is named by its faces; capitals turn deep, lowercase turns only the tip.
+
+| Move | Meaning |
+|---|---|
+| `UFR`, `UFR'` | Deep turn, 120° clockwise (seen from that corner) or anticlockwise. |
+| `ufr`, `ufr'` | The corner tip alone. |
+
 ## Credits
 
 Every puzzle here belongs to its designer and producer. This project rebuilds them from photos and published descriptions so they can be explored in the browser. Please support the creators by buying the real puzzles.
@@ -215,6 +231,7 @@ Every puzzle here belongs to its designer and producer. This project rebuilds th
 | David's Gear Cube | Conceived by David Tzur (Alex Polonsky), engineered by [Oskar van Deventer](https://oskarvandeventer.nl/) (2012) | [Meffert's](https://www.mefferts.com/) |
 | CrazyBad 4×4×5 Cuboid | Dan Fast (CrazyBadCuber), on [Tom van der Zanden](https://www.tomvanderzanden.nl/)'s 4×4×6 mechanism | Calvin's Puzzle (2018) |
 | LanLan Andromeda Cube | David Pitcher (2017) | LanLan |
+| LanLan Mosaic Cube | Not named by the sources used | LanLan |
 | DeCETH Cube | Grégoire Pfennig (2012) | MF8 (2024) |
 
 This is an unofficial fan project. It is not affiliated with or endorsed by DaYan, Meffert's, Calvin's Puzzle, LanLan or the puzzle designers, and it uses no logos or official artwork. Puzzle names and trademarks belong to their owners.
@@ -246,6 +263,7 @@ src/curvy/       Curvy Copter engine (cones, pieces, legality, jumble stops, not
                  render/ (manifold-3d meshes and fillets, animator, picking, labels) and ui/ (panel, keyboard)
 src/andromeda/   LanLan Andromeda Cube engine (24 axes, ball-cut pieces, legality, stops, notation, scramble),
                  render/ (manifold-3d meshes, animator, picking, labels) and ui/ (panel, keyboard)
+src/mosaic/      LanLan Mosaic Cube engine (ball-cut pieces, tip and deep turns, notation, scramble), render/ and ui/
 src/maltese/     Maltese Gear Cube engine (slots and frames, exact move tables, state, notation, scramble),
                  photo-fitted star sketch and traced gear outline, render/ (manifold-3d cone-shaped piece
                  solids on a hollow core, rounded edges, animator with gear spin, picking, labels) and ui/
