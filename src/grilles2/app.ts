@@ -9,9 +9,9 @@ import { GrillesAnimator } from './render/animator';
 import { CornerLabels } from './render/labels';
 import { type PieceVisual, buildVisuals, loadShapes, setHighlight } from './render/meshes';
 import { GrillesPicker } from './render/picking';
-import { scrambleMoves } from './scramble';
+import { scrambleSteps } from './scramble';
 import { GrillesState } from './state';
-import { type GrillesView, createPanel } from './ui/panel';
+import { type GrillesView, type ScrambleRun, createPanel } from './ui/panel';
 
 const IDENTITY_ROWS: ViewPreset['rows'] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 const VIEWS: Readonly<Record<GrillesView, ViewPreset>> = {
@@ -38,7 +38,7 @@ export function start(ctx: AppContext): void {
 
   let state = GrillesState.solved();
   const history = new MoveHistory<Move>(invertMove);
-  let scrambleText: string | null = null;
+  let scramble: ScrambleRun[] | null = null;
   /** Length of the scramble being played, 0 when none is. */
   let scrambling = 0;
   let speedFactor = 1;
@@ -64,7 +64,7 @@ export function start(ctx: AppContext): void {
       redoable: history.redoable.map(formatMove),
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble,
       scrambling: scrambling ? { done: scrambling - (animator?.remaining ?? 0), total: scrambling } : null,
     });
 
@@ -107,11 +107,12 @@ export function start(ctx: AppContext): void {
       if (loading) return;
       hover = null;
       // From solved, so that the listed turns alone make the position.
-      const moves = scrambleMoves();
+      const steps = scrambleSteps();
+      const moves = steps.flatMap((s) => s.moves);
       history.clear();
       state = GrillesState.solved();
       animator?.reset(state.clone());
-      scrambleText = moves.map(formatMove).join(' ');
+      scramble = steps.map((s) => ({ algorithm: s.algorithm, moves: s.moves.map(formatMove) }));
       scrambling = moves.length;
       for (const m of moves) {
         state.apply(m);
@@ -122,7 +123,7 @@ export function start(ctx: AppContext): void {
     onReset: () => {
       if (loading) return;
       history.clear();
-      scrambleText = null;
+      scramble = null;
       scrambling = 0;
       state = GrillesState.solved();
       animator?.reset(state.clone());

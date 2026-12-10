@@ -83,9 +83,25 @@ export function parseSequence(text: string): Move[] {
   return stack[0].parts[0];
 }
 
-/** Algorithms offered in the panel. The engine tests check what each one changes. */
-export const EXAMPLES: readonly { readonly name: string; readonly text: string }[] = [
-  { name: 'Sexy move', text: 'R U R′ U′' },
-  { name: 'Corner commutator', text: '[R, UFR]' },
-  { name: 'Corner tip', text: 'ufr′ R2' },
+export interface Algorithm {
+  readonly name: string;
+  readonly text: string;
+  /** What it does from solved (checked in the engine tests). */
+  readonly effect: string;
+  /** Mixed into scrambles. */
+  readonly scramble: boolean;
+}
+
+/**
+ * The algorithms people solve this puzzle with, from twistypuzzling's tutorial "Grilles II Cube
+ * Tutorial" (youtube.com/watch?v=-hnKfIOHnpo) and the algorithm videos its description links.
+ */
+export const ALGORITHMS: readonly Algorithm[] = [
+  { name: 'Inner edge 3-cycle', text: "[UFR', UFL']", effect: 'moves 3 inner edges, nothing else', scramble: true },
+  { name: 'Corner series', text: "U R U' L' U R' U' L", effect: 'cycles 3 corners, nothing else', scramble: true },
+  { name: 'Corner series mirrored', text: "U' L' U R U' L U R'", effect: 'cycles 3 corners the other way', scramble: true },
+  { name: 'Edge series', text: "F R' F' R", effect: '3x3 edge and corner commutator', scramble: true },
+  { name: 'Sune', text: "R U R' U R U2 R'", effect: 'turns the last layer pieces round', scramble: true },
+  { name: 'Slice turn', text: "UFR ufr'", effect: 'turns only the ring between the two corner cuts (edge pairing)', scramble: true },
+  { name: 'Twist one corner', text: 'ufr', effect: 'the start of the single-twisted-corner fix', scramble: false },
 ];

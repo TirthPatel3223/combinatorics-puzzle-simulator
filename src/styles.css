@@ -1150,6 +1150,39 @@ kbd {
   overflow-y: auto;
 }
 
+/* Grilles 2: all six face turns on one row. */
+.edge-row--six {
+  grid-template-columns: 54px repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.edge-row--six .mv {
+  min-width: 0;
+  padding: 0;
+  font-size: 17px;
+}
+
+/* Grilles 2: algorithm groups inside a scramble, and the turn being played. */
+.scramble__text--groups {
+  overflow-x: hidden;
+}
+
+.scramble__alg {
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  box-decoration-break: clone;
+  padding: 1px 3px;
+}
+
+.scramble__turn {
+  border-radius: 4px;
+}
+
+.scramble__turn.is-now {
+  background: var(--accent);
+  color: #fff;
+}
+
 .alg {
   display: flex;
   gap: 9px;

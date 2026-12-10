@@ -1,15 +1,12 @@
 /**
- * Constants of MF8 Grilles 2 (Grilles Cube II). Change them here only. docs/mf8-grilles-2.md says what
- * is measured and what is still a guess.
+ * Constants of MF8 Grilles 2 (Grilles Cube II, also sold as "Window Grilles II"). Change them here only.
+ * docs/mf8-grilles-2.md says how each number was measured.
  *
  * Model units: the cube is [-1, 1]^3, so one unit is half an edge.
- *
- * PROVISIONAL: the face-slab offset and the two corner radii are estimates, not fitted to photos yet.
- * They are the only geometry numbers in the app, and each one is labelled in the research doc.
  */
 
 export const PUZZLE_INFO = {
-  name: 'MF8 Grilles 2',
+  name: 'MF8 Grilles II',
   sizeMm: '66 × 66 × 66',
 } as const;
 
@@ -19,40 +16,57 @@ export const MM = 2 / EDGE_MM;
 export const SCENE_SCALE = 1.1;
 
 /**
- * Face slabs: each face layer is the part of the cube beyond ±FACE_PLANE. 1/3 gives a 3×3 layout.
- * PROVISIONAL (not yet fitted to photos).
+ * Face slabs: each face layer is the part of the cube beyond ±FACE_PLANE. Fitted to the product photos
+ * (tools/grilles2/gapfit.py: 0.5015 with the design below, 0.4995 with everything free).
  */
-export const FACE_PLANE = 1 / 3;
+export const FACE_PLANE = 0.5;
 
 /**
- * Corner cut spheres, centred on each cube vertex. The shallow one ("tip") and the deep one. The deep
- * radius must stay below 1 + FACE_PLANE, so that no far corner's sphere reaches into a face slab: then
- * every face turn carries whole cells and the puzzle is doctrinaire. PROVISIONAL.
+ * Both corner cut spheres of a corner share one centre, on its body diagonal just outside the cube:
+ * SPHERE_CENTRE × the vertex. Fitted: 1.107 to 1.124.
  */
-export const TIP_RADIUS = 1;
-export const DEEP_RADIUS = 1.25;
+export const SPHERE_CENTRE = 1.12;
+
+/**
+ * The circles the two spheres leave on a face. The photos show the shallow one passing exactly through
+ * the crossing of the two slab lines (a, a), and the deep one through the middle of a slab line (0, a).
+ */
+export const TIP_CIRCLE = (SPHERE_CENTRE - FACE_PLANE) * Math.SQRT2;
+export const DEEP_CIRCLE = Math.hypot(SPHERE_CENTRE, SPHERE_CENTRE - FACE_PLANE);
+
+/**
+ * Sphere radii. The centre sits SPHERE_CENTRE - 1 behind each face. The deep sphere stops well short of
+ * the opposite face slab (SPHERE_CENTRE + FACE_PLANE away), so every face turn carries whole cells.
+ */
+export const TIP_RADIUS = Math.hypot(TIP_CIRCLE, SPHERE_CENTRE - 1);
+export const DEEP_RADIUS = Math.hypot(DEEP_CIRCLE, SPHERE_CENTRE - 1);
 
 export type FaceId = 'U' | 'D' | 'F' | 'B' | 'R' | 'L';
 export const FACE_IDS: readonly FaceId[] = ['U', 'D', 'F', 'B', 'R', 'L'];
 
 /**
- * Sticker colours. U green, R orange and L white follow the solved photos (dev-assets/grilles-2/photos).
- * D, F and B are not yet confirmed by a photo and are placeholders.
+ * Sticker colours: white–yellow, blue–green, red–orange opposite. Held as in the shop photos, with the
+ * white logo face in front, blue on top and red on the right.
  */
 export const FACE_COLORS: Readonly<Record<FaceId, string>> = {
-  U: '#10a64e',
-  D: '#ffd21f',
-  F: '#d51c2f',
-  B: '#1c86e0',
-  R: '#ff7417',
-  L: '#f4f4f1',
+  U: '#1478d4',
+  D: '#12a552',
+  F: '#f4f4f1',
+  B: '#ffd21f',
+  R: '#e0282e',
+  L: '#ff7a14',
 };
 
 const GAP_MM = 0.3;
 const BOX_ROUND_MM = 0.9;
-const EDGE_ROUND_MM = 0.5;
+const EDGE_ROUND_MM = 0.35;
 /** Black plastic left around every sticker, from where the flat of the piece's face ends. */
-const STICKER_MARGIN_MM = 1.2;
+const STICKER_MARGIN_MM = 0.6;
+/**
+ * The outer rim is wider than the black line along a cut: the photos show about 2.3 mm from a cube edge
+ * to a sticker, and 1.3 mm from a cut to a sticker.
+ */
+const STICKER_RIM_MM = 1.5;
 
 export const LOOK = {
   plasticColor: '#131315',
@@ -68,8 +82,8 @@ export const LOOK = {
   stickerMarginMm: STICKER_MARGIN_MM,
   /** The same margin measured from a cut surface and from a sharp cube edge. */
   stickerCutMarginMm: GAP_MM / 2 + EDGE_ROUND_MM + STICKER_MARGIN_MM,
-  stickerEdgeMarginMm: BOX_ROUND_MM + STICKER_MARGIN_MM,
-  stickerCornerMm: 1,
+  stickerEdgeMarginMm: BOX_ROUND_MM + STICKER_RIM_MM,
+  stickerCornerMm: 1.1,
   stickerLiftMm: 0.08,
   filletStepMm: 0.55,
   filletArcStepDeg: 15,
@@ -77,7 +91,6 @@ export const LOOK = {
 
 export const TIMING = {
   turnMs: 320,
-  /** Length of a scramble, and how fast each of its turns plays. */
-  scrambleTurns: 100,
-  scrambleMoveMs: 50,
+  /** How fast each turn of a scramble plays. */
+  scrambleMoveMs: 95,
 } as const;

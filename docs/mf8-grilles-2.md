@@ -1,93 +1,104 @@
-# MF8 Grilles 2 (Grilles Cube II)
+# MF8 Grilles II (Grilles Cube II)
 
-Simulator for **MF8's Grilles Cube II** (`?puzzle=mf8-grilles-2`). Code in `src/grilles2/`. Research
-in this file. Photos are in `dev-assets/grilles-2/photos/` (ignored by git, so not committed).
+Simulator for **MF8's Grilles Cube II**, also sold as **Window Grilles II** (`?puzzle=mf8-grilles-2`).
+Code in `src/grilles2/`, fitting and layover tools in `tools/grilles2/`. Reference stills are in
+`dev-assets/grilles-2/ref/` (not committed: they are other people's photos).
 
 ## 1. Identity and sources
 
-| Field | Value | Source |
-| --- | --- | --- |
-| Name | Grilles Cube II (MF8 "Grilles II") | [Twisty Puzzles museum pkey 6789](https://twistypuzzles.com/app/museum/museum_showitem.php?pkey=6789) |
-| Maker | MF8, designer Mr. Fok, 2018 | same |
-| Body | black (standard), white (limited), stickerless | same |
-| Edge length | 66 mm, weight 200 g | same |
-| Classification | Hybrid, face- and corner-turning hexahedron (Six-Sided: Cube, shape preserving) | same |
-| Original price | 46.00 USD | same |
+66 mm, MF8, designer Mr. Fok, 2018. A 3×3 face-turning cube whose eight corners also turn, at two depths.
 
-**Not the same puzzle.** Grilles I is [pkey 11033](https://twistypuzzles.com/app/museum/museum_showitem.php?pkey=11033) (one set of corner turns, same axis system as Grilles II, 66 mm). Crazy Grilles is [pkey 11152](https://twistypuzzles.com/app/museum/museum_showitem.php?pkey=11152). Dogic V (pkey 2959) is unrelated.
+- [Twisty Puzzles museum, pkey 6789](https://twistypuzzles.com/app/museum/museum_showitem.php?pkey=6789): identity, size, classification.
+- Product photos: ZiiCube's "MF8 Window Grilles II" set (900 px): solved from two corners, after a corner turn,
+  scrambled, mid face turn, and a corner assembly taken apart.
+- [twistypuzzling, "Grilles II Cube Tutorial"](https://www.youtube.com/watch?v=-hnKfIOHnpo): near face-on frames,
+  turns in motion, the solving method and algorithms.
+- [Danavi Puzzles' stickerless review](https://www.youtube.com/watch?v=rHJ7DoZmaeg) and
+  [PeteTheGeek196's unboxing](https://www.youtube.com/watch?v=ra2hMXW3r7I): corner turns half way, solved views.
 
-Other sources read:
+Not the same puzzle: Grilles I (one corner depth), Crazy Grilles.
 
-- [TheCubicle product page](https://www.thecubicle.com/products/mf8-grilles-ii): a 3×3-sized shape mod with two fully rotatable corner layers. The page returned HTTP 429 when fetched, so no images were taken from it.
-- [PuzzleMad, "I grilled this cube" (2019)](https://puzzlemad.co.uk/2019/04/i-grilled-this-cube.html): "effectively a 3x3 Rubik cube", with a variant of the 4×4 curvy Dino corner-turning mechanism. Corners are built from three separate pieces. The puzzle is "extremely unstable" until its last piece goes in.
-- [PuzzleMad, extension post (2019)](https://www.puzzlemad.co.uk/2019/06/an-extension-to-my-advice-for-twisty.html): "a combination of a standard 3x3 cube and a shallow cut Master (4x4) Dino cube"; caption "3x3 turns and 2-level deep corner turns"; "a single turned corner which a 3x3 can never achieve".
-- [twistypuzzling, "Grilles II Cube Tutorial"](https://www.youtube.com/watch?v=-hnKfIOHnpo) (YouTube): "a face-turning and vertex-turning puzzle".
-- YouTube results for the name also include zergosaur's "Grilles II Tutorial", QBAndo's and Cata Juegos' Spanish tutorials, PeteTheGeek196's unboxing, Del Rubikeo's review, Dimitrios Michas's "Grilles II swap 2 middle edges" and Danavi Puzzles' stickerless review. Only the first has been read so far.
+## 2. Geometry
 
-## 2. Photos (`dev-assets/grilles-2/photos/`)
+Model units: the cube is `[-1, 1]³`.
 
-| File | What it shows (350 × 350 unless noted) |
+| Cut | Value |
 | --- | --- |
-| `large-01.jpg` | Solved black body, from the museum page. Green U, grey L, orange R. |
-| `large-02.jpg` | Black body, green U, grey and orange sides, another angle. |
-| `large-03.jpg` | Black body, green U, grey and orange sides, with a white sticker near the top-left. |
-| `large-04.jpg` | Black body with a yellow sticker on the top edge: a turned state, not solved. |
-| `large-05.jpg` | White body, grey top, orange and green sides. |
-| `large-06.jpg` | White body, white top, red and blue sides: the other colour scheme. |
-| `large-07.jpg` | Exploded view showing the separate pieces of a corner, the central core and the curved edges. |
-| `small-01..07.gif` | 60 × 60 thumbnails of the same seven views. Too small to measure. |
+| Face slabs | planes `\|x\|, \|y\|, \|z\| = 1/2` |
+| Corner spheres | two per corner, shared centre `1.12 × vertex` (on the body diagonal, just outside the cube) |
+| Shallow ("tip") circle on a face | radius `(c − a)·√2 = 0.877`: passes through the slab-line crossing `(a, a)` |
+| Deep circle on a face | radius `hypot(c, c − a) = 1.280`: passes through the middle of a slab line `(0, a)` |
 
-Which views are straight-on and which are post-move has not been confirmed yet. The fit will settle it.
+with `a = 1/2`, `c = 1.12`. So the whole pattern has one free number besides `a`.
 
-## 3. Mechanism (what the sources agree on)
+That gives **98 visible pieces and 174 stickers, 29 per face**: 8 corners; 5 pieces along every edge (2 small
+"slivers" that go with the tip, 2 "tall" pieces between the two circles, 1 middle wedge between the two corners'
+deep cuts); and 5 in the middle of every face (the diamond centre and 4 diagonals). The remaining 29 cells are
+inside and show only bare plastic. Every turn is legal from every position: no bandaging, no jumbling.
 
-- **Face turns.** A 3×3 face layer turns 90° about each of the six face axes.
-- **Corner turns, two depths.** Each corner can turn about its body diagonal, at a deep and a shallow cut. The shallow ones are "not shown here but possible" (museum). Corner turns are 120° about the diagonal, which is the usual corner-turning convention. This has not been checked on the puzzle.
-- **Parity.** A single turned corner is reachable. A 3×3 can never reach that state, so the puzzle is not doctrinaire 3×3 parity.
-- **Edges.** Edge pieces are "double edges" and pair up. A corner can reverse an edge through a sequence of corner turns (PuzzleMad, citing the "Ultimate solution").
-- **Notation.** The only notation seen so far is "up, up, down, down" for a corner turn (PuzzleMad). Other notation has not been confirmed.
+### How it was fitted
 
-## 4. Open unknowns (to settle from photos and tutorials)
+`fit.py` fits one pinhole camera per photo (all three visible faces at once) plus the cut numbers, by matching
+predicted black gaps to dark pixels. `gapfit.py` then finds the middle of each gap along every curve and
+least-squares fits the offsets.
 
-1. Exact face-plane offset and the radii and centres of the deep and shallow corner spheres.
-2. Whether corner-sphere cuts sit on the body diagonals at equal depth on every corner (the Mosaic-cube pattern).
-3. Whether face slices and corner spheres together produce a doctrinaire puzzle, or whether some face turns are blocked in some states (bandaging or jumbling).
-4. Piece counts. Museum signature for Grilles I is `HF2C2[F1.0 C4.1 E4.3 W8.3 X4.3][C4.1 E4.3]`. Grilles II has not been decoded yet.
-5. Scramble: random legal moves, or a list of verified algorithms?
+- All five numbers free (`a`, two radii, two centres): `a = 0.4995`, centres 1.124 and 1.121, radii 0.877 and
+  1.282. The radii predicted from the centres by the two coincidences are 0.883 and 1.282.
+- With the coincidences built in: `a = 0.5016`, `c = 1.107`.
+- `constrain.py` shows the alternatives score far worse: spheres centred on the cube corners 0.52, face cuts at
+  1/3 0.44, against 0.73 for this design (correlation, 1 is perfect).
 
-## 5. Sourcing lesson
+## 3. Verification (render over photo)
 
-Museum photos are at `https://twistypuzzles.com/museum/large/NNNNN-0k.jpg` (350 × 350). The thumbnails in `museum/small/` are 60 × 60 GIFs and are too small to fit a model. The `cgi-bin/puzzle.cgi` pages return HTTP 403 to fetchers, so use the `app/museum/museum_showitem.php?pkey=N` form. `thecubicle.com` returns 429 with `Retry-After: 60` when fetched repeatedly.
+`render.gen.ts` rasterises the app's own meshes; `layover.py` lays them over the photos
+(`fit-out/grilles-2/layover-faces.png` and `layover-views.png`).
 
-## 6. Model status (2026-12-10)
+- **Face-on**, 7 real faces (6 from two solved product photos, 1 from a tutorial video frame of another copy):
+  sticker mask Dice 0.885 to 0.935.
+- **Whole cube** through the fitted cameras: Dice 0.896 to 0.917, silhouette IoU about 0.91.
+- **After a turn**: the photo after one deep and one tip turn of a corner agrees with the model's state `UFR ufr`
+  on 97% of sticker pixels, which checks which pieces each depth carries.
 
-Code: `src/grilles2/` (engine, meshes, UI), tests in `tests/grilles2/`, tab `?puzzle=mf8-grilles-2`.
+## 4. Scrambling and algorithms
 
-### Geometry the app uses (PROVISIONAL)
+No maker or community source found publishes a scramble. The app makes its own (`scramble.ts`): 12 rounds of
+8 random turns (30% face, 55% deep corner, 15% tip) followed by one published algorithm aimed at a random place;
+164 turns, all listed and played. `mixing.gen.ts` compares it with a 3000-turn random walk: every kind of piece
+is as mixed.
 
-The cube is `[-1, 1]³`. Its cuts are:
+Notation: `R` face turn; `UFR` deep corner turn; `ufr` tip turn; clockwise seen from that face or corner.
 
-- **Six face-slab planes** `|x|, |y|, |z| = 1/3` (`FACE_PLANE`): a 3×3 layout, a face turn carries the layer beyond one face.
-- **Sixteen corner spheres**, centred on the cube's vertices: a **tip** sphere (radius 1) and a **deep** sphere (radius 1.25, `DEEP_RADIUS`). Corner turns are 120° about the body diagonal, at either depth.
-- The deep radius is kept below `1 + FACE_PLANE`, so no far corner's sphere reaches into a face slab. That keeps every turn exact on cells: no turn is blocked, and the tests check this.
+| Algorithm | Turns | From solved it |
+| --- | --- | --- |
+| Inner edge 3-cycle ("down down up up") | `[UFR′, UFL′]` | moves 3 middle wedges, nothing else |
+| Corner series | `U R U′ L′ U R′ U′ L` | cycles 3 corners, nothing else |
+| Corner series mirrored | `U′ L′ U R U′ L U R′` | cycles 3 corners the other way |
+| Edge series | `F R′ F′ R` | 3×3 commutator |
+| Sune | `R U R′ U R U2 R′` | 3×3 last layer |
+| Slice turn | `UFR ufr′` | turns only the ring between the two cuts (edge pairing) |
+| Twist one corner | `ufr` | start of the single-twisted-corner fix |
 
-None of these numbers is fitted to a photo. The engine enumerates the cells of the arrangement numerically (`src/grilles2/cells.ts`).
+Sources: the tutorial above and the algorithm videos it links.
 
-### What the model gives
+## 5. Reproducing
 
-- **199 moving pieces** in 13 shapes; **270 stickers**. Verified in tests: every move keeps each piece whole (no straddling), each move maps cells onto cells, face turns have order 4, corner turns order 3, a random run and its inverse return to solved, and the piece volumes add up to the cube.
-- **Scramble**: 100 random legal turns (12 face turns and 32 corner turns), listed and played in full.
+```
+python -I tools/grilles2/fit.py          # about 7 minutes
+python -I tools/grilles2/constrain.py
+python -I tools/grilles2/gapfit.py
+npx vitest run -c tools/grilles2/vitest.config.ts render
+python -I tools/grilles2/layover.py
+```
 
-### Known problems (not fixed)
+`favicon` and `mixing` run through the same Vitest config.
 
-1. **Sticker gap.** Four shapes (96 of the 199 pieces) get no sticker mesh: their face bands are thinner than the sticker margin, so the margin removes them. A scan of the plane offset (0.20–0.45), tip radius (0.8–1.0) and deep radius (1.0–1.3) found no setting where every sticker stays visible. That points to the cut family itself, not to the numbers: the real puzzle is probably not "planes at 1/3 plus spheres at the corners". The test `it.fails('gives every shape one sticker per coloured face')` records this gap, and will start failing once it is fixed.
-2. **Colours.** U (green), R (orange) and L (white) follow the solved photos. D, F and B are placeholders.
-3. **Favicon.** `public/favicons/mf8-grilles-2.svg` is a hand-made placeholder, not a render of the model.
-4. **No verification against photos.** There is no photo fit, no layover (playbook §5) and no browser check of the UI yet.
-5. **Piece count is a model output.** 199 comes from the provisional cuts. It has not been checked against the real puzzle, and the Grilles I signature (`HF2C2[…]`) has not been decoded.
+## 6. Not modelled
 
-### Next steps
+- The printed 福 / mf8 logo on the white centre.
+- The real puzzle catches when corners are slightly misaligned (the tutorial says so); the app's turns never do.
 
-- Fit the cut family to the photos. The solved views (`large-01`, `large-05`, `large-06`) and the exploded view (`large-07`) are the main inputs. The sticker outlines are the target.
-- Decode the Grilles I piece signature with `PieceSignature.pdf` and check the piece types against it.
-- Replace the placeholder favicon with a render of the fitted model, through `tools/favicons`.
+## 7. Lesson from the first attempt
+
+The first version guessed the cuts (face planes at 1/3, spheres on the corners) without fitting them. It passed
+its engine tests and looked nothing like the puzzle: 96 of its 199 pieces had no room for a sticker. The same
+numbers score 0.02 against the photos.

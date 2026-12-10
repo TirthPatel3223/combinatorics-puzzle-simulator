@@ -1,16 +1,36 @@
 import { describe, expect, it } from 'vitest';
-import { ARRANGEMENT, PIECE_COUNT, PIECES, SHAPES, STICKER_COUNT } from '../../src/grilles2/pieces';
+import { ARRANGEMENT, PIECE_COUNT, PIECES, SHAPES, STICKER_COUNT, VISIBLE_PIECE_COUNT } from '../../src/grilles2/pieces';
 import { ROTATIONS, GRID, gridPoint, signature, gridIndex } from '../../src/grilles2/cells';
 import { type Mat3, mat3Vec } from '../../src/puzzle/vec';
+import { DEEP_CIRCLE, DEEP_RADIUS, FACE_PLANE, SPHERE_CENTRE, TIP_CIRCLE, TIP_RADIUS } from '../../src/grilles2/config';
+
+describe('cut design (fitted to the product photos)', () => {
+  it('runs the shallow circle through the slab-line crossing and the deep one through the line\'s middle', () => {
+    const c = SPHERE_CENTRE;
+    const a = FACE_PLANE;
+    expect(Math.hypot(a - c, a - c)).toBeCloseTo(TIP_CIRCLE, 12);
+    expect(Math.hypot(0 - c, a - c)).toBeCloseTo(DEEP_CIRCLE, 12);
+    // the 3D sphere cuts the face in exactly that circle
+    expect(Math.sqrt(TIP_RADIUS ** 2 - (c - 1) ** 2)).toBeCloseTo(TIP_CIRCLE, 12);
+    expect(Math.sqrt(DEEP_RADIUS ** 2 - (c - 1) ** 2)).toBeCloseTo(DEEP_CIRCLE, 12);
+    // and never reaches into the opposite face slab, so face turns are always free
+    expect(DEEP_RADIUS).toBeLessThan(c + a);
+  });
+});
 
 describe('cell arrangement', () => {
-  it('reports its size', () => {
-    // Printed so a change in the cuts shows up in the test log.
-    console.log(
-      `grilles2: ${PIECE_COUNT} pieces, ${STICKER_COUNT} stickers, ${SHAPES.length} shapes, ` +
-        `${ARRANGEMENT.cells.length} cells, ${ARRANGEMENT.slivers} sliver points dropped`,
-    );
-    expect(PIECE_COUNT).toBeGreaterThan(0);
+  it('has the real puzzle\'s pieces: 98 you can see, with 29 stickers on each face', () => {
+    expect(VISIBLE_PIECE_COUNT).toBe(98);
+    expect(STICKER_COUNT).toBe(174);
+    const byStickers = (n: number) => PIECES.filter((p) => SHAPES[p.shape].faces.length === n).length;
+    expect(byStickers(3)).toBe(8); // corners
+    expect(byStickers(2)).toBe(60); // five pieces along every edge
+    expect(byStickers(1)).toBe(30); // five in the middle of every face
+    for (const face of ['U', 'D', 'F', 'B', 'R', 'L'] as const) {
+      expect(PIECES.flatMap((p) => p.colors).filter((c) => c === face).length).toBe(29);
+    }
+    expect(PIECE_COUNT).toBeGreaterThan(VISIBLE_PIECE_COUNT); // the rest are inside
+    expect(ARRANGEMENT.slivers).toBe(0);
   });
 
   it('has 24 proper rotations', () => {

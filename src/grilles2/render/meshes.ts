@@ -15,6 +15,9 @@ import { FACE_NORMAL } from '../geometry';
 import { PIECES, SHAPES, isHidden } from '../pieces';
 import { type ShapeGeometry, buildShapeGeometry } from './csg';
 
+/** Radius of the dark ball inside the puzzle; it stays below every face (at 1). */
+const CORE_RADIUS = 0.97;
+
 /** Geometry of every shape, indexed like SHAPES. */
 export type ShapeSet = readonly ShapeGeometry[];
 
@@ -66,6 +69,15 @@ export function buildVisuals(shapes: ShapeSet): { root: THREE.Group; visuals: Pi
 
   const root = new THREE.Group();
   root.name = 'grilles2';
+  // A dark ball inside the pieces: the thin gaps between face layers run straight through the cube, and
+  // without it the page behind shows through them in a face-on view. Every turn is about an axis through
+  // the centre, so a ball never meets a moving piece's surface.
+  const core = new THREE.Mesh(
+    new THREE.SphereGeometry(CORE_RADIUS, 48, 32),
+    new THREE.MeshStandardMaterial({ color: LOOK.coreColor, roughness: 0.9, metalness: 0 }),
+  );
+  core.name = 'core';
+  root.add(core);
   const visuals = PIECES.map((piece, id): PieceVisual => {
     const group = new THREE.Group();
     group.name = `piece-${id}`;

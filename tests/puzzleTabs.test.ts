@@ -60,7 +60,7 @@ describe('puzzle selector', () => {
       'MF8 Quantum Cube V4',
       'MF8 Duo Axis Cube',
       'MF8 DeCETH Cube',
-      'MF8 Grilles 2',
+      'MF8 Grilles II',
       'Pitcher Insanity Cube',
       'LanLan Andromeda Cube',
       'LanLan Butterflower Cube',

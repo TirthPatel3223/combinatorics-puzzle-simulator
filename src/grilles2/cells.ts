@@ -35,7 +35,7 @@ export function signature(p: Vec3): number {
   let s = 0;
   for (let j = 0; j < 6; j++) if (dot(PLANE_NORMAL[j], p) > FACE_PLANE) s |= 1 << j;
   for (let c = 0; c < CORNERS.length; c++) {
-    const d = distance(p, CORNERS[c].vertex);
+    const d = distance(p, CORNERS[c].centre);
     if (d < TIP_RADIUS) s |= 1 << TIP_BIT(c);
     if (d < DEEP_RADIUS) s |= 1 << DEEP_BIT(c);
   }

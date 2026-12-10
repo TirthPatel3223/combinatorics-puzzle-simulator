@@ -64,10 +64,10 @@ function cutsOf(sig: number, mask: number): Cut[] {
   }
   CORNERS.forEach((c, k) => {
     if (mask & (1 << TIP_BIT(k))) {
-      out.push({ kind: 'sphere', centre: c.vertex, radius: TIP_RADIUS, inside: !!(sig & (1 << TIP_BIT(k))) });
+      out.push({ kind: 'sphere', centre: c.centre, radius: TIP_RADIUS, inside: !!(sig & (1 << TIP_BIT(k))) });
     }
     if (mask & (1 << DEEP_BIT(k))) {
-      out.push({ kind: 'sphere', centre: c.vertex, radius: DEEP_RADIUS, inside: !!(sig & (1 << DEEP_BIT(k))) });
+      out.push({ kind: 'sphere', centre: c.centre, radius: DEEP_RADIUS, inside: !!(sig & (1 << DEEP_BIT(k))) });
     }
   });
   return out;
@@ -99,6 +99,8 @@ export const PIECES: readonly Piece[] = ARRANGEMENT.orbits.flatMap((orbit, s) =>
 );
 
 export const PIECE_COUNT = PIECES.length;
+/** Pieces you can see: 8 corners, 60 edge pieces and 30 face pieces. The rest are inside. */
+export const VISIBLE_PIECE_COUNT = PIECES.filter((p) => SHAPES[p.shape].faces.length > 0).length;
 export const STICKER_COUNT = PIECES.reduce((n, p) => n + p.colors.length, 0);
 
 /** Pieces with no sticker: they sit inside the cube and are shown as bare black plastic. */

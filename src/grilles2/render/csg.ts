@@ -174,8 +174,9 @@ export function shapeSolid(
       const tool = mark(ball, id);
       solid = keep(cut.inside ? solid.intersect(tool) : solid.subtract(tool));
     } else {
-      // The plane moves into the piece by the same half gap, so neighbouring slabs keep clear.
-      const d = cut.inside ? cut.offset + shrink : cut.offset - shrink;
+      // No gap at a flat slab cut: it would be a slit straight through the cube, showing the page behind
+      // in a face-on view. Pieces slide flat on flat there, and the rounded creases still draw the line.
+      const d = cut.offset;
       surfaces.push(planeSurface(cut.normal, d, cut.inside, id));
       // A large cube on the far side of the plane (from the body's side of it).
       const L = 8;

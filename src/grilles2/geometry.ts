@@ -6,8 +6,8 @@
  * corner, carrying what is inside its tip sphere (short) or its deep sphere (long).
  */
 
-import { type Mat3, type Vec3, axisAngleMat3, distance, dot, mat3Vec, normalize } from '../puzzle/vec';
-import { DEEP_RADIUS, FACE_PLANE, type FaceId, TIP_RADIUS } from './config';
+import { type Mat3, type Vec3, axisAngleMat3, distance, dot, mat3Vec, normalize, scale } from '../puzzle/vec';
+import { DEEP_RADIUS, FACE_PLANE, type FaceId, SPHERE_CENTRE, TIP_RADIUS } from './config';
 
 export const FACE_NORMAL: Readonly<Record<FaceId, Vec3>> = {
   U: [0, 1, 0],
@@ -30,12 +30,15 @@ export function faceOfNormal(n: Vec3): FaceId {
 export interface Corner {
   /** Named by its three faces, e.g. UFR. */
   readonly name: string;
-  /** Signs of the cube vertex, which is also the centre of the corner's cut spheres. */
+  /** Signs of the cube vertex. */
   readonly vertex: Vec3;
+  /** Centre of the corner's two cut spheres. */
+  readonly centre: Vec3;
 }
 
 function corner(name: string): Corner {
-  return { name, vertex: [name[2] === 'R' ? 1 : -1, name[0] === 'U' ? 1 : -1, name[1] === 'F' ? 1 : -1] };
+  const vertex: Vec3 = [name[2] === 'R' ? 1 : -1, name[0] === 'U' ? 1 : -1, name[1] === 'F' ? 1 : -1];
+  return { name, vertex, centre: scale(vertex, SPHERE_CENTRE) };
 }
 
 export const CORNERS: readonly Corner[] = ['UFR', 'UFL', 'UBL', 'UBR', 'DFR', 'DFL', 'DBL', 'DBR'].map(corner);
@@ -70,7 +73,7 @@ export const turnPoint = (p: Vec3, m: Move): Vec3 => mat3Vec(moveRotation(m), p)
 /** Is the point inside the part that the move turns? */
 export function inRegion(p: Vec3, m: Move): boolean {
   if (m.kind === 'face') return dot(FACE_NORMAL[m.face], p) > FACE_PLANE;
-  return distance(p, CORNERS[m.corner].vertex) < DEPTH_RADIUS[m.depth];
+  return distance(p, CORNERS[m.corner].centre) < DEPTH_RADIUS[m.depth];
 }
 
 /** The 12 face and 32 corner turns (both directions, both corner depths). */

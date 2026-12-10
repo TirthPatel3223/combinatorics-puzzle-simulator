@@ -13,6 +13,7 @@ Interactive 3D recreations of real twisty puzzles in the browser (three.js). Pic
 | **CrazyBad 4×4×5** | Calvin's CrazyBad 4×4×5 Cuboid (Dan Fast / CrazyBadCuber, on TomZ's 4×4×6 mechanism) | Center-shifted 4×4×5 cuboid: rotating a 4×5 side face swings the 5th top layer out of the puzzle and dynamically bandages `U` / `2U` |
 | **Carl's Bubbloid 5×5×4** | Calvin's Puzzle Bubbloid (design by Carl Hoff) | Corner-turning cuboid with spherical cuts: 8 corners turn 120°, 60 moving pieces, never jumbles |
 | **LanLan Mosaic Cube** | LanLan Mosaic Cube (also sold as the Curvy Mosaic Cube) | Corner-turning cube with two spherical cut depths per corner, 52 moving pieces, never jumbles |
+| **MF8 Grilles II** | MF8 Grilles Cube II (also sold as Window Grilles II, design by Mr. Fok) | A 3×3 whose corners also turn, at two curved depths; 98 pieces, 29 stickers per face |
 | **LanLan Andromeda Cube** | LanLan Andromeda Cube (design by David Pitcher) | 24 snub-cube axes cut by spheres, 116 moving pieces; jumbling only, with real blocking |
 | **MF8 DeCETH Cube** | MF8 DeCETH Cube (design by Grégoire Pfennig) | 12 edges cut much deeper than a Helicopter Cube, 98 pieces, 180° turns, jumbling and middle slices |
 | **MF8 Quantum Cube V4** | MF8 Quantum Cube V4 (`Quantum Air V4`, `mf8-6-221`) | 251-piece 18-axis hybrid (6 faces 45° + 12 edges jumbling ±70.53°/±90°/±109.47°/180°, chiral D₂ Central-X cuts, 28 shapes/face) and two-stage animated scramble |
@@ -104,6 +105,14 @@ See [`docs/bubbloid-5x5x4.md`](docs/bubbloid-5x5x4.md).
 - **Scramble.** 120 random turns from solved, all listed and played.
 
 See [`docs/lanlan-mosaic-cube.md`](docs/lanlan-mosaic-cube.md).
+
+## MF8 Grilles II
+
+- **Cuts fitted to photos.** Face slabs at half the edge distance and two spheres per corner, checked by laying the app's meshes over seven faces of real puzzles (face-on sticker Dice 0.89–0.94) and over a photo taken after a corner turn.
+- **Moves.** Face turns, deep corner turns (`UFR`) and tip turns (`ufr`). Click a piece to turn the nearest face or corner.
+- **Scramble.** 164 turns: random turns with the solvers' own algorithms mixed in, every one listed and played.
+
+See [`docs/mf8-grilles-2.md`](docs/mf8-grilles-2.md).
 
 ## LanLan Andromeda Cube
 
@@ -219,6 +228,15 @@ Keys `U F L G` trigger moves, and `Shift` gives the `'` turn.
 | `UFR`, `UFR'` | Deep turn, 120° clockwise (seen from that corner) or anticlockwise. |
 | `ufr`, `ufr'` | The corner tip alone. |
 
+**MF8 Grilles II.** Faces are `U D F B R L`; a corner is named by its faces.
+
+| Move | Meaning |
+|---|---|
+| `R`, `R'`, `R2` | Face turn, clockwise seen from that face, anticlockwise, or half. |
+| `UFR`, `UFR'` | Deep corner turn, 120° clockwise (seen from that corner) or anticlockwise. |
+| `ufr`, `ufr'` | The corner tip alone. `UFR ufr'` turns only the ring between the two cuts. |
+| `(…)3`, `[X, Y]` | Repeat; commutator `X Y X' Y'`. |
+
 ## Credits
 
 Every puzzle here belongs to its designer and producer. This project rebuilds them from photos and published descriptions so they can be explored in the browser. Please support the creators by buying the real puzzles.
@@ -230,6 +248,7 @@ Every puzzle here belongs to its designer and producer. This project rebuilds th
 | Maltese Gear Cube | [Oskar van Deventer](https://oskarvandeventer.nl/) (2013) | [Meffert's](https://www.mefferts.com/) |
 | David's Gear Cube | Conceived by David Tzur (Alex Polonsky), engineered by [Oskar van Deventer](https://oskarvandeventer.nl/) (2012) | [Meffert's](https://www.mefferts.com/) |
 | CrazyBad 4×4×5 Cuboid | Dan Fast (CrazyBadCuber), on [Tom van der Zanden](https://www.tomvanderzanden.nl/)'s 4×4×6 mechanism | Calvin's Puzzle (2018) |
+| MF8 Grilles II | Mr. Fok (2018) | MF8 |
 | LanLan Andromeda Cube | David Pitcher (2017) | LanLan |
 | LanLan Mosaic Cube | Not named by the sources used | LanLan |
 | DeCETH Cube | Grégoire Pfennig (2012) | MF8 (2024) |
@@ -264,6 +283,7 @@ src/curvy/       Curvy Copter engine (cones, pieces, legality, jumble stops, not
 src/andromeda/   LanLan Andromeda Cube engine (24 axes, ball-cut pieces, legality, stops, notation, scramble),
                  render/ (manifold-3d meshes, animator, picking, labels) and ui/ (panel, keyboard)
 src/mosaic/      LanLan Mosaic Cube engine (ball-cut pieces, tip and deep turns, notation, scramble), render/ and ui/
+src/grilles2/    MF8 Grilles II engine (face-slab and corner-sphere cells, tip and deep turns, notation, scramble), render/ and ui/
 src/maltese/     Maltese Gear Cube engine (slots and frames, exact move tables, state, notation, scramble),
                  photo-fitted star sketch and traced gear outline, render/ (manifold-3d cone-shaped piece
                  solids on a hollow core, rounded edges, animator with gear spin, picking, labels) and ui/
@@ -277,6 +297,7 @@ src/cuboids/     Unified 68-cuboid gallery engine (exact integer Box6 AABBs, CUB
                  connectivity mechanics, dynamic notation & scrambles), generalized rounded-prism renderer & ui/
 tools/maltese/   sticker tools (Python): the star fit to a top-down photo, and the gear traced from a drawing
 tools/david/     sticker fitter and clearance checker (Python) for David's Gear Cube
+tools/grilles2/  photo fit and render-over-photo layover (Python and Vitest) for the MF8 Grilles II
 tools/favicons/  renders each puzzle's scrambled face from its real meshes and traces it into public/favicons/
 tests/           Vitest suites (tests/curvy/ and tests/maltese/ for those puzzles)
 docs/            research notes and the reusable puzzle-app playbook

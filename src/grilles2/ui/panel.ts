@@ -1,8 +1,8 @@
 import { DISCLAIMER_HTML } from '../../ui/credits';
-import { FACE_IDS, type FaceId, PUZZLE_INFO, TIMING } from '../config';
+import { FACE_IDS, type FaceId, PUZZLE_INFO } from '../config';
 import { CORNERS, type Move, type TurnDir } from '../geometry';
-import { PIECE_COUNT, STICKER_COUNT } from '../pieces';
-import { EXAMPLES } from '../notation';
+import { STICKER_COUNT, VISIBLE_PIECE_COUNT } from '../pieces';
+import { ALGORITHMS } from '../notation';
 
 export type GrillesView = 'corner' | 'top' | 'front' | 'edge';
 
@@ -14,10 +14,16 @@ export interface PanelReport {
   readonly redoable: readonly string[];
   readonly canUndo: boolean;
   readonly canRedo: boolean;
-  /** The turns of the current scramble, or null. */
-  readonly scramble: string | null;
+  /** The current scramble, or null. */
+  readonly scramble: readonly ScrambleRun[] | null;
   /** How far the scramble has played, or null when it is not playing. */
   readonly scrambling: { readonly done: number; readonly total: number } | null;
+}
+
+/** A run of scramble turns: random ones, or one named algorithm. */
+export interface ScrambleRun {
+  readonly algorithm: string | null;
+  readonly moves: readonly string[];
 }
 
 export interface PanelHandlers {
@@ -73,7 +79,7 @@ function template(): string {
   <header class="panel__header">
     <p class="eyebrow eyebrow--brand">${ICON.cube}<span>MF8</span></p>
     <h1 class="brand__title">${PUZZLE_INFO.name}</h1>
-    <p class="brand__meta">${PUZZLE_INFO.sizeMm} mm · ${PIECE_COUNT} moving pieces · ${STICKER_COUNT} stickers · provisional geometry</p>
+    <p class="brand__meta">${PUZZLE_INFO.sizeMm} mm · ${VISIBLE_PIECE_COUNT} pieces · ${STICKER_COUNT} stickers · face and corner turns</p>
   </header>
 
   <section class="card" aria-labelledby="h-turn">
@@ -81,8 +87,8 @@ function template(): string {
       <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn a face</h2>
     </div>
     <div class="edge-grid">
-      <div class="edge-row"><span class="edge-row__label">Face ↻</span>${faceButtons(1)}</div>
-      <div class="edge-row"><span class="edge-row__label">Face ↺</span>${faceButtons(-1)}</div>
+      <div class="edge-row edge-row--six"><span class="edge-row__label">Face ↻</span>${faceButtons(1)}</div>
+      <div class="edge-row edge-row--six"><span class="edge-row__label">Face ↺</span>${faceButtons(-1)}</div>
     </div>
   </section>
 
@@ -114,10 +120,11 @@ function template(): string {
   </div>
 
   <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble <span class="tag">${TIMING.scrambleTurns} turns from solved</span></div>
-    <code class="scramble__text scramble__text--long" data-ref="scrambleText" tabindex="0"></code>
-    <p class="hint hint--tight">These turns, from solved, give exactly this position. Every turn is listed and
-      played; capitals are face turns or deep corner turns, small letters turn a corner tip.</p>
+    <div class="field-label">Scramble <span class="tag" data-ref="scrambleCount"></span></div>
+    <code class="scramble__text scramble__text--long scramble__text--groups" data-ref="scrambleText" tabindex="0"></code>
+    <p class="hint hint--tight">These turns, from solved, give exactly this position. Shaded groups in
+      brackets are solving algorithms aimed at random places; the rest are random turns. Capitals are face
+      turns or deep corner turns, small letters turn a corner tip.</p>
   </section>
 
   <section class="card" aria-labelledby="h-alg">
@@ -128,7 +135,7 @@ function template(): string {
     </form>
     <p class="alg__error" data-ref="algError" role="alert" hidden></p>
     <div class="btn-row">
-      ${EXAMPLES.map((e, i) => `<button type="button" class="btn btn--ghost" data-example="${i}">${e.name}</button>`).join('')}
+      ${ALGORITHMS.map((a, i) => `<button type="button" class="btn btn--ghost" data-example="${i}" title="${a.text.replace(/'/g, '′')}: ${a.effect}">${a.name}</button>`).join('')}
     </div>
     <p class="hint hint--tight">A face turn is one letter (<code>R</code>, <code>U2</code>, <code>F′</code>).
       A corner is named by its three faces (<code>UFR</code> deep, <code>ufr</code> tip). <code>(…)3</code>
@@ -160,8 +167,8 @@ function template(): string {
   </section>
 
   <footer class="about">
-    A 3×3 cube with face turns and corner turns at two depths. The cut shapes in this app are
-    provisional: they are not yet fitted to photos of the physical puzzle (see docs/mf8-grilles-2.md).
+    A 3×3 cube whose eight corners also turn, at two depths. The cut lines are fitted to photos of the
+    real puzzle. The algorithms are the ones solvers use for it, from twistypuzzling’s tutorial.
   </footer>
   ${DISCLAIMER_HTML}
 `;
@@ -174,6 +181,48 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
   const statusEl = ref('status');
   const scrambleBox = ref('scrambleBox');
   const scrambleText = ref('scrambleText');
+  const scrambleCount = ref('scrambleCount');
+  /** One element per scramble turn, with the name of its algorithm. */
+  let turns: { el: HTMLElement; algorithm: string | null }[] = [];
+  let shown: readonly ScrambleRun[] | null = null;
+
+  const showScramble = (runs: readonly ScrambleRun[]) => {
+    shown = runs;
+    turns = [];
+    scrambleText.replaceChildren();
+    for (const run of runs) {
+      const group = document.createElement('span');
+      if (run.algorithm) {
+        group.className = 'scramble__alg';
+        group.title = run.algorithm;
+        group.append('(');
+      }
+      run.moves.forEach((m, i) => {
+        const el = document.createElement('span');
+        el.className = 'scramble__turn';
+        el.textContent = pretty(m);
+        if (i) group.append(' ');
+        group.append(el);
+        turns.push({ el, algorithm: run.algorithm });
+      });
+      if (run.algorithm) group.append(')');
+      scrambleText.append(group, ' ');
+    }
+    scrambleCount.textContent = `${turns.length} turns from solved`;
+    scrambleText.scrollTop = 0;
+  };
+
+  /** Mark the turn being played (-1 for none) and keep it in sight inside the list's own box. */
+  let lit: HTMLElement | null = null;
+  const markTurn = (index: number) => {
+    lit?.classList.remove('is-now');
+    lit = turns[index]?.el ?? null;
+    if (!lit) return;
+    lit.classList.add('is-now');
+    const box = scrambleText.getBoundingClientRect();
+    const at = lit.getBoundingClientRect();
+    if (at.bottom > box.bottom || at.top < box.top) scrambleText.scrollTop += at.top - box.top - box.height / 2;
+  };
   const alg = ref<HTMLInputElement>('alg');
   const algError = ref('algError');
   const count = ref('count');
@@ -238,7 +287,7 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
   });
   host
     .querySelectorAll<HTMLButtonElement>('[data-example]')
-    .forEach((b) => b.addEventListener('click', () => run(EXAMPLES[Number(b.dataset.example)].text)));
+    .forEach((b) => b.addEventListener('click', () => run(ALGORITHMS[Number(b.dataset.example)].text)));
   alg.addEventListener('input', () => {
     algError.hidden = true;
     alg.classList.remove('is-invalid');
@@ -259,7 +308,10 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
   speed.addEventListener('input', () => h.onSpeed(parseFloat(speed.value)));
 
   const progress = (done: number, total: number) => {
-    statusEl.textContent = `Scrambling… turn ${done} of ${total}`;
+    // `done` turns are finished: the next one is in motion.
+    const algorithm = turns[done]?.algorithm;
+    statusEl.textContent = `Scrambling… turn ${Math.min(done + 1, total)} of ${total}${algorithm ? ` · ${algorithm}` : ''}`;
+    markTurn(done);
   };
 
   return {
@@ -271,11 +323,12 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
         : r.solved
           ? 'Solved'
           : `Scrambled · ${r.wrongStickers} of ${STICKER_COUNT} stickers off their face`;
+      scrambleBox.hidden = !r.scramble;
+      if (r.scramble && r.scramble !== shown) showScramble(r.scramble);
       if (r.scrambling) progress(r.scrambling.done, r.scrambling.total);
+      else markTurn(-1);
       undoBtn.disabled = r.loading || !r.canUndo;
       redoBtn.disabled = r.loading || !r.canRedo;
-      scrambleBox.hidden = !r.scramble;
-      if (r.scramble) scrambleText.textContent = pretty(r.scramble);
 
       count.textContent = String(r.moves.length);
       const done = r.moves.map((m) => `<span class="history__move">${pretty(m)}</span>`);
