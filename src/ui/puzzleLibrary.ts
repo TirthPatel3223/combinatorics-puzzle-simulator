@@ -173,6 +173,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Deep Edge-Turning',
   },
   {
+    id: 'mf8-elite-skewb-cube',
+    tabId: 'mf8-elite-skewb-cube',
+    title: 'MF8 Elite Skewb Cube',
+    subtitle: 'mf8 · Andrew Cormier · corner-turning cube, three cuts on each of 4 axes, 150 stickers · Elite Cube',
+    category: 'standalone',
+    subGroup: 'Corner-Turning',
+    badge: 'Corner-turning',
+  },
+  {
     id: 'pitcher-insanity-cube',
     tabId: 'pitcher-insanity-cube',
     title: 'Pitcher Insanity Cube',
