@@ -63,6 +63,11 @@ export function signedArea(poly: readonly P2[]): number {
 
 /** Inset a convex CCW polygon by distance d (intersection of the inward-shifted edge half-planes). */
 export function insetConvex(poly: readonly P2[], d: number): P2[] | null {
+  return insetConvexBy(poly, () => d);
+}
+
+/** `insetConvex` with its own distance for every edge (edge i runs from vertex i to vertex i + 1). */
+export function insetConvexBy(poly: readonly P2[], distance: (edge: number) => number): P2[] | null {
   let out = poly.slice();
   for (let i = 0; i < poly.length && out.length >= 3; i++) {
     const a = poly[i];
@@ -70,6 +75,7 @@ export function insetConvex(poly: readonly P2[], d: number): P2[] | null {
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
     if (len < 1e-12) continue;
     const nIn: P2 = [-(b[1] - a[1]) / len, (b[0] - a[0]) / len];
+    const d = distance(i);
     out = clipHalfPlane(out, [a[0] + nIn[0] * d, a[1] + nIn[1] * d], nIn);
   }
   return out.length >= 3 && signedArea(out) > 1e-10 ? out : null;
