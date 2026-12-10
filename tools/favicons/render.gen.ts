@@ -51,6 +51,10 @@ import { SHAPES as BUTTERFLOWER_SHAPES } from '../../src/butterflower/pieces';
 import { buildShapeCsg as buildButterflowerShapeCsg } from '../../src/butterflower/render/csg';
 import { buildPieceVisuals as buildButterflowerVisuals, pieceQuaternion as butterflowerQuat } from '../../src/butterflower/render/meshes';
 import { ButterflowerState } from '../../src/butterflower/state';
+import { SHAPES as MASTERCLOVER_SHAPES } from '../../src/masterclover/pieces';
+import { buildShapeCsg as buildMasterCloverShapeCsg } from '../../src/masterclover/render/csg';
+import { buildPieceVisuals as buildMasterCloverVisuals, pieceQuaternion as masterCloverQuat } from '../../src/masterclover/render/meshes';
+import { MasterCloverState } from '../../src/masterclover/state';
 import { createModel as createTangramModel } from '../../src/puzzle/model';
 import { buildPieceVisuals as buildTangramVisuals } from '../../src/render/meshes';
 import { TANGRAM_VIEWS, type ViewPreset } from '../../src/render/scene';
@@ -305,6 +309,20 @@ it('generates solved-corner SVG favicon for LanLan Butterflower Cube', async () 
   const st = ButterflowerState.solved();
   assets.visuals.forEach((v, i) => butterflowerQuat(st.matrix(i), v.group.quaternion));
   writeIcon('lanlan-butterflower-cube', 'LanLan Butterflower Cube', assets.root, {
+    rows: IDENTITY_ROWS,
+    azimuth: 38,
+    elevation: 28,
+  });
+  assets.dispose();
+}, 600_000);
+
+it('generates solved-corner SVG favicon for LanLan Master Clover Cube', async () => {
+  const wasm = await loadManifold();
+  const built = MASTERCLOVER_SHAPES.map((_, i) => buildMasterCloverShapeCsg(wasm, i));
+  const assets = buildMasterCloverVisuals(built);
+  const st = MasterCloverState.solved();
+  assets.visuals.forEach((v, i) => masterCloverQuat(st.matrix(i), v.group.quaternion));
+  writeIcon('lanlan-master-clover-cube', 'LanLan Master Clover Cube', assets.root, {
     rows: IDENTITY_ROWS,
     azimuth: 38,
     elevation: 28,

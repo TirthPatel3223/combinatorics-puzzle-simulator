@@ -107,6 +107,8 @@ const boot =
                   ? import('./insanity/app').then((m) => m.start(ctx))
                   : puzzle === 'lanlan-andromeda-cube'
                     ? import('./andromeda/app').then((m) => m.start(ctx))
+                    : puzzle === 'lanlan-master-clover-cube'
+                      ? import('./masterclover/app').then((m) => m.start(ctx))
                     : puzzle === 'lanlan-butterflower-cube'
                       ? import('./butterflower/app').then((m) => m.start(ctx))
                       : puzzle === 'dayan-shuangfeiyan'
