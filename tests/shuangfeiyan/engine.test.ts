@@ -181,7 +181,7 @@ describe('DaYan ShuangFeiYan engine', () => {
     expect(st.isSolved()).toBe(false);
     for (const t of invertTurns(model, scram.turns)) expect(st.apply(t)).toBe(true);
     expect(st.isSolved()).toBe(true);
-  });
+  }, 60_000); // plays every algorithm plus a full scramble; exceeds vitest's 5 s default on slower CI runners
 
   it('ShuangFeiYanScrambler serves prefetched worker scrambles immediately and falls back synchronously', () => {
     // Fallback without worker:

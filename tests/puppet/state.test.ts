@@ -141,5 +141,5 @@ describe('MoYu Puppet Cube I & II inventory and kinematics', () => {
       }
       expect(state.isSolved(true)).toBe(true);
     }
-  });
+  }, 60_000); // CI runners are several times slower than local; 22-move scrambles exceed vitest's 5 s default there
 });
