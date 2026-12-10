@@ -106,6 +106,14 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Jumble',
   },
   {
+    id: 'lanlan-butterflower-cube',
+    tabId: 'lanlan-butterflower-cube',
+    title: 'LanLan Butterflower Cube',
+    subtitle: 'LanLan · 20-axis hybrid Curvy Copter + 120° shallow corner turns · 84 stickered pieces',
+    category: 'curvy',
+    badge: '20-Axis Hybrid',
+  },
+  {
     id: 'dayan-bagua-cube',
     tabId: 'dayan-bagua-cube',
     title: 'DaYan Bagua Cube',
@@ -136,6 +144,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     subtitle: "Calvin's Puzzle · David Pitcher · 6 tilted D₃ axes, 17 pieces + core, 7 stickers/face",
     category: 'standalone',
     badge: 'Tilted Jumble',
+  },
+  {
+    id: 'carls-bubbloid-5x5x4',
+    tabId: 'carls-bubbloid-5x5x4',
+    title: "Carl's Bubbloid 5×5×4",
+    subtitle: "Calvin's · Carl Hoff · corner-turning cuboid, 8 spherical cuts, 60 moving pieces · Bubbleoid",
+    category: 'cuboids',
+    subGroup: 'Corner-Turning',
+    badge: 'Corner-turning',
   },
   {
     id: 'lanlan-andromeda-cube',

@@ -87,6 +87,8 @@ const boot =
                 ? import('./gear5/app').then((m) => m.start(ctx))
                 : puzzle === 'gear-3x3'
           ? import('./gear3/app').then((m) => m.start(ctx))
+          : puzzle === 'carls-bubbloid-5x5x4'
+            ? import('./bubbloid/app').then((m) => m.start(ctx))
           : puzzle === 'crazybad-4x4x5'
             ? import('./crazybad/app').then((m) => m.start(ctx))
             : puzzle === 'dayan-bagua-cube'
@@ -99,7 +101,9 @@ const boot =
                   ? import('./insanity/app').then((m) => m.start(ctx))
                   : puzzle === 'lanlan-andromeda-cube'
                     ? import('./andromeda/app').then((m) => m.start(ctx))
-                    : puzzle === 'dayan-shuangfeiyan'
+                    : puzzle === 'lanlan-butterflower-cube'
+                      ? import('./butterflower/app').then((m) => m.start(ctx))
+                      : puzzle === 'dayan-shuangfeiyan'
                       ? import('./shuangfeiyan/app').then((m) => m.start(ctx))
                       : puzzle === 'dayan-biyiniao'
                         ? import('./biyiniao/app').then((m) => m.start(ctx))

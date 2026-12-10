@@ -36,7 +36,7 @@ const MIXUP_FAVICONS = import.meta.glob<string>('../public/favicons/mixup/*.svg'
 const from = (query: string) => puzzleFromUrl(new URLSearchParams(query));
 
 describe('puzzle selector', () => {
-  it('lists all 24 puzzle tabs, the Extreme first', () => {
+  it('lists all 26 puzzle tabs, the Extreme first', () => {
     expect(PUZZLE_TABS.map((t) => t.label)).toEqual([
       'Tangram Cube Extreme',
       'Tangram Cube',
@@ -51,6 +51,7 @@ describe('puzzle selector', () => {
       'Gear 5×5×5',
       'Gear Cubes (3×3)',
       'CrazyBad 4×4×5',
+      "Carl's Bubbloid 5×5×4",
       'DaYan Bagua Cube',
       'DaYan ShuangFeiYan',
       'DaYan BiYiNiao',
@@ -58,6 +59,7 @@ describe('puzzle selector', () => {
       'MF8 Bandaged Sun Cube',
       'Pitcher Insanity Cube',
       'LanLan Andromeda Cube',
+      'LanLan Butterflower Cube',
       'MoYu Puppet Cube I',
       'MoYu Puppet Cube II',
       'Cuboids',
@@ -108,9 +110,11 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 118 unique puzzles (13 standalone + 24 gear + 68 cuboids + 13 mixup) with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(118);
+  it('indexes all 120 unique puzzles (14 standalone + 24 gear + 69 cuboids + 13 mixup) with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(120);
+    expect(filterPuzzleLibrary('bubbloid', 'cuboids').map((e) => e.id)).toEqual(['carls-bubbloid-5x5x4']);
     expect(new Set(PUZZLE_LIBRARY.map((e) => e.id)).size).toBe(PUZZLE_LIBRARY.length);
+    expect(filterPuzzleLibrary('butterflower', 'all').map((e) => e.id)).toEqual(['lanlan-butterflower-cube']);
     expect(filterPuzzleLibrary('shuangfeiyan', 'all').map((e) => e.id)).toEqual(['dayan-shuangfeiyan']);
     expect(filterPuzzleLibrary('biyiniao', 'all').map((e) => e.id)).toEqual(['dayan-biyiniao']);
     expect(filterPuzzleLibrary('bi yi niao', 'all').map((e) => e.id)).toEqual(['dayan-biyiniao']);
@@ -147,7 +151,7 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('pull-apart', 'gears').map((e) => e.id)).toEqual(['gear-shift']);
     expect(filterPuzzleLibrary('gear 5x5', 'gears').map((e) => e.id)).toEqual(['gear-5x5']);
     // Cuboids
-    expect(filterPuzzleLibrary('', 'cuboids')).toHaveLength(68);
+    expect(filterPuzzleLibrary('', 'cuboids')).toHaveLength(69);
     expect(filterPuzzleLibrary('', 'cuboids', '2x2xN')).toHaveLength(5);
     expect(filterPuzzleLibrary('', 'cuboids', 'shifted')).toHaveLength(9);
     expect(filterPuzzleLibrary('', 'cuboids', 'extensions')).toHaveLength(10);

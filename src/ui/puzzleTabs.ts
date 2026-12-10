@@ -16,6 +16,7 @@ export type PuzzleTabId =
   | 'gear-5x5'
   | 'gear-3x3'
   | 'crazybad-4x4x5'
+  | 'carls-bubbloid-5x5x4'
   | 'dayan-bagua-cube'
   | 'dayan-shuangfeiyan'
   | 'dayan-biyiniao'
@@ -23,6 +24,7 @@ export type PuzzleTabId =
   | 'mf8-sun-cube-bandaged'
   | 'pitcher-insanity-cube'
   | 'lanlan-andromeda-cube'
+  | 'lanlan-butterflower-cube'
   | 'moyu-puppet-cube-1'
   | 'moyu-puppet-cube-2'
   | 'cuboids'
@@ -42,6 +44,7 @@ export const PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly lab
   { id: 'gear-5x5', label: 'Gear 5×5×5' },
   { id: 'gear-3x3', label: 'Gear Cubes (3×3)' },
   { id: 'crazybad-4x4x5', label: 'CrazyBad 4×4×5' },
+  { id: 'carls-bubbloid-5x5x4', label: "Carl's Bubbloid 5×5×4" },
   { id: 'dayan-bagua-cube', label: 'DaYan Bagua Cube' },
   { id: 'dayan-shuangfeiyan', label: 'DaYan ShuangFeiYan' },
   { id: 'dayan-biyiniao', label: 'DaYan BiYiNiao' },
@@ -49,6 +52,7 @@ export const PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly lab
   { id: 'mf8-sun-cube-bandaged', label: 'MF8 Bandaged Sun Cube' },
   { id: 'pitcher-insanity-cube', label: 'Pitcher Insanity Cube' },
   { id: 'lanlan-andromeda-cube', label: 'LanLan Andromeda Cube' },
+  { id: 'lanlan-butterflower-cube', label: 'LanLan Butterflower Cube' },
   { id: 'moyu-puppet-cube-1', label: 'MoYu Puppet Cube I' },
   { id: 'moyu-puppet-cube-2', label: 'MoYu Puppet Cube II' },
   { id: 'cuboids', label: 'Cuboids' },

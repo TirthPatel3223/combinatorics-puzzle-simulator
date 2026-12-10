@@ -11,6 +11,7 @@ Interactive 3D recreations of real twisty puzzles in the browser (three.js). Pic
 | **Maltese Gear Cube** | Meffert's Maltese Gear Cube (design by Oskar van Deventer) | 90° face turns gear the middle layer 45°: centres and edges trade places, 24 gears spin and tilt |
 | **David's Gear Cube** | Meffert's David's Gear Cube (David Tzur & Oskar van Deventer) | 2×2×2 face turns (`U`, `F`, `L`) plus a 9:12 corner gear turn (`G`) driving all 8 corners 120° and 6 face centres 90° |
 | **CrazyBad 4×4×5** | Calvin's CrazyBad 4×4×5 Cuboid (Dan Fast / CrazyBadCuber, on TomZ's 4×4×6 mechanism) | Center-shifted 4×4×5 cuboid: rotating a 4×5 side face swings the 5th top layer out of the puzzle and dynamically bandages `U` / `2U` |
+| **Carl's Bubbloid 5×5×4** | Calvin's Puzzle Bubbloid (design by Carl Hoff) | Corner-turning cuboid with spherical cuts: 8 corners turn 120°, 60 moving pieces, never jumbles |
 | **LanLan Andromeda Cube** | LanLan Andromeda Cube (design by David Pitcher) | 24 snub-cube axes cut by spheres, 116 moving pieces; jumbling only, with real blocking |
 | **Cuboids** | Full Cuboid Family Gallery (68 models across 8 families, including the Extended 3×5×7, WitEden 3×3×10–17 I/II, Cube4You Roadblock V1/V2, Camouflage, and Calvin's 3×3×5 Multi-Cap Extensions) | Every major cuboid type: Ideal Cubes & Floppies (`1×1×2`–`1×7×7` & Super Floppy), Dominoes & Camouflage, `2×2×3`–`2×2×7`, `3×3×4`–`3×3×17` (Proportional, Cubic, Split-Center, Rotated-Mid), `4×4×5`–`4×4×6`, Bricks (`2×3×4`, `2×3×5`, `3×4×5`, `4×5×6`, `2×4×6`, **Extended `3×5×7`**), Center-Shifted iCubes, Roadblock V1/V2, and `3×3×5` Multi-Cap Mods (`L`, `T`, `Trio`, `Crossoid`, `Temple`, `Cross`) |
 
@@ -83,6 +84,15 @@ See [`docs/davids-gear-cube.md`](docs/davids-gear-cube.md).
   - Gathering all 16 caps onto any other face (`D`, `R`, `L`, `F`, `B`) unlocks that face's cap layer (`Dc`, `Rc`, `Lc`, `Fc`, `Bc`).
 
 See [`docs/crazybad-4x4x5.md`](docs/crazybad-4x4x5.md).
+
+## Carl's Bubbloid 5×5×4
+
+- **Geometry.** Every cut is a sphere of radius 2+√2 around a box vertex; the box is (S+1) × S × (S+1) with S = 2(1+√2). 61 pieces, 134 stickers, checked against photos by overlaying the app's own meshes.
+- **Moves.** A corner is named by its faces (`UFR`, `DBL`, …) and turns clockwise seen from that corner; `'` turns it back. Click a piece, use the buttons, or keys `1`–`8`.
+- **Scramble.** 300 random turns from solved, all listed and played; fewer leave the position visibly non-random.
+- **Views.** Corner, Top, Front and Edge.
+
+See [`docs/bubbloid-5x5x4.md`](docs/bubbloid-5x5x4.md).
 
 ## LanLan Andromeda Cube
 

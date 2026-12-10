@@ -22,7 +22,7 @@ import {
 } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
 import { CORE_RADIUS, LOOK, MM } from '../config';
-import { CUT_SPHERES, type CutSphere, FACE_NORMAL } from '../geometry';
+import { CUT_SPHERES, FACE_NORMAL } from '../geometry';
 import { type PieceShape, SHAPES } from '../pieces';
 
 export interface StickerData extends MeshData {
@@ -71,10 +71,12 @@ function makeSphere(M: ManifoldToplevel['Manifold'], center: Vec3, radius: numbe
   return t;
 }
 
+export type CutSphereLike = { readonly center: Vec3; readonly radius: number };
+
 function makeTrack(
   wasm: ManifoldToplevel,
   shape: PieceShape,
-  cutSpheres: readonly CutSphere[],
+  cutSpheres: readonly CutSphereLike[],
   coreRadius: number,
   shrink: number,
   keep: <T extends { delete(): void }>(m: T) => T,
@@ -142,11 +144,12 @@ function filletedBody(
   prims: Map<number, readonly number[]>,
   fillet: FilletOptions | null,
   keep: <T extends { delete(): void }>(m: T) => T,
+  outerFillet: FilletOptions = OUTER_EDGE_FILLET,
 ): Manifold {
   if (!fillet) return sharp;
   const removers = findCreases(sharp.getMesh(), surfaces, prims).flatMap((c) => {
     const isOuterCubeEdge = surfaces[c.a].outer && surfaces[c.b].outer;
-    const opts = isOuterCubeEdge ? OUTER_EDGE_FILLET : fillet;
+    const opts = isOuterCubeEdge ? outerFillet : fillet;
     return creaseRemovers(wasm, surfaces[c.a], surfaces[c.b], c.points, opts).map(keep);
   });
   if (removers.length === 0) return sharp;
@@ -181,13 +184,14 @@ export function buildPlateauStickerCrossSection(
   f: number,
   insetMm: number = LOOK.stickerInsetMm,
   cornerMm: number = LOOK.stickerCornerMm,
+  mm: number = MM,
 ): { plateau: CrossSection; sticker: CrossSection } {
   const top = bodyManifold.transform(faceToTop(f));
   const plateau = top.slice(SLICE_Z);
   top.delete();
 
-  const inset = (insetMm + cornerMm) * MM;
-  const corner = cornerMm * MM;
+  const inset = (insetMm + cornerMm) * mm;
+  const corner = cornerMm * mm;
   const shrunk = plateau.offset(-inset, 'Round', 2, 16);
   const sticker = shrunk.offset(corner, 'Round', 2, 16);
   shrunk.delete();
@@ -292,16 +296,18 @@ function buildVinylStickerMesh(
 export function buildGenericShapeSolid(
   wasm: ManifoldToplevel,
   shape: PieceShape,
-  cutSpheres: readonly CutSphere[],
+  cutSpheres: readonly CutSphereLike[],
   coreRadius: number,
   gapMm: number,
   fillet: FilletOptions | null = DEFAULT_FILLET,
+  mm: number = MM,
+  outerFillet: FilletOptions = OUTER_EDGE_FILLET,
 ): Manifold {
   const { Manifold } = wasm;
-  const shrink = (gapMm * 0.5) * MM;
+  const shrink = (gapMm * 0.5) * mm;
   return scoped((keep) => {
     const { sharp, surfaces, prims } = makeTrack(wasm, shape, cutSpheres, coreRadius, shrink, keep);
-    const body = filletedBody(wasm, sharp, surfaces, prims, fillet, keep);
+    const body = filletedBody(wasm, sharp, surfaces, prims, fillet, keep, outerFillet);
     return Manifold.compose([body]);
   });
 }
@@ -309,17 +315,19 @@ export function buildGenericShapeSolid(
 export function buildGenericShapeCsg(
   wasm: ManifoldToplevel,
   shape: PieceShape,
-  cutSpheres: readonly CutSphere[],
+  cutSpheres: readonly CutSphereLike[],
   coreRadius: number,
   look: CsgLook = LOOK,
   fillet: FilletOptions | null = DEFAULT_FILLET,
+  mm: number = MM,
+  outerFillet: FilletOptions = OUTER_EDGE_FILLET,
 ): BuiltShape {
-  const shrink = (look.gapMm * 0.5) * MM;
-  const lift = look.stickerLiftMm * MM;
+  const shrink = (look.gapMm * 0.5) * mm;
+  const lift = look.stickerLiftMm * mm;
 
   return scoped((keep) => {
     const { sharp, surfaces, prims } = makeTrack(wasm, shape, cutSpheres, coreRadius, shrink, keep);
-    const bodyManifold = filletedBody(wasm, sharp, surfaces, prims, fillet, keep);
+    const bodyManifold = filletedBody(wasm, sharp, surfaces, prims, fillet, keep, outerFillet);
     const body = bodyData(bodyManifold.getMesh(), surfaces, prims);
 
     const stickers: StickerData[] = [];
@@ -329,6 +337,7 @@ export function buildGenericShapeCsg(
         face,
         look.stickerInsetMm,
         look.stickerCornerMm,
+        mm,
       );
       keep(plateau);
       keep(sticker);

@@ -47,6 +47,10 @@ import { PUPPET_VARIANTS } from '../../src/puppet/config';
 import { buildPuppetVisuals, setPieceTransform as setPuppetTransform } from '../../src/puppet/render/meshes';
 import { buildPuppetGeometry } from '../../src/puppet/render/pieces';
 import { PuppetState } from '../../src/puppet/state';
+import { SHAPES as BUTTERFLOWER_SHAPES } from '../../src/butterflower/pieces';
+import { buildShapeCsg as buildButterflowerShapeCsg } from '../../src/butterflower/render/csg';
+import { buildPieceVisuals as buildButterflowerVisuals, pieceQuaternion as butterflowerQuat } from '../../src/butterflower/render/meshes';
+import { ButterflowerState } from '../../src/butterflower/state';
 import { createModel as createTangramModel } from '../../src/puzzle/model';
 import { buildPieceVisuals as buildTangramVisuals } from '../../src/render/meshes';
 import { TANGRAM_VIEWS, type ViewPreset } from '../../src/render/scene';
@@ -274,4 +278,18 @@ it('generates solved-corner SVG favicons for CrazyBad 4x4x5, Bagua, Sun, Insanit
     root.add(core);
     writeIcon(id, title, root, { rows, azimuth: 38, elevation: 25 });
   }
+}, 600_000);
+
+it('generates solved-corner SVG favicon for LanLan Butterflower Cube', async () => {
+  const wasm = await loadManifold();
+  const built = BUTTERFLOWER_SHAPES.map((_, i) => buildButterflowerShapeCsg(wasm, i));
+  const assets = buildButterflowerVisuals(built);
+  const st = ButterflowerState.solved();
+  assets.visuals.forEach((v, i) => butterflowerQuat(st.matrix(i), v.group.quaternion));
+  writeIcon('lanlan-butterflower-cube', 'LanLan Butterflower Cube', assets.root, {
+    rows: IDENTITY_ROWS,
+    azimuth: 38,
+    elevation: 28,
+  });
+  assets.dispose();
 }, 600_000);
