@@ -66,6 +66,15 @@ it('never overlaps a moving piece with a still one', async () => {
     minFree = Math.min(minFree, state.freeCuts().length);
   };
 
+  // Control: forcing a blocked turn must show up, or the check below proves nothing.
+  state.apply(state.stops(12, 1)[0].turn);
+  const blockedCut = Array.from({ length: 24 }, (_, k) => k).find((k) => !state.canTurn(k))!;
+  const quarter = { cut: blockedCut, angle: Math.PI, rotId: 0 };
+  const control = overlapAt(quarter, 0.5);
+  console.log(`control: forced blocked turn overlaps ${control.toFixed(3)} mm³`);
+  expect(control).toBeGreaterThan(LIMIT_MM3);
+  state = MasterCloverState.solved(model);
+
   // A free walk, heavy on jumbling. It goes back to solved when it gets nearly stuck.
   for (let n = 0; n < MOVES; n++) {
     const options = state.freeCuts().flatMap((c) => state.stops(c, 1));

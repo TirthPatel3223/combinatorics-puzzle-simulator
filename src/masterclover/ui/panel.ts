@@ -95,8 +95,8 @@ function template(): string {
   </header>
 
   <section class="card" aria-labelledby="h-turn">
-    <div class="card__head">
-      <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn</h2>
+    <h2 id="h-turn" class="eyebrow">Turn</h2>
+    <div class="seg-row">
       <div class="seg seg--sm" role="group" aria-label="Layer">
         <button type="button" data-layer="outer" title="Outer layer of the edge (W)">Outer</button>
         <button type="button" data-layer="wide" title="Both layers of the edge (W)">Wide</button>
@@ -294,7 +294,7 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
       } else if (r.solved) {
         statusText = 'Solved · every layer free';
       } else if (r.cube) {
-        statusText = `Cube shape · every layer free · ${r.moves.length} moves`;
+        statusText = `Cube shape · every layer free · ${r.moves.length} ${r.moves.length === 1 ? 'move' : 'moves'}`;
       } else {
         statusText = `Shape-shifted (${r.outOfShape} pieces out) · ${r.freeCuts.size}/24 layers free`;
       }
