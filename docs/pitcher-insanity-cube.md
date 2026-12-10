@@ -52,6 +52,15 @@ Verified algorithms in [tests/insanity/state.test.ts](../tests/insanity/state.te
 2. **LinerPZ 16-move 2-corner twist:**
    `L' U R' U' L U2 R2 U2 L' U R' U' L U2 R2 U2` (`[F' U B' U' F U B U2] x 2` in `[L, U, R]` frame) — returns to cubic shape rotating only the 2 polar corners in place.
 
+## Scramble
+
+Random turns hardly mix this puzzle: after most turns only one or two axes are free. `generateScramble` works like a solve run backwards:
+
+1. **Mix in cube shape.** The algorithms of the usual solving method (swap corners, 3-cycle edges, 3-cycle points, flip 2 edges, rotate corners), each at least once plus 3 more, in random order, seen from a random one of the 6 symmetric positions and run forwards or backwards. The app applies this part at once.
+2. **Shape-shift.** 14 random legal turns, animated.
+
+Sources for the method: zergosaur, [Insanity Cube Tutorial](https://www.youtube.com/watch?v=5SmhBytAuCg) (the algorithm types, with one demo each), and Superantoniovivaldi, [Insanity Cube Tutorial](https://www.youtube.com/watch?v=XSX9Zw--2TM) (scramble with the algorithms first, then shape-shift). The turn sequences in `src/insanity/scramble.ts` were found with the app's engine, not copied from the videos; their turn counts match the demos except flip 2 edges (12 turns here, 16 in the demo). Centres never move while the puzzle is a cube.
+
 ## 3D Layover & Mesh Verification
 
 Headless verification scripts live in [tools/insanity/export_mesh.gen.ts](../tools/insanity/export_mesh.gen.ts) and [tools/insanity/layover.py](../tools/insanity/layover.py):

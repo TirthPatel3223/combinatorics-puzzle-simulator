@@ -25,17 +25,28 @@ export const SPEC = {
   wingCenter: 0.402,
   toothPitch: 0.15,
 
-  /** Spherical internal core shell & non-overlapping track layers (`patent_0` / `patent_1`). */
-  coreRadius: 0.618,
-  outerFootRMin: 0.628,
-  outerFootRMax: 0.658,
-  innerTrackRMin: 0.674,
-  innerTrackRMax: 0.715,
+  /** Core ball. Every piece is trimmed to stay `coreClearance` outside it. */
+  coreRadius: 0.8,
+  coreClearance: 0.008,
+
+  /**
+   * Piece bodies: each piece fills its own cell of the 5×5×5 grid from the core up to `floor`, where its
+   * gear teeth and sticker tiles stand. The cells keep to the slab of their layer (middle |c| <= midHalf,
+   * inner innerMin..innerMax, outer from outerMin), so no turn can make two of them collide.
+   */
+  midHalf: 0.338,
+  innerMin: 0.346,
+  innerMax: 0.466,
+  outerMin: 0.474,
+  floor: 0.9,
+  /** Axle under each `51` pinion. */
+  pinionAxleR: 0.034,
+  /** Space left around the sweep of the spinning, orbiting wing gears. */
+  wingClearance: 0.007,
+  /** Where the gear crowns of the `3` corners and `4` midges start. */
   crownBackZ: 0.858,
 
-  /** Center (`2`): raised central tile + 16-tooth recessed bevel crown. */
-  centerBezelHalf: 0.198,
-  centerFlangeZ: 0.985,
+  /** Center (`2`): 16-tooth bevel crown. */
   centerRootHalf: 0.238,
   centerToothTipInner: 0.334,
   centerToothTipOuter: 0.324,
@@ -52,9 +63,7 @@ export const SPEC = {
   xCenterPadHalf: 0.043,
   xCenterPadCornerR: 0.012,
 
-  /** T-center (`[0,1,2]`): carrier bar `5` + inner `53` bullets + `51` 4-petal pinion. */
-  tCarrierHalfSpan: 0.334,
-  tCarrierHalfWidth: 0.047,
+  /** T-center (`[0,1,2]`): carrier `5` + inner `53` bullets + `51` 4-petal pinion. */
   pinionOuterTipR: 0.095,
   pinionHubR: 0.037,
   pinionPetalHalfW: 0.018,

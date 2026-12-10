@@ -70,11 +70,11 @@ export const SPEC = {
   largeTeeth: 8,
   smallTeeth: 5,
   /** Inner spherical cavity radius where corner gears clear the central 3-axis sliding core. */
-  bodyInnerRadius: 0.56,
+  bodyInnerRadius: 0.76,
   /** Central dark matte 3-axis sliding core hub & ribbed rails (matching Storer's pulled-apart photo). */
-  coreRadius: 0.43,
+  coreRadius: 0.73,
   railHalfWidth: 0.095,
-  railHalfLength: 0.66,
+  railHalfLength: 0.73,
   /** Half-offset each 4-corner half slides out along X/Y/Z when pulled apart (total gap = 0.52). */
   splitHalfOffset: 0.26,
   /** Uniform black plastic border around every flat toothed sticker (fitted: 0.0406). */

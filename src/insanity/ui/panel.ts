@@ -115,7 +115,7 @@ function template(): string {
   </div>
 
   <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble <span class="tag">tilted-axis jumbling</span></div>
+    <div class="field-label">Scramble <span class="tag">algorithms + jumbling</span></div>
     <code class="scramble__text" data-ref="scrambleText"></code>
   </section>
 

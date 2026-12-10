@@ -154,6 +154,14 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: '16-Axis Jumble',
   },
   {
+    id: 'dayan-biyiniao',
+    tabId: 'dayan-biyiniao',
+    title: 'DaYan BiYiNiao',
+    subtitle: 'DaYan · Daqing Bao · 12 tetrahedral P axes (4 fixed corners), 34 moving pieces · Bi Yi Niao',
+    category: 'standalone',
+    badge: '12-Axis Jumble',
+  },
+  {
     id: 'moyu-puppet-cube-1',
     tabId: 'moyu-puppet-cube-1',
     title: 'MoYu Puppet Cube I',

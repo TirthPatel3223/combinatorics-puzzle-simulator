@@ -306,20 +306,20 @@ export function buildCornerPrototypeSolid(
 
 /**
  * Build the authentic dark matte 3-axis ribbed sliding core (matching Jim Storer's pulled-apart photo).
- * Fits strictly within r <= 0.545 (< bodyInnerRadius = 0.56) so it clears all 8 rotating gears at every
+ * Stays strictly inside `bodyInnerRadius`, so it clears all 8 rotating gears at every
  * angle while bridging the entire split gap cleanly when pulled apart along X, Y, or Z!
  */
 export function buildCoreSolids(
   wasm: ManifoldToplevel,
   keep: Keep,
 ): { hub: Manifold; rails: Manifold } {
-  // Chamfered dark central core block inside r = 0.43
+  // Chamfered dark central core block inside r = SPEC.coreRadius
   const c = SPEC.coreRadius * 0.88;
   let hub = keep(wasm.Manifold.cube([2 * c, 2 * c, 2 * c], true));
   const hubSphere = keep(wasm.Manifold.sphere(SPEC.coreRadius, 36));
   hub = keep(hub.intersect(hubSphere));
 
-  // 3 perpendicular ribbed square telescopic sliding rails along X, Y, Z, trimmed to fit r <= 0.54
+  // 3 perpendicular ribbed square telescopic sliding rails along X, Y, Z, trimmed to fit the cavity
   const w = SPEC.railHalfWidth * 2;
   const len = 2 * SPEC.railHalfLength;
   const ribW = w * 1.16;
@@ -331,7 +331,7 @@ export function buildCoreSolids(
   const xRail = keep(zRail.rotate([0, 90, 0]));
   const yRail = keep(zRail.rotate([90, 0, 0]));
   const rawRails = keep(keep(zRail.add(xRail)).add(yRail));
-  // Clip rails cleanly inside r = 0.535 so no rotating corner cavity (r = 0.56) ever grazes a rail
+  // Clip rails just inside the corner cavity so no rotating corner ever grazes a rail
   const clipBall = keep(wasm.Manifold.sphere(SPEC.bodyInnerRadius - 0.025, 36));
   const rails = keep(rawRails.intersect(clipBall));
 

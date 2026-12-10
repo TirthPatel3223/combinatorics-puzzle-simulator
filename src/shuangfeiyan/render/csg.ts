@@ -22,7 +22,7 @@ import {
 } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
 import { CORE_RADIUS, LOOK, MM } from '../config';
-import { CUT_SPHERES, FACE_NORMAL } from '../geometry';
+import { CUT_SPHERES, type CutSphere, FACE_NORMAL } from '../geometry';
 import { type PieceShape, SHAPES } from '../pieces';
 
 export interface StickerData extends MeshData {
@@ -35,7 +35,14 @@ export interface BuiltShape {
   readonly stickers: readonly StickerData[];
 }
 
-const SPHERE_SEGS = 64;
+export interface CsgLook {
+  readonly gapMm: number;
+  readonly stickerInsetMm: number;
+  readonly stickerCornerMm: number;
+  readonly stickerLiftMm: number;
+}
+
+const SPHERE_SEGS = 192;
 const SLICE_Z = 1 - 2e-5;
 
 function faceBasis(f: number): { n: Vec3; u: Vec3; w: Vec3 } {
@@ -67,6 +74,8 @@ function makeSphere(M: ManifoldToplevel['Manifold'], center: Vec3, radius: numbe
 function makeTrack(
   wasm: ManifoldToplevel,
   shape: PieceShape,
+  cutSpheres: readonly CutSphere[],
+  coreRadius: number,
   shrink: number,
   keep: <T extends { delete(): void }>(m: T) => T,
 ): { sharp: Manifold; surfaces: Surface[]; prims: Map<number, readonly number[]> } {
@@ -99,14 +108,14 @@ function makeTrack(
   };
 
   for (const k of shape.inside) {
-    const sp = CUT_SPHERES[k];
+    const sp = cutSpheres[k];
     applyBall(sp.center, sp.radius - shrink, true, 'cut');
   }
   for (const k of shape.outside) {
-    const sp = CUT_SPHERES[k];
+    const sp = cutSpheres[k];
     applyBall(sp.center, sp.radius + shrink, false, 'cut');
   }
-  applyBall([0, 0, 0], CORE_RADIUS + shrink, false, 'core');
+  applyBall([0, 0, 0], coreRadius + shrink, false, 'core');
 
   return { sharp: solid, surfaces, prims };
 }
@@ -195,78 +204,82 @@ function buildVinylStickerMesh(
   const polys = cs.toPolygons();
   if (!polys.length) return null;
   const { n, u, w } = faceBasis(face);
-  const contour = polys[0];
-  const m = contour.length;
-  if (m < 3) return null;
-
-  // Outward unit 2D normal at each vertex of the CCW contour (edge a -> b has outward normal (dy, -dx)).
-  const outNormals: Array<[number, number]> = [];
-  for (let i = 0; i < m; i++) {
-    const prev = contour[(i + m - 1) % m];
-    const cur = contour[i];
-    const next = contour[(i + 1) % m];
-    const e0x = cur[1] - prev[1], e0y = -(cur[0] - prev[0]);
-    const e1x = next[1] - cur[1], e1y = -(next[0] - cur[0]);
-    const l0 = Math.hypot(e0x, e0y) || 1;
-    const l1 = Math.hypot(e1x, e1y) || 1;
-    const ox = e0x / l0 + e1x / l1;
-    const oy = e0y / l0 + e1y / l1;
-    const ol = Math.hypot(ox, oy) || 1;
-    outNormals.push([ox / ol, oy / ol]);
-  }
-
-  const capInset = lift * 0.35;
-  const capContour: Vec2[] = contour.map((pt, i) => [
-    pt[0] - capInset * outNormals[i][0],
-    pt[1] - capInset * outNormals[i][1],
-  ]);
-
-  const tris = wasm.triangulate([capContour], 1e-9);
   const positions: number[] = [];
   const normals: number[] = [];
   const indices: number[] = [];
 
-  const push3 = (x: number, y: number, zOff: number, nx: number, ny: number, nz: number) => {
-    positions.push(
-      x * u[0] + y * w[0] + (1 + zOff) * n[0],
-      x * u[1] + y * w[1] + (1 + zOff) * n[1],
-      x * u[2] + y * w[2] + (1 + zOff) * n[2],
-    );
-    normals.push(nx, ny, nz);
-  };
+  for (const contour of polys) {
+    const m = contour.length;
+    if (m < 3) continue;
 
-  // 1. Flat cap with exact outward face normal
-  for (let i = 0; i < m; i++) {
-    push3(capContour[i][0], capContour[i][1], lift, n[0], n[1], n[2]);
-  }
-  for (const t of tris) indices.push(t[0], t[1], t[2]);
+    // Outward unit 2D normal at each vertex of the CCW contour (edge a -> b has outward normal (dy, -dx)).
+    const outNormals: Array<[number, number]> = [];
+    for (let i = 0; i < m; i++) {
+      const prev = contour[(i + m - 1) % m];
+      const cur = contour[i];
+      const next = contour[(i + 1) % m];
+      const e0x = cur[1] - prev[1], e0y = -(cur[0] - prev[0]);
+      const e1x = next[1] - cur[1], e1y = -(next[0] - cur[0]);
+      const l0 = Math.hypot(e0x, e0y) || 1;
+      const l1 = Math.hypot(e1x, e1y) || 1;
+      const ox = e0x / l0 + e1x / l1;
+      const oy = e0y / l0 + e1y / l1;
+      const ol = Math.hypot(ox, oy) || 1;
+      outNormals.push([ox / ol, oy / ol]);
+    }
 
-  // 2. Skirt connecting cap rim down to plastic surface (z = 1)
-  const skirtTop = m;
-  const skirtBase = 2 * m;
-  for (let i = 0; i < m; i++) {
-    const [ox, oy] = outNormals[i];
-    const snx = ox * u[0] + oy * w[0] + 0.55 * n[0];
-    const sny = ox * u[1] + oy * w[1] + 0.55 * n[1];
-    const snz = ox * u[2] + oy * w[2] + 0.55 * n[2];
-    const sl = 1 / Math.hypot(snx, sny, snz);
-    push3(capContour[i][0], capContour[i][1], lift, snx * sl, sny * sl, snz * sl);
-  }
-  for (let i = 0; i < m; i++) {
-    push3(
-      contour[i][0],
-      contour[i][1],
-      -0.001,
-      normals[3 * (skirtTop + i)],
-      normals[3 * (skirtTop + i) + 1],
-      normals[3 * (skirtTop + i) + 2],
-    );
-  }
-  for (let i = 0; i < m; i++) {
-    const j = (i + 1) % m;
-    indices.push(skirtTop + i, skirtBase + i, skirtBase + j, skirtTop + i, skirtBase + j, skirtTop + j);
+    const capInset = lift * 0.35;
+    const capContour: Vec2[] = contour.map((pt, i) => [
+      pt[0] - capInset * outNormals[i][0],
+      pt[1] - capInset * outNormals[i][1],
+    ]);
+
+    const tris = wasm.triangulate([capContour], 1e-9);
+    const baseV = positions.length / 3;
+
+    const push3 = (x: number, y: number, zOff: number, nx: number, ny: number, nz: number) => {
+      positions.push(
+        x * u[0] + y * w[0] + (1 + zOff) * n[0],
+        x * u[1] + y * w[1] + (1 + zOff) * n[1],
+        x * u[2] + y * w[2] + (1 + zOff) * n[2],
+      );
+      normals.push(nx, ny, nz);
+    };
+
+    // 1. Flat cap with exact outward face normal
+    for (let i = 0; i < m; i++) {
+      push3(capContour[i][0], capContour[i][1], lift, n[0], n[1], n[2]);
+    }
+    for (const t of tris) indices.push(baseV + t[0], baseV + t[1], baseV + t[2]);
+
+    // 2. Skirt connecting cap rim down to plastic surface (z = 1)
+    const skirtTop = baseV + m;
+    const skirtBase = baseV + 2 * m;
+    for (let i = 0; i < m; i++) {
+      const [ox, oy] = outNormals[i];
+      const snx = ox * u[0] + oy * w[0] + 0.55 * n[0];
+      const sny = ox * u[1] + oy * w[1] + 0.55 * n[1];
+      const snz = ox * u[2] + oy * w[2] + 0.55 * n[2];
+      const sl = 1 / Math.hypot(snx, sny, snz);
+      push3(capContour[i][0], capContour[i][1], lift, snx * sl, sny * sl, snz * sl);
+    }
+    for (let i = 0; i < m; i++) {
+      push3(
+        contour[i][0],
+        contour[i][1],
+        -0.001,
+        normals[3 * (skirtTop + i)],
+        normals[3 * (skirtTop + i) + 1],
+        normals[3 * (skirtTop + i) + 2],
+      );
+    }
+    for (let i = 0; i < m; i++) {
+      const j = (i + 1) % m;
+      indices.push(skirtTop + i, skirtBase + i, skirtBase + j, skirtTop + i, skirtBase + j, skirtTop + j);
+    }
   }
 
+  if (positions.length === 0) return null;
   return {
     face,
     positions: new Float32Array(positions),
@@ -275,39 +288,48 @@ function buildVinylStickerMesh(
   };
 }
 
-/** Build the raw watertight Manifold solid for `shapeIndex` (caller must delete). */
-export function buildShapeSolid(
+/** Build a raw watertight Manifold solid for any spherical-cut `PieceShape` (caller must delete). */
+export function buildGenericShapeSolid(
   wasm: ManifoldToplevel,
-  shapeIndex: number,
+  shape: PieceShape,
+  cutSpheres: readonly CutSphere[],
+  coreRadius: number,
+  gapMm: number,
   fillet: FilletOptions | null = DEFAULT_FILLET,
 ): Manifold {
   const { Manifold } = wasm;
-  const shape = SHAPES[shapeIndex];
-  const shrink = (LOOK.gapMm * 0.5) * MM;
+  const shrink = (gapMm * 0.5) * MM;
   return scoped((keep) => {
-    const { sharp, surfaces, prims } = makeTrack(wasm, shape, shrink, keep);
+    const { sharp, surfaces, prims } = makeTrack(wasm, shape, cutSpheres, coreRadius, shrink, keep);
     const body = filletedBody(wasm, sharp, surfaces, prims, fillet, keep);
     return Manifold.compose([body]);
   });
 }
 
-export function buildShapeCsg(
+export function buildGenericShapeCsg(
   wasm: ManifoldToplevel,
-  shapeIndex: number,
+  shape: PieceShape,
+  cutSpheres: readonly CutSphere[],
+  coreRadius: number,
+  look: CsgLook = LOOK,
   fillet: FilletOptions | null = DEFAULT_FILLET,
 ): BuiltShape {
-  const shape = SHAPES[shapeIndex];
-  const shrink = (LOOK.gapMm * 0.5) * MM;
-  const lift = LOOK.stickerLiftMm * MM;
+  const shrink = (look.gapMm * 0.5) * MM;
+  const lift = look.stickerLiftMm * MM;
 
   return scoped((keep) => {
-    const { sharp, surfaces, prims } = makeTrack(wasm, shape, shrink, keep);
+    const { sharp, surfaces, prims } = makeTrack(wasm, shape, cutSpheres, coreRadius, shrink, keep);
     const bodyManifold = filletedBody(wasm, sharp, surfaces, prims, fillet, keep);
     const body = bodyData(bodyManifold.getMesh(), surfaces, prims);
 
     const stickers: StickerData[] = [];
     for (const face of shape.faces) {
-      const { plateau, sticker } = buildPlateauStickerCrossSection(bodyManifold, face);
+      const { plateau, sticker } = buildPlateauStickerCrossSection(
+        bodyManifold,
+        face,
+        look.stickerInsetMm,
+        look.stickerCornerMm,
+      );
       keep(plateau);
       keep(sticker);
       const mesh = buildVinylStickerMesh(wasm, sticker, face, lift);
@@ -316,4 +338,21 @@ export function buildShapeCsg(
 
     return { body, stickers };
   });
+}
+
+/** Build the raw watertight Manifold solid for `shapeIndex` (caller must delete). */
+export function buildShapeSolid(
+  wasm: ManifoldToplevel,
+  shapeIndex: number,
+  fillet: FilletOptions | null = DEFAULT_FILLET,
+): Manifold {
+  return buildGenericShapeSolid(wasm, SHAPES[shapeIndex], CUT_SPHERES, CORE_RADIUS, LOOK.gapMm, fillet);
+}
+
+export function buildShapeCsg(
+  wasm: ManifoldToplevel,
+  shapeIndex: number,
+  fillet: FilletOptions | null = DEFAULT_FILLET,
+): BuiltShape {
+  return buildGenericShapeCsg(wasm, SHAPES[shapeIndex], CUT_SPHERES, CORE_RADIUS, LOOK, fillet);
 }

@@ -36,7 +36,7 @@ const MIXUP_FAVICONS = import.meta.glob<string>('../public/favicons/mixup/*.svg'
 const from = (query: string) => puzzleFromUrl(new URLSearchParams(query));
 
 describe('puzzle selector', () => {
-  it('lists all 23 puzzle tabs, the Extreme first', () => {
+  it('lists all 24 puzzle tabs, the Extreme first', () => {
     expect(PUZZLE_TABS.map((t) => t.label)).toEqual([
       'Tangram Cube Extreme',
       'Tangram Cube',
@@ -53,6 +53,7 @@ describe('puzzle selector', () => {
       'CrazyBad 4×4×5',
       'DaYan Bagua Cube',
       'DaYan ShuangFeiYan',
+      'DaYan BiYiNiao',
       'MF8 Sun Cube',
       'MF8 Bandaged Sun Cube',
       'Pitcher Insanity Cube',
@@ -107,10 +108,12 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 117 unique puzzles (12 standalone + 24 gear + 68 cuboids + 13 mixup) with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(117);
+  it('indexes all 118 unique puzzles (13 standalone + 24 gear + 68 cuboids + 13 mixup) with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(118);
     expect(new Set(PUZZLE_LIBRARY.map((e) => e.id)).size).toBe(PUZZLE_LIBRARY.length);
     expect(filterPuzzleLibrary('shuangfeiyan', 'all').map((e) => e.id)).toEqual(['dayan-shuangfeiyan']);
+    expect(filterPuzzleLibrary('biyiniao', 'all').map((e) => e.id)).toEqual(['dayan-biyiniao']);
+    expect(filterPuzzleLibrary('bi yi niao', 'all').map((e) => e.id)).toEqual(['dayan-biyiniao']);
     // MoYu Puppet Cube I & II appear in search and library
     expect(filterPuzzleLibrary('puppet', 'all').map((e) => e.id)).toEqual([
       'moyu-puppet-cube-1',

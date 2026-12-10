@@ -3,7 +3,14 @@ import { AXIS_ORDER, PUZZLE_INFO } from '../../src/insanity/config';
 import { SOLVED_STOP_RADIANS } from '../../src/insanity/geometry';
 import { INSANITY_CORE, INSANITY_PIECES } from '../../src/insanity/pieces';
 import { invertTurn, parseTurns, resolveTurn } from '../../src/insanity/notation';
-import { generateScramble, LINERPZ_CORNER_TWIST, QUUADOR_EDGE_SWAP, runAlgorithm } from '../../src/insanity/scramble';
+import {
+  SCRAMBLE_ALGORITHMS,
+  algorithmTurns,
+  generateScramble,
+  LINERPZ_CORNER_TWIST,
+  QUUADOR_EDGE_SWAP,
+  runAlgorithm,
+} from '../../src/insanity/scramble';
 import { InsanityState } from '../../src/insanity/state';
 
 describe('Pitcher Insanity Cube engine', () => {
@@ -83,9 +90,33 @@ describe('Pitcher Insanity Cube engine', () => {
     }
   });
 
+  it('scrambles with legal cube-shape algorithms first and shape-shifting turns after', () => {
+    for (const [name, alg] of Object.entries(SCRAMBLE_ALGORITHMS)) {
+      const st = InsanityState.solved();
+      for (const t of algorithmTurns(alg)) st.apply(t, true); // throws if any turn is blocked
+      expect(st.isCubic(), name).toBe(true);
+      expect(st.isSolved(), name).toBe(false);
+    }
+
+    for (const seed of [1, 7, 99, 12345]) {
+      const scr = generateScramble(14, seed);
+      const st = InsanityState.solved();
+      for (const t of scr.turns.slice(0, scr.mixed)) st.apply(t, true);
+      expect(st.isCubic(), `seed ${seed}`).toBe(true);
+      expect(st.orient.filter((o) => o !== 0).length, `seed ${seed}`).toBeGreaterThanOrEqual(6);
+      for (const t of scr.turns.slice(scr.mixed)) st.apply(t, true);
+      expect(st.isCubic(), `seed ${seed}`).toBe(false);
+      // The printed scramble, typed back into the algorithm box, gives the same position.
+      const typed = runAlgorithm(scr.text).state;
+      for (let i = 0; i < scr.state.orient.length; i++) {
+        scr.state.matrix(i).forEach((v, k) => expect(typed.matrix(i)[k], `seed ${seed} piece ${i}`).toBeCloseTo(v, 4));
+      }
+    }
+  }, 60000);
+
   it("tests LinerPZ's 16-move 2-corner twist and random scramble invertibility", () => {
     const scr = generateScramble(20, 42);
-    expect(scr.turns.length).toBe(20);
+    expect(scr.turns.length - scr.mixed).toBeGreaterThanOrEqual(20);
     expect(scr.state.isSolved()).toBe(false);
 
     const undo = scr.state.clone();

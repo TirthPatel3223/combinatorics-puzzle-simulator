@@ -2,13 +2,17 @@
  * Exact CSG solids, rolling-ball fillets, analytical normals, and calibrated stickers for
  * Oskar van Deventer's / CubeTwist Geared 5×5×5 (`75 mm`).
  *
+ * Every piece but the wing gear and the pinion is a solid block of its grid cell, from the core up to
+ * `SPEC.floor`, with its teeth and tiles on top (see SPEC; the real mechanism's feet and rails are not
+ * modelled). The wing gears' sweep is cut out of the blocks.
+ *
  * Piece taxonomy (`prototype grids` in PROTO_GRID):
- *   - `core`: spherical core ball (R = 0.618).
- *   - `center` (`2`, `[0,0,2]`): raised inner tile + recessed 16-tooth bevel crown + axle.
- *   - `midge` (`4`, `[2,0,2]`): dual-face conical bevel gear teeth + side teeth + core arch `42`.
- *   - `corner` (`3`, `[2,2,2]`): tri-face conical bevel gear teeth + stalk `33` + slider foot `32`.
- *   - `xcenter` (`[1,1,2]`): square post + stepped shoulder + inner-track foot.
- *   - `tcenter` (`5`, `[0,1,2]`): carrier rail + two asymmetric inner `53` bullet wedges.
+ *   - `core`: spherical core ball.
+ *   - `center` (`2`, `[0,0,2]`): 16-tooth bevel crown.
+ *   - `midge` (`4`, `[2,0,2]`): dual-face conical bevel gear teeth + side teeth.
+ *   - `corner` (`3`, `[2,2,2]`): tri-face conical bevel gear teeth.
+ *   - `xcenter` (`[1,1,2]`): square post.
+ *   - `tcenter` (`5`, `[0,1,2]`): two asymmetric inner `53` bullet wedges + pinion axle.
  *   - `tcenterPinion` (`51`): 4-petal spinning `+` pinion mounted on `5`.
  *   - `wing` (`52`, `[2,1,2]`): pivot-centered 4-flute wing gear + two `T` stickers.
  *   - `wingCarrier`: origin-centered carrier slider + two outer `53` bullet wedges.
@@ -514,32 +518,161 @@ function wingShaftSection2d(scaleTipV = 0.220, scaleTipW = 0.114): P2[] {
   return ensureCCW(full);
 }
 
+/** ---------------- Solid cell bodies ---------------- */
+
+type Span = readonly [number, number];
+
+const MID: Span = [-SPEC.midHalf, SPEC.midHalf];
+const INNER: Span = [SPEC.innerMin, SPEC.innerMax];
+const OUTER: Span = [SPEC.outerMin, SPEC.floor];
+
+/** Rows of a frame whose third column is `axis`, placed at `at`. */
+function axisFrame(axis: Vec3, at: Vec3 = [0, 0, 0]): Mat4 {
+  const a = normalize(axis);
+  const [u, v] = ortho(a);
+  return [u[0], u[1], u[2], 0, v[0], v[1], v[2], 0, a[0], a[1], a[2], 0, at[0], at[1], at[2], 1];
+}
+
+/**
+ * Radius of the wing gear (`52`) about its axle at distance `t` along it (0 beyond its ends), plus the
+ * clearance: hub, then the 4-tooth cone, then the wider lip under the `T` sticker.
+ */
+function wingRadius(t: number): number {
+  const c = SPEC.wingClearance;
+  if (t < SPEC.wingPivotOffset - c || t > 1.45) return 0;
+  const r = t < 1.14 - c ? 0.068 : t < 1.262 - c ? 0.103 * (t + c) : 0.124 * (t + c);
+  return r + c;
+}
+
+/** Sweep of one wing gear spinning on its axle, which runs along (1,0,1) from its pivot (0, wingCenter, 0). */
+function wingSpinSweep(wasm: ManifoldToplevel, keep: Keep): Manifold {
+  const c = SPEC.wingClearance;
+  const stations = [SPEC.wingPivotOffset - c, 1.14 - c - 1e-4, 1.14 - c, 1.262 - c - 1e-4, 1.262 - c, 1.45];
+  const profile: P2[] = [[0, stations[0]!]];
+  for (const t of stations) profile.push([wingRadius(t), t]);
+  profile.push([0, stations[stations.length - 1]!]);
+  const solid = keep(wasm.Manifold.revolve([ensureCCW(profile) as Vec2[]], 32));
+  return keep(solid.transform(axisFrame([1, 0, 1], [0, SPEC.wingCenter, 0])));
+}
+
+/**
+ * Sweep of the spinning wing gear carried once round a face axis: the ring (distance from the axis,
+ * height along it) of every point it can reach.
+ */
+function wingOrbitProfile(): P2[] {
+  const steps = 48;
+  const ts: number[] = [];
+  for (let t = SPEC.wingPivotOffset - SPEC.wingClearance; t <= 1.45; t += 0.001) ts.push(t);
+  ts.push(1.45);
+  const maxR = Math.max(...ts.map(wingRadius));
+  const near: P2[] = [];
+  const far: P2[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const dy = maxR * ((2 * i) / steps - 1);
+    let lo = Infinity;
+    let hi = 0;
+    for (const t of ts) {
+      const r = wingRadius(t);
+      if (r < Math.abs(dy) - 1e-9) continue;
+      lo = Math.min(lo, t);
+      hi = Math.max(hi, Math.sqrt(Math.max(0, t * t + r * r - dy * dy)));
+    }
+    near.push([lo, SPEC.wingCenter + dy]);
+    far.push([hi, SPEC.wingCenter + dy]);
+  }
+  return ensureCCW([...near, ...far.reverse()]);
+}
+
+/** The same ring for a `51` pinion, which spins on a face-normal axle `axisCenter` off the face's middle line. */
+function pinionOrbitProfile(): P2[] {
+  const c = SPEC.wingClearance;
+  const reach = SPEC.pinionOuterTipR + 0.002 + c;
+  const near = 2 * SPEC.pinionCenterZ - SPEC.pinionTopZ - c;
+  const far = SPEC.pinionTopZ + c;
+  const steps = 24;
+  const ring: P2[] = [[near, SPEC.axisCenter - reach]];
+  for (let i = 0; i <= steps; i++) {
+    const dy = reach * ((2 * i) / steps - 1);
+    ring.push([Math.sqrt(far * far + reach * reach - dy * dy), SPEC.axisCenter + dy]);
+  }
+  ring.push([near, SPEC.axisCenter + reach]);
+  return ensureCCW(ring);
+}
+
+/** Face axes of the six turns. A prototype's own turns are those whose inner layer it belongs to. */
+const TURN_AXES: readonly Vec3[] = [[0, 1, 0], [0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]];
+
+interface Sweeps {
+  /** One wing on its axle (cuts its own carrier). */
+  readonly spin: Manifold;
+  /** What the wings and the pinions of each turn sweep round its axis, in `TURN_AXES` order. */
+  readonly turns: readonly (readonly Manifold[])[];
+}
+
+function buildSweeps(wasm: ManifoldToplevel, keep: Keep): Sweeps {
+  const rings = [wingOrbitProfile(), pinionOrbitProfile()].map((p) => {
+    const section = keep(new wasm.CrossSection([p as Vec2[]]));
+    return keep(wasm.Manifold.revolve(keep(section.simplify(0.001)), 64));
+  });
+  return {
+    spin: wingSpinSweep(wasm, keep),
+    turns: TURN_AXES.map((a) => rings.map((r) => keep(r.transform(axisFrame(a))))),
+  };
+}
+
+/**
+ * What a block must clear: every turn's sweep except those of its own inner layers, whose wings and
+ * pinions ride round with it. `grid` is the prototype's grid position.
+ */
+function sweptPast(sw: Sweeps, grid: Vec3): Manifold[] {
+  return TURN_AXES.flatMap((a, i) => (dot(a, grid) === 1 ? [] : sw.turns[i]!));
+}
+
+/** The block of one grid cell, outside the core and clear of the given wing sweeps. */
+function cellBody(wasm: ManifoldToplevel, keep: Keep, x: Span, y: Span, z: Span, sweeps: readonly Manifold[]): Manifold {
+  const box = keep(keep(wasm.Manifold.cube([x[1] - x[0], y[1] - y[0], z[1] - z[0]])).translate([x[0], y[0], z[0]]));
+  const core = keep(wasm.Manifold.sphere(SPEC.coreRadius + SPEC.coreClearance, 64));
+  const bb = box.boundingBox();
+  const near = sweeps.filter((s) => {
+    const o = s.boundingBox();
+    return [0, 1, 2].every((k) => o.min[k]! < bb.max[k]! && o.max[k]! > bb.min[k]!);
+  });
+  return keep(wasm.Manifold.difference([box, core, ...near]));
+}
+
+/** Join a piece's parts, trim them to the cube and the core, and keep the one connected body. */
+function joinPiece(
+  wasm: ManifoldToplevel,
+  keep: Keep,
+  parts: readonly Manifold[],
+  tracker: SurfaceTracker,
+  nextGroup: { val: number },
+): Manifold {
+  let solid = keep(wasm.Manifold.union([...parts]));
+  solid = clipWithTrackedOuterCube(wasm, keep, solid, tracker, nextGroup, SPEC.halfSize);
+  solid = keep(solid.subtract(keep(wasm.Manifold.sphere(SPEC.coreRadius + SPEC.coreClearance, 64))));
+  // Slivers a sweep may leave behind are dropped: only the body itself is a piece.
+  const split = solid.decompose().map(keep);
+  return split.length > 1 ? split.reduce((a, b) => (b.volume() > a.volume() ? b : a)) : solid;
+}
+
 /** ---------------- Piece CSG Builders ---------------- */
 
-function buildCenterSolid(wasm: ManifoldToplevel, keep: Keep, fillet: FilletOptions | null): BuiltSolid {
+function buildCenterSolid(wasm: ManifoldToplevel, keep: Keep, fillet: FilletOptions | null, sw: Sweeps): BuiltSolid {
   const tracker = makeTracker(keep);
   const nextGroup = { val: 1 };
   const I3: Mat3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
 
   const flange2d = centerFlangePoly2d();
   const sWall = tracker.addSurf(radialWall(I3, new Outline([flange2d]), { kind: 'wall', outer: false, group: nextGroup.val++ }));
-  const flangeRaw = tracker.mark(radialCone(wasm, keep, flange2d, 0.780, SPEC.centerFlangeZ), sWall);
-  const sTopFlange = tracker.addSurf(planeSurface([0, 0, 1], SPEC.centerFlangeZ, { kind: 'face', outer: true, group: nextGroup.val++ }));
-  const hsTopF = tracker.mark(halfSpace(wasm, keep, [0, 0, 1], SPEC.centerFlangeZ), sTopFlange);
-  const flange = keep(flangeRaw.intersect(hsTopF));
+  const flange = tracker.mark(radialCone(wasm, keep, flange2d, 0.780, 1.04), sWall);
 
-  const cap2d = roundedRect2d(0, 0, SPEC.centerBezelHalf, SPEC.centerBezelHalf, 0.028, 6);
-  const sCapW = tracker.addSurf(radialWall(I3, new Outline([cap2d]), { kind: 'wall', outer: false, group: nextGroup.val++ }));
-  const capRaw = tracker.mark(radialCone(wasm, keep, cap2d, 0.800, 1.010), sCapW);
-  const capClipped = clipWithTrackedOuterCube(wasm, keep, capRaw, tracker, nextGroup, SPEC.halfSize);
-
-  const stalk = keep(keep(wasm.Manifold.cylinder(0.24, 0.148, 0.148, 32)).translate([0, 0, 0.620]));
-  const sphereCut = keep(wasm.Manifold.sphere(SPEC.coreRadius + 0.008, 32));
-  const sharp = keep(keep(wasm.Manifold.union([flange, capClipped, stalk])).subtract(sphereCut));
-  return applyFilletsSafe(wasm, keep, sharp, tracker, fillet);
+  const body = cellBody(wasm, keep, MID, MID, OUTER, sweptPast(sw, [0, 0, 2]));
+  const solid = joinPiece(wasm, keep, [flange, body], tracker, nextGroup);
+  return applyFilletsSafe(wasm, keep, solid, tracker, fillet);
 }
 
-function buildMidgeSolid(wasm: ManifoldToplevel, keep: Keep, fillet: FilletOptions | null): BuiltSolid {
+function buildMidgeSolid(wasm: ManifoldToplevel, keep: Keep, fillet: FilletOptions | null, sw: Sweeps): BuiltSolid {
   const tracker = makeTracker(keep);
   const nextGroup = { val: 1 };
   const I3: Mat3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
@@ -557,36 +690,12 @@ function buildMidgeSolid(wasm: ManifoldToplevel, keep: Keep, fillet: FilletOptio
   const rawX = tracker.mark(keep(offsetFaceCrownCone(wasm, keep, m2d, SPEC.crownBackZ, 1.04, 0.76, 0.0, 0.88).transform(flipDiagXZ)), sWallX);
   const crownX = keep(rawX.intersect(halfSpace(wasm, keep, [-inv2, 0, inv2], 0.02)));
 
-  const pedBox = keep(
-    keep(keep(wasm.Manifold.cube([0.24, 0.236, 0.50], true)).translate([0, 0, 0.84])).transform([
-      inv2, 0, inv2, 0,
-      0, 1, 0, 0,
-      -inv2, 0, inv2, 0,
-      0, 0, 0, 1,
-    ]),
-  );
-
-  const archShell = keep(
-    keep(wasm.Manifold.sphere(SPEC.outerFootRMax, 36)).subtract(keep(wasm.Manifold.sphere(SPEC.outerFootRMin, 36))),
-  );
-  const archWingCut = keep(
-    keep(
-      keep(keep(wasm.Manifold.cube([2.4, 0.236, 2.4], true)).intersect(halfSpace(wasm, keep, [-inv2, 0, -inv2], -0.45))).intersect(
-        halfSpace(wasm, keep, [inv2, 0, -inv2], 0.18),
-      ),
-    ).intersect(halfSpace(wasm, keep, [-inv2, 0, inv2], 0.18)),
-  );
-  const archFoot = keep(archShell.intersect(archWingCut));
-
-  let solid = keep(wasm.Manifold.union([crownZ, crownX, pedBox, archFoot]));
-  solid = clipWithTrackedOuterCube(wasm, keep, solid, tracker, nextGroup, SPEC.halfSize);
-  solid = keep(solid.subtract(keep(wasm.Manifold.sphere(SPEC.outerFootRMin - 0.002, 32))));
-  const parts = solid.decompose().map(keep);
-  solid = parts.length > 1 ? parts.reduce((a, b) => (b.volume() > a.volume() ? b : a)) : solid;
+  const body = cellBody(wasm, keep, OUTER, MID, OUTER, sweptPast(sw, [2, 0, 2]));
+  const solid = joinPiece(wasm, keep, [crownZ, crownX, body], tracker, nextGroup);
   return applyFilletsSafe(wasm, keep, solid, tracker, fillet);
 }
 
-function buildCornerSolid(wasm: ManifoldToplevel, keep: Keep, fillet: FilletOptions | null): BuiltSolid {
+function buildCornerSolid(wasm: ManifoldToplevel, keep: Keep, fillet: FilletOptions | null, sw: Sweeps): BuiltSolid {
   const tracker = makeTracker(keep);
   const nextGroup = { val: 1 };
   const c2d = cornerFacePoly2d();
@@ -615,26 +724,13 @@ function buildCornerSolid(wasm: ManifoldToplevel, keep: Keep, fillet: FilletOpti
   const cX = makeFaceCrown(rot120Mat4, R120);
   const cY = makeFaceCrown(rot240Mat4, R240);
 
-  const inv3 = 1 / Math.sqrt(3);
-  const d3: Vec3 = [inv3, inv3, inv3];
-  const [u3, v3] = ortho(d3);
-  const stalkFrame: Mat4 = [u3[0], u3[1], u3[2], 0, v3[0], v3[1], v3[2], 0, d3[0], d3[1], d3[2], 0, 0, 0, 0, 1];
-  const stalk = keep(keep(keep(wasm.Manifold.cylinder(0.62, 0.054, 0.076, 24)).translate([0, 0, 0.63])).transform(stalkFrame));
   const outerBlock = keep(keep(wasm.Manifold.cube([0.42, 0.42, 0.42], true)).translate([0.85, 0.85, 0.85]));
-
-  const footCone = keep(keep(keep(wasm.Manifold.cylinder(0.75, 0.01, 0.130, 24)).translate([0, 0, 0.05])).transform(stalkFrame));
-  const footShell = keep(
-    keep(wasm.Manifold.sphere(SPEC.outerFootRMax, 36)).subtract(keep(wasm.Manifold.sphere(SPEC.outerFootRMin, 36))),
-  );
-  const foot = keep(footShell.intersect(footCone));
-
-  let solid = keep(wasm.Manifold.union([cZ, cX, cY, stalk, outerBlock, foot]));
-  solid = clipWithTrackedOuterCube(wasm, keep, solid, tracker, nextGroup, SPEC.halfSize);
-  solid = keep(solid.subtract(keep(wasm.Manifold.sphere(SPEC.outerFootRMin - 0.002, 32))));
+  const body = cellBody(wasm, keep, OUTER, OUTER, OUTER, sweptPast(sw, [2, 2, 2]));
+  const solid = joinPiece(wasm, keep, [cZ, cX, cY, outerBlock, body], tracker, nextGroup);
   return applyFilletsSafe(wasm, keep, solid, tracker, fillet);
 }
 
-function buildXCenterSolid(wasm: ManifoldToplevel, keep: Keep, fillet: FilletOptions | null): BuiltSolid {
+function buildXCenterSolid(wasm: ManifoldToplevel, keep: Keep, fillet: FilletOptions | null, sw: Sweeps): BuiltSolid {
   const tracker = makeTracker(keep);
   const nextGroup = { val: 1 };
   const I3: Mat3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
@@ -644,29 +740,8 @@ function buildXCenterSolid(wasm: ManifoldToplevel, keep: Keep, fillet: FilletOpt
   // Anchor bevel taper around post centerline (0.402, 0.402) so shaft stays strictly outside x,y >= 0.352!
   const post = tracker.mark(offsetFaceCrownCone(wasm, keep, post2d, 0.72, 1.02, SPEC.axisCenter, SPEC.axisCenter, 0.88, 0.0002), sPost);
 
-  const collar2d = roundedRect2d(SPEC.axisCenter, SPEC.axisCenter, 0.062, 0.062, 0.018, 6);
-  const collar = offsetFaceCrownCone(wasm, keep, collar2d, 0.63, 0.74, SPEC.axisCenter * 0.78, SPEC.axisCenter * 0.78, 0.85, 0.0002);
-  const footShell = keep(
-    keep(wasm.Manifold.sphere(SPEC.innerTrackRMax, 32)).subtract(keep(wasm.Manifold.sphere(SPEC.innerTrackRMin, 32))),
-  );
-  const axisVec = normalize([SPEC.axisCenter, SPEC.axisCenter, 1.0]);
-  const [ux, vx] = ortho(axisVec);
-  const xFrame: Mat4 = [ux[0], ux[1], ux[2], 0, vx[0], vx[1], vx[2], 0, axisVec[0], axisVec[1], axisVec[2], 0, 0, 0, 0, 1];
-  const footCone = keep(keep(wasm.Manifold.cylinder(0.85, 0.02, 0.082, 24)).transform(xFrame));
-  const foot = keep(footShell.intersect(footCone));
-  // Diagonal cylindrical strut linking spherical foot (R=0.69 along axisVec) straight into post base (0.402, 0.402, 0.74)!
-  const xP0: Vec3 = [axisVec[0] * 0.68, axisVec[1] * 0.68, axisVec[2] * 0.68];
-  const xP1: Vec3 = [SPEC.axisCenter, SPEC.axisCenter, 0.75];
-  const xDir = normalize(sub(xP1, xP0));
-  const [xu, xv] = ortho(xDir);
-  const xLen = Math.hypot(...sub(xP1, xP0));
-  const xStrutFrame: Mat4 = [xu[0], xu[1], xu[2], 0, xv[0], xv[1], xv[2], 0, xDir[0], xDir[1], xDir[2], 0, xP0[0], xP0[1], xP0[2], 1];
-  const strut = keep(keep(keep(wasm.Manifold.cylinder(xLen + 0.04, 0.046, 0.046, 20)).translate([0, 0, -0.02])).transform(xStrutFrame));
-  void collar2d;
-  void collar;
-
-  let solid = keep(wasm.Manifold.union([post, foot, strut]));
-  solid = clipWithTrackedOuterCube(wasm, keep, solid, tracker, nextGroup, SPEC.halfSize);
+  const body = cellBody(wasm, keep, INNER, INNER, OUTER, sweptPast(sw, [1, 1, 2]));
+  const solid = joinPiece(wasm, keep, [post, body], tracker, nextGroup);
   return applyFilletsSafe(wasm, keep, solid, tracker, fillet);
 }
 
@@ -695,16 +770,11 @@ function wingOuterBullet2dOnF(): P2[] {
   );
 }
 
-function buildTCenterCarrierSolid(wasm: ManifoldToplevel, keep: Keep, fillet: FilletOptions | null): BuiltSolid {
+function buildTCenterCarrierSolid(wasm: ManifoldToplevel, keep: Keep, fillet: FilletOptions | null, sw: Sweeps): BuiltSolid {
   const tracker = makeTracker(keep);
   const nextGroup = { val: 1 };
   const I3: Mat3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
   const { left, right } = tcenterBulletPolys();
-
-  const bar = keep(
-    keep(wasm.Manifold.cube([SPEC.tCarrierHalfSpan * 2, SPEC.tCarrierHalfWidth * 2, 0.115], true))
-      .translate([0, SPEC.axisCenter, 0.815]),
-  );
 
   const makePlinth = (poly: P2[], anchorX: number) => {
     const cs = keep(new wasm.CrossSection([ensureCCW(poly) as Vec2[]]));
@@ -714,25 +784,15 @@ function buildTCenterCarrierSolid(wasm: ManifoldToplevel, keep: Keep, fillet: Fi
     return tracker.mark(offsetFaceCrownCone(wasm, keep, outlinePts, 0.870, SPEC.bulletPlinthTopZ, anchorX, SPEC.axisCenter, 0.90, 0.0004), sid);
   };
 
-  const footShell = keep(
-    keep(wasm.Manifold.sphere(SPEC.innerTrackRMax, 32)).subtract(keep(wasm.Manifold.sphere(SPEC.innerTrackRMin, 32))),
+  // The axle fills the gap between the block and the underside of the spinning pinion.
+  const underside = 2 * SPEC.pinionCenterZ - SPEC.pinionTopZ;
+  const axleZ0 = SPEC.floor - 0.01;
+  const axle = keep(
+    keep(wasm.Manifold.cylinder(underside - 0.0005 - axleZ0, SPEC.pinionAxleR, SPEC.pinionAxleR, 32)).translate([0, SPEC.axisCenter, axleZ0]),
   );
-  const axisVec = normalize([0, SPEC.axisCenter, 1.0]);
-  const [ut, vt] = ortho(axisVec);
-  const tFrame: Mat4 = [ut[0], ut[1], ut[2], 0, vt[0], vt[1], vt[2], 0, axisVec[0], axisVec[1], axisVec[2], 0, 0, 0, 0, 1];
-  const foot = keep(footShell.intersect(keep(keep(wasm.Manifold.cylinder(0.85, 0.02, 0.090, 24)).transform(tFrame))));
-  // Connect spherical foot (along axisVec at R=0.69) cleanly up into carrier bar (0, axisCenter, 0.810)
-  const tP0: Vec3 = [axisVec[0] * 0.68, axisVec[1] * 0.68, axisVec[2] * 0.68];
-  const tP1: Vec3 = [0, SPEC.axisCenter, 0.81];
-  const tDir = normalize(sub(tP1, tP0));
-  const [tu, tv] = ortho(tDir);
-  const tStrutLen = Math.hypot(...sub(tP1, tP0));
-  const tStrutFrame: Mat4 = [tu[0], tu[1], tu[2], 0, tv[0], tv[1], tv[2], 0, tDir[0], tDir[1], tDir[2], 0, tP0[0], tP0[1], tP0[2], 1];
-  const stem = keep(keep(keep(wasm.Manifold.cylinder(tStrutLen + 0.04, 0.044, 0.044, 20)).translate([0, 0, -0.02])).transform(tStrutFrame));
 
-  let solid = keep(wasm.Manifold.union([bar, makePlinth(left, -0.25), makePlinth(right, +0.25), foot, stem]));
-  solid = clipWithTrackedOuterCube(wasm, keep, solid, tracker, nextGroup, SPEC.halfSize);
-  solid = keep(solid.subtract(keep(wasm.Manifold.sphere(SPEC.innerTrackRMin - 0.002, 32))));
+  const body = cellBody(wasm, keep, MID, INNER, OUTER, sweptPast(sw, [0, 1, 2]));
+  const solid = joinPiece(wasm, keep, [makePlinth(left, -0.25), makePlinth(right, +0.25), axle, body], tracker, nextGroup);
   return applyFilletsSafe(wasm, keep, solid, tracker, fillet);
 }
 
@@ -753,7 +813,7 @@ function buildTCenterPinionSolid(wasm: ManifoldToplevel, keep: Keep, fillet: Fil
   return applyFilletsSafe(wasm, keep, sharp, tracker, fillet);
 }
 
-function buildWingCarrierSolid(wasm: ManifoldToplevel, keep: Keep, fillet: FilletOptions | null): BuiltSolid {
+function buildWingCarrierSolid(wasm: ManifoldToplevel, keep: Keep, fillet: FilletOptions | null, sw: Sweeps): BuiltSolid {
   const tracker = makeTracker(keep);
   const nextGroup = { val: 1 };
   const I3: Mat3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
@@ -773,46 +833,9 @@ function buildWingCarrierSolid(wasm: ManifoldToplevel, keep: Keep, fillet: Fille
     tracker.addSurf(radialWall(frameX3, new Outline([widPtsFlipped]), { kind: 'wall', outer: false, group: nextGroup.val++ })),
   );
 
-  const inv2 = 1 / Math.SQRT2;
-  const bridge = keep(
-    keep(
-      keep(keep(wasm.Manifold.cube([0.11, 0.082, 0.24], true)).translate([0, 0, 0.84])).transform([
-        -inv2, 0, inv2, 0,
-        0, 1, 0, 0,
-        inv2, 0, inv2, 0,
-        0, SPEC.wingCenter, 0, 1,
-      ]),
-    ).intersect(halfSpace(wasm, keep, [inv2, 0, inv2], 0.995)),
-  );
-  const arcL = keep(keep(wasm.Manifold.cube([0.16, 0.082, 0.28], true)).translate([0.56, SPEC.wingCenter, 0.77]));
-  const arcR = keep(keep(wasm.Manifold.cube([0.28, 0.082, 0.16], true)).translate([0.77, SPEC.wingCenter, 0.56]));
-
-  const footShell = keep(
-    keep(wasm.Manifold.sphere(SPEC.innerTrackRMax, 32)).subtract(keep(wasm.Manifold.sphere(SPEC.innerTrackRMin, 32))),
-  );
-  const wUnit = normalize([1, SPEC.wingCenter, 1]);
-  const [uw, vw] = ortho(wUnit);
-  const wConeFrame: Mat4 = [uw[0], uw[1], uw[2], 0, vw[0], vw[1], vw[2], 0, wUnit[0], wUnit[1], wUnit[2], 0, 0, 0, 0, 1];
-  // Bridge foot (R=0.69 at y~0.19) continuously up into carrier bridge (u=0.79, y=0.402)!
-  const footPos = normalize([1, SPEC.wingCenter, 1]);
-  const strutP0: Vec3 = [footPos[0] * 0.68, footPos[1] * 0.68, footPos[2] * 0.68];
-  const strutP1: Vec3 = [0.55, SPEC.wingCenter, 0.55];
-  const strutDir = normalize(sub(strutP1, strutP0));
-  const [us, vs] = ortho(strutDir);
-  const strutLen = Math.hypot(...sub(strutP1, strutP0));
-  const strutFrame: Mat4 = [
-    us[0], us[1], us[2], 0,
-    vs[0], vs[1], vs[2], 0,
-    strutDir[0], strutDir[1], strutDir[2], 0,
-    strutP0[0], strutP0[1], strutP0[2], 1,
-  ];
-  const strut = keep(keep(wasm.Manifold.cylinder(strutLen + 0.03, 0.052, 0.052, 20)).translate([0, 0, -0.015]).transform(strutFrame));
-  const footConnected = keep(wasm.Manifold.cylinder(0.85, 0.02, 0.082, 24).transform(wConeFrame));
-  const footPiece = keep(footShell.intersect(footConnected));
-
-  let solid = keep(wasm.Manifold.union([pZ, pX, bridge, arcL, arcR, footPiece, strut]));
-  solid = clipWithTrackedOuterCube(wasm, keep, solid, tracker, nextGroup, SPEC.halfSize);
-  solid = keep(solid.subtract(keep(wasm.Manifold.sphere(SPEC.innerTrackRMin - 0.002, 32))));
+  // The carrier rides round with its own wing, so of that wing only the spin cuts it.
+  const body = cellBody(wasm, keep, OUTER, INNER, OUTER, [sw.spin, ...sweptPast(sw, [2, 1, 2])]);
+  const solid = joinPiece(wasm, keep, [pZ, pX, body], tracker, nextGroup);
   return applyFilletsSafe(wasm, keep, solid, tracker, fillet);
 }
 
@@ -879,20 +902,21 @@ export function buildProtoSolids(
   fillet: FilletOptions | null = defaultFillet(),
 ): Gear5ProtoSolids {
   const k = makeDedupKeep(keep);
+  const sw = buildSweeps(wasm, k);
   return {
-    center: buildCenterSolid(wasm, k, fillet).solid,
-    midge: buildMidgeSolid(wasm, k, fillet).solid,
-    corner: buildCornerSolid(wasm, k, fillet).solid,
-    xcenter: buildXCenterSolid(wasm, k, fillet).solid,
-    tcenter: buildTCenterCarrierSolid(wasm, k, fillet).solid,
+    center: buildCenterSolid(wasm, k, fillet, sw).solid,
+    midge: buildMidgeSolid(wasm, k, fillet, sw).solid,
+    corner: buildCornerSolid(wasm, k, fillet, sw).solid,
+    xcenter: buildXCenterSolid(wasm, k, fillet, sw).solid,
+    tcenter: buildTCenterCarrierSolid(wasm, k, fillet, sw).solid,
     tcenterPinion: buildTCenterPinionSolid(wasm, k, fillet).solid,
     wing: buildWing52Solid(wasm, k, fillet).solid,
-    wingCarrier: buildWingCarrierSolid(wasm, k, fillet).solid,
+    wingCarrier: buildWingCarrierSolid(wasm, k, fillet, sw).solid,
   };
 }
 
 export function buildCoreSolid(wasm: ManifoldToplevel, keep: Keep): Manifold {
-  return keep(wasm.Manifold.sphere(SPEC.coreRadius, 40));
+  return keep(wasm.Manifold.sphere(SPEC.coreRadius, 64));
 }
 
 function buildProtoData(built: BuiltSolid, stickers: ReadonlyMap<string, StickerMesh>): PieceProtoData {
@@ -910,17 +934,18 @@ export function buildGear5Geometry(wasm: ManifoldToplevel): Gear5Geometry {
     const fillet = defaultFillet();
     const lift = SPEC.stickerLift;
 
-    const cBuilt = buildCenterSolid(wasm, keep, fillet);
-    const mBuilt = buildMidgeSolid(wasm, keep, fillet);
-    const coBuilt = buildCornerSolid(wasm, keep, fillet);
-    const xBuilt = buildXCenterSolid(wasm, keep, fillet);
-    const tBuilt = buildTCenterCarrierSolid(wasm, keep, fillet);
+    const sw = buildSweeps(wasm, keep);
+    const cBuilt = buildCenterSolid(wasm, keep, fillet, sw);
+    const mBuilt = buildMidgeSolid(wasm, keep, fillet, sw);
+    const coBuilt = buildCornerSolid(wasm, keep, fillet, sw);
+    const xBuilt = buildXCenterSolid(wasm, keep, fillet, sw);
+    const tBuilt = buildTCenterCarrierSolid(wasm, keep, fillet, sw);
     const tpBuilt = buildTCenterPinionSolid(wasm, keep, fillet);
     const wBuilt = buildWing52Solid(wasm, keep, fillet);
-    const wcBuilt = buildWingCarrierSolid(wasm, keep, fillet);
+    const wcBuilt = buildWingCarrierSolid(wasm, keep, fillet, sw);
 
     const coreSurf = insideSphere(SPEC.coreRadius, { kind: 'core', outer: true, group: 0 });
-    const coreSolid = keep(keep(wasm.Manifold.sphere(SPEC.coreRadius, 40)).asOriginal());
+    const coreSolid = keep(keep(wasm.Manifold.sphere(SPEC.coreRadius, 64)).asOriginal());
     const corePrims = new Map([[coreSolid.originalID(), [0]]]);
 
     const centerStickers = new Map<string, StickerMesh>();

@@ -49,11 +49,11 @@ export const DIM = {
   /** Half-gap between adjacent octant floor shells (mm). */
   gapMm: 0.15,
   /** Dark matte core sphere radius (mm). */
-  coreRadiusMm: 23.0,
+  coreRadiusMm: 26.5,
   /** Outer radius of each corner's recessed octant floor connecting its V-chevron & 3 teardrop pins (mm). */
-  cornerFloorOuterMm: 24.30,
+  cornerFloorOuterMm: 27.80,
   /** Inner radius where the 4-tooth centre & edge gear cones start (0.25 mm clear of corner floor). */
-  gearFloorInnerMm: 24.55,
+  gearFloorInnerMm: 28.05,
   /** Lift of stickers above their flat plastic face plane (mm). */
   stickerLiftMm: 0.05,
   /** Rolling-ball outer edge rounding radius (mm). */

@@ -160,14 +160,17 @@ export async function start(ctx: AppContext): Promise<void> {
     },
     onScramble() {
       const token = ++scrambleToken;
-      scrambler.request(({ turns, text }) => {
+      scrambler.request(({ turns, mixed, text }) => {
         // Reset (or another Scramble) was pressed while this one was still being prepared.
         if (token !== scrambleToken) return;
         logical = InsanityState.solved();
-        animator.reset(visuals, InsanityState.solved());
         history.clear();
         scrambleText = text;
-        for (const t of turns) {
+        // The mixing algorithms end in cube shape, so they are shown at once; the shape-shifting
+        // turns after them are animated.
+        for (const t of turns.slice(0, mixed)) logical.apply(t, false);
+        animator.reset(visuals, logical.clone());
+        for (const t of turns.slice(mixed)) {
           logical.apply(t, false);
           animator.enqueue(t, TIMING.scrambleStepMs / speed);
         }

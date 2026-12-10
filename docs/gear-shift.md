@@ -23,7 +23,7 @@ All 8 corner gears are full-depth radial cones around the body diagonals `(±1, 
 - **Exact Meffert's Design Phase (`Z`-axis symmetric, `X`/`Y` mirror-symmetric):**
   - Large corners (`UFR, UBL, DFL, DBR`, V4-related): tooth phase $p_L = 5/6$ ($37.5^\circ$ CCW from the X-edge toward `F`). This puts a valley squarely on the `F`/`B` face diagonal (**2 symmetric teeth** on `F`/`B`) and **3 chiral teeth** on `U`/`D` and `R`/`L` ($2 + 3 + 3 = 8$ teeth).
   - Small corners (`UFL, UBR, DFR, DBL`, V4-related): conjugate tooth phase $p_S = 2/3$ ($48.0^\circ$ CCW from the X-edge toward `U`, satisfying $p_L + p_S \equiv 1/2 \pmod 1$ across all 12 edges). This puts **2 symmetric teeth** on `F`/`B` and places the 5th tooth directly on the Z-parallel cube edges (`x = ±1, y = ±1`), shared cleanly between `U`/`D` and `R`/`L`.
-- **3-Axis Ribbed Sliding Core:** Dark matte central core block (`r = 0.43`) with 3 perpendicular ribbed square telescopic rails fitted inside `r <= 0.535` (`bodyInnerRadius = 0.56`), clearing all 8 gears at every angle while bridging the `0.52`-unit split gap when pulled apart along `X`, `Y`, or `Z`.
+- **3-Axis Ribbed Sliding Core:** Dark matte central core ball (`r = 0.73`) with 3 perpendicular ribbed square telescopic rails fitted inside the corner cavity (`bodyInnerRadius = 0.76`; both enlarged from the real mechanism for a solid look), clearing all 8 gears at every angle while bridging the `0.52`-unit split gap when pulled apart along `X`, `Y`, or `Z`.
 
 ## Multi-Photo Rectification & 3D Layover Verification
 

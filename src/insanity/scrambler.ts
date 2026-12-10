@@ -7,15 +7,15 @@ export interface ScrambleRequest {
   readonly seed: number;
 }
 
-export interface ScrambleResponse {
-  readonly id: number;
+export interface ScrambleResult {
   readonly turns: AppliedTurn[];
+  /** Leading turns that mix the pieces in cube shape; the rest pull the cube out of shape. */
+  readonly mixed: number;
   readonly text: string;
 }
 
-export interface ScrambleResult {
-  readonly turns: AppliedTurn[];
-  readonly text: string;
+export interface ScrambleResponse extends ScrambleResult {
+  readonly id: number;
 }
 
 /** The slice of the Worker API the prefetcher needs (so tests can supply a stand-in). */
@@ -83,8 +83,8 @@ export class ScramblePrefetcher {
       return;
     }
     if (!this.worker) {
-      const { turns, text } = generateScramble(this.length, randomSeed());
-      cb({ turns, text });
+      const { turns, mixed, text } = generateScramble(this.length, randomSeed());
+      cb({ turns, mixed, text });
       return;
     }
     this.waiting.push(cb);
@@ -107,7 +107,7 @@ export class ScramblePrefetcher {
   private onReply(r: ScrambleResponse): void {
     if (r.id !== this.inFlight) return;
     this.inFlight = 0;
-    const result: ScrambleResult = { turns: r.turns, text: r.text };
+    const result: ScrambleResult = { turns: r.turns, mixed: r.mixed, text: r.text };
     const cb = this.waiting.shift();
     if (cb) {
       cb(result);
@@ -125,8 +125,8 @@ export class ScramblePrefetcher {
     const waiting = this.waiting;
     this.waiting = [];
     for (const cb of waiting) {
-      const { turns, text } = generateScramble(this.length, randomSeed());
-      cb({ turns, text });
+      const { turns, mixed, text } = generateScramble(this.length, randomSeed());
+      cb({ turns, mixed, text });
     }
   }
 }

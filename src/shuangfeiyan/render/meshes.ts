@@ -12,8 +12,8 @@ import type { Mat3 } from '../../puzzle/vec';
 import type { BodyData } from '../../render/fillet';
 import { loadManifoldKernel } from '../../render/manifold';
 import { CORE_RADIUS, FACE_COLORS, LOOK } from '../config';
-import { FACE_NAMES } from '../geometry';
-import { PIECES, SHAPES } from '../pieces';
+import { FACE_NAMES, type FaceName } from '../geometry';
+import { PIECES, type PiecePlacement, type PieceShape, SHAPES } from '../pieces';
 import { type BuiltShape, type StickerData, buildShapeCsg } from './csg';
 
 export interface PieceVisual {
@@ -64,24 +64,32 @@ export async function loadShuangFeiYanShapes(): Promise<readonly BuiltShape[]> {
   return SHAPES.map((_, i) => buildShapeCsg(wasm, i));
 }
 
-export function buildPieceVisuals(shapes: readonly BuiltShape[]): ShuangFeiYanSceneAssets {
+export function buildGenericPieceVisuals(
+  builtShapes: readonly BuiltShape[],
+  shapeDefs: readonly PieceShape[],
+  pieces: readonly PiecePlacement[],
+  faceNames: readonly FaceName[],
+  faceColors: Readonly<Record<FaceName, number>>,
+  coreRadius: number,
+  plasticColor: number,
+): ShuangFeiYanSceneAssets {
   const root = new THREE.Group();
-  const bodies = shapes.map((s) => bodyGeometry(s.body));
-  const stickerMaps = shapes.map((s) => new Map(s.stickers.map((st) => [st.face, stickerGeometry(st)])));
+  const bodies = builtShapes.map((s) => bodyGeometry(s.body));
+  const stickerMaps = builtShapes.map((s) => new Map(s.stickers.map((st) => [st.face, stickerGeometry(st)])));
 
-  const coreGeo = new THREE.SphereGeometry(CORE_RADIUS + 0.008, 36, 24);
+  const coreGeo = new THREE.SphereGeometry(coreRadius + 0.008, 36, 24);
   const coreMat = new THREE.MeshPhysicalMaterial({
-    color: LOOK.plasticColor,
+    color: plasticColor,
     roughness: 0.48,
     metalness: 0.02,
   });
   root.add(new THREE.Mesh(coreGeo, coreMat));
 
-  const visuals: PieceVisual[] = PIECES.map((piece, id) => {
+  const visuals: PieceVisual[] = pieces.map((piece, id) => {
     const group = new THREE.Group();
-    const shape = SHAPES[piece.shape];
+    const shape = shapeDefs[piece.shape];
     const bodyMaterial = new THREE.MeshPhysicalMaterial({
-      color: LOOK.plasticColor,
+      color: plasticColor,
       roughness: 0.34,
       metalness: 0.02,
       clearcoat: 0.38,
@@ -93,9 +101,9 @@ export function buildPieceVisuals(shapes: readonly BuiltShape[]): ShuangFeiYanSc
     shape.faces.forEach((f, idx) => {
       const geo = stickerMaps[piece.shape].get(f);
       if (!geo) return;
-      const colorName = FACE_NAMES[piece.colors[idx]];
+      const colorName = faceNames[piece.colors[idx]];
       const mat = new THREE.MeshPhysicalMaterial({
-        color: FACE_COLORS[colorName],
+        color: faceColors[colorName],
         roughness: 0.22,
         metalness: 0.0,
         clearcoat: 0.65,
@@ -123,4 +131,8 @@ export function buildPieceVisuals(shapes: readonly BuiltShape[]): ShuangFeiYanSc
       });
     },
   };
+}
+
+export function buildPieceVisuals(shapes: readonly BuiltShape[]): ShuangFeiYanSceneAssets {
+  return buildGenericPieceVisuals(shapes, SHAPES, PIECES, FACE_NAMES, FACE_COLORS, CORE_RADIUS, LOOK.plasticColor);
 }

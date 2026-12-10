@@ -101,7 +101,9 @@ const boot =
                     ? import('./andromeda/app').then((m) => m.start(ctx))
                     : puzzle === 'dayan-shuangfeiyan'
                       ? import('./shuangfeiyan/app').then((m) => m.start(ctx))
-                      : puzzle === 'moyu-puppet-cube-1' || puzzle === 'moyu-puppet-cube-2'
+                      : puzzle === 'dayan-biyiniao'
+                        ? import('./biyiniao/app').then((m) => m.start(ctx))
+                        : puzzle === 'moyu-puppet-cube-1' || puzzle === 'moyu-puppet-cube-2'
                     ? import('./puppet/app').then((m) =>
                         m.start(ctx, puzzle === 'moyu-puppet-cube-2' ? 'v2' : 'v1'),
                       )

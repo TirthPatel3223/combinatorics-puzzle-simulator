@@ -10,7 +10,7 @@ const scope = self as unknown as DedicatedWorkerGlobalScope;
 
 scope.onmessage = (e: MessageEvent<ScrambleRequest>) => {
   const { id, length, seed } = e.data;
-  const { turns, text } = generateScramble(length, seed);
-  const reply: ScrambleResponse = { id, turns, text };
+  const { turns, mixed, text } = generateScramble(length, seed);
+  const reply: ScrambleResponse = { id, turns, mixed, text };
   scope.postMessage(reply);
 };

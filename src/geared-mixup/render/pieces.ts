@@ -23,14 +23,14 @@ import { Outline, insideSphere, outsideSphere, planeSurface, radialWall } from '
  * built as a cone from the cube centre:
  *  - Corner (built at UFR): its 3 outer V-chevron plateaus (with bridges across the 3 bevelled cube
  *    edges and vertex, built as one cone in the (1, 1, 1) diagonal frame) PLUS its 3 inner diagonal
- *    teardrop pin cones, all unified by a recessed spherical octant floor shell (`r ∈ [23.02, 24.45] mm`,
+ *    teardrop pin cones, all unified by a recessed spherical octant floor shell (`r ∈ [26.52, 27.95] mm`,
  *    `x, y, z >= 0.15 mm`) into one connected solid carrying 6 stickers (3 V-chevrons + 3 teardrop pins).
  *  - '+' Centre (slot frame, z outward): a single 4-tooth radial gear cone over the fitted '+' plateau
- *    from `r = 24.55 mm` up to `z = 30.00 mm`, carrying 1 '+' sticker.
+ *    from `r = 28.05 mm` up to `z = 30.00 mm`, carrying 1 '+' sticker.
  *  - 'T' Edge (slot frame, z along (0, 1, 1)/√2, x along ridge): the EXACT SAME 4-tooth radial gear
- *    cone from `r = 24.55 mm`, cut by the two 45° cube-face roof planes `(±y + z)/√2 <= 1` and the
+ *    cone from `r = 28.05 mm`, cut by the two 45° cube-face roof planes `(±y + z)/√2 <= 1` and the
  *    bevelled ridge crest `z <= EDGE_CREST`, carrying 2 'T'-lobed roof stickers.
- *  - Core: dark matte sphere of radius 23.0 mm sitting just inside the recessed corner octant shells.
+ *  - Core: dark matte sphere of radius 26.5 mm sitting just inside the recessed corner octant shells.
  *
  * All convex outer creases are rounded with a rolling-ball fillet (`src/render/fillet.ts`).
  */

@@ -98,8 +98,8 @@ export const LOOK: InsanityLookDims = {
   stickerCornerMm: 0.85,
 };
 
-/** Number of turns in a scramble. */
-export const SCRAMBLE_LENGTH = 22;
+/** Shape-shifting turns at the end of a scramble, after the cube-shape mixing algorithms. */
+export const SCRAMBLE_LENGTH = 14;
 
 export const TIMING = {
   turnMs: 320,
