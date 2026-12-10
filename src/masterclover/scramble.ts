@@ -60,10 +60,13 @@ export const SHIFT_TURNS = 10;
 /** The shape shift never leaves fewer than this many of the 24 cuts turnable. */
 export const MIN_FREE_CUTS = 12;
 
-const CUT_MAPS: readonly (readonly number[])[] = CUBE_ROTATIONS.map((g) => {
+/** Where each cut goes under the cube rotation `g`. */
+export function cutMap(g: Mat3): number[] {
   const axisMap = AXES.map((a) => findAxis(mat3Vec(g, a)));
   return Array.from({ length: CUT_COUNT }, (_, k) => cutIndex(axisMap[cutAxis(k)], cutLayer(k)));
-});
+}
+
+const CUT_MAPS: readonly (readonly number[])[] = CUBE_ROTATIONS.map(cutMap);
 
 const prepared = new WeakMap<MasterCloverModel, Turn[][]>();
 

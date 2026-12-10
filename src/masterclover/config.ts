@@ -13,7 +13,7 @@ export const MM = 2 / EDGE_MM;
 
 /**
  * Every cut sphere is centred on an edge midpoint, at distance sqrt(2) from the cube centre.
- * `tools/masterclover/fit_cuts.py` fitted this to two independent photos of the real puzzle.
+ * `tools/masterclover/fit.py` fitted this to two independent photos of the real puzzle.
  */
 export const CENTER_DIST = Math.SQRT2;
 /**

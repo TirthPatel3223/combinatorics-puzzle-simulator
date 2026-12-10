@@ -1,16 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { AXES, CUT_COUNT, cutIndex, cutLayer } from '../../src/masterclover/geometry';
+import { AXES, CUBE_ROTATIONS, CUT_COUNT, cutIndex, cutLayer } from '../../src/masterclover/geometry';
 import { formatMove, nameTurn, parseSequence, resolveMove } from '../../src/masterclover/notation';
 import { cutAt, hitPiece } from '../../src/masterclover/pick';
 import { PIECES, SHAPES } from '../../src/masterclover/pieces';
 import {
   JUMBLE_BLOCKS,
   MIN_FREE_CUTS,
+  cutMap,
+  jumbleBlocks,
   playSequence,
   scramble,
   seededRng,
 } from '../../src/masterclover/scramble';
-import { MasterCloverModel, MasterCloverState, invertTurn } from '../../src/masterclover/state';
+import { MasterCloverModel, MasterCloverState, conjugateTurn, invertTurn } from '../../src/masterclover/state';
 
 const model = new MasterCloverModel();
 const solved = () => MasterCloverState.solved(model);
@@ -111,6 +113,42 @@ describe('jumble swaps', () => {
       expect(st.isSolved(), text).toBe(false);
       expect(displaced(st).tip, text).toBeUndefined();
     }
+  });
+
+  it('connect all four 180° orbits of each kind of petal and of the centres', () => {
+    // Which piece's home position `c` is.
+    const slot = (shape: number, c: readonly number[]) =>
+      PIECES.findIndex(
+        (p) => p.shape === shape && Math.hypot(c[0] - p.center[0], c[1] - p.center[1], c[2] - p.center[2]) < 1e-3,
+      );
+    const join = (parent: number[]) => {
+      const find = (x: number): number => (parent[x] === x ? x : (parent[x] = find(parent[x])));
+      return { find, union: (a: number, b: number) => void (parent[find(a)] = find(b)) };
+    };
+
+    // Orbits of home positions under 180° turns.
+    const orbits = join(PIECES.map((_, i) => i));
+    for (let cut = 0; cut < CUT_COUNT; cut++) {
+      const st = solved();
+      st.apply(st.stops(cut, 1).find((s) => s.isHalf)!.turn);
+      PIECES.forEach((p, i) => orbits.union(i, slot(p.shape, st.center(i))));
+    }
+    const orbit = PIECES.map((_, i) => orbits.find(i));
+    const kinds = ['petal-r', 'petal-l', 'centre'];
+    const distinct = (kind: string, id: (i: number) => number) =>
+      new Set(PIECES.map((_, i) => i).filter((i) => shapeName(i) === kind).map(id)).size;
+    for (const kind of kinds) expect(distinct(kind, (i) => orbit[i]), kind).toBe(4);
+
+    // Join orbits using every jumble block in all 24 orientations, as the scramble plays them.
+    const linked = join(PIECES.map((_, i) => i));
+    for (const block of jumbleBlocks(model)) {
+      CUBE_ROTATIONS.forEach((g) => {
+        const st = solved();
+        for (const t of block) expect(st.apply(conjugateTurn(model, t, g, cutMap(g)))).toBe(true);
+        PIECES.forEach((p, i) => linked.union(orbit[i], orbit[slot(p.shape, st.center(i))]));
+      });
+    }
+    for (const kind of kinds) expect(distinct(kind, (i) => linked.find(orbit[i])), kind).toBe(1);
   });
 
   it('swaps exactly four petals, as owners of the real puzzle describe', () => {

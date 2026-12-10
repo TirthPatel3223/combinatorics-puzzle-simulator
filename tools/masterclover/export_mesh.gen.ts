@@ -6,14 +6,26 @@
  */
 
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { type Vec3, mat3Vec } from '../../src/puzzle/vec';
 import { loadManifoldKernel } from '../../src/render/manifold';
 import { FACE_NAMES } from '../../src/masterclover/geometry';
 import { PIECES, SHAPES } from '../../src/masterclover/pieces';
 import { buildShapeCsg, buildShapeSolid } from '../../src/masterclover/render/csg';
 
-/** Sizes (triangle counts) of the connected parts of a sticker mesh. */
+// For the layover's control run: SMALL_RADIUS / BIG_RADIUS export a deliberately wrong model.
+vi.mock('../../src/masterclover/config', async (original) => {
+  const real = await original<typeof import('../../src/masterclover/config')>();
+  return {
+    ...real,
+    SMALL_RADIUS: Number(process.env.SMALL_RADIUS ?? real.SMALL_RADIUS),
+    BIG_RADIUS: Number(process.env.BIG_RADIUS ?? real.BIG_RADIUS),
+  };
+});
+
+const OUTPUT = process.env.STICKERS_OUT ?? 'stickers.json';
+
+/** Number of connected parts of a sticker mesh. */
 function islands(indices: Uint32Array): number {
   const parent = new Map<number, number>();
   const find = (x: number): number => {
@@ -64,9 +76,9 @@ it('exports CSG stickers and reports the shapes', async () => {
     (sum, p) => sum + built[p.shape].stickers.reduce((n, s) => n + islands(s.indices) / 2, 0),
     0,
   );
-  expect(total).toBe(120);
+  if (!process.env.STICKERS_OUT) expect(total).toBe(120);
 
   mkdirSync('fit-out/masterclover', { recursive: true });
-  writeFileSync('fit-out/masterclover/stickers.json', JSON.stringify(stickers));
+  writeFileSync(`fit-out/masterclover/${OUTPUT}`, JSON.stringify(stickers));
   console.log('exported sticker meshes:', stickers.length, 'islands:', total);
-});
+}, 120_000);

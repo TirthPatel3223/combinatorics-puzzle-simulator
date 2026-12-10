@@ -8,10 +8,16 @@ fit-out/masterclover/:
   layover.png        one row per photographed face: photo | 3D render | 50/50 blend | photo + 3D outlines
   layover_cube.png   the outlines drawn back onto the three-face product photo
 Two cameras are used: a retail product shot (three faces) and a hand-held video frame.
+
+Control: export a deliberately wrong model and score it the same way, for example
+    SMALL_RADIUS=0.67 STICKERS_OUT=wrong.json npx vitest run -c tools/masterclover/vitest.config.ts export_mesh
+    python -I tools/masterclover/layover.py --stickers wrong.json --no-images
+It must score clearly below the real model, or the layover proves nothing.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 
@@ -73,8 +79,8 @@ def agreement(photo: np.ndarray, corners: np.ndarray, model: np.ndarray, inner: 
     return float(np.mean(photo_mask(rectify(photo, corners))[inner] == (model[inner] > 0)))
 
 
-def refine(photo: np.ndarray, corners: np.ndarray, model: np.ndarray, inner: np.ndarray) -> np.ndarray:
-    """Registration only: nudge the four hand-picked corners (at most 9 px) to line the face up."""
+def refine(photo: np.ndarray, corners: np.ndarray, model: np.ndarray, inner: np.ndarray, cap: float) -> np.ndarray:
+    """Registration only: nudge the four hand-picked corners (at most `cap` px) to line the face up."""
     start = np.array(corners, np.float64)
     best = start.copy()
     score = agreement(photo, best, model, inner)
@@ -86,7 +92,7 @@ def refine(photo: np.ndarray, corners: np.ndarray, model: np.ndarray, inner: np.
                 for d in ((step, 0), (-step, 0), (0, step), (0, -step)):
                     cand = best.copy()
                     cand[i] += d
-                    if np.abs(cand - start).max() > 9:
+                    if np.abs(cand - start).max() > cap:
                         continue
                     v = agreement(photo, cand, model, inner)
                     if v > score + 1e-5:
@@ -118,12 +124,17 @@ def outlines(labels: np.ndarray) -> np.ndarray:
 
 
 def main() -> None:
-    stickers = json.loads((OUT / "stickers.json").read_text())
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--stickers", default="stickers.json", help="sticker export in fit-out/masterclover")
+    ap.add_argument("--cap", type=float, default=30.0, help="largest corner nudge in photo pixels")
+    ap.add_argument("--no-images", action="store_true", help="scores only (used for control runs)")
+    args = ap.parse_args()
+    stickers = json.loads((OUT / args.stickers).read_text())
     front = [s for s in stickers if s["face"] == "F"]
     labels = render_face(front)
     islands = cv2.connectedComponents((labels > 0).astype(np.uint8), connectivity=4)[0] - 1
     print(f"3D sticker meshes on one face: {len(front)}, separate sticker islands: {islands}")
-    assert islands == 20
+    assert islands == 20 or args.no_images
 
     inner = np.zeros((SIZE, SIZE), bool)
     inner[BORDER:-BORDER, BORDER:-BORDER] = True
@@ -134,7 +145,7 @@ def main() -> None:
         photo = cv2.imread(str(PHOTOS / file))
         raw = photo_mask(rectify(photo, np.array(corners)))
         d_raw = dice(labels[inner] > 0, raw[inner])
-        fitted = refine(photo, np.array(corners), labels, inner)
+        fitted = refine(photo, np.array(corners), labels, inner, args.cap)
         tile = rectify(photo, fitted)
         mask = photo_mask(tile)
         d_st = dice(labels[inner] > 0, mask[inner])
@@ -164,9 +175,11 @@ def main() -> None:
             )
             overlay[warped > 60] = (255, 0, 255)
 
+    print(f"mean sticker Dice={np.mean([s[0] for s in scores]):.3f}, groove Dice={np.mean([s[1] for s in scores]):.3f}")
+    if args.no_images:
+        return
     cv2.imwrite(str(OUT / "layover.png"), np.vstack(rows))
     cv2.imwrite(str(OUT / "layover_cube.png"), cv2.resize(overlay, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC))
-    print(f"mean sticker Dice={np.mean([s[0] for s in scores]):.3f}, groove Dice={np.mean([s[1] for s in scores]):.3f}")
     print(f"saved {OUT / 'layover.png'} and layover_cube.png")
 
 

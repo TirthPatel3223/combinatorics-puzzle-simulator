@@ -115,7 +115,7 @@ See [`docs/deceth-cube.md`](docs/deceth-cube.md).
 
 ## LanLan Master Clover Cube
 
-- **Cuts fitted to photos.** Two spheres on each of the 12 edges, checked by laying the app's meshes over four faces of the real puzzle (sticker Dice 0.91–0.93).
+- **Cuts fitted to photos.** Two spheres on each of the 12 edges, checked by laying the app's meshes over four faces of the real puzzle (sticker Dice 0.91–0.93; wrong radii score clearly lower).
 - **Outer, wide and jumbling turns.** 180° keeps the cube shape; jumbling to 70.5° or 109.5° shifts it. A turn is blocked while a piece lies across its cut.
 - **Controls.** Click a triangle or petal for the outer layer, a centre for the wide turn; `W` switches Outer/Wide and `J` switches 180°/Jumble.
 - **Scramble.** Done as on the real puzzle: 180° mixing, then jumble swaps that cross piece orbits, then loose jumbles. Every move is listed and played. The app has no solver.

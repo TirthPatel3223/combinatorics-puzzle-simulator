@@ -60,15 +60,36 @@ to jumble. [scramble.ts](../src/masterclover/scramble.ts) plays, and lists, abou
 1. 48 random 180° turns of both layers.
 2. 16 **jumble blocks** (`X Y M Y' X'`, e.g. `UF- URw- FR URw+ UF+`, which swaps four petals), each in
    a random orientation with two 180° turns after it. The cube shape returns, with pieces moved across
-   orbits. The blocks come from `tools/masterclover/search.gen.ts`.
+   orbits. The blocks come from `tools/masterclover/search.gen.ts`; in their 24 orientations they
+   connect all four orbits of each petal type and of the centres (tested).
 3. 10 unpaired jumbling turns that leave pieces sticking out, never leaving fewer than 12 of the 24
    layers turnable.
 
 ## 5. Verification
 
 - **Photo layover** ([layover.py](../tools/masterclover/layover.py)): the app's sticker meshes over four
-  real faces from two cameras. Sticker Dice 0.908 to 0.934 (mean 0.922), after nudging the hand-picked
-  face corners by at most 9 px to register each photo.
+  real faces from two cameras, after registering each photo by moving its four face corners.
+
+  | Face | Dice, hand-picked corners | Dice, registered | Corners moved |
+  | --- | --- | --- | --- |
+  | product yellow | 0.851 | 0.933 | 9 px |
+  | product green | 0.631 | 0.914 | 8 px |
+  | product red | 0.672 | 0.908 | 13.5 px |
+  | video blue | 0.822 | 0.935 | 10 px |
+
+  Registration fits the corners to the model, so it is only evidence if a wrong model scores lower
+  under the same treatment. It does:
+
+  | Radii (outer / wide) | Mean Dice | Median per-sticker IoU |
+  | --- | --- | --- |
+  | **0.70 / 0.99 (used)** | **0.923** | **0.85 to 0.89** |
+  | 0.67 / 0.99 | 0.872 | 0.69 to 0.76 |
+  | 0.64 / 0.99 | 0.814 | 0.48 to 0.53 |
+  | 0.70 / 1.04 | 0.843 | 0.73 to 0.75 |
+  | 0.70 / 0.93 | 0.748 | 0.54 to 0.56 |
+
+  The playbook's Dice pass mark of 0.85 is loose here (a 4% radius error still passes), so compare the
+  per-sticker IoU too.
 - **Mesh overlap** ([overlap.gen.ts](../tools/masterclover/overlap.gen.ts)): no overlap above 0.01 mm³ between moving and still pieces, mid-turn
   or at rest, over a 250-turn walk with 238 jumbles plus a whole scramble. A forced blocked turn does
   overlap, so the check can fail.
