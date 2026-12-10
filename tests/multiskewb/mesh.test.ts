@@ -57,7 +57,7 @@ function windowDistance(x: number, y: number): number {
 
 /**
  * Draw the meshes as the app shows them (one-sided, nearest wins), looking along `dir`, and return the
- * points of the picture where a sticker of the ball is on top.
+ * rays of the picture where a sticker of the ball is on top, and those where nothing is drawn at all.
  */
 function ballSeen(root: THREE.Group, dir: THREE.Vector3, size: number, half: number) {
   const u = new THREE.Vector3(0, 1, 0).cross(dir);
@@ -108,13 +108,14 @@ function ballSeen(root: THREE.Group, dir: THREE.Vector3, size: number, half: num
     }
   });
   const rays: THREE.Vector3[] = [];
+  const empty: THREE.Vector3[] = [];
   for (let k = 0; k < ball.length; k++) {
-    if (!ball[k]) continue;
+    if (!ball[k] && depth[k] !== Infinity) continue;
     const x = ((k % size) + 0.5) / scale - half;
     const y = (Math.floor(k / size) + 0.5) / scale - half;
-    rays.push(u.clone().multiplyScalar(x).addScaledVector(v, y).addScaledVector(dir, -4));
+    (ball[k] ? rays : empty).push(u.clone().multiplyScalar(x).addScaledVector(v, y).addScaledVector(dir, -4));
   }
-  return { rays, pixel: 1 / scale };
+  return { rays, empty, pixel: 1 / scale };
 }
 
 describe('Multi-Skewb meshes', () => {
@@ -236,6 +237,8 @@ describe('Multi-Skewb meshes', () => {
     const views = [
       [0, 0, 1], [1, 0, 1], [1, 1, 0], [1, 1, 1], [-1, 1, 1], [0.4, 0, 1], [1, 0, 0.8], [1, 0.12, 1],
       [0.59, 0.5, 0.81], [1, 0.3, 0.2], [-0.7, -0.45, 0.55], [0.2, -1, 0.9],
+      // steeply into a window, where a line could slip between the ball and the wall
+      [0.87, 0, 0.5], [0.61, 0.61, 0.5], [0.9, 0.1, 0.43],
     ].map(([x, y, z]) => new THREE.Vector3(x, y, z).normalize().negate());
 
     const check = (label: string) => {
@@ -243,22 +246,27 @@ describe('Multi-Skewb meshes', () => {
       const toOwn = centres.map((v) => new THREE.Matrix4().makeRotationFromQuaternion(v.group.quaternion).invert());
       let leaks = 0;
       let through = 0;
+      let background = 0;
       for (const dir of views) {
-        const { rays, pixel } = ballSeen(root, dir, 360, 1.8);
-        for (const start of rays) {
-          const inWindow = toOwn.some((m) => {
+        const { rays, empty, pixel } = ballSeen(root, dir, 360, 1.8);
+        // does this ray enter the cube by a window, `slack` outside its outline at most?
+        const entersWindow = (start: THREE.Vector3, slack: number) =>
+          toOwn.some((m) => {
             const o = start.clone().applyMatrix4(m);
             const d = dir.clone().applyMatrix4(m);
             if (d.z >= 0) return false;
             const hit = o.addScaledVector(d, (1 - o.z) / d.z);
-            return windowDistance(hit.x, hit.y) < opts.cutRound + pixel;
+            return windowDistance(hit.x, hit.y) < slack;
           });
-          if (inWindow) through++;
+        for (const start of rays) {
+          if (entersWindow(start, opts.cutRound + pixel)) through++;
           else leaks++;
         }
+        for (const start of empty) if (entersWindow(start, -pixel)) background++;
       }
       expect(through, `${label}: the ball shows through the windows`).toBeGreaterThan(2000);
       expect(leaks, `${label}: pixels of the ball seen past the shell`).toBe(0);
+      expect(background, `${label}: pixels of the page seen through a window`).toBe(0);
     };
 
     place(null, 0);

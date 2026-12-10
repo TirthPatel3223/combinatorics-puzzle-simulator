@@ -87,7 +87,8 @@ The window walls and these floors are simplifications: the real mechanism's trac
 
 Shell stickers keep 1.35 mm of black plastic on every side. `tests/multiskewb/mesh.test.ts` checks
 that, that no two pieces overlap at rest or part way through a turn (the floors aside), and, by drawing
-the meshes from twelve directions, that no ball sticker shows except through a window.
+the meshes from fifteen directions, that no ball sticker shows except through a window and that the
+background never shows through one.
 
 ## Layover check
 
