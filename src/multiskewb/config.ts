@@ -32,6 +32,12 @@ export const BALL_RADIUS = 0.76;
 export const INNER_ANGLE_DEG = 48.24;
 /** Inside radius of the outer shell, just clear of the ball. */
 export const SHELL_RADIUS = 0.78;
+/**
+ * The floor under the grooves (the real puzzle's mechanism fills that space): each shell piece carries
+ * a thin dark band between these radii, between the ball's stickers and the shell, that reaches `grow`
+ * past each cut, so that neighbours overlap under every groove and only the windows look in.
+ */
+export const BACKING = { inner: 0.765, outer: 0.778, grow: 0.02 };
 /** Radius of the solid middle of the core. */
 export const CORE_RADIUS = 0.3;
 

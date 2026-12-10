@@ -18,8 +18,6 @@ it('generates the solved-corner favicon', async () => {
   const state = MultiSkewbState.solved();
   visuals.forEach((v, i) => groupPlacement(i, state.pose(i), v.group.quaternion));
   root.scale.setScalar(SCENE_SCALE);
-  // the rasteriser draws both sides of a mesh, which the lining must not
-  root.getObjectByName('liner')!.removeFromParent();
 
   const svg = renderCornerFaviconSvg(
     root,

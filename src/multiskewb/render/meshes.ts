@@ -10,7 +10,7 @@ import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import * as THREE from 'three';
 import { type Mat3, mat3Mul } from '../../puzzle/vec';
 import { loadManifoldKernel } from '../../render/manifold';
-import { FACE_COLORS, LOOK, SHELL_RADIUS } from '../config';
+import { FACE_COLORS, LOOK } from '../config';
 import { CORE_PIECE, PIECES, PIECE_KINDS, type PieceKind } from '../pieces';
 import { type ShapeGeometry, buildAllShapes } from './csg';
 
@@ -64,14 +64,6 @@ export function buildVisuals(shapes: ShapeSet): { root: THREE.Group; visuals: Pi
 
   const root = new THREE.Group();
   root.name = 'multiskewb';
-  // The inside of the shell. Only its far half is drawn, so it never hides the ball: it just stops
-  // the page showing through where a window looks past the ball and out of another one.
-  const liner = new THREE.Mesh(
-    new THREE.SphereGeometry(SHELL_RADIUS - 0.004, 64, 32),
-    new THREE.MeshBasicMaterial({ color: LOOK.coreColor, side: THREE.BackSide }),
-  );
-  liner.name = 'liner';
-  root.add(liner);
   const visuals = PIECES.map((piece, id): PieceVisual => {
     const group = new THREE.Group();
     group.name = `piece-${id}-${piece.kind}`;

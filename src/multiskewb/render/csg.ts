@@ -6,6 +6,9 @@
  * for a centre, its window). Its part of the inner ball is the ball cut by the eight cones. Every cut
  * is moved half the piece gap into the piece, so neighbours never touch.
  *
+ * A shell piece also carries a floor under its edges (see BACKING in config.ts), which does overlap its
+ * neighbours' floors: it is what stops the ball showing through the grooves.
+ *
  * A shell sticker is the piece's outline on a face of the sharp cube, pulled in and rounded at the
  * corners. A ball sticker is a curved patch of the sphere.
  */
@@ -17,6 +20,7 @@ import { type Vec3, add, cross, dot, normalize, scale } from '../../puzzle/vec';
 import { type BodyData, type MeshData, bodyData } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
 import {
+  BACKING,
   BALL_RADIUS,
   CORE_RADIUS,
   CUT,
@@ -156,6 +160,24 @@ export function shellSolid(
   solid = keep(solid.subtract(keep(wasm.Manifold.sphere(SHELL_RADIUS, 128))));
   if (shape.kind === 'centre') solid = keep(solid.subtract(windowHole(wasm, keep, cutRound)));
   return solid;
+}
+
+/**
+ * The floor under a shell piece: the shape's cell, grown past its cuts, within a thin spherical band.
+ * It turns with the piece, and a turn slides the floors along each other about the cut's own axis, so
+ * the grooves stay covered part way through too.
+ */
+export function backingSolid(wasm: ManifoldToplevel, keep: Keep, shape: Shape): Manifold {
+  // each kind at its own radius, so that overlapping floors never lie in the same surface
+  const step = SHELL_KINDS.indexOf(shape.kind) * 4e-4;
+  const cell = keep(
+    wasm.Manifold.hull(vertices(cellPlanes(shape.caps, -BACKING.grow, 0)).map((v) => [...v] as [number, number, number])),
+  );
+  const outer = keep(wasm.Manifold.sphere(BACKING.outer - step, 128));
+  const inner = keep(wasm.Manifold.sphere(BACKING.inner + step, 128));
+  let floor = keep(keep(cell.intersect(outer)).subtract(inner));
+  if (shape.kind === 'centre') floor = keep(floor.subtract(windowHole(wasm, keep, 0)));
+  return largest(keep, floor);
 }
 
 /** The cone of half-angle INNER_ANGLE about the unit vector `axis`, its apex moved `shift` along it. */
@@ -333,7 +355,10 @@ export function buildShapeGeometry(wasm: ManifoldToplevel, shape: Shape, opts: C
     const hasShell = SHELL_KINDS.includes(shape.kind);
     const hasBall = BALL_KINDS.includes(shape.kind);
     const parts: Manifold[] = [];
-    if (hasShell) parts.push(largest(keep, shellSolid(wasm, keep, shape, opts.gap, opts.boxRound, opts.cutRound)));
+    if (hasShell) {
+      parts.push(largest(keep, shellSolid(wasm, keep, shape, opts.gap, opts.boxRound, opts.cutRound)));
+      parts.push(backingSolid(wasm, keep, shape));
+    }
     if (hasBall) parts.push(largest(keep, ballSolid(wasm, keep, shape, opts.gap, opts.segments)));
     const body = keep(wasm.Manifold.compose(parts));
 

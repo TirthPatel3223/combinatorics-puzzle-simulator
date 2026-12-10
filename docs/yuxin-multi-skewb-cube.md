@@ -79,11 +79,15 @@ head-on view barely changes with it: an earlier fit on the face-on frame gave 0.
 photo rules out (Dice through the window 0.26 at 0.65, 0.63 at 0.73, 0.78 at 0.76, 0.76 at 0.79,
 0.61 at 0.82).
 
-The window walls, the hollow middle and the lining inside the shell are simplifications: the real
-mechanism's tracks are not modelled.
+The real puzzle is closed under its grooves: the ball can only be seen through the windows. Each shell
+piece therefore carries a thin dark floor between the ball and itself, 0.02 wider than the piece on
+every side, so that neighbouring floors overlap under each groove. The floors turn with their pieces.
+
+The window walls and these floors are simplifications: the real mechanism's tracks are not modelled.
 
 Shell stickers keep 1.35 mm of black plastic on every side. `tests/multiskewb/mesh.test.ts` checks
-that, and that no two pieces overlap at rest or part way through a turn.
+that, that no two pieces overlap at rest or part way through a turn (the floors aside), and, by drawing
+the meshes from twelve directions, that no ball sticker shows except through a window.
 
 ## Layover check
 

@@ -1,4 +1,5 @@
 import type { Manifold, ManifoldToplevel } from 'manifold-3d';
+import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadManifoldKernel, scoped } from '../../src/render/manifold';
 import { type Mat3, type Vec3, cross, dot, length, mat3Mul, normalize, sub } from '../../src/puzzle/vec';
@@ -16,6 +17,7 @@ import {
   shellSolid,
   windowHole,
 } from '../../src/multiskewb/render/csg';
+import { buildVisuals, groupPlacement } from '../../src/multiskewb/render/meshes';
 import { scrambleMoves } from '../../src/multiskewb/scramble';
 import { MultiSkewbState } from '../../src/multiskewb/state';
 
@@ -43,6 +45,77 @@ function outline(indices: Uint32Array): [number, number][] {
 }
 
 const vertex = (positions: Float32Array, i: number): Vec3 => [positions[3 * i], positions[3 * i + 1], positions[3 * i + 2]];
+
+const seeded = (seed: number) => () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+
+/** Signed distance from the outline of the window on the front face of a centre (negative inside). */
+function windowDistance(x: number, y: number): number {
+  const du = Math.abs(x + y) / Math.SQRT2 - (WINDOW_HALF - WINDOW_ROUND);
+  const dv = Math.abs(x - y) / Math.SQRT2 - (WINDOW_HALF - WINDOW_ROUND);
+  return Math.hypot(Math.max(du, 0), Math.max(dv, 0)) + Math.min(Math.max(du, dv), 0) - WINDOW_ROUND;
+}
+
+/**
+ * Draw the meshes as the app shows them (one-sided, nearest wins), looking along `dir`, and return the
+ * points of the picture where a sticker of the ball is on top.
+ */
+function ballSeen(root: THREE.Group, dir: THREE.Vector3, size: number, half: number) {
+  const u = new THREE.Vector3(0, 1, 0).cross(dir);
+  if (u.lengthSq() < 1e-6) u.set(1, 0, 0);
+  u.normalize();
+  const v = dir.clone().cross(u);
+  const depth = new Float64Array(size * size).fill(Infinity);
+  const ball = new Uint8Array(size * size);
+  const p = new THREE.Vector3();
+  const scale = size / (2 * half);
+  root.updateMatrixWorld(true);
+  root.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (!mesh.isMesh || (mesh.material as THREE.Material).side !== THREE.FrontSide) return;
+    const isBall = mesh.name.startsWith('sticker-ball-') ? 1 : 0;
+    const pos = mesh.geometry.getAttribute('position');
+    const at = new Float64Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) {
+      p.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+      at.set([(p.dot(u) + half) * scale, (p.dot(v) + half) * scale, p.dot(dir)], 3 * i);
+    }
+    const index = mesh.geometry.index!.array;
+    for (let k = 0; k < index.length; k += 3) {
+      const a = 3 * index[k];
+      const b = 3 * index[k + 1];
+      const c = 3 * index[k + 2];
+      const area = (at[b] - at[a]) * (at[c + 1] - at[a + 1]) - (at[b + 1] - at[a + 1]) * (at[c] - at[a]);
+      // (u, v, dir) is right-handed, so a triangle facing the viewer runs clockwise here
+      if (area >= -1e-9) continue;
+      const x0 = Math.max(0, Math.ceil(Math.min(at[a], at[b], at[c]) - 0.5));
+      const x1 = Math.min(size - 1, Math.floor(Math.max(at[a], at[b], at[c]) - 0.5));
+      const y0 = Math.max(0, Math.ceil(Math.min(at[a + 1], at[b + 1], at[c + 1]) - 0.5));
+      const y1 = Math.min(size - 1, Math.floor(Math.max(at[a + 1], at[b + 1], at[c + 1]) - 0.5));
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          const px = x + 0.5;
+          const py = y + 0.5;
+          const wa = ((at[b] - px) * (at[c + 1] - py) - (at[b + 1] - py) * (at[c] - px)) / area;
+          const wb = ((at[c] - px) * (at[a + 1] - py) - (at[c + 1] - py) * (at[a] - px)) / area;
+          const wc = 1 - wa - wb;
+          if (wa < -1e-9 || wb < -1e-9 || wc < -1e-9) continue;
+          const z = wa * at[a + 2] + wb * at[b + 2] + wc * at[c + 2];
+          if (z >= depth[y * size + x]) continue;
+          depth[y * size + x] = z;
+          ball[y * size + x] = isBall;
+        }
+      }
+    }
+  });
+  const rays: THREE.Vector3[] = [];
+  for (let k = 0; k < ball.length; k++) {
+    if (!ball[k]) continue;
+    const x = ((k % size) + 0.5) / scale - half;
+    const y = (Math.floor(k / size) + 0.5) / scale - half;
+    rays.push(u.clone().multiplyScalar(x).addScaledVector(v, y).addScaledVector(dir, -4));
+  }
+  return { rays, pixel: 1 / scale };
+}
 
 describe('Multi-Skewb meshes', () => {
   it('gives every shape its stickers, each in one part', () => {
@@ -146,6 +219,61 @@ describe('Multi-Skewb meshes', () => {
     for (const k of PIECE_KINDS) expect(geo[k].volume).toBeGreaterThan(0.001);
   });
 
+  it('shows the ball through the windows and nowhere else, from any side and during turns', () => {
+    const { root, visuals } = buildVisuals(geo);
+    const state = MultiSkewbState.solved();
+    const q = new THREE.Quaternion();
+    const place = (move: Move | null, t: number) => {
+      const moving = new Set(move ? state.members(move.corner) : []);
+      const spin = new THREE.Quaternion();
+      if (move) spin.setFromAxisAngle(new THREE.Vector3(...CORNERS[move.corner].vertex).normalize(), moveAngle(move) * t);
+      visuals.forEach((v, i) => {
+        groupPlacement(i, state.pose(i), q);
+        v.group.quaternion.copy(moving.has(i) ? spin.clone().multiply(q) : q);
+      });
+    };
+    // face on, edge on, corner on, and in between
+    const views = [
+      [0, 0, 1], [1, 0, 1], [1, 1, 0], [1, 1, 1], [-1, 1, 1], [0.4, 0, 1], [1, 0, 0.8], [1, 0.12, 1],
+      [0.59, 0.5, 0.81], [1, 0.3, 0.2], [-0.7, -0.45, 0.55], [0.2, -1, 0.9],
+    ].map(([x, y, z]) => new THREE.Vector3(x, y, z).normalize().negate());
+
+    const check = (label: string) => {
+      const centres = visuals.filter((v) => PIECES[v.piece].kind === 'centre');
+      const toOwn = centres.map((v) => new THREE.Matrix4().makeRotationFromQuaternion(v.group.quaternion).invert());
+      let leaks = 0;
+      let through = 0;
+      for (const dir of views) {
+        const { rays, pixel } = ballSeen(root, dir, 360, 1.8);
+        for (const start of rays) {
+          const inWindow = toOwn.some((m) => {
+            const o = start.clone().applyMatrix4(m);
+            const d = dir.clone().applyMatrix4(m);
+            if (d.z >= 0) return false;
+            const hit = o.addScaledVector(d, (1 - o.z) / d.z);
+            return windowDistance(hit.x, hit.y) < opts.cutRound + pixel;
+          });
+          if (inWindow) through++;
+          else leaks++;
+        }
+      }
+      expect(through, `${label}: the ball shows through the windows`).toBeGreaterThan(2000);
+      expect(leaks, `${label}: pixels of the ball seen past the shell`).toBe(0);
+    };
+
+    place(null, 0);
+    check('solved');
+    for (const [n, move] of scrambleMoves(seeded(11), 6).entries()) {
+      if (n % 2 === 0) {
+        place(move, 0.37);
+        check(`turn ${n} part way`);
+      }
+      state.apply(move);
+    }
+    place(null, 0);
+    check('scrambled');
+  }, 300_000);
+
   it('never overlaps two pieces, at rest or part way through a turn', () => {
     scoped((keep) => {
       const shapes = new Map(
@@ -187,7 +315,7 @@ describe('Multi-Skewb meshes', () => {
       expect(union - keep(wasm.Manifold.union(rest)).volume()).toBeLessThan(1e-6);
       expect(rest).toHaveLength(PIECE_COUNT);
 
-      const moves = scrambleMoves(((seed) => () => ((seed = (seed * 48271) % 2147483647) / 2147483647))(7), 12);
+      const moves = scrambleMoves(seeded(7), 12);
       for (const move of moves) {
         for (const t of [0.13, 0.5, 0.87]) check(move, t);
         state.apply(move);
