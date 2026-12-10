@@ -199,6 +199,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Corner-turning',
   },
   {
+    id: 'yuxin-multi-skewb-cube',
+    tabId: 'yuxin-multi-skewb-cube',
+    title: 'YuXin Multi-Skewb Cube',
+    subtitle: 'YuXin · Master Skewb shell with windows onto a ball that turns with it · Multi Cube by Grégoire Pfennig',
+    category: 'standalone',
+    subGroup: 'Corner-Turning',
+    badge: 'Corner-turning',
+  },
+  {
     id: 'lanlan-andromeda-cube',
     tabId: 'lanlan-andromeda-cube',
     title: 'LanLan Andromeda Cube',

@@ -1,0 +1,197 @@
+import type { Manifold, ManifoldToplevel } from 'manifold-3d';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { loadManifoldKernel, scoped } from '../../src/render/manifold';
+import { type Mat3, type Vec3, cross, dot, length, mat3Mul, normalize, sub } from '../../src/puzzle/vec';
+import { BALL_RADIUS, CUT, MM, SHELL_RADIUS, WINDOW_HALF, WINDOW_ROUND } from '../../src/multiskewb/config';
+import { CORNERS, FACE_NORMAL, type Move, moveAngle } from '../../src/multiskewb/geometry';
+import { COUNT, PIECES, PIECE_COUNT, PIECE_KINDS, type PieceKind, SHAPES } from '../../src/multiskewb/pieces';
+import {
+  BALL_KINDS,
+  INNER_ANGLE,
+  SHELL_KINDS,
+  type ShapeGeometry,
+  ballSolid,
+  buildAllShapes,
+  defaultCsgOptions,
+  shellSolid,
+  windowHole,
+} from '../../src/multiskewb/render/csg';
+import { scrambleMoves } from '../../src/multiskewb/scramble';
+import { MultiSkewbState } from '../../src/multiskewb/state';
+
+let wasm: ManifoldToplevel;
+let geo: Record<PieceKind, ShapeGeometry>;
+
+beforeAll(async () => {
+  wasm = await loadManifoldKernel();
+  geo = buildAllShapes(wasm);
+}, 300_000);
+
+const opts = defaultCsgOptions();
+
+/** The outline edges of a flat triangle mesh: those used by exactly one triangle. */
+function outline(indices: Uint32Array): [number, number][] {
+  const seen = new Map<string, [number, number]>();
+  for (let k = 0; k < indices.length; k += 3) {
+    for (const [a, b] of [[indices[k], indices[k + 1]], [indices[k + 1], indices[k + 2]], [indices[k + 2], indices[k]]]) {
+      const key = a < b ? `${a},${b}` : `${b},${a}`;
+      if (seen.has(key)) seen.delete(key);
+      else seen.set(key, [a, b]);
+    }
+  }
+  return [...seen.values()];
+}
+
+const vertex = (positions: Float32Array, i: number): Vec3 => [positions[3 * i], positions[3 * i + 1], positions[3 * i + 2]];
+
+describe('Multi-Skewb meshes', () => {
+  it('gives every shape its stickers, each in one part', () => {
+    for (const kind of PIECE_KINDS) {
+      const { stickers } = geo[kind];
+      expect(stickers.map((s) => `${s.layer} ${s.face}`)).toEqual(SHAPES[kind].stickers.map((s) => `${s.layer} ${s.face}`));
+      for (const s of stickers) {
+        expect(s.contours).toBe(1);
+        expect(s.area).toBeGreaterThan(0.004);
+      }
+    }
+  });
+
+  it('winds every sticker to face outwards', () => {
+    for (const kind of PIECE_KINDS) {
+      for (const s of geo[kind].stickers) {
+        for (let k = 0; k < s.indices.length; k += 3) {
+          const [a, b, c] = [0, 1, 2].map((j) => vertex(s.positions, s.indices[k + j]));
+          const n = cross(sub(b, a), sub(c, a));
+          if (length(n) < 1e-7) continue; // slivers between collinear points
+          const out = s.layer === 'shell' ? FACE_NORMAL[s.face] : normalize(a);
+          expect(dot(n, out)).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it('keeps shell stickers on the faces of their own cell, an even margin from every side', () => {
+    const cut = opts.gap / 2 + opts.margin;
+    for (const kind of SHELL_KINDS) {
+      for (const s of geo[kind].stickers.filter((x) => x.layer === 'shell')) {
+        const normal = FACE_NORMAL[s.face];
+        const axis = normal.findIndex((v) => v !== 0);
+        // How far a point of the face is inside each side of the piece there, less what it should keep.
+        const slack = (p: Vec3): number[] => {
+          const cuts = CORNERS.map((c, k) => {
+            const inPlane = Math.hypot(...[0, 1, 2].filter((j) => j !== axis).map((j) => c.vertex[j]));
+            const beyond = (dot(c.vertex, p) - CUT) / inPlane;
+            return (SHAPES[kind].caps.includes(k) ? beyond : -beyond) - cut;
+          });
+          const rim = [0, 1, 2].filter((j) => j !== axis).flatMap((j) => [1 - p[j] - opts.margin, 1 + p[j] - opts.margin]);
+          const window: number[] = [];
+          if (kind === 'centre') {
+            // distance to the rounded square turned 45°
+            const u = Math.abs(p[0] + p[1]) / Math.SQRT2;
+            const v = Math.abs(p[0] - p[1]) / Math.SQRT2;
+            const du = u - (WINDOW_HALF - WINDOW_ROUND);
+            const dv = v - (WINDOW_HALF - WINDOW_ROUND);
+            const out = Math.hypot(Math.max(du, 0), Math.max(dv, 0)) + Math.min(Math.max(du, dv), 0) - WINDOW_ROUND;
+            window.push(out - cut);
+          }
+          return [...cuts, ...rim, ...window];
+        };
+        let min = Infinity;
+        let total = 0;
+        let atMargin = 0;
+        const point = (a: number): Vec3 =>
+          [0, 1, 2].map((j) => (j === axis ? normal[axis] : s.positions[3 * a + j])) as unknown as Vec3;
+        for (const [a, b] of outline(s.indices)) {
+          const [p, q] = [point(a), point(b)];
+          min = Math.min(min, ...slack(p));
+          const len = length(sub(q, p));
+          const mid = Math.min(...slack([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2]));
+          total += len;
+          if (Math.abs(mid) < 0.05 * MM) atMargin += len;
+        }
+        // Never closer than the margin, and at exactly the margin but for the rounded corners.
+        expect(min, kind).toBeGreaterThan(-0.05 * MM);
+        expect(atMargin / total, kind).toBeGreaterThan(0.7);
+      }
+    }
+  });
+
+  it('keeps ball stickers on the ball, over their own cell', () => {
+    for (const kind of BALL_KINDS) {
+      for (const s of geo[kind].stickers.filter((x) => x.layer === 'ball')) {
+        for (let i = 0; i < s.positions.length / 3; i++) {
+          const p = vertex(s.positions, i);
+          expect(length(p)).toBeCloseTo(BALL_RADIUS + opts.lift, 4);
+          CORNERS.forEach((c, k) => {
+            const from = Math.acos(dot(normalize(c.vertex), normalize(p)));
+            if (SHAPES[kind].caps.includes(k)) expect(from).toBeLessThan(INNER_ANGLE);
+            else expect(from).toBeGreaterThan(INNER_ANGLE);
+          });
+        }
+      }
+    }
+  });
+
+  it('fills the shell and the ball with its exact pieces', () => {
+    const total = PIECE_KINDS.reduce((v, k) => v + COUNT[k] * geo[k].volume, 0);
+    const expected = scoped((keep) => {
+      let shell = keep(keep(wasm.Manifold.cube([2, 2, 2], true)).subtract(keep(wasm.Manifold.sphere(SHELL_RADIUS, 128))));
+      const hole = windowHole(wasm, keep, 0);
+      for (const turn of [[0, 0, 0], [180, 0, 0], [90, 0, 0], [-90, 0, 0], [0, 90, 0], [0, -90, 0]] as const) {
+        shell = keep(shell.subtract(keep(hole.rotate([...turn]))));
+      }
+      return shell.volume() + keep(wasm.Manifold.sphere(BALL_RADIUS, opts.segments)).volume();
+    });
+    expect(Math.abs(total - expected) / expected).toBeLessThan(0.002);
+    for (const k of PIECE_KINDS) expect(geo[k].volume).toBeGreaterThan(0.001);
+  });
+
+  it('never overlaps two pieces, at rest or part way through a turn', () => {
+    scoped((keep) => {
+      const shapes = new Map(
+        PIECE_KINDS.map((kind) => {
+          const parts: Manifold[] = [];
+          if (SHELL_KINDS.includes(kind)) parts.push(shellSolid(wasm, keep, SHAPES[kind], opts.gap, opts.boxRound, opts.cutRound));
+          if (BALL_KINDS.includes(kind)) parts.push(ballSolid(wasm, keep, SHAPES[kind], opts.gap, 96));
+          return [kind, keep(wasm.Manifold.compose(parts))] as const;
+        }),
+      );
+      const place = (solid: Manifold, m: Mat3) =>
+        keep(solid.transform([m[0], m[3], m[6], 0, m[1], m[4], m[7], 0, m[2], m[5], m[8], 0, 0, 0, 0, 1]));
+
+      const state = MultiSkewbState.solved();
+      const check = (move: Move, t: number) => {
+        const axis = normalize(CORNERS[move.corner].vertex);
+        const a = moveAngle(move) * t;
+        const [x, y, z] = axis;
+        const c = Math.cos(a);
+        const s = Math.sin(a);
+        const spin: Mat3 = [
+          c + x * x * (1 - c), x * y * (1 - c) - z * s, x * z * (1 - c) + y * s,
+          y * x * (1 - c) + z * s, c + y * y * (1 - c), y * z * (1 - c) - x * s,
+          z * x * (1 - c) - y * s, z * y * (1 - c) + x * s, c + z * z * (1 - c),
+        ];
+        const moving = new Set(state.members(move.corner));
+        const solids = PIECES.map((p, i) => {
+          const pose = mat3Mul(state.pose(i), p.rot);
+          return place(shapes.get(p.kind)!, moving.has(i) ? mat3Mul(spin, pose) : pose);
+        });
+        const still = keep(wasm.Manifold.union(solids.filter((_, i) => !moving.has(i))));
+        const turned = keep(wasm.Manifold.union(solids.filter((_, i) => moving.has(i))));
+        expect(keep(still.intersect(turned)).volume()).toBeLessThan(1e-7);
+      };
+      // at rest: every pair
+      const rest = PIECES.map((p) => place(shapes.get(p.kind)!, p.rot));
+      let union = 0;
+      for (const s of rest) union += s.volume();
+      expect(union - keep(wasm.Manifold.union(rest)).volume()).toBeLessThan(1e-6);
+      expect(rest).toHaveLength(PIECE_COUNT);
+
+      const moves = scrambleMoves(((seed) => () => ((seed = (seed * 48271) % 2147483647) / 2147483647))(7), 12);
+      for (const move of moves) {
+        for (const t of [0.13, 0.5, 0.87]) check(move, t);
+        state.apply(move);
+      }
+    });
+  }, 300_000);
+});

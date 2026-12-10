@@ -1,0 +1,78 @@
+/**
+ * A move is a corner named by its faces: it turns that corner's layer a third clockwise as seen from
+ * the corner, and ′ turns it back. A turn has order 3, so UFR2 is the same as UFR′.
+ * Brackets group: (UFR DBL)3, (...)' undoes a group, and [X, Y] is the commutator X Y X' Y'.
+ */
+
+import { CORNERS, type Move, invertMove } from './geometry';
+
+export const formatMove = (m: Move): string => CORNERS[m.corner].name + (m.dir < 0 ? "'" : '');
+
+export const invertSequence = (moves: readonly Move[]): Move[] => [...moves].reverse().map(invertMove);
+
+const TOKEN =
+  /\s*(?:([UDFBRL]{3})\s*(\d*)\s*('?)|([([])|(\))\s*('?)\s*(?:[Xx×]\s*)?(\d*)\s*('?)|(\])\s*(\d*)\s*('?)|(,))/iy;
+
+/** The corner named by three face letters in any order, or -1. */
+function cornerOf(name: string): number {
+  const key = [...name.toUpperCase()].sort().join('');
+  return CORNERS.findIndex((c) => [...c.name].sort().join('') === key);
+}
+
+/** `moves` repeated `times`, undone if `undo`. */
+function power(moves: Move[], times: number, undo: boolean): Move[] {
+  const group = undo ? invertSequence(moves) : moves;
+  return Array.from({ length: times }, () => group).flat();
+}
+
+interface Frame {
+  readonly kind: '(' | '[' | '';
+  parts: Move[][];
+}
+
+/** Parse a sequence. Throws on anything it does not understand. */
+export function parseSequence(text: string): Move[] {
+  const src = text.replace(/[’′]/g, "'").trim();
+  const stack: Frame[] = [{ kind: '', parts: [[]] }];
+  const top = () => stack[stack.length - 1];
+  const push = (moves: Move[]) => top().parts[top().parts.length - 1].push(...moves);
+  TOKEN.lastIndex = 0;
+  while (TOKEN.lastIndex < src.length) {
+    const at = TOKEN.lastIndex;
+    const t = TOKEN.exec(src);
+    if (!t) throw new Error(`cannot read move at "${src.slice(at)}"`);
+    const [, name, count, prime, open, close, undoFirst, times, undo, end, endTimes, endUndo, comma] = t;
+    if (name !== undefined) {
+      const corner = cornerOf(name);
+      if (corner < 0) throw new Error(`unknown corner "${name}"`);
+      const n = (count ? Number(count) : 1) % 3;
+      if (n) push([{ corner, dir: (n === 2) !== !!prime ? -1 : 1 }]);
+    } else if (open !== undefined) {
+      stack.push({ kind: open as '(' | '[', parts: [[]] });
+    } else if (comma !== undefined) {
+      if (top().kind !== '[' || top().parts.length > 1) throw new Error('unexpected ","');
+      top().parts.push([]);
+    } else if (close !== undefined) {
+      const frame = stack.pop()!;
+      if (frame.kind !== '(') throw new Error('unmatched ")"');
+      push(power(frame.parts[0], times ? Number(times) : 1, !!(undoFirst || undo)));
+    } else if (end !== undefined) {
+      const frame = stack.pop()!;
+      if (frame.kind !== '[') throw new Error('unmatched "]"');
+      const [x, y] = frame.parts;
+      const body = y ? [...x, ...y, ...invertSequence(x), ...invertSequence(y)] : x;
+      push(power(body, endTimes ? Number(endTimes) : 1, !!endUndo));
+    }
+  }
+  if (stack.length !== 1) throw new Error('unmatched bracket');
+  return stack[0].parts[0];
+}
+
+/** Algorithms offered in the panel. The engine tests check what each one changes. */
+export const EXAMPLES: readonly { readonly name: string; readonly text: string }[] = [
+  { name: 'Neighbour commutator', text: '[UFR, UFL]' },
+  // Corners that are diagonal on a face share no edge, so the ball is left untouched.
+  { name: 'Shell-only commutator', text: '[UFR, UBL]' },
+  // Both tips of one axis turned the same way: the middle slice turned back, seen from another angle.
+  { name: 'Middle slice', text: "UFR DBL'" },
+];

@@ -13,6 +13,7 @@ Interactive 3D recreations of real twisty puzzles in the browser (three.js). Pic
 | **CrazyBad 4×4×5** | Calvin's CrazyBad 4×4×5 Cuboid (Dan Fast / CrazyBadCuber, on TomZ's 4×4×6 mechanism) | Center-shifted 4×4×5 cuboid: rotating a 4×5 side face swings the 5th top layer out of the puzzle and dynamically bandages `U` / `2U` |
 | **Carl's Bubbloid 5×5×4** | Calvin's Puzzle Bubbloid (design by Carl Hoff) | Corner-turning cuboid with spherical cuts: 8 corners turn 120°, 60 moving pieces, never jumbles |
 | **LanLan Mosaic Cube** | LanLan Mosaic Cube (also sold as the Curvy Mosaic Cube) | Corner-turning cube with two spherical cut depths per corner, 52 moving pieces, never jumbles |
+| **YuXin Multi-Skewb Cube** | YuXin Multi Cube (design by Grégoire Pfennig) | A Master Skewb shell with windows onto a ball that turns with it but is cut differently, 58 moving pieces |
 | **LanLan Andromeda Cube** | LanLan Andromeda Cube (design by David Pitcher) | 24 snub-cube axes cut by spheres, 116 moving pieces; jumbling only, with real blocking |
 | **MF8 DeCETH Cube** | MF8 DeCETH Cube (design by Grégoire Pfennig) | 12 edges cut much deeper than a Helicopter Cube, 98 pieces, 180° turns, jumbling and middle slices |
 | **MF8 Quantum Cube V4** | MF8 Quantum Cube V4 (`Quantum Air V4`, `mf8-6-221`) | 251-piece 18-axis hybrid (6 faces 45° + 12 edges jumbling ±70.53°/±90°/±109.47°/180°, chiral D₂ Central-X cuts, 28 shapes/face) and two-stage animated scramble |
@@ -104,6 +105,14 @@ See [`docs/bubbloid-5x5x4.md`](docs/bubbloid-5x5x4.md).
 - **Scramble.** 120 random turns from solved, all listed and played.
 
 See [`docs/lanlan-mosaic-cube.md`](docs/lanlan-mosaic-cube.md).
+
+## YuXin Multi-Skewb Cube
+
+- **A puzzle inside a puzzle.** The shell is cut like a Master Skewb and every face has a window onto a ball cut by cones. The 12 edges belong to both. 58 moving pieces, 132 stickers.
+- **Moves.** Eight corners turn 120°; nothing jumbles or blocks. Click a sticker, on the shell or on the ball, or press `1`–`8` (Shift reverses).
+- **Scramble.** 80 random turns from solved, all listed and played.
+
+See [`docs/yuxin-multi-skewb-cube.md`](docs/yuxin-multi-skewb-cube.md).
 
 ## LanLan Andromeda Cube
 
@@ -219,6 +228,12 @@ Keys `U F L G` trigger moves, and `Shift` gives the `'` turn.
 | `UFR`, `UFR'` | Deep turn, 120° clockwise (seen from that corner) or anticlockwise. |
 | `ufr`, `ufr'` | The corner tip alone. |
 
+**YuXin Multi-Skewb Cube.** A corner is named by its faces.
+
+| Move | Meaning |
+|---|---|
+| `UFR`, `UFR'` | 120° clockwise (seen from that corner) or anticlockwise, shell and ball together. |
+
 ## Credits
 
 Every puzzle here belongs to its designer and producer. This project rebuilds them from photos and published descriptions so they can be explored in the browser. Please support the creators by buying the real puzzles.
@@ -232,9 +247,10 @@ Every puzzle here belongs to its designer and producer. This project rebuilds th
 | CrazyBad 4×4×5 Cuboid | Dan Fast (CrazyBadCuber), on [Tom van der Zanden](https://www.tomvanderzanden.nl/)'s 4×4×6 mechanism | Calvin's Puzzle (2018) |
 | LanLan Andromeda Cube | David Pitcher (2017) | LanLan |
 | LanLan Mosaic Cube | Not named by the sources used | LanLan |
+| YuXin Multi-Skewb Cube | Grégoire Pfennig (2014), from an idea by Brandon Enright | YuXin (2017) |
 | DeCETH Cube | Grégoire Pfennig (2012) | MF8 (2024) |
 
-This is an unofficial fan project. It is not affiliated with or endorsed by DaYan, Meffert's, Calvin's Puzzle, LanLan or the puzzle designers, and it uses no logos or official artwork. Puzzle names and trademarks belong to their owners.
+This is an unofficial fan project. It is not affiliated with or endorsed by DaYan, Meffert's, Calvin's Puzzle, LanLan, YuXin or the puzzle designers, and it uses no logos or official artwork. Puzzle names and trademarks belong to their owners.
 
 ## Develop
 
@@ -264,6 +280,7 @@ src/curvy/       Curvy Copter engine (cones, pieces, legality, jumble stops, not
 src/andromeda/   LanLan Andromeda Cube engine (24 axes, ball-cut pieces, legality, stops, notation, scramble),
                  render/ (manifold-3d meshes, animator, picking, labels) and ui/ (panel, keyboard)
 src/mosaic/      LanLan Mosaic Cube engine (ball-cut pieces, tip and deep turns, notation, scramble), render/ and ui/
+src/multiskewb/  YuXin Multi-Skewb Cube engine (shell and inner ball, corner turns, notation, scramble), render/ and ui/
 src/maltese/     Maltese Gear Cube engine (slots and frames, exact move tables, state, notation, scramble),
                  photo-fitted star sketch and traced gear outline, render/ (manifold-3d cone-shaped piece
                  solids on a hollow core, rounded edges, animator with gear spin, picking, labels) and ui/
