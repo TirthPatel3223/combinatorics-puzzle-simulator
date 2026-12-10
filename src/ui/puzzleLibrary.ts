@@ -199,6 +199,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Corner-turning',
   },
   {
+    id: 'mf8-grilles-2',
+    tabId: 'mf8-grilles-2',
+    title: 'MF8 Grilles 2',
+    subtitle: 'MF8 · Mr. Fok · 3×3 face turns plus corner turns at two depths · provisional geometry',
+    category: 'standalone',
+    subGroup: 'Corner-Turning',
+    badge: 'Face + corner',
+  },
+  {
     id: 'lanlan-andromeda-cube',
     tabId: 'lanlan-andromeda-cube',
     title: 'LanLan Andromeda Cube',

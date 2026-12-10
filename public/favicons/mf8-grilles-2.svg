@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>MF8 Grilles 2</title>
+  <!-- Placeholder, not rendered from the 3D model: the provisional geometry does not yet show every sticker. -->
+  <path fill="#10a64e" d="M32 6 L56 19 L32 32 L8 19 Z"/>
+  <path fill="#f4f4f1" d="M8 19 L32 32 L32 58 L8 45 Z"/>
+  <path fill="#ff7417" d="M56 19 L32 32 L32 58 L56 45 Z"/>
+  <path fill="none" stroke="#131315" stroke-width="2" stroke-linejoin="round" d="M32 6 L56 19 L56 45 L32 58 L8 45 L8 19 Z M32 32 L32 58 M8 19 L32 32 L56 19"/>
+</svg>

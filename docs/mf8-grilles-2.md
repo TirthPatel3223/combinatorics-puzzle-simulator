@@ -58,3 +58,36 @@ Which views are straight-on and which are post-move has not been confirmed yet. 
 ## 5. Sourcing lesson
 
 Museum photos are at `https://twistypuzzles.com/museum/large/NNNNN-0k.jpg` (350 × 350). The thumbnails in `museum/small/` are 60 × 60 GIFs and are too small to fit a model. The `cgi-bin/puzzle.cgi` pages return HTTP 403 to fetchers, so use the `app/museum/museum_showitem.php?pkey=N` form. `thecubicle.com` returns 429 with `Retry-After: 60` when fetched repeatedly.
+
+## 6. Model status (2026-12-10)
+
+Code: `src/grilles2/` (engine, meshes, UI), tests in `tests/grilles2/`, tab `?puzzle=mf8-grilles-2`.
+
+### Geometry the app uses (PROVISIONAL)
+
+The cube is `[-1, 1]³`. Its cuts are:
+
+- **Six face-slab planes** `|x|, |y|, |z| = 1/3` (`FACE_PLANE`): a 3×3 layout, a face turn carries the layer beyond one face.
+- **Sixteen corner spheres**, centred on the cube's vertices: a **tip** sphere (radius 1) and a **deep** sphere (radius 1.25, `DEEP_RADIUS`). Corner turns are 120° about the body diagonal, at either depth.
+- The deep radius is kept below `1 + FACE_PLANE`, so no far corner's sphere reaches into a face slab. That keeps every turn exact on cells: no turn is blocked, and the tests check this.
+
+None of these numbers is fitted to a photo. The engine enumerates the cells of the arrangement numerically (`src/grilles2/cells.ts`).
+
+### What the model gives
+
+- **199 moving pieces** in 13 shapes; **270 stickers**. Verified in tests: every move keeps each piece whole (no straddling), each move maps cells onto cells, face turns have order 4, corner turns order 3, a random run and its inverse return to solved, and the piece volumes add up to the cube.
+- **Scramble**: 100 random legal turns (12 face turns and 32 corner turns), listed and played in full.
+
+### Known problems (not fixed)
+
+1. **Sticker gap.** Four shapes (96 of the 199 pieces) get no sticker mesh: their face bands are thinner than the sticker margin, so the margin removes them. A scan of the plane offset (0.20–0.45), tip radius (0.8–1.0) and deep radius (1.0–1.3) found no setting where every sticker stays visible. That points to the cut family itself, not to the numbers: the real puzzle is probably not "planes at 1/3 plus spheres at the corners". The test `it.fails('gives every shape one sticker per coloured face')` records this gap, and will start failing once it is fixed.
+2. **Colours.** U (green), R (orange) and L (white) follow the solved photos. D, F and B are placeholders.
+3. **Favicon.** `public/favicons/mf8-grilles-2.svg` is a hand-made placeholder, not a render of the model.
+4. **No verification against photos.** There is no photo fit, no layover (playbook §5) and no browser check of the UI yet.
+5. **Piece count is a model output.** 199 comes from the provisional cuts. It has not been checked against the real puzzle, and the Grilles I signature (`HF2C2[…]`) has not been decoded.
+
+### Next steps
+
+- Fit the cut family to the photos. The solved views (`large-01`, `large-05`, `large-06`) and the exploded view (`large-07`) are the main inputs. The sticker outlines are the target.
+- Decode the Grilles I piece signature with `PieceSignature.pdf` and check the piece types against it.
+- Replace the placeholder favicon with a render of the fitted model, through `tools/favicons`.
