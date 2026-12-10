@@ -182,6 +182,14 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Corner-turning',
   },
   {
+    id: 'lanlan-mosaic-cube',
+    tabId: 'lanlan-mosaic-cube',
+    title: 'LanLan Mosaic Cube',
+    subtitle: 'LanLan · corner-turning cube, two spherical cut depths per corner, 52 moving pieces · Curvy Mosaic Cube',
+    category: 'standalone',
+    badge: 'Corner-turning',
+  },
+  {
     id: 'lanlan-andromeda-cube',
     tabId: 'lanlan-andromeda-cube',
     title: 'LanLan Andromeda Cube',

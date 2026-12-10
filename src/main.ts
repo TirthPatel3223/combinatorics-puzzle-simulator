@@ -91,6 +91,8 @@ const boot =
           ? import('./gear3/app').then((m) => m.start(ctx))
           : puzzle === 'carls-bubbloid-5x5x4'
             ? import('./bubbloid/app').then((m) => m.start(ctx))
+          : puzzle === 'lanlan-mosaic-cube'
+            ? import('./mosaic/app').then((m) => m.start(ctx))
           : puzzle === 'crazybad-4x4x5'
             ? import('./crazybad/app').then((m) => m.start(ctx))
             : puzzle === 'dayan-bagua-cube'

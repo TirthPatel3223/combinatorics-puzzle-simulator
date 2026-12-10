@@ -1284,6 +1284,10 @@ kbd {
   box-shadow: var(--shadow-pill);
 }
 
+.seg--depth {
+  margin-bottom: 12px;
+}
+
 /* ---------- switch and slider ---------- */
 
 .switch {
