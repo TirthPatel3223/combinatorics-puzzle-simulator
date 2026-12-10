@@ -135,6 +135,7 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     title: 'MF8 DeCETH Cube',
     subtitle: 'mf8 · Grégoire Pfennig · deeper cut edge-turning hexahedron, 98 pieces, jumbling · Toru cube',
     category: 'standalone',
+    subGroup: 'Edge-Turning',
     badge: 'Deep Edge-Turning',
   },
   {

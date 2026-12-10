@@ -98,7 +98,7 @@ See [`docs/andromeda-cube.md`](docs/andromeda-cube.md).
 
 - **Flat cuts fitted to photos.** 12 planes at half the edge distance, 21 stickers per face, checked by laying the app's meshes over four photos of the real puzzle (face-on sticker Dice 0.94–0.96).
 - **180° turns, jumbling and middle slices.** A turn is blocked while a piece lies across its cut; the pieces in the way glow red.
-- **Scramble.** 60 or 61 random 180° turns, as solvers mix the real one, all animated; an optional jumble scramble also shape-shifts it.
+- **Scramble.** 80 or 81 random 180° turns, as solvers mix the real one, all animated; an optional jumble scramble also shape-shifts it.
 
 See [`docs/deceth-cube.md`](docs/deceth-cube.md).
 

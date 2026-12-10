@@ -112,6 +112,8 @@ describe('searchable puzzle library', () => {
   it('indexes all 119 unique puzzles (14 standalone + 24 gear + 68 cuboids + 13 mixup) with zero duplicates', () => {
     expect(PUZZLE_LIBRARY.length).toBe(119);
     expect(filterPuzzleLibrary('deceth', 'all').map((e) => e.id)).toEqual(['mf8-deceth-cube']);
+    // Shown in the top bar instead of the catch-all category's name.
+    expect(PUZZLE_LIBRARY.find((e) => e.id === 'mf8-deceth-cube')?.subGroup).toBe('Edge-Turning');
     expect(new Set(PUZZLE_LIBRARY.map((e) => e.id)).size).toBe(PUZZLE_LIBRARY.length);
     expect(filterPuzzleLibrary('shuangfeiyan', 'all').map((e) => e.id)).toEqual(['dayan-shuangfeiyan']);
     expect(filterPuzzleLibrary('biyiniao', 'all').map((e) => e.id)).toEqual(['dayan-biyiniao']);

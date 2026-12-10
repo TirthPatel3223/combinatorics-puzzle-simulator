@@ -55,18 +55,21 @@ physical puzzle, where small tips give way. For the forum's test position `FD+ F
 
 So some turns that can be forced on the real cube are refused here.
 
+In a shape-shifted cube the gaps show the black sides of the pieces behind. The internal mechanism of the real
+puzzle is not modelled, only a core ball.
+
 ## Scramble
 
 There is no official (WCA) scramble. Solvers on the forum use 180° turns: they keep the cube shape and still reach
 every position of every piece type. Jumbling scrambles are much harder and physical copies tend to lock up.
 
-- **Scramble**: 60 or 61 random 180° turns. No edge twice running, and no `X Y X` with `X`, `Y` opposite.
-  A measurement on this model showed every piece type evenly spread after about 30 turns. The two lengths give both
-  permutation parities.
+- **Scramble**: 80 or 81 random 180° turns. No edge twice running, and no `X Y X` with `X`, `Y` opposite.
+  A measurement on this model showed every piece type evenly spread after about 40 turns; twice that is used. The two
+  lengths give both permutation parities.
 - **Jumble scramble**: the same, then 14 or more legal jumble stops and 180° turns, never leaving fewer than 3 edges
   free, so the result is shape-shifted but workable.
 
-Every turn is listed in the panel and animated, at 133 ms or less per turn, so a scramble plays in about 10 seconds.
+Every turn is listed in the panel and animated, at 100 ms or less per turn, so a scramble plays in about 9 seconds.
 
 ## Verification against photos
 

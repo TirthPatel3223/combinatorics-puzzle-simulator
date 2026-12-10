@@ -13,11 +13,11 @@ import { DecethState } from './state';
  * challenge: the shape changes and grips jam.
  *
  *  - `scramble`: random 180° edge turns. Measured on this model, every piece type is spread evenly
- *    after about 30; twice that is used. The length is 60 or 61 at random, because each turn flips the
+ *    after about 40; twice that is used. The length is 80 or 81 at random, because each turn flips the
  *    permutation parity and a fixed length would always leave the same parity.
  *  - `jumble`: the same, then random legal jumble stops and 180° turns until the shape is broken.
  */
-export const HALF_TURNS = 60;
+export const HALF_TURNS = 80;
 export const JUMBLE_TURNS = 14;
 /** A jumble scramble never leaves fewer grips than this able to turn. */
 export const MIN_FREE = 3;

@@ -62,7 +62,7 @@ describe('scramble', () => {
   });
 
   it('plays in a few seconds, faster per move the longer it is', () => {
-    expect(scrambleMoveMs(61) * 61).toBeLessThanOrEqual(10_000);
+    expect(scrambleMoveMs(81) * 81).toBeLessThanOrEqual(10_000);
     expect(scrambleMoveMs(75)).toBeLessThan(scrambleMoveMs(60));
     expect(scrambleMoveMs(10_000)).toBeGreaterThan(40);
   });
