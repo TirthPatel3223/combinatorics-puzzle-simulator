@@ -14,6 +14,7 @@ Interactive 3D recreations of real twisty puzzles in the browser (three.js). Pic
 | **Carl's Bubbloid 5×5×4** | Calvin's Puzzle Bubbloid (design by Carl Hoff) | Corner-turning cuboid with spherical cuts: 8 corners turn 120°, 60 moving pieces, never jumbles |
 | **LanLan Andromeda Cube** | LanLan Andromeda Cube (design by David Pitcher) | 24 snub-cube axes cut by spheres, 116 moving pieces; jumbling only, with real blocking |
 | **MF8 DeCETH Cube** | MF8 DeCETH Cube (design by Grégoire Pfennig) | 12 edges cut much deeper than a Helicopter Cube, 98 pieces, 180° turns, jumbling and middle slices |
+| **MF8 Quantum Cube V4** | MF8 Quantum Cube V4 (`Quantum Air V4`, `mf8-6-221`) | 251-piece 18-axis hybrid (6 faces 45° + 12 edges jumbling ±70.53°/±90°/±109.47°/180°, chiral D₂ Central-X cuts, 28 shapes/face) and 4-phase animated scramble |
 | **Cuboids** | Full Cuboid Family Gallery (68 models across 8 families, including the Extended 3×5×7, WitEden 3×3×10–17 I/II, Cube4You Roadblock V1/V2, Camouflage, and Calvin's 3×3×5 Multi-Cap Extensions) | Every major cuboid type: Ideal Cubes & Floppies (`1×1×2`–`1×7×7` & Super Floppy), Dominoes & Camouflage, `2×2×3`–`2×2×7`, `3×3×4`–`3×3×17` (Proportional, Cubic, Split-Center, Rotated-Mid), `4×4×5`–`4×4×6`, Bricks (`2×3×4`, `2×3×5`, `3×4×5`, `4×5×6`, `2×4×6`, **Extended `3×5×7`**), Center-Shifted iCubes, Roadblock V1/V2, and `3×3×5` Multi-Cap Mods (`L`, `T`, `Trio`, `Crossoid`, `Temple`, `Cross`) |
 
 **Live site:** https://tirthpatel3223.github.io/combinatorics-puzzle-simulator/
@@ -243,6 +244,8 @@ src/david/       David's Gear Cube engine (8 octants, 24-element CUBE_GROUP pose
                  state, notation, scramble), fitted 12-tooth centre and 9-tooth corner sketches, render/ and ui/
 src/crazybad/    CrazyBad 4×4×5 Cuboid engine (72 pieces, 24-element CUBE_GROUP exact grid poses, dynamic cap
                  bandaging, 2-phase scramble, cuboid notation), rounded cubie & sticker meshes, render/ and ui/
+src/quantum4/    MF8 Quantum Cube V4 engine (251 pieces, 18-axis + chiral D₂ Central-X cuts, interned SO(3) poses,
+                 exact octahedral jumbling, 4-phase algorithmic scramble), CSG bevel meshes, animator, render/ and ui/
 src/cuboids/     Unified 68-cuboid gallery engine (exact integer Box6 AABBs, CUBE_GROUP, parity/cap/straddle/
                  connectivity mechanics, dynamic notation & scrambles), generalized rounded-prism renderer & ui/
 tools/maltese/   sticker tools (Python): the star fit to a top-down photo, and the gear traced from a drawing

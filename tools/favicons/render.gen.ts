@@ -57,6 +57,9 @@ import { TANGRAM_VIEWS, type ViewPreset } from '../../src/render/scene';
 import { SUN_PIECES_BY_VARIANT } from '../../src/sun/pieces';
 import { buildSunVisuals, setPieceTransform as setSunTransform } from '../../src/sun/render/meshes';
 import { SunState } from '../../src/sun/state';
+import { QUANTUM_PIECES } from '../../src/quantum4/pieces';
+import { buildQuantumVisuals, setPieceTransform as setQuantumTransform } from '../../src/quantum4/render/meshes';
+import { QuantumState } from '../../src/quantum4/state';
 import { buildModel as buildDecethModel } from '../../src/deceth/pieces';
 import { buildCore as buildDecethCore, buildVisuals as buildDecethVisuals, setPieceTransform as setDecethTransform } from '../../src/deceth/render/meshes';
 import { DecethState } from '../../src/deceth/state';
@@ -307,4 +310,21 @@ it('generates solved-corner SVG favicon for LanLan Butterflower Cube', async () 
     elevation: 28,
   });
   assets.dispose();
+}, 600_000);
+
+it('generates solved-corner SVG favicon for MF8 Quantum Cube V4', async () => {
+  const wasm = await loadManifold();
+  const { visuals, core } = buildQuantumVisuals(QUANTUM_PIECES, wasm);
+  const st = new QuantumState(QUANTUM_PIECES);
+  const root = new THREE.Group();
+  for (const v of visuals) {
+    setQuantumTransform(v, st.orientation(v.pieceId));
+    root.add(v.group);
+  }
+  root.add(core);
+  writeIcon('mf8-quantum-cube-v4', 'MF8 Quantum Cube V4', root, {
+    rows: IDENTITY_ROWS,
+    azimuth: -35,
+    elevation: 26,
+  });
 }, 600_000);

@@ -138,6 +138,14 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Bandaged 45°',
   },
   {
+    id: 'mf8-quantum-cube-v4',
+    tabId: 'mf8-quantum-cube-v4',
+    title: 'MF8 Quantum Cube V4',
+    subtitle: 'mf8 · 251-piece 18-axis hybrid (6 faces 45° + 12 edges jumbling, 28 shapes/face)',
+    category: 'standalone',
+    badge: '18-Axis Jumble',
+  },
+  {
     id: 'mf8-duo-axis-cube',
     tabId: 'mf8-duo-axis-cube',
     title: 'MF8 Duo Axis Cube',

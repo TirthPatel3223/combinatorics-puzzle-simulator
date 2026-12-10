@@ -99,6 +99,8 @@ const boot =
                 ? import('./sun/app').then((m) =>
                     m.start(ctx, puzzle === 'mf8-sun-cube-bandaged' ? 'bandaged' : 'standard'),
                   )
+                : puzzle === 'mf8-quantum-cube-v4'
+                  ? import('./quantum4/app').then((m) => m.start(ctx))
                 : puzzle === 'mf8-duo-axis-cube'
                   ? import('./duoaxis/app').then((m) => m.start(ctx))
                 : puzzle === 'pitcher-insanity-cube'

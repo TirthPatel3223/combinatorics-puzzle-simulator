@@ -22,6 +22,7 @@ export type PuzzleTabId =
   | 'dayan-biyiniao'
   | 'mf8-sun-cube'
   | 'mf8-sun-cube-bandaged'
+  | 'mf8-quantum-cube-v4'
   | 'mf8-duo-axis-cube'
   | 'mf8-deceth-cube'
   | 'pitcher-insanity-cube'
@@ -52,6 +53,7 @@ export const PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly lab
   { id: 'dayan-biyiniao', label: 'DaYan BiYiNiao' },
   { id: 'mf8-sun-cube', label: 'MF8 Sun Cube' },
   { id: 'mf8-sun-cube-bandaged', label: 'MF8 Bandaged Sun Cube' },
+  { id: 'mf8-quantum-cube-v4', label: 'MF8 Quantum Cube V4' },
   { id: 'mf8-duo-axis-cube', label: 'MF8 Duo Axis Cube' },
   { id: 'mf8-deceth-cube', label: 'MF8 DeCETH Cube' },
   { id: 'pitcher-insanity-cube', label: 'Pitcher Insanity Cube' },
