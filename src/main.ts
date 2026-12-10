@@ -83,6 +83,8 @@ const boot =
               ? import('./bram-gear2/app').then((m) =>
                   m.start(ctx, puzzle === 'brams-gear-2x2-plus' ? 'plus' : 'original'),
                 )
+              : puzzle === 'mf8-deceth-cube'
+                ? import('./deceth/app').then((m) => m.start(ctx))
               : puzzle === 'gear-5x5'
                 ? import('./gear5/app').then((m) => m.start(ctx))
                 : puzzle === 'gear-3x3'

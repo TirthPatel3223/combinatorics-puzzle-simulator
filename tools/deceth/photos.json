@@ -1,0 +1,26 @@
+[
+  {
+    "file": "scs_mf8-deceth-cube-2.jpg",
+    "url": "https://cdn.shopify.com/s/files/1/0978/8602/files/mf8-deceth-cube-2.jpg",
+    "threshold": 110,
+    "corners": [[200, 85], [637, 110], [632, 607], [214, 530]]
+  },
+  {
+    "file": "scs_mf8-deceth-cube.jpg",
+    "url": "https://cdn.shopify.com/s/files/1/0978/8602/files/mf8-deceth-cube.jpg",
+    "threshold": 120,
+    "corners": [[207, 82], [647, 127], [632, 610], [217, 527]]
+  },
+  {
+    "file": "museum_07.jpg",
+    "url": "https://twistypuzzles.com/museum/large/06782-07.jpg",
+    "threshold": 85,
+    "corners": [[173, 3], [345, 93], [173, 230], [5, 97]]
+  },
+  {
+    "file": "museum_06.jpg",
+    "url": "https://twistypuzzles.com/museum/large/06782-06.jpg",
+    "threshold": 85,
+    "corners": [[173, 3], [345, 93], [173, 230], [5, 97]]
+  }
+]

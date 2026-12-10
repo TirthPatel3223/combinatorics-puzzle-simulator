@@ -53,6 +53,9 @@ import { TANGRAM_VIEWS, type ViewPreset } from '../../src/render/scene';
 import { SUN_PIECES_BY_VARIANT } from '../../src/sun/pieces';
 import { buildSunVisuals, setPieceTransform as setSunTransform } from '../../src/sun/render/meshes';
 import { SunState } from '../../src/sun/state';
+import { buildModel as buildDecethModel } from '../../src/deceth/pieces';
+import { buildCore as buildDecethCore, buildVisuals as buildDecethVisuals, setPieceTransform as setDecethTransform } from '../../src/deceth/render/meshes';
+import { DecethState } from '../../src/deceth/state';
 import { renderCornerFaviconSvg } from './svgRaster';
 
 const ROOT = join(__dirname, '../..');
@@ -69,6 +72,18 @@ function writeIcon(id: string, title: string, root: THREE.Object3D, preset: View
   const svg = renderCornerFaviconSvg(root, title, preset, `${id} solved corner`);
   writeFileSync(join(PUBLIC_FAV, `${id}.svg`), svg, 'utf-8');
 }
+
+it('generates the solved-corner SVG favicon for the MF8 DeCETH Cube', () => {
+  const model = buildDecethModel();
+  const st = DecethState.solved(model);
+  const root = new THREE.Group();
+  for (const v of buildDecethVisuals(model)) {
+    setDecethTransform(v, st.matrix(v.pieceId));
+    root.add(v.group);
+  }
+  root.add(buildDecethCore());
+  writeIcon('mf8-deceth-cube', 'MF8 DeCETH Cube', root, { rows: IDENTITY_ROWS, azimuth: 45, elevation: 28 });
+});
 
 it('generates solved-corner SVG favicons for Tangram Cube Extreme & Original', () => {
   for (const [id, variant, title] of [

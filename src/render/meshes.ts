@@ -58,7 +58,7 @@ function flatGeometry(poly: ConvexPolyhedron): THREE.BufferGeometry {
 }
 
 /** The piece's cell shrunk by half the piece gap on every cut face (outer cube faces stay put). */
-export function shrunkCell(piece: PieceDef, d: LookDims): ConvexPolyhedron {
+export function shrunkCell(piece: Pick<PieceDef, 'poly'>, d: LookDims): ConvexPolyhedron {
   // Only the planes that actually bound the piece: a plane that merely touches a vertex must not
   // be moved inward, or it would shave material off that corner.
   const planes = piece.poly.faces.map((f) => (cubeFaceOf(f.plane) ? f.plane : insetPlane(f.plane, d.gap / 2)));
@@ -76,7 +76,7 @@ export function shrunkCell(piece: PieceDef, d: LookDims): ConvexPolyhedron {
  * previous approach, eats far into faces where a cut meets the surface at 45° or 54.7°, which left
  * stickers overhanging the plastic.)
  */
-export function bodyGeometry(piece: PieceDef, d: LookDims): THREE.BufferGeometry {
+export function bodyGeometry(piece: Pick<PieceDef, 'poly'>, d: LookDims): THREE.BufferGeometry {
   const cell = shrunkCell(piece, d);
   const pts: THREE.Vector3[] = [];
   const push = (ps: readonly Vec3[] | null) => {

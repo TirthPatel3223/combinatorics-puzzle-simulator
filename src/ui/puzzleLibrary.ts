@@ -130,6 +130,14 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Bandaged 45°',
   },
   {
+    id: 'mf8-deceth-cube',
+    tabId: 'mf8-deceth-cube',
+    title: 'MF8 DeCETH Cube',
+    subtitle: 'mf8 · Grégoire Pfennig · deeper cut edge-turning hexahedron, 98 pieces, jumbling · Toru cube',
+    category: 'standalone',
+    badge: 'Deep Edge-Turning',
+  },
+  {
     id: 'pitcher-insanity-cube',
     tabId: 'pitcher-insanity-cube',
     title: 'Pitcher Insanity Cube',
