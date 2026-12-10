@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import indexHtml from '../index.html?raw';
 import { CUBOID_CATALOG } from '../src/cuboids/catalog';
 import { GEAR3_CATALOG } from '../src/gear3/catalog';
+import { MIXUP_CATALOG } from '../src/mixup/catalog';
 import { PUZZLE_LIBRARY, activeLibraryEntry, filterPuzzleLibrary } from '../src/ui/puzzleLibrary';
 import {
   DEFAULT_PUZZLE,
@@ -9,6 +10,7 @@ import {
   cuboidFaviconHref,
   faviconHref,
   gear3FaviconHref,
+  mixupFaviconHref,
   puzzleFromUrl,
   puzzleHref,
   puzzleTabsHtml,
@@ -25,11 +27,16 @@ const GEAR_FAVICONS = import.meta.glob<string>('../public/favicons/gears/*.svg',
   import: 'default',
   eager: true,
 });
+const MIXUP_FAVICONS = import.meta.glob<string>('../public/favicons/mixup/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
 
 const from = (query: string) => puzzleFromUrl(new URLSearchParams(query));
 
 describe('puzzle selector', () => {
-  it('lists all 14 puzzle tabs, the Extreme first', () => {
+  it('lists all 23 puzzle tabs, the Extreme first', () => {
     expect(PUZZLE_TABS.map((t) => t.label)).toEqual([
       'Tangram Cube Extreme',
       'Tangram Cube',
@@ -44,7 +51,16 @@ describe('puzzle selector', () => {
       'Gear 5×5×5',
       'Gear Cubes (3×3)',
       'CrazyBad 4×4×5',
+      'DaYan Bagua Cube',
+      'DaYan ShuangFeiYan',
+      'MF8 Sun Cube',
+      'MF8 Bandaged Sun Cube',
+      'Pitcher Insanity Cube',
+      'LanLan Andromeda Cube',
+      'MoYu Puppet Cube I',
+      'MoYu Puppet Cube II',
       'Cuboids',
+      'Mixup Cubes',
     ]);
     expect(DEFAULT_PUZZLE).toBe('tangram-cube-extreme');
   });
@@ -91,9 +107,15 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 96 unique puzzles (4 non-gear non-cuboids + 24 gear puzzles + 68 cuboids) with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(96);
+  it('indexes all 117 unique puzzles (12 standalone + 24 gear + 68 cuboids + 13 mixup) with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(117);
     expect(new Set(PUZZLE_LIBRARY.map((e) => e.id)).size).toBe(PUZZLE_LIBRARY.length);
+    expect(filterPuzzleLibrary('shuangfeiyan', 'all').map((e) => e.id)).toEqual(['dayan-shuangfeiyan']);
+    // MoYu Puppet Cube I & II appear in search and library
+    expect(filterPuzzleLibrary('puppet', 'all').map((e) => e.id)).toEqual([
+      'moyu-puppet-cube-1',
+      'moyu-puppet-cube-2',
+    ]);
     // CrazyBad 4×4×5 routes cleanly to its dedicated app without duplicating inside Cuboids.
     const cbMatches = PUZZLE_LIBRARY.filter((e) => e.title.toLowerCase().includes('crazybad'));
     expect(cbMatches).toHaveLength(1);
@@ -126,6 +148,13 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('', 'cuboids', '2x2xN')).toHaveLength(5);
     expect(filterPuzzleLibrary('', 'cuboids', 'shifted')).toHaveLength(9);
     expect(filterPuzzleLibrary('', 'cuboids', 'extensions')).toHaveLength(10);
+    // Mixup Cubes (4 oskar + 4 edge-split + 4 plus + 1 30deg)
+    expect(filterPuzzleLibrary('', 'mixup')).toHaveLength(13);
+    expect(filterPuzzleLibrary('', 'mixup', 'oskar')).toHaveLength(4);
+    expect(filterPuzzleLibrary('', 'mixup', 'edge-split')).toHaveLength(4);
+    expect(filterPuzzleLibrary('', 'mixup', 'plus')).toHaveLength(4);
+    expect(filterPuzzleLibrary('', 'mixup', '30deg')).toHaveLength(1);
+    expect(filterPuzzleLibrary('witeden edge-split', 'mixup')).toHaveLength(4);
   });
 
   it('resolves the active library entry from URL tab and cuboid/gear param', () => {
@@ -137,6 +166,10 @@ describe('searchable puzzle library', () => {
     expect(activeLibraryEntry('gear-3x3', new URLSearchParams()).gear3Id).toBe('gear-cube');
     expect(activeLibraryEntry('gear-shift', new URLSearchParams()).id).toBe('gear-shift');
     expect(activeLibraryEntry('gear-5x5', new URLSearchParams()).id).toBe('gear-5x5');
+    expect(activeLibraryEntry('mixup', new URLSearchParams('mixup=4x4-mixup-edge-split')).mixupId).toBe(
+      '4x4-mixup-edge-split',
+    );
+    expect(activeLibraryEntry('mixup', new URLSearchParams()).mixupId).toBe('3x3-mixup');
   });
 
   it('gives every single cuboid in CUBOID_CATALOG its own unique scrambled 64×64 SVG favicon', () => {
@@ -182,5 +215,25 @@ describe('searchable puzzle library', () => {
       return svg;
     });
     expect(new Set(svgs).size).toBe(GEAR3_CATALOG.length);
+  });
+
+  it('gives every WitEden Mixup model in MIXUP_CATALOG its own unique 64×64 SVG favicon', () => {
+    const svgs = MIXUP_CATALOG.map((spec) => {
+      expect(mixupFaviconHref(spec.id)).toBe(`./favicons/mixup/${spec.id}.svg`);
+      const svg = MIXUP_FAVICONS[`../public/favicons/mixup/${spec.id}.svg`];
+      expect(svg, spec.id).toBeTypeOf('string');
+      expect(svg, spec.id).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 64 64">/);
+      const xmlName = spec.name.replace(/&/g, '&amp;');
+      expect(svg, spec.id).toContain(`<title>${xmlName}</title>`);
+      expect(svg, spec.id).toContain('fill="#141416"');
+      const fills = new Set(
+        Array.from(svg.matchAll(/fill="(#[0-9a-fA-F]{6})"/g), (m) => m[1]!.toLowerCase()).filter(
+          (c) => c !== '#141416',
+        ),
+      );
+      expect(fills.size, `${spec.id} solved corner color count`).toBeGreaterThanOrEqual(3);
+      return svg;
+    });
+    expect(new Set(svgs).size).toBe(MIXUP_CATALOG.length);
   });
 });

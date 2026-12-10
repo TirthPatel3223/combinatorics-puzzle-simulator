@@ -1136,6 +1136,12 @@ kbd {
   user-select: all;
 }
 
+/* A scramble of several hundred turns scrolls inside its box. */
+.scramble__text--long {
+  max-height: 9.5em;
+  overflow-y: auto;
+}
+
 .alg {
   display: flex;
   gap: 9px;
@@ -1186,6 +1192,11 @@ kbd {
   height: 54px;
   padding: 0 20px;
   border-radius: var(--radius-field);
+}
+
+/* Example buttons under the algorithm box. */
+.alg ~ .btn-row {
+  margin-top: 12px;
 }
 
 .alg__error {

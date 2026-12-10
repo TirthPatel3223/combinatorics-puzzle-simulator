@@ -11,6 +11,7 @@ Interactive 3D recreations of real twisty puzzles in the browser (three.js). Pic
 | **Maltese Gear Cube** | Meffert's Maltese Gear Cube (design by Oskar van Deventer) | 90° face turns gear the middle layer 45°: centres and edges trade places, 24 gears spin and tilt |
 | **David's Gear Cube** | Meffert's David's Gear Cube (David Tzur & Oskar van Deventer) | 2×2×2 face turns (`U`, `F`, `L`) plus a 9:12 corner gear turn (`G`) driving all 8 corners 120° and 6 face centres 90° |
 | **CrazyBad 4×4×5** | Calvin's CrazyBad 4×4×5 Cuboid (Dan Fast / CrazyBadCuber, on TomZ's 4×4×6 mechanism) | Center-shifted 4×4×5 cuboid: rotating a 4×5 side face swings the 5th top layer out of the puzzle and dynamically bandages `U` / `2U` |
+| **LanLan Andromeda Cube** | LanLan Andromeda Cube (design by David Pitcher) | 24 snub-cube axes cut by spheres, 116 moving pieces; jumbling only, with real blocking |
 | **Cuboids** | Full Cuboid Family Gallery (68 models across 8 families, including the Extended 3×5×7, WitEden 3×3×10–17 I/II, Cube4You Roadblock V1/V2, Camouflage, and Calvin's 3×3×5 Multi-Cap Extensions) | Every major cuboid type: Ideal Cubes & Floppies (`1×1×2`–`1×7×7` & Super Floppy), Dominoes & Camouflage, `2×2×3`–`2×2×7`, `3×3×4`–`3×3×17` (Proportional, Cubic, Split-Center, Rotated-Mid), `4×4×5`–`4×4×6`, Bricks (`2×3×4`, `2×3×5`, `3×4×5`, `4×5×6`, `2×4×6`, **Extended `3×5×7`**), Center-Shifted iCubes, Roadblock V1/V2, and `3×3×5` Multi-Cap Mods (`L`, `T`, `Trio`, `Crossoid`, `Temple`, `Cross`) |
 
 **Live site:** https://tirthpatel3223.github.io/combinatorics-puzzle-simulator/
@@ -83,6 +84,15 @@ See [`docs/davids-gear-cube.md`](docs/davids-gear-cube.md).
 
 See [`docs/crazybad-4x4x5.md`](docs/crazybad-4x4x5.md).
 
+## LanLan Andromeda Cube
+
+- **Cuts fitted to photos.** 24 spheres on the axes of a snub cube, checked face-on against the real puzzle (mean sticker Dice 0.91); the pieces a turn carries match a photo with a cap turned.
+- **Only the moves the real puzzle allows.** An axis is blocked while a piece lies across its cut; the pieces in the way glow red.
+- **Controls.** Choose a stop (`1`, `2`, `3` or the in-between `✱`), then click a piece or an axis button. Shift-click turns the other way.
+- **Scramble.** Done as on the real puzzle: dozens of three-piece cycles that keep the cube shape, then jumbling commutators and loose turns. The app has no solver.
+
+See [`docs/andromeda-cube.md`](docs/andromeda-cube.md).
+
 ## Cuboids Gallery (68 Models)
 
 - **All 8 cuboid families in one seamless interactive gallery (`?puzzle=cuboids&cuboid=<id>`), accessible from the searchable Puzzle Library switcher (`/` or `Ctrl+K`):**
@@ -148,6 +158,14 @@ Keys `U D F B L R` turn faces, and `Shift` gives the counterclockwise turn.
 
 Keys `U F L G` trigger moves, and `Shift` gives the `'` turn.
 
+**LanLan Andromeda Cube.** An axis is a face and a quadrant of that face (`Ufr` = Up face, front right).
+
+| Move | Meaning |
+|---|---|
+| `Ufr`, `Ufr'` | Clockwise (seen from outside) or anticlockwise to stop 1. |
+| `Ufr2`, `Ufr3` | To stop 2 or 3. |
+| `Ufr*` | To the in-between stop. |
+
 ## Credits
 
 Every puzzle here belongs to its designer and producer. This project rebuilds them from photos and published descriptions so they can be explored in the browser. Please support the creators by buying the real puzzles.
@@ -159,8 +177,9 @@ Every puzzle here belongs to its designer and producer. This project rebuilds th
 | Maltese Gear Cube | [Oskar van Deventer](https://oskarvandeventer.nl/) (2013) | [Meffert's](https://www.mefferts.com/) |
 | David's Gear Cube | Conceived by David Tzur (Alex Polonsky), engineered by [Oskar van Deventer](https://oskarvandeventer.nl/) (2012) | [Meffert's](https://www.mefferts.com/) |
 | CrazyBad 4×4×5 Cuboid | Dan Fast (CrazyBadCuber), on [Tom van der Zanden](https://www.tomvanderzanden.nl/)'s 4×4×6 mechanism | Calvin's Puzzle (2018) |
+| LanLan Andromeda Cube | David Pitcher (2017) | LanLan |
 
-This is an unofficial fan project. It is not affiliated with or endorsed by DaYan, Meffert's, Calvin's Puzzle or the puzzle designers, and it uses no logos or official artwork. Puzzle names and trademarks belong to their owners.
+This is an unofficial fan project. It is not affiliated with or endorsed by DaYan, Meffert's, Calvin's Puzzle, LanLan or the puzzle designers, and it uses no logos or official artwork. Puzzle names and trademarks belong to their owners.
 
 ## Develop
 
@@ -187,6 +206,8 @@ src/render/      shared stage, gestures, rolling-ball fillets, and the Tangram's
 src/ui/          puzzle selector, the Tangram panel and keyboard
 src/curvy/       Curvy Copter engine (cones, pieces, legality, jumble stops, notation, scramble),
                  render/ (manifold-3d meshes and fillets, animator, picking, labels) and ui/ (panel, keyboard)
+src/andromeda/   LanLan Andromeda Cube engine (24 axes, ball-cut pieces, legality, stops, notation, scramble),
+                 render/ (manifold-3d meshes, animator, picking, labels) and ui/ (panel, keyboard)
 src/maltese/     Maltese Gear Cube engine (slots and frames, exact move tables, state, notation, scramble),
                  photo-fitted star sketch and traced gear outline, render/ (manifold-3d cone-shaped piece
                  solids on a hollow core, rounded edges, animator with gear spin, picking, labels) and ui/

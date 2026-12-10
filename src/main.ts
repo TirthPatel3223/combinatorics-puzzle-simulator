@@ -3,8 +3,9 @@ import './styles.css';
 import type { AppContext } from './apps/context';
 import { getCuboidSpec } from './cuboids/catalog';
 import { getReleasedGear3Spec } from './gear3/catalog';
+import { getMixupSpec } from './mixup/catalog';
 import { mountPuzzleSwitcher } from './ui/puzzleLibrary';
-import { cuboidFaviconHref, faviconHref, gear3FaviconHref, puzzleFromUrl } from './ui/puzzleTabs';
+import { cuboidFaviconHref, faviconHref, gear3FaviconHref, mixupFaviconHref, puzzleFromUrl } from './ui/puzzleTabs';
 
 // Light / dark theme: the initial value (light unless the visitor chose dark) is set by the inline
 // script in index.html.
@@ -57,7 +58,12 @@ const initialFavicon =
     ? cuboidFaviconHref(getCuboidSpec(params.get('cuboid')).id, import.meta.env.BASE_URL)
     : puzzle === 'gear-3x3'
       ? gear3FaviconHref(getReleasedGear3Spec(params.get('gear')).id, import.meta.env.BASE_URL)
-      : faviconHref(puzzle, import.meta.env.BASE_URL);
+      : puzzle === 'mixup'
+        ? mixupFaviconHref(
+            getMixupSpec(params.get('mixup') ?? params.get('model')).id,
+            import.meta.env.BASE_URL,
+          )
+        : faviconHref(puzzle, import.meta.env.BASE_URL);
 document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.setAttribute('href', initialFavicon);
 
 // Each puzzle is its own lazily loaded app, so a tab only downloads what it needs
@@ -83,9 +89,27 @@ const boot =
           ? import('./gear3/app').then((m) => m.start(ctx))
           : puzzle === 'crazybad-4x4x5'
             ? import('./crazybad/app').then((m) => m.start(ctx))
-            : puzzle === 'cuboids'
-              ? import('./cuboids/app').then((m) => m.start(ctx))
-              : import('./curvy/app').then((m) => m.start(ctx, puzzle === 'curvy-copter' ? 'cc' : 'plus'));
+            : puzzle === 'dayan-bagua-cube'
+              ? import('./bagua/app').then((m) => m.start(ctx))
+              : puzzle === 'mf8-sun-cube' || puzzle === 'mf8-sun-cube-bandaged'
+                ? import('./sun/app').then((m) =>
+                    m.start(ctx, puzzle === 'mf8-sun-cube-bandaged' ? 'bandaged' : 'standard'),
+                  )
+                : puzzle === 'pitcher-insanity-cube'
+                  ? import('./insanity/app').then((m) => m.start(ctx))
+                  : puzzle === 'lanlan-andromeda-cube'
+                    ? import('./andromeda/app').then((m) => m.start(ctx))
+                    : puzzle === 'dayan-shuangfeiyan'
+                      ? import('./shuangfeiyan/app').then((m) => m.start(ctx))
+                      : puzzle === 'moyu-puppet-cube-1' || puzzle === 'moyu-puppet-cube-2'
+                    ? import('./puppet/app').then((m) =>
+                        m.start(ctx, puzzle === 'moyu-puppet-cube-2' ? 'v2' : 'v1'),
+                      )
+                    : puzzle === 'cuboids'
+                      ? import('./cuboids/app').then((m) => m.start(ctx))
+                      : puzzle === 'mixup'
+                        ? import('./mixup/app').then((m) => m.start(ctx))
+                        : import('./curvy/app').then((m) => m.start(ctx, puzzle === 'curvy-copter' ? 'cc' : 'plus'));
 boot.catch((err: unknown) => {
   console.error(err);
   ctx.panelEl.textContent = 'Sorry, the puzzle failed to load. Try reloading the page.';

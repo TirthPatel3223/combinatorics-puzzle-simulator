@@ -93,6 +93,11 @@ TITLES = {
     "gear-5x5": "Gear 5×5×5",
     "brams-gear-2x2": "Bram & Oskar Gear 2×2",
     "brams-gear-2x2-plus": "Bram & Oskar Gear 2×2 Plus",
+    "dayan-bagua-cube": "DaYan Bagua Cube",
+    "mf8-sun-cube": "MF8 Sun Cube",
+    "mf8-sun-cube-bandaged": "MF8 Bandaged Sun Cube",
+    "moyu-puppet-cube-1": "MoYu Puppet Cube I",
+    "moyu-puppet-cube-2": "MoYu Puppet Cube II",
 }
 
 

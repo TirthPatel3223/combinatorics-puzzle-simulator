@@ -1,0 +1,273 @@
+import { D1_OSKAR, D_IN_PLUS, D_OUT_PLUS, T1_30, T2_30, T3_30 } from './config';
+
+export type MixupFamily = 'oskar' | 'edge-split' | 'plus' | '30deg';
+
+export type MixupId =
+  | '3x3-mixup'
+  | '3x3x4-mixup'
+  | '4x4x3-mixup'
+  | '4x4-mixup'
+  | '3x3-mixup-edge-split'
+  | '3x3x4-mixup-edge-split'
+  | '4x4x3-mixup-edge-split'
+  | '4x4-mixup-edge-split'
+  | '3x3-mixup-plus'
+  | '3x3x4-mixup-plus'
+  | '4x4x3-mixup-plus'
+  | '4x4-mixup-plus'
+  | '3x3-mixup-30deg';
+
+export const DEFAULT_MIXUP_ID: MixupId = '3x3-mixup';
+
+export interface MixupFamilyInfo {
+  readonly id: MixupFamily;
+  readonly label: string;
+}
+
+export const MIXUP_FAMILIES: readonly MixupFamilyInfo[] = [
+  { id: 'oskar', label: 'Oskar Mixup' },
+  { id: 'edge-split', label: 'Edge-Split' },
+  { id: 'plus', label: 'Mixup Plus' },
+  { id: '30deg', label: '30° Mixup' },
+];
+
+export interface MixupSpec {
+  readonly id: MixupId;
+  readonly name: string;
+  readonly shortName: string;
+  readonly family: MixupFamily;
+  /** Layer counts along [X, Y, Z] axes; Y is vertical (U/D faces show X × Z). */
+  readonly layers: readonly [3 | 4, 3 | 4, 3 | 4];
+  /** Primary inner-outer slice plane in [-1, 1] cube coordinates. */
+  readonly tCut: number;
+  /** Secondary edge split plane (D_OUT_PLUS) for Mixup Plus; undefined otherwise. */
+  readonly tOut?: number;
+  /** Third cut planes (T2, T3) for 30° Mixup; undefined otherwise. */
+  readonly tMid30?: readonly [number, number];
+  /** Whether 2-color edges are split along their 45° bevel diagonal. */
+  readonly edgeSplit: boolean;
+  /** Middle-slice single turn angle in degrees (45° or 30°). */
+  readonly middleStepDeg: 45 | 30;
+  readonly subtitle: string;
+  readonly summary: string;
+  readonly expectedPieces: number;
+  readonly expectedStickers: number;
+}
+
+export const MIXUP_CATALOG: readonly MixupSpec[] = [
+  // 1. WitEden & Oskar Mixup Series (45°)
+  {
+    id: '3x3-mixup',
+    name: 'WitEden & Oskar 3x3 Mixup Cube',
+    shortName: '3x3 Mixup',
+    family: 'oskar',
+    layers: [3, 3, 3],
+    tCut: D1_OSKAR,
+    edgeSplit: false,
+    middleStepDeg: 45,
+    subtitle: '45° middle slices swap centers & edges',
+    summary:
+      'Original Oskar van Deventer & WitEden 3x3x3 Mixup Cube. Cuts sit at sqrt(2) - 1 (~0.414) so 45° E/M/S turns exchange centers with edges and trigger deep bandaging.',
+    expectedPieces: 26,
+    expectedStickers: 54,
+  },
+  {
+    id: '3x3x4-mixup',
+    name: 'WitEden 3x3x4 Mixup Cube',
+    shortName: '3x3x4 Mixup',
+    family: 'oskar',
+    layers: [3, 4, 3],
+    tCut: D1_OSKAR,
+    edgeSplit: false,
+    middleStepDeg: 45,
+    subtitle: '4 split middle equator slices, cubic profile',
+    summary:
+      'WitEden 3x3x4 Mixup with two independent 45° middle Y layers (Eu/Ed) and 90° half-cube turns (Uw/Dw).',
+    expectedPieces: 34,
+    expectedStickers: 66,
+  },
+  {
+    id: '4x4x3-mixup',
+    name: 'WitEden 4x4x3 Mixup Cube',
+    shortName: '4x4x3 Mixup',
+    family: 'oskar',
+    layers: [4, 3, 4],
+    tCut: D1_OSKAR,
+    edgeSplit: false,
+    middleStepDeg: 45,
+    subtitle: 'Two 4-layer axes, one 3-layer axis',
+    summary:
+      'WitEden 4x4x3 Mixup with 4x4 U/D faces and 4x3 side faces in an overall cubic 66 mm silhouette.',
+    expectedPieces: 44,
+    expectedStickers: 80,
+  },
+  {
+    id: '4x4-mixup',
+    name: 'WitEden 4x4 Mixup Cube',
+    shortName: '4x4 Mixup',
+    family: 'oskar',
+    layers: [4, 4, 4],
+    tCut: D1_OSKAR,
+    edgeSplit: false,
+    middleStepDeg: 45,
+    subtitle: '4 layers per axis + 45° middle slice turns',
+    summary:
+      'WitEden 4x4x4 Mixup Cube: 56 solid pieces. Unsplit 2-color edges bandage the 0-plane half-turns when rotated into center slots.',
+    expectedPieces: 56,
+    expectedStickers: 96,
+  },
+
+  // 2. WitEden Mixup Edge-Split / Edge-Rebuilt Series (45° + Diagonal Split Edges)
+  {
+    id: '3x3-mixup-edge-split',
+    name: 'WitEden 3x3 Mixup Edge-Split',
+    shortName: '3x3 Edge-Split',
+    family: 'edge-split',
+    layers: [3, 3, 3],
+    tCut: D1_OSKAR,
+    edgeSplit: true,
+    middleStepDeg: 45,
+    subtitle: 'Diagonal 45° rebuilt edge architecture',
+    summary:
+      'WitEden 3x3x3 Mixup Edge-Rebuilt / Edge-Split edition with every edge divided into two triangular-prism halves along its 45° bevel.',
+    expectedPieces: 38,
+    expectedStickers: 54,
+  },
+  {
+    id: '3x3x4-mixup-edge-split',
+    name: 'WitEden 3x3x4 Mixup Edge-Split',
+    shortName: '3x3x4 Edge-Split',
+    family: 'edge-split',
+    layers: [3, 4, 3],
+    tCut: D1_OSKAR,
+    edgeSplit: true,
+    middleStepDeg: 45,
+    subtitle: 'Split edges align cleanly with Y=0 equator',
+    summary:
+      'WitEden 3x3x4 Edge-Split Mixup: vertical edges can split along their 45° seam when rotated into center orbits and cut across Y=0.',
+    expectedPieces: 50,
+    expectedStickers: 66,
+  },
+  {
+    id: '4x4x3-mixup-edge-split',
+    name: 'WitEden 4x4x3 Mixup Edge-Split',
+    shortName: '4x4x3 Edge-Split',
+    family: 'edge-split',
+    layers: [4, 3, 4],
+    tCut: D1_OSKAR,
+    edgeSplit: true,
+    middleStepDeg: 45,
+    subtitle: '4x4 U/D axes with 45° split-edge separation',
+    summary:
+      'WitEden 4x4x3 Edge-Split Mixup combining dual 4-layer X/Z axes with separated triangular-prism edge halves.',
+    expectedPieces: 64,
+    expectedStickers: 80,
+  },
+  {
+    id: '4x4-mixup-edge-split',
+    name: 'WitEden 4x4 Mixup Edge-Split',
+    shortName: '4x4 Edge-Split',
+    family: 'edge-split',
+    layers: [4, 4, 4],
+    tCut: D1_OSKAR,
+    edgeSplit: true,
+    middleStepDeg: 45,
+    subtitle: 'Edges split across all three 0-planes',
+    summary:
+      'WitEden 4x4x4 Edge-Split Mixup: unlike the original 4x4 Mixup, diagonal edge seams match the x=0, y=0, and z=0 slice planes after 45° turns.',
+    expectedPieces: 80,
+    expectedStickers: 96,
+  },
+
+  // 3. WitEden Mixup Plus Series (45° + Outer/Inner Edge Bands)
+  {
+    id: '3x3-mixup-plus',
+    name: 'WitEden 3x3 Mixup Plus Cube',
+    shortName: '3x3 Plus',
+    family: 'plus',
+    layers: [3, 3, 3],
+    tCut: D_IN_PLUS,
+    tOut: D_OUT_PLUS,
+    edgeSplit: false,
+    middleStepDeg: 45,
+    subtitle: '78 stickers: split outer wedges + inner edge caps',
+    summary:
+      'WitEden 3x3x3 Mixup Plus with secondary edge cut D_out = (1+sqrt(2))/(1+2*sqrt(2)), freeing two 1-color inner edge caps per outer edge.',
+    expectedPieces: 50,
+    expectedStickers: 78,
+  },
+  {
+    id: '3x3x4-mixup-plus',
+    name: 'WitEden 3x3x4 Mixup Plus Cube',
+    shortName: '3x3x4 Plus',
+    family: 'plus',
+    layers: [3, 4, 3],
+    tCut: D_IN_PLUS,
+    tOut: D_OUT_PLUS,
+    edgeSplit: false,
+    middleStepDeg: 45,
+    subtitle: '98 stickers with split Y middle band',
+    summary:
+      'WitEden 3x3x4 Mixup Plus with 13-sticker U/D faces, 18-sticker sides, and independent inner Y-band turns.',
+    expectedPieces: 66,
+    expectedStickers: 98,
+  },
+  {
+    id: '4x4x3-mixup-plus',
+    name: 'WitEden 4x4x3 Mixup Plus Cube',
+    shortName: '4x4x3 Plus',
+    family: 'plus',
+    layers: [4, 3, 4],
+    tCut: D_IN_PLUS,
+    tOut: D_OUT_PLUS,
+    edgeSplit: false,
+    middleStepDeg: 45,
+    subtitle: '120 stickers across 4x4 U/D and 4x3 sides',
+    summary:
+      'WitEden 4x4x3 Mixup Plus: 24-sticker U/D faces and 18-sticker side faces inside a true cubic body.',
+    expectedPieces: 84,
+    expectedStickers: 120,
+  },
+  {
+    id: '4x4-mixup-plus',
+    name: 'WitEden 4x4 Mixup Plus Cube',
+    shortName: '4x4 Plus',
+    family: 'plus',
+    layers: [4, 4, 4],
+    tCut: D_IN_PLUS,
+    tOut: D_OUT_PLUS,
+    edgeSplit: false,
+    middleStepDeg: 45,
+    subtitle: '144 stickers: 4x4 Plus bands on all axes',
+    summary:
+      'WitEden 4x4x4 Mixup Plus featuring 104 independently moving pieces and 24 stickers per face.',
+    expectedPieces: 104,
+    expectedStickers: 144,
+  },
+
+  // 4. WitEden 30° Mixup Series
+  {
+    id: '3x3-mixup-30deg',
+    name: 'WitEden 3x3 30° Mixup Cube',
+    shortName: '30° Mixup',
+    family: '30deg',
+    layers: [3, 3, 3],
+    tCut: T1_30,
+    tMid30: [T2_30, T3_30],
+    edgeSplit: true,
+    middleStepDeg: 30,
+    subtitle: '30°/60° middle slice turns, 102 stickers',
+    summary:
+      'WitEden 30° Mixup Cube with stepped cuts at T1=(sqrt(3)-1)/4, T2=2*T1, and T3=(1+2*T1)/sqrt(3), allowing 30° and 60° E/M/S middle turns.',
+    expectedPieces: 86,
+    expectedStickers: 102,
+  },
+];
+
+export function isValidMixupId(value: string | null | undefined): value is MixupId {
+  return MIXUP_CATALOG.some((s) => s.id === value);
+}
+
+export function getMixupSpec(id: string | null | undefined): MixupSpec {
+  return MIXUP_CATALOG.find((s) => s.id === id) ?? MIXUP_CATALOG[0];
+}

@@ -16,7 +16,16 @@ export type PuzzleTabId =
   | 'gear-5x5'
   | 'gear-3x3'
   | 'crazybad-4x4x5'
-  | 'cuboids';
+  | 'dayan-bagua-cube'
+  | 'dayan-shuangfeiyan'
+  | 'mf8-sun-cube'
+  | 'mf8-sun-cube-bandaged'
+  | 'pitcher-insanity-cube'
+  | 'lanlan-andromeda-cube'
+  | 'moyu-puppet-cube-1'
+  | 'moyu-puppet-cube-2'
+  | 'cuboids'
+  | 'mixup';
 
 export const PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label: string }> = [
   { id: 'tangram-cube-extreme', label: 'Tangram Cube Extreme' },
@@ -32,7 +41,16 @@ export const PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly lab
   { id: 'gear-5x5', label: 'Gear 5×5×5' },
   { id: 'gear-3x3', label: 'Gear Cubes (3×3)' },
   { id: 'crazybad-4x4x5', label: 'CrazyBad 4×4×5' },
+  { id: 'dayan-bagua-cube', label: 'DaYan Bagua Cube' },
+  { id: 'dayan-shuangfeiyan', label: 'DaYan ShuangFeiYan' },
+  { id: 'mf8-sun-cube', label: 'MF8 Sun Cube' },
+  { id: 'mf8-sun-cube-bandaged', label: 'MF8 Bandaged Sun Cube' },
+  { id: 'pitcher-insanity-cube', label: 'Pitcher Insanity Cube' },
+  { id: 'lanlan-andromeda-cube', label: 'LanLan Andromeda Cube' },
+  { id: 'moyu-puppet-cube-1', label: 'MoYu Puppet Cube I' },
+  { id: 'moyu-puppet-cube-2', label: 'MoYu Puppet Cube II' },
   { id: 'cuboids', label: 'Cuboids' },
+  { id: 'mixup', label: 'Mixup Cubes' },
 ];
 
 /** The puzzle the bare site URL opens. */
@@ -72,6 +90,11 @@ export function cuboidFaviconHref(cuboidId: string, base = './'): string {
 /** Browser-tab and library icon for a specific 3×3 Gear Family model (`public/favicons/gears/<id>.svg`). */
 export function gear3FaviconHref(gearId: string, base = './'): string {
   return `${base}favicons/gears/${gearId}.svg`;
+}
+
+/** Browser-tab and library icon for a specific WitEden Mixup Cube model (`public/favicons/mixup/<id>.svg`). */
+export function mixupFaviconHref(mixupId: string, base = './'): string {
+  return `${base}favicons/mixup/${mixupId}.svg`;
 }
 
 export function puzzleTabsHtml(active: PuzzleTabId): string {

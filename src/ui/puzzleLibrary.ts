@@ -5,7 +5,20 @@ import {
   type Gear3FamilyId,
   getReleasedGear3Spec,
 } from '../gear3/catalog';
-import { type PuzzleTabId, cuboidFaviconHref, faviconHref, gear3FaviconHref, puzzleHref } from './puzzleTabs';
+import {
+  getMixupSpec,
+  MIXUP_CATALOG,
+  MIXUP_FAMILIES,
+  type MixupFamily,
+} from '../mixup/catalog';
+import {
+  type PuzzleTabId,
+  cuboidFaviconHref,
+  faviconHref,
+  gear3FaviconHref,
+  mixupFaviconHref,
+  puzzleHref,
+} from './puzzleTabs';
 
 /**
  * Unified, scalable Puzzle Library & Switcher.
@@ -18,7 +31,7 @@ import { type PuzzleTabId, cuboidFaviconHref, faviconHref, gear3FaviconHref, puz
  * (and a matching lazy import in `src/main.ts`) — zero layout changes, zero top-bar overflow.
  */
 
-export type LibraryCategoryId = 'tangram' | 'curvy' | 'gears' | 'cuboids' | 'standalone';
+export type LibraryCategoryId = 'tangram' | 'curvy' | 'gears' | 'cuboids' | 'mixup' | 'standalone';
 
 export interface LibraryEntry {
   /** Unique entry id across the entire site (matches `?puzzle=` or `cuboid:<id>`). */
@@ -28,12 +41,14 @@ export interface LibraryEntry {
   readonly cuboidId?: string;
   /** Optional 3×3 Gear Family model id when `tabId === 'gear-3x3'`. */
   readonly gear3Id?: string;
+  /** Optional WitEden Mixup model id when `tabId === 'mixup'`. */
+  readonly mixupId?: string;
   readonly title: string;
   readonly subtitle: string;
   readonly category: LibraryCategoryId;
   /** Optional sub-group label (e.g. cuboid or gear sub-family name). */
   readonly subGroup?: string;
-  readonly subGroupId?: CuboidFamilyId | Gear3FamilyId | 'standalone-gears';
+  readonly subGroupId?: CuboidFamilyId | Gear3FamilyId | MixupFamily | 'standalone-gears';
   /** Short corner badge (e.g. '60°', 'Jumble', 'Geared', 'Ext', 'Shift', '90°'). */
   readonly badge?: string;
   /** Compact visual tile text (for cuboids, e.g. '3×5×7') or favicon path. */
@@ -53,7 +68,8 @@ export const LIBRARY_CATEGORIES: readonly CategoryMeta[] = [
   { id: 'curvy', label: 'Curvy Copter' },
   { id: 'gears', label: 'Gear Cubes' },
   { id: 'cuboids', label: 'Cuboids' },
-  { id: 'standalone', label: 'Standalone' },
+  { id: 'mixup', label: 'Mixup Cubes' },
+  { id: 'standalone', label: 'Bandaged & 45°' },
 ];
 
 const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] = [
@@ -88,6 +104,70 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     subtitle: "Meffert's · Tom van der Zanden · Curved edge-turning & jumbling",
     category: 'curvy',
     badge: 'Jumble',
+  },
+  {
+    id: 'dayan-bagua-cube',
+    tabId: 'dayan-bagua-cube',
+    title: 'DaYan Bagua Cube',
+    subtitle: 'DaYan · Daqing Bao · 146-piece 45°-jumbling 6-axis cube',
+    category: 'standalone',
+    badge: '45° Jumble',
+  },
+  {
+    id: 'mf8-sun-cube',
+    tabId: 'mf8-sun-cube',
+    title: 'MF8 Sun Cube',
+    subtitle: 'mf8 · 122-piece 45°-jumbling 6-axis cube (25 shapes/face)',
+    category: 'standalone',
+    badge: '45° Jumble',
+  },
+  {
+    id: 'mf8-sun-cube-bandaged',
+    tabId: 'mf8-sun-cube-bandaged',
+    title: 'MF8 Bandaged Sun Cube',
+    subtitle: 'mf8 · 98-piece partially bandaged 45° Sun Cube (21 shapes/face)',
+    category: 'standalone',
+    badge: 'Bandaged 45°',
+  },
+  {
+    id: 'pitcher-insanity-cube',
+    tabId: 'pitcher-insanity-cube',
+    title: 'Pitcher Insanity Cube',
+    subtitle: "Calvin's Puzzle · David Pitcher · 6 tilted D₃ axes, 17 pieces + core, 7 stickers/face",
+    category: 'standalone',
+    badge: 'Tilted Jumble',
+  },
+  {
+    id: 'lanlan-andromeda-cube',
+    tabId: 'lanlan-andromeda-cube',
+    title: 'LanLan Andromeda Cube',
+    subtitle: 'LanLan · David Pitcher · 24 snub-cube axes, 116 moving pieces, jumbling only',
+    category: 'standalone',
+    badge: '24-Axis Jumble',
+  },
+  {
+    id: 'dayan-shuangfeiyan',
+    tabId: 'dayan-shuangfeiyan',
+    title: 'DaYan ShuangFeiYan',
+    subtitle: 'DaYan · Daqing Bao · 16 tetrahedral axes (60° H + jumbling P), 86 moving pieces',
+    category: 'standalone',
+    badge: '16-Axis Jumble',
+  },
+  {
+    id: 'moyu-puppet-cube-1',
+    tabId: 'moyu-puppet-cube-1',
+    title: 'MoYu Puppet Cube I',
+    subtitle: 'MoYu MeiLong · Offset 3×3 core, fused 2×2×2 Antipodal Block & dynamic bandaging',
+    category: 'standalone',
+    badge: 'Bandaged',
+  },
+  {
+    id: 'moyu-puppet-cube-2',
+    tabId: 'moyu-puppet-cube-2',
+    title: 'MoYu Puppet Cube II',
+    subtitle: 'MoYu MeiLong · Offset 3×3 core, 26 pieces, exposed 3×3 subgrid & M/E/S slices',
+    category: 'standalone',
+    badge: '2×2 / 3×3',
   },
   {
     id: 'maltese-gear-cube',
@@ -163,6 +243,10 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
 
 const FAMILY_LABEL = new Map<CuboidFamilyId, string>(CUBOID_FAMILIES.map((f) => [f.id, f.label]));
 const GEAR3_FAMILY_LABEL = new Map<Gear3FamilyId, string>(GEAR3_FAMILIES.map((f) => [f.id, f.label]));
+
+const MIXUP_FAMILY_LABEL = new Map<MixupFamily, string>(
+  MIXUP_FAMILIES.map((f) => [f.id, f.label]),
+);
 
 function buildAllEntries(): readonly LibraryEntry[] {
   const entries: LibraryEntry[] = [];
@@ -240,6 +324,33 @@ function buildAllEntries(): readonly LibraryEntry[] {
     });
   }
 
+  for (const spec of MIXUP_CATALOG) {
+    const subGroup = MIXUP_FAMILY_LABEL.get(spec.family) ?? 'Mixup Cubes';
+    const href = `?puzzle=mixup&mixup=${encodeURIComponent(spec.id)}`;
+    const badge =
+      spec.family === '30deg'
+        ? '30°'
+        : spec.family === 'edge-split'
+          ? 'Split'
+          : spec.family === 'plus'
+            ? 'Plus'
+            : '45°';
+    const nameAscii = spec.name.replace(/×/g, 'x');
+    entries.push({
+      id: `mixup:${spec.id}`,
+      tabId: 'mixup',
+      mixupId: spec.id,
+      title: spec.name,
+      subtitle: `WitEden · Oskar · ${spec.expectedPieces} pieces · ${spec.expectedStickers} stickers`,
+      category: 'mixup',
+      subGroup,
+      subGroupId: spec.family,
+      badge,
+      href,
+      searchText: `${spec.name} ${nameAscii} ${spec.shortName} ${spec.summary} ${subGroup} witeden oskar mixup ${spec.layers.join('x')}`.toLowerCase(),
+    });
+  }
+
   return entries;
 }
 
@@ -247,11 +358,11 @@ export const PUZZLE_LIBRARY: readonly LibraryEntry[] = buildAllEntries();
 
 export type GearSubFamilyId = Gear3FamilyId | 'standalone-gears';
 
-/** Filter the puzzle library by optional search text, category, and cuboid/gear sub-family. */
+/** Filter the puzzle library by optional search text, category, and cuboid/gear/mixup sub-family. */
 export function filterPuzzleLibrary(
   query: string,
   category: LibraryCategoryId | 'all',
-  subFamily: CuboidFamilyId | GearSubFamilyId | 'all' = 'all',
+  subFamily: CuboidFamilyId | GearSubFamilyId | MixupFamily | 'all' = 'all',
 ): LibraryEntry[] {
   const terms = query
     .trim()
@@ -262,7 +373,11 @@ export function filterPuzzleLibrary(
 
   return PUZZLE_LIBRARY.filter((entry) => {
     if (category !== 'all' && entry.category !== category) return false;
-    if ((category === 'cuboids' || category === 'gears') && subFamily !== 'all' && entry.subGroupId !== subFamily) {
+    if (
+      (category === 'cuboids' || category === 'gears' || category === 'mixup') &&
+      subFamily !== 'all' &&
+      entry.subGroupId !== subFamily
+    ) {
       return false;
     }
     for (const term of terms) {
@@ -284,6 +399,10 @@ export function activeLibraryEntry(tabId: PuzzleTabId, params: URLSearchParams):
   if (tabId === 'gear-3x3') {
     const spec = getReleasedGear3Spec(params.get('gear'));
     return PUZZLE_LIBRARY.find((e) => e.gear3Id === spec.id) ?? PUZZLE_LIBRARY[0];
+  }
+  if (tabId === 'mixup') {
+    const spec = getMixupSpec(params.get('mixup') ?? params.get('model'));
+    return PUZZLE_LIBRARY.find((e) => e.mixupId === spec.id) ?? PUZZLE_LIBRARY[0];
   }
   return PUZZLE_LIBRARY.find((e) => e.tabId === tabId) ?? PUZZLE_LIBRARY[0];
 }
@@ -319,7 +438,7 @@ export function mountPuzzleSwitcher(
 ): PuzzleSwitcherHandle {
   let current = activeLibraryEntry(initialTab, params);
   let activeCat: LibraryCategoryId | 'all' = 'all';
-  let activeSubFam: CuboidFamilyId | GearSubFamilyId | 'all' = 'all';
+  let activeSubFam: CuboidFamilyId | GearSubFamilyId | MixupFamily | 'all' = 'all';
   let query = '';
   let isOpen = false;
 
@@ -388,6 +507,13 @@ export function mountPuzzleSwitcher(
           ).join('')}
           <button type="button" class="plib__subchip" data-gsub="standalone-gears">Standalone</button>
         </div>
+        <div class="plib__subcats" data-ref="mixupSubcats" hidden>
+          <button type="button" class="plib__subchip is-on" data-msub="all">All mixup cubes</button>
+          ${MIXUP_FAMILIES.map(
+            (f) =>
+              `<button type="button" class="plib__subchip" data-msub="${f.id}">${esc(f.label)}</button>`,
+          ).join('')}
+        </div>
       </div>
       <div class="plib__body" data-ref="body"></div>
     </div>
@@ -398,6 +524,7 @@ export function mountPuzzleSwitcher(
   const matchCountEl = modal.querySelector<HTMLElement>('[data-ref="matchCount"]')!;
   const subcatsEl = modal.querySelector<HTMLElement>('[data-ref="subcats"]')!;
   const gearSubcatsEl = modal.querySelector<HTMLElement>('[data-ref="gearSubcats"]')!;
+  const mixupSubcatsEl = modal.querySelector<HTMLElement>('[data-ref="mixupSubcats"]')!;
   const bodyEl = modal.querySelector<HTMLElement>('[data-ref="body"]')!;
   const closeBtn = modal.querySelector<HTMLButtonElement>('[data-ref="close"]')!;
 
@@ -408,6 +535,7 @@ export function mountPuzzleSwitcher(
   function entryIconHref(entry: LibraryEntry): string {
     if (entry.cuboidId) return cuboidFaviconHref(entry.cuboidId, base);
     if (entry.gear3Id) return gear3FaviconHref(entry.gear3Id, base);
+    if (entry.mixupId) return mixupFaviconHref(entry.mixupId, base);
     return faviconHref(entry.tabId, base);
   }
 
@@ -426,6 +554,7 @@ export function mountPuzzleSwitcher(
         : `${items.length} of ${PUZZLE_LIBRARY.length}`;
     subcatsEl.hidden = activeCat !== 'cuboids';
     gearSubcatsEl.hidden = activeCat !== 'gears';
+    mixupSubcatsEl.hidden = activeCat !== 'mixup';
 
     if (items.length === 0) {
       bodyEl.innerHTML = `<p class="plib__empty">No puzzles match “${esc(query)}”. Try searching by dimensions (like <code>3x5x7</code> or <code>2x2x4</code>), mechanic (<code>shifted</code>, <code>gear</code>), or designer.</p>`;
@@ -444,7 +573,11 @@ export function mountPuzzleSwitcher(
             ? activeCat === 'gears'
               ? item.subGroup
               : `Gear Cubes · ${item.subGroup}`
-            : categoryLabel(item.category);
+            : item.category === 'mixup' && item.subGroup
+              ? activeCat === 'mixup'
+                ? item.subGroup
+                : `Mixup Cubes · ${item.subGroup}`
+              : categoryLabel(item.category);
       let list = sections.get(heading);
       if (!list) {
         list = [];
@@ -464,7 +597,7 @@ export function mountPuzzleSwitcher(
               .map((item) => {
                 const isActive = item.id === current.id;
                 const visual = `<img class="plib__thumb" src="${esc(entryIconHref(item))}" alt="" width="34" height="34" loading="lazy" />`;
-                return `<a class="plib__card${isActive ? ' is-current' : ''}" href="${esc(item.href)}" data-entry="${esc(item.id)}"${item.cuboidId ? ` data-cuboid="${esc(item.cuboidId)}"` : ''}${item.gear3Id ? ` data-gear3="${esc(item.gear3Id)}"` : ''}${isActive ? ' aria-current="page"' : ''}>
+                return `<a class="plib__card${isActive ? ' is-current' : ''}" href="${esc(item.href)}" data-entry="${esc(item.id)}"${item.cuboidId ? ` data-cuboid="${esc(item.cuboidId)}"` : ''}${item.gear3Id ? ` data-gear3="${esc(item.gear3Id)}"` : ''}${item.mixupId ? ` data-mixup="${esc(item.mixupId)}"` : ''}${isActive ? ' aria-current="page"' : ''}>
                   ${visual}
                   <span class="plib__card-info">
                     <span class="plib__card-title">${esc(item.title)}</span>
@@ -501,6 +634,18 @@ export function mountPuzzleSwitcher(
         if (initialTab === 'gear-3x3' && win.gear3?.select) {
           e.preventDefault();
           win.gear3.select(a.dataset.gear3!);
+          close();
+        }
+      });
+    });
+
+    bodyEl.querySelectorAll<HTMLAnchorElement>('a.plib__card[data-mixup]').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        const win = window as unknown as { mixup?: { select?: (id: string) => void } };
+        if (initialTab === 'mixup' && win.mixup?.select) {
+          e.preventDefault();
+          win.mixup.select(a.dataset.mixup!);
           close();
         }
       });
@@ -560,6 +705,9 @@ export function mountPuzzleSwitcher(
       modal.querySelectorAll<HTMLButtonElement>('[data-gsub]').forEach((x) =>
         x.classList.toggle('is-on', x.dataset.gsub === 'all'),
       );
+      modal.querySelectorAll<HTMLButtonElement>('[data-msub]').forEach((x) =>
+        x.classList.toggle('is-on', x.dataset.msub === 'all'),
+      );
       renderList();
     });
   });
@@ -579,6 +727,16 @@ export function mountPuzzleSwitcher(
       activeSubFam = b.dataset.gsub as GearSubFamilyId | 'all';
       modal.querySelectorAll<HTMLButtonElement>('[data-gsub]').forEach((x) =>
         x.classList.toggle('is-on', x.dataset.gsub === activeSubFam),
+      );
+      renderList();
+    });
+  });
+
+  modal.querySelectorAll<HTMLButtonElement>('[data-msub]').forEach((b) => {
+    b.addEventListener('click', () => {
+      activeSubFam = b.dataset.msub as MixupFamily | 'all';
+      modal.querySelectorAll<HTMLButtonElement>('[data-msub]').forEach((x) =>
+        x.classList.toggle('is-on', x.dataset.msub === activeSubFam),
       );
       renderList();
     });
@@ -628,6 +786,16 @@ export function mountPuzzleSwitcher(
     const id = (e as CustomEvent<{ id?: string }>).detail?.id;
     if (!id) return;
     const next = PUZZLE_LIBRARY.find((entry) => entry.gear3Id === id);
+    if (next) {
+      current = next;
+      updateTrigger();
+      if (isOpen) renderList();
+    }
+  });
+  window.addEventListener('mixup-model-changed', (e: Event) => {
+    const id = (e as CustomEvent<{ id?: string }>).detail?.id;
+    if (!id) return;
+    const next = PUZZLE_LIBRARY.find((entry) => entry.mixupId === id);
     if (next) {
       current = next;
       updateTrigger();

@@ -1,0 +1,79 @@
+export type FaceId = 'U' | 'D' | 'F' | 'B' | 'L' | 'R';
+
+export const ALL_FACES: readonly FaceId[] = ['U', 'D', 'F', 'B', 'L', 'R'];
+
+export const SQRT2 = Math.SQRT2;
+export const SQRT3 = Math.sqrt(3);
+
+/**
+ * Exact WitEden & Oskar 45° Mixup cut constant (`sqrt(2) - 1`).
+ * Used for both Oskar series and Edge-Split series.
+ */
+export const D1_OSKAR = SQRT2 - 1;
+
+/**
+ * Exact WitEden Mixup Plus cut constants:
+ *   D_IN  = 1 / (1 + 2 * sqrt(2))
+ *   D_OUT = (1 + sqrt(2)) / (1 + 2 * sqrt(2))
+ * Satisfies (1 - D_OUT) / sqrt(2) = D_IN and D_OUT - D_IN = sqrt(2) * D_IN = 1 - D_OUT.
+ */
+export const D_IN_PLUS = 1 / (1 + 2 * SQRT2);
+export const D_OUT_PLUS = (1 + SQRT2) / (1 + 2 * SQRT2);
+
+/**
+ * Exact WitEden 30° Mixup cut constants:
+ *   T1 = (sqrt(3) - 1) / 4
+ *   T2 = 2 * T1 = (sqrt(3) - 1) / 2
+ *   T3 = (1 + 2 * T1) / sqrt(3)
+ * Rotating [T2, T3] at z = 1 by +30° maps it onto [-T1, +T1].
+ */
+export const T1_30 = (SQRT3 - 1) / 4;
+export const T2_30 = 2 * T1_30;
+export const T3_30 = (1 + 2 * T1_30) / SQRT3;
+
+/** Physical cube half-edge in millimetres (~66 mm overall cube). */
+export const HALF_SIZE_MM = 33.0;
+
+/** Total per-face gap between adjacent piece shells (~0.24 mm total seam). */
+export const PIECE_GAP_MM = 0.24;
+
+/** Bevel width along outer cube-face edges in mm. */
+export const BEVEL_OUTER_MM = 0.42;
+
+/** Bevel width along internal cut walls in mm. */
+export const BEVEL_CUT_MM = 0.26;
+
+/** Legacy alias for outer bevel width in mm. */
+export const BEVEL_RADIUS_MM = BEVEL_OUTER_MM;
+
+/** Core sphere radius per Mixup family in normalized [-1, 1] cube units. */
+export function coreRadiusForFamily(family: 'oskar' | 'edge-split' | 'plus' | '30deg'): number {
+  switch (family) {
+    case 'oskar':
+    case 'edge-split':
+      return 0.685;
+    case 'plus':
+      return 0.665;
+    case '30deg':
+      return 0.705;
+  }
+}
+
+/** Default margin from outer sticker polygon edge to face boundary in mm. */
+export const STICKER_INSET_MM = 1.15;
+
+/** Sticker lift above plastic face in mm. */
+export const STICKER_LIFT_MM = 0.08;
+
+export const PLASTIC_COLOR = 0x16171a;
+
+export const FACE_COLORS: Record<FaceId, number> = {
+  U: 0xf6f6f4,
+  D: 0xffd500,
+  F: 0x009e60,
+  B: 0x0051ba,
+  R: 0xd0192b,
+  L: 0xff6200,
+};
+
+export const AXIS_NAMES: readonly ['X', 'Y', 'Z'] = ['X', 'Y', 'Z'];
