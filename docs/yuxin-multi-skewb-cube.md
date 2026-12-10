@@ -61,17 +61,23 @@ Colours are the standard scheme: white up, yellow down, green front, blue back, 
 
 ## Geometry
 
-The cube is `[-1, 1]³`. These numbers were fitted to photos and video frames; none is published.
+The cube is `[-1, 1]³`. None of these numbers is published; all but the last were fitted to photos and
+video frames.
 
 | Value | Setting | Fitted to |
 | --- | --- | --- |
 | shell cuts | planes `s·p = 0.22` for the eight `s = (±1, ±1, ±1)` | face-on video frame |
-| ball radius | 0.65 | the grid seen through the window of the same frame |
+| ball radius | 0.76 | the ball seen through a window at an angle (Puzzle Master photo) |
 | ball cuts | cones of half-angle 48.24° about the body diagonals | mechanism photo |
 | window | square turned 45°, half side 0.29, corner radius 0.11 | face-on frame |
-| shell's inner radius | 0.77 | how much window wall a product photo shows |
+| shell's inner radius | 0.78 | not fitted: set just clear of the ball |
 
 The ball's cuts do not have to match the shell's, because both turn about the same axes.
+
+The radius has to come from an angled view, where it moves the ball sideways against the window. A
+head-on view barely changes with it: an earlier fit on the face-on frame gave 0.65, which the angled
+photo rules out (Dice through the window 0.26 at 0.65, 0.63 at 0.73, 0.78 at 0.76, 0.76 at 0.79,
+0.61 at 0.82).
 
 The window walls, the hollow middle and the lining inside the shell are simplifications: the real
 mechanism's tracks are not modelled.
@@ -91,9 +97,9 @@ python -I tools/multiskewb/layover.py <photo folder>
 
 | Photo | Shell stickers (Dice) | Ball in the window (Dice) |
 | --- | --- | --- |
-| designer's video at 3:05, one face | 0.95 | 0.78 |
-| Puzzle Master, three faces | 0.87 | not scored |
+| designer's video at 3:05, one face | 0.96 | 0.75 |
+| Puzzle Master, three faces | 0.87 | 0.78 (front window) |
 
-The one-face frame is also the one the cuts and window were fitted on, so the three-face photo is the
-independent check. The ball's stickers are small and shaded, so a pixel of offset costs much more
-there than on the shell.
+The shell cuts and window were fitted on the one-face frame and the ball radius on the front window of
+the three-face photo, so the independent check is the shell on the three-face photo. The ball's
+stickers are small and shaded, so a pixel of offset costs much more there than on the shell.

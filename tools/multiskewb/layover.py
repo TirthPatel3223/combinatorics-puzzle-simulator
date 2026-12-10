@@ -101,6 +101,48 @@ def window_mask(params, size):
     return img.astype(float)
 
 
+def window_ring(radius=None, n=24):
+    """The outline of the front window (a rounded square turned 45°, as in config.ts): on the face, or
+    where its wall meets the inside of a shell of the given radius."""
+    half, r = 0.29, 0.11
+    points = []
+    for k, (cx, cy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+        for a in np.radians(90 * k + np.linspace(0, 90, n)):
+            u, v = cx * (half - r) + r * np.cos(a), cy * (half - r) + r * np.sin(a)
+            x, y = (u - v) / np.sqrt(2), (u + v) / np.sqrt(2)
+            points.append((x, y, 1.0 if radius is None else np.sqrt(radius**2 - x * x - y * y)))
+    return np.array(points)
+
+
+def ball_through_window(photo, params, stickers, size):
+    """The ball seen through the front window of the three-face photo, for a range of ball radii.
+
+    A point of the ball is seen if the ray to the camera is inside the window both where it leaves the
+    shell's hollow and where it leaves the face. This angled view is what fixes the radius: the radius
+    shifts the ball against the window. A head-on view barely changes with it.
+    """
+
+    def region(ring):
+        p, _ = cv2.projectPoints(ring, params[:3], params[3:6], camera_matrix(params[6], size), None)
+        img = np.zeros(size, np.uint8)
+        cv2.fillPoly(img, [np.round(p[:, 0]).astype(np.int32)], 1)
+        return img
+
+    face = cv2.erode(region(window_ring()), np.ones((7, 7)))
+    grey = cv2.cvtColor(photo, cv2.COLOR_BGR2GRAY)
+    level, _ = cv2.threshold(grey[face > 0].reshape(-1, 1), 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    seen = ((grey > level) * face).astype(float)
+    ball = [s for s in stickers if s["layer"] == "ball"]
+    # the app's own radius, as its stickers were exported
+    own = np.mean([np.linalg.norm(ring, axis=1).mean() for s in ball for ring in s["rings"]])
+    for radius in sorted([0.65, 0.70, 0.73, 0.79, 0.82, round(float(own), 2)]):
+        k = radius / own
+        scaled = [dict(s, rings=[ring * k for ring in s["rings"]], centre=s["centre"] * k) for s in ball]
+        shown = draw(params, scaled, size, "ball") * face * region(window_ring(radius + 0.02))
+        mark = "  <- the app's" if abs(radius - own) < 0.005 else ""
+        print("  ball radius %.2f: seen through the window, Dice %.4f%s" % (radius, dice(shown, seen), mark))
+
+
 def dice(a, b):
     return 2 * np.minimum(a, b).sum() / (a.sum() + b.sum())
 
@@ -172,6 +214,7 @@ def main(folder):
     eye = -rot.T @ params[3:6]
     print("three faces: camera direction", np.round(eye / np.linalg.norm(eye), 3).tolist(), "up", np.round(-rot[1], 3).tolist())
     overlay(os.path.join(OUT, "layover_three.png"), photo, params, stickers, size)
+    ball_through_window(photo, params, stickers, size)
 
     # One face, head on: the four corners of the face.
     photo = cv2.imread(os.path.join(folder, "face185.jpg"))[:, :836]

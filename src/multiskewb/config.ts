@@ -23,14 +23,16 @@ export const SCENE_SCALE = 1.1;
  */
 export const CUT = 0.22;
 
-/** The inner ball: radius, and the half-angle of its eight cut cones about the corner directions. */
-export const BALL_RADIUS = 0.65;
-export const INNER_ANGLE_DEG = 48.24;
 /**
- * Inside radius of the outer shell, and radius of the solid middle of the core. The shell's is set from
- * a product photo seen 36° off a face, where the window's wall covers about 30% of the opening.
+ * The inner ball: radius, and the half-angle of its eight cut cones about the corner directions. The
+ * radius is fitted on the ball seen through a window at an angle in a product photo (layover.py), the
+ * angle on a photo of the mechanism.
  */
-export const SHELL_RADIUS = 0.77;
+export const BALL_RADIUS = 0.76;
+export const INNER_ANGLE_DEG = 48.24;
+/** Inside radius of the outer shell, just clear of the ball. */
+export const SHELL_RADIUS = 0.78;
+/** Radius of the solid middle of the core. */
 export const CORE_RADIUS = 0.3;
 
 /**

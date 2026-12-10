@@ -1,4 +1,4 @@
-"""Make the sticker masks the fits read. Run first, then fit_face.py, fit_ball.py and fit_radius.py.
+"""Make the sticker masks the fits read. Run first, then fit_face.py and fit_ball.py.
 
     python -I tools/multiskewb/masks.py <photo folder>
 
