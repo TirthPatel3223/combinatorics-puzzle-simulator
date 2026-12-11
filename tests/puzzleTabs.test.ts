@@ -36,7 +36,7 @@ const MIXUP_FAVICONS = import.meta.glob<string>('../public/favicons/mixup/*.svg'
 const from = (query: string) => puzzleFromUrl(new URLSearchParams(query));
 
 describe('puzzle selector', () => {
-  it('lists all 32 puzzle tabs, the Extreme first', () => {
+  it('lists all 34 puzzle tabs, the Extreme first', () => {
     expect(PUZZLE_TABS.map((t) => t.label)).toEqual([
       'Tangram Cube Extreme',
       'Tangram Cube',
@@ -69,6 +69,7 @@ describe('puzzle selector', () => {
       'YuXin Multi-Skewb Cube',
       'MoYu Puppet Cube I',
       'MoYu Puppet Cube II',
+      'Square-1',
       'Cuboids',
       'Mixup Cubes',
     ]);
@@ -118,7 +119,8 @@ describe('puzzle selector', () => {
 
 describe('searchable puzzle library', () => {
   it('indexes all 127 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(127);
+    expect(PUZZLE_LIBRARY.length).toBe(128);
+    expect(filterPuzzleLibrary('square-1', 'standalone').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'standalone').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
     expect(filterPuzzleLibrary('master clover', 'all').map((e) => e.id)).toEqual(['lanlan-master-clover-cube']);
     expect(filterPuzzleLibrary('mosaic', 'standalone').map((e) => e.id)).toEqual(['lanlan-mosaic-cube']);

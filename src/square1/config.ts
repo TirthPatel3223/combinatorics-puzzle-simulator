@@ -16,8 +16,11 @@ export const MM = 2 / EDGE_MM;
 /** Model units to scene units (the camera frames a puzzle about 2.2 wide). */
 export const SCENE_SCALE = 1.1;
 
-/** Half the height of the middle layer. The top and bottom layers share what is left. */
-export const MIDDLE_HALF = 0.3;
+/**
+ * Half the height of the middle layer, which is thinner than the other two: 15.9 mm of the 57, measured
+ * on the rectified photo. The top and bottom layers share what is left, as the slash trades them.
+ */
+export const MIDDLE_HALF = 0.28;
 
 /**
  * The WCA scheme as the official scrambler draws it: yellow up and red in front, so red, the darker
@@ -39,8 +42,8 @@ export const LOOK = {
   /** Rounding of the plastic's edges along the cuts: on the outer faces, and on the cut faces inside. */
   bevelOuterMm: 0.5,
   bevelInnerMm: 0.1,
-  /** Black from the edge of a piece to its sticker, the same on every side. */
-  stickerMarginMm: 1.2,
+  /** Black from the edge of the plastic to its sticker, the same on every side: stickers 2.6 mm apart. */
+  stickerMarginMm: 1.1,
   stickerRadiusMm: 1.2,
   stickerLiftMm: 0.06,
 } as const;

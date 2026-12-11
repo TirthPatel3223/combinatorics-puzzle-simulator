@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MIDDLE_HALF } from '../../src/square1/config';
 import { CELLS, MIDDLE_RIGHT, SLICE_AXIS, homeSector, pieceMatrix } from '../../src/square1/geometry';
+import { EXAMPLES } from '../../src/square1/examples';
 import { formatSequence, parseSequence } from '../../src/square1/notation';
 import { PIECES, SLASH, Square1State, TOP, invertMove, turn, wrapTurn } from '../../src/square1/state';
 import { type Vec3, dot, mat3Vec } from '../../src/puzzle/vec';
@@ -177,5 +178,23 @@ describe('Square-1 geometry', () => {
     // It stays in its layer and on its own side of the slice.
     expect(v.every((p) => Math.abs(p[1]) <= MIDDLE_HALF + 1e-9 && dot(p, SLICE_AXIS) >= -1e-9)).toBe(true);
     expect(Math.max(...v.flatMap((p) => [Math.abs(p[0]), Math.abs(p[2])]))).toBeGreaterThan(1.1);
+  });
+});
+
+describe('Square-1 panel algorithms', () => {
+  const moved = (state: Square1State) =>
+    PIECES.filter((p, id) => state.where(id).layer !== p.layer || state.where(id).slot !== p.slot).map((p) => p.name);
+
+  it('do what their names say, starting and ending with square layers', () => {
+    const [middle, pairs, cycles, parity] = EXAMPLES.map((e) => run(e.text));
+    expect(moved(middle)).toEqual([]);
+    expect(middle.flipped).toBe(true);
+    expect(moved(pairs)).toEqual(['UF', 'UB', 'DF', 'DB']);
+    expect(pairs.isCubeShape()).toBe(true);
+    expect(moved(cycles)).toEqual(['UBR', 'UR', 'UFL', 'UL', 'UBL', 'UB']);
+    expect(cycles.isCubeShape()).toBe(true);
+    // Impossible with the layers kept square throughout: it has to change the cube's shape.
+    expect(moved(parity)).toEqual(['UF', 'UB']);
+    expect(parity.isCubeShape()).toBe(true);
   });
 });

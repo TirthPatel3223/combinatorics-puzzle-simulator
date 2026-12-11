@@ -61,6 +61,8 @@ import { TANGRAM_VIEWS, type ViewPreset } from '../../src/render/scene';
 import { SUN_PIECES_BY_VARIANT } from '../../src/sun/pieces';
 import { buildSunVisuals, setPieceTransform as setSunTransform } from '../../src/sun/render/meshes';
 import { SunState } from '../../src/sun/state';
+import { buildVisuals as buildSquare1Visuals, placeAll as placeSquare1 } from '../../src/square1/render/meshes';
+import { Square1State } from '../../src/square1/state';
 import { QUANTUM_PIECES } from '../../src/quantum4/pieces';
 import { buildQuantumVisuals, setPieceTransform as setQuantumTransform } from '../../src/quantum4/render/meshes';
 import { QuantumState } from '../../src/quantum4/state';
@@ -83,6 +85,12 @@ function writeIcon(id: string, title: string, root: THREE.Object3D, preset: View
   const svg = renderCornerFaviconSvg(root, title, preset, `${id} solved corner`);
   writeFileSync(join(PUBLIC_FAV, `${id}.svg`), svg, 'utf-8');
 }
+
+it('generates the solved-corner SVG favicon for the Square-1', () => {
+  const { root, visuals } = buildSquare1Visuals();
+  placeSquare1(visuals, Square1State.solved());
+  writeIcon('square-1', 'Square-1', root, { rows: IDENTITY_ROWS, azimuth: 36, elevation: 28 });
+});
 
 it('generates the solved-corner SVG favicon for the MF8 DeCETH Cube', () => {
   const model = buildDecethModel();

@@ -69,7 +69,9 @@ document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.setAttribute('href'
 // Each puzzle is its own lazily loaded app, so a tab only downloads what it needs
 // (the curved and geared puzzles bring a WebAssembly geometry kernel the Tangram never loads).
 const boot =
-  puzzle === 'tangram-cube-extreme' || puzzle === 'tangram-cube'
+  puzzle === 'square-1'
+    ? import('./square1/app').then((m) => m.start(ctx))
+    : puzzle === 'tangram-cube-extreme' || puzzle === 'tangram-cube'
     ? import('./apps/tangram').then((m) => m.start(ctx, puzzle === 'tangram-cube' ? 'original' : 'extreme'))
     : puzzle === 'maltese-gear-cube'
       ? import('./maltese/app').then((m) => m.start(ctx))
