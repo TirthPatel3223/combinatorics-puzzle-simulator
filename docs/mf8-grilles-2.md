@@ -42,29 +42,38 @@ inside and show only bare plastic. Every turn is legal from every position: no b
 predicted black gaps to dark pixels. `gapfit.py` then finds the middle of each gap along every curve and
 least-squares fits the offsets.
 
-- All five numbers free (`a`, two radii, two centres): `a = 0.4995`, centres 1.124 and 1.121, radii 0.877 and
+- All five numbers free (`a`, two radii, two centres): `a = 0.4994`, centres 1.124 and 1.121, radii 0.877 and
   1.282. The radii predicted from the centres by the two coincidences are 0.883 and 1.282.
 - With the coincidences built in: `a = 0.5016`, `c = 1.107`.
-- `constrain.py` shows the alternatives score far worse: spheres centred on the cube corners 0.52, face cuts at
-  1/3 0.44, against 0.73 for this design (correlation, 1 is perfect).
+- `constrain.py` compares alternatives (correlation, 1 is perfect; this design 0.72 to 0.74): face cuts at 1/3
+  about 0.43, the first attempt's numbers about 0.02.
+- **The sphere centre is the least certain number.** Spheres centred exactly on the corners still score 0.70 to
+  0.72, because their circles can pass through the same grid points; the two curves differ by about 1 mm where
+  they reach a cube edge. The gap-centre fit prefers 1.11 to 1.12 (rms 0.0079 against 0.0087), and the free fit
+  puts both families there on its own.
 
 ## 3. Verification (render over photo)
 
 `render.gen.ts` rasterises the app's own meshes; `layover.py` lays them over the photos
 (`fit-out/grilles-2/layover-faces.png` and `layover-views.png`).
 
-- **Face-on**, 7 real faces (6 from two solved product photos, 1 from a tutorial video frame of another copy):
-  sticker mask Dice 0.885 to 0.935.
-- **Whole cube** through the fitted cameras: Dice 0.896 to 0.917, silhouette IoU about 0.91.
+- **Face-on**, 7 real faces: sticker mask Dice 0.885 to 0.935. Six are the two solved product photos, which the
+  geometry was also fitted to. The seventh is a tutorial video frame of another copy that the fit never saw
+  (only its 8-number flattening was tuned, against the model's black lines).
+- **Whole cube** through the fitted cameras: Dice 0.895 to 0.917, silhouette IoU about 0.91.
 - **After a turn**: the photo after one deep and one tip turn of a corner agrees with the model's state `UFR ufr`
-  on 97% of sticker pixels, which checks which pieces each depth carries.
+  on 97% of sticker pixels, which checks which pieces each depth carries. Other turns score lower: 86% for
+  `UFR` alone or `UFR ufr′`, 73% for `UFR′ ufr′`.
+- **What Dice can and cannot tell.** It catches wrong layouts, but not fine curvature: the model with spheres on
+  the corners scores only about 0.01 lower. Section 2's line fits settle that.
 
 ## 4. Scrambling and algorithms
 
 No maker or community source found publishes a scramble. The app makes its own (`scramble.ts`): 12 rounds of
-8 random turns (30% face, 55% deep corner, 15% tip) followed by one published algorithm aimed at a random place;
-164 turns, all listed and played. `mixing.gen.ts` compares it with a 3000-turn random walk: every kind of piece
-is as mixed.
+8 random turns (30% face, 45% deep corner, 25% tip) followed by one published algorithm aimed at a random place,
+then 12 more random turns; 176 turns, all listed and played. `mixing.gen.ts` compares it with a 3000-turn random
+walk: the share of each kind of piece still in place is within sampling noise of the walk, and neighbouring
+stickers that still match are 0.172 against the walk's 0.165.
 
 Notation: `R` face turn; `UFR` deep corner turn; `ufr` tip turn; clockwise seen from that face or corner.
 

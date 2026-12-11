@@ -1,7 +1,7 @@
 /**
- * Scrambling. No maker or community source publishes a scramble for this puzzle, so the app makes its
+ * Scrambling. No scramble for this puzzle was found from the maker or solvers, so the app makes its
  * own: runs of random turns with the published solving algorithms mixed in, each algorithm aimed at a
- * random part of the cube. Every turn is listed and played.
+ * random part of the cube, and random turns at the end. Every turn is listed and played.
  *
  * The turns are 6 faces and 8 corners at two depths: a deep turn (UFR) and a turn of the small tip
  * (ufr). The two depths are independent: UFR ufr′ turns just the ring between them (a "slice" turn).
@@ -18,20 +18,21 @@ import { mat3Vec } from '../puzzle/vec';
 
 export type Rng = () => number;
 
-/** How many rounds of "random turns, then one algorithm", and how many random turns open each. */
+/** Rounds of "random turns, then one algorithm", the random turns opening each, and those at the end. */
 export const ROUNDS = 12;
 export const RANDOM_PER_ROUND = 8;
+export const CLOSING_RANDOM = 12;
 
 const axisKey = (m: Move): string => (m.kind === 'face' ? m.face : `${m.depth}${m.corner}`);
 
 const pick = <T>(rng: Rng, list: readonly T[]): T => list[Math.floor(rng() * list.length)];
 
-/** A random turn: a face 30%, a deep corner turn 55%, a tip turn 15%. Only deep turns move the face diagonals. */
+/** A random turn: a face 30%, a deep corner turn 45%, a tip turn 25% (tip turns part the small pieces). */
 function randomTurn(rng: Rng): Move {
   const kind = rng();
   const dir = rng() < 0.5 ? 1 : -1;
   if (kind < 0.3) return { kind: 'face', face: pick(rng, FACE_IDS), dir };
-  return { kind: 'corner', corner: Math.floor(rng() * CORNERS.length), depth: kind < 0.85 ? 'deep' : 'tip', dir };
+  return { kind: 'corner', corner: Math.floor(rng() * CORNERS.length), depth: kind < 0.75 ? 'deep' : 'tip', dir };
 }
 
 /** The same turns made after rotating the whole cube: an algorithm aimed somewhere else. */
@@ -56,15 +57,18 @@ export function scrambleSteps(rng: Rng = Math.random): ScrambleStep[] {
   const steps: ScrambleStep[] = [];
   // Never the same face or corner depth twice running: such turns merge or cancel.
   let last = '';
-  for (let round = 0; round < ROUNDS; round++) {
+  const randomRun = (count: number) => {
     const random: Move[] = [];
-    while (random.length < RANDOM_PER_ROUND) {
+    while (random.length < count) {
       const m = randomTurn(rng);
       if (axisKey(m) === last) continue;
       last = axisKey(m);
       random.push(m);
     }
     steps.push({ moves: random, algorithm: null });
+  };
+  for (let round = 0; round < ROUNDS; round++) {
+    randomRun(RANDOM_PER_ROUND);
     // Every algorithm comes round in turn; where it lands is random.
     const alg = algorithms[round % algorithms.length];
     let placed = rotated(alg.moves, Math.floor(rng() * ROTATIONS.length));
@@ -72,6 +76,8 @@ export function scrambleSteps(rng: Rng = Math.random): ScrambleStep[] {
     last = axisKey(placed[placed.length - 1]);
     steps.push({ moves: placed, algorithm: alg.name });
   }
+  // Finish on random turns: an algorithm at the very end would leave its own neat pattern behind.
+  randomRun(CLOSING_RANDOM);
   return steps;
 }
 

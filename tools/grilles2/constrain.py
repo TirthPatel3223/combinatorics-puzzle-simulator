@@ -44,10 +44,19 @@ def main():
             ('a=0.5, c=1.125 (9/8)', design(0.5, 1.125))]
 
     def refit_radii(label, a_, c_):
-        """Best score with a and the centre pinned and the two radii free."""
-        r = minimize(lambda d: -total(np.array([a_, 0.9 + d[0] * 0.03, c_, 1.2 + d[1] * 0.03, c_])), np.zeros(2),
-                     method='Powell', options={'xtol': 1e-3, 'ftol': 1e-8})
-        g = np.array([a_, 0.9 + r.x[0] * 0.03, c_, 1.2 + r.x[1] * 0.03, c_])
+        """Best score with a and the centre pinned and the two radii free. Several starts: the score has
+        local optima, and a single bad start makes an alternative look far worse than it is."""
+        def geo_of(rs0, rd0, d):
+            return np.array([a_, rs0 + d[0] * 0.02, c_, rd0 + d[1] * 0.02, c_])
+
+        through = design(a_, c_)  # the radii that pass through the slab-line crossings
+        best = None
+        for rs0, rd0 in ((through[1], through[3]), (0.75, 1.12), (0.9, 1.2), (0.85, 1.3)):
+            r = minimize(lambda d: -total(geo_of(rs0, rd0, d)), np.zeros(2), method='Powell',
+                         options={'xtol': 1e-3, 'ftol': 1e-8})
+            if best is None or -r.fun > best[0]:
+                best = (-r.fun, geo_of(rs0, rd0, r.x))
+        g = best[1]
         rows.append((f'{label}, best radii rs={g[1]:.3f} rd={g[3]:.3f}', g))
 
     refit_radii('centres on the corners (c=1)', a, 1.0)

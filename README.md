@@ -110,7 +110,7 @@ See [`docs/lanlan-mosaic-cube.md`](docs/lanlan-mosaic-cube.md).
 
 - **Cuts fitted to photos.** Face slabs at half the edge distance and two spheres per corner, checked by laying the app's meshes over seven faces of real puzzles (face-on sticker Dice 0.89–0.94) and over a photo taken after a corner turn.
 - **Moves.** Face turns, deep corner turns (`UFR`) and tip turns (`ufr`). Click a piece to turn the nearest face or corner.
-- **Scramble.** 164 turns: random turns with the solvers' own algorithms mixed in, every one listed and played.
+- **Scramble.** 176 turns: random turns with the solvers' own algorithms mixed in, every one listed and played.
 
 See [`docs/mf8-grilles-2.md`](docs/mf8-grilles-2.md).
 
