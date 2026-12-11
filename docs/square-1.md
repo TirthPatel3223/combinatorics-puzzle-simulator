@@ -47,7 +47,8 @@ from solved. Every listed move is played on screen.
 `solver.ts` is a two-phase solver. Phase 1 brings both layers to squares using an exact table over
 the 3678 shapes and a parity bit. Phase 2 searches "turn, then slash" with the layers kept square,
 pruned by a table for the corners and one for the edges. The tables take about 0.25 s to build, then
-a scramble takes 60 ms on average (worst seen 0.5 s), about 12 slashes. It runs in a web worker.
+a scramble has about 12 slashes. Over 3000 scrambles every one was solved, in 24 ms typically, under
+0.7 s for 99 in 100 and 1.1 s at worst. It runs in a web worker.
 
 The 11-move minimum (4b3d) is checked against this solver's length, which is not always the shortest
 possible. Positions that near to solved are far rarer than one in a thousand.
