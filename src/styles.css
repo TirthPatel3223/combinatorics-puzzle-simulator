@@ -1613,3 +1613,30 @@ input:focus-visible {
 :root[data-theme='light'] .theme-toggle .icon-sun {
   display: block;
 }
+
+/* ---------- Square-1 ---------- */
+
+.sq1-slash {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.sq1-slash kbd {
+  color: var(--title);
+}
+
+/* the moves of a scramble that have not been played yet */
+.scramble__text span.is-ahead {
+  opacity: 0.35;
+}
+
+.scramble__text span {
+  white-space: nowrap;
+}
+
+/* five views, which must still fit a phone */
+.sq1-views button {
+  min-width: 0;
+  padding-left: 7px;
+  padding-right: 7px;
+}

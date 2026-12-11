@@ -12,6 +12,7 @@ Interactive 3D recreations of real twisty puzzles in the browser (three.js). Pic
 | **David's Gear Cube** | Meffert's David's Gear Cube (David Tzur & Oskar van Deventer) | 2×2×2 face turns (`U`, `F`, `L`) plus a 9:12 corner gear turn (`G`) driving all 8 corners 120° and 6 face centres 90° |
 | **CrazyBad 4×4×5** | Calvin's CrazyBad 4×4×5 Cuboid (Dan Fast / CrazyBadCuber, on TomZ's 4×4×6 mechanism) | Center-shifted 4×4×5 cuboid: rotating a 4×5 side face swings the 5th top layer out of the puzzle and dynamically bandages `U` / `2U` |
 | **Carl's Bubbloid 5×5×4** | Calvin's Puzzle Bubbloid (design by Carl Hoff) | Corner-turning cuboid with spherical cuts: 8 corners turn 120°, 60 moving pieces, never jumbles |
+| **Square-1** | Square-1 (also Back to Square One, Cube 21) | Shape-shifting cube of 30° and 60° pieces with a split middle layer, and WCA random-state scrambles |
 | **LanLan Mosaic Cube** | LanLan Mosaic Cube (also sold as the Curvy Mosaic Cube) | Corner-turning cube with two spherical cut depths per corner, 52 moving pieces, never jumbles |
 | **MF8 Elite Skewb Cube** | mf8 Elite Skewb (design by Andrew Cormier) | Corner-turning cube with three flat cuts on each of 4 axes, 150 stickers, half / slice / outer turns, never jumbles |
 | **YuXin Multi-Skewb Cube** | YuXin Multi Cube (design by Grégoire Pfennig) | A Master Skewb shell with windows onto a ball that turns with it but is cut differently, 58 moving pieces |
@@ -99,6 +100,14 @@ See [`docs/crazybad-4x4x5.md`](docs/crazybad-4x4x5.md).
 - **Views.** Corner, Top, Front and Edge.
 
 See [`docs/bubbloid-5x5x4.md`](docs/bubbloid-5x5x4.md).
+
+## Square-1
+
+- **Two moves.** Turn the top or bottom layer in 30° steps, and flip the half right of the slice, which is blocked while a corner lies across it. Slicing a layer that is not square changes the cube's shape.
+- **Measured.** A 15° slice, a middle layer thinner than the other two, checked by laying the app's meshes over three photos of a real one, including a slice caught half way.
+- **Scramble.** Random state, as the WCA does it: a two-phase solver, and every move listed in `(x,y)/` notation and played.
+
+See [`docs/square-1.md`](docs/square-1.md).
 
 ## LanLan Mosaic Cube
 
@@ -247,6 +256,13 @@ Keys `U F L G` trigger moves, and `Shift` gives the `'` turn.
 | `ufr` | Its outer layer only. |
 | `2UFR` | The slice between them, alone. |
 
+**Square-1.** WCA notation; keys `U`/`D` turn a layer to the next cut, `E`/`C` by 30° (Shift reverses), `S` slices.
+
+| Move | Meaning |
+|---|---|
+| `(x,y)` | Top x and bottom y steps of 30°, each clockwise seen from its own face. |
+| `/` | Flip the half right of the slice by 180°. |
+
 **LanLan Mosaic Cube.** A corner is named by its faces; capitals turn deep, lowercase turns only the tip.
 
 | Move | Meaning |
@@ -282,6 +298,7 @@ Every puzzle here belongs to its designer and producer. This project rebuilds th
 | CrazyBad 4×4×5 Cuboid | Dan Fast (CrazyBadCuber), on [Tom van der Zanden](https://www.tomvanderzanden.nl/)'s 4×4×6 mechanism | Calvin's Puzzle (2018) |
 | MF8 Grilles II | Mr. Fok (2018) | MF8 |
 | LanLan Andromeda Cube | David Pitcher (2017) | LanLan |
+| Square-1 | Karel Hršel and Vojtěch Kopský (about 1990) | Many makers |
 | MF8 Elite Skewb Cube | Andrew Cormier (2009) | MF8 (2018) |
 | LanLan Mosaic Cube | Not named by the sources used | LanLan |
 | YuXin Multi-Skewb Cube | Grégoire Pfennig (2014), from an idea by Brandon Enright | YuXin (2017) |
@@ -318,6 +335,8 @@ src/andromeda/   LanLan Andromeda Cube engine (24 axes, ball-cut pieces, legalit
                  render/ (manifold-3d meshes, animator, picking, labels) and ui/ (panel, keyboard)
 src/mosaic/      LanLan Mosaic Cube engine (ball-cut pieces, tip and deep turns, notation, scramble), render/ and ui/
 src/eliteskewb/  MF8 Elite Skewb engine (flat-cut convex pieces, three turn depths, notation, scramble), render/ and ui/
+src/square1/     Square-1 engine (two 12-slot rings, WCA notation, two-phase random-state scrambler), render/ and ui/
+tools/square1/   camera fit and render-over-photo layover check
 src/multiskewb/  YuXin Multi-Skewb Cube engine (shell and inner ball, corner turns, notation, scramble), render/ and ui/
 src/grilles2/    MF8 Grilles II engine (face-slab and corner-sphere cells, tip and deep turns, notation, scramble), render/ and ui/
 src/maltese/     Maltese Gear Cube engine (slots and frames, exact move tables, state, notation, scramble),

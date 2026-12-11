@@ -182,6 +182,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Corner-turning',
   },
   {
+    id: 'square-1',
+    tabId: 'square-1',
+    title: 'Square-1',
+    subtitle: 'Karel Hršel & Vojtěch Kopský · shape-shifting 30° and 60° pieces, WCA scrambles · Back to Square One, Cube 21',
+    category: 'standalone',
+    subGroup: 'Shape-Shifting',
+    badge: 'Shape-shifting',
+  },
+  {
     id: 'pitcher-insanity-cube',
     tabId: 'pitcher-insanity-cube',
     title: 'Pitcher Insanity Cube',
