@@ -15,6 +15,7 @@ Interactive 3D recreations of real twisty puzzles in the browser (three.js). Pic
 | **Square-1** | Square-1 (also Back to Square One, Cube 21) | Shape-shifting cube of 30° and 60° pieces with a split middle layer, and WCA random-state scrambles |
 | **LanLan Mosaic Cube** | LanLan Mosaic Cube (also sold as the Curvy Mosaic Cube) | Corner-turning cube with two spherical cut depths per corner, 52 moving pieces, never jumbles |
 | **MF8 Elite Skewb Cube** | mf8 Elite Skewb (design by Andrew Cormier) | Corner-turning cube with three flat cuts on each of 4 axes, 150 stickers, half / slice / outer turns, never jumbles |
+| **MF8 Twins Skewb** | mf8 Twins Cube, Skewb version (design by Mr. Fok) | Jumbling edge turns and skewb half turns, 152 pieces; one extra cut halves the middle edge pieces; shape-shifts |
 | **YuXin Multi-Skewb Cube** | YuXin Multi Cube (design by Grégoire Pfennig) | A Master Skewb shell with windows onto a ball that turns with it but is cut differently, 58 moving pieces |
 | **MF8 Grilles II** | MF8 Grilles Cube II (also sold as Window Grilles II, design by Mr. Fok) | A 3×3 whose corners also turn, at two curved depths; 98 pieces, 29 stickers per face |
 | **LanLan Andromeda Cube** | LanLan Andromeda Cube (design by David Pitcher) | 24 snub-cube axes cut by spheres, 116 moving pieces; jumbling only, with real blocking |
@@ -116,6 +117,14 @@ See [`docs/square-1.md`](docs/square-1.md).
 - **Scramble.** 120 random turns from solved, all listed and played.
 
 See [`docs/lanlan-mosaic-cube.md`](docs/lanlan-mosaic-cube.md).
+
+## MF8 Twins Skewb
+
+Twelve jumbling edges (as on the Curvy Copter Plus) and eight skewb halves, every cut through the centre.
+The twins cut lines up with a skewb cut when an edge is turned 54.7° or 125.3°, and a skewb turn stopped
+half way (60°) still lets edges turn. Checked by laying the 3D model over three photos (Dice 0.89 to 0.91).
+
+See [`docs/mf8-twins-skewb.md`](docs/mf8-twins-skewb.md).
 
 ## MF8 Elite Skewb Cube
 
@@ -248,6 +257,9 @@ Keys `U F L G` trigger moves, and `Shift` gives the `'` turn.
 | `Ufr2`, `Ufr3` | To stop 2 or 3. |
 | `Ufr*` | To the in-between stop. |
 
+**MF8 Twins Skewb.** `UF` turns an edge 180° and `UFR` / `UFR'` a half 120°. `UF+` / `UF-` go to the next stop,
+and a number picks a stop (`UF+55`, `UFR+60`).
+
 **MF8 Elite Skewb Cube.** A corner is named by its faces and turns 120°, clockwise as seen from it.
 
 | Move | Meaning |
@@ -300,6 +312,7 @@ Every puzzle here belongs to its designer and producer. This project rebuilds th
 | LanLan Andromeda Cube | David Pitcher (2017) | LanLan |
 | Square-1 | Karel Hršel and Vojtěch Kopský (about 1990) | Many makers |
 | MF8 Elite Skewb Cube | Andrew Cormier (2009) | MF8 (2018) |
+| MF8 Twins Skewb | Mr. Fok (2019) | MF8 (2019) |
 | LanLan Mosaic Cube | Not named by the sources used | LanLan |
 | YuXin Multi-Skewb Cube | Grégoire Pfennig (2014), from an idea by Brandon Enright | YuXin (2017) |
 | DeCETH Cube | Grégoire Pfennig (2012) | MF8 (2024) |
@@ -335,6 +348,7 @@ src/andromeda/   LanLan Andromeda Cube engine (24 axes, ball-cut pieces, legalit
                  render/ (manifold-3d meshes, animator, picking, labels) and ui/ (panel, keyboard)
 src/mosaic/      LanLan Mosaic Cube engine (ball-cut pieces, tip and deep turns, notation, scramble), render/ and ui/
 src/eliteskewb/  MF8 Elite Skewb engine (flat-cut convex pieces, three turn depths, notation, scramble), render/ and ui/
+src/twinsskewb/  MF8 Twins Skewb engine (spherical regions, jumble stops, notation, algorithm scramble), render/ and ui/
 src/square1/     Square-1 engine (two 12-slot rings, WCA notation, two-phase random-state scrambler), render/ and ui/
 tools/square1/   camera fit and render-over-photo layover check
 src/multiskewb/  YuXin Multi-Skewb Cube engine (shell and inner ball, corner turns, notation, scramble), render/ and ui/

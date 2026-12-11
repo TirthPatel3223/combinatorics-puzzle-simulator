@@ -182,6 +182,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Corner-turning',
   },
   {
+    id: 'mf8-twins-skewb',
+    tabId: 'mf8-twins-skewb',
+    title: 'MF8 Twins Skewb',
+    subtitle: 'mf8 · Mr. Fok · jumbling edges and skewb halves, split twin edge pieces, shape-shifting · Twins Cube (Skewb version)',
+    category: 'standalone',
+    subGroup: 'Jumbling',
+    badge: 'Jumbling',
+  },
+  {
     id: 'square-1',
     tabId: 'square-1',
     title: 'Square-1',
