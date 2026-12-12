@@ -76,6 +76,8 @@ Ask for quick physical checks of directions, e.g. "turn the top clockwise: which
 
 *Lesson from Meffert's Mixup Gear Cube:* an earlier model guessed 24-tooth corners, 54 stickers, and 270° gear spin by analogy with the Maltese Gear Cube; it passed unit and overlap tests but barely resembled the physical puzzle. Rectifying 4 real photos, checking scrambled photos (revealing 78 stickers = 13 per face with integral corner teardrop pins), testing RedKB's solve algorithms + Storer's `Move1.jpg` (proving 16:4 / 180° spin), and deriving both `+` centres and `T` edges from one 4-tooth cone raised 3D-over-photo Dice agreement to `0.87–0.92`.
 
+*Lesson from the LimCube Discrete Pyraminx:* a shop page with one oblique photo and no description was not enough, but the museum entry's *mechanism name* ("Cross Cube (2x2x2): a 2x2x2 core plus one layer on each side") plus a video review's transcript (the review's own words, read from the auto-generated transcript with the video paused on key frames) fixed the whole move structure. Rectifying one near-face-on photo by its three tips and centre, then fitting 6 pattern numbers to three photos by coordinate descent on the mask Dice, gave 0.96 in an afternoon; per-family scores (blades, wings, cap) and a piece-count test on the render (13 pieces per face) caught a bevel that had quietly shrunk the outline. When no scramble algorithm is published, generate it from the mechanism's own prerequisites (line up, turn, restore) and say so.
+
 ## 4. Architecture that works
 
 - **Stack.** Vite + TypeScript + three.js, Vitest for the engine, no UI framework needed.
