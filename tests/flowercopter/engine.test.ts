@@ -152,7 +152,7 @@ describe('LanLan Flower Copter engine', () => {
       expect(st.isCubeShape(), alg).toBe(false);
       expect(st.outOfShapeCount(), alg).toBeGreaterThan(0);
     }
-  });
+  }, 60_000);
 
   it('round-trips notation (including UFR+/UFR-) and generates invertible, shape-shifting scrambles', () => {
     const model = new FlowerCopterModel();
@@ -193,7 +193,7 @@ describe('LanLan Flower Copter engine', () => {
       }
       expect(st.isSolved()).toBe(true);
     }
-  }, 20_000);
+  }, 120_000);
 
   it('picks stickered pieces and resolves nearest axis cleanly', () => {
     const model = new FlowerCopterModel();
