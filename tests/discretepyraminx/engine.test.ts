@@ -94,10 +94,10 @@ describe('pieces', () => {
       expect(length(s.blade.tip)).toBeCloseTo(Math.sqrt(3), 9);
       expect(length(s.blade.mid)).toBeCloseTo(1, 9);
     }
-    // wing foot is 0.35 of the face circumradius from the face centre
+    // wing foot is 0.38 of the face circumradius from the face centre
     const s = halfShape(0);
     const c = faceCentre(s.wings[0].face);
-    expect(length(sub(s.wings[0].foot, c)) / (Math.sqrt(8) / Math.sqrt(3))).toBeCloseTo(0.35, 6);
+    expect(length(sub(s.wings[0].foot, c)) / (Math.sqrt(8) / Math.sqrt(3))).toBeCloseTo(0.38, 6);
   });
 });
 

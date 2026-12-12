@@ -307,7 +307,7 @@ function clip2(poly: readonly P2[], n: P2, d: number): P2[] {
  * the 60 degree sector between the tip axis and the edge-midpoint line, below the blade's base line, above the
  * blunt inner cut, pulled in by half a gap on every side that borders another piece.
  */
-export function wingPolygon(w: WingShape, gapHair: number, gapChannel: number): Vec3[] {
+export function wingPolygon(w: WingShape, gapHair: number, gapAxis: number): Vec3[] {
   const rf = w.rf;
   const R = 3 * rf;
   const s60 = Math.sin(Math.PI / 3);
@@ -318,8 +318,17 @@ export function wingPolygon(w: WingShape, gapHair: number, gapChannel: number): 
     [R, 0],
     [R * c60, R * s60],
   ];
-  poly = clip2(poly, [0, -1], -gapChannel / 2);
-  poly = clip2(poly, [-s60, c60], -gapChannel / 2);
+  poly = clip2(poly, [0, -1], -gapAxis / 2);
+  // The channel towards the edge midpoint tapers: half-width chanInner at 0.1 rf from the centre, chanOuter at the midpoint.
+  const r: P2 = [c60, s60];
+  const nIn: P2 = [s60, -c60]; // into the wing
+  const A: P2 = [0.5 * rf * r[0] + PATTERN.chanOuter * rf * nIn[0], 0.5 * rf * r[1] + PATTERN.chanOuter * rf * nIn[1]];
+  const B: P2 = [0.1 * rf * r[0] + PATTERN.chanInner * rf * nIn[0], 0.1 * rf * r[1] + PATTERN.chanInner * rf * nIn[1]];
+  let nc: P2 = [B[1] - A[1], -(B[0] - A[0])];
+  const lc = Math.hypot(nc[0], nc[1]);
+  nc = [nc[0] / lc, nc[1] / lc];
+  if (nc[0] * -s60 + nc[1] * c60 < 0) nc = [-nc[0], -nc[1]];
+  poly = clip2(poly, nc, nc[0] * A[0] + nc[1] * A[1]);
   const P: P2 = [PATTERN.bladeFoot * rf, 0];
   const M: P2 = [0.5 * rf * c60, 0.5 * rf * s60];
   let nb: P2 = [M[1] - P[1], -(M[0] - P[0])];

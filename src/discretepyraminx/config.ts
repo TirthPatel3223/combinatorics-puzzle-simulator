@@ -20,18 +20,21 @@ export const MM = (2 * Math.SQRT2) / EDGE_MM;
  */
 export const PATTERN = {
   /** The blade's inner end, on the tip's axis: this far from the face centre. */
-  bladeFoot: 0.35,
+  bladeFoot: 0.38,
   /**
    * Each wing is the 60 degree sector of the face between a tip axis and the next edge-midpoint line, under its
-   * blade's base, cut off bluntly at this distance from the face centre (measured: its inner end stops at 0.106).
+   * blade's base, cut off bluntly at this distance from the face centre (fitted: 0.096).
    */
-  wingTrunc: 0.106,
+  wingTrunc: 0.096,
+  /** The channel towards each edge midpoint tapers: half its width, as a fraction of the face radius, at 0.1 from the centre and at the midpoint. */
+  chanInner: 0.012,
+  chanOuter: 0.004,
   /** Circumradius of the centre cap's triangle. */
   capR: 0.1,
 };
 
 /** Half-size of a core cell (a corner of the 2x2x2 ball core) and the gap between neighbouring cells. */
-export const CELL = { size: 0.4, gap: 0.03 };
+export const CELL = { size: 0.41, gap: 0.03 };
 
 /** Radius of the dark ball that shows through the gaps. */
 export const CORE_R = 0.5;
@@ -42,10 +45,10 @@ export const WING_DEPTH = 0.2;
 /** Plastic gap between neighbouring pieces, in model units, and the rounding of their edges. */
 export const LOOK = {
   /** Gap between a blade and its wing, and between the two blades at a tip (a hairline in the photos: 0.007 of the face radius). */
-  gapHair: 0.012,
-  /** Gap between neighbouring wings: the dark channels of the pinwheel (0.043 of the face radius). */
-  gapChannel: 0.07,
-  bevel: 0.012,
+  gapHair: 0.006,
+  /** Gap between the two wings either side of a tip axis (0.043 of the face radius). */
+  gapChannel: 0.07, // the gap across a tip axis; the channels to the edge midpoints taper (PATTERN.chanInner/chanOuter)
+  bevel: 0.02,
   /** Side walls and inner faces are this much darker than the piece colour (the gaps are shadowed). */
   wall: 0.3,
   /** Distance of the dark interior's faces from the centre (a face of the pyramid is at 0.577). */

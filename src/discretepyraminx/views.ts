@@ -18,8 +18,9 @@ export const DISCRETE_VIEWS: Readonly<Record<DiscreteView, ViewPreset>> = {
       [S3, S3, S3],
       [2 * S6, -S6, -S6],
     ],
-    azimuth: 45,
-    elevation: 28,
+    // Looking at the F tip: the three faces round it are all in view, U up.
+    azimuth: 0,
+    elevation: 16,
   },
   face: {
     rows: [

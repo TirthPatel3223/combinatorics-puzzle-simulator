@@ -38,6 +38,30 @@ function planeThrough(a: Vec3, b: Vec3, c: Vec3, inside: Vec3): Plane {
 
 const inset = (p: Plane, by: number): Plane => ({ n: p.n, d: p.d - by });
 
+/**
+ * Round the sharp edges of a convex solid with flat chamfers: one plane per edge, bisecting its two faces
+ * and `delta` inside the edge. Returns the chamfered solid (the input if it has no edges to cut).
+ */
+function chamfered(poly: ConvexPolyhedron, delta: number, skip: (a: number, b: number) => boolean = () => false): ConvexPolyhedron {
+  const planes = [...poly.planes];
+  const seen = new Set<string>();
+  for (const f of poly.faces) {
+    for (let i = 0; i < f.verts.length; i++) {
+      const a = f.verts[i];
+      const b = f.verts[(i + 1) % f.verts.length];
+      const key = a < b ? `${a},${b}` : `${b},${a}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const g = poly.faces.find((o) => o !== f && o.verts.includes(a) && o.verts.includes(b));
+      if (!g || skip(f.planeIndex, g.planeIndex)) continue;
+      const n = normalize(add(f.plane.n, g.plane.n));
+      if (dot(f.plane.n, g.plane.n) < -0.999) continue;
+      planes.push({ n, d: dot(n, poly.vertices[a]) - delta });
+    }
+  }
+  return polyhedronFromPlanes(planes) ?? poly;
+}
+
 interface Builder {
   positions: number[];
   normals: number[];
@@ -71,7 +95,7 @@ function toGeometry(b: Builder): THREE.BufferGeometry {
  * One half edge in the solved pose: the blade (a tetrahedron under the ridge of the edge) and a wing under
  * each of the two faces next to the edge. Inner faces of the blade take the darkened colour of its first face.
  */
-export function halfGeometry(id: number): THREE.BufferGeometry {
+export function halfGeometry(id: number, part: 'all' | 'blade' | 'wings' = 'all'): THREE.BufferGeometry {
   const s = halfShape(id);
   const g = LOOK.gapHair / 2;
   const b: Builder = { positions: [], normals: [], colors: [] };
@@ -84,16 +108,30 @@ export function halfGeometry(id: number): THREE.BufferGeometry {
     planeThrough(tip, mid, feet[1], feet[0]),
     inset(planeThrough(tip, feet[0], feet[1], mid), g),
     inset(planeThrough(mid, feet[0], feet[1], tip), g),
+    // The two halves of an edge are separate pieces: they split at the midpoint.
+    (() => {
+      const n = normalize(sub(mid, tip));
+      return { n, d: dot(n, mid) - g } as Plane;
+    })(),
   ];
-  const blade = polyhedronFromPlanes(planes);
-  if (!blade) throw new Error('blade collapsed');
-  addSolid(b, blade, (n) => {
-    for (let i = 0; i < 2; i++) if (dot(n, planes[i].n) > 0.999) return colours[i];
+  const blade0 = polyhedronFromPlanes(planes);
+  if (!blade0) throw new Error('blade collapsed');
+  const addBlade = part !== 'wings';
+  const addWings = part !== 'blade';
+  // Blades keep sharp edges: the ridge along the tetrahedron's edge is crisp in the photos, and a bevel on a
+  // blade below another blade's gap would show through it.
+  const blade = blade0;
+  if (addBlade) addSolid(b, blade, (n) => {
+    for (let i = 0; i < 2; i++) {
+      const c = dot(n, planes[i].n);
+      if (c > 0.999) return colours[i];
+      if (c > 0.3) return darken(colours[i], 0.82);
+    }
     return darken(colours[0], LOOK.wall);
   });
 
   // Wings: a thin prism under each face, bounded by the sector's sides.
-  s.wings.forEach((w, i) => {
+  if (addWings) s.wings.forEach((w, i) => {
     const n = w.normal;
     const poly2 = wingPolygon(w, LOOK.gapHair, LOOK.gapChannel);
     const centroid = scale(poly2.reduce((acc, p) => add(acc, p), [0, 0, 0] as Vec3), 1 / poly2.length);
@@ -107,9 +145,13 @@ export function halfGeometry(id: number): THREE.BufferGeometry {
       const q = poly2[(k + 1) % poly2.length];
       planes.push(planeThrough(p, q, add(p, n), centroid));
     }
-    const wing = polyhedronFromPlanes(planes);
-    if (!wing) throw new Error('wing collapsed');
-    addSolid(b, wing, (fn) => (dot(fn, n) > 0.999 ? colours[i] : darken(colours[i], LOOK.wall)));
+    const wing0 = polyhedronFromPlanes(planes);
+    if (!wing0) throw new Error('wing collapsed');
+    const wing = chamfered(wing0, LOOK.bevel);
+    addSolid(b, wing, (fn) => {
+      const c = dot(fn, n);
+      return c > 0.999 ? colours[i] : c > 0.3 ? darken(colours[i], 0.82) : darken(colours[i], LOOK.wall);
+    });
   });
   return toGeometry(b);
 }

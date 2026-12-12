@@ -19,6 +19,10 @@ PH = 'dev-assets/discrete-pyraminx/photos'
 # name: photo, [T, L, R, C] picked points (photo px), render file stem, hue range of the face colour
 PHOTOS = {
     'zii04-green': (f'{PH}/zii04.jpg', [(398, 48), (195, 855), (850, 645), (497, 507)], 'face_F_U', (38, 85)),
+    # museum photo (350 px): the same green face
+    'mus01-green': (f'{PH}/mus01.jpg', [(153, 2), (87, 348), (282, 201), (191, 190)], 'face_F_U', (38, 85)),
+    # strongly oblique blue face: its top tip is L, the right edge (to the orange face) runs L-F
+    'zii03-blue': (f'{PH}/zii03.jpg', [(490, 30), (65, 605), (640, 860), (385, 495)], 'face_U_L', (88, 125)),
 }
 
 
@@ -97,7 +101,14 @@ def main():
         print(f'{name} {label}: Dice {dice(pmask & sel, rmask & sel):.3f}')
     print(f'{name}: picked-points Dice {s0:.3f} -> refined {bs:.3f}; moved ' +
           ', '.join(f'({a[0]-b[0]:+.0f},{a[1]-b[1]:+.0f})' for a, b in zip(best, pts)))
+    fam = cv2.imread(f'{OUT}/{stem}_family.pgm', cv2.IMREAD_UNCHANGED)
+    for code, label in ((1, 'blades'), (2, 'wings'), (3, 'cap')):
+        # the family's footprint in the render, widened by a few px so a slightly misplaced gap still counts
+        region = cv2.dilate((fam == code).astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool) & inside
+        print(f'{name} {label}: Dice {dice(pmask & region, rmask & region):.3f}')
     np.save(f'{OUT}/best_{name}.npy', np.array(best))
+    cv2.imwrite(f'{OUT}/photo_{name}_mask.pgm', (pmask * 255).astype(np.uint8))
+    cv2.imwrite(f'{OUT}/inside.pgm', (inside * 255).astype(np.uint8))
 
 
 main()
