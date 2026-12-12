@@ -1,5 +1,7 @@
+import type { Plane } from '../puzzle/planes';
 import { type Mat3, type Vec3, add, cross, dot, length, mat3Mul, mat3Transpose, normalize, scale, sub } from '../puzzle/vec';
 import { PATTERN } from './config';
+import { CAP_R, CAP_TRIM, CORNER_K, CORNER_SAMPLES, WING_TRIMS, WING_VERTS } from './outlines';
 
 /**
  * Geometry and naming of the Discrete Pyraminx.
@@ -282,62 +284,94 @@ export function halfShape(id: number): HalfShape {
   return { blade: { tip, mid: e.mid, feet: [wings[0].foot, wings[1].foot] }, wings };
 }
 
+/** Plane through three points whose outward side faces away from `inside`. */
+function planeThrough(a: Vec3, b: Vec3, c: Vec3, inside: Vec3): Plane {
+  let n = normalize(cross(sub(b, a), sub(c, a)));
+  if (dot(n, sub(inside, a)) > 0) n = scale(n, -1);
+  return { n, d: dot(n, a) };
+}
+
+/**
+ * The five half-spaces of a half edge's blade (a tetrahedron tip, mid, foot0, foot1 cut at the edge midpoint): the
+ * first two lie on the tetrahedron's faces, the others are pulled in by `gap` to leave room for the neighbours.
+ */
+export function bladePlanes(id: number, gap: number): Plane[] {
+  const { tip, mid, feet } = halfShape(id).blade;
+  const inset = (p: Plane): Plane => ({ n: p.n, d: p.d - gap });
+  const n = normalize(sub(mid, tip));
+  return [
+    planeThrough(tip, mid, feet[0], feet[1]),
+    planeThrough(tip, mid, feet[1], feet[0]),
+    inset(planeThrough(tip, feet[0], feet[1], mid)),
+    inset(planeThrough(mid, feet[0], feet[1], tip)),
+    // The two halves of an edge are separate pieces: they split at the midpoint.
+    { n, d: dot(n, mid) - gap },
+  ];
+}
+
 type P2 = readonly [number, number];
 
-/** Keep the part of a convex polygon with n.p <= d (Sutherland-Hodgman). */
-function clip2(poly: readonly P2[], n: P2, d: number): P2[] {
+/**
+ * A closed outline: the polygon `verts` with every corner cut back by its trim and replaced by a cubic Bezier
+ * curve (a polynomial, tangent to both sides where it joins them). Same winding as `verts`.
+ */
+export function roundedPolygon(verts: readonly P2[], trims: readonly number[], k = CORNER_K, samples = CORNER_SAMPLES): P2[] {
   const out: P2[] = [];
-  const side = (p: P2) => n[0] * p[0] + n[1] * p[1] - d;
-  for (let i = 0; i < poly.length; i++) {
-    const p = poly[i];
-    const q = poly[(i + 1) % poly.length];
-    const sp = side(p);
-    const sq = side(q);
-    if (sp <= 0) out.push(p);
-    if ((sp < 0 && sq > 0) || (sp > 0 && sq < 0)) {
-      const t = sp / (sp - sq);
-      out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+  const m = verts.length;
+  for (let i = 0; i < m; i++) {
+    const v = verts[i];
+    const a = verts[(i + m - 1) % m];
+    const b = verts[(i + 1) % m];
+    const la = Math.hypot(a[0] - v[0], a[1] - v[1]);
+    const lb = Math.hypot(b[0] - v[0], b[1] - v[1]);
+    const p0: P2 = [v[0] + ((a[0] - v[0]) / la) * trims[i], v[1] + ((a[1] - v[1]) / la) * trims[i]];
+    const p3: P2 = [v[0] + ((b[0] - v[0]) / lb) * trims[i], v[1] + ((b[1] - v[1]) / lb) * trims[i]];
+    const p1: P2 = [p0[0] + (v[0] - p0[0]) * k, p0[1] + (v[1] - p0[1]) * k];
+    const p2: P2 = [p3[0] + (v[0] - p3[0]) * k, p3[1] + (v[1] - p3[1]) * k];
+    for (let j = 0; j < samples; j++) {
+      const t = j / (samples - 1);
+      const u = 1 - t;
+      out.push([
+        u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
+        u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1],
+      ]);
     }
   }
   return out;
 }
 
-/**
- * The wing's outline on its face (3D points, counter-clockwise seen from outside or not: use as a convex set):
- * the 60 degree sector between the tip axis and the edge-midpoint line, below the blade's base line, above the
- * blunt inner cut, pulled in by half a gap on every side that borders another piece.
- */
-export function wingPolygon(w: WingShape, gapHair: number, gapAxis: number): Vec3[] {
-  const rf = w.rf;
-  const R = 3 * rf;
-  const s60 = Math.sin(Math.PI / 3);
-  const c60 = Math.cos(Math.PI / 3);
-  // local 2D coordinates: x along `a` (towards the tip), y along `b` (towards the edge midpoint)
-  let poly: P2[] = [
-    [0, 0],
-    [R, 0],
-    [R * c60, R * s60],
-  ];
-  poly = clip2(poly, [0, -1], -gapAxis / 2);
-  // The channel towards the edge midpoint tapers: half-width chanInner at 0.1 rf from the centre, chanOuter at the midpoint.
-  const r: P2 = [c60, s60];
-  const nIn: P2 = [s60, -c60]; // into the wing
-  const A: P2 = [0.5 * rf * r[0] + PATTERN.chanOuter * rf * nIn[0], 0.5 * rf * r[1] + PATTERN.chanOuter * rf * nIn[1]];
-  const B: P2 = [0.1 * rf * r[0] + PATTERN.chanInner * rf * nIn[0], 0.1 * rf * r[1] + PATTERN.chanInner * rf * nIn[1]];
-  let nc: P2 = [B[1] - A[1], -(B[0] - A[0])];
-  const lc = Math.hypot(nc[0], nc[1]);
-  nc = [nc[0] / lc, nc[1] / lc];
-  if (nc[0] * -s60 + nc[1] * c60 < 0) nc = [-nc[0], -nc[1]];
-  poly = clip2(poly, nc, nc[0] * A[0] + nc[1] * A[1]);
-  const P: P2 = [PATTERN.bladeFoot * rf, 0];
-  const M: P2 = [0.5 * rf * c60, 0.5 * rf * s60];
-  let nb: P2 = [M[1] - P[1], -(M[0] - P[0])];
-  const l = Math.hypot(nb[0], nb[1]);
-  nb = [nb[0] / l, nb[1] / l];
-  if (nb[0] * (P[0] + M[0]) + nb[1] * (P[1] + M[1]) < 0) nb = [-nb[0], -nb[1]];
-  poly = clip2(poly, nb, nb[0] * P[0] + nb[1] * P[1] - gapHair / 2);
-  poly = clip2(poly, [-Math.cos(Math.PI / 6), -Math.sin(Math.PI / 6)], -PATTERN.wingTrunc * rf);
-  return poly.map(([x, y]) => add(w.centre, add(scale(w.a, x), scale(w.b, y))));
+/** Order a planar outline counter-clockwise seen from outside (the side `normal` points to). */
+function faceOutwardCcw(pts: Vec3[], normal: Vec3): Vec3[] {
+  let area = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const c = cross(pts[i], pts[(i + 1) % pts.length]);
+    area += dot(c, normal);
+  }
+  return area >= 0 ? pts : [...pts].reverse();
+}
+
+/** The wing's outline on its face (3D points, counter-clockwise seen from outside): the fitted rounded triangle. */
+export function wingOutline(w: WingShape): Vec3[] {
+  const pts = roundedPolygon(WING_VERTS, WING_TRIMS).map(([x, y]) =>
+    add(w.centre, add(scale(w.a, x * w.rf), scale(w.b, y * w.rf))),
+  );
+  return faceOutwardCcw(pts, w.normal);
+}
+
+/** Outline of the cap on the face opposite `tip` (a rounded triangle whose corners point at the three tips). */
+export function capOutline(tip: TipName): Vec3[] {
+  const c = faceCentre(tip);
+  const rf = length(sub(TIP_POS[TIPS.find((t) => t !== tip)!], c));
+  const dirs = TIPS.filter((t) => t !== tip).map((t) => normalize(sub(TIP_POS[t], c)));
+  // Work in the face's own 2D frame: x along the first tip direction, y at 90 degrees.
+  const n = FACE_NORMAL[tip];
+  const ex = dirs[0];
+  const ey = cross(n, ex);
+  const v2 = dirs.map((d): P2 => [dot(d, ex) * CAP_R, dot(d, ey) * CAP_R]);
+  const pts = roundedPolygon(v2, [CAP_TRIM, CAP_TRIM, CAP_TRIM]).map(([x, y]) =>
+    add(c, add(scale(ex, x * rf), scale(ey, y * rf))),
+  );
+  return faceOutwardCcw(pts, n);
 }
 
 /** The four tetrahedron faces' outward unit normals, by opposite tip. */

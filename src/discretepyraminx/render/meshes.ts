@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { type ConvexPolyhedron, polyhedronFromPlanes } from '../../puzzle/polyhedron';
-import { type Plane, halfSpace } from '../../puzzle/planes';
 import { type Mat3, type Vec3, add, cross, dot, normalize, scale, sub } from '../../puzzle/vec';
-import { CELL, COLORS, CORE_R, LOOK, WING_DEPTH } from '../config';
+import { BALL_R, CELL_GAP, COLORS, LOOK, WING_DEPTH } from '../config';
 import {
   CELL_HOME,
+  bladePlanes,
   FACE_COLOR,
   FACE_NORMAL,
   HALVES,
@@ -13,9 +13,10 @@ import {
   TIP_POS,
   cellMatrix,
   halfMatrix,
+  capOutline,
   halfShape,
-  wingPolygon,
   octantSigns,
+  wingOutline,
 } from '../geometry';
 
 /** Layer of the picking meshes' raycasts is the default one; highlights use emissive colour. */
@@ -29,38 +30,8 @@ export interface PieceVisual {
 
 const darken = (c: THREE.Color, f: number) => c.clone().multiplyScalar(f);
 
-/** Plane through three points whose outward side faces away from `inside`. */
-function planeThrough(a: Vec3, b: Vec3, c: Vec3, inside: Vec3): Plane {
-  let n = normalize(cross(sub(b, a), sub(c, a)));
-  if (dot(n, sub(inside, a)) > 0) n = scale(n, -1);
-  return { n, d: dot(n, a) };
-}
-
-const inset = (p: Plane, by: number): Plane => ({ n: p.n, d: p.d - by });
-
-/**
- * Round the sharp edges of a convex solid with flat chamfers: one plane per edge, bisecting its two faces
- * and `delta` inside the edge. Returns the chamfered solid (the input if it has no edges to cut).
- */
-function chamfered(poly: ConvexPolyhedron, delta: number, skip: (a: number, b: number) => boolean = () => false): ConvexPolyhedron {
-  const planes = [...poly.planes];
-  const seen = new Set<string>();
-  for (const f of poly.faces) {
-    for (let i = 0; i < f.verts.length; i++) {
-      const a = f.verts[i];
-      const b = f.verts[(i + 1) % f.verts.length];
-      const key = a < b ? `${a},${b}` : `${b},${a}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      const g = poly.faces.find((o) => o !== f && o.verts.includes(a) && o.verts.includes(b));
-      if (!g || skip(f.planeIndex, g.planeIndex)) continue;
-      const n = normalize(add(f.plane.n, g.plane.n));
-      if (dot(f.plane.n, g.plane.n) < -0.999) continue;
-      planes.push({ n, d: dot(n, poly.vertices[a]) - delta });
-    }
-  }
-  return polyhedronFromPlanes(planes) ?? poly;
-}
+/** Colour of a side wall or underside: near-black plastic with a trace of the piece colour. */
+const wallOf = (c: THREE.Color) => new THREE.Color(LOOK.bodyColor).lerp(c, LOOK.wall);
 
 interface Builder {
   positions: number[];
@@ -68,10 +39,18 @@ interface Builder {
   colors: number[];
 }
 
-function addSolid(b: Builder, poly: ConvexPolyhedron, colorOf: (n: Vec3) => THREE.Color): void {
+function addSolid(b: Builder, poly: ConvexPolyhedron, colorOf: (n: Vec3) => THREE.Color, edgeOf?: (n: Vec3) => THREE.Color | null): void {
   for (const f of poly.faces) {
     const col = colorOf(f.plane.n);
+    const edge = edgeOf?.(f.plane.n) ?? null;
     const vs = f.verts.map((i) => poly.vertices[i]);
+    if (edge) {
+      // Shaded from the edge colour at the border to the piece colour at the centre: a dark hairline where the
+      // face is seen edge-on through a gap, the solid colour when the piece swings away and shows it.
+      const c = scale(vs.reduce((acc, v) => add(acc, v), [0, 0, 0] as Vec3), 1 / vs.length);
+      for (let t = 0; t < vs.length; t++) pushTri(b, [vs[t], vs[(t + 1) % vs.length], c], [f.plane.n, f.plane.n, f.plane.n], [edge, edge, col]);
+      continue;
+    }
     for (let t = 1; t + 1 < vs.length; t++) {
       for (const v of [vs[0], vs[t], vs[t + 1]]) {
         b.positions.push(v[0], v[1], v[2]);
@@ -80,6 +59,66 @@ function addSolid(b: Builder, poly: ConvexPolyhedron, colorOf: (n: Vec3) => THRE
       }
     }
   }
+}
+
+function pushTri(b: Builder, p: Vec3[], n: Vec3[], c: THREE.Color[]): void {
+  for (let i = 0; i < 3; i++) {
+    b.positions.push(p[i][0], p[i][1], p[i][2]);
+    b.normals.push(n[i][0], n[i][1], n[i][2]);
+    b.colors.push(c[i].r, c[i].g, c[i].b);
+  }
+}
+
+/** Number of steps of the quarter-circle that rounds the top rim of a smooth prism. */
+const RIM_STEPS = 4;
+
+/**
+ * A smooth prism: the closed convex outline `outline` (counter-clockwise seen from outside, in a plane with outward
+ * unit normal `n`) pushed `depth` along -n. The top rim is rounded with a quarter circle of radius `rim`, with
+ * analytic normals, so the surface shades smoothly all the way round.
+ */
+function addSmoothPrism(b: Builder, outline: Vec3[], n: Vec3, depth: number, rim: number, top: THREE.Color, wall: THREE.Color, under: THREE.Color = wall): void {
+  const N = outline.length;
+  // outward in-plane direction at each outline point
+  const out: Vec3[] = outline.map((_, i) => {
+    const t = sub(outline[(i + 1) % N], outline[(i + N - 1) % N]);
+    return normalize(cross(t, n));
+  });
+  const rings: { p: Vec3; n: Vec3; c: THREE.Color }[][] = [];
+  for (let k = 0; k <= RIM_STEPS; k++) {
+    const phi = (Math.PI / 2) * (k / RIM_STEPS);
+    const inward = rim * (1 - Math.sin(phi));
+    const down = rim * (1 - Math.cos(phi));
+    rings.push(
+      outline.map((P, i) => ({
+        p: sub(sub(P, scale(out[i], inward)), scale(n, down)) as Vec3,
+        n: normalize(add(scale(n, Math.cos(phi)), scale(out[i], Math.sin(phi)))),
+        c: top.clone().lerp(darken(top, 0.78), Math.sin(phi)),
+      })),
+    );
+  }
+  // top face: fan round the centroid of the first ring
+  const centre = scale(rings[0].reduce((acc, r) => add(acc, r.p), [0, 0, 0] as Vec3), 1 / N);
+  for (let i = 0; i < N; i++) {
+    const a = rings[0][i];
+    const c = rings[0][(i + 1) % N];
+    pushTri(b, [centre, a.p, c.p], [n, a.n, c.n], [top, a.c, c.c]);
+  }
+  // rim strips, then the vertical wall
+  const wallStart = rings[RIM_STEPS];
+  const wallEnd = wallStart.map((r, i) => ({ p: sub(r.p, scale(n, depth - rim)) as Vec3, n: out[i], c: wall }));
+  const strips = [...rings.slice(0, -1).map((r, k) => [r, rings[k + 1]]), [wallStart.map((r, i) => ({ ...r, n: out[i], c: wall })), wallEnd]];
+  for (const [hi, lo] of strips) {
+    for (let i = 0; i < N; i++) {
+      const j = (i + 1) % N;
+      pushTri(b, [hi[i].p, lo[i].p, lo[j].p], [hi[i].n, lo[i].n, lo[j].n], [hi[i].c, lo[i].c, lo[j].c]);
+      pushTri(b, [hi[i].p, lo[j].p, hi[j].p], [hi[i].n, lo[j].n, hi[j].n], [hi[i].c, lo[j].c, hi[j].c]);
+    }
+  }
+  // underside
+  const cb = scale(wallEnd.reduce((acc, r) => add(acc, r.p), [0, 0, 0] as Vec3), 1 / N);
+  const nd = scale(n, -1) as Vec3;
+  for (let i = 0; i < N; i++) pushTri(b, [wallEnd[(i + 1) % N].p, wallEnd[i].p, cb], [nd, nd, nd], [wall, wall, under]);
 }
 
 function toGeometry(b: Builder): THREE.BufferGeometry {
@@ -100,26 +139,14 @@ export function halfGeometry(id: number, part: 'all' | 'blade' | 'wings' = 'all'
   const g = LOOK.gapHair / 2;
   const b: Builder = { positions: [], normals: [], colors: [] };
   const colours = HALVES[id].colors.map((c) => new THREE.Color(COLORS[c]));
-  const { tip, mid, feet } = s.blade;
 
-  // Blade: the two outer faces lie on the tetrahedron's faces; the inner two are pushed in to leave a gap.
-  const planes = [
-    planeThrough(tip, mid, feet[0], feet[1]),
-    planeThrough(tip, mid, feet[1], feet[0]),
-    inset(planeThrough(tip, feet[0], feet[1], mid), g),
-    inset(planeThrough(mid, feet[0], feet[1], tip), g),
-    // The two halves of an edge are separate pieces: they split at the midpoint.
-    (() => {
-      const n = normalize(sub(mid, tip));
-      return { n, d: dot(n, mid) - g } as Plane;
-    })(),
-  ];
+  // Blade: the two outer faces lie on the tetrahedron's faces; the inner ones are pushed in to leave a gap.
+  const planes = bladePlanes(id, g);
   const blade0 = polyhedronFromPlanes(planes);
   if (!blade0) throw new Error('blade collapsed');
   const addBlade = part !== 'wings';
   const addWings = part !== 'blade';
-  // Blades keep sharp edges: the ridge along the tetrahedron's edge is crisp in the photos, and a bevel on a
-  // blade below another blade's gap would show through it.
+  // Blades keep sharp edges: the ridge along the tetrahedron's edge is crisp in the photos.
   const blade = blade0;
   if (addBlade) addSolid(b, blade, (n) => {
     for (let i = 0; i < 2; i++) {
@@ -127,55 +154,78 @@ export function halfGeometry(id: number, part: 'all' | 'blade' | 'wings' = 'all'
       if (c > 0.999) return colours[i];
       if (c > 0.3) return darken(colours[i], 0.82);
     }
-    return darken(colours[0], LOOK.wall);
-  });
+    // inner faces: the solid colour of the piece, shaded; they show when the bar swings away
+    return darken(colours[0], LOOK.under);
+  }, (n) => (dot(n, planes[0].n) > 0.3 || dot(n, planes[1].n) > 0.3 ? null : wallOf(colours[0])));
 
-  // Wings: a thin prism under each face, bounded by the sector's sides.
+  // Wings: a thin smooth prism under each face, with the fitted rounded-triangle outline.
   if (addWings) s.wings.forEach((w, i) => {
-    const n = w.normal;
-    const poly2 = wingPolygon(w, LOOK.gapHair, LOOK.gapChannel);
-    const centroid = scale(poly2.reduce((acc, p) => add(acc, p), [0, 0, 0] as Vec3), 1 / poly2.length);
-    const d0 = dot(n, poly2[0]);
-    const planes: Plane[] = [
-      { n, d: d0 },
-      { n: scale(n, -1), d: -(d0 - WING_DEPTH) },
-    ];
-    for (let k = 0; k < poly2.length; k++) {
-      const p = poly2[k];
-      const q = poly2[(k + 1) % poly2.length];
-      planes.push(planeThrough(p, q, add(p, n), centroid));
-    }
-    const wing0 = polyhedronFromPlanes(planes);
-    if (!wing0) throw new Error('wing collapsed');
-    const wing = chamfered(wing0, LOOK.bevel);
-    addSolid(b, wing, (fn) => {
-      const c = dot(fn, n);
-      return c > 0.999 ? colours[i] : c > 0.3 ? darken(colours[i], 0.82) : darken(colours[i], LOOK.wall);
-    });
+    addSmoothPrism(b, wingOutline(w), w.normal, WING_DEPTH, LOOK.rim, colours[i], wallOf(colours[i]), darken(colours[i], LOOK.under));
   });
   return toGeometry(b);
 }
 
-/** A core cell in its home octant: a corner of the 2x2x2 ball, its outer corner cut flush with a tetrahedron face. */
+/**
+ * A core cell in its home octant: an octant of the dark ball of radius BALL_R (a cube-sphere patch with three flat
+ * seam faces), pushed out along its diagonal by CELL_GAP. The four cells that face the tetrahedron's faces carry a
+ * short post up to a coloured, flush cap.
+ */
 export function cellGeometry(cell: number): THREE.BufferGeometry {
   const homeOctant = CELL_HOME.findIndex((c) => c === cell);
-  const s = octantSigns(homeOctant);
-  const planes: Plane[] = [];
-  for (let i = 0; i < 3; i++) {
-    const e: [number, number, number] = [0, 0, 0];
-    e[i] = s[i];
-    planes.push(halfSpace(scale(e, -1) as Vec3, -CELL.gap)); // s_i x_i >= gap
-    planes.push(halfSpace(e as Vec3, CELL.size)); // s_i x_i <= size
-  }
-  // The cap lies in the face plane: x.(s) <= 1 (face distance sqrt(3)/3 from the centre).
-  const cap = halfSpace(s, 1);
-  planes.push(cap);
-  const poly = polyhedronFromPlanes(planes);
-  if (!poly) throw new Error('cell collapsed');
-  const colour = cell < 4 ? new THREE.Color(COLORS[FACE_COLOR[TIPS[cell]]]) : new THREE.Color(LOOK.bodyColor);
-  const dark = new THREE.Color(LOOK.bodyColor);
+  const sg = octantSigns(homeOctant);
+  const dark = new THREE.Color(LOOK.coreColor);
   const b: Builder = { positions: [], normals: [], colors: [] };
-  addSolid(b, poly, (n) => (dot(n, cap.n) > 0.999 ? colour : dark));
+  const R = BALL_R;
+  const NU = 10;
+  const shift = scale(sg, CELL_GAP) as Vec3;
+  const tri = (p: Vec3[], n: Vec3[], want: (c: Vec3) => Vec3) => {
+    const c = scale(add(add(p[0], p[1]), p[2]), 1 / 3) as Vec3;
+    const g = cross(sub(p[1], p[0]), sub(p[2], p[0]));
+    const flip = dot(g, want(c)) < 0;
+    const pp = flip ? [p[0], p[2], p[1]] : p;
+    const nn = flip ? [n[0], n[2], n[1]] : n;
+    pushTri(b, pp.map((v) => add(v, shift) as Vec3), nn, [dark, dark, dark]);
+  };
+  const sign = (v: Vec3): Vec3 => [v[0] * sg[0], v[1] * sg[1], v[2] * sg[2]];
+  // spherical patches: the three cube faces u = 1 of the positive octant, mapped onto the sphere
+  for (let axis = 0; axis < 3; axis++) {
+    const at = (i: number, j: number): Vec3 => {
+      const q: [number, number, number] = [0, 0, 0];
+      q[axis] = 1;
+      q[(axis + 1) % 3] = i / NU;
+      q[(axis + 2) % 3] = j / NU;
+      return sign(scale(normalize(q), R) as Vec3);
+    };
+    for (let i = 0; i < NU; i++)
+      for (let j = 0; j < NU; j++) {
+        const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
+        const nrm = q.map((v) => normalize(v));
+        tri([q[0], q[1], q[2]], [nrm[0], nrm[1], nrm[2]], (c) => c);
+        tri([q[0], q[2], q[3]], [nrm[0], nrm[2], nrm[3]], (c) => c);
+      }
+    // flat seam face in the plane coordinate `axis` = 0: a quarter disc facing the neighbouring cell
+    const tw: [number, number, number] = [0, 0, 0];
+    tw[axis] = -sg[axis];
+    const toward: Vec3 = tw;
+    const rim = Array.from({ length: 2 * NU + 1 }, (_, k): Vec3 => {
+      const th = (Math.PI / 2) * (k / (2 * NU));
+      const q: [number, number, number] = [0, 0, 0];
+      q[(axis + 1) % 3] = R * Math.cos(th);
+      q[(axis + 2) % 3] = R * Math.sin(th);
+      return sign(q);
+    });
+    for (let k = 0; k < 2 * NU; k++) tri([[0, 0, 0], rim[k], rim[k + 1]], [toward, toward, toward], () => toward);
+  }
+  // post and cap
+  if (cell < 4) {
+    const tipName = TIPS[cell];
+    const outline = capOutline(tipName);
+    const n = FACE_NORMAL[tipName];
+    const colour = new THREE.Color(COLORS[FACE_COLOR[tipName]]);
+    const root = 0.8 * R; // the post is rooted inside the ball
+    const depth = 1 / Math.sqrt(3) - root;
+    addSmoothPrism(b, outline, n, depth, LOOK.rim * 0.6, colour, wallOf(colour));
+  }
   return toGeometry(b);
 }
 
@@ -201,17 +251,6 @@ function material(): THREE.MeshPhysicalMaterial {
   });
 }
 
-/** The dark inside of the pyramid, seen through the gaps between pieces: a small tetrahedron round the core. */
-export function shadowGeometry(): THREE.BufferGeometry {
-  const planes = TIPS.map((t) => halfSpace(scale(TIP_POS[t], -1), LOOK.shadowFace * Math.sqrt(3)));
-  const poly = polyhedronFromPlanes(planes);
-  if (!poly) throw new Error('shadow collapsed');
-  const b: Builder = { positions: [], normals: [], colors: [] };
-  const c = new THREE.Color(LOOK.coreColor);
-  addSolid(b, poly, () => c);
-  return toGeometry(b);
-}
-
 export function buildVisuals(): { halves: PieceVisual[]; cells: PieceVisual[]; core: THREE.Object3D } {
   const make = (kind: 'half' | 'cell', id: number, geo: THREE.BufferGeometry): PieceVisual => {
     const mat = material();
@@ -225,8 +264,8 @@ export function buildVisuals(): { halves: PieceVisual[]; cells: PieceVisual[]; c
   const cells = Array.from({ length: 8 }, (_, id) => make('cell', id, cellGeometry(id)));
   const coreMat = new THREE.MeshStandardMaterial({ color: LOOK.coreColor, roughness: 0.6 });
   const core = new THREE.Group();
-  core.add(new THREE.Mesh(new THREE.SphereGeometry(CORE_R, 48, 32), coreMat));
-  core.add(new THREE.Mesh(shadowGeometry(), coreMat));
+  // A dark filler inside the cells so the seams between them show black, never the background.
+  core.add(new THREE.Mesh(new THREE.SphereGeometry(BALL_R * 0.8, 40, 28), coreMat));
   return { halves, cells, core };
 }
 

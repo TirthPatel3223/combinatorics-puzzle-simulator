@@ -1,5 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { LOOK } from '../../src/discretepyraminx/config';
+import { describe, expect, it } from 'vitest';
 import { S, renderFace } from '../../tools/discrete-pyraminx/raster';
 import type { TipName } from '../../src/discretepyraminx/geometry';
 
@@ -29,14 +28,6 @@ function components(pick: (i: number) => boolean): number[] {
 }
 
 describe('face pattern (rendered face-on, solved)', () => {
-  // The real hairline gaps are about one pixel at this size; widen them so the pieces separate in the flood fill.
-  const hair = LOOK.gapHair;
-  beforeAll(() => {
-    LOOK.gapHair = 0.04;
-  });
-  afterAll(() => {
-    LOOK.gapHair = hair;
-  });
 
   const cases: [TipName, TipName][] = [
     ['F', 'U'],
@@ -47,9 +38,15 @@ describe('face pattern (rendered face-on, solved)', () => {
   for (const [tip, up] of cases) {
     it(`face opposite ${tip}: 6 blades, 6 wings, 1 cap`, () => {
       const { family } = renderFace(tip, up);
-      const blades = components((i) => family[i] === 1);
-      const wings = components((i) => family[i] === 2);
-      const cap = components((i) => family[i] === 3);
+      // Erode by two pixels first: where two pieces of one family nearly touch (the blades at a tip) they separate.
+      const core = (f: number) => (i: number) => {
+        if (family[i] !== f) return false;
+        for (const d of [1, 2, S, 2 * S]) if (family[i - d] !== f || family[i + d] !== f) return false;
+        return true;
+      };
+      const blades = components(core(1));
+      const wings = components(core(2));
+      const cap = components(core(3));
       expect(blades).toHaveLength(6);
       expect(wings).toHaveLength(6);
       expect(cap).toHaveLength(1);

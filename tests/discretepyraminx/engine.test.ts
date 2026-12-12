@@ -14,7 +14,7 @@ import {
   dirVec,
   faceCentre,
   halfShape,
-  wingPolygon,
+  wingOutline,
   octantIndex,
   octantSigns,
 } from '../../src/discretepyraminx/geometry';
@@ -86,8 +86,8 @@ describe('pieces', () => {
       const s = halfShape(h.id);
       for (const w of s.wings) {
         const n = FACE_NORMAL[w.face];
-        for (const p of [w.foot, w.mid, ...wingPolygon(w, 0.012, 0.07)]) expect(dot(n, p)).toBeCloseTo(1 / Math.sqrt(3), 9); // on the face plane
-        const poly = wingPolygon(w, 0.012, 0.07);
+        for (const p of [w.foot, w.mid, ...wingOutline(w)]) expect(dot(n, p)).toBeCloseTo(1 / Math.sqrt(3), 9); // on the face plane
+        const poly = wingOutline(w);
         expect(poly.length).toBeGreaterThanOrEqual(3);
       }
       // The blade's tip is a tetrahedron tip and its mid is on the cube axis.

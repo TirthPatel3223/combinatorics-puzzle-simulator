@@ -12,47 +12,42 @@ export const EDGE_MM = 108;
 export const MM = (2 * Math.SQRT2) / EDGE_MM;
 
 /**
- * Face pattern, measured on a rectified near-face-on photo (tools/discrete-pyraminx). Distances are
- * fractions of the face's circumradius (centre to a tip), so they hold for any puzzle size.
+ * Face pattern, measured on rectified near-face-on photos (tools/discrete-pyraminx). Distances are fractions of
+ * the face's circumradius (centre to a tip), so they hold for any puzzle size.
  *
- * Every tetrahedron face shows 13 pieces: 6 long blade triangles (two at each tip), 6 small wing
- * triangles in a pinwheel and one tiny centre cap. A "half edge" owns one blade and two wings.
+ * Every tetrahedron face shows 13 pieces: 6 long blade triangles (two at each tip), 6 small wing triangles in a
+ * pinwheel and one tiny centre cap. A "half edge" owns one blade and two wings. The wing and cap outlines (rounded
+ * triangles) live in outlines.ts, fitted to the traced photo contours.
  */
 export const PATTERN = {
   /** The blade's inner end, on the tip's axis: this far from the face centre. */
   bladeFoot: 0.38,
-  /**
-   * Each wing is the 60 degree sector of the face between a tip axis and the next edge-midpoint line, under its
-   * blade's base, cut off bluntly at this distance from the face centre (fitted: 0.096).
-   */
-  wingTrunc: 0.096,
-  /** The channel towards each edge midpoint tapers: half its width, as a fraction of the face radius, at 0.1 from the centre and at the midpoint. */
-  chanInner: 0.012,
-  chanOuter: 0.004,
-  /** Circumradius of the centre cap's triangle. */
-  capR: 0.1,
 };
 
-/** Half-size of a core cell (a corner of the 2x2x2 ball core) and the gap between neighbouring cells. */
-export const CELL = { size: 0.41, gap: 0.03 };
+/**
+ * The 2x2x2 core: eight dark cells, each an octant of a ball of radius BALL_R pushed out from the centre by
+ * CELL_GAP so the seams show. The four cells that face the tetrahedron's faces carry a short post up to a coloured
+ * cap, flush with the face.
+ *
+ * Every piece that turns about an axis through the centre keeps its distance from the centre, so wings lying
+ * deeper than BALL_R can never touch the ball however the bars or the core turn.
+ */
+export const CELL_GAP = 0.014;
+export const BALL_R = 0.45;
 
-/** Radius of the dark ball that shows through the gaps. */
-export const CORE_R = 0.5;
+/** How deep a wing sits under the face surface: its underside stays outside the ball (face distance 0.577). */
+export const WING_DEPTH = 0.105;
 
-/** How deep a wing sits under the face surface. */
-export const WING_DEPTH = 0.2;
-
-/** Plastic gap between neighbouring pieces, in model units, and the rounding of their edges. */
+/** Edge rounding of the wings, caps and posts, and the colours of the dark insides. */
 export const LOOK = {
-  /** Gap between a blade and its wing, and between the two blades at a tip (a hairline in the photos: 0.007 of the face radius). */
-  gapHair: 0.006,
-  /** Gap between the two wings either side of a tip axis (0.043 of the face radius). */
-  gapChannel: 0.07, // the gap across a tip axis; the channels to the edge midpoints taper (PATTERN.chanInner/chanOuter)
-  bevel: 0.02,
-  /** Side walls and inner faces are this much darker than the piece colour (the gaps are shadowed). */
-  wall: 0.3,
-  /** Distance of the dark interior's faces from the centre (a face of the pyramid is at 0.577). */
-  shadowFace: 0.4,
+  /** Gap between a blade and its wing, and between the two blades at a tip (a hairline in the photos, 0.007 of the face radius). */
+  gapHair: 0.012,
+  /** Rounded rim of wings and caps: the top surface curves down over this much. */
+  rim: 0.02,
+  /** Side walls and undersides are this much of the piece colour mixed into the near-black plastic. */
+  wall: 0.03,
+  /** Inner faces and undersides keep the piece colour (the plastic is solid), shaded by this factor. */
+  under: 0.6,
   bodyColor: '#17171a',
   coreColor: '#0c0c0e',
 };
