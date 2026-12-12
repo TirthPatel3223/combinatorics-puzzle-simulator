@@ -3,9 +3,8 @@
  * photo tools (600 x 600 px, face centre at 300, 270 px per face circumradius, a chosen tip up).
  */
 import * as THREE from 'three';
-import { CORE_R } from '../../src/discretepyraminx/config';
 import { CELL_HOME, HALVES, TIP_POS, type TipName, cellMatrix, halfMatrix } from '../../src/discretepyraminx/geometry';
-import { cellGeometry, halfGeometry, shadowGeometry } from '../../src/discretepyraminx/render/meshes';
+import { cellGeometry, halfGeometry } from '../../src/discretepyraminx/render/meshes';
 import { DiscreteState } from '../../src/discretepyraminx/state';
 import { type Mat3, type Vec3, cross, dot, mat3Vec, normalize, scale, sub } from '../../src/puzzle/vec';
 
@@ -52,7 +51,6 @@ export function renderFace(tip: TipName, up: TipName, state: DiscreteState = Dis
   state.cells.forEach((id, o) =>
     all.push(...trisOf(cellGeometry(id), cellMatrix(CELL_HOME.findIndex((c) => c === id), o), 3)),
   );
-  const shadow = trisOf(shadowGeometry(), [1, 0, 0, 0, 1, 0, 0, 0, 1]);
   const z = normalize(scale(TIP_POS[tip], -1));
   const upv = TIP_POS[up];
   const y = normalize(sub(upv, scale(z, dot(upv, z))));
@@ -97,21 +95,6 @@ export function renderFace(tip: TipName, up: TipName, state: DiscreteState = Dis
         }
     }
   };
-  raster(shadow, true);
-  for (let yy = 0; yy < S; yy++)
-    for (let xx = 0; xx < S; xx++) {
-      const dx = (xx + 0.5 - CX) / PX;
-      const dy = (CX - (yy + 0.5)) / PX;
-      const r2 = CORE_R * CORE_R - dx * dx - dy * dy;
-      if (r2 <= 0) continue;
-      const at = yy * S + xx;
-      const zz = Math.sqrt(r2);
-      if (zz <= depth[at]) continue;
-      depth[at] = zz;
-      mask[at] = 128;
-      family[at] = 0;
-      rgb.set([14, 14, 16], 3 * at);
-    }
   raster(all, false);
   return { rgb, mask, family };
 }
