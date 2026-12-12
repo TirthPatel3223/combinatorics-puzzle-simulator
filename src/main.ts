@@ -71,6 +71,8 @@ document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.setAttribute('href'
 const boot =
   puzzle === 'square-1'
     ? import('./square1/app').then((m) => m.start(ctx))
+    : puzzle === 'time-machine'
+    ? import('./timemachine/app').then((m) => m.start(ctx))
     : puzzle === 'tangram-cube-extreme' || puzzle === 'tangram-cube'
     ? import('./apps/tangram').then((m) => m.start(ctx, puzzle === 'tangram-cube' ? 'original' : 'extreme'))
     : puzzle === 'maltese-gear-cube'
@@ -93,12 +95,16 @@ const boot =
           ? import('./gear3/app').then((m) => m.start(ctx))
           : puzzle === 'carls-bubbloid-5x5x4'
             ? import('./bubbloid/app').then((m) => m.start(ctx))
+          : puzzle === 'carls-bubbloid-4x4x5'
+            ? import('./bubbloid4x4x5/app').then((m) => m.start(ctx))
           : puzzle === 'lanlan-mosaic-cube'
             ? import('./mosaic/app').then((m) => m.start(ctx))
           : puzzle === 'mf8-twins-skewb'
             ? import('./twinsskewb/app').then((m) => m.start(ctx))
           : puzzle === 'mf8-skewby-copter-plus'
             ? import('./skewbycopter/app').then((m) => m.start(ctx))
+          : puzzle === 'limcube-discrete-pyraminx'
+            ? import('./discretepyraminx/app').then((m) => m.start(ctx))
           : puzzle === 'mf8-elite-skewb-cube'
             ? import('./eliteskewb/app').then((m) => m.start(ctx))
           : puzzle === 'yuxin-multi-skewb-cube'

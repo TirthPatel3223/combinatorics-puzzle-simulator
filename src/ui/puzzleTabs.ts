@@ -17,6 +17,7 @@ export type PuzzleTabId =
   | 'gear-3x3'
   | 'crazybad-4x4x5'
   | 'carls-bubbloid-5x5x4'
+  | 'carls-bubbloid-4x4x5'
   | 'dayan-bagua-cube'
   | 'dayan-shuangfeiyan'
   | 'dayan-biyiniao'
@@ -28,6 +29,7 @@ export type PuzzleTabId =
   | 'mf8-elite-skewb-cube'
   | 'mf8-twins-skewb'
   | 'mf8-skewby-copter-plus'
+  | 'limcube-discrete-pyraminx'
   | 'mf8-grilles-2'
   | 'pitcher-insanity-cube'
   | 'lanlan-andromeda-cube'
@@ -39,6 +41,7 @@ export type PuzzleTabId =
   | 'moyu-puppet-cube-1'
   | 'moyu-puppet-cube-2'
   | 'square-1'
+  | 'time-machine'
   | 'cuboids'
   | 'mixup';
 
@@ -57,6 +60,7 @@ export const PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly lab
   { id: 'gear-3x3', label: 'Gear Cubes (3×3)' },
   { id: 'crazybad-4x4x5', label: 'CrazyBad 4×4×5' },
   { id: 'carls-bubbloid-5x5x4', label: "Carl's Bubbloid 5×5×4" },
+  { id: 'carls-bubbloid-4x4x5', label: "Carl's Bubbloid 4×4×5" },
   { id: 'dayan-bagua-cube', label: 'DaYan Bagua Cube' },
   { id: 'dayan-shuangfeiyan', label: 'DaYan ShuangFeiYan' },
   { id: 'dayan-biyiniao', label: 'DaYan BiYiNiao' },
@@ -68,6 +72,7 @@ export const PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly lab
   { id: 'mf8-elite-skewb-cube', label: 'MF8 Elite Skewb Cube' },
   { id: 'mf8-twins-skewb', label: 'MF8 Twins Skewb' },
   { id: 'mf8-skewby-copter-plus', label: 'MF8 Skewby Copter Plus' },
+  { id: 'limcube-discrete-pyraminx', label: 'LimCube Discrete Pyraminx' },
   { id: 'mf8-grilles-2', label: 'MF8 Grilles II' },
   { id: 'pitcher-insanity-cube', label: 'Pitcher Insanity Cube' },
   { id: 'lanlan-andromeda-cube', label: 'LanLan Andromeda Cube' },
@@ -79,6 +84,7 @@ export const PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly lab
   { id: 'moyu-puppet-cube-1', label: 'MoYu Puppet Cube I' },
   { id: 'moyu-puppet-cube-2', label: 'MoYu Puppet Cube II' },
   { id: 'square-1', label: 'Square-1' },
+  { id: 'time-machine', label: '2×2 Time Machine' },
   { id: 'cuboids', label: 'Cuboids' },
   { id: 'mixup', label: 'Mixup Cubes' },
 ];
