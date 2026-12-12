@@ -36,7 +36,7 @@ const MIXUP_FAVICONS = import.meta.glob<string>('../public/favicons/mixup/*.svg'
 const from = (query: string) => puzzleFromUrl(new URLSearchParams(query));
 
 describe('puzzle selector', () => {
-  it('lists all 36 puzzle tabs, the Extreme first', () => {
+  it('lists all 37 puzzle tabs, the Extreme first', () => {
     expect(PUZZLE_TABS.map((t) => t.label)).toEqual([
       'Tangram Cube Extreme',
       'Tangram Cube',
@@ -66,6 +66,7 @@ describe('puzzle selector', () => {
       'Pitcher Insanity Cube',
       'LanLan Andromeda Cube',
       'LanLan Butterflower Cube',
+      'LanLan Flower Copter',
       'LanLan Master Clover Cube',
       'LanLan Mosaic Cube',
       'YuXin Multi-Skewb Cube',
@@ -120,8 +121,8 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 130 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(130);
+  it('indexes all 131 unique puzzles with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(131);
     expect(filterPuzzleLibrary('square-1', 'standalone').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'standalone').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
     expect(filterPuzzleLibrary('grilles', 'standalone').map((e) => e.id)).toEqual(['mf8-grilles-2']);
@@ -133,6 +134,8 @@ describe('searchable puzzle library', () => {
     expect(PUZZLE_LIBRARY.find((e) => e.id === 'mf8-deceth-cube')?.subGroup).toBe('Edge-Turning');
     expect(new Set(PUZZLE_LIBRARY.map((e) => e.id)).size).toBe(PUZZLE_LIBRARY.length);
     expect(filterPuzzleLibrary('butterflower', 'all').map((e) => e.id)).toEqual(['lanlan-butterflower-cube']);
+    expect(filterPuzzleLibrary('flower copter', 'all').map((e) => e.id)).toContain('lanlan-flower-copter');
+    expect(filterPuzzleLibrary('minh sanghsu', 'all').map((e) => e.id)).toEqual(['lanlan-flower-copter']);
     expect(filterPuzzleLibrary('shuangfeiyan', 'all').map((e) => e.id)).toEqual(['dayan-shuangfeiyan']);
     expect(filterPuzzleLibrary('biyiniao', 'all').map((e) => e.id)).toEqual(['dayan-biyiniao']);
     expect(filterPuzzleLibrary('bi yi niao', 'all').map((e) => e.id)).toEqual(['dayan-biyiniao']);

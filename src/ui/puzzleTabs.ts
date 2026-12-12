@@ -31,6 +31,7 @@ export type PuzzleTabId =
   | 'pitcher-insanity-cube'
   | 'lanlan-andromeda-cube'
   | 'lanlan-butterflower-cube'
+  | 'lanlan-flower-copter'
   | 'lanlan-master-clover-cube'
   | 'lanlan-mosaic-cube'
   | 'yuxin-multi-skewb-cube'
@@ -69,6 +70,7 @@ export const PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly lab
   { id: 'pitcher-insanity-cube', label: 'Pitcher Insanity Cube' },
   { id: 'lanlan-andromeda-cube', label: 'LanLan Andromeda Cube' },
   { id: 'lanlan-butterflower-cube', label: 'LanLan Butterflower Cube' },
+  { id: 'lanlan-flower-copter', label: 'LanLan Flower Copter' },
   { id: 'lanlan-master-clover-cube', label: 'LanLan Master Clover Cube' },
   { id: 'lanlan-mosaic-cube', label: 'LanLan Mosaic Cube' },
   { id: 'yuxin-multi-skewb-cube', label: 'YuXin Multi-Skewb Cube' },

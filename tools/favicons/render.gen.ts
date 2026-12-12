@@ -51,6 +51,10 @@ import { SHAPES as BUTTERFLOWER_SHAPES } from '../../src/butterflower/pieces';
 import { buildShapeCsg as buildButterflowerShapeCsg } from '../../src/butterflower/render/csg';
 import { buildPieceVisuals as buildButterflowerVisuals, pieceQuaternion as butterflowerQuat } from '../../src/butterflower/render/meshes';
 import { ButterflowerState } from '../../src/butterflower/state';
+import { SHAPES as FLOWERCOPTER_SHAPES } from '../../src/flowercopter/pieces';
+import { buildShapeCsg as buildFlowerCopterShapeCsg } from '../../src/flowercopter/render/csg';
+import { buildPieceVisuals as buildFlowerCopterVisuals, pieceQuaternion as flowerCopterQuat } from '../../src/flowercopter/render/meshes';
+import { FlowerCopterState } from '../../src/flowercopter/state';
 import { SHAPES as MASTERCLOVER_SHAPES } from '../../src/masterclover/pieces';
 import { buildShapeCsg as buildMasterCloverShapeCsg } from '../../src/masterclover/render/csg';
 import { buildPieceVisuals as buildMasterCloverVisuals, pieceQuaternion as masterCloverQuat } from '../../src/masterclover/render/meshes';
@@ -317,6 +321,20 @@ it('generates solved-corner SVG favicon for LanLan Butterflower Cube', async () 
   const st = ButterflowerState.solved();
   assets.visuals.forEach((v, i) => butterflowerQuat(st.matrix(i), v.group.quaternion));
   writeIcon('lanlan-butterflower-cube', 'LanLan Butterflower Cube', assets.root, {
+    rows: IDENTITY_ROWS,
+    azimuth: 38,
+    elevation: 28,
+  });
+  assets.dispose();
+}, 600_000);
+
+it('generates solved-corner SVG favicon for LanLan Flower Copter', async () => {
+  const wasm = await loadManifold();
+  const built = FLOWERCOPTER_SHAPES.map((_, i) => buildFlowerCopterShapeCsg(wasm, i));
+  const assets = buildFlowerCopterVisuals(built);
+  const st = FlowerCopterState.solved();
+  assets.visuals.forEach((v, i) => flowerCopterQuat(st.matrix(i), v.group.quaternion));
+  writeIcon('lanlan-flower-copter', 'LanLan Flower Copter', assets.root, {
     rows: IDENTITY_ROWS,
     azimuth: 38,
     elevation: 28,

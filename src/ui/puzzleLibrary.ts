@@ -114,6 +114,14 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: '20-Axis Hybrid',
   },
   {
+    id: 'lanlan-flower-copter',
+    tabId: 'lanlan-flower-copter',
+    title: 'LanLan Flower Copter',
+    subtitle: 'LanLan · Minh Sanghsu · 20-axis edge+corner jumbler · 92 pieces, 120 stickers',
+    category: 'curvy',
+    badge: '20-Axis Hybrid',
+  },
+  {
     id: 'lanlan-master-clover-cube',
     tabId: 'lanlan-master-clover-cube',
     title: 'LanLan Master Clover Cube',
