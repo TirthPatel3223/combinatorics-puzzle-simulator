@@ -1640,3 +1640,9 @@ input:focus-visible {
   padding-left: 7px;
   padding-right: 7px;
 }
+
+/* ---------- 2×2 Time Machine: a gap between the layer and dial buttons ---------- */
+
+.tm-gap {
+  margin-top: 14px;
+}
