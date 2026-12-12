@@ -217,6 +217,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Shape-shifting',
   },
   {
+    id: 'time-machine',
+    tabId: 'time-machine',
+    title: '2×2 Time Machine',
+    subtitle: 'Li Chung Man · SMAZ · stickered 2×2 with a dial of 12 numbers on every face, half-dials travel with the layers',
+    category: 'standalone',
+    subGroup: 'Shape Mod',
+    badge: 'Dials',
+  },
+  {
     id: 'pitcher-insanity-cube',
     tabId: 'pitcher-insanity-cube',
     title: 'Pitcher Insanity Cube',
