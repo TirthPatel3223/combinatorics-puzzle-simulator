@@ -95,12 +95,16 @@ const boot =
           ? import('./gear3/app').then((m) => m.start(ctx))
           : puzzle === 'carls-bubbloid-5x5x4'
             ? import('./bubbloid/app').then((m) => m.start(ctx))
+          : puzzle === 'carls-bubbloid-4x4x5'
+            ? import('./bubbloid4x4x5/app').then((m) => m.start(ctx))
           : puzzle === 'lanlan-mosaic-cube'
             ? import('./mosaic/app').then((m) => m.start(ctx))
           : puzzle === 'mf8-twins-skewb'
             ? import('./twinsskewb/app').then((m) => m.start(ctx))
           : puzzle === 'mf8-skewby-copter-plus'
             ? import('./skewbycopter/app').then((m) => m.start(ctx))
+          : puzzle === 'limcube-discrete-pyraminx'
+            ? import('./discretepyraminx/app').then((m) => m.start(ctx))
           : puzzle === 'mf8-elite-skewb-cube'
             ? import('./eliteskewb/app').then((m) => m.start(ctx))
           : puzzle === 'yuxin-multi-skewb-cube'
