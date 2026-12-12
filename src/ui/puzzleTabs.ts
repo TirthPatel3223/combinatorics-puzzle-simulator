@@ -17,6 +17,7 @@ export type PuzzleTabId =
   | 'gear-3x3'
   | 'crazybad-4x4x5'
   | 'carls-bubbloid-5x5x4'
+  | 'carls-bubbloid-4x4x5'
   | 'dayan-bagua-cube'
   | 'dayan-shuangfeiyan'
   | 'dayan-biyiniao'
@@ -57,6 +58,7 @@ export const PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly lab
   { id: 'gear-3x3', label: 'Gear Cubes (3×3)' },
   { id: 'crazybad-4x4x5', label: 'CrazyBad 4×4×5' },
   { id: 'carls-bubbloid-5x5x4', label: "Carl's Bubbloid 5×5×4" },
+  { id: 'carls-bubbloid-4x4x5', label: "Carl's Bubbloid 4×4×5" },
   { id: 'dayan-bagua-cube', label: 'DaYan Bagua Cube' },
   { id: 'dayan-shuangfeiyan', label: 'DaYan ShuangFeiYan' },
   { id: 'dayan-biyiniao', label: 'DaYan BiYiNiao' },

@@ -12,6 +12,7 @@ Interactive 3D recreations of real twisty puzzles in the browser (three.js). Pic
 | **David's Gear Cube** | Meffert's David's Gear Cube (David Tzur & Oskar van Deventer) | 2×2×2 face turns (`U`, `F`, `L`) plus a 9:12 corner gear turn (`G`) driving all 8 corners 120° and 6 face centres 90° |
 | **CrazyBad 4×4×5** | Calvin's CrazyBad 4×4×5 Cuboid (Dan Fast / CrazyBadCuber, on TomZ's 4×4×6 mechanism) | Center-shifted 4×4×5 cuboid: rotating a 4×5 side face swings the 5th top layer out of the puzzle and dynamically bandages `U` / `2U` |
 | **Carl's Bubbloid 5×5×4** | Calvin's Puzzle Bubbloid (design by Carl Hoff) | Corner-turning cuboid with spherical cuts: 8 corners turn 120°, 60 moving pieces, never jumbles |
+| **Carl's Bubbloid 4×4×5** | Calvin's Puzzle Bubbloid (Carl Hoff's Bubbloid 122) | Corner-turning cuboid with spherical cuts: 8 corners turn 120°, 52 moving pieces, never jumbles |
 | **Square-1** | Square-1 (also Back to Square One, Cube 21) | Shape-shifting cube of 30° and 60° pieces with a split middle layer, and WCA random-state scrambles |
 | **LanLan Mosaic Cube** | LanLan Mosaic Cube (also sold as the Curvy Mosaic Cube) | Corner-turning cube with two spherical cut depths per corner, 52 moving pieces, never jumbles |
 | **MF8 Elite Skewb Cube** | mf8 Elite Skewb (design by Andrew Cormier) | Corner-turning cube with three flat cuts on each of 4 axes, 150 stickers, half / slice / outer turns, never jumbles |
@@ -101,6 +102,15 @@ See [`docs/crazybad-4x4x5.md`](docs/crazybad-4x4x5.md).
 - **Views.** Corner, Top, Front and Edge.
 
 See [`docs/bubbloid-5x5x4.md`](docs/bubbloid-5x5x4.md).
+
+## Carl's Bubbloid 4×4×5
+
+- **Geometry.** The same spherical cut (radius 2+√2) around the eight vertices of an S × (S+1) × S box, S = 2(1+√2), so the 4×4 faces are top and bottom. The four corners of a 4×4 face share one turning cube, so a turn also carries cuts that no box vertex sits on. 53 pieces (4 shapes), 116 stickers, derived exactly from the turns.
+- **Moves.** Same notation and controls as the 5×5×4: `UFR`, `DBL`, …, `'` turns back, keys `1`–`8`.
+- **Scramble.** 200 random turns from solved, all listed and played (the group has order 3⁸·(8!/2)²·(14!/2)² ≈ 5.1 × 10³³).
+- **Views.** Corner, Top, Front and Edge.
+
+See [`docs/bubbloid-4x4x5.md`](docs/bubbloid-4x4x5.md).
 
 ## Square-1
 

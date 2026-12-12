@@ -234,6 +234,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Corner-turning',
   },
   {
+    id: 'carls-bubbloid-4x4x5',
+    tabId: 'carls-bubbloid-4x4x5',
+    title: "Carl's Bubbloid 4×4×5",
+    subtitle: "Calvin's · Carl Hoff · corner-turning cuboid, 8 spherical cuts, 52 moving pieces · Bubbloid 122",
+    category: 'cuboids',
+    subGroup: 'Corner-Turning',
+    badge: 'Corner-turning',
+  },
+  {
     id: 'lanlan-mosaic-cube',
     tabId: 'lanlan-mosaic-cube',
     title: 'LanLan Mosaic Cube',
