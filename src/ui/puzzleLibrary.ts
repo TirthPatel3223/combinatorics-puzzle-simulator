@@ -199,6 +199,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Jumbling',
   },
   {
+    id: 'mf8-skewby-copter-plus',
+    tabId: 'mf8-skewby-copter-plus',
+    title: 'MF8 Skewby Copter Plus',
+    subtitle: 'mf8 · Diogo Sousa · Curvy Copter Plus edges and skewb halves, half-turn skewb stops, shape-shifting',
+    category: 'standalone',
+    subGroup: 'Jumbling',
+    badge: 'Jumbling',
+  },
+  {
     id: 'square-1',
     tabId: 'square-1',
     title: 'Square-1',

@@ -97,6 +97,8 @@ const boot =
             ? import('./mosaic/app').then((m) => m.start(ctx))
           : puzzle === 'mf8-twins-skewb'
             ? import('./twinsskewb/app').then((m) => m.start(ctx))
+          : puzzle === 'mf8-skewby-copter-plus'
+            ? import('./skewbycopter/app').then((m) => m.start(ctx))
           : puzzle === 'mf8-elite-skewb-cube'
             ? import('./eliteskewb/app').then((m) => m.start(ctx))
           : puzzle === 'yuxin-multi-skewb-cube'
