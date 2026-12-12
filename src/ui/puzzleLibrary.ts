@@ -208,6 +208,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Jumbling',
   },
   {
+    id: 'limcube-discrete-pyraminx',
+    tabId: 'limcube-discrete-pyraminx',
+    title: 'LimCube Discrete Pyraminx',
+    subtitle: 'LimCube · Guan Yang · 2×2×2 core under a pyraminx, six turning edge bars, shape-shifting',
+    category: 'standalone',
+    subGroup: 'Shape-Shifting',
+    badge: 'Shape',
+  },
+  {
     id: 'square-1',
     tabId: 'square-1',
     title: 'Square-1',

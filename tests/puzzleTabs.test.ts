@@ -36,7 +36,7 @@ const MIXUP_FAVICONS = import.meta.glob<string>('../public/favicons/mixup/*.svg'
 const from = (query: string) => puzzleFromUrl(new URLSearchParams(query));
 
 describe('puzzle selector', () => {
-  it('lists all 38 puzzle tabs, the Extreme first', () => {
+  it('lists all 39 puzzle tabs, the Extreme first', () => {
     expect(PUZZLE_TABS.map((t) => t.label)).toEqual([
       'Tangram Cube Extreme',
       'Tangram Cube',
@@ -64,6 +64,7 @@ describe('puzzle selector', () => {
       'MF8 Elite Skewb Cube',
       'MF8 Twins Skewb',
       'MF8 Skewby Copter Plus',
+      'LimCube Discrete Pyraminx',
       'MF8 Grilles II',
       'Pitcher Insanity Cube',
       'LanLan Andromeda Cube',

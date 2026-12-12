@@ -101,6 +101,8 @@ const boot =
             ? import('./twinsskewb/app').then((m) => m.start(ctx))
           : puzzle === 'mf8-skewby-copter-plus'
             ? import('./skewbycopter/app').then((m) => m.start(ctx))
+          : puzzle === 'limcube-discrete-pyraminx'
+            ? import('./discretepyraminx/app').then((m) => m.start(ctx))
           : puzzle === 'mf8-elite-skewb-cube'
             ? import('./eliteskewb/app').then((m) => m.start(ctx))
           : puzzle === 'yuxin-multi-skewb-cube'
