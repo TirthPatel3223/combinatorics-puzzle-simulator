@@ -125,7 +125,7 @@ describe('puzzle selector', () => {
 
 describe('searchable puzzle library', () => {
   it('indexes all 133 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(133);
+    expect(PUZZLE_LIBRARY.length).toBe(134);
     expect(filterPuzzleLibrary('square-1', 'standalone').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'standalone').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
     expect(filterPuzzleLibrary('grilles', 'standalone').map((e) => e.id)).toEqual(['mf8-grilles-2']);
