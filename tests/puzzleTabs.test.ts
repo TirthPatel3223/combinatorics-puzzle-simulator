@@ -52,6 +52,7 @@ describe('puzzle selector', () => {
       'Gear Cubes (3×3)',
       'CrazyBad 4×4×5',
       "Carl's Bubbloid 5×5×4",
+      "Carl's Bubbloid 4×4×5",
       'DaYan Bagua Cube',
       'DaYan ShuangFeiYan',
       'DaYan BiYiNiao',
@@ -122,14 +123,17 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 132 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(132);
+  it('indexes all 133 unique puzzles with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(133);
     expect(filterPuzzleLibrary('square-1', 'standalone').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'standalone').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
     expect(filterPuzzleLibrary('grilles', 'standalone').map((e) => e.id)).toEqual(['mf8-grilles-2']);
     expect(filterPuzzleLibrary('master clover', 'all').map((e) => e.id)).toEqual(['lanlan-master-clover-cube']);
     expect(filterPuzzleLibrary('mosaic', 'standalone').map((e) => e.id)).toEqual(['lanlan-mosaic-cube']);
-    expect(filterPuzzleLibrary('bubbloid', 'cuboids').map((e) => e.id)).toEqual(['carls-bubbloid-5x5x4']);
+    expect(filterPuzzleLibrary('bubbloid', 'cuboids').map((e) => e.id)).toEqual([
+      'carls-bubbloid-5x5x4',
+      'carls-bubbloid-4x4x5',
+    ]);
     expect(filterPuzzleLibrary('deceth', 'all').map((e) => e.id)).toEqual(['mf8-deceth-cube']);
     // Shown in the top bar instead of the catch-all category's name.
     expect(PUZZLE_LIBRARY.find((e) => e.id === 'mf8-deceth-cube')?.subGroup).toBe('Edge-Turning');
@@ -173,7 +177,7 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('pull-apart', 'gears').map((e) => e.id)).toEqual(['gear-shift']);
     expect(filterPuzzleLibrary('gear 5x5', 'gears').map((e) => e.id)).toEqual(['gear-5x5']);
     // Cuboids
-    expect(filterPuzzleLibrary('', 'cuboids')).toHaveLength(69);
+    expect(filterPuzzleLibrary('', 'cuboids')).toHaveLength(70);
     expect(filterPuzzleLibrary('', 'cuboids', '2x2xN')).toHaveLength(5);
     expect(filterPuzzleLibrary('', 'cuboids', 'shifted')).toHaveLength(9);
     expect(filterPuzzleLibrary('', 'cuboids', 'extensions')).toHaveLength(10);
