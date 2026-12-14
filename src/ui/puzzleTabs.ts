@@ -33,6 +33,7 @@ export type PuzzleTabId =
   | 'limcube-discrete-pyraminx'
   | 'mf8-grilles-2'
   | 'pitcher-insanity-cube'
+  | 'galaxy-hexastar-prism'
   | 'lanlan-andromeda-cube'
   | 'lanlan-butterflower-cube'
   | 'lanlan-flower-copter'
@@ -77,6 +78,7 @@ export const PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly lab
   { id: 'limcube-discrete-pyraminx', label: 'LimCube Discrete Pyraminx' },
   { id: 'mf8-grilles-2', label: 'MF8 Grilles II' },
   { id: 'pitcher-insanity-cube', label: 'Pitcher Insanity Cube' },
+  { id: 'galaxy-hexastar-prism', label: 'Galaxy Hexastar Prism' },
   { id: 'lanlan-andromeda-cube', label: 'LanLan Andromeda Cube' },
   { id: 'lanlan-butterflower-cube', label: 'LanLan Butterflower Cube' },
   { id: 'lanlan-flower-copter', label: 'LanLan Flower Copter' },
