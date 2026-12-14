@@ -36,7 +36,7 @@ const MIXUP_FAVICONS = import.meta.glob<string>('../public/favicons/mixup/*.svg'
 const from = (query: string) => puzzleFromUrl(new URLSearchParams(query));
 
 describe('puzzle selector', () => {
-  it('lists all 41 puzzle tabs, the Extreme first', () => {
+  it('lists all 42 puzzle tabs, the Extreme first', () => {
     expect(PUZZLE_TABS.map((t) => t.label)).toEqual([
       'Tangram Cube Extreme',
       'Tangram Cube',
@@ -64,6 +64,7 @@ describe('puzzle selector', () => {
       'MF8 Elite Skewb Cube',
       'MF8 Twins Skewb',
       'MF8 Skewby Copter Plus',
+      'LimCube Skewby Copter Extreme',
       'LimCube Discrete Pyraminx',
       'MF8 Grilles II',
       'Pitcher Insanity Cube',
@@ -125,8 +126,8 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 135 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(135);
+  it('indexes all 136 unique puzzles with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(136);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
@@ -209,6 +210,7 @@ describe('searchable puzzle library', () => {
       'yuxin-multi-skewb-cube',
       'mf8-twins-skewb',
       'mf8-skewby-copter-plus',
+      'limcube-skewby-copter-extreme',
       'lanlan-mosaic-cube',
       'mf8-grilles-2',
       'carls-bubbloid-5x5x4',

@@ -29,6 +29,7 @@ export type PuzzleTabId =
   | 'mf8-elite-skewb-cube'
   | 'mf8-twins-skewb'
   | 'mf8-skewby-copter-plus'
+  | 'limcube-skewby-copter-extreme'
   | 'limcube-discrete-pyraminx'
   | 'mf8-grilles-2'
   | 'pitcher-insanity-cube'
@@ -72,6 +73,7 @@ export const PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly lab
   { id: 'mf8-elite-skewb-cube', label: 'MF8 Elite Skewb Cube' },
   { id: 'mf8-twins-skewb', label: 'MF8 Twins Skewb' },
   { id: 'mf8-skewby-copter-plus', label: 'MF8 Skewby Copter Plus' },
+  { id: 'limcube-skewby-copter-extreme', label: 'LimCube Skewby Copter Extreme' },
   { id: 'limcube-discrete-pyraminx', label: 'LimCube Discrete Pyraminx' },
   { id: 'mf8-grilles-2', label: 'MF8 Grilles II' },
   { id: 'pitcher-insanity-cube', label: 'Pitcher Insanity Cube' },
