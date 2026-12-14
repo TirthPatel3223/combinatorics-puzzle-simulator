@@ -146,7 +146,7 @@ function template(): string {
     <div class="seg" role="group" aria-label="Camera">
       <button type="button" class="is-on" data-view="corner">Corner</button>
       <button type="button" data-view="face">Face-on</button>
-      <button type="button" data-view="edge">Pinch</button>
+      <button type="button" data-view="edge">Edge</button>
     </div>
     <label class="switch">
       <input type="checkbox" data-ref="labels" checked />

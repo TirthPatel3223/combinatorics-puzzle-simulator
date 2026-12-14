@@ -6,7 +6,7 @@
 import { polyhedronFromPlanes } from '../puzzle/polyhedron';
 import { type Vec3, add, cross, dot, length, normalize, scale, sub } from '../puzzle/vec';
 import { BALL_R, CELL_GAP, LOOK, WING_DEPTH } from './config';
-import { CELL_HOME, FACE_NORMAL, TIPS, bladePlanes, capOutline, halfShape, octantSigns, wingOutline } from './geometry';
+import { CELL_HOME, FACE_NORMAL, TIPS, bladePlanes, capOutline, halfShape, octantSigns, wingClipPlane, wingOutline } from './geometry';
 
 export interface Solid {
   readonly kind: 'blade' | 'wing' | 'post' | 'ball';
@@ -18,9 +18,10 @@ export interface Solid {
 }
 
 /** A convex polygon prism: `outline` (counter-clockwise from outside, plane normal `n`) pushed `depth` along -n. */
-function prism(kind: 'wing' | 'post', outline: readonly Vec3[], n: Vec3, depth: number): Solid {
+function prism(kind: 'wing' | 'post', outline: readonly Vec3[], n: Vec3, depth: number, clip?: { n: Vec3; d: number }): Solid {
   const base = dot(n, outline[0]);
   const inside = (p: Vec3) => {
+    if (clip && dot(clip.n, p) > clip.d) return false;
     const h = dot(n, p) - base;
     if (h > 1e-9 || h < -depth) return false;
     for (let i = 0; i < outline.length; i++) {
@@ -36,7 +37,16 @@ function prism(kind: 'wing' | 'post', outline: readonly Vec3[], n: Vec3, depth: 
     contains: inside,
     corners: [...outline, ...outline.map((p) => sub(p, scale(n, depth)) as Vec3)],
     sample: (rnd) => {
-      // a random point of a random fan triangle, at a random depth
+      // a random point of a random fan triangle, at a random depth (inside the clip)
+      for (let tries = 0; tries < 200; tries++) {
+        const p = pick(rnd);
+        if (!clip || dot(clip.n, p) <= clip.d) return p;
+      }
+      return pick(rnd);
+    },
+  };
+  function pick(rnd: () => number): Vec3 {
+    {
       const i = Math.floor(rnd() * outline.length);
       let u = rnd();
       let v = rnd();
@@ -48,8 +58,8 @@ function prism(kind: 'wing' | 'post', outline: readonly Vec3[], n: Vec3, depth: 
       const b = outline[(i + 1) % outline.length];
       const q = add(centre, add(scale(sub(a, centre), u), scale(sub(b, centre), v)));
       return sub(q, scale(n, rnd() * depth)) as Vec3;
-    },
-  };
+    }
+  }
 }
 
 /** The three solids of a half edge in its home pose: blade, wing, wing. */
@@ -67,7 +77,7 @@ export function halfSolids(id: number): Solid[] {
     },
   };
   const s = halfShape(id);
-  return [blade, ...s.wings.map((w) => prism('wing', wingOutline(w), w.normal, WING_DEPTH))];
+  return [blade, ...s.wings.map((w, i) => prism('wing', wingOutline(w), w.normal, WING_DEPTH, wingClipPlane(id, i as 0 | 1)))];
 }
 
 /** The solids of a core cell in its home octant: the ball octant and, for the four cap cells, the post. */

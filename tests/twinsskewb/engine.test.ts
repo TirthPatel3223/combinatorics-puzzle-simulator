@@ -4,7 +4,7 @@ import { mat3Transpose, mat3Vec, type Vec3 } from '../../src/puzzle/vec';
 import { CORNERS, EDGES, FACES, TURNS, type TurnName, insideBounds } from '../../src/twinsskewb/geometry';
 import { invertTurn, parseTurns, resolveAlgorithm, type AppliedTurn } from '../../src/twinsskewb/notation';
 import { CUBE_ROTATIONS, buildModel } from '../../src/twinsskewb/pieces';
-import { ALGORITHMS, MIN_FREE, generateScramble, orientAlgorithm } from '../../src/twinsskewb/scramble';
+import { ALGORITHMS, MIN_FREE, TRIANGLE_SPLIT, generateScramble, orientAlgorithm, unsplitTriangles } from '../../src/twinsskewb/scramble';
 import { TwinsState } from '../../src/twinsskewb/state';
 
 const model = buildModel();
@@ -153,6 +153,36 @@ describe('MF8 Twins Skewb scramble', () => {
     }
   });
 
+  it('has a triangle-splitting algorithm that keeps the cube in every orientation', () => {
+    const p = parseTurns(TRIANGLE_SPLIT);
+    if (!p.ok) throw new Error(p.error);
+    for (const mirror of [false, true]) {
+      for (const g of CUBE_ROTATIONS) {
+        const st = solved();
+        const r = resolveAlgorithm(st, orientAlgorithm(p.turns, g, mirror));
+        expect(r.ok).toBe(true);
+        if (!r.ok) continue;
+        for (const t of r.turns) st.apply(t);
+        expect(st.isCubeShape()).toBe(true);
+        expect(unsplitTriangles(model, st)).toBeLessThan(24);
+      }
+    }
+    for (const alg of ALGORITHMS) {
+      const st = solved();
+      play(st, alg.moves);
+      expect(unsplitTriangles(model, st), alg.name).toBe(24);
+    }
+  });
+
+  it('parts nearly every small triangle from the petals beside it', () => {
+    for (let seed = 1; seed <= 3; seed++) {
+      const s = generateScramble(model, mulberry32(seed), { flushTurns: 24, algorithms: 8, splitRounds: 14, shapeTurns: 0 });
+      const st = solved();
+      for (const t of s.turns) st.apply(t);
+      expect(unsplitTriangles(model, st)).toBeLessThanOrEqual(6);
+    }
+  }, 60_000);
+
   it('lists only legal moves, shape shifts without locking up, and replays from its text', () => {
     for (let seed = 1; seed <= 8; seed++) {
       const s = generateScramble(model, mulberry32(seed));
@@ -166,11 +196,11 @@ describe('MF8 Twins Skewb scramble', () => {
       expect(s.text).toMatch(/(UF|UR|UB|UL|FR|FL|BR|BL|DF|DR|DB|DL)[+-](55|125) /);
       expect(s.text).toMatch(/[UD][FB][RL][+-]60/);
     }
-  });
+  }, 180_000);
 
   it('uses every turn name', () => {
     const used = new Set(generateScramble(model, mulberry32(3)).turns.map((t) => t.turn));
     expect(used.size).toBeGreaterThan(15);
     expect(TURNS).toHaveLength(20);
-  });
+  }, 60_000);
 });

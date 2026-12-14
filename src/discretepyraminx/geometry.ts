@@ -1,7 +1,7 @@
 import type { Plane } from '../puzzle/planes';
 import { type Mat3, type Vec3, add, cross, dot, length, mat3Mul, mat3Transpose, normalize, scale, sub } from '../puzzle/vec';
 import { PATTERN } from './config';
-import { CAP_R, CAP_TRIM, CORNER_K, CORNER_SAMPLES, WING_TRIMS, WING_VERTS } from './outlines';
+import { CAP_TRIM, CORNER_K, CORNER_SAMPLES, WING_TRIMS, WING_VERTS } from './outlines';
 
 /**
  * Geometry and naming of the Discrete Pyraminx.
@@ -209,6 +209,56 @@ export function halfMatrix(id: number, slot: Slot): Mat3 {
   return mat3Mul(slotFrame(slot), mat3Transpose(slotFrame(HALVES[id].home)));
 }
 
+// ------------------------------------------------------------------ wings
+
+/**
+ * The 24 wings: the small triangles round the face centres, two per half edge in the solved puzzle (one under each
+ * of its two faces). A wing is its own piece: a bar turn carries every wing on that cube face, but a core turn
+ * takes each wing with the side of the plane its centre lies on, which is not always the side of its blade.
+ *
+ * A wing's place is written like a half edge's: the slot of the half edge it would sit beside, plus which side of
+ * that blade it is on (`hand`: the sign of its centre along slot normal x slot direction). Turns never change the
+ * hand, so a wing only needs its slot.
+ */
+export interface WingDef {
+  readonly id: number;
+  /** The half edge it starts beside, and which of that half's two faces (index into HalfEdgeDef.faces). */
+  readonly half: number;
+  readonly index: 0 | 1;
+  readonly color: ColorName;
+  readonly home: Slot;
+  /** Side of the blade: +1 or -1 along slot normal x slot direction. */
+  readonly hand: 1 | -1;
+}
+
+export const WINGS: readonly WingDef[] = HALVES.flatMap((h) =>
+  ([0, 1] as const).map((index): WingDef => {
+    const w = halfShape(h.id).wings[index];
+    const n = CUBE_NORMAL[h.home.face];
+    const e = cross(n, dirVec(h.home.face, h.home.dir));
+    const c = add(w.centre, add(scale(w.a, 0.2 * w.rf), scale(w.b, 0.2 * w.rf)));
+    return { id: 2 * h.id + index, half: h.id, index, color: h.colors[index], home: h.home, hand: dot(c, e) > 0 ? 1 : -1 };
+  }),
+);
+
+/**
+ * The two wings of a half edge lie under two faces and meet under the edge's midpoint. As separate pieces they split
+ * along the half's middle plane (through the edge and the centre): wing `index` keeps to its own side, `gap` clear
+ * of it. Returned as the half-space n . p <= d.
+ */
+export function wingClipPlane(half: number, index: 0 | 1, gap = 0.003): Plane {
+  const { blade } = halfShape(half);
+  let m = normalize(cross(blade.tip, blade.mid));
+  if (dot(m, blade.feet[0]) < 0) m = scale(m, -1) as Vec3;
+  const s = index === 0 ? 1 : -1;
+  return { n: scale(m, -s) as Vec3, d: -gap };
+}
+
+/** Rotation that carries a wing from its home place to `slot` (apply it to geometry built in the solved pose). */
+export function wingMatrix(id: number, slot: Slot): Mat3 {
+  return mat3Mul(slotFrame(slot), mat3Transpose(slotFrame(WINGS[id].home)));
+}
+
 const SIGNED_PERMS: readonly Mat3[] = (() => {
   const out: Mat3[] = [];
   const perms = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
@@ -350,9 +400,45 @@ function faceOutwardCcw(pts: Vec3[], normal: Vec3): Vec3[] {
   return area >= 0 ? pts : [...pts].reverse();
 }
 
-/** The wing's outline on its face (3D points, counter-clockwise seen from outside): the fitted rounded triangle. */
+/** Intersection of the lines n1 . p = d1 and n2 . p = d2. */
+function meet(n1: P2, d1: number, n2: P2, d2: number): P2 {
+  const det = n1[0] * n2[1] - n1[1] * n2[0];
+  return [(d1 * n2[1] - d2 * n1[1]) / det, (n1[0] * d2 - n2[0] * d1) / det];
+}
+
+/**
+ * The wing's corner points in its face frame (x towards its tip, y towards the edge midpoint, unit = face radius):
+ * a quadrilateral. Its outer side is the fitted one along the blade; the other three sides run parallel to the
+ * tip's axis, to the bar's split (the 60 degree line through the edge midpoint) and to the cap's side, each at its
+ * gap from PATTERN.
+ */
+export const WING_POLY: readonly P2[] = (() => {
+  const [A, , C] = WING_VERTS;
+  // blade side: the fitted line through A and C, written as n . p = d with n pointing away from the face centre
+  let nb: P2 = [C[1] - A[1], A[0] - C[0]];
+  const lb = Math.hypot(nb[0], nb[1]);
+  nb = [nb[0] / lb, nb[1] / lb];
+  if (nb[0] * A[0] + nb[1] * A[1] < 0) nb = [-nb[0], -nb[1]];
+  const db = nb[0] * A[0] + nb[1] * A[1];
+  const s3 = Math.sqrt(3) / 2;
+  const axis: [P2, number] = [[0, -1], -PATTERN.wingAxisGap]; // y >= gap
+  const split: [P2, number] = [[-s3, 0.5], -PATTERN.wingSplitGap]; // on the wing's side of the 60 degree line
+  const capIn = PATTERN.capR / 2;
+  const cap: [P2, number] = [[-0.5, -s3], -(capIn + PATTERN.wingCapGap)]; // beyond the cap's side
+  return [
+    meet(nb, db, ...axis), // outer corner, by the blade's foot
+    meet(...axis, ...cap), // inner corners, by the cap
+    meet(...cap, ...split),
+    meet(...split, nb, db), // by the edge midpoint
+  ];
+})();
+
+/** Corner rounding of the wing (fraction of the face radius): the fitted trims at the outer corners, small ones by the cap. */
+const WING_POLY_TRIMS: readonly number[] = [WING_TRIMS[0], 0.016, 0.016, WING_TRIMS[2]];
+
+/** The wing's outline on its face (3D points, counter-clockwise seen from outside): a rounded quadrilateral. */
 export function wingOutline(w: WingShape): Vec3[] {
-  const pts = roundedPolygon(WING_VERTS, WING_TRIMS).map(([x, y]) =>
+  const pts = roundedPolygon(WING_POLY, WING_POLY_TRIMS).map(([x, y]) =>
     add(w.centre, add(scale(w.a, x * w.rf), scale(w.b, y * w.rf))),
   );
   return faceOutwardCcw(pts, w.normal);
@@ -367,7 +453,7 @@ export function capOutline(tip: TipName): Vec3[] {
   const n = FACE_NORMAL[tip];
   const ex = dirs[0];
   const ey = cross(n, ex);
-  const v2 = dirs.map((d): P2 => [dot(d, ex) * CAP_R, dot(d, ey) * CAP_R]);
+  const v2 = dirs.map((d): P2 => [dot(d, ex) * PATTERN.capR, dot(d, ey) * PATTERN.capR]);
   const pts = roundedPolygon(v2, [CAP_TRIM, CAP_TRIM, CAP_TRIM]).map(([x, y]) =>
     add(c, add(scale(ex, x * rf), scale(ey, y * rf))),
   );

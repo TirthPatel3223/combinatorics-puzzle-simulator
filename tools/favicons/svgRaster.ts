@@ -63,7 +63,7 @@ export function rasterizePreset(
   let minV = Infinity;
   let maxV = -Infinity;
 
-  const meshes: { mesh: THREE.Mesh; hex: string; cullBack: boolean }[] = [];
+  const meshes: { mesh: THREE.Mesh; hex: string; cullBack: boolean; vertexColors: boolean }[] = [];
   root.traverse((obj) => {
     const mesh = obj as THREE.Mesh;
     if (!mesh.isMesh || !mesh.visible || !mesh.layers.test(visibleLayer)) return;
@@ -71,7 +71,8 @@ export function rasterizePreset(
     if (!mat || mat.visible === false || !mat.color) return;
     const hex = hexOfColor(mat.color);
     const cullBack = mat.side !== THREE.DoubleSide && mat.side !== THREE.BackSide;
-    meshes.push({ mesh, hex, cullBack });
+    const vertexColors = mat.vertexColors === true && !!mesh.geometry.getAttribute('color');
+    meshes.push({ mesh, hex, cullBack, vertexColors });
     const pos = mesh.geometry.getAttribute('position');
     for (let i = 0; i < pos.count; i++) {
       p.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
@@ -105,9 +106,21 @@ export function rasterizePreset(
   const grid = new Uint16Array(FAVICON_RES * FAVICON_RES);
   const zbuf = new Float32Array(FAVICON_RES * FAVICON_RES).fill(-Infinity);
 
-  for (const { mesh, hex, cullBack } of meshes) {
-    const cIdx = getIdx(hex);
-    const zBoost = cIdx === 1 ? 0 : 0.0008;
+  const tmpColor = new THREE.Color();
+  /** Flat colour of one triangle of a vertex-coloured mesh: the mean of its corners, snapped to 4 bits a channel. */
+  const triHex = (col: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, a: number, b: number, c: number) => {
+    const q = (v: number) => Math.round(THREE.MathUtils.clamp(v, 0, 1) * 15) / 15;
+    tmpColor.setRGB(
+      q((col.getX(a) + col.getX(b) + col.getX(c)) / 3),
+      q((col.getY(a) + col.getY(b) + col.getY(c)) / 3),
+      q((col.getZ(a) + col.getZ(b) + col.getZ(c)) / 3),
+    );
+    return hexOfColor(tmpColor);
+  };
+
+  for (const { mesh, hex, cullBack, vertexColors } of meshes) {
+    const baseIdx = getIdx(hex);
+    const colorAttr = vertexColors ? mesh.geometry.getAttribute('color') : null;
     const pos = mesh.geometry.getAttribute('position');
     const idxAttr = mesh.geometry.getIndex();
     const nVert = pos.count;
@@ -118,7 +131,7 @@ export function rasterizePreset(
       p.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
       sx[i] = FAVICON_RES / 2 + (p.dot(right) - cx) * scalePx;
       sy[i] = FAVICON_RES / 2 - (p.dot(up) - cy) * scalePx;
-      sz[i] = p.dot(camDir) + zBoost;
+      sz[i] = p.dot(camDir);
     }
 
     const triCount = idxAttr ? idxAttr.count / 3 : nVert / 3;
@@ -126,6 +139,8 @@ export function rasterizePreset(
       const i0 = idxAttr ? idxAttr.getX(3 * t) : 3 * t;
       const i1 = idxAttr ? idxAttr.getX(3 * t + 1) : 3 * t + 1;
       const i2 = idxAttr ? idxAttr.getX(3 * t + 2) : 3 * t + 2;
+      const cIdx = colorAttr ? getIdx(triHex(colorAttr, i0, i1, i2)) : baseIdx;
+      const zBoost = cIdx === 1 ? 0 : 0.0008;
 
       const x0 = sx[i0]!, y0 = sy[i0]!, z0 = sz[i0]!;
       const x1 = sx[i1]!, y1 = sy[i1]!, z1 = sz[i1]!;
@@ -148,7 +163,7 @@ export function rasterizePreset(
           const w1 = ((x2 - cxP) * (y0 - cyP) - (y2 - cyP) * (x0 - cxP)) * invArea;
           const w2 = 1 - w0 - w1;
           if (w0 < -1e-4 || w1 < -1e-4 || w2 < -1e-4) continue;
-          const z = w0 * z0 + w1 * z1 + w2 * z2;
+          const z = w0 * z0 + w1 * z1 + w2 * z2 + zBoost;
           const off = py * FAVICON_RES + px;
           if (z > zbuf[off]!) {
             zbuf[off] = z;

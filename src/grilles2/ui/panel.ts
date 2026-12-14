@@ -4,7 +4,7 @@ import { CORNERS, type Move, type TurnDir } from '../geometry';
 import { STICKER_COUNT, VISIBLE_PIECE_COUNT } from '../pieces';
 import { ALGORITHMS } from '../notation';
 
-export type GrillesView = 'corner' | 'top' | 'front' | 'edge';
+export type GrillesView = 'corner' | 'face' | 'edge';
 
 export interface PanelReport {
   readonly loading: boolean;
@@ -154,8 +154,7 @@ function template(): string {
     <h2 id="h-view" class="eyebrow">View</h2>
     <div class="seg" role="group" aria-label="Camera">
       <button type="button" class="is-on" data-view="corner">Corner</button>
-      <button type="button" data-view="top">Top</button>
-      <button type="button" data-view="front">Front</button>
+      <button type="button" data-view="face">Face-on</button>
       <button type="button" data-view="edge">Edge</button>
     </div>
     <label class="switch">

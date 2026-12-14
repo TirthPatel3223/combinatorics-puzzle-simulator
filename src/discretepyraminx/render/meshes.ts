@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { type ConvexPolyhedron, polyhedronFromPlanes } from '../../puzzle/polyhedron';
+import type { Plane } from '../../puzzle/planes';
+import { polyhedronFromPlanes } from '../../puzzle/polyhedron';
 import { type Mat3, type Vec3, add, cross, dot, normalize, scale, sub } from '../../puzzle/vec';
 import { BALL_R, CELL_GAP, COLORS, LOOK, WING_DEPTH } from '../config';
 import {
@@ -13,6 +14,8 @@ import {
   TIP_POS,
   cellMatrix,
   halfMatrix,
+  wingMatrix,
+  WINGS,
   capOutline,
   halfShape,
   octantSigns,
@@ -21,44 +24,22 @@ import {
 
 /** Layer of the picking meshes' raycasts is the default one; highlights use emissive colour. */
 export interface PieceVisual {
-  readonly kind: 'half' | 'cell';
+  readonly kind: 'half' | 'wing' | 'cell';
   readonly id: number;
   readonly group: THREE.Group;
-  readonly mesh: THREE.Mesh;
-  readonly material: THREE.MeshPhysicalMaterial;
+  /** The meshes (one for a blade, a wing or a core cell). */
+  readonly meshes: readonly THREE.Mesh[];
+  readonly materials: readonly THREE.MeshPhysicalMaterial[];
+  /** Parts marked by the piece picker (they keep the mark colour over any highlight). */
+  readonly marked: Set<number>;
 }
 
 const darken = (c: THREE.Color, f: number) => c.clone().multiplyScalar(f);
-
-/** Colour of a side wall or underside: near-black plastic with a trace of the piece colour. */
-const wallOf = (c: THREE.Color) => new THREE.Color(LOOK.bodyColor).lerp(c, LOOK.wall);
 
 interface Builder {
   positions: number[];
   normals: number[];
   colors: number[];
-}
-
-function addSolid(b: Builder, poly: ConvexPolyhedron, colorOf: (n: Vec3) => THREE.Color, edgeOf?: (n: Vec3) => THREE.Color | null): void {
-  for (const f of poly.faces) {
-    const col = colorOf(f.plane.n);
-    const edge = edgeOf?.(f.plane.n) ?? null;
-    const vs = f.verts.map((i) => poly.vertices[i]);
-    if (edge) {
-      // Shaded from the edge colour at the border to the piece colour at the centre: a dark hairline where the
-      // face is seen edge-on through a gap, the solid colour when the piece swings away and shows it.
-      const c = scale(vs.reduce((acc, v) => add(acc, v), [0, 0, 0] as Vec3), 1 / vs.length);
-      for (let t = 0; t < vs.length; t++) pushTri(b, [vs[t], vs[(t + 1) % vs.length], c], [f.plane.n, f.plane.n, f.plane.n], [edge, edge, col]);
-      continue;
-    }
-    for (let t = 1; t + 1 < vs.length; t++) {
-      for (const v of [vs[0], vs[t], vs[t + 1]]) {
-        b.positions.push(v[0], v[1], v[2]);
-        b.normals.push(f.plane.n[0], f.plane.n[1], f.plane.n[2]);
-        b.colors.push(col.r, col.g, col.b);
-      }
-    }
-  }
 }
 
 function pushTri(b: Builder, p: Vec3[], n: Vec3[], c: THREE.Color[]): void {
@@ -74,52 +55,99 @@ const RIM_STEPS = 4;
 
 /**
  * A smooth prism: the closed convex outline `outline` (counter-clockwise seen from outside, in a plane with outward
- * unit normal `n`) pushed `depth` along -n. The top rim is rounded with a quarter circle of radius `rim`, with
- * analytic normals, so the surface shades smoothly all the way round.
+ * unit normal `n`) pushed `depth` along -n. The top rim is rounded with a quarter circle of radius `rim` and the
+ * bottom one with radius `rimBottom`, with analytic normals, so the surface shades smoothly all the way round.
+ * The colour runs from `top` over the rim to `wall`, down the wall to `wallLow`, and `under` on the underside.
  */
-function addSmoothPrism(b: Builder, outline: Vec3[], n: Vec3, depth: number, rim: number, top: THREE.Color, wall: THREE.Color, under: THREE.Color = wall): void {
+function addSmoothPrism(
+  b: Builder,
+  outline: Vec3[],
+  n: Vec3,
+  depth: number,
+  rim: number,
+  top: THREE.Color,
+  wall: THREE.Color,
+  wallLow: THREE.Color = wall,
+  under: THREE.Color = wallLow,
+  rimBottom = rim * 0.6,
+): void {
   const N = outline.length;
   // outward in-plane direction at each outline point
   const out: Vec3[] = outline.map((_, i) => {
     const t = sub(outline[(i + 1) % N], outline[(i + N - 1) % N]);
     return normalize(cross(t, n));
   });
-  const rings: { p: Vec3; n: Vec3; c: THREE.Color }[][] = [];
+  type R = { p: Vec3; n: Vec3; c: THREE.Color };
+  const ring = (inward: number, down: number, nrm: (i: number) => Vec3, c: THREE.Color): R[] =>
+    outline.map((P, i) => ({ p: sub(sub(P, scale(out[i], inward)), scale(n, down)) as Vec3, n: nrm(i), c }));
+  const rings: R[][] = [];
   for (let k = 0; k <= RIM_STEPS; k++) {
     const phi = (Math.PI / 2) * (k / RIM_STEPS);
-    const inward = rim * (1 - Math.sin(phi));
-    const down = rim * (1 - Math.cos(phi));
+    const cs = Math.cos(phi);
+    const sn = Math.sin(phi);
+    rings.push(ring(rim * (1 - sn), rim * (1 - cs), (i) => normalize(add(scale(n, cs), scale(out[i], sn))), top.clone().lerp(wall, sn)));
+  }
+  // the wall, then the bottom rim rounding under
+  const low = depth - rimBottom;
+  rings.push(ring(0, low, (i) => out[i], wallLow));
+  for (let k = 1; k <= RIM_STEPS; k++) {
+    const phi = (Math.PI / 2) * (k / RIM_STEPS);
+    const cs = Math.cos(phi);
+    const sn = Math.sin(phi);
     rings.push(
-      outline.map((P, i) => ({
-        p: sub(sub(P, scale(out[i], inward)), scale(n, down)) as Vec3,
-        n: normalize(add(scale(n, Math.cos(phi)), scale(out[i], Math.sin(phi)))),
-        c: top.clone().lerp(darken(top, 0.78), Math.sin(phi)),
-      })),
+      ring(rimBottom * (1 - cs), low + rimBottom * sn, (i) => normalize(add(scale(out[i], cs), scale(n, -sn))), wallLow.clone().lerp(under, sn)),
     );
   }
   // top face: fan round the centroid of the first ring
-  const centre = scale(rings[0].reduce((acc, r) => add(acc, r.p), [0, 0, 0] as Vec3), 1 / N);
-  for (let i = 0; i < N; i++) {
-    const a = rings[0][i];
-    const c = rings[0][(i + 1) % N];
-    pushTri(b, [centre, a.p, c.p], [n, a.n, c.n], [top, a.c, c.c]);
-  }
-  // rim strips, then the vertical wall
-  const wallStart = rings[RIM_STEPS];
-  const wallEnd = wallStart.map((r, i) => ({ p: sub(r.p, scale(n, depth - rim)) as Vec3, n: out[i], c: wall }));
-  const strips = [...rings.slice(0, -1).map((r, k) => [r, rings[k + 1]]), [wallStart.map((r, i) => ({ ...r, n: out[i], c: wall })), wallEnd]];
-  for (const [hi, lo] of strips) {
+  const fan = (r: R[], nn: Vec3, c: THREE.Color, flip: boolean) => {
+    const centre = scale(r.reduce((acc, x) => add(acc, x.p), [0, 0, 0] as Vec3), 1 / N);
+    for (let i = 0; i < N; i++) {
+      const a = r[i];
+      const d = r[(i + 1) % N];
+      if (flip) pushTri(b, [centre, d.p, a.p], [nn, d.n, a.n], [c, d.c, a.c]);
+      else pushTri(b, [centre, a.p, d.p], [nn, a.n, d.n], [c, a.c, d.c]);
+    }
+  };
+  fan(rings[0], n, top, false);
+  for (let k = 0; k + 1 < rings.length; k++) {
+    const hi = rings[k];
+    const lo = rings[k + 1];
     for (let i = 0; i < N; i++) {
       const j = (i + 1) % N;
       pushTri(b, [hi[i].p, lo[i].p, lo[j].p], [hi[i].n, lo[i].n, lo[j].n], [hi[i].c, lo[i].c, lo[j].c]);
       pushTri(b, [hi[i].p, lo[j].p, hi[j].p], [hi[i].n, lo[j].n, hi[j].n], [hi[i].c, lo[j].c, hi[j].c]);
     }
   }
-  // underside
-  const cb = scale(wallEnd.reduce((acc, r) => add(acc, r.p), [0, 0, 0] as Vec3), 1 / N);
-  const nd = scale(n, -1) as Vec3;
-  for (let i = 0; i < N; i++) pushTri(b, [wallEnd[(i + 1) % N].p, wallEnd[i].p, cb], [nd, nd, nd], [wall, wall, under]);
+  fan(rings[rings.length - 1], scale(n, -1) as Vec3, under, true);
 }
+
+/** Split a convex polygon by the plane n . p = d: the part on the positive side and the part on the negative side. */
+function splitPolygon(vs: readonly Vec3[], n: Vec3, d: number): [Vec3[], Vec3[]] {
+  const pos: Vec3[] = [];
+  const neg: Vec3[] = [];
+  for (let i = 0; i < vs.length; i++) {
+    const a = vs[i];
+    const c = vs[(i + 1) % vs.length];
+    const da = dot(n, a) - d;
+    const dc = dot(n, c) - d;
+    if (da >= 0) pos.push(a);
+    if (da <= 0) neg.push(a);
+    if ((da > 0 && dc < 0) || (da < 0 && dc > 0)) {
+      const t = da / (da - dc);
+      const x = add(a, scale(sub(c, a), t)) as Vec3;
+      pos.push(x);
+      neg.push(x);
+    }
+  }
+  return [pos, neg];
+}
+
+function fanPolygon(b: Builder, vs: readonly Vec3[], n: Vec3, c: THREE.Color): void {
+  for (let t = 1; t + 1 < vs.length; t++) pushTri(b, [vs[0], vs[t], vs[t + 1]], [n, n, n], [c, c, c]);
+}
+
+/** Bevel width of the blade's inner edges (the ridge along the tetrahedron edge stays sharp). */
+const BLADE_BEVEL = 0.005;
 
 function toGeometry(b: Builder): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
@@ -134,7 +162,7 @@ function toGeometry(b: Builder): THREE.BufferGeometry {
  * One half edge in the solved pose: the blade (a tetrahedron under the ridge of the edge) and a wing under
  * each of the two faces next to the edge. Inner faces of the blade take the darkened colour of its first face.
  */
-export function halfGeometry(id: number, part: 'all' | 'blade' | 'wings' = 'all'): THREE.BufferGeometry {
+export function halfGeometry(id: number, part: 'all' | 'blade' | 'wings' | 'wing0' | 'wing1' = 'all'): THREE.BufferGeometry {
   const s = halfShape(id);
   const g = LOOK.gapHair / 2;
   const b: Builder = { positions: [], normals: [], colors: [] };
@@ -144,23 +172,41 @@ export function halfGeometry(id: number, part: 'all' | 'blade' | 'wings' = 'all'
   const planes = bladePlanes(id, g);
   const blade0 = polyhedronFromPlanes(planes);
   if (!blade0) throw new Error('blade collapsed');
-  const addBlade = part !== 'wings';
+  const addBlade = part === 'all' || part === 'blade';
   const addWings = part !== 'blade';
-  // Blades keep sharp edges: the ridge along the tetrahedron's edge is crisp in the photos.
-  const blade = blade0;
-  if (addBlade) addSolid(b, blade, (n) => {
-    for (let i = 0; i < 2; i++) {
-      const c = dot(n, planes[i].n);
-      if (c > 0.999) return colours[i];
-      if (c > 0.3) return darken(colours[i], 0.82);
+  if (addBlade) {
+    // Every inner edge gets a narrow bevel (it catches the light like a moulded edge); the ridge along the
+    // tetrahedron edge (planes 0 and 1) stays crisp, as in the photos.
+    const bevels: Plane[] = [];
+    for (let i = 0; i < blade0.faces.length; i++)
+      for (let j = i + 1; j < blade0.faces.length; j++) {
+        const fi = blade0.faces[i];
+        const fj = blade0.faces[j];
+        if (fi.planeIndex < 2 && fj.planeIndex < 2) continue;
+        const shared = fi.verts.filter((v) => fj.verts.includes(v));
+        if (shared.length < 2) continue;
+        const n = normalize(add(fi.plane.n, fj.plane.n));
+        bevels.push({ n, d: dot(n, blade0.vertices[shared[0]]) - BLADE_BEVEL });
+      }
+    const blade = polyhedronFromPlanes([...planes, ...bevels]) ?? blade0;
+    // The piece is moulded in its two colours, meeting on the blade's middle plane (through the edge and the
+    // puzzle's centre): every face is that solid colour on its side, inside and out.
+    let mid = normalize(cross(s.blade.tip, s.blade.mid));
+    if (dot(mid, s.blade.feet[0]) < 0) mid = scale(mid, -1) as Vec3;
+    for (const f of blade.faces) {
+      const vs = f.verts.map((k) => blade.vertices[k]);
+      const outer = f.planeIndex < 2;
+      const [p0, p1] = splitPolygon(vs, mid, 0);
+      if (p0.length >= 3) fanPolygon(b, p0, f.plane.n, outer ? colours[0] : darken(colours[0], LOOK.inner));
+      if (p1.length >= 3) fanPolygon(b, p1, f.plane.n, outer ? colours[1] : darken(colours[1], LOOK.inner));
     }
-    // inner faces: the solid colour of the piece, shaded; they show when the bar swings away
-    return darken(colours[0], LOOK.under);
-  }, (n) => (dot(n, planes[0].n) > 0.3 || dot(n, planes[1].n) > 0.3 ? null : wallOf(colours[0])));
+  }
 
-  // Wings: a thin smooth prism under each face, with the fitted rounded-triangle outline.
+  // Wings: a thin smooth prism under each face, solid colour all round.
   if (addWings) s.wings.forEach((w, i) => {
-    addSmoothPrism(b, wingOutline(w), w.normal, WING_DEPTH, LOOK.rim, colours[i], wallOf(colours[i]), darken(colours[i], LOOK.under));
+    if ((part === 'wing0' && i !== 0) || (part === 'wing1' && i !== 1)) return;
+    const c = colours[i];
+    addSmoothPrism(b, wingOutline(w), w.normal, WING_DEPTH, LOOK.rim, c, darken(c, LOOK.inner), darken(c, LOOK.innerLow), darken(c, LOOK.innerLow));
   });
   return toGeometry(b);
 }
@@ -216,15 +262,17 @@ export function cellGeometry(cell: number): THREE.BufferGeometry {
     });
     for (let k = 0; k < 2 * NU; k++) tri([[0, 0, 0], rim[k], rim[k + 1]], [toward, toward, toward], () => toward);
   }
-  // post and cap
+  // post and cap: a coloured cap as thick as a wing, on a dark post rooted in the ball
   if (cell < 4) {
     const tipName = TIPS[cell];
     const outline = capOutline(tipName);
     const n = FACE_NORMAL[tipName];
     const colour = new THREE.Color(COLORS[FACE_COLOR[tipName]]);
+    addSmoothPrism(b, outline, n, WING_DEPTH, LOOK.rim * 0.6, colour, darken(colour, LOOK.inner), darken(colour, LOOK.innerLow));
+    const centre = scale(outline.reduce((acc, p) => add(acc, p), [0, 0, 0] as Vec3), 1 / outline.length);
+    const postTop = outline.map((p) => sub(add(centre, scale(sub(p, centre), 0.7)), scale(n, WING_DEPTH)) as Vec3);
     const root = 0.8 * R; // the post is rooted inside the ball
-    const depth = 1 / Math.sqrt(3) - root;
-    addSmoothPrism(b, outline, n, depth, LOOK.rim * 0.6, colour, wallOf(colour));
+    addSmoothPrism(b, postTop, n, 1 / Math.sqrt(3) - WING_DEPTH - root, 0.004, dark, dark, dark, dark, 0.004);
   }
   return toGeometry(b);
 }
@@ -236,6 +284,7 @@ const poseOf = (g: THREE.Group, m: Mat3) => {
 };
 
 export const setHalfPose = (v: PieceVisual, slot: Slot) => poseOf(v.group, halfMatrix(v.id, slot));
+export const setWingPose = (v: PieceVisual, slot: Slot) => poseOf(v.group, wingMatrix(v.id, slot));
 export const setCellPose = (v: PieceVisual, octant: number) =>
   poseOf(v.group, cellMatrix(CELL_HOME.findIndex((c) => c === v.id), octant));
 
@@ -251,30 +300,48 @@ function material(): THREE.MeshPhysicalMaterial {
   });
 }
 
-export function buildVisuals(): { halves: PieceVisual[]; cells: PieceVisual[]; core: THREE.Object3D } {
-  const make = (kind: 'half' | 'cell', id: number, geo: THREE.BufferGeometry): PieceVisual => {
-    const mat = material();
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.userData = { kind, id };
+export function buildVisuals(): { halves: PieceVisual[]; wings: PieceVisual[]; cells: PieceVisual[]; core: THREE.Object3D } {
+  const make = (kind: 'half' | 'wing' | 'cell', id: number, geos: THREE.BufferGeometry[]): PieceVisual => {
     const group = new THREE.Group();
-    group.add(mesh);
-    return { kind, id, group, mesh, material: mat };
+    const materials = geos.map(() => material());
+    const meshes = geos.map((geo, part) => {
+      const mesh = new THREE.Mesh(geo, materials[part]);
+      mesh.userData = { kind, id, part };
+      group.add(mesh);
+      return mesh;
+    });
+    return { kind, id, group, meshes, materials, marked: new Set() };
   };
-  const halves = HALVES.map((h) => make('half', h.id, halfGeometry(h.id)));
-  const cells = Array.from({ length: 8 }, (_, id) => make('cell', id, cellGeometry(id)));
+  // Blades and wings are separate pieces: a core turn can take a wing away from its blade.
+  const halves = HALVES.map((h) => make('half', h.id, [halfGeometry(h.id, 'blade')]));
+  const wings = WINGS.map((w) => make('wing', w.id, [halfGeometry(w.half, w.index === 0 ? 'wing0' : 'wing1')]));
+  const cells = Array.from({ length: 8 }, (_, id) => make('cell', id, [cellGeometry(id)]));
   const coreMat = new THREE.MeshStandardMaterial({ color: LOOK.coreColor, roughness: 0.6 });
   const core = new THREE.Group();
   // A dark filler inside the cells so the seams between them show black, never the background.
   core.add(new THREE.Mesh(new THREE.SphereGeometry(BALL_R * 0.8, 40, 28), coreMat));
-  return { halves, cells, core };
+  return { halves, wings, cells, core };
 }
 
 export type Highlight = 'none' | 'moving' | 'blocker';
 
 export function setHighlight(v: PieceVisual, h: Highlight): void {
-  const m = v.material;
-  m.emissive.set(h === 'blocker' ? '#c0392b' : h === 'moving' ? '#3a6bff' : '#000000');
-  m.emissiveIntensity = h === 'none' ? 0 : h === 'blocker' ? 0.55 : 0.28;
+  v.materials.forEach((m, part) => {
+    if (v.marked.has(part)) {
+      m.emissive.set('#ff2fb0');
+      m.emissiveIntensity = 0.75;
+      return;
+    }
+    m.emissive.set(h === 'blocker' ? '#c0392b' : h === 'moving' ? '#3a6bff' : '#000000');
+    m.emissiveIntensity = h === 'none' ? 0 : h === 'blocker' ? 0.55 : 0.28;
+  });
+}
+
+/** Mark or unmark one part of a piece for the piece picker. */
+export function setMarked(v: PieceVisual, part: number, on: boolean): void {
+  if (on) v.marked.add(part);
+  else v.marked.delete(part);
+  setHighlight(v, 'none');
 }
 
 export { FACE_NORMAL, TIP_POS };

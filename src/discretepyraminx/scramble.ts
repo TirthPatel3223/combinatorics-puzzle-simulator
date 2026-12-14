@@ -1,13 +1,15 @@
-import { EDGE_OF_FACE, HALVES, dirVec, faceAxis } from './geometry';
+import { layoutOf, linedUp, planLayout, planMoves, pyramid } from './bars';
+import { EDGE_OF_FACE, faceAxis } from './geometry';
 import { type Notated, coreMove, edgeMove } from './notation';
 import { DiscreteState } from './state';
 
 /**
  * Scrambling the real puzzle takes preparation: no core turn is possible while a half edge on one of the four
- * side faces lies across the axis. So a scramble is a list of rounds, each a prepare / turn / (optionally
- * free turn) sequence of ordinary moves:
+ * side faces lies across the axis, and a bar cannot turn through another bar's blade. So a scramble is a list of
+ * rounds, each a prepare / turn / (optionally free turn) sequence of ordinary moves:
  *
- *   1. turn every side bar that is out of line a quarter or half turn so it points along the axis,
+ *   1. line the four side bars up along the axis, by the fewest bar turns that never run one blade into
+ *      another (sometimes a bar on an end face has to step out of the way first),
  *   2. turn one half of the core (the half edges on that half trade faces),
  *   3. maybe turn a bar on one of the two end faces,
  *
@@ -20,62 +22,70 @@ export interface Scramble {
   readonly state: DiscreteState;
 }
 
-/** Fewest 45 degree steps (anticlockwise positive) taking direction `dir` of `face` to one pointing along `axis`. */
-function alignSteps(face: number, dir: number, axis: number, rng: () => number): number {
-  const options = [0, 1, -1, 2, -2].filter((s) => {
-    const v = dirVec(face, (((dir + s) % 8) + 8) % 8);
-    return Math.abs(v[axis]) === 1 && v[(axis + 1) % 3] === 0 && v[(axis + 2) % 3] === 0;
-  });
-  const best = Math.min(...options.map(Math.abs));
-  const ties = options.filter((s) => Math.abs(s) === best);
-  return ties[Math.floor(rng() * ties.length)];
+function shuffle<T>(xs: readonly T[], rng: () => number): T[] {
+  const a = [...xs];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
 }
 
-function pick<T>(xs: readonly T[], rng: () => number): T {
-  return xs[Math.floor(rng() * xs.length)];
+/** The moves that line the bars up for a core turn about `axis` from `st`, or null if they can't be. */
+export function lineUpMoves(st: DiscreteState, axis: number, rng: () => number = Math.random): Notated[] | null {
+  const layout = layoutOf(st);
+  const plan = layout && planLayout(layout, linedUp(axis), rng);
+  return plan ? planMoves(plan) : null;
+}
+
+/** The moves that turn every bar back onto its tetrahedron edge, or null. */
+export function pyramidMoves(st: DiscreteState, rng: () => number = Math.random): Notated[] | null {
+  const layout = layoutOf(st);
+  const plan = layout && planLayout(layout, pyramid, rng);
+  return plan ? planMoves(plan) : null;
 }
 
 export function generateScramble(rng: () => number, rounds = 9): Scramble {
   for (let attempt = 0; attempt < 20; attempt++) {
     const st = DiscreteState.solved();
     const moves: Notated[] = [];
-    const play = (n: Notated) => {
+    const play = (n: Notated): boolean => {
+      if (!st.canMove(n.move)) return false;
       st.apply(n.move);
       moves.push(n);
+      return true;
     };
-    // Axes in shuffled cycles, so each axis is turned about equally often and never twice in a row.
-    const order: number[] = [];
-    while (order.length < rounds) {
-      const cycle = [0, 1, 2].sort(() => rng() - 0.5);
-      if (order.length && cycle[0] === order[order.length - 1]) cycle.push(cycle.shift()!);
-      order.push(...cycle);
-    }
-    for (const axis of order.slice(0, rounds)) {
-      for (let face = 0; face < 6; face++) {
-        if (faceAxis(face) === axis) continue;
-        const on = st.onFace(face);
-        const s = alignSteps(face, st.halves[on[0]].dir, axis, rng);
-        if (s !== 0) play(edgeMove(EDGE_OF_FACE[face], -s));
+    let lastAxis = -1;
+    let ok = true;
+    for (let r = 0; r < rounds && ok; r++) {
+      ok = false;
+      for (const axis of shuffle([0, 1, 2].filter((a) => a !== lastAxis), rng)) {
+        const probe = st.clone();
+        const prep = lineUpMoves(probe, axis, rng);
+        if (!prep || !prep.every((n) => probe.canMove(n.move) && (probe.apply(n.move), true))) continue;
+        const ends = [...Array(6).keys()].filter((f) => faceAxis(f) === axis);
+        const turn = shuffle(ends, rng)
+          .flatMap((f) => shuffle([1, -1, 2], rng).map((q) => coreMove(EDGE_OF_FACE[f], q)))
+          .find((n) => probe.canMove(n.move));
+        if (!turn) continue;
+        for (const n of prep) play(n);
+        play(turn);
+        // A free turn of a bar on an end face, when one is possible.
+        if (rng() < 0.6) {
+          const f = ends[Math.floor(rng() * 2)];
+          shuffle([1, -1, 2, -2, 4], rng)
+            .map((s) => edgeMove(EDGE_OF_FACE[f], s))
+            .some((n) => play(n));
+        }
+        lastAxis = axis;
+        ok = true;
+        break;
       }
-      const side = rng() < 0.5 ? 1 : -1;
-      const face = [...Array(6).keys()].find((f) => faceAxis(f) === axis && (f & 1 ? -1 : 1) === side)!;
-      play(coreMove(EDGE_OF_FACE[face], pick([1, -1, 2], rng)));
-      // A free turn of a bar on an end face (it never blocks the next round).
-      if (rng() < 0.6) {
-        const f = pick([...Array(6).keys()].filter((x) => faceAxis(x) === axis), rng);
-        play(edgeMove(EDGE_OF_FACE[f], pick([1, -1, 2, -2, 4], rng)));
-      }
     }
-    // Back to the pyramid: every bar to its tetrahedron edge, by the shortest turn.
-    for (let face = 0; face < 6; face++) {
-      const on = st.onFace(face);
-      const d = st.halves[on[0]].dir;
-      const home = HALVES.find((h) => h.home.face === face)!.home.dir;
-      const diff = (((home - d) % 4) + 4) % 4; // anticlockwise steps mod a half turn
-      if (diff === 0) continue;
-      const s = diff === 1 ? 1 : diff === 3 ? -1 : pick([2, -2], rng);
-      play(edgeMove(EDGE_OF_FACE[face], -s));
-    }
+    if (!ok) continue;
+    // Back to the pyramid: every bar to its tetrahedron edge.
+    const back = pyramidMoves(st, rng);
+    if (!back || !back.every((n) => play(n))) continue;
     if (st.isPyramid() && !st.isSolved()) return { moves, state: st };
   }
   throw new Error('could not build a scramble');

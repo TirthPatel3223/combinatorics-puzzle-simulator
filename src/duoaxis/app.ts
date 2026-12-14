@@ -3,7 +3,7 @@ import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
 import { type ViewPreset, createStage } from '../render/scene';
 import { TIMING } from './config';
-import { MECH_AXES, MECH_FACES, MECH_FACE_ORDER, type MechFace } from './geometry';
+import { MECH_FACES, MECH_FACE_ORDER, type MechFace } from './geometry';
 import { formatMove, parseAlgorithm } from './notation';
 import { DUO_PIECES } from './pieces';
 import { DuoAnimator } from './render/animator';
@@ -21,13 +21,11 @@ const IDENTITY_ROWS: ViewPreset['rows'] = [
   [0, 0, 1],
 ];
 
-const [m1, m2, m3] = MECH_AXES;
-
 export const DUO_VIEWS: Readonly<Record<DuoView, ViewPreset>> = {
   corner: { rows: IDENTITY_ROWS, azimuth: 38, elevation: 25 },
   face: { rows: IDENTITY_ROWS, azimuth: 0, elevation: 0 },
-  // The mechanism upright: R to the right, U (= -m1) up, F towards the viewer.
-  mech: { rows: [[...m2], m1.map((c) => -c), [...m3]], azimuth: 32, elevation: 24 },
+  // Looking straight at the vertical edge between the front and right faces.
+  edge: { rows: IDENTITY_ROWS, azimuth: 45, elevation: 0 },
 };
 
 /** Interactive 3D MF8 Duo Axis Cube. */

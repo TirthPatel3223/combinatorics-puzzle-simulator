@@ -63,7 +63,9 @@ Notation: `UF` (180°), `UFR` / `UFR'` (120°), `UF+` / `UF-` (next stop clockwi
 
 ## Scramble
 
-Every turn is played and listed (about 105 turns), and the list can be pasted back into the algorithm box.
+Every turn is played and listed (about 450 turns), and the list can be pasted back into the algorithm box.
+
+**Triangle split (2026-12-14).** The four jumble algorithms never part a small triangle from its inner petal, so triangles all stayed beside a same-colour petal. The user's Curvy Copter Plus triangle-splitting algorithm is added: 14 rounds, shuffled in with the other algorithms, each in the best of 24 orientations (the one that parts the most triangles, `unsplitTriangles`). On this puzzle the bare `UR+ DL+ BR- ...` text does not work, because the twins cut adds an edge stop at 55 degrees, so the first stop is not 71; the algorithm is written with explicit angles: `UR+71 DL+71 BR-71 BR-39 BR-71 DF-71 DF-39 DF-71 UR-71 DL-71 DR+71 DR+39 DR+71 DL+71 UR+71 DF+71 DF+39 DF+71 DL-71 BR+71 BR+39 BR+71 UR-71`. It keeps the cube in all 48 orientations and parts two triangles per run. The Curvy Copter Plus shape-shift algorithm is also in the shape-shifting stage. Scramble playback is 70 ms a turn.
 
 1. 24 random flush turns.
 2. 8 cube-keeping algorithms, each in a random one of 48 orientations, with flush turns between them:

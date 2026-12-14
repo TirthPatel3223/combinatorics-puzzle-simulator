@@ -12,7 +12,7 @@ import { V1_BB_SWAP, V1_LB_SWAP, V2_EDGE_CW, V2_EDGE_FLIP } from '../scramble';
 import { type LayerMode, type PuppetMove } from '../state';
 
 export type PuppetStepMode = 1 | 2;
-export type PuppetView = 'corner' | 'face' | 'antipodal';
+export type PuppetView = 'corner' | 'face' | 'edge';
 
 const AXIS_TITLE: Record<TurnAxisId, string> = {
   U: 'Up (Blue)',
@@ -180,7 +180,7 @@ function template(variant: PuppetVariantId): string {
     <div class="seg" role="group" aria-label="Camera">
       <button type="button" class="is-on" data-view="corner">Corner</button>
       <button type="button" data-view="face">Face-on</button>
-      <button type="button" data-view="antipodal">Opposite</button>
+      <button type="button" data-view="edge">Edge</button>
     </div>
     <label class="switch">
       <input type="checkbox" data-ref="labels" checked />

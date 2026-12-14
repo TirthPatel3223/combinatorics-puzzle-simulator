@@ -3,12 +3,14 @@
  * photo tools (600 x 600 px, face centre at 300, 270 px per face circumradius, a chosen tip up).
  */
 import * as THREE from 'three';
-import { CELL_HOME, HALVES, TIP_POS, type TipName, cellMatrix, halfMatrix } from '../../src/discretepyraminx/geometry';
+import { CELL_HOME, HALVES, TIP_POS, type TipName, WINGS, cellMatrix, halfMatrix, wingMatrix } from '../../src/discretepyraminx/geometry';
 import { cellGeometry, halfGeometry } from '../../src/discretepyraminx/render/meshes';
 import { DiscreteState } from '../../src/discretepyraminx/state';
 import { type Mat3, type Vec3, cross, dot, mat3Vec, normalize, scale, sub } from '../../src/puzzle/vec';
 
 export const S = 600;
+/** Distance of a face from the centre (the view axis runs along the face normal). */
+const SURFACE = 1 / Math.sqrt(3);
 const CX = 300;
 const PX = 270 / (Math.sqrt(8) / Math.sqrt(3)); // px per model unit
 
@@ -46,8 +48,9 @@ export function renderFace(tip: TipName, up: TipName, state: DiscreteState = Dis
   const all: Tri[] = [];
   HALVES.forEach((h) => {
     const m = halfMatrix(h.id, state.halves[h.id]);
-    all.push(...trisOf(halfGeometry(h.id, 'blade'), m, 1), ...trisOf(halfGeometry(h.id, 'wings'), m, 2));
+    all.push(...trisOf(halfGeometry(h.id, 'blade'), m, 1));
   });
+  WINGS.forEach((w) => all.push(...trisOf(halfGeometry(w.half, w.index === 0 ? 'wing0' : 'wing1'), wingMatrix(w.id, state.wings[w.id]), 2)));
   state.cells.forEach((id, o) =>
     all.push(...trisOf(cellGeometry(id), cellMatrix(CELL_HOME.findIndex((c) => c === id), o), 3)),
   );
@@ -70,7 +73,9 @@ export function renderFace(tip: TipName, up: TipName, state: DiscreteState = Dis
       const area = (pts[1][0] - pts[0][0]) * (pts[2][1] - pts[0][1]) - (pts[2][0] - pts[0][0]) * (pts[1][1] - pts[0][1]);
       if (Math.abs(area) < 1e-9) continue;
       const shade = 0.55 + 0.7 * Math.max(0, n[0] * light[0] + n[1] * light[1] + n[2] * light[2]);
-      const sticker = !dark && Math.max(...t.c) > 0.35; // top faces and bevels (walls are darkened to 0.3 at most)
+      // The piece's face (top surfaces and the upper rim) faces the viewer at the surface; walls, bevels and inner
+      // faces seen deep through a gap (coloured too, since the plastic is solid) count as gap.
+      const facing = !dark && n[2] > 0.75;
       const x0 = Math.max(0, Math.floor(Math.min(...pts.map((p) => p[0]))));
       const x1 = Math.min(S - 1, Math.ceil(Math.max(...pts.map((p) => p[0]))));
       const y0 = Math.max(0, Math.floor(Math.min(...pts.map((p) => p[1]))));
@@ -89,6 +94,7 @@ export function renderFace(tip: TipName, up: TipName, state: DiscreteState = Dis
           const at = yy * S + xx;
           if (zz <= depth[at]) continue;
           depth[at] = zz;
+          const sticker = facing && zz > SURFACE - 0.03;
           mask[at] = sticker ? 255 : 128;
           family[at] = sticker ? t.f : 0;
           for (let c = 0; c < 3; c++) rgb[3 * at + c] = Math.min(255, toSrgb(Math.min(1, t.c[c] * shade)));

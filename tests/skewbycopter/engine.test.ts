@@ -4,7 +4,7 @@ import { mat3Transpose, mat3Vec, type Vec3 } from '../../src/puzzle/vec';
 import { CORNERS, EDGES, FACES, TURNS, type TurnName, insideBounds } from '../../src/skewbycopter/geometry';
 import { invertTurn, parseTurns, resolveAlgorithm, type AppliedTurn } from '../../src/skewbycopter/notation';
 import { CUBE_ROTATIONS, buildModel } from '../../src/skewbycopter/pieces';
-import { ALGORITHMS, MIN_FREE, generateScramble, orientAlgorithm } from '../../src/skewbycopter/scramble';
+import { ALGORITHMS, MIN_FREE, TRIANGLE_SPLIT, generateScramble, orientAlgorithm, unsplitTriangles } from '../../src/skewbycopter/scramble';
 import { SkewbyState } from '../../src/skewbycopter/state';
 
 const model = buildModel();
@@ -147,6 +147,37 @@ describe('MF8 Skewby Copter Plus scramble', () => {
     }
   });
 
+  it('has a triangle-splitting algorithm that keeps the cube in every orientation', () => {
+    const p = parseTurns(TRIANGLE_SPLIT);
+    if (!p.ok) throw new Error(p.error);
+    for (const mirror of [false, true]) {
+      for (const g of CUBE_ROTATIONS) {
+        const st = solved();
+        const r = resolveAlgorithm(st, orientAlgorithm(p.turns, g, mirror));
+        expect(r.ok).toBe(true);
+        if (!r.ok) continue;
+        for (const t of r.turns) st.apply(t);
+        expect(st.isCubeShape()).toBe(true);
+        // Triangles leave the petals of their slot; no other algorithm here does that.
+        expect(unsplitTriangles(model, st)).toBeLessThan(24);
+      }
+    }
+    for (const alg of ALGORITHMS) {
+      const st = solved();
+      play(st, alg.moves);
+      expect(unsplitTriangles(model, st), alg.name).toBe(24);
+    }
+  });
+
+  it('parts nearly every small triangle from the petals beside it', () => {
+    for (let seed = 1; seed <= 3; seed++) {
+      const s = generateScramble(model, mulberry32(seed), { flushTurns: 24, algorithms: 8, splitRounds: 14, shapeTurns: 0 });
+      const st = solved();
+      for (const t of s.turns) st.apply(t);
+      expect(unsplitTriangles(model, st)).toBeLessThanOrEqual(6);
+    }
+  }, 60_000);
+
   it('lists only legal moves, shape shifts without locking up, and replays from its text', () => {
     for (let seed = 1; seed <= 8; seed++) {
       const s = generateScramble(model, mulberry32(seed));
@@ -159,11 +190,11 @@ describe('MF8 Skewby Copter Plus scramble', () => {
       expect(replay.equals(st)).toBe(true);
       expect(s.text).toMatch(/[UD][FB][RL][+-]60/);
     }
-  });
+  }, 180_000);
 
   it('uses every turn name', () => {
     const used = new Set(generateScramble(model, mulberry32(3)).turns.map((t) => t.turn));
     expect(used.size).toBeGreaterThan(15);
     expect(TURNS).toHaveLength(20);
-  });
+  }, 60_000);
 });

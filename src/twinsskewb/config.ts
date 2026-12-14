@@ -59,5 +59,5 @@ export const TIMING = {
   /** Duration of a half turn; shorter turns are quicker. */
   moveMs: 320,
   /** Per move while a scramble plays. */
-  scrambleMs: 130,
+  scrambleMs: 70,
 };

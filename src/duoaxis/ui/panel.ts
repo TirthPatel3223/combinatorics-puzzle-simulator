@@ -5,7 +5,7 @@ import { formatMove } from '../notation';
 import { mechFaceTitle } from '../render/labels';
 import type { Depth, DuoMove } from '../state';
 
-export type DuoView = 'corner' | 'face' | 'mech';
+export type DuoView = 'corner' | 'face' | 'edge';
 
 export interface DuoReport {
   readonly solved: boolean;
@@ -133,7 +133,7 @@ function template(): string {
     <div class="seg" role="group" aria-label="Camera">
       <button type="button" class="is-on" data-view="corner">Corner</button>
       <button type="button" data-view="face">Face-on</button>
-      <button type="button" data-view="mech" title="Look at the mechanism upright, with the thin layers on top and bottom">Mechanism</button>
+      <button type="button" data-view="edge">Edge</button>
     </div>
     <label class="switch">
       <input type="checkbox" data-ref="labels" checked />

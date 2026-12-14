@@ -22,6 +22,17 @@ export const MM = (2 * Math.SQRT2) / EDGE_MM;
 export const PATTERN = {
   /** The blade's inner end, on the tip's axis: this far from the face centre. */
   bladeFoot: 0.38,
+  /**
+   * The wings around the centre cap, tightened from the photo fit (the traced outlines include the dark rounded
+   * rims, which made the gaps read wider than on the puzzle). Half widths of the gaps, as fractions of the face
+   * radius: between the two wings on either side of a tip's axis (they belong to different bars), between the
+   * two wings of one bar (along the bar's split), and between a wing and the cap.
+   */
+  wingAxisGap: 0.016,
+  wingSplitGap: 0.007,
+  wingCapGap: 0.012,
+  /** Circumradius of the centre cap (the photo fit gave 0.1165). */
+  capR: 0.125,
 };
 
 /**
@@ -44,10 +55,12 @@ export const LOOK = {
   gapHair: 0.012,
   /** Rounded rim of wings and caps: the top surface curves down over this much. */
   rim: 0.02,
-  /** Side walls and undersides are this much of the piece colour mixed into the near-black plastic. */
-  wall: 0.03,
-  /** Inner faces and undersides keep the piece colour (the plastic is solid), shaded by this factor. */
-  under: 0.6,
+  /**
+   * The plastic is coloured all through, so inner faces, walls and undersides show the piece colour too, a touch
+   * darker (inner) and darker still at the bottom of a wall and underneath (innerLow) so the gaps still read.
+   */
+  inner: 0.9,
+  innerLow: 0.72,
   bodyColor: '#17171a',
   coreColor: '#0c0c0e',
 };

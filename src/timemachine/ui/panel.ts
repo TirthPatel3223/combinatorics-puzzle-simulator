@@ -3,7 +3,7 @@ import { PUZZLE_INFO } from '../config';
 import { FACE_LETTERS, type Face } from '../geometry';
 import { type Move, dial, turn } from '../state';
 
-export type TimeMachineView = 'corner' | 'top' | 'front' | 'back' | 'bottom';
+export type TimeMachineView = 'corner' | 'face' | 'edge';
 
 export interface PanelReport {
   readonly loading: boolean;
@@ -139,12 +139,10 @@ function template(): string {
 
   <section class="card" aria-labelledby="h-view">
     <h2 id="h-view" class="eyebrow">View</h2>
-    <div class="seg tm-views" role="group" aria-label="Camera">
+    <div class="seg" role="group" aria-label="Camera">
       <button type="button" class="is-on" data-view="corner">Corner</button>
-      <button type="button" data-view="top">Top</button>
-      <button type="button" data-view="front">Front</button>
-      <button type="button" data-view="back">Back</button>
-      <button type="button" data-view="bottom">Bottom</button>
+      <button type="button" data-view="face">Face-on</button>
+      <button type="button" data-view="edge">Edge</button>
     </div>
     <label class="range"><span>Speed</span><input type="range" data-ref="speed" min="0.4" max="2.5" step="0.1" value="1" /></label>
   </section>

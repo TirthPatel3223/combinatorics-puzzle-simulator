@@ -3,7 +3,7 @@ import indexHtml from '../index.html?raw';
 import { CUBOID_CATALOG } from '../src/cuboids/catalog';
 import { GEAR3_CATALOG } from '../src/gear3/catalog';
 import { MIXUP_CATALOG } from '../src/mixup/catalog';
-import { PUZZLE_LIBRARY, activeLibraryEntry, filterPuzzleLibrary } from '../src/ui/puzzleLibrary';
+import { LIBRARY_CATEGORIES, PUZZLE_LIBRARY, activeLibraryEntry, filterPuzzleLibrary } from '../src/ui/puzzleLibrary';
 import {
   DEFAULT_PUZZLE,
   PUZZLE_TABS,
@@ -128,18 +128,18 @@ describe('searchable puzzle library', () => {
   it('indexes all 135 unique puzzles with zero duplicates', () => {
     expect(PUZZLE_LIBRARY.length).toBe(135);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
-    expect(filterPuzzleLibrary('square-1', 'standalone').map((e) => e.id)).toEqual(['square-1']);
-    expect(filterPuzzleLibrary('multi-skewb', 'standalone').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
-    expect(filterPuzzleLibrary('grilles', 'standalone').map((e) => e.id)).toEqual(['mf8-grilles-2']);
+    expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
+    expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
+    expect(filterPuzzleLibrary('grilles', 'corner').map((e) => e.id)).toEqual(['mf8-grilles-2']);
     expect(filterPuzzleLibrary('master clover', 'all').map((e) => e.id)).toEqual(['lanlan-master-clover-cube']);
-    expect(filterPuzzleLibrary('mosaic', 'standalone').map((e) => e.id)).toEqual(['lanlan-mosaic-cube']);
-    expect(filterPuzzleLibrary('bubbloid', 'cuboids').map((e) => e.id)).toEqual([
+    expect(filterPuzzleLibrary('mosaic', 'corner').map((e) => e.id)).toEqual(['lanlan-mosaic-cube']);
+    expect(filterPuzzleLibrary('bubbloid', 'corner').map((e) => e.id)).toEqual([
       'carls-bubbloid-5x5x4',
       'carls-bubbloid-4x4x5',
     ]);
     expect(filterPuzzleLibrary('deceth', 'all').map((e) => e.id)).toEqual(['mf8-deceth-cube']);
-    // Shown in the top bar instead of the catch-all category's name.
-    expect(PUZZLE_LIBRARY.find((e) => e.id === 'mf8-deceth-cube')?.subGroup).toBe('Edge-Turning');
+    // Shown in the top bar under the puzzle's name.
+    expect(PUZZLE_LIBRARY.find((e) => e.id === 'mf8-deceth-cube')?.subGroup).toBe('Edge-Turning Cubes');
     expect(new Set(PUZZLE_LIBRARY.map((e) => e.id)).size).toBe(PUZZLE_LIBRARY.length);
     expect(filterPuzzleLibrary('butterflower', 'all').map((e) => e.id)).toEqual(['lanlan-butterflower-cube']);
     expect(filterPuzzleLibrary('flower copter', 'all').map((e) => e.id)).toContain('lanlan-flower-copter');
@@ -180,7 +180,7 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('pull-apart', 'gears').map((e) => e.id)).toEqual(['gear-shift']);
     expect(filterPuzzleLibrary('gear 5x5', 'gears').map((e) => e.id)).toEqual(['gear-5x5']);
     // Cuboids
-    expect(filterPuzzleLibrary('', 'cuboids')).toHaveLength(70);
+    expect(filterPuzzleLibrary('', 'cuboids')).toHaveLength(68);
     expect(filterPuzzleLibrary('', 'cuboids', '2x2xN')).toHaveLength(5);
     expect(filterPuzzleLibrary('', 'cuboids', 'shifted')).toHaveLength(9);
     expect(filterPuzzleLibrary('', 'cuboids', 'extensions')).toHaveLength(10);
@@ -191,6 +191,45 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('', 'mixup', 'plus')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'mixup', '30deg')).toHaveLength(1);
     expect(filterPuzzleLibrary('witeden edge-split', 'mixup')).toHaveLength(4);
+  });
+
+  it('groups puzzles that turn and play alike, with no catch-all category', () => {
+    const ids = (cat: Parameters<typeof filterPuzzleLibrary>[1]) => filterPuzzleLibrary('', cat).map((e) => e.id);
+    expect(ids('shape')).toEqual(['tangram-cube-extreme', 'tangram-cube', 'square-1', 'limcube-discrete-pyraminx']);
+    expect(ids('curvy')).toEqual([
+      'curvy-copter-plus',
+      'curvy-copter',
+      'lanlan-master-clover-cube',
+      'mf8-deceth-cube',
+      'lanlan-flower-copter',
+      'lanlan-butterflower-cube',
+    ]);
+    expect(ids('corner')).toEqual([
+      'mf8-elite-skewb-cube',
+      'yuxin-multi-skewb-cube',
+      'mf8-twins-skewb',
+      'mf8-skewby-copter-plus',
+      'lanlan-mosaic-cube',
+      'mf8-grilles-2',
+      'carls-bubbloid-5x5x4',
+      'carls-bubbloid-4x4x5',
+    ]);
+    expect(ids('jumble')).toEqual([
+      'mf8-sun-cube',
+      'mf8-sun-cube-bandaged',
+      'dayan-bagua-cube',
+      'mf8-quantum-cube-v4',
+      'pitcher-insanity-cube',
+      'lanlan-andromeda-cube',
+      'dayan-shuangfeiyan',
+      'dayan-biyiniao',
+    ]);
+    expect(ids('special')).toEqual(['moyu-puppet-cube-1', 'moyu-puppet-cube-2', 'mf8-duo-axis-cube', 'time-machine']);
+    // Every category is used and the library is listed category by category.
+    const order = LIBRARY_CATEGORIES.map((c) => c.id);
+    const seen = PUZZLE_LIBRARY.map((e) => order.indexOf(e.category));
+    expect(seen).toEqual([...seen].sort((a, b) => a - b));
+    for (const c of LIBRARY_CATEGORIES) expect(ids(c.id).length, c.id).toBeGreaterThan(0);
   });
 
   it('resolves the active library entry from URL tab and cuboid/gear param', () => {

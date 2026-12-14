@@ -1162,6 +1162,12 @@ kbd {
   font-size: 17px;
 }
 
+/* Discrete Pyraminx: the "Line up" button of a core row. */
+.edge-row--six .mv--lineup {
+  grid-column: span 2;
+  font-size: 14px;
+}
+
 /* Grilles 2: algorithm groups inside a scramble, and the turn being played. */
 .scramble__text--groups {
   overflow-x: hidden;
@@ -1634,15 +1640,24 @@ input:focus-visible {
   white-space: nowrap;
 }
 
-/* five views, which must still fit a phone */
-.sq1-views button {
-  min-width: 0;
-  padding-left: 7px;
-  padding-right: 7px;
-}
-
 /* ---------- 2×2 Time Machine: a gap between the layer and dial buttons ---------- */
 
 .tm-gap {
   margin-top: 14px;
+}
+
+/* Discrete Pyraminx: the plane finder's report. */
+.plane-report {
+  margin: 10px 0 0;
+  padding: 9px 11px;
+  max-height: 260px;
+  overflow: auto;
+  border-radius: 10px;
+  background: var(--surface-2, rgba(127, 127, 127, 0.1));
+  font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+}
+
+.actions--tight {
+  margin-top: 8px;
 }

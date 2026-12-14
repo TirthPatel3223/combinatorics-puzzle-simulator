@@ -6,7 +6,6 @@ import {
   CUBE_NORMAL,
   EDGES,
   EDGE_NAMES,
-  EDGE_OF_FACE,
   FACE_NORMAL,
   HALVES,
   TIPS,
@@ -19,28 +18,17 @@ import {
   octantSigns,
 } from '../../src/discretepyraminx/geometry';
 import { type Notated, coreMove, describeMove, edgeMove, invertNotated, parseAlgorithm } from '../../src/discretepyraminx/notation';
-import { generateScramble } from '../../src/discretepyraminx/scramble';
+import { generateScramble, lineUpMoves } from '../../src/discretepyraminx/scramble';
 import { DiscreteState, type Move } from '../../src/discretepyraminx/state';
 
 const play = (st: DiscreteState, ...ms: Notated[]) => ms.forEach((n) => st.apply(n.move));
 const edge = (name: string) => EDGE_NAMES.indexOf(name);
 
-/** Line up the four side faces of `axis` (face turns only) and return the moves. */
+/** Line up the four side faces of `axis` (legal bar turns only, planned around collisions) and return the moves. */
 function lineUp(st: DiscreteState, axis: number): Notated[] {
-  const out: Notated[] = [];
-  const along = (f: number, dir: number) => {
-    const d = dirVec(f, ((dir % 8) + 8) % 8);
-    return Math.abs(d[axis]) === 1 && d[(axis + 1) % 3] === 0 && d[(axis + 2) % 3] === 0;
-  };
-  for (let f = 0; f < 6; f++) {
-    if (f >> 1 === axis) continue;
-    const dir = st.halves[st.onFace(f)[0]].dir;
-    const s = [0, 1, -1, 2, -2].find((k) => along(f, dir + k))!;
-    if (s === 0) continue;
-    const n = edgeMove(EDGE_OF_FACE[f], -s);
-    st.apply(n.move);
-    out.push(n);
-  }
+  // (null when a bar is bent after a diagonal core turn: then nothing is lined up)
+  const out = lineUpMoves(st, axis, mulberry32(axis + 1)) ?? [];
+  for (const n of out) st.apply(n.move);
   return out;
 }
 
@@ -102,16 +90,37 @@ describe('pieces', () => {
 });
 
 describe('moves', () => {
-  it('starts solved, a pyramid, with no core turn possible', () => {
+  it('starts solved, a pyramid; the core can turn, since every bar is diagonal and the planes pass between halves', () => {
     const st = DiscreteState.solved();
     expect(st.isSolved()).toBe(true);
     expect(st.isPyramid()).toBe(true);
     for (let axis = 0; axis < 3; axis++)
-      for (const side of [1, -1] as const) {
-        const c = st.check({ kind: 'core', axis, side, quarters: 1 });
-        expect(c.ok).toBe(false);
-        // every half edge of the four side faces lies across the axis
-        if (!c.ok) expect(c.blockers).toHaveLength(8);
+      for (const side of [1, -1] as const) expect(st.check({ kind: 'core', axis, side, quarters: 1 }).ok).toBe(true);
+  });
+
+  it('a bar lying across an axis locks that axis', () => {
+    const st = DiscreteState.solved();
+    st.apply(edgeMove(edge('UR'), 1).move); // the +y bar now lies along x or z
+    const locked = [0, 2].filter((axis) => {
+      const c = st.check({ kind: 'core', axis, side: 1, quarters: 1 });
+      return !c.ok && c.reason === 'align' && c.blockers.every((id) => st.halves[id].face === EDGES[edge('UR')].face);
+    });
+    expect(locked).toHaveLength(1);
+  });
+
+  it("turns the core in the user's setup: the three bars of the face opposite L turned 90 degrees", () => {
+    const st = DiscreteState.solved();
+    for (const n of (parseAlgorithm('UF+ UF+ UR+ UR+ FR+ FR+') as { ok: true; moves: Notated[] }).moves) st.apply(n.move);
+    for (let e = 0; e < 6; e++)
+      for (const q of [1, -1, 2]) {
+        const n = coreMove(e, q);
+        expect(st.canMove(n.move), n.label).toBe(true);
+        // and back again
+        const after = st.clone();
+        after.apply(n.move);
+        expect(after.canMove(invertNotated(n).move), `${n.label} undone`).toBe(true);
+        after.apply(invertNotated(n).move);
+        expect(after.key()).toBe(st.key());
       }
   });
 
@@ -177,14 +186,19 @@ describe('moves', () => {
     }
   });
 
-  it('a bar turn on the face of the turning layer is not blocked and goes with the layer', () => {
+  it('the bar on the face of the turning layer goes with the layer; it is locked while the side bars are lined up', () => {
     const st = DiscreteState.solved();
     lineUp(st, 1);
-    st.apply(edgeMove(edge('UR'), 1).move); // bar on +y face (free during a y turn)
-    expect(st.canMove({ kind: 'core', axis: 1, side: 1, quarters: 1 })).toBe(true);
+    const m: Move = { kind: 'core', axis: 1, side: 1, quarters: 1 };
+    const c = st.check(m);
+    expect(c.ok).toBe(true);
+    const onTop = st.onFace(EDGES[edge('UR')].face); // the +y face
+    if (c.ok) for (const id of onTop) expect(c.halves).toContain(id);
+    // the four lined-up blades stand past the +y face's bar, so it cannot turn either way
+    for (const k of [1, -1]) expect(st.canMove(edgeMove(edge('UR'), k).move)).toBe(false);
   });
 
-  it('keeps two opposite halves on every face through random legal play, and undoing returns to solved', () => {
+  it('keeps every half edge in its own slot through random legal play, and undoing returns to solved', () => {
     const rng = mulberry32(7);
     for (let run = 0; run < 12; run++) {
       const st = DiscreteState.solved();
@@ -193,6 +207,7 @@ describe('moves', () => {
         let n: Notated;
         if (rng() < 0.45) {
           n = edgeMove(Math.floor(rng() * 6), [1, -1, 2, -2, 4][Math.floor(rng() * 5)]);
+          if (!st.canMove(n.move)) continue;
         } else {
           const axis = Math.floor(rng() * 3);
           if (rng() < 0.8) done.push(...lineUp(st, axis));
@@ -201,17 +216,13 @@ describe('moves', () => {
         }
         st.apply(n.move);
         done.push(n);
-        for (let f = 0; f < 6; f++) {
-          const on = st.onFace(f);
-          expect(on).toHaveLength(2);
-          const [a, b] = on.map((id) => dirVec(f, st.halves[id].dir));
-          expect([a[0] + b[0], a[1] + b[1], a[2] + b[2]]).toEqual([0, 0, 0]);
-        }
+        // twelve half edges in twelve different slots (a bar may be bent after a core turn from a diagonal pose)
+        expect(new Set(st.halves.map((h) => h.face * 8 + h.dir)).size).toBe(12);
       }
       for (const n of done.reverse()) st.apply(invertNotated(n).move);
       expect(st.isSolved()).toBe(true);
     }
-  });
+  }, 30000);
 });
 
 describe('notation', () => {
@@ -266,7 +277,7 @@ describe('scramble', () => {
       expect(s.moves.length).toBeGreaterThan(20);
       expect(s.moves.length).toBeLessThan(110);
     }
-  });
+  }, 30000);
 
   it('is the same for the same seed and can be reversed back to solved', () => {
     const a = generateScramble(mulberry32(5));

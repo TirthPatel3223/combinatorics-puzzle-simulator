@@ -26,6 +26,16 @@ export const ALGORITHMS: ReadonlyArray<{ readonly name: string; readonly moves: 
 ];
 
 /**
+ * The triangle-splitting algorithm (from the Curvy Copter Plus, where it is the only way to part the
+ * small triangles from the petals beside them). Played from a flush cube it keeps the cube and
+ * separates two triangles from both petals of their slots (checked on this model). The other
+ * algorithms never part a triangle from its inner petal, so it is repeated many times, in all
+ * orientations, to scatter the 24 triangles.
+ */
+export const TRIANGLE_SPLIT =
+  'UR+71 DL+71 BR-71 BR-39 BR-71 DF-71 DF-39 DF-71 UR-71 DL-71 DR+71 DR+39 DR+71 DL+71 UR+71 DF+71 DF+39 DF+71 DL-71 BR+71 BR+39 BR+71 UR-71';
+
+/**
  * The unusual turns that change the shape. No short cube-keeping sequence uses the twins cut, so the
  * scramble plays these while shape shifting.
  */
@@ -36,15 +46,19 @@ export const SHAPE_MANEUVERS: ReadonlyArray<{ readonly name: string; readonly mo
   // A skewb turn left half way; an edge on that cut still turns.
   { name: 'middle turn', moves: 'UFR+60 UL UFR-60' },
   { name: 'middle turn, left', moves: 'UFR+60 UB' },
+  // Leaves a corner-shaped hole: a triangle and a petal swap places and the cube shape changes.
+  { name: 'shape shift', moves: 'UF- UR+ UF+ UR- UF- UR+ UF+ UR- FR- UF+ FR+ UF- FR- UF+ FR+ UF-' },
 ];
 
 export interface ScrambleOptions {
   readonly flushTurns: number;
   readonly algorithms: number;
+  /** Rounds of the triangle-splitting algorithm, shuffled in with the other algorithms. */
+  readonly splitRounds: number;
   readonly shapeTurns: number;
 }
 
-export const DEFAULT_SCRAMBLE: ScrambleOptions = { flushTurns: 24, algorithms: 8, shapeTurns: 14 };
+export const DEFAULT_SCRAMBLE: ScrambleOptions = { flushTurns: 24, algorithms: 8, splitRounds: 14, shapeTurns: 14 };
 
 export interface Scramble {
   readonly turns: readonly AppliedTurn[];
@@ -64,8 +78,31 @@ export function orientAlgorithm(turns: readonly Notated[], g: Mat3, mirror: bool
   return turns.map((n) => ({ turn: mapTurn(g, mirror, n.turn), dir: mirror ? (-n.dir as 1 | -1) : n.dir, to: n.to }));
 }
 
+const RAD = Math.PI / 180;
+/** Orientations of the triangle split compared per round (the best of these is played). */
+const SPLIT_TRIES = 24;
+
 /** Fewest turns the scramble leaves possible, so it never locks the puzzle up. */
 export const MIN_FREE = 6;
+
+/**
+ * Triangles still sitting with a petal of their own slot as they were built (same orientation as its
+ * outer or inner petal), so no turn has ever come between them. Pieces of one slot share a home.
+ */
+export function unsplitTriangles(model: TwinsModel, state: TwinsState): number {
+  const slotOf = (id: number) => model.pieces[id].home.join(',');
+  const petals = new Map<string, number[]>();
+  for (const p of model.pieces) {
+    if (p.kind !== 'outer' && p.kind !== 'inner') continue;
+    const k = slotOf(p.id);
+    petals.set(k, [...(petals.get(k) ?? []), state.orient[p.id]]);
+  }
+  let n = 0;
+  for (const p of model.pieces) {
+    if (p.kind === 'triangle' && petals.get(slotOf(p.id))?.includes(state.orient[p.id])) n++;
+  }
+  return n;
+}
 
 function parsed(moves: string): Notated[] {
   const p = parseTurns(moves);
@@ -99,17 +136,70 @@ export function generateScramble(
   };
   flush(options.flushTurns);
 
-  // Stage 2.
+  // Stage 2: every algorithm once, then random ones, with the triangle splits shuffled in.
   const library = ALGORITHMS.map((a) => parsed(a.moves));
-  for (let k = 0; k < options.algorithms; k++) {
-    // Every algorithm once, then at random.
-    const alg = k < library.length ? library[k] : pick(library);
-    const oriented = orientAlgorithm(alg, pick(CUBE_ROTATIONS), random() < 0.5);
-    for (const n of oriented) {
-      const r = resolveTurn(state, n);
-      // Legal from every flush state; a failure means the library is wrong.
-      if (!r.ok) throw new Error(`scramble algorithm: ${r.reason}`);
-      play(r.turn);
+  const split = parsed(TRIANGLE_SPLIT);
+  const plan: Notated[][] = [
+    ...Array.from({ length: options.algorithms }, (_, k) => (k < library.length ? library[k] : pick(library))),
+    ...Array.from({ length: options.splitRounds }, () => split),
+  ];
+  for (let i = plan.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [plan[i], plan[j]] = [plan[j], plan[i]];
+  }
+  // The split's turns with their exact angles, worked out once on the solved cube. From any flush
+  // cube the same angles are legal (the stops are the same), so trying an orientation only needs a
+  // blocked-or-not check per turn, which is far cheaper than resolving every stop again.
+  const splitFixed = (() => {
+    const r = resolveAlgorithm(TwinsState.solved(model), split);
+    if (!r.ok) throw new Error(`triangle split: ${r.error}`);
+    return r.turns.map((t) => ({ turn: t.turn, dir: (t.angle < 0 ? 1 : -1) as 1 | -1, degrees: Math.abs(t.angle) / RAD }));
+  })();
+  const splitVariant = (g: Mat3, mirror: boolean): AppliedTurn[] =>
+    splitFixed.map((t) => {
+      const turn = mapTurn(g, mirror, t.turn);
+      return turnFor(turn, mirror ? (-t.dir as 1 | -1) : t.dir, t.degrees);
+    });
+  const tryTurns = (turns: readonly AppliedTurn[]): TwinsState | null => {
+    const st = state.clone();
+    try {
+      for (const t of turns) st.apply(t); // throws on a blocked turn
+    } catch {
+      return null;
+    }
+    return st;
+  };
+
+  for (const alg of plan) {
+    const start = Math.floor(random() * 48);
+    if (alg === split) {
+      // Of the orientations that work, take the one that parts the most triangles.
+      let best: AppliedTurn[] | null = null;
+      let bestScore = Infinity;
+      for (let k = 0; k < SPLIT_TRIES; k++) {
+        const o = (start + k * 2) % 48;
+        const turns = splitVariant(CUBE_ROTATIONS[o % 24], o >= 24);
+        const after = tryTurns(turns);
+        if (!after) continue;
+        const score = unsplitTriangles(model, after);
+        if (score < bestScore) {
+          bestScore = score;
+          best = turns;
+        }
+      }
+      if (!best) throw new Error('triangle split: no orientation is legal');
+      for (const t of best) play(t);
+    } else {
+      // A random orientation, or the next legal one.
+      let played = false;
+      for (let k = 0; k < 48 && !played; k++) {
+        const o = (start + k) % 48;
+        const r = resolveAlgorithm(state, orientAlgorithm(alg, CUBE_ROTATIONS[o % 24], o >= 24));
+        if (!r.ok) continue;
+        for (const t of r.turns) play(t);
+        played = true;
+      }
+      if (!played) throw new Error('scramble algorithm: no orientation is legal');
     }
     flush(2 + Math.floor(random() * 2));
   }

@@ -17,8 +17,7 @@ import { type MosaicView, createPanel } from './ui/panel';
 const IDENTITY_ROWS: ViewPreset['rows'] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 const VIEWS: Readonly<Record<MosaicView, ViewPreset>> = {
   corner: { rows: IDENTITY_ROWS, azimuth: 36, elevation: 30 },
-  top: { rows: IDENTITY_ROWS, azimuth: 0, elevation: 89 },
-  front: { rows: IDENTITY_ROWS, azimuth: 0, elevation: 0 },
+  face: { rows: IDENTITY_ROWS, azimuth: 0, elevation: 0 },
   // Looking straight at the vertical edge between the front and right faces.
   edge: { rows: IDENTITY_ROWS, azimuth: 45, elevation: 0 },
 };

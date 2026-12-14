@@ -53,12 +53,12 @@ export function viewsForVariant(variant: PuppetVariantId): Readonly<Record<Puppe
     ? {
         corner: { rows: IDENTITY_ROWS, azimuth: 38, elevation: 25 },
         face: { rows: V1_FACE_ROWS, azimuth: 0, elevation: 0 },
-        antipodal: { rows: V2_CORNER_ROWS, azimuth: 38, elevation: 25 },
+        edge: { rows: IDENTITY_ROWS, azimuth: 45, elevation: 0 },
       }
     : {
         corner: { rows: V2_CORNER_ROWS, azimuth: 38, elevation: 25 },
         face: { rows: V2_FACE_ROWS, azimuth: 0, elevation: 0 },
-        antipodal: { rows: IDENTITY_ROWS, azimuth: 38, elevation: 25 },
+        edge: { rows: V2_CORNER_ROWS, azimuth: 45, elevation: 0 },
       };
 }
 
