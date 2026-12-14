@@ -4,7 +4,7 @@ import { formatMove } from '../notation';
 import { HEX_PIECES, STICKER_COUNT } from '../pieces';
 import type { HexMove } from '../state';
 
-export type HexStepMode = 's30' | 's60' | 's120' | 's180';
+export type HexStepMode = 'stop1' | 'stop2' | 'stop3';
 export type HexView = 'corner' | 'face' | 'edge';
 
 export interface HexReport {
@@ -39,9 +39,15 @@ export interface HexPanel {
   flashNote(msg: string): void;
 }
 
-export const MODE_STEPS: Record<HexStepMode, number> = { s30: 1, s60: 2, s120: 4, s180: 6 };
-const MODE_ORDER: readonly HexStepMode[] = ['s30', 's60', 's120', 's180'];
-const MODE_LABEL: Record<HexStepMode, string> = { s30: '30°', s60: '60°', s120: '120°', s180: '180°' };
+export const MODE_STEPS: Record<HexStepMode, number> = { stop1: 1, stop2: 2, stop3: 3 };
+const MODE_ORDER: readonly HexStepMode[] = ['stop1', 'stop2', 'stop3'];
+/** Layers turn by 60, 120, 180 degrees; halves by their jumbling stops 98.21, 147.80 and 180 degrees. */
+const MODE_LABEL: Record<HexStepMode, string> = { stop1: '60° · 98°', stop2: '120° · 148°', stop3: '180°' };
+const MODE_NOTE: Record<HexStepMode, string> = {
+  stop1: 'Layers U E D turn 60°; halves B1–B12 turn to their first jumbling stop, 98.21°.',
+  stop2: 'Layers turn 120°; halves turn to their second stop, 147.80°, which unlocks other axes.',
+  stop3: 'Both turn 180°.',
+};
 
 export function stepsForMode(mode: HexStepMode, ccw: boolean): number {
   return (ccw ? -1 : 1) * MODE_STEPS[mode];
@@ -65,7 +71,7 @@ function btn(axis: AxisId, title: string): string {
 
 function template(): string {
   const modeBtns = MODE_ORDER.map(
-    (m) => `<button type="button"${m === 's60' ? ' class="is-on"' : ''} data-mode="${m}">${MODE_LABEL[m]}</button>`,
+    (m) => `<button type="button"${m === 'stop1' ? ' class="is-on"' : ''} data-mode="${m}">${MODE_LABEL[m]}</button>`,
   ).join('');
   const layerBtns = LAYER_ORDER.map((a) =>
     btn(a, a === 'U' ? 'Top layer' : a === 'D' ? 'Bottom layer' : 'Middle slice'),
@@ -107,19 +113,20 @@ function template(): string {
   </div>
 
   <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble <span class="tag">layers first, then jumbling halves</span></div>
+    <div class="field-label">Scramble <span class="tag">a walk of free turns, layers and halves</span></div>
     <code class="scramble__text scramble__text--long" data-ref="scrambleText"></code>
   </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
     <form class="alg" data-ref="algForm" autocomplete="off">
-      <input id="alg-input" class="alg__input" data-ref="alg" type="text" spellcheck="false" placeholder="U E' D.4 B3" />
+      <input id="alg-input" class="alg__input" data-ref="alg" type="text" spellcheck="false" placeholder="U E' D.2 B3" />
       <button type="submit" class="btn btn--pill">Apply</button>
     </form>
     <p class="alg__error" data-ref="algError" role="alert" hidden></p>
-    <p class="hint hint--tight">An axis, an optional angle in 30° steps after a dot, an optional prime:
-      <code>U</code> = 60°, <code>U'</code> = −60°, <code>U.3</code> = 90°, <code>U.6</code> = 180°.
+    <p class="hint hint--tight">An axis, an optional stop 1–3 after a dot, an optional prime:
+      <code>U</code> = 60°, <code>U.2</code> = 120°, <code>U.3</code> = 180°, <code>B3</code> = 98.21°,
+      <code>B3.2'</code> = −147.80°.
       Axes: <code>U</code> <code>E</code> <code>D</code>, halves <code>B1</code>–<code>B12</code>.</p>
   </section>
 
@@ -142,9 +149,9 @@ function template(): string {
   </section>
 
   <footer class="about">A hexagonal prism with a hollow core and rail-guided pieces. The cut planes were fitted to
-    photos of the real puzzle; the layer turns (<code>U</code>, <code>E</code>, <code>D</code>) line up every 60°,
-    while the 12 tilted halves turn freely but jumble the shape: a turn is refused while any piece
-    straddles its cut.</footer>
+    photos of the real puzzle. The layers (<code>U</code>, <code>E</code>, <code>D</code>) line up every 60° and
+    keep the prism shape. The 12 tilted halves turn to jumbling stops (98.21°, 147.80°, 180°) where their cut
+    lands on another axis; they break the shape, and a turn is refused while any piece straddles its cut.</footer>
   ${DISCLAIMER_HTML}
 `;
 }
@@ -185,10 +192,7 @@ export function createHexPanel(host: HTMLElement, h: HexPanelHandlers): HexPanel
     host.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) =>
       b.classList.toggle('is-on', b.dataset.mode === mode),
     );
-    modeNote.textContent =
-      mode === 's30'
-        ? '30°: breaks the shape on every axis (the cut pattern repeats every 60°). Turn it back to continue.'
-        : `${MODE_LABEL[mode]}: the layers U E D line up and keep the prism shape. The 12 tilted halves B1–B12 jumble it.`;
+    modeNote.textContent = MODE_NOTE[mode];
   };
   host.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) =>
     b.addEventListener('click', () => {
@@ -224,7 +228,7 @@ export function createHexPanel(host: HTMLElement, h: HexPanelHandlers): HexPanel
   );
   ref<HTMLInputElement>('speed').addEventListener('input', (e) => h.onSpeed(parseFloat((e.target as HTMLInputElement).value)));
 
-  setMode('s60');
+  setMode('stop1');
   setView('corner');
 
   const formatStatus = (r: HexReport): string => {

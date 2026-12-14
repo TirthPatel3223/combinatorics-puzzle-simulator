@@ -27,7 +27,7 @@ const VIEWS: Record<HexView, ViewPreset> = {
   edge: { rows: UP_Z_ROWS, azimuth: 0, elevation: 90 },
 };
 
-const MODES: readonly HexStepMode[] = ['s30', 's60', 's120', 's180'];
+const MODES: readonly HexStepMode[] = ['stop1', 'stop2', 'stop3'];
 
 export async function start(ctx: AppContext): Promise<void> {
   const { stageEl, panelEl, tipEl } = ctx;
@@ -42,7 +42,7 @@ export async function start(ctx: AppContext): Promise<void> {
   const animator = new HexAnimator(stage.root, sceneVisuals.visuals, state.clone());
   const picker = new HexPicker(stageEl, stage.camera, stage.root, sceneVisuals.visuals);
 
-  let stepMode: HexStepMode = 's60';
+  let stepMode: HexStepMode = 'stop1';
   let speed = 1;
   let activeScramble: string | null = null;
   let lastPointer = { x: -1, y: -1, shift: false };

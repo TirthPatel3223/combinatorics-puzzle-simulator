@@ -297,7 +297,7 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     id: 'galaxy-hexastar-prism',
     tabId: 'galaxy-hexastar-prism',
     title: 'Galaxy Hexastar Prism',
-    subtitle: 'Galaxy Puzzle · Wei-Chen Guo · hexagonal prism, 24 tilted cuts + 60° layers, jumbling only',
+    subtitle: 'Galaxy Puzzle · Wei-Chen Guo · hexagonal prism, 12 tilted halves + 60° layers, jumbling only',
     category: 'jumble',
     subGroup: 'Tilted-Axis Jumblers',
     badge: 'Prism Jumble',

@@ -59,25 +59,33 @@ photos (a cap rotated on the lower part with a visible tilted split plane).
 Every turn is "the part beyond a plane, rotated about that plane's normal".
 
 * **Layers `U`, `E`, `D`** turn about the vertical axis. The cuts repeat every 60°, so 60°, 120° and 180° turns
-  always line up and keep the prism shape; 30° does not.
+  always line up and keep the prism shape.
 * **Halves `B1`..`B12`**: the part beyond a half plane (the smaller side, 0.07 past the centre) turns about
-  the tilted axis, freely and by any angle (30° steps offered). A half and its antipode are the two ends of one axis
-  and move independently. No angle realigns the other cuts (`tools/hexastar/stops.py` checks every degree),
-  which is why the puzzle is jumbling-only.
+  the tilted axis. No angle realigns every other cut (`tools/hexastar/stops.py` checks each degree), so this is
+  the jumbling part. **Jumbling stops**: a turn about axis `a` carries cut normal `u` onto cut normal `v`
+  exactly when `a.u = a.v`; the angle is the signed angle between their projections. For every half this gives
+  **98.21°, 147.80° and 180°** (both directions), computed in `geometry.ts` (`HALF_STOPS`). At a stop the turned
+  part's cut lies on another axis, so that axis unlocks. Example: `B1` +98.21° frees B3 and B12, +147.80° frees
+  B2 and B11, -147.80° frees B6 and B9. Halves only turn to a stop, which is why they chain like the real puzzle.
 * **Legality**: a turn is refused while any piece straddles its cut. A piece is a thin shell on rails, so only
-  the part outside the hollow core (radius 0.46) counts; this is the engine's `classify`. After a half turn
-  only that axis's two halves stay free until it is turned back, so a scrambled puzzle is a crystal-like jumble
-  that is solved by undoing, as owners describe.
-* **Scramble**: a seeded walk of real legal moves, all animated: 24 layer moves, then 3 half turns. About 95%
-  of the pieces end up displaced; the final shape is jumbled. Moves are listed in the panel.
+  the part outside the hollow core (radius 0.75) counts (`classify` in `state.ts`).
+* **Scramble**: a seeded walk of 26 turns over whatever axes are free at that moment (layers and halves),
+  retried with the next seed until at least 45% of pieces sit in another layer and 65% are far from home
+  (`HexState.mixing()`); every turn is animated and listed. Typical result: about 95 of 206 pieces change layer,
+  135 displaced.
+* **Search results** (`tests/hexastar/engine.test.ts`): from solved, the only prism-shaped states reachable within
+  two turns are layer rotations; a tilted half turn cannot be undone except by turning back, so the prism shape is
+  never regained after a jumble. This is the model's finding, not the real puzzle's: Anacky's video shows
+  3-cycles that keep the prism shape, so the real puzzle has some cuts this model does not (see section 4).
 
 ## 4. What is still a guess
 
 * The turning planes. The photos fix the seams but not which of them turn. The halves (assembly guide) and
   layers (forum: "slice turns", the top layer offset in `cubein-2.jpg`) are supported; Skallos's "vertex turning"
   is not reproduced (the vertex-direction axes do not fit the top face).
-* Chaining. Owners chain several tilted turns; with this plane model only one axis (two halves) is free at
-  a time. A different piece structure inside the shell would loosen this. Skallos's pCubes file would settle it.
+* The depth of chaining. After a stop only 2 to 4 axes are free, and a scramble tends to wander among two
+  neighbouring axes. The real puzzle chains more and has prism-preserving 3-cycles. A different piece structure
+  inside the shell (the "stored cuts" pieces, the plane offset 0.07) would change this; Skallos's pCubes file would settle it.
 * The seam widths, the exact stored-cut region, the sticker colours not visible in the photos (pink, blue, orange
   on three side faces and yellow on the bottom), and the piece depths.
 
@@ -85,7 +93,7 @@ Every turn is "the part beyond a plane, rotated about that plane's normal".
 
 `tools/hexastar/`: `fit_*.py` (photo fits), `stops.py` (turn angle check), `layover*.py`, `favicon.py`
 (vector tab icon from the model). `tests/hexastar/engine.test.ts`: sticker counts, layer turns line up (six of
-60° return to solved), tilted turns jumble, random walk and its inverse return to solved, notation, scramble legality.
+60° return to solved), stop angles, chaining, the shape-preservation search, random walk and its inverse, notation, scramble legality and mixing.
 `tests/hexastar/dump.test.ts` is a developer tool (skipped unless `DUMP_FACE` is set).
 
-Notation: `U E D`, `B1`..`B12`; the angle is a number of 30° steps after a dot (`U` = 60°, `U.6` = 180°); a prime turns the other way.
+Notation: `U E D`, `B1`..`B12`; an optional stop 1 to 3 after a dot (layers 60°, 120°, 180°; halves 98.21°, 147.80°, 180°; default 1); a prime turns the other way: `U.2'`, `B3.2`.

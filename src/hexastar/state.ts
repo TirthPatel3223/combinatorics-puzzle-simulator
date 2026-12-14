@@ -1,34 +1,43 @@
 import { OrientationTable, rotateVec3 } from '../quantum4/orient';
 import { type Mat3, type Vec3, axisAngleMat3 } from '../puzzle/vec';
-import { CORE_RADIUS, FACE_COLORS, OUTER_FACES, STRADDLE_TOL, Z_HALF, APOTHEM } from './config';
-import { AXES, AXIS_ORDER, type AxisId, outerFaceOf } from './geometry';
+import { APOTHEM, CORE_RADIUS, FACE_COLORS, LAYER_Z, OUTER_FACES, STRADDLE_TOL, Z_HALF } from './config';
+import { AXES, AXIS_ORDER, type AxisId, HALF_STOPS, isLayerId, outerFaceOf } from './geometry';
 import { HEX_PIECES, type HexPiece } from './pieces';
 
-/** A turn of one part by a multiple of 30 degrees (clockwise seen from outside the part, positive). */
+/**
+ * A turn of one part, clockwise seen from outside the part when positive.
+ *
+ * `steps` counts stops: for the layers `U E D` it is a multiple of 60 degrees (`1` = 60, `2` = 120, `3` = 180);
+ * for a half `B1`..`B12` it indexes the jumbling stops 98.21, 147.80 and 180 degrees (`HALF_STOPS`).
+ */
 export interface HexMove {
   readonly axis: AxisId;
-  /** Signed number of 30-degree steps, in -6..6 without 0 (6 and -6 are the same half turn: 6). */
+  /** Signed stop count, in -2..3 without 0 (3 is the half turn, the same either way). */
   readonly steps: number;
 }
 
-export const STEP_DEG = 30;
-
-export function normalizeSteps(steps: number): number {
-  const r = ((Math.round(steps) % 12) + 12) % 12;
-  if (r === 0) return 0;
-  return r > 6 ? r - 12 : r;
+export function normalizeSteps(axis: AxisId, steps: number): number {
+  const s = Math.round(steps);
+  if (isLayerId(axis)) {
+    const r = ((s % 6) + 6) % 6;
+    if (r === 0) return 0;
+    return r > 3 ? r - 6 : r;
+  }
+  if (s === 0 || Math.abs(s) > 3) return 0;
+  return s === -3 ? 3 : s;
 }
 
 export function invertMove(m: HexMove): HexMove {
-  const s = normalizeSteps(m.steps);
-  return { axis: m.axis, steps: s === 6 ? 6 : -s };
+  const s = normalizeSteps(m.axis, m.steps);
+  return { axis: m.axis, steps: s === 3 ? 3 : -s };
 }
 
 export function moveAngleRad(m: HexMove): number {
-  return (m.steps * STEP_DEG * Math.PI) / 180;
+  const s = normalizeSteps(m.axis, m.steps);
+  if (isLayerId(m.axis)) return (s * Math.PI) / 3;
+  return Math.sign(s) * HALF_STOPS[Math.abs(s) - 1];
 }
 
-/** Exact-as-possible rotation: multiples of 30 degrees use closed-form sines and cosines. */
 export function moveMatrix(m: HexMove): Mat3 {
   const n = AXES[m.axis].normal;
   return axisAngleMat3(n, -moveAngleRad(m));
@@ -241,6 +250,22 @@ export class HexState {
       }
     }
     return seen.size === OUTER_FACES.length;
+  }
+
+  /**
+   * How far the pieces have left their solved places: how many sit in a different layer (top, middle or bottom,
+   * cut at z = +-0.3 by their centroid) and how many have moved more than 0.4 (a third of a side).
+   */
+  mixing(): { readonly layerChanged: number; readonly displaced: number } {
+    const layer = (z: number): number => (z > LAYER_Z ? 0 : z < -LAYER_Z ? 2 : 1);
+    let layerChanged = 0;
+    let displaced = 0;
+    for (const p of this.pieces) {
+      const c = rotateVec3(this.orientation(p.id), p.centroid);
+      if (layer(c[2]) !== layer(p.centroid[2])) layerChanged++;
+      if (Math.hypot(c[0] - p.centroid[0], c[1] - p.centroid[1], c[2] - p.centroid[2]) > 0.4) displaced++;
+    }
+    return { layerChanged, displaced };
   }
 
   /** Pieces not in their solved orientation. */

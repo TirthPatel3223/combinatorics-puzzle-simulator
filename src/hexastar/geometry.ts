@@ -100,3 +100,37 @@ export function cutPlanes(): Plane[] {
 }
 
 export { CUT_B };
+
+/**
+ * Jumbling stops of a half. Turning a half about its axis `a` carries another cut normal `u` onto a third
+ * one `v` exactly when `a . u = a . v`; the angle is the signed angle between their projections
+ * perpendicular to `a`. For every half axis the set is {98.21, 147.80, 180} degrees and the negatives
+ * (the up and down tilts, and all six azimuths, are images of each other under the prism's symmetry).
+ * At these stops the turned part's cut lands on another axis's cut, so a third axis can unlock.
+ */
+function computeHalfStops(): readonly number[] {
+  const a = AXES.B1.normal;
+  const normals: Vec3[] = [...HALF_ORDER.map((h) => AXES[h].normal), [0, 0, 1], [0, 0, -1]];
+  const found: number[] = [];
+  const dotp = (p: Vec3, q: Vec3) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+  const perp = (p: Vec3): Vec3 => {
+    const k = dotp(a, p);
+    return [p[0] - k * a[0], p[1] - k * a[1], p[2] - k * a[2]];
+  };
+  for (const u of normals) {
+    for (const v of normals) {
+      if (u === v || Math.abs(dotp(a, u) - dotp(a, v)) > 1e-9) continue;
+      const up = perp(u);
+      const vp = perp(v);
+      if (Math.hypot(up[0], up[1], up[2]) < 1e-6) continue;
+      const cx: Vec3 = [up[1] * vp[2] - up[2] * vp[1], up[2] * vp[0] - up[0] * vp[2], up[0] * vp[1] - up[1] * vp[0]];
+      const th = Math.atan2(dotp(a, cx), dotp(up, vp));
+      const pos = Math.abs(th);
+      if (pos > 1e-6 && !found.some((f) => Math.abs(f - pos) < 1e-6)) found.push(pos);
+    }
+  }
+  return found.sort((x, y) => x - y);
+}
+
+/** Positive stop angles of a half (radians), ascending: about 98.21, 147.80 and 180 degrees. */
+export const HALF_STOPS: readonly number[] = computeHalfStops();
