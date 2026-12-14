@@ -17,6 +17,7 @@ Interactive 3D recreations of real twisty puzzles in the browser (three.js). Pic
 | **LanLan Mosaic Cube** | LanLan Mosaic Cube (also sold as the Curvy Mosaic Cube) | Corner-turning cube with two spherical cut depths per corner, 52 moving pieces, never jumbles |
 | **MF8 Elite Skewb Cube** | mf8 Elite Skewb (design by Andrew Cormier) | Corner-turning cube with three flat cuts on each of 4 axes, 150 stickers, half / slice / outer turns, never jumbles |
 | **MF8 Twins Skewb** | mf8 Twins Cube, Skewb version (design by Mr. Fok) | Jumbling edge turns and skewb half turns, 152 pieces; one extra cut halves the middle edge pieces; shape-shifts |
+| **LimCube Skewby Copter Extreme** | LimCube Skewby Copter Extreme (Morpho Aureola, design by Guan Yang) | Jumbling shallow-cone edge turns and skewb half turns, 134 pieces with a small centre square on every face; shape-shifts |
 | **YuXin Multi-Skewb Cube** | YuXin Multi Cube (design by Grégoire Pfennig) | A Master Skewb shell with windows onto a ball that turns with it but is cut differently, 58 moving pieces |
 | **MF8 Grilles II** | MF8 Grilles Cube II (also sold as Window Grilles II, design by Mr. Fok) | A 3×3 whose corners also turn, at two curved depths; 98 pieces, 29 stickers per face |
 | **LanLan Andromeda Cube** | LanLan Andromeda Cube (design by David Pitcher) | 24 snub-cube axes cut by spheres, 116 moving pieces; jumbling only, with real blocking |
@@ -135,6 +136,15 @@ The twins cut lines up with a skewb cut when an edge is turned 54.7° or 125.3°
 half way (60°) still lets edges turn. Checked by laying the 3D model over three photos (Dice 0.89 to 0.91).
 
 See [`docs/mf8-twins-skewb.md`](docs/mf8-twins-skewb.md).
+
+## LimCube Skewby Copter Extreme
+
+Twelve jumbling edges with shallow 37.5° cuts (so each face keeps a small centre square) and eight skewb
+halves, every cut through the centre; a twin cut halves the middle edge pieces. The cuts were fitted to museum
+photos by least squares, not taken from a sibling puzzle. Checked by laying the 3D model over a near face-on
+museum photo (Dice 0.895).
+
+See [`docs/limcube-skewby-copter-extreme.md`](docs/limcube-skewby-copter-extreme.md).
 
 ## MF8 Elite Skewb Cube
 
@@ -270,6 +280,9 @@ Keys `U F L G` trigger moves, and `Shift` gives the `'` turn.
 **MF8 Twins Skewb.** `UF` turns an edge 180° and `UFR` / `UFR'` a half 120°. `UF+` / `UF-` go to the next stop,
 and a number picks a stop (`UF+55`, `UFR+60`).
 
+**LimCube Skewby Copter Extreme.** Same notation as the Twins Skewb: `UF` turns an edge 180°, `UFR` / `UFR'` a half 120°,
+`UF+` / `UF-` go to the next stop and a number picks one (`UF+55`, `UF+71`, `UFR+60`).
+
 **MF8 Elite Skewb Cube.** A corner is named by its faces and turns 120°, clockwise as seen from it.
 
 | Move | Meaning |
@@ -323,6 +336,7 @@ Every puzzle here belongs to its designer and producer. This project rebuilds th
 | Square-1 | Karel Hršel and Vojtěch Kopský (about 1990) | Many makers |
 | MF8 Elite Skewb Cube | Andrew Cormier (2009) | MF8 (2018) |
 | MF8 Twins Skewb | Mr. Fok (2019) | MF8 (2019) |
+| LimCube Skewby Copter Extreme | Guan Yang (2019) | LimCube (2019) |
 | LanLan Mosaic Cube | Not named by the sources used | LanLan |
 | YuXin Multi-Skewb Cube | Grégoire Pfennig (2014), from an idea by Brandon Enright | YuXin (2017) |
 | DeCETH Cube | Grégoire Pfennig (2012) | MF8 (2024) |
@@ -359,6 +373,7 @@ src/andromeda/   LanLan Andromeda Cube engine (24 axes, ball-cut pieces, legalit
 src/mosaic/      LanLan Mosaic Cube engine (ball-cut pieces, tip and deep turns, notation, scramble), render/ and ui/
 src/eliteskewb/  MF8 Elite Skewb engine (flat-cut convex pieces, three turn depths, notation, scramble), render/ and ui/
 src/twinsskewb/  MF8 Twins Skewb engine (spherical regions, jumble stops, notation, algorithm scramble), render/ and ui/
+src/skewbyextreme/  LimCube Skewby Copter Extreme engine (Twins engine with fitted 37.5° cones and centre squares), render/ and ui/
 src/square1/     Square-1 engine (two 12-slot rings, WCA notation, two-phase random-state scrambler), render/ and ui/
 tools/square1/   camera fit and render-over-photo layover check
 src/multiskewb/  YuXin Multi-Skewb Cube engine (shell and inner ball, corner turns, notation, scramble), render/ and ui/

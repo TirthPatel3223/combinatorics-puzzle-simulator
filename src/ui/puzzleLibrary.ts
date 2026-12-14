@@ -213,6 +213,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Jumbling',
   },
   {
+    id: 'limcube-skewby-copter-extreme',
+    tabId: 'limcube-skewby-copter-extreme',
+    title: 'LimCube Skewby Copter Extreme',
+    subtitle: 'LimCube · Guan Yang · shallow curvy-copter edges and skewb halves, centre squares, split twin edge pieces · Morpho Aureola',
+    category: 'corner',
+    subGroup: 'Skewb + Edge Hybrids',
+    badge: 'Jumbling',
+  },
+  {
     id: 'lanlan-mosaic-cube',
     tabId: 'lanlan-mosaic-cube',
     title: 'LanLan Mosaic Cube',
