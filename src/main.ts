@@ -123,6 +123,8 @@ const boot =
                   ? import('./quantum4/app').then((m) => m.start(ctx))
                 : puzzle === 'mf8-duo-axis-cube'
                   ? import('./duoaxis/app').then((m) => m.start(ctx))
+                : puzzle === 'galaxy-hexastar-prism'
+                  ? import('./hexastar/app').then((m) => m.start(ctx))
                 : puzzle === 'pitcher-insanity-cube'
                   ? import('./insanity/app').then((m) => m.start(ctx))
                   : puzzle === 'lanlan-andromeda-cube'
