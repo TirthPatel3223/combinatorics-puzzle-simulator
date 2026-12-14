@@ -1,80 +1,91 @@
-# Galaxy Puzzle Hexastar Prism (research notes, no simulator yet)
+# Galaxy Puzzle Hexastar Prism
 
-Status (2026-12-14): research and geometry fitting only. There is **no app code** for this puzzle yet,
-because the move structure is not pinned down by anything public (see "Open questions"). Nothing here
-is a guess presented as fact; every number is tagged with where it came from.
+Interactive 3D model in `src/hexastar/` (tab `?puzzle=galaxy-hexastar-prism`). The geometry is fitted to
+photos of the real puzzle; the move set is a best-judgment model of a jumbling-only puzzle whose axes do
+not line up. Each fact below says where it comes from.
 
 ## 1. What the puzzle is (confirmed)
 
 | Fact | Source |
 |---|---|
-| Galaxy Puzzle **Hexastar Prism**, inventor Wei-Chen Guo ("Mr. Guo"), 2025, 78 USD original price | [TwistyPuzzles museum pkey=13400](https://twistypuzzles.com/app/museum/museum_showitem.php?pkey=13400) |
-| Corner turning hexagonal prism; mechanism "Jumbling only axis system (face turning hexagonal dipyramid)"; "In any way it is a jumbling only puzzle" | same page |
-| 130 mm inner diameter, "150 mm" height, about 650 g. The CubeIn listing says 12.8 cm face to face, 669.4 g | museum page, [CubeIn](https://cubein.cn/products/galaxy-puzzle-hexastar-prism-cube) |
-| It is a hexagonal prism shape mod of the GuoCube **Hexagram Dodecahedron** (3D print only) | museum page, forum |
-| "Vertex turning hexagonal prism geometry ... horribly jumbling only. It also has stored cuts." Piece families named: short and long diamonds (scrambled easily by slice turns), two kinds of trapezoids, stored trapezoids (hard to reach) | Skallos in the [forum thread](https://twistypuzzles.com/forum/viewtopic.php?t=40686) |
-| Rails mechanism, void core, noisy, can derail or come apart on a half turn like the MF8 Master Pentultimate | forum posts, CubeIn reviews, [unboxing video](https://www.youtube.com/watch?v=OemSUtNcOws) at 17:00 |
-| Turns well on several axes; chains of turns work; some axes get blocked after a turn (jumbling); centres move; "up, up, down, down" style sequences 3-cycle three pieces; solver's plan is to return to prism state first, then fix corners and centres | [Anacky's review](https://www.youtube.com/watch?v=DM0VikXibp4) (Spanish, transcript read) |
-| T4r4sB's reading: a deep cut of Madness (like a Minimal Hex) with some unbandaging cuts that allow core shifting | forum thread |
+| Galaxy Puzzle **Hexastar Prism**, inventor Wei-Chen Guo, 2025, 78 USD | [Twisty Puzzles museum 13400](https://twistypuzzles.com/app/museum/museum_showitem.php?pkey=13400) |
+| "Corner turning hexagonal prism", mechanism "Jumbling only axis system (face turning hexagonal dipyramid)", 130 mm inner diameter, about 650 g. The listed "height 150" is most likely the corner to corner width 2s (s = 75 mm) | museum page, [CubeIn](https://cubein.cn/products/galaxy-puzzle-hexastar-prism-cube) |
+| Hexagonal prism shape mod of the GuoCube Hexagram Dodecahedron; "vertex turning hexagonal prism geometry ... horribly jumbling only ... stored cuts"; piece families: short and long diamonds (scrambled by slice turns), two kinds of trapezoids, stored trapezoids; "when scrambled, it resembles a crystal" | Skallos in the [forum thread](https://twistypuzzles.com/forum/viewtopic.php?t=40686) |
+| Rails mechanism, void core, noisy, can derail on a half turn | forum, reviews, [unboxing](https://www.youtube.com/watch?v=OemSUtNcOws) |
+| Turns on several axes, turns chain, some axes get blocked after a turn, centres move, "up up down down" gives 3-cycles; plan: return to prism state first | [Anacky's review](https://www.youtube.com/watch?v=DM0VikXibp4) (transcript) |
+| **Assembly guide**: the puzzle comes apart into a big half and a small half, each a hollow bowl with a spherical dish and studs; the halves are staggered by an angle and slid into a circular rail ("orbit") | the manufacturer's PDF "How to assemble the Hexastar cube" (3 pages), supplied by the user |
 
-The identification agent run on this task never found the museum entry; the entry and the forum thread were
-found by hand. The agents' general web search finds nothing under "GalaxyPuzzle".
+## 2. Geometry fitted from photos
 
-## 2. Photos (kept locally in `dev-assets/hexastar-prism/photos`, gitignored)
+Units: circumradius = side = 1 (75 mm). Method: the three side faces and the top face of
+`cubein-3.jpg` are rectified from their corners (`tools/hexastar`), then plane orbits under the prism's
+symmetry group are fitted by differential evolution against the dark seams (`fit_orbits.py`, `fit_top.py`,
+`fit_joint.py`).
 
-* `museum-01..08.jpg`: 350 x 350 museum photos (black, white, orange-transparent and stickerless versions).
-  `museum-08` is not a clean solved state: the top layer is a little turned.
-* `cubein.jpg`, `cubein-1..3.jpg`: 800 x 800 CubeIn product photos. `cubein-3.jpg` shows three side faces
-  nearly square on (green, purple, red) plus the top, solved. `cubein-2.jpg` is a mid-state.
+* All three side faces carry the same pattern (6-fold symmetry confirmed): a central hexagon, a hexagram,
+  horizontal seams.
+* A "vertex-direction" family also fitted the sides, but it is a near duplicate of the face-direction one
+  (it produced doubled seam lines) and it **fails on the top face** (score 34 against 10.4; adding it to the
+  face-direction planes makes the top worse). It is not in the model.
+* Final model, joint score 10.8 on top and sides (the optimum is 10.77):
 
-## 3. Geometry from the photos
+| Part | Value |
+|---|---|
+| Height | 1.50 (113 mm); the top face alone prefers 1.5 |
+| 12 half planes | normals tilted 30° above or below the horizontal, azimuth 30°, 90°, ... (towards side-face centres); plane 0.07 from the centre |
+| Layer planes | z = +-0.30 |
+| Stored cuts | z = +-0.43, only in the central arm of each side face (|x| < 0.28), fitted to the photo's short strips |
 
-Method: rectified the three side faces of `cubein-3.jpg` from their four corners to 628 x 912 canvases
-(`tools/hexastar`). All three faces carry the **same** pattern, which confirms the 6-fold symmetry of the shell.
-The pattern on one side face: a central hexagon with flat top and bottom, a hexagram of diagonal seams, and
-horizontal seams above and below.
+Pieces are the cells of this arrangement that reach the outer surface (the core is hollow: 153 interior cells
+are dropped), with cutting slivers trimmed (a surface cell whose largest sticker is under 0.0075 of a side
+face, the smallest real sticker measured being about 0.010). Result: **206 pieces, 260 stickers: 29 per side
+face, 43 per end face**.
 
-Measured on the green face (face width = prism side `s`, height `h`):
+### Layover against the photos (`tools/hexastar/layover.py`, `layover_top.py`)
 
-* Seam directions: horizontal and two diagonals at about +-55 deg in the rectified canvas. The diagonals
-  are the only slope on the face, which rules out "one plane per prism corner" (that family also leaves a
-  second, half-steep slope that is absent in the photo).
-* Horizontal seams at 192 / 268 / 636 / 718 px of 912 (symmetric about the middle).
-* Diagonal seams: two parallel lines on each side, ratio inner : outer = 0.70, the same ratio as the horizontals.
+Model sticker outlines, rounded as in the 3D render, rasterised over the rectified photo faces:
 
-Plane-orbit fit (`fit_orbits.py`, `fit_nice.py`: differential evolution over planes `n.x = d` and their images under the
-prism's symmetry group, scored by chamfer distance to the dark seams of all three faces):
+| Face | Dice |
+|---|---|
+| side, green / red / purple (3 independent faces of one photo) | 0.92 / 0.88 / 0.88 |
+| top (white) | 0.91 |
 
-| family | azimuth | tilt above horizontal | offset d (unit normal, circumradius 1) |
-|---|---|---|---|
-| A, corner direction | 0 deg | about 30 deg (28 to 32 over fits) | 0.338 |
-| B, face-centre direction | 30 deg | about 30 deg (29 to 30) | 0.07 (a thin central slab) |
-| H, horizontal | n/a | 90 deg | z = +-0.30 |
+The photo masks include any non-dark pixel, so 0.9 is close to the practical ceiling (the playbook targets 0.85).
+The model rendered with one half turned 30° about its tilted axis looks like the guide's staggered-half
+photos (a cap rotated on the lower part with a visible tilted split plane).
 
-and a prism height `h` of about 1.50 side lengths (fits ranged 1.3 to 1.6). With `s` = 75 mm (across flats 130 mm) that is
-about 113 mm high, not 150 mm. The museum's "height 150" is probably the corner to corner width 2s.
+## 3. Moves (best judgment)
 
-Limits of this fit:
+Every turn is "the part beyond a plane, rotated about that plane's normal".
 
-* Score about 9.8 (px). A second horizontal pair at about +-0.43 is present in the photo but only over part of the
-  face, and the diagonal seams are double lines (gaps between pieces). Real seams are partial: the real face has about 25 stickers
-  where the full set of fitted planes would cut 39 regions. That matches the "stored cuts" in the forum.
-* The tilt of family A (30 deg) is not the tilt of a line from the centre to a prism corner (about 37 deg at `h` = 1.5), so
-  the "vertex turning" axes are either tilted differently or the fit is biased.
-* Rotating a cap about any of these axes never lands the other fitted planes back on themselves (checked
-  at every degree, `stops.py`). So stable turn angles cannot be derived from the plane set alone.
+* **Layers `U`, `E`, `D`** turn about the vertical axis. The cuts repeat every 60°, so 60°, 120° and 180° turns
+  always line up and keep the prism shape; 30° does not.
+* **Halves `B1`..`B12`**: the part beyond a half plane (the smaller side, 0.07 past the centre) turns about
+  the tilted axis, freely and by any angle (30° steps offered). A half and its antipode are the two ends of one axis
+  and move independently. No angle realigns the other cuts (`tools/hexastar/stops.py` checks every degree),
+  which is why the puzzle is jumbling-only.
+* **Legality**: a turn is refused while any piece straddles its cut. A piece is a thin shell on rails, so only
+  the part outside the hollow core (radius 0.46) counts; this is the engine's `classify`. After a half turn
+  only that axis's two halves stay free until it is turned back, so a scrambled puzzle is a crystal-like jumble
+  that is solved by undoing, as owners describe.
+* **Scramble**: a seeded walk of real legal moves, all animated: 24 layer moves, then 3 half turns. About 95%
+  of the pieces end up displaced; the final shape is jumbled. Moves are listed in the panel.
 
-## 4. Open questions that block the build
+## 4. What is still a guess
 
-1. Which cuts are real pieces boundaries and which are stored (partial)? Needs a piece list: Anacky's
-   assembly guide linked on the CubeIn page, or Skallos's pCubes file (promised in the thread, not found yet).
-2. Turn axes, depth and the angles the rails stop at. The only video of turns is hand held (`DM0VikXibp4`, 3:30 to 4:10 and 7:00 to 12:00).
-3. Whether the faces fit a simple 12-axis plane model at all, or the real pieces are rail-guided shapes.
+* The turning planes. The photos fix the seams but not which of them turn. The halves (assembly guide) and
+  layers (forum: "slice turns", the top layer offset in `cubein-2.jpg`) are supported; Skallos's "vertex turning"
+  is not reproduced (the vertex-direction axes do not fit the top face).
+* Chaining. Owners chain several tilted turns; with this plane model only one axis (two halves) is free at
+  a time. A different piece structure inside the shell would loosen this. Skallos's pCubes file would settle it.
+* The seam widths, the exact stored-cut region, the sticker colours not visible in the photos (pink, blue, orange
+  on three side faces and yellow on the bottom), and the piece depths.
 
-## 5. Next steps if this is continued
+## 5. Tools and tests
 
-* Get the pieces from the assembly guide / pCubes file; fit the sticker partition (about 25 per face) from the rectified faces.
-* Ask the owner of a copy (the user, Anacky, Skallos, Zzupler, serverorsevered all have one) for: one turn of each axis held
-  half way and finished, and the move that returns to prism state.
-* Then reuse the `src/quantum4` jumbling engine (full transforms, interned orientations, straddler check, protrusion
-  handling) and write the scramble as a random walk over legal stops, every move listed.
+`tools/hexastar/`: `fit_*.py` (photo fits), `stops.py` (turn angle check), `layover*.py`, `favicon.py`
+(vector tab icon from the model). `tests/hexastar/engine.test.ts`: sticker counts, layer turns line up (six of
+60° return to solved), tilted turns jumble, random walk and its inverse return to solved, notation, scramble legality.
+`tests/hexastar/dump.test.ts` is a developer tool (skipped unless `DUMP_FACE` is set).
+
+Notation: `U E D`, `B1`..`B12`; the angle is a number of 30° steps after a dot (`U` = 60°, `U.6` = 180°); a prime turns the other way.

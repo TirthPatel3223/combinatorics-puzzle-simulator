@@ -4,7 +4,7 @@ import { formatMove } from '../notation';
 import { HEX_PIECES, STICKER_COUNT } from '../pieces';
 import type { HexMove } from '../state';
 
-export type HexStepMode = 's30' | 's60' | 's90' | 's120' | 's180';
+export type HexStepMode = 's30' | 's60' | 's120' | 's180';
 export type HexView = 'corner' | 'face' | 'edge';
 
 export interface HexReport {
@@ -39,9 +39,9 @@ export interface HexPanel {
   flashNote(msg: string): void;
 }
 
-export const MODE_STEPS: Record<HexStepMode, number> = { s30: 1, s60: 2, s90: 3, s120: 4, s180: 6 };
-const MODE_ORDER: readonly HexStepMode[] = ['s30', 's60', 's90', 's120', 's180'];
-const MODE_LABEL: Record<HexStepMode, string> = { s30: '30°', s60: '60°', s90: '90°', s120: '120°', s180: '180°' };
+export const MODE_STEPS: Record<HexStepMode, number> = { s30: 1, s60: 2, s120: 4, s180: 6 };
+const MODE_ORDER: readonly HexStepMode[] = ['s30', 's60', 's120', 's180'];
+const MODE_LABEL: Record<HexStepMode, string> = { s30: '30°', s60: '60°', s120: '120°', s180: '180°' };
 
 export function stepsForMode(mode: HexStepMode, ccw: boolean): number {
   return (ccw ? -1 : 1) * MODE_STEPS[mode];
@@ -71,7 +71,7 @@ function template(): string {
     btn(a, a === 'U' ? 'Top layer' : a === 'D' ? 'Bottom layer' : 'Middle slice'),
   ).join('');
   const row = (label: string, ids: readonly AxisId[], what: string) => `
-      <div class="edge-row">
+      <div class="edge-row edge-row--six">
         <span class="edge-row__label">${label}</span>
         ${ids.map((a) => btn(a, `${a}: ${what} (Shift-click or right-click turns the other way)`)).join('')}
       </div>`;
@@ -90,8 +90,8 @@ function template(): string {
     <p class="mode-note" data-ref="modeNote"></p>
     <div class="face-grid">${layerBtns}</div>
     <div class="edge-grid" style="margin-top: 10px">
-      ${row('Halves ↑', HALF_ORDER.slice(0, 6), 'half tilted up')}
-      ${row('Halves ↓', HALF_ORDER.slice(6), 'half tilted down')}
+      ${row('Tilt ↑', HALF_ORDER.slice(0, 6), 'half tilted up')}
+      ${row('Tilt ↓', HALF_ORDER.slice(6), 'half tilted down')}
     </div>
     <p class="status" data-ref="status" role="status"></p>
     <p class="hint">Drag to orbit, scroll to zoom. Click a piece to turn the layer or half it sits in; Shift-click or
@@ -186,9 +186,9 @@ export function createHexPanel(host: HTMLElement, h: HexPanelHandlers): HexPanel
       b.classList.toggle('is-on', b.dataset.mode === mode),
     );
     modeNote.textContent =
-      mode === 's60' || mode === 's120' || mode === 's180'
-        ? `${MODE_LABEL[mode]}: the layers U E D line up and keep the prism shape. The tilted halves jumble it.`
-        : `${MODE_LABEL[mode]}: breaks the shape on every axis (the cut pattern repeats every 60°). Turn it back to continue.`;
+      mode === 's30'
+        ? '30°: breaks the shape on every axis (the cut pattern repeats every 60°). Turn it back to continue.'
+        : `${MODE_LABEL[mode]}: the layers U E D line up and keep the prism shape. The 12 tilted halves B1–B12 jumble it.`;
   };
   host.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) =>
     b.addEventListener('click', () => {

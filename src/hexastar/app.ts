@@ -27,7 +27,7 @@ const VIEWS: Record<HexView, ViewPreset> = {
   edge: { rows: UP_Z_ROWS, azimuth: 0, elevation: 90 },
 };
 
-const MODES: readonly HexStepMode[] = ['s30', 's60', 's90', 's120', 's180'];
+const MODES: readonly HexStepMode[] = ['s30', 's60', 's120', 's180'];
 
 export async function start(ctx: AppContext): Promise<void> {
   const { stageEl, panelEl, tipEl } = ctx;
@@ -254,6 +254,9 @@ export async function start(ctx: AppContext): Promise<void> {
     },
     get animator() {
       return animator;
+    },
+    get stage() {
+      return stage;
     },
   };
 

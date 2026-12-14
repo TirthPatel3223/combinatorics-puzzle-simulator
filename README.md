@@ -20,6 +20,7 @@ Interactive 3D recreations of real twisty puzzles in the browser (three.js). Pic
 | **YuXin Multi-Skewb Cube** | YuXin Multi Cube (design by Grégoire Pfennig) | A Master Skewb shell with windows onto a ball that turns with it but is cut differently, 58 moving pieces |
 | **MF8 Grilles II** | MF8 Grilles Cube II (also sold as Window Grilles II, design by Mr. Fok) | A 3×3 whose corners also turn, at two curved depths; 98 pieces, 29 stickers per face |
 | **LanLan Andromeda Cube** | LanLan Andromeda Cube (design by David Pitcher) | 24 snub-cube axes cut by spheres, 116 moving pieces; jumbling only, with real blocking |
+| **Galaxy Hexastar Prism** | Galaxy Puzzle Hexastar Prism (design by Wei-Chen Guo, 2025) | Hexagonal prism, 206 pieces, 29 stickers per side face: three 60° layers plus 12 tilted halves that turn freely and jumble it (see [`docs/hexastar-prism.md`](docs/hexastar-prism.md)) |
 | **MF8 DeCETH Cube** | MF8 DeCETH Cube (design by Grégoire Pfennig) | 12 edges cut much deeper than a Helicopter Cube, 98 pieces, 180° turns, jumbling and middle slices |
 | **MF8 Quantum Cube V4** | MF8 Quantum Cube V4 (`Quantum Air V4`, `mf8-6-221`) | 251-piece 18-axis hybrid (6 faces 45° + 12 edges jumbling ±70.53°/±90°/±109.47°/180°, chiral D₂ Central-X cuts, 28 shapes/face) and two-stage animated scramble |
 | **Cuboids** | Full Cuboid Family Gallery (68 models across 8 families, including the Extended 3×5×7, WitEden 3×3×10–17 I/II, Cube4You Roadblock V1/V2, Camouflage, and Calvin's 3×3×5 Multi-Cap Extensions) | Every major cuboid type: Ideal Cubes & Floppies (`1×1×2`–`1×7×7` & Super Floppy), Dominoes & Camouflage, `2×2×3`–`2×2×7`, `3×3×4`–`3×3×17` (Proportional, Cubic, Split-Center, Rotated-Mid), `4×4×5`–`4×4×6`, Bricks (`2×3×4`, `2×3×5`, `3×4×5`, `4×5×6`, `2×4×6`, **Extended `3×5×7`**), Center-Shifted iCubes, Roadblock V1/V2, and `3×3×5` Multi-Cap Mods (`L`, `T`, `Trio`, `Crossoid`, `Temple`, `Cross`) |
@@ -320,6 +321,7 @@ Every puzzle here belongs to its designer and producer. This project rebuilds th
 | CrazyBad 4×4×5 Cuboid | Dan Fast (CrazyBadCuber), on [Tom van der Zanden](https://www.tomvanderzanden.nl/)'s 4×4×6 mechanism | Calvin's Puzzle (2018) |
 | MF8 Grilles II | Mr. Fok (2018) | MF8 |
 | LanLan Andromeda Cube | David Pitcher (2017) | LanLan |
+| Galaxy Hexastar Prism | Wei-Chen Guo (2025) | Galaxy Puzzle |
 | Square-1 | Karel Hršel and Vojtěch Kopský (about 1990) | Many makers |
 | MF8 Elite Skewb Cube | Andrew Cormier (2009) | MF8 (2018) |
 | MF8 Twins Skewb | Mr. Fok (2019) | MF8 (2019) |
