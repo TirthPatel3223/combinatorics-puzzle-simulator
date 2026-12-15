@@ -46,6 +46,8 @@ export interface PieceDef {
    * (a Son-Mum V2 wing is two convex halves with one triangle sticker each).
    */
   readonly group?: number;
+  /** Optional mechanism-only body (smaller than `poly`), used only for the slab straddle test. Never drawn. */
+  readonly mech?: ConvexPolyhedron;
 }
 
 interface AxisInterval {

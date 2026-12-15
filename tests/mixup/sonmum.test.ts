@@ -9,6 +9,7 @@ import { axisTurnAngleMat3 } from '../../src/mixup/orient';
 import { buildMixupPieces } from '../../src/mixup/pieces';
 import { buildAllPieceMeshSpecs, SCENE_HALF_EXTENT, SCENE_MM } from '../../src/mixup/render/pieces';
 import { scrambleMixup } from '../../src/mixup/scramble';
+import { sonMumMixing } from '../../src/mixup/sonmumScramble';
 import { SM_D, SM_K, SM_OUT } from '../../src/mixup/sonmumPieces';
 import { MixupState } from '../../src/mixup/state';
 import { type Mat3, mat3Mul } from '../../src/puzzle/vec';
@@ -116,17 +117,20 @@ describe('MF8 Son-Mum 3x3 V2: pieces and face pattern', () => {
 });
 
 describe('MF8 Son-Mum 3x3 V2: moves', () => {
-  it('turns like a Shallow Mixup: outer layers 90°, thick middle slices 45°, bandaging after a 45° turn', () => {
+  it('turns like a Shallow Mixup: outer layers 90°, thick middle slices 45°, nothing else from solved', () => {
     const solved = MixupState.solved(spec);
     expect(solved.slices.map((s) => s.id).sort().join('')).toBe('BDEFLMRSU');
     expect(legal(solved)).toBe('BDEFLMRSU');
     expect(solved.sliceMap.get('U')!.stepOrder).toBe(4);
     expect(solved.sliceMap.get('E')!.stepOrder).toBe(8);
 
-    for (const [mid, free] of [['E', 'DEU'], ['M', 'LMR'], ['S', 'BFS']] as const) {
+    // Confirmed on the physical puzzle (user, 2026-12-14): after a 45° equator turn the other middle slices turn too.
+    // Sources (fan2cube macros h0 A2 h'0, MrUK's video) say the outer layers also turn after a 45° turn: all nine are free.
+    for (const mid of ['E', 'M', 'S'] as const) {
       const s = solved.clone();
       s.turn(mid, 1);
-      expect(legal(s), `after ${mid}`).toBe(free);
+      expect(legal(s), `after ${mid}`).toBe('BDEFLMRSU');
+      expect(s.checkTurn(mid === 'E' ? 'M' : 'E', 1).ok, `${mid} then a perpendicular middle slice`).toBe(true);
       s.turn(mid, 1);
       expect(legal(s), `after ${mid}2`).toBe('BDEFLMRSU');
     }
@@ -136,7 +140,7 @@ describe('MF8 Son-Mum 3x3 V2: moves', () => {
     const s = MixupState.solved(spec);
     s.turn('E', 1);
     const off = s.pieces.filter((_, i) => !s.getPieceMatrix(i).every((x) => Math.abs(x) < 1e-9 || Math.abs(Math.abs(x) - 1) < 1e-9));
-    // E holds the 4 vertical bars, the 4 side son blocks (9 cells each) and the vertical wings (8 groups of 2 parts)
+    // E holds the 4 vertical bars, the 4 side son blocks and the 8 vertical wings (2 convex parts each = 16 parts)
     expect(off.filter((p) => p.kind === 'sm-edge')).toHaveLength(4);
     expect(off.filter((p) => p.kind === 'sm-center')).toHaveLength(4);
     expect(off.filter((p) => p.kind === 'sm-wing')).toHaveLength(16);
@@ -159,6 +163,36 @@ describe('MF8 Son-Mum 3x3 V2: moves', () => {
       for (const m of invertMoves(moves)) expect(s.tryTurn(m.slice, m.steps)).toBe(true);
       expect(s.isSolved().solved).toBe(true);
     }
+  });
+
+  it('no single turn from solved separates a son block (needs a longer sequence)', () => {
+    for (const sl of MixupState.solved(spec).slices) {
+      const s = MixupState.solved(spec);
+      s.turn(sl.id, 1);
+      expect(sonMumMixing(s).sonsSplit, sl.id).toBe(0);
+    }
+  });
+
+  it('scrambles with conjugates: every son block is pulled apart, the cube ends axis-aligned, moves are legal', () => {
+    for (const seed of [1, 2, 3, 4]) {
+      const s = MixupState.solved(spec);
+      const moves = scrambleMixup(s, undefined, seed * 7919);
+      const mix = sonMumMixing(s);
+      expect(mix.cubic, 'ends cube-shaped').toBe(true);
+      expect(mix.sonsSplit, 'son blocks split').toBe(6);
+      expect(mix.sonCellsApart, 'son cells away from their block').toBeGreaterThanOrEqual(40);
+      expect(moves.length).toBeLessThanOrEqual(160);
+      // replaying the listed moves from solved gives the same state
+      const r = MixupState.solved(spec);
+      for (const m of moves) expect(r.tryTurn(m.slice, m.steps)).toBe(true);
+      expect(r.pieces.every((_, i) => r.getPieceMatrix(i).every((x, k) => Math.abs(x - s.getPieceMatrix(i)[k]) < 1e-9))).toBe(true);
+    }
+  });
+
+  it('documents the open gap: wings never leave their bar under slab turns', () => {
+    const s = MixupState.solved(spec);
+    scrambleMixup(s, undefined, 7);
+    expect(sonMumMixing(s).wingsApart).toBe(0);
   });
 
   it('parses notation for this puzzle and rejects the 4-layer slices', () => {

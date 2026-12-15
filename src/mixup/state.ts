@@ -234,8 +234,9 @@ export class MixupState {
     for (let i = 0; i < this.pieces.length; i++) {
       let minC = Infinity;
       let maxC = -Infinity;
-      for (const v of this.worldVertices(i)) {
-        const c = v[ax];
+      const m = this.getPieceMatrix(i);
+      for (const v of (this.pieces[i].mech ?? this.pieces[i].poly).vertices) {
+        const c = rotateVec3(m, v)[ax];
         if (c < minC) minC = c;
         if (c > maxC) maxC = c;
       }

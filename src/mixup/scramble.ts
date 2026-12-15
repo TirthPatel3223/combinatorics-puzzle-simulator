@@ -1,3 +1,4 @@
+import { scrambleSonMum } from './sonmumScramble';
 import { mulberry32 } from '../puzzle/moves';
 import { type SliceId, type SliceSpec } from './geometry';
 import { type MixupMove } from './notation';
@@ -37,6 +38,10 @@ export function scrambleMixup(
   moveCount?: number,
   seed = 0x517ed3a1,
 ): MixupMove[] {
+  // Son-Mum: plain face turns cannot pull its son blocks apart, so it has its own conjugate-based scramble.
+  if (state.spec.family === 'sonmum') {
+    return scrambleSonMum(state, moveCount === undefined ? 10 : 0, seed, moveCount === undefined ? 120 : Math.max(1, Math.ceil(moveCount / 5)));
+  }
   const rng = mulberry32(seed);
   const spec = state.spec;
   const applied: MixupMove[] = [];

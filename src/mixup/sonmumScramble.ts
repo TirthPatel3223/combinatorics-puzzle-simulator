@@ -103,7 +103,7 @@ export function scrambleSonMum(state: MixupState, minMacros = 24, seed = 0x5a17,
 
   let mixing = sonMumMixing(state);
   for (let macro = 0; macro < maxMacros; macro++) {
-    if (macro >= minMacros && mixing.wingsApart >= 22 && mixing.sonsSplit === 6 && mixing.sonCellsApart >= 46) break;
+    if (macro >= minMacros && mixing.sonsSplit === 6 && mixing.sonCellsApart >= 44) break;
     // best of a few random conjugates: keeps the walk moving toward separated groups
     let best: { moves: MixupMove[]; after: MixupState } | null = null;
     let bestScore = -Infinity;

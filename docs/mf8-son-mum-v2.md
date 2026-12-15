@@ -47,34 +47,53 @@ Layover (`tools/sonmum/layover.py`, 3D-mesh U-face stickers over the rectified p
 The wing triangles score low (0.43–0.55) because the real stickers are small slivers (about 1.9 mm margin all round,
 modelled) and the seam along the slanted bar ends is wider than elsewhere.
 
-## 3. Moves (partly a hypothesis)
+## 3. Moves and scramble (partly a hypothesis)
 
-In the solved state the only planes no piece straddles are x = ±D (the four bars parallel to each axis straddle ±d), so the
-model turns as a Mixup with thin outer layers:
+From solved the only planes no piece straddles are x = ±D (the four bars parallel to each axis straddle ±d), so the puzzle has
+nine turns, as the owner confirmed (no extra layers from solved):
 
 - outer layers `U D R L F B`, 90° steps;
-- thick middle slices `E M S` (|x| ≤ D), 45° steps. After a 45° turn only the slices of the same axis stay free
-  (the other six bandage); after a 90° turn everything is free again.
+- thick middle slices `E M S` (|x| ≤ D), 45° steps.
 
-Legality is exact: a slab turns when no piece (rigid group) straddles its boundary planes, so bandaging emerges from the piece shapes.
+**Confirmed by the owner (2026-12-14):** after a 45° equator turn the other middle slices (M, S) can turn too; no single turn from
+solved splits a son block (it needs a longer sequence). **From sources, not confirmed by the owner:** the outer layers also turn after a
+45° middle turn (fan2cube macros `h0 A2 h'0`, `(AD)° = h0 .dHd'. h'0`; MrUK's video). The model therefore leaves all nine turns free after
+any 45° turn.
+
+**Hypothesis (mechanism only, never drawn).** A son cell carried 45° round an axis by a middle turn pokes about 0.05 through the next
+slab plane if it is a plain prism, so M after E would be blocked. Each son cell therefore has a hidden mechanism body used only by the
+straddle test (`PieceDef.mech`): its walls lean inward at 45° below the sticker edge (a 45° wall turned 45° lies flat on the slab
+plane), and the centre column is narrower than its sticker by 0.064 so its outer edge also clears. The drawn solids are the
+photo-fitted prisms. Consequence: after a 45° turn, an M or F turn makes the drawn prisms interpenetrate (measured 500–1270 mm³ of
+overlap during the sweep), so the animation of those turns shows pieces passing through each other. The real hidden shapes are unknown.
+
+**Scramble.** MrUK's tutorial (Son Mum II cube TUTORIAL PL, 2019) says edges are three pieces, and that son cells (centres) only come
+apart after 45° middle turns. The scramble (`src/mixup/sonmumScramble.ts`) is built the same way: random conjugates
+`[45° middle turn] [turns of the shifted pieces] [the 45° turns undone]`, each accepted only if every move is legal and the cube is
+axis-aligned again, hill-climbing on how far the son blocks are pulled apart. Typically 35–80 moves; the exact moves are listed and
+played. Result: all six son blocks are split and about 45 of 54 son cells sit away from their block's orientation.
+
+**Not done: wings do not separate from their bars.** With slab planes at ±D no turn sequence separates a wing from its bar in any
+random walk (about 10⁴ walks, many constants and clearances tried). Geometrically the wing is the inner-corner part of the edge cell and
+the bar the outer edge; no plane |x| = D, at any multiple-of-45° rotation, falls between them. The video says the triangles do separate, by
+bringing an edge triple into a centre position with a 45° turn, turning it 90°, and putting it back into an edge slot. That implies a
+mechanism the model does not have. `tests/mixup/sonmum.test.ts` pins this as a known gap (wings never leave their bar).
 
 **Not modelled / unknown**
 
-- Inner layers. fan2cube.fr (V1 notation) lists inner-layer turns `h b a p g d` (90°, and `h0` = 45°). With cells split at ±d, an inner
-  slab is blocked in every state by the bars parallel to its axis, in 300 random walks of 40 moves it never freed, so it is not offered.
-  The real mechanism of the inner layers and of the 24 hidden parts (+ 2x2x2 core) is not known; the model has no hidden pieces,
-  the shell cells (depth [D, 1]) rotate over a core ball.
-- The colour scheme of a few retail photos (opposite-colour bars) is not modelled.
-- Whether the two triangles of a wing really are one piece (98 pieces) rather than 48 independent single-sticker pieces
-  (122 pieces) is inferred from the museum's counts; photos cannot separate the two readings.
+- Inner layers and the 24 hidden parts (+ 2x2x2 core); the model has only the shell cells (depth [D, 1]) over a core ball.
+- How wings separate (above).
+- The colour scheme of a few retail photos (opposite-colour bars).
+- Whether the two triangles of a wing are one piece (98 pieces) rather than 48 single-sticker pieces (122 pieces) is inferred from
+  the museum's counts. The wing is built as two convex halves moved as one group (122 convex parts); 122 may be a coincidence.
 
-To pin these down: a mid-turn 45° photo of the V2 (which layer turns), one slow video of an inner-layer turn, and a photo of an
-open puzzle.
+To pin these down: one slow video of an edge triple being split (which turn, in which position), and a photo of an open puzzle.
 
 ## 4. Verification
 
 `tests/mixup/sonmum.test.ts`: constants, counts (98 pieces, 122 parts, 150 stickers, 25 per face and kind), exact face
-footprints (trapezoid, triangle, corner, centre areas), shell volume, wing rigidity through scrambles, legal slices after each
-45° and 90° turn, exact periods, scramble inversion, notation, and manifold-3d solids (watertight, zero overlap < 0.01 mm³ at rest,
+footprints (trapezoid, triangle, corner, centre areas), shell volume, wing rigidity through scrambles, the owner's facts (nine turns
+from solved, M and S free after a 45° turn, no single turn splits a son), son-splitting conjugate scramble (legal, replayable,
+ends axis-aligned), the wing gap, exact periods, scramble inversion, notation, and manifold-3d solids (watertight, zero overlap < 0.01 mm³ at rest,
 through 15–60° sweeps of E M S U R, and scrambled).
 Tools: `tools/sonmum/` (`fit_params.py`, `fit_joint.py`, `layover.py`, `export_mesh.gen.ts`, `favicon.gen.ts`, `explore.gen.ts`).
