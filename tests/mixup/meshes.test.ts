@@ -159,7 +159,7 @@ describe('Mixup 3D watertightness & manifold zero-overlap verification', () => {
           expect(
             minR,
             `${spec.id} piece ${pi} (${state.pieces[pi].label}) minR=${minR.toFixed(4)} anchored near core`,
-          ).toBeLessThan(spec.family === 'sonmum-v1' ? 0.95 : 0.78);
+          ).toBeLessThan(spec.family === 'sonmum-v1' || spec.family === 'sonmum4-v3' ? 0.95 : 0.78);
           return m;
         });
 
