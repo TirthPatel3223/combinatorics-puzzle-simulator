@@ -57,6 +57,8 @@ export interface MixupSpec {
   readonly expectedStickers: number;
   /** Convex solids when a rigid piece is built from several (Son-Mum wings); defaults to `expectedPieces`. */
   readonly expectedParts?: number;
+  /** Straddle clearance in cube units: a piece may cross a slab plane by up to this much (plastic slack, tapers). */
+  readonly straddleTol?: number;
   /** Maker line for the library card and panel (defaults to WitEden · Oskar). */
   readonly credit?: string;
 }

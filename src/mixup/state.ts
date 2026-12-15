@@ -253,8 +253,9 @@ export class MixupState {
       }
 
       let straddles = false;
+      const tol = this.spec.straddleTol ?? STRADDLE_EPS;
       for (const cut of slice.cutCoords) {
-        if (minC < cut - STRADDLE_EPS && maxC > cut + STRADDLE_EPS) {
+        if (minC < cut - tol && maxC > cut + tol) {
           straddles = true;
           break;
         }
