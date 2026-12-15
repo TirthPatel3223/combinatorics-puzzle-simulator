@@ -26,6 +26,7 @@ const BEVEL_OUTER_SCENE = BEVEL_OUTER_MM * SCENE_MM;
 const BEVEL_CUT_SCENE = BEVEL_CUT_MM * SCENE_MM;
 const STICKER_INSET_SCENE = STICKER_INSET_MM * SCENE_MM;
 const STICKER_LIFT_SCENE = STICKER_LIFT_MM * SCENE_MM;
+const WING_INSET_SCENE = 1.9 * SCENE_MM;
 
 export interface StickerMeshSpec {
   readonly face: FaceId;
@@ -218,8 +219,12 @@ function buildStickerSpecs(piece: PieceDef): StickerMeshSpec[] {
     const raw2: P2[] = vertsScene.map((v) => to2D(b, v));
     const inr = minCentroidEdgeDist(raw2);
 
-    // Clamp inset + corner rounding proportionally so ultra-narrow 30° Mixup strips keep crisp rounded stickers
-    const inset = Math.min(STICKER_INSET_SCENE, inr * 0.24);
+    // Clamp inset + corner rounding proportionally so ultra-narrow 30° Mixup strips keep crisp rounded stickers.
+    // The Son-Mum V2 wing triangles carry about 1.9 mm of plastic round them in the photos (measured on the rectified face).
+    const inset =
+      piece.kind === 'sm-wing'
+        ? Math.min(WING_INSET_SCENE, inr * 0.6)
+        : Math.min(STICKER_INSET_SCENE, inr * 0.24);
     const cornerR = Math.min(0.9 * SCENE_MM, inr * 0.24);
     const inner = insetConvex(raw2, inset + cornerR);
     let outline: P2[];

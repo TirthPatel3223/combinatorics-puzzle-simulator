@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { getMixupSpec, MIXUP_CATALOG } from '../../src/mixup/catalog';
+import { getMixupSpec, MIXUP_CATALOG as ALL_MIXUP } from '../../src/mixup/catalog';
 import { invertMoves, parseMoves } from '../../src/mixup/notation';
 import { scrambleMixup } from '../../src/mixup/scramble';
 import { MixupState } from '../../src/mixup/state';
+
+/** The 13 WitEden cubes; the Son-Mum has its own tests in sonmum.test.ts (its pieces are shell cells, not core-anchored). */
+const MIXUP_CATALOG = ALL_MIXUP.filter((s) => s.family !== 'sonmum');
 
 describe('Mixup engine catalog & invariants across all 13 puzzles', () => {
   it('constructs exact piece counts and sticker counts for every WitEden Mixup Cube', () => {

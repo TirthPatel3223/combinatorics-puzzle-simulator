@@ -1,6 +1,7 @@
 import { D1_OSKAR, D_IN_PLUS, D_OUT_PLUS, T1_30, T2_30, T3_30 } from './config';
+import { SM_D, SM_OUT } from './sonmumPieces';
 
-export type MixupFamily = 'oskar' | 'edge-split' | 'plus' | '30deg';
+export type MixupFamily = 'oskar' | 'edge-split' | 'plus' | '30deg' | 'sonmum';
 
 export type MixupId =
   | '3x3-mixup'
@@ -15,7 +16,8 @@ export type MixupId =
   | '3x3x4-mixup-plus'
   | '4x4x3-mixup-plus'
   | '4x4-mixup-plus'
-  | '3x3-mixup-30deg';
+  | '3x3-mixup-30deg'
+  | 'son-mum-v2';
 
 export const DEFAULT_MIXUP_ID: MixupId = '3x3-mixup';
 
@@ -29,6 +31,7 @@ export const MIXUP_FAMILIES: readonly MixupFamilyInfo[] = [
   { id: 'edge-split', label: 'Edge-Split' },
   { id: 'plus', label: 'Mixup Plus' },
   { id: '30deg', label: '30° Mixup' },
+  { id: 'sonmum', label: 'Son-Mum' },
 ];
 
 export interface MixupSpec {
@@ -52,6 +55,10 @@ export interface MixupSpec {
   readonly summary: string;
   readonly expectedPieces: number;
   readonly expectedStickers: number;
+  /** Convex solids when a rigid piece is built from several (Son-Mum wings); defaults to `expectedPieces`. */
+  readonly expectedParts?: number;
+  /** Maker line for the library card and panel (defaults to WitEden · Oskar). */
+  readonly credit?: string;
 }
 
 export const MIXUP_CATALOG: readonly MixupSpec[] = [
@@ -261,6 +268,26 @@ export const MIXUP_CATALOG: readonly MixupSpec[] = [
       'WitEden 30° Mixup Cube with stepped cuts at T1=(sqrt(3)-1)/4, T2=2*T1, and T3=(1+2*T1)/sqrt(3), allowing 30° and 60° E/M/S middle turns.',
     expectedPieces: 86,
     expectedStickers: 102,
+  },
+
+  // 5. MF8 Son-Mum (Mike Armbrust's Shallow Mixup)
+  {
+    id: 'son-mum-v2',
+    name: 'MF8 Son-Mum 3x3 V2',
+    shortName: 'Son-Mum V2',
+    family: 'sonmum',
+    layers: [3, 3, 3],
+    tCut: SM_D,
+    tOut: SM_OUT,
+    edgeSplit: false,
+    middleStepDeg: 45,
+    subtitle: '3x3 mixup with a 3x3 son on every centre, 98 pieces',
+    summary:
+      'MF8 Son-Mum Cube II (2019), the mass-produced Mike Armbrust Shallow Mixup Cube. Cuts at ±0.278 and ±0.556 give each face 4 corners, 4 trapezoid bars, 8 wing triangles and a 3x3 son (25 stickers). It turns like a Mixup with thin outer layers: outer layers 90°, thick middle slices 45°.',
+    expectedPieces: 98,
+    expectedStickers: 150,
+    expectedParts: 122,
+    credit: 'MF8 · Mike Armbrust',
   },
 ];
 

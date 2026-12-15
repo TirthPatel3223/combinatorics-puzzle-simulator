@@ -1,7 +1,7 @@
 import type { Manifold, Mat4 } from 'manifold-3d';
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { MIXUP_CATALOG, type MixupSpec } from '../../src/mixup/catalog';
+import { MIXUP_CATALOG as ALL_MIXUP, type MixupSpec } from '../../src/mixup/catalog';
 import { coreRadiusForFamily } from '../../src/mixup/config';
 import { type SliceId } from '../../src/mixup/geometry';
 import {
@@ -12,6 +12,9 @@ import { scrambleMixup } from '../../src/mixup/scramble';
 import { MixupState } from '../../src/mixup/state';
 import { type Mat3, mat3Mul } from '../../src/puzzle/vec';
 import { loadManifoldKernel, scoped } from '../../src/render/manifold';
+
+/** The 13 WitEden cubes; the Son-Mum has its own tests in sonmum.test.ts (its pieces are shell cells, not core-anchored). */
+const MIXUP_CATALOG = ALL_MIXUP.filter((s) => s.family !== 'sonmum');
 
 let wasm: Awaited<ReturnType<typeof loadManifoldKernel>>;
 

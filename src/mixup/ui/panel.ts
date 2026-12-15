@@ -112,7 +112,7 @@ function esc(s: string): string {
 function template(): string {
   return /* html */ `
   <header class="panel__header">
-    <p class="eyebrow eyebrow--brand">${ICON.mixup}<span>WitEden · ${OSKAR}</span></p>
+    <p class="eyebrow eyebrow--brand">${ICON.mixup}<span data-ref="credit">WitEden · ${OSKAR}</span></p>
     <h1 class="brand__title brand__title--cuboid" data-ref="title"></h1>
     <p class="brand__meta" data-ref="meta"></p>
   </header>
@@ -192,6 +192,7 @@ export function createMixupPanel(host: HTMLElement, h: MixupPanelHandlers): Mixu
   const sliceHost = ref('sliceHost');
   const statusEl = ref('status');
   const scrambleBox = ref('scrambleBox');
+  const creditEl = ref('credit');
   const scrambleText = ref('scrambleText');
   const algForm = ref<HTMLFormElement>('algForm');
   const algInput = ref<HTMLInputElement>('alg');
@@ -253,7 +254,8 @@ export function createMixupPanel(host: HTMLElement, h: MixupPanelHandlers): Mixu
 
   function setModel(spec: MixupSpec, slices: readonly SliceSpec[]): void {
     titleEl.textContent = spec.name;
-    metaEl.textContent = `${spec.layers.join('×')} layers · ${spec.expectedPieces} pieces · ${spec.expectedStickers} stickers · ${spec.middleStepDeg}° mixup`;
+    creditEl.textContent = spec.credit ?? `WitEden · ${OSKAR}`;
+    metaEl.textContent = `${spec.layers.join('×')} layers · ${spec.expectedPieces} pieces · ${spec.expectedStickers} stickers · ${spec.middleStepDeg}° mixup${spec.family === 'sonmum' ? ' · outer 90°' : ''}`;
     summaryEl.textContent = spec.summary;
 
     algInput.placeholder = spec.layers.includes(4) ? "E Eu U' Rw" : "E R' E' F";
