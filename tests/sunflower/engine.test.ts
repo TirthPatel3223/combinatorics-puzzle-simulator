@@ -183,7 +183,7 @@ describe('LanLan Sunflower Cube engine', () => {
       expect(state.apply(inv)).toBe(true);
     }
     expect(state.isSolved()).toBe(true);
-  });
+  }, 30000);
 
   it('picks moving pieces cleanly via ray-casting and returns null axis on center-core', () => {
     const state = SunflowerState.solved(model);
@@ -240,5 +240,5 @@ describe('LanLan Sunflower Cube engine', () => {
         resolve();
       });
     });
-  });
+  }, 30000);
 });

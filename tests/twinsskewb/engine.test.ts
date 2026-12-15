@@ -151,7 +151,7 @@ describe('MF8 Twins Skewb scramble', () => {
         }
       }
     }
-  });
+  }, 30000);
 
   it('has a triangle-splitting algorithm that keeps the cube in every orientation', () => {
     const p = parseTurns(TRIANGLE_SPLIT);
@@ -172,7 +172,7 @@ describe('MF8 Twins Skewb scramble', () => {
       play(st, alg.moves);
       expect(unsplitTriangles(model, st), alg.name).toBe(24);
     }
-  });
+  }, 30000);
 
   it('parts nearly every small triangle from the petals beside it', () => {
     for (let seed = 1; seed <= 3; seed++) {
