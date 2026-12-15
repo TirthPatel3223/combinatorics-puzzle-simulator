@@ -560,7 +560,7 @@ function buildAllEntries(): readonly LibraryEntry[] {
           ? 'Split'
           : spec.family === 'plus'
             ? 'Plus'
-            : spec.family === 'son-mum'
+            : spec.family === 'sonmum' || spec.family === 'sonmum-v1'
               ? 'Son'
               : '45°';
     const nameAscii = spec.name.replace(/×/g, 'x');
@@ -569,13 +569,13 @@ function buildAllEntries(): readonly LibraryEntry[] {
       tabId: 'mixup',
       mixupId: spec.id,
       title: spec.name,
-      subtitle: `${spec.family === 'son-mum' ? 'MF8 · Mike Armbrust' : 'WitEden · Oskar'} · ${spec.expectedPieces} pieces · ${spec.expectedStickers} stickers`,
+      subtitle: `${spec.credit ?? 'WitEden · Oskar'} · ${spec.expectedPieces} pieces · ${spec.expectedStickers} stickers`,
       category: 'mixup',
       subGroup,
       subGroupId: spec.family,
       badge,
       href,
-      searchText: `${spec.name} ${nameAscii} ${spec.shortName} ${spec.summary} ${subGroup} ${spec.family === 'son-mum' ? 'mf8 armbrust ambrust son mum' : 'witeden oskar'} mixup ${spec.layers.join('x')}`.toLowerCase(),
+      searchText: `${spec.name} ${nameAscii} ${spec.shortName} ${spec.summary} ${subGroup} ${spec.family === 'sonmum' || spec.family === 'sonmum-v1' ? 'mf8 son mum son-mum armbrust ambrust shallow' : 'witeden oskar'} mixup ${spec.layers.join('x')}`.toLowerCase(),
     });
   }
 

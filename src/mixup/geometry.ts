@@ -88,8 +88,45 @@ const OUTER_NEGATIVE_NORMALS: readonly Vec3[] = [
   [0, 0, -1],
 ];
 
+/**
+ * Son-Mum (Shallow Mixup): the only planes no piece straddles in the solved state are x = ±D, so the puzzle turns as a
+ * 3-layer Mixup with thin outer layers (slab beyond ±D, 90 deg) and a thick middle slice (|x| <= D, 45 deg).
+ * The cuts at ±d are the boundaries of the son and wing pieces; the four bars parallel to each axis straddle them,
+ * so an inner layer (slab beyond ±d) never frees up and is not offered.
+ */
+function buildSonMumSlices(spec: MixupSpec): readonly SliceSpec[] {
+  const D = spec.tOut ?? spec.tCut;
+  const slices: SliceSpec[] = [];
+  const outerPos: readonly FaceId[] = ['R', 'U', 'F'];
+  const outerNeg: readonly FaceId[] = ['L', 'D', 'B'];
+  const midIds: readonly SliceId[] = ['M', 'E', 'S'];
+  const midCwSign: readonly (1 | -1)[] = [1, 1, -1];
+  const midNormals: readonly Vec3[] = [
+    [-1, 0, 0],
+    [0, -1, 0],
+    [0, 0, 1],
+  ];
+
+  for (let axis = 0 as 0 | 1 | 2; axis < 3; axis = (axis + 1) as 0 | 1 | 2) {
+    slices.push({
+      id: outerPos[axis], axis, cwSign: -1, lo: D, hi: 1.5, cutCoords: [D],
+      stepTicks15: 6, stepOrder: 4, viewNormal: OUTER_POSITIVE_NORMALS[axis], label: outerPos[axis],
+    });
+    slices.push({
+      id: outerNeg[axis], axis, cwSign: 1, lo: -1.5, hi: -D, cutCoords: [-D],
+      stepTicks15: 6, stepOrder: 4, viewNormal: OUTER_NEGATIVE_NORMALS[axis], label: outerNeg[axis],
+    });
+    slices.push({
+      id: midIds[axis], axis, cwSign: midCwSign[axis], lo: -D, hi: D, cutCoords: [-D, D],
+      stepTicks15: 3, stepOrder: 8, viewNormal: midNormals[axis], label: midIds[axis],
+    });
+  }
+  return slices;
+}
+
 /** Build all legal slice definitions for a MixupSpec. */
 export function buildSlicesForSpec(spec: MixupSpec): readonly SliceSpec[] {
+  if (spec.family === 'sonmum') return buildSonMumSlices(spec);
   const { layers, tCut, middleStepDeg } = spec;
   const midTicks: 3 | 2 = middleStepDeg === 45 ? 3 : 2;
   const midOrder: 8 | 12 = middleStepDeg === 45 ? 8 : 12;

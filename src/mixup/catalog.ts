@@ -1,6 +1,7 @@
 import { D1_OSKAR, D_IN_PLUS, D_OUT_PLUS, SON_B, T1_30, T2_30, T3_30 } from './config';
+import { SM_D, SM_OUT } from './sonmumPieces';
 
-export type MixupFamily = 'oskar' | 'edge-split' | 'plus' | '30deg' | 'son-mum';
+export type MixupFamily = 'oskar' | 'edge-split' | 'plus' | '30deg' | 'sonmum' | 'sonmum-v1';
 
 export type MixupId =
   | '3x3-mixup'
@@ -16,7 +17,8 @@ export type MixupId =
   | '4x4x3-mixup-plus'
   | '4x4-mixup-plus'
   | '3x3-mixup-30deg'
-  | '3x3-son-mum-v1';
+  | '3x3-son-mum-v1'
+  | 'son-mum-v2';
 
 export const DEFAULT_MIXUP_ID: MixupId = '3x3-mixup';
 
@@ -30,6 +32,8 @@ export const MIXUP_FAMILIES: readonly MixupFamilyInfo[] = [
   { id: 'edge-split', label: 'Edge-Split' },
   { id: 'plus', label: 'Mixup Plus' },
   { id: '30deg', label: '30° Mixup' },
+  { id: 'sonmum-v1', label: 'Son-Mum V1' },
+  { id: 'sonmum', label: 'Son-Mum V2' },
 ];
 
 export interface MixupSpec {
@@ -53,6 +57,12 @@ export interface MixupSpec {
   readonly summary: string;
   readonly expectedPieces: number;
   readonly expectedStickers: number;
+  /** Convex solids when a rigid piece is built from several (Son-Mum wings); defaults to `expectedPieces`. */
+  readonly expectedParts?: number;
+  /** Straddle clearance in cube units: a piece may cross a slab plane by up to this much (plastic slack, tapers). */
+  readonly straddleTol?: number;
+  /** Maker line for the library card and panel (defaults to WitEden · Oskar). */
+  readonly credit?: string;
 }
 
 export const MIXUP_CATALOG: readonly MixupSpec[] = [
@@ -264,12 +274,12 @@ export const MIXUP_CATALOG: readonly MixupSpec[] = [
     expectedStickers: 102,
   },
 
-  // 5. MF8 Son-Mum (Mike Armbrust, 2017)
+  // 5. MF8 Son-Mum V1 (Mike Armbrust, 2017)
   {
     id: '3x3-son-mum-v1',
     name: 'MF8 Son-Mum 3x3 V1',
     shortName: 'Son-Mum 3x3 V1',
-    family: 'son-mum',
+    family: 'sonmum-v1',
     layers: [3, 3, 3],
     tCut: SON_B,
     edgeSplit: false,
@@ -279,6 +289,27 @@ export const MIXUP_CATALOG: readonly MixupSpec[] = [
       'Mike Armbrust\'s Son-Mum Cube (MF8, 2017): a Mixup with layer cuts at 0.522 of the half-edge and a 3x3 "son" of nine pieces on every face centre, seamed at 0.261. The outer layers turn 90°, the middle slabs 90° or 45°; a 45° slab carries the son seams onto the layer planes, so the nine centre pieces separate and mix between faces.',
     expectedPieces: 74,
     expectedStickers: 102,
+    credit: 'MF8 · Mike Armbrust',
+  },
+
+  // 6. MF8 Son-Mum V2 (Mike Armbrust's Shallow Mixup)
+  {
+    id: 'son-mum-v2',
+    name: 'MF8 Son-Mum 3x3 V2',
+    shortName: 'Son-Mum V2',
+    family: 'sonmum',
+    layers: [3, 3, 3],
+    tCut: SM_D,
+    tOut: SM_OUT,
+    edgeSplit: false,
+    middleStepDeg: 45,
+    subtitle: '3x3 mixup with a 3x3 son on every centre, 98 pieces',
+    summary:
+      'MF8 Son-Mum Cube II (2019), the mass-produced Mike Armbrust Shallow Mixup Cube. Cuts at ±0.278 and ±0.556 give each face 4 corners, 4 bars, 8 wing triangles and a 3x3 son (25 stickers). It turns like a Mixup with thin outer layers: outer layers 90°, thick middle slices 45°. The wing triangles come off their bar once an edge has been turned through a centre (E R U\' R\' E\' F E, then R).',
+    expectedPieces: 98,
+    expectedStickers: 150,
+    expectedParts: 98,
+    credit: 'MF8 · Mike Armbrust',
   },
 ];
 

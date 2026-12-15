@@ -1,7 +1,8 @@
+import { SONMUM_FINALE_MOVES, scrambleSonMum } from './sonmumScramble';
 import { mulberry32 } from '../puzzle/moves';
 import { type SliceId, type SliceSpec } from './geometry';
 import { type MixupMove } from './notation';
-import { scrambleSonMum } from './sonmumScramble';
+import { scrambleSonMumV1 } from './sonmumV1Scramble';
 import { type MixupState } from './state';
 
 function countOffCubePieces(state: MixupState): number {
@@ -38,7 +39,14 @@ export function scrambleMixup(
   moveCount?: number,
   seed = 0x517ed3a1,
 ): MixupMove[] {
-  if (state.spec.family === 'son-mum') return scrambleSonMum(state, moveCount, seed);
+  // Son-Mum V2: plain face turns cannot pull its son blocks apart, so it has its own conjugate-based scramble.
+  if (state.spec.family === 'sonmum') {
+    return moveCount === undefined
+      ? scrambleSonMum(state, 10, seed, 120, SONMUM_FINALE_MOVES)
+      : scrambleSonMum(state, 0, seed, Math.max(1, Math.ceil(moveCount / 5)));
+  }
+  // Son-Mum V1: separating algorithms found by search, then a shape-shifting finale.
+  if (state.spec.family === 'sonmum-v1') return scrambleSonMumV1(state, moveCount, seed);
   const rng = mulberry32(seed);
   const spec = state.spec;
   const applied: MixupMove[] = [];

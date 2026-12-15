@@ -4,7 +4,8 @@ import { type Vec3 } from '../puzzle/vec';
 import { type MixupSpec } from './catalog';
 import { type FaceId, SQRT2, SQRT3, T1_30, T2_30 } from './config';
 import { FACES } from './geometry';
-import { buildSonMumPieces } from './sonmum';
+import { buildSonMumPieces } from './sonmumPieces';
+import { buildSonMumV1Pieces } from './sonmumV1';
 
 export type PieceKind =
   | 'corner'
@@ -16,7 +17,13 @@ export type PieceKind =
   | 'strip30-inner'
   | 'strip30-med'
   | 'strip30-outer'
-  | 'son';
+  | 'son'
+  | 'sm-corner'
+  | 'sm-edge'
+  | 'sm-wing'
+  | 'sm-center'
+  | 'sm-son-edge'
+  | 'sm-son-corner';
 
 export interface StickerDef {
   readonly face: FaceId;
@@ -36,6 +43,13 @@ export interface PieceDef {
   readonly solidPoly: ConvexPolyhedron;
   /** Stickers present on this piece in solved home position. */
   readonly stickers: readonly StickerDef[];
+  /**
+   * Convex parts that make up one rigid physical piece share a `group`: they are tested and moved as a unit
+   * (a Son-Mum V2 wing is two convex halves with one triangle sticker each).
+   */
+  readonly group?: number;
+  /** Optional mechanism-only body (smaller than `poly`), used only for the slab straddle test. Never drawn. */
+  readonly mech?: ConvexPolyhedron;
 }
 
 interface AxisInterval {
@@ -134,7 +148,8 @@ function buildPiece(
  * Coordinates are in normalized [-1, 1]^3 cube units; caller multiplies by HALF_SIZE_MM.
  */
 export function buildMixupPieces(spec: MixupSpec, gapUnit = 0.12 / 33.0): readonly PieceDef[] {
-  if (spec.family === 'son-mum') return buildSonMumPieces(spec, gapUnit);
+  if (spec.family === 'sonmum') return buildSonMumPieces(spec, gapUnit);
+  if (spec.family === 'sonmum-v1') return buildSonMumV1Pieces(spec, gapUnit);
   const { layers, tCut, tOut, edgeSplit, family } = spec;
   const midByAxis: readonly (readonly AxisInterval[])[] = [
     makeMiddleIntervals(layers[0], tCut),

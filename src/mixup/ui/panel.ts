@@ -187,12 +187,12 @@ export function createMixupPanel(host: HTMLElement, h: MixupPanelHandlers): Mixu
   const ref = <T extends HTMLElement>(name: string) => host.querySelector<T>(`[data-ref="${name}"]`)!;
 
   const titleEl = ref('title');
-  const creditEl = ref('credit');
   const metaEl = ref('meta');
   const modeNoteEl = ref('modeNote');
   const sliceHost = ref('sliceHost');
   const statusEl = ref('status');
   const scrambleBox = ref('scrambleBox');
+  const creditEl = ref('credit');
   const scrambleText = ref('scrambleText');
   const algForm = ref<HTMLFormElement>('algForm');
   const algInput = ref<HTMLInputElement>('alg');
@@ -254,8 +254,9 @@ export function createMixupPanel(host: HTMLElement, h: MixupPanelHandlers): Mixu
 
   function setModel(spec: MixupSpec, slices: readonly SliceSpec[]): void {
     titleEl.textContent = spec.name;
-    creditEl.innerHTML = spec.family === 'son-mum' ? 'MF8 · Mike Armbrust' : `WitEden · ${OSKAR}`;
-    metaEl.textContent = `${spec.layers.join('×')} layers · ${spec.expectedPieces} pieces · ${spec.expectedStickers} stickers · ${spec.middleStepDeg}° mixup`;
+    if (spec.credit) creditEl.textContent = spec.credit;
+    else creditEl.innerHTML = `WitEden · ${OSKAR}`;
+    metaEl.textContent = `${spec.layers.join('×')} layers · ${spec.expectedPieces} pieces · ${spec.expectedStickers} stickers · ${spec.middleStepDeg}° mixup${spec.family === 'sonmum' ? ' · outer 90°' : ''}`;
     summaryEl.textContent = spec.summary;
 
     algInput.placeholder = spec.layers.includes(4) ? "E Eu U' Rw" : "E R' E' F";

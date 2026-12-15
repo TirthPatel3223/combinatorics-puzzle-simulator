@@ -113,7 +113,7 @@ export function sonCellPlanes(
   return planes;
 }
 
-export function buildSonMumPieces(spec: MixupSpec, gapUnit = 0.12 / 33.0): readonly PieceDef[] {
+export function buildSonMumV1Pieces(spec: MixupSpec, gapUnit = 0.12 / 33.0): readonly PieceDef[] {
   const b = spec.tCut;
   if (Math.abs(b - SON_B) > 1e-9) throw new Error('Son-Mum spec must use tCut = SON_B');
   const k = SQRT2 * b;
