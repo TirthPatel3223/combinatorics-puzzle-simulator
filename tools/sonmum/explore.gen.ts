@@ -24,7 +24,7 @@ it('separation events in random walks', () => {
       const set = new Set(idx(s, (l) => (l.startsWith(`Center-${f}`) || l.startsWith(`SonEdge-${f}`) || l.startsWith(`SonCorner-${f}`))).map(({ i }) => s.getOrientationIndex(i)));
       if (set.size > 1) sonSplit++;
     }
-    // wing vs its bar: wings are named Wing-<fa><fb><side>-<face>; bar Edge-<fa><fb>
+    // wing vs its bar: wings are named Wing-<fa><fb><side>; bar Edge-<fa><fb>
     const bars = new Map(s.pieces.map((p, i) => [p.label, s.getOrientationIndex(i)]));
     for (const p of s.pieces) {
       if (p.kind !== 'sm-wing') continue;

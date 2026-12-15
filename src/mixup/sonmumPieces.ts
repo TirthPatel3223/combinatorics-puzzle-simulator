@@ -9,22 +9,23 @@ import type { PieceDef, PieceKind, StickerDef } from './pieces';
 /**
  * MF8 Son-Mum 3x3 V2 (the 2019 mass-produced Shallow Mixup Cube), pieces in the [-1, 1]^3 cube.
  *
- * Every cut sits on a plane x = ±d or x = ±D. Fitted to the rectified solved face of the real puzzle (two photos, joint
+ * Layer cuts sit on x = ±D, son cuts on x = ±d. Fitted to the rectified solved face of the real puzzle (two photos, joint
  * fit of cut positions and face homographies, tools/sonmum/fit_joint.py): D = 0.556, d = 0.281, i.e. D = 2d. The model uses
- * the nearby exact values D = 5/9 and d = 5/18 (layer widths 8, 5, 10, 5, 8 in eighteenths of the half edge). That gives a
- * 5x5x5-style grid of cells. The 98 visible cells of the grid are the 98 visible pieces of the museum entry:
+ * the nearby exact values D = 5/9 and d = 5/18. The 98 visible pieces of the museum entry:
  *   8 corners [D, 1]^3,
- *   12 bar edges: the three cells along each cube edge joined, with the wing cells' outer halves as tails
- *     (footprint on each face: a trapezoid whose slanted ends run from (±d, D) to (±D, 1)),
- *   24 wings: the other half of each wing cell, one rigid piece with a triangle sticker on each of its two faces
- *     (modelled as two convex halves split on the plane a = b and moved together as one group),
+ *   12 bars and 24 wings, which split each edge cell [D, 1]^2 x [-D, D] (local a, b across the edge, m along it):
+ *     wing = the wedge (a + b)/2 - |m|/sqrt2 <= D at one end, a single convex piece with a triangle sticker on both faces,
+ *     bar  = the rest of the cell (convex),
  *   6 face centres, 24 son edges, 24 son corners (the 3x3 "son" of each face, depth [D, 1]).
  * 150 stickers: 4 corners + 4 bars + 8 triangles + 9 son = 25 per face.
+ *
+ * The wing plane is not fitted. It is where the layer cut x = D runs through an edge cell that has been taken through a
+ * face centre, turned 90° there and carried back by a 45° middle turn, lying across an edge position (QBAndo, "Unboxing
+ * mf8 Son Mum 2", youtube 6pc7FaiRnUM, 6:03-7:01: E R U' R' E', F, E, then R splits a wing off). The stickers it gives
+ * fit the photos better than the earlier fitted trapezoids (layover Dice 0.913 / 0.881 against 0.880 / 0.854).
  */
 export const SM_D = 5 / 18;
 export const SM_OUT = 5 / 9;
-/** Slope of the slanted bar ends: rise (1 - D) over run (D - d). */
-export const SM_K = (1 - SM_OUT) / (SM_OUT - SM_D);
 
 type Axis = 0 | 1 | 2;
 type Sign = 1 | -1;
@@ -80,11 +81,15 @@ function cardinal(axis: Axis, sign: Sign, coord: number): Plane {
 export function buildSonMumPieces(spec: MixupSpec, gapUnit = 0.12 / 33.0): readonly PieceDef[] {
   const d = spec.tCut;
   const D = spec.tOut ?? SM_OUT;
-  const k = (1 - D) / (D - d);
-  const c0 = D - k * d; // bar end line: b - k|m| = c0
+  /** The edge cell [D, 1]^2 in the piece-local (a, b) coordinates. */
+  const cell: readonly LocalPlane[] = [
+    [1, 0, 0, 1],
+    [-1, 0, 0, -D],
+    [0, 1, 0, 1],
+    [0, -1, 0, -D],
+  ];
   const pieces: PieceDef[] = [];
   let nextId = 0;
-  let nextGroup = 0;
 
   const add = (
     kind: PieceKind,
@@ -134,7 +139,7 @@ export function buildSonMumPieces(spec: MixupSpec, gapUnit = 0.12 / 33.0): reado
     }
   }
 
-  // --- 2. 12 bar edges and 3. 24 wings ---
+  // --- 2. 12 bars and 3. 24 wings ---
   for (const mc of axes) {
     const oa = ((mc + 1) % 3) as Axis;
     const ob = ((mc + 2) % 3) as Axis;
@@ -144,44 +149,20 @@ export function buildSonMumPieces(spec: MixupSpec, gapUnit = 0.12 / 33.0): reado
         const fb = faceFor(ob, sb);
         const base = { oa, ob, mc, sa, sb } as const;
 
-        // Bar edge: a, b in [D, 1], a - k|m| >= c0, b - k|m| >= c0 (trapezoid footprint on both faces).
-        {
-          const frame: Frame = { ...base, sm: 1 };
-          const local: LocalPlane[] = [
-            [1, 0, 0, 1],
-            [-1, 0, 0, -D],
-            [0, 1, 0, 1],
-            [0, -1, 0, -D],
-            [-1, 0, k, -c0],
-            [-1, 0, -k, -c0],
-            [0, -1, k, -c0],
-            [0, -1, -k, -c0],
-          ];
-          add(
-            'sm-edge',
-            `Edge-${fa}${fb}`,
-            local.map((lp) => toWorld(frame, lp)),
-            [fa, fb],
-          );
-        }
-
-        // Wings (one per side of the bar along m): triangle on each face, one rigid group of two convex halves.
+        // Bar: the edge cell minus a wedge at each end, a + b - sqrt2 |m| >= 2D (two half-spaces, so convex).
+        const bar: LocalPlane[] = [
+          ...cell,
+          [0, 0, 1, D],
+          [0, 0, -1, D],
+          [-1, -1, Math.SQRT2, -2 * D],
+          [-1, -1, -Math.SQRT2, -2 * D],
+        ];
+        add('sm-edge', `Edge-${fa}${fb}`, bar.map((lp) => toWorld({ ...base, sm: 1 }, lp)), [fa, fb]);
+        // Wing: the wedge a + b - sqrt2 m <= 2D at the m > 0 end. Apex at the midpoint of the cell's inner edge, base on the
+        // face it shares with the corner, a triangle sticker on each of its two outer faces.
         for (const sm of signs) {
-          const frame: Frame = { ...base, sm };
-          const common: LocalPlane[] = [
-            [1, 0, 0, 1],
-            [-1, 0, 0, -D],
-            [0, 1, 0, 1],
-            [0, -1, 0, -D],
-            [0, 0, -1, -d],
-            [0, 0, 1, D],
-          ];
-          const group = nextGroup++;
-          const side = sm === 1 ? '+' : '-';
-          const halfA: LocalPlane[] = [...common, [0, 1, -k, c0], [-1, 1, 0, 0]]; // triangle on face a, b <= a
-          const halfB: LocalPlane[] = [...common, [1, 0, -k, c0], [1, -1, 0, 0]]; // triangle on face b, a <= b
-          add('sm-wing', `Wing-${fa}${fb}${side}-${fa}`, halfA.map((lp) => toWorld(frame, lp)), [fa], group);
-          add('sm-wing', `Wing-${fa}${fb}${side}-${fb}`, halfB.map((lp) => toWorld(frame, lp)), [fb], group);
+          const wing: LocalPlane[] = [...cell, [0, 0, 1, D], [0, 0, -1, 0], [1, 1, -Math.SQRT2, 2 * D]];
+          add('sm-wing', `Wing-${fa}${fb}${sm === 1 ? '+' : '-'}`, wing.map((lp) => toWorld({ ...base, sm }, lp)), [fa, fb]);
         }
       }
     }

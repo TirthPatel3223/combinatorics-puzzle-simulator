@@ -28,24 +28,35 @@ Per face (25 stickers, 150 in all):
 | Piece | Count per face | Footprint on the face |
 |---|---|---|
 | corner | 4 | square [D, 1]² |
-| bar (edge piece) | 4 | trapezoid, 2D wide at the cube edge, 2d wide towards the son, slanted ends from (±d, D) to (±D, 1) |
-| wing triangle | 8 | right triangle with the right angle at (D, D), legs D−d and 1−D |
+| bar (edge piece) | 4 | hexagon: 2(1−D)/√2 wide towards the son, ends slanted at 1/√2 up to the corner cut, then straight to the cube edge |
+| wing triangle | 8 | right triangle with the right angle at (D, D), legs D − (1−D)/√2 = 0.241 (along the son) and (√2+1)D − 1 = 0.341 (along the corner) |
 | son: centre, 4 edges, 4 corners | 9 | cells of the 3x3 grid at ±d, ±D (depth [D, 1]) |
 
 Pieces: 8 corners + 12 bars + 24 wings + 6 centres + 24 son edges + 24 son corners = **98 pieces**, matching the museum's "98
-visible". Each wing is one rigid piece with a triangle sticker on each of its two faces; it is not convex (it wraps the bar's
-tail), so it is built as two convex halves split on the plane a = b and moved as a group (122 convex parts, which is also the
-museum's "122 parts"; this may be a coincidence). The pieces fill the shell [−1, 1]³ minus [−D, D]³ exactly (tested).
+visible". The pieces fill the shell [−1, 1]³ minus [−D, D]³ exactly (tested).
+
+**Edge cell = bar + two wings, split by one plane each (from the QBAndo video, section 3).** In the edge's own frame (a, b = depth
+along its two face normals, both in [D, 1]; m along the edge, in [−D, D]):
+
+- wing (one per end) = the wedge **(a + b)/2 − |m|/√2 ≤ D**: a single convex piece, apex at the midpoint of the cell's inner edge,
+  base on the face it shares with the corner, a triangle sticker on each of its two outer faces. From outside it is two
+  small triangles; inside it is one slanted slab joining them.
+- bar = the rest of the cell, (a + b)/2 − |m|/√2 ≥ D (two half-spaces, convex).
+
+The plane is not fitted: it is exactly where the layer cut x = D runs through an edge cell that lies across an edge position after
+the video's sequence. It replaced the earlier fitted shape (slanted ends from (±d, D) to (±D, 1), wings as two convex halves), and the
+stickers it gives fit the photos better (table below; the earlier model scored 0.880 / 0.854 overall, bars 0.922 / 0.921, wings
+about 0.5).
 
 Layover (`tools/sonmum/layover.py`, 3D-mesh U-face stickers over the rectified photo, small similarity alignment):
 
 | Photo | Overall sticker Dice | corner | bar | centre | son edge | son corner |
 |---|---:|---:|---:|---:|---:|---:|
-| 3518-01 top (solved) | 0.880 | 0.937 | 0.922 | 0.953 | 0.907 | 0.872 |
-| cubicle-v2 left | 0.854 | 0.888 | 0.921 | 0.951 | 0.933 | 0.898 |
+| 3518-01 top (solved) | 0.913 | 0.941 | 0.940 | 0.957 | 0.909 | 0.872 |
+| cubicle-v2 left | 0.881 | 0.888 | 0.932 | 0.951 | 0.933 | 0.898 |
 
-The wing triangles score low (0.43–0.55) because the real stickers are small slivers (about 1.9 mm margin all round,
-modelled) and the seam along the slanted bar ends is wider than elsewhere.
+The wing triangles score 0.64 / 0.60: they are small slivers with about 1.9 mm of plastic round them, so a sub-millimetre
+misalignment costs a lot of their area.
 
 ## 3. Moves and scramble (partly a hypothesis)
 
@@ -70,30 +81,60 @@ overlap during the sweep), so the animation of those turns shows pieces passing 
 **Scramble.** MrUK's tutorial (Son Mum II cube TUTORIAL PL, 2019) says edges are three pieces, and that son cells (centres) only come
 apart after 45° middle turns. The scramble (`src/mixup/sonmumScramble.ts`) is built the same way: random conjugates
 `[45° middle turn] [turns of the shifted pieces] [the 45° turns undone]`, each accepted only if every move is legal and the cube is
-axis-aligned again, hill-climbing on how far the son blocks are pulled apart. Typically 35–80 moves; the exact moves are listed and
-played. Result: all six son blocks are split and about 45 of 54 son cells sit away from their block's orientation.
+axis-aligned again, hill-climbing on how far the son blocks are pulled apart, alternating with the wing swaps described below. The exact moves are
+listed and played.
 
-**Not done: wings do not separate from their bars.** With slab planes at ±D no turn sequence separates a wing from its bar in any
-random walk (about 10⁴ walks, many constants and clearances tried). Geometrically the wing is the inner-corner part of the edge cell and
-the bar the outer edge; no plane |x| = D, at any multiple-of-45° rotation, falls between them. The video says the triangles do separate, by
-bringing an edge triple into a centre position with a 45° turn, turning it 90°, and putting it back into an edge slot. That implies a
-mechanism the model does not have. `tests/mixup/sonmum.test.ts` pins this as a known gap (wings never leave their bar).
+**Wings come off their bars (QBAndo, "Unboxing mf8 Son Mum 2 | Una Gran Decepción", youtube 6pc7FaiRnUM, 6:03–7:20).** The video
+shows the "giro extra" step by step; frames in `dev-assets/son-mum/video-qbando/`:
+
+1. `E R U' R' E'` ("ponemos una arista en el medio de un centro... subo, recojo la arista y bajo"): E45 sets the F son block flat
+   towards the camera, R takes it up, U' picks up the UF edge, R' brings it down, E' turns back. The whole UF edge (bar and both
+   wings) now sits in the F centre as a 45° ridge between the two outer columns of the F son block (6:28). The model reproduces
+   every visible sticker of that frame.
+2. `F` turns the ridge on its side (6:34). `E` carries it to the front-right edge position, lying across ("a posición de arista
+   pero girada", 6:45).
+3. Now the R cut x = D runs exactly along the edge's extra cut, and `R` ("este giro") takes the bar and one wing away while the
+   other wing stays (7:01, "hemos separado esta pieza... la arista se nos ha quedado cortada"). M, F or S at that moment also split
+   it. `R'` joins it again.
+
+Tested (`tests/mixup/sonmum.test.ts`): the sequence, that exactly `Wing-UF-` comes off, and that no two turns from solved ever
+split a wing. In 1500 random 40-move walks a wing leaves its bar 192 times (0 with the old shape).
+
+**Scrambling the wings: a commutator of two edge-in-centre setups.** A lone split wing never gets back to cube shape: random walks
+saw 8818 split-wing states, none cube-shaped, and no single conjugate `S [45° conjugate] S'` around the video setup ends cube-shaped
+(beam and random searches, `tools/sonmum/wing_macro.gen.ts`, `wing_conj.gen.ts`). It can only come back inside another bar, so two
+edges trade wings:
+
+    E R U' R' E' F        UF edge into the F centre, turned
+    E B U' B' E' R        UR edge into the R centre, turned (the same setup, a quarter turn round y)
+    E R2 E'               both lie across in E; the half turn swaps their outer parts, the two inner wings stay
+    R' E B U B' E'        second setup undone
+    F' E R U R' E'        first setup undone
+
+27 moves, cube-shaped, 2 wings traded (`tools/sonmum/wing_swap.gen.ts` lists 18 variants: F2, L2 or M4 as the half turn, other sign
+choices). The scramble (`src/mixup/sonmumScramble.ts`) uses 8 of them in all 4 turns about y (32 algorithms), each after 0-2 random
+outer turns so it reaches every edge, on alternate rounds with the son-block conjugates, until at least 16 of the 24 wings are off
+their original bar. Typical Scramble button result: about 280-330 moves, about 140 ms to compute, 16 wings apart, all 6 son
+blocks split, about 46 son cells out of their block, every piece axis-aligned.
+
+Open: after a setup the F son middle column (centre + two son edges) sits tilted in the UB edge slot, partly inside the core; the
+real puzzle must hold it somewhere else (not visible in the video).
 
 **Not modelled / unknown**
 
 - Inner layers and the 24 hidden parts (+ 2x2x2 core); the model has only the shell cells (depth [D, 1]) over a core ball.
-- How wings separate (above).
+- Where the F son middle column sits while an edge is in its centre (model: tilted in the UB slot, partly inside the core).
 - The colour scheme of a few retail photos (opposite-colour bars).
-- Whether the two triangles of a wing are one piece (98 pieces) rather than 48 single-sticker pieces (122 pieces) is inferred from
-  the museum's counts. The wing is built as two convex halves moved as one group (122 convex parts); 122 may be a coincidence.
+- The museum's "122 parts on top of a 2x2x2" (24 hidden parts) is not modelled.
 
-To pin these down: one slow video of an edge triple being split (which turn, in which position), and a photo of an open puzzle.
+To pin these down: a photo of an open puzzle, or a video of the puzzle in the edge-in-centre state seen from the back.
 
 ## 4. Verification
 
-`tests/mixup/sonmum.test.ts`: constants, counts (98 pieces, 122 parts, 150 stickers, 25 per face and kind), exact face
-footprints (trapezoid, triangle, corner, centre areas), shell volume, wing rigidity through scrambles, the owner's facts (nine turns
+`tests/mixup/sonmum.test.ts`: constants, counts (98 convex pieces, 150 stickers, 25 per face and kind), exact face
+footprints (bar, triangle, corner, centre areas), shell volume, the wing plane, the owner's facts (nine turns
 from solved, M and S free after a 45° turn, no single turn splits a son), son-splitting conjugate scramble (legal, replayable,
-ends axis-aligned), the wing gap, exact periods, scramble inversion, notation, and manifold-3d solids (watertight, zero overlap < 0.01 mm³ at rest,
+ends axis-aligned), the video's wing split and no split within two turns, exact periods, scramble inversion, notation, and manifold-3d solids (watertight, zero overlap < 0.01 mm³ at rest,
 through 15–60° sweeps of E M S U R, and scrambled).
-Tools: `tools/sonmum/` (`fit_params.py`, `fit_joint.py`, `layover.py`, `export_mesh.gen.ts`, `favicon.gen.ts`, `explore.gen.ts`).
+Tools: `tools/sonmum/` (`fit_params.py`, `fit_joint.py`, `layover.py`, `export_mesh.gen.ts`, `favicon.gen.ts`, `explore.gen.ts`, `video_split.gen.ts` (which turn after the video setup splits a wing), `wing_macro.gen.ts` (beam search back to cube shape), `wing_conj.gen.ts`, `wing_walk.gen.ts`, `wing_swap.gen.ts` (the two-edge
+commutator search), `scramble_check.gen.ts`).

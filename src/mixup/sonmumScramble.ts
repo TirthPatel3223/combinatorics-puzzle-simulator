@@ -13,7 +13,53 @@ import { type MixupState } from './state';
  * Each conjugate returns the puzzle to cube shape (every piece axis-aligned) and is accepted only if all of its moves are
  * legal and it increases a mixing score, so the walk keeps pulling the groups apart until every son block and every edge
  * triple is split and all piece types sit scattered over their own positions.
+ *
+ * Wings need a deeper conjugate. A wing comes off its bar only while the edge lies across an edge position (QBAndo's
+ * "giro extra": E R U' R' E' F E, then R), and a lone wing can only get back to cube shape inside another bar, so two edges
+ * trade wings at once:
+ *
+ *   [edge 1 into the F centre, turned] [edge 2 into the R centre, turned] E45 [half turn: swaps their outer parts] E45'
+ *   [edge 2 back] [edge 1 back]
+ *
+ * (27 moves, found by tools/sonmum/wing_swap.gen.ts). Run after a few random outer turns, and turned about the vertical
+ * axis, it reaches every edge.
  */
+
+/** Two-edge wing swaps from solved: setup1 setup2 E [half turn] E' setup2' setup1' (tools/sonmum/wing_swap.gen.ts). */
+const WING_SWAPS: readonly string[] = [
+  "E R U' R' E' F E B U' B' E' R E R2 E' R' E B U B' E' F' E R U R' E'",
+  "E R U' R' E' F E B U' B' E' R E' F2 E R' E B U B' E' F' E R U R' E'",
+  "E R U' R' E' F E B U' B' E' R' E R2 E' R E B U B' E' F' E R U R' E'",
+  "E R U' R' E' F E F U' F' E' L E F2 E' L' E F U F' E' F' E R U R' E'",
+  "E R U' R' E' F E F U' F' E' L E' L2 E L' E F U F' E' F' E R U R' E'",
+  "E R U' R' E' F E F U' F' E' L E' M4 E L' E F U F' E' F' E R U R' E'",
+  "E R U' R' E' F' E B U' B' E' R E R2 E' R' E B U B' E' F E R U R' E'",
+  "E R U' R' E' F' E F U' F' E' L' E' L2 E L E F U F' E' F E R U R' E'",
+];
+
+/** Whole-cube quarter turn about the vertical axis applied to move names (F -> R -> B -> L); U, D, E keep their names. */
+const TURN_Y: Partial<Record<SliceId, SliceId>> = { F: 'R', R: 'B', B: 'L', L: 'F', U: 'U', D: 'D', E: 'E', M: 'S', S: 'M' };
+
+function parseAlg(alg: string): MixupMove[] {
+  return alg.split(' ').map((t) => {
+    const slice = t[0] as SliceId;
+    const rest = t.slice(1);
+    const n = rest.replace("'", '') === '' ? 1 : Number(rest.replace("'", ''));
+    return { slice, steps: rest.endsWith("'") ? -n : n };
+  });
+}
+
+/** The wing swaps in all four turns about the vertical axis (M4 maps to S4, a half turn either way). */
+export const WING_SWAP_MOVES: readonly (readonly MixupMove[])[] = WING_SWAPS.flatMap((alg) => {
+  const base = parseAlg(alg);
+  const out: MixupMove[][] = [];
+  let cur = base;
+  for (let k = 0; k < 4; k++) {
+    out.push(cur);
+    cur = cur.map((m) => ({ slice: TURN_Y[m.slice]!, steps: m.steps }));
+  }
+  return out;
+});
 
 export interface SonMumMixing {
   /** Wings that no longer move with their original bar, of 24. */
@@ -60,6 +106,9 @@ function score(m: SonMumMixing): number {
   return m.wingsApart * 3 + m.sonsSplit * 6 + m.sonCellsApart;
 }
 
+/** Wings apart a scramble aims for (of 24). */
+export const SONMUM_WING_TARGET = 16;
+
 /** Full scramble, mutating `state` and returning the legal moves applied, in order. */
 export function scrambleSonMum(state: MixupState, minMacros = 24, seed = 0x5a17, maxMacros = 400): MixupMove[] {
   const rng = mulberry32(seed);
@@ -101,14 +150,36 @@ export function scrambleSonMum(state: MixupState, minMacros = 24, seed = 0x5a17,
     return { moves, after: t };
   };
 
+  /** A wing swap after 0-2 random outer turns (so it lands on other edges); null if blocked or not cube-shaped after. */
+  const proposeWingSwap = (from: MixupState): { moves: MixupMove[]; after: MixupState } | null => {
+    const t = from.clone();
+    const moves: MixupMove[] = [];
+    const outer: readonly SliceId[] = ['U', 'D', 'R', 'L', 'F', 'B'];
+    const pre = Math.floor(rng() * 3);
+    for (let k = 0; k < pre; k++) {
+      const m = { slice: pick(outer), steps: pick([1, -1, 2]) };
+      if (!t.tryTurn(m.slice, m.steps)) return null;
+      moves.push(m);
+    }
+    for (const m of pick(WING_SWAP_MOVES)) {
+      if (!t.tryTurn(m.slice, m.steps)) return null;
+      moves.push(m);
+    }
+    if (!sonMumMixing(t).cubic) return null;
+    return { moves, after: t };
+  };
+
   let mixing = sonMumMixing(state);
   for (let macro = 0; macro < maxMacros; macro++) {
-    if (macro >= minMacros && mixing.sonsSplit === 6 && mixing.sonCellsApart >= 44) break;
-    // best of a few random conjugates: keeps the walk moving toward separated groups
+    const wingsDone = mixing.wingsApart >= SONMUM_WING_TARGET || minMacros === 0;
+    if (macro >= minMacros && mixing.sonsSplit === 6 && mixing.sonCellsApart >= 44 && wingsDone) break;
+    // best of a few random conjugates: keeps the walk moving toward separated groups. Every other round is a wing swap
+    // until enough wings are off their bars.
+    const wingRound = !wingsDone && macro % 2 === 1;
     let best: { moves: MixupMove[]; after: MixupState } | null = null;
     let bestScore = -Infinity;
-    for (let tries = 0; tries < 14; tries++) {
-      const cand = propose(state);
+    for (let tries = 0; tries < (wingRound ? 6 : 14); tries++) {
+      const cand = wingRound ? proposeWingSwap(state) : propose(state);
       if (!cand) continue;
       const sc = score(sonMumMixing(cand.after)) + rng() * 0.5;
       if (sc > bestScore) {

@@ -285,10 +285,10 @@ export const MIXUP_CATALOG: readonly MixupSpec[] = [
     middleStepDeg: 45,
     subtitle: '3x3 mixup with a 3x3 son on every centre, 98 pieces',
     summary:
-      'MF8 Son-Mum Cube II (2019), the mass-produced Mike Armbrust Shallow Mixup Cube. Cuts at ±0.278 and ±0.556 give each face 4 corners, 4 trapezoid bars, 8 wing triangles and a 3x3 son (25 stickers). It turns like a Mixup with thin outer layers: outer layers 90°, thick middle slices 45°.',
+      'MF8 Son-Mum Cube II (2019), the mass-produced Mike Armbrust Shallow Mixup Cube. Cuts at ±0.278 and ±0.556 give each face 4 corners, 4 bars, 8 wing triangles and a 3x3 son (25 stickers). It turns like a Mixup with thin outer layers: outer layers 90°, thick middle slices 45°. The wing triangles come off their bar once an edge has been turned through a centre (E R U\' R\' E\' F E, then R).',
     expectedPieces: 98,
     expectedStickers: 150,
-    expectedParts: 122,
+    expectedParts: 98,
     credit: 'MF8 · Mike Armbrust',
   },
 ];

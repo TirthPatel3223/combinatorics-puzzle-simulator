@@ -9,8 +9,8 @@ import { axisTurnAngleMat3 } from '../../src/mixup/orient';
 import { buildMixupPieces } from '../../src/mixup/pieces';
 import { buildAllPieceMeshSpecs, SCENE_HALF_EXTENT, SCENE_MM } from '../../src/mixup/render/pieces';
 import { scrambleMixup } from '../../src/mixup/scramble';
-import { sonMumMixing } from '../../src/mixup/sonmumScramble';
-import { SM_D, SM_K, SM_OUT } from '../../src/mixup/sonmumPieces';
+import { SONMUM_WING_TARGET, sonMumMixing, WING_SWAP_MOVES } from '../../src/mixup/sonmumScramble';
+import { SM_D, SM_OUT } from '../../src/mixup/sonmumPieces';
 import { MixupState } from '../../src/mixup/state';
 import { type Mat3, mat3Mul } from '../../src/puzzle/vec';
 import { loadManifoldKernel, scoped } from '../../src/render/manifold';
@@ -39,14 +39,15 @@ describe('MF8 Son-Mum 3x3 V2: pieces and face pattern', () => {
     expect(SM_OUT).toBeCloseTo(D, 12);
     expect(SM_D).toBeCloseTo(d, 12);
     expect(SM_OUT / SM_D).toBeCloseTo(2, 12);
-    expect(SM_K).toBeCloseTo((1 - D) / (D - d), 12);
   });
 
-  it('has 98 pieces (122 convex parts) and 150 stickers, 25 per face', () => {
-    expect(pieces).toHaveLength(spec.expectedParts!);
-    const groups = new Set(pieces.filter((p) => p.group !== undefined).map((p) => p.group));
-    expect(groups.size).toBe(24); // 24 wings, two convex halves each
-    expect(pieces.length - groups.size).toBe(spec.expectedPieces);
+  it('has 98 convex pieces and 150 stickers, 25 per face; every wing is one piece with a triangle on each of its faces', () => {
+    expect(pieces).toHaveLength(spec.expectedPieces);
+    expect(spec.expectedParts).toBe(spec.expectedPieces);
+    expect(pieces.some((p) => p.group !== undefined)).toBe(false);
+    const wings = pieces.filter((p) => p.kind === 'sm-wing');
+    expect(wings).toHaveLength(24);
+    for (const w of wings) expect(w.stickers).toHaveLength(2);
     expect(pieces.reduce((n, p) => n + p.stickers.length, 0)).toBe(spec.expectedStickers);
 
     const perFace = new Map<string, Map<string, number>>();
@@ -73,20 +74,23 @@ describe('MF8 Son-Mum 3x3 V2: pieces and face pattern', () => {
     expect(volume).toBeCloseTo(8 - (2 * D) ** 3, 9);
   });
 
-  it('draws the real face: trapezoid bars with slanted ends from (±d, D) to (±D, 1), right-angle wing triangles', () => {
+  it('draws the real face: bars with 45°-plane slanted ends, right-angle wing triangles', () => {
     const onU = (kind: string) =>
       pieces
         .filter((p) => p.kind === kind)
         .map((p) => p.poly.faces.find((f) => f.plane.n[1] > 0.999 && Math.abs(f.plane.d - 1) < 1e-9))
         .filter((f): f is NonNullable<typeof f> => !!f);
-    // Every bar on U is a trapezoid (4 corners), parallel sides 2D at the cube edge and 2d towards the son.
+    // Every bar on U is a hexagon: 2 * (1 - D)/sqrt2 wide towards the son, slanted ends that reach the corner cut |m| = D at
+    // b = 2D - 1 + sqrt2 D, then a short straight run to the cube edge.
     const bars = onU('sm-edge');
     expect(bars).toHaveLength(4);
-    for (const f of bars) expect(f.verts).toHaveLength(4);
-    // Wing triangles: three vertices, areas (D-d)(1-D)/2 each.
+    for (const f of bars) expect(f.verts).toHaveLength(6);
+    // Wing triangles: right angle at (D, D), legs D - (1 - D)/sqrt2 along the son and (sqrt2 + 1) D - 1 along the corner.
     const wings = onU('sm-wing');
     expect(wings).toHaveLength(8);
     for (const f of wings) expect(f.verts).toHaveLength(3);
+    const legSon = D - (1 - D) / Math.SQRT2;
+    const legCorner = (Math.SQRT2 + 1) * D - 1;
     const areaOf = (kind: string) => {
       const p = pieces.find((q) => q.kind === kind && q.poly.faces.some((f) => f.plane.n[1] > 0.999 && Math.abs(f.plane.d - 1) < 1e-9))!;
       const f = p.poly.faces.find((g) => g.plane.n[1] > 0.999 && Math.abs(g.plane.d - 1) < 1e-9)!;
@@ -99,20 +103,23 @@ describe('MF8 Son-Mum 3x3 V2: pieces and face pattern', () => {
       }
       return Math.abs(a) / 2;
     };
-    expect(areaOf('sm-wing')).toBeCloseTo(((D - d) * (1 - D)) / 2, 9);
-    expect(areaOf('sm-edge')).toBeCloseTo(((2 * D + 2 * d) / 2) * (1 - D), 9); // trapezoid, parallel sides 2D and 2d
+    expect(areaOf('sm-wing')).toBeCloseTo((legSon * legCorner) / 2, 9);
+    expect(areaOf('sm-edge')).toBeCloseTo(2 * D * (1 - D) - legSon * legCorner, 9); // the edge cell's face minus 2 wings
     expect(areaOf('sm-corner')).toBeCloseTo((1 - D) ** 2, 9);
     expect(areaOf('sm-center')).toBeCloseTo((2 * d) ** 2, 9);
   });
 
-  it('keeps the two halves of every wing rigid through any legal scramble', () => {
-    const state = MixupState.solved(spec);
-    scrambleMixup(state, 40, 99);
-    const byGroup = new Map<number, number[]>();
-    state.pieces.forEach((p, i) => {
-      if (p.group !== undefined) byGroup.set(p.group, [...(byGroup.get(p.group) ?? []), state.getOrientationIndex(i)]);
-    });
-    for (const [g, o] of byGroup) expect(new Set(o).size, `wing group ${g}`).toBe(1);
+  it('cuts each wing off its bar by one plane, (a + b)/2 - |m|/sqrt2 = D in the edge frame (QBAndo video, 6:37-7:01)', () => {
+    // a, b: depth along the edge's two face normals; m: along the edge. The plane is where the cube's layer cut x = D runs
+    // through an edge cell that has been turned through a centre and sits, on its side, in a 45° middle slice.
+    const edge = pieces.find((p) => p.label === 'Edge-UF')!; // a = y (U), b = z (F), m = x
+    const plane = (v: readonly number[]) => (v[1] + v[2]) / 2 - Math.abs(v[0]) / Math.SQRT2 - D;
+    for (const v of edge.poly.vertices) expect(plane(v)).toBeGreaterThanOrEqual(-1e-9);
+    for (const side of ['+', '-']) {
+      const w = pieces.find((p) => p.label === `Wing-UF${side}`)!;
+      for (const v of w.poly.vertices) expect(plane(v)).toBeLessThanOrEqual(1e-9);
+      expect(w.stickers.map((s) => s.face).sort()).toEqual(['F', 'U']);
+    }
   });
 });
 
@@ -140,10 +147,10 @@ describe('MF8 Son-Mum 3x3 V2: moves', () => {
     const s = MixupState.solved(spec);
     s.turn('E', 1);
     const off = s.pieces.filter((_, i) => !s.getPieceMatrix(i).every((x) => Math.abs(x) < 1e-9 || Math.abs(Math.abs(x) - 1) < 1e-9));
-    // E holds the 4 vertical bars, the 4 side son blocks and the 8 vertical wings (2 convex parts each = 16 parts)
+    // E holds the 4 vertical bars, the 4 side son blocks and the 8 vertical wings
     expect(off.filter((p) => p.kind === 'sm-edge')).toHaveLength(4);
     expect(off.filter((p) => p.kind === 'sm-center')).toHaveLength(4);
-    expect(off.filter((p) => p.kind === 'sm-wing')).toHaveLength(16);
+    expect(off.filter((p) => p.kind === 'sm-wing')).toHaveLength(8);
   });
 
   it('has exact periods (4 for outer 90° turns, 8 for 45° slices) and legal scrambles invert cleanly', () => {
@@ -173,7 +180,7 @@ describe('MF8 Son-Mum 3x3 V2: moves', () => {
     }
   });
 
-  it('scrambles with conjugates: every son block is pulled apart, the cube ends axis-aligned, moves are legal', () => {
+  it('scrambles with conjugates: son blocks and edge triples are pulled apart, the cube ends axis-aligned, moves are legal', () => {
     for (const seed of [1, 2, 3, 4]) {
       const s = MixupState.solved(spec);
       const moves = scrambleMixup(s, undefined, seed * 7919);
@@ -181,7 +188,8 @@ describe('MF8 Son-Mum 3x3 V2: moves', () => {
       expect(mix.cubic, 'ends cube-shaped').toBe(true);
       expect(mix.sonsSplit, 'son blocks split').toBe(6);
       expect(mix.sonCellsApart, 'son cells away from their block').toBeGreaterThanOrEqual(40);
-      expect(moves.length).toBeLessThanOrEqual(160);
+      expect(mix.wingsApart, 'wings off their bars').toBeGreaterThanOrEqual(SONMUM_WING_TARGET);
+      expect(moves.length).toBeLessThanOrEqual(420);
       // replaying the listed moves from solved gives the same state
       const r = MixupState.solved(spec);
       for (const m of moves) expect(r.tryTurn(m.slice, m.steps)).toBe(true);
@@ -189,10 +197,62 @@ describe('MF8 Son-Mum 3x3 V2: moves', () => {
     }
   });
 
-  it('documents the open gap: wings never leave their bar under slab turns', () => {
+  it('splits a wing off its bar the way the QBAndo video shows it (6:03-7:01)', () => {
+    const run = (s: MixupState, alg: string) => {
+      for (const m of parseMoves(alg, s.sliceMap)) expect(s.tryTurn(m.slice, m.steps), `${alg}: ${m.slice}${m.steps}`).toBe(true);
+    };
+    // "subo, recojo la arista y bajo": E45, R up, U picks up the edge, R down, E back. The whole UF edge (bar and both
+    // wings) now sits in the F centre as a 45° ridge, between the F son block's outer columns (frame 6:28).
     const s = MixupState.solved(spec);
-    scrambleMixup(s, undefined, 7);
+    run(s, "E R U' R' E'");
+    const at = (label: string) => s.worldCentroid(s.pieces.findIndex((p) => p.label === label));
+    const c = at('Edge-UF');
+    expect(Math.hypot(c[0], c[1])).toBeLessThan(1e-9);
+    expect(c[2]).toBeGreaterThan(1);
     expect(sonMumMixing(s).wingsApart).toBe(0);
+    // "la giramos 90 grados, la volvemos a sacar a posición de arista pero girada": F turns the ridge on its side, E45
+    // carries it to the FR edge position lying across. No wing is loose yet.
+    run(s, 'F E');
+    expect(sonMumMixing(s).wingsApart).toBe(0);
+    // Now the R cut x = D runs exactly along the edge's extra cut: the "giro extra" takes the bar and one wing, the
+    // other wing stays behind.
+    const before = s.clone();
+    run(s, 'R');
+    expect(sonMumMixing(s).wingsApart).toBe(1);
+    const loose = s.pieces.filter((p, i) => p.label.startsWith('Wing-UF') && s.getOrientationIndex(i) !== s.getOrientationIndex(s.pieces.findIndex((q) => q.label === 'Edge-UF')));
+    expect(loose.map((p) => p.label)).toEqual(['Wing-UF-']);
+    // Going back the other way joins it again.
+    run(s, "R'");
+    expect(s.pieces.every((_, i) => s.getOrientationIndex(i) === before.getOrientationIndex(i))).toBe(true);
+  });
+
+  it('has two-edge wing swaps (commutator of two edge-in-centre setups) that end cube-shaped with two wings traded', () => {
+    expect(WING_SWAP_MOVES).toHaveLength(32);
+    for (const alg of WING_SWAP_MOVES) {
+      const s = MixupState.solved(spec);
+      for (const m of alg) expect(s.tryTurn(m.slice, m.steps)).toBe(true);
+      const mix = sonMumMixing(s);
+      expect(mix.cubic).toBe(true);
+      expect(mix.wingsApart).toBe(2);
+    }
+  });
+
+  it('never splits a wing within two turns from solved', () => {
+    const solved = MixupState.solved(spec);
+    const steps = (o: number) => (o === 4 ? [1, -1, 2] : [1, -1, 2, -2, 3, -3, 4]);
+    for (const a of solved.slices) {
+      for (const sa of steps(a.stepOrder)) {
+        const s1 = solved.clone();
+        s1.turn(a.id, sa);
+        for (const b of s1.slices) {
+          for (const sb of steps(b.stepOrder)) {
+            const s2 = s1.clone();
+            if (!s2.tryTurn(b.id, sb)) continue;
+            expect(sonMumMixing(s2).wingsApart, `${a.id}${sa} ${b.id}${sb}`).toBe(0);
+          }
+        }
+      }
+    }
   });
 
   it('parses notation for this puzzle and rejects the 4-layer slices', () => {
