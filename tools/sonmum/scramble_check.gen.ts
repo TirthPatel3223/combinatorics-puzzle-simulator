@@ -2,7 +2,7 @@ import { it } from 'vitest';
 import { getMixupSpec } from '../../src/mixup/catalog';
 import { MixupState } from '../../src/mixup/state';
 import { scrambleMixup } from '../../src/mixup/scramble';
-import { sonMumMixing } from '../../src/mixup/sonmumScramble';
+import { sonMumMixing, sonMumOrbitMix } from '../../src/mixup/sonmumScramble';
 
 /** What the Scramble button gives for the Son-Mum V2. */
 it('scramble quality', () => {
@@ -12,6 +12,6 @@ it('scramble quality', () => {
     const t0 = performance.now();
     const moves = scrambleMixup(s, undefined, seed * 7919);
     const m = sonMumMixing(s);
-    console.log(`seed ${seed}: ${moves.length} moves, ${(performance.now() - t0).toFixed(0)} ms, wingsApart ${m.wingsApart}, sonsSplit ${m.sonsSplit}, sonCellsApart ${m.sonCellsApart}, cubic ${m.cubic}`);
+    console.log(`seed ${seed}: ${moves.length} moves, ${(performance.now() - t0).toFixed(0)} ms, wingsApart ${m.wingsApart}, sonsSplit ${m.sonsSplit}, sonCellsApart ${m.sonCellsApart}, cubic ${m.cubic}, orbit ${JSON.stringify(sonMumOrbitMix(s))}`);
   }
 });

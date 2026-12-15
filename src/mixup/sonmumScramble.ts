@@ -109,8 +109,50 @@ function score(m: SonMumMixing): number {
 /** Wings apart a scramble aims for (of 24). */
 export const SONMUM_WING_TARGET = 16;
 
-/** Full scramble, mutating `state` and returning the legal moves applied, in order. */
-export function scrambleSonMum(state: MixupState, minMacros = 24, seed = 0x5a17, maxMacros = 400): MixupMove[] {
+/** Moves in the shape-shifting finale of a full scramble. */
+export const SONMUM_FINALE_MOVES = 18;
+
+export interface SonMumOrbitMix {
+  /** Pieces that are not axis-aligned (the puzzle is out of cube shape). */
+  readonly misaligned: number;
+  /** Pieces whose nearest solved position belongs to another kind of piece (an edge in a centre, a son cell in an edge slot...). */
+  readonly crossOrbit: number;
+}
+
+/** How far the puzzle is shape-shifted and how many pieces sit in other orbits' places. */
+export function sonMumOrbitMix(state: MixupState): SonMumOrbitMix {
+  const home = state.pieces.map((p) => p.poly.centroid);
+  let misaligned = 0;
+  let crossOrbit = 0;
+  state.pieces.forEach((p, i) => {
+    if (!isAxisAligned(state.getPieceMatrix(i))) misaligned++;
+    const c = state.worldCentroid(i);
+    let best = Infinity;
+    let kind = p.kind;
+    home.forEach((h, j) => {
+      const d = (c[0] - h[0]) ** 2 + (c[1] - h[1]) ** 2 + (c[2] - h[2]) ** 2;
+      if (d < best) {
+        best = d;
+        kind = state.pieces[j].kind;
+      }
+    });
+    if (kind !== p.kind) crossOrbit++;
+  });
+  return { misaligned, crossOrbit };
+}
+
+/**
+ * Full scramble, mutating `state` and returning the legal moves applied, in order. With `finale` > 0 it ends with that many
+ * shape-shifting moves (mostly 45° middle turns, each the best of a few legal candidates for pieces out of line and in other
+ * orbits' places), so the scrambled puzzle is not a cube.
+ */
+export function scrambleSonMum(
+  state: MixupState,
+  minMacros = 24,
+  seed = 0x5a17,
+  maxMacros = 400,
+  finale = 0,
+): MixupMove[] {
   const rng = mulberry32(seed);
   const applied: MixupMove[] = [];
   const pick = <T>(a: readonly T[]): T => a[Math.floor(rng() * a.length)];
@@ -193,6 +235,35 @@ export function scrambleSonMum(state: MixupState, minMacros = 24, seed = 0x5a17,
       applied.push(m);
     }
     mixing = sonMumMixing(state);
+  }
+
+  // Finale: shape-shift. Odd 45° middle turns throw the puzzle out of cube shape; outer turns between them carry the
+  // shifted pieces into other orbits' places.
+  const finaleScore = (t: MixupState): number => {
+    const o = sonMumOrbitMix(t);
+    return o.crossOrbit * 2 + o.misaligned;
+  };
+  let last: SliceId | null = null;
+  for (let k = 0; k < finale; k++) {
+    let best: { m: MixupMove; after: MixupState } | null = null;
+    let bestScore = -Infinity;
+    const legal = state.slices.filter((s) => s.id !== last && state.checkTurn(s.id, 1).ok);
+    for (let tries = 0; tries < 10 && legal.length > 0; tries++) {
+      const mid = legal.filter((s) => s.stepOrder === 8);
+      const s = mid.length > 0 && rng() < 0.6 ? pick(mid) : pick(legal);
+      const m = { slice: s.id, steps: s.stepOrder === 4 ? pick([1, -1, 2]) : pick([1, -1, 3, -3]) };
+      const t = state.clone();
+      if (!t.tryTurn(m.slice, m.steps)) continue;
+      const sc = finaleScore(t) + rng() * 0.5;
+      if (sc > bestScore) {
+        bestScore = sc;
+        best = { m, after: t };
+      }
+    }
+    if (!best) break;
+    state.turn(best.m.slice, best.m.steps);
+    applied.push(best.m);
+    last = best.m.slice;
   }
   return applied;
 }

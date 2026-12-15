@@ -114,8 +114,12 @@ edges trade wings:
 27 moves, cube-shaped, 2 wings traded (`tools/sonmum/wing_swap.gen.ts` lists 18 variants: F2, L2 or M4 as the half turn, other sign
 choices). The scramble (`src/mixup/sonmumScramble.ts`) uses 8 of them in all 4 turns about y (32 algorithms), each after 0-2 random
 outer turns so it reaches every edge, on alternate rounds with the son-block conjugates, until at least 16 of the 24 wings are off
-their original bar. Typical Scramble button result: about 280-330 moves, about 140 ms to compute, 16 wings apart, all 6 son
-blocks split, about 46 son cells out of their block, every piece axis-aligned.
+their original bar. It then ends with an 18-move **shape-shifting finale**: mostly odd 45° middle turns with outer turns between
+them, each the best of 10 legal candidates for pieces out of line and pieces sitting in another orbit's place (an edge in a centre,
+a son cell in an edge slot...; `sonMumOrbitMix`). Typical Scramble button result: about 300-350 moves, about 190 ms to compute,
+16 wings apart, all 6 son blocks split, about 46 son cells out of their block, and in the final shape 40-80 of the 98 pieces out
+of line with 30-45 in other orbits. Scrambles with a fixed move count (`scrambleMixup(state, n)`) skip the wing swaps and the
+finale and stay cube-shaped.
 
 Open: after a setup the F son middle column (centre + two son edges) sits tilted in the UB edge slot, partly inside the core; the
 real puzzle must hold it somewhere else (not visible in the video).

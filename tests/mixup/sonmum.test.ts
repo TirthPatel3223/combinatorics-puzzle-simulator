@@ -9,7 +9,7 @@ import { axisTurnAngleMat3 } from '../../src/mixup/orient';
 import { buildMixupPieces } from '../../src/mixup/pieces';
 import { buildAllPieceMeshSpecs, SCENE_HALF_EXTENT, SCENE_MM } from '../../src/mixup/render/pieces';
 import { scrambleMixup } from '../../src/mixup/scramble';
-import { SONMUM_WING_TARGET, sonMumMixing, WING_SWAP_MOVES } from '../../src/mixup/sonmumScramble';
+import { SONMUM_WING_TARGET, sonMumMixing, sonMumOrbitMix, WING_SWAP_MOVES } from '../../src/mixup/sonmumScramble';
 import { SM_D, SM_OUT } from '../../src/mixup/sonmumPieces';
 import { MixupState } from '../../src/mixup/state';
 import { type Mat3, mat3Mul } from '../../src/puzzle/vec';
@@ -180,12 +180,15 @@ describe('MF8 Son-Mum 3x3 V2: moves', () => {
     }
   });
 
-  it('scrambles with conjugates: son blocks and edge triples are pulled apart, the cube ends axis-aligned, moves are legal', () => {
+  it('scrambles with conjugates, then shape-shifts: son blocks and edge triples apart, pieces in other orbits, moves are legal', () => {
     for (const seed of [1, 2, 3, 4]) {
       const s = MixupState.solved(spec);
       const moves = scrambleMixup(s, undefined, seed * 7919);
       const mix = sonMumMixing(s);
-      expect(mix.cubic, 'ends cube-shaped').toBe(true);
+      expect(mix.cubic, 'ends shape-shifted').toBe(false);
+      const orbit = sonMumOrbitMix(s);
+      expect(orbit.misaligned, 'pieces out of line').toBeGreaterThanOrEqual(30);
+      expect(orbit.crossOrbit, 'pieces in another orbit').toBeGreaterThanOrEqual(20);
       expect(mix.sonsSplit, 'son blocks split').toBe(6);
       expect(mix.sonCellsApart, 'son cells away from their block').toBeGreaterThanOrEqual(40);
       expect(mix.wingsApart, 'wings off their bars').toBeGreaterThanOrEqual(SONMUM_WING_TARGET);
