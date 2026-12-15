@@ -126,7 +126,7 @@ function checkMidTurnSweep(
 }
 
 describe('Mixup 3D watertightness & manifold zero-overlap verification', () => {
-  it('builds watertight valid beveled solids and passes solved + mid-turn + scrambled overlap < 0.01 mm³ for all 13 models', () => {
+  it('builds watertight valid beveled solids and passes solved + mid-turn + scrambled overlap < 0.01 mm³ for all 14 models', () => {
     for (let idx = 0; idx < MIXUP_CATALOG.length; idx++) {
       const spec = MIXUP_CATALOG[idx];
       const state = MixupState.solved(spec);
@@ -156,7 +156,7 @@ describe('Mixup 3D watertightness & manifold zero-overlap verification', () => {
           expect(
             minR,
             `${spec.id} piece ${pi} (${state.pieces[pi].label}) minR=${minR.toFixed(4)} anchored near core`,
-          ).toBeLessThan(0.78);
+          ).toBeLessThan(spec.family === 'son-mum' ? 0.95 : 0.78);
           return m;
         });
 

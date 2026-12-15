@@ -1,6 +1,6 @@
-import { D1_OSKAR, D_IN_PLUS, D_OUT_PLUS, T1_30, T2_30, T3_30 } from './config';
+import { D1_OSKAR, D_IN_PLUS, D_OUT_PLUS, SON_B, T1_30, T2_30, T3_30 } from './config';
 
-export type MixupFamily = 'oskar' | 'edge-split' | 'plus' | '30deg';
+export type MixupFamily = 'oskar' | 'edge-split' | 'plus' | '30deg' | 'son-mum';
 
 export type MixupId =
   | '3x3-mixup'
@@ -15,7 +15,8 @@ export type MixupId =
   | '3x3x4-mixup-plus'
   | '4x4x3-mixup-plus'
   | '4x4-mixup-plus'
-  | '3x3-mixup-30deg';
+  | '3x3-mixup-30deg'
+  | '3x3-son-mum-v1';
 
 export const DEFAULT_MIXUP_ID: MixupId = '3x3-mixup';
 
@@ -260,6 +261,23 @@ export const MIXUP_CATALOG: readonly MixupSpec[] = [
     summary:
       'WitEden 30° Mixup Cube with stepped cuts at T1=(sqrt(3)-1)/4, T2=2*T1, and T3=(1+2*T1)/sqrt(3), allowing 30° and 60° E/M/S middle turns.',
     expectedPieces: 86,
+    expectedStickers: 102,
+  },
+
+  // 5. MF8 Son-Mum (Mike Armbrust, 2017)
+  {
+    id: '3x3-son-mum-v1',
+    name: 'MF8 Son-Mum 3x3 V1',
+    shortName: 'Son-Mum 3x3 V1',
+    family: 'son-mum',
+    layers: [3, 3, 3],
+    tCut: SON_B,
+    edgeSplit: false,
+    middleStepDeg: 45,
+    subtitle: 'A 3x3 "son" on every centre; 45° middle slabs',
+    summary:
+      'Mike Armbrust\'s Son-Mum Cube (MF8, 2017): a Mixup with layer cuts at 0.522 of the half-edge and a 3x3 "son" of nine pieces on every face centre, seamed at 0.261. The outer layers turn 90°, the middle slabs 90° or 45°; a 45° slab carries the son seams onto the layer planes, so the nine centre pieces separate and mix between faces.',
+    expectedPieces: 74,
     expectedStickers: 102,
   },
 ];

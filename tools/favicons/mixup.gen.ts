@@ -52,15 +52,19 @@ function generateSpecIcon(
   return svg;
 }
 
-it('generates solved-corner SVG favicons for all 13 WitEden Mixup Cubes', async () => {
+it('generates solved-corner SVG favicons for all Mixup Cubes', async () => {
   mkdirSync(MIXUP_FAV, { recursive: true });
   const wasm = await loadManifoldKernel();
 
+  // MIXUP_ONLY=<id> regenerates a single model (leaves the other icons untouched)
+  const only = process.env.MIXUP_ONLY;
   for (const spec of MIXUP_CATALOG) {
+    if (only && spec.id !== only) continue;
     const svg = generateSpecIcon(spec, wasm);
     writeFileSync(join(MIXUP_FAV, `${spec.id}.svg`), svg, 'utf-8');
   }
 
+  if (only) return;
   writeFileSync(
     join(PUBLIC_FAV, 'mixup.svg'),
     generateSpecIcon(getMixupSpec('3x3-mixup'), wasm, 'Mixup Cubes'),
