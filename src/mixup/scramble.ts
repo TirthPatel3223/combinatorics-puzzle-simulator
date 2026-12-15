@@ -49,6 +49,8 @@ export function scrambleMixup(
   }
   // Son-Mum 4x4 V2: wedge swaps of the 3x3 V2 first, then the 4x4 V1 scramble.
   if (state.spec.family === 'sonmum4-v2') return scrambleSonMum4V2(state, moveCount, seed);
+  // Son-Mum 4x4 V3 has the 3x3 V1 son cells and slice set, so it uses the 3x3 V1 scramble.
+  if (state.spec.family === 'sonmum4-v3') return scrambleSonMumV1(state, moveCount, seed);
   // Son-Mum V1: the 4x4 has its own algorithmic scramble; the 3x3 uses separating algorithms found by
   // search, then a shape-shifting finale.
   if (state.spec.family === 'sonmum-v1') {

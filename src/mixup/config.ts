@@ -60,10 +60,11 @@ export const BEVEL_CUT_MM = 0.26;
 export const BEVEL_RADIUS_MM = BEVEL_OUTER_MM;
 
 /** Core sphere radius per Mixup family in normalized [-1, 1] cube units. */
-export function coreRadiusForFamily(family: 'oskar' | 'edge-split' | 'plus' | '30deg' | 'sonmum' | 'sonmum-v1' | 'sonmum4-v2'): number {
+export function coreRadiusForFamily(family: 'oskar' | 'edge-split' | 'plus' | '30deg' | 'sonmum' | 'sonmum-v1' | 'sonmum4-v2' | 'sonmum4-v3'): number {
   switch (family) {
     case 'sonmum-v1':
     case 'sonmum4-v2':
+    case 'sonmum4-v3':
       return 0.5;
     case 'oskar':
     case 'edge-split':

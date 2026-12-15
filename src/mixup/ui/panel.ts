@@ -256,7 +256,7 @@ export function createMixupPanel(host: HTMLElement, h: MixupPanelHandlers): Mixu
     titleEl.textContent = spec.name;
     if (spec.credit) creditEl.textContent = spec.credit;
     else creditEl.innerHTML = `WitEden · ${OSKAR}`;
-    metaEl.textContent = `${spec.layers.join('×')} layers · ${spec.expectedPieces} pieces · ${spec.expectedStickers} stickers · ${spec.middleStepDeg}° mixup${spec.family === 'sonmum' ? ' · outer 90°' : ''}`;
+    metaEl.textContent = `${spec.family === 'sonmum4-v3' ? '4×4 shell · 3×3 son' : `${spec.layers.join('×')} layers`} · ${spec.expectedPieces} pieces · ${spec.expectedStickers} stickers · ${spec.middleStepDeg}° mixup${spec.family === 'sonmum' ? ' · outer 90°' : ''}`;
     summaryEl.textContent = spec.summary;
 
     algInput.placeholder = spec.layers.includes(4) ? "E Eu U' Rw" : "E R' E' F";
