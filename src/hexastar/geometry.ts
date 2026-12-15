@@ -1,58 +1,91 @@
 import { type Plane, halfSpace } from '../puzzle/planes';
 import type { Vec3 } from '../puzzle/vec';
-import { APOTHEM, CUT_B, LAYER_Z, OUTER_FACES, type OuterFace, TILT_DEG, Z_HALF } from './config';
+import { APOTHEM, CUT_B, OUTER_FACES, type OuterFace, STORED_TILT_RAD, TILT_RAD, Z_HALF } from './config';
 
 /**
- * Every turn is "the part of the puzzle beyond a plane, rotated about that plane's normal".
+ * Galaxy Hexastar Prism axis system (face-turning hexagonal dipyramid, tan(tilt) = 1/2):
  *
- *  - Layers `U` (z > 0.3), `D` (z < -0.3) and the middle slice `E` turn about the vertical axis; the cuts
- *    repeat every 60 degrees, so these always line up.
- *  - Halves `B1`..`B12`: normals tilted 30 degrees above (B1..B6) or below (B7..B12) the horizontal,
- *    pointing at the six side-face centres (azimuth 30, 90, ... degrees); the plane is only 0.07 from the
- *    centre, so it splits the puzzle into a bigger and a smaller half.
+ *  - 12 tilted halves `B1`..`B12`: normals tilted +atan(1/2) (B1..B6) or -atan(1/2) (B7..B12),
+ *    pointing at the six side-face centres (azimuth 30, 90, ... degrees). Moving region is
+ *    `n . x > +CUT_B` (the smaller half of the split).
+ *  - 6 middle slices `M1`..`M6`: the narrow star-band `-CUT_B < n_k . x < +CUT_B` bracketed by
+ *    antipodal halves `B_k` and `B_{opp(k)}` (`M1` between `B1` and `B10`, etc.).
  *
- * No angle realigns a tilted half (checked in tools/hexastar/stops.py), so the puzzle is jumbling-only.
+ * There are NO vertical-axis U/E/D turns: the 12 corner pieces are solid and span continuously
+ * across the side faces, preventing top/bottom face rotation in the solved prism state.
  */
-export type LayerId = 'U' | 'E' | 'D';
-export type HalfId = `B${number}`;
-export type AxisId = LayerId | HalfId;
+export type HalfId = `B${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12}`;
+export type SliceId = `M${1 | 2 | 3 | 4 | 5 | 6}`;
+export type AxisId = HalfId | SliceId;
 
-export const LAYER_ORDER: readonly LayerId[] = ['U', 'E', 'D'];
 export const HALF_ORDER: readonly HalfId[] = Array.from({ length: 12 }, (_, i) => `B${i + 1}` as HalfId);
-export const AXIS_ORDER: readonly AxisId[] = [...LAYER_ORDER, ...HALF_ORDER];
+export const SLICE_ORDER: readonly SliceId[] = Array.from({ length: 6 }, (_, i) => `M${i + 1}` as SliceId);
+export const AXIS_ORDER: readonly AxisId[] = [...SLICE_ORDER, ...HALF_ORDER];
 
 export interface AxisInfo {
   readonly id: AxisId;
-  readonly kind: 'layer' | 'half';
-  /** Unit rotation axis, pointing out of the moving part. */
+  readonly kind: 'half' | 'slice';
+  /** Unit rotation axis, pointing out of the moving part (for M_k, matches B_k). */
   readonly normal: Vec3;
-  /** Moving region is { x : normal . x > lo } (and, for the middle slice, < hi). */
+  /** Moving region is { x : normal . x > lo } (and, for a middle slice, < hi). */
   readonly lo: number;
   readonly hi: number;
-  /** Where the part's handle sits (for picking and labels). */
-  readonly handle: Vec3;
+  /** Antipodal half id (opposite normal) for halves; the upper half for slices. */
+  readonly pairHalfA: HalfId;
+  readonly pairHalfB: HalfId;
   readonly azimuthDeg: number;
   readonly up: boolean;
 }
 
 const rad = (d: number): number => (d * Math.PI) / 180;
 
-function tilted(azimuthDeg: number, up: boolean): Vec3 {
-  const t = rad(TILT_DEG);
+function tiltedAt(azimuthDeg: number, tiltRad: number, up: boolean): Vec3 {
   const a = rad(azimuthDeg);
-  return [Math.cos(t) * Math.cos(a), Math.cos(t) * Math.sin(a), (up ? 1 : -1) * Math.sin(t)];
+  return [Math.cos(tiltRad) * Math.cos(a), Math.cos(tiltRad) * Math.sin(a), (up ? 1 : -1) * Math.sin(tiltRad)];
+}
+
+/** Antipodal half of a 0-based half index (B1 <-> B10, B2 <-> B11, ..., B6 <-> B9). */
+export function antipodalHalfId(id: HalfId): HalfId {
+  const idx = Number(id.slice(1)) - 1;
+  const opp = idx < 6 ? 6 + ((idx + 3) % 6) : (idx - 6 + 3) % 6;
+  return `B${opp + 1}` as HalfId;
 }
 
 function build(): Record<AxisId, AxisInfo> {
   const out = {} as Record<AxisId, AxisInfo>;
-  out.U = { id: 'U', kind: 'layer', normal: [0, 0, 1], lo: LAYER_Z, hi: Infinity, handle: [0, 0, Z_HALF], azimuthDeg: 0, up: true };
-  out.D = { id: 'D', kind: 'layer', normal: [0, 0, -1], lo: LAYER_Z, hi: Infinity, handle: [0, 0, -Z_HALF], azimuthDeg: 0, up: false };
-  out.E = { id: 'E', kind: 'layer', normal: [0, 0, 1], lo: -LAYER_Z, hi: LAYER_Z, handle: [APOTHEM, 0, 0], azimuthDeg: 0, up: true };
   HALF_ORDER.forEach((id, i) => {
     const up = i < 6;
     const az = 30 + 60 * (i % 6);
-    const n = tilted(az, up);
-    out[id] = { id, kind: 'half', normal: n, lo: CUT_B, hi: Infinity, handle: n, azimuthDeg: az, up };
+    const n = tiltedAt(az, TILT_RAD, up);
+    const opp = antipodalHalfId(id);
+    out[id] = {
+      id,
+      kind: 'half',
+      normal: n,
+      lo: CUT_B,
+      hi: Infinity,
+      pairHalfA: id,
+      pairHalfB: opp,
+      azimuthDeg: az,
+      up,
+    };
+  });
+  SLICE_ORDER.forEach((id, i) => {
+    const halfA = `B${i + 1}` as HalfId;
+    const halfB = antipodalHalfId(halfA);
+    const az = 30 + 60 * i;
+    const n = tiltedAt(az, TILT_RAD, true);
+    out[id] = {
+      id,
+      kind: 'slice',
+      normal: n,
+      lo: -CUT_B,
+      hi: CUT_B,
+      pairHalfA: halfA,
+      pairHalfB: halfB,
+      azimuthDeg: az,
+      up: true,
+    };
   });
   return out;
 }
@@ -63,8 +96,12 @@ export function axisNormal(id: AxisId): Vec3 {
   return AXES[id].normal;
 }
 
-export function isLayerId(id: AxisId): id is LayerId {
-  return id === 'U' || id === 'E' || id === 'D';
+export function isSliceId(id: AxisId): id is SliceId {
+  return id.startsWith('M');
+}
+
+export function isHalfId(id: AxisId): id is HalfId {
+  return id.startsWith('B');
 }
 
 /** The solid prism: six side planes and the two end planes (outward normals). */
@@ -88,49 +125,42 @@ export function outerFaceOf(n: Vec3): OuterFace | null {
   return null;
 }
 
-/** Every cut plane as a half-space n . x <= d (the cap side is the complement). */
+/** The 12 primary dipyramid cut planes `n . x <= CUT_B` (cap side is the complement). */
 export function cutPlanes(): Plane[] {
-  const planes: Plane[] = [];
-  for (const id of HALF_ORDER) {
+  return HALF_ORDER.map((id) => {
     const a = AXES[id];
-    planes.push(halfSpace(a.normal, a.lo));
-  }
-  planes.push(halfSpace([0, 0, 1], LAYER_Z), halfSpace([0, 0, -1], LAYER_Z));
-  return planes;
+    return halfSpace(a.normal, a.lo);
+  });
+}
+
+/**
+ * The 4 stored-cut planes (tilt +-atan(2), offset CUT_B) that intersect side face `az` horizontally
+ * at z = +-0.3548 and z = +-0.5113. These are the exact images of primary B planes under a single
+ * +-104.48 deg turn.
+ */
+export function storedPlanesForSide(azimuthDeg: number): Plane[] {
+  const oppAz = (azimuthDeg + 180) % 360;
+  return [
+    halfSpace(tiltedAt(azimuthDeg, STORED_TILT_RAD, true), CUT_B),
+    halfSpace(tiltedAt(azimuthDeg, STORED_TILT_RAD, false), CUT_B),
+    halfSpace(tiltedAt(oppAz, STORED_TILT_RAD, true), CUT_B),
+    halfSpace(tiltedAt(oppAz, STORED_TILT_RAD, false), CUT_B),
+  ];
 }
 
 export { CUT_B };
 
 /**
- * Jumbling stops of a half. Turning a half about its axis `a` carries another cut normal `u` onto a third
- * one `v` exactly when `a . u = a . v`; the angle is the signed angle between their projections
- * perpendicular to `a`. For every half axis the set is {98.21, 147.80, 180} degrees and the negatives
- * (the up and down tilts, and all six azimuths, are images of each other under the prism's symmetry).
- * At these stops the turned part's cut lands on another axis's cut, so a third axis can unlock.
+ * Fundamental dipyramid jumbling angle: alpha = arccos(-1/4) (~104.4775 deg).
+ * All canonical alignment stops from solved are exact integer multiples of alpha mod 360 deg:
+ *  - STOP_STORED  = 2*pi - 3*alpha (~46.5675 deg): aligns stored cuts on slices M1..M6 (unlocks 4 halves)
+ *  - STOP_PRIMARY = alpha          (~104.4775 deg): primary dipyramid alignment (unlocks 8 halves on B, 10 on M)
+ *  - STOP_WIDE    = 2*pi - 2*alpha (~151.0450 deg): secondary alignment (unlocks 4 halves on B, 6 on M)
  */
-function computeHalfStops(): readonly number[] {
-  const a = AXES.B1.normal;
-  const normals: Vec3[] = [...HALF_ORDER.map((h) => AXES[h].normal), [0, 0, 1], [0, 0, -1]];
-  const found: number[] = [];
-  const dotp = (p: Vec3, q: Vec3) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
-  const perp = (p: Vec3): Vec3 => {
-    const k = dotp(a, p);
-    return [p[0] - k * a[0], p[1] - k * a[1], p[2] - k * a[2]];
-  };
-  for (const u of normals) {
-    for (const v of normals) {
-      if (u === v || Math.abs(dotp(a, u) - dotp(a, v)) > 1e-9) continue;
-      const up = perp(u);
-      const vp = perp(v);
-      if (Math.hypot(up[0], up[1], up[2]) < 1e-6) continue;
-      const cx: Vec3 = [up[1] * vp[2] - up[2] * vp[1], up[2] * vp[0] - up[0] * vp[2], up[0] * vp[1] - up[1] * vp[0]];
-      const th = Math.atan2(dotp(a, cx), dotp(up, vp));
-      const pos = Math.abs(th);
-      if (pos > 1e-6 && !found.some((f) => Math.abs(f - pos) < 1e-6)) found.push(pos);
-    }
-  }
-  return found.sort((x, y) => x - y);
-}
+export const ALPHA_RAD = Math.acos(-0.25);
+export const STOP_STORED_RAD = 2 * Math.PI - 3 * ALPHA_RAD;
+export const STOP_PRIMARY_RAD = ALPHA_RAD;
+export const STOP_WIDE_RAD = 2 * Math.PI - 2 * ALPHA_RAD;
 
-/** Positive stop angles of a half (radians), ascending: about 98.21, 147.80 and 180 degrees. */
-export const HALF_STOPS: readonly number[] = computeHalfStops();
+/** Canonical positive stop angles from solved (radians), ascending: 46.57, 104.48, 151.05 deg. */
+export const CANONICAL_STOPS: readonly number[] = [STOP_STORED_RAD, STOP_PRIMARY_RAD, STOP_WIDE_RAD];

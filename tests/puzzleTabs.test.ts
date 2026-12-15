@@ -74,6 +74,7 @@ describe('puzzle selector', () => {
       'LanLan Flower Copter',
       'LanLan Master Clover Cube',
       'LanLan Mosaic Cube',
+      'LanLan Sunflower Cube',
       'YuXin Multi-Skewb Cube',
       'MoYu Puppet Cube I',
       'MoYu Puppet Cube II',
@@ -127,8 +128,8 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 137 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(137);
+  it('indexes all 138 unique puzzles with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(138);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
@@ -203,6 +204,7 @@ describe('searchable puzzle library', () => {
       'curvy-copter',
       'lanlan-master-clover-cube',
       'mf8-deceth-cube',
+      'lanlan-sunflower-cube',
       'lanlan-flower-copter',
       'lanlan-butterflower-cube',
     ]);

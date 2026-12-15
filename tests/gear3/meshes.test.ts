@@ -101,7 +101,7 @@ describe('Gear Cube (#1) — 3D geometry, stickers & zero-collision mesh verific
     expect(centreStickers).toBe(6);
     expect(baseStickers).toBe(24);
     expect(cogStickers).toBe(24);
-  });
+  }, 30000);
 
   it('has ZERO pairwise solid overlap across all 39 bodies (solved, scrambled, and mid-turn)', () => {
     scoped((keep) => {

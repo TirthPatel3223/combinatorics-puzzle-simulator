@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { AXES, AXIS_ORDER, type AxisId } from '../geometry';
+import { CUT_B } from '../config';
+import { AXES, AXIS_ORDER, type AxisId, isSliceId } from '../geometry';
 import type { HexState } from '../state';
 import { PICK_LAYER, type HexPieceVisual, setHighlighted } from './meshes';
 
@@ -8,11 +9,16 @@ export interface PickResult {
   readonly pieceId: number;
 }
 
-/** Direction that a part's handle points in, for matching a click on a piece to the part it belongs to. */
-function handleDirection(axis: AxisId, hit: THREE.Vector3): THREE.Vector3 {
-  if (axis === 'E') return new THREE.Vector3(hit.x, hit.y, 0).normalize();
+/** Score how strongly a click at `localPoint` (unit direction `localDir`) selects `axis`. */
+function axisPickScore(axis: AxisId, localPoint: THREE.Vector3, localDir: THREE.Vector3): number {
   const a = AXES[axis];
-  return new THREE.Vector3(a.normal[0], a.normal[1], a.normal[2]);
+  const n = new THREE.Vector3(a.normal[0], a.normal[1], a.normal[2]);
+  if (isSliceId(axis)) {
+    // A click directly inside the narrow star-band (-CUT_B < n . p < +CUT_B) favours its slice M_k.
+    const dist = Math.abs(n.dot(localPoint));
+    return dist <= CUT_B + 0.02 ? 0.86 - dist : -1;
+  }
+  return n.dot(localDir);
 }
 
 export class HexPicker {
@@ -47,13 +53,17 @@ export class HexPicker {
     if (pieceId === undefined) return null;
 
     const invRoot = this.root.quaternion.clone().invert();
-    const local = hit.point.clone().applyQuaternion(invRoot).normalize();
+    const localPoint = hit.point.clone().applyQuaternion(invRoot);
+    const localDir = localPoint.clone().normalize();
 
     // Candidate parts: the turnable ones that carry this piece; else any part that does (so it shows as blocked).
     const carries = (axis: AxisId): { ok: boolean; has: boolean } => {
       if (!state) return { ok: true, has: true };
       const chk = state.checkTurn(axis);
-      return { ok: chk.ok, has: chk.ok ? chk.moving.includes(pieceId) : chk.straddlers.includes(pieceId) || chk.moving.includes(pieceId) };
+      return {
+        ok: chk.ok,
+        has: chk.ok ? chk.moving.includes(pieceId) : chk.straddlers.includes(pieceId) || chk.moving.includes(pieceId),
+      };
     };
     let best: AxisId | null = null;
     let bestScore = -Infinity;
@@ -61,7 +71,7 @@ export class HexPicker {
       for (const axis of AXIS_ORDER) {
         const c = carries(axis);
         if (!c.has || (pass === 0 && !c.ok)) continue;
-        const score = handleDirection(axis, local).dot(local);
+        const score = axisPickScore(axis, localPoint, localDir);
         if (score > bestScore) {
           bestScore = score;
           best = axis;
