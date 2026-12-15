@@ -188,20 +188,30 @@ describe('MF8 Son-Mum 4x4 V1 scramble', () => {
       const moves = scrambleMixup(s, undefined, seed);
       expect(moves.length, `seed ${seed}`).toBeGreaterThan(30);
       expect(moves.length, `seed ${seed}`).toBeLessThanOrEqual(151);
-      // the scrambler's own stopping rule holds just before its final shape-shifting 45° turn
+      // the scrambler's own stopping rule holds at the start of its (at most 6-move) shape-shifting finale
       const before = MixupState.solved(spec);
-      for (const m of moves.slice(0, -1)) expect(before.tryTurn(m.slice, m.steps)).toBe(true);
-      const r = scrambleReport(before);
-      expect(isThoroughlyScrambled(r), `seed ${seed} ${JSON.stringify(r)}`).toBe(true);
+      let r = scrambleReport(before);
+      let found = false;
+      for (let i = 0; i < moves.length; i++) {
+        expect(before.tryTurn(moves[i].slice, moves[i].steps)).toBe(true);
+        if (i + 1 >= moves.length - 6 && i + 1 < moves.length) {
+          r = scrambleReport(before);
+          if (isThoroughlyScrambled(r)) {
+            found = true;
+            break;
+          }
+        }
+      }
+      expect(found, `seed ${seed}`).toBe(true);
       expect(r.wholeBlocks).toBe(0);
       expect(r.fusedQuarters).toBe(0);
       expect(r.fusedWingPairs).toBe(0);
       expect(r.fusedNeighbours / r.totalNeighbours).toBeLessThanOrEqual(0.1);
       expect(r.atHome).toBeLessThanOrEqual(3);
-      // and the final state is shape-shifted: many pieces are off the cube
+      // and the finale leaves the puzzle strongly shape-shifted: well over half the pieces are off the cube
       let off = 0;
       for (let i = 0; i < s.pieces.length; i++) if (!s.getPieceMatrix(i).every((x) => Math.abs(x) < 1e-6 || Math.abs(Math.abs(x) - 1) < 1e-6)) off++;
-      expect(off, `seed ${seed}`).toBeGreaterThanOrEqual(8);
+      expect(off, `seed ${seed}`).toBeGreaterThanOrEqual(64);
     }
   });
 

@@ -60,6 +60,15 @@ function buildGroups(state: MixupState): Groups {
   return { cells, wingPairs };
 }
 
+/** Number of pieces that are not axis-aligned (sticking out of the cube shape). */
+export function offCubeCount(state: MixupState): number {
+  let off = 0;
+  for (let i = 0; i < state.pieces.length; i++) {
+    if (!state.getPieceMatrix(i).every((x) => Math.abs(x) < 1e-6 || Math.abs(Math.abs(x) - 1) < 1e-6)) off++;
+  }
+  return off;
+}
+
 /** True when every piece sits axis-aligned again, i.e. the puzzle is a cube (a macro must leave it so). */
 export function isCubeShaped(state: MixupState): boolean {
   for (let i = 0; i < state.pieces.length; i++) {
@@ -132,11 +141,14 @@ const WIDE: readonly SliceId[] = ['Uw', 'Dw', 'Lw', 'Rw', 'Fw', 'Bw'];
 
 const MIN_MOVES = 36;
 const MAX_MOVES = 150;
+/** Length of the closing shape-shifting finale (the first turn is a 45° turn, the rest keep the shape shifted). */
+const FINALE_MOVES = 6;
 
 export function scrambleSonMum4(state: MixupState, moveCount?: number, seed = 0x517ed3a1): MixupMove[] {
   const rng = mulberry32(seed);
-  // an explicit move count includes the closing shape-shifting turn, so the algorithms get one move less
-  const limit = moveCount === undefined ? MAX_MOVES : Math.max(0, moveCount - 1);
+  // an explicit move count includes the closing shape-shifting finale, so the algorithms get fewer moves
+  const finaleMoves = moveCount === undefined ? FINALE_MOVES : Math.max(1, Math.min(FINALE_MOVES, Math.floor(moveCount / 4)));
+  const limit = moveCount === undefined ? MAX_MOVES : Math.max(0, moveCount - finaleMoves);
   const groups = buildGroups(state);
   const applied: MixupMove[] = [];
   const pick = <T>(arr: readonly T[]): T => arr[Math.floor(rng() * arr.length)];
@@ -210,14 +222,31 @@ export function scrambleSonMum4(state: MixupState, moveCount?: number, seed = 0x
     if (state.tryTurn(m.slice, m.steps)) applied.push(m);
   }
 
-  // finish with one 45° turn so the shape shifts, as on the real puzzle after a loose turn
-  for (let t = 0; t < 40; t++) {
+  // Finale: leave the puzzle visibly shape-shifted.  The first turn is an odd 45° middle-layer turn; every
+  // following turn is the legal one (of a few sampled) that leaves the most pieces off the cube, never
+  // undoing the turn before it, so layers pile up at different angles instead of one slab sitting at 45°.
+  const target = moveCount === undefined ? applied.length + finaleMoves : moveCount;
+  for (let t = 0; t < 40 && applied.length < target; t++) {
     const m = randomTurn(MIDDLE, true);
-    if (m.slice === applied[applied.length - 1]?.slice) continue;
     if (state.tryTurn(m.slice, m.steps)) {
       applied.push(m);
       break;
     }
+  }
+  while (applied.length < target) {
+    const last = applied[applied.length - 1];
+    let best: { m: MixupMove; off: number } | null = null;
+    for (let tries = 0; tries < 14; tries++) {
+      const m = randomTurn(rng() < 0.6 ? [...MIDDLE, ...OUTER, ...WIDE] : [...OUTER, ...WIDE], rng() < 0.7);
+      if (last && m.slice === last.slice) continue;
+      const trial = state.clone();
+      if (!trial.tryTurn(m.slice, m.steps)) continue;
+      const off = offCubeCount(trial);
+      if (!best || off > best.off) best = { m, off };
+    }
+    if (!best) break;
+    state.tryTurn(best.m.slice, best.m.steps);
+    applied.push(best.m);
   }
   return applied;
 }
