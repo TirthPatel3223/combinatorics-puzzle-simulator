@@ -439,7 +439,7 @@ def main() -> None:
     ]
     build_faceon_comparison(
         im_12, solved, params_12, face_quads,
-        "layover_faceon_12.png", "MF8 Quantum Cube V4 (251 pcs, 28 stickers/face)",
+        "layover_faceon_12.png", f"MF8 Quantum Cube V4 ({solved['pieceCount']} pcs, 28 stickers/face)",
     )
 
 

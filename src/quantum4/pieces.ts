@@ -2,6 +2,7 @@ import { type Plane, complement, halfSpace, signedDistance } from '../puzzle/pla
 import { type ConvexPolyhedron, polyhedronFromPlanes } from '../puzzle/polyhedron';
 import { type Vec3, add, cross, dot, length, scale, sub } from '../puzzle/vec';
 import {
+  CENTER_X_OFFSET,
   CENTER_X_SLOPE,
   CUT_CROSS,
   CUT_D,
@@ -9,9 +10,11 @@ import {
   EDGE_ORDER,
   FACE_ORDER,
   type FaceId,
+  QUANTUM_VARIANTS,
+  type QuantumVariant,
   SLIVER_MAX_VOLUME,
 } from './config';
-import { CUBE_BOUNDS, EDGES, FACES } from './geometry';
+import { CUBE_BOUNDS, EDGES, FACES, faceFrame } from './geometry';
 
 export type StickerKind =
   | 'corner'
@@ -23,7 +26,15 @@ export type StickerKind =
   | 'small_tri'
   | 'trapezoid'
   | 'cent_pent'
-  | 'cent_tri';
+  | 'cent_tri'
+  /** V1 / V2 / V3 / V4 variants: whole face centre cap (no Central X) */
+  | 'center_cap'
+  /** Chiral (V1, V3) outer pattern: thin bar, triangle and big piece of the X-edge row, and the two pieces of a mid column. */
+  | 'x_thin'
+  | 'x_tri'
+  | 'x_big'
+  | 'col_up'
+  | 'col_low';
 
 export type PieceKind = StickerKind | 'internal';
 
@@ -120,10 +131,35 @@ function convexHull2D(pts: readonly { p: Vec3; x: number; y: number }[]): Vec3[]
 function classifyFaceSticker(
   p: Vec3,
   face: FaceId,
+  variant: QuantumVariant,
 ): { readonly label: string; readonly kind: StickerKind } {
-  const info = FACES[face];
-  const u = dot(p, info.latAxis);
-  const v = dot(p, info.rowAxis);
+  const info = QUANTUM_VARIANTS[variant];
+  const frame = faceFrame(face, variant);
+  const u = dot(p, frame.lat);
+  const v = dot(p, frame.row);
+  if (info.outer === 'chiral') {
+    const outer = classifyChiralOuter(u, v, face);
+    if (outer) return outer;
+  } else {
+    const outer = classifySymmetricOuter(u, v, face);
+    if (outer) return outer;
+  }
+  // Face centre: the cap `|lat| < CUT_D, |row| < CUT_CROSS`.
+  if (!info.centralX) return { label: `${face}_C_cap`, kind: 'center_cap' };
+  const au = Math.abs(u);
+  const dv = v - CENTER_X_OFFSET;
+  if (au > CENTER_X_SLOPE * Math.abs(dv)) {
+    return { label: `${face}_C_${u > 0 ? 'Lp' : 'Lm'}_pent`, kind: 'cent_pent' };
+  }
+  return { label: `${face}_C_${dv > 0 ? 'Vp' : 'Vm'}_tri`, kind: 'cent_tri' };
+}
+
+/** V2 / V4 outer cells (every cell outside the centre cap). `null` for the cap. */
+function classifySymmetricOuter(
+  u: number,
+  v: number,
+  face: FaceId,
+): { readonly label: string; readonly kind: StickerKind } | null {
   const au = Math.abs(u);
   const av = Math.abs(v);
   if (av > CUT_D) {
@@ -142,10 +178,53 @@ function classifyFaceSticker(
     return { label: `${face}_${row}_${u > 0 ? 'Lp' : 'Lm'}_smalltri`, kind: 'small_tri' };
   }
   if (au > CUT_D) return { label: `${face}_C_${u > 0 ? 'Lp' : 'Lm'}_midbar`, kind: 'mid_bar' };
-  if (au > CENTER_X_SLOPE * av) {
-    return { label: `${face}_C_${u > 0 ? 'Lp' : 'Lm'}_pent`, kind: 'cent_pent' };
+  return null;
+}
+
+/**
+ * V1 / V3 outer cells (every cell outside the centre cap), read from the face-on photo of the real
+ * puzzle. The pattern is unchanged by a half turn of the face, so it is described for the cells above
+ * the centre (`h = 'T'`) and mirrored through the centre for the others (`h = 'B'`).
+ *
+ * Only one of the two diagonals survives in the X-edge rows and the side columns:
+ * - X-edge row (`row > CUT_D`): the corners, a thin bar at `lat < -CUT_CROSS`, the triangle under the
+ *   diagonal `lat + row = EDGE_LINE` and the big piece above it (which absorbs the other side's bar).
+ * - Thin rows (`CUT_CROSS < row < CUT_D`): the thin bar at `lat < -CUT_D` stays apart, the one at
+ *   `lat > CUT_D` is joined to the part of the side column above the same diagonal; trapezoid and the two
+ *   small triangles as on V4.
+ */
+function classifyChiralOuter(
+  u: number,
+  v: number,
+  face: FaceId,
+): { readonly label: string; readonly kind: StickerKind } | null {
+  const av = Math.abs(v);
+  const au = Math.abs(u);
+  if (av <= CUT_CROSS) {
+    if (au <= CUT_D) return null; // centre cap
+    // Side column beside the cap, cut by the diagonal `lat + row = EDGE_LINE` (mirrored on the left).
+    const h = u > 0 ? 'T' : 'B';
+    const above = au + (u > 0 ? v : -v) > EDGE_LINE;
+    return above
+      ? { label: `${face}_${h}_colup`, kind: 'col_up' }
+      : { label: `${face}_${h}_collow`, kind: 'col_low' };
   }
-  return { label: `${face}_C_${v > 0 ? 'Vp' : 'Vm'}_tri`, kind: 'cent_tri' };
+  // Fold the lower half onto the upper half through the centre (half turn of the face).
+  const h = v > 0 ? 'T' : 'B';
+  const x = v > 0 ? u : -u;
+  const y = av;
+  if (y > CUT_D) {
+    if (au > CUT_D) {
+      return { label: `${face}_${v > 0 ? 'Rp' : 'Rm'}_${u > 0 ? 'Lp' : 'Lm'}_corner`, kind: 'corner' };
+    }
+    if (x < -CUT_CROSS) return { label: `${face}_${h}_xthin`, kind: 'x_thin' };
+    if (x + y < EDGE_LINE) return { label: `${face}_${h}_xtri`, kind: 'x_tri' };
+    return { label: `${face}_${h}_xbig`, kind: 'x_big' };
+  }
+  if (x < -CUT_D) return { label: `${face}_${h}_thin_apart`, kind: 'thin_bar' };
+  if (x > CUT_D) return { label: `${face}_${h}_colup`, kind: 'col_up' };
+  if (Math.abs(x) + y < EDGE_LINE) return { label: `${face}_${h}_trap`, kind: 'trapezoid' };
+  return { label: `${face}_${h}_${x > 0 ? 'Lp' : 'Lm'}_smalltri`, kind: 'small_tri' };
 }
 
 /** An atom on the cube surface that is only a cutting sliver (see `SLIVER_MAX_VOLUME`). */
@@ -154,9 +233,24 @@ function isSurfaceSliver(poly: ConvexPolyhedron): boolean {
 }
 
 /** Totals of the trimmed slivers, so the cube's volume and area invariants can account for them. */
-export const REMOVED_SLIVERS = { count: 0, volume: 0, area: 0 };
+export interface RemovedSlivers {
+  count: number;
+  volume: number;
+  area: number;
+}
 
-function buildQuantumPieces(): readonly QuantumPiece[] {
+/** Everything built for one variant: its pieces, the outer ones, the sticker count and the trimmed slivers. */
+export interface PieceSet {
+  readonly variant: QuantumVariant;
+  readonly pieces: readonly QuantumPiece[];
+  readonly surface: readonly QuantumPiece[];
+  readonly stickerCount: number;
+  readonly removedSlivers: Readonly<RemovedSlivers>;
+}
+
+function buildQuantumPieces(variant: QuantumVariant): PieceSet {
+  const REMOVED_SLIVERS: RemovedSlivers = { count: 0, volume: 0, area: 0 };
+  const hasCentralX = QUANTUM_VARIANTS[variant].centralX;
   const baseCube = polyhedronFromPlanes(CUBE_BOUNDS, 1e-7);
   if (!baseCube) throw new Error('Failed to build base cube');
 
@@ -176,19 +270,25 @@ function buildQuantumPieces(): readonly QuantumPiece[] {
     atoms = next;
   }
 
-  // Split each face's center cap into the 4 Central X pieces (2 Pentagons + 2 Triangles).
-  for (const f of FACE_ORDER) {
+  // Split each face's center cap into the 4 Central X pieces (2 Pentagons + 2 Triangles) using the
+  // exact tilted planes `±(1/√2)·lat + (1/2)·row + (1/2)·normal = CUT_D`. These are the pullbacks of
+  // the adjacent face cut planes under a 90° edge turn, so isolating a center into an adjacent layer
+  // aligns its Central-X seams with real turn cuts and allows all 4 center pieces to split apart.
+  for (const f of hasCentralX ? FACE_ORDER : []) {
     const info = FACES[f];
+    const frame = faceFrame(f, variant);
     for (const sgn of [1, -1] as const) {
-      const n = add(info.latAxis, scale(info.rowAxis, sgn * CENTER_X_SLOPE));
-      const plane = halfSpace(n, 0);
+      const n = add(
+        scale(frame.lat, sgn * Math.SQRT1_2),
+        add(scale(frame.row, 0.5), scale(info.normal, 0.5)),
+      );
+      const plane = halfSpace(n, CUT_D);
       const next: ConvexPolyhedron[] = [];
       for (const poly of atoms) {
         const c = poly.centroid;
         const inCap =
-          dot(c, info.normal) > EDGE_LINE &&
-          Math.abs(dot(c, info.latAxis)) < CUT_D &&
-          Math.abs(dot(c, info.rowAxis)) < CUT_CROSS + 0.015;
+          dot(c, info.normal) - Math.abs(dot(c, frame.row)) > EDGE_LINE &&
+          Math.abs(dot(c, frame.lat)) < CUT_D;
         if (inCap) {
           const [a, b] = splitConvex(poly, plane);
           if (a) next.push(a);
@@ -247,7 +347,7 @@ function buildQuantumPieces(): readonly QuantumPiece[] {
         cz += v[2];
       }
       const cen: Vec3 = [cx / verts.length, cy / verts.length, cz / verts.length];
-      const { label, kind } = classifyFaceSticker(cen, faceId);
+      const { label, kind } = classifyFaceSticker(cen, faceId, variant);
       const list = stickerGroups.get(label) ?? [];
       list.push({ atomIdx, face: faceId, label, kind, verts });
       stickerGroups.set(label, list);
@@ -316,6 +416,12 @@ function buildQuantumPieces(): readonly QuantumPiece[] {
     'small_tri',
     'cent_pent',
     'cent_tri',
+    'x_thin',
+    'x_tri',
+    'x_big',
+    'col_up',
+    'col_low',
+    'center_cap',
   ];
 
   // Deterministic ordering: surface pieces first, sorted by face/centroid, then internal atoms.
@@ -357,7 +463,7 @@ function buildQuantumPieces(): readonly QuantumPiece[] {
     return ka[0] - kb[0];
   });
 
-  return entries.map((e, id) => ({
+  const pieces: readonly QuantumPiece[] = entries.map((e, id) => ({
     id,
     kind: e.kind,
     surface: e.surface,
@@ -367,8 +473,29 @@ function buildQuantumPieces(): readonly QuantumPiece[] {
     samples: e.samples,
     stickers: e.stickers,
   }));
+  return {
+    variant,
+    pieces,
+    surface: pieces.filter((p) => p.surface),
+    stickerCount: pieces.reduce((n, p) => n + p.stickers.length, 0),
+    removedSlivers: REMOVED_SLIVERS,
+  };
 }
 
-export const QUANTUM_PIECES: readonly QuantumPiece[] = buildQuantumPieces();
-export const SURFACE_PIECES: readonly QuantumPiece[] = QUANTUM_PIECES.filter((p) => p.surface);
-export const ALL_STICKER_COUNT = QUANTUM_PIECES.reduce((s, p) => s + p.stickers.length, 0);
+const PIECE_SETS = new Map<QuantumVariant, PieceSet>();
+
+/** Pieces of a variant, built on first use and shared afterwards. */
+export function getPieceSet(variant: QuantumVariant): PieceSet {
+  let set = PIECE_SETS.get(variant);
+  if (!set) {
+    set = buildQuantumPieces(variant);
+    PIECE_SETS.set(variant, set);
+  }
+  return set;
+}
+
+const V4 = getPieceSet('v4');
+export const QUANTUM_PIECES: readonly QuantumPiece[] = V4.pieces;
+export const SURFACE_PIECES: readonly QuantumPiece[] = V4.surface;
+export const ALL_STICKER_COUNT = V4.stickerCount;
+export const REMOVED_SLIVERS: Readonly<RemovedSlivers> = V4.removedSlivers;

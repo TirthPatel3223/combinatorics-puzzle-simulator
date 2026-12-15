@@ -4,15 +4,16 @@ import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
 import { loadManifoldKernel } from '../render/manifold';
 import { createStage, type ViewPreset } from '../render/scene';
-import { type AxisId, EDGE_ORDER, FACE_ORDER, TIMING } from './config';
+import { type AxisId, EDGE_ORDER, FACE_ORDER, type QuantumVariant, TIMING } from './config';
 import { isEdgeId } from './geometry';
 import { formatAlgorithm, formatMove, parseAlgorithm } from './notation';
-import { QUANTUM_PIECES } from './pieces';
+import { getPieceSet } from './pieces';
 import { QuantumAnimator } from './render/animator';
 import { FaceLabels } from './render/labels';
 import { buildQuantumVisuals, type QuantumSceneVisuals } from './render/meshes';
 import { QuantumPicker } from './render/picking';
 import { generateQuantumScramble } from './scramble';
+import { requestQuantumScramble, scrambleNeedsWorker } from './scrambler';
 import { type QuantumMove, QuantumState, invertMove } from './state';
 import { bindQuantumKeyboard } from './ui/keyboard';
 import {
@@ -37,14 +38,15 @@ const VIEWS: Record<QuantumView, ViewPreset> = {
 
 const MODES: readonly QuantumStepMode[] = ['step', 'quarter', 'jumble', 'half'];
 
-export async function start(ctx: AppContext): Promise<void> {
+export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Promise<void> {
+  const pieces = getPieceSet(variant).pieces;
   const { stageEl, panelEl, tipEl } = ctx;
   const stage = createStage(stageEl, VIEWS, 'corner');
   const mod = await loadManifoldKernel(wasmUrl);
 
-  let state = new QuantumState(QUANTUM_PIECES);
+  let state = new QuantumState(pieces);
   const history = new MoveHistory<QuantumMove>(invertMove);
-  const sceneVisuals: QuantumSceneVisuals = buildQuantumVisuals(QUANTUM_PIECES, mod);
+  const sceneVisuals: QuantumSceneVisuals = buildQuantumVisuals(pieces, mod);
 
   for (const v of sceneVisuals.visuals) stage.root.add(v.group);
   stage.root.add(sceneVisuals.core);
@@ -115,25 +117,38 @@ export async function start(ctx: AppContext): Promise<void> {
     onScramble() {
       // Clear any queued/in-flight scramble first, reset cleanly to solved, then animate EVERY move!
       animator.clearQueue();
-      state = new QuantumState(QUANTUM_PIECES);
+      state = new QuantumState(pieces);
       history.clear();
       animator.reset(sceneVisuals.visuals, state.clone());
 
-      const moves = generateQuantumScramble((Math.random() * 0xffffffff) >>> 0);
-      activeScramble = formatAlgorithm(moves);
-      animatingScramble = true;
-      for (const m of moves) {
-        const chk = state.applyMut(m);
-        if (!chk.ok) break;
-        history.push(m);
-        animator.enqueue(m, chk.moving, TIMING.scrambleMoveMs / speed);
+      const seed = (Math.random() * 0xffffffff) >>> 0;
+      const play = (moves: readonly QuantumMove[]): void => {
+        activeScramble = formatAlgorithm(moves);
+        animatingScramble = true;
+        for (const m of moves) {
+          const chk = state.applyMut(m);
+          if (!chk.ok) break;
+          history.push(m);
+          animator.enqueue(m, chk.moving, TIMING.scrambleMoveMs / speed);
+        }
+        refreshReport();
+      };
+      if (scrambleNeedsWorker(variant)) {
+        // built in a Web Worker; played only if the puzzle is still the untouched solved one
+        const forState = state;
+        panel.flashNote('Building scramble\u2026');
+        void requestQuantumScramble(variant, seed).then((moves) => {
+          if (state !== forState || history.moves.length > 0 || !state.isSolved()) return;
+          play(moves);
+        });
+        return;
       }
-      refreshReport();
+      play(generateQuantumScramble(seed, variant));
     },
     onReset() {
       animator.clearQueue();
       animatingScramble = false;
-      state = new QuantumState(QUANTUM_PIECES);
+      state = new QuantumState(pieces);
       history.clear();
       activeScramble = null;
       animator.reset(sceneVisuals.visuals, state.clone());
@@ -179,7 +194,7 @@ export async function start(ctx: AppContext): Promise<void> {
     onSpeed(factor) {
       speed = factor;
     },
-  });
+  }, variant);
 
   function refreshReport(): void {
     const shown = animator.busy ? animator.visualState : state;

@@ -14,9 +14,9 @@ The MF8 Quantum Cube V4 is an **18-axis** + **D₂ Central-X** hybrid Rubik/Octa
 | **Cut depth `CUT_D`** | **`0.528`** (`17.42 mm`, uniform on all 6 faces + 12 edges) | Ridge fit & layover on `mf8-Quantum-V4-12.jpg` & `20.jpg` |
 | **Edge diagonal cut `EDGE_LINE`** | **`√2 · CUT_D ≈ 0.7467`** | Same 18-plane octahedral cut family |
 | **Inner band width `CUT_CROSS`** | **`1 − √2 · CUT_D ≈ 0.2533`** | Aligned seam across edges |
-| **Central-X cut slope** | **`1 / √2 ≈ 0.7071`** | Exact tetrahedral/cubic D₂ cap bisectrix (`cent_pent` / `cent_tri`) |
+| **Central-X cut planes** | **`±(1/√2)·lat + (1/2)·row + (1/2)·normal = CUT_D`** (slope `1/√2`, row offset `2·CUT_D − 1 ≈ +0.056`) | Exact pullback of adjacent face planes under a 90° edge turn; produces the smaller `+row` / larger `-row` center triangles confirmed on `12.jpg`, `20.jpg`, and JordiDKubos's V3/V4 videos |
 | **Chiral face assembly** | `(X, Y, Z)` 3-cycle (`F/B: row Y, lat X`; `R/L: row Z, lat Y`; `U/D: row X, lat Z`) | Visually confirmed on solved Black (`12.jpg`) & Stickerless (`20.jpg`) photos |
-| **Total moving pieces** | **251 pieces** (**116** surface + **135** internal) | Half-space partitioning + surface-sticker union (`src/quantum4/pieces.ts`) |
+| **Total moving pieces** | **263 pieces** (**116** surface + **147** internal) | Half-space partitioning + surface-sticker union (`src/quantum4/pieces.ts`) |
 | **Sticker count** | **168 stickers** (**28** per face) | `8` corners (×3), `12` mid-bar/x-outer edges (×2), `24` thin-bar/x-wing edges (×2), `12` trapezoids, `12` x-inner, `24` small-tri, `12` central pentagons, `12` central triangles |
 
 ### Legal Turns & Chiral Bandaging
@@ -35,6 +35,9 @@ The MF8 Quantum Cube V4 is an **18-axis** + **D₂ Central-X** hybrid Rubik/Octa
    - A half turn (`R2 L2`) restores a face's orientation and frees nothing.
 4. **Corner ↔ Edge ↔ Central-X Commutator**:
    - `R L F+ B- UR F UR F3- B+ L' R'` preserves the cube boundary (`protruding = 0`) while trading edge, X-inner/wing, and central-X pieces across faces.
+5. **Central-X Isolation & Splitting (All 4 Center Pieces)**:
+   - Because each face's two Central-X cuts lie on the tilted planes `±(1/√2)·lat + (1/2)·row + (1/2)·normal = CUT_D`, lifting an unlocked edge by **±90°** carries both adjacent centers into the perpendicular side layers (`s1`, `s2`), where their Central-X seams align exactly with the face cuts (and at 45° side turns, with the adjacent edge cuts as demonstrated in [JordiDKubos's Quantum Cube V3 unboxing](https://www.youtube.com/watch?v=IydChFGNPCc)).
+   - The 7-move cube-shaped conjugates `U D UFq' R L2 B2 L2 R' UFq` (diagonal 1) and `U D UFq' R' L2 D2 L2 R UFq` (diagonal 2) split both `F` and `U` centers along their two Central-X diagonals and swap halves while returning to exact cube shape (`protruding = 0`). Combining both diagonals isolates the small center triangles (`cent_tri`) completely from both pentagons (`cent_pent`).
 
 ### Cutting slivers (why `R L` once left the edges locked)
 
@@ -48,30 +51,28 @@ The same near miss remains at a few real piece corners (0.8–1.4 mm). In some s
 
 ## 2. Scramble
 
-`generateQuantumScramble` (`src/quantum4/scramble.ts`) follows how solvers mix the Quantum Cubes by hand ([V1 tutorial](https://www.youtube.com/watch?v=KxaoDNZFNWg), [V2 tutorial](https://www.youtube.com/watch?v=PiKTIo6fYHg), both about earlier versions): mix thoroughly while the puzzle is still a cube, then change its shape. About 220 real turns, every one listed and animated (`TIMING.scrambleMoveMs`).
+`generateQuantumScramble` (`src/quantum4/scramble.ts`) follows how solvers mix the Quantum Cubes by hand ([V1 tutorial](https://www.youtube.com/watch?v=KxaoDNZFNWg), [V2 tutorial](https://www.youtube.com/watch?v=PiKTIo6fYHg), [V3 unboxing & center-isolation demo](https://www.youtube.com/watch?v=IydChFGNPCc)): mix thoroughly while the puzzle is still a cube (including splitting all 4 pieces of every center), then change its shape. About 250 real turns, every one listed and animated (`TIMING.scrambleMoveMs`).
 
-1. **Cube-shaped mixing, 200 moves.** Face turns of 90° / 180° and 180° edge flips. At each step 40 short words (up to three face turns, then a flip) are tried, and one of the best at splitting neighbouring pieces per move is played. Small triangles count double.
-2. **Shape-shifting finish, 16 to 36 moves.** It opens by turning the last flipped edge 90° instead, then alternates edge turns (90°, 70.5°, 109.5°) with faces carried through the lifted block. Every move leaves at least two faces turnable.
+1. **Cube-shaped mixing, 240 moves.** Face turns of 90° / 180°, 180° edge flips, and 7-move cube-shaped center-splitting conjugates (90° edge lift → side isolation → 180° opposite-face split → unwind, trying both Central-X diagonals when aligned). At each step 40 short words are tried and one of the best at splitting still-joined neighbours per move is played (`cent_pent+cent_tri` weighted 10×, `small_tri` weighted 3×).
+2. **Shape-shifting finish, 16 to 36 moves.** It opens lifted at 90° on the last edge, then alternates edge turns (90°, 70.5°, 109.5°) with faces carried through the lifted block. Every move leaves at least two faces turnable.
 
 ### How mixed it is
 
-Share of the 228 side-by-side pairs of surface pieces that still sit together as when solved (60 seeds):
+Share of the 228 side-by-side pairs of surface pieces that still sit together as when solved (40 seeds):
 
-| | Before | Now |
-|---|---|---|
-| All pairs | 43.5% | 12.5% |
-| Pairs with a small triangle | 35% | 3% |
-
-**24 pairs (10.5%) can never be split in this model:** each centre triangle and the pentagons beside it. Their seam lies on a plane through the centre of the cube (`pieces.ts`, Central-X split), while every turn cuts at depth `0.528`, so no turn can pass between them. If a real V4 can split them, the geometry is missing a cut.
-
-A 90° edge turn is only useful in the finish: sequences that use one and return to cube shape came out equal to ordinary flips and face turns in all sampled cases but one.
+| | Original | Old model | Now |
+|---|---|---|---|
+| All pairs (`228`) | 43.5% | 12.5% | **2.7%** |
+| Pairs with a small triangle (`small_tri`) | 35% | 3% | **3.8%** |
+| Center pentagon–triangle pairs (`24`) | 100% | 100% | **1.9%** |
+| Small center triangles (`cent_tri`) fully isolated from both pentagons | 0 / 12 | 0 / 12 | **11.65 / 12** |
 
 ---
 
 ## 3. 3D Mesh Quality, Manifold Checks & Photo Layover Verification
 
 - Concave multi-atom surface pieces are built via beveled convex sub-atoms (`LOOK.gapMm = 0.36 mm`, `bevelOuterMm = 0.52 mm`, internal intra-piece seams overlapped slightly before CSG merge) and fused with **`manifold-3d`** (`src/quantum4/render/pieces.ts`). Each sticker edge is inset from its exact beveled top plateau (`gapHalf / sinθ + bevelOuterMm + flatMargin`) so uniform flat black plastic borders every piece symmetrically (`0.72 mm` outer rim, `0.46 mm` cut seam).
-- `tests/quantum4/meshes.test.ts` verifies all **251** bodies are closed single-component watertight manifolds (`decompose().length === 1`) and exhibit **`< 0.01 mm³`** pairwise intersection volume across solved, continuous `F+` (`15°..45°`) sweeps, `R L` + `UR` / `U D` + `UF` / `F B` + `FR` sweeps to `180°` (including `90°`), a face swept past each `90°` edge, `R L F+ B- UR` (`25°..90°`) jumble sweeps, shape-shifted `F+ B-` / `URq`, and full seeded scrambles.
+- `tests/quantum4/meshes.test.ts` verifies all **263** bodies are closed single-component watertight manifolds (`decompose().length === 1`) and exhibit **`< 0.01 mm³`** pairwise intersection volume across solved, continuous `F+` (`15°..45°`) sweeps, `R L` + `UR` / `U D` + `UF` / `F B` + `FR` sweeps to `180°` (including `90°`), a face swept past each `90°` edge, `R L F+ B- UR` (`25°..90°`) jumble sweeps, shape-shifted `F+ B-` / `URq`, continuous center-splitting sweeps (`U D UFq' R L2` + `B` at `30°, 90°, 180°` + cube return), and full seeded scrambles.
 - `tools/quantum4/layover.py` calibrated against studio photo `dev-assets/quantum4/photos/mf8-Quantum-V4-12.jpg`:
-  - **3D Perspective Silhouette:** **Dice = 0.9584**, **IoU = 0.9201**
-  - **Rectified Face-on Stickers:** **F = 0.9187**, **U = 0.9218**, **L = 0.9094**
+  - **3D Perspective Silhouette:** **Dice = 0.9539**, **IoU = 0.9118**
+  - **Rectified Face-on Stickers:** **F = 0.9304**, **U = 0.9293**, **L = 0.9060**

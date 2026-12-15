@@ -1,6 +1,13 @@
 import { type Plane, halfSpace } from '../puzzle/planes';
 import { type Vec3, add, cross, normalize, scale } from '../puzzle/vec';
-import { type AxisId, EDGE_ORDER, type EdgeId, type FaceId } from './config';
+import {
+  type AxisId,
+  EDGE_ORDER,
+  type EdgeId,
+  type FaceId,
+  QUANTUM_VARIANTS,
+  type QuantumVariant,
+} from './config';
 
 export interface FaceInfo {
   readonly id: FaceId;
@@ -71,6 +78,27 @@ export const FACES: Record<FaceId, FaceInfo> = {
     latAxis: [0, 0, -1],
   },
 };
+
+/** Lateral (`lat`) and row (`row`) directions of a face's pattern, `lat x row = normal`. */
+export interface FaceFrame {
+  readonly lat: Vec3;
+  readonly row: Vec3;
+}
+
+/**
+ * The frame in which a variant's face pattern is described.
+ *
+ * V2 and V4 use the calibrated `FACES` (symmetric patterns, so only the Central-X offset depends on the
+ * row sign). V1 and V3 have a chiral pattern that must be the image of one face under the 12 rotations
+ * of the tetrahedral group, so every frame is right-handed (`lat x row = normal`): the same as `FACES`
+ * except that R and L have `row` = +Z and -Z.
+ */
+export function faceFrame(face: FaceId, variant: QuantumVariant): FaceFrame {
+  const info = FACES[face];
+  if (QUANTUM_VARIANTS[variant].outer === 'sym') return { lat: info.latAxis, row: info.rowAxis };
+  const flip = face === 'R' || face === 'L';
+  return { lat: info.latAxis, row: flip ? scale(info.rowAxis, -1) : info.rowAxis };
+}
 
 export interface EdgeInfo {
   readonly id: EdgeId;

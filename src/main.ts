@@ -113,6 +113,12 @@ const boot =
             ? import('./multiskewb/app').then((m) => m.start(ctx))
           : puzzle === 'mfjs-meilong-polaris'
             ? import('./polaris/app').then((m) => m.start(ctx))
+          : puzzle === 'mfjs-meilong-skewb-mixup-1' ||
+              puzzle === 'mfjs-meilong-skewb-mixup-2' ||
+              puzzle === 'mfjs-meilong-skewb-mixup-3'
+            ? import('./skewbmixup1/app').then((m) =>
+                m.start(ctx, puzzle === 'mfjs-meilong-skewb-mixup-3' ? 3 : puzzle === 'mfjs-meilong-skewb-mixup-2' ? 2 : 1),
+              )
           : puzzle === 'mf8-grilles-2'
             ? import('./grilles2/app').then((m) => m.start(ctx))
           : puzzle === 'crazybad-4x4x5'
@@ -123,8 +129,13 @@ const boot =
                 ? import('./sun/app').then((m) =>
                     m.start(ctx, puzzle === 'mf8-sun-cube-bandaged' ? 'bandaged' : 'standard'),
                   )
-                : puzzle === 'mf8-quantum-cube-v4'
-                  ? import('./quantum4/app').then((m) => m.start(ctx))
+                : puzzle === 'mf8-quantum-cube-v1' ||
+                    puzzle === 'mf8-quantum-cube-v2' ||
+                    puzzle === 'mf8-quantum-cube-v3' ||
+                    puzzle === 'mf8-quantum-cube-v4'
+                  ? import('./quantum4/app').then((m) =>
+                      m.start(ctx, puzzle.slice(-2) as 'v1' | 'v2' | 'v3' | 'v4'),
+                    )
                 : puzzle === 'mf8-duo-axis-cube'
                   ? import('./duoaxis/app').then((m) => m.start(ctx))
                 : puzzle === 'galaxy-hexastar-prism'

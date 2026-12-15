@@ -233,6 +233,30 @@ describe('MF8 Quantum Cube V4 3D meshes, manifold integrity & solid clearance', 
       expect(setup.applyMut({ kind: 'edge', axis: 'UR', stop: 'q+' }).ok).toBe(true);
       verifyState(setup, 'F+B- URq');
 
+      // Continuous center-splitting sweep (`U D UFq' R L2` then sweeping `B` through the tilted Central-X cuts)
+      const centSplit = new QuantumState(QUANTUM_PIECES);
+      for (const m of parseAlgorithm("U D UFq' R L2")) {
+        expect(centSplit.applyMut(m).ok).toBe(true);
+      }
+      const bChk = centSplit.checkTurn('B');
+      expect(bChk.ok).toBe(true);
+      const bSet = new Set(bChk.moving);
+      for (const deg of [30, 90, 180]) {
+        const rot = axisTurnAngleMat3('B', (deg * Math.PI) / 180);
+        const posed = base.map((m, idx) =>
+          keep(
+            m.transform(
+              mat3ToColMajorMat4(bSet.has(idx) ? mulMat3(rot, centSplit.orientation(idx)) : centSplit.orientation(idx)),
+            ),
+          ),
+        );
+        checkZeroOverlap(posed, `centerSplit_B${deg}deg`);
+      }
+      for (const m of parseAlgorithm("B2 L2 R' UFq")) {
+        expect(centSplit.applyMut(m).ok).toBe(true);
+      }
+      verifyState(centSplit, 'centerSplit_cubeReturn');
+
       // Full multi-phase algorithmic scramble
       const scrambled = new QuantumState(QUANTUM_PIECES);
       for (const m of generateQuantumScramble(7)) {

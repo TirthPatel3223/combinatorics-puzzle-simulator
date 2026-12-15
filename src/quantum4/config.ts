@@ -1,6 +1,38 @@
 export const EDGE_MM = 66;
 export const MM = 2 / EDGE_MM;
 
+/**
+ * The four mf8 Quantum Cubes share one cutting arrangement (6 face planes + 12 edge planes at `CUT_D`)
+ * and differ only in which of the cells it leaves are glued together ("bandaged") and in whether
+ * every face centre is cut by the two tilted Central-X planes:
+ *
+ * | | outer pattern | face centre |
+ * |---|---|---|
+ * | V1 | chiral (one-way diagonals) | one piece |
+ * | V2 | symmetric (X crossings) | one piece |
+ * | V3 | chiral (one-way diagonals) | Central X (4 pieces) |
+ * | V4 | symmetric (X crossings) | Central X (4 pieces) |
+ *
+ * Read from the mf8 V1/V2/V3 comparison photo (`docs/mf8-quantum-cube-v1-v2-v3.md`).
+ */
+export type QuantumVariant = 'v1' | 'v2' | 'v3' | 'v4';
+
+export interface QuantumVariantInfo {
+  readonly id: QuantumVariant;
+  readonly title: string;
+  /** Outer glue pattern: `sym` keeps both diagonals (X crossings), `chiral` keeps one direction per face. */
+  readonly outer: 'sym' | 'chiral';
+  /** Whether the face centre is cut by the two tilted Central-X planes. */
+  readonly centralX: boolean;
+}
+
+export const QUANTUM_VARIANTS: Record<QuantumVariant, QuantumVariantInfo> = {
+  v1: { id: 'v1', title: 'MF8 Quantum Cube V1', outer: 'chiral', centralX: false },
+  v2: { id: 'v2', title: 'MF8 Quantum Cube V2', outer: 'sym', centralX: false },
+  v3: { id: 'v3', title: 'MF8 Quantum Cube V3', outer: 'chiral', centralX: true },
+  v4: { id: 'v4', title: 'MF8 Quantum Cube V4', outer: 'sym', centralX: true },
+};
+
 /** Cut plane depth (normalized in [-1, 1]^3) for all 6 faces and 12 edges (~17.42 mm on 66 mm cube). */
 export const CUT_D = 0.528;
 
@@ -10,8 +42,16 @@ export const CUT_CROSS = 1 - Math.SQRT2 * CUT_D;
 /** Top/Bottom X and trapezoid diagonal intercept on surface z = +-1: sqrt(2) * CUT_D (~0.7467). */
 export const EDGE_LINE = Math.SQRT2 * CUT_D;
 
-/** Central X cut slope |u| / |v| = 1 / sqrt(2) (~35.2644 deg), exact tetrahedral/cubic angle. */
+/** Central X cut slope |u| / |v - CENTER_X_OFFSET| = 1 / sqrt(2) (~35.2644 deg), exact tetrahedral/cubic angle. */
 export const CENTER_X_SLOPE = Math.SQRT1_2;
+
+/**
+ * Row-axis shift of the Central X crossing on each face (`2 * CUT_D - 1 ≈ +0.056`).
+ * The two Central-X cut planes `±(1/√2)·lat + (1/2)·row + (1/2)·normal = CUT_D` are the exact
+ * pullbacks of the adjacent face cut planes under a 90° edge turn, making the `+rowAxis` center
+ * triangle smaller and the `-rowAxis` center triangle larger (matching the real V3/V4 geometry).
+ */
+export const CENTER_X_OFFSET = 2 * CUT_D - 1;
 
 /**
  * Surface atoms smaller than this are cutting slivers, not plastic. The face-cut line, the band seam and
@@ -89,8 +129,8 @@ export const LOOK = {
 export const TIMING = {
   moveMs: 260,
   fastMoveMs: 165,
-  /** A scramble is over 200 moves, all of them played: about 20 s at this pace. */
-  scrambleMoveMs: 90,
+  /** A scramble is ~250 moves, all of them played: about 20 s at this pace. */
+  scrambleMoveMs: 80,
 } as const;
 
 export const SCRAMBLE_DEFAULT_SEED = 20260421;

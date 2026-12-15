@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CENTER_X_OFFSET,
   CENTER_X_SLOPE,
   CUT_CROSS,
   CUT_D,
@@ -42,6 +43,7 @@ describe('MF8 Quantum Cube V4 geometry, bandaging, commutators & scramble engine
     expect(EDGE_LINE).toBeCloseTo(Math.SQRT2 * CUT_D, 12);
     expect(CUT_CROSS).toBeCloseTo(1 - Math.SQRT2 * CUT_D, 12);
     expect(CENTER_X_SLOPE).toBeCloseTo(Math.SQRT1_2, 12);
+    expect(CENTER_X_OFFSET).toBeCloseTo(2 * CUT_D - 1, 12);
 
     expect(QUANTUM_PIECES.length).toBeGreaterThanOrEqual(200);
     expect(SURFACE_PIECES.length + QUANTUM_PIECES.filter((p) => !p.surface).length).toBe(
@@ -164,6 +166,47 @@ describe('MF8 Quantum Cube V4 geometry, bandaging, commutators & scramble engine
     expect(st.isSolved()).toBe(true);
   });
 
+  it('isolates and splits all 4 Central-X pieces (2 pentagons + 2 small triangles) via 7-move cube-shaped conjugates', () => {
+    const centerPairs = NEIGHBOUR_PAIRS.filter(([a, b]) => {
+      const ka = QUANTUM_PIECES[a].kind;
+      const kb = QUANTUM_PIECES[b].kind;
+      return (ka === 'cent_pent' && kb === 'cent_tri') || (ka === 'cent_tri' && kb === 'cent_pent');
+    });
+    expect(centerPairs.length).toBe(24);
+
+    // Diagonal 1: splits F and U centers along the first Central-X cut and returns to exact cube shape
+    const st1 = new QuantumState(QUANTUM_PIECES);
+    const diag1 = parseAlgorithm("U D UFq' R L2 B2 L2 R' UFq");
+    for (const m of diag1) expect(st1.applyMut(m).ok).toBe(true);
+    expect(st1.isCubeShape()).toBe(true);
+    const split1 = centerPairs.filter((p) => !stillJoined(st1, p));
+    expect(split1.length).toBe(4);
+
+    // Diagonal 2: splits F and U centers along the second Central-X cut and returns to exact cube shape
+    const st2 = new QuantumState(QUANTUM_PIECES);
+    const diag2 = parseAlgorithm("U D UFq' R' L2 D2 L2 R UFq");
+    for (const m of diag2) expect(st2.applyMut(m).ok).toBe(true);
+    expect(st2.isCubeShape()).toBe(true);
+    const split2 = centerPairs.filter((p) => !stillJoined(st2, p));
+    expect(split2.length).toBe(4);
+
+    // The two diagonals split disjoint sets of center pairs, covering all 8 pairs of F and U
+    const unionIds = new Set([...split1, ...split2].map(([a, b]) => `${a}-${b}`));
+    expect(unionIds.size).toBe(8);
+
+    // Combining both diagonals isolates a small center triangle from both of its pentagons in cube shape
+    const combined = st1.clone();
+    for (const m of parseAlgorithm("UFq' R' L2 D2 L2 R UFq")) {
+      expect(combined.applyMut(m).ok).toBe(true);
+    }
+    expect(combined.isCubeShape()).toBe(true);
+    const centTris = SURFACE_PIECES.filter((p) => p.kind === 'cent_tri');
+    const isolatedTris = centTris.filter((ct) =>
+      centerPairs.filter(([a, b]) => a === ct.id || b === ct.id).every((p) => !stillJoined(combined, p)),
+    );
+    expect(isolatedTris.length).toBeGreaterThanOrEqual(2);
+  });
+
   it('generates only legal scrambles across 20 seeds, moving every piece type between faces', () => {
     const solved = new QuantumState(QUANTUM_PIECES);
     const faceMixedByKind: Record<string, number> = {};
@@ -221,16 +264,19 @@ describe('MF8 Quantum Cube V4 geometry, bandaging, commutators & scramble engine
     expect(faceMixedByKind.cent_tri / 20).toBeGreaterThanOrEqual(7.5);
   }, 60_000);
 
-  it('scrambles so that almost no solved neighbours stay together, using 90° edge turns', () => {
+  it('scrambles so that almost no solved neighbours stay together, including splitting all 4 center pieces', () => {
     const kindsOf = (pair: readonly number[]) => pair.map((id) => QUANTUM_PIECES[id].kind).sort().join('+');
-    // No cut runs between a centre triangle and its pentagons (that seam passes through the cube
-    // centre), so these 24 pairs can never be split; every other pair can.
-    const permanent = NEIGHBOUR_PAIRS.filter((p) => kindsOf(p) === 'cent_pent+cent_tri');
+    const centerPairs = NEIGHBOUR_PAIRS.filter((p) => kindsOf(p) === 'cent_pent+cent_tri');
     const small = NEIGHBOUR_PAIRS.filter((p) => p.some((id) => QUANTUM_PIECES[id].kind === 'small_tri'));
+    const centTris = SURFACE_PIECES.filter((p) => p.kind === 'cent_tri');
     expect(NEIGHBOUR_PAIRS.length).toBe(228);
-    expect(permanent.length).toBe(24);
+    expect(centerPairs.length).toBe(24);
+    expect(centTris.length).toBe(12);
 
+    let allShare = 0;
     let smallShare = 0;
+    let centerShare = 0;
+    let isolatedCentTriAvg = 0;
     for (let seed = 1; seed <= 20; seed++) {
       const st = new QuantumState(QUANTUM_PIECES);
       let lifted = new Set<number>();
@@ -248,15 +294,25 @@ describe('MF8 Quantum Cube V4 geometry, bandaging, commutators & scramble engine
       }
 
       const joined = NEIGHBOUR_PAIRS.filter((p) => stillJoined(st, p)).length / NEIGHBOUR_PAIRS.length;
-      expect(joined, `seed ${seed}`).toBeLessThan(0.18);
+      expect(joined, `seed ${seed}`).toBeLessThan(0.1);
+      allShare += joined / 20;
       smallShare += small.filter((p) => stillJoined(st, p)).length / small.length / 20;
-      expect(permanent.every((p) => stillJoined(st, p)), `seed ${seed}`).toBe(true);
+      const centJoined = centerPairs.filter((p) => stillJoined(st, p)).length;
+      centerShare += centJoined / centerPairs.length / 20;
+      const isolated = centTris.filter((ct) =>
+        centerPairs.filter(([a, b]) => a === ct.id || b === ct.id).every((p) => !stillJoined(st, p)),
+      ).length;
+      isolatedCentTriAvg += isolated / 20;
+      expect(centJoined, `seed ${seed} must split center pentagon/triangle pairs`).toBeLessThanOrEqual(8);
       expect(quarterTurns, `seed ${seed}`).toBeGreaterThanOrEqual(2);
       expect(carried, `seed ${seed}`).toBeGreaterThanOrEqual(1);
       expect(st.isCubeShape(), `seed ${seed}`).toBe(false);
       expect(st.unlockedFaces().length, `seed ${seed}`).toBeGreaterThanOrEqual(2);
     }
+    expect(allShare).toBeLessThan(0.05);
     expect(smallShare).toBeLessThan(0.07);
+    expect(centerShare).toBeLessThan(0.08);
+    expect(isolatedCentTriAvg).toBeGreaterThanOrEqual(10);
   }, 60_000);
 
   it('decouples neighboring rigid super-groups across faces so no large monochrome blocks remain', () => {

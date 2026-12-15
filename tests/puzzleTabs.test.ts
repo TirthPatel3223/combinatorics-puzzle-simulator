@@ -36,7 +36,7 @@ const MIXUP_FAVICONS = import.meta.glob<string>('../public/favicons/mixup/*.svg'
 const from = (query: string) => puzzleFromUrl(new URLSearchParams(query));
 
 describe('puzzle selector', () => {
-  it('lists all 44 puzzle tabs, the Extreme first', () => {
+  it('lists all 50 puzzle tabs, the Extreme first', () => {
     expect(PUZZLE_TABS.map((t) => t.label)).toEqual([
       'Tangram Cube Extreme',
       'Tangram Cube',
@@ -58,6 +58,9 @@ describe('puzzle selector', () => {
       'DaYan BiYiNiao',
       'MF8 Sun Cube',
       'MF8 Bandaged Sun Cube',
+      'MF8 Quantum Cube V1',
+      'MF8 Quantum Cube V2',
+      'MF8 Quantum Cube V3',
       'MF8 Quantum Cube V4',
       'MF8 Duo Axis Cube',
       'MF8 DeCETH Cube',
@@ -77,6 +80,9 @@ describe('puzzle selector', () => {
       'LanLan Sunflower Cube',
       'YuXin Multi-Skewb Cube',
       'MFJS MeiLong Polaris Cube',
+      'MFJS MeiLong Skewb Mixup I',
+      'MFJS MeiLong Skewb Mixup II',
+      'MFJS MeiLong Skewb Mixup III',
       'MoYu Puppet Cube I',
       'MoYu Puppet Cube II',
       'Square-1',
@@ -129,8 +135,8 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 144 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(144);
+  it('indexes all 150 unique puzzles with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(150);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
@@ -218,6 +224,9 @@ describe('searchable puzzle library', () => {
       'mf8-elite-skewb-cube',
       'yuxin-multi-skewb-cube',
       'mfjs-meilong-polaris',
+      'mfjs-meilong-skewb-mixup-1',
+      'mfjs-meilong-skewb-mixup-2',
+      'mfjs-meilong-skewb-mixup-3',
       'mf8-twins-skewb',
       'mf8-skewby-copter-plus',
       'limcube-skewby-copter-extreme',
@@ -230,6 +239,9 @@ describe('searchable puzzle library', () => {
       'mf8-sun-cube',
       'mf8-sun-cube-bandaged',
       'dayan-bagua-cube',
+      'mf8-quantum-cube-v1',
+      'mf8-quantum-cube-v2',
+      'mf8-quantum-cube-v3',
       'mf8-quantum-cube-v4',
       'pitcher-insanity-cube',
       'galaxy-hexastar-prism',

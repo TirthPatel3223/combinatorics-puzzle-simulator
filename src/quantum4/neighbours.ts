@@ -1,5 +1,5 @@
 import { type Vec3, dot, length, sub } from '../puzzle/vec';
-import { SURFACE_PIECES } from './pieces';
+import { type PieceSet, type QuantumPiece, getPieceSet } from './pieces';
 import { type QuantumState } from './state';
 
 /** Length shared by two polygon edges on the same line (0 when they are not on one line). */
@@ -23,12 +23,26 @@ function stickersTouch(a: readonly Vec3[], b: readonly Vec3[]): boolean {
   );
 }
 
-/** Pairs of surface pieces that sit side by side on a face of the solved cube. */
-export const NEIGHBOUR_PAIRS: readonly (readonly [number, number])[] = SURFACE_PIECES.flatMap((p, i) =>
-  SURFACE_PIECES.slice(i + 1)
-    .filter((q) => p.stickers.some((s) => q.stickers.some((t) => s.face === t.face && stickersTouch(s.verts, t.verts))))
-    .map((q) => [p.id, q.id] as const),
-);
+function pairsOf(surface: readonly QuantumPiece[]): readonly (readonly [number, number])[] {
+  return surface.flatMap((p, i) =>
+    surface
+      .slice(i + 1)
+      .filter((q) => p.stickers.some((s) => q.stickers.some((t) => s.face === t.face && stickersTouch(s.verts, t.verts))))
+      .map((q) => [p.id, q.id] as const),
+  );
+}
+
+const PAIRS = new Map<PieceSet, readonly (readonly [number, number])[]>();
+
+/** Pairs of surface pieces that sit side by side on a face of a variant's solved cube. */
+export function neighbourPairs(set: PieceSet): readonly (readonly [number, number])[] {
+  let pairs = PAIRS.get(set);
+  if (!pairs) PAIRS.set(set, (pairs = pairsOf(set.surface)));
+  return pairs;
+}
+
+/** Pairs of V4 surface pieces that sit side by side on a face of the solved cube. */
+export const NEIGHBOUR_PAIRS: readonly (readonly [number, number])[] = neighbourPairs(getPieceSet('v4'));
 
 /**
  * True when two solved neighbours have been turned by the same net rotation, so they still sit

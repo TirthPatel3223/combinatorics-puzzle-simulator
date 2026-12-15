@@ -23,6 +23,9 @@ export type PuzzleTabId =
   | 'dayan-biyiniao'
   | 'mf8-sun-cube'
   | 'mf8-sun-cube-bandaged'
+  | 'mf8-quantum-cube-v1'
+  | 'mf8-quantum-cube-v2'
+  | 'mf8-quantum-cube-v3'
   | 'mf8-quantum-cube-v4'
   | 'mf8-duo-axis-cube'
   | 'mf8-deceth-cube'
@@ -42,6 +45,9 @@ export type PuzzleTabId =
   | 'lanlan-sunflower-cube'
   | 'yuxin-multi-skewb-cube'
   | 'mfjs-meilong-polaris'
+  | 'mfjs-meilong-skewb-mixup-1'
+  | 'mfjs-meilong-skewb-mixup-2'
+  | 'mfjs-meilong-skewb-mixup-3'
   | 'moyu-puppet-cube-1'
   | 'moyu-puppet-cube-2'
   | 'square-1'
@@ -70,6 +76,9 @@ export const PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly lab
   { id: 'dayan-biyiniao', label: 'DaYan BiYiNiao' },
   { id: 'mf8-sun-cube', label: 'MF8 Sun Cube' },
   { id: 'mf8-sun-cube-bandaged', label: 'MF8 Bandaged Sun Cube' },
+  { id: 'mf8-quantum-cube-v1', label: 'MF8 Quantum Cube V1' },
+  { id: 'mf8-quantum-cube-v2', label: 'MF8 Quantum Cube V2' },
+  { id: 'mf8-quantum-cube-v3', label: 'MF8 Quantum Cube V3' },
   { id: 'mf8-quantum-cube-v4', label: 'MF8 Quantum Cube V4' },
   { id: 'mf8-duo-axis-cube', label: 'MF8 Duo Axis Cube' },
   { id: 'mf8-deceth-cube', label: 'MF8 DeCETH Cube' },
@@ -89,6 +98,9 @@ export const PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly lab
   { id: 'lanlan-sunflower-cube', label: 'LanLan Sunflower Cube' },
   { id: 'yuxin-multi-skewb-cube', label: 'YuXin Multi-Skewb Cube' },
   { id: 'mfjs-meilong-polaris', label: 'MFJS MeiLong Polaris Cube' },
+  { id: 'mfjs-meilong-skewb-mixup-1', label: 'MFJS MeiLong Skewb Mixup I' },
+  { id: 'mfjs-meilong-skewb-mixup-2', label: 'MFJS MeiLong Skewb Mixup II' },
+  { id: 'mfjs-meilong-skewb-mixup-3', label: 'MFJS MeiLong Skewb Mixup III' },
   { id: 'moyu-puppet-cube-1', label: 'MoYu Puppet Cube I' },
   { id: 'moyu-puppet-cube-2', label: 'MoYu Puppet Cube II' },
   { id: 'square-1', label: 'Square-1' },

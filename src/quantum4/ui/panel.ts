@@ -1,8 +1,17 @@
 import { DISCLAIMER_HTML } from '../../ui/credits';
-import { type AxisId, EDGE_MM, EDGE_ORDER, type EdgeId, FACE_ORDER, type FaceId } from '../config';
+import {
+  type AxisId,
+  EDGE_MM,
+  EDGE_ORDER,
+  type EdgeId,
+  FACE_ORDER,
+  type FaceId,
+  QUANTUM_VARIANTS,
+  type QuantumVariant,
+} from '../config';
 import { formatMove } from '../notation';
 import { type EdgeStop } from '../orient';
-import { QUANTUM_PIECES, SURFACE_PIECES } from '../pieces';
+import { getPieceSet } from '../pieces';
 import { type QuantumMove } from '../state';
 
 export type QuantumStepMode = 'step' | 'quarter' | 'jumble' | 'half';
@@ -122,7 +131,18 @@ function edgeBtnLabel(edge: EdgeId, mode: QuantumStepMode): string {
   }
 }
 
-function template(): string {
+/** Short description of each variant's cuts and bandaging, shown under the panel. */
+const ABOUT: Record<QuantumVariant, string> = {
+  v1: '6 face axes (45° stops) + 12 edge axes (90° and 180° turns, 70.53° and 109.47° jumbling), cut like the V2 but with one diagonal per face and no Central X. All edges are bandaged when solved, and more heavily than on V2: it takes about three face turns (for example <code>U F R</code>) to free one.',
+  v2: '6 face axes (45° stops) + 12 edge axes (90° and 180° turns, 70.53° and 109.47° jumbling); the V4 without its Central-X cuts, so each face centre is one piece. All edges are bandaged when solved; a quarter turn of two opposite faces (<code>R L</code>, <code>U D</code> or <code>F B</code>) frees four of them.',
+  v3: '6 face axes (45° stops) + 12 edge axes (90° and 180° turns, 70.53° and 109.47° jumbling): the V1 outer pattern (one diagonal per face) with the V4’s Central-X cuts. All edges are bandaged when solved; it takes about three face turns (for example <code>U F R</code>) to free one.',
+  v4: '6 face axes (45° stops) + 12 edge axes (90° and 180° turns, 70.53° and 109.47° jumbling) with mf8 Quantum V4’s chiral D2 central-X cuts. All edges are bandaged when solved; a quarter turn of two opposite faces (<code>R L</code>, <code>U D</code> or <code>F B</code>) frees four of them.',
+};
+
+function template(variant: QuantumVariant): string {
+  const info = QUANTUM_VARIANTS[variant];
+  const set = getPieceSet(variant);
+  const shapesPerFace = set.stickerCount / 6;
   const modeBtns = MODE_OPTIONS.map(
     ({ mode, label, title }) =>
       `<button type="button"${mode === 'quarter' ? ' class="is-on"' : ''} data-mode="${mode}" title="${title}">${label}</button>`,
@@ -148,9 +168,9 @@ function template(): string {
 
   return /* html */ `
   <header class="panel__header">
-    <p class="eyebrow eyebrow--brand">${ICON.cube}<span>mf8 · mf8-6-221</span></p>
-    <h1 class="brand__title">MF8 Quantum Cube V4</h1>
-    <p class="brand__meta">Huo Weifeng · ${EDGE_MM} mm · ${SURFACE_PIECES.length} outer (${QUANTUM_PIECES.length} total) pieces · 28 shapes/face</p>
+    <p class="eyebrow eyebrow--brand">${ICON.cube}<span>mf8 · ${variant === 'v4' ? 'mf8-6-221' : 'Quantum Cube'}</span></p>
+    <h1 class="brand__title">${info.title}</h1>
+    <p class="brand__meta">${variant === 'v4' ? 'Huo Weifeng · ' : ''}${EDGE_MM} mm · ${set.surface.length} outer (${set.pieces.length} total) pieces · ${shapesPerFace} shapes/face</p>
   </header>
 
   <section class="card" aria-labelledby="h-turn">
@@ -188,7 +208,7 @@ function template(): string {
     <p class="alg__error" data-ref="algError" role="alert" hidden></p>
     <p class="hint hint--tight">Faces: <code>U+</code>/<code>U-</code> = ±45°, <code>U</code>/<code>U'</code> = ±90°, <code>U3+</code> = +135°, <code>U2</code> = 180°.
       Edges: <code>UF+</code>/<code>UF-</code> = ±70.53°, <code>UFq</code>/<code>UFq'</code> = ±90°, <code>UF2+</code>/<code>UF2-</code> = ±109.47°, <code>UF</code> = 180°.
-      Try <code>R L F+ B- UR F UR F3- B+ L' R'</code> (Edge↔Center swap).</p>
+      Try <code>U D UFq' R L2 B2 L2 R' UFq</code> (split center triangles) or <code>R L F+ B- UR F UR F3- B+ L' R'</code>.</p>
   </section>
 
   <section class="card" aria-labelledby="h-moves">
@@ -214,7 +234,7 @@ function template(): string {
     <label class="range"><span>Speed</span><input type="range" data-ref="speed" min="0.4" max="2.5" step="0.1" value="1" /></label>
   </section>
 
-  <footer class="about">6 face axes (45° stops) + 12 edge axes (90° and 180° turns, 70.53° and 109.47° jumbling) with mf8 Quantum V4’s chiral D2 central-X cuts. All edges are bandaged when solved; a quarter turn of two opposite faces (<code>R L</code>, <code>U D</code> or <code>F B</code>) frees four of them.</footer>
+  <footer class="about">${ABOUT[variant]}</footer>
   ${DISCLAIMER_HTML}
 `;
 }
@@ -222,8 +242,9 @@ function template(): string {
 export function createQuantumPanel(
   host: HTMLElement,
   h: QuantumPanelHandlers,
+  variant: QuantumVariant = 'v4',
 ): QuantumPanel {
-  host.innerHTML = template();
+  host.innerHTML = template(variant);
   const ref = <T extends HTMLElement>(name: string) => host.querySelector<T>(`[data-ref="${name}"]`)!;
 
   const statusEl = ref('status');
@@ -277,7 +298,9 @@ export function createQuantumPanel(
         break;
       case 'quarter':
         modeNote.textContent =
-          'Faces ±90° · Edges ±90°. Turn R and L to free UR, UL, DR, DL (likewise U D, F B).';
+          variant === 'v1' || variant === 'v3'
+            ? 'Faces ±90° · Edges ±90°. Edges stay bandaged until a few face turns free one (for example U F R).'
+            : 'Faces ±90° · Edges ±90°. Turn R and L to free UR, UL, DR, DL (likewise U D, F B).';
         break;
       case 'jumble':
         modeNote.textContent =
