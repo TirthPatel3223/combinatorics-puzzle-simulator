@@ -18,7 +18,8 @@ export type MixupId =
   | '4x4-mixup-plus'
   | '3x3-mixup-30deg'
   | '3x3-son-mum-v1'
-  | 'son-mum-v2';
+  | 'son-mum-v2'
+  | '4x4-son-mum-v1';
 
 export const DEFAULT_MIXUP_ID: MixupId = '3x3-mixup';
 
@@ -310,6 +311,24 @@ export const MIXUP_CATALOG: readonly MixupSpec[] = [
     expectedStickers: 150,
     expectedParts: 98,
     credit: 'MF8 · Mike Armbrust',
+  },
+
+  // 7. MF8 Son-Mum 4x4 V1
+  {
+    id: '4x4-son-mum-v1',
+    name: 'MF8 Son-Mum 4x4 V1',
+    shortName: 'Son-Mum 4x4 V1',
+    family: 'sonmum-v1',
+    layers: [4, 4, 4],
+    tCut: SON_B,
+    edgeSplit: false,
+    middleStepDeg: 45,
+    subtitle: 'A 4x4 "son" on every centre; 45° middle layers',
+    summary:
+      'MF8 Son-Mum 4x4 V1 (Mixup Series): a 4x4x4 with layer planes at 0 and 0.522 of the half-edge and a 4x4 "son" of sixteen pieces on every face centre, seamed at 0 and 0.261. The outer layers turn 90°, the two middle layers turn 90° or 45° singly or together; a 45° turn carries the son seams onto the layer planes, so the centre pieces separate and mix between faces.',
+    expectedPieces: 128,
+    expectedStickers: 168,
+    credit: 'MF8',
   },
 ];
 

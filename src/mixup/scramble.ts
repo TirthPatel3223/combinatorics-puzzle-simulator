@@ -4,6 +4,7 @@ import { type SliceId, type SliceSpec } from './geometry';
 import { type MixupMove } from './notation';
 import { scrambleSonMumV1 } from './sonmumV1Scramble';
 import { type MixupState } from './state';
+import { scrambleSonMum4 } from './sonmum4Scramble';
 
 function countOffCubePieces(state: MixupState): number {
   let off = 0;
@@ -45,10 +46,15 @@ export function scrambleMixup(
       ? scrambleSonMum(state, 10, seed, 120, SONMUM_FINALE_MOVES)
       : scrambleSonMum(state, 0, seed, Math.max(1, Math.ceil(moveCount / 5)));
   }
-  // Son-Mum V1: separating algorithms found by search, then a shape-shifting finale.
-  if (state.spec.family === 'sonmum-v1') return scrambleSonMumV1(state, moveCount, seed);
-  const rng = mulberry32(seed);
+  // Son-Mum V1: the 4x4 has its own algorithmic scramble; the 3x3 uses separating algorithms found by
+  // search, then a shape-shifting finale.
+  if (state.spec.family === 'sonmum-v1') {
+    return state.spec.layers[0] === 4
+      ? scrambleSonMum4(state, moveCount, seed)
+      : scrambleSonMumV1(state, moveCount, seed);
+  }
   const spec = state.spec;
+  const rng = mulberry32(seed);
   const applied: MixupMove[] = [];
   const limit = moveCount ?? Infinity;
 

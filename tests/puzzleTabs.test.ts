@@ -36,7 +36,7 @@ const MIXUP_FAVICONS = import.meta.glob<string>('../public/favicons/mixup/*.svg'
 const from = (query: string) => puzzleFromUrl(new URLSearchParams(query));
 
 describe('puzzle selector', () => {
-  it('lists all 43 puzzle tabs, the Extreme first', () => {
+  it('lists all 44 puzzle tabs, the Extreme first', () => {
     expect(PUZZLE_TABS.map((t) => t.label)).toEqual([
       'Tangram Cube Extreme',
       'Tangram Cube',
@@ -76,6 +76,7 @@ describe('puzzle selector', () => {
       'LanLan Mosaic Cube',
       'LanLan Sunflower Cube',
       'YuXin Multi-Skewb Cube',
+      'MFJS MeiLong Polaris Cube',
       'MoYu Puppet Cube I',
       'MoYu Puppet Cube II',
       'Square-1',
@@ -128,8 +129,8 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 139 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(139);
+  it('indexes all 142 unique puzzles with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(142);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
@@ -187,15 +188,16 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('', 'cuboids', '2x2xN')).toHaveLength(5);
     expect(filterPuzzleLibrary('', 'cuboids', 'shifted')).toHaveLength(9);
     expect(filterPuzzleLibrary('', 'cuboids', 'extensions')).toHaveLength(10);
-    // Mixup Cubes (4 oskar + 4 edge-split + 4 plus + 1 30deg + 1 son-mum V1 + 1 son-mum V2)
-    expect(filterPuzzleLibrary('', 'mixup')).toHaveLength(14);
+    // Mixup Cubes (4 oskar + 4 edge-split + 4 plus + 1 30deg + 2 son-mum V1 + 1 son-mum V2)
+    expect(filterPuzzleLibrary('', 'mixup')).toHaveLength(16);
     expect(filterPuzzleLibrary('', 'mixup', 'oskar')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'mixup', 'edge-split')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'mixup', 'plus')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'mixup', '30deg')).toHaveLength(1);
-    expect(filterPuzzleLibrary('', 'mixup', 'sonmum-v1').map((e) => e.mixupId)).toEqual(['3x3-son-mum-v1']);
+    expect(filterPuzzleLibrary('', 'mixup', 'sonmum-v1').map((e) => e.mixupId)).toEqual(['3x3-son-mum-v1', '4x4-son-mum-v1']);
     expect(filterPuzzleLibrary('', 'mixup', 'sonmum').map((e) => e.mixupId)).toEqual(['son-mum-v2']);
     expect(filterPuzzleLibrary('son-mum armbrust', 'mixup').map((e) => e.mixupId)).toEqual(['3x3-son-mum-v1', 'son-mum-v2']);
+    expect(filterPuzzleLibrary('son-mum 4x4', 'mixup').map((e) => e.mixupId)).toEqual(['4x4-son-mum-v1']);
     expect(filterPuzzleLibrary('witeden edge-split', 'mixup')).toHaveLength(4);
   });
 
@@ -214,6 +216,7 @@ describe('searchable puzzle library', () => {
     expect(ids('corner')).toEqual([
       'mf8-elite-skewb-cube',
       'yuxin-multi-skewb-cube',
+      'mfjs-meilong-polaris',
       'mf8-twins-skewb',
       'mf8-skewby-copter-plus',
       'limcube-skewby-copter-extreme',

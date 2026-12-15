@@ -6,6 +6,7 @@ import { type FaceId, SQRT2, SQRT3, T1_30, T2_30 } from './config';
 import { FACES } from './geometry';
 import { buildSonMumPieces } from './sonmumPieces';
 import { buildSonMumV1Pieces } from './sonmumV1';
+import { buildSonMum4Pieces } from './sonmum4';
 
 export type PieceKind =
   | 'corner'
@@ -149,7 +150,9 @@ function buildPiece(
  */
 export function buildMixupPieces(spec: MixupSpec, gapUnit = 0.12 / 33.0): readonly PieceDef[] {
   if (spec.family === 'sonmum') return buildSonMumPieces(spec, gapUnit);
-  if (spec.family === 'sonmum-v1') return buildSonMumV1Pieces(spec, gapUnit);
+  if (spec.family === 'sonmum-v1') {
+    return spec.layers[0] === 4 ? buildSonMum4Pieces(spec, gapUnit) : buildSonMumV1Pieces(spec, gapUnit);
+  }
   const { layers, tCut, tOut, edgeSplit, family } = spec;
   const midByAxis: readonly (readonly AxisInterval[])[] = [
     makeMiddleIntervals(layers[0], tCut),

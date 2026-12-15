@@ -575,7 +575,7 @@ function buildAllEntries(): readonly LibraryEntry[] {
       subGroupId: spec.family,
       badge,
       href,
-      searchText: `${spec.name} ${nameAscii} ${spec.shortName} ${spec.summary} ${subGroup} ${spec.family === 'sonmum' || spec.family === 'sonmum-v1' ? 'mf8 son mum son-mum armbrust ambrust shallow' : 'witeden oskar'} mixup ${spec.layers.join('x')}`.toLowerCase(),
+      searchText: `${spec.name} ${nameAscii} ${spec.shortName} ${spec.summary} ${subGroup} ${spec.family === 'sonmum' || spec.family === 'sonmum-v1' ? `mf8 son mum son-mum${spec.credit?.includes('Armbrust') ? ' armbrust ambrust' : ''}${spec.family === 'sonmum' ? ' shallow' : ''}` : 'witeden oskar'} mixup ${spec.layers.join('x')}`.toLowerCase(),
     });
   }
 
