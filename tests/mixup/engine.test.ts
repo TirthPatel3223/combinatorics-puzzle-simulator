@@ -4,9 +4,9 @@ import { invertMoves, parseMoves } from '../../src/mixup/notation';
 import { scrambleMixup } from '../../src/mixup/scramble';
 import { MixupState } from '../../src/mixup/state';
 
-describe('Mixup engine catalog & invariants across all 13 puzzles', () => {
+describe('Mixup engine catalog & invariants across all 15 puzzles', () => {
   it('constructs exact piece counts and sticker counts for every WitEden Mixup Cube', () => {
-    expect(MIXUP_CATALOG).toHaveLength(13);
+    expect(MIXUP_CATALOG).toHaveLength(15);
 
     for (const spec of MIXUP_CATALOG) {
       const state = MixupState.solved(spec);
@@ -40,7 +40,7 @@ describe('Mixup engine catalog & invariants across all 13 puzzles', () => {
     }
   });
 
-  it('reverses arbitrary legal scrambles across all 13 models cleanly', () => {
+  it('reverses arbitrary legal scrambles across all 15 models cleanly', () => {
     for (let i = 0; i < MIXUP_CATALOG.length; i++) {
       const spec = MIXUP_CATALOG[i];
       const state = MixupState.solved(spec);
@@ -56,7 +56,7 @@ describe('Mixup engine catalog & invariants across all 13 puzzles', () => {
     }
   });
 
-  it('thoroughly scrambles, separates multi-layer/cap/split orbits, and shape-shifts all 13 models', () => {
+  it('thoroughly scrambles, separates multi-layer/cap/split orbits, and shape-shifts all 15 models', () => {
     for (let i = 0; i < MIXUP_CATALOG.length; i++) {
       const spec = MIXUP_CATALOG[i];
       const state = MixupState.solved(spec);

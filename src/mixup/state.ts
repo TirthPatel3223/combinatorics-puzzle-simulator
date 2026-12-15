@@ -258,13 +258,16 @@ export class MixupState {
     const normSteps = ((steps % slice.stepOrder) + slice.stepOrder) % slice.stepOrder;
     if (normSteps !== 0) {
       const rot = sliceTurnMat3(slice, steps);
+      // stationary pieces are tested against every moving piece: build their world vertices once
+      const stationaryVerts = stationaryIndices.map((si) => this.worldVertices(si));
       for (const mi of movingIndices) {
         const mVertsBase = this.worldVertices(mi);
         const mVertsRot = mVertsBase.map((v) => rotateVec3(rot, v));
         const mRot = this.orients.get(this.orients.compose(rot, this.poses[mi].orient));
         const mFaces = this.pieces[mi].poly.faces;
-        for (const si of stationaryIndices) {
-          const sVerts = this.worldVertices(si);
+        for (let k = 0; k < stationaryIndices.length; k++) {
+          const si = stationaryIndices[k];
+          const sVerts = stationaryVerts[k];
           const sRot = this.getPieceMatrix(si);
           if (polyhedraOverlap(mVertsRot, mFaces, mRot, sVerts, this.pieces[si].poly.faces, sRot)) {
             return { ok: false, slice, reason: 'collision', blockers: [mi, si] };

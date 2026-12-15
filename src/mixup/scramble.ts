@@ -2,6 +2,7 @@ import { mulberry32 } from '../puzzle/moves';
 import { type SliceId, type SliceSpec } from './geometry';
 import { type MixupMove } from './notation';
 import { type MixupState } from './state';
+import { scrambleSonMum4 } from './sonmumScramble';
 
 function countOffCubePieces(state: MixupState): number {
   let off = 0;
@@ -37,8 +38,9 @@ export function scrambleMixup(
   moveCount?: number,
   seed = 0x517ed3a1,
 ): MixupMove[] {
-  const rng = mulberry32(seed);
   const spec = state.spec;
+  if (spec.family === 'son-mum' && spec.layers[0] === 4) return scrambleSonMum4(state, moveCount, seed);
+  const rng = mulberry32(seed);
   const applied: MixupMove[] = [];
   const limit = moveCount ?? Infinity;
 

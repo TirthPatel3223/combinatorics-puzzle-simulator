@@ -10,6 +10,7 @@ import {
   MIXUP_CATALOG,
   MIXUP_FAMILIES,
   type MixupFamily,
+  mixupCredit,
 } from '../mixup/catalog';
 import {
   type PuzzleTabId,
@@ -551,20 +552,22 @@ function buildAllEntries(): readonly LibraryEntry[] {
           ? 'Split'
           : spec.family === 'plus'
             ? 'Plus'
-            : '45°';
+            : spec.family === 'son-mum'
+              ? 'Son'
+              : '45°';
     const nameAscii = spec.name.replace(/×/g, 'x');
     entries.push({
       id: `mixup:${spec.id}`,
       tabId: 'mixup',
       mixupId: spec.id,
       title: spec.name,
-      subtitle: `WitEden · Oskar · ${spec.expectedPieces} pieces · ${spec.expectedStickers} stickers`,
+      subtitle: `${mixupCredit(spec)} · ${spec.expectedPieces} pieces · ${spec.expectedStickers} stickers`,
       category: 'mixup',
       subGroup,
       subGroupId: spec.family,
       badge,
       href,
-      searchText: `${spec.name} ${nameAscii} ${spec.shortName} ${spec.summary} ${subGroup} witeden oskar mixup ${spec.layers.join('x')}`.toLowerCase(),
+      searchText: `${spec.name} ${nameAscii} ${spec.shortName} ${spec.summary} ${subGroup} ${spec.family === 'son-mum' ? 'mf8 armbrust ambrust son mum' : 'witeden oskar'} mixup ${spec.layers.join('x')}`.toLowerCase(),
     });
   }
 
