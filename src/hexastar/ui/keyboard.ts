@@ -1,15 +1,14 @@
-import type { LayerId } from '../geometry';
+import type { SliceId } from '../geometry';
 
 export interface HexKeyHandlers {
-  onLayer(layer: LayerId, alternate: boolean): void;
-  onCycleMode(): void;
+  onSlice(slice: SliceId, alternate: boolean): void;
   onUndo(): void;
   onRedo(): void;
 }
 
 /**
- * Keyboard: U E D turn the top layer, the middle slice and the bottom layer (Shift for the other way),
- * M cycles the turn angle, Ctrl+Z / Ctrl+Y undo and redo.
+ * Keyboard: 1–6 turn the six middle slices M1–M6 (Shift for anticlockwise),
+ * Ctrl+Z / Ctrl+Y undo and redo.
  */
 export function bindHexKeyboard(h: HexKeyHandlers): void {
   window.addEventListener('keydown', (e) => {
@@ -27,13 +26,10 @@ export function bindHexKeyboard(h: HexKeyHandlers): void {
       return;
     }
     if (e.altKey || e.repeat) return;
-    const upper = e.key.toUpperCase();
-    if (upper === 'M') {
+    if (e.code >= 'Digit1' && e.code <= 'Digit6') {
       e.preventDefault();
-      h.onCycleMode();
-    } else if (upper === 'U' || upper === 'E' || upper === 'D') {
-      e.preventDefault();
-      h.onLayer(upper, e.shiftKey);
+      const idx = Number(e.code.slice(5));
+      h.onSlice(`M${idx}` as SliceId, e.shiftKey);
     }
   });
 }

@@ -2,7 +2,7 @@
 import json, sys
 import numpy as np, cv2
 A = 'C:/Users/tirth/OneDrive/Desktop/Projects/Cube_Modeling/dev-assets/hexastar-prism'
-H = float(sys.argv[1]) if len(sys.argv) > 1 else 1.5
+H = float(sys.argv[1]) if len(sys.argv) > 1 else float(np.sqrt(3))
 W, HH = 628, 912
 polys = json.load(open(A + '/work/model_s270.json'))
 mask = np.zeros((HH, W), np.uint8)

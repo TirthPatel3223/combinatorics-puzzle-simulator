@@ -1,10 +1,8 @@
 import { type Plane, complement, signedDistance } from '../puzzle/planes';
 import { type ConvexPolyhedron, polygonArea, polyhedronFromPlanes } from '../puzzle/polyhedron';
-import { type Vec3, dot } from '../puzzle/vec';
-import { halfSpace } from '../puzzle/planes';
-import { OUTER_FACES, type OuterFace, SLIVER_MAX_STICKER_AREA, STORED_ARM, STORED_Z } from './config';
-import { PRISM_BOUNDS, cutPlanes, outerFaceOf } from './geometry';
-import { APOTHEM } from './config';
+import { type Vec3, dot, scale } from '../puzzle/vec';
+import { CUT_B, OUTER_FACES, type OuterFace, SLIVER_MAX_STICKER_AREA } from './config';
+import { PRISM_BOUNDS, cutPlanes, outerFaceOf, storedPlanesForSide } from './geometry';
 
 export interface HexSticker {
   readonly id: string;
@@ -25,6 +23,8 @@ export interface HexPiece {
   /** Vertices (rest pose) and the edges between them, for the exact straddle test. */
   readonly verts: readonly Vec3[];
   readonly edges: readonly (readonly [number, number])[];
+  /** Unit normals n of this piece's cut planes normalized so the plane is n . x = +CUT_B. */
+  readonly cutNormals: readonly Vec3[];
   readonly stickers: readonly HexSticker[];
 }
 
@@ -49,52 +49,6 @@ function splitConvex(
   ];
 }
 
-/** Atoms in the bare arrangement (all cuts, no trimming): used by the tests and tools. */
-export function arrangementAtoms(): ConvexPolyhedron[] {
-  const base = polyhedronFromPlanes(PRISM_BOUNDS, 1e-9);
-  if (!base) throw new Error('Failed to build the prism');
-  let atoms: ConvexPolyhedron[] = [base];
-  for (const plane of cutPlanes()) {
-    const next: ConvexPolyhedron[] = [];
-    for (const a of atoms) {
-      const [x, y] = splitConvex(a, plane);
-      if (x) next.push(x);
-      if (y) next.push(y);
-    }
-    atoms = next;
-  }
-  // Stored cuts: only the pieces in the central arm of a side face are cut.
-  for (const z of [STORED_Z, -STORED_Z]) {
-    const plane = halfSpace([0, 0, 1], z);
-    const next: ConvexPolyhedron[] = [];
-    for (const a of atoms) {
-      if (!inStoredArm(a)) {
-        next.push(a);
-        continue;
-      }
-      const [x, y] = splitConvex(a, plane);
-      if (x) next.push(x);
-      if (y) next.push(y);
-    }
-    atoms = next;
-  }
-  return atoms;
-}
-
-/** Atom touching a side face, within STORED_ARM of that face's centre line. */
-function inStoredArm(a: ConvexPolyhedron): boolean {
-  for (const pf of a.faces) {
-    const n = pf.plane.n;
-    if (Math.abs(n[2]) > 1e-6) continue;
-    const face = outerFaceOf(n);
-    if (!face || !face.startsWith('s')) continue;
-    if (Math.abs(pf.plane.d - APOTHEM) > 1e-6) continue;
-    const t: Vec3 = [-n[1], n[0], 0];
-    return Math.abs(dot(a.centroid, t)) < STORED_ARM;
-  }
-  return false;
-}
-
 function outerFacesOf(poly: ConvexPolyhedron): { face: OuterFace; verts: Vec3[]; area: number }[] {
   const out: { face: OuterFace; verts: Vec3[]; area: number }[] = [];
   for (const pf of poly.faces) {
@@ -109,12 +63,72 @@ function outerFacesOf(poly: ConvexPolyhedron): { face: OuterFace; verts: Vec3[];
   return out;
 }
 
+/**
+ * Atoms in the arrangement:
+ *  1. Start from the regular hexagonal prism (circumradius 1, height sqrt(3)) and cut by the 12
+ *     primary dipyramid planes B1..B12 (tilt +-atan(1/2), offset CUT_B).
+ *  2. Discard purely interior cells (the real puzzle has a hollow void core).
+ *  3. Apply the tilted stored-cut planes (tilt +-atan(2), offset CUT_B) to the 5 single-sticker
+ *     interior pieces of each side face (central diamond and 4 diagonal bands). The 12 big corner
+ *     pieces and 24 tiny edge triangles are untouched, matching the real puzzle's 25 stickers per
+ *     side face and 43 per end face.
+ */
+export function arrangementAtoms(): ConvexPolyhedron[] {
+  const base = polyhedronFromPlanes(PRISM_BOUNDS, 1e-9);
+  if (!base) throw new Error('Failed to build the prism');
+  let atoms: ConvexPolyhedron[] = [base];
+  for (const plane of cutPlanes()) {
+    const next: ConvexPolyhedron[] = [];
+    for (const a of atoms) {
+      const [x, y] = splitConvex(a, plane);
+      if (x) next.push(x);
+      if (y) next.push(y);
+    }
+    atoms = next;
+  }
+
+  // Apply stored cuts to the inner 1-sticker pieces of each side face.
+  const out: ConvexPolyhedron[] = [];
+  for (const a of atoms) {
+    const faces = outerFacesOf(a);
+    if (faces.length === 1 && faces[0].face.startsWith('s')) {
+      const az = Number(faces[0].face.slice(1));
+      let cur: ConvexPolyhedron[] = [a];
+      for (const plane of storedPlanesForSide(az)) {
+        const next: ConvexPolyhedron[] = [];
+        for (const q of cur) {
+          const [x, y] = splitConvex(q, plane);
+          if (x) next.push(x);
+          if (y) next.push(y);
+        }
+        cur = next;
+      }
+      for (const q of cur) out.push(q);
+    } else {
+      out.push(a);
+    }
+  }
+  return out;
+}
+
 export interface RemovedSlivers {
   count: number;
   volume: number;
 }
 export const REMOVED_SLIVERS: RemovedSlivers = { count: 0, volume: 0 };
 export let INTERIOR_ATOMS = 0;
+
+function extractCutNormals(atom: ConvexPolyhedron): Vec3[] {
+  const out: Vec3[] = [];
+  for (const f of atom.faces) {
+    if (Math.abs(Math.abs(f.plane.d) - CUT_B) > 1e-4) continue;
+    const n: Vec3 = f.plane.d > 0 ? f.plane.n : scale(f.plane.n, -1);
+    if (!out.some((e) => Math.hypot(e[0] - n[0], e[1] - n[1], e[2] - n[2]) < 1e-5)) {
+      out.push(n);
+    }
+  }
+  return out;
+}
 
 function buildHexPieces(): readonly HexPiece[] {
   let atoms = arrangementAtoms();
@@ -172,6 +186,7 @@ function buildHexPieces(): readonly HexPiece[] {
       volume: atom.volume,
       verts,
       edges,
+      cutNormals: extractCutNormals(atom),
       stickers: faces.map((f, i) => ({
         id: `${id}.${i}`,
         face: f.face,

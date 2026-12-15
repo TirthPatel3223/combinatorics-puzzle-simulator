@@ -135,6 +135,8 @@ const boot =
                       ? import('./masterclover/app').then((m) => m.start(ctx))
                     : puzzle === 'lanlan-butterflower-cube'
                       ? import('./butterflower/app').then((m) => m.start(ctx))
+                    : puzzle === 'lanlan-sunflower-cube'
+                      ? import('./sunflower/app').then((m) => m.start(ctx))
                       : puzzle === 'lanlan-flower-copter'
                         ? import('./flowercopter/app').then((m) => m.start(ctx))
                         : puzzle === 'dayan-shuangfeiyan'
