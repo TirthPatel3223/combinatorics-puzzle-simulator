@@ -112,7 +112,7 @@ function esc(s: string): string {
 function template(): string {
   return /* html */ `
   <header class="panel__header">
-    <p class="eyebrow eyebrow--brand">${ICON.mixup}<span>WitEden · ${OSKAR}</span></p>
+    <p class="eyebrow eyebrow--brand">${ICON.mixup}<span data-ref="credit">WitEden · ${OSKAR}</span></p>
     <h1 class="brand__title brand__title--cuboid" data-ref="title"></h1>
     <p class="brand__meta" data-ref="meta"></p>
   </header>
@@ -187,6 +187,7 @@ export function createMixupPanel(host: HTMLElement, h: MixupPanelHandlers): Mixu
   const ref = <T extends HTMLElement>(name: string) => host.querySelector<T>(`[data-ref="${name}"]`)!;
 
   const titleEl = ref('title');
+  const creditEl = ref('credit');
   const metaEl = ref('meta');
   const modeNoteEl = ref('modeNote');
   const sliceHost = ref('sliceHost');
@@ -253,6 +254,7 @@ export function createMixupPanel(host: HTMLElement, h: MixupPanelHandlers): Mixu
 
   function setModel(spec: MixupSpec, slices: readonly SliceSpec[]): void {
     titleEl.textContent = spec.name;
+    creditEl.innerHTML = spec.family === 'son-mum' ? 'MF8 · Mike Armbrust' : `WitEden · ${OSKAR}`;
     metaEl.textContent = `${spec.layers.join('×')} layers · ${spec.expectedPieces} pieces · ${spec.expectedStickers} stickers · ${spec.middleStepDeg}° mixup`;
     summaryEl.textContent = spec.summary;
 

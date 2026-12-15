@@ -31,6 +31,19 @@ export const T1_30 = (SQRT3 - 1) / 4;
 export const T2_30 = 2 * T1_30;
 export const T3_30 = (1 + 2 * T1_30) / SQRT3;
 
+/**
+ * MF8 Son-Mum 3x3 V1 (Mike Armbrust, 2017) cut constants, in half-edge units:
+ *   SON_A = 1 / (1 + 2*sqrt(2))  = 0.2612  (the "son" 3x3 seams at +-a, same number as D_IN_PLUS)
+ *   SON_B = 2 * SON_A            = 0.5224  (the layer planes: outer layers z > b, middle slab |s| <= b)
+ *   SON_K = sqrt(2) * SON_B      = 0.7388  (apex depth of the slanted son-block walls)
+ * Fitted from a photo (tools/sonmum1/fit_face.py: b = 0.527, a = 0.264) and fixed by the 45 degree
+ * realignment condition b = (1 - a) / sqrt(2): a middle slab turned 45 degrees carries a son seam
+ * (u = -+a on the face) exactly onto a layer plane (x = b), so the son pieces split across layers.
+ */
+export const SON_A = 1 / (1 + 2 * SQRT2);
+export const SON_B = 2 * SON_A;
+export const SON_K = SQRT2 * SON_B;
+
 /** Physical cube half-edge in millimetres (~66 mm overall cube). */
 export const HALF_SIZE_MM = 33.0;
 
@@ -47,8 +60,10 @@ export const BEVEL_CUT_MM = 0.26;
 export const BEVEL_RADIUS_MM = BEVEL_OUTER_MM;
 
 /** Core sphere radius per Mixup family in normalized [-1, 1] cube units. */
-export function coreRadiusForFamily(family: 'oskar' | 'edge-split' | 'plus' | '30deg'): number {
+export function coreRadiusForFamily(family: 'oskar' | 'edge-split' | 'plus' | '30deg' | 'son-mum'): number {
   switch (family) {
+    case 'son-mum':
+      return 0.5;
     case 'oskar':
     case 'edge-split':
       return 0.685;

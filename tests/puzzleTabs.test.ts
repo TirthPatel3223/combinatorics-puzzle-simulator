@@ -187,12 +187,13 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('', 'cuboids', '2x2xN')).toHaveLength(5);
     expect(filterPuzzleLibrary('', 'cuboids', 'shifted')).toHaveLength(9);
     expect(filterPuzzleLibrary('', 'cuboids', 'extensions')).toHaveLength(10);
-    // Mixup Cubes (4 oskar + 4 edge-split + 4 plus + 1 30deg)
-    expect(filterPuzzleLibrary('', 'mixup')).toHaveLength(13);
+    // Mixup Cubes (4 oskar + 4 edge-split + 4 plus + 1 30deg + 1 son-mum)
+    expect(filterPuzzleLibrary('', 'mixup')).toHaveLength(14);
     expect(filterPuzzleLibrary('', 'mixup', 'oskar')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'mixup', 'edge-split')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'mixup', 'plus')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'mixup', '30deg')).toHaveLength(1);
+    expect(filterPuzzleLibrary('', 'mixup', 'son-mum')).toHaveLength(1);
     expect(filterPuzzleLibrary('witeden edge-split', 'mixup')).toHaveLength(4);
   });
 
