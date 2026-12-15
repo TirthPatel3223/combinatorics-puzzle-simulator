@@ -1,7 +1,7 @@
 import { D1_OSKAR, D_IN_PLUS, D_OUT_PLUS, SON_B, T1_30, T2_30, T3_30 } from './config';
 import { SM_D, SM_OUT } from './sonmumPieces';
 
-export type MixupFamily = 'oskar' | 'edge-split' | 'plus' | '30deg' | 'sonmum' | 'sonmum-v1';
+export type MixupFamily = 'oskar' | 'edge-split' | 'plus' | '30deg' | 'sonmum' | 'sonmum-v1' | 'sonmum4-v2';
 
 export type MixupId =
   | '3x3-mixup'
@@ -19,7 +19,8 @@ export type MixupId =
   | '3x3-mixup-30deg'
   | '3x3-son-mum-v1'
   | 'son-mum-v2'
-  | '4x4-son-mum-v1';
+  | '4x4-son-mum-v1'
+  | '4x4-son-mum-v2';
 
 export const DEFAULT_MIXUP_ID: MixupId = '3x3-mixup';
 
@@ -35,6 +36,7 @@ export const MIXUP_FAMILIES: readonly MixupFamilyInfo[] = [
   { id: '30deg', label: '30° Mixup' },
   { id: 'sonmum-v1', label: 'Son-Mum V1' },
   { id: 'sonmum', label: 'Son-Mum V2' },
+  { id: 'sonmum4-v2', label: 'Son-Mum V2' },
 ];
 
 export interface MixupSpec {
@@ -328,6 +330,24 @@ export const MIXUP_CATALOG: readonly MixupSpec[] = [
       'MF8 Son-Mum 4x4 V1 (Mixup Series): a 4x4x4 with layer planes at 0 and 0.522 of the half-edge and a 4x4 "son" of sixteen pieces on every face centre, seamed at 0 and 0.261. The outer layers turn 90°, the two middle layers turn 90° or 45° singly or together; a 45° turn carries the son seams onto the layer planes, so the centre pieces separate and mix between faces.',
     expectedPieces: 128,
     expectedStickers: 168,
+    credit: 'MF8',
+  },
+
+  // 8. MF8 Son-Mum 4x4 V2
+  {
+    id: '4x4-son-mum-v2',
+    name: 'MF8 Son-Mum 4x4 V2',
+    shortName: 'Son-Mum 4x4 V2',
+    family: 'sonmum4-v2',
+    layers: [4, 4, 4],
+    tCut: SON_B,
+    edgeSplit: false,
+    middleStepDeg: 45,
+    subtitle: '4x4 son on every centre; wedge-cut wings, 152 pieces',
+    summary:
+      'MF8 Son-Mum 4x4 V2 (Mixup Series, "4x4 II" on the box): the 4x4 V1 frame with every wing cut into a pentagon bar and a small wedge. Each face has 4 corners, 8 bars, 8 wedge triangles and a 4x4 "son" of sixteen cells (36 stickers). The cuts are the 4x4 V1 ones (layer planes at 0 and 0.522, son seams at 0 and 0.261), so the outer layers turn 90 degrees and the middle layers 90 or 45 degrees; a wedge comes off its bar once a wing has been carried across a layer plane by 45 degree turns.',
+    expectedPieces: 152,
+    expectedStickers: 216,
     credit: 'MF8',
   },
 ];

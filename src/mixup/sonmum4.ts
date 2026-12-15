@@ -32,13 +32,13 @@ function plane(n: readonly [number, number, number], d: number): Plane {
   return halfSpace([n[0], n[1], n[2]] as Vec3, d);
 }
 
-function faceFor(axis: 0 | 1 | 2, sign: 1 | -1): FaceId {
+export function faceFor(axis: 0 | 1 | 2, sign: 1 | -1): FaceId {
   if (axis === 0) return sign === 1 ? 'R' : 'L';
   if (axis === 1) return sign === 1 ? 'U' : 'D';
   return sign === 1 ? 'F' : 'B';
 }
 
-function makePiece(
+export function makePiece(
   id: number,
   kind: PieceKind,
   label: string,
@@ -60,14 +60,14 @@ function makePiece(
 }
 
 /** Half-space `sign * x_axis <= val`. */
-function upper(axis: 0 | 1 | 2, sign: 1 | -1, val: number): Plane {
+export function upper(axis: 0 | 1 | 2, sign: 1 | -1, val: number): Plane {
   const n: [number, number, number] = [0, 0, 0];
   n[axis] = sign;
   return plane(n, val);
 }
 
 /** Half-space `sign * x_axis >= val`. */
-function lower(axis: 0 | 1 | 2, sign: 1 | -1, val: number): Plane {
+export function lower(axis: 0 | 1 | 2, sign: 1 | -1, val: number): Plane {
   const n: [number, number, number] = [0, 0, 0];
   n[axis] = -sign;
   return plane(n, -val);
