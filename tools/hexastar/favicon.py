@@ -5,7 +5,7 @@ Run after `DUMP_FACE=<dir>/model_s270.json npx vitest run tests/hexastar/dump.te
 import json, math, sys
 A = 'C:/Users/tirth/OneDrive/Desktop/Projects/Cube_Modeling/dev-assets/hexastar-prism/work'
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'public/favicons/galaxy-hexastar-prism.svg'
-COL = {'top': '#f4f4f1', 'bottom': '#f5d616', 's30': '#e86aa6', 's90': '#1565c0', 's150': '#f56a12',
+COL = {'top': '#f4f4f1', 'bottom': '#f5d616', 's30': '#1565c0', 's90': '#e86aa6', 's150': '#f56a12',
        's210': '#8d7bd0', 's270': '#0b9e4b', 's330': '#d82820'}
 stickers = json.load(open(A + '/model_all.json'))
 az, el = math.radians(-32), math.radians(24)
@@ -24,7 +24,7 @@ for s in stickers:
     polys.append((dot(c, cam), [proj(v) for v in s['poly']], COL[f]))
 polys.sort(key=lambda t: t[0])
 # silhouette: hull of the prism's projected corners
-H = 0.75
+H = math.sqrt(3) / 2
 corners = [(math.cos(math.radians(60 * k)), math.sin(math.radians(60 * k)), z) for k in range(6) for z in (H, -H)]
 pts = sorted(set(proj(c) for c in corners))
 def hull(P):
