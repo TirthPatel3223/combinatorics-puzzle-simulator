@@ -111,6 +111,8 @@ const boot =
             ? import('./eliteskewb/app').then((m) => m.start(ctx))
           : puzzle === 'yuxin-multi-skewb-cube'
             ? import('./multiskewb/app').then((m) => m.start(ctx))
+          : puzzle === 'mfjs-meilong-polaris'
+            ? import('./polaris/app').then((m) => m.start(ctx))
           : puzzle === 'mf8-grilles-2'
             ? import('./grilles2/app').then((m) => m.start(ctx))
           : puzzle === 'crazybad-4x4x5'

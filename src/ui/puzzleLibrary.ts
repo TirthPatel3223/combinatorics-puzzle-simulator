@@ -195,6 +195,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Corner-turning',
   },
   {
+    id: 'mfjs-meilong-polaris',
+    tabId: 'mfjs-meilong-polaris',
+    title: 'MFJS MeiLong Polaris Cube',
+    subtitle: 'MoYu MFJS · 60° corner twists lock/unlock 120° Skewb turns, 4-pointed star centers, 24 edge triangles',
+    category: 'corner',
+    subGroup: 'Skewb Mods',
+    badge: 'Corner-turning',
+  },
+  {
     id: 'mf8-twins-skewb',
     tabId: 'mf8-twins-skewb',
     title: 'MF8 Twins Skewb',
