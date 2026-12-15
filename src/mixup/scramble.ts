@@ -5,6 +5,7 @@ import { type MixupMove } from './notation';
 import { scrambleSonMumV1 } from './sonmumV1Scramble';
 import { type MixupState } from './state';
 import { scrambleSonMum4 } from './sonmum4Scramble';
+import { scrambleSonMum4V2 } from './sonmum4v2Scramble';
 
 function countOffCubePieces(state: MixupState): number {
   let off = 0;
@@ -46,6 +47,8 @@ export function scrambleMixup(
       ? scrambleSonMum(state, 10, seed, 120, SONMUM_FINALE_MOVES)
       : scrambleSonMum(state, 0, seed, Math.max(1, Math.ceil(moveCount / 5)));
   }
+  // Son-Mum 4x4 V2: wedge swaps of the 3x3 V2 first, then the 4x4 V1 scramble.
+  if (state.spec.family === 'sonmum4-v2') return scrambleSonMum4V2(state, moveCount, seed);
   // Son-Mum V1: the 4x4 has its own algorithmic scramble; the 3x3 uses separating algorithms found by
   // search, then a shape-shifting finale.
   if (state.spec.family === 'sonmum-v1') {

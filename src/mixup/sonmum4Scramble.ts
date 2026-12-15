@@ -244,7 +244,14 @@ export function scrambleSonMum4(state: MixupState, moveCount?: number, seed = 0x
       const off = offCubeCount(trial);
       if (!best || off > best.off) best = { m, off };
     }
-    if (!best) break;
+    if (!best) {
+      // every sampled candidate was blocked (a bandaged shape): an explicit count falls back to any legal turn that is not the last one
+      if (moveCount === undefined) break;
+      const legal = state.slices.filter((s) => s.id !== last?.slice && state.checkTurn(s.id, 1).ok);
+      if (legal.length === 0) break;
+      const s = pick(legal);
+      best = { m: mv(s.id, 1), off: 0 };
+    }
     state.tryTurn(best.m.slice, best.m.steps);
     applied.push(best.m);
   }

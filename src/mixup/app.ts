@@ -17,6 +17,7 @@ import { MixupFaceLabels } from './render/labels';
 import { buildMixupVisuals, type MixupSceneVisuals, setHighlighted } from './render/meshes';
 import { type ClickLayerMode, MixupPicker } from './render/picking';
 import { scrambleMixup } from './scramble';
+import { requestMixupScramble, scrambleNeedsWorker } from './scrambler';
 import { MixupState } from './state';
 import { bindMixupKeyboard } from './ui/keyboard';
 import { createMixupPanel, type MixupView } from './ui/panel';
@@ -201,15 +202,31 @@ export async function start(ctx: AppContext): Promise<void> {
       logical = MixupState.solved(spec);
       animator.reset(sceneVisuals.visuals, MixupState.solved(spec));
       const seed = ((Math.random() * 0xffffffff) ^ Date.now() ^ 0x517ed) >>> 0;
-      const moves = scrambleMixup(logical, undefined, seed);
       history.clear();
-      const stepMs = Math.max(30, Math.min(80, 2800 / Math.max(moves.length, 1)));
-      for (const m of moves) {
-        history.push(m);
-        animator.enqueue(m, stepMs / speed);
+      scrambleText = null;
+      const play = (moves: readonly MixupMove[]): void => {
+        const stepMs = Math.max(30, Math.min(80, 2800 / Math.max(moves.length, 1)));
+        for (const m of moves) {
+          history.push(m);
+          animator.enqueue(m, stepMs / speed);
+        }
+        scrambleText = formatMoves(moves, logical.sliceMap);
+        refreshPanel();
+      };
+      if (scrambleNeedsWorker(spec.id)) {
+        // a long scramble is built in a Web Worker; apply it only if the puzzle is still the untouched solved one
+        const forSpec = spec;
+        const forLogical = logical;
+        panel.flash('Building scramble…');
+        void requestMixupScramble(spec.id, seed).then((moves) => {
+          if (spec !== forSpec || logical !== forLogical || history.moves.length > 0 || !logical.isSolved().solved) return;
+          for (const m of moves) logical.turn(m.slice, m.steps);
+          play(moves);
+        });
+        refreshPanel();
+        return;
       }
-      scrambleText = formatMoves(moves, logical.sliceMap);
-      refreshPanel();
+      play(scrambleMixup(logical, undefined, seed));
     },
     onReset() {
       clearTipAndHover();

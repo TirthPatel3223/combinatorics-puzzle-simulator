@@ -7,6 +7,7 @@ import { FACES } from './geometry';
 import { buildSonMumPieces } from './sonmumPieces';
 import { buildSonMumV1Pieces } from './sonmumV1';
 import { buildSonMum4Pieces } from './sonmum4';
+import { buildSonMum4V2Pieces } from './sonmum4v2';
 
 export type PieceKind =
   | 'corner'
@@ -19,6 +20,7 @@ export type PieceKind =
   | 'strip30-med'
   | 'strip30-outer'
   | 'son'
+  | 'wedge'
   | 'sm-corner'
   | 'sm-edge'
   | 'sm-wing'
@@ -150,6 +152,7 @@ function buildPiece(
  */
 export function buildMixupPieces(spec: MixupSpec, gapUnit = 0.12 / 33.0): readonly PieceDef[] {
   if (spec.family === 'sonmum') return buildSonMumPieces(spec, gapUnit);
+  if (spec.family === 'sonmum4-v2') return buildSonMum4V2Pieces(spec, gapUnit);
   if (spec.family === 'sonmum-v1') {
     return spec.layers[0] === 4 ? buildSonMum4Pieces(spec, gapUnit) : buildSonMumV1Pieces(spec, gapUnit);
   }
