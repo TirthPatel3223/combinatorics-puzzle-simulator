@@ -1353,6 +1353,18 @@ kbd {
   margin-bottom: 12px;
 }
 
+/* five depths: share the row instead of overflowing it */
+.seg--five {
+  display: flex;
+}
+
+.seg--five button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 4px;
+  font-size: 13.5px;
+}
+
 /* ---------- switch and slider ---------- */
 
 .switch {

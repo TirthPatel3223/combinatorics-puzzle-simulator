@@ -30,6 +30,7 @@ export type PuzzleTabId =
   | 'mf8-duo-axis-cube'
   | 'mf8-deceth-cube'
   | 'mf8-elite-skewb-cube'
+  | 'dayan-7x7-skewb'
   | 'mf8-twins-skewb'
   | 'mf8-skewby-copter-plus'
   | 'limcube-skewby-copter-extreme'
@@ -86,6 +87,7 @@ export const PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly lab
   { id: 'mf8-duo-axis-cube', label: 'MF8 Duo Axis Cube' },
   { id: 'mf8-deceth-cube', label: 'MF8 DeCETH Cube' },
   { id: 'mf8-elite-skewb-cube', label: 'MF8 Elite Skewb Cube' },
+  { id: 'dayan-7x7-skewb', label: 'DaYan 7x7 Skewb' },
   { id: 'mf8-twins-skewb', label: 'MF8 Twins Skewb' },
   { id: 'mf8-skewby-copter-plus', label: 'MF8 Skewby Copter Plus' },
   { id: 'limcube-skewby-copter-extreme', label: 'LimCube Skewby Copter Extreme' },

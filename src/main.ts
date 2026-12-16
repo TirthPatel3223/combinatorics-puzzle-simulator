@@ -113,6 +113,8 @@ const boot =
             ? import('./dreidel/app').then((m) => m.start(ctx))
           : puzzle === 'mf8-elite-skewb-cube'
             ? import('./eliteskewb/app').then((m) => m.start(ctx))
+          : puzzle === 'dayan-7x7-skewb'
+            ? import('./dayan7skewb/app').then((m) => m.start(ctx))
           : puzzle === 'yuxin-multi-skewb-cube'
             ? import('./multiskewb/app').then((m) => m.start(ctx))
           : puzzle === 'mfjs-meilong-polaris'

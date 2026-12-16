@@ -206,6 +206,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Corner-turning',
   },
   {
+    id: 'dayan-7x7-skewb',
+    tabId: 'dayan-7x7-skewb',
+    title: 'DaYan 7x7 Skewb',
+    subtitle: 'DaYan · Daqing Bao · Compy Skewb with freed tips, five cuts on each of 4 axes, 150 stickers · Seven Cube',
+    category: 'corner',
+    subGroup: 'Skewb Mods',
+    badge: 'Corner-turning',
+  },
+  {
     id: 'yuxin-multi-skewb-cube',
     tabId: 'yuxin-multi-skewb-cube',
     title: 'YuXin Multi-Skewb Cube',
