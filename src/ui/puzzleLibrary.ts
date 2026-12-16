@@ -34,6 +34,7 @@ export type LibraryCategoryId =
   | 'shape'
   | 'curvy'
   | 'corner'
+  | 'face'
   | 'jumble'
   | 'gears'
   | 'mixup'
@@ -78,6 +79,7 @@ export const LIBRARY_CATEGORIES: readonly CategoryMeta[] = [
   { id: 'shape', label: 'Shape-Shifting' },
   { id: 'curvy', label: 'Curvy Copter & Edge-Turning' },
   { id: 'corner', label: 'Corner-Turning' },
+  { id: 'face', label: 'Face-Turning' },
   { id: 'jumble', label: '45° & Multi-Axis Jumblers' },
   { id: 'gears', label: 'Gear Cubes' },
   { id: 'mixup', label: 'Mixup Cubes' },
@@ -310,6 +312,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     category: 'corner',
     subGroup: 'Spherical-Cut Corner-Turners',
     badge: 'Corner-turning',
+  },
+  {
+    id: 'megaminx',
+    tabId: 'megaminx',
+    title: 'Megaminx',
+    subtitle: 'Uwe Meffert · dodecahedron, 12 faces turning in fifths, 62 pieces, 132 stickers · WCA scramble',
+    category: 'face',
+    subGroup: 'Dodecahedra',
+    badge: 'Fifth turns',
   },
   {
     id: 'mf8-sun-cube',

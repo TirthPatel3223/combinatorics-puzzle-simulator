@@ -71,6 +71,8 @@ document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.setAttribute('href'
 const boot =
   puzzle === 'square-1'
     ? import('./square1/app').then((m) => m.start(ctx))
+    : puzzle === 'megaminx'
+    ? import('./megaminx/app').then((m) => m.start(ctx))
     : puzzle === 'time-machine'
     ? import('./timemachine/app').then((m) => m.start(ctx))
     : puzzle === 'tangram-cube-extreme' || puzzle === 'tangram-cube'

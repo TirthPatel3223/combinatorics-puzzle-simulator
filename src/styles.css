@@ -1168,6 +1168,24 @@ kbd {
   font-size: 14px;
 }
 
+/* Megaminx: six face turns on one row, with names up to three letters long (DBR, DBL). */
+.edge-row--faces {
+  grid-template-columns: 50px repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.edge-row--faces .mv {
+  min-width: 0;
+  padding: 0;
+  font-size: 13px;
+  letter-spacing: -0.01em;
+}
+
+/* Megaminx: a scramble listed line by line, as the WCA prints it. */
+.scramble__text--lines {
+  white-space: pre-line;
+}
+
 /* Grilles 2: algorithm groups inside a scramble, and the turn being played. */
 .scramble__text--groups {
   overflow-x: hidden;
