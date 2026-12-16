@@ -95,7 +95,7 @@ function template(): string {
       Shift-click or right-click turns it back. Drag or two-finger swipe to rotate the view, pinch to
       zoom. Keys <kbd>1</kbd>–<kbd>8</kbd> turn the corners in the order of the buttons (Shift reverses).
       The four corners marked <b>⚙</b> are geared: each turn about their diagonal also turns their gear
-      one step.</p>
+      one step, and the three sun gears of the half you turn spin on their own axes as it goes.</p>
   </section>
 
   <div class="actions">
