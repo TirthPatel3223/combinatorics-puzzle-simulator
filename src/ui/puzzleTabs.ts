@@ -59,7 +59,20 @@ export type PuzzleTabId =
   | 'cuboids'
   | 'mixup';
 
-export const PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label: string }> = [
+/**
+ * Puzzles whose code ships but which are hidden from the production site. Dev builds and tests still
+ * see them; in a production build they drop out of the tab bar, the library and `?puzzle=` links.
+ */
+export const UNRELEASED_PUZZLE_TABS: ReadonlySet<PuzzleTabId> = new Set<PuzzleTabId>([
+  'aj-clover-mastermorphix-plus',
+]);
+
+/** True unless the puzzle is unreleased and this is a production build (`import.meta.env.PROD`). */
+export function isPuzzleTabReleased(id: PuzzleTabId, production: boolean = import.meta.env.PROD): boolean {
+  return !(production && UNRELEASED_PUZZLE_TABS.has(id));
+}
+
+const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label: string }> = [
   { id: 'tangram-cube-extreme', label: 'Tangram Cube Extreme' },
   { id: 'tangram-cube', label: 'Tangram Cube' },
   { id: 'curvy-copter-plus', label: 'Curvy Copter Plus' },
@@ -116,6 +129,11 @@ export const PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly lab
   { id: 'cuboids', label: 'Cuboids' },
   { id: 'mixup', label: 'Mixup Cubes' },
 ];
+
+/** The puzzle tabs offered on this build (production hides unreleased ones). */
+export const PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label: string }> = ALL_PUZZLE_TABS.filter(
+  (t) => isPuzzleTabReleased(t.id),
+);
 
 /** The puzzle the bare site URL opens. */
 export const DEFAULT_PUZZLE: PuzzleTabId = 'tangram-cube-extreme';

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import indexHtml from '../index.html?raw';
 import { CUBOID_CATALOG } from '../src/cuboids/catalog';
 import { GEAR3_CATALOG } from '../src/gear3/catalog';
@@ -7,6 +7,7 @@ import { LIBRARY_CATEGORIES, PUZZLE_LIBRARY, activeLibraryEntry, filterPuzzleLib
 import {
   DEFAULT_PUZZLE,
   PUZZLE_TABS,
+  isPuzzleTabReleased,
   cuboidFaviconHref,
   faviconHref,
   gear3FaviconHref,
@@ -347,5 +348,29 @@ describe('searchable puzzle library', () => {
       return svg;
     });
     expect(new Set(svgs).size).toBe(MIXUP_CATALOG.length);
+  });
+});
+
+describe('unreleased puzzles stay off the production site', () => {
+  const AJ = 'aj-clover-mastermorphix-plus';
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  it('keeps AJ Clover in dev and hides it only when production', () => {
+    expect(isPuzzleTabReleased(AJ, false)).toBe(true);
+    expect(isPuzzleTabReleased(AJ, true)).toBe(false);
+    expect(isPuzzleTabReleased('lanlan-mosaic-cube', true)).toBe(true);
+  });
+
+  it('removes it from the tab bar and the library in a production build', async () => {
+    vi.stubEnv('PROD', true);
+    vi.resetModules();
+    const tabs = await import('../src/ui/puzzleTabs');
+    const library = await import('../src/ui/puzzleLibrary');
+    expect(tabs.PUZZLE_TABS.some((t) => t.id === AJ)).toBe(false);
+    expect(library.PUZZLE_LIBRARY.some((e) => e.tabId === AJ)).toBe(false);
+    expect(tabs.PUZZLE_TABS.some((t) => t.id === 'lanlan-mosaic-cube')).toBe(true);
   });
 });

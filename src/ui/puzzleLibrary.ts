@@ -17,6 +17,7 @@ import {
   faviconHref,
   gear3FaviconHref,
   mixupFaviconHref,
+  isPuzzleTabReleased,
   puzzleHref,
 } from './puzzleTabs';
 
@@ -570,6 +571,7 @@ function buildAllEntries(): readonly LibraryEntry[] {
   const entries: LibraryEntry[] = [];
 
   for (const item of NON_CUBOID_ENTRIES) {
+    if (!isPuzzleTabReleased(item.tabId)) continue;
     const href = puzzleHref(item.tabId);
     entries.push({
       ...item,
