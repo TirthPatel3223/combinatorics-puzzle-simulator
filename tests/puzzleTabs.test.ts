@@ -76,6 +76,7 @@ describe('puzzle selector', () => {
       'LanLan Butterflower Cube',
       'LanLan Flower Copter',
       'LanLan Master Clover Cube',
+      'AJ Clover Mastermorphix Plus',
       'LanLan Mosaic Cube',
       'LanLan Sunflower Cube',
       'YuXin Multi-Skewb Cube',
@@ -136,12 +137,16 @@ describe('puzzle selector', () => {
 
 describe('searchable puzzle library', () => {
   it('indexes all 150 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(150);
+    expect(PUZZLE_LIBRARY.length).toBe(151);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
     expect(filterPuzzleLibrary('grilles', 'corner').map((e) => e.id)).toEqual(['mf8-grilles-2']);
-    expect(filterPuzzleLibrary('master clover', 'all').map((e) => e.id)).toEqual(['lanlan-master-clover-cube']);
+    expect(filterPuzzleLibrary('master clover', 'all').map((e) => e.id)).toEqual([
+      'lanlan-master-clover-cube',
+      'aj-clover-mastermorphix-plus',
+    ]);
+    expect(filterPuzzleLibrary('aj clover', 'all').map((e) => e.id)).toContain('aj-clover-mastermorphix-plus');
     expect(filterPuzzleLibrary('mosaic', 'corner').map((e) => e.id)).toEqual(['lanlan-mosaic-cube']);
     expect(filterPuzzleLibrary('bubbloid', 'corner').map((e) => e.id)).toEqual([
       'carls-bubbloid-5x5x4',
@@ -215,6 +220,7 @@ describe('searchable puzzle library', () => {
       'curvy-copter-plus',
       'curvy-copter',
       'lanlan-master-clover-cube',
+      'aj-clover-mastermorphix-plus',
       'mf8-deceth-cube',
       'lanlan-sunflower-cube',
       'lanlan-flower-copter',
