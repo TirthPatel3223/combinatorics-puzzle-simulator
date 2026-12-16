@@ -69,6 +69,7 @@ describe('puzzle selector', () => {
       'MF8 Skewby Copter Plus',
       'LimCube Skewby Copter Extreme',
       'LimCube Discrete Pyraminx',
+      'LimCube 3x3 Dreidel',
       'MF8 Grilles II',
       'Pitcher Insanity Cube',
       'Galaxy Hexastar Prism',
@@ -135,8 +136,8 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 150 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(150);
+  it('indexes all 151 unique puzzles with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(151);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
@@ -230,6 +231,7 @@ describe('searchable puzzle library', () => {
       'mf8-twins-skewb',
       'mf8-skewby-copter-plus',
       'limcube-skewby-copter-extreme',
+      'limcube-3x3-dreidel',
       'lanlan-mosaic-cube',
       'mf8-grilles-2',
       'carls-bubbloid-5x5x4',

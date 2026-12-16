@@ -107,6 +107,8 @@ const boot =
             ? import('./skewbyextreme/app').then((m) => m.start(ctx))
           : puzzle === 'limcube-discrete-pyraminx'
             ? import('./discretepyraminx/app').then((m) => m.start(ctx))
+          : puzzle === 'limcube-3x3-dreidel'
+            ? import('./dreidel/app').then((m) => m.start(ctx))
           : puzzle === 'mf8-elite-skewb-cube'
             ? import('./eliteskewb/app').then((m) => m.start(ctx))
           : puzzle === 'yuxin-multi-skewb-cube'

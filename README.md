@@ -8,7 +8,7 @@ Interactive 3D simulators of real twisty puzzles that run in the browser. Each p
 
 Dozens of puzzles, picked from a searchable library (`/` or `Ctrl+K`). They include:
 
-- **Cube variants:** Tangram Cube, Gear Cubes, Skewb variants, Mosaic, Andromeda, DeCETH, Quantum Cube and more
+- **Cube variants:** Tangram Cube, Gear Cubes, Skewb variants, Mosaic, Andromeda, DeCETH, Quantum Cube, LimCube 3x3 Dreidel and more
 - **Copters:** Curvy Copter, Curvy Copter Plus, Skewby Copter
 - **Shape-shifters:** Square-1, Bubbloid, Hexastar Prism
 - **Cuboids:** a gallery of 68 cuboid models
