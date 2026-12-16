@@ -139,8 +139,8 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 146 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(146);
+  it('indexes all 141 unique puzzles with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(141);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
@@ -185,9 +185,8 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('camouflage', 'all')).toHaveLength(2);
     expect(filterPuzzleLibrary('crossoid', 'all').map((e) => e.cuboidId)).toEqual(['3x3x5-crossoid']);
     expect(filterPuzzleLibrary('3x3x17', 'all').map((e) => e.cuboidId)).toEqual(['3x3x17-i', '3x3x17-ii']);
-    // Gear puzzles: 2 existing (Maltese, David's) + 9 unified 3x3 + 5 standalone = 16 (polyhedral mods removed)
-    expect(filterPuzzleLibrary('', 'gears')).toHaveLength(16);
-    expect(filterPuzzleLibrary('', 'gears', 'core-cubic')).toHaveLength(5);
+    // Gear puzzles: 2 existing (Maltese, David's) + 4 curved 3x3 mods + 5 standalone = 11
+    expect(filterPuzzleLibrary('', 'gears')).toHaveLength(11);
     expect(filterPuzzleLibrary('', 'gears', 'curved-mods')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'gears', 'standalone-gears')).toHaveLength(7);
     expect(filterPuzzleLibrary('bram 2x2', 'gears').map((e) => e.id)).toEqual([
@@ -274,7 +273,7 @@ describe('searchable puzzle library', () => {
     expect(activeLibraryEntry('cuboids', new URLSearchParams('cuboid=2x2x7')).cuboidId).toBe('2x2x7');
     expect(activeLibraryEntry('cuboids', new URLSearchParams()).cuboidId).toBe('3x5x7-extended');
     expect(activeLibraryEntry('gear-3x3', new URLSearchParams('gear=gear-ball')).gear3Id).toBe('gear-ball');
-    expect(activeLibraryEntry('gear-3x3', new URLSearchParams()).gear3Id).toBe('gear-cube');
+    expect(activeLibraryEntry('gear-3x3', new URLSearchParams()).gear3Id).toBe('gear-ball');
     expect(activeLibraryEntry('gear-shift', new URLSearchParams()).id).toBe('gear-shift');
     expect(activeLibraryEntry('gear-5x5', new URLSearchParams()).id).toBe('gear-5x5');
     expect(activeLibraryEntry('mixup', new URLSearchParams('mixup=4x4-mixup-edge-split')).mixupId).toBe(

@@ -3,7 +3,7 @@
  * Each puzzle is researched, implemented, and verified one by one before adding the next!
  */
 
-export type Gear3FamilyId = 'core-cubic' | 'curved-mods';
+export type Gear3FamilyId = 'curved-mods';
 
 export type Gear3ShapeId =
   | 'cube'
@@ -66,115 +66,10 @@ export interface Gear3FamilyMeta {
 }
 
 export const GEAR3_FAMILIES: readonly Gear3FamilyMeta[] = [
-  { id: 'core-cubic', label: 'Core 3×3 Gear Cubes', shortLabel: 'Core 3×3' },
   { id: 'curved-mods', label: 'Curved 3×3 Gear Mods', shortLabel: 'Curved Mods' },
 ];
 
 export const GEAR3_CATALOG: readonly Gear3Spec[] = [
-  {
-    id: 'gear-cube',
-    name: 'Gear Cube',
-    shortName: 'Gear Cube',
-    family: 'core-cubic',
-    designer: 'Oskar van Deventer (idea: Bram Cohen)',
-    producer: "Meffert's",
-    year: 2009,
-    badge: '180°',
-    shape: 'cube',
-    allGeared: true,
-    stickeredEdgeBases: true,
-    supercubeCentres: false,
-    hiddenGears: false,
-    faceCount: 6,
-    dimsLabel: '60 mm · 12 geared edges · 20:6 bevel gears',
-    exampleAlg: "R4 U2 R4' U2'",
-    summary:
-      'Originally 3D-printed as the Caution Cube (2009) and mass-produced by Meffert’s (2010). All 12 edges are exposed 6-tooth bevel gears meshing with 20-tooth corner rings over stickered C-bracket saddles: every 180° turn orbits the middle slice 90° and spins its 4 edge cogs 300° (−60° mod 360°).',
-  },
-  {
-    id: 'gear-cube-extreme',
-    name: 'Gear Cube Extreme',
-    unreleased: true,
-    shortName: 'Gear Extreme',
-    family: 'core-cubic',
-    designer: 'Oskar van Deventer (idea: Bram Cohen)',
-    producer: "Meffert's",
-    year: 2010,
-    badge: '90°/180°',
-    shape: 'cube',
-    allGeared: false,
-    stickeredEdgeBases: false,
-    supercubeCentres: false,
-    hiddenGears: false,
-    faceCount: 6,
-    dimsLabel: '60 mm · 8 geared + 4 smooth edges · U/D 90°',
-    exampleAlg: "R2 U D' R2' D R2 U' R2' U R2 U' R2'",
-    summary:
-      'Also known as the Anisotropic Gear Cube. Replacing the 4 equatorial E-slice geared edges with standard smooth 3×3 edges unlocks free 90° turns on U and D while R, L, F, and B remain 180°-only geared turns — exploding the state space from 41,472 to ~127 trillion states.',
-  },
-  {
-    id: 'gear-cube-ultimate',
-    name: 'Gear Cube Ultimate',
-    unreleased: true,
-    shortName: 'Gear Ultimate',
-    family: 'core-cubic',
-    designer: 'Oskar van Deventer (stickers: Tony Fisher)',
-    producer: "Meffert's",
-    year: 2011,
-    badge: 'Base Parity',
-    shape: 'cube',
-    allGeared: false,
-    stickeredEdgeBases: true,
-    supercubeCentres: false,
-    hiddenGears: false,
-    faceCount: 6,
-    dimsLabel: '60 mm · 8 geared + 4 smooth · stickered edge bases',
-    exampleAlg: "(R2 U R2' U')5",
-    summary:
-      'Mechanically identical to the Gear Cube Extreme (8 geared U/D edges, 4 smooth equatorial edges, 90° U/D turns, 180° side turns) with 16 additional inner stickers on the non-rotating bases of the geared edges — exposing edge-base flips and raising the puzzle to ~16.3 quadrillion states.',
-  },
-  {
-    id: 'geary-cube',
-    name: 'Geary Cube',
-    shortName: 'Geary Cube',
-    family: 'core-cubic',
-    designer: 'Bram Cohen (3D print: George Miller)',
-    producer: 'LanLan',
-    year: 2011,
-    badge: 'Hidden Gear',
-    shape: 'geary-cube',
-    unreleased: true,
-    allGeared: true,
-    stickeredEdgeBases: false,
-    supercubeCentres: false,
-    hiddenGears: true,
-    faceCount: 6,
-    dimsLabel: '60 mm · hidden internal 20:6 gears · flush shell',
-    exampleAlg: "R4 U2 R4' U2'",
-    summary:
-      'Also known as the Hidden Gear Cube. Conceals the full 3×3×3 20:6 bevel-gear train underneath a sleek, flush non-cogged cubic exterior: smooth circular edge caps sit flush when solved, tilt out 60°/120° during 180° turns to reveal the hidden gears inside, and share the exact 41,472-state group of the classic Gear Cube.',
-  },
-  {
-    id: 'valentine-gear-cube',
-    name: 'Valentine Gear Cube',
-    shortName: 'Valentine Gear',
-    family: 'core-cubic',
-    designer: 'David Pitcher (core: Oskar van Deventer)',
-    producer: 'LanLan',
-    year: 2015,
-    badge: 'Heart Petals',
-    shape: 'valentine-cube',
-    unreleased: true,
-    allGeared: true,
-    stickeredEdgeBases: false,
-    supercubeCentres: false,
-    hiddenGears: true,
-    faceCount: 6,
-    dimsLabel: '60 mm · hidden gears · 4 interlocking hearts/face',
-    exampleAlg: "R4 U2 R4' U2'",
-    summary:
-      'Collaboration between David Pitcher and LanLan combining the hidden-gear 3×3 core with four interlocking heart petals per face. Every 180° turn splits the hearts across the spinning edge caps and corners, revealing the concealed gear teeth mid-turn before re-forming all 24 hearts when solved.',
-  },
   {
     id: 'gear-ball',
     name: 'Gear Ball',
