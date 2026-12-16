@@ -36,7 +36,7 @@ const MIXUP_FAVICONS = import.meta.glob<string>('../public/favicons/mixup/*.svg'
 const from = (query: string) => puzzleFromUrl(new URLSearchParams(query));
 
 describe('puzzle selector', () => {
-  it('lists all 50 puzzle tabs, the Extreme first', () => {
+  it('lists all 51 puzzle tabs, the Extreme first', () => {
     expect(PUZZLE_TABS.map((t) => t.label)).toEqual([
       'Tangram Cube Extreme',
       'Tangram Cube',
@@ -50,6 +50,7 @@ describe('puzzle selector', () => {
       'Bram & Oskar Gear 2×2 Plus',
       'Gear 5×5×5',
       'Gear Cubes (3×3)',
+      'Timur Gear Skewb',
       'CrazyBad 4×4×5',
       "Carl's Bubbloid 5×5×4",
       "Carl's Bubbloid 4×4×5",
@@ -135,8 +136,8 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 150 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(150);
+  it('indexes all 151 unique puzzles with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(151);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
@@ -178,11 +179,11 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('crossoid', 'all').map((e) => e.cuboidId)).toEqual(['3x3x5-crossoid']);
     expect(filterPuzzleLibrary('3x3x17', 'all').map((e) => e.cuboidId)).toEqual(['3x3x17-i', '3x3x17-ii']);
     // Gear puzzles: 2 existing (Maltese, David's) + 22 Tier 1 (17 unified 3x3 + 5 standalone) = 24
-    expect(filterPuzzleLibrary('', 'gears')).toHaveLength(24);
+    expect(filterPuzzleLibrary('', 'gears')).toHaveLength(25);
     expect(filterPuzzleLibrary('', 'gears', 'core-cubic')).toHaveLength(5);
     expect(filterPuzzleLibrary('', 'gears', 'curved-mods')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'gears', 'polyhedral-mods')).toHaveLength(8);
-    expect(filterPuzzleLibrary('', 'gears', 'standalone-gears')).toHaveLength(7);
+    expect(filterPuzzleLibrary('', 'gears', 'standalone-gears')).toHaveLength(8);
     expect(filterPuzzleLibrary('bram 2x2', 'gears').map((e) => e.id)).toEqual([
       'brams-gear-2x2',
       'brams-gear-2x2-plus',
