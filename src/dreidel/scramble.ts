@@ -1,4 +1,4 @@
-import { KEEP_ALGORITHMS, SHIFT_ALGORITHMS } from './algorithms';
+import { FLUSH_ALGORITHMS, KEEP_ALGORITHMS, SHIFT_ALGORITHMS } from './algorithms';
 import { CORNERS, LAYERS, LAYER_TURNS, isLayerTurn } from './geometry';
 import { type AppliedTurn, type Notated, turnFor } from './notation';
 import type { DreidelModel } from './pieces';
@@ -26,13 +26,15 @@ import { VARIANT_COUNT, algVariant } from './variants';
 export interface ScrambleOptions {
   readonly plainTurns: number;
   readonly keepRounds: number;
+  /** Phase 2b: rounds of the flush algorithms, which break the units apart and stay cube-shaped. */
+  readonly flushRounds: number;
   readonly shiftRounds: number;
   readonly freeMoves: number;
   /** Only shape-shifting algorithms moving at least this many pieces are used (bigger ones break more bonds). */
   readonly minShiftMoved?: number;
 }
 
-export const DEFAULT_SCRAMBLE: ScrambleOptions = { plainTurns: 12, keepRounds: 5, shiftRounds: 14, freeMoves: 8, minShiftMoved: 15 };
+export const DEFAULT_SCRAMBLE: ScrambleOptions = { plainTurns: 12, keepRounds: 3, flushRounds: 4, shiftRounds: 13, freeMoves: 8, minShiftMoved: 15 };
 
 export interface Scramble {
   readonly turns: readonly AppliedTurn[];
@@ -119,6 +121,7 @@ export function generateScramble(model: DreidelModel, rnd: Rnd, opts: ScrambleOp
     return a;
   };
   const keepOrder = shuffled(KEEP_ALGORITHMS);
+  const flushOrder = shuffled(FLUSH_ALGORITHMS);
   const shiftOrder = shuffled(SHIFT_ALGORITHMS.filter((e) => e.alg.moved >= (opts.minShiftMoved ?? 0)));
 
   // 1. a plain 3x3 scramble
@@ -128,6 +131,12 @@ export function generateScramble(model: DreidelModel, rnd: Rnd, opts: ScrambleOp
   for (let k = 0; k < opts.keepRounds; k++) {
     algorithm(keepOrder[k % keepOrder.length].turns);
     group(plain(2 + Math.floor(rnd() * 2)), false);
+  }
+
+  // 2b. flush algorithms: 60 degree turns that come back cube-shaped, with the units broken apart
+  for (let k = 0; k < opts.flushRounds; k++) {
+    algorithm(flushOrder[k % flushOrder.length].turns);
+    group(plain(1 + Math.floor(rnd() * 2)), false);
   }
 
   // 3. shape-shifting algorithms, in orientations that do not put the cube shape back

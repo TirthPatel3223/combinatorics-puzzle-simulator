@@ -107,20 +107,23 @@ Sheets (`real | render | 50/50 blend | photo with render outlines`) are written 
 A real move sequence from solved, listed and played move by move, built like the Curvy Copter Plus scramble, by algorithms:
 
 1. a plain 3x3 scramble (12 face and slice turns);
-2. five rounds of a shape-keeping algorithm in a random one of its 48 orientations (24 rotations x mirror), each followed by
-   two or three plain turns;
-3. **fourteen rounds of a shape-shifting algorithm**, in orientations that leave the puzzle out of shape (only the larger
+2. three rounds of a shape-keeping algorithm in a random one of its 48 orientations (24 rotations x mirror), each followed by
+   two or three plain turns, then four rounds of a *flush* algorithm (a 60° turn of a unit, a layer turn through it, the unit
+   turned back: the cube shape returns but pieces of the unit are left apart);
+3. **thirteen rounds of a shape-shifting algorithm**, in orientations that leave the puzzle out of shape (only the larger
    algorithms, 15 or more pieces moved), each followed by one or two plain turns;
 4. eight free moves (60° or 180° corner turns between face turns), then enough 60° twists that at least four units stick out.
 
-The 25 algorithms (12 shape-keeping, 13 shape-shifting; `src/dreidel/algorithms.ts`) are **generated, not copied**: the search
-`tools/dreidel/search.gen.ts` tries every commutator [A, B] of single moves and of pairs with single moves that has a corner
-turn in it, keeps the effects that move few pieces and are not 3x3 moves, and groups them into classes (14 shape-keeping and 70
-shape-shifting classes; the catalogue takes 12 and 13 of them, picked for variety of size and of pieces moved). Examples:
-`M ufr2 M' ufr2'` moves exactly 9 pieces (6 bits, 3 wings) and nothing a 3x3 could; `R2 ufr2 E ufr2' R2 E'` moves 26 including a
-3-cycle of kites; `M ufr M' ufr'` leaves 6 pieces sticking out. `tests/dreidel/algorithms.test.ts` checks the exact effect of every
-one, and that all 48 variants of each do the same to the pieces in their place. They are not the user's own algorithms (the
-Curvy Copter Plus scramble uses those); they can be swapped in by editing the catalogue.
+The 36 algorithms (12 shape-keeping, 11 flush, 13 shape-shifting; `src/dreidel/algorithms.ts`) are **generated, not copied**: the
+search `tools/dreidel/search.gen.ts` tries every commutator [A, B] of single moves and of pairs with single moves that has a
+corner turn in it, keeps the effects that move few pieces and are not 3x3 moves, and groups them into classes (14 shape-keeping,
+14 flush and 70 shape-shifting classes; the catalogue takes 12, 11 and 13 of them, picked for variety of size and of pieces
+moved). Examples: `M ufr2 M' ufr2'` moves exactly 9 pieces (6 bits, 3 wings) and nothing a 3x3 could;
+`R2 ufr2 E ufr2' R2 E'` moves 26 including a 3-cycle of kites; `M ufr M' ufr'` leaves 6 pieces sticking out;
+`M2 ufr D ufr' M2 D'` is flush (the cube shape is back) yet moves 44 pieces and breaks 110 bonds. `tests/dreidel/algorithms.test.ts`
+checks the exact effect of every one (and the bonds a flush one breaks), and that all 48 variants of each do the same to the pieces
+in their place. They are not the user's own algorithms (the Curvy Copter Plus scramble uses those); they can be swapped in by
+editing the catalogue.
 
 ### How well it mixes: bonds
 
@@ -135,12 +138,15 @@ relative to each other (`src/dreidel/bonds.ts`, pinned in `tests/dreidel/bonds.t
 |---|---|---|---|
 | plain turns + 120° corner turns, then a few 60° (the first version here) | 32 | 90 | 66 |
 | algorithms, 3 shift rounds (my first rewrite) | 94 | 58 | 47 |
-| **algorithms, 14 shift rounds (shipped)** | **164** | **16** | **10** |
+| flush algorithms only, 24 rounds | 226 | 55 | 47 |
+| **keep + flush + 13 shift rounds (shipped)** | **170** | **17** | **11** |
 | random walk, 500 moves (the fully mixed floor) | 500 | 8 | 4 |
 
-Other measures of the shipped scramble over 40 seeds: 119.5 of 122 pieces displaced, 90.5% of stickers off their face,
-about 54 pieces out of line, every piece kind moved (11.7 of 12 kites, 5.9 of 6 centres, 7.8 of 8 caps, 23.5 of 24 wings, 70.6 of
-72 bits), about 19 algorithm groups, 57 ms to build, so no worker is needed.
+The flush algorithms break many bonds the first time (27 to 110 each) but repeat poorly: they keep acting on the same pieces,
+so the shape-shifting rounds do most of the work per move. Other measures of the shipped scramble over 40 seeds: 119 of 122
+pieces displaced, 90% of stickers off their face, about 54 pieces out of line, every piece kind moved (11.4 of 12 kites, 5.8 of 6
+centres, 7.9 of 8 caps, 23.5 of 24 wings, 70.5 of 72 bits), about 20 algorithm groups, 60 ms to build, so no worker is needed.
+It plays in about 10 s at the default speed.
 
 ## Known limits
 
