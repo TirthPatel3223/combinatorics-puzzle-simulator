@@ -11,8 +11,12 @@ import { VARIANT_COUNT, algVariant } from './variants';
  *
  *   1. a plain 3x3 scramble of face and slice turns;
  *   2. rounds of a shape-keeping algorithm in a random one of its 48 orientations, each followed by a
- *      few face turns: the algorithms move the pieces of the corner units, which 3x3 turns cannot;
- *   3. the shape-shifting algorithms, in orientations that leave the puzzle out of shape;
+ *      few face turns: the algorithms move pieces between the corner units, which 3x3 turns cannot;
+ *   3. many rounds of the shape-shifting algorithms, in orientations that leave the puzzle out of shape.
+ *      These are what break the pieces of a unit apart: two cells of one unit are only separated by a
+ *      60 degree turn of that unit followed by a layer turn through it. Measured by bonds (pairs of
+ *      neighbours still in the same pose, tests/dreidel/bonds.test.ts): plain turns plus 120 degree
+ *      corner turns keep ~90 of the 378 solved bonds, this keeps ~16, a 500-move random walk ~8;
  *   4. free shape-shifting: random 60 or 180 degree corner turns with face turns between them.
  *
  * The algorithms were found by search on the engine (tools/dreidel/search.gen.ts).
@@ -24,9 +28,11 @@ export interface ScrambleOptions {
   readonly keepRounds: number;
   readonly shiftRounds: number;
   readonly freeMoves: number;
+  /** Only shape-shifting algorithms moving at least this many pieces are used (bigger ones break more bonds). */
+  readonly minShiftMoved?: number;
 }
 
-export const DEFAULT_SCRAMBLE: ScrambleOptions = { plainTurns: 12, keepRounds: 6, shiftRounds: 3, freeMoves: 8 };
+export const DEFAULT_SCRAMBLE: ScrambleOptions = { plainTurns: 12, keepRounds: 5, shiftRounds: 14, freeMoves: 8, minShiftMoved: 15 };
 
 export interface Scramble {
   readonly turns: readonly AppliedTurn[];
@@ -113,7 +119,7 @@ export function generateScramble(model: DreidelModel, rnd: Rnd, opts: ScrambleOp
     return a;
   };
   const keepOrder = shuffled(KEEP_ALGORITHMS);
-  const shiftOrder = shuffled(SHIFT_ALGORITHMS);
+  const shiftOrder = shuffled(SHIFT_ALGORITHMS.filter((e) => e.alg.moved >= (opts.minShiftMoved ?? 0)));
 
   // 1. a plain 3x3 scramble
   group(plain(opts.plainTurns), false);

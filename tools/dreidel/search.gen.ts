@@ -12,8 +12,12 @@ import { CORNERS, LAYER_TURNS } from '../../src/dreidel/geometry';
 import { type Notated, formatNotated, turnFor, invertNotated } from '../../src/dreidel/notation';
 import { buildModel } from '../../src/dreidel/pieces';
 import { DreidelState } from '../../src/dreidel/state';
+import { bondsKept, solvedBonds } from '../../src/dreidel/bonds';
 
 const model = buildModel();
+const bonds = solvedBonds(model);
+const bondsBroken = (st: DreidelState) => bonds.length - bondsKept(bonds, st).all;
+const uses60 = (s: readonly Notated[]) => s.some((n) => n.turn.length === 3 && n.degrees === 60);
 
 const KEEP: Notated[] = [
   ...LAYER_TURNS.flatMap((t) => [
@@ -50,8 +54,8 @@ const kindsMoved = (st: DreidelState) => {
   return Object.entries(k).map(([a, b]) => `${a}${b}`).join(',');
 };
 
-function search(alphabet: readonly Notated[], pairs: boolean, askew: boolean, maxMoved: number, label: string) {
-  const seen = new Map<string, { seq: Notated[]; moved: number; kinds: string; askew: number }>();
+function search(alphabet: readonly Notated[], pairs: boolean, askew: boolean, maxMoved: number, label: string, flush = false) {
+  const seen = new Map<string, { seq: Notated[]; moved: number; kinds: string; askew: number; broken: number }>();
   const singles: Notated[][] = alphabet.map((m) => [m]);
   const doubles: Notated[][] = pairs ? alphabet.flatMap((a) => alphabet.filter((b) => b.turn !== a.turn).map((b) => [a, b])) : [];
   for (const A of [...singles, ...doubles]) {
@@ -62,16 +66,16 @@ function search(alphabet: readonly Notated[], pairs: boolean, askew: boolean, ma
       const moved = st.displaced();
       if (moved === 0 || moved > maxMoved) continue;
       const a = st.askew().length;
-      if (askew !== a > 0) continue;
+      if (flush ? !(a === 0 && uses60(seq)) : askew !== a > 0) continue;
       const key = [...st.orient].join(',');
       const old = seen.get(key);
-      if (!old || seq.length < old.seq.length) seen.set(key, { seq, moved, kinds: kindsMoved(st), askew: a });
+      if (!old || seq.length < old.seq.length) seen.set(key, { seq, moved, kinds: kindsMoved(st), askew: a, broken: bondsBroken(st) });
     }
   }
   // one line per class of effect (same size, same kinds of piece, same shape change)
-  const classes = new Map<string, { n: number; best: { seq: Notated[]; moved: number; kinds: string; askew: number } }>();
+  const classes = new Map<string, { n: number; best: { seq: Notated[]; moved: number; kinds: string; askew: number; broken: number } }>();
   for (const o of seen.values()) {
-    const key = `${o.moved}|${o.askew}|${o.kinds}`;
+    const key = `${o.moved}|${o.askew}|${o.kinds}|${o.broken}`;
     const c = classes.get(key);
     if (!c) classes.set(key, { n: 1, best: o });
     else {
@@ -81,7 +85,7 @@ function search(alphabet: readonly Notated[], pairs: boolean, askew: boolean, ma
   }
   const out = [...classes.values()].sort((p, q) => p.best.moved - q.best.moved || p.best.seq.length - q.best.seq.length);
   console.log(`== ${label}: ${seen.size} distinct effects in ${out.length} classes`);
-  for (const { n, best: o } of out.slice(0, 40)) console.log(`${String(o.moved).padStart(3)} moved, ${String(o.askew).padStart(3)} askew, len ${String(o.seq.length).padStart(2)} x${String(n).padStart(4)}  ${o.kinds.padEnd(30)} ${text(o.seq)}`);
+  for (const { n, best: o } of out.slice(0, 40)) console.log(`${String(o.moved).padStart(3)} moved, ${String(o.askew).padStart(3)} askew, ${String(o.broken).padStart(3)} broken, len ${String(o.seq.length).padStart(2)} x${String(n).padStart(4)}  ${o.kinds.padEnd(30)} ${text(o.seq)}`);
 }
 
 const WHICH = process.env.SEARCH ?? 'keep1,shift1';
@@ -93,5 +97,7 @@ it('searches shape-keeping algorithms', () => {
 
 it('searches shape-shifting algorithms', () => {
   if (WHICH.includes('shift1')) search(SHIFT, false, true, 60, 'shift, [A,B] singles');
+  if (WHICH.includes('flush1')) search(SHIFT, false, false, 200, 'flush, [A,B] singles', true);
+  if (WHICH.includes('flush2')) search(SHIFT, true, false, 200, 'flush, [AA,B] pairs', true);
   if (WHICH.includes('shift2')) search(SHIFT, true, true, 50, 'shift, [AA,B] pairs');
 }, 900000);
