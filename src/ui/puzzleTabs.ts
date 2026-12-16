@@ -50,6 +50,7 @@ export type PuzzleTabId =
   | 'mfjs-meilong-skewb-mixup-3'
   | 'moyu-puppet-cube-1'
   | 'moyu-puppet-cube-2'
+  | 'megaminx'
   | 'square-1'
   | 'time-machine'
   | 'cuboids'
@@ -103,6 +104,7 @@ export const PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly lab
   { id: 'mfjs-meilong-skewb-mixup-3', label: 'MFJS MeiLong Skewb Mixup III' },
   { id: 'moyu-puppet-cube-1', label: 'MoYu Puppet Cube I' },
   { id: 'moyu-puppet-cube-2', label: 'MoYu Puppet Cube II' },
+  { id: 'megaminx', label: 'Megaminx' },
   { id: 'square-1', label: 'Square-1' },
   { id: 'time-machine', label: '2×2 Time Machine' },
   { id: 'cuboids', label: 'Cuboids' },
