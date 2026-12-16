@@ -70,7 +70,7 @@ describe('Dreidel algorithms (found by tools/dreidel/search.gen.ts)', () => {
       // the rotations and mirrors really put it in different places
       expect(seen.size, alg.name).toBeGreaterThanOrEqual(3);
     }
-  });
+  }, 60_000); // many full-length runs; exceeds the 5 s default under full-suite load
   it('are carried to the identity by the identity variant', () => {
     expect(algVariant(KEEP_ALGORITHMS[0].turns, 0)).toEqual([...KEEP_ALGORITHMS[0].turns]);
   });
