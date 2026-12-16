@@ -278,6 +278,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Jumbling',
   },
   {
+    id: 'limcube-3x3-dreidel',
+    tabId: 'limcube-3x3-dreidel',
+    title: 'LimCube 3x3 Dreidel',
+    subtitle: 'LimCube · Guan Yang · 3×3×3 with a cone-cut turn on every corner, 60° steps, shape-shifting · 174 stickers',
+    category: 'corner',
+    subGroup: 'Face + Corner Hybrids',
+    badge: '60°',
+  },
+  {
     id: 'lanlan-mosaic-cube',
     tabId: 'lanlan-mosaic-cube',
     title: 'LanLan Mosaic Cube',
