@@ -1,17 +1,16 @@
 /**
  * Meshes of the 14 pieces, built with manifold-3d (mesh booleans in WebAssembly), in their solved places.
  *
- * Every cut passes through the cube's centre, so a piece is a cone from the centre over its region: a
- * sun's cone is a square pyramid, a corner's a three-sided one. Anything that stands above the cube
- * face (the sun's star and its small triangles) is therefore a cone slab, the pattern scaled up from the
- * centre, and can never cross a cut: the pieces turn past one another without touching.
+ * Every cut passes through the cube's centre, so a piece is a cone from the centre over its region and the
+ * pieces turn past one another without touching. Every sticker lies on a plateau flush with the cube's face
+ * and the rest of the cell's top is a floor sunk below it (LAYOUT.floorDepth): the deep black outlines the
+ * photos show.
  *
- *  - sun: the flat cell, the raised eight-ray star (one sticker), and four small raised triangles at its
- *    edge middles (one sticker each);
- *  - plain corner: the flat cell, three big stickers;
- *  - geared corner: the carrier (the cell, sunk below the face, with an edge tab on each of its three
- *    edges, each tab with a sticker on both faces) and the gear: the little cube-corner cap that sits
- *    flush at the vertex with its three triangles, and spins on the carrier in steps of 60°.
+ *  - sun: the traced eight-ray star (one sticker);
+ *  - plain corner: the traced big sticker on each of its three faces;
+ *  - geared corner: the carrier (the cell, sunk, with an edge tab on each of its three edges, each tab with a
+ *    sticker on both faces) and the gear: the little cube-corner cap that sits flush at the vertex with its
+ *    three triangles, and spins on the carrier in steps of 60°.
  */
 
 import type { CrossSection, Manifold, ManifoldToplevel, Mat4, Vec2 } from 'manifold-3d';
@@ -22,6 +21,7 @@ import { type Vec3, add, cross, dot, length, normalize, scale, sub } from '../..
 import { scoped } from '../../render/manifold';
 import { LAYOUT, LOOK, MM } from '../config';
 import { CORNERS } from '../geometry';
+import { CORNER_STICKER, SUN_STAR } from '../outlines';
 import { PIECES } from '../pieces';
 
 export interface MeshData {
@@ -29,7 +29,11 @@ export interface MeshData {
   readonly indices: Uint32Array;
 }
 
+export type StickerKind = 'star' | 'corner' | 'cap' | 'edgeTab' | 'block';
+
 export interface StickerMesh extends MeshData {
+  /** Which family of stickers it belongs to (the layover reports each). */
+  readonly kind: StickerKind;
   /** Outward normal of the face the sticker lies on in the solved puzzle: decides its colour. */
   readonly face: FaceId;
 }
@@ -99,11 +103,6 @@ export function meshOf(m: Manifold): MeshData {
   return { positions, indices: Uint32Array.from(mesh.triVerts) };
 }
 
-/** Round a polygon: close its notches and open its points by r. */
-function rounded(cs: CrossSection, keep: Keep, r: number): CrossSection {
-  return keep(keep(keep(cs.offset(r, 'Round', 2, SEG)).offset(-2 * r, 'Round', 2, SEG)).offset(r, 'Round', 2, SEG));
-}
-
 class Builder {
   constructor(
     readonly wasm: ManifoldToplevel,
@@ -148,88 +147,43 @@ class Builder {
   }
 
   /** A flat sticker: the outline pulled in by the margin, rounded, on the face's plane at `level`. */
-  sticker(f: FaceFrame, outline: CrossSection, level: number, scaleUp = 1, small = false): StickerMesh | null {
+  sticker(f: FaceFrame, outline: CrossSection, level: number, kind: StickerKind, small = false, exact = false): StickerMesh | null {
     const { keep } = this;
-    const grown = scaleUp === 1 ? outline : keep(outline.scale([scaleUp, scaleUp]));
     const margin = small ? MARGIN * 0.75 : MARGIN;
     const radius = small ? RADIUS * 0.55 : RADIUS;
-    const inner = keep(keep(grown.offset(-(margin + radius), 'Round', 2, SEG)).offset(radius, 'Round', 2, SEG));
+    // a traced outline is already the sticker; a cell's face is pulled in by the margin
+    const inner = exact
+      ? outline
+      : keep(keep(outline.offset(-(margin + radius), 'Round', 2, SEG)).offset(radius, 'Round', 2, SEG));
     if (inner.isEmpty()) return null;
     const slab = keep(inner.extrude(STICKER_THICK));
     const placed = keep(slab.transform(placement(f, level + LIFT)));
-    return { ...meshOf(placed), face: f.face };
+    return { ...meshOf(placed), face: f.face, kind };
   }
 
-  /** A cone slab: the cross-section (at the face, unit scale) raised by `rise`, scaled up from the centre. */
-  slab(f: FaceFrame, cs: CrossSection, rise: number): Manifold {
+  /** The plateau under a sticker: its outline grown by the margin, up from the floor to the face's plane. */
+  plateau(f: FaceFrame, outline: CrossSection): Manifold {
     const { keep } = this;
-    const s = 1 + rise;
-    const e = keep(cs.extrude(rise, 4, 0, [s, s]));
-    return keep(e.transform(placement(f, 1)));
+    const grown = keep(outline.offset(LAYOUT.plateauMargin, 'Round', 2, SEG));
+    const e = keep(grown.extrude(LAYOUT.floorDepth + 0.05));
+    return keep(e.transform(placement(f, 1 - LAYOUT.floorDepth - 0.05 + 1 - 1)));
   }
 }
 
 // ------------------------------------------------------------------------------------------------
 // The sun
 
-/** One ray of the star along angle a: a taper with a round tip, from inside the disc to length L. */
-function rayPoints(L: number, a: number): P2[] {
-  const { sunRayBaseW: w0, sunRayTipW: w1, sunDisc } = LAYOUT;
-  const r0 = sunDisc * 0.6;
-  const rt = w1 / 2;
-  const pts: P2[] = [[r0, -w0 / 2]];
-  pts.push([L - rt, -rt]);
-  for (let k = 0; k <= 8; k++) {
-    const t = -Math.PI / 2 + (k / 8) * Math.PI;
-    pts.push([L - rt + rt * Math.cos(t), rt * Math.sin(t)]);
-  }
-  pts.push([r0, w0 / 2]);
-  const c = Math.cos(a);
-  const s = Math.sin(a);
-  return pts.map(([x, y]) => [c * x - s * y, s * x + c * y]);
-}
-
-/** The star in the face's (u, v), at the cube face's own scale. */
-export function sunStar(b: { wasm: ManifoldToplevel; keep: Keep; poly(p: readonly P2[]): CrossSection }): CrossSection {
-  const { wasm, keep } = b;
-  const disc = keep(wasm.CrossSection.circle(LAYOUT.sunDisc, 48));
-  const rays = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => {
-    const diag = k % 2 === 1;
-    return b.poly(rayPoints(diag ? LAYOUT.sunRayDiag : LAYOUT.sunRayAxis, (k * Math.PI) / 4));
-  });
-  const star = keep(wasm.CrossSection.union([disc, ...rays]));
-  return rounded(star, keep, LAYOUT.sunValleyR / 2);
-}
-
-/** The small triangle at the edge middle (1, 0), turned to the k-th edge middle. */
-function tabPoints(k: number): P2[] {
-  const { tabBase, tabHalf, tabApex } = LAYOUT;
-  const pts: P2[] = [[tabBase, -tabHalf], [tabApex, 0], [tabBase, tabHalf]];
-  const a = (k * Math.PI) / 2;
-  const c = Math.cos(a);
-  const s = Math.sin(a);
-  return pts.map(([x, y]) => [c * x - s * y, s * x + c * y]);
-}
-
 function sunMeshes(b: Builder, piece: number, chamfer: Manifold): PieceMesh {
   const { keep } = b;
   const f = FRAMES[FACE_IDS[piece]];
-  const flat = keep(b.solid(piece, 1).intersect(chamfer));
-  const big = b.solid(piece, 1.6);
-  const star = sunStar(b);
-  const starSlab = keep(b.slab(f, star, LAYOUT.sunRise).intersect(big));
-  let body = keep(flat.add(starSlab));
+  const cell = keep(b.solid(piece, 1).intersect(chamfer));
+  const floor = keep(cell.intersect(b.solid(piece, 1 - LAYOUT.floorDepth)));
+  let body = floor;
   const stickers: StickerMesh[] = [];
-  const top = 1 + LAYOUT.sunRise;
-  const st = b.sticker(f, star, top, 1 + LAYOUT.sunRise);
+  const star = b.poly(SUN_STAR as unknown as P2[]);
+  body = keep(body.add(keep(b.plateau(f, star).intersect(cell))));
+  const st = b.sticker(f, star, 1, 'star', false, true);
   if (st) stickers.push(st);
-  for (let k = 0; k < 4; k++) {
-    const tab = b.poly(tabPoints(k));
-    const slab = keep(b.slab(f, tab, LAYOUT.tabRise).intersect(big));
-    body = keep(body.add(slab));
-    const s = b.sticker(f, tab, 1 + LAYOUT.tabRise, 1 + LAYOUT.tabRise, true);
-    if (s) stickers.push(s);
-  }
   return { body: meshOf(body), stickers, volume: body.volume() };
 }
 
@@ -245,12 +199,17 @@ function cornerTriangle(f: FaceFrame, v: Vec3): P2[] {
 function plainCornerMeshes(b: Builder, piece: number, chamfer: Manifold): PieceMesh {
   const { keep } = b;
   const v = CORNERS[PIECES[piece].corner].vertex;
-  const body = keep(b.solid(piece, 1).intersect(chamfer));
+  const cell = keep(b.solid(piece, 1).intersect(chamfer));
+  let body = keep(cell.intersect(b.solid(piece, 1 - LAYOUT.floorDepth)));
   const stickers: StickerMesh[] = [];
   for (const n of [[v[0], 0, 0], [0, v[1], 0], [0, 0, v[2]]] as Vec3[]) {
     const f = FRAMES[faceOf(n)];
-    const tri = b.poly(orderCcw(cornerTriangle(f, v)));
-    const s = b.sticker(f, tri, 1);
+    // the traced sticker is for the corner at (1, 1); this face's corner is at (cu, cv)
+    const [cu, cv] = toFace(f, v);
+    const pts = (CORNER_STICKER as unknown as P2[]).map(([u, w]): P2 => [u * cu, w * cv]);
+    const outline = b.poly(orderCcw(pts));
+    body = keep(body.add(keep(b.plateau(f, outline).intersect(cell))));
+    const s = b.sticker(f, outline, 1, 'corner', false, true);
     if (s) stickers.push(s);
   }
   return { body: meshOf(body), stickers, volume: body.volume() };
@@ -299,9 +258,21 @@ function gearedCornerMeshes(b: Builder, piece: number, chamfer: Manifold): Piece
     for (const [face, apex] of [[fa, pts[2]], [fb, pts[3]]] as [Vec3, Vec3][]) {
       const f = FRAMES[faceOf(face)];
       const tri = b.poly(orderCcw([toFace(f, pts[0]), toFace(f, pts[1]), toFace(f, apex)]));
-      const s = b.sticker(f, tri, 1, 1, true);
+      const s = b.sticker(f, tri, 1, 'edgeTab', true);
       if (s) stickers.push(s);
     }
+  }
+
+  // a small diamond block on each face, on the face diagonal between the cap and the sun (single sticker)
+  for (const a of axes) {
+    const f = FRAMES[faceOf(a)];
+    const [cu, cv] = toFace(f, v);
+    const c: P2 = [cu * (1 - LAYOUT.blockAt), cv * (1 - LAYOUT.blockAt)];
+    const h = LAYOUT.blockHalf;
+    const diamond = b.poly(orderCcw([[c[0] + h, c[1]], [c[0], c[1] + h], [c[0] - h, c[1]], [c[0], c[1] - h]]));
+    carrier = keep(carrier.add(keep(b.plateau(f, diamond).intersect(cell))));
+    const s = b.sticker(f, diamond, 1, 'block', true);
+    if (s) stickers.push(s);
   }
 
   // gear: the cap, a cube corner cut square to the diagonal, flush with the faces
@@ -314,7 +285,7 @@ function gearedCornerMeshes(b: Builder, piece: number, chamfer: Manifold): Piece
       const [u0, v0] = toFace(f, v);
       return [u0 + (cu - u0) * capLeg, v0 + (cv - v0) * capLeg] as P2;
     })));
-    const s = b.sticker(f, tri, 1, 1, true);
+    const s = b.sticker(f, tri, 1, 'cap', true);
     if (s) capStickers.push(s);
   }
   return {

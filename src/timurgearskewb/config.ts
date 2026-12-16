@@ -27,6 +27,14 @@ export const SCENE_SCALE = 1.1;
 export const GEAR_STEP = Math.PI / 3;
 /** Positions of the corner gear: it has 6 teeth. */
 export const GEAR_STATES = 6;
+/** Teeth of a sun gear (the star has eight rays). */
+export const SUN_TEETH = 8;
+/**
+ * The cap (6 teeth) drives the three suns around its corner (8 teeth each): one cap step turns each of them
+ * 6/8 of a step the other way, that is one sun tooth. DERIVED from the tooth counts and from the reports that
+ * the suns of the turning half spin as well as the cap; not measured.
+ */
+export const SUN_STEP = (2 * Math.PI) / SUN_TEETH;
 
 /**
  * Face colours. U red, D orange, F green, B blue, R yellow, L white: the museum photo's front corner
@@ -57,41 +65,30 @@ export const LOOK = {
  * The pattern on a face, in the face's own frame: u, v in [-1, 1] across it, the plain (flush) corners at
  * (1, 1) and (-1, -1), the geared ones at (-1, 1) and (1, -1). Lengths are in half edges.
  *
- * The sun is raised above the face, and the cut planes run through the centre, so the star at the top is
- * the star below it scaled up from the centre (a cone slab): that is why, seen face-on, its rays reach over
- * the corners' plastic. Numbers marked FIT are fitted to the photos in docs/timur-gear-skewb.md; the rest
- * are first guesses read off them.
+ * The sun star and the plain corner's sticker are traced from the photos (outlines.ts). Every sticker sits on
+ * a plateau flush with the cube's face, standing on a floor `floorDepth` lower: that is the deep black outline
+ * the photos show round every sticker. The rest is read off the photos by eye and tuned in fit_shape.gen.ts.
  */
 export const LAYOUT = {
-  /** How far the star stands above the cube face. */
-  sunRise: 0.16,
-  /** Radius of the star's disc. */
-  sunDisc: 0.34,
-  /** Ray length (tip) towards an edge middle, and towards a corner. Corner rays stop at the cut plane. */
-  sunRayAxis: 0.62,
-  sunRayDiag: 0.68,
-  /** Ray width where it leaves the disc, and at its round tip. */
-  sunRayBaseW: 0.24,
-  sunRayTipW: 0.14,
-  /** Valleys between rays are filled to this radius, as moulded plastic is. */
-  sunValleyR: 0.05,
-  /** The small triangle at an edge middle, fused to the sun: base distance from the centre, half width, apex. */
-  tabBase: 0.74,
-  tabHalf: 0.19,
-  tabApex: 0.95,
-  tabRise: 0.1,
+  /** How far the floor between the plateaus lies below the cube face. */
+  floorDepth: 0.14,
+  /** Black plastic round a sticker on its plateau, before the plateau's own wall. */
+  plateauMargin: 0.055,
   /** The geared corner: its vertex cap (legs), how far its carrier is sunk, and the tab on each edge. */
-  capLeg: 0.4,
-  carrierSink: 0.1,
-  edgeTabFrom: 0.46,
-  edgeTabTo: 0.86,
-  edgeTabInto: 0.26,
+  capLeg: 0.45,
+  carrierSink: 0.14,
+  /** The small block between a geared corner's cap and the sun: its place down the face diagonal, from the corner (0-1), and its half diagonal. */
+  blockAt: 0.352,
+  blockHalf: 0.12,
+  edgeTabFrom: 0.69,
+  edgeTabTo: 0.95,
+  edgeTabInto: 0.268,
   edgeTabDepth: 0.2,
-} as const;
+};
 
 export const TIMING = {
   turnMs: 420,
   /** Length of a scramble, and how fast each of its turns plays. */
-  scrambleTurns: 30,
+  scrambleTurns: 24,
   scrambleMoveMs: 60,
 } as const;

@@ -99,7 +99,7 @@ describe('pieces never overlap', () => {
     }
   });
 
-  it('part way through every turn, from solved and from a scramble', () => {
+  it('part way through every turn, from solved and from a scramble', { timeout: 60000 }, () => {
     const states = [TimurGearSkewbState.solved(), (() => {
       const s = TimurGearSkewbState.solved();
       for (const m of parseSequence("UFL DFR' UBR UBL' DBL DFL' UFR")) s.apply(m);

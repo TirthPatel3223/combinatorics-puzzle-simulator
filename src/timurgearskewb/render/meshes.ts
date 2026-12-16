@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Mat3 } from '../../puzzle/vec';
-import { FACE_COLORS, GEAR_STEP, LOOK } from '../config';
+import { FACE_COLORS, GEAR_STEP, LOOK, SUN_STEP } from '../config';
 import { CORNERS } from '../geometry';
 import { PIECES } from '../pieces';
 import { type MeshData, type PieceMesh, type StickerMesh, buildPieceMeshes } from './solids';
@@ -17,6 +17,8 @@ export interface PieceVisual {
   readonly group: THREE.Group;
   /** Geared corners: the gear's group, a child of `group`. */
   readonly gear: THREE.Group | null;
+  /** Suns: the group that holds the sun's meshes and spins on the sun's own axis, a child of `group`. */
+  readonly spinner: THREE.Group | null;
   readonly bodyMaterial: THREE.MeshPhysicalMaterial;
   readonly stickerMaterials: readonly THREE.MeshPhysicalMaterial[];
 }
@@ -45,6 +47,12 @@ export function groupPlacement(pose: Mat3, q: THREE.Quaternion): void {
 export function gearPlacement(corner: number, steps: number, q: THREE.Quaternion): void {
   const axis = new THREE.Vector3(...CORNERS[corner].vertex).normalize();
   q.setFromAxisAngle(axis, steps * GEAR_STEP);
+}
+
+/** Orientation of a sun on its own axis after `teeth` (fractions allowed) teeth turned. */
+export function sunPlacement(piece: number, teeth: number, q: THREE.Quaternion): void {
+  const axis = new THREE.Vector3(...PIECES[piece].rep).normalize();
+  q.setFromAxisAngle(axis, teeth * SUN_STEP);
 }
 
 function bodyMaterial(): THREE.MeshPhysicalMaterial {
@@ -86,9 +94,15 @@ export function buildVisualsFrom(meshes: readonly PieceMesh[]): { root: THREE.Gr
     group.name = `piece-${id}-${piece.kind}`;
     group.userData.piece = id;
     const body = bodyMaterial();
-    group.add(new THREE.Mesh(geometry(pm.body), body));
+    const spinner = piece.kind === 'centre' ? new THREE.Group() : null;
+    if (spinner) {
+      spinner.name = `sun-${id}`;
+      group.add(spinner);
+    }
+    const holder = spinner ?? group;
+    holder.add(new THREE.Mesh(geometry(pm.body), body));
     const stickerMaterials: THREE.MeshPhysicalMaterial[] = [];
-    for (const s of pm.stickers) group.add(stickerMesh(s, stickerMaterials));
+    for (const s of pm.stickers) holder.add(stickerMesh(s, stickerMaterials));
     let gear: THREE.Group | null = null;
     if (pm.gear) {
       gear = new THREE.Group();
@@ -99,7 +113,7 @@ export function buildVisualsFrom(meshes: readonly PieceMesh[]): { root: THREE.Gr
       group.add(gear);
     }
     root.add(group);
-    return { piece: id, group, gear, bodyMaterial: body, stickerMaterials };
+    return { piece: id, group, gear, spinner, bodyMaterial: body, stickerMaterials };
   });
   return { root, visuals };
 }

@@ -14,7 +14,7 @@
 
 import { FACE_IDS, FACE_NORMALS } from '../puzzle/pieces';
 import { type Mat3, type Vec3, IDENTITY3, axisAngleMat3, dot, mat3Mul, mat3Vec } from '../puzzle/vec';
-import { GEAR_STATES, GEAR_STEP } from './config';
+import { GEAR_STATES, GEAR_STEP, SUN_STEP, SUN_TEETH } from './config';
 import { CORNERS, GEARED_CORNER, type Move, inHalf, moveRotation, turnPoint } from './geometry';
 import { PIECES, PIECE_COUNT, cornerPiece } from './pieces';
 
@@ -40,6 +40,9 @@ export const CUBE_ROTATIONS: readonly Mat3[] = (() => {
   return out;
 })();
 
+/** Rotation of a sun that has turned `teeth` teeth about its own outward axis. */
+export const sunRotation = (face: Vec3, teeth: number): Mat3 => axisAngleMat3(face, teeth * SUN_STEP);
+
 /** Rotation of a gear that has turned `steps` steps about the outward vertex of its home corner. */
 export const gearRotation = (corner: number, steps: number): Mat3 =>
   axisAngleMat3(CORNERS[corner].vertex, steps * GEAR_STEP);
@@ -50,6 +53,8 @@ export class TimurGearSkewbState {
     private readonly points: Vec3[],
     /** Gear steps (0-5) of each geared corner's piece, by gear index. */
     private readonly steps: number[],
+    /** Teeth (0-7) each sun has turned on its own axis, by piece index (0-5). */
+    private readonly sunTeeth: number[],
   ) {}
 
   static solved(): TimurGearSkewbState {
@@ -57,11 +62,12 @@ export class TimurGearSkewbState {
       PIECES.map(() => IDENTITY3),
       PIECES.map((p) => p.rep),
       [0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0],
     );
   }
 
   clone(): TimurGearSkewbState {
-    return new TimurGearSkewbState([...this.poses], [...this.points], [...this.steps]);
+    return new TimurGearSkewbState([...this.poses], [...this.points], [...this.steps], [...this.sunTeeth]);
   }
 
   /** Rotation of the piece's cell from its solved place. */
@@ -76,6 +82,19 @@ export class TimurGearSkewbState {
   /** Steps the gear of the geared piece with this gear index has turned in its carrier. */
   gearSteps(gear: number): number {
     return this.steps[gear];
+  }
+
+  /** Teeth a sun (piece 0-5) has turned on its own axis, counter-clockwise seen from outside. */
+  sunSteps(piece: number): number {
+    return this.sunTeeth[piece];
+  }
+
+  /** The three suns around the corner being turned: the suns of the turning half. */
+  gearSuns(move: Pick<Move, 'corner'>): number[] {
+    const v = CORNERS[move.corner].vertex;
+    const out: number[] = [];
+    for (let i = 0; i < 6; i++) if (dot(this.points[i], v) > 0.5) out.push(i);
+    return out;
   }
 
   /** The pieces a move carries. */
@@ -104,6 +123,7 @@ export class TimurGearSkewbState {
 
   apply(move: Move): void {
     const gearPiece = this.gearPiece(move);
+    for (const i of this.gearSuns(move)) this.sunTeeth[i] = (((this.sunTeeth[i] - move.dir) % SUN_TEETH) + SUN_TEETH) % SUN_TEETH;
     const r = moveRotation(move);
     for (const i of this.members(move)) {
       this.poses[i] = mat3Mul(r, this.poses[i]);

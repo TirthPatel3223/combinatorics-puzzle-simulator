@@ -1,12 +1,13 @@
 /**
  * The pieces: the 14 cells the four cut planes leave of the cube, all convex.
  *
- *  - centre  6   the sun gear (one big star sticker) with a small triangle at each of its four edge middles
+ *  - centre  6   the sun gear: one big star sticker
  *  - corner  8   four plain corners (3 big stickers) and four geared ones, whose gear turns on its own
  *
  * A geared corner is two parts: the carrier (the cell, turning with its half) with the three edge tabs
- * (two stickers each) fixed to it, and the gear that sits in it and turns about the corner's diagonal in
- * steps of 60°. The gear carries the three small triangles at the vertex: nine stickers in all. That the
+ * (two stickers each) and three small blocks fixed to it, and the gear that sits in it and turns about the corner's diagonal in
+ * steps of 60°. The gear carries the three big triangles of the cap; the blocks and the tabs stay on the
+ * carrier: twelve stickers in all. That the
  * tabs stay with the carrier and the gear turns against them is how the tutorial reads (martywolfman
  * _ZJnndwwO9Y 2:30-3:00, 5:00-6:40): "rotate the gear until the white parts of its edge pieces are
  * on top" and a gear that is a step out is "oriented wrongly".
@@ -48,10 +49,13 @@ export const DIAGONALS: readonly Vec3[] = [
   [-1, 1, 1],
 ];
 
-/** Stickers on a sun: the star and four small triangles. */
-export const CENTRE_STICKERS = 5;
-/** Stickers on a geared corner's gear: three vertex triangles and three tabs of two. */
-export const GEAR_STICKERS = 9;
+/** Stickers on a sun: the star. */
+export const CENTRE_STICKERS = 1;
+/**
+ * Stickers on a geared corner: three triangles on the cap (the gear), three small single-colour blocks on the
+ * face diagonals between the cap and the sun, and three edge tabs with a sticker on each of their two faces.
+ */
+export const GEAR_STICKERS = 12;
 
 /** The cell of the points on the side `signs` of the four planes (signs per DIAGONALS entry). */
 function cell(signs: readonly number[]): ConvexPolyhedron | null {
@@ -91,6 +95,8 @@ function buildPieces(): Piece[] {
     const stickers: StickerSpec[] = geared
       ? [
           ...faces.map((normal) => ({ normal, onGear: true })),
+          // a small block on each face, between the cap and the sun
+          ...faces.map((normal) => ({ normal, onGear: false })),
           // an edge tab lies on the edge between two faces and has a sticker on each
           ...[0, 1, 2].flatMap((k) => faces.filter((_, i) => i !== k).map((normal) => ({ normal, onGear: false }))),
         ]

@@ -46,8 +46,9 @@ describe('pieces', () => {
     expect(PIECES.reduce((v, p) => v + p.poly.volume, 0)).toBeCloseTo(8, 9);
   });
 
-  it('counts the stickers: 5 per sun, 3 per plain corner, 9 per geared one', () => {
-    expect(STICKER_COUNT).toBe(6 * 5 + 4 * 3 + 4 * 9);
+  it('counts the stickers: 1 per sun, 3 per plain corner, 12 per geared one, 11 on every face', () => {
+    expect(STICKER_COUNT).toBe(6 * 1 + 4 * 3 + 4 * 12);
+    expect(STICKER_COUNT).toBe(6 * 11);
   });
 
   it('puts the geared corners on one tetrad, one per diagonal', () => {
@@ -123,6 +124,21 @@ describe('turns', () => {
 
   it('mix the puzzle: a scramble leaves most stickers off', () => {
     expect(run(scrambleMoves(rng(11))).wrongStickers()).toBeGreaterThan(20);
+  });
+});
+
+describe('the suns', () => {
+  it('turn one tooth on their own axes when their corner is turned: the three suns round the turned corner', () => {
+    for (let c = 0; c < CORNERS.length; c++) {
+      const s = run([{ corner: c, dir: 1 }]);
+      const turned = [0, 1, 2, 3, 4, 5].filter((i) => s.sunSteps(i) !== 0);
+      expect(turned).toHaveLength(3);
+      for (const i of turned) expect(s.sunSteps(i)).toBe(7);
+    }
+  });
+  it('turn back with the turn and all the way round after eight turns of one corner', () => {
+    const s = run([mv('UFL'), mv('UFL', -1)]);
+    for (let i = 0; i < 6; i++) expect(s.sunSteps(i)).toBe(0);
   });
 });
 
