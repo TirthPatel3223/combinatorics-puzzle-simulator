@@ -22,7 +22,7 @@ function dummyVisuals(model: ReturnType<typeof buildGear3Model>): Gear3Visual[] 
 }
 
 describe('Gear3Animator + MoveHistory', () => {
-  const model = buildGear3Model(getGear3Spec('gear-cube'));
+  const model = buildGear3Model(getGear3Spec('gear-ball'));
 
   it('plays moves, undoes back to solved, and redoes back to the exact scrambled state', () => {
     const visuals = dummyVisuals(model);

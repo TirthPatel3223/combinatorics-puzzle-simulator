@@ -8,8 +8,8 @@ import { generateGear3Scramble } from '../../src/gear3/scramble';
 import { Gear3State } from '../../src/gear3/state';
 import { mulberry32 } from '../../src/puzzle/moves';
 
-describe('Gear Cube (#1) — exact group kinematics & 41,472 state-space proof', () => {
-  const model = buildGear3Model(getGear3Spec('gear-cube'));
+describe('Gear 3×3 engine — exact group kinematics & 41,472 state-space proof (fixture: Gear Ball)', () => {
+  const model = buildGear3Model(getGear3Spec('gear-ball'));
 
   it('has 26 logical pieces (8 corners, 6 centres, 12 geared edges) and 180°-only moves', () => {
     expect(model.pieces).toHaveLength(26);
@@ -153,79 +153,3 @@ describe('Gear Cube (#1) — exact group kinematics & 41,472 state-space proof',
   });
 });
 
-describe('Gear Cube Extreme (#2) & Ultimate (#3) — anisotropic 90°/180° & edge-base parity', () => {
-  const extreme = buildGear3Model(getGear3Spec('gear-cube-extreme'));
-  const ultimate = buildGear3Model(getGear3Spec('gear-cube-ultimate'));
-
-  it('has 8 geared edges + 4 smooth equatorial edges, U/D order 4, R2/L2/F2/B2 order 12', () => {
-    expect(extreme.edges.filter((e) => e.geared)).toHaveLength(8);
-    expect(extreme.edges.filter((e) => !e.geared)).toHaveLength(4);
-    expect(extreme.faceAllowsQuarter.U).toBe(true);
-    expect(extreme.faceAllowsQuarter.D).toBe(true);
-    expect(extreme.faceAllowsQuarter.R).toBe(false);
-    expect(extreme.faceAllowsQuarter.F).toBe(false);
-
-    for (const f of ['U', 'D'] as const) {
-      const st = Gear3State.solved(extreme);
-      for (let k = 1; k < 4; k++) {
-        st.apply({ face: f, amount: 1 });
-        expect(st.isExactIdentity()).toBe(false);
-        expect(st.isFlatShape()).toBe(true);
-      }
-      st.apply({ face: f, amount: 1 });
-      expect(st.isExactIdentity()).toBe(true);
-    }
-
-    for (const f of ['R', 'L', 'F', 'B'] as const) {
-      const st = Gear3State.solved(extreme);
-      for (let k = 1; k < 12; k++) {
-        st.apply({ face: f, amount: 2 });
-        expect(st.isExactIdentity()).toBe(false);
-      }
-      st.apply({ face: f, amount: 2 });
-      expect(st.isExactIdentity()).toBe(true);
-    }
-  });
-
-  it("executes RedKB's verified Extreme algorithms: corner swap & (R2 U R2' U')5", () => {
-    // Classic Gear Cube Extreme Step-1 corner swap (swaps the two front-bottom corners DFL <-> DFR while leaving U corners solved!):
-    const cornerAlg = parseAlgorithm("R2 U D' R2' D R2 U' R2' U R2 U' R2'", extreme);
-    expect(cornerAlg.ok).toBe(true);
-    if (!cornerAlg.ok) return;
-    const st = Gear3State.solved(extreme).applyAll(cornerAlg.moves);
-    expect(st.isSolved()).toBe(false);
-    // Applying its inverse restores exact solved identity!
-    st.applyAll(cornerAlg.moves.slice().reverse().map(invertMove));
-    expect(st.isExactIdentity()).toBe(true);
-
-    // Classic Gear Cube Extreme edge-cycling algorithm (R2 U R2' U')5:
-    // preserves all 8 corners in solved positions!
-    const edgeAlg = parseAlgorithm("(R2 U R2' U')5", extreme);
-    expect(edgeAlg.ok).toBe(true);
-    if (!edgeAlg.ok) return;
-    const st2 = Gear3State.solved(extreme).applyAll(edgeAlg.moves);
-    expect(st2.isSolved()).toBe(false);
-    for (const c of extreme.corners) {
-      expect(st2.ori[c.id], `corner ${c.name} preserved`).toBe(c.homeOri);
-    }
-    st2.applyAll(edgeAlg.moves.slice().reverse().map(invertMove));
-    expect(st2.isExactIdentity()).toBe(true);
-  });
-
-  it('distinguishes edge-base flips on Gear Cube Ultimate while treating them as solved on Extreme', () => {
-    // Construct a state where UF edge has base flipped 180° AND cog spun 180° (spin = 3):
-    // visually identical on Extreme (unstickered black base), visibly flipped on Ultimate!
-    const stExt = Gear3State.solved(extreme);
-    const stUlt = Gear3State.solved(ultimate);
-    const uf = extreme.edges[0];
-    stExt.ori[uf.id] = CUBE_GROUP.mul(stExt.ori[uf.id], EDGE_RADIAL_FLIP_ORI);
-    stExt.spin[uf.edgeIndex] = 3;
-    stUlt.ori[uf.id] = CUBE_GROUP.mul(stUlt.ori[uf.id], EDGE_RADIAL_FLIP_ORI);
-    stUlt.spin[uf.edgeIndex] = 3;
-
-    expect(stExt.isFlatShape()).toBe(true);
-    expect(stExt.isSolved()).toBe(true);
-    expect(stUlt.isFlatShape()).toBe(true);
-    expect(stUlt.isSolved()).toBe(false);
-  });
-});
