@@ -167,11 +167,12 @@ function filletedBody(
   prims: Map<number, readonly number[]>,
   fillet: FilletOptions | null,
   keep: Keep,
+  outerFillet: FilletOptions = OUTER_EDGE_FILLET,
 ): Manifold {
   if (!fillet) return sharp;
   const removers = findCreases(sharp.getMesh(), surfaces, prims).flatMap((c) => {
     const isOuterCubeEdge = surfaces[c.a].outer && surfaces[c.b].outer;
-    const opts = isOuterCubeEdge ? OUTER_EDGE_FILLET : fillet;
+    const opts = isOuterCubeEdge ? outerFillet : fillet;
     return creaseRemovers(wasm, surfaces[c.a], surfaces[c.b], c.points, opts).map(keep);
   });
   if (removers.length === 0) return sharp;
@@ -301,8 +302,9 @@ export function buildShapeSolid(
   wasm: ManifoldToplevel,
   shape: Shape,
   fillet: FilletOptions | null = DEFAULT_FILLET,
+  gapMm: number = LOOK.gapMm,
 ): Manifold {
-  const shrink = LOOK.gapMm * 0.5 * MM;
+  const shrink = gapMm * 0.5 * MM;
   return scoped((keep) => {
     const { sharp, surfaces, prims } = makeTrack(wasm, shape, shrink, keep);
     const body = filletedBody(wasm, sharp, surfaces, prims, fillet, keep);
@@ -310,16 +312,30 @@ export function buildShapeSolid(
   });
 }
 
-export function buildShape(wasm: ManifoldToplevel, shape: Shape, fillet: FilletOptions | null = DEFAULT_FILLET): BuiltShape {
-  const shrink = LOOK.gapMm * 0.5 * MM;
+/** Margins that tools may override to fit them to photos; the app uses LOOK. */
+export interface ShapeLook {
+  readonly outerEdgeBevelMm: number;
+  readonly gapMm: number;
+  readonly stickerInsetMm: number;
+  readonly stickerCornerMm: number;
+}
+
+export function buildShape(
+  wasm: ManifoldToplevel,
+  shape: Shape,
+  fillet: FilletOptions | null = DEFAULT_FILLET,
+  look: ShapeLook = LOOK,
+): BuiltShape {
+  const shrink = look.gapMm * 0.5 * MM;
   const lift = LOOK.stickerLiftMm * MM;
+  const outer = { ...OUTER_EDGE_FILLET, outerRadius: look.outerEdgeBevelMm * MM, innerRadius: look.outerEdgeBevelMm * MM };
   return scoped((keep) => {
     const { sharp, surfaces, prims } = makeTrack(wasm, shape, shrink, keep);
-    const bodyManifold = filletedBody(wasm, sharp, surfaces, prims, fillet, keep);
+    const bodyManifold = filletedBody(wasm, sharp, surfaces, prims, fillet, keep, outer);
     const body = bodyData(bodyManifold.getMesh(), surfaces, prims);
     const stickers: StickerData[] = [];
     for (const f of shape.stickerFaces) {
-      const { plateau, sticker } = stickerOutline(bodyManifold, f);
+      const { plateau, sticker } = stickerOutline(bodyManifold, f, look.stickerInsetMm, look.stickerCornerMm);
       keep(plateau);
       keep(sticker);
       const mesh = vinylSticker(wasm, sticker, f, lift);

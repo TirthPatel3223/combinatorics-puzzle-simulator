@@ -60,11 +60,14 @@ export const LOOK = {
   gapMm: 0.34,
   /** Rounding of the cut edges. */
   bevelMm: 0.32,
-  /** Rounding of the outer cube edges. */
-  outerEdgeBevelMm: 0.75,
-  /** Inset of every sticker from the flat top of its piece, the same on every side. */
-  stickerInsetMm: 0.55,
-  stickerCornerMm: 0.5,
+  /**
+   * Rounding of the outer cube edges. Fitted with the sticker margin on the layover (docs): the
+   * real cube has chunky rounded edges, and 0.75 mm left the thin edge stickers too big.
+   */
+  outerEdgeBevelMm: 1.8,
+  /** Inset of every sticker from the flat top of its piece, the same on every side (layover fit). */
+  stickerInsetMm: 0.8,
+  stickerCornerMm: 0.6,
   stickerLiftMm: 0.06,
 } as const;
 
