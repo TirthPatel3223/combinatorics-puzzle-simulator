@@ -146,6 +146,8 @@ const boot =
                     ? import('./andromeda/app').then((m) => m.start(ctx))
                     : puzzle === 'lanlan-master-clover-cube'
                       ? import('./masterclover/app').then((m) => m.start(ctx))
+                    : puzzle === 'aj-clover-mastermorphix-plus'
+                      ? import('./ajmorphix/app').then((m) => m.start(ctx))
                     : puzzle === 'lanlan-butterflower-cube'
                       ? import('./butterflower/app').then((m) => m.start(ctx))
                     : puzzle === 'lanlan-sunflower-cube'

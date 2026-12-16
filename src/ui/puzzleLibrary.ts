@@ -150,6 +150,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Jumble',
   },
   {
+    id: 'aj-clover-mastermorphix-plus',
+    tabId: 'aj-clover-mastermorphix-plus',
+    title: 'AJ Clover Mastermorphix Plus',
+    subtitle: 'AJ · Clover edge-turner in a tetrahedron, 12 axes · unbandaged · jumbling & shape-shifting',
+    category: 'curvy',
+    subGroup: 'Edge-Turning Cubes',
+    badge: 'Jumble',
+  },
+  {
     id: 'mf8-deceth-cube',
     tabId: 'mf8-deceth-cube',
     title: 'MF8 DeCETH Cube',
