@@ -65,6 +65,7 @@ describe('puzzle selector', () => {
       'MF8 Duo Axis Cube',
       'MF8 DeCETH Cube',
       'MF8 Elite Skewb Cube',
+      'DaYan 7x7 Skewb',
       'MF8 Twins Skewb',
       'MF8 Skewby Copter Plus',
       'LimCube Skewby Copter Extreme',
@@ -135,8 +136,8 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 150 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(150);
+  it('indexes all 151 unique puzzles with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(151);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
@@ -222,6 +223,7 @@ describe('searchable puzzle library', () => {
     ]);
     expect(ids('corner')).toEqual([
       'mf8-elite-skewb-cube',
+      'dayan-7x7-skewb',
       'yuxin-multi-skewb-cube',
       'mfjs-meilong-polaris',
       'mfjs-meilong-skewb-mixup-1',
