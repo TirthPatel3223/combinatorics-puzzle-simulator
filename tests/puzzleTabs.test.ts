@@ -37,7 +37,7 @@ const MIXUP_FAVICONS = import.meta.glob<string>('../public/favicons/mixup/*.svg'
 const from = (query: string) => puzzleFromUrl(new URLSearchParams(query));
 
 describe('puzzle selector', () => {
-  it('lists all 51 puzzle tabs, the Extreme first', () => {
+  it('lists all 52 puzzle tabs, the Extreme first', () => {
     expect(PUZZLE_TABS.map((t) => t.label)).toEqual([
       'Tangram Cube Extreme',
       'Tangram Cube',
@@ -90,6 +90,7 @@ describe('puzzle selector', () => {
       'MoYu Puppet Cube I',
       'MoYu Puppet Cube II',
       'Megaminx',
+      'Gigaminx',
       'Square-1',
       '2×2 Time Machine',
       'Cuboids',
@@ -141,7 +142,7 @@ describe('puzzle selector', () => {
 
 describe('searchable puzzle library', () => {
   it('indexes all 141 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(141);
+    expect(PUZZLE_LIBRARY.length).toBe(142);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
@@ -245,7 +246,7 @@ describe('searchable puzzle library', () => {
       'carls-bubbloid-5x5x4',
       'carls-bubbloid-4x4x5',
     ]);
-    expect(ids('face')).toEqual(['megaminx']);
+    expect(ids('face')).toEqual(['megaminx', 'gigaminx']);
     expect(ids('jumble')).toEqual([
       'mf8-sun-cube',
       'mf8-sun-cube-bandaged',

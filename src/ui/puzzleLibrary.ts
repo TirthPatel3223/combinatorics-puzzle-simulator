@@ -342,6 +342,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Fifth turns',
   },
   {
+    id: 'gigaminx',
+    tabId: 'gigaminx',
+    title: 'Gigaminx',
+    subtitle: 'Tyler Fox · 5-layer Megaminx, 12 faces turning in fifths, 242 pieces, 372 stickers · csTimer scramble',
+    category: 'face',
+    subGroup: 'Dodecahedra',
+    badge: 'Fifth turns',
+  },
+  {
     id: 'mf8-sun-cube',
     tabId: 'mf8-sun-cube',
     title: 'MF8 Sun Cube',
