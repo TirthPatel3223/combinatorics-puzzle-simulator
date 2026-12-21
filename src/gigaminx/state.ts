@@ -2,9 +2,9 @@
  * The puzzle's position: how every piece has been rotated from its solved place, as an index into the
  * 60-element rotation group (geometry.ts), so turns never drift however long a scramble is.
  *
- * Nothing ever blocks, so any move applies to any state. The Pochmann moves (R++, r++, D++, d++) and y
- * turn the centres too, so "solved" ignores how the puzzle is held: it is solved when its 12 faces are
- * 12 single colours, which is the best of the 60 ways of holding it.
+ * Nothing ever blocks, so any move applies to any state. Only face turns exist, so the centres stay
+ * where they are; "solved" still means 12 single-coloured faces, scored the best of the 60 ways of
+ * holding the puzzle (with the centres fixed that is the way it is held).
  */
 
 import { type Mat3, type Vec3, mat3Vec } from '../puzzle/vec';
@@ -57,7 +57,7 @@ export class GigaminxState {
   }
 
   /** The pieces a move carries. */
-  members(move: Pick<Move, 'face' | 'mask'>): number[] {
+  members(move: Pick<Move, 'face'>): number[] {
     const out: number[] = [];
     for (let i = 0; i < PIECE_COUNT; i++) if (carries(this.points[i], move)) out.push(i);
     return out;

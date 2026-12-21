@@ -82,7 +82,7 @@ export const LOOK = {
 
 export const TIMING = {
   turnMs: 300,
-  /** csTimer-style scramble lines (11 turns each; tools/gigaminx/mixing.gen.ts), and how fast each turn plays. */
-  scrambleLines: 10,
+  /** Scramble: lines of 10 random face turns (on the plateau by 6, tools/gigaminx/mixing.gen.ts), and how fast each plays. */
+  scrambleLines: 8,
   scrambleMoveMs: 30,
 } as const;

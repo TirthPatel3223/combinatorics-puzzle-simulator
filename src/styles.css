@@ -1181,7 +1181,7 @@ kbd {
   letter-spacing: -0.01em;
 }
 
-/* Megaminx: a scramble listed line by line, as the WCA prints it. */
+/* Megaminx and Gigaminx: a scramble listed line by line. */
 .scramble__text--lines {
   white-space: pre-line;
 }

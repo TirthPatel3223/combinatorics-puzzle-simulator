@@ -1,7 +1,6 @@
 /**
  * Plays turns one after another on its own copy of the state, which lags behind the app's. The
- * carried pieces swing about the face's axis and then snap to their exact placements. A bulk move
- * (R++, D++) swings everything except the held layer, so the puzzle visibly turns about it.
+ * carried pieces swing about the face's axis and then snap to their exact placements.
  */
 
 import * as THREE from 'three';

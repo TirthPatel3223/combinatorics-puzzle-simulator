@@ -69,7 +69,7 @@ export const LOOK = {
 
 export const TIMING = {
   turnMs: 320,
-  /** Pochmann scramble (WCA): 7 lines of 10 R/D turns and one U turn, and how fast each plays. */
+  /** Scramble: 7 lines of 10 random face turns (on the plateau by 6, tools/megaminx/mixing.gen.ts), and how fast each plays. */
   scrambleLines: 7,
   scrambleMoveMs: 45,
 } as const;

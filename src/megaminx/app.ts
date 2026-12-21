@@ -177,14 +177,14 @@ export function start(ctx: AppContext): void {
     const face = FACE_KEYS.indexOf(e.code);
     if (face < 0) return;
     e.preventDefault();
-    turn({ face, k: e.shiftKey ? -1 : 1, bulk: false });
+    turn({ face, k: e.shiftKey ? -1 : 1 });
   });
 
   new GestureControls(stage.renderer.domElement, stage, {
     onTap: (x, y, alt) => {
       if (loading || !animator || !picker) return;
       const part = picker.partUnder(x, y);
-      if (part) turn({ face: part.face, k: alt ? -1 : 1, bulk: false });
+      if (part) turn({ face: part.face, k: alt ? -1 : 1 });
     },
     onGestureStart: () => {
       hover = null;
@@ -244,7 +244,7 @@ export function start(ctx: AppContext): void {
   const updateHighlights = () => {
     if (!animator) return;
     const active = animator.busy ? null : hover;
-    const members = active === null ? [] : animator.visualState.members({ face: active.face, bulk: false });
+    const members = active === null ? [] : animator.visualState.members({ face: active.face});
     labels?.setActive(active?.face ?? null);
     const key = members.join();
     if (key === lit) return;

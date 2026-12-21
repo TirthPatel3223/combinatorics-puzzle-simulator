@@ -1,7 +1,8 @@
 /**
- * How far csTimer's Gigaminx scramble mixes, by number of lines: over many seeds, the share of stickers
- * off their face with the puzzle held whichever of its 60 ways makes that fewest (a random state is a
- * little under 11/12 by that measure), per piece kind, and how long building one takes.
+ * How far the random face-turn scramble mixes, by number of lines: over many seeds, the share of stickers
+ * off their face with the puzzle held whichever of its 60 ways makes that fewest, per piece kind, and how
+ * long building one takes. Face turns never move a centre piece off its face, so only edges, wings and
+ * corners mix (a random state of those has 11/12 of their 240 stickers off: 71% of all 372).
  *
  *   npx vitest run -c tools/gigaminx/vitest.config.ts mixing   (writes fit-out/gigaminx/mixing.txt)
  */
@@ -10,7 +11,7 @@ import { it } from 'vitest';
 import { mat3Vec } from '../../src/puzzle/vec';
 import { FACES, GROUP, GROUP_SIZE, faceOfPoint } from '../../src/gigaminx/geometry';
 import { PIECES, PIECE_KINDS, type PieceKind, STICKER_COUNT } from '../../src/gigaminx/pieces';
-import { scrambleLines, seeded } from '../../src/gigaminx/scramble';
+import { MOVES_PER_LINE, scrambleLines, seeded } from '../../src/gigaminx/scramble';
 import { GigaminxState } from '../../src/gigaminx/state';
 
 /** Share of stickers off their face per kind, under the holding that makes the total fewest. */
@@ -55,7 +56,7 @@ it('mixing', () => {
       for (const [k, v] of Object.entries(offByKind(s))) sum[k] = (sum[k] ?? 0) + v / seeds;
     }
     rows.push(
-      `${String(lines).padStart(2)} lines (${lines * 11} turns): off ${(sum.all * 100).toFixed(1)}%  ` +
+      `${String(lines).padStart(2)} lines (${lines * MOVES_PER_LINE} turns): off ${(sum.all * 100).toFixed(1)}%  ` +
         PIECE_KINDS.map((k) => `${k} ${(sum[k] * 100).toFixed(0)}`).join(' ') +
         `  build+apply ${(ms / seeds).toFixed(2)} ms`,
     );

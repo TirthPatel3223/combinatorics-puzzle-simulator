@@ -5,11 +5,8 @@
  * ... measured from +z towards +x, so F is in front and R to its right. The five around D sit between
  * them, at 36°, 108°, ... Turning a face by one fifth is 72°, clockwise seen from outside that face.
  *
- * Moves are of two kinds, both with a face and a count k of clockwise fifths (-2..2, not 0):
- *   layer  the face's layer, the cap beyond the cut plane n·x = CUT, turns by k fifths.
- *   bulk   the same turn of the same layer, but done by holding the layer and turning everything else
- *          the other way: the puzzle ends up as after the layer move, then turned as a whole. These
- *          are the WCA "R++" and "D++" moves: R++ is {face L, k 2, bulk}, D++ is {face U, k 2, bulk}.
+ * The only moves are face turns: a face and a count k of clockwise fifths (-2..2, not 0). The face's
+ * layer, the cap beyond the cut plane n·x = CUT, turns by k fifths.
  */
 
 import { type Mat3, type Vec3, axisAngleMat3, dot, mat3Mul, mat3Vec } from '../puzzle/vec';
@@ -123,22 +120,20 @@ export interface Move {
   readonly face: number;
   /** Clockwise fifths seen from outside the face: -2, -1, 1 or 2. */
   readonly k: number;
-  /** Turn everything except the face's layer, the other way (the WCA R++ / D++ kind). */
-  readonly bulk: boolean;
 }
 
 export const invertMove = (m: Move): Move => ({ ...m, k: -m.k });
 
 /** Right-handed angle about the face's outward normal that the carried pieces turn by. */
-export const moveAngle = (m: Move): number => ((m.bulk ? m.k : -m.k) * 2 * Math.PI) / 5;
+export const moveAngle = (m: Move): number => (-m.k * 2 * Math.PI) / 5;
 
 /** TURN[f][k + 2]: the group element that turns by k clockwise fifths about face f (k = 0 is identity). */
 const TURN: readonly (readonly number[])[] = FACES.map((f) =>
   [-2, -1, 0, 1, 2].map((k) => groupIndex(axisAngleMat3(f.n, (-k * 2 * Math.PI) / 5))),
 );
 
-/** Group element applied to the pieces a move carries. For bulk moves the turn is the other way. */
-export const moveElement = (m: Move): number => TURN[m.face][(m.bulk ? -m.k : m.k) + 2];
+/** Group element applied to the pieces a move carries. */
+export const moveElement = (m: Move): number => TURN[m.face][m.k + 2];
 
 /** The matrix of that element. */
 export const moveRotation = (m: Move): Mat3 => GROUP[moveElement(m)];
@@ -147,6 +142,6 @@ export const moveRotation = (m: Move): Mat3 => GROUP[moveElement(m)];
 export const inLayer = (p: Vec3, f: number): boolean => dot(FACES[f].n, p) > CUT;
 
 /** Does the move carry a piece whose representative point is p? */
-export const carries = (p: Vec3, m: Move): boolean => inLayer(p, m.face) !== m.bulk;
+export const carries = (p: Vec3, m: Pick<Move, 'face'>): boolean => inLayer(p, m.face);
 
 export const turnPoint = (p: Vec3, m: Move): Vec3 => mat3Vec(moveRotation(m), p);

@@ -9,7 +9,7 @@ import { PIECES, PIECE_KINDS } from '../../src/gigaminx/pieces';
 import { GigaminxState } from '../../src/gigaminx/state';
 
 it('orders', () => {
-  for (const text of ["R U R' U'", "r u r' u'", "[2R, U]", "[2R, U']", "[r, U]", "[R, U]", "R2 2U R2' 2U'", "[[2R, U], DL]", "R U2 R' U'"]) {
+  for (const text of ["R U R' U'", "[R, U]", "[R, U']", "R U R' U R U2' R'", "R U2 R' U'", "[[R, U], DL]"]) {
     const seq = parseSequence(text);
     const s = GigaminxState.solved();
     let n = 0;

@@ -27,7 +27,7 @@ function changed(moves: Move[]): string {
 }
 
 const turns: Move[] = [];
-for (let f = 0; f < FACE_COUNT; f++) for (const k of [1, -1, 2, -2]) turns.push({ face: f, k, bulk: false });
+for (let f = 0; f < FACE_COUNT; f++) for (const k of [1, -1, 2, -2]) turns.push({ face: f, k });
 const inv = (m: Move): Move => ({ ...m, k: -m.k });
 
 it('search', () => {

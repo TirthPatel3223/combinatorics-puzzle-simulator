@@ -10,14 +10,13 @@ import {
   MUL,
   SOLID_HALFSPACES,
   adjacent,
-  faceIndex,
   invertMove,
   moveElement,
   opposite,
 } from '../../src/megaminx/geometry';
 import { formatMove, invertSequence, parseSequence } from '../../src/megaminx/notation';
 import { COUNT, PIECES, PIECE_COUNT, STICKER_COUNT, cellOf } from '../../src/megaminx/pieces';
-import { scrambleLines, scrambleMoves, seeded } from '../../src/megaminx/scramble';
+import { MOVES_PER_LINE, scrambleLines, scrambleMoves, seeded } from '../../src/megaminx/scramble';
 import { EXAMPLES } from '../../src/megaminx/ui/panel';
 import { MegaminxState } from '../../src/megaminx/state';
 
@@ -44,10 +43,10 @@ describe('geometry', () => {
 
   it('turns every face with order 5, and opposite faces commute', () => {
     for (let f = 0; f < 12; f++) {
-      const m: Move = { face: f, k: 1, bulk: false };
+      const m: Move = { face: f, k: 1 };
       expect(signature(run([m]))).not.toBe(signature(MegaminxState.solved()));
       expect(signature(run([m, m, m, m, m]))).toBe(signature(MegaminxState.solved()));
-      const o: Move = { face: opposite(f), k: 2, bulk: false };
+      const o: Move = { face: opposite(f), k: 2 };
       expect(signature(run([m, o]))).toBe(signature(run([o, m])));
     }
   });
@@ -87,7 +86,7 @@ describe('pieces', () => {
 
   it('keeps every piece of a layer whole: the layer of a face is 1 centre, 5 edges, 5 corners', () => {
     for (let f = 0; f < 12; f++) {
-      const members = MegaminxState.solved().members({ face: f, bulk: false });
+      const members = MegaminxState.solved().members({ face: f });
       const kinds = members.map((i) => PIECES[i].kind);
       expect(kinds.filter((k) => k === 'centre')).toHaveLength(1);
       expect(kinds.filter((k) => k === 'edge')).toHaveLength(5);
@@ -112,8 +111,7 @@ describe('moves', () => {
     const rng = seeded(7);
     const walk: Move[] = [];
     for (let i = 0; i < 400; i++) {
-      const bulk = rng() < 0.3;
-      walk.push({ face: Math.floor(rng() * 12), k: [-2, -1, 1, 2][Math.floor(rng() * 4)], bulk });
+      walk.push({ face: Math.floor(rng() * 12), k: [-2, -1, 1, 2][Math.floor(rng() * 4)] });
     }
     const s = run(walk);
     expect(s.isSolved()).toBe(false);
@@ -122,29 +120,20 @@ describe('moves', () => {
     expect(s.isSolved()).toBe(true);
   });
 
-  it('R++ is the two-fifths turn of L, then the whole puzzle turned about L (D++ the same about U)', () => {
-    for (const [text, held] of [['R++', 'L'], ['R--', 'L'], ['D++', 'U'], ['D--', 'U']] as const) {
-      const [m] = parseSequence(text);
-      expect(m.face).toBe(faceIndex(held));
-      const layer: Move = { face: m.face, k: m.k, bulk: false };
-      const plain = run([layer]);
-      // the whole-puzzle rotation that turns the bulk the other way round than the layer
-      const whole = moveElement({ ...m, bulk: true });
-      const bulk = run([m]);
-      for (let i = 0; i < PIECE_COUNT; i++) expect(bulk.poseIndex(i), `${text} piece ${i}`).toBe(MUL[whole * 60 + plain.poseIndex(i)]);
-      // the same stickers are wrong, and the puzzle is not solved
-      expect(bulk.wrongStickers()).toBe(plain.wrongStickers());
-      expect(bulk.isSolved()).toBe(false);
-    }
-    // R++ R-- and D++ D-- are exact inverses
-    expect(signature(run(parseSequence('R++ D++ D-- R--')))).toBe(signature(MegaminxState.solved()));
+  it('face turns never move a centre off its face', () => {
+    const s = run(scrambleMoves(seeded(9)));
+    PIECES.forEach((p, i) => {
+      if (p.kind !== 'centre') return;
+      const a = s.point(i);
+      expect(Math.hypot(a[0] - p.rep[0], a[1] - p.rep[1], a[2] - p.rep[2]), `centre ${i}`).toBeLessThan(1e-9);
+    });
   });
 
   it('whole-puzzle turns leave the puzzle solved however it is held', () => {
     const s = MegaminxState.solved();
+    // turn everything about U: the solved check scores the best way of holding the puzzle
+    const g = moveElement({ face: 0, k: 1 });
     for (let i = 0; i < PIECE_COUNT; i++) {
-      // turn everything about U: R++ D++ ... is built of such turns, so hold the puzzle differently
-      const g = moveElement({ face: 0, k: 1, bulk: true });
       (s as unknown as { poses: Int16Array }).poses[i] = MUL[g * 60 + s.poseIndex(i)];
     }
     expect(s.isSolved()).toBe(true);
@@ -155,7 +144,7 @@ describe('turning never collides', () => {
   it('keeps every layer on its own side of the cut plane, which a turn about the face axis preserves', () => {
     for (let f = 0; f < 12; f++) {
       const n = FACES[f].n;
-      const inside = MegaminxState.solved().members({ face: f, bulk: false });
+      const inside = MegaminxState.solved().members({ face: f });
       for (const [i, piece] of PIECES.entries()) {
         const side = piece.poly.vertices.map((v) => n[0] * v[0] + n[1] * v[1] + n[2] * v[2] - CUT);
         if (inside.includes(i)) expect(Math.min(...side), `${FACES[f].name} piece ${i}`).toBeGreaterThan(-1e-6);
@@ -166,9 +155,8 @@ describe('turning never collides', () => {
 });
 
 describe('notation', () => {
-  it('reads faces, counts and Pochmann moves', () => {
+  it('reads faces and counts', () => {
     expect(parseSequence("U R2 BR' DBL3 L4").map(formatMove)).toEqual(['U', 'R2', "BR'", "DBL2'", "L'"]);
-    expect(parseSequence('R++ D-- R-- D++').map(formatMove)).toEqual(['R++', 'D--', 'R--', 'D++']);
     expect(parseSequence('R5 U')).toHaveLength(1);
     expect(parseSequence('(R U)3')).toHaveLength(6);
     expect(parseSequence("[R, U]").map(formatMove)).toEqual(['R', 'U', "R'", "U'"]);
@@ -176,7 +164,7 @@ describe('notation', () => {
   });
 
   it('rejects what it cannot read', () => {
-    for (const bad of ['Q', 'F++', "R++'", '(R U', 'R U)', '[R, U, F]']) expect(() => parseSequence(bad), bad).toThrow();
+    for (const bad of ['Q', 'R++', 'D--', 'y', '(R U', 'R U)', '[R, U, F]']) expect(() => parseSequence(bad), bad).toThrow();
   });
 
   it('round-trips through its own text', () => {
@@ -184,7 +172,7 @@ describe('notation', () => {
     expect(parseSequence(moves.map(formatMove).join(' '))).toEqual(moves);
     for (let f = 0; f < 12; f++) {
       for (const k of [-2, -1, 1, 2]) {
-        const m: Move = { face: f, k, bulk: false };
+        const m: Move = { face: f, k };
         expect(parseSequence(formatMove(m))).toEqual([m]);
       }
     }
@@ -193,7 +181,7 @@ describe('notation', () => {
   it('undoes through the history exactly', () => {
     const h = new MoveHistory<Move>(invertMove);
     const s = MegaminxState.solved();
-    for (const m of parseSequence("R U F' DBL2 R++ D--")) {
+    for (const m of parseSequence("R U F' DBL2 BR2' D")) {
       h.push(m);
       s.apply(m);
     }
@@ -225,18 +213,16 @@ describe('panel examples', () => {
 });
 
 describe('scramble', () => {
-  it('is the WCA format: 7 lines of five R/D pairs and a U', () => {
+  it('is lines of random face turns, no face twice in a row', () => {
     const lines = scrambleLines(seeded(11));
     expect(lines).toHaveLength(7);
-    for (const line of lines) {
-      expect(line).toHaveLength(11);
-      line.slice(0, 10).forEach((m, i) => {
-        expect(m.bulk).toBe(true);
-        expect(m.face).toBe(faceIndex(i % 2 === 0 ? 'L' : 'U'));
-        expect(Math.abs(m.k)).toBe(2);
-      });
-      expect(line[10]).toMatchObject({ face: faceIndex('U'), bulk: false });
-    }
+    const all = lines.flat();
+    for (const line of lines) expect(line).toHaveLength(MOVES_PER_LINE);
+    all.forEach((m, i) => {
+      expect([-2, -1, 1, 2]).toContain(m.k);
+      if (i > 0) expect(m.face).not.toBe(all[i - 1].face);
+      if (i > 1 && opposite(m.face) === all[i - 1].face) expect(m.face).not.toBe(all[i - 2].face);
+    });
   });
 
   it('is deterministic for a seed, replays from its text, and undoes to solved', () => {
@@ -252,6 +238,7 @@ describe('scramble', () => {
 
   it('mixes: most pieces end off their home slot, and every kind of piece is moved', () => {
     const stats = { wrong: 0, offSlot: { centre: 0, edge: 0, corner: 0 }, runs: 0 };
+    // the centres never move; tools/megaminx/mixing.gen.ts: 82.7% of stickers off on the plateau
     for (let seed = 1; seed <= 8; seed++) {
       const s = run(scrambleMoves(seeded(seed)));
       stats.runs++;

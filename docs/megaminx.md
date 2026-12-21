@@ -12,7 +12,6 @@ A face-turning dodecahedron: twelve pentagonal faces, each turning in fifths of 
 | Cuts: one plane per face, parallel to it. A face turn carries the layer beyond the plane (centre, 5 edges, 5 corners) a fifth of a turn. | counted on photos A, B, C (below) |
 | Colour scheme: red–orange, green–lime, yellow–pale yellow, white–gray, purple–pink, blue–light blue are opposite; around white, clockwise: red, green, purple, yellow, blue | speedsolving wiki, *Megaminx*, "Colour scheme"; checked against a MoYu product photo (white face front, green on top, purple on its right) |
 | WCA orientation: white on top, green in front | speedsolving wiki, *Megaminx notation* / WCA |
-| WCA scramble notation (Pochmann, 2008): `U`, `U'`, `R++`, `R--`, `D++`, `D--`; each R/D move holds the L face (for R) or the U face (for D) and turns the rest of the puzzle two fifths, clockwise for `++`; 7 lines of five `R±± D±±` pairs ending in `U` or `U'` | speedsolving wiki, *Megaminx notation*, "Pochmann notation" and the example scramble in "Carrot notation" |
 | Face names for the plain turns: `U F R BR BL L D DR DBR B DBL DL`, `B` opposite `F` | speedsolving wiki; the five lower-ring names are this simulator's choice (see Guesses and limits) |
 | Order of the "sexy move" `R U R' U'` is 6 | computed on the engine (`tests/megaminx/engine.test.ts`); not checked against a published value |
 
@@ -57,21 +56,24 @@ Photos: Wikimedia Commons `Combination_Puzzle_Dodecahedron_Rubik.jpg` (A), `Mega
 ## Moves
 
 - A **face turn** `R`: layer beyond the face's cut plane, a fifth of a turn clockwise as seen from outside the face. `'` is counter-clockwise, `2`, `3`, `4` are that many fifths (`R3 = R2'`, `R4 = R'`). Names are read longest first: write `B R`, with a space, for the two faces B and R.
-- **WCA moves** `R++ R-- D++ D--`: hold L (for R) or U (for D) and turn the rest of the puzzle two fifths, `++` clockwise. In the engine this is `{face: L, k: 2, bulk: true}`: everything *except* the held layer turns by +144° about the held face's outward normal. It ends up as the plain `L2` turn plus the whole puzzle turned, so it turns the centres. (`R++` is not `R2`: `R` is a different face.)
+- **Face turns only.** There are no whole-puzzle turns and no WCA/Pochmann `R++ D++` moves (they were removed on 2026-12-20 at the user's request); the parser refuses them. A move is `{face, k}`.
 - Brackets: `(…)n` repeats, `(…)'` inverts, `[X, Y]` is `X Y X' Y'`.
 - Nothing ever blocks. A move is always legal because the cut planes are parallel to the faces: every layer lies on one side of its own plane, a turn about the face's own axis keeps that plane, so a turning layer never meets the rest (`tests/megaminx/engine.test.ts`, "turning never collides").
 
-State: each piece's rotation from its solved place, as an index into the 60-element rotation group of the dodecahedron with an integer multiplication table (`geometry.ts` `MUL`), so a move is a table lookup and nothing drifts. `isSolved` holds when every face is one colour *however the puzzle is held* (best of 60), because the WCA moves turn the centres.
+State: each piece's rotation from its solved place, as an index into the 60-element rotation group of the dodecahedron with an integer multiplication table (`geometry.ts` `MUL`), so a move is a table lookup and nothing drifts. `isSolved` holds when every face is one colour, scored the best of the 60 ways of holding the puzzle; face turns never move the centres, so that is the way it is held.
 
-Panel examples: `R U R' U'`, `(R U R' U')6` (order 6: back to solved), the commutator `[R, U]` (moves 4 corners and 3 edges, no centre) and a WCA line. A search for few-piece algorithms (`tools/megaminx/algs.gen.ts`) found no commutator or conjugate of two adjacent faces that moves fewer than 7 pieces, so the examples claim nothing more than that.
+Panel examples: `R U R' U'`, `(R U R' U')6` (order 6: back to solved), the commutator `[R, U]` (moves 4 corners and 3 edges, no centre) and the Sune `R U R' U R U2' R'`. A search for few-piece algorithms (`tools/megaminx/algs.gen.ts`) found no commutator or conjugate of two adjacent faces that moves fewer than 7 pieces, so the examples claim nothing more than that.
 
 ## Scramble
 
-The official WCA scramble, played move by move from solved: 7 lines, each `R±± D±± ×5` then `U` or `U'`; 77 turns, all listed in the Scramble card line by line and animated (45 ms each, adjustable with the speed slider). `tools/megaminx/mixing.gen.ts`, 200 seeds:
+Random face turns, played move by move from solved: 7 lines of 10, 70 turns, all listed in the Scramble card line by line and animated (45 ms each, adjustable with the speed slider). Each turn is one of the 12 faces, one or two fifths either way; a face never follows itself, and `A B A` is never played when A and B are opposite (they commute). The WCA's `R++ D++` scramble is not used, since the simulator has face turns only. `tools/megaminx/mixing.gen.ts`, 200 seeds per length:
 
-- stickers off their face (best way of holding the puzzle): 82.0%, reached by about 6 lines and flat from there (1 to 8 lines: 59, 73, 78, 80, 82, 81, 82, 83%), so 7 lines is on the plateau;
-- off the home slot: centres 93%, edges 97%, corners 95%;
-- building and applying one scramble takes 0.3 ms, so no worker is needed.
+| lines (turns) | 1 (10) | 2 (20) | 3 (30) | 4 (40) | 6 (60) | 7 (70) | 10 (100) | 20 (200) |
+|---|---|---|---|---|---|---|---|---|
+| stickers off their face | 63.7% | 76.1% | 80.3% | 81.9% | 82.8% | 82.7% | 83.0% | 82.4% |
+| edges / corners off their slot | 83 / 90% | 93 / 95% | 95 / 95% | 97 / 96% | 97 / 95% | 96 / 95% | 97 / 95% | 96 / 94% |
+
+The centres never move, so a random state has 11/12 of the other 120 stickers off: 83.3%. It levels off by 6 lines; 7 is on the plateau. Building and applying one takes 0.15 ms, so no worker is needed.
 
 ## Look
 
@@ -82,5 +84,5 @@ Dodecahedron body: every cell's faces inset in their own plane (0.3 mm gap, 0.7 
 - **Cut depth** is fitted to three photos of three different puzzles that agree to ±0.01, but makers differ: a deeper cut gives the Hungarian Supernova. Only the plain Megaminx is modelled.
 - Colour shades, 31 mm inradius, gap, bevels, edge rounding and sticker corner radii are not measured, only chosen to look like the photos (borders in the layover blend match to the eye, not fitted).
 - The real puzzle's centres are fixed to the core and only turn about their own axes; here a centre belongs to its layer and turns with it, which is invisible (a plain colour) and gives the same states.
-- The names of the five lower-ring faces (`DR DBR B DBL DL`) are this simulator's choice; only `U F R BR BL L D B` and the opposite pair `F`/`B` are confirmed by the sources read. The speedsolving *Megaminx* page's face list could not be fetched in full. The WCA moves, which are what scrambles use, do not depend on these names.
+- The names of the five lower-ring faces (`DR DBR B DBL DL`) are this simulator's choice; only `U F R BR BL L D B` and the opposite pair `F`/`B` are confirmed by the sources read. The speedsolving *Megaminx* page's face list could not be fetched in full.
 - No face-turn blocking, jumbling or twisting: the Megaminx has none.

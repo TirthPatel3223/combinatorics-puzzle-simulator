@@ -7,14 +7,8 @@
  *
  * Along every face's axis the four cut planes n·x = ±CUT_OUTER, ±CUT_INNER make five slabs, numbered
  * from the face: 0 its layer, 1 its second layer, 2 the middle, 3 and 4 the opposite face's second and
- * outer layers. A move turns a set of those slabs (a bit mask) about the face's axis by k fifths:
- *
- *   R      {R, mask 0b00001}   the face
- *   2R     {R, mask 0b00010}   the second layer alone
- *   r, Rw  {R, mask 0b00011}   the face and its second layer
- *   R++    {L, mask 0b11110}   csTimer's Pochmann moves: hold L's outer layer and turn the rest two fifths
- *   r++    {L, mask 0b11100}   hold L's two outer layers and turn the rest
- *   y      {U, mask 0b11111}   the whole puzzle
+ * outer layers. The only moves are face turns: slab 0 of a face turns about its axis by k fifths. The
+ * inner slabs never turn, so the centre pieces stay on their own face.
  */
 
 import { type Mat3, type Vec3, axisAngleMat3, dot, mat3Mul, mat3Vec } from '../puzzle/vec';
@@ -121,24 +115,10 @@ export const MUL: Int16Array = (() => {
 
 // ---------------------------------------------------------------- moves
 
-/** Slab masks, counted from the move's face. */
-export const MASK = {
-  face: 0b00001,
-  slice: 0b00010,
-  wide: 0b00011,
-  /** Everything except the face's own layer: the Pochmann R++ (about L) and D++ (about U). */
-  pochmann: 0b11110,
-  /** Everything except the face's two outer layers: r++ and d++. */
-  pochmannWide: 0b11100,
-  all: 0b11111,
-} as const;
-
 export interface Move {
   readonly face: number;
   /** Clockwise fifths seen from outside the face: -2, -1, 1 or 2. */
   readonly k: number;
-  /** The slabs that turn, bit i for slab i counted from the face. */
-  readonly mask: number;
 }
 
 export const invertMove = (m: Move): Move => ({ ...m, k: -m.k });
@@ -157,7 +137,7 @@ export const moveElement = (m: Move): number => TURN[m.face][m.k + 2];
 /** The matrix of that element. */
 export const moveRotation = (m: Move): Mat3 => GROUP[moveElement(m)];
 
-/** Does the move carry a piece whose representative point is p? */
-export const carries = (p: Vec3, m: Pick<Move, 'face' | 'mask'>): boolean => ((m.mask >> slabOf(p, m.face)) & 1) === 1;
+/** Does the move carry a piece whose representative point is p? (Is p in the face's outer layer?) */
+export const carries = (p: Vec3, m: Pick<Move, 'face'>): boolean => slabOf(p, m.face) === 0;
 
 export const turnPoint = (p: Vec3, m: Move): Vec3 => mat3Vec(moveRotation(m), p);

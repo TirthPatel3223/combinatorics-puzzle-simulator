@@ -1,29 +1,34 @@
 /**
- * Scrambling: the WCA's official Megaminx scramble (Stefan Pochmann's notation, in use since 2008) played
- * move by move from solved: 7 lines, each five pairs "R±± D±±" and then U or U'. That is 77 turns, all
- * listed and all played. Nothing ever blocks, so no search is needed; tests/megaminx/scramble.test.ts
- * measures how far it mixes (every piece off its home slot, every orbit touched).
+ * Scrambling: random face turns, played move by move from solved and listed line by line. Each turn
+ * is one of the 12 faces turned one or two fifths either way. A face never follows itself (the two
+ * would merge into one turn), and A B A is never played when A and B are opposite faces (they commute,
+ * so it would be A2 B). Nothing ever blocks, so no search is needed; tools/megaminx/mixing.gen.ts
+ * measures how far it mixes and sets the number of lines.
  */
 
 import { TIMING } from './config';
-import { type Move, faceIndex } from './geometry';
+import { FACE_COUNT, type Move, opposite } from './geometry';
 
 export type Rng = () => number;
 
-const U = faceIndex('U');
-const L = faceIndex('L');
+export const MOVES_PER_LINE = 10;
 
-export const PAIRS_PER_LINE = 5;
+const AMOUNTS = [1, -1, 2, -2] as const;
 
 export function scrambleLines(rng: Rng = Math.random, lines: number = TIMING.scrambleLines): Move[][] {
-  const sign = () => (rng() < 0.5 ? 2 : -2);
   const out: Move[][] = [];
+  let last = -1;
+  let before = -1;
   for (let l = 0; l < lines; l++) {
     const line: Move[] = [];
-    for (let i = 0; i < PAIRS_PER_LINE; i++) {
-      line.push({ face: L, k: sign(), bulk: true }, { face: U, k: sign(), bulk: true });
+    for (let j = 0; j < MOVES_PER_LINE; j++) {
+      let face: number;
+      do face = Math.floor(rng() * FACE_COUNT);
+      while (face === last || (face === before && opposite(face) === last));
+      line.push({ face, k: AMOUNTS[Math.floor(rng() * AMOUNTS.length)] });
+      before = last;
+      last = face;
     }
-    line.push({ face: U, k: rng() < 0.5 ? 1 : -1, bulk: false });
     out.push(line);
   }
   return out;

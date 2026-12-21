@@ -1,7 +1,6 @@
 /**
  * Plays turns one after another on its own copy of the state, which lags behind the app's. The
- * carried pieces swing about the face's axis and then snap to their exact placements. A Pochmann move
- * (R++, r++) swings everything except the held layers, so the puzzle visibly turns about them.
+ * carried pieces swing about the face's axis and then snap to their exact placements.
  */
 
 import * as THREE from 'three';

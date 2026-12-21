@@ -3,7 +3,7 @@ import { PUZZLE_INFO, TIMING } from '../config';
 import { FACE_NAMES, type Move } from '../geometry';
 import type { Part } from '../pick';
 import { PIECE_COUNT, STICKER_COUNT } from '../pieces';
-import { PAIRS_PER_LINE } from '../scramble';
+import { MOVES_PER_LINE } from '../scramble';
 
 export type MegaminxView = 'corner' | 'face' | 'edge';
 
@@ -15,7 +15,7 @@ export interface PanelReport {
   readonly redoable: readonly string[];
   readonly canUndo: boolean;
   readonly canRedo: boolean;
-  /** The WCA lines of the current scramble, or null. */
+  /** The lines of the current scramble, or null. */
   readonly scramble: string | null;
   /** How far the scramble has played, or null when it is not playing. */
   readonly scrambling: { readonly done: number; readonly total: number } | null;
@@ -46,7 +46,7 @@ export const EXAMPLES: readonly { readonly name: string; readonly text: string }
   { name: 'Sexy move', text: "R U R' U'" },
   { name: 'Sexy ×6', text: "(R U R' U')6" },
   { name: 'Commutator', text: "[R, U]" },
-  { name: 'WCA line', text: "R++ D-- R-- D++ R++ D++ R-- D-- R++ D++ U'" },
+  { name: 'Sune', text: "R U R' U R U2' R'" },
 ];
 
 const svg = (paths: string) =>
@@ -77,12 +77,6 @@ function template(): string {
       .join('');
     return `<div class="edge-row edge-row--faces"><span class="edge-row__label">${label}</span>${buttons}</div>`;
   };
-  const wca = ['R++', 'R--', 'D++', 'D--']
-    .map(
-      (t) =>
-        `<button type="button" class="mv mv--slice" data-wca="${t}" aria-label="${t}: hold ${t[0] === 'R' ? 'L' : 'U'}, turn the rest two fifths ${t.endsWith('++') ? 'clockwise' : 'counter-clockwise'}">${t}</button>`,
-    )
-    .join('');
 
   return /* html */ `
   <header class="panel__header">
@@ -100,14 +94,11 @@ function template(): string {
       ${row('Top ↺', ROWS[0], -1)}
       ${row('Bot ↻', ROWS[1], 1)}
       ${row('Bot ↺', ROWS[1], -1)}
-      <div class="edge-row"><span class="edge-row__label">WCA</span>${wca}</div>
     </div>
     <p class="status" data-ref="status" role="status">Building the pieces…</p>
     <p class="hint">Click a sticker to turn its face a fifth clockwise; Shift-click or right-click turns it
       back. Drag or two-finger swipe to rotate the view, pinch to zoom. Keys <kbd>1</kbd>–<kbd>9</kbd>,
-      <kbd>0</kbd>, <kbd>-</kbd>, <kbd>=</kbd> turn the faces in the order of the buttons (Shift reverses).
-      The WCA moves <code>R++</code> and <code>D++</code> hold <code>L</code> or <code>U</code> and turn the
-      rest of the puzzle two fifths.</p>
+      <kbd>0</kbd>, <kbd>-</kbd>, <kbd>=</kbd> turn the faces in the order of the buttons (Shift reverses).</p>
   </section>
 
   <div class="actions">
@@ -118,10 +109,10 @@ function template(): string {
   </div>
 
   <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble <span class="tag">WCA · ${TIMING.scrambleLines} lines</span></div>
+    <div class="field-label">Scramble <span class="tag">${TIMING.scrambleLines * MOVES_PER_LINE} face turns</span></div>
     <code class="scramble__text scramble__text--long scramble__text--lines" data-ref="scrambleText" tabindex="0"></code>
-    <p class="hint hint--tight">The official format: ${TIMING.scrambleLines} lines of ${PAIRS_PER_LINE} pairs
-      <code>R±± D±±</code> and a <code>U</code> turn, played from solved, so these turns alone make this position.</p>
+    <p class="hint hint--tight">${TIMING.scrambleLines} lines of ${MOVES_PER_LINE} random face turns, played from
+      solved, so these turns alone make this position.</p>
   </section>
 
   <section class="card" aria-labelledby="h-alg">
@@ -165,8 +156,8 @@ function template(): string {
 
   <footer class="about">
     The Megaminx, Uwe Meffert's dodecahedron: twelve faces that each turn in fifths, twelve fixed
-    centres, thirty edges and twenty corners. It never blocks. The scramble is the WCA's, which also
-    turns the centres, so a solved puzzle may end up held any of its 60 ways.
+    centres, thirty edges and twenty corners. It never blocks. Every move is a face turn, so the
+    centres stay where they are.
   </footer>
   ${DISCLAIMER_HTML}
 `;
@@ -189,13 +180,9 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
   host.querySelectorAll<HTMLButtonElement>('[data-face]').forEach((b) => {
     const face = Number(b.dataset.face);
     const k = Number(b.dataset.k);
-    b.addEventListener('click', () => h.onTurn({ face, k, bulk: false }));
+    b.addEventListener('click', () => h.onTurn({ face, k }));
     for (const type of ['pointerenter', 'focus'] as const) b.addEventListener(type, () => h.onHover({ face }));
     for (const type of ['pointerleave', 'blur'] as const) b.addEventListener(type, () => h.onHover(null));
-  });
-  host.querySelectorAll<HTMLButtonElement>('[data-wca]').forEach((b) => {
-    const text = b.dataset.wca!;
-    b.addEventListener('click', () => h.onAlgorithm(text));
   });
 
   const actions: Record<string, () => void> = {

@@ -9,7 +9,7 @@ const sig = (s: MegaminxState) => PIECES.map((_, i) => s.poseIndex(i)).join(',')
 
 it('orders', () => {
   const out: string[] = [];
-  for (const text of ["R U R' U'", 'R U', 'R2 U2', "R2 U2'", "R U2 R' U2'", "R U R' U R U2 R'", "R U' R' U'", 'R L', "R BR' R' BR", "R D", "R U R' U' L' U' L U", 'R++ D++', "R++ D--"]) {
+  for (const text of ["R U R' U'", 'R U', 'R2 U2', "R2 U2'", "R U2 R' U2'", "R U R' U R U2 R'", "R U' R' U'", 'R L', "R BR' R' BR", "R D", "R U R' U' L' U' L U", "R U R' U R U2' R'"]) {
     const alg = parseSequence(text);
     const s = MegaminxState.solved();
     const solved = sig(s);
