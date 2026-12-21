@@ -3,8 +3,13 @@
  * it by a fifth of a revolution: R, with ' for counter-clockwise and 2, 3, 4 for that many fifths (R3
  * is R2', R4 is R'). Names are read longest first, so write "B R" for the two faces B and R, not "BR".
  *
- * Face turns are the only moves: no slices (2R), wide turns (r, Rw), whole-puzzle turns (y) or
- * Pochmann moves (R++); reading one fails with a message that says so. Names are upper case.
+ *
+ *   R    the face's outer layer
+ *   2R   its second layer alone (a slice)
+ *   3R   the middle layer
+ *
+ * There are no wide turns (r, Rw), whole-puzzle turns (y) or Pochmann moves (R++); reading one fails
+ * with a message that says so. Names are upper case.
  *
  * Brackets group: (R U)3 repeats, (...)' undoes a group, and [X, Y] is the commutator X Y X' Y'.
  */
@@ -13,13 +18,13 @@ import { FACE_NAMES, type Move, faceIndex, invertMove } from './geometry';
 
 const amount = (k: number): string => (k === 1 ? '' : k === -1 ? "'" : k > 0 ? String(k) : `${-k}'`);
 
-export const formatMove = (m: Move): string => FACE_NAMES[m.face] + amount(m.k);
+export const formatMove = (m: Move): string => (m.layer ? String(m.layer + 1) : '') + FACE_NAMES[m.face] + amount(m.k);
 
 export const invertSequence = (moves: readonly Move[]): Move[] => [...moves].reverse().map(invertMove);
 
 const NAME = [...FACE_NAMES].sort((a, b) => b.length - a.length).join('|');
 const TOKEN = new RegExp(
-  `\\s*(?:(${NAME})(?![a-z+-])([1-5]?)\\s*('?)|([([])|(\\))\\s*('?)\\s*(?:[Xx×]\\s*)?(\\d*)\\s*('?)|(\\])\\s*(\\d*)\\s*('?)|(,))`,
+  `\\s*(?:([1-3]?)(${NAME})(?![a-z+-])([1-5]?)\\s*('?)|([([])|(\\))\\s*('?)\\s*(?:[Xx×]\\s*)?(\\d*)\\s*('?)|(\\])\\s*(\\d*)\\s*('?)|(,))`,
   'y',
 );
 
@@ -46,13 +51,13 @@ export function parseSequence(text: string): Move[] {
     const t = TOKEN.exec(src);
     if (!t) {
       const word = src.slice(at).trimStart().split(/\s/)[0];
-      throw new Error(`cannot read "${word}": the Gigaminx turns faces only (R, R', R2; no 2R, r, y or R++)`);
+      throw new Error(`cannot read "${word}": write face and slice turns (R, 2R, 3R, R', R2); no r, Rw, y or R++`);
     }
-    const [, name, suffix, prime, open, close, undoFirst, times, undo, end, endTimes, endUndo, comma] = t;
+    const [, prefix, name, suffix, prime, open, close, undoFirst, times, undo, end, endTimes, endUndo, comma] = t;
     if (name !== undefined) {
       const n = (suffix ? Number(suffix) : 1) % 5;
       const k = n === 0 ? 0 : n === 3 ? -2 : n === 4 ? -1 : n;
-      if (k) push([{ face: faceIndex(name), k: prime ? -k : k }]);
+      if (k) push([{ face: faceIndex(name), k: prime ? -k : k, layer: prefix ? Number(prefix) - 1 : 0 }]);
     } else if (open !== undefined) {
       stack.push({ kind: open as '(' | '[', parts: [[]] });
     } else if (comma !== undefined) {

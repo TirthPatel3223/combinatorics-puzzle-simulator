@@ -12,7 +12,7 @@ import { GigaminxPicker } from './render/picking';
 import type { Part } from './pick';
 import { scrambleLines } from './scramble';
 import { GigaminxState } from './state';
-import { type GigaminxView, createPanel } from './ui/panel';
+import { type GigaminxView, LAYER, type LayerMode, createPanel } from './ui/panel';
 
 const IDENTITY_ROWS: ViewPreset['rows'] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 const deg = (r: number) => (r * 180) / Math.PI;
@@ -29,6 +29,9 @@ const VIEWS: Readonly<Record<GigaminxView, ViewPreset>> = {
 /** Keys 1-9, 0, -, = turn the twelve faces in the order of the buttons. */
 const FACE_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Minus', 'Equal'];
 
+/** Keys Q, W pick which layer the face keys and clicks turn. */
+const LAYER_KEYS: Readonly<Record<string, LayerMode>> = { KeyQ: 'face', KeyW: 'slice' };
+
 /** Interactive 3D simulator of the Gigaminx. */
 export function start(ctx: AppContext): void {
   document.title = `${PUZZLE_INFO.name} · 3D simulator`;
@@ -40,6 +43,7 @@ export function start(ctx: AppContext): void {
   let scrambling = 0;
   let speedFactor = 1;
   let hover: Part | null = null;
+  let layer: LayerMode = 'face';
 
   const stage = createStage(ctx.stageEl, VIEWS, 'corner');
 
@@ -148,6 +152,7 @@ export function start(ctx: AppContext): void {
       stage.setView(v, true);
       panel.setView(v);
     },
+    onLayer: (m) => setLayer(m),
     onLabels: (on) => {
       showLabels = on;
       labels?.setVisible(on);
@@ -156,6 +161,11 @@ export function start(ctx: AppContext): void {
       speedFactor = f;
     },
   });
+
+  const setLayer = (m: LayerMode) => {
+    layer = m;
+    panel.setLayer(m);
+  };
 
   report();
 
@@ -174,17 +184,22 @@ export function start(ctx: AppContext): void {
       return;
     }
     if (e.altKey || e.repeat) return;
+    if (LAYER_KEYS[e.code]) {
+      e.preventDefault();
+      setLayer(LAYER_KEYS[e.code]);
+      return;
+    }
     const face = FACE_KEYS.indexOf(e.code);
     if (face < 0) return;
     e.preventDefault();
-    turn({ face, k: e.shiftKey ? -1 : 1 });
+    turn({ face, k: e.shiftKey ? -1 : 1, layer: LAYER[layer] });
   });
 
   new GestureControls(stage.renderer.domElement, stage, {
     onTap: (x, y, alt) => {
       if (loading || !animator || !picker) return;
       const part = picker.partUnder(x, y);
-      if (part) turn({ face: part.face, k: alt ? -1 : 1 });
+      if (part) turn({ face: part.face, k: alt ? -1 : 1, layer: LAYER[layer] });
     },
     onGestureStart: () => {
       hover = null;
@@ -247,9 +262,9 @@ export function start(ctx: AppContext): void {
   const updateHighlights = () => {
     if (!animator) return;
     const active = animator.busy ? null : hover;
-    const members = active === null ? [] : animator.visualState.members({ face: active.face });
+    const members = active === null ? [] : animator.visualState.members({ face: active.face, layer: LAYER[layer] });
     labels?.setActive(active?.face ?? null);
-    const key = members.join();
+    const key = `${layer}:${members.join()}`;
     if (key === lit) return;
     lit = key;
     const on = new Set(members);

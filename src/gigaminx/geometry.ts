@@ -7,8 +7,13 @@
  *
  * Along every face's axis the four cut planes n·x = ±CUT_OUTER, ±CUT_INNER make five slabs, numbered
  * from the face: 0 its layer, 1 its second layer, 2 the middle, 3 and 4 the opposite face's second and
- * outer layers. The only moves are face turns: slab 0 of a face turns about its axis by k fifths. The
- * inner slabs never turn, so the centre pieces stay on their own face.
+ * outer layers. A move turns one slab of a face about the face's axis by k fifths:
+ *
+ *   R    {R, layer 0}   the face's outer layer
+ *   2R   {R, layer 1}   its second layer (a slice)
+ *   3R   {R, layer 2}   the middle layer
+ *
+ * There are no wide turns, whole-puzzle turns (y) or Pochmann moves (R++).
  */
 
 import { type Mat3, type Vec3, axisAngleMat3, dot, mat3Mul, mat3Vec } from '../puzzle/vec';
@@ -119,6 +124,8 @@ export interface Move {
   readonly face: number;
   /** Clockwise fifths seen from outside the face: -2, -1, 1 or 2. */
   readonly k: number;
+  /** The slab that turns, counted from the face: 0 the face, 1 its second layer, 2 the middle. */
+  readonly layer: number;
 }
 
 export const invertMove = (m: Move): Move => ({ ...m, k: -m.k });
@@ -137,7 +144,7 @@ export const moveElement = (m: Move): number => TURN[m.face][m.k + 2];
 /** The matrix of that element. */
 export const moveRotation = (m: Move): Mat3 => GROUP[moveElement(m)];
 
-/** Does the move carry a piece whose representative point is p? (Is p in the face's outer layer?) */
-export const carries = (p: Vec3, m: Pick<Move, 'face'>): boolean => slabOf(p, m.face) === 0;
+/** Does the move carry a piece whose representative point is p? */
+export const carries = (p: Vec3, m: Pick<Move, 'face' | 'layer'>): boolean => slabOf(p, m.face) === m.layer;
 
 export const turnPoint = (p: Vec3, m: Move): Vec3 => mat3Vec(moveRotation(m), p);

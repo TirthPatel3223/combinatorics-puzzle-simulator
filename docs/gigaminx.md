@@ -1,6 +1,6 @@
 # Gigaminx
 
-The 5-layer Megaminx: a dodecahedron with two cuts parallel to every face, so each face turns in fifths and shows 31 stickers. Designed by Tyler Fox in 2006; mass-produced from 2009 (Cube4U, then ShengShou, MF8, YuXin and others). The simulator lives in `src/gigaminx/`, the tab is `?puzzle=gigaminx`. It is a copy of `src/megaminx/` with a second cut per face. Only the outer face layers turn (see Moves).
+The 5-layer Megaminx: a dodecahedron with two cuts parallel to every face, so each face turns in fifths and shows 31 stickers. Designed by Tyler Fox in 2006; mass-produced from 2009 (Cube4U, then ShengShou, MF8, YuXin and others). The simulator lives in `src/gigaminx/`, the tab is `?puzzle=gigaminx`. It is a copy of `src/megaminx/` with a second cut per face; any one layer of a face turns (see Moves).
 
 **Which puzzle.** The plain 5-layer Gigaminx. Not the Megaminx (3 layers), the Master Kilominx (4), the Elite Kilominx (6) or the Teraminx (7); Commons' *Megaminx family* photo (ShengShou) shows them side by side.
 
@@ -18,7 +18,7 @@ The 5-layer Megaminx: a dodecahedron with two cuts parallel to every face, so ea
 
 Frame, face names, colours and the 60-element rotation group are the Megaminx's (`docs/megaminx.md`): y up (U), z front (F), the five upper faces `F R BR BL L` at azimuth 0°, 72°, ... and elevation 26.565°, the five lower ones `DR DBR B DBL DL` between them.
 
-Every face f has the planes `n_f·x = CUT_OUTER` and `n_f·x = CUT_INNER` (inradius 1). With the opposite face's two planes they cut each of the six axes into five slabs, numbered from the face: 0 its layer, 1 its second layer, 2 the middle, 3 and 4 the opposite face's second and outer layers. A move is `{face, k}`: slab 0, the face's outer layer, turns k fifths about the face's axis.
+Every face f has the planes `n_f·x = CUT_OUTER` and `n_f·x = CUT_INNER` (inradius 1). With the opposite face's two planes they cut each of the six axes into five slabs, numbered from the face: 0 its layer, 1 its second layer, 2 the middle, 3 and 4 the opposite face's second and outer layers. A move is `{face, k, layer}`: slab `layer` (0 the face, 1 its second layer, 2 the middle) turns k fifths about the face's axis.
 
 The pieces are the cells of the 24 planes that reach the surface (`pieces.ts` splits the solid by one plane after another and drops cells that lose the surface). Everything else lies inside the smaller dodecahedron `|n·x| < CUT_OUTER`, which is drawn as one dark sphere: any turn leaves a sphere in place, so no moving piece passes through it.
 
@@ -79,27 +79,27 @@ Overlaps: every body lies inside its cell (`mesh.test.ts`), each cell lies insid
 
 ## Moves and notation
 
-**Face turns only.** On 2026-12-20, at the user's request, every move other than a face turn was removed: slices (`2R`), wide turns (`r`, `Rw`), whole-puzzle turns (`y`) and csTimer's Pochmann moves (`R++`, `r++`, `D++`, `d++`), with the panel's Face/Slice/Wide switch (keys Q W E) and its Hold L / Hold U / Whole rows. The parser refuses them with a message that says so.
+**Face and slice turns.** On 2026-12-20 the user asked for the "alternate moves" to go: wide turns (`r`, `Rw`), whole-puzzle turns (`y`) and csTimer's Pochmann moves (`R++`, `r++`, `D++`, `d++`) were removed, with the panel's Wide mode and its Hold L / Hold U / Whole rows. Slice turns stay: they are what move the centre pieces (removing them too, briefly, left every centre piece fixed on its face). The parser refuses the removed moves with a message that says so.
 
 - `R`: the face's outer layer, a fifth clockwise seen from outside; `'` back, `2`, `3`, `4` that many fifths. Names are upper case.
+- `2R`: the second layer alone. `3R`: the middle layer (notation only; it carries the ten face centres around the axis to other faces, like turning the rest of the puzzle).
+- Panel: a Face / Slice switch (keys Q W) sets what the face buttons, clicks and keys 1–= turn.
 - Names are read longest first: write `B R` with a space (`BR` is the face BR).
 - Brackets: `(…)n`, `(…)'`, `[X, Y]`.
 
-What that means for the puzzle: the inner slabs never turn, so the 12 centres, 60 T-centres and 60 X-centres never leave their face (they only turn in place with it), and each pair of wings travels with its middle edge. The reachable positions are the Megaminx's, with more stickers.
+State: each piece's rotation from its solved place, an index into the 60-element group with an integer multiplication table. `isSolved` holds when every face is one colour however the puzzle is held (best of 60), since a middle-layer turn moves face centres.
 
-State: each piece's rotation from its solved place, an index into the 60-element group with an integer multiplication table. `isSolved` holds when every face is one colour, scored the best of 60 ways of holding the puzzle; with the centres fixed that is the way it is held.
-
-Panel examples, checked in `tests/gigaminx/engine.test.ts`: `R U R' U'` and `(R U R' U')6` (order 6), the commutator `[R, U]` (4 corners, 3 middle edges, 6 wings, order 6) and the Sune `R U R' U R U2' R'` (`tools/gigaminx/orders.gen.ts`).
+Panel examples, checked in `tests/gigaminx/engine.test.ts`: `R U R' U'` and `(R U R' U')6` (order 6), the commutator `[R, U]` (4 corners, 3 middle edges, 6 wings) and the slice commutator `[2R, U]`, which moves only 3 T-centres, 5 X-centres and 5 wings (`tools/gigaminx/orders.gen.ts`).
 
 ## Scramble
 
-Random face turns, played move by move from solved and listed line by line: 8 lines of 10, 80 turns, 30 ms each. Each turn is one of the 12 faces, one or two fifths either way; a face never follows itself, and `A B A` is never played when A and B are opposite. (csTimer's `R++ r++ D++ d++ y` scramble is not used, since the simulator has face turns only.) `tools/gigaminx/mixing.gen.ts`, 40 seeds per length, share of stickers off their face with the puzzle held the best of its 60 ways:
+Random face and slice turns, played move by move from solved and listed line by line: 12 lines of 10, 120 turns, 30 ms each. Each turn is one face's outer layer (`R`) or second layer (`2R`), one or two fifths either way. Turns about one axis commute, so a run of turns about one axis never turns the same layer twice. (csTimer's `R++ r++ D++ d++ y` scramble is not used, since those moves were removed.) `tools/gigaminx/mixing.gen.ts`, 40 seeds per length, share of stickers off their face with the puzzle held the best of its 60 ways:
 
-| lines (turns) | 1 (10) | 2 (20) | 3 (30) | 4 (40) | 6 (60) | 8 (80) | 10 (100) | 30 (300) |
+| lines (turns) | 2 (20) | 4 (40) | 6 (60) | 8 (80) | 10 (100) | 12 (120) | 20 (200) | 40 (400) |
 |---|---|---|---|---|---|---|---|---|
-| stickers off | 41.0% | 52.1% | 56.7% | 58.1% | 58.9% | 58.9% | 59.2% | 59.1% |
+| stickers off | 68.6% | 81.5% | 85.0% | 86.9% | 87.1% | 87.4% | 87.7% | 87.8% |
 
-The centre pieces never move off their face, so the most a scramble can reach is the 240 edge, wing and corner stickers 11/12 off: 59.1% of all 372. It levels off by 6 lines; on 8, edges, wings and corners each end about 91% off their face. Building and applying one takes under 1 ms, so no worker is needed.
+It levels off by 10–12 lines; on 12, T-centres, X-centres, edges, wings and corners each end about 89% off their face. The 12 face centres never move (only `3R` moves them), though the best-of-60 measure counts some of them off. Building and applying one takes about 1.5 ms, so no worker is needed.
 
 ## Look
 

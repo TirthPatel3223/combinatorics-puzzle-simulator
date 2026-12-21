@@ -345,7 +345,7 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     id: 'gigaminx',
     tabId: 'gigaminx',
     title: 'Gigaminx',
-    subtitle: 'Tyler Fox · 5-layer Megaminx, 12 faces turning in fifths, 242 pieces, 372 stickers · face turns only',
+    subtitle: 'Tyler Fox · 5-layer Megaminx, 12 faces turning in fifths, 242 pieces, 372 stickers · face and slice turns',
     category: 'face',
     subGroup: 'Dodecahedra',
     badge: 'Fifth turns',

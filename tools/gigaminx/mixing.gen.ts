@@ -1,8 +1,8 @@
 /**
- * How far the random face-turn scramble mixes, by number of lines: over many seeds, the share of stickers
- * off their face with the puzzle held whichever of its 60 ways makes that fewest, per piece kind, and how
- * long building one takes. Face turns never move a centre piece off its face, so only edges, wings and
- * corners mix (a random state of those has 11/12 of their 240 stickers off: 71% of all 372).
+ * How far the random face-and-slice scramble mixes, by number of lines: over many seeds, the share of
+ * stickers off their face with the puzzle held whichever of its 60 ways makes that fewest (a random
+ * state has 11/12 of the 360 non-centre stickers off: 88.7%), per piece kind, and how long building one
+ * takes.
  *
  *   npx vitest run -c tools/gigaminx/vitest.config.ts mixing   (writes fit-out/gigaminx/mixing.txt)
  */
@@ -45,7 +45,7 @@ function offByKind(s: GigaminxState): Record<PieceKind | 'all', number> {
 it('mixing', () => {
   const seeds = 40;
   const rows: string[] = [];
-  for (const lines of [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 30]) {
+  for (const lines of [2, 4, 6, 8, 10, 12, 14, 16, 20, 25, 30, 40]) {
     const sum: Record<string, number> = {};
     let ms = 0;
     for (let seed = 1; seed <= seeds; seed++) {

@@ -7,6 +7,10 @@ import { MOVES_PER_LINE } from '../scramble';
 
 export type GigaminxView = 'corner' | 'face' | 'edge';
 
+/** Which layer the face buttons, clicks and keys turn: the face (R) or its second layer (2R). */
+export type LayerMode = 'face' | 'slice';
+export const LAYER: Readonly<Record<LayerMode, number>> = { face: 0, slice: 1 };
+
 export interface PanelReport {
   readonly loading: boolean;
   readonly solved: boolean;
@@ -30,6 +34,7 @@ export interface PanelHandlers {
   onRedo(): void;
   onAlgorithm(text: string): string | null;
   onView(view: GigaminxView): void;
+  onLayer(mode: LayerMode): void;
   onLabels(on: boolean): void;
   onSpeed(factor: number): void;
 }
@@ -39,6 +44,7 @@ export interface Panel {
   /** Update only the scramble's progress line (called after every one of its turns). */
   progress(done: number, total: number): void;
   setView(view: GigaminxView): void;
+  setLayer(mode: LayerMode): void;
 }
 
 /** What each example does is checked in tests/gigaminx/engine.test.ts. */
@@ -46,7 +52,7 @@ export const EXAMPLES: readonly { readonly name: string; readonly text: string }
   { name: 'Sexy move', text: "R U R' U'" },
   { name: 'Sexy ×6', text: "(R U R' U')6" },
   { name: 'Commutator', text: "[R, U]" },
-  { name: 'Sune', text: "R U R' U R U2' R'" },
+  { name: 'Slice commutator', text: "[2R, U]" },
 ];
 
 const svg = (paths: string) =>
@@ -67,13 +73,18 @@ const ROWS: readonly (readonly number[])[] = [
   [6, 7, 8, 9, 10, 11],
 ];
 
+const faceLabel = (f: number, k: number, mode: LayerMode): string =>
+  `${mode === 'slice' ? '2' : ''}${FACE_NAMES[f]}${k < 0 ? '′' : ''}`;
+const faceAria = (f: number, k: number, mode: LayerMode): string =>
+  `${mode === 'slice' ? 'second layer of ' : ''}${FACE_NAMES[f]} ${k > 0 ? 'clockwise' : 'counter-clockwise'}`;
+
 function template(): string {
   const row = (label: string, faces: readonly number[], k: 1 | -1) => {
     const buttons = faces
-      .map((f) => {
-        const turn = k > 0 ? 'clockwise' : 'counter-clockwise';
-        return `<button type="button" class="mv mv--slice" data-face="${f}" data-k="${k}" aria-label="${FACE_NAMES[f]} ${turn}">${FACE_NAMES[f]}${k < 0 ? '′' : ''}</button>`;
-      })
+      .map(
+        (f) =>
+          `<button type="button" class="mv mv--slice" data-face="${f}" data-k="${k}" aria-label="${faceAria(f, k, 'face')}">${faceLabel(f, k, 'face')}</button>`,
+      )
       .join('');
     return `<div class="edge-row edge-row--faces"><span class="edge-row__label">${label}</span>${buttons}</div>`;
   };
@@ -87,7 +98,11 @@ function template(): string {
 
   <section class="card" aria-labelledby="h-turn">
     <div class="card__head">
-      <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn a face</h2>
+      <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn a layer</h2>
+    </div>
+    <div class="seg seg--layers" role="group" aria-label="Layer to turn">
+      <button type="button" class="is-on" data-layer="face" title="R: the outer layer">Face</button>
+      <button type="button" data-layer="slice" title="2R: the second layer alone">Slice</button>
     </div>
     <div class="edge-grid">
       ${row('Top ↻', ROWS[0], 1)}
@@ -96,9 +111,10 @@ function template(): string {
       ${row('Bot ↺', ROWS[1], -1)}
     </div>
     <p class="status" data-ref="status" role="status">Building the pieces…</p>
-    <p class="hint">Click a sticker to turn its face a fifth clockwise; Shift-click or right-click turns it
-      back. Drag or two-finger swipe to rotate the view, pinch to zoom. Keys <kbd>1</kbd>–<kbd>9</kbd>,
-      <kbd>0</kbd>, <kbd>-</kbd>, <kbd>=</kbd> turn the faces in the order of the buttons (Shift reverses).</p>
+    <p class="hint">Pick Face or Slice, then click a sticker to turn that face's outer or second layer a
+      fifth clockwise; Shift-click or right-click turns it back. Drag or two-finger swipe to rotate the
+      view, pinch to zoom. Keys <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd>, <kbd>-</kbd>, <kbd>=</kbd> turn the
+      faces in the order of the buttons (Shift reverses), <kbd>Q</kbd> <kbd>W</kbd> pick Face, Slice.</p>
   </section>
 
   <div class="actions">
@@ -109,16 +125,16 @@ function template(): string {
   </div>
 
   <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble <span class="tag">${TIMING.scrambleLines * MOVES_PER_LINE} face turns</span></div>
+    <div class="field-label">Scramble <span class="tag">${TIMING.scrambleLines * MOVES_PER_LINE} turns</span></div>
     <code class="scramble__text scramble__text--long scramble__text--lines" data-ref="scrambleText" tabindex="0"></code>
-    <p class="hint hint--tight">${TIMING.scrambleLines} lines of ${MOVES_PER_LINE} random face turns, played from
-      solved, so these turns alone make this position.</p>
+    <p class="hint hint--tight">${TIMING.scrambleLines} lines of ${MOVES_PER_LINE} random face (<code>R</code>) and
+      slice (<code>2R</code>) turns, played from solved, so these turns alone make this position.</p>
   </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
     <form class="alg" data-ref="algForm" autocomplete="off">
-      <input id="alg-input" class="alg__input" data-ref="alg" type="text" spellcheck="false" placeholder="R U R' U' (BR L')2" />
+      <input id="alg-input" class="alg__input" data-ref="alg" type="text" spellcheck="false" placeholder="R U 2R' U' (BR L')2" />
       <button type="submit" class="btn btn--pill">Apply</button>
     </form>
     <p class="alg__error" data-ref="algError" role="alert" hidden></p>
@@ -127,7 +143,8 @@ function template(): string {
     </div>
     <p class="hint hint--tight">Faces are <code>U F R BR BL L D DR DBR B DBL DL</code>, each turning a fifth
       clockwise seen from outside; <code>'</code> turns it back and <code>2</code>, <code>3</code>,
-      <code>4</code> turn it that many fifths. Write <code>B R</code> with a space for the faces B and R.
+      <code>4</code> turn it that many fifths. <code>2R</code> is the second layer alone, <code>3R</code>
+      the middle layer. Write <code>B R</code> with a space for the faces B and R.
       <code>(…)2</code> repeats, <code>[X, Y]</code> means X Y X′ Y′.</p>
   </section>
 
@@ -157,8 +174,8 @@ function template(): string {
   <footer class="about">
     The Gigaminx, Tyler Fox's 5-layer Megaminx (2006): two cuts parallel to every face, so each face
     shows 31 stickers: a centre, ten small centre pieces, five middle edges, ten wings and five
-    corners. It never blocks. Every move is a face turn, so the centre pieces never leave their face
-    and the inner layers stay put.
+    corners. It never blocks. A middle-layer turn carries face centres to other faces, so a solved
+    puzzle may be held any of its 60 ways.
   </footer>
   ${DISCLAIMER_HTML}
 `;
@@ -178,13 +195,29 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
   const undoBtn = host.querySelector<HTMLButtonElement>('[data-action="undo"]')!;
   const redoBtn = host.querySelector<HTMLButtonElement>('[data-action="redo"]')!;
 
-  host.querySelectorAll<HTMLButtonElement>('[data-face]').forEach((b) => {
+  let mode: LayerMode = 'face';
+  const faceButtons = [...host.querySelectorAll<HTMLButtonElement>('[data-face]')];
+  faceButtons.forEach((b) => {
     const face = Number(b.dataset.face);
     const k = Number(b.dataset.k);
-    b.addEventListener('click', () => h.onTurn({ face, k }));
+    b.addEventListener('click', () => h.onTurn({ face, k, layer: LAYER[mode] }));
     for (const type of ['pointerenter', 'focus'] as const) b.addEventListener(type, () => h.onHover({ face }));
     for (const type of ['pointerleave', 'blur'] as const) b.addEventListener(type, () => h.onHover(null));
   });
+
+  const setLayer = (m: LayerMode) => {
+    mode = m;
+    host.querySelectorAll<HTMLButtonElement>('[data-layer]').forEach((b) => b.classList.toggle('is-on', b.dataset.layer === m));
+    for (const b of faceButtons) {
+      const f = Number(b.dataset.face);
+      const k = Number(b.dataset.k);
+      b.textContent = faceLabel(f, k, m);
+      b.setAttribute('aria-label', faceAria(f, k, m));
+    }
+  };
+  host
+    .querySelectorAll<HTMLButtonElement>('[data-layer]')
+    .forEach((b) => b.addEventListener('click', () => h.onLayer(b.dataset.layer as LayerMode)));
 
   const actions: Record<string, () => void> = {
     scramble: h.onScramble,
@@ -235,6 +268,7 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
 
   return {
     setView,
+    setLayer,
     progress,
     update(r: PanelReport) {
       statusEl.textContent = r.loading

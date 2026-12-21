@@ -66,13 +66,17 @@ describe('geometry', () => {
     expect(CUT_OUTER).toBeLessThan(1);
   });
 
-  it('turns every face with order 5, and opposite faces commute', () => {
+  it('turns every layer with order 5, and turns about one axis commute', () => {
     for (let f = 0; f < 12; f++) {
-      const m: Move = { face: f, k: 1 };
-      expect(signature(run([m]))).not.toBe(SOLVED);
-      expect(signature(run([m, m, m, m, m]))).toBe(SOLVED);
-      const o: Move = { face: opposite(f), k: 2 };
-      expect(signature(run([m, o]))).toBe(signature(run([o, m])));
+      for (const layer of [0, 1, 2]) {
+        const m: Move = { face: f, k: 1, layer };
+        expect(signature(run([m]))).not.toBe(SOLVED);
+        expect(signature(run([m, m, m, m, m]))).toBe(SOLVED);
+      }
+      const a: Move = { face: f, k: 1, layer: 1 };
+      const b: Move = { face: opposite(f), k: 2, layer: 0 };
+      const c: Move = { face: f, k: -1, layer: 0 };
+      expect(signature(run([a, b, c]))).toBe(signature(run([c, b, a])));
     }
   });
 });
@@ -123,10 +127,13 @@ describe('pieces', () => {
     }
   });
 
-  it('a face turn carries 31 pieces: the face and the rim of its neighbours', () => {
-    const kinds = GigaminxState.solved().members({ face: faceIndex('F') }).map((i) => PIECES[i].kind);
-    const count = Object.fromEntries(PIECE_KINDS.map((k) => [k, kinds.filter((x) => x === k).length]));
-    expect(count).toEqual({ centre: 1, tcentre: 5, xcentre: 5, edge: 5, wing: 10, corner: 5 });
+  it('a face layer holds 31 pieces, the second layer 20', () => {
+    const count = (layer: number) => {
+      const kinds = GigaminxState.solved().members({ face: faceIndex('F'), layer }).map((i) => PIECES[i].kind);
+      return Object.fromEntries(PIECE_KINDS.map((k) => [k, kinds.filter((x) => x === k).length]));
+    };
+    expect(count(0)).toEqual({ centre: 1, tcentre: 5, xcentre: 5, edge: 5, wing: 10, corner: 5 });
+    expect(count(1)).toEqual({ centre: 0, tcentre: 5, xcentre: 10, edge: 0, wing: 5, corner: 0 });
   });
 });
 
@@ -134,7 +141,9 @@ describe('moves', () => {
   it('a random walk and its inverse come back to solved, exactly', () => {
     const rng = seeded(7);
     const walk: Move[] = [];
-    for (let i = 0; i < 400; i++) walk.push({ face: Math.floor(rng() * 12), k: [-2, -1, 1, 2][Math.floor(rng() * 4)] });
+    for (let i = 0; i < 400; i++) {
+      walk.push({ face: Math.floor(rng() * 12), k: [-2, -1, 1, 2][Math.floor(rng() * 4)], layer: Math.floor(rng() * 3) });
+    }
     const s = run(walk);
     expect(s.isSolved()).toBe(false);
     for (const m of invertSequence(walk)) s.apply(m);
@@ -142,12 +151,14 @@ describe('moves', () => {
     expect(s.isSolved()).toBe(true);
   });
 
-  it('face turns never move a centre piece off its face', () => {
+  it('face and slice turns never move a face centre; a middle-layer turn carries the ten around the axis', () => {
     const s = run(scrambleMoves(seeded(9)));
     PIECES.forEach((p, i) => {
-      if (p.kind !== 'centre' && p.kind !== 'tcentre' && p.kind !== 'xcentre') return;
-      expect(faceOfPoint(s.point(i)), `${p.kind} ${i}`).toBe(faceOfPoint(p.rep));
+      if (p.kind === 'centre') expect(faceOfPoint(s.point(i)), `centre ${i}`).toBe(faceOfPoint(p.rep));
     });
+    const m = run(parseSequence('3R'));
+    expect(PIECES.filter((p, i) => p.kind === 'centre' && faceOfPoint(m.point(i)) !== faceOfPoint(p.rep))).toHaveLength(10);
+    expect(m.isSolved()).toBe(false);
   });
 });
 
@@ -158,15 +169,17 @@ describe('notation', () => {
     expect(parseSequence('BR').map(formatMove)).toEqual(['BR']);
     expect(parseSequence('R5 U')).toHaveLength(1);
     expect(parseSequence('(R U)3')).toHaveLength(6);
+    expect(parseSequence("2R 2DBL' 3R 1F2 R2 2R").map(formatMove)).toEqual(['2R', "2DBL'", '3R', 'F2', 'R2', '2R']);
+    expect(parseSequence('[2R, U]').map(formatMove)).toEqual(['2R', 'U', "2R'", "U'"]);
     expect(parseSequence('[R, U]').map(formatMove)).toEqual(['R', 'U', "R'", "U'"]);
     expect(parseSequence("(R U)'").map(formatMove)).toEqual(["U'", "R'"]);
   });
 
-  it('refuses every move that is not a face turn, and whatever else it cannot read', () => {
-    for (const bad of ['2R', 'r', 'Rw', '3Rw', 'y', "y2'", 'R++', 'D--', 'r+', 'BR++', 'Q', '(R U', 'R U)', '[R, U, F]']) {
+  it('refuses wide, whole-puzzle and Pochmann moves, and whatever else it cannot read', () => {
+    for (const bad of ['4R', 'r', 'Rw', '3Rw', '2r', 'y', "y2'", 'R++', 'D--', 'r+', 'BR++', 'Q', '(R U', 'R U)', '[R, U, F]']) {
       expect(() => parseSequence(bad), bad).toThrow();
     }
-    expect(() => parseSequence('R Rw')).toThrow(/faces only/);
+    expect(() => parseSequence('R Rw')).toThrow(/no r, Rw, y or R\+\+/);
   });
 
   it('round-trips through its own text', () => {
@@ -174,8 +187,10 @@ describe('notation', () => {
     expect(parseSequence(moves.map(formatMove).join(' '))).toEqual(moves);
     for (let f = 0; f < 12; f++) {
       for (const k of [-2, -1, 1, 2]) {
-        const m: Move = { face: f, k };
-        expect(parseSequence(formatMove(m)), formatMove(m)).toEqual([m]);
+        for (const layer of [0, 1, 2]) {
+          const m: Move = { face: f, k, layer };
+          expect(parseSequence(formatMove(m)), formatMove(m)).toEqual([m]);
+        }
       }
     }
   });
@@ -183,7 +198,7 @@ describe('notation', () => {
   it('undoes through the history exactly', () => {
     const h = new MoveHistory<Move>(invertMove);
     const s = GigaminxState.solved();
-    for (const m of parseSequence("R U F' DBL2 BR2' D")) {
+    for (const m of parseSequence("R U 2F' DBL2 3BR2' D")) {
       h.push(m);
       s.apply(m);
     }
@@ -211,18 +226,27 @@ describe('panel examples', () => {
     expect(run(example('Sexy ×6')).isSolved()).toBe(true);
     expect(offSlot(run(example('Commutator')))).toEqual({ centre: 0, tcentre: 0, xcentre: 0, edge: 3, wing: 6, corner: 4 });
   });
+
+  it('the slice commutator moves only centre pieces and wings: 3 T, 5 X, 5 wings', () => {
+    expect(offSlot(run(example('Slice commutator')))).toEqual({ centre: 0, tcentre: 3, xcentre: 5, edge: 0, wing: 5, corner: 0 });
+  });
 });
 
 describe('scramble', () => {
-  it('is lines of random face turns, no face twice in a row', () => {
+  it('is lines of random face and slice turns; a run about one axis never turns a layer twice', () => {
     const lines = scrambleLines(seeded(11));
-    expect(lines.length).toBeGreaterThanOrEqual(6);
+    expect(lines.length).toBeGreaterThanOrEqual(10);
     const all = lines.flat();
     for (const line of lines) expect(line).toHaveLength(MOVES_PER_LINE);
+    expect(all.some((m) => m.layer === 1)).toBe(true);
+    const axis = (f: number) => Math.min(f, opposite(f));
+    let run: string[] = [];
     all.forEach((m, i) => {
       expect([-2, -1, 1, 2]).toContain(m.k);
-      if (i > 0) expect(m.face).not.toBe(all[i - 1].face);
-      if (i > 1 && opposite(m.face) === all[i - 1].face) expect(m.face).not.toBe(all[i - 2].face);
+      expect([0, 1]).toContain(m.layer);
+      if (i === 0 || axis(m.face) !== axis(all[i - 1].face)) run = [];
+      expect(run).not.toContain(`${m.face}:${m.layer}`);
+      run.push(`${m.face}:${m.layer}`);
     });
   });
 
@@ -237,15 +261,15 @@ describe('scramble', () => {
     expect(s.isSolved()).toBe(true);
   });
 
-  it('mixes: edges, wings and corners leave their slots, centre pieces stay on their face', () => {
+  it('mixes: most stickers end off their face, and every kind of piece but the face centres is moved', () => {
     let wrong = 0;
     for (let seed = 1; seed <= 6; seed++) {
       const s = run(scrambleMoves(seeded(seed)));
       wrong += s.wrongStickers() / STICKER_COUNT / 6;
       const off = offSlot(s);
-      for (const k of ['edge', 'wing', 'corner'] as const) expect(off[k] / COUNT[k], k).toBeGreaterThan(0.7);
+      for (const k of ['tcentre', 'xcentre', 'edge', 'wing', 'corner'] as const) expect(off[k] / COUNT[k], k).toBeGreaterThan(0.7);
     }
-    // tools/gigaminx/mixing.gen.ts: 59% on the plateau, the 240 edge, wing and corner stickers 11/12 off
-    expect(wrong).toBeGreaterThan(0.55);
+    // tools/gigaminx/mixing.gen.ts: 87% on the plateau (best way of holding the puzzle)
+    expect(wrong).toBeGreaterThan(0.83);
   });
 });
