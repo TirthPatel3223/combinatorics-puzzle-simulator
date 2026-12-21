@@ -1168,6 +1168,11 @@ kbd {
   font-size: 14px;
 }
 
+/* Pyraminx: four corner turns on one row, beside a two-word label. */
+.edge-row--corners {
+  grid-template-columns: 64px repeat(4, minmax(0, 1fr));
+}
+
 /* Megaminx: six face turns on one row, with names up to three letters long (DBR, DBL). */
 .edge-row--faces {
   grid-template-columns: 50px repeat(6, minmax(0, 1fr));

@@ -81,6 +81,8 @@ const boot =
     ? import('./teraminx/app').then((m) => m.start(ctx))
     : puzzle === 'petaminx'
     ? import('./petaminx/app').then((m) => m.start(ctx))
+    : puzzle === 'pyraminx'
+    ? import('./pyraminx/app').then((m) => m.start(ctx))
     : puzzle === 'time-machine'
     ? import('./timemachine/app').then((m) => m.start(ctx))
     : puzzle === 'tangram-cube-extreme' || puzzle === 'tangram-cube'
