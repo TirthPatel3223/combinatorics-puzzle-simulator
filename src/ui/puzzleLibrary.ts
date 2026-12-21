@@ -333,6 +333,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Corner-turning',
   },
   {
+    id: 'kilominx',
+    tabId: 'kilominx',
+    title: 'Kilominx',
+    subtitle: 'David Litwin · corners-only Megaminx, 12 faces turning in fifths, 20 corners, 60 stickers · ShengShou speed version',
+    category: 'face',
+    subGroup: 'Dodecahedra',
+    badge: 'Fifth turns',
+  },
+  {
     id: 'megaminx',
     tabId: 'megaminx',
     title: 'Megaminx',
