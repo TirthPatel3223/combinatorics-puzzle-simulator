@@ -14,6 +14,11 @@ The 9-layer Megaminx: a dodecahedron with four cuts parallel to every face, so e
 | Four planes per face, parallel to it; every layer turns in fifths and nothing ever blocks | photos (all 20 lines of a face are straight chords); a plane parallel to a face turns into itself |
 | Colour scheme: the Megaminx's 12 colours | the Megaminx tab's (`docs/megaminx.md`) |
 
+Photos (kept out of git in `dev-assets/petaminx/photos/`; retailer photos, licence not stated):
+- **Y**: YuXin, white face. https://www.kewbz.co.uk/products/yuxin-petaminx-m
+- **G**: YuXin, gray face. https://speedcubeshop.com/products/yuxin-petaminx
+- **S**: ShengShou V3, white face. https://speedcubeshop.com/products/shengshou-petaminx-v3
+
 ## Frame, faces and slabs
 
 Frame, face names, colours and the 60-element rotation group are the Megaminx's (`docs/megaminx.md`).
