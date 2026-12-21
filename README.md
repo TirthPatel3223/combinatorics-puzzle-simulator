@@ -11,7 +11,7 @@ Dozens of puzzles, picked from a searchable library (`/` or `Ctrl+K`). They incl
 - **Cube variants:** Tangram Cube, Gear Cubes, Skewb variants, Mosaic, Andromeda, DeCETH, Quantum Cube, AJ Clover Mastermorphix Plus, LimCube 3x3 Dreidel and more
 - **Copters:** Curvy Copter, Curvy Copter Plus, Skewby Copter
 - **Shape-shifters:** Square-1, Bubbloid, Hexastar Prism
-- **Face-turning:** Megaminx (12 faces, face turns only), Gigaminx (5 layers, face and slice turns)
+- **Face-turning:** Megaminx (12 faces, face turns only), Gigaminx (5 layers, face and slice turns), Teraminx (7 layers, face and slice turns)
 - **Cuboids:** a gallery of 68 cuboid models
 
 Controls: drag to rotate, click a piece to turn it (shift-click or right-click turns the other way), plus algorithm input, scramble, undo/redo and light/dark themes.
