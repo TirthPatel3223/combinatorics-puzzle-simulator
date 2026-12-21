@@ -198,6 +198,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: '20-Axis Hybrid',
   },
   {
+    id: 'pyraminx',
+    tabId: 'pyraminx',
+    title: 'Pyraminx',
+    subtitle: 'Uwe Meffert · tetrahedron, 4 corners turning in thirds plus 4 tips, 36 stickers · WCA scrambles',
+    category: 'corner',
+    subGroup: 'Pyraminxes',
+    badge: 'WCA',
+  },
+  {
     id: 'mf8-elite-skewb-cube',
     tabId: 'mf8-elite-skewb-cube',
     title: 'MF8 Elite Skewb Cube',

@@ -75,6 +75,8 @@ const boot =
     ? import('./megaminx/app').then((m) => m.start(ctx))
     : puzzle === 'gigaminx'
     ? import('./gigaminx/app').then((m) => m.start(ctx))
+    : puzzle === 'pyraminx'
+    ? import('./pyraminx/app').then((m) => m.start(ctx))
     : puzzle === 'time-machine'
     ? import('./timemachine/app').then((m) => m.start(ctx))
     : puzzle === 'tangram-cube-extreme' || puzzle === 'tangram-cube'
