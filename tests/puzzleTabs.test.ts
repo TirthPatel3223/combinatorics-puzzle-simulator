@@ -92,6 +92,7 @@ describe('puzzle selector', () => {
       'Megaminx',
       'Gigaminx',
       'Teraminx',
+      'Petaminx',
       'Square-1',
       '2×2 Time Machine',
       'Cuboids',
@@ -143,7 +144,7 @@ describe('puzzle selector', () => {
 
 describe('searchable puzzle library', () => {
   it('indexes all 142 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(143);
+    expect(PUZZLE_LIBRARY.length).toBe(144);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
@@ -247,7 +248,7 @@ describe('searchable puzzle library', () => {
       'carls-bubbloid-5x5x4',
       'carls-bubbloid-4x4x5',
     ]);
-    expect(ids('face')).toEqual(['megaminx', 'gigaminx', 'teraminx']);
+    expect(ids('face')).toEqual(['megaminx', 'gigaminx', 'teraminx', 'petaminx']);
     expect(ids('jumble')).toEqual([
       'mf8-sun-cube',
       'mf8-sun-cube-bandaged',
