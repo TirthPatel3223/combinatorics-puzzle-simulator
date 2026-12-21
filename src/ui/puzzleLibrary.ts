@@ -351,6 +351,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Fifth turns',
   },
   {
+    id: 'teraminx',
+    tabId: 'teraminx',
+    title: 'Teraminx',
+    subtitle: 'Andrew Cormier · 7-layer Megaminx, 12 faces turning in fifths, 542 pieces, 732 stickers · face and slice turns',
+    category: 'face',
+    subGroup: 'Dodecahedra',
+    badge: 'Fifth turns',
+  },
+  {
     id: 'mf8-sun-cube',
     tabId: 'mf8-sun-cube',
     title: 'MF8 Sun Cube',
