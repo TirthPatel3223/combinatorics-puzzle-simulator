@@ -351,6 +351,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Fifth turns',
   },
   {
+    id: 'master-kilominx',
+    tabId: 'master-kilominx',
+    title: 'Master Kilominx',
+    subtitle: 'David Gugl · 4-layer Kilominx on the Gigaminx mechanism, 12 faces, 240 stickers · face and slice turns · ShengShou build',
+    category: 'face',
+    subGroup: 'Dodecahedra',
+    badge: 'Fifth turns',
+  },
+  {
     id: 'megaminx',
     tabId: 'megaminx',
     title: 'Megaminx',
