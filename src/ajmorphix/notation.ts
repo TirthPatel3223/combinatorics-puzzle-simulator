@@ -1,38 +1,35 @@
 /**
- * LanLan AJ Clover Mastermorphix Plus Cube notation (big-cube style).
+ * AJ Clover Mastermorphix Plus notation.
  *
- * Edges: UF, UR, UB, UL, FR, FL, BR, BL, DF, DR, DB, DL.
- *   - `UF`          = shallow (outer) layer of edge UF, 180°
- *   - `UFw`         = deep turn: both layers of edge UF, 180°
- *   - `UF+` / `UF-` = first jumble stop clockwise / anticlockwise, seen from outside the edge
- *   - `UF2+` / `UF2-` = second jumble stop (a shape-shifted puzzle can have a third: `UF3+`)
- * The same suffixes follow `w` for the deep layer (`UFw+`, `UFw2-`).
- *
- * Brackets and repeats are supported: `(UF URw) X 3`, `[UF+ UR UF-]'`.
+ * A disc is named by its face and the face it lies beside, using the colours of the fixed corners:
+ * `GR` is the disc on the green face beside red.
+ *   - `GR+` / `GR-` = to the next stop clockwise / anticlockwise, seen from outside
+ *   - `GR2+`, `GR3-` = to the second, third stop
+ * `GR` on its own means `GR+`. Brackets, inverses and repeats work: `(GR+ RG2-) X 3`, `[GR+ BY-]'`.
  */
 
-import { ALIGN_TOL } from './config';
-import { AXIS_NAMES, cutAxis, cutIndex, cutLayer, type Layer } from './geometry';
+import { AXIS_NAMES } from './geometry';
 import type { AjMorphixState, Turn, TurnDir } from './state';
 
-export type Move =
-  | { readonly kind: 'half'; readonly cut: number }
-  | { readonly kind: 'jumble'; readonly cut: number; readonly index: number; readonly dir: TurnDir };
+export interface Move {
+  readonly axis: number;
+  /** 1 = the next stop, 2 = the one after it... */
+  readonly index: number;
+  /** -1 clockwise (`+`), 1 anticlockwise (`-`). */
+  readonly dir: TurnDir;
+}
 
 const AXIS_BY_LOWER = new Map<string, number>(AXIS_NAMES.map((n, i) => [n.toLowerCase(), i]));
 
-export function cutName(cut: number): string {
-  return AXIS_NAMES[cutAxis(cut)] + (cutLayer(cut) === 1 ? 'w' : '');
-}
-
 export function formatMove(m: Move): string {
-  const base = cutName(m.cut);
-  if (m.kind === 'half') return base;
-  return `${base}${m.index > 1 ? String(m.index) : ''}${m.dir < 0 ? '+' : '-'}`;
+  return `${AXIS_NAMES[m.axis]}${m.index > 1 ? m.index : ''}${m.dir < 0 ? '+' : '-'}`;
 }
 
+/**
+ * The same stop count the other way. It undoes the move wherever the way back has as many stops, which
+ * a jumbled puzzle does not promise; undo itself uses the exact angle instead.
+ */
 export function invertMove(m: Move): Move {
-  if (m.kind === 'half') return m;
   return { ...m, dir: m.dir > 0 ? -1 : 1 };
 }
 
@@ -80,21 +77,12 @@ export function parseSequence(input: string): Move[] {
         continue;
       }
 
-      const tok = /^([A-Za-z]{2})(w)?([1-9])?([+\-])?/.exec(cleaned.slice(pos));
+      const tok = /^([A-Za-z]{2})([1-9])?([+\-])?/.exec(cleaned.slice(pos));
       if (!tok) throw new Error(`Unexpected text near "${cleaned.slice(pos, pos + 16)}"`);
       pos += tok[0].length;
       const axis = AXIS_BY_LOWER.get(tok[1].toLowerCase());
-      if (axis === undefined) throw new Error(`Unknown edge "${tok[1]}"`);
-      const layer: Layer = tok[2] ? 1 : 0;
-      const cut = cutIndex(axis, layer);
-      const num = tok[3] ? parseInt(tok[3], 10) : undefined;
-      const mod = tok[4];
-      if (mod) {
-        seq.push({ kind: 'jumble', cut, index: num ?? 1, dir: mod === '+' ? -1 : 1 });
-      } else {
-        if (num && num !== 2) throw new Error(`"${tok[0]}": add + or - for a jumble stop`);
-        seq.push({ kind: 'half', cut });
-      }
+      if (axis === undefined) throw new Error(`Unknown disc "${tok[1]}"`);
+      seq.push({ axis, index: tok[2] ? parseInt(tok[2], 10) : 1, dir: tok[3] === '-' ? 1 : -1 });
     }
     return seq;
   };
@@ -104,25 +92,17 @@ export function parseSequence(input: string): Move[] {
 
 /** The turn a parsed move means in `state`, or null if it is blocked or that stop does not exist. */
 export function resolveMove(state: AjMorphixState, move: Move): Turn | null {
-  if (!state.canTurn(move.cut)) return null;
-  if (move.kind === 'half') {
-    const half = state.stops(move.cut, -1).find((s) => s.isHalf);
-    return half ? half.turn : null;
-  }
-  const jumbles = state.stops(move.cut, move.dir).filter((s) => !s.isHalf);
-  return jumbles[move.index - 1]?.turn ?? null;
+  return state.stops(move.axis, move.dir)[move.index - 1]?.turn ?? null;
 }
 
 /** Name a turn made from `state` (call before applying it). */
 export function nameTurn(state: AjMorphixState, turn: Turn, preferredDir?: TurnDir): Move {
-  const mag = Math.abs(turn.angle);
-  if (Math.abs(mag - Math.PI) < ALIGN_TOL * 10) return { kind: 'half', cut: turn.cut };
   const dir: TurnDir = preferredDir ?? (turn.angle > 0 ? 1 : -1);
-  const jumbles = state.stops(turn.cut, dir).filter((s) => !s.isHalf);
+  const stops = state.stops(turn.axis, dir);
   const along = ((dir * turn.angle) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
   let best = 0;
-  for (let i = 1; i < jumbles.length; i++) {
-    if (Math.abs(jumbles[i].angle - along) < Math.abs(jumbles[best].angle - along)) best = i;
+  for (let i = 1; i < stops.length; i++) {
+    if (Math.abs(stops[i].angle - along) < Math.abs(stops[best].angle - along)) best = i;
   }
-  return { kind: 'jumble', cut: turn.cut, index: best + 1, dir };
+  return { axis: turn.axis, index: best + 1, dir };
 }

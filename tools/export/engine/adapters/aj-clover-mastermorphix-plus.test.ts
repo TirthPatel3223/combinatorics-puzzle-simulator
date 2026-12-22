@@ -40,7 +40,7 @@ it('stop angles are all tokens', () => {
   for (let w = 0; w < 60; w++) {
     let st = AjMorphixState.solved();
     for (let i = 0; i < 200; i++) {
-      const cuts = st.freeCuts();
+      const cuts = st.freeAxes();
       if (!cuts.length) break;
       for (const c of cuts) for (const s of st.stops(c, 1)) {
         let a = s.turn.angle % (2 * Math.PI);

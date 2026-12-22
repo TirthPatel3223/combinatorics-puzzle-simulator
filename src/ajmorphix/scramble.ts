@@ -1,21 +1,20 @@
 /**
- * Scrambling for the LanLan AJ Clover Mastermorphix Plus Cube, following how solvers scramble the real one:
+ * Scrambling for the AJ Clover Mastermorphix Plus.
  *
- *   1. Cube-shape mixing: 180° turns of both layers. On its own this never takes a petal or a
- *      centre out of its orbit of 6 positions.
- *   2. Jumble blocks (`X Y M Y' X'`): two jumbling turns, a 180° turn, then the jumbles undone.
- *      The cube shape comes back, but petals and centres have crossed between orbits. Each block is
- *      played in a random cube orientation, with a few 180° turns between blocks.
- *   3. Shape shift: unpaired jumbling turns that leave pieces sticking out.
+ *   1. Algorithms (algorithms.ts), each in a random symmetry, forwards or backwards. They come back to the
+ *      tetrahedron with pieces moved, and are picked until few stickers are on their own face and few
+ *      solved neighbours are still together.
+ *   2. The jumbling walk shared by every jumbling puzzle (puzzle/jumble.ts), which breaks the shape up.
  *
  * Every turn is a real, legal turn from the state it is played in, and is listed by name.
  */
 
 import { jumbleWalk, stopRules } from '../puzzle/jumble';
-import { type Mat3, mat3Vec } from '../puzzle/vec';
-import { AXES, CUT_COUNT, TETRA_ROTATIONS, cutAxis, cutIndex, cutLayer, findAxis } from './geometry';
-import { formatMove, nameTurn, parseSequence, resolveMove } from './notation';
-import { PIECES, SHAPES } from './pieces';
+import { type Mat3, dot, length, mat3Vec, normalize, sub } from '../puzzle/vec';
+import { ALGORITHMS, SYMMETRIES, algorithmTurns } from './algorithms';
+import { FACE_NORMAL, TETRA_ROTATIONS } from './geometry';
+import { formatMove, nameTurn } from './notation';
+import { FRAME, PIECES, type PieceKind, SHAPES, faceOfNormal } from './pieces';
 import { AjMorphixModel, AjMorphixState, type Turn, type TurnDir } from './state';
 
 export interface NamedTurn extends Turn {
@@ -23,7 +22,7 @@ export interface NamedTurn extends Turn {
 }
 
 export interface PortableTurn {
-  readonly cut: number;
+  readonly axis: number;
   readonly angle: number;
   readonly rot: Mat3;
   readonly name: string;
@@ -32,7 +31,7 @@ export interface PortableTurn {
 export interface Scramble {
   readonly turns: NamedTurn[];
   readonly text: string;
-  /** Number of turns before the final shape shift (the puzzle is a cube at that point). */
+  /** Number of turns before the jumbling walk: at this point the puzzle is a mixed tetrahedron. */
   readonly mixed: number;
 }
 
@@ -42,42 +41,33 @@ export interface PortableScramble {
   readonly mixed: number;
 }
 
-/**
- * Short sequences shown as examples in the panel. Plain turns at the real stops; every one is legal
- * from solved (tested).
- */
-export const EXAMPLE_SEQUENCES: readonly string[] = ['UF', 'UFw UF', 'UF- UR+'];
+/** Shown as examples in the panel: one turn, two turns, and algorithms that end in the tetrahedron. */
+export const EXAMPLES: ReadonlyArray<readonly [label: string, text: string]> = [
+  ['One turn', 'GR+'],
+  ...ALGORITHMS.filter((a) => ['Edge cycle', 'Centre cycle'].includes(a.name)).map((a) => [a.name, a.text] as const),
+];
 
-/** Mixing turns, before the jumbling walk. The mixing tests show where pieces stop moving further from home. */
-export const SCRAMBLE_TURNS = 70;
-/** The mixing turns before the jumbling walk leave at least this many cuts turnable where they can. */
-const MIXING_FREE_CUTS = 10;
-/** Most turns of the jumbling walk at the end of a scramble. */
-export const JUMBLE_MOVES = 40;
-/** The jumbling walk never leaves fewer than this many of the 24 cuts turnable. */
-export const MIN_FREE_CUTS = 4;
+/** Algorithms weighed against each other at each step of the mixing stage. */
+const CANDIDATES = 14;
+/** The mixing stage plays at least this many algorithms and at most that many. */
+export const MIN_ALGORITHMS = 8;
+export const MAX_ALGORITHMS = 16;
+/** It is mixed well enough at this share of stickers on their own face (chance alone gives 25%)... */
+export const MIXED_HOME = 0.3;
+/** ...and this share of solved neighbours still together, for the kind of neighbours split up least. */
+export const MIXED_JOINED = 0.34;
+/** Most turns of the jumbling walk at the end of a scramble, and the least where it is not cut short. */
+export const JUMBLE_MOVES = 45;
+const JUMBLE_MIN = 20;
+/** Jumbling walks tried; the one that breaks the puzzle up most is played. */
+const JUMBLE_WALKS = 2;
+/** The jumbling walk never leaves fewer than this many of the 12 discs free. */
+export const MIN_FREE = 4;
 const JUMBLE_RULES = stopRules<Turn, AjMorphixState>(
   TETRA_ROTATIONS,
-  PIECES.flatMap((p, i) => (SHAPES[p.shape].faces.length ? [i] : [])),
-  (s) => s.freeCuts(),
+  PIECES.flatMap((_, i) => (i === FRAME ? [] : [i])),
+  (s) => s.freeAxes(),
 );
-
-/** Where each cut goes under the tetrahedron rotation `g`. */
-export function cutMap(g: Mat3): number[] {
-  const axisMap = AXES.map((a) => findAxis(mat3Vec(g, a)));
-  return Array.from({ length: CUT_COUNT }, (_, k) => cutIndex(axisMap[cutAxis(k)], cutLayer(k)));
-}
-
-/** Parse `text` and play it from solved, returning the turns. */
-export function playSequence(model: AjMorphixModel, text: string): Turn[] {
-  const state = AjMorphixState.solved(model);
-  return parseSequence(text).map((move) => {
-    const turn = resolveMove(state, move);
-    if (!turn) throw new Error(`Blocked move "${formatMove(move)}" in sequence "${text}"`);
-    state.apply(turn, false);
-    return turn;
-  });
-}
 
 export function seededRng(seed: number): () => number {
   let s = seed >>> 0;
@@ -90,56 +80,64 @@ export function seededRng(seed: number): () => number {
   };
 }
 
+const bondsOf = (a: PieceKind, b: PieceKind): Array<readonly [number, number]> => {
+  const of = (k: PieceKind) => PIECES.flatMap((p, i) => (SHAPES[p.shape].name === k ? [i] : []));
+  const near = (i: number, j: number) => dot(normalize(PIECES[i].center), normalize(PIECES[j].center));
+  return of(a).map((i) => [i, of(b).reduce((x, y) => (near(i, y) > near(i, x) ? y : x))]);
+};
+/** Pieces that sit side by side inside a lens or at a face's centre when solved. */
+export const BONDS = [bondsOf('half', 'middle'), bondsOf('petal', 'strip'), bondsOf('strip', 'centre')];
+/** The pieces that can change places. */
+const TRAVELLERS = PIECES.flatMap((p, i) => (i === FRAME || SHAPES[p.shape].name === 'arm' ? [] : [i]));
+
+/** How mixed a tetrahedron-shaped puzzle is: the share of stickers on their own face, and of each kind of BONDS still together. */
+export function mixing(state: AjMorphixState): { home: number; joined: number[] } {
+  let home = 0;
+  let all = 0;
+  for (const i of TRAVELLERS) {
+    const p = PIECES[i];
+    const m = state.matrix(i);
+    SHAPES[p.shape].faces.forEach((f, k) => {
+      all++;
+      if (faceOfNormal(mat3Vec(m, FACE_NORMAL[f])) === p.colors[k]) home++;
+    });
+  }
+  const together = ([a, b]: readonly [number, number]) => length(sub(mat3Vec(state.deltaMatrix(a), PIECES[b].center), state.center(b))) < 1e-3;
+  return { home: home / all, joined: BONDS.map((list) => list.filter(together).length / list.length) };
+}
+
 export function scramble(model: AjMorphixModel, rng: () => number = Math.random): Scramble {
   const state = AjMorphixState.solved(model);
   const turns: NamedTurn[] = [];
-  let last = -1;
-
-  for (let step = 0; step < SCRAMBLE_TURNS; step++) {
-    const options: Array<{ turn: Turn; dir: TurnDir }> = [];
-    for (const cut of state.freeCuts()) {
-      if (cut === last) continue;
-      for (const dir of [1, -1] as const) {
-        for (const stop of state.stops(cut, dir)) options.push({ turn: stop.turn, dir });
-      }
-    }
-    // Random order; take the first turn that leaves enough layers free, else the freest one.
-    for (let i = options.length - 1; i > 0; i--) {
-      const j = Math.floor(rng() * (i + 1));
-      [options[i], options[j]] = [options[j], options[i]];
-    }
-    let chosen: { turn: Turn; dir: TurnDir } | null = null;
-    let best = -1;
-    let bestOption: { turn: Turn; dir: TurnDir } | null = null;
-    for (const o of options) {
-      const next = state.clone();
-      next.apply(o.turn, false);
-      const free = next.freeCuts().length;
-      if (free >= MIXING_FREE_CUTS) {
-        chosen = o;
-        break;
-      }
-      if (free > best) {
-        best = free;
-        bestOption = o;
-      }
-    }
-    chosen ??= bestOption;
-    if (!chosen) break;
-    const name = formatMove(nameTurn(state, chosen.turn, chosen.dir));
-    state.apply(chosen.turn, false);
-    turns.push({ ...chosen.turn, name });
-    last = chosen.turn.cut;
-  }
-
-  const mixed = turns.length;
-
-  // The jumbling walk, which breaks the puzzle into small chunks (see puzzle/jumble.ts).
-  for (const { turn, dir } of jumbleWalk(state, JUMBLE_RULES, rng, { moves: JUMBLE_MOVES, minFree: MIN_FREE_CUTS }, last).moves) {
+  const play = (turn: Turn, dir: TurnDir) => {
     const name = formatMove(nameTurn(state, turn, dir));
     state.apply(turn, false);
     turns.push({ ...turn, name });
+  };
+  const any = <T>(list: readonly T[]): T => list[Math.floor(rng() * list.length)];
+
+  for (let n = 0; n < MAX_ALGORITHMS; n++) {
+    let best: { turns: Turn[]; rank: number } | null = null;
+    for (let c = 0; c < CANDIDATES; c++) {
+      const list = algorithmTurns(model, any(ALGORITHMS), any(SYMMETRIES), rng() < 0.5);
+      // Two turns of one disc in a row are really one.
+      if (turns.length && turns[turns.length - 1].axis === list[0].axis) continue;
+      const next = state.clone();
+      for (const t of list) next.apply(t, false);
+      const m = mixing(next);
+      const rank = Math.max(m.home, MIXED_HOME) + m.joined.reduce((sum, j) => sum + Math.max(j, MIXED_JOINED), 0) / 3 + 0.02 * rng();
+      if (!best || rank < best.rank) best = { turns: list, rank };
+    }
+    if (!best) continue;
+    for (const t of best.turns) play(t, t.angle > 0 ? 1 : -1);
+    const m = mixing(state);
+    if (n + 1 >= MIN_ALGORITHMS && m.home <= MIXED_HOME && m.joined.every((j) => j <= MIXED_JOINED)) break;
   }
+  const mixed = turns.length;
+
+  // The jumbling walk, which breaks the puzzle into small chunks (see puzzle/jumble.ts).
+  const options = { moves: JUMBLE_MOVES, minMoves: JUMBLE_MIN, minFree: MIN_FREE, walks: JUMBLE_WALKS };
+  for (const { turn, dir } of jumbleWalk(state, JUMBLE_RULES, rng, options, turns[mixed - 1]?.axis).moves) play(turn, dir);
 
   return { turns, text: turns.map((t) => t.name).join(' '), mixed };
 }
@@ -147,7 +145,7 @@ export function scramble(model: AjMorphixModel, rng: () => number = Math.random)
 export function scramblePortable(seed: number, model = new AjMorphixModel()): PortableScramble {
   const s = scramble(model, seededRng(seed));
   return {
-    turns: s.turns.map((t) => ({ cut: t.cut, angle: t.angle, rot: model.table.get(t.rotId), name: t.name })),
+    turns: s.turns.map((t) => ({ axis: t.axis, angle: t.angle, rot: model.table.get(t.rotId), name: t.name })),
     text: s.text,
     mixed: s.mixed,
   };
@@ -155,7 +153,7 @@ export function scramblePortable(seed: number, model = new AjMorphixModel()): Po
 
 export function hydrateScramble(model: AjMorphixModel, p: PortableScramble): Scramble {
   return {
-    turns: p.turns.map((t) => ({ cut: t.cut, angle: t.angle, rotId: model.table.intern(t.rot), name: t.name })),
+    turns: p.turns.map((t) => ({ axis: t.axis, angle: t.angle, rotId: model.table.intern(t.rot), name: t.name })),
     text: p.text,
     mixed: p.mixed,
   };

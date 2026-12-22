@@ -1,22 +1,19 @@
 import { DISCLAIMER_HTML } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import { PUZZLE_INFO } from '../config';
-import { PIECES } from '../pieces';
-import { AXIS_NAMES } from '../geometry';
-import { EXAMPLE_SEQUENCES } from '../scramble';
-import type { LayerMode, TurnMode } from './keyboard';
-
-const STICKERS = PIECES.reduce((n, p) => n + p.colors.length, 0);
+import { AXIS_FACES, AXIS_NAMES, FACE_NAMES, FACE_WORDS } from '../geometry';
+import { STICKER_COUNT } from '../pieces';
+import { EXAMPLES } from '../scramble';
 
 export type AjMorphixView = 'corner' | 'face' | 'edge';
 
 export interface PanelReport {
   readonly loading: boolean;
   readonly solved: boolean;
-  readonly cube: boolean;
+  readonly inShape: boolean;
   readonly outOfShape: number;
-  /** Free cuts: indices 0–11 are the outer layer, 12–23 the wide turns. */
-  readonly freeCuts: ReadonlySet<number>;
+  /** The discs that can turn. */
+  readonly free: ReadonlySet<number>;
   readonly moves: readonly { readonly name: string }[];
   readonly redoable: readonly { readonly name: string }[];
   readonly canUndo: boolean;
@@ -25,8 +22,6 @@ export interface PanelReport {
 }
 
 export interface PanelHandlers {
-  onMode(mode: TurnMode): void;
-  onLayer(layer: LayerMode): void;
   onAxis(axis: number, alternate: boolean): void;
   onHoverAxis(axis: number | null): void;
   onScramble(): void;
@@ -43,21 +38,9 @@ export interface Panel {
   update(report: PanelReport): void;
   /** One more move of the listed scramble has been played. */
   scrambleStep(): void;
-  setMode(mode: TurnMode): void;
-  setLayer(layer: LayerMode): void;
   setView(view: AjMorphixView): void;
   flash(message: string): void;
 }
-
-const MODE_NOTES: Record<TurnMode, string> = {
-  half: '180° turns swing the turned part through the body: pieces stick out where the shape no longer fits.',
-  jumble: 'Jumble turns go to the next stop (70.5°, then 109.5°). Shift or right-click goes anticlockwise.',
-};
-
-const LAYER_NOTES: Record<LayerMode, string> = {
-  outer: 'Outer: the shallow cut around the edge. Clicking deeper pieces turns wide.',
-  wide: 'Wide: both layers of the edge together.',
-};
 
 const svg = (paths: string) =>
   `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
@@ -71,23 +54,16 @@ const ICON = {
 
 const pretty = (move: string) => move.replace(/'/g, '′');
 
-const EXAMPLES: ReadonlyArray<readonly [string, string]> = [
-  ['Outer turn', EXAMPLE_SEQUENCES[0]],
-  ['Inner ring', EXAMPLE_SEQUENCES[1]],
-  ['Inner layer only', 'UFw UF'],
-];
+const word = (f: number) => FACE_WORDS[FACE_NAMES[f]];
 
 function template(): string {
-  const groups: ReadonlyArray<readonly [string, number, number]> = [
-    ['Top', 0, 4],
-    ['Middle', 4, 8],
-    ['Bottom', 8, 12],
-  ];
-  const rows = groups.map(([label, start, end]) => {
-    const btns = AXIS_NAMES.slice(start, end)
-      .map((name, k) => `<button type="button" class="mv mv--edge" data-axis="${start + k}">${name}</button>`)
-      .join('');
-    return `<div class="edge-row"><span class="edge-row__label">${label}</span>${btns}</div>`;
+  const rows = FACE_NAMES.map((_, face) => {
+    const btns = AXIS_FACES.flatMap(([f, g], k) =>
+      f === face
+        ? [`<button type="button" class="mv mv--edge" data-axis="${k}" title="Disc on ${word(f)} beside ${word(g)}">${AXIS_NAMES[k]}</button>`]
+        : [],
+    ).join('');
+    return `<div class="edge-row"><span class="edge-row__label">${word(face)[0].toUpperCase()}${word(face).slice(1)}</span>${btns}</div>`;
   });
   const examples = EXAMPLES.map(
     ([label, alg]) => `<button type="button" class="btn btn--ghost" data-example="${alg}">${label}</button>`,
@@ -95,28 +71,18 @@ function template(): string {
 
   return /* html */ `
   <header class="panel__header">
-    <p class="eyebrow eyebrow--brand">${ICON.cube}<span>AJ · Clover edge turner</span></p>
+    <p class="eyebrow eyebrow--brand">${ICON.cube}<span>AJ · Clover tetrahedron</span></p>
     <h1 class="brand__title">${PUZZLE_INFO.name}</h1>
-    <p class="brand__meta">${PUZZLE_INFO.designer} · ${PUZZLE_INFO.year} · ${PUZZLE_INFO.edgeMm} mm · ${PUZZLE_INFO.axes} edges, ${PUZZLE_INFO.layers} layers each · ${STICKERS} stickers</p>
+    <p class="brand__meta">${PUZZLE_INFO.designer} · ${PUZZLE_INFO.year} · ${PUZZLE_INFO.edgeMm} mm · ${PUZZLE_INFO.axes} discs · ${STICKER_COUNT} stickers</p>
   </header>
 
   <section class="card" aria-labelledby="h-turn">
     <h2 id="h-turn" class="eyebrow">Turn</h2>
-    <div class="seg-row">
-      <div class="seg seg--sm" role="group" aria-label="Layer">
-        <button type="button" data-layer="outer" title="Outer layer of the edge (W)">Outer</button>
-        <button type="button" data-layer="wide" title="Both layers of the edge (W)">Wide</button>
-      </div>
-      <div class="seg seg--sm" role="group" aria-label="Turn angle">
-        <button type="button" data-mode="half" title="180° flips">180°</button>
-        <button type="button" data-mode="jumble" title="Next jumble stop (J)">Jumble</button>
-      </div>
-    </div>
-    <p class="mode-note" data-ref="modeNote"></p>
+    <p class="mode-note">A disc turns to the next angle where a neighbour can turn again: 67° or 146° from solved.</p>
     <div class="edge-grid">${rows.join('')}</div>
     <p class="status" data-ref="status" role="status">Building the pieces…</p>
-    <p class="hint">Click a piece to turn the highlighted edge; drag to rotate, pinch to zoom.
-      <kbd>W</kbd> toggles Outer / Wide, <kbd>J</kbd> toggles 180° / Jumble.</p>
+    <p class="hint">Click a piece to turn the highlighted disc clockwise, Shift-click or right-click for
+      anticlockwise. Drag to rotate, pinch to zoom.</p>
   </section>
 
   <div class="actions">
@@ -126,19 +92,20 @@ function template(): string {
     <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
   </div>
 
-  ${scrambleCard('180° mix · jumble swaps · shape shift')}
+  ${scrambleCard('algorithms · jumbling walk')}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
     <form class="alg" data-ref="algForm" autocomplete="off">
-      <input id="alg-input" class="alg__input" data-ref="alg" type="text" spellcheck="false" placeholder="${EXAMPLE_SEQUENCES[2]}" />
+      <input id="alg-input" class="alg__input" data-ref="alg" type="text" spellcheck="false" placeholder="${EXAMPLES[1][1]}" />
       <button type="submit" class="btn btn--pill">Apply</button>
     </form>
     <p class="alg__error" data-ref="algError" role="alert" hidden></p>
     <div class="btn-row">${examples}</div>
     <p class="hint hint--tight">
-      <code>UF</code> = outer 180°, <code>UFw</code> = wide 180°. <code>UF+</code>/<code>UF-</code> = jumble
-      clockwise/anticlockwise, <code>UF2+</code> = second stop. Brackets group, <code>(…) X 3</code> repeats.
+      <code>GR</code> is the disc on green beside red (the corners never move, so they name the faces).
+      <code>GR+</code>/<code>GR-</code> = next stop clockwise/anticlockwise, <code>GR2+</code> = second stop.
+      Brackets group, <code>(…) X 3</code> repeats.
     </p>
   </section>
 
@@ -160,15 +127,16 @@ function template(): string {
     <label class="switch">
       <input type="checkbox" data-ref="labels" />
       <span class="switch__track" aria-hidden="true"></span>
-      <span>Show all edge names</span>
+      <span>Show all disc names</span>
     </label>
     <label class="range"><span>Speed</span><input type="range" data-ref="speed" min="0.4" max="2.5" step="0.1" value="1" /></label>
   </section>
 
   <footer class="about">
-    A rounded tetrahedron with the Clover-cube mechanism: each of the 12 cube-edge axes has a shallow
-    and a deep spherical cut, and the unbandaged pieces give every face a triquetra of petals and
-    lenses. 180° and jumbling turns carry pieces out of the tetrahedron, so the shape shifts.
+    A rounded tetrahedron that turns like a triakis tetrahedron: three overlapping discs on every face,
+    one beside each edge. Every turn is a jumbling turn that changes the shape and can block the
+    neighbours. The Plus splits each petal and each edge piece of the original in three or two, so more
+    of the discs stay free. The four corners are fixed.
   </footer>
   ${DISCLAIMER_HTML}
 `;
@@ -180,7 +148,6 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
   const all = (selector: string) => [...host.querySelectorAll<HTMLButtonElement>(selector)];
 
   const statusEl = ref('status');
-  const modeNote = ref('modeNote');
   const scrambleBox = createScrambleBox(host);
   const alg = ref<HTMLInputElement>('alg');
   const algError = ref('algError');
@@ -192,8 +159,6 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
 
   let flashTimer = 0;
   let statusText = statusEl.textContent ?? '';
-  let mode: TurnMode = 'half';
-  let layer: LayerMode = 'outer';
   let last: PanelReport | null = null;
 
   axisButtons.forEach((b, axis) => {
@@ -207,39 +172,8 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
   });
 
   const paintAxisButtons = () => {
-    axisButtons.forEach((b, axis) => {
-      const cut = layer === 'wide' ? axis + AXIS_NAMES.length : axis;
-      b.classList.toggle('is-blocked', !!last && !last.loading && !last.freeCuts.has(cut));
-      b.textContent = layer === 'wide' ? `${AXIS_NAMES[axis]}w` : AXIS_NAMES[axis];
-    });
+    axisButtons.forEach((b, axis) => b.classList.toggle('is-blocked', !!last && !last.loading && !last.free.has(axis)));
   };
-
-  const note = () => {
-    modeNote.textContent = `${LAYER_NOTES[layer]} ${MODE_NOTES[mode]}`;
-  };
-  const setMode = (next: TurnMode) => {
-    mode = next;
-    all('[data-mode]').forEach((b) => b.classList.toggle('is-on', b.dataset.mode === next));
-    note();
-  };
-  const setLayer = (next: LayerMode) => {
-    layer = next;
-    all('[data-layer]').forEach((b) => b.classList.toggle('is-on', b.dataset.layer === next));
-    note();
-    paintAxisButtons();
-  };
-  all('[data-mode]').forEach((b) =>
-    b.addEventListener('click', () => {
-      setMode(b.dataset.mode as TurnMode);
-      h.onMode(mode);
-    }),
-  );
-  all('[data-layer]').forEach((b) =>
-    b.addEventListener('click', () => {
-      setLayer(b.dataset.layer as LayerMode);
-      h.onLayer(layer);
-    }),
-  );
 
   const actions: Record<string, () => void> = {
     scramble: h.onScramble,
@@ -278,8 +212,6 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
 
   return {
     scrambleStep: scrambleBox.step,
-    setMode,
-    setLayer,
     setView,
     flash(message: string) {
       window.clearTimeout(flashTimer);
@@ -295,11 +227,11 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
       if (r.loading) {
         statusText = 'Building rounded 3D geometry…';
       } else if (r.solved) {
-        statusText = 'Solved · every layer free';
-      } else if (r.cube) {
-        statusText = `Tetrahedron shape · every layer free · ${r.moves.length} ${r.moves.length === 1 ? 'move' : 'moves'}`;
+        statusText = 'Solved · every disc free';
+      } else if (r.inShape) {
+        statusText = `Tetrahedron shape · every disc free · ${r.moves.length} ${r.moves.length === 1 ? 'move' : 'moves'}`;
       } else {
-        statusText = `Shape-shifted (${r.outOfShape} pieces out) · ${r.freeCuts.size}/24 layers free`;
+        statusText = `Shape-shifted (${r.outOfShape} pieces out) · ${r.free.size}/12 discs free`;
       }
       if (!statusEl.classList.contains('is-flash')) statusEl.textContent = statusText;
 

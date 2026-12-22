@@ -5,7 +5,7 @@
 
 import { type Vec3, add, cross, normalize, scale, sub } from '../puzzle/vec';
 import { BODY_BALLS, bodyValue } from './body';
-import { CORE_RADIUS, SAMPLE_SPACING } from './config';
+import { SAMPLE_SPACING } from './config';
 import { CUT_SPHERES, FACE_NORMAL } from './geometry';
 import { type PieceShape, SHAPES } from './pieces';
 
@@ -35,7 +35,6 @@ function surfacesOf(s: PieceShape): Surface[] {
   return [
     ...s.inside.map((k): Surface => ({ kind: 'ball', center: CUT_SPHERES[k].center, radius: CUT_SPHERES[k].radius, inside: true })),
     ...s.outside.map((k): Surface => ({ kind: 'ball', center: CUT_SPHERES[k].center, radius: CUT_SPHERES[k].radius, inside: false })),
-    { kind: 'ball', center: [0, 0, 0], radius: CORE_RADIUS, inside: false },
     ...s.faces.map(
       (f): Surface => ({
         kind: 'ball',

@@ -1,8 +1,7 @@
 /**
  * Three.js geometry and piece-visual assembly for the AJ Clover Mastermorphix Plus.
  *
- * Builds the canonical rounded CSG shapes once and instantiates every moving piece, plus the fixed
- * black central cell.
+ * Builds the seven canonical rounded CSG shapes once and instantiates every piece.
  */
 
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
@@ -13,7 +12,7 @@ import { loadManifoldKernel } from '../../render/manifold';
 import { FACE_COLORS, LOOK } from '../config';
 import { FACE_NAMES } from '../geometry';
 import { PIECES, SHAPES } from '../pieces';
-import { type BuiltShape, type StickerData, buildCoreSolid, buildShapeCsg } from './csg';
+import { type BuiltShape, type StickerData, buildShapeCsg } from './csg';
 
 export interface PieceVisual {
   readonly id: number;
@@ -26,11 +25,6 @@ export interface AjMorphixSceneAssets {
   readonly root: THREE.Group;
   readonly visuals: readonly PieceVisual[];
   dispose(): void;
-}
-
-export interface LoadedShapes {
-  readonly shapes: readonly BuiltShape[];
-  readonly core: BodyData;
 }
 
 const m4 = new THREE.Matrix4();
@@ -49,29 +43,27 @@ function geometryOf(b: BodyData | StickerData): THREE.BufferGeometry {
   return g;
 }
 
-export async function loadAjMorphixShapes(): Promise<LoadedShapes> {
+export async function loadAjMorphixShapes(): Promise<BuiltShape[]> {
   const wasm = await loadManifoldKernel(wasmUrl);
-  return { shapes: SHAPES.map((_, i) => buildShapeCsg(wasm, i)), core: buildCoreSolid(wasm) };
+  return SHAPES.map((_, i) => buildShapeCsg(wasm, i));
 }
 
-export function buildPieceVisuals(loaded: LoadedShapes): AjMorphixSceneAssets {
+export function buildPieceVisuals(shapes: readonly BuiltShape[]): AjMorphixSceneAssets {
   const root = new THREE.Group();
-  const bodies = loaded.shapes.map((s) => geometryOf(s.body));
-  const stickerMaps = loaded.shapes.map((s) => new Map(s.stickers.map((st) => [st.face, geometryOf(st)])));
-
-  const coreGeo = geometryOf(loaded.core);
-  const coreMat = new THREE.MeshPhysicalMaterial({ color: LOOK.plasticColor, roughness: 0.48, metalness: 0.02 });
-  root.add(new THREE.Mesh(coreGeo, coreMat));
+  const bodies = shapes.map((s) => geometryOf(s.body));
+  const stickerMaps = shapes.map((s) => new Map(s.stickers.map((st) => [st.face, geometryOf(st)])));
 
   const visuals: PieceVisual[] = PIECES.map((piece, id) => {
     const group = new THREE.Group();
     const shape = SHAPES[piece.shape];
     const bodyMaterial = new THREE.MeshPhysicalMaterial({
       color: LOOK.plasticColor,
-      roughness: 0.34,
-      metalness: 0.02,
-      clearcoat: 0.38,
-      clearcoatRoughness: 0.28,
+      roughness: 0.42,
+      metalness: 0,
+      specularIntensity: 0.35,
+      clearcoat: 0.3,
+      clearcoatRoughness: 0.25,
+      envMapIntensity: 0.7,
     });
     group.add(new THREE.Mesh(bodies[piece.shape], bodyMaterial));
 
@@ -81,10 +73,11 @@ export function buildPieceVisuals(loaded: LoadedShapes): AjMorphixSceneAssets {
       if (!geo) return;
       const mat = new THREE.MeshPhysicalMaterial({
         color: FACE_COLORS[FACE_NAMES[piece.colors[idx]]],
-        roughness: 0.22,
-        metalness: 0.0,
-        clearcoat: 0.65,
-        clearcoatRoughness: 0.16,
+        roughness: 0.45,
+        metalness: 0,
+        specularIntensity: 0.5,
+        clearcoat: 0.25,
+        clearcoatRoughness: 0.3,
       });
       stickerMaterials.push(mat);
       group.add(new THREE.Mesh(geo, mat));
@@ -98,8 +91,6 @@ export function buildPieceVisuals(loaded: LoadedShapes): AjMorphixSceneAssets {
     root,
     visuals,
     dispose() {
-      coreGeo.dispose();
-      coreMat.dispose();
       bodies.forEach((g) => g.dispose());
       stickerMaps.forEach((m) => m.forEach((g) => g.dispose()));
       visuals.forEach((v) => {
