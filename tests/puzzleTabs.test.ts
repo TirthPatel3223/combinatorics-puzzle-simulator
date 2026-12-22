@@ -37,7 +37,7 @@ const MIXUP_FAVICONS = import.meta.glob<string>('../public/favicons/mixup/*.svg'
 const from = (query: string) => puzzleFromUrl(new URLSearchParams(query));
 
 describe('puzzle selector', () => {
-  it('lists all 54 puzzle tabs, the Extreme first', () => {
+  it('lists all 55 puzzle tabs, the Extreme first', () => {
     expect(PUZZLE_TABS.map((t) => t.label)).toEqual([
       'Tangram Cube Extreme',
       'Tangram Cube',
@@ -59,6 +59,7 @@ describe('puzzle selector', () => {
       'DaYan BiYiNiao',
       'MF8 Sun Cube',
       'MF8 Bandaged Sun Cube',
+      'MF8 Sunminx',
       'MF8 Quantum Cube V1',
       'MF8 Quantum Cube V2',
       'MF8 Quantum Cube V3',
@@ -145,8 +146,8 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 146 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(146);
+  it('indexes all 147 unique puzzles with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(147);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
@@ -255,6 +256,7 @@ describe('searchable puzzle library', () => {
     expect(ids('jumble')).toEqual([
       'mf8-sun-cube',
       'mf8-sun-cube-bandaged',
+      'mf8-sunminx',
       'dayan-bagua-cube',
       'mf8-quantum-cube-v1',
       'mf8-quantum-cube-v2',

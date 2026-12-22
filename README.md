@@ -12,6 +12,7 @@ Dozens of puzzles, picked from a searchable library (`/` or `Ctrl+K`). They incl
 - **Copters:** Curvy Copter, Curvy Copter Plus, Skewby Copter
 - **Shape-shifters:** Square-1, Bubbloid, Hexastar Prism
 - **Corner-turning tetrahedron:** Pyraminx (WCA notation and random-state scrambles)
+- **MF8 Sunminx:** mf8's jumbling dodecahedron (Mr. Fok, 2018): faces turn in 36° steps on curved cuts, 302 pieces and 372 stickers, with shape shifting, blocking and a jumbling scramble ([docs/mf8-sunminx.md](docs/mf8-sunminx.md))
 - **Face-turning:** Kilominx (corners-only Megaminx), Megaminx (12 faces, face turns only), Gigaminx (5 layers, face and slice turns), Teraminx (7 layers, face and slice turns), Petaminx (9 layers, face and slice turns)
 - **Cuboids:** a gallery of 68 cuboid models
 
