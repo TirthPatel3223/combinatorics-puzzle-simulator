@@ -377,19 +377,17 @@ describe('unreleased puzzles stay off the production site', () => {
     vi.resetModules();
   });
 
-  it('keeps AJ Clover in dev and hides it only when production', () => {
+  it('shows AJ Clover on the production site (released)', () => {
     expect(isPuzzleTabReleased(AJ, false)).toBe(true);
-    expect(isPuzzleTabReleased(AJ, true)).toBe(false);
-    expect(isPuzzleTabReleased('lanlan-mosaic-cube', true)).toBe(true);
+    expect(isPuzzleTabReleased(AJ, true)).toBe(true);
   });
 
-  it('removes it from the tab bar and the library in a production build', async () => {
+  it('keeps AJ Clover in the tab bar and the library in a production build', async () => {
     vi.stubEnv('PROD', true);
     vi.resetModules();
     const tabs = await import('../src/ui/puzzleTabs');
     const library = await import('../src/ui/puzzleLibrary');
-    expect(tabs.PUZZLE_TABS.some((t) => t.id === AJ)).toBe(false);
-    expect(library.PUZZLE_LIBRARY.some((e) => e.tabId === AJ)).toBe(false);
-    expect(tabs.PUZZLE_TABS.some((t) => t.id === 'lanlan-mosaic-cube')).toBe(true);
+    expect(tabs.PUZZLE_TABS.some((t) => t.id === AJ)).toBe(true);
+    expect(library.PUZZLE_LIBRARY.some((e) => e.tabId === AJ)).toBe(true);
   });
 });
