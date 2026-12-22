@@ -207,6 +207,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'WCA',
   },
   {
+    id: 'master-pyraminx',
+    tabId: 'master-pyraminx',
+    title: 'Master Pyraminx',
+    subtitle: 'ShengShou, QiYi · four-layer tetrahedron, 4 corners turning in thirds, 64 stickers',
+    category: 'corner',
+    subGroup: 'Pyraminxes',
+    badge: '4 layers',
+  },
+  {
     id: 'mf8-elite-skewb-cube',
     tabId: 'mf8-elite-skewb-cube',
     title: 'MF8 Elite Skewb Cube',

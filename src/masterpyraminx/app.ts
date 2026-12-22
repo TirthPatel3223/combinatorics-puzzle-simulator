@@ -1,0 +1,266 @@
+import type { AppContext } from '../apps/context';
+import { MoveHistory } from '../puzzle/history';
+import { GestureControls } from '../render/controls';
+import { type ViewPreset, createStage } from '../render/scene';
+import { PUZZLE_INFO, SCENE_SCALE, TIMING } from './config';
+import { type Move, type Part, VERTEX_NAMES, invertMove } from './geometry';
+import { formatMove, parseSequence } from './notation';
+import { MasterPyraminxAnimator } from './render/animator';
+import { VertexLabels } from './render/labels';
+import { type PieceVisual, buildVisuals, setHighlight } from './render/meshes';
+import { MasterPyraminxPicker } from './render/picking';
+import { scrambleMoves } from './scramble';
+import { MasterPyraminxState } from './state';
+import { type MasterPyraminxView, createPanel } from './ui/panel';
+
+const IDENTITY_ROWS: ViewPreset['rows'] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+const deg = (r: number) => (r * 180) / Math.PI;
+/** Camera presets in the puzzle frame: U is up and the F face is towards +z. */
+const VIEWS: Readonly<Record<MasterPyraminxView, ViewPreset>> = {
+  // Straight at the front-right corner: the F, right and bottom faces.
+  corner: { rows: IDENTITY_ROWS, azimuth: 60, elevation: -deg(Math.asin(1 / 3)) },
+  // Straight at the F face.
+  face: { rows: IDENTITY_ROWS, azimuth: 0, elevation: deg(Math.asin(1 / 3)) },
+  // At the middle of the edge between F and the right face.
+  edge: { rows: IDENTITY_ROWS, azimuth: 60, elevation: deg(Math.asin(1 / Math.sqrt(3))) },
+};
+
+/** For vertices U L R B in that order: the keys for two layers, the tip alone, and three layers. */
+const KEYS: readonly { readonly to: number; readonly codes: readonly string[] }[] = [
+  { to: 2, codes: ['KeyU', 'KeyL', 'KeyR', 'KeyB'] },
+  { to: 1, codes: ['Digit1', 'Digit2', 'Digit3', 'Digit4'] },
+  { to: 3, codes: ['Digit5', 'Digit6', 'Digit7', 'Digit8'] },
+];
+
+/** Interactive 3D simulator of the Master Pyraminx. */
+export function start(ctx: AppContext): void {
+  document.title = `${PUZZLE_INFO.name} · 3D simulator`;
+
+  let state = MasterPyraminxState.solved();
+  const history = new MoveHistory<Move>(invertMove);
+  let scrambleText: string | null = null;
+  /** Length of the scramble being played, 0 when none is. */
+  let scrambling = 0;
+  let speedFactor = 1;
+  let hover: Part | null = null;
+
+  const stage = createStage(ctx.stageEl, VIEWS, 'corner');
+
+  let visuals: readonly PieceVisual[] = [];
+  let animator: MasterPyraminxAnimator | null = null;
+  let picker: MasterPyraminxPicker | null = null;
+  let labels: VertexLabels | null = null;
+  let showLabels = false;
+  let loading = true;
+
+  const duration = () => TIMING.turnMs / speedFactor;
+
+  const report = () =>
+    panel.update({
+      loading,
+      solved: state.isSolved(),
+      wrongStickers: state.wrongStickers(),
+      moves: history.moves.map(formatMove),
+      redoable: history.redoable.map(formatMove),
+      canUndo: history.canUndo,
+      canRedo: history.canRedo,
+      scramble: scrambleText,
+      scrambling: scrambling ? { done: scrambling - (animator?.remaining ?? 0), total: scrambling } : null,
+    });
+
+  const play = (move: Move) => {
+    state.apply(move);
+    animator?.enqueue(move, duration());
+  };
+
+  // Turns wait until a scramble has finished playing (Reset and Scramble still work).
+  const blocked = () => loading || scrambling > 0;
+
+  const turn = (move: Move) => {
+    if (blocked()) return;
+    history.push(move);
+    play(move);
+    report();
+  };
+
+  const undo = () => {
+    if (blocked()) return;
+    const m = history.undo();
+    if (!m) return;
+    play(m);
+    report();
+  };
+  const redo = () => {
+    if (blocked()) return;
+    const m = history.redo();
+    if (!m) return;
+    play(m);
+    report();
+  };
+
+  const panel = createPanel(ctx.panelEl, {
+    onTurn: turn,
+    onHover: (part) => {
+      hover = part;
+    },
+    onScramble: () => {
+      if (loading) return;
+      hover = null;
+      // From solved, so that the listed turns alone make the position.
+      history.clear();
+      state = MasterPyraminxState.solved();
+      animator?.reset(state.clone());
+      const moves = scrambleMoves();
+      scrambleText = moves.map(formatMove).join(' ');
+      scrambling = moves.length;
+      for (const m of moves) {
+        state.apply(m);
+        animator?.enqueue(m, TIMING.scrambleMoveMs / speedFactor, true);
+      }
+      report();
+    },
+    onReset: () => {
+      if (loading) return;
+      history.clear();
+      scrambleText = null;
+      scrambling = 0;
+      state = MasterPyraminxState.solved();
+      animator?.reset(state.clone());
+      report();
+    },
+    onUndo: undo,
+    onRedo: redo,
+    onAlgorithm: (text) => {
+      if (loading) return 'Still building geometry…';
+      if (scrambling) return 'Wait for the scramble to finish.';
+      let moves: Move[];
+      try {
+        moves = parseSequence(text);
+      } catch (e) {
+        return e instanceof Error ? e.message : 'Invalid algorithm';
+      }
+      for (const m of moves) {
+        history.push(m);
+        play(m);
+      }
+      report();
+      return null;
+    },
+    onView: (v) => {
+      stage.setView(v, true);
+      panel.setView(v);
+    },
+    onLabels: (on) => {
+      showLabels = on;
+      labels?.setVisible(on);
+    },
+    onSpeed: (f) => {
+      speedFactor = f;
+    },
+  });
+
+  report();
+
+  window.addEventListener('keydown', (e) => {
+    const target = e.target as HTMLElement | null;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+    const key = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+      if (key === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        undo();
+      } else if (key === 'y' || (key === 'z' && e.shiftKey)) {
+        e.preventDefault();
+        redo();
+      }
+      return;
+    }
+    if (e.altKey || e.repeat) return;
+    const row = KEYS.find((r) => r.codes.includes(e.code));
+    if (!row) return;
+    e.preventDefault();
+    turn({ v: row.codes.indexOf(e.code), from: 1, to: row.to, k: e.shiftKey ? -1 : 1 });
+  });
+
+  new GestureControls(stage.renderer.domElement, stage, {
+    onTap: (x, y, alt) => {
+      if (loading || !animator || !picker) return;
+      const part = picker.partUnder(x, y);
+      if (part) turn({ ...part, k: alt ? -1 : 1 });
+    },
+    onGestureStart: () => {
+      hover = null;
+    },
+  });
+
+  stage.renderer.domElement.addEventListener('pointermove', (e) => {
+    if (loading || !animator || !picker || animator.busy || e.pointerType === 'touch') return;
+    hover = picker.partUnder(e.clientX, e.clientY);
+  });
+  stage.renderer.domElement.addEventListener('pointerleave', () => {
+    hover = null;
+  });
+
+  // Built after a frame, so the panel and the stage are on screen first.
+  requestAnimationFrame(() => {
+    const built = buildVisuals();
+    visuals = built.visuals;
+    built.root.scale.setScalar(SCENE_SCALE);
+    stage.root.add(built.root);
+    animator = new MasterPyraminxAnimator(visuals, state.clone());
+    animator.onApplied = () => {
+      if (!scrambling) return;
+      if (animator!.remaining === 0) {
+        scrambling = 0;
+        report();
+      } else {
+        panel.progress(scrambling - animator!.remaining, scrambling);
+      }
+    };
+    picker = new MasterPyraminxPicker(stage, built.root);
+    labels = new VertexLabels(built.root);
+    labels.setVisible(showLabels);
+    loading = false;
+    report();
+
+    // For debugging and automated checks from the console.
+    Object.assign(window, {
+      masterPyraminx: {
+        get solved() {
+          return state.isSolved();
+        },
+        get busy() {
+          return animator!.busy;
+        },
+        turn: (text: string) => {
+          for (const m of parseSequence(text)) turn(m);
+        },
+        vertices: VERTEX_NAMES,
+        stage,
+        visuals,
+      },
+    });
+  });
+
+  let lit = '';
+  const updateHighlights = () => {
+    if (!animator) return;
+    const active = animator.busy ? null : hover;
+    const members = active === null ? [] : animator.visualState.members(active);
+    labels?.setActive(active?.v ?? null);
+    const key = members.join();
+    if (key === lit) return;
+    lit = key;
+    const on = new Set(members);
+    for (const v of visuals) setHighlight(v, on.has(v.piece) ? 'moving' : 'none');
+  };
+
+  const tick = (now: number) => {
+    animator?.update(now);
+    updateHighlights();
+    labels?.update(stage.camera);
+    stage.frame(now);
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
