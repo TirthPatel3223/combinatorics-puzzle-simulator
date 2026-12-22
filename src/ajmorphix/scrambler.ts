@@ -27,7 +27,7 @@ export interface ScrambleWorkerLike {
 const randomSeed = (): number => (Math.random() * 0xffffffff) >>> 0;
 
 /**
- * Prepares LanLan AJ Clover Mastermorphix Plus Cube algorithm scrambles off the main thread so clicking Scramble
+ * Prepares AJ Clover Mastermorphix Plus scrambles off the main thread so clicking Scramble
  * begins animation instantaneously and pre-warms the next scramble.
  */
 export class AjMorphixScrambler {

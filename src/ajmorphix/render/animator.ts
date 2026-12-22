@@ -1,12 +1,12 @@
 /**
- * Sequential turn animator for the LanLan AJ Clover Mastermorphix Plus Cube.
+ * Sequential turn animator for the AJ Clover Mastermorphix Plus.
  *
- * Rotates the pieces inside the turned cut about its edge axis on a shadow copy of the state, then
+ * Rotates the pieces of the turned disc about its axis on a shadow copy of the state, then
  * snaps every piece to its exact interned `OrientationTable` matrix on completion.
  */
 
 import * as THREE from 'three';
-import { AXES, cutAxis } from '../geometry';
+import { AXES } from '../geometry';
 import type { AjMorphixState, Turn } from '../state';
 import { type PieceVisual, pieceQuaternion } from './meshes';
 
@@ -28,6 +28,8 @@ export class AjMorphixAnimator {
   private queue: Queued[] = [];
   private active: Active | null = null;
   private readonly spin = new THREE.Quaternion();
+  /** Called after each turn has been applied. */
+  onApplied: () => void = () => {};
 
   constructor(
     private readonly visuals: readonly PieceVisual[],
@@ -73,8 +75,8 @@ export class AjMorphixAnimator {
           turn: next.turn,
           durationMs: Math.max(55, next.durationMs * share * batchScale),
           start: startAt,
-          axis: new THREE.Vector3(...AXES[cutAxis(next.turn.cut)]),
-          pieces: this.state.members(next.turn.cut).map((id) => ({
+          axis: new THREE.Vector3(...AXES[next.turn.axis]),
+          pieces: this.state.members(next.turn.axis).map((id) => ({
             id,
             from: this.visuals[id].group.quaternion.clone(),
           })),
@@ -93,6 +95,7 @@ export class AjMorphixAnimator {
       this.state.apply(a.turn, false);
       this.active = null;
       this.syncAll();
+      this.onApplied();
       startAt = Math.min(now, Math.max(a.start, nextStart));
       if (this.queue.length === 0) return;
     }

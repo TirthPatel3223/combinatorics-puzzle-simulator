@@ -4,7 +4,7 @@
  * the flat tetrahedron face.
  */
 
-import { type Vec3, add, length, scale, sub } from '../puzzle/vec';
+import { type Vec3, length, scale, sub } from '../puzzle/vec';
 import { BODY_BULGE } from './config';
 import { FACE_NORMAL } from './geometry';
 
@@ -56,4 +56,3 @@ export function faceOfSurfacePoint(p: Vec3, balls: readonly Ball[] = BODY_BALLS)
   return best;
 }
 
-export { add };

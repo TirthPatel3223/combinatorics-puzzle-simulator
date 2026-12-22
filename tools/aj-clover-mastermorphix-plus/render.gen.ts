@@ -1,12 +1,12 @@
 /**
- * Perspective render of the app's own meshes (solved) for the photo layover (layover.py).
+ * Perspective renders of the app's own meshes (solved) for the photo layover (layover.py, which writes the
+ * camera files and calls this).
  *
- *   CAM=fit-out/aj-clover-mastermorphix-plus/cam_t001.json OUT=fit-out/aj-clover-mastermorphix-plus/r_t001 \
- *     npx vitest run -c tools/aj-clover-mastermorphix-plus/vitest.config.ts render
+ *   CAMS=fit-out/aj-clover/cams.json npx vitest run -c tools/aj-clover-mastermorphix-plus/vitest.config.ts render
  *
- * CAM is {R: row-major 3x3, t: [3], f, cx, cy, W, H}: camera point = R p + t, pixel = f x/z + c.
- * Writes <OUT>.ppm (colour) and <OUT>_mask.pgm (0 background, 128 plastic, 255 sticker) plus
- * <OUT>_id.pgm (piece id mod 256 on stickers).
+ * CAMS lists {out, R: row-major 3x3, t: [3], f, cx, cy, W, H}: camera point = R p + t, pixel = f x/z + c.
+ * Writes <out>.ppm (colour), <out>_mask.pgm (0 background, 128 plastic, 255 sticker) and <out>_id.pgm
+ * (1 + piece kind on stickers).
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { it } from 'vitest';
@@ -14,16 +14,23 @@ import { loadManifoldKernel } from '../../src/render/manifold';
 import { FACE_COLORS } from '../../src/ajmorphix/config';
 import { FACE_NAMES } from '../../src/ajmorphix/geometry';
 import { PIECES, SHAPES } from '../../src/ajmorphix/pieces';
-import { buildCoreSolid, buildShapeCsg } from '../../src/ajmorphix/render/csg';
+import { buildShapeCsg } from '../../src/ajmorphix/render/csg';
 import { type Mat3, type Vec3, mat3Vec } from '../../src/puzzle/vec';
 
 it('renders the solved puzzle through a camera', async () => {
-  const cam = JSON.parse(readFileSync(process.env.CAM!, 'utf8')) as { R: number[]; t: number[]; f: number; cx: number; cy: number; W: number; H: number };
-  const OUT = process.env.OUT!;
-  const { W, H } = cam;
+  const cams = JSON.parse(readFileSync(process.env.CAMS!, 'utf8')) as Camera[];
   const wasm = await loadManifoldKernel();
+  const t0 = performance.now();
   const shapes = SHAPES.map((_, i) => buildShapeCsg(wasm, i));
-  const core = buildCoreSolid(wasm);
+  console.log(`meshes built in ${Math.round(performance.now() - t0)} ms`);
+  for (const s of shapes) console.log(SHAPES[shapes.indexOf(s)].name, 'body triangles', s.body.indices.length / 3, 'stickers', s.stickers.length);
+  for (const cam of cams) draw(cam, shapes);
+}, 900000);
+
+interface Camera { out: string; R: number[]; t: number[]; f: number; cx: number; cy: number; W: number; H: number }
+
+function draw(cam: Camera, shapes: ReturnType<typeof buildShapeCsg>[]): void {
+  const { W, H, out: OUT } = cam;
   const rgb = new Uint8Array(W * H * 3).fill(255);
   const mask = new Uint8Array(W * H);
   const ids = new Uint8Array(W * H);
@@ -72,7 +79,7 @@ it('renders the solved puzzle through a camera', async () => {
         if (z >= depth[at]) continue;
         depth[at] = z;
         mask[at] = kind;
-        ids[at] = id & 255;
+        ids[at] = kind === 255 ? id + 1 : 0;
         for (let c = 0; c < 3; c++) rgb[3 * at + c] = Math.min(255, color[c] * (kind === 255 ? 1 : shade));
       }
     }
@@ -87,17 +94,16 @@ it('renders the solved puzzle through a camera', async () => {
       tri(world, color, kind, id);
     }
   };
-  drawMesh(core.positions, core.indices, null, [20, 20, 22], 128, 0);
-  PIECES.forEach((piece, id) => {
+  PIECES.forEach((piece) => {
     const g = shapes[piece.shape];
-    drawMesh(g.body.positions, g.body.indices, piece.orientation, [34, 34, 38], 128, id);
+    drawMesh(g.body.positions, g.body.indices, piece.orientation, [34, 34, 38], 128, piece.shape);
     for (const s of g.stickers) {
       const k = SHAPES[piece.shape].faces.indexOf(s.face);
-      drawMesh(s.positions, s.indices, piece.orientation, hex(FACE_COLORS[FACE_NAMES[piece.colors[k]]]), 255, id);
+      drawMesh(s.positions, s.indices, piece.orientation, hex(FACE_COLORS[FACE_NAMES[piece.colors[k]]]), 255, piece.shape);
     }
   });
   const head = (magic: string) => Buffer.from(`${magic}\n${W} ${H}\n255\n`);
   writeFileSync(`${OUT}.ppm`, Buffer.concat([head('P6'), Buffer.from(rgb)]));
   writeFileSync(`${OUT}_mask.pgm`, Buffer.concat([head('P5'), Buffer.from(mask)]));
   writeFileSync(`${OUT}_id.pgm`, Buffer.concat([head('P5'), Buffer.from(ids)]));
-}, 900000);
+}

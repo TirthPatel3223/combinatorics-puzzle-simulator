@@ -3,15 +3,15 @@ import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
 import { type ViewPreset, createStage } from '../render/scene';
 import { PUZZLE_INFO, TIMING } from './config';
-import { CUT_COUNT, cutAxis, cutIndex, cutLayer } from './geometry';
-import { cutName, formatMove, nameTurn, parseSequence, resolveMove } from './notation';
+import { AXIS_COUNT, AXIS_NAMES } from './geometry';
+import { formatMove, nameTurn, parseSequence, resolveMove } from './notation';
 import { AjMorphixAnimator } from './render/animator';
 import { AxisLabels } from './render/labels';
 import { buildPieceVisuals, loadAjMorphixShapes } from './render/meshes';
 import { AjMorphixPicker } from './render/picking';
 import { AjMorphixScrambler, createScrambleWorker } from './scrambler';
 import { AjMorphixModel, AjMorphixState, type Turn, type TurnDir, invertTurn } from './state';
-import { type LayerMode, type TurnMode, bindAjMorphixKeyboard } from './ui/keyboard';
+import { bindAjMorphixKeyboard } from './ui/keyboard';
 import { type AjMorphixView, createPanel } from './ui/panel';
 
 const S2 = Math.SQRT1_2;
@@ -19,20 +19,19 @@ const S3 = 1 / Math.sqrt(3);
 const S6 = 1 / Math.sqrt(6);
 
 /**
- * The tetrahedron is the corners (1,1,1), (1,-1,-1), (-1,1,-1), (-1,-1,1) of the bounding cube.
- * Corner: the (1,-1,-1) vertex towards the viewer, the three faces round it in view. Face-on: the
- * green face (normal (1,-1,1)) straight on with vertex (1,1,1) at the top. Edge: down the z axis,
- * two opposite tetrahedron edges end-on.
+ * Corner: the red, green and yellow corner towards the viewer. Face-on: the green face straight on, one
+ * corner at the top. Edge: the edge between green and blue towards the viewer, upright and turned a
+ * little, as on the shop photos.
  */
 const VIEWS: Readonly<Record<AjMorphixView, ViewPreset>> = {
   corner: {
     rows: [
       [0, S2, -S2],
-      [S3, S3, S3],
-      [2 * S6, -S6, -S6],
+      [2 * S6, S6, S6],
+      [S3, -S3, -S3],
     ],
     azimuth: 0,
-    elevation: 16,
+    elevation: 0,
   },
   face: {
     rows: [
@@ -45,8 +44,8 @@ const VIEWS: Readonly<Record<AjMorphixView, ViewPreset>> = {
   },
   edge: {
     rows: [
-      [1, 0, 0],
-      [0, 1, 0],
+      [S2, -S2, 0],
+      [S2, S2, 0],
       [0, 0, 1],
     ],
     azimuth: 0,
@@ -59,7 +58,7 @@ interface RecordedMove {
   readonly name: string;
 }
 
-/** Interactive 3D LanLan AJ Clover Mastermorphix Plus Cube simulator. */
+/** Interactive 3D AJ Clover Mastermorphix Plus simulator. */
 export function start(ctx: AppContext): void {
   document.title = `${PUZZLE_INFO.name} · 3D simulator`;
 
@@ -70,12 +69,10 @@ export function start(ctx: AppContext): void {
     return { turn, name: formatMove(nameTurn(state, turn)) };
   });
 
-  let mode: TurnMode = 'half';
-  let layer: LayerMode = 'outer';
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let speedFactor = 1;
-  let hoverCut: number | null = null;
-  let flashCut: number | null = null;
+  let hoverAxis: number | null = null;
+  let flashAxis: number | null = null;
   let flashUntil = 0;
   /** Bumped by every scramble and reset, so a scramble that arrives late is dropped. */
   let generation = 0;
@@ -98,14 +95,14 @@ export function start(ctx: AppContext): void {
     panel.update({
       loading,
       solved: state.isSolved(),
-      cube: state.isTetraShape(),
+      inShape: state.isTetraShape(),
       outOfShape: state.outOfShapeCount(),
-      freeCuts: new Set(state.freeCuts()),
+      free: new Set(state.freeAxes()),
       moves: history.moves,
       redoable: history.redoable,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
     });
   };
 
@@ -116,22 +113,20 @@ export function start(ctx: AppContext): void {
     report();
   };
 
-  const turnCut = (cut: number, alternate: boolean) => {
+  const turnDisc = (axis: number, anticlockwise: boolean) => {
     if (loading) return;
-    if (!state.canTurn(cut)) {
-      flashCut = cut;
+    if (!state.canTurn(axis)) {
+      flashAxis = axis;
       flashUntil = performance.now() + TIMING.blockMs;
       dirtyLight = true;
-      panel.flash(`${cutName(cut)} is blocked by a piece crossing its cut`);
+      panel.flash(`${AXIS_NAMES[axis]} is blocked by a piece crossing its cut`);
       return;
     }
-    const dir: TurnDir = alternate ? 1 : -1;
-    const stops = state.stops(cut, dir);
-    const stop = stops.find((s) => (mode === 'half' ? s.isHalf : !s.isHalf)) ?? stops[0];
-    if (stop) enqueue(stop.turn, formatMove(nameTurn(state, stop.turn, dir)));
+    const dir: TurnDir = anticlockwise ? 1 : -1;
+    const stop = state.stops(axis, dir)[0];
+    if (stop) enqueue(stop.turn, formatMove({ axis, index: 1, dir }));
+    else panel.flash(`${AXIS_NAMES[axis]} has nowhere to stop that frees a neighbour`);
   };
-
-  const cutForAxis = (axis: number) => cutIndex(axis, layer === 'wide' ? 1 : 0);
 
   const step = (move: RecordedMove | null) => {
     if (!move) return;
@@ -147,28 +142,21 @@ export function start(ctx: AppContext): void {
   };
 
   const panel = createPanel(ctx.panelEl, {
-    onMode: (m) => {
-      mode = m;
-    },
-    onLayer: (l) => {
-      layer = l;
-      hoverCut = null;
-    },
-    onAxis: (axis, alternate) => turnCut(cutForAxis(axis), alternate),
+    onAxis: (axis, alternate) => turnDisc(axis, alternate),
     onHoverAxis: (axis) => {
-      hoverCut = axis === null ? null : cutForAxis(axis);
+      hoverAxis = axis;
     },
     onScramble: () => {
       if (loading) return;
-      hoverCut = null;
-      flashCut = null;
+      hoverAxis = null;
+      flashAxis = null;
       const wanted = ++generation;
       scrambler.request((scram) => {
         if (wanted !== generation) return;
         history.clear();
         state = AjMorphixState.solved(model);
         animator?.reset(state.clone());
-        scrambleText = scram.text;
+        scrambleList = scram.turns.map((t) => t.name);
         for (const t of scram.turns) {
           history.push({ turn: t, name: t.name });
           state.apply(t, false);
@@ -181,7 +169,7 @@ export function start(ctx: AppContext): void {
       if (loading) return;
       generation++;
       history.clear();
-      scrambleText = null;
+      scrambleList = null;
       state = AjMorphixState.solved(model);
       animator?.reset(state.clone());
       report();
@@ -201,8 +189,7 @@ export function start(ctx: AppContext): void {
       for (const move of seq) {
         const t = resolveMove(test, move);
         if (!t) return `Blocked at "${formatMove(move)}"`;
-        const dir: TurnDir = move.kind === 'half' ? -1 : move.dir;
-        turns.push({ turn: t, name: formatMove(nameTurn(test, t, dir)) });
+        turns.push({ turn: t, name: formatMove(move) });
         test.apply(t, false);
       }
       for (const item of turns) enqueue(item.turn, item.name);
@@ -218,50 +205,36 @@ export function start(ctx: AppContext): void {
     },
   });
 
-  panel.setMode(mode);
-  panel.setLayer(layer);
   report();
 
-  bindAjMorphixKeyboard({
-    onToggleMode: () => {
-      mode = mode === 'half' ? 'jumble' : 'half';
-      panel.setMode(mode);
-    },
-    onToggleLayer: () => {
-      layer = layer === 'outer' ? 'wide' : 'outer';
-      hoverCut = null;
-      panel.setLayer(layer);
-    },
-    onUndo: undo,
-    onRedo: redo,
-  });
+  bindAjMorphixKeyboard({ onUndo: undo, onRedo: redo });
 
-  const cutUnder = (x: number, y: number) =>
-    animator ? picker.cutUnder(x, y, animator.visualState, layer === 'wide') : null;
+  const discUnder = (x: number, y: number) => (animator ? picker.discUnder(x, y, animator.visualState) : null);
 
   new GestureControls(stage.renderer.domElement, stage, {
     onTap: (x, y, alt) => {
       if (loading) return;
-      const cut = cutUnder(x, y);
-      if (cut !== null) turnCut(cut, alt);
+      const axis = discUnder(x, y);
+      if (axis !== null) turnDisc(axis, alt);
     },
     onGestureStart: () => {
-      hoverCut = null;
+      hoverAxis = null;
     },
   });
 
   stage.renderer.domElement.addEventListener('pointermove', (e) => {
     if (loading || !animator || animator.busy) return;
-    hoverCut = cutUnder(e.clientX, e.clientY);
+    hoverAxis = discUnder(e.clientX, e.clientY);
   });
   stage.renderer.domElement.addEventListener('pointerleave', () => {
-    hoverCut = null;
+    hoverAxis = null;
   });
 
   void loadAjMorphixShapes().then((shapes) => {
     assets = buildPieceVisuals(shapes);
     stage.root.add(assets.root);
     animator = new AjMorphixAnimator(assets.visuals, state.clone());
+    animator.onApplied = () => panel.scrambleStep();
     loading = false;
     report();
   });
@@ -269,10 +242,10 @@ export function start(ctx: AppContext): void {
   let lit: number | null = null;
   const updateHighlights = (now: number) => {
     if (!assets || !animator) return;
-    const flashing = flashCut !== null && now < flashUntil;
-    if (!flashing) flashCut = null;
-    const active = flashing ? flashCut : animator.busy ? null : hoverCut;
-    const key = active === null ? null : flashing ? active + CUT_COUNT : active;
+    const flashing = flashAxis !== null && now < flashUntil;
+    if (!flashing) flashAxis = null;
+    const active = flashing ? flashAxis : animator.busy ? null : hoverAxis;
+    const key = active === null ? null : flashing ? active + AXIS_COUNT : active;
     if (key === lit && !dirtyLight) return;
     lit = key;
     dirtyLight = animator.busy;
@@ -281,7 +254,7 @@ export function start(ctx: AppContext): void {
     const free = active !== null && st.canTurn(active);
     const members = new Set(active === null ? [] : st.members(active));
     if (active === null) labels.setActive(null);
-    else labels.setActive(cutAxis(active), !free, cutLayer(active) === 1);
+    else labels.setActive(active, !free);
 
     for (const v of assets.visuals) {
       const on = members.has(v.id);

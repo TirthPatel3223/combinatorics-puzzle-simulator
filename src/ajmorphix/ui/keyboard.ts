@@ -1,31 +1,21 @@
-export type TurnMode = 'half' | 'jumble';
-export type LayerMode = 'outer' | 'wide';
-
 export interface AjMorphixKeyHandlers {
-  onToggleMode(): void;
-  onToggleLayer(): void;
   onUndo(): void;
   onRedo(): void;
 }
 
-/** J toggles 180° / jumble turns, W toggles outer / wide layer, Ctrl+Z / Ctrl+Y undo and redo. */
+/** Ctrl+Z / Ctrl+Y undo and redo. */
 export function bindAjMorphixKeyboard(h: AjMorphixKeyHandlers): void {
   window.addEventListener('keydown', (e) => {
     const target = e.target as HTMLElement | null;
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
-    if ((e.ctrlKey || e.metaKey) && !e.altKey) {
-      const k = e.key.toLowerCase();
-      if (k === 'z' && !e.shiftKey) {
-        e.preventDefault();
-        h.onUndo();
-      } else if (k === 'y' || (k === 'z' && e.shiftKey)) {
-        e.preventDefault();
-        h.onRedo();
-      }
-      return;
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === 'z' && !e.shiftKey) {
+      e.preventDefault();
+      h.onUndo();
+    } else if (k === 'y' || k === 'z') {
+      e.preventDefault();
+      h.onRedo();
     }
-    if (e.altKey || e.repeat) return;
-    if (e.key.toLowerCase() === 'j') h.onToggleMode();
-    else if (e.key.toLowerCase() === 'w') h.onToggleLayer();
   });
 }

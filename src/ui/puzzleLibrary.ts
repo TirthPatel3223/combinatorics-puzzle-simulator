@@ -293,7 +293,7 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     id: 'aj-clover-mastermorphix-plus',
     tabId: 'aj-clover-mastermorphix-plus',
     title: 'AJ Clover Mastermorphix Plus',
-    subtitle: 'AJ · Clover edge-turner in a tetrahedron, 12 axes · unbandaged · jumbling & shape-shifting',
+    subtitle: 'AJ · Clover tetrahedron, 12 triakis-tetrahedron axes (±67.1° & ±146.4°), 88 stickers · jumbling & shape-shifting',
     category: 'curvy',
     subGroup: 'Edge-Turning Cubes',
     badge: 'Jumble',

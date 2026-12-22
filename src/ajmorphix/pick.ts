@@ -1,13 +1,12 @@
 /**
- * Ray-to-piece and piece-to-cut picking for the LanLan AJ Clover Mastermorphix Plus Cube.
+ * Which piece is under a ray, and which disc a click on it turns.
  *
- * A piece belongs to up to two edges and two layers. A click means the edge nearest to the point
- * clicked; the layer is the shallow one when the clicked piece is part of it (a triangle or a
- * petal), and the deep one otherwise (a centre). In "wide" mode it is always the deep one.
+ * A piece belongs to one, two or three discs; a click means the free one whose middle is nearest to
+ * the point clicked. The corners belong to none.
  */
 
-import { type Vec3, add, dot, length, scale } from '../puzzle/vec';
-import { AXES, CUT_COUNT, type Layer, cutAxis, cutLayer } from './geometry';
+import { type Vec3, add, dot, scale } from '../puzzle/vec';
+import { AXES } from './geometry';
 import { SHAPE_SAMPLES } from './samples';
 import type { AjMorphixState } from './state';
 
@@ -16,14 +15,13 @@ export interface PickHit {
   readonly point: Vec3;
 }
 
-/** Ray-cast against every stickered piece's samples, returning the nearest hit. */
+/** Ray-cast against every piece's samples, returning the nearest hit. */
 export function hitPiece(state: AjMorphixState, origin: Vec3, dir: Vec3): PickHit | null {
   let bestT = Infinity;
   let bestPiece = -1;
   let bestPt: Vec3 = [0, 0, 0];
 
   for (let i = 0; i < state.model.placements.length; i++) {
-    if (state.model.placements[i].colors.length === 0) continue; // hidden inner edges
     const s = SHAPE_SAMPLES[state.model.placements[i].shape];
     const m = state.matrix(i);
     const cx = m[0] * s.center[0] + m[1] * s.center[1] + m[2] * s.center[2];
@@ -60,19 +58,11 @@ export function hitPiece(state: AjMorphixState, origin: Vec3, dir: Vec3): PickHi
   return bestPiece >= 0 ? { piece: bestPiece, point: bestPt } : null;
 }
 
-/** The cut a click on `hit` turns, preferring cuts that are free. */
-export function cutAt(state: AjMorphixState, hit: PickHit, wide: boolean): number | null {
-  const n = length(hit.point);
-  const p = n > 1e-6 ? scale(hit.point, 1 / n) : hit.point;
-  const holding: number[] = [];
-  for (let k = 0; k < CUT_COUNT; k++) {
-    if (state.members(k).includes(hit.piece)) holding.push(k);
-  }
+/** The disc a click on `hit` turns, preferring discs that are free; null on the fixed corners. */
+export function axisAt(state: AjMorphixState, hit: PickHit): number | null {
+  const holding = AXES.flatMap((_, k) => (state.members(k).includes(hit.piece) ? [k] : []));
   if (holding.length === 0) return null;
-  const nearness = (k: number) => dot(p, AXES[cutAxis(k)]);
-  const wanted: Layer = !wide && holding.some((k) => cutLayer(k) === 0) ? 0 : 1;
-  const inLayer = holding.filter((k) => cutLayer(k) === wanted);
-  const pool = inLayer.length ? inLayer : holding;
-  const free = pool.filter((k) => state.canTurn(k));
-  return (free.length ? free : pool).reduce((a, b) => (nearness(b) > nearness(a) ? b : a));
+  const free = holding.filter((k) => state.canTurn(k));
+  const nearness = (k: number) => dot(hit.point, AXES[k]);
+  return (free.length ? free : holding).reduce((a, b) => (nearness(b) > nearness(a) ? b : a));
 }

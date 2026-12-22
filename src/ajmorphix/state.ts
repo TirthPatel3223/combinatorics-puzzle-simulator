@@ -1,27 +1,30 @@
 /**
  * Mechanics of the AJ Clover Mastermorphix Plus.
  *
- * A turn rotates everything inside one cut sphere about that sphere's edge axis. It is possible
- * only if no piece straddles the sphere (the cuts are spheres, so a straddling piece cannot slide).
- * Besides the 180° half-turn, an edge stops wherever the turned pieces' cuts line up with a
- * neighbouring edge again (±70.53° and ±109.47°): these are the jumbling turns.
+ * A turn rotates everything inside one disc's sphere about the disc's axis. It is possible only if no
+ * piece straddles the sphere (the cuts are spheres, so a straddling piece cannot slide).
+ *
+ * A disc turns freely through any angle, but only at a few do its cuts line up with a neighbour's so
+ * that the neighbour can turn again: 67.11°, 146.44° and their mirror images from solved, more once the
+ * puzzle is jumbled. Those are the stops. None of them is a symmetry of the body, so every turn changes
+ * the shape, and most leave some neighbours blocked.
  *
  * Orientations are interned in an `OrientationTable`, so long jumbled sessions never drift.
  */
 
 import { OrientationTable, aligningTurn, rotation } from '../curvy/orient';
-import { type Mat3, type Vec3, dot, mat3Mul, mat3Transpose, mat3Vec } from '../puzzle/vec';
+import { type Mat3, type Vec3, dot, mat3Transpose, mat3Vec } from '../puzzle/vec';
 import { BODY_BALLS, bodyValue } from './body';
 import { ALIGN_TOL, BODY_TOL, STRADDLE_TOL } from './config';
-import { AXES, CUT_COUNT, CUT_SPHERES, FACE_NORMAL, NEIGHBOURS, cutAxis, cutIndex } from './geometry';
-import { PIECES, PIECE_COUNT, SHAPES, SHAPE_CUTS, type PiecePlacement, faceOfNormal } from './pieces';
+import { AXES, AXIS_COUNT, CUT_SPHERES, FACE_NORMAL, NEIGHBOURS } from './geometry';
+import { FRAME, PIECES, PIECE_COUNT, SHAPES, SHAPE_CUTS, type PiecePlacement, faceOfNormal } from './pieces';
 import { SHAPE_SAMPLES, type ShapeSamples } from './samples';
 
 export type TurnDir = 1 | -1;
 
 export interface Turn {
-  readonly cut: number;
-  /** Signed rotation angle about the cut's axis, in radians. */
+  readonly axis: number;
+  /** Signed rotation angle about the axis, in radians; positive is anticlockwise seen from outside. */
   readonly angle: number;
   readonly rotId: number;
 }
@@ -30,8 +33,6 @@ export interface Stop {
   readonly turn: Turn;
   /** Unsigned angle in (0, 2π), measured along the requested direction. */
   readonly angle: number;
-  /** True for the 180° half-turn, false for a jumble stop. */
-  readonly isHalf: boolean;
 }
 
 const TAU = 2 * Math.PI;
@@ -91,14 +92,14 @@ export class AjMorphixModel {
   readonly samples: readonly ShapeSamples[] = SHAPE_SAMPLES;
   readonly table = new OrientationTable();
   readonly solvedOrientIds: readonly number[];
-  /** Per (shape, orientation id): the cuts the piece is inside (bit set) and straddles (bit set). */
+  /** Per (shape, orientation id): the discs the piece is inside (bit set) and straddles (bit set). */
   private readonly cache = new Map<number, { inside: number; straddle: number; protrudes: boolean }>();
 
   constructor() {
     this.solvedOrientIds = PIECES.map((p) => this.table.intern(p.orientation));
   }
 
-  /** Which of the 24 cut spheres a piece of `shape` at orientation `id` is inside or crosses. */
+  /** Which of the 12 discs a piece of `shape` at orientation `id` is inside or crosses. */
   relation(shape: number, id: number): { inside: number; straddle: number; protrudes: boolean } {
     const key = id * SHAPES.length + shape;
     let hit = this.cache.get(key);
@@ -107,7 +108,7 @@ export class AjMorphixModel {
     const m = this.table.get(id);
     let inside = 0;
     let straddle = 0;
-    for (let k = 0; k < CUT_COUNT; k++) {
+    for (let k = 0; k < AXIS_COUNT; k++) {
       const r = sides(s, m, k);
       if (r.in && r.out) straddle |= 1 << k;
       else if (r.in) inside |= 1 << k;
@@ -159,7 +160,7 @@ export class AjMorphixState {
     return this.model.relation(this.model.placements[piece].shape, this.worldIds[piece]);
   }
 
-  /** Bit set of the cuts that some piece straddles. */
+  /** Bit set of the discs that some piece straddles. */
   blockedMask(): number {
     if (this.cachedBlocked < 0) {
       let mask = 0;
@@ -169,52 +170,51 @@ export class AjMorphixState {
     return this.cachedBlocked;
   }
 
-  canTurn(cut: number): boolean {
-    return (this.blockedMask() & (1 << cut)) === 0;
+  canTurn(axis: number): boolean {
+    return (this.blockedMask() & (1 << axis)) === 0;
   }
 
-  freeCuts(): number[] {
+  freeAxes(): number[] {
     const out: number[] = [];
-    for (let k = 0; k < CUT_COUNT; k++) if (this.canTurn(k)) out.push(k);
+    for (let k = 0; k < AXIS_COUNT; k++) if (this.canTurn(k)) out.push(k);
     return out;
   }
 
-  /** Pieces inside cut sphere `cut` (what a turn of that cut moves). */
-  members(cut: number): number[] {
-    const bit = 1 << cut;
+  /** Pieces inside a disc's sphere (what turning it moves). */
+  members(axis: number): number[] {
+    const bit = 1 << axis;
     const out: number[] = [];
     for (let i = 0; i < PIECE_COUNT; i++) if (this.relation(i).inside & bit) out.push(i);
     return out;
   }
 
   /**
-   * Legal stops in (0, 2π) when turning `cut` in direction `dir` (1 anticlockwise seen from outside
-   * the edge, -1 clockwise): the 180° half-turn and every jumble stop, nearest first.
+   * The stops in (0, 2π) when turning disc `axis` in direction `dir` (1 anticlockwise seen from outside,
+   * -1 clockwise), nearest first: the angles where at least one neighbouring disc comes free of the
+   * turned pieces.
    */
-  stops(cut: number, dir: TurnDir = 1): Stop[] {
-    if (!this.canTurn(cut)) return [];
-    const a = cutAxis(cut);
-    const ax = AXES[a];
-    const moving = this.members(cut);
+  stops(axis: number, dir: TurnDir = 1): Stop[] {
+    if (!this.canTurn(axis)) return [];
+    const ax = AXES[axis];
+    const moving = this.members(axis);
 
-    const cands: Array<{ angle: number; c: number; s: number; isHalf: boolean }> = [];
-    const push = (signed: number, c: number, s: number, isHalf: boolean) => {
-      const ang = normPos(dir * signed);
-      if (ang < ALIGN_TOL || ang > TAU - ALIGN_TOL) return;
-      if (cands.some((q) => Math.abs(q.angle - ang) < ALIGN_TOL)) return;
-      cands.push({ angle: ang, c, s, isHalf });
-    };
-    push(Math.PI, -1, 0, true);
-
+    const cands: Array<{ angle: number; c: number; s: number }> = [];
+    const seen = new Set<string>();
     for (const pid of moving) {
+      const { shape } = this.model.placements[pid];
+      const key = `${shape},${this.worldIds[pid]}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
       const m = this.matrix(pid);
-      for (const bound of SHAPE_CUTS[this.model.placements[pid].shape]) {
-        const w = mat3Vec(m, bound.axis);
-        const wd = dot(w, ax);
-        for (const j of NEIGHBOURS[a]) {
-          if (Math.abs(wd - dot(AXES[j], ax)) > 1e-3) continue;
+      for (const bound of SHAPE_CUTS[shape]) {
+        const w = mat3Vec(m, bound);
+        for (const j of NEIGHBOURS[axis]) {
+          if (Math.abs(dot(w, ax) - dot(AXES[j], ax)) > 1e-6) continue;
           const res = aligningTurn(ax, w, AXES[j]);
-          if (res) push(res.angle, res.c, res.s, false);
+          if (!res) continue;
+          const angle = normPos(dir * res.angle);
+          if (angle < ALIGN_TOL || angle > TAU - ALIGN_TOL) continue;
+          if (!cands.some((q) => Math.abs(q.angle - angle) < ALIGN_TOL)) cands.push({ angle, c: res.c, s: res.s });
         }
       }
     }
@@ -223,16 +223,16 @@ export class AjMorphixState {
     const out: Stop[] = [];
     for (const cand of cands) {
       const rotId = this.model.table.intern(rotation(ax, cand.c, cand.s));
-      // A jumble stop is real if the turned part lines up with some neighbouring cut.
-      if (!cand.isHalf && !this.alignsAt(moving, a, rotId)) continue;
-      out.push({ turn: { cut, angle: dir * cand.angle, rotId }, angle: cand.angle, isHalf: cand.isHalf });
+      if (!this.freesNeighbour(moving, axis, rotId)) continue;
+      out.push({ turn: { axis, angle: dir * cand.angle, rotId }, angle: cand.angle });
     }
     return out;
   }
 
-  private alignsAt(moving: readonly number[], a: number, rotId: number): boolean {
+  /** Would the moving pieces, turned by `rotId`, leave some neighbouring disc's sphere clear? */
+  private freesNeighbour(moving: readonly number[], axis: number, rotId: number): boolean {
     let clear = 0;
-    for (const j of NEIGHBOURS[a]) clear |= (1 << cutIndex(j, 0)) | (1 << cutIndex(j, 1));
+    for (const j of NEIGHBOURS[axis]) clear |= 1 << j;
     for (const i of moving) {
       const shape = this.model.placements[i].shape;
       clear &= ~this.model.relation(shape, this.model.table.mul(rotId, this.worldIds[i])).straddle;
@@ -243,8 +243,8 @@ export class AjMorphixState {
 
   /** Apply a turn in place; with `check`, refuse a blocked one. */
   apply(turn: Turn, check = true): boolean {
-    if (check && !this.canTurn(turn.cut)) return false;
-    for (const i of this.members(turn.cut)) {
+    if (check && !this.canTurn(turn.axis)) return false;
+    for (const i of this.members(turn.axis)) {
       this.deltaIds[i] = this.model.table.mul(turn.rotId, this.deltaIds[i]);
       this.worldIds[i] = this.model.table.mul(turn.rotId, this.worldIds[i]);
     }
@@ -259,33 +259,24 @@ export class AjMorphixState {
     return true;
   }
 
-  /** Stickered pieces that cross a cut sphere or stick out of the body (out of place for the shape). */
+  /** Pieces that cross a disc's cut or stick out of the body (out of place for the shape). */
   outOfShapeCount(): number {
-    const blocked = this.blockedMask();
     let n = 0;
     for (let i = 0; i < PIECE_COUNT; i++) {
-      if (SHAPES[this.model.placements[i].shape].faces.length === 0) continue;
       const r = this.relation(i);
-      if (r.protrudes || r.straddle & blocked) n++;
+      if (r.protrudes || r.straddle) n++;
     }
     return n;
   }
 
-  /** Tetrahedron shape with one colour on every face. */
+  /** Tetrahedron shape with every sticker on the face its colour belongs to (the fixed corners show which). */
   isSolved(): boolean {
     if (!this.isTetraShape()) return false;
-    const faceColor = [-1, -1, -1, -1];
     for (let i = 0; i < PIECE_COUNT; i++) {
+      if (i === FRAME) continue;
       const p = this.model.placements[i];
-      const shape = SHAPES[p.shape];
-      if (shape.faces.length === 0) continue;
       const m = this.matrix(i);
-      for (let k = 0; k < shape.faces.length; k++) {
-        const f = faceOfNormal(mat3Vec(m, FACE_NORMAL[shape.faces[k]]));
-        const col = p.colors[k];
-        if (faceColor[f] === -1) faceColor[f] = col;
-        else if (faceColor[f] !== col) return false;
-      }
+      if (SHAPES[p.shape].faces.some((f, k) => faceOfNormal(mat3Vec(m, FACE_NORMAL[f])) !== p.colors[k])) return false;
     }
     return true;
   }
@@ -293,14 +284,8 @@ export class AjMorphixState {
 
 export function invertTurn(model: AjMorphixModel, t: Turn): Turn {
   return {
-    cut: t.cut,
+    axis: t.axis,
     angle: -t.angle,
     rotId: model.table.intern(mat3Transpose(model.table.get(t.rotId))),
   };
-}
-
-/** The same turn carried by a cube rotation `g` (used to replay algorithms in other orientations). */
-export function conjugateTurn(model: AjMorphixModel, t: Turn, g: Mat3, cutMap: readonly number[]): Turn {
-  const rot = mat3Mul(g, mat3Mul(model.table.get(t.rotId), mat3Transpose(g)));
-  return { cut: cutMap[t.cut], angle: t.angle, rotId: model.table.intern(rot) };
 }
