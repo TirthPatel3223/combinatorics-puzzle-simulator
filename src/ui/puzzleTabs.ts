@@ -54,6 +54,7 @@ export type PuzzleTabId =
   | 'moyu-puppet-cube-1'
   | 'moyu-puppet-cube-2'
   | 'kilominx'
+  | 'master-kilominx'
   | 'pyraminx'
   | 'megaminx'
   | 'gigaminx'
@@ -129,6 +130,7 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'moyu-puppet-cube-1', label: 'MoYu Puppet Cube I' },
   { id: 'moyu-puppet-cube-2', label: 'MoYu Puppet Cube II' },
   { id: 'kilominx', label: 'Kilominx' },
+  { id: 'master-kilominx', label: 'Master Kilominx' },
   { id: 'pyraminx', label: 'Pyraminx' },
   { id: 'megaminx', label: 'Megaminx' },
   { id: 'gigaminx', label: 'Gigaminx' },

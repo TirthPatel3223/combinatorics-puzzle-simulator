@@ -90,6 +90,7 @@ describe('puzzle selector', () => {
       'MoYu Puppet Cube I',
       'MoYu Puppet Cube II',
       'Kilominx',
+      'Master Kilominx',
       'Pyraminx',
       'Megaminx',
       'Gigaminx',
@@ -146,7 +147,7 @@ describe('puzzle selector', () => {
 
 describe('searchable puzzle library', () => {
   it('indexes all 146 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(146);
+    expect(PUZZLE_LIBRARY.length).toBe(147);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
@@ -251,7 +252,7 @@ describe('searchable puzzle library', () => {
       'carls-bubbloid-5x5x4',
       'carls-bubbloid-4x4x5',
     ]);
-    expect(ids('face')).toEqual(['kilominx', 'megaminx', 'gigaminx', 'teraminx', 'petaminx']);
+    expect(ids('face')).toEqual(['kilominx', 'master-kilominx', 'megaminx', 'gigaminx', 'teraminx', 'petaminx']);
     expect(ids('jumble')).toEqual([
       'mf8-sun-cube',
       'mf8-sun-cube-bandaged',
