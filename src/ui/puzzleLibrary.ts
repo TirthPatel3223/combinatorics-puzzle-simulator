@@ -414,6 +414,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Bandaged 45°',
   },
   {
+    id: 'mf8-sunminx',
+    tabId: 'mf8-sunminx',
+    title: 'MF8 Sunminx',
+    subtitle: 'mf8 · Mr. Fok · jumbling face-turning dodecahedron, curved cuts, 302 pieces, 372 stickers · 36° turns',
+    category: 'jumble',
+    subGroup: '36° Dodecahedra',
+    badge: '36° Jumble',
+  },
+  {
     id: 'dayan-bagua-cube',
     tabId: 'dayan-bagua-cube',
     title: 'DaYan Bagua Cube',
