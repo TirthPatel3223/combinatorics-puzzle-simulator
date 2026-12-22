@@ -1,5 +1,6 @@
 import '@fontsource-variable/plus-jakarta-sans';
 import './styles.css';
+import './landing/landing.css';
 import type { AppContext } from './apps/context';
 import { getCuboidSpec } from './cuboids/catalog';
 import { getReleasedGear3Spec } from './gear3/catalog';
@@ -44,17 +45,31 @@ const ctx: AppContext = {
 };
 
 // The permanent searchable puzzle library switcher above the 3D view.
+// The landing page (puzzle === null) brings its own.
 const puzzle = puzzleFromUrl(params);
-const switcher = mountPuzzleSwitcher(
-  document.getElementById('puzzles')!,
-  puzzle,
-  params,
-  import.meta.env.BASE_URL,
-);
-Object.assign(window as unknown as Record<string, unknown>, { puzzleSwitcher: switcher });
+const root = document.documentElement;
+root.classList.toggle('is-landing', puzzle === null);
+// `?embed=1`: only the puzzle, without the panel, the library or the page buttons. The landing page
+// shows its live puzzle this way.
+const embedded = puzzle !== null && params.get('embed') === '1';
+root.classList.toggle('is-embed', embedded);
+if (embedded) {
+  // Scrolling over an embedded puzzle scrolls the page around it. Pinching still zooms the puzzle.
+  window.addEventListener('wheel', (e) => { if (!e.ctrlKey && !e.metaKey) e.stopPropagation(); }, { capture: true });
+} else if (puzzle !== null) {
+  const switcher = mountPuzzleSwitcher(
+    document.getElementById('puzzles')!,
+    puzzle,
+    params,
+    import.meta.env.BASE_URL,
+  );
+  Object.assign(window as unknown as Record<string, unknown>, { puzzleSwitcher: switcher });
+}
 // Each puzzle (including every cuboid model!) has its own scrambled browser-tab icon.
 const initialFavicon =
-  puzzle === 'cuboids'
+  puzzle === null
+    ? `${import.meta.env.BASE_URL}favicons/home.svg`
+    : puzzle === 'cuboids'
     ? cuboidFaviconHref(getCuboidSpec(params.get('cuboid')).id, import.meta.env.BASE_URL)
     : puzzle === 'gear-3x3'
       ? gear3FaviconHref(getReleasedGear3Spec(params.get('gear')).id, import.meta.env.BASE_URL)
@@ -68,8 +83,17 @@ document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.setAttribute('href'
 
 // Each puzzle is its own lazily loaded app, so a tab only downloads what it needs
 // (the curved and geared puzzles bring a WebAssembly geometry kernel the Tangram never loads).
+// The production build folds this chain into one preload call that only knows the files of its last
+// import. So the landing page starts from its own function (it would preload the Curvy Copter), and its
+// stylesheet is imported at the top (it would never load).
+async function startLanding(): Promise<void> {
+  const landing = await import('./landing/landing');
+  landing.start(params.get('page') === 'about' ? 'about' : 'home');
+}
 const boot =
-  puzzle === 'square-1'
+  puzzle === null
+    ? startLanding()
+    : puzzle === 'square-1'
     ? import('./square1/app').then((m) => m.start(ctx))
     : puzzle === 'kilominx'
     ? import('./kilominx/app').then((m) => m.start(ctx))
@@ -191,5 +215,6 @@ const boot =
                         : import('./curvy/app').then((m) => m.start(ctx, puzzle === 'curvy-copter' ? 'cc' : 'plus'));
 boot.catch((err: unknown) => {
   console.error(err);
+  root.classList.remove('is-landing');
   ctx.panelEl.textContent = 'Sorry, the puzzle failed to load. Try reloading the page.';
 });

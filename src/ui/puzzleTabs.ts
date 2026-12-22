@@ -151,24 +151,25 @@ export const PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly lab
   (t) => isPuzzleTabReleased(t.id),
 );
 
-/** The puzzle the bare site URL opens. */
-export const DEFAULT_PUZZLE: PuzzleTabId = 'tangram-cube-extreme';
-
 /** URL (query only, so it works from any sub-folder) that opens a puzzle tab. */
 export function puzzleHref(id: PuzzleTabId): string {
-  return id === DEFAULT_PUZZLE ? '?' : `?puzzle=${id}`;
+  return `?puzzle=${id}`;
 }
 
 /**
- * Read the active tab from the page URL. Older links still work: `?puzzle=tangram` (or none) opens
- * the Extreme, and `?variant=original` the original Tangram Cube.
+ * Read the active tab from the page URL, or null for the landing page (the bare site URL, or a puzzle
+ * this build doesn't have). Older links still work: `?puzzle=tangram` opens the Extreme, and
+ * `?variant=original` the original Tangram Cube.
  */
-export function puzzleFromUrl(params: URLSearchParams): PuzzleTabId {
+export function puzzleFromUrl(params: URLSearchParams): PuzzleTabId | null {
   const p = params.get('puzzle');
   const tab = PUZZLE_TABS.find((t) => t.id === p);
   if (tab) return tab.id;
-  if ((p === null || p === 'tangram') && params.get('variant') === 'original') return 'tangram-cube';
-  return DEFAULT_PUZZLE;
+  const variant = params.get('variant');
+  if (p === 'tangram' || (p === null && variant !== null)) {
+    return variant === 'original' ? 'tangram-cube' : 'tangram-cube-extreme';
+  }
+  return null;
 }
 
 /**

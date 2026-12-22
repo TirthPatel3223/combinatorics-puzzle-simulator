@@ -1696,3 +1696,69 @@ input:focus-visible {
 .actions--tight {
   margin-top: 8px;
 }
+
+/* ---------- home link: under the theme toggle, in the corner of the 3D view ---------- */
+
+.home-link {
+  position: absolute;
+  top: 70px;
+  left: 16px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--glass);
+  color: var(--accent);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+.home-link:hover {
+  background: var(--glass-hover);
+  border-color: var(--line-strong);
+}
+
+.home-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- landing page and embedded puzzle (classes set in index.html and src/main.ts) ---------- */
+
+.is-landing #app {
+  display: none;
+}
+
+.is-embed body {
+  overflow: hidden;
+}
+
+.is-embed #app {
+  grid-template-columns: minmax(0, 1fr);
+  height: 100vh;
+  min-height: 0;
+}
+
+.is-embed :is(.panel, .puzzles, .theme-toggle, .home-link, .stage-labels) {
+  display: none;
+}
+
+.is-embed .stage-wrap {
+  display: grid;
+}
+
+.is-embed .stage {
+  height: 100%;
+}
+
+/* A finger moving up or down scrolls the page around the puzzle; sideways turns the puzzle. */
+.is-embed :is(.stage, .stage-canvas) {
+  touch-action: pan-y;
+}

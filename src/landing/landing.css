@@ -1,0 +1,765 @@
+/*
+ * Landing and About pages. Colours, type, buttons and cards are the app's own (src/styles.css).
+ */
+.lp {
+  --tile: #ffffff;
+  --tint: color-mix(in srgb, var(--accent) 12%, var(--bg));
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 32px 48px;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+:root[data-theme='dark'] .lp {
+  --tile: #1d2630;
+}
+
+:where(.lp) :is(h1, h2, h3) {
+  margin: 0;
+  color: var(--title);
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+:where(.lp p) {
+  margin: 0;
+}
+
+.lp :is(a, button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.lp-link {
+  color: var(--accent);
+  font-weight: 650;
+  text-underline-offset: 3px;
+}
+
+/* ---------- top bar ---------- */
+
+.lp-top {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 16px 0;
+}
+
+.lp-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  color: var(--title);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.lp-nav {
+  display: flex;
+  gap: 24px;
+}
+
+.lp-nav a {
+  padding: 8px 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.lp-nav a[aria-current='page'],
+.lp-nav a:hover {
+  color: var(--accent);
+}
+
+.lp-top .theme-toggle {
+  position: static;
+  flex: none;
+}
+
+/* ---------- hero ---------- */
+
+.lp-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 32px;
+  align-items: center;
+  padding: 16px 0 72px;
+}
+
+.lp h1 {
+  font-size: clamp(38px, 4.6vw, 60px);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+
+.lp-lead {
+  max-width: 46ch;
+  margin-top: 20px;
+  font-size: 18px;
+}
+
+.lp-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.lp-cta .btn {
+  min-height: 48px;
+}
+
+.lp-try {
+  margin-top: 40px;
+}
+
+.lp-try h2 {
+  font-size: 16px;
+}
+
+.lp-steps {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Numbered dots that fill in with a tick once the visitor has done the step. */
+.lp-steps {
+  counter-reset: step;
+}
+
+.lp-steps li::before {
+  content: counter(step);
+  counter-increment: step;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+
+.lp-steps li.is-done::before {
+  content: '✓';
+  background: var(--pill);
+  color: var(--pill-ink);
+}
+
+.lp-steps__done {
+  min-height: 1.6em;
+  margin-top: 10px;
+  color: var(--title);
+  font-weight: 650;
+}
+
+.lp-touch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .lp-touch {
+    display: inline;
+  }
+
+  .lp-mouse,
+  .lp-steps li.lp-mouse {
+    display: none;
+  }
+}
+
+.lp-demo__stage {
+  position: relative;
+  height: clamp(340px, 60vh, 580px);
+}
+
+.lp-demo__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+
+.lp-demo__stage.is-ready .lp-demo__frame {
+  opacity: 1;
+}
+
+.lp-demo__poster {
+  position: absolute;
+  inset: 0;
+  width: 56%;
+  height: 72%;
+  margin: auto;
+  object-fit: contain;
+  opacity: 0.3;
+  filter: blur(10px);
+  transition: opacity 0.35s;
+}
+
+.lp-demo__stage.is-ready .lp-demo__poster {
+  opacity: 0;
+}
+
+.lp-demo__status {
+  position: absolute;
+  inset: auto 0 12px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.lp-demo__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 12px;
+  min-height: 48px;
+}
+
+.lp-demo__bar strong {
+  color: var(--title);
+  font-size: 17px;
+}
+
+.lp-picks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.lp-pick {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+.lp-pick:hover {
+  background: var(--fill);
+}
+
+.lp-pick[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--fill-subtle);
+}
+
+/* ---------- sections ---------- */
+
+.lp-section {
+  padding: 56px 0;
+  scroll-margin-top: 8px;
+}
+
+.lp-section > h2 {
+  font-size: clamp(28px, 3vw, 38px);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.lp-sub {
+  max-width: 62ch;
+  margin-top: 12px;
+  font-size: 17px;
+}
+
+/* ---------- the groups of puzzles ---------- */
+
+.lp-group {
+  margin: 36px 0 14px;
+  font-size: 18px;
+  letter-spacing: -0.015em;
+}
+
+.lp-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.lp-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 22px 22px 24px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-card);
+  background: var(--tile);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.lp-tile:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--ring);
+}
+
+.lp-tile img {
+  width: min(180px, 80%);
+  height: auto;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.lp-tile:hover img {
+  transform: rotate(-6deg) scale(1.05);
+}
+
+.lp-tile__text {
+  display: block;
+  width: 100%;
+}
+
+.lp-tile__name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--title);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.lp-tile__n {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.lp-tile__what {
+  display: block;
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* ---------- how a puzzle page works ---------- */
+
+.lp-page {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: 40px;
+  align-items: center;
+  margin-top: 32px;
+}
+
+.lp-page__shot {
+  position: relative;
+  margin: 0;
+}
+
+.lp-page__shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.lp-page__dark,
+:root[data-theme='dark'] .lp-page__light {
+  display: none !important;
+}
+
+:root[data-theme='dark'] .lp-page__dark {
+  display: block !important;
+}
+
+.lp-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--pill);
+  color: var(--pill-ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.lp-page__shot .lp-mark {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 4px var(--ring), var(--shadow-sm);
+}
+
+.lp-notes {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-notes li {
+  display: flex;
+  gap: 14px;
+}
+
+.lp-notes h3 {
+  font-size: 16px;
+  line-height: 28px;
+}
+
+.lp-notes p {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.lp-controls__title {
+  margin-top: 56px;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+
+.lp-controls {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.lp-controls :is(th, td) {
+  padding: 12px 16px 12px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-weight: 450;
+}
+
+.lp-controls thead th {
+  font-weight: 600;
+}
+
+.lp-controls tbody th {
+  width: 24%;
+  color: var(--title);
+  font-weight: 650;
+}
+
+.lp-about__text {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px;
+  margin-top: 16px;
+}
+
+/* ---------- About page ---------- */
+
+.lp-me {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+  gap: 64px;
+  align-items: center;
+  padding: 24px 0 56px;
+}
+
+.lp-me__text > p {
+  margin-top: 18px;
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.lp-me__text > .lp-lead {
+  color: var(--title);
+  font-size: 20px;
+}
+
+.lp-me .btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.lp-me__portrait img {
+  width: 100%;
+  height: auto;
+}
+
+.lp-only-light,
+:root[data-theme='dark'] .lp-only-dark {
+  display: block;
+}
+
+.lp-only-dark,
+:root[data-theme='dark'] .lp-only-light {
+  display: none;
+}
+
+.lp-article {
+  max-width: 760px;
+  padding: 32px 0 24px;
+}
+
+.lp-article p,
+.lp-lens__text > p {
+  margin-top: 16px;
+}
+
+.lp-article p:not(.lp-lead) {
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.lp-article .lp-lead {
+  max-width: none;
+  color: var(--title);
+  font-size: 20px;
+}
+
+.lp-article h2 {
+  font-size: clamp(28px, 3vw, 38px);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.lp-article h3 {
+  margin-top: 40px;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+.lp-uses {
+  margin: 16px 0 0;
+}
+
+.lp-uses > div {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+.lp-uses dt {
+  color: var(--title);
+  font-weight: 700;
+}
+
+.lp-uses dd {
+  margin: 0;
+}
+
+.lp-lens {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.lp-lens h2 {
+  font-size: clamp(28px, 3vw, 38px);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.lp-cta a.btn {
+  text-decoration: none;
+}
+
+.lp-lens__shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.lp-foot {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.lp-foot .disclaimer {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* ---------- narrower screens ---------- */
+
+@media (max-width: 960px) {
+  .lp-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 40px;
+  }
+
+  .lp-me {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding: 12px 0 32px;
+  }
+
+  .lp-me__portrait {
+    max-width: 420px;
+  }
+
+  .lp-page,
+  .lp-lens {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+}
+
+@media (max-width: 720px) {
+  .lp {
+    padding: 0 18px 32px;
+  }
+
+  .lp-top {
+    gap: 16px;
+    padding: 12px 0;
+  }
+
+  .lp-nav {
+    gap: 16px;
+  }
+
+  .lp-nav__wide {
+    display: none;
+  }
+
+  .lp-try {
+    margin-top: 28px;
+  }
+
+  .lp-pick {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+  }
+
+  .lp-pick img {
+    width: 42px;
+    height: 42px;
+  }
+
+  .lp-section {
+    padding: 36px 0;
+  }
+
+  .lp-tiles {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .lp-tile {
+    flex-direction: row;
+    padding: 14px;
+  }
+
+  .lp-tile img {
+    width: 92px;
+  }
+
+  .lp-tile__text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .lp-page__shot .lp-mark {
+    width: 22px;
+    height: 22px;
+    font-size: 11px;
+  }
+
+  .lp-controls :is(tbody, tr, th, td) {
+    display: block;
+    width: auto;
+  }
+
+  .lp-controls {
+    display: block;
+  }
+
+  .lp-controls thead {
+    display: none;
+  }
+
+  .lp-controls tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .lp-controls :is(th, td) {
+    padding: 0;
+    border: 0;
+  }
+
+  .lp-controls tbody th {
+    width: auto;
+  }
+
+  .lp-controls td::before {
+    content: attr(data-on) ': ';
+    color: var(--ink-muted);
+  }
+
+  .lp-about__text {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .lp-article {
+    padding-top: 12px;
+  }
+
+  .lp-uses > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(.lp) {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp *,
+  .lp *::before {
+    transition: none !important;
+  }
+}
+
+.lp sup {
+  line-height: 0;
+}

@@ -32,15 +32,15 @@ import {
  */
 
 export type LibraryCategoryId =
-  | 'shape'
-  | 'curvy'
-  | 'corner'
   | 'face'
-  | 'jumble'
-  | 'gears'
+  | 'corner'
+  | 'curvy'
+  | 'hybrid'
   | 'mixup'
+  | 'tilted'
+  | 'gears'
   | 'cuboids'
-  | 'special';
+  | 'shape';
 
 export interface LibraryEntry {
   /** Unique entry id across the entire site (matches `?puzzle=` or `cuboid:<id>`). */
@@ -57,7 +57,7 @@ export interface LibraryEntry {
   readonly category: LibraryCategoryId;
   /** Optional sub-group label (e.g. cuboid or gear sub-family name). */
   readonly subGroup?: string;
-  readonly subGroupId?: CuboidFamilyId | Gear3FamilyId | MixupFamily | 'standalone-gears';
+  readonly subGroupId?: CuboidFamilyId | Gear3FamilyId | MixupFamily | 'eighth-turns' | 'standalone-gears';
   /** Short corner badge (e.g. '60°', 'Jumble', 'Geared', 'Ext', 'Shift', '90°'). */
   readonly badge?: string;
   /** Compact visual tile text (for cuboids, e.g. '3×5×7') or favicon path. */
@@ -73,129 +73,86 @@ export interface CategoryMeta {
 }
 
 /**
- * Grouped the way twisty-puzzle collectors do it: by how the puzzle turns (corner-, edge- or face-turning, gears,
- * jumbling) and then by family, so puzzles that play alike sit together. The order here is the order of the chips.
+ * Each puzzle is filed under what turns: one kind of part (faces, corners or edges), more than one kind, layers that
+ * stop part-way, or tilted axes. Three groups go by build instead, because that is what decides how they play: gears,
+ * brick shapes, and puzzles whose outline changes. A puzzle that fits one of those three goes there. The order here is
+ * the order of the chips, and of the landing page's tiles (src/landing/content.ts).
  */
 export const LIBRARY_CATEGORIES: readonly CategoryMeta[] = [
-  { id: 'shape', label: 'Shape-Shifting' },
-  { id: 'curvy', label: 'Curvy Copter & Edge-Turning' },
+  { id: 'face', label: 'Megaminx Family' },
   { id: 'corner', label: 'Corner-Turning' },
-  { id: 'face', label: 'Face-Turning' },
-  { id: 'jumble', label: '45° & Multi-Axis Jumblers' },
+  { id: 'curvy', label: 'Edge-Turning' },
+  { id: 'hybrid', label: 'Hybrids' },
+  { id: 'mixup', label: 'Mixup & 45° Cubes' },
+  { id: 'tilted', label: 'Tilted Axes' },
   { id: 'gears', label: 'Gear Cubes' },
-  { id: 'mixup', label: 'Mixup Cubes' },
   { id: 'cuboids', label: 'Cuboids' },
-  { id: 'special', label: 'Bandaged & Special' },
+  { id: 'shape', label: 'Shape-Shifters' },
 ];
 
 const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] = [
   {
-    id: 'tangram-cube-extreme',
-    tabId: 'tangram-cube-extreme',
-    title: 'Tangram Cube Extreme',
-    subtitle: 'DaYan · Daqing Bao · 60° shape-shifting corners & edge flips',
-    category: 'shape',
-    subGroup: 'Tangram Cubes',
-    badge: '60°',
+    id: 'kilominx',
+    tabId: 'kilominx',
+    title: 'Kilominx',
+    subtitle: 'David Litwin · corners-only Megaminx, 12 faces turning in fifths, 20 corners, 60 stickers · ShengShou speed version',
+    category: 'face',
+    subGroup: 'Dodecahedra',
+    badge: 'Fifth turns',
   },
   {
-    id: 'tangram-cube',
-    tabId: 'tangram-cube',
-    title: 'Tangram Cube',
-    subtitle: 'DaYan · Daqing Bao · 120° corner turns & edge flips',
-    category: 'shape',
-    subGroup: 'Tangram Cubes',
-    badge: '120°',
+    id: 'master-kilominx',
+    tabId: 'master-kilominx',
+    title: 'Master Kilominx',
+    subtitle: 'David Gugl · 4-layer Kilominx on the Gigaminx mechanism, 12 faces, 240 stickers · face and slice turns · ShengShou build',
+    category: 'face',
+    subGroup: 'Dodecahedra',
+    badge: 'Fifth turns',
   },
   {
-    id: 'square-1',
-    tabId: 'square-1',
-    title: 'Square-1',
-    subtitle: 'Karel Hršel & Vojtěch Kopský · shape-shifting 30° and 60° pieces, WCA scrambles · Back to Square One, Cube 21',
-    category: 'shape',
-    subGroup: 'Other Shape-Shifters',
-    badge: 'Shape-shifting',
+    id: 'megaminx',
+    tabId: 'megaminx',
+    title: 'Megaminx',
+    subtitle: 'Uwe Meffert · dodecahedron, 12 faces turning in fifths, 62 pieces, 132 stickers · face turns only',
+    category: 'face',
+    subGroup: 'Dodecahedra',
+    badge: 'Fifth turns',
   },
   {
-    id: 'limcube-discrete-pyraminx',
-    tabId: 'limcube-discrete-pyraminx',
-    title: 'LimCube Discrete Pyraminx',
-    subtitle: 'LimCube · Guan Yang · 2×2×2 core under a pyraminx, six turning edge bars, shape-shifting',
-    category: 'shape',
-    subGroup: 'Other Shape-Shifters',
-    badge: 'Shape',
+    id: 'gigaminx',
+    tabId: 'gigaminx',
+    title: 'Gigaminx',
+    subtitle: 'Tyler Fox · 5-layer Megaminx, 12 faces turning in fifths, 242 pieces, 372 stickers · face and slice turns',
+    category: 'face',
+    subGroup: 'Dodecahedra',
+    badge: 'Fifth turns',
   },
   {
-    id: 'curvy-copter-plus',
-    tabId: 'curvy-copter-plus',
-    title: 'Curvy Copter Plus',
-    subtitle: "Meffert's · Split X-pieces, jumbling & real bandaging",
-    category: 'curvy',
-    subGroup: 'Curvy Copter',
-    badge: 'Jumble',
+    id: 'teraminx',
+    tabId: 'teraminx',
+    title: 'Teraminx',
+    subtitle: 'Andrew Cormier · 7-layer Megaminx, 12 faces turning in fifths, 542 pieces, 732 stickers · face and slice turns',
+    category: 'face',
+    subGroup: 'Dodecahedra',
+    badge: 'Fifth turns',
   },
   {
-    id: 'curvy-copter',
-    tabId: 'curvy-copter',
-    title: 'Curvy Copter',
-    subtitle: "Meffert's · Tom van der Zanden · Curved edge-turning & jumbling",
-    category: 'curvy',
-    subGroup: 'Curvy Copter',
-    badge: 'Jumble',
+    id: 'petaminx',
+    tabId: 'petaminx',
+    title: 'Petaminx',
+    subtitle: 'Andrew Cormier · 9-layer Megaminx, 12 faces turning in fifths, 962 pieces, 1212 stickers · face and slice turns',
+    category: 'face',
+    subGroup: 'Dodecahedra',
+    badge: 'Fifth turns',
   },
   {
-    id: 'lanlan-master-clover-cube',
-    tabId: 'lanlan-master-clover-cube',
-    title: 'LanLan Master Clover Cube',
-    subtitle: 'LanLan · Runchuan Lan · Two-layer clover edge-turner with jumbling · 120 stickers',
-    category: 'curvy',
-    subGroup: 'Edge-Turning Cubes',
-    badge: 'Jumble',
-  },
-  {
-    id: 'aj-clover-mastermorphix-plus',
-    tabId: 'aj-clover-mastermorphix-plus',
-    title: 'AJ Clover Mastermorphix Plus',
-    subtitle: 'AJ · Clover edge-turner in a tetrahedron, 12 axes · unbandaged · jumbling & shape-shifting',
-    category: 'curvy',
-    subGroup: 'Edge-Turning Cubes',
-    badge: 'Jumble',
-  },
-  {
-    id: 'mf8-deceth-cube',
-    tabId: 'mf8-deceth-cube',
-    title: 'MF8 DeCETH Cube',
-    subtitle: 'mf8 · Grégoire Pfennig · deeper cut edge-turning hexahedron, 98 pieces, jumbling · Toru cube',
-    category: 'curvy',
-    subGroup: 'Edge-Turning Cubes',
-    badge: 'Deep Edge-Turning',
-  },
-  {
-    id: 'lanlan-sunflower-cube',
-    tabId: 'lanlan-sunflower-cube',
-    title: 'LanLan Sunflower Cube',
-    subtitle: 'LanLan · Runchuan Lan · 24 triakis-octahedron axes (±62.8° & ±148.6°), 102 stickers · jumbling',
-    category: 'curvy',
-    subGroup: 'Edge-Turning Cubes',
-    badge: '24-Axis Jumbler',
-  },
-  {
-    id: 'lanlan-flower-copter',
-    tabId: 'lanlan-flower-copter',
-    title: 'LanLan Flower Copter',
-    subtitle: 'LanLan · Minh Sanghsu · 20-axis edge+corner jumbler · 92 pieces, 120 stickers',
-    category: 'curvy',
-    subGroup: 'Copter Hybrids',
-    badge: '20-Axis Hybrid',
-  },
-  {
-    id: 'lanlan-butterflower-cube',
-    tabId: 'lanlan-butterflower-cube',
-    title: 'LanLan Butterflower Cube',
-    subtitle: 'LanLan · 20-axis hybrid Curvy Copter + 120° shallow corner turns · 84 stickered pieces',
-    category: 'curvy',
-    subGroup: 'Copter Hybrids',
-    badge: '20-Axis Hybrid',
+    id: 'mf8-sunminx',
+    tabId: 'mf8-sunminx',
+    title: 'MF8 Sunminx',
+    subtitle: 'mf8 · Mr. Fok · jumbling face-turning dodecahedron, curved cuts, 302 pieces, 372 stickers · 36° turns',
+    category: 'face',
+    subGroup: 'Jumbling Dodecahedra',
+    badge: '36° Jumble',
   },
   {
     id: 'pyraminx',
@@ -279,42 +236,6 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Shape-shifting',
   },
   {
-    id: 'mf8-twins-skewb',
-    tabId: 'mf8-twins-skewb',
-    title: 'MF8 Twins Skewb',
-    subtitle: 'mf8 · Mr. Fok · jumbling edges and skewb halves, split twin edge pieces, shape-shifting · Twins Cube (Skewb version)',
-    category: 'corner',
-    subGroup: 'Skewb + Edge Hybrids',
-    badge: 'Jumbling',
-  },
-  {
-    id: 'mf8-skewby-copter-plus',
-    tabId: 'mf8-skewby-copter-plus',
-    title: 'MF8 Skewby Copter Plus',
-    subtitle: 'mf8 · Diogo Sousa · Curvy Copter Plus edges and skewb halves, half-turn skewb stops, shape-shifting',
-    category: 'corner',
-    subGroup: 'Skewb + Edge Hybrids',
-    badge: 'Jumbling',
-  },
-  {
-    id: 'limcube-skewby-copter-extreme',
-    tabId: 'limcube-skewby-copter-extreme',
-    title: 'LimCube Skewby Copter Extreme',
-    subtitle: 'LimCube · Guan Yang · shallow curvy-copter edges and skewb halves, centre squares, split twin edge pieces · Morpho Aureola',
-    category: 'corner',
-    subGroup: 'Skewb + Edge Hybrids',
-    badge: 'Jumbling',
-  },
-  {
-    id: 'limcube-3x3-dreidel',
-    tabId: 'limcube-3x3-dreidel',
-    title: 'LimCube 3x3 Dreidel',
-    subtitle: 'LimCube · Guan Yang · 3×3×3 with a cone-cut turn on every corner, 60° steps, shape-shifting · 174 stickers',
-    category: 'corner',
-    subGroup: 'Face + Corner Hybrids',
-    badge: '60°',
-  },
-  {
     id: 'lanlan-mosaic-cube',
     tabId: 'lanlan-mosaic-cube',
     title: 'LanLan Mosaic Cube',
@@ -322,15 +243,6 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     category: 'corner',
     subGroup: 'Spherical-Cut Corner-Turners',
     badge: 'Corner-turning',
-  },
-  {
-    id: 'mf8-grilles-2',
-    tabId: 'mf8-grilles-2',
-    title: 'MF8 Grilles II',
-    subtitle: 'MF8 · Mr. Fok · 3×3 face turns plus corner turns at two depths, 98 pieces · Window Grilles II',
-    category: 'corner',
-    subGroup: 'Spherical-Cut Corner-Turners',
-    badge: 'Face + corner',
   },
   {
     id: 'carls-bubbloid-5x5x4',
@@ -351,66 +263,157 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Corner-turning',
   },
   {
-    id: 'kilominx',
-    tabId: 'kilominx',
-    title: 'Kilominx',
-    subtitle: 'David Litwin · corners-only Megaminx, 12 faces turning in fifths, 20 corners, 60 stickers · ShengShou speed version',
-    category: 'face',
-    subGroup: 'Dodecahedra',
-    badge: 'Fifth turns',
+    id: 'curvy-copter-plus',
+    tabId: 'curvy-copter-plus',
+    title: 'Curvy Copter Plus',
+    subtitle: "Meffert's · Split X-pieces, jumbling & real bandaging",
+    category: 'curvy',
+    subGroup: 'Curvy Copter',
+    badge: 'Jumble',
   },
   {
-    id: 'master-kilominx',
-    tabId: 'master-kilominx',
-    title: 'Master Kilominx',
-    subtitle: 'David Gugl · 4-layer Kilominx on the Gigaminx mechanism, 12 faces, 240 stickers · face and slice turns · ShengShou build',
-    category: 'face',
-    subGroup: 'Dodecahedra',
-    badge: 'Fifth turns',
+    id: 'curvy-copter',
+    tabId: 'curvy-copter',
+    title: 'Curvy Copter',
+    subtitle: "Meffert's · Tom van der Zanden · Curved edge-turning & jumbling",
+    category: 'curvy',
+    subGroup: 'Curvy Copter',
+    badge: 'Jumble',
   },
   {
-    id: 'megaminx',
-    tabId: 'megaminx',
-    title: 'Megaminx',
-    subtitle: 'Uwe Meffert · dodecahedron, 12 faces turning in fifths, 62 pieces, 132 stickers · face turns only',
-    category: 'face',
-    subGroup: 'Dodecahedra',
-    badge: 'Fifth turns',
+    id: 'lanlan-master-clover-cube',
+    tabId: 'lanlan-master-clover-cube',
+    title: 'LanLan Master Clover Cube',
+    subtitle: 'LanLan · Runchuan Lan · Two-layer clover edge-turner with jumbling · 120 stickers',
+    category: 'curvy',
+    subGroup: 'Edge-Turning Cubes',
+    badge: 'Jumble',
   },
   {
-    id: 'gigaminx',
-    tabId: 'gigaminx',
-    title: 'Gigaminx',
-    subtitle: 'Tyler Fox · 5-layer Megaminx, 12 faces turning in fifths, 242 pieces, 372 stickers · face and slice turns',
-    category: 'face',
-    subGroup: 'Dodecahedra',
-    badge: 'Fifth turns',
+    id: 'aj-clover-mastermorphix-plus',
+    tabId: 'aj-clover-mastermorphix-plus',
+    title: 'AJ Clover Mastermorphix Plus',
+    subtitle: 'AJ · Clover edge-turner in a tetrahedron, 12 axes · unbandaged · jumbling & shape-shifting',
+    category: 'curvy',
+    subGroup: 'Edge-Turning Cubes',
+    badge: 'Jumble',
   },
   {
-    id: 'teraminx',
-    tabId: 'teraminx',
-    title: 'Teraminx',
-    subtitle: 'Andrew Cormier · 7-layer Megaminx, 12 faces turning in fifths, 542 pieces, 732 stickers · face and slice turns',
-    category: 'face',
-    subGroup: 'Dodecahedra',
-    badge: 'Fifth turns',
+    id: 'mf8-deceth-cube',
+    tabId: 'mf8-deceth-cube',
+    title: 'MF8 DeCETH Cube',
+    subtitle: 'mf8 · Grégoire Pfennig · deeper cut edge-turning hexahedron, 98 pieces, jumbling · Toru cube',
+    category: 'curvy',
+    subGroup: 'Edge-Turning Cubes',
+    badge: 'Deep Edge-Turning',
   },
   {
-    id: 'petaminx',
-    tabId: 'petaminx',
-    title: 'Petaminx',
-    subtitle: 'Andrew Cormier · 9-layer Megaminx, 12 faces turning in fifths, 962 pieces, 1212 stickers · face and slice turns',
-    category: 'face',
-    subGroup: 'Dodecahedra',
-    badge: 'Fifth turns',
+    id: 'lanlan-sunflower-cube',
+    tabId: 'lanlan-sunflower-cube',
+    title: 'LanLan Sunflower Cube',
+    subtitle: 'LanLan · Runchuan Lan · 24 triakis-octahedron axes (±62.8° & ±148.6°), 102 stickers · jumbling',
+    category: 'curvy',
+    subGroup: 'Edge-Turning Cubes',
+    badge: '24-Axis Jumbler',
+  },
+  {
+    id: 'tangram-cube-extreme',
+    tabId: 'tangram-cube-extreme',
+    title: 'Tangram Cube Extreme',
+    subtitle: 'DaYan · Daqing Bao · 60° shape-shifting corners & edge flips',
+    category: 'hybrid',
+    subGroup: 'Corner + Edge Turns',
+    badge: '60°',
+  },
+  {
+    id: 'tangram-cube',
+    tabId: 'tangram-cube',
+    title: 'Tangram Cube',
+    subtitle: 'DaYan · Daqing Bao · 120° corner turns & edge flips',
+    category: 'hybrid',
+    subGroup: 'Corner + Edge Turns',
+    badge: '120°',
+  },
+  {
+    id: 'lanlan-flower-copter',
+    tabId: 'lanlan-flower-copter',
+    title: 'LanLan Flower Copter',
+    subtitle: 'LanLan · Minh Sanghsu · 20-axis edge+corner jumbler · 92 pieces, 120 stickers',
+    category: 'hybrid',
+    subGroup: 'Corner + Edge Turns',
+    badge: '20-Axis Hybrid',
+  },
+  {
+    id: 'lanlan-butterflower-cube',
+    tabId: 'lanlan-butterflower-cube',
+    title: 'LanLan Butterflower Cube',
+    subtitle: 'LanLan · 20-axis hybrid Curvy Copter + 120° shallow corner turns · 84 stickered pieces',
+    category: 'hybrid',
+    subGroup: 'Corner + Edge Turns',
+    badge: '20-Axis Hybrid',
+  },
+  {
+    id: 'mf8-twins-skewb',
+    tabId: 'mf8-twins-skewb',
+    title: 'MF8 Twins Skewb',
+    subtitle: 'mf8 · Mr. Fok · jumbling edges and skewb halves, split twin edge pieces, shape-shifting · Twins Cube (Skewb version)',
+    category: 'hybrid',
+    subGroup: 'Skewb + Edge Turns',
+    badge: 'Jumbling',
+  },
+  {
+    id: 'mf8-skewby-copter-plus',
+    tabId: 'mf8-skewby-copter-plus',
+    title: 'MF8 Skewby Copter Plus',
+    subtitle: 'mf8 · Diogo Sousa · Curvy Copter Plus edges and skewb halves, half-turn skewb stops, shape-shifting',
+    category: 'hybrid',
+    subGroup: 'Skewb + Edge Turns',
+    badge: 'Jumbling',
+  },
+  {
+    id: 'limcube-skewby-copter-extreme',
+    tabId: 'limcube-skewby-copter-extreme',
+    title: 'LimCube Skewby Copter Extreme',
+    subtitle: 'LimCube · Guan Yang · shallow curvy-copter edges and skewb halves, centre squares, split twin edge pieces · Morpho Aureola',
+    category: 'hybrid',
+    subGroup: 'Skewb + Edge Turns',
+    badge: 'Jumbling',
+  },
+  {
+    id: 'limcube-3x3-dreidel',
+    tabId: 'limcube-3x3-dreidel',
+    title: 'LimCube 3x3 Dreidel',
+    subtitle: 'LimCube · Guan Yang · 3×3×3 with a cone-cut turn on every corner, 60° steps, shape-shifting · 174 stickers',
+    category: 'hybrid',
+    subGroup: 'Face + Corner Turns',
+    badge: '60°',
+  },
+  {
+    id: 'mf8-grilles-2',
+    tabId: 'mf8-grilles-2',
+    title: 'MF8 Grilles II',
+    subtitle: 'MF8 · Mr. Fok · 3×3 face turns plus corner turns at two depths, 98 pieces · Window Grilles II',
+    category: 'hybrid',
+    subGroup: 'Face + Corner Turns',
+    badge: 'Face + corner',
+  },
+  {
+    id: 'time-machine',
+    tabId: 'time-machine',
+    title: '2×2 Time Machine',
+    subtitle: 'Li Chung Man · SMAZ · stickered 2×2 with a dial of 12 numbers on every face, half-dials travel with the layers',
+    category: 'hybrid',
+    subGroup: 'Layers + Dials',
+    badge: 'Dials',
   },
   {
     id: 'mf8-sun-cube',
     tabId: 'mf8-sun-cube',
     title: 'MF8 Sun Cube',
     subtitle: 'mf8 · 122-piece 45°-jumbling 6-axis cube (25 shapes/face)',
-    category: 'jumble',
-    subGroup: '45° Face-Turning',
+    category: 'mixup',
+    subGroup: '45° Face Turns',
+    subGroupId: 'eighth-turns',
     badge: '45° Jumble',
   },
   {
@@ -418,26 +421,19 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     tabId: 'mf8-sun-cube-bandaged',
     title: 'MF8 Bandaged Sun Cube',
     subtitle: 'mf8 · 98-piece partially bandaged 45° Sun Cube (21 shapes/face)',
-    category: 'jumble',
-    subGroup: '45° Face-Turning',
+    category: 'mixup',
+    subGroup: '45° Face Turns',
+    subGroupId: 'eighth-turns',
     badge: 'Bandaged 45°',
-  },
-  {
-    id: 'mf8-sunminx',
-    tabId: 'mf8-sunminx',
-    title: 'MF8 Sunminx',
-    subtitle: 'mf8 · Mr. Fok · jumbling face-turning dodecahedron, curved cuts, 302 pieces, 372 stickers · 36° turns',
-    category: 'jumble',
-    subGroup: '36° Dodecahedra',
-    badge: '36° Jumble',
   },
   {
     id: 'dayan-bagua-cube',
     tabId: 'dayan-bagua-cube',
     title: 'DaYan Bagua Cube',
     subtitle: 'DaYan · Daqing Bao · 146-piece 45°-jumbling 6-axis cube',
-    category: 'jumble',
-    subGroup: '45° Face-Turning',
+    category: 'mixup',
+    subGroup: '45° Face Turns',
+    subGroupId: 'eighth-turns',
     badge: '45° Jumble',
   },
   {
@@ -445,8 +441,9 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     tabId: 'mf8-quantum-cube-v1',
     title: 'MF8 Quantum Cube V1',
     subtitle: 'mf8 · 233-piece 18-axis hybrid (6 faces 45° + 12 edges jumbling, one diagonal per face, 23 shapes/face)',
-    category: 'jumble',
-    subGroup: '45° Face-Turning',
+    category: 'mixup',
+    subGroup: '45° Face Turns',
+    subGroupId: 'eighth-turns',
     badge: '18-Axis Jumble',
   },
   {
@@ -454,8 +451,9 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     tabId: 'mf8-quantum-cube-v2',
     title: 'MF8 Quantum Cube V2',
     subtitle: 'mf8 · 233-piece 18-axis hybrid (6 faces 45° + 12 edges jumbling, no Central X, 25 shapes/face)',
-    category: 'jumble',
-    subGroup: '45° Face-Turning',
+    category: 'mixup',
+    subGroup: '45° Face Turns',
+    subGroupId: 'eighth-turns',
     badge: '18-Axis Jumble',
   },
   {
@@ -463,8 +461,9 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     tabId: 'mf8-quantum-cube-v3',
     title: 'MF8 Quantum Cube V3',
     subtitle: 'mf8 · 263-piece 18-axis hybrid (6 faces 45° + 12 edges jumbling, one diagonal and Central X, 26 shapes/face)',
-    category: 'jumble',
-    subGroup: '45° Face-Turning',
+    category: 'mixup',
+    subGroup: '45° Face Turns',
+    subGroupId: 'eighth-turns',
     badge: '18-Axis Jumble',
   },
   {
@@ -472,8 +471,9 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     tabId: 'mf8-quantum-cube-v4',
     title: 'MF8 Quantum Cube V4',
     subtitle: 'mf8 · 263-piece 18-axis hybrid (6 faces 45° + 12 edges jumbling, 28 shapes/face)',
-    category: 'jumble',
-    subGroup: '45° Face-Turning',
+    category: 'mixup',
+    subGroup: '45° Face Turns',
+    subGroupId: 'eighth-turns',
     badge: '18-Axis Jumble',
   },
   {
@@ -481,8 +481,8 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     tabId: 'pitcher-insanity-cube',
     title: 'Pitcher Insanity Cube',
     subtitle: "Calvin's Puzzle · David Pitcher · 6 tilted D₃ axes, 17 pieces + core, 7 stickers/face",
-    category: 'jumble',
-    subGroup: 'Tilted-Axis Jumblers',
+    category: 'tilted',
+    subGroup: 'Many-Axis Jumblers',
     badge: 'Tilted Jumble',
   },
   {
@@ -490,8 +490,8 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     tabId: 'galaxy-hexastar-prism',
     title: 'Galaxy Hexastar Prism',
     subtitle: 'Galaxy Puzzle · Wei-Chen Guo · hexagonal dipyramid, 12 tilted halves + 6 slices, 194 pieces',
-    category: 'jumble',
-    subGroup: 'Tilted-Axis Jumblers',
+    category: 'tilted',
+    subGroup: 'Many-Axis Jumblers',
     badge: 'Prism Jumble',
   },
   {
@@ -499,8 +499,8 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     tabId: 'lanlan-andromeda-cube',
     title: 'LanLan Andromeda Cube',
     subtitle: 'LanLan · David Pitcher · 24 snub-cube axes, 116 moving pieces, jumbling only',
-    category: 'jumble',
-    subGroup: 'Tilted-Axis Jumblers',
+    category: 'tilted',
+    subGroup: 'Many-Axis Jumblers',
     badge: '24-Axis Jumble',
   },
   {
@@ -508,8 +508,8 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     tabId: 'dayan-shuangfeiyan',
     title: 'DaYan ShuangFeiYan',
     subtitle: 'DaYan · Daqing Bao · 16 tetrahedral axes (60° H + jumbling P), 86 moving pieces',
-    category: 'jumble',
-    subGroup: 'Tilted-Axis Jumblers',
+    category: 'tilted',
+    subGroup: 'Tetrahedral Axes',
     badge: '16-Axis Jumble',
   },
   {
@@ -517,8 +517,8 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     tabId: 'dayan-biyiniao',
     title: 'DaYan BiYiNiao',
     subtitle: 'DaYan · Daqing Bao · 12 tetrahedral P axes (4 fixed corners), 34 moving pieces · Bi Yi Niao',
-    category: 'jumble',
-    subGroup: 'Tilted-Axis Jumblers',
+    category: 'tilted',
+    subGroup: 'Tetrahedral Axes',
     badge: '12-Axis Jumble',
   },
   {
@@ -592,12 +592,40 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: '5×5 Geared',
   },
   {
+    id: 'square-1',
+    tabId: 'square-1',
+    title: 'Square-1',
+    subtitle: 'Karel Hršel & Vojtěch Kopský · shape-shifting 30° and 60° pieces, WCA scrambles · Back to Square One, Cube 21',
+    category: 'shape',
+    subGroup: 'Square-1',
+    badge: 'Shape-shifting',
+  },
+  {
+    id: 'limcube-discrete-pyraminx',
+    tabId: 'limcube-discrete-pyraminx',
+    title: 'LimCube Discrete Pyraminx',
+    subtitle: 'LimCube · Guan Yang · 2×2×2 core under a pyraminx, six turning edge bars, shape-shifting',
+    category: 'shape',
+    subGroup: 'Shape Mods',
+    badge: 'Shape',
+  },
+  {
+    id: 'mf8-duo-axis-cube',
+    tabId: 'mf8-duo-axis-cube',
+    title: 'MF8 Duo Axis Cube',
+    subtitle: 'mf8 · AJ Lu · Axis Cube frame over a 3×3×5, every corner and edge split in two',
+    category: 'shape',
+    subGroup: 'Shape Mods',
+    // Shown in the selector chip in place of the group's own name.
+    badge: 'Shape Mod',
+  },
+  {
     id: 'moyu-puppet-cube-1',
     tabId: 'moyu-puppet-cube-1',
     title: 'MoYu Puppet Cube I',
     subtitle: 'MoYu MeiLong · Offset 3×3 core, fused 2×2×2 Antipodal Block & dynamic bandaging',
-    category: 'special',
-    subGroup: 'Bandaged Cores',
+    category: 'shape',
+    subGroup: 'Off-Centre Cores',
     badge: 'Bandaged',
   },
   {
@@ -605,28 +633,9 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     tabId: 'moyu-puppet-cube-2',
     title: 'MoYu Puppet Cube II',
     subtitle: 'MoYu MeiLong · Offset 3×3 core, 26 pieces, exposed 3×3 subgrid & M/E/S slices',
-    category: 'special',
-    subGroup: 'Bandaged Cores',
+    category: 'shape',
+    subGroup: 'Off-Centre Cores',
     badge: '2×2 / 3×3',
-  },
-  {
-    id: 'mf8-duo-axis-cube',
-    tabId: 'mf8-duo-axis-cube',
-    title: 'MF8 Duo Axis Cube',
-    subtitle: 'mf8 · AJ Lu · Axis Cube frame over a 3×3×5, every corner and edge split in two',
-    category: 'special',
-    subGroup: 'Axis & Dial Mods',
-    // Shown in the selector chip in place of the group's own name.
-    badge: 'Shape Mod',
-  },
-  {
-    id: 'time-machine',
-    tabId: 'time-machine',
-    title: '2×2 Time Machine',
-    subtitle: 'Li Chung Man · SMAZ · stickered 2×2 with a dial of 12 numbers on every face, half-dials travel with the layers',
-    category: 'special',
-    subGroup: 'Axis & Dial Mods',
-    badge: 'Dials',
   },
 ];
 
@@ -753,12 +762,14 @@ function buildAllEntries(): readonly LibraryEntry[] {
 export const PUZZLE_LIBRARY: readonly LibraryEntry[] = buildAllEntries();
 
 export type GearSubFamilyId = Gear3FamilyId | 'standalone-gears';
+/** Sub-families of the Mixup & 45° category: the mixup families, plus the face-turning 45° cubes. */
+export type MixupSubFamilyId = MixupFamily | 'eighth-turns';
 
 /** Filter the puzzle library by optional search text, category, and cuboid/gear/mixup sub-family. */
 export function filterPuzzleLibrary(
   query: string,
   category: LibraryCategoryId | 'all',
-  subFamily: CuboidFamilyId | GearSubFamilyId | MixupFamily | 'all' = 'all',
+  subFamily: CuboidFamilyId | GearSubFamilyId | MixupSubFamilyId | 'all' = 'all',
 ): LibraryEntry[] {
   const terms = query
     .trim()
@@ -817,26 +828,29 @@ const ICON_GRID =
   '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
 
 export interface PuzzleSwitcherHandle {
-  open(): void;
+  /** Open the library, showing one category if given (otherwise whatever was last shown). */
+  open(category?: LibraryCategoryId | 'all'): void;
   close(): void;
   setActiveEntry(entry: LibraryEntry): void;
 }
 
 /**
  * Mount the permanent, uncluttered top Switcher Pill into `navEl` and attach the searchable
- * Glassmorphism Puzzle Library modal to `document.body`.
+ * Glassmorphism Puzzle Library modal to `document.body`. `initialTab` is null on the landing page,
+ * where no puzzle is open.
  */
 export function mountPuzzleSwitcher(
   navEl: HTMLElement,
-  initialTab: PuzzleTabId,
+  initialTab: PuzzleTabId | null,
   params: URLSearchParams,
   base = './',
 ): PuzzleSwitcherHandle {
-  let current = activeLibraryEntry(initialTab, params);
+  let current: LibraryEntry | null = initialTab ? activeLibraryEntry(initialTab, params) : null;
   let activeCat: LibraryCategoryId | 'all' = 'all';
-  let activeSubFam: CuboidFamilyId | GearSubFamilyId | MixupFamily | 'all' = 'all';
+  let activeSubFam: CuboidFamilyId | GearSubFamilyId | MixupSubFamilyId | 'all' = 'all';
   let query = '';
   let isOpen = false;
+  let returnFocus: HTMLElement | null = null;
 
   // 1. Sleek floating trigger pill replacing the overflowing horizontal tab bar.
   navEl.className = 'puzzles puzzles--switcher';
@@ -904,7 +918,8 @@ export function mountPuzzleSwitcher(
           <button type="button" class="plib__subchip" data-gsub="standalone-gears">Standalone</button>
         </div>
         <div class="plib__subcats" data-ref="mixupSubcats" hidden>
-          <button type="button" class="plib__subchip is-on" data-msub="all">All mixup cubes</button>
+          <button type="button" class="plib__subchip is-on" data-msub="all">All</button>
+          <button type="button" class="plib__subchip" data-msub="eighth-turns">45° face turns</button>
           ${MIXUP_FAMILIES.map(
             (f) =>
               `<button type="button" class="plib__subchip" data-msub="${f.id}">${esc(f.label)}</button>`,
@@ -936,6 +951,7 @@ export function mountPuzzleSwitcher(
   }
 
   function updateTrigger(): void {
+    if (!current) return;
     nameEl.textContent = current.title;
     catEl.textContent = current.subGroup ?? categoryLabel(current.category);
     const fav = entryIconHref(current);
@@ -982,7 +998,7 @@ export function mountPuzzleSwitcher(
           <div class="plib__grid${isCompact ? ' plib__grid--cuboids' : ''}">
             ${group
               .map((item) => {
-                const isActive = item.id === current.id;
+                const isActive = item.id === current?.id;
                 const visual = `<img class="plib__thumb" src="${esc(entryIconHref(item))}" alt="" width="34" height="34" loading="lazy" />`;
                 return `<a class="plib__card${isActive ? ' is-current' : ''}" href="${esc(item.href)}" data-entry="${esc(item.id)}"${item.cuboidId ? ` data-cuboid="${esc(item.cuboidId)}"` : ''}${item.gear3Id ? ` data-gear3="${esc(item.gear3Id)}"` : ''}${item.mixupId ? ` data-mixup="${esc(item.mixupId)}"` : ''}${isActive ? ' aria-current="page"' : ''}>
                   ${visual}
@@ -1039,9 +1055,11 @@ export function mountPuzzleSwitcher(
     });
   }
 
-  function open(): void {
+  function open(category?: LibraryCategoryId | 'all'): void {
+    if (category) selectCategory(category);
     if (isOpen) return;
     isOpen = true;
+    returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     modal.hidden = false;
     triggerBtn.setAttribute('aria-expanded', 'true');
     renderList();
@@ -1054,7 +1072,7 @@ export function mountPuzzleSwitcher(
     isOpen = false;
     modal.hidden = true;
     triggerBtn.setAttribute('aria-expanded', 'false');
-    triggerBtn.focus();
+    (returnFocus && returnFocus !== document.body ? returnFocus : triggerBtn).focus();
   }
 
   triggerBtn.addEventListener('click', () => (isOpen ? close() : open()));
@@ -1077,26 +1095,28 @@ export function mountPuzzleSwitcher(
     }
   });
 
-  modal.querySelectorAll<HTMLButtonElement>('[data-cat]').forEach((b) => {
-    b.addEventListener('click', () => {
-      activeCat = b.dataset.cat as LibraryCategoryId | 'all';
-      activeSubFam = 'all';
-      modal.querySelectorAll<HTMLButtonElement>('[data-cat]').forEach((x) => {
-        const on = x.dataset.cat === activeCat;
-        x.classList.toggle('is-on', on);
-        x.setAttribute('aria-selected', String(on));
-      });
-      modal.querySelectorAll<HTMLButtonElement>('[data-sub]').forEach((x) =>
-        x.classList.toggle('is-on', x.dataset.sub === 'all'),
-      );
-      modal.querySelectorAll<HTMLButtonElement>('[data-gsub]').forEach((x) =>
-        x.classList.toggle('is-on', x.dataset.gsub === 'all'),
-      );
-      modal.querySelectorAll<HTMLButtonElement>('[data-msub]').forEach((x) =>
-        x.classList.toggle('is-on', x.dataset.msub === 'all'),
-      );
-      renderList();
+  function selectCategory(category: LibraryCategoryId | 'all'): void {
+    activeCat = category;
+    activeSubFam = 'all';
+    modal.querySelectorAll<HTMLButtonElement>('[data-cat]').forEach((x) => {
+      const on = x.dataset.cat === activeCat;
+      x.classList.toggle('is-on', on);
+      x.setAttribute('aria-selected', String(on));
     });
+    modal.querySelectorAll<HTMLButtonElement>('[data-sub]').forEach((x) =>
+      x.classList.toggle('is-on', x.dataset.sub === 'all'),
+    );
+    modal.querySelectorAll<HTMLButtonElement>('[data-gsub]').forEach((x) =>
+      x.classList.toggle('is-on', x.dataset.gsub === 'all'),
+    );
+    modal.querySelectorAll<HTMLButtonElement>('[data-msub]').forEach((x) =>
+      x.classList.toggle('is-on', x.dataset.msub === 'all'),
+    );
+    renderList();
+  }
+
+  modal.querySelectorAll<HTMLButtonElement>('[data-cat]').forEach((b) => {
+    b.addEventListener('click', () => selectCategory(b.dataset.cat as LibraryCategoryId | 'all'));
   });
 
   modal.querySelectorAll<HTMLButtonElement>('[data-sub]').forEach((b) => {
@@ -1121,7 +1141,7 @@ export function mountPuzzleSwitcher(
 
   modal.querySelectorAll<HTMLButtonElement>('[data-msub]').forEach((b) => {
     b.addEventListener('click', () => {
-      activeSubFam = b.dataset.msub as MixupFamily | 'all';
+      activeSubFam = b.dataset.msub as MixupSubFamilyId | 'all';
       modal.querySelectorAll<HTMLButtonElement>('[data-msub]').forEach((x) =>
         x.classList.toggle('is-on', x.dataset.msub === activeSubFam),
       );

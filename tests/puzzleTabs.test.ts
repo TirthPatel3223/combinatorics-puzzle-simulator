@@ -5,7 +5,6 @@ import { GEAR3_CATALOG } from '../src/gear3/catalog';
 import { MIXUP_CATALOG } from '../src/mixup/catalog';
 import { LIBRARY_CATEGORIES, PUZZLE_LIBRARY, activeLibraryEntry, filterPuzzleLibrary } from '../src/ui/puzzleLibrary';
 import {
-  DEFAULT_PUZZLE,
   PUZZLE_TABS,
   isPuzzleTabReleased,
   cuboidFaviconHref,
@@ -103,17 +102,17 @@ describe('puzzle selector', () => {
       'Cuboids',
       'Mixup Cubes',
     ]);
-    expect(DEFAULT_PUZZLE).toBe('tangram-cube-extreme');
   });
 
   it('round-trips every tab through its link', () => {
     for (const t of PUZZLE_TABS) expect(from(puzzleHref(t.id).slice(1))).toBe(t.id);
-    expect(puzzleHref('tangram-cube-extreme')).toBe('?');
+    expect(puzzleHref('tangram-cube-extreme')).toBe('?puzzle=tangram-cube-extreme');
   });
 
-  it('opens the Extreme for a bare or unknown URL', () => {
-    expect(from('')).toBe('tangram-cube-extreme');
-    expect(from('puzzle=nonsense')).toBe('tangram-cube-extreme');
+  it('opens the landing page for a bare or unknown URL', () => {
+    expect(from('')).toBeNull();
+    expect(from('theme=dark')).toBeNull();
+    expect(from('puzzle=nonsense')).toBeNull();
   });
 
   it('keeps old links working', () => {
@@ -142,8 +141,8 @@ describe('puzzle selector', () => {
     });
     expect(new Set(svgs).size).toBe(PUZZLE_TABS.length);
     expect(faviconHref('maltese-gear-cube', '/')).toBe('/favicons/maltese-gear-cube.svg');
-    // index.html links the default tab's icon, so the right one shows before the app script runs.
-    expect(indexHtml).toContain(`href="/favicons/${DEFAULT_PUZZLE}.svg"`);
+    // index.html links the landing page's icon.
+    expect(indexHtml).toContain('href="/favicons/home.svg"');
   });
 });
 
@@ -153,7 +152,7 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
-    expect(filterPuzzleLibrary('grilles', 'corner').map((e) => e.id)).toEqual(['mf8-grilles-2']);
+    expect(filterPuzzleLibrary('grilles', 'hybrid').map((e) => e.id)).toEqual(['mf8-grilles-2']);
     expect(filterPuzzleLibrary('master clover', 'all').map((e) => e.id)).toEqual([
       'lanlan-master-clover-cube',
       'aj-clover-mastermorphix-plus',
@@ -209,8 +208,9 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('', 'cuboids', '2x2xN')).toHaveLength(5);
     expect(filterPuzzleLibrary('', 'cuboids', 'shifted')).toHaveLength(9);
     expect(filterPuzzleLibrary('', 'cuboids', 'extensions')).toHaveLength(10);
-    // Mixup Cubes (4 oskar + 4 edge-split + 4 plus + 1 30deg + 2 son-mum V1 + 1 son-mum V2)
-    expect(filterPuzzleLibrary('', 'mixup')).toHaveLength(18);
+    // Mixup & 45° Cubes: 18 mixups (4 oskar + 4 edge-split + 4 plus + 1 30deg + 5 son-mum) + 7 face-turning 45° cubes
+    expect(filterPuzzleLibrary('', 'mixup')).toHaveLength(25);
+    expect(filterPuzzleLibrary('', 'mixup', 'eighth-turns')).toHaveLength(7);
     expect(filterPuzzleLibrary('', 'mixup', 'oskar')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'mixup', 'edge-split')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'mixup', 'plus')).toHaveLength(4);
@@ -225,16 +225,14 @@ describe('searchable puzzle library', () => {
 
   it('groups puzzles that turn and play alike, with no catch-all category', () => {
     const ids = (cat: Parameters<typeof filterPuzzleLibrary>[1]) => filterPuzzleLibrary('', cat).map((e) => e.id);
-    expect(ids('shape')).toEqual(['tangram-cube-extreme', 'tangram-cube', 'square-1', 'limcube-discrete-pyraminx']);
-    expect(ids('curvy')).toEqual([
-      'curvy-copter-plus',
-      'curvy-copter',
-      'lanlan-master-clover-cube',
-      'aj-clover-mastermorphix-plus',
-      'mf8-deceth-cube',
-      'lanlan-sunflower-cube',
-      'lanlan-flower-copter',
-      'lanlan-butterflower-cube',
+    expect(ids('face')).toEqual([
+      'kilominx',
+      'master-kilominx',
+      'megaminx',
+      'gigaminx',
+      'teraminx',
+      'petaminx',
+      'mf8-sunminx',
     ]);
     expect(ids('corner')).toEqual([
       'pyraminx',
@@ -246,32 +244,44 @@ describe('searchable puzzle library', () => {
       'mfjs-meilong-skewb-mixup-1',
       'mfjs-meilong-skewb-mixup-2',
       'mfjs-meilong-skewb-mixup-3',
+      'lanlan-mosaic-cube',
+      'carls-bubbloid-5x5x4',
+      'carls-bubbloid-4x4x5',
+    ]);
+    expect(ids('curvy')).toEqual([
+      'curvy-copter-plus',
+      'curvy-copter',
+      'lanlan-master-clover-cube',
+      'aj-clover-mastermorphix-plus',
+      'mf8-deceth-cube',
+      'lanlan-sunflower-cube',
+    ]);
+    expect(ids('hybrid')).toEqual([
+      'tangram-cube-extreme',
+      'tangram-cube',
+      'lanlan-flower-copter',
+      'lanlan-butterflower-cube',
       'mf8-twins-skewb',
       'mf8-skewby-copter-plus',
       'limcube-skewby-copter-extreme',
       'limcube-3x3-dreidel',
-      'lanlan-mosaic-cube',
       'mf8-grilles-2',
-      'carls-bubbloid-5x5x4',
-      'carls-bubbloid-4x4x5',
+      'time-machine',
     ]);
-    expect(ids('face')).toEqual(['kilominx', 'master-kilominx', 'megaminx', 'gigaminx', 'teraminx', 'petaminx']);
-    expect(ids('jumble')).toEqual([
-      'mf8-sun-cube',
-      'mf8-sun-cube-bandaged',
-      'mf8-sunminx',
-      'dayan-bagua-cube',
-      'mf8-quantum-cube-v1',
-      'mf8-quantum-cube-v2',
-      'mf8-quantum-cube-v3',
-      'mf8-quantum-cube-v4',
+    expect(ids('tilted')).toEqual([
       'pitcher-insanity-cube',
       'galaxy-hexastar-prism',
       'lanlan-andromeda-cube',
       'dayan-shuangfeiyan',
       'dayan-biyiniao',
     ]);
-    expect(ids('special')).toEqual(['moyu-puppet-cube-1', 'moyu-puppet-cube-2', 'mf8-duo-axis-cube', 'time-machine']);
+    expect(ids('shape')).toEqual([
+      'square-1',
+      'limcube-discrete-pyraminx',
+      'mf8-duo-axis-cube',
+      'moyu-puppet-cube-1',
+      'moyu-puppet-cube-2',
+    ]);
     // Every category is used and the library is listed category by category.
     const order = LIBRARY_CATEGORIES.map((c) => c.id);
     const seen = PUZZLE_LIBRARY.map((e) => order.indexOf(e.category));

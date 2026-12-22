@@ -16,6 +16,8 @@ Dozens of puzzles, picked from a searchable library (`/` or `Ctrl+K`). They incl
 - **Face-turning:** Kilominx (corners-only Megaminx), Master Kilominx (4-layer Kilominx, face and slice turns), Megaminx (12 faces, face turns only), Gigaminx (5 layers, face and slice turns), Teraminx (7 layers, face and slice turns), Petaminx (9 layers, face and slice turns)
 - **Cuboids:** a gallery of 68 cuboid models
 
+The bare site URL opens a landing page with a puzzle to try, the library's nine groups and the controls. `?page=about` says who made the site, explains the solver project behind it and links to the Puzzle Lens scanner. Its portrait is drawn from a photo by `tools/landing/portrait.py`; the photo is not in the repository. Each puzzle has its own link (`?puzzle=<id>`), and adding `&embed=1` shows only the puzzle.
+
 Controls: drag to rotate, click a piece to turn it (shift-click or right-click turns the other way), plus algorithm input, scramble, undo/redo and light/dark themes.
 
 ## Run locally
@@ -32,6 +34,7 @@ Built with TypeScript, three.js, manifold-3d and Vite. Every push to `main` depl
 ## More
 
 - `src/` holds one folder per puzzle (engine, rendering, UI).
+- `src/landing/` is the landing page; `tools/landing/capture.mjs` retakes its pictures from the running app.
 - `docs/` holds per-puzzle research notes and a playbook for adding a new puzzle.
 
 ## Credits

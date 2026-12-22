@@ -6,7 +6,7 @@
     <title>Twisty puzzles · 3D simulator</title>
     <meta
       name="description"
-      content="Interactive 3D twisty-puzzle simulators: the DaYan Tangram Cube Extreme with 60° corner turns, Meffert's Curvy Copter and Curvy Copter Plus with curved cuts, jumbling and real bandaging, the Maltese Gear Cube with geared 45° middle layers, David's Gear Cube with 9:12 corner-to-centre gearing, and the CrazyBad center-shifted 4×4×5 cuboid."
+      content="Turn, scramble and explore real twisty puzzles in 3D in your browser: gear cubes, Curvy Copters, Skewbs, Megaminxes, mixup cubes, shape-shifters and cuboids."
     />
     <meta name="theme-color" content="#f8f9fc" />
     <script>
@@ -23,10 +23,13 @@
         var q = new URLSearchParams(location.search).get('theme');
         if (q === 'dark' || q === 'light') t = q;
         document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
+        // The bare site URL is the landing page: don't flash the empty puzzle page first (see src/main.ts).
+        var p = new URLSearchParams(location.search);
+        if (!p.has('puzzle') && !p.has('variant')) document.documentElement.classList.add('is-landing');
       })();
     </script>
-    <!-- Each tab swaps in its own puzzle's icon (src/main.ts); this is the default tab's. -->
-    <link rel="icon" href="/favicons/tangram-cube-extreme.svg" type="image/svg+xml" />
+    <!-- Each puzzle swaps in its own icon (src/main.ts); this is the landing page's. -->
+    <link rel="icon" href="/favicons/home.svg" type="image/svg+xml" />
   </head>
   <body>
     <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Toggle light / dark mode">
@@ -35,6 +38,9 @@
     </button>
     <div id="app">
       <div class="stage-wrap">
+        <a class="home-link" href="?" aria-label="Home" title="Home">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 3.8l8.5 7.2"/><path d="M5.8 9.6V20h12.4V9.6"/><path d="M10 20v-5.4h4V20"/></svg>
+        </a>
         <nav class="puzzles" id="puzzles" aria-label="Puzzle"></nav>
         <main class="stage" id="stage" aria-label="3D puzzle. Click a piece to turn its highlighted part.">
           <div class="stage__tip" id="tip" hidden></div>
