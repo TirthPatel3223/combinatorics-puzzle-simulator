@@ -23,5 +23,7 @@ tools/bubbloid445/*.npy
 tools/bubbloid445/*.pkl
 # puzzle-rule export for the solving pipeline: kept on this computer only
 tools/export/domain/
+# sticker frames for the rung export (tools/rungs/copter-frames.gen.ts)
+tools/rungs/out/
 # Claude Code settings and worktrees
 .claude/

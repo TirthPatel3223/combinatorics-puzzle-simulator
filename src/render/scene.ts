@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
+import { stageHook } from './stageHook';
 
 /** Camera presets, the same three for every puzzle. Each app supplies its own `ViewPreset`s. */
 export type ViewName = 'corner' | 'face' | 'edge';
@@ -232,5 +233,7 @@ export function createStage(
   resize();
   setView(initialView, false);
 
-  return { renderer, labelRenderer, scene, camera, root, setView, rotateBy, fling, stopMotion, zoomBy, frame, resize };
+  const stage = { renderer, labelRenderer, scene, camera, root, setView, rotateBy, fling, stopMotion, zoomBy, frame, resize };
+  stageHook.onStage?.(stage);
+  return stage;
 }

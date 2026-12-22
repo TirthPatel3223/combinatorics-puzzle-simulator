@@ -1,4 +1,5 @@
 import type { Stage } from './scene';
+import { stageHook } from './stageHook';
 
 export interface GestureHandlers {
   /** A click or tap that did not turn into a drag. `alternate` = right button or Shift held. */
@@ -134,7 +135,7 @@ export class GestureControls {
     }
     if (this.pointers.size > 0) return;
     if (!cancelled && !this.dragging && !this.multiTouch) {
-      this.handlers.onTap(e.clientX, e.clientY, this.tapButton === 2 || this.tapShift || e.shiftKey);
+      if (!stageHook.viewOnly) this.handlers.onTap(e.clientX, e.clientY, this.tapButton === 2 || this.tapShift || e.shiftKey);
     } else if (!cancelled && this.dragging && !this.multiTouch && this.samples.length >= 2) {
       const recent = e.timeStamp - this.samples[this.samples.length - 1].t < 50;
       const span = Math.max(16, this.samples[this.samples.length - 1].t - this.samples[0].t);

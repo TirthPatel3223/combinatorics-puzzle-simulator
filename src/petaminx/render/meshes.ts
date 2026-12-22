@@ -229,6 +229,7 @@ export class PetaminxVisuals {
       const make = (geometry: THREE.BufferGeometry, material: THREE.Material, name: string) => {
         const mesh = new THREE.InstancedMesh(geometry, material, kind.pieces.length);
         mesh.name = name;
+        mesh.userData.unit = k; // instance i of every mesh of a kind is one piece (src/rungs/match.ts)
         mesh.frustumCulled = false; // its pieces move all round the puzzle
         this.root.add(mesh);
         return mesh;

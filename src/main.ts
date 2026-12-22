@@ -1,6 +1,7 @@
 import '@fontsource-variable/plus-jakarta-sans';
 import './styles.css';
 import './landing/landing.css';
+import './rungs/rungs.css';
 import type { AppContext } from './apps/context';
 import { getCuboidSpec } from './cuboids/catalog';
 import { getReleasedGear3Spec } from './gear3/catalog';
@@ -53,6 +54,9 @@ root.classList.toggle('is-landing', puzzle === null);
 // shows its live puzzle this way.
 const embedded = puzzle !== null && params.get('embed') === '1';
 root.classList.toggle('is-embed', embedded);
+// `?rungs=1`: the stages of the puzzle's solver, shown on its 3D model (src/rungs).
+const withRungs = puzzle !== null && !embedded && params.get('rungs') === '1';
+root.classList.toggle('is-rungs', withRungs);
 if (embedded) {
   // Scrolling over an embedded puzzle scrolls the page around it. Pinching still zooms the puzzle.
   window.addEventListener('wheel', (e) => { if (!e.ctrlKey && !e.metaKey) e.stopPropagation(); }, { capture: true });
@@ -89,6 +93,19 @@ document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.setAttribute('href'
 async function startLanding(): Promise<void> {
   const landing = await import('./landing/landing');
   landing.start(params.get('page') === 'about' ? 'about' : 'home');
+}
+if (withRungs) {
+  // Before the puzzle's app: the viewer waits for the stage the app creates.
+  const rungs = await import('./rungs/start');
+  rungs.mountRungs(ctx, puzzle);
+} else if (puzzle !== null) {
+  // Read the address on the click: the catalogs change it when another model is picked.
+  document.getElementById('rungs-link')!.addEventListener('click', (e) => {
+    const u = new URLSearchParams(location.search);
+    if (!u.has('puzzle')) u.set('puzzle', puzzle);
+    u.set('rungs', '1');
+    (e.currentTarget as HTMLAnchorElement).href = `?${u}`;
+  });
 }
 const boot =
   puzzle === null

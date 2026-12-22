@@ -18,6 +18,8 @@ Dozens of puzzles, picked from a searchable library (`/` or `Ctrl+K`). They incl
 
 The bare site URL opens a landing page with a puzzle to try, the library's nine groups and the controls. `?page=about` explains the solver project behind the site and links to the Puzzle Lens scanner. Each puzzle has its own link (`?puzzle=<id>`), and adding `&embed=1` shows only the puzzle.
 
+**Solver rungs:** every puzzle page has a button that opens the stages ("rungs") of that puzzle's solver on its own 3D model (`?puzzle=<id>&rungs=1`): which pieces each rung solves, which it keeps in place, which it disturbs, and one of its moves. See [docs/solver-rungs.md](docs/solver-rungs.md).
+
 Controls: drag to rotate, click a piece to turn it (shift-click or right-click turns the other way), plus algorithm input, scramble, undo/redo and light/dark themes.
 
 ## Run locally
@@ -34,6 +36,7 @@ Built with TypeScript, three.js, manifold-3d and Vite. Every push to `main` depl
 ## More
 
 - `src/` holds one folder per puzzle (engine, rendering, UI).
+- `src/rungs/` is the solver rung viewer; `tools/rungs/` exports its data and checks it in a browser.
 - `src/landing/` is the landing page; `tools/landing/capture.mjs` retakes its pictures from the running app.
 - `docs/` holds per-puzzle research notes and a playbook for adding a new puzzle.
 

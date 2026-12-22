@@ -1,0 +1,90 @@
+import type { LibraryEntry } from '../ui/puzzleLibrary';
+import type { PuzzleTabId } from '../ui/puzzleTabs';
+
+/** Centre, outward normal and colour number of one sticker in the solved puzzle. */
+export type StickerSpot = readonly [number, number, number, number, number, number, number];
+/** A rigid motion: quaternion x y z w, then a shift. Motion 0 is "at home". */
+export type Motion = readonly [number, number, number, number, number, number, number];
+
+/** Pieces that can take each other's places. */
+export interface PieceKind {
+  /** What one of them is called, such as "edge". */
+  readonly name: string;
+  /** How many there are. */
+  readonly n: number;
+  /** Ways it can sit in one place. */
+  readonly turns: number;
+}
+
+export interface Rung {
+  /** [kind, how many of its pieces this rung solves]. */
+  readonly parts: readonly (readonly [number, number])[];
+  readonly pieces: readonly number[];
+  /** Pieces of later rungs that some move of this rung disturbs. */
+  readonly touched: readonly number[];
+  readonly method: 'table' | 'learned';
+  /** log10 of the number of positions the rung has to tell apart. */
+  readonly log10: number;
+  /** Average turns, as estimated when the ladder was designed. */
+  readonly moves: number;
+  /** How many moves (single turns or sequences) the rung may use. */
+  readonly actions: number;
+  /** Where every piece is before the rung, as motion numbers. After it is the next rung's `before`. */
+  readonly before: readonly number[];
+  /** One of its moves, played on the solved puzzle. */
+  readonly example: { readonly turns: number; readonly moved: number; readonly at: readonly number[] };
+}
+
+/** public/rungs/<puzzle>.json, written by tools/rungs/export_rungs.py. */
+export interface Ladder {
+  readonly format: 'rungs/1';
+  readonly puzzle: string;
+  readonly title: string;
+  readonly moves: number;
+  /** The rungs start from the solved shape; a scramble that changes the outline is brought back to it first. */
+  readonly changesShape: boolean;
+  readonly certified: boolean;
+  readonly log10: number;
+  readonly kinds: readonly PieceKind[];
+  readonly stickers: readonly (readonly StickerSpot[])[];
+  /** Stickers that never move. */
+  readonly fixed: readonly StickerSpot[];
+  readonly kindOf: readonly number[];
+  readonly motions: readonly Motion[];
+  readonly rungs: readonly Rung[];
+}
+
+/** Puzzles that the solving pipeline knows by another name. */
+const TAB_LADDERS: Partial<Record<PuzzleTabId, string>> = {
+  'tangram-cube-extreme': 'tangram_extreme',
+  'tangram-cube': 'tangram_original',
+  'curvy-copter': 'curvy_copter_home',
+  'curvy-copter-plus': 'curvy_copter_plus_home',
+  'maltese-gear-cube': 'maltese',
+  'davids-gear-cube': 'davids_gear',
+  'mf8-skewby-copter-plus': 'skewby_copter_plus_home',
+  'mf8-elite-skewb-cube': 'elite-skewb',
+  'crazybad-4x4x5': 'cuboid-4x4x5-crazybad',
+  megaminx: 'megaminx-faces',
+};
+const MIXUP_LADDERS: Readonly<Record<string, string>> = {
+  '3x3-son-mum-v1': 'mf8-son-mum-cube-v1',
+  'son-mum-v2': 'mf8-son-mum-v2',
+  '4x4-son-mum-v1': 'mf8-son-mum-4x4-v1',
+  '4x4-son-mum-v2': 'mf8-son-mum-4x4-v2',
+  '4x4-son-mum-v3': 'mf8-son-mum-4x4-v3',
+};
+
+/** The name of a library puzzle's ladder file. */
+export function ladderId(entry: Pick<LibraryEntry, 'tabId' | 'cuboidId' | 'gear3Id' | 'mixupId'>): string {
+  if (entry.cuboidId) return `cuboid-${entry.cuboidId}`;
+  if (entry.gear3Id) return entry.gear3Id;
+  if (entry.mixupId) return MIXUP_LADDERS[entry.mixupId] ?? entry.mixupId;
+  return TAB_LADDERS[entry.tabId] ?? entry.tabId;
+}
+
+export async function loadLadder(id: string, base: string): Promise<Ladder> {
+  const res = await fetch(`${base}rungs/${id}.json`);
+  if (!res.ok) throw new Error(`no ladder for ${id} (${res.status})`);
+  return (await res.json()) as Ladder;
+}
