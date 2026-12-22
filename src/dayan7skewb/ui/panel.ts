@@ -1,4 +1,5 @@
 import { DISCLAIMER_HTML } from '../../ui/credits';
+import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import { PUZZLE_INFO, TIMING } from '../config';
 import { formatMove } from '../notation';
 import { CORNERS, type Depth, type TurnDir } from '../geometry';
@@ -16,7 +17,7 @@ export interface PanelReport {
   readonly canUndo: boolean;
   readonly canRedo: boolean;
   /** The turns of the current scramble, or null. */
-  readonly scramble: string | null;
+  readonly scramble: readonly string[] | null;
   /** How far the scramble has played, or null when it is not playing. */
   readonly scrambling: { readonly done: number; readonly total: number } | null;
 }
@@ -124,13 +125,9 @@ function template(): string {
     <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
   </div>
 
-  <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble <span class="tag">${TIMING.scrambleTurns} turns from solved</span></div>
-    <code class="scramble__text scramble__text--long" data-ref="scrambleText" tabindex="0"></code>
-    <p class="hint hint--tight">These turns, from solved, give exactly this position. A capital name
+  ${scrambleCard(`${TIMING.scrambleTurns} turns from solved`, `These turns, from solved, give exactly this position. A capital name
       turns the half, a small one the tip; a number picks the layers (<code>2UFR</code> the ring,
-      <code>1-2UFR</code> tip and ring).</p>
-  </section>
+      <code>1-2UFR</code> tip and ring).`)}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -186,8 +183,7 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
   const ref = <T extends HTMLElement>(name: string) => host.querySelector<T>(`[data-ref="${name}"]`)!;
 
   const statusEl = ref('status');
-  const scrambleBox = ref('scrambleBox');
-  const scrambleText = ref('scrambleText');
+  const scrambleBox = createScrambleBox(host);
   const alg = ref<HTMLInputElement>('alg');
   const algError = ref('algError');
   const count = ref('count');
@@ -263,6 +259,7 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
 
   const progress = (done: number, total: number) => {
     statusEl.textContent = `Scrambling… turn ${done} of ${total}`;
+    scrambleBox.setPlayed(done);
   };
 
   return {
@@ -277,8 +274,7 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
       if (r.scrambling) progress(r.scrambling.done, r.scrambling.total);
       undoBtn.disabled = r.loading || !r.canUndo;
       redoBtn.disabled = r.loading || !r.canRedo;
-      scrambleBox.hidden = !r.scramble;
-      if (r.scramble) scrambleText.textContent = pretty(r.scramble);
+      scrambleBox.show(r.scramble, r.scrambling ? r.scrambling.done : r.scramble?.length);
 
       count.textContent = String(r.moves.length);
       const done = r.moves.map((m) => `<span class="history__move">${pretty(m)}</span>`);

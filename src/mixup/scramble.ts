@@ -1,4 +1,6 @@
 import { SONMUM_FINALE_MOVES, scrambleSonMum } from './sonmumScramble';
+import { CUBE_ROTATIONS } from '../curvy/pieces';
+import { ChunkMeter, type JumbleRules, jumbleWalk } from '../puzzle/jumble';
 import { mulberry32 } from '../puzzle/moves';
 import { type SliceId, type SliceSpec } from './geometry';
 import { type MixupMove } from './notation';
@@ -6,6 +8,24 @@ import { scrambleSonMumV1 } from './sonmumV1Scramble';
 import { type MixupState } from './state';
 import { scrambleSonMum4 } from './sonmum4Scramble';
 import { scrambleSonMum4V2 } from './sonmum4v2Scramble';
+
+/** The jumbling walk at the end of a full scramble. */
+const JUMBLE_WALK = { moves: 30, minFree: 3 };
+
+const meter = new ChunkMeter(CUBE_ROTATIONS);
+
+const JUMBLE_RULES: JumbleRules<MixupState, MixupMove, SliceId> = {
+  clone: (s) => s.clone(),
+  apply: (s, m) => void s.turn(m.slice, m.steps),
+  free: (s) => s.legalSlices().map((sl) => sl.id),
+  // `stepOrder` steps make a full turn; any part of it up to half a turn, either way.
+  moves: (s, slice, rng) => {
+    const half = s.sliceMap.get(slice)!.stepOrder / 2;
+    const steps = (1 + Math.floor(rng() * half)) * (rng() < 0.5 ? 1 : -1);
+    return s.checkTurn(slice, steps).ok ? [{ slice, steps: steps === -half ? half : steps }] : [];
+  },
+  labels: (s) => s.pieces.map((_, i) => meter.label(s.getPieceMatrix(i))),
+};
 
 function countOffCubePieces(state: MixupState): number {
   let off = 0;
@@ -41,6 +61,16 @@ export function scrambleMixup(
   moveCount?: number,
   seed = 0x517ed3a1,
 ): MixupMove[] {
+  const applied = mixStages(state, moveCount, seed);
+  if (moveCount !== undefined) return applied;
+  // A full scramble ends with the jumbling walk, which breaks the shape into small chunks.
+  const walk = jumbleWalk(state, JUMBLE_RULES, mulberry32(seed ^ 0x6a756d62), JUMBLE_WALK, applied[applied.length - 1]?.slice);
+  for (const move of walk.moves) state.turn(move.slice, move.steps);
+  return [...applied, ...walk.moves];
+}
+
+/** Everything before the jumbling walk; with an explicit `moveCount`, the whole scramble. */
+function mixStages(state: MixupState, moveCount: number | undefined, seed: number): MixupMove[] {
   // Son-Mum V2: plain face turns cannot pull its son blocks apart, so it has its own conjugate-based scramble.
   if (state.spec.family === 'sonmum') {
     return moveCount === undefined

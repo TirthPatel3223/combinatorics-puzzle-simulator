@@ -1,7 +1,8 @@
+import { ChunkMeter, type JumbleRules, jumbleWalk } from '../puzzle/jumble';
 import { type Mat3, type Vec3, dot, mat3Transpose, mat3Vec, normalize } from '../puzzle/vec';
 import { CUBE_ROTATIONS, type ExtremeModel } from './pieces';
-import { AXIS, CORNERS, EDGES, TURNS, type TurnName, insideBounds, isEdge, pointOnArc } from './geometry';
-import { type AppliedTurn, type Notated, fullAngle, parseTurns, resolveAlgorithm, resolveTurn, turnFor } from './notation';
+import { AXIS, CORNERS, EDGES, TURNS, type TurnName, insideBounds, pointOnArc } from './geometry';
+import { type AppliedTurn, type Notated, fullAngle, labelFor, parseTurns, resolveAlgorithm, turnFor } from './notation';
 import { ExtremeState } from './state';
 
 /**
@@ -12,7 +13,8 @@ import { ExtremeState } from './state';
  *  2. algorithms that leave a cube behind but move pieces in ways stage 1 cannot (jumbling), each in
  *     a random orientation (24 rotations, plain or mirrored), with flush turns between them;
  *  3. shape shifting: the twin-cut and middle-turn manoeuvres, repeated in the orientations that part
- *     the most twin pieces, then random stops, keeping several turns free. No flush turn and no
+ *     the most twin pieces, then a jumbling walk of part-way
+ *     stops that breaks the cube into small chunks, keeping a few turns free. No flush turn and no
  *     cube-keeping sequence found parts a twin pair (searched: conjugates and commutators up to six
  *     moves, breadth-first to depth 4, a beam search to depth 12; none found, which does not prove
  *     none exists), so twins are only parted in this stage.
@@ -54,10 +56,11 @@ export interface ScrambleOptions {
   readonly algorithms: number;
   /** Rounds of the twin-cut and middle-turn manoeuvres in stage 3. */
   readonly maneuverRounds: number;
+  /** Most turns of the jumbling walk at the end. */
   readonly shapeTurns: number;
 }
 
-export const DEFAULT_SCRAMBLE: ScrambleOptions = { flushTurns: 24, algorithms: 8, maneuverRounds: 14, shapeTurns: 14 };
+export const DEFAULT_SCRAMBLE: ScrambleOptions = { flushTurns: 24, algorithms: 8, maneuverRounds: 14, shapeTurns: 40 };
 
 export interface Scramble {
   readonly turns: readonly AppliedTurn[];
@@ -80,8 +83,27 @@ export function orientAlgorithm(turns: readonly Notated[], g: Mat3, mirror: bool
 /** Legal orientations of a manoeuvre compared per play (the best of these is played). */
 const MANEUVER_TRIES = 16;
 
+const RAD = Math.PI / 180;
+
 /** Fewest turns the scramble leaves possible, so it never locks the puzzle up. */
-export const MIN_FREE = 6;
+export const MIN_FREE = 3;
+
+const meter = new ChunkMeter(CUBE_ROTATIONS);
+
+const JUMBLE_RULES: JumbleRules<ExtremeState, AppliedTurn, TurnName> = {
+  clone: (s) => s.clone(),
+  apply: (s, t) => void s.apply(t),
+  free: (s) => s.freeTurns(),
+  moves: (s, turn, rng) => {
+    const dir = rng() < 0.5 ? 1 : -1;
+    return s.stops(turn, dir).flatMap((x) => {
+      const degrees = Math.abs(x.angle) / RAD;
+      return degrees > 180 + 1e-6 ? [] : [{ turn, angle: x.angle, c: x.c, s: x.s, label: labelFor(turn, dir, degrees) }];
+    });
+  },
+  labels: (s) => Array.from(s.orient, (id) => meter.label(s.model.table.get(id))),
+  sameAxis: (a, b) => Math.abs(dot(AXIS[a], AXIS[b])) > 1 - 1e-6,
+};
 
 /** The two halves of each edge's middle piece (48 pieces, 24 pairs), found by mirroring across the twin cut. */
 const pairCache = new WeakMap<ExtremeModel, ReadonlyArray<readonly [number, number]>>();
@@ -192,29 +214,8 @@ export function generateScramble(
     }
   }
 
-  // Then random stops. A turn is only taken if enough other turns stay free afterwards.
-  let done = 0;
-  for (let attempt = 0; attempt < options.shapeTurns * 8 && done < options.shapeTurns; attempt++) {
-    const free = state.freeTurns().filter((t) => !lastTurn() || !sameAxis(t, lastTurn()!));
-    if (!free.length) break;
-    const corners = free.filter((t) => !isEdge(t));
-    const turn = corners.length && random() < 0.3 ? pick(corners) : pick(free);
-    const dir: 1 | -1 = random() < 0.5 ? 1 : -1;
-    const stops = state.stops(turn, dir).filter((s) => Math.abs(s.angle) <= Math.PI + 1e-6);
-    if (!stops.length) continue;
-    // Prefer stopping part way: that is what changes the shape.
-    const partial = stops.filter((s) => {
-      const d = Math.round((Math.abs(s.angle) * 180) / Math.PI);
-      return d !== 180 && d !== 120;
-    });
-    const stop = partial.length && random() < 0.8 ? pick(partial) : pick(stops);
-    const r = resolveTurn(state, { turn, dir, to: (Math.abs(stop.angle) * 180) / Math.PI });
-    if (!r.ok) continue;
-    const next = state.clone();
-    next.apply(r.turn);
-    if (next.freeTurns().length < MIN_FREE) continue;
-    play(r.turn);
-    done++;
-  }
+  // Then the jumbling walk, which breaks the puzzle into ever smaller chunks (see puzzle/jumble.ts).
+  const walk = { moves: options.shapeTurns, minFree: MIN_FREE };
+  for (const t of jumbleWalk(state, JUMBLE_RULES, random, walk, lastTurn()).moves) play(t);
   return { turns: out, text: out.map((t) => t.label).join(' ') };
 }

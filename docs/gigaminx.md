@@ -93,7 +93,7 @@ Panel examples, checked in `tests/gigaminx/engine.test.ts`: `R U R' U'` and `(R 
 
 ## Scramble
 
-Random face and slice turns, played move by move from solved and listed line by line: 12 lines of 10, 120 turns, 30 ms each. Each turn is one face's outer layer (`R`) or second layer (`2R`), one or two fifths either way. Turns about one axis commute, so a run of turns about one axis never turns the same layer twice. (csTimer's `R++ r++ D++ d++ y` scramble is not used, since those moves were removed.) `tools/gigaminx/mixing.gen.ts`, 40 seeds per length, share of stickers off their face with the puzzle held the best of its 60 ways:
+Random face and slice turns, played move by move from solved and listed: 120 turns, 30 ms each. Each turn is one face's outer layer (`R`) or second layer (`2R`), one or two fifths either way. Turns about one axis commute, so a run of turns about one axis never turns the same layer twice. (csTimer's `R++ r++ D++ d++ y` scramble is not used, since those moves were removed.) `tools/gigaminx/mixing.gen.ts`, 40 seeds per length, share of stickers off their face with the puzzle held the best of its 60 ways:
 
 | lines (turns) | 2 (20) | 4 (40) | 6 (60) | 8 (80) | 10 (100) | 12 (120) | 20 (200) | 40 (400) |
 |---|---|---|---|---|---|---|---|---|

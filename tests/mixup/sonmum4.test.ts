@@ -4,6 +4,7 @@ import { SON_A, SON_B, SON_K } from '../../src/mixup/config';
 import { invertMoves } from '../../src/mixup/notation';
 import { buildAllPieceMeshSpecs } from '../../src/mixup/render/pieces';
 import { scrambleMixup } from '../../src/mixup/scramble';
+import { scrambleSonMum4 } from '../../src/mixup/sonmum4Scramble';
 import { SON_MUM_4_ALGORITHMS } from '../../src/mixup/sonmumAlgorithms';
 import { isCubeShaped, isThoroughlyScrambled, scrambleReport } from '../../src/mixup/sonmum4Scramble';
 import { MixupState } from '../../src/mixup/state';
@@ -185,7 +186,11 @@ describe('MF8 Son-Mum 4x4 V1 scramble', () => {
   it('separates the groups of pieces thoroughly, not just moves them', { timeout: 60_000 }, () => {
     for (const seed of seeds) {
       const s = MixupState.solved(spec);
-      const moves = scrambleMixup(s, undefined, seed);
+      const all = scrambleMixup(s, undefined, seed);
+      // the mixing part, before the jumbling walk
+      const moves = scrambleSonMum4(MixupState.solved(spec), undefined, seed);
+      expect(all.slice(0, moves.length)).toEqual(moves);
+      expect(all.length, `seed ${seed}`).toBeGreaterThan(moves.length);
       expect(moves.length, `seed ${seed}`).toBeGreaterThan(30);
       expect(moves.length, `seed ${seed}`).toBeLessThanOrEqual(151);
       // the scrambler's own stopping rule holds at the start of its (at most 6-move) shape-shifting finale

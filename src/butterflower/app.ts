@@ -37,7 +37,7 @@ export function start(ctx: AppContext): void {
   }));
 
   let mode: TurnMode = 'half';
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let speedFactor = 1;
   let hoverAxis: number | null = null;
   let flashAxis: number | null = null;
@@ -65,7 +65,7 @@ export function start(ctx: AppContext): void {
       redoable: history.redoable,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
     });
 
   const enqueue = (t: Turn, recordName?: string) => {
@@ -118,7 +118,7 @@ export function start(ctx: AppContext): void {
         history.clear();
         state = ButterflowerState.solved(model);
         animator?.reset(state.clone());
-        scrambleText = scram.text;
+        scrambleList = scram.turns.map((t) => t.name);
         for (const t of scram.turns) {
           history.push({ turn: t, name: t.name });
           state.apply(t, false);
@@ -130,7 +130,7 @@ export function start(ctx: AppContext): void {
     onReset: () => {
       if (loading) return;
       history.clear();
-      scrambleText = null;
+      scrambleList = null;
       state = ButterflowerState.solved(model);
       animator?.reset(state.clone());
       report();
@@ -231,6 +231,7 @@ export function start(ctx: AppContext): void {
     assets = buildPieceVisuals(shapes);
     stage.root.add(assets.root);
     animator = new ButterflowerAnimator(assets.visuals, state.clone());
+    animator.onApplied = () => panel.scrambleStep();
     loading = false;
     report();
   });

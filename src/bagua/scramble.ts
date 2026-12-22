@@ -1,8 +1,10 @@
+import { CUBE_ROTATIONS } from '../curvy/pieces';
+import { ChunkMeter, type JumbleRules, jumbleWalk } from '../puzzle/jumble';
 import { mulberry32 } from '../puzzle/moves';
 import { dot } from '../puzzle/vec';
 import { FACE_ORDER, type FaceId } from './config';
 import { formatAlgorithm, parseAlgorithm } from './notation';
-import { type BaguaMove, BaguaState, invertMove } from './state';
+import { type BaguaMove, BaguaState } from './state';
 
 /**
  * Verified DaYan Bagua Cube algorithms from community reduction/solving methods:
@@ -34,6 +36,19 @@ export const OUTER_JUMBLE: readonly BaguaMove[] = parseAlgorithm(
 export const JUMBLE_CROSS: readonly BaguaMove[] = parseAlgorithm('U+ R2 D+ L2 U-');
 
 export const JUMBLE_FLIP: readonly BaguaMove[] = parseAlgorithm('U+ R2 U-');
+
+const meter = new ChunkMeter(CUBE_ROTATIONS);
+
+const legalTurns = (s: BaguaState, face: FaceId): BaguaMove[] =>
+  [1, -1, 2, -2, 4].flatMap((steps) => (s.checkTurn(face, steps).ok ? [{ face, steps }] : []));
+
+const JUMBLE_RULES: JumbleRules<BaguaState, BaguaMove, FaceId> = {
+  clone: (s) => s.clone(),
+  apply: (s, m) => void s.apply(m),
+  free: (s) => FACE_ORDER.filter((face) => [1, -1, 2, -2, 4].some((steps) => s.checkTurn(face, steps).ok)),
+  moves: legalTurns,
+  labels: (s) => s.pieces.map((p) => meter.label(s.orientation(p.id))),
+};
 
 type FaceMap = Readonly<Record<FaceId, FaceId>>;
 
@@ -115,7 +130,7 @@ export const DEFAULT_BAGUA_SCRAMBLE: BaguaScrambleOptions = {
   centerTriRounds: 4,
   kitePairs: 2,
   shapeShifts: 2,
-  freeJumbles: 8,
+  freeJumbles: 24,
 };
 
 /** Cube-preserving scramble (Phases 1 & 2 only) used for generating flush face-on favicons. */
@@ -235,35 +250,11 @@ export function generateBaguaScramble(
     }
   }
 
-  // Phase 4: Free 45°/90°/180° jumble moves, preferring turns that leave >= 2 faces free.
-  const freeSeq: BaguaMove[] = [];
-  let prevFreeFace: FaceId | null = moves.length > 0 ? moves[moves.length - 1].face : null;
-  for (let i = 0; i < opts.freeJumbles; i++) {
-    const nonSame: BaguaMove[] = [];
-    for (const face of FACE_ORDER) {
-      if (face === prevFreeFace) continue;
-      for (const steps of [1, -1, 2, -2, 4]) {
-        if (moves.length > 0) {
-          const inv = invertMove(moves[moves.length - 1]);
-          if (inv.face === face && inv.steps === steps) continue;
-        }
-        if (state.checkTurn(face, steps).ok) nonSame.push({ face, steps });
-      }
-    }
-    if (nonSame.length === 0) break;
-
-    const openMoves = nonSame.filter((mv) => {
-      const trial = state.clone();
-      trial.apply(mv);
-      return FACE_ORDER.filter((f) => trial.legalStepsForFace(f).length > 0).length >= 2;
-    });
-    const pool = openMoves.length > 0 ? openMoves : nonSame;
-    const mv = pick(pool);
-    state.apply(mv);
-    moves.push(mv);
-    freeSeq.push(mv);
-    prevFreeFace = mv.face;
-  }
+  // Phase 4: the jumbling walk of 45°/90°/180° turns, which breaks the cube into small chunks.
+  const walk = jumbleWalk(state, JUMBLE_RULES, rng, { moves: opts.freeJumbles, minFree: 2, walks: 3 }, moves[moves.length - 1]?.face);
+  state = walk.state;
+  moves.push(...walk.moves);
+  const freeSeq: BaguaMove[] = [...walk.moves];
 
   // Guarantee the puzzle finishes visibly shape-shifted when jumbling phases are enabled.
   if ((opts.shapeShifts > 0 || opts.freeJumbles > 0) && state.isCube()) {

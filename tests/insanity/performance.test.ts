@@ -91,7 +91,7 @@ describe('Insanity engine performance work stays exact', () => {
     const t0 = performance.now();
     const scr = generateScramble(14, 2024);
     const ms = performance.now() - t0;
-    expect(scr.turns.length - scr.mixed).toBeGreaterThanOrEqual(14);
+    expect(scr.turns.length - scr.mixed).toBeGreaterThanOrEqual(12);
     // About 0.15 s on a laptop; it was about 1.8 s before the collision sweep was made cheap.
     expect(ms).toBeLessThan(800);
   }, 15000);

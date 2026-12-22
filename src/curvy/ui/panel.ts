@@ -2,6 +2,7 @@ import { EDGES, type EdgeName } from '../geometry';
 import { type AppliedTurn, formatTurn } from '../notation';
 import type { CurvyVariantDef } from '../variants';
 import { DISCLAIMER_HTML, MEFFERTS, TOM } from '../../ui/credits';
+import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 
 export type TurnMode = 'half' | 'jumble';
 export type CurvyView = 'corner' | 'face' | 'edge';
@@ -37,12 +38,14 @@ export interface CurvyPanelView {
   readonly redoable: readonly AppliedTurn[];
   readonly canUndo: boolean;
   readonly canRedo: boolean;
-  readonly scramble: string | null;
+  readonly scramble: readonly string[] | null;
   readonly status: CurvyStatus;
 }
 
 export interface CurvyPanel {
   update(view: CurvyPanelView): void;
+  /** One more move of the listed scramble has been played. */
+  scrambleStep(): void;
   setView(view: CurvyView): void;
   /** Brief message under the edge buttons (e.g. why a turn was refused). */
   flash(message: string): void;
@@ -102,10 +105,7 @@ function template(v: CurvyVariantDef): string {
     <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
   </div>
 
-  <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble <span class="tag">${v.id === 'plus' ? '180° · combo + triangle split · shape shift · jumbling' : '180° turns · combo · jumbles'}</span></div>
-    <code class="scramble__text" data-ref="scrambleText"></code>
-  </section>
+  ${scrambleCard(`${v.id === 'plus' ? '180° · combo + triangle split · shape shift · jumbling' : '180° turns · combo · jumbling'}`)}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -151,8 +151,7 @@ export function createCurvyPanel(host: HTMLElement, variant: CurvyVariantDef, h:
   const ref = <T extends HTMLElement>(name: string) => host.querySelector<T>(`[data-ref="${name}"]`)!;
   const status = ref('status');
   const modeNote = ref('modeNote');
-  const scrambleBox = ref('scrambleBox');
-  const scrambleText = ref('scrambleText');
+  const scrambleBox = createScrambleBox(host);
   const algForm = ref<HTMLFormElement>('algForm');
   const alg = ref<HTMLInputElement>('alg');
   const algError = ref('algError');
@@ -220,6 +219,7 @@ export function createCurvyPanel(host: HTMLElement, variant: CurvyVariantDef, h:
   };
 
   return {
+    scrambleStep: scrambleBox.step,
     setView,
     flash(message: string) {
       window.clearTimeout(flashTimer);
@@ -250,8 +250,7 @@ export function createCurvyPanel(host: HTMLElement, variant: CurvyVariantDef, h:
       status.classList.toggle('is-good', !v.status.loading && (v.status.solved || v.status.cube));
       undoBtn.disabled = !v.canUndo;
       redoBtn.disabled = !v.canRedo;
-      scrambleBox.hidden = !v.scramble;
-      scrambleText.textContent = v.scramble ?? '';
+      scrambleBox.show(v.scramble);
       count.textContent = String(v.moves.length);
       history.replaceChildren(
         ...v.moves.map((m) => chip(formatTurn(m), false)),

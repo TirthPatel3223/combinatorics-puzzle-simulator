@@ -66,7 +66,7 @@ Panel examples: `R U R' U'`, `(R U R' U')6` (order 6: back to solved), the commu
 
 ## Scramble
 
-Random face turns, played move by move from solved: 7 lines of 10, 70 turns, all listed in the Scramble card line by line and animated (45 ms each, adjustable with the speed slider). Each turn is one of the 12 faces, one or two fifths either way; a face never follows itself, and `A B A` is never played when A and B are opposite (they commute). The WCA's `R++ D++` scramble is not used, since the simulator has face turns only. `tools/megaminx/mixing.gen.ts`, 200 seeds per length:
+Random face turns, played move by move from solved: 70 turns, all listed in the Scramble card and animated (45 ms each, adjustable with the speed slider). Each turn is one of the 12 faces, one or two fifths either way; a face never follows itself, and `A B A` is never played when A and B are opposite (they commute). The WCA's `R++ D++` scramble is not used, since the simulator has face turns only. `tools/megaminx/mixing.gen.ts`, 200 seeds per length:
 
 | lines (turns) | 1 (10) | 2 (20) | 3 (30) | 4 (40) | 6 (60) | 7 (70) | 10 (100) | 20 (200) |
 |---|---|---|---|---|---|---|---|---|

@@ -32,7 +32,7 @@ Because simple random turns bandage quickly or leave `wing` (`Flügel`) caps and
 1. **Kantenstein 3-cycles** (`URF2' FLU2' UFR2' UFL2' UFR2 UFL2 FLU2 URF2` and its reverse) conjugated across all 24 proper octahedral symmetries (`CUBE_ROTATIONS`) while keeping cube shape (`24/24` axes free).
 2. **Leaf + internal corner 3-cycles** (`URB2 FRD2' URF2 FRU2' URF2' FRU2 FRD2 URB2'`, etc.) across all 24 orientations in cube shape.
 3. **Orbit-crossing commutators** (`UFR2' UFL2' UFR2 UFL2`) to mix `leaf` and `edge` orbits across face colors.
-4. **Controlled free jumbling** (preferring un-turned `wing` axes and both `~62.8°` shallow and `~148.6°` deep stops while keeping at least `10/24` axes mobile).
+4. **Controlled free jumbling** : a [jumbling walk](jumbling-scrambles.md) that keeps at least `4/24` axes mobile.
 
 ## CSG & 3D Layover Verification
 

@@ -38,7 +38,7 @@ export async function start(ctx: AppContext): Promise<void> {
   const history = new MoveHistory<BaguaMove>(invertMove);
   let mode: BaguaStepMode = 1;
   let speed = 1;
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let logical = BaguaState.solved();
 
   const stage = createStage(stageEl, BAGUA_VIEWS, 'corner');
@@ -69,7 +69,7 @@ export async function start(ctx: AppContext): Promise<void> {
       redoable: history.redoable,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
     });
   }
 
@@ -118,7 +118,7 @@ export async function start(ctx: AppContext): Promise<void> {
       logical.apply(mv);
       animator.enqueue(mv, check.moving, TIMING.scrambleStepMs / speed);
     }
-    scrambleText = scramble.text;
+    scrambleList = scramble.moves.map(formatMove);
     refreshPanel();
   }
 
@@ -126,7 +126,7 @@ export async function start(ctx: AppContext): Promise<void> {
     logical = BaguaState.solved();
     animator.reset(visuals, BaguaState.solved());
     history.clear();
-    scrambleText = null;
+    scrambleList = null;
     clearTipAndHover();
     refreshPanel();
   }
@@ -257,6 +257,7 @@ export async function start(ctx: AppContext): Promise<void> {
   stageEl.addEventListener('pointerleave', clearTipAndHover);
 
   animator.onApplied = () => {
+    panel.scrambleStep();
     if (!animator.busy) refreshPanel();
   };
 

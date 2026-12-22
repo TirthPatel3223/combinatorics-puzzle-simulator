@@ -4,7 +4,7 @@ import { type PuzzleModel, createModel } from '../puzzle/model';
 import {
   type Axis,
   type Move,
-  formatSequence,
+  formatMove,
   generateScramble,
   invertMove,
   mulberry32,
@@ -33,7 +33,7 @@ export function start({ stageEl, panelEl, tipEl, params }: AppContext, variant: 
 
   const model: PuzzleModel = createModel(variant, cutS);
   const visuals: PieceVisual[] = buildPieceVisuals(model);
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let speed = 1;
   let hovered: Axis | null = null;
 
@@ -83,6 +83,7 @@ export function start({ stageEl, panelEl, tipEl, params }: AppContext, variant: 
   bindKeyboard({ onTurn: (axis, dir) => turnAxis(axis, dir), onUndo: undo, onRedo: redo });
 
   animator.onMoveApplied = () => {
+    panel.scrambleStep();
     if (hovered) highlight(hovered); // the highlighted part may now contain different pieces
   };
 
@@ -94,7 +95,7 @@ export function start({ stageEl, panelEl, tipEl, params }: AppContext, variant: 
       redoable: history.redoable,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
     });
   }
 
@@ -146,7 +147,7 @@ export function start({ stageEl, panelEl, tipEl, params }: AppContext, variant: 
   function reset() {
     animator.reset(visuals, PuzzleState.solved(model));
     history.clear();
-    scrambleText = null;
+    scrambleList = null;
     highlight(hovered);
     refresh();
   }
@@ -157,7 +158,7 @@ export function start({ stageEl, panelEl, tipEl, params }: AppContext, variant: 
     const seed = (Math.random() * 2 ** 32) >>> 0;
     const moves = generateScramble(model.variant, mulberry32(seed));
     for (const m of moves) animator.enqueue(m, TIMING.fastMoveMs / speed);
-    scrambleText = formatSequence(moves);
+    scrambleList = moves.map(formatMove);
     refresh();
   }
 

@@ -69,7 +69,7 @@ function pieceStraddleDepth(vertsWorld: readonly Vec3[], n: Vec3, d: number): nu
 }
 
 /** Max |x|, |y|, |z| across a list of world vertices. */
-function maxCubeExtent(vertsWorld: readonly Vec3[]): number {
+export function maxCubeExtent(vertsWorld: readonly Vec3[]): number {
   let mx = 0;
   for (let i = 0; i < vertsWorld.length; i++) {
     const v = vertsWorld[i];

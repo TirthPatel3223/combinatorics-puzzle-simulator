@@ -187,15 +187,15 @@ export class CurvyState {
     return { ok: blockers.length === 0, moving: part.moving, blockers };
   }
 
-  /** Strict test used by the tests: does any piece cross the edge's cut at all? */
+  /** Strict test: does a piece cross an edge's cut at all? */
+  straddles(i: number, edge: EdgeName): boolean {
+    const [lo, hi] = this.coneRange(i, EDGE_AXIS[edge], null, EXACT_TOL, true);
+    return lo < -EXACT_TOL && hi > EXACT_TOL;
+  }
+
+  /** All the pieces that cross an edge's cut. */
   straddlers(edge: EdgeName): number[] {
-    const a = EDGE_AXIS[edge];
-    const out: number[] = [];
-    for (let i = 0; i < this.model.pieces.length; i++) {
-      const [lo, hi] = this.coneRange(i, a, null, EXACT_TOL, true);
-      if (lo < -EXACT_TOL && hi > EXACT_TOL) out.push(i);
-    }
-    return out;
+    return this.model.pieces.flatMap((_, i) => (this.straddles(i, edge) ? [i] : []));
   }
 
   /**

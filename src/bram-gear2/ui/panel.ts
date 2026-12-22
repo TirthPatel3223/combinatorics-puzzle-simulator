@@ -4,6 +4,7 @@
  */
 
 import { BRAM, CALVINS, DISCLAIMER_HTML, OSKAR } from '../../ui/credits';
+import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import type { BramGearSpec } from '../config';
 import type { Face } from '../geometry';
 import { type Move, formatMove } from '../notation';
@@ -34,12 +35,14 @@ export interface BramPanelView {
   readonly redoable: readonly Move[];
   readonly canUndo: boolean;
   readonly canRedo: boolean;
-  readonly scramble: string | null;
+  readonly scramble: readonly string[] | null;
   readonly status: BramStatus;
 }
 
 export interface BramPanel {
   update(view: BramPanelView): void;
+  /** One more move of the listed scramble has been played. */
+  scrambleStep(): void;
   setView(view: BramView): void;
 }
 
@@ -94,10 +97,7 @@ function template(spec: BramGearSpec): string {
     <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
   </div>
 
-  <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble <span class="tag">random 2×2 + gear turns</span></div>
-    <code class="scramble__text" data-ref="scrambleText"></code>
-  </section>
+  ${scrambleCard('random 2×2 + gear turns')}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="bram-alg">Algorithm</label>
@@ -150,8 +150,7 @@ export function createBramPanel(
   const byRef = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-ref="${name}"]`)!;
 
   const statusEl = byRef<HTMLParagraphElement>('status');
-  const scrambleBox = byRef<HTMLElement>('scrambleBox');
-  const scrambleText = byRef<HTMLElement>('scrambleText');
+  const scrambleBox = createScrambleBox(root);
   const algForm = byRef<HTMLFormElement>('algForm');
   const algInput = byRef<HTMLInputElement>('alg');
   const algError = byRef<HTMLParagraphElement>('algError');
@@ -215,8 +214,7 @@ export function createBramPanel(
     undoBtn.disabled = !view.canUndo;
     redoBtn.disabled = !view.canRedo;
     countEl.textContent = String(view.moves.length);
-    scrambleBox.hidden = !view.scramble;
-    scrambleText.textContent = view.scramble ?? '';
+    scrambleBox.show(view.scramble);
 
     if (view.status.loading) {
       statusEl.textContent = `Building ${spec.gearTeeth}-tooth bevel gears…`;
@@ -243,7 +241,7 @@ export function createBramPanel(
     }
   };
 
-  return { update, setView };
+  return { update, setView, scrambleStep: scrambleBox.step };
 }
 
 function chip(text: string, redo: boolean): HTMLElement {

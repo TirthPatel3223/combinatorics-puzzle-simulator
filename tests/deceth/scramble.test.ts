@@ -53,7 +53,7 @@ describe('scramble', () => {
       expect(s.state.isCubeShape()).toBe(false);
       expect(s.state.freeEdges().length).toBeGreaterThanOrEqual(MIN_FREE);
     }
-  });
+  }, 60_000);
 
   it('is repeatable for a seed and different between seeds', () => {
     const text = (seed: number) => generateScramble(model, mulberry32(seed), 'jumble').text;

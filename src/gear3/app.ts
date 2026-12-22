@@ -12,7 +12,7 @@ import { TIMING } from './config';
 import { FACE_AXIS, type Face, SLICE_NAME } from './geometry';
 import { type Gear3Model, buildGear3Model } from './model';
 import type { Gear3Move } from './moves';
-import { formatMove, formatSequence, invertMove, parseAlgorithm } from './notation';
+import { formatMove, invertMove, parseAlgorithm } from './notation';
 import { Gear3Animator } from './render/animator';
 import { Gear3FaceLabels } from './render/labels';
 import { type Gear3SceneAssets, buildGear3SceneAssets, setHighlight } from './render/meshes';
@@ -44,7 +44,7 @@ export async function start(ctx: AppContext): Promise<void> {
 
   const history = new MoveHistory<Gear3Move>(invertMove);
   let speed = 1;
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let hovered: Face | null = null;
   let ready = false;
   let wasm!: ManifoldToplevel;
@@ -156,6 +156,7 @@ export async function start(ctx: AppContext): Promise<void> {
   });
 
   animator.onApplied = () => {
+    panel.scrambleStep();
     picker.invalidate();
     if (hovered) hover(hovered, null);
   };
@@ -178,7 +179,7 @@ export async function start(ctx: AppContext): Promise<void> {
     animator.rebind(assets.visuals, Gear3State.solved(model));
     picker.setVisuals(assets.visuals);
     history.clear();
-    scrambleText = null;
+    scrambleList = null;
     hovered = null;
     tipEl.hidden = true;
     stage.setView('corner');
@@ -228,7 +229,7 @@ export async function start(ctx: AppContext): Promise<void> {
     animator.reset(Gear3State.solved(model));
     picker.invalidate();
     history.clear();
-    scrambleText = null;
+    scrambleList = null;
     hover(hovered, null);
     refreshStatus();
   }
@@ -244,7 +245,7 @@ export async function start(ctx: AppContext): Promise<void> {
       logical.apply(m);
       animator.enqueue(m, TIMING.fastMoveMs / speed);
     }
-    scrambleText = formatSequence(moves, model);
+    scrambleList = moves.map((m) => formatMove(m, model.faceAllowsQuarter[m.face]));
     refreshStatus();
   }
 
@@ -294,7 +295,7 @@ export async function start(ctx: AppContext): Promise<void> {
       redoable: history.redoable,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
       status,
     });
   }

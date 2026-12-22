@@ -38,7 +38,7 @@ export function start(ctx: AppContext): void {
 
   let state = PetaminxState.solved();
   const history = new MoveHistory<Move>(invertMove);
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   /** Length of the scramble being played, 0 when none is. */
   let scrambling = 0;
   let speedFactor = 1;
@@ -65,7 +65,7 @@ export function start(ctx: AppContext): void {
       redoable: history.redoable.map(formatMove),
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
       scrambling: scrambling ? { done: scrambling - (animator?.remaining ?? 0), total: scrambling } : null,
     });
 
@@ -113,7 +113,7 @@ export function start(ctx: AppContext): void {
       history.clear();
       state = PetaminxState.solved();
       animator?.reset(state.clone());
-      scrambleText = lines.map((line) => line.map(formatMove).join(' ')).join('\n');
+      scrambleList = moves.map(formatMove);
       scrambling = moves.length;
       for (const m of moves) {
         state.apply(m);
@@ -124,7 +124,7 @@ export function start(ctx: AppContext): void {
     onReset: () => {
       if (loading) return;
       history.clear();
-      scrambleText = null;
+      scrambleList = null;
       scrambling = 0;
       state = PetaminxState.solved();
       animator?.reset(state.clone());

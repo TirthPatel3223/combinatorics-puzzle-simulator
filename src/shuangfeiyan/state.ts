@@ -108,6 +108,7 @@ export class ShuangFeiYanState {
   private readonly worldIds: Int32Array;
   private cachedFree: Set<number> | null = null;
   private cachedMembers: number[][] | null = null;
+  private readonly cachedStops = new Map<number, Stop[]>();
 
   private constructor(model: ShuangFeiYanModel, deltaIds: Int32Array, worldIds: Int32Array) {
     this.model = model;
@@ -181,8 +182,15 @@ export class ShuangFeiYanState {
   }
 
   /** Legal aligned stop angles in `(0, 2pi)` when turning `axis` in direction `dir` (1 = CCW, -1 = CW). */
-  stops(axis: number, dir: TurnDir = 1): Stop[] {
+  stops(axis: number, dir: TurnDir = 1): readonly Stop[] {
     if (!this.canTurn(axis)) return [];
+    const key = 2 * axis + (dir > 0 ? 1 : 0);
+    let out = this.cachedStops.get(key);
+    if (!out) this.cachedStops.set(key, (out = this.findStops(axis, dir)));
+    return out;
+  }
+
+  private findStops(axis: number, dir: TurnDir): Stop[] {
     const ax = AXES[axis];
     const moving = this.members(axis);
     const kind = axisKind(axis);
@@ -269,6 +277,7 @@ export class ShuangFeiYanState {
     }
     this.cachedFree = null;
     this.cachedMembers = null;
+    this.cachedStops.clear();
     return true;
   }
 

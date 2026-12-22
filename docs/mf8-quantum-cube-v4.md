@@ -55,6 +55,7 @@ The same near miss remains at a few real piece corners (0.8–1.4 mm). In some s
 
 1. **Cube-shaped mixing, 240 moves.** Face turns of 90° / 180°, 180° edge flips, and 7-move cube-shaped center-splitting conjugates (90° edge lift → side isolation → 180° opposite-face split → unwind, trying both Central-X diagonals when aligned). At each step 40 short words are tried and one of the best at splitting still-joined neighbours per move is played (`cent_pent+cent_tri` weighted 10×, `small_tri` weighted 3×).
 2. **Shape-shifting finish, 16 to 36 moves.** It opens lifted at 90° on the last edge, then alternates edge turns (90°, 70.5°, 109.5°) with faces carried through the lifted block. Every move leaves at least two faces turnable.
+3. **A [jumbling walk](jumbling-scrambles.md)** of up to 40 moves that breaks the cube into small chunks, also leaving two faces turnable.
 
 ### How mixed it is
 

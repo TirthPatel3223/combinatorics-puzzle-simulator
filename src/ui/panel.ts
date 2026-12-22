@@ -2,6 +2,7 @@ import { type Axis, type Move, formatMove } from '../puzzle/moves';
 import type { VariantDef, VariantId } from '../puzzle/variants';
 import type { ViewName } from '../render/scene';
 import { DISCLAIMER_HTML } from './credits';
+import { createScrambleBox, scrambleCard } from './scrambleBox';
 
 export interface PanelHandlers {
   /** A move button: notation of a single move such as "U" or "D'". */
@@ -24,11 +25,13 @@ export interface PanelView {
   readonly redoable: readonly Move[];
   readonly canUndo: boolean;
   readonly canRedo: boolean;
-  readonly scramble: string | null;
+  readonly scramble: readonly string[] | null;
 }
 
 export interface Panel {
   update(view: PanelView): void;
+  /** One more move of the listed scramble has been played. */
+  scrambleStep(): void;
   setView(view: ViewName): void;
   focusAlgorithm(): void;
 }
@@ -81,10 +84,7 @@ const TEMPLATE = /* html */ `
     <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
   </div>
 
-  <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble</div>
-    <code class="scramble__text" data-ref="scrambleText"></code>
-  </section>
+  ${scrambleCard('random turns')}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -137,8 +137,7 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
   const title = ref('title');
   const meta = ref('meta');
   const step = ref('step');
-  const scrambleBox = ref('scrambleBox');
-  const scrambleText = ref('scrambleText');
+  const scrambleBox = createScrambleBox(host);
   const algForm = ref<HTMLFormElement>('algForm');
   const alg = ref<HTMLInputElement>('alg');
   const algError = ref('algError');
@@ -194,6 +193,7 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
   setView('corner');
 
   return {
+    scrambleStep: scrambleBox.step,
     setView,
     focusAlgorithm: () => alg.focus(),
     update(v: PanelView) {
@@ -203,8 +203,7 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
       about.textContent = ABOUT[v.variant.id];
       undoBtn.disabled = !v.canUndo;
       redoBtn.disabled = !v.canRedo;
-      scrambleBox.hidden = !v.scramble;
-      scrambleText.textContent = v.scramble ?? '';
+      scrambleBox.show(v.scramble);
       count.textContent = String(v.moves.length);
       history.replaceChildren(
         ...v.moves.map((m) => chip(formatMove(m), false)),

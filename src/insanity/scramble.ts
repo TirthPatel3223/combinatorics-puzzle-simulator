@@ -1,8 +1,9 @@
+import { type JumbleRules, jumbleWalk } from '../puzzle/jumble';
 import { type Vec3, dot } from '../puzzle/vec';
-import { AXIS_ORDER, type AxisFaceId, SCRAMBLE_LENGTH } from './config';
+import { AXIS_ORDER, type AxisFaceId, SCRAMBLE_LENGTH, STRADDLE_TOL } from './config';
 import { AXIS_NORMALS } from './geometry';
 import { type AppliedTurn, formatTurns, invertTurn, parseTurns, resolveTurn } from './notation';
-import { InsanityState } from './state';
+import { InsanityState, maxCubeExtent } from './state';
 
 /**
  * Quuador's 11-move edge-swap parity algorithm from TwistyPuzzles forum:
@@ -85,6 +86,18 @@ const SYMMETRIES: ReadonlyArray<Readonly<Record<AxisFaceId, AxisFaceId>>> = (() 
   });
 })();
 
+const JUMBLE_RULES: JumbleRules<InsanityState, AppliedTurn, AxisFaceId> = {
+  clone: (s) => s.clone(),
+  apply: (s, t) => void s.apply(t, false),
+  free: (s) => s.freeAxes(),
+  moves: (s, axis, rng) => {
+    const dir = rng() < 0.5 ? 1 : -1;
+    return s.stops(axis, dir).map((stop) => ({ axis, dir, angle: stop.angle, stopIndex: stop.index }));
+  },
+  // The pieces inside the cube are one chunk; those sticking out go by the way they are turned.
+  labels: (s) => s.orient.map((o, i) => (maxCubeExtent(s.verts(i)) > 1 + STRADDLE_TOL ? o + 1 : 0)),
+};
+
 /** Extra algorithms on top of one of each kind. */
 const EXTRA_ALGORITHMS = 3;
 
@@ -92,7 +105,7 @@ const EXTRA_ALGORITHMS = 3;
  * Scramble in two parts, like a solver run backwards:
  *  1. every cube-shape algorithm once, plus a few more, in random order, each seen from a random one
  *     of the puzzle's symmetric positions and run forwards or backwards. This mixes the pieces.
- *  2. `jumbles` random legal turns that pull the cube out of shape.
+ *  2. a jumbling walk of up to `jumbles` legal turns that breaks the cube into small chunks.
  */
 export function generateScramble(jumbles = SCRAMBLE_LENGTH, seed = (Math.random() * 0xffffffff) >>> 0): Scramble {
   const rand = mul32(seed);
@@ -118,47 +131,11 @@ export function generateScramble(jumbles = SCRAMBLE_LENGTH, seed = (Math.random(
   }
   const mixed = turns.length;
 
-  let prevAxis: AxisFaceId | null = turns[mixed - 1].axis;
-  // A few extra turns are allowed if the jumbling happens to land back in cube shape.
-  for (let step = 0; step < jumbles || (step < jumbles + 6 && state.isCubic()); step++) {
-    const free = state.freeAxes();
-    const candidates: Array<{ turn: AppliedTurn; weight: number }> = [];
+  // `jumbles` is the most turns the walk may take; it stops where the cube is most broken up.
+  const walk = jumbleWalk(state, JUMBLE_RULES, rand, { moves: jumbles, minFree: 2, walks: 2 }, turns[mixed - 1].axis);
+  turns.push(...walk.moves);
 
-    for (const ax of free) {
-      if (ax === prevAxis && free.length > 1) continue;
-      for (const dir of [1, -1] as const) {
-        const stops = state.stops(ax, dir);
-        for (const s of stops) {
-          // Slightly favor stops that unlock another axis or mix deeper, keeping turns varied
-          const weight = 1 + s.unlocks.length * 2 + (s.index <= 2 ? 1 : 0);
-          candidates.push({
-            turn: { axis: ax, dir, angle: s.angle, stopIndex: s.index },
-            weight,
-          });
-        }
-      }
-    }
-
-    if (candidates.length === 0) break;
-
-    let total = 0;
-    for (const c of candidates) total += c.weight;
-    let r = rand() * total;
-    let next = candidates[candidates.length - 1].turn;
-    for (const c of candidates) {
-      r -= c.weight;
-      if (r <= 0) {
-        next = c.turn;
-        break;
-      }
-    }
-
-    state.apply(next, false);
-    turns.push(next);
-    prevAxis = next.axis;
-  }
-
-  return { turns, mixed, text: formatTurns(turns), state };
+  return { turns, mixed, text: formatTurns(turns), state: walk.state };
 }
 
 /** Convenience helper to execute a notation string from solved (or given state). */

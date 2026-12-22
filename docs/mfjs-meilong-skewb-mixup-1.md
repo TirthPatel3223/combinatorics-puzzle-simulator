@@ -84,7 +84,7 @@ In normalized cube coordinates `[-1, 1]^3` (`1` unit = `30.6 mm`):
 - **Orientation closure:** All `O` and skewed `R_{±60°}(d_k)·O` orientations form the base `120`-element table (`0..119`), extended dynamically on demand via `1e-9`-snapped matrix interning in `Mixup1OrientationTable` (`src/skewbmixup1/geometry.ts`) for arbitrary V2 `90°` and V3 `60°` wing orbits.
 - **Scramble II / III (two-stage algorithmic + shape-shifting):**
   1. **Sector-mixing stage:** alternates random `120°` Skewb turns with wing-passing algorithms from `MIX_MACROS` (`src/skewbmixup1/mixMacros.ts`) until nearly every half-circle slot holds sectors from different halves.
-  2. **Shape-shifting stage:** opens Skewb cuts by `±60°`, turns `1–2` aligned circles by non-`180°` wing angles (`±90°` on V2; `±60°`/`±120°` on V3), closes the cut by `±60°`, and interleaves `120°` Skewb turns across different diagonals so protruding wings move out of their flush face orbits into different orbits.
+  2. **Shape-shifting stage:** opens Skewb cuts by `±60°`, turns `1–2` aligned circles by non-`180°` wing angles (`±90°` on V2; `±60°`/`±120°` on V3), closes the cut by `±60°`, and interleaves `120°` Skewb turns across different diagonals so protruding wings move out of their flush face orbits into different orbits. 12 such steps, each the best of six by sectors sticking out.
 - **Scramble I (`src/skewbmixup1/scramble.ts`):** `18` cycles of (`120°` Skewb turn -> `±60°` Skewb skew -> random aligned circle turns -> `±60°` return to cube shape), followed by `4` final `120°` Skewb turns. Averaged over `6` seeds:
   - **V1:** `20.3 / 24` half-circles, `31.5 / 38` pieces displaced.
   - **V2:** `41.3 / 48` sectors, `54.2 / 62` pieces displaced (shape-shifted, Skewb-aligned).

@@ -1,3 +1,4 @@
+import { ChunkMeter, type JumbleRules, jumbleWalk } from '../puzzle/jumble';
 import { mat3Vec } from '../puzzle/vec';
 import { EDGES, EDGE_AXIS, type EdgeName, NEIGHBOURS, edgeOfAxis } from './geometry';
 import { type AppliedTurn, type Notated, formatTurns, parseTurns, resolveTurn } from './notation';
@@ -62,19 +63,19 @@ export interface ScrambleOptions {
   readonly jumbles: number;
   /** Phase 3: the shape-shifting algorithm, each time in a random orientation. Plus only. */
   readonly shapeShifts: number;
-  /** Phase 4: free jumbling, random legal jumble stops and 180° turns. Plus only. */
+  /** Phase 4: most moves of the free jumbling walk, legal jumble stops and 180° turns. */
   readonly freeJumbles: number;
 }
 
 /**
- * Curvy Copter: two final jumble blocks, enough to swap corners and triangles and change the shape,
- * while leaving some edges free (each proud corner bandages the two edges across its face).
+ * Curvy Copter: two jumble blocks, which swap corners and triangles, then free jumbling. The blocks
+ * alone leave nine tenths of the pieces in one solid cube.
  */
-export const DEFAULT_SCRAMBLE: ScrambleOptions = { halfTurns: 20, comboRounds: 6, splitRounds: 0, jumbles: 2, shapeShifts: 0, freeJumbles: 0 };
+export const DEFAULT_SCRAMBLE: ScrambleOptions = { halfTurns: 20, comboRounds: 6, splitRounds: 0, jumbles: 2, shapeShifts: 0, freeJumbles: 40 };
 
 /**
  * Curvy Copter Plus, the user's recipe: 6 combos + 6 triangle splits, then the shape shift twice,
- * then 15 free jumbling moves.
+ * then free jumbling.
  */
 export const PLUS_SCRAMBLE: ScrambleOptions = {
   halfTurns: 20,
@@ -82,12 +83,40 @@ export const PLUS_SCRAMBLE: ScrambleOptions = {
   splitRounds: 6,
   jumbles: 0,
   shapeShifts: 2,
-  freeJumbles: 15,
+  freeJumbles: 40,
 };
 
 export function defaultScramble(model: CurvyModel): ScrambleOptions {
   return model.variant.id === 'plus' ? PLUS_SCRAMBLE : DEFAULT_SCRAMBLE;
 }
+
+/** The jumbling walk never leaves fewer edges than this able to turn. */
+export const MIN_FREE = 2;
+
+const meter = new ChunkMeter(CUBE_ROTATIONS);
+
+/** `CurvyState.straddles`, remembered per piece, edge and orientation: the walk asks the same thing often. */
+const crossing = new WeakMap<CurvyModel, Map<number, boolean>[]>();
+function crosses(s: CurvyState, i: number, edge: EdgeName): boolean {
+  let memo = crossing.get(s.model);
+  if (!memo) crossing.set(s.model, (memo = s.model.pieces.map(() => new Map())));
+  const key = s.orient[i] * EDGES.length + EDGES.indexOf(edge);
+  let hit = memo[i].get(key);
+  if (hit === undefined) memo[i].set(key, (hit = s.straddles(i, edge)));
+  return hit;
+}
+
+const JUMBLE_RULES: JumbleRules<CurvyState, AppliedTurn, EdgeName> = {
+  clone: (s) => s.clone(),
+  apply: (s, t) => void s.apply(t, false),
+  // Only edges with nothing at all across their cut, so no swept collision test is needed.
+  free: (s) => EDGES.filter((edge) => !s.model.pieces.some((_, i) => crosses(s, i, edge))),
+  moves: (s, edge, rng) => {
+    const r = resolveTurn(s, { edge, kind: rng() < 0.75 ? 'stop' : 'half', dir: rng() < 0.5 ? 1 : -1 });
+    return r.ok ? [r.turn] : [];
+  },
+  labels: (s) => Array.from(s.orient, (id) => meter.label(s.model.table.get(id))),
+};
 
 export interface Scramble {
   readonly turns: AppliedTurn[];
@@ -105,8 +134,8 @@ export interface Scramble {
  *      Copter it is jumble blocks: A± (to a stop), B 180° (a neighbour that A's stop unlocked), then A
  *      straight back. Pieces end up swapped between kinds (corners proud of faces, triangles sunk in
  *      corner holes), which also bandages some turns, as on the real puzzle.
- *   4. on the Plus, complete jumbling: random legal moves, each a jumble stop (+ or -) or a 180° turn of
- *      any edge that is free, so edges end up off their cube positions and the shape goes wild.
+ *   4. complete jumbling: legal moves, each a jumble stop (+ or -) or a 180° turn of an edge that is
+ *      free, chosen to break the cube into ever smaller chunks, so the shape goes wild.
  * Every move is checked against the geometry, so the result is always reachable on the real puzzle.
  */
 export function generateCurvyScramble(model: CurvyModel, rng: () => number, opts = defaultScramble(model)): Scramble {
@@ -202,27 +231,10 @@ export function generateCurvyScramble(model: CurvyModel, rng: () => number, opts
       }
     }
   }
-  // 4. Complete jumbling: random legal jumble stops and 180° turns (never the same edge twice running).
-  let prev: EdgeName | null = null;
-  const free: Notated[] = [];
-  for (let k = 0; k < opts.freeJumbles; k++) {
-    const options = shuffle(
-      EDGES.filter((e) => e !== prev).flatMap((edge): Notated[] => [
-        { edge, kind: 'stop', dir: 1 },
-        { edge, kind: 'stop', dir: -1 },
-        { edge, kind: 'half', dir: 1 },
-      ]),
-    );
-    const move = options.find((n) => resolveTurn(state, n).ok);
-    if (!move) break; // everything is bandaged
-    const r = resolveTurn(state, move);
-    if (!r.ok) break;
-    state = state.clone();
-    state.apply(r.turn, false);
-    turns.push(r.turn);
-    free.push(r.turn);
-    prev = move.edge;
-  }
-  if (free.length) groups.push(formatTurns(free));
+  // 4. Complete jumbling: the walk that breaks the shape into small chunks (see puzzle/jumble.ts).
+  const walk = jumbleWalk(state, JUMBLE_RULES, rng, { moves: opts.freeJumbles, minFree: MIN_FREE }, turns[turns.length - 1]?.edge);
+  state = walk.state;
+  turns.push(...walk.moves);
+  if (walk.moves.length) groups.push(formatTurns(walk.moves));
   return { turns, text: groups.filter(Boolean).join(' '), state };
 }

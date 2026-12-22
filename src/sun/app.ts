@@ -45,7 +45,7 @@ export async function start(ctx: AppContext, variant: SunVariantId = 'standard')
   const history = new MoveHistory<SunMove>(invertMove);
   let mode: SunStepMode = 1;
   let speed = 1;
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let logical = SunState.solved(variant);
 
   const stage = createStage(stageEl, SUN_VIEWS, 'corner');
@@ -76,7 +76,7 @@ export async function start(ctx: AppContext, variant: SunVariantId = 'standard')
       redoable: history.redoable,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
     });
   }
 
@@ -125,7 +125,7 @@ export async function start(ctx: AppContext, variant: SunVariantId = 'standard')
       logical.apply(mv);
       animator.enqueue(mv, check.moving, TIMING.scrambleStepMs / speed);
     }
-    scrambleText = scramble.text;
+    scrambleList = scramble.moves.map(formatMove);
     refreshPanel();
   }
 
@@ -133,7 +133,7 @@ export async function start(ctx: AppContext, variant: SunVariantId = 'standard')
     logical = SunState.solved(variant);
     animator.reset(visuals, SunState.solved(variant));
     history.clear();
-    scrambleText = null;
+    scrambleList = null;
     clearTipAndHover();
     refreshPanel();
   }
@@ -268,6 +268,7 @@ export async function start(ctx: AppContext, variant: SunVariantId = 'standard')
   stageEl.addEventListener('pointerleave', clearTipAndHover);
 
   animator.onApplied = () => {
+    panel.scrambleStep();
     if (!animator.busy) refreshPanel();
   };
 

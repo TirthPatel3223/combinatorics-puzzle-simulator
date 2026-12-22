@@ -125,6 +125,9 @@ const HOME_DIR: readonly number[] = Array.from({ length: 6 }, (_, f) => mod(HALV
 /** Goal: every bar lies along its tetrahedron edge (the pyramid shape). */
 export const pyramid = (l: Layout) => l.every((d, f) => d === HOME_DIR[f]);
 
+/** Goal: at most one bar still lies along its tetrahedron edge. */
+export const outOfShape = (l: Layout) => l.filter((d, f) => d === HOME_DIR[f]).length <= 1;
+
 /** The plan as moves in the notation (a positive step count is anticlockwise; the notation counts clockwise). */
 export const planMoves = (plan: readonly { face: number; steps: number }[]): Notated[] =>
   plan.map((p) => edgeMove(EDGE_OF_FACE[p.face], -p.steps));

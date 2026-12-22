@@ -1,4 +1,5 @@
 import { DISCLAIMER_HTML } from '../../ui/credits';
+import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import { FACE_IDS, type FaceId, PUZZLE_INFO } from '../config';
 import { CORNERS, type Move, type TurnDir } from '../geometry';
 import { STICKER_COUNT, VISIBLE_PIECE_COUNT } from '../pieces';
@@ -119,13 +120,9 @@ function template(): string {
     <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
   </div>
 
-  <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble <span class="tag" data-ref="scrambleCount"></span></div>
-    <code class="scramble__text scramble__text--long scramble__text--groups" data-ref="scrambleText" tabindex="0"></code>
-    <p class="hint hint--tight">These turns, from solved, give exactly this position. Shaded groups in
-      brackets are solving algorithms aimed at random places; the rest are random turns. Capitals are face
-      turns or deep corner turns, small letters turn a corner tip.</p>
-  </section>
+  ${scrambleCard('', `These turns, from solved, give exactly this position. Most of
+      them are solving algorithms aimed at random places (named above as they play), the rest random turns. Capitals are face
+      turns or deep corner turns, small letters turn a corner tip.`)}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -178,50 +175,12 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
   const ref = <T extends HTMLElement>(name: string) => host.querySelector<T>(`[data-ref="${name}"]`)!;
 
   const statusEl = ref('status');
-  const scrambleBox = ref('scrambleBox');
-  const scrambleText = ref('scrambleText');
-  const scrambleCount = ref('scrambleCount');
-  /** One element per scramble turn, with the name of its algorithm. */
-  let turns: { el: HTMLElement; algorithm: string | null }[] = [];
+  const scrambleBox = createScrambleBox(host);
+  const scrambleTag = ref('scrambleTag');
   let shown: readonly ScrambleRun[] | null = null;
-
-  const showScramble = (runs: readonly ScrambleRun[]) => {
-    shown = runs;
-    turns = [];
-    scrambleText.replaceChildren();
-    for (const run of runs) {
-      const group = document.createElement('span');
-      if (run.algorithm) {
-        group.className = 'scramble__alg';
-        group.title = run.algorithm;
-        group.append('(');
-      }
-      run.moves.forEach((m, i) => {
-        const el = document.createElement('span');
-        el.className = 'scramble__turn';
-        el.textContent = pretty(m);
-        if (i) group.append(' ');
-        group.append(el);
-        turns.push({ el, algorithm: run.algorithm });
-      });
-      if (run.algorithm) group.append(')');
-      scrambleText.append(group, ' ');
-    }
-    scrambleCount.textContent = `${turns.length} turns from solved`;
-    scrambleText.scrollTop = 0;
-  };
-
-  /** Mark the turn being played (-1 for none) and keep it in sight inside the list's own box. */
-  let lit: HTMLElement | null = null;
-  const markTurn = (index: number) => {
-    lit?.classList.remove('is-now');
-    lit = turns[index]?.el ?? null;
-    if (!lit) return;
-    lit.classList.add('is-now');
-    const box = scrambleText.getBoundingClientRect();
-    const at = lit.getBoundingClientRect();
-    if (at.bottom > box.bottom || at.top < box.top) scrambleText.scrollTop += at.top - box.top - box.height / 2;
-  };
+  let listed: readonly string[] | null = null;
+  /** The algorithm each listed turn belongs to, or null for a random turn. */
+  let algorithms: readonly (string | null)[] = [];
   const alg = ref<HTMLInputElement>('alg');
   const algError = ref('algError');
   const count = ref('count');
@@ -308,9 +267,9 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
 
   const progress = (done: number, total: number) => {
     // `done` turns are finished: the next one is in motion.
-    const algorithm = turns[done]?.algorithm;
+    const algorithm = algorithms[done];
     statusEl.textContent = `Scrambling… turn ${Math.min(done + 1, total)} of ${total}${algorithm ? ` · ${algorithm}` : ''}`;
-    markTurn(done);
+    scrambleBox.setPlayed(done);
   };
 
   return {
@@ -322,10 +281,14 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
         : r.solved
           ? 'Solved'
           : `Scrambled · ${r.wrongStickers} of ${STICKER_COUNT} stickers off their face`;
-      scrambleBox.hidden = !r.scramble;
-      if (r.scramble && r.scramble !== shown) showScramble(r.scramble);
+      if (r.scramble !== shown) {
+        shown = r.scramble;
+        listed = shown && shown.flatMap((run) => run.moves);
+        algorithms = (shown ?? []).flatMap((run) => run.moves.map(() => run.algorithm));
+        scrambleTag.textContent = `${algorithms.length} turns from solved`;
+      }
+      scrambleBox.show(listed, r.scrambling ? r.scrambling.done : listed?.length);
       if (r.scrambling) progress(r.scrambling.done, r.scrambling.total);
-      else markTurn(-1);
       undoBtn.disabled = r.loading || !r.canUndo;
       redoBtn.disabled = r.loading || !r.canRedo;
 

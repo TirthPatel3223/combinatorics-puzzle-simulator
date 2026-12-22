@@ -1,4 +1,5 @@
 import { DISCLAIMER_HTML } from '../../ui/credits';
+import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import { EDGES, type EdgeName } from '../geometry';
 import { type AppliedTurn, formatTurn } from '../notation';
 import type { ScrambleKind } from '../scramble';
@@ -33,8 +34,7 @@ export interface DecethStatus {
 
 export interface ScrambleView {
   readonly kind: ScrambleKind;
-  readonly turns: number;
-  readonly text: string;
+  readonly moves: readonly string[];
 }
 
 export interface DecethPanelView {
@@ -123,13 +123,7 @@ function template(): string {
     <button type="button" class="btn btn--ghost" data-action="jumble" title="Also jumbles: the shape changes and some edges jam">${ICON.shuffle}<span>Jumble scramble (shape-shifts)</span></button>
   </div>
 
-  <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="card__head">
-      <span class="field-label">Scramble <span class="tag" data-ref="scrambleTag"></span></span>
-      <span class="count" data-ref="scrambleProgress"></span>
-    </div>
-    <code class="scramble__text scramble__text--long" data-ref="scrambleText"></code>
-  </section>
+  ${scrambleCard()}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -177,10 +171,8 @@ export function createDecethPanel(host: HTMLElement, h: DecethPanelHandlers): De
   const ref = <T extends HTMLElement>(name: string) => host.querySelector<T>(`[data-ref="${name}"]`)!;
   const status = ref('status');
   const modeNote = ref('modeNote');
-  const scrambleBox = ref('scrambleBox');
+  const scrambleBox = createScrambleBox(host);
   const scrambleTag = ref('scrambleTag');
-  const scrambleText = ref('scrambleText');
-  const scrambleProgress = ref('scrambleProgress');
   const alg = ref<HTMLInputElement>('alg');
   const algError = ref('algError');
   const count = ref('count');
@@ -257,7 +249,10 @@ export function createDecethPanel(host: HTMLElement, h: DecethPanelHandlers): De
       }, 2600);
     },
     progress(done, total) {
-      scrambleProgress.textContent = done === null ? `${total} turns` : `${done} / ${total}`;
+      scrambleBox.setPlayed(done ?? total);
+      if (done === null) return;
+      lastStatus = `Scrambling… turn ${done} of ${total}`;
+      if (!status.classList.contains('is-alert')) status.textContent = lastStatus;
     },
     update(v: DecethPanelView) {
       all('[data-mode]').forEach((b) => b.classList.toggle('is-on', b.dataset.mode === v.mode));
@@ -279,10 +274,9 @@ export function createDecethPanel(host: HTMLElement, h: DecethPanelHandlers): De
       status.classList.toggle('is-good', !v.scrambling && (v.status.solved || v.status.cube));
       undoBtn.disabled = !v.canUndo;
       redoBtn.disabled = !v.canRedo;
-      scrambleBox.hidden = !v.scramble;
+      scrambleBox.show(v.scramble?.moves ?? null);
       if (v.scramble) {
         scrambleTag.textContent = v.scramble.kind === 'jumble' ? '180° turns, then jumbling' : '180° turns';
-        scrambleText.textContent = v.scramble.text;
       }
       count.textContent = String(v.moves.length);
       history.replaceChildren(

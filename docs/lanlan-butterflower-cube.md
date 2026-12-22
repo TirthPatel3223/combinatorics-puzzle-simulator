@@ -48,7 +48,7 @@ Exact orientations are interned in `OrientationTable` within `1e-9` tolerance so
    - Pure 3-cycle of half-edges: `(UFR UF UFR' UF) X 5`
    - Mixed corner-edge commutators: `UFR UF UFR' UF'`, `(UF UR) X 2`
 3. **Shape-shifting jumbling blocks**: `UF- UR UF+`, `UF+ UL UF-`, `UF- UR FL UF+`, `UF+ UL FR UF-`.
-4. **Controlled free jumbling**: prefers fractional edge jumble stops while keeping `freeAxes.size >= MIN_FREE_AXES` (`10`) so the cube protrudes asymmetrically while remaining rich with legal continuations.
+4. **Controlled free jumbling**: a [jumbling walk](jumbling-scrambles.md) that keeps `freeAxes.size >= MIN_FREE_AXES` (`4`).
 
 ## 4. Photo & Perspective Verification
 

@@ -73,7 +73,7 @@ Every turn is played and listed (about 450 turns), and the list can be pasted ba
    - `UF+71 UBR' FR UBR UF-71`
    - `UF+71 UL+109 UF UL-109 UF-71`
    - `UF+71 BL+71 UL BL-71 UF-71`
-3. Shape shifting: `UF+55 UBL`, `UF+125 UBR`, `UFR+60 UL UFR-60`, `UFR+60 UB` (each in a legal orientation), then 14 random stops that always leave at least 6 turns free.
+3. Shape shifting: `UF+55 UBL`, `UF+125 UBR`, `UFR+60 UL UFR-60`, `UFR+60 UB` (each in a legal orientation), then a [jumbling walk](jumbling-scrambles.md) of up to 40 stops that always leaves at least 3 turns free.
 
 A search of conjugates up to five turns found no cube-keeping sequence that needs the twins cut.
 

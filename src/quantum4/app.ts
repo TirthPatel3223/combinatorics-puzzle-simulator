@@ -57,7 +57,7 @@ export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Pr
 
   let stepMode: QuantumStepMode = 'quarter';
   let speed = 1;
-  let activeScramble: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let lastPointer = { x: -1, y: -1, shift: false };
   let animatingScramble = false;
   let flashUntil = 0;
@@ -123,7 +123,7 @@ export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Pr
 
       const seed = (Math.random() * 0xffffffff) >>> 0;
       const play = (moves: readonly QuantumMove[]): void => {
-        activeScramble = formatAlgorithm(moves);
+        scrambleList = moves.map(formatMove);
         animatingScramble = true;
         for (const m of moves) {
           const chk = state.applyMut(m);
@@ -136,6 +136,8 @@ export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Pr
       if (scrambleNeedsWorker(variant)) {
         // built in a Web Worker; played only if the puzzle is still the untouched solved one
         const forState = state;
+        scrambleList = null;
+        refreshReport();
         panel.flashNote('Building scramble\u2026');
         void requestQuantumScramble(variant, seed).then((moves) => {
           if (state !== forState || history.moves.length > 0 || !state.isSolved()) return;
@@ -150,7 +152,7 @@ export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Pr
       animatingScramble = false;
       state = new QuantumState(pieces);
       history.clear();
-      activeScramble = null;
+      scrambleList = null;
       animator.reset(sceneVisuals.visuals, state.clone());
       refreshReport();
     },
@@ -175,7 +177,7 @@ export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Pr
         }
         plans.push({ move: moves[i], moving: chk.moving });
       }
-      activeScramble = null;
+      scrambleList = null;
       for (const p of plans) {
         state.applyMut(p.move);
         history.push(p.move);
@@ -208,7 +210,7 @@ export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Pr
       redoable: history.redoable,
       canUndo: !animator.busy && history.canUndo,
       canRedo: !animator.busy && history.canRedo,
-      scramble: activeScramble,
+      scramble: scrambleList,
     });
   }
 
@@ -257,6 +259,7 @@ export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Pr
   }
 
   animator.onApplied = () => {
+    panel.scrambleStep();
     if (!animator.busy) {
       animatingScramble = false;
       refreshReport();

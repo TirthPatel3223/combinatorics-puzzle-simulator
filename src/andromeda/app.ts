@@ -43,7 +43,7 @@ export async function start(ctx: AppContext): Promise<void> {
   const history = new MoveHistory<NamedTurn>((t) => ({ ...invertTurn(t), name: t.name }));
   let stopChoice: StopChoice = '1';
   let speed = 1;
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   /** The state after every queued turn: new turns are resolved against it. */
   let logical = AndromedaState.solved(model);
   let ready = false;
@@ -156,7 +156,7 @@ export async function start(ctx: AppContext): Promise<void> {
     logical = AndromedaState.solved(model);
     animator.reset(AndromedaState.solved(model));
     history.clear();
-    scrambleText = null;
+    scrambleList = null;
     flashUntil = 0;
     hover(null, null);
   }
@@ -171,12 +171,9 @@ export async function start(ctx: AppContext): Promise<void> {
     if (!ready) return;
     const s = generateScramble(model);
     restart();
-    // The mixing part runs to several hundred turns and ends in cube shape, so it is shown at once;
-    // the jumbling after it is animated.
-    for (const t of s.turns.slice(0, s.mixed)) logical.apply(t, false);
-    animator.reset(logical.clone());
-    for (const t of s.turns.slice(s.mixed)) enqueue(t, TIMING.scrambleStepMs);
-    scrambleText = s.text;
+    // Every turn is played: several hundred that mix the puzzle in cube shape, quickly, then the jumbling.
+    s.turns.forEach((t, i) => enqueue(t, i < s.mixed ? TIMING.scrambleMixMs : TIMING.scrambleStepMs));
+    scrambleList = s.turns.map((t) => t.name);
     refresh();
   }
 
@@ -241,7 +238,7 @@ export async function start(ctx: AppContext): Promise<void> {
       redoable: history.redoable,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
     });
   }
 
@@ -261,6 +258,7 @@ export async function start(ctx: AppContext): Promise<void> {
   animator = new AndromedaAnimator(visuals, AndromedaState.solved(model));
   ready = true;
   animator.onApplied = () => {
+    panel.scrambleStep();
     painted = 'stale';
     hover(null, null);
   };

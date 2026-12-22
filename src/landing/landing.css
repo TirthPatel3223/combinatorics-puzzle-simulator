@@ -485,45 +485,6 @@
 
 /* ---------- About page ---------- */
 
-.lp-me {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
-  gap: 64px;
-  align-items: center;
-  padding: 24px 0 56px;
-}
-
-.lp-me__text > p {
-  margin-top: 18px;
-  font-size: 17px;
-  line-height: 1.65;
-}
-
-.lp-me__text > .lp-lead {
-  color: var(--title);
-  font-size: 20px;
-}
-
-.lp-me .btn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.lp-me__portrait img {
-  width: 100%;
-  height: auto;
-}
-
-.lp-only-light,
-:root[data-theme='dark'] .lp-only-dark {
-  display: block;
-}
-
-.lp-only-dark,
-:root[data-theme='dark'] .lp-only-light {
-  display: none;
-}
-
 .lp-article {
   max-width: 760px;
   padding: 32px 0 24px;
@@ -545,7 +506,7 @@
   font-size: 20px;
 }
 
-.lp-article h2 {
+.lp-article h1 {
   font-size: clamp(28px, 3vw, 38px);
   line-height: 1.12;
   letter-spacing: -0.03em;
@@ -619,16 +580,6 @@
   .lp-hero {
     grid-template-columns: minmax(0, 1fr);
     padding-bottom: 40px;
-  }
-
-  .lp-me {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
-    padding: 12px 0 32px;
-  }
-
-  .lp-me__portrait {
-    max-width: 420px;
   }
 
   .lp-page,

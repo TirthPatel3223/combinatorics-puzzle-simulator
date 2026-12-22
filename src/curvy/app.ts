@@ -59,7 +59,7 @@ export async function start(ctx: AppContext, variantId: CurvyVariantId): Promise
   const history = new MoveHistory<AppliedTurn>(invertTurn);
   let mode: TurnMode = 'jumble';
   let speed = 1;
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let hovered: EdgeName | null = null;
   /** The state after every queued turn: new turns are resolved against it. */
   let logical = CurvyState.solved(model);
@@ -135,6 +135,7 @@ export async function start(ctx: AppContext, variantId: CurvyVariantId): Promise
   });
 
   animator.onApplied = () => {
+    panel.scrambleStep();
     picker.invalidate();
     if (hovered) hover(hovered, null);
   };
@@ -196,7 +197,7 @@ export async function start(ctx: AppContext, variantId: CurvyVariantId): Promise
     animator.reset(visuals, CurvyState.solved(model));
     picker.invalidate();
     history.clear();
-    scrambleText = null;
+    scrambleList = null;
     hover(hovered, null);
     scheduleStatus();
   }
@@ -212,7 +213,7 @@ export async function start(ctx: AppContext, variantId: CurvyVariantId): Promise
       logical.apply(t, false);
       animator.enqueue(t, TIMING.fastMoveMs / speed);
     }
-    scrambleText = s.text;
+    scrambleList = s.turns.map(formatTurn);
     scheduleStatus();
   }
 
@@ -313,7 +314,7 @@ export async function start(ctx: AppContext, variantId: CurvyVariantId): Promise
       redoable: history.redoable,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
       status,
     });
   }

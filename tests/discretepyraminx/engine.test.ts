@@ -18,7 +18,8 @@ import {
   octantSigns,
 } from '../../src/discretepyraminx/geometry';
 import { type Notated, coreMove, describeMove, edgeMove, invertNotated, parseAlgorithm } from '../../src/discretepyraminx/notation';
-import { generateScramble, lineUpMoves } from '../../src/discretepyraminx/scramble';
+import { layoutOf, outOfShape } from '../../src/discretepyraminx/bars';
+import { generateScramble, lineUpMoves, pyramidMoves } from '../../src/discretepyraminx/scramble';
 import { DiscreteState, type Move } from '../../src/discretepyraminx/state';
 
 const play = (st: DiscreteState, ...ms: Notated[]) => ms.forEach((n) => st.apply(n.move));
@@ -262,7 +263,7 @@ describe('notation', () => {
 });
 
 describe('scramble', () => {
-  it('is a list of legal moves ending in the pyramid shape with pieces out of place', () => {
+  it('is a list of legal moves ending out of shape', () => {
     for (let seed = 1; seed <= 25; seed++) {
       const s = generateScramble(mulberry32(seed));
       const st = DiscreteState.solved();
@@ -271,7 +272,7 @@ describe('scramble', () => {
         st.apply(n.move);
       }
       expect(st.key()).toBe(s.state.key());
-      expect(st.isPyramid()).toBe(true);
+      expect(outOfShape(layoutOf(st)!)).toBe(true);
       expect(st.isSolved()).toBe(false);
       expect(s.moves.filter((n) => n.label.startsWith('*')).length).toBe(9);
       expect(s.moves.length).toBeGreaterThan(20);
@@ -289,7 +290,12 @@ describe('scramble', () => {
   });
 
   it('scrambles the colours: after the pyramid shape is restored most half edges changed place', () => {
-    const counts = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => generateScramble(mulberry32(seed)).state.displaced());
+    const counts = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => {
+      const { state } = generateScramble(mulberry32(seed));
+      for (const n of pyramidMoves(state, mulberry32(seed))!) state.apply(n.move);
+      expect(state.isPyramid()).toBe(true);
+      return state.displaced();
+    });
     expect(Math.min(...counts)).toBeGreaterThanOrEqual(4);
   });
 });

@@ -77,6 +77,10 @@ function shuffled<T>(items: readonly T[], rng: Rng): T[] {
   return out;
 }
 
+/** Shape-shifting steps at the end of a II or III scramble, and how many are weighed for each. */
+const SHIFT_STAGES = 12;
+const SHIFT_CHOICES = 6;
+
 function generateWingScramble(model: Mixup1Model, rng: Rng): Scramble {
   const variant = model.variant as 2 | 3;
   const state = Mixup1State.solved(model);
@@ -130,18 +134,42 @@ function generateWingScramble(model: Mixup1Model, rng: Rng): Scramble {
           [1, 120],
           [-1, 120],
         ];
-  const shiftStages = variant === 2 ? 3 : 4;
+  const shiftStages = SHIFT_STAGES;
   let lastShiftDiag = -1;
+  /**
+   * One shape-shifting step: of a few random ones, the step that leaves the most sectors sticking out.
+   * Null when no corner can turn.
+   */
   const runShapeShiftStep = () => {
+    let best: { turns: AppliedTurn[]; out: number; diag: number } | null = null;
+    const diag = lastShiftDiag;
+    for (let k = 0; k < SHIFT_CHOICES; k++) {
+      lastShiftDiag = diag;
+      const trial = state.clone();
+      const played = shapeShiftStep(trial);
+      if (!played) return false;
+      const out = trial.protrudingSectors();
+      if (!best || out > best.out) best = { turns: played, out, diag: lastShiftDiag };
+    }
+    lastShiftDiag = best!.diag;
+    best!.turns.forEach(push);
+    return true;
+  };
+  const shapeShiftStep = (state: Mixup1State): AppliedTurn[] | null => {
+    const played: AppliedTurn[] = [];
+    const push = (t: AppliedTurn) => {
+      state.apply(t);
+      played.push(t);
+    };
     const allFree = CORNERS.filter((c) => state.canTurn(c.name, 1));
-    if (allFree.length === 0) return false;
+    if (allFree.length === 0) return null;
     const diffDiag = allFree.filter((c) => c.diag !== lastShiftDiag);
     const pool = diffDiag.length > 0 ? diffDiag : allFree;
     const corner = pool[Math.floor(rng() * pool.length)];
     lastShiftDiag = corner.diag;
     const skewDir: 1 | -1 = rng() < 0.5 ? 1 : -1;
     const skew = turnFor(corner.name, skewDir, 60, variant);
-    if (!state.canTurn(skew.turn, skew.steps60)) return false;
+    if (!state.canTurn(skew.turn, skew.steps60)) return null;
     push(skew);
     const aligned = state.alignedCircles();
     const order = shuffled(aligned, rng);
@@ -153,7 +181,7 @@ function generateWingScramble(model: Mixup1Model, rng: Rng): Scramble {
     const close = turnFor(corner.name, rng() < 0.5 ? skewDir : ((-skewDir) as 1 | -1), 60, variant);
     if (state.canTurn(close.turn, close.steps60)) push(close);
     else push(turnFor(corner.name, (-skewDir) as 1 | -1, 60, variant));
-    return true;
+    return played;
   };
 
   for (let s = 0; s < shiftStages; s++) {

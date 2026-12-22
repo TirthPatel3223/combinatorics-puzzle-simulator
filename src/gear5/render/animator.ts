@@ -56,6 +56,8 @@ export class Gear5Animator {
   private state: Gear5State;
   private queue: { move: Move; speed: number }[] = [];
   private active: ActiveAnim | null = null;
+  /** Called after each move has been applied. */
+  onApplied: () => void = () => {};
 
   private readonly qBase = new THREE.Quaternion();
   private readonly qOuter = new THREE.Quaternion();
@@ -100,6 +102,7 @@ export class Gear5Animator {
         this.state = this.state.apply(this.active.move);
         this.active = null;
         this.applyPose(this.state, null, 0);
+        this.onApplied();
       } else {
         this.applyPose(this.state, this.active.move, smoothstep(u));
         return;

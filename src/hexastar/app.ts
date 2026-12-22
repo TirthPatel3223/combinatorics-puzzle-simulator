@@ -4,7 +4,7 @@ import { GestureControls } from '../render/controls';
 import { createStage, type ViewPreset } from '../render/scene';
 import { TIMING } from './config';
 import type { AxisId, SliceId } from './geometry';
-import { formatAlgorithm, formatMove, resolveAlgorithm } from './notation';
+import { formatMove, resolveAlgorithm } from './notation';
 import { HEX_PIECES } from './pieces';
 import { HexAnimator } from './render/animator';
 import { buildHexVisuals, type HexSceneVisuals } from './render/meshes';
@@ -43,7 +43,7 @@ export async function start(ctx: AppContext): Promise<void> {
   const picker = new HexPicker(stageEl, stage.camera, stage.root, sceneVisuals.visuals);
 
   let speed = 1;
-  let activeScramble: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let lastPointer = { x: -1, y: -1, shift: false };
   let animatingScramble = false;
   let flashUntil = 0;
@@ -91,7 +91,7 @@ export async function start(ctx: AppContext): Promise<void> {
       history.clear();
       animator.reset(sceneVisuals.visuals, state.clone());
       const moves = generateHexScramble((Math.random() * 0xffffffff) >>> 0);
-      activeScramble = formatAlgorithm(moves);
+      scrambleList = moves.map(formatMove);
       animatingScramble = true;
       for (const m of moves) {
         const chk = state.applyMut(m);
@@ -106,7 +106,7 @@ export async function start(ctx: AppContext): Promise<void> {
       animatingScramble = false;
       state = new HexState(HEX_PIECES);
       history.clear();
-      activeScramble = null;
+      scrambleList = null;
       animator.reset(sceneVisuals.visuals, state.clone());
       refreshReport();
     },
@@ -118,7 +118,7 @@ export async function start(ctx: AppContext): Promise<void> {
       const res = resolveAlgorithm(text, state);
       if (res.error) return res.error;
       if (res.moves.length === 0) return "Enter at least one move (e.g. M1' M5 M1 M5')";
-      activeScramble = null;
+      scrambleList = null;
       for (const m of res.moves) {
         const chk = state.applyMut(m);
         if (!chk.ok) return `Move (${formatMove(m)}) is blocked`;
@@ -150,7 +150,7 @@ export async function start(ctx: AppContext): Promise<void> {
       redoable: history.redoable,
       canUndo: !animator.busy && history.canUndo,
       canRedo: !animator.busy && history.canRedo,
-      scramble: activeScramble,
+      scramble: scrambleList,
     });
   }
 
@@ -208,6 +208,7 @@ export async function start(ctx: AppContext): Promise<void> {
   }
 
   animator.onApplied = () => {
+    panel.scrambleStep();
     if (!animator.busy) {
       animatingScramble = false;
       refreshReport();

@@ -11,9 +11,11 @@
  * Every turn is a real, legal turn from the state it is played in, and is listed by name.
  */
 
+import { jumbleWalk, stopRules } from '../puzzle/jumble';
 import { type Mat3, mat3Vec } from '../puzzle/vec';
-import { AXES, CUT_COUNT, cutAxis, cutIndex, cutLayer, findAxis } from './geometry';
+import { AXES, CUT_COUNT, TETRA_ROTATIONS, cutAxis, cutIndex, cutLayer, findAxis } from './geometry';
 import { formatMove, nameTurn, parseSequence, resolveMove } from './notation';
+import { PIECES, SHAPES } from './pieces';
 import { AjMorphixModel, AjMorphixState, type Turn, type TurnDir } from './state';
 
 export interface NamedTurn extends Turn {
@@ -46,10 +48,19 @@ export interface PortableScramble {
  */
 export const EXAMPLE_SEQUENCES: readonly string[] = ['UF', 'UFw UF', 'UF- UR+'];
 
-/** Turns in a scramble. The mixing tests show where pieces stop moving further from home. */
+/** Mixing turns, before the jumbling walk. The mixing tests show where pieces stop moving further from home. */
 export const SCRAMBLE_TURNS = 70;
-/** A scramble never leaves fewer than this many of the 24 cuts turnable. */
-export const MIN_FREE_CUTS = 10;
+/** The mixing turns before the jumbling walk leave at least this many cuts turnable where they can. */
+const MIXING_FREE_CUTS = 10;
+/** Most turns of the jumbling walk at the end of a scramble. */
+export const JUMBLE_MOVES = 40;
+/** The jumbling walk never leaves fewer than this many of the 24 cuts turnable. */
+export const MIN_FREE_CUTS = 4;
+const JUMBLE_RULES = stopRules<Turn, AjMorphixState>(
+  TETRA_ROTATIONS,
+  PIECES.flatMap((p, i) => (SHAPES[p.shape].faces.length ? [i] : [])),
+  (s) => s.freeCuts(),
+);
 
 /** Where each cut goes under the tetrahedron rotation `g`. */
 export function cutMap(g: Mat3): number[] {
@@ -104,7 +115,7 @@ export function scramble(model: AjMorphixModel, rng: () => number = Math.random)
       const next = state.clone();
       next.apply(o.turn, false);
       const free = next.freeCuts().length;
-      if (free >= MIN_FREE_CUTS) {
+      if (free >= MIXING_FREE_CUTS) {
         chosen = o;
         break;
       }
@@ -121,7 +132,16 @@ export function scramble(model: AjMorphixModel, rng: () => number = Math.random)
     last = chosen.turn.cut;
   }
 
-  return { turns, text: turns.map((t) => t.name).join(' '), mixed: turns.length };
+  const mixed = turns.length;
+
+  // The jumbling walk, which breaks the puzzle into small chunks (see puzzle/jumble.ts).
+  for (const { turn, dir } of jumbleWalk(state, JUMBLE_RULES, rng, { moves: JUMBLE_MOVES, minFree: MIN_FREE_CUTS }, last).moves) {
+    const name = formatMove(nameTurn(state, turn, dir));
+    state.apply(turn, false);
+    turns.push({ ...turn, name });
+  }
+
+  return { turns, text: turns.map((t) => t.name).join(' '), mixed };
 }
 
 export function scramblePortable(seed: number, model = new AjMorphixModel()): PortableScramble {

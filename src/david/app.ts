@@ -6,7 +6,7 @@ import { GestureControls } from '../render/controls';
 import { loadManifoldKernel } from '../render/manifold';
 import { type ViewPreset, createStage } from '../render/scene';
 import { TIMING } from './config';
-import { type Move, type MoveToken, formatMove, formatSequence, invertMove, parseAlgorithm } from './notation';
+import { type Move, type MoveToken, formatMove, invertMove, parseAlgorithm } from './notation';
 import { DavidAnimator } from './render/animator';
 import { MoveLabels } from './render/labels';
 import { type DavidVisual, buildCoreMesh, buildDavidVisuals, setHighlight } from './render/meshes';
@@ -41,7 +41,7 @@ export async function start(ctx: AppContext): Promise<void> {
 
   const history = new MoveHistory<Move>(invertMove);
   let speed = 1;
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let hovered: MoveToken | null = null;
   let logical = DavidState.solved();
   let ready = false;
@@ -104,6 +104,7 @@ export async function start(ctx: AppContext): Promise<void> {
   bindDavidKeyboard({ onMove: (t, ccw) => turn(t, ccw), onUndo: undo, onRedo: redo });
 
   animator.onApplied = () => {
+    panel.scrambleStep();
     picker.invalidate();
     if (hovered) hover(hovered, null);
   };
@@ -140,7 +141,7 @@ export async function start(ctx: AppContext): Promise<void> {
     animator.reset(DavidState.solved());
     picker.invalidate();
     history.clear();
-    scrambleText = null;
+    scrambleList = null;
     hover(hovered, null);
     refreshStatus();
   }
@@ -156,7 +157,7 @@ export async function start(ctx: AppContext): Promise<void> {
       logical.apply(m);
       animator.enqueue(m, TIMING.fastMoveMs / speed);
     }
-    scrambleText = formatSequence(moves);
+    scrambleList = moves.map(formatMove);
     refreshStatus();
   }
 
@@ -202,7 +203,7 @@ export async function start(ctx: AppContext): Promise<void> {
       redoable: history.redoable,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
       status,
     });
   }

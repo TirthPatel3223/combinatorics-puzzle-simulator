@@ -13,7 +13,7 @@ import {
   isSliceAxis,
 } from './state';
 import { PUPPET_VARIANTS, type PuppetVariantId, TIMING, type TurnAxisId } from './config';
-import { parseAlgorithm } from './notation';
+import { formatMove, parseAlgorithm } from './notation';
 import { generatePuppetScramble } from './scramble';
 import { PuppetAnimator } from './render/animator';
 import { FaceLabels } from './render/labels';
@@ -72,7 +72,7 @@ export async function start(ctx: AppContext, variant: PuppetVariantId = 'v1'): P
   let layerMode: LayerMode = 'auto';
   let stepMode: PuppetStepMode = 1;
   let speed = 1;
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let logical = PuppetState.solved(variant);
 
   const stage = createStage(stageEl, viewsForVariant(variant), 'corner');
@@ -103,7 +103,7 @@ export async function start(ctx: AppContext, variant: PuppetVariantId = 'v1'): P
       redoable: history.redoable,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
     });
   }
 
@@ -157,7 +157,7 @@ export async function start(ctx: AppContext, variant: PuppetVariantId = 'v1'): P
       logical.apply(mv, false);
       animator.enqueue(mv, check.moving, TIMING.scrambleStepMs / speed);
     }
-    scrambleText = scramble.text;
+    scrambleList = scramble.moves.map(formatMove);
     refreshPanel();
   }
 
@@ -165,7 +165,7 @@ export async function start(ctx: AppContext, variant: PuppetVariantId = 'v1'): P
     logical = PuppetState.solved(variant);
     animator.reset(visuals, PuppetState.solved(variant));
     history.clear();
-    scrambleText = null;
+    scrambleList = null;
     clearTipAndHover();
     refreshPanel();
   }
@@ -305,6 +305,7 @@ export async function start(ctx: AppContext, variant: PuppetVariantId = 'v1'): P
   });
 
   animator.onApplied = () => {
+    panel.scrambleStep();
     refreshPanel();
   };
 

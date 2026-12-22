@@ -78,5 +78,7 @@ export const TIMING = {
   /** Duration of a turn to the farthest stop; shorter turns are a little quicker. */
   turnMs: 340,
   scrambleStepMs: 90,
+  /** The turns that mix the puzzle in cube shape; there are about 500. */
+  scrambleMixMs: 60,
   undoStepMs: 170,
 } as const;

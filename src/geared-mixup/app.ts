@@ -8,7 +8,7 @@ import { loadManifoldKernel } from '../render/manifold';
 import { type ViewPreset, createStage } from '../render/scene';
 import { TIMING } from './config';
 import { FACE_AXIS, FACES, type Face, RING_NAME } from './geometry';
-import { type Move, formatMove, formatSequence, invertMove, parseAlgorithm } from './notation';
+import { type Move, formatMove, invertMove, parseAlgorithm } from './notation';
 import { GearedMixupAnimator } from './render/animator';
 import { type MixupVisual, buildCoreMesh, buildMixupVisuals, setHighlight } from './render/meshes';
 import { GearedMixupPicker } from './render/picking';
@@ -35,7 +35,7 @@ export async function start(ctx: AppContext): Promise<void> {
 
   const history = new MoveHistory<Move>(invertMove);
   let speed = 1;
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let hovered: Face | null = null;
   let logical = GearedMixupState.solved();
   let ready = false;
@@ -121,6 +121,7 @@ export async function start(ctx: AppContext): Promise<void> {
   });
 
   animator.onApplied = () => {
+    panel.scrambleStep();
     picker.invalidate();
     if (hovered) hover(hovered, null);
   };
@@ -157,7 +158,7 @@ export async function start(ctx: AppContext): Promise<void> {
     animator.reset(GearedMixupState.solved());
     picker.invalidate();
     history.clear();
-    scrambleText = null;
+    scrambleList = null;
     hover(hovered, null);
     refreshStatus();
   }
@@ -173,7 +174,7 @@ export async function start(ctx: AppContext): Promise<void> {
       logical.apply(m);
       animator.enqueue(m, TIMING.fastMoveMs / speed);
     }
-    scrambleText = formatSequence(moves);
+    scrambleList = moves.map(formatMove);
     refreshStatus();
   }
 
@@ -210,7 +211,7 @@ export async function start(ctx: AppContext): Promise<void> {
       redoable: history.redoable,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
       status,
     });
   }

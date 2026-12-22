@@ -1,4 +1,5 @@
 import { DISCLAIMER_HTML } from '../../ui/credits';
+import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import type { CuboidRule } from '../catalog';
 import type { AxisId } from '../geometry';
 import type { CuboidModel } from '../model';
@@ -31,7 +32,7 @@ export interface CuboidPanelView {
   readonly redoable: readonly CuboidMove[];
   readonly canUndo: boolean;
   readonly canRedo: boolean;
-  readonly scramble: string | null;
+  readonly scramble: readonly string[] | null;
   readonly scrambleTag: string;
   readonly report: CuboidReport;
 }
@@ -39,6 +40,8 @@ export interface CuboidPanelView {
 export interface CuboidPanel {
   setModel(model: CuboidModel, catalog: CuboidMoveCatalog): void;
   update(view: CuboidPanelView): void;
+  /** One more move of the listed scramble has been played. */
+  scrambleStep(): void;
   setView(view: CuboidView): void;
   flash(message: string): void;
 }
@@ -105,10 +108,7 @@ function template(): string {
     <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
   </div>
 
-  <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble <span class="tag" data-ref="scrambleTag">legal</span></div>
-    <code class="scramble__text" data-ref="scrambleText"></code>
-  </section>
+  ${scrambleCard('legal')}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="cuboid-alg-input">Algorithm</label>
@@ -159,9 +159,8 @@ export function createCuboidPanel(host: HTMLElement, h: CuboidPanelHandlers): Cu
   const modeNote = ref('modeNote');
   const sliceHost = ref('sliceHost');
   const status = ref('status');
-  const scrambleBox = ref('scrambleBox');
+  const scrambleBox = createScrambleBox(host);
   const scrambleTag = ref('scrambleTag');
-  const scrambleText = ref('scrambleText');
   const algForm = ref<HTMLFormElement>('algForm');
   const alg = ref<HTMLInputElement>('alg');
   const algError = ref('algError');
@@ -316,6 +315,7 @@ export function createCuboidPanel(host: HTMLElement, h: CuboidPanelHandlers): Cu
   };
 
   return {
+    scrambleStep: scrambleBox.step,
     setModel,
     setView,
     flash(message: string) {
@@ -360,8 +360,7 @@ export function createCuboidPanel(host: HTMLElement, h: CuboidPanelHandlers): Cu
 
       undoBtn.disabled = !v.canUndo;
       redoBtn.disabled = !v.canRedo;
-      scrambleBox.hidden = !v.scramble;
-      scrambleText.textContent = v.scramble ?? '';
+      scrambleBox.show(v.scramble);
       scrambleTag.textContent = v.scrambleTag;
 
       count.textContent = String(v.moves.length);

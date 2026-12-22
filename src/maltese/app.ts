@@ -7,7 +7,7 @@ import { loadManifoldKernel } from '../render/manifold';
 import { type ViewPreset, createStage } from '../render/scene';
 import { TIMING } from './config';
 import { FACE_AXIS, type Face, RING_NAME } from './geometry';
-import { type Move, formatMove, formatSequence, invertMove, parseAlgorithm } from './notation';
+import { type Move, formatMove, invertMove, parseAlgorithm } from './notation';
 import { MalteseAnimator } from './render/animator';
 import { FaceLabels } from './render/labels';
 import { type MalteseVisual, buildCoreMesh, buildMalteseVisuals, setHighlight } from './render/meshes';
@@ -40,7 +40,7 @@ export async function start(ctx: AppContext): Promise<void> {
 
   const history = new MoveHistory<Move>(invertMove);
   let speed = 1;
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let hovered: Face | null = null;
   /** The state after every queued move: the status line describes it. */
   let logical = MalteseState.solved();
@@ -106,6 +106,7 @@ export async function start(ctx: AppContext): Promise<void> {
   bindMalteseKeyboard({ onFace: (f, ccw) => turn(f, ccw), onUndo: undo, onRedo: redo });
 
   animator.onApplied = () => {
+    panel.scrambleStep();
     picker.invalidate();
     if (hovered) hover(hovered, null);
   };
@@ -144,7 +145,7 @@ export async function start(ctx: AppContext): Promise<void> {
     animator.reset(MalteseState.solved());
     picker.invalidate();
     history.clear();
-    scrambleText = null;
+    scrambleList = null;
     hover(hovered, null);
     refreshStatus();
   }
@@ -160,7 +161,7 @@ export async function start(ctx: AppContext): Promise<void> {
       logical.apply(m);
       animator.enqueue(m, TIMING.fastMoveMs / speed);
     }
-    scrambleText = formatSequence(moves);
+    scrambleList = moves.map(formatMove);
     refreshStatus();
   }
 
@@ -203,7 +204,7 @@ export async function start(ctx: AppContext): Promise<void> {
       redoable: history.redoable,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
       status,
     });
   }

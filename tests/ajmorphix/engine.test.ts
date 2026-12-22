@@ -162,7 +162,8 @@ describe('scramble', () => {
 
   it('is a long list of legal turns whose text replays to the same position', () => {
     for (const s of runs) {
-      expect(s.turns.length).toBe(SCRAMBLE_TURNS);
+      expect(s.mixed).toBe(SCRAMBLE_TURNS);
+      expect(s.turns.length).toBeGreaterThan(SCRAMBLE_TURNS);
       const direct = solved();
       for (const t of s.turns) expect(direct.apply(t)).toBe(true);
       const replay = play(solved(), s.text);

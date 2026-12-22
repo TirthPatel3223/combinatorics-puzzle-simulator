@@ -3,7 +3,7 @@ import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
 import { type ViewPreset, createStage } from '../render/scene';
 import { type AxisFaceId, PUZZLE_INFO, SCRAMBLE_LENGTH, TIMING } from './config';
-import { type AppliedTurn, invertTurn, parseTurns, resolveTurn } from './notation';
+import { type AppliedTurn, formatTurn, invertTurn, parseTurns, resolveTurn } from './notation';
 import { INSANITY_PIECES } from './pieces';
 import { InsanityAnimator } from './render/animator';
 import { AxisLabels } from './render/labels';
@@ -45,7 +45,7 @@ export async function start(ctx: AppContext): Promise<void> {
   const history = new MoveHistory<AppliedTurn>(invertTurn);
   let mode: InsanityStopMode = 1;
   let speed = 1;
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let logical = InsanityState.solved();
 
   const stage = createStage(stageEl, INSANITY_VIEWS, 'corner');
@@ -77,7 +77,7 @@ export async function start(ctx: AppContext): Promise<void> {
       redoable: history.redoable,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
     });
   }
 
@@ -160,17 +160,15 @@ export async function start(ctx: AppContext): Promise<void> {
     },
     onScramble() {
       const token = ++scrambleToken;
-      scrambler.request(({ turns, mixed, text }) => {
+      scrambler.request(({ turns }) => {
         // Reset (or another Scramble) was pressed while this one was still being prepared.
         if (token !== scrambleToken) return;
         logical = InsanityState.solved();
         history.clear();
-        scrambleText = text;
-        // The mixing algorithms end in cube shape, so they are shown at once; the shape-shifting
-        // turns after them are animated.
-        for (const t of turns.slice(0, mixed)) logical.apply(t, false);
-        animator.reset(visuals, logical.clone());
-        for (const t of turns.slice(mixed)) {
+        scrambleList = turns.map(formatTurn);
+        // Every turn is played, the mixing algorithms as well as the shape-shifting turns after them.
+        animator.reset(visuals, InsanityState.solved());
+        for (const t of turns) {
           logical.apply(t, false);
           animator.enqueue(t, TIMING.scrambleStepMs / speed);
         }
@@ -182,7 +180,7 @@ export async function start(ctx: AppContext): Promise<void> {
       logical = InsanityState.solved();
       animator.reset(visuals, InsanityState.solved());
       history.clear();
-      scrambleText = null;
+      scrambleList = null;
       refreshPanel();
     },
     onUndo() {
@@ -258,7 +256,8 @@ export async function start(ctx: AppContext): Promise<void> {
     },
   });
 
-  animator.onApplied = refreshPanel;
+  // The panel shows where the queued turns lead, so only the scramble list follows each one.
+  animator.onApplied = () => panel.scrambleStep();
   refreshPanel();
 
   let raf = 0;

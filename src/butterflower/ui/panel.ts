@@ -1,4 +1,5 @@
 import { DISCLAIMER_HTML } from '../../ui/credits';
+import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import { PUZZLE_INFO } from '../config';
 import { AXIS_NAMES } from '../geometry';
 import type { TurnMode } from './keyboard';
@@ -15,7 +16,7 @@ export interface PanelReport {
   readonly redoable: readonly { readonly name: string }[];
   readonly canUndo: boolean;
   readonly canRedo: boolean;
-  readonly scramble: string | null;
+  readonly scramble: readonly string[] | null;
 }
 
 export interface PanelHandlers {
@@ -34,6 +35,8 @@ export interface PanelHandlers {
 
 export interface Panel {
   update(report: PanelReport): void;
+  /** One more move of the listed scramble has been played. */
+  scrambleStep(): void;
   setMode(mode: TurnMode): void;
   setView(view: ButterflowerView): void;
   flash(message: string): void;
@@ -100,10 +103,7 @@ function template(): string {
     <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
   </div>
 
-  <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble <span class="tag">180°/120° · orbit combos · jumbling</span></div>
-    <code class="scramble__text scramble__text--long" data-ref="scrambleText" tabindex="0"></code>
-  </section>
+  ${scrambleCard('180°/120° · orbit combos · jumbling')}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -162,8 +162,7 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
 
   const statusEl = ref('status');
   const modeNote = ref('modeNote');
-  const scrambleBox = ref('scrambleBox');
-  const scrambleText = ref('scrambleText');
+  const scrambleBox = createScrambleBox(host);
   const alg = ref<HTMLInputElement>('alg');
   const algError = ref('algError');
   const count = ref('count');
@@ -243,6 +242,7 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
   speed.addEventListener('input', () => h.onSpeed(parseFloat(speed.value)));
 
   return {
+    scrambleStep: scrambleBox.step,
     setMode,
     setView,
     flash(message: string) {
@@ -273,8 +273,7 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
 
       undoBtn.disabled = r.loading || !r.canUndo;
       redoBtn.disabled = r.loading || !r.canRedo;
-      scrambleBox.hidden = !r.scramble;
-      if (r.scramble) scrambleText.textContent = pretty(r.scramble);
+      scrambleBox.show(r.scramble);
 
       count.textContent = String(r.moves.length);
       const done = r.moves.map((m) => `<span class="history__move">${pretty(m.name)}</span>`);

@@ -43,7 +43,7 @@ export async function start(ctx: AppContext): Promise<void> {
   const history = new MoveHistory<Move>(invertMove);
   let mode: TurnStepMode = 'quarter';
   let speed = 1;
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let hovered: MoveToken | null = null;
   let logical = CrazyBadState.solved();
 
@@ -105,6 +105,7 @@ export async function start(ctx: AppContext): Promise<void> {
   });
 
   animator.onApplied = () => {
+    panel.scrambleStep();
     picker.invalidate();
     if (hovered) hover(hovered, null);
   };
@@ -158,7 +159,7 @@ export async function start(ctx: AppContext): Promise<void> {
     animator.reset(CrazyBadState.solved());
     picker.invalidate();
     history.clear();
-    scrambleText = null;
+    scrambleList = null;
     hover(hovered, null);
     refresh();
   }
@@ -175,7 +176,7 @@ export async function start(ctx: AppContext): Promise<void> {
       logical.apply(m, true);
       animator.enqueue(m, stepMs);
     }
-    scrambleText = res.text;
+    scrambleList = res.moves.map(formatMove);
     refresh();
   }
 
@@ -242,7 +243,7 @@ export async function start(ctx: AppContext): Promise<void> {
       redoable: history.redoable,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
       report: logical.report(),
     });
   }

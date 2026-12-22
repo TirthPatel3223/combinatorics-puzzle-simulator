@@ -121,7 +121,7 @@ export async function start(ctx: AppContext): Promise<void> {
     picker.invalidate();
     if (playing > 0 && scrambleView) {
       playing = Math.max(0, playing - 1);
-      panel.progress(playing ? scrambleView.turns - playing : null, scrambleView.turns);
+      panel.progress(playing ? scrambleView.moves.length - playing : null, scrambleView.moves.length);
       if (!playing) refresh();
     }
     if (hovered) hover(hovered, null);
@@ -198,11 +198,11 @@ export async function start(ctx: AppContext): Promise<void> {
       logical.apply(t, false);
       animator.enqueue(t, perMove, true);
     }
-    scrambleView = { kind, turns: s.turns.length, text: s.text };
+    scrambleView = { kind, moves: s.turns.map(formatTurn) };
     playing = s.turns.length;
-    panel.progress(0, playing);
     hover(null, null);
     refresh();
+    panel.progress(0, playing);
   }
 
   function setMode(m: TurnMode) {

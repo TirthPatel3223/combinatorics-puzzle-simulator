@@ -1,4 +1,5 @@
 import { CALVINS, CRAZYBAD, DISCLAIMER_HTML, MEFFERTS, OSKAR, TOM } from '../../ui/credits';
+import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import { FACES, type Face } from '../geometry';
 import type { Gear3Model } from '../model';
 import type { Gear3Move } from '../moves';
@@ -33,13 +34,15 @@ export interface Gear3PanelView {
   readonly redoable: readonly Gear3Move[];
   readonly canUndo: boolean;
   readonly canRedo: boolean;
-  readonly scramble: string | null;
+  readonly scramble: readonly string[] | null;
   readonly status: Gear3Status;
 }
 
 export interface Gear3Panel {
   setModel(model: Gear3Model): void;
   update(view: Gear3PanelView): void;
+  /** One more move of the listed scramble has been played. */
+  scrambleStep(): void;
   setView(view: Gear3View): void;
 }
 
@@ -91,10 +94,7 @@ function template(): string {
     <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
   </div>
 
-  <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble <span class="tag">geared turns</span></div>
-    <code class="scramble__text" data-ref="scrambleText"></code>
-  </section>
+  ${scrambleCard('geared turns')}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="gear3-alg-input">Algorithm</label>
@@ -144,8 +144,7 @@ export function createGear3Panel(host: HTMLElement, h: Gear3PanelHandlers): Gear
   const modeNoteEl = ref('modeNote');
   const faceGridEl = ref('faceGrid');
   const statusEl = ref('status');
-  const scrambleBox = ref('scrambleBox');
-  const scrambleText = ref('scrambleText');
+  const scrambleBox = createScrambleBox(host);
   const algForm = ref<HTMLFormElement>('algForm');
   const algInput = ref<HTMLInputElement>('alg');
   const algError = ref('algError');
@@ -262,6 +261,7 @@ export function createGear3Panel(host: HTMLElement, h: Gear3PanelHandlers): Gear
   };
 
   return {
+    scrambleStep: scrambleBox.step,
     setModel,
     setView,
     update(v: Gear3PanelView) {
@@ -269,8 +269,7 @@ export function createGear3Panel(host: HTMLElement, h: Gear3PanelHandlers): Gear
       statusEl.classList.toggle('is-good', !v.status.loading && (v.status.solved || v.status.flat));
       undoBtn.disabled = !v.canUndo;
       redoBtn.disabled = !v.canRedo;
-      scrambleBox.hidden = !v.scramble;
-      scrambleText.textContent = v.scramble ?? '';
+      scrambleBox.show(v.scramble);
       countEl.textContent = String(v.moves.length);
       historyEl.replaceChildren(
         ...v.moves.map((m) => chip(formatMove(m, v.model.faceAllowsQuarter[m.face]), false)),

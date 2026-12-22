@@ -39,7 +39,7 @@ export function start(ctx: AppContext): void {
 
   let mode: TurnMode = 'half';
   let layer: LayerMode = 'outer';
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let speedFactor = 1;
   let hoverCut: number | null = null;
   let flashCut: number | null = null;
@@ -72,7 +72,7 @@ export function start(ctx: AppContext): void {
       redoable: history.redoable,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
     });
   };
 
@@ -135,7 +135,7 @@ export function start(ctx: AppContext): void {
         history.clear();
         state = MasterCloverState.solved(model);
         animator?.reset(state.clone());
-        scrambleText = scram.text;
+        scrambleList = scram.turns.map((t) => t.name);
         for (const t of scram.turns) {
           history.push({ turn: t, name: t.name });
           state.apply(t, false);
@@ -148,7 +148,7 @@ export function start(ctx: AppContext): void {
       if (loading) return;
       generation++;
       history.clear();
-      scrambleText = null;
+      scrambleList = null;
       state = MasterCloverState.solved(model);
       animator?.reset(state.clone());
       report();
@@ -229,6 +229,7 @@ export function start(ctx: AppContext): void {
     assets = buildPieceVisuals(shapes);
     stage.root.add(assets.root);
     animator = new MasterCloverAnimator(assets.visuals, state.clone());
+    animator.onApplied = () => panel.scrambleStep();
     loading = false;
     report();
   });

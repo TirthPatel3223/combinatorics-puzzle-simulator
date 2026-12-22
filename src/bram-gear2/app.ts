@@ -13,7 +13,7 @@ import { loadManifoldKernel } from '../render/manifold';
 import { type ViewPreset, createStage } from '../render/scene';
 import { BRAM_SPECS, type BramVariant, TIMING } from './config';
 import { FACES, type Face, cornerOnFace, gearOnSideFace } from './geometry';
-import { type Move, formatSequence, invertMove, isSideFace, parseAlgorithm } from './notation';
+import { type Move, formatMove, formatSequence, invertMove, isSideFace, parseAlgorithm } from './notation';
 import { BramGear2Animator } from './render/animator';
 import { type BramGear2Visuals, buildBramGear2Visuals, setHighlight } from './render/meshes';
 import { BramGear2Picker } from './render/picking';
@@ -41,7 +41,7 @@ export async function start(ctx: AppContext, variant: BramVariant): Promise<void
 
   const history = new MoveHistory<Move>(invertMove);
   let speed = 1;
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let hovered: Face | null = null;
   let logical = BramGear2State.solved(variant);
   let ready = false;
@@ -92,6 +92,7 @@ export async function start(ctx: AppContext, variant: BramVariant): Promise<void
   for (const g of visuals.gears) stage.root.add(g.carrierGroup);
   stage.root.add(visuals.core);
   animator = new BramGear2Animator(visuals, BramGear2State.solved(variant));
+  animator.onApplied = () => panel.scrambleStep();
   ready = true;
 
   picker = new BramGear2Picker(stage, visuals, {
@@ -168,7 +169,7 @@ export async function start(ctx: AppContext, variant: BramVariant): Promise<void
       logical = logical.apply(m);
       animator.enqueue(m, scrambleSpeed);
     }
-    scrambleText = formatSequence(seq);
+    scrambleList = seq.map(formatMove);
     refresh();
   }
 
@@ -176,7 +177,7 @@ export async function start(ctx: AppContext, variant: BramVariant): Promise<void
     if (!ready) return;
     logical = BramGear2State.solved(variant);
     history.clear();
-    scrambleText = null;
+    scrambleList = null;
     animator.jumpTo(logical);
     refresh();
   }
@@ -229,7 +230,7 @@ export async function start(ctx: AppContext, variant: BramVariant): Promise<void
       redoable: history.redoable,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
       status,
     });
     if (ready && hovered) {

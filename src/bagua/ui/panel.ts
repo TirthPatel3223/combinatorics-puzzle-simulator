@@ -1,4 +1,5 @@
 import { DISCLAIMER_HTML } from '../../ui/credits';
+import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import { FACE_ORDER, type FaceId } from '../config';
 import { formatMove } from '../notation';
 import type { BaguaMove } from '../state';
@@ -14,7 +15,7 @@ export interface BaguaReport {
   readonly redoable: readonly BaguaMove[];
   readonly canUndo: boolean;
   readonly canRedo: boolean;
-  readonly scramble: string | null;
+  readonly scramble: readonly string[] | null;
 }
 
 export interface BaguaPanelHandlers {
@@ -33,6 +34,8 @@ export interface BaguaPanelHandlers {
 
 export interface BaguaPanel {
   update(report: BaguaReport): void;
+  /** One more move of the listed scramble has been played. */
+  scrambleStep(): void;
   setMode(mode: BaguaStepMode): void;
   setView(view: BaguaView): void;
   flashNote(msg: string): void;
@@ -107,10 +110,7 @@ function template(): string {
     <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
   </div>
 
-  <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble <span class="tag">90°/180° · orbit split algs · 45° jumble</span></div>
-    <code class="scramble__text" data-ref="scrambleText"></code>
-  </section>
+  ${scrambleCard('90°/180° · orbit split algs · 45° jumble')}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -160,8 +160,7 @@ export function createBaguaPanel(host: HTMLElement, h: BaguaPanelHandlers): Bagu
 
   const statusEl = ref('status');
   const modeNote = ref('modeNote');
-  const scrambleBox = ref('scrambleBox');
-  const scrambleText = ref('scrambleText');
+  const scrambleBox = createScrambleBox(host);
   const algForm = ref<HTMLFormElement>('algForm');
   const alg = ref<HTMLInputElement>('alg');
   const algError = ref('algError');
@@ -263,6 +262,7 @@ export function createBaguaPanel(host: HTMLElement, h: BaguaPanelHandlers): Bagu
   };
 
   return {
+    scrambleStep: scrambleBox.step,
     setMode,
     setView,
     flashNote(msg: string) {
@@ -303,8 +303,7 @@ export function createBaguaPanel(host: HTMLElement, h: BaguaPanelHandlers): Bagu
       history.scrollTop = history.scrollHeight;
       undoBtn.disabled = !r.canUndo;
       redoBtn.disabled = !r.canRedo;
-      scrambleBox.hidden = !r.scramble;
-      if (r.scramble) scrambleText.textContent = r.scramble;
+      scrambleBox.show(r.scramble);
     },
   };
 }

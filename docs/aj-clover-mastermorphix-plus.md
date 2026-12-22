@@ -68,8 +68,9 @@ Checks that decide something:
 ## 4. Scramble
 
 `scramble.ts`: 70 random legal turns from solved (any cut, any stop, either direction), never the same
-cut twice running, never leaving fewer than 10 of the 24 cuts turnable. Every turn is played and listed.
-Real owners' methods are not documented for this puzzle, so this is a plain random walk, not an
+cut twice running, leaving at least 10 of the 24 cuts turnable where possible, then a [jumbling walk](jumbling-scrambles.md)
+that keeps at least 4 turnable. Every turn is played and listed.
+Real owners' methods are not documented for this puzzle, so this is not an
 algorithm-based scramble. Tests: seeded and deterministic, text replays to the same state, undo returns to
 solved, over half of the pieces end off their home slot, never locked.
 

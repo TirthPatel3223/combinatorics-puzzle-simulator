@@ -42,7 +42,7 @@ export async function start(ctx: AppContext): Promise<void> {
   const history = new MoveHistory<CuboidMove>(invertMove);
   let mode: TurnStepMode = 'quarter';
   let speed = 1;
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let scrambleTag = 'algorithmic';
   let hovered: string | null = null;
   let flashUntil = 0;
@@ -142,6 +142,7 @@ export async function start(ctx: AppContext): Promise<void> {
   });
 
   animator.onApplied = () => {
+    panel.scrambleStep();
     picker.invalidate();
     if (hovered) hover(hovered, null);
   };
@@ -172,7 +173,7 @@ export async function start(ctx: AppContext): Promise<void> {
     animator.rebind(assets.visuals, logical);
     picker.setVisuals(assets.visuals);
     history.clear();
-    scrambleText = null;
+    scrambleList = null;
     hovered = null;
     flashUntil = 0;
     tipEl.hidden = true;
@@ -228,7 +229,7 @@ export async function start(ctx: AppContext): Promise<void> {
     animator.reset(logical);
     picker.invalidate();
     history.clear();
-    scrambleText = null;
+    scrambleList = null;
     hover(hovered, null);
     refresh();
   }
@@ -245,7 +246,7 @@ export async function start(ctx: AppContext): Promise<void> {
       logical.apply(m, true);
       animator.enqueue(m, stepMs);
     }
-    scrambleText = res.text;
+    scrambleList = res.moves.map(formatMove);
     scrambleTag = res.tag;
     refresh();
   }
@@ -316,7 +317,7 @@ export async function start(ctx: AppContext): Promise<void> {
       redoable: history.redoable,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
       scrambleTag,
       report: logical.report(),
     });
@@ -380,9 +381,10 @@ export async function start(ctx: AppContext): Promise<void> {
         history.clear();
         for (const m of res.moves) logical.apply(m, true);
         animator.reset(logical);
-        scrambleText = res.text;
+        scrambleList = res.moves.map(formatMove);
         scrambleTag = res.tag;
         refresh();
+        res.moves.forEach(() => panel.scrambleStep());
         return res.text;
       },
     },

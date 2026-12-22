@@ -1,4 +1,5 @@
 import { CALVINS, DAVID_PITCHER, DISCLAIMER_HTML } from '../../ui/credits';
+import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import { type AxisFaceId, PUZZLE_INFO } from '../config';
 import { type AppliedTurn, formatTurn } from '../notation';
 import { QUUADOR_EDGE_SWAP } from '../scramble';
@@ -36,7 +37,7 @@ export interface InsanityReport {
   readonly redoable: readonly AppliedTurn[];
   readonly canUndo: boolean;
   readonly canRedo: boolean;
-  readonly scramble: string | null;
+  readonly scramble: readonly string[] | null;
 }
 
 export interface InsanityPanelHandlers {
@@ -55,6 +56,8 @@ export interface InsanityPanelHandlers {
 
 export interface InsanityPanel {
   update(report: InsanityReport): void;
+  /** One more move of the listed scramble has been played. */
+  scrambleStep(): void;
   setMode(mode: InsanityStopMode): void;
   setView(view: InsanityView): void;
   flashNote(msg: string): void;
@@ -114,10 +117,7 @@ function template(): string {
     <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
   </div>
 
-  <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble <span class="tag">algorithms + jumbling</span></div>
-    <code class="scramble__text" data-ref="scrambleText"></code>
-  </section>
+  ${scrambleCard('algorithms + jumbling')}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -172,8 +172,7 @@ export function createInsanityPanel(host: HTMLElement, h: InsanityPanelHandlers)
 
   const statusEl = ref('status');
   const modeNote = ref('modeNote');
-  const scrambleBox = ref('scrambleBox');
-  const scrambleText = ref('scrambleText');
+  const scrambleBox = createScrambleBox(host);
   const algForm = ref<HTMLFormElement>('algForm');
   const alg = ref<HTMLInputElement>('alg');
   const algError = ref('algError');
@@ -281,6 +280,7 @@ export function createInsanityPanel(host: HTMLElement, h: InsanityPanelHandlers)
   };
 
   return {
+    scrambleStep: scrambleBox.step,
     setMode,
     setView,
     flashNote(msg: string) {
@@ -318,8 +318,7 @@ export function createInsanityPanel(host: HTMLElement, h: InsanityPanelHandlers)
       history.scrollTop = history.scrollHeight;
       undoBtn.disabled = !r.canUndo;
       redoBtn.disabled = !r.canRedo;
-      scrambleBox.hidden = !r.scramble;
-      if (r.scramble) scrambleText.textContent = r.scramble;
+      scrambleBox.show(r.scramble);
     },
   };
 }

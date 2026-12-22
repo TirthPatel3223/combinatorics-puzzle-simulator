@@ -61,28 +61,32 @@ export class AndromedaAnimator {
   }
 
   update(now: number): void {
-    if (!this.active) {
-      const next = this.queue.shift();
-      if (!next) return;
-      // Short turns take less time; a long queue (a scramble) plays faster.
-      const share = 0.5 + 0.5 * Math.min(1, Math.abs(next.turn.angle) / Math.PI);
-      this.active = {
-        turn: next.turn,
-        durationMs: (next.durationMs * share) / (1 + Math.min(this.queue.length, 8) * 0.35),
-        start: now,
-        axis: new THREE.Vector3(...AXES[next.turn.axis]),
-        pieces: this.state.members(next.turn.axis).map((id) => ({ id, from: this.visuals[id].group.quaternion.clone() })),
-      };
-    }
-    const a = this.active;
-    const t = a.durationMs <= 0 ? 1 : Math.min(1, (now - a.start) / a.durationMs);
-    this.spin.setFromAxisAngle(a.axis, a.turn.angle * ease(t));
-    for (const p of a.pieces) this.visuals[p.id].group.quaternion.multiplyQuaternions(this.spin, p.from);
-    if (t >= 1) {
+    // The turns that mix a scramble are shorter than a frame, so several may end in one.
+    let startAt = now;
+    for (let i = 0; i < 4; i++) {
+      if (!this.active) {
+        const next = this.queue.shift();
+        if (!next) return;
+        // Short turns take less time; a long queue (a scramble) plays faster.
+        const share = 0.5 + 0.5 * Math.min(1, Math.abs(next.turn.angle) / Math.PI);
+        this.active = {
+          turn: next.turn,
+          durationMs: (next.durationMs * share) / (1 + Math.min(this.queue.length, 8) * 0.35),
+          start: startAt,
+          axis: new THREE.Vector3(...AXES[next.turn.axis]),
+          pieces: this.state.members(next.turn.axis).map((id) => ({ id, from: this.visuals[id].group.quaternion.clone() })),
+        };
+      }
+      const a = this.active;
+      const t = a.durationMs <= 0 ? 1 : Math.min(1, (now - a.start) / a.durationMs);
+      this.spin.setFromAxisAngle(a.axis, a.turn.angle * ease(t));
+      for (const p of a.pieces) this.visuals[p.id].group.quaternion.multiplyQuaternions(this.spin, p.from);
+      if (t < 1) return;
       this.state.apply(a.turn, false);
       this.active = null;
       this.syncAll();
       this.onApplied();
+      startAt = Math.min(now, a.start + a.durationMs);
     }
   }
 }

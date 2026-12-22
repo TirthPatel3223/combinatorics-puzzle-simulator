@@ -1,4 +1,5 @@
 import { DISCLAIMER_HTML } from '../../ui/credits';
+import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import {
   type AxisId,
   EDGE_MM,
@@ -27,7 +28,7 @@ export interface QuantumReport {
   readonly redoable: readonly QuantumMove[];
   readonly canUndo: boolean;
   readonly canRedo: boolean;
-  readonly scramble: string | null;
+  readonly scramble: readonly string[] | null;
 }
 
 export interface QuantumPanelHandlers {
@@ -46,6 +47,8 @@ export interface QuantumPanelHandlers {
 
 export interface QuantumPanel {
   update(report: QuantumReport): void;
+  /** One more move of the listed scramble has been played. */
+  scrambleStep(): void;
   setMode(mode: QuantumStepMode): void;
   setView(view: QuantumView): void;
   flashNote(msg: string): void;
@@ -194,10 +197,7 @@ function template(variant: QuantumVariant): string {
     <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
   </div>
 
-  <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble <span class="tag">mixed as a cube, then shape-shifted</span></div>
-    <code class="scramble__text scramble__text--long" data-ref="scrambleText"></code>
-  </section>
+  ${scrambleCard('mixed as a cube, then shape-shifted')}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -249,8 +249,7 @@ export function createQuantumPanel(
 
   const statusEl = ref('status');
   const modeNote = ref('modeNote');
-  const scrambleBox = ref('scrambleBox');
-  const scrambleText = ref('scrambleText');
+  const scrambleBox = createScrambleBox(host);
   const algForm = ref<HTMLFormElement>('algForm');
   const alg = ref<HTMLInputElement>('alg');
   const algError = ref('algError');
@@ -368,6 +367,7 @@ export function createQuantumPanel(
   };
 
   return {
+    scrambleStep: scrambleBox.step,
     setMode,
     setView,
     flashNote(msg: string) {
@@ -392,8 +392,7 @@ export function createQuantumPanel(
 
       undoBtn.disabled = !r.canUndo;
       redoBtn.disabled = !r.canRedo;
-      scrambleBox.hidden = !r.scramble;
-      scrambleText.textContent = r.scramble ?? '';
+      scrambleBox.show(r.scramble);
       count.textContent = String(r.moves.length);
 
       const chip = (m: QuantumMove, undone: boolean) => {

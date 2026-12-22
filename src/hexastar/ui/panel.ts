@@ -1,4 +1,5 @@
 import { DISCLAIMER_HTML } from '../../ui/credits';
+import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import {
   type AxisId,
   HALF_ORDER,
@@ -20,7 +21,7 @@ export interface HexReport {
   readonly redoable: readonly HexMove[];
   readonly canUndo: boolean;
   readonly canRedo: boolean;
-  readonly scramble: string | null;
+  readonly scramble: readonly string[] | null;
 }
 
 export interface HexPanelHandlers {
@@ -37,6 +38,8 @@ export interface HexPanelHandlers {
 
 export interface HexPanel {
   update(report: HexReport): void;
+  /** One more move of the listed scramble has been played. */
+  scrambleStep(): void;
   setView(view: HexView): void;
   flashNote(msg: string): void;
 }
@@ -90,10 +93,7 @@ function template(): string {
     <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
   </div>
 
-  <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble <span class="tag">algorithmic · orbits, stored cuts &amp; crystal jumble</span></div>
-    <code class="scramble__text scramble__text--long" data-ref="scrambleText"></code>
-  </section>
+  ${scrambleCard('algorithmic · orbits, stored cuts &amp; crystal jumble')}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -137,8 +137,7 @@ export function createHexPanel(host: HTMLElement, h: HexPanelHandlers): HexPanel
   host.innerHTML = template();
   const ref = <T extends HTMLElement>(name: string) => host.querySelector<T>(`[data-ref="${name}"]`)!;
   const statusEl = ref('status');
-  const scrambleBox = ref('scrambleBox');
-  const scrambleText = ref('scrambleText');
+  const scrambleBox = createScrambleBox(host);
   const algForm = ref<HTMLFormElement>('algForm');
   const alg = ref<HTMLInputElement>('alg');
   const algError = ref('algError');
@@ -208,6 +207,7 @@ export function createHexPanel(host: HTMLElement, h: HexPanelHandlers): HexPanel
   };
 
   return {
+    scrambleStep: scrambleBox.step,
     setView,
     flashNote(msg: string) {
       window.clearTimeout(flashTimer);
@@ -225,8 +225,7 @@ export function createHexPanel(host: HTMLElement, h: HexPanelHandlers): HexPanel
       for (const [ax, b] of axisButtons) b.classList.toggle('is-blocked', r.blockedAxes.has(ax));
       undoBtn.disabled = !r.canUndo;
       redoBtn.disabled = !r.canRedo;
-      scrambleBox.hidden = !r.scramble;
-      scrambleText.textContent = r.scramble ?? '';
+      scrambleBox.show(r.scramble);
       count.textContent = String(r.moves.length);
       const chip = (m: HexMove, undone: boolean) => {
         const s = document.createElement('span');

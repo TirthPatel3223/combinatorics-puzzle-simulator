@@ -123,6 +123,7 @@ export class FlowerCopterState {
   private readonly worldIds: Int32Array;
   private cachedFree: Set<number> | null = null;
   private cachedMembers: number[][] | null = null;
+  private readonly cachedStops = new Map<number, Stop[]>();
 
   private constructor(model: FlowerCopterModel, deltaIds: Int32Array, worldIds: Int32Array) {
     this.model = model;
@@ -202,8 +203,15 @@ export class FlowerCopterState {
    *   as `isFull = false`.
    * - Edge axes (`E`): exact `180°` half-turn + aligned jumble stops (`±70.53°`, `±109.47°`, etc.).
    */
-  stops(axis: number, dir: TurnDir = 1): Stop[] {
+  stops(axis: number, dir: TurnDir = 1): readonly Stop[] {
     if (!this.canTurn(axis)) return [];
+    const key = 2 * axis + (dir > 0 ? 1 : 0);
+    let out = this.cachedStops.get(key);
+    if (!out) this.cachedStops.set(key, (out = this.findStops(axis, dir)));
+    return out;
+  }
+
+  private findStops(axis: number, dir: TurnDir): Stop[] {
     const ax = AXES[axis];
     const moving = this.members(axis);
     const kind = axisKind(axis);
@@ -310,6 +318,7 @@ export class FlowerCopterState {
     }
     this.cachedFree = null;
     this.cachedMembers = null;
+    this.cachedStops.clear();
     return true;
   }
 

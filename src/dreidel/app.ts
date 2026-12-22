@@ -38,7 +38,7 @@ export function start(ctx: AppContext): void {
 
   let mode: ClickMode = 'face';
   let angle: CornerAngle = 60;
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let speedFactor = 1;
   let hoverTurn: string | null = null;
   let lit: string | null = '';
@@ -64,7 +64,7 @@ export function start(ctx: AppContext): void {
       redoable: history.redoable.map((t) => ({ name: t.label })),
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
     });
   };
 
@@ -93,7 +93,7 @@ export function start(ctx: AppContext): void {
 
   const restart = () => {
     history.clear();
-    scrambleText = null;
+    scrambleList = null;
     state = DreidelState.solved(model);
     animator?.reset(state.clone());
   };
@@ -113,7 +113,7 @@ export function start(ctx: AppContext): void {
       if (loading) return;
       const s = generateScramble(model, mulberry32((Math.random() * 2 ** 32) >>> 0));
       restart();
-      scrambleText = s.text;
+      scrambleList = s.turns.map((t) => t.label);
       for (const t of s.turns) {
         history.push(t);
         state.apply(t);
@@ -189,6 +189,7 @@ export function start(ctx: AppContext): void {
     picker.setVisuals(assets.visuals);
     animator = new DreidelAnimator(assets.visuals, state.clone());
     animator.onApplied = () => {
+      panel.scrambleStep();
       dirtyLight = true;
     };
     loading = false;

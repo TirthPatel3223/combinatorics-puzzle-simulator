@@ -40,7 +40,7 @@ export async function start(ctx: AppContext): Promise<void> {
 
   const history = new MoveHistory<Move>(invertMove);
   let speed = 1;
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let hovered: MoveTarget | null = null;
   let logical = GearShiftState.solved();
   let holdSplit: SplitAxis | null = null;
@@ -96,6 +96,7 @@ export async function start(ctx: AppContext): Promise<void> {
   for (const v of visuals) stage.root.add(v.group);
   stage.root.add(buildCoreGroup(geo));
   animator = new GearShiftAnimator(visuals, GearShiftState.solved());
+  animator.onApplied = () => panel.scrambleStep();
   ready = true;
 
   picker = new GearShiftPicker(stage, visuals, {
@@ -174,7 +175,7 @@ export async function start(ctx: AppContext): Promise<void> {
       logical = logical.apply(m);
       animator.enqueue(m, scrambleSpeed);
     }
-    scrambleText = formatSequence(seq);
+    scrambleList = seq.map(formatMove);
     refresh();
   }
 
@@ -182,7 +183,7 @@ export async function start(ctx: AppContext): Promise<void> {
     if (!ready) return;
     logical = GearShiftState.solved();
     history.clear();
-    scrambleText = null;
+    scrambleList = null;
     holdSplit = null;
     animator.jumpTo(logical, null);
     refresh();
@@ -217,7 +218,7 @@ export async function start(ctx: AppContext): Promise<void> {
       redoable: history.redoable,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
       status,
     });
     if (ready && hovered) setHighlight(visuals, new Set<number>(moveCornerIndices(hovered)));

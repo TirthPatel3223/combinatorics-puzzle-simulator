@@ -8,7 +8,7 @@ import { loadManifoldKernel } from '../render/manifold';
 import { type ViewPreset, createStage } from '../render/scene';
 import { PUZZLE_INFO, SCENE_SCALE, TIMING } from './config';
 import { FACE_NAMES } from './geometry';
-import { formatMove, formatSequence, parseSequence } from './notation';
+import { formatMove, parseSequence } from './notation';
 import { SunminxAnimator } from './render/animator';
 import { type Highlight, type Visuals, buildVisuals } from './render/meshes';
 import { Scrambler } from './scrambler';
@@ -30,9 +30,6 @@ const VIEWS: Readonly<Record<SunminxView, ViewPreset>> = {
 /** Keys 1-9, 0, -, = turn the twelve faces in the order of the buttons. */
 const FACE_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Minus', 'Equal'];
 
-/** Moves per line of the listed scramble. */
-const PER_LINE = 6;
-
 /** Interactive 3D simulator of the MF8 Sunminx. */
 export function start(ctx: AppContext): void {
   document.title = `${PUZZLE_INFO.name} · 3D simulator`;
@@ -41,7 +38,7 @@ export function start(ctx: AppContext): void {
   const history = new MoveHistory<Move>(invertMove);
   const scrambler = new Scrambler();
   let step: Step = 2;
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   /** Length of the scramble being played, 0 when none is. */
   let scrambling = 0;
   /** A scramble has been asked for and not yet arrived. */
@@ -78,7 +75,7 @@ export function start(ctx: AppContext): void {
       redoable: history.redoable.map(formatMove),
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
       scrambling: scrambling ? { done: scrambling - (animator?.remaining ?? 0), total: scrambling } : null,
     });
     if (waiting) panel.note('Scrambling…');
@@ -131,7 +128,7 @@ export function start(ctx: AppContext): void {
     scrambler.cancel();
     waiting = false;
     scrambling = 0;
-    scrambleText = null;
+    scrambleList = null;
     blockedFlash = null;
     history.clear();
     state = SunminxState.solved();
@@ -157,9 +154,7 @@ export function start(ctx: AppContext): void {
       scrambler.request((steps) => {
         waiting = false;
         const moves = steps.map((s) => s.move);
-        const lines: string[] = [];
-        for (let i = 0; i < moves.length; i += PER_LINE) lines.push(formatSequence(moves.slice(i, i + PER_LINE)));
-        scrambleText = lines.join('\n');
+        scrambleList = moves.map(formatMove);
         scrambling = steps.length;
         for (const s of steps) {
           state.carry(s.move, s.moving);

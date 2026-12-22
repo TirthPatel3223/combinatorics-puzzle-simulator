@@ -28,6 +28,8 @@ export class AjMorphixAnimator {
   private queue: Queued[] = [];
   private active: Active | null = null;
   private readonly spin = new THREE.Quaternion();
+  /** Called after each turn has been applied. */
+  onApplied: () => void = () => {};
 
   constructor(
     private readonly visuals: readonly PieceVisual[],
@@ -93,6 +95,7 @@ export class AjMorphixAnimator {
       this.state.apply(a.turn, false);
       this.active = null;
       this.syncAll();
+      this.onApplied();
       startAt = Math.min(now, Math.max(a.start, nextStart));
       if (this.queue.length === 0) return;
     }

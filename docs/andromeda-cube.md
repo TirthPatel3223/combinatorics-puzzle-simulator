@@ -100,7 +100,7 @@ video, 4:18 to 44:09, and the notes PDF linked in its description):
    "down, down, up, up" commutators, each behind a setup turn that is then undone, and 40 loose turns
    that favour little-used axes and moving petals off their faces. At least 10 axes stay free.
 
-The app shows the mixing part at once and animates the jumbling.
+The app lists and plays every turn: the mixing part quickly, then the jumbling.
 
 Measured with `tools/andromeda/scramble_stats.gen.ts` over 8 seeds: all 24 axes used, 93 to 103 of
 116 pieces displaced, 6 to 12 of the 24 one-sticker petals off their face, 10 axes free at the end.

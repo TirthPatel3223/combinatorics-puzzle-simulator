@@ -37,7 +37,7 @@ Each of the six cube faces carries one edge bar (two opposite half edges). A hal
 
 ## Scramble
 
-No published scramble algorithm exists (searched forums, the museum, review pages, YouTube descriptions). The method used is the one the video describes: 9 rounds of *line the four side bars up along an axis, turn one core half (90/180), maybe turn a bar on an end face*, then turn every bar back into the pyramid. Every move is listed and played. Typical length 50-70 moves.
+No published scramble algorithm exists (searched forums, the museum, review pages, YouTube descriptions). The method used is the one the video describes: 9 rounds of *line the four side bars up along an axis, turn one core half (90/180), maybe turn a bar on an end face*, then turn bars until at most one still lies along a pyramid edge. Every move is listed and played. Typical length 50-70 moves.
 
 ## Pieces, core and how they move (second pass, from the video footage)
 

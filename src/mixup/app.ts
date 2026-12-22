@@ -11,7 +11,7 @@ import {
   type MixupId,
 } from './catalog';
 import { type SliceId } from './geometry';
-import { formatMoves, invertMove, type MixupMove, parseMoves } from './notation';
+import { formatMove, invertMove, type MixupMove, parseMoves } from './notation';
 import { MixupAnimator } from './render/animator';
 import { MixupFaceLabels } from './render/labels';
 import { buildMixupVisuals, type MixupSceneVisuals, setHighlighted } from './render/meshes';
@@ -49,7 +49,7 @@ export async function start(ctx: AppContext): Promise<void> {
   const history = new MoveHistory<MixupMove>(invertMove);
   let clickMode: ClickLayerMode = 'auto';
   let speed = 1;
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
 
   const stage = createStage(stageEl, MIXUP_VIEWS, 'corner');
   const labels = new MixupFaceLabels(stage.root);
@@ -99,7 +99,7 @@ export async function start(ctx: AppContext): Promise<void> {
       sliceMap: logical.sliceMap,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
     });
   }
 
@@ -168,7 +168,7 @@ export async function start(ctx: AppContext): Promise<void> {
     animator.reset(sceneVisuals.visuals, MixupState.solved(spec));
     picker.reset(sceneVisuals.visuals);
     history.clear();
-    scrambleText = null;
+    scrambleList = null;
 
     panel.setModel(spec, logical.slices);
     refreshPanel();
@@ -203,14 +203,14 @@ export async function start(ctx: AppContext): Promise<void> {
       animator.reset(sceneVisuals.visuals, MixupState.solved(spec));
       const seed = ((Math.random() * 0xffffffff) ^ Date.now() ^ 0x517ed) >>> 0;
       history.clear();
-      scrambleText = null;
+      scrambleList = null;
       const play = (moves: readonly MixupMove[]): void => {
         const stepMs = Math.max(30, Math.min(80, 2800 / Math.max(moves.length, 1)));
         for (const m of moves) {
           history.push(m);
           animator.enqueue(m, stepMs / speed);
         }
-        scrambleText = formatMoves(moves, logical.sliceMap);
+        scrambleList = moves.map((m) => formatMove(m, logical.sliceMap.get(m.slice)?.stepOrder));
         refreshPanel();
       };
       if (scrambleNeedsWorker(spec.id)) {
@@ -233,7 +233,7 @@ export async function start(ctx: AppContext): Promise<void> {
       animator.clearQueue();
       logical = MixupState.solved(spec);
       history.clear();
-      scrambleText = null;
+      scrambleList = null;
       animator.reset(sceneVisuals.visuals, logical.clone());
       refreshPanel();
     },
@@ -349,6 +349,7 @@ export async function start(ctx: AppContext): Promise<void> {
   canvas.addEventListener('pointerleave', clearTipAndHover);
 
   animator.onApplied = () => {
+    panel.scrambleStep();
     if (!animator.busy) refreshPanel();
   };
 

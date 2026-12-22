@@ -5,6 +5,7 @@
  */
 
 import { BRAM, DISCLAIMER_HTML, MEFFERTS, OSKAR } from '../../ui/credits';
+import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import { FACES, type Face, type SplitAxis } from '../geometry';
 import { type Move, type MoveTarget, formatMove } from '../notation';
 
@@ -36,12 +37,14 @@ export interface GearShiftPanelView {
   readonly redoable: readonly Move[];
   readonly canUndo: boolean;
   readonly canRedo: boolean;
-  readonly scramble: string | null;
+  readonly scramble: readonly string[] | null;
   readonly status: GearShiftStatus;
 }
 
 export interface GearShiftPanel {
   update(view: GearShiftPanelView): void;
+  /** One more move of the listed scramble has been played. */
+  scrambleStep(): void;
   setView(view: GearShiftView): void;
 }
 
@@ -106,10 +109,7 @@ function template(): string {
     <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
   </div>
 
-  <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble <span class="tag">random pull-spin moves</span></div>
-    <code class="scramble__text" data-ref="scrambleText"></code>
-  </section>
+  ${scrambleCard('random pull-spin moves')}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="gs-alg">Algorithm</label>
@@ -161,8 +161,7 @@ export function createGearShiftPanel(root: HTMLElement, handlers: GearShiftPanel
   const byRef = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-ref="${name}"]`)!;
 
   const statusEl = byRef<HTMLParagraphElement>('status');
-  const scrambleBox = byRef<HTMLElement>('scrambleBox');
-  const scrambleText = byRef<HTMLElement>('scrambleText');
+  const scrambleBox = createScrambleBox(root);
   const algForm = byRef<HTMLFormElement>('algForm');
   const algInput = byRef<HTMLInputElement>('alg');
   const algError = byRef<HTMLParagraphElement>('algError');
@@ -235,8 +234,7 @@ export function createGearShiftPanel(root: HTMLElement, handlers: GearShiftPanel
     undoBtn.disabled = !view.canUndo;
     redoBtn.disabled = !view.canRedo;
     countEl.textContent = String(view.moves.length);
-    scrambleBox.hidden = !view.scramble;
-    scrambleText.textContent = view.scramble ?? '';
+    scrambleBox.show(view.scramble);
 
     const activeSplit = view.status.splitAxis ?? 'none';
     for (const btn of splitBtns) btn.classList.toggle('is-on', btn.dataset.split === activeSplit);
@@ -272,7 +270,7 @@ export function createGearShiftPanel(root: HTMLElement, handlers: GearShiftPanel
     }
   };
 
-  return { update, setView };
+  return { update, setView, scrambleStep: scrambleBox.step };
 }
 
 function chip(text: string, redo: boolean): HTMLElement {

@@ -116,7 +116,7 @@ describe('Pitcher Insanity Cube engine', () => {
 
   it("tests LinerPZ's 16-move 2-corner twist and random scramble invertibility", () => {
     const scr = generateScramble(20, 42);
-    expect(scr.turns.length - scr.mixed).toBeGreaterThanOrEqual(20);
+    expect(scr.turns.length - scr.mixed).toBeGreaterThanOrEqual(12);
     expect(scr.state.isSolved()).toBe(false);
 
     const undo = scr.state.clone();

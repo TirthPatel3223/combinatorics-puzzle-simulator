@@ -120,11 +120,12 @@ describe("Curvy Copter Plus scramble (the user's recipe)", () => {
     }
   }, 120000);
 
-  it('ends with 15 free jumbling moves (stops and 180° turns) after the last shape shift', () => {
+  it('ends with 12 to 40 free jumbling moves (stops and 180° turns) after the last shape shift', () => {
     for (let seed = 1; seed <= 4; seed++) {
       const s = generateCurvyScramble(model, mulberry32(seed));
       const tail = s.text.slice(s.text.lastIndexOf(')') + 1).trim().split(' ');
-      expect(tail.length, `seed ${seed}`).toBe(15);
+      expect(tail.length, `seed ${seed}`).toBeGreaterThanOrEqual(12);
+      expect(tail.length, `seed ${seed}`).toBeLessThanOrEqual(40);
       expect(tail.some((m) => /[+-]$/.test(m)), `seed ${seed}`).toBe(true);
       expect(s.state.isCubeShape(), `seed ${seed}`).toBe(false);
       // The text replays exactly.
