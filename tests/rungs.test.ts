@@ -67,6 +67,8 @@ describe('solver rungs', () => {
       const facts = (x: Ladder['rungs'][number]) => [x.log10, x.moves, x.actions, x.pieces.length];
       for (const r of l.rungs) expect(facts(r), `${id} ${r.type}`).toEqual(facts(all.rungs.find((x) => x.type === r.type)!));
       expect(new Set(all.rungs.map((r) => r.type)).size).toBe(rungs);
+      // A rung solves a whole set of alike pieces: no set is split over two.
+      for (const r of l.rungs) expect(r.parts).toEqual([[r.parts[0][0], l.kinds[r.parts[0][0]].n]]);
       // Every sticker of the puzzle is there once, and its type is the one its place on the face says.
       const inner = Math.floor(order / 2);
       const n = shape === 'cube' ? 6 * order * order : 12 * (5 * inner * (inner + (order % 2)) + (order % 2));
@@ -90,14 +92,13 @@ describe('solver rungs', () => {
     const l = read('cuboid-7x7x7');
     expect(rungNames(l)).toEqual([
       'X-centres, layer 2', 'X-centres, layer 3', 'T-centres, layer 2', 'T-centres, layer 3', 'Oblique centres, layers 2 and 3',
-      'Oblique centres, layers 3 and 2', 'Edges', 'Corners', 'Wings, layer 2, part 1 of 2', 'Wings, layer 2, part 2 of 2',
-      'Wings, layer 3, part 1 of 2', 'Wings, layer 3, part 2 of 2',
+      'Oblique centres, layers 3 and 2', 'Edges', 'Corners', 'Wings, layer 2', 'Wings, layer 3',
     ]);
-    expect(sharedRungs(l, 9)).toEqual([9, 11]);
+    expect(sharedRungs(l, 9)).toEqual([8, 9]);
     expect(sharedRungs(read('maltese'), 1)).toEqual([1]);
     expect(placeText(l, l.rungs[4])).toBe('Oblique centres: on neither line. Layer 1 is the outer one, layer 2 the next one in. Layers 2 and 3 and layers 3 and 2 are mirror images.');
     expect(placeText(read('maltese'), read('maltese').rungs[0])).toBe('');
-    expect(seriesText(l)).toBe('Cubes of every size are solved with the same 7 rungs, used again for every inner layer. This one uses all of them, some more than once, which makes 12.');
+    expect(seriesText(l)).toBe('Cubes of every size are solved with the same 6 rungs, one for each type of piece, used again for every inner layer. This one uses all of them, some more than once, which makes 10.');
     expect(seriesText(read('cuboid-3x3x3'))).toMatch(/This one needs 2 of them\.$/);
   });
 
@@ -119,9 +120,10 @@ describe('solver rungs', () => {
 
   it('names rungs, numbers the repeated ones, and words the rest', () => {
     const l = read('megaminx-faces');
-    expect(rungNames(l)[0]).toBe('Edges, part 1 of 3');
+    expect(rungNames(l)).toEqual(['Edges', 'Corners']);
+    expect(rungNames(read('mf8-sunminx')).some((x) => /, part 1 of \d$/.test(x))).toBe(true);
     expect(rungNames(read('maltese'))).toEqual(['Corners', 'Edges and centres, part 1 of 2', 'Edges and centres, part 2 of 2', 'Gears']);
-    expect(affectsText(l, l.rungs.length - 1)).toBe('Everything from rungs 1 to 4 stays solved. No pieces are left after this rung, so the puzzle is solved.');
+    expect(affectsText(l, l.rungs.length - 1)).toBe('Everything from rung 1 stays solved. No pieces are left after this rung, so the puzzle is solved.');
     expect(exampleText(l.rungs[0])).toMatch(/^One turn, played on the solved puzzle\. It moves \d+ pieces\.$/);
     expect(hiddenText(0, 5)).toBe('');
     expect(hiddenText(8, 32)).toBe(' 8 of them are inside the puzzle, where you can’t see them.');

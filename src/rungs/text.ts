@@ -48,7 +48,7 @@ export function seriesText({ series, rungs }: Pick<Ladder, 'series' | 'rungs'>):
   const used = new Set(rungs.map((r) => r.type)).size;
   const all = series.shape === 'cube' ? 'Cubes of every size are' : 'Megaminxes of every size are';
   const here = rungs.length === used ? `This one needs ${used === series.rungs ? 'each of them once' : used === 1 ? 'one of them' : `${used} of them`}.` : `This one uses ${used === series.rungs ? 'all' : used} of them, some more than once, which makes ${rungs.length}.`;
-  return `${all} solved with the same ${series.rungs} rungs, used again for every inner layer. ${here}`;
+  return `${all} solved with the same ${series.rungs} rungs, one for each type of piece, used again for every inner layer. ${here}`;
 }
 
 type Goal = 'place' | 'both' | 'turn';

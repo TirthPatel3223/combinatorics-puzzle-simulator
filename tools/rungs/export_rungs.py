@@ -557,8 +557,8 @@ def series_frames(name: str, s) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         # "@" is a turn of the whole puzzle: a corner of an even one is held still in the app's tables
         found = re.fullmatch(r"(\d?)([A-Za-z]+)('?)", word[0]) if all(w[0] == "@" for w in word[1:]) else None
         moved = np.asarray(puzzle.idx[i]) != where
-        if not found or not moved.any():
-            continue
+        if not found or not moved.any() or int(found[1] or 1) > s.inner:
+            continue                                                    # the band round the middle is no layer of the ladder's
         rest = moved.sum() > puzzle.dim / 2                             # the faces of that corner turn all the rest instead
         layer = ~moved if rest else moved
         depth = int(found[1] or 1)
