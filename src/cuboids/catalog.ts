@@ -2,6 +2,7 @@ import type { PaletteId } from './config';
 import type { FaceId } from './geometry';
 
 export type CuboidFamilyId =
+  | 'cubes'
   | 'bricks'
   | '2x2xN'
   | '3x3xN'
@@ -57,6 +58,7 @@ export interface CuboidFamilyMeta {
 }
 
 export const CUBOID_FAMILIES: readonly CuboidFamilyMeta[] = [
+  { id: 'cubes', label: 'N×N×N Cubes', shortLabel: 'Cubes' },
   { id: 'bricks', label: 'Bricks & 3×5×7', shortLabel: 'Bricks' },
   { id: '2x2xN', label: '2×2×N Towers', shortLabel: '2×2×N' },
   { id: '3x3xN', label: '3×3×N Towers', shortLabel: '3×3×N' },
@@ -71,12 +73,39 @@ function ones(n: number): readonly number[] {
   return Array.from({ length: n }, () => 1);
 }
 
+/** The plain cubes. All three axes are alike, so every slice turns 90°. */
+const CUBES: readonly CuboidSpec[] = (
+  [
+    [2, 'Pocket Cube', 'Ernő Rubik', 'Only corners: the eight of a 3×3×3 and nothing else.', "R U R' U'"],
+    [3, "Rubik's Cube", 'Ernő Rubik', 'Eight corners and twelve edges around six centres that never leave their faces.', "R U R' U' R' F R F'"],
+    [4, "Rubik's Revenge", 'Péter Sebestény', 'No fixed centres. Every edge is split into two wings, and every face has four x-centres.', "2R U 2R' U2 F"],
+    [5, "Professor's Cube", 'Udo Krell', 'Fixed centres, whole edges between two wings, and the first cube with t-centres, on the middle lines of a face.', "2R U 2R' U2 2F"],
+    [6, 'V-Cube 6', 'Panagiotis Verdes', 'The first cube with oblique centres, which lie on neither the diagonals nor the middle lines of a face.', "3R U 2R' U2 2F"],
+    [7, 'V-Cube 7', 'Panagiotis Verdes', 'The smallest cube with every type of piece: corners, edges, wings, x-centres, t-centres and oblique centres. Larger cubes only have more of them.', "3R U 2R' U2 3F"],
+    [8, '8×8×8 Cube', 'Panagiotis Verdes / ShengShou', 'Three inner layers behind every face, with the same types of piece as the 6×6×6.', "4R U 3R' U2 2F"],
+    [9, '9×9×9 Cube', 'Panagiotis Verdes / ShengShou', 'Three inner layers behind every face and a middle one, with the same types of piece as the 7×7×7.', "4R U 3R' U2 2F"],
+  ] as const
+).map(([n, name, designer, summary, exampleAlg]) => ({
+  id: `${n}x${n}x${n}`,
+  name: name.includes('×') ? name : `${n}×${n}×${n} ${name}`,
+  shortName: `${n}×${n}×${n}`,
+  dimsLabel: `${n}×${n}×${n}`,
+  family: 'cubes',
+  rule: 'domino',
+  widths: { X: ones(n), Y: ones(n), Z: ones(n) },
+  designer,
+  summary,
+  exampleAlg,
+}));
+
 /**
- * Curated catalog of 68 real-world cuboid puzzles across all 8 cuboid families.
+ * Curated catalog of 76 real-world puzzles: 8 cubes and 68 cuboids of 8 families.
  * Every puzzle's layer widths, center shift, parity restrictions, multi-cap extensions,
  * split-center/roadblock geometry, and bandaging behavior match the real physical mechanism.
  */
 export const CUBOID_CATALOG: readonly CuboidSpec[] = [
+  ...CUBES,
+
   // ===========================================================================
   // 1. ASYMMETRIC BRICKS & ULTIMATE SHAPE-SHIFTERS (including Extended 3×5×7!)
   // ===========================================================================

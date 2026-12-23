@@ -702,7 +702,7 @@ function buildAllEntries(): readonly LibraryEntry[] {
               ? 'Ext'
               : spec.shiftY
                 ? 'Shift'
-                : spec.rule !== 'domino'
+                : spec.rule !== 'domino' || spec.family === 'cubes'
                   ? '90°'
                   : '180°';
     const tileLabel = spec.dimsLabel.split(' · ')[0];

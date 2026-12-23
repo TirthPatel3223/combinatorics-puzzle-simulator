@@ -8,8 +8,9 @@ import { CuboidState } from '../../src/cuboids/state';
 import { mulberry32 } from '../../src/puzzle/moves';
 
 describe('cuboids catalog & universal engine invariants', () => {
-  it('defines 68 physically real cuboids across all 8 families (no impossible non-EXT 3×5×7)', () => {
-    expect(CUBOID_CATALOG.length).toBe(68);
+  it('defines 76 physically real puzzles, 8 cubes and 68 cuboids of 8 families (no impossible non-EXT 3×5×7)', () => {
+    expect(CUBOID_CATALOG.length).toBe(76);
+    expect(CUBOID_CATALOG.filter((c) => c.family === 'cubes').length).toBe(8);
     expect(new Set(CUBOID_CATALOG.map((c) => c.id)).size).toBe(CUBOID_CATALOG.length);
     expect(CUBOID_CATALOG.find((c) => c.id === '3x5x7')).toBeUndefined();
     expect(DEFAULT_CUBOID_ID).toBe('3x5x7-extended');
@@ -19,7 +20,7 @@ describe('cuboids catalog & universal engine invariants', () => {
     expect(CUBE_GROUP.mats.length).toBe(24);
   });
 
-  it('satisfies exact geometry, move orders, zero overlaps, example algs, and invertible algorithmic scrambles across ALL 68 cuboids', () => {
+  it('satisfies exact geometry, move orders, zero overlaps, example algs, and invertible algorithmic scrambles across ALL 76 puzzles', () => {
     for (const spec of CUBOID_CATALOG) {
       const model = buildCuboidModel(spec);
       const st = CuboidState.solved(model);
@@ -112,6 +113,16 @@ describe('cuboids catalog & universal engine invariants', () => {
 });
 
 describe('algorithmic cuboid scrambling depth (orbit & outer-layer mixing)', () => {
+  it('turns every face of a cube by 90° as well as 180°', () => {
+    for (const spec of CUBOID_CATALOG.filter((c) => c.family === 'cubes')) {
+      const { moves } = generateDetailedScramble(buildCuboidModel(spec), mulberry32(7));
+      for (const axis of ['RL', 'FB', 'UD']) {
+        const turns = moves.filter((m) => axis.includes(m.token.slice(-1)));
+        expect(turns.some((m) => m.amount !== 2), `${spec.id} ${axis}`).toBe(true);
+      }
+    }
+  });
+
   it('scrambles Extended 3×5×7 across outer Z, outer X, and inner slices via orbit-exchange algorithms before shape-shifting', () => {
     const model = buildCuboidModel(getCuboidSpec('3x5x7-extended'));
     const res = generateDetailedScramble(model, mulberry32(2026));

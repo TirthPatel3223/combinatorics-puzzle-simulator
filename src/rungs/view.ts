@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Stage } from '../render/scene';
 import type { Ladder } from './data';
 import type { Match, Part } from './match';
+import { PIECE_TYPES } from './text';
 
 /**
  * How a piece is drawn: `now` this rung solves it, `done` an earlier rung has, `moved` a later rung will but this one disturbs
@@ -9,8 +10,9 @@ import type { Match, Part } from './match';
  */
 export type Look = 'now' | 'done' | 'moved' | 'idle' | 'plain';
 
-/** Before the rung, after it, or one of its moves played on the solved puzzle. */
-export type Moment = 'before' | 'after' | 'example';
+/** Before the rung, after it, one of its moves played on the solved puzzle, or the solved puzzle with every type of piece in a
+ * colour of its own (cubes and minxes). */
+export type Moment = 'before' | 'after' | 'example' | 'types';
 
 /** Sticker and plastic of the pieces that are not in colour. The legend in rungs.css uses the same values. */
 const GREY: Readonly<Record<'moved' | 'idle', readonly [string, string]>> = {
@@ -130,6 +132,12 @@ export class RungView {
   show(rung: number | null, moment: Moment = 'after', animate = true): void {
     const { rungs } = this.ladder;
     const home = this.to.map(() => 0);
+    if (moment === 'types') {
+      const colours = this.ladder.kindOf.map((k) => PIECE_TYPES[this.ladder.kinds[k].name]?.colour);
+      this.paint(() => 'plain', (p) => (p < 0 ? GREY.idle[0] : colours[p]));
+      this.go(home, animate);
+      return;
+    }
     const at = rung === null ? home : moment === 'example' ? rungs[rung].example.at : moment === 'before' ? rungs[rung].before : (rungs[rung + 1]?.before ?? home);
     const touched = new Set(rung === null ? [] : rungs[rung].touched);
     this.paint((p) => {
@@ -161,13 +169,15 @@ export class RungView {
     return this.travel !== null || this.turn !== null;
   }
 
-  private paint(lookOf: (piece: number) => Look): void {
+  /** `flat`: one colour for the stickers of a piece, whatever its look. */
+  private paint(lookOf: (piece: number) => Look, flat?: (piece: number) => string | undefined): void {
     const c = new THREE.Color();
     for (const d of this.drawn) {
       const look = lookOf(d.part.piece);
       const body = !d.tints && dark(d.own);
       const material = d.mesh.material as THREE.MeshPhysicalMaterial;
-      const grey = look === 'moved' || look === 'idle' ? GREY[look] : null;
+      const one = flat?.(d.part.piece);
+      const grey = one ? ([one, '#17181b'] as const) : look === 'moved' || look === 'idle' ? GREY[look] : null;
       if (d.tints) {
         d.mesh.geometry.setAttribute('color', d.tints[look === 'done' ? 1 : 0]);
         if (material.vertexColors === !!grey) {

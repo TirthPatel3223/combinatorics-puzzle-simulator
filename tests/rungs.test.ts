@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type Ladder, ladderId } from '../src/rungs/data';
-import { affectsText, exampleText, hiddenText, positionsText, rungNames, solvesText } from '../src/rungs/text';
+import { PIECE_TYPES, affectsText, exampleText, hiddenText, placeText, positionsText, rungNames, seriesText, sharedRungs, solvesText } from '../src/rungs/text';
 import { PUZZLE_LIBRARY } from '../src/ui/puzzleLibrary';
 
 const FILES = import.meta.glob<string>('../public/rungs/*.json', { query: '?raw', import: 'default', eager: true });
@@ -54,6 +54,51 @@ describe('solver rungs', () => {
       }
       expect(r.pieces.some((p) => r.before[p] !== 0)).toBe(true);
     });
+  });
+
+  const series = files.filter((id) => read(id).series);
+  it('has the same few rungs at every size of the cubes and the minxes', () => {
+    expect(series.length).toBe(14);
+    for (const id of series) {
+      const l = read(id);
+      const { shape, order, rungs } = l.series!;
+      const all = read(shape === 'cube' ? 'cuboid-9x9x9' : 'petaminx');
+      // Rungs of one type: the same moves, the same number of positions and of pieces, on other layers.
+      const facts = (x: Ladder['rungs'][number]) => [x.log10, x.moves, x.actions, x.pieces.length];
+      for (const r of l.rungs) expect(facts(r), `${id} ${r.type}`).toEqual(facts(all.rungs.find((x) => x.type === r.type)!));
+      expect(new Set(all.rungs.map((r) => r.type)).size).toBe(rungs);
+      // Every sticker of the puzzle is there once, and its type is the one its place on the face says.
+      const inner = Math.floor(order / 2);
+      const n = shape === 'cube' ? 6 * order * order : 12 * (5 * inner * (inner + (order % 2)) + (order % 2));
+      expect(l.stickers.flat().length + l.fixed.length, id).toBe(n);
+      expect(l.kinds.every((k) => k.name in PIECE_TYPES)).toBe(true);
+      if (shape === 'cube') {
+        l.stickers.forEach((stickers, p) => {
+          for (const s of stickers) {
+            // the distances from the two middle lines, in layers from the middle; the outermost layer is (order - 1) / 2
+            const [a, b] = [0, 1, 2].filter((i) => Math.abs(s[3 + i]) < 0.5).map((i) => Math.round(Math.abs(s[i]) * order) / 2).sort((x, y) => x - y);
+            const rim = (order - 1) / 2;
+            const type = b === rim ? (a === rim ? 'corner' : a === 0 ? 'edge' : 'wing') : a === b ? 'x-centre' : a === 0 ? 't-centre' : 'oblique centre';
+            expect(l.kinds[l.kindOf[p]].name).toBe(type);
+          }
+        });
+      }
+    }
+  });
+
+  it('says what a rung of a cube is about', () => {
+    const l = read('cuboid-7x7x7');
+    expect(rungNames(l)).toEqual([
+      'X-centres, layer 2', 'X-centres, layer 3', 'T-centres, layer 2', 'T-centres, layer 3', 'Oblique centres, layers 2 and 3',
+      'Oblique centres, layers 3 and 2', 'Edges', 'Corners', 'Wings, layer 2, part 1 of 2', 'Wings, layer 2, part 2 of 2',
+      'Wings, layer 3, part 1 of 2', 'Wings, layer 3, part 2 of 2',
+    ]);
+    expect(sharedRungs(l, 9)).toEqual([9, 11]);
+    expect(sharedRungs(read('maltese'), 1)).toEqual([1]);
+    expect(placeText(l, l.rungs[4])).toBe('Oblique centres: on neither line. Layer 1 is the outer one, layer 2 the next one in. Layers 2 and 3 and layers 3 and 2 are mirror images.');
+    expect(placeText(read('maltese'), read('maltese').rungs[0])).toBe('');
+    expect(seriesText(l)).toBe('Cubes of every size are solved with the same 7 rungs, used again for every inner layer. This one uses all of them, some more than once, which makes 12.');
+    expect(seriesText(read('cuboid-3x3x3'))).toMatch(/This one needs 2 of them\.$/);
   });
 
   it('says what a rung solves', () => {

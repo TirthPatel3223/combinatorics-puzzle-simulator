@@ -5,7 +5,7 @@ import { type LibraryEntry, activeLibraryEntry } from '../ui/puzzleLibrary';
 import type { PuzzleTabId } from '../ui/puzzleTabs';
 import { type Ladder, ladderId, loadLadder } from './data';
 import { matchPieces } from './match';
-import { affectsText, exampleText, hiddenText, positionsText, rungNames, solvesText } from './text';
+import { PIECE_TYPES, affectsText, exampleText, hiddenText, placeText, positionsText, rungNames, seriesText, sharedRungs, solvesText } from './text';
 import { type Moment, RungView } from './view';
 
 /** How long each moment stays while the rungs play, in ms. */
@@ -33,6 +33,8 @@ const MOMENTS: readonly (readonly [Moment, string])[] = [
   ['after', 'After'],
   ['example', 'One move'],
 ];
+/** For the cubes and the minxes: the solved puzzle, every type of piece in a colour of its own. */
+const TYPES = ['types', 'Types'] as const;
 
 /** The puzzle page without the rungs. */
 function puzzleUrl(): string {
@@ -141,6 +143,7 @@ function run(ctx: AppContext, entry: LibraryEntry, panel: HTMLElement, ladder: L
       <p class="rung__count" data-ref="count"></p>
       <h2 class="rung__name" data-ref="name"></h2>
       <p class="rung__text" data-ref="solves"></p>
+      <p class="rung__text" data-ref="place"${ladder.series ? '' : ' hidden'}></p>
       <p class="rung__text" data-ref="affects"></p>
       <ul class="rung__legend" data-ref="legend"></ul>
       <dl class="rung__facts" data-ref="facts"></dl>
@@ -159,13 +162,13 @@ function run(ctx: AppContext, entry: LibraryEntry, panel: HTMLElement, ladder: L
           .join('')}
       </ol>
     </section>
-    <p class="rungs__note">${positionsText(ladder.log10)} positions in all, about ${ladder.moves.toLocaleString('en-US')} turns to solve on average. Turn counts are estimates.${
+    <p class="rungs__note">${ladder.series ? `${seriesText(ladder)} ` : ''}${positionsText(ladder.log10)} positions in all, about ${ladder.moves.toLocaleString('en-US')} turns to solve on average. Turn counts are estimates.${
       ladder.changesShape ? ' This puzzle can change its outline. The rungs start once it is back in its solved shape, which is a separate step.' : ''
     }</p>`;
   const ref = <T extends HTMLElement>(name: string) => panel.querySelector<T>(`[data-ref="${name}"]`)!;
 
   const bar = document.createElement('div');
-  bar.className = 'rungbar';
+  bar.className = ladder.series ? 'rungbar rungbar--types' : 'rungbar';
   bar.innerHTML = /* html */ `
     <p class="rungbar__caption" data-ref="caption"></p>
     <div class="rungbar__row">
@@ -173,7 +176,7 @@ function run(ctx: AppContext, entry: LibraryEntry, panel: HTMLElement, ladder: L
       <button type="button" class="rungbar__btn rungbar__btn--play" data-act="play"></button>
       <button type="button" class="rungbar__btn" data-act="next" aria-label="Next rung" title="Next rung (→)">${ICON.next}</button>
       <div class="rungbar__moments" role="group" aria-label="What to show">
-        ${MOMENTS.map(([m, label]) => `<button type="button" data-moment="${m}">${label}</button>`).join('')}
+        ${[...MOMENTS, ...(ladder.series ? [TYPES] : [])].map(([m, label]) => `<button type="button" data-moment="${m}">${label}</button>`).join('')}
       </div>
     </div>`;
   ctx.stageEl.parentElement!.appendChild(bar);
@@ -194,22 +197,34 @@ function run(ctx: AppContext, entry: LibraryEntry, panel: HTMLElement, ladder: L
     ref('solves').textContent = solvesText(ladder, r) + hiddenText(r.pieces.filter((p) => view.report.hidden.includes(p)).length, r.pieces.length);
     ref('affects').textContent = affectsText(ladder, rung);
     const later = ladder.rungs.slice(rung + 1).reduce((n, x) => n + x.pieces.length, 0);
+    ref('place').textContent = placeText(ladder, r);
     const legend: [string, string, boolean][] = [
       ['now', 'Solved by this rung', true],
       ['done', rung > 0 ? 'Solved earlier, kept in place' : 'Nothing to solve here', rung > 0 || settled],
       ['moved', 'Disturbed now, solved later', r.touched.length > 0],
       ['idle', 'Not touched, solved later', later > r.touched.length],
     ];
-    ref('legend').innerHTML = legend
-      .filter(([, , on]) => on)
-      .map(([look, text]) => `<li><span class="rung__swatch" data-look="${look}"></span>${text}</li>`)
-      .join('');
+    ref('legend').innerHTML =
+      moment === 'types'
+        ? Object.entries(PIECE_TYPES)
+            .filter(([type]) => ladder.kinds.some((k) => k.name === type))
+            .map(([type, { where, colour }]) => `<li><span class="rung__swatch" style="background:${colour}"></span>${type}: ${where}</li>`)
+            .join('') + (ladder.fixed.length ? '<li><span class="rung__swatch" style="background:#c9d0da"></span>face middle: never leaves its face</li>' : '')
+        : legend
+            .filter(([, , on]) => on)
+            .map(([look, text]) => `<li><span class="rung__swatch" data-look="${look}"></span>${text}</li>`)
+            .join('');
+    const shared = sharedRungs(ladder, rung).map((i) => i + 1);
     const facts: [string, string, string][] = [
       ['Positions', positionsText(r.log10), ''],
       ['Turns', `about ${r.moves.toLocaleString('en-US')}`, 'on average, estimated'],
       ['Moves to choose from', r.actions.toLocaleString('en-US'), rung === 0 ? '' : 'sequences that keep earlier rungs'],
       ['Solved with', METHOD[r.method][0], METHOD[r.method][1]],
     ];
+    if (ladder.series) {
+      const text = shared.length > 1 ? `rungs ${shared.slice(0, -1).join(', ')} and ${shared[shared.length - 1]}` : `rung ${rung + 1} only`;
+      facts.push(['Same network for', text, `and the same rung of every bigger ${ladder.series.shape === 'cube' ? 'cube' : 'megaminx'}`]);
+    }
     ref('facts').innerHTML = facts
       .map(([k, v, sub]) => `<div><dt>${k}</dt><dd>${v}${sub ? `<small>${sub}</small>` : ''}</dd></div>`)
       .join('');
@@ -227,7 +242,9 @@ function run(ctx: AppContext, entry: LibraryEntry, panel: HTMLElement, ladder: L
     act('play').setAttribute('aria-label', playing ? 'Pause' : 'Play all rungs');
     act('play').title = playing ? 'Pause' : 'Play all rungs';
     caption.textContent =
-      moment === 'example'
+      moment === 'types'
+        ? 'The types of piece, on the solved puzzle'
+        : moment === 'example'
         ? exampleText(ladder.rungs[rung])
         : moment === 'before'
           ? `Before rung ${rung + 1}: ${rung === 0 ? 'scrambled' : `rung${rung === 1 ? ' 1 is' : `s 1 to ${rung} are`} solved`}`
@@ -235,8 +252,10 @@ function run(ctx: AppContext, entry: LibraryEntry, panel: HTMLElement, ladder: L
   };
 
   const show = (m: Moment, animate: boolean) => {
+    const legend = (m === 'types') !== (moment === 'types');
     moment = m;
     view.show(rung, m, animate && !calm);
+    if (legend) drawPanel();
     drawBar();
   };
   /** Shows a rung before and then after its moves; goes on to the next one while playing. */

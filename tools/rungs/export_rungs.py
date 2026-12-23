@@ -1,7 +1,7 @@
 """Writes public/rungs/<puzzle>.json: what every rung of a puzzle's solver ladder does, for the rung viewer (src/rungs).
 
-The ladders are the solving pipeline's shared ladders (Cube_Solving_Pipeline, data/auto/<puzzle>/shared_r7). Nothing about a rung
-is written by hand here. For every puzzle this works out, from the ladder and the puzzle's own move tables:
+The ladders are the solving pipeline's shared ladders (Cube_Solving_Pipeline, data/auto/<puzzle>/shared_r7), and for the cubes
+and the minxes its series ladders (data/series), the same few rungs at every size. Nothing about a rung is written by hand here. For every puzzle this works out, from the ladder and the puzzle's own move tables:
 
 * which pieces every rung puts right, and which later pieces its moves disturb on the way;
 * one scramble that the ladder really undoes. It is made backwards: from solved, random actions of the last rung, then of the
@@ -505,10 +505,225 @@ def describe(name, shape, report, proof, kinds, pieces, in_slot, kind_of, fixed,
     }
 
 
+# Cubes and minxes: their ladders are made of the same few rungs at every order (deeprubik/ladder/series.py, data/series), one
+# network for each. Ladder file -> (shape, order).
+SERIES = {**{f"cuboid-{n}x{n}x{n}": ("cube", n) for n in range(2, 10)}, "kilominx": ("minx", 2), "megaminx-faces": ("minx", 3),
+          "master-kilominx": ("minx", 4), "gigaminx": ("minx", 5), "teraminx": ("minx", 7), "petaminx": ("minx", 9)}
+SERIES_KINDS = {"corner": "corner", "edge": "edge", "wing": "wing", "x": "x-centre", "t": "t-centre", "oblique": "oblique centre"}
+
+
+def series_positions(shape: str, n: int) -> float:
+    """log10 of the number of positions, seen from outside. A puzzle of even order can be held any way round."""
+    fact = lambda k: math.lgamma(k + 1) / math.log(10)  # noqa: E731
+    inner, sides, turns = n // 2 - 1, 4 if shape == "cube" else 5, 24 if shape == "cube" else 60
+    corners = turns // 3
+    out = fact(corners) + (corners - 1) * math.log10(3)
+    if n % 2:                                                           # corners and edges are odd together or not at all
+        out += fact(turns // 2) + (turns // 2 - 1) * math.log10(2) - math.log10(2 if shape == "cube" else 4)
+    else:
+        out -= math.log10(24) if shape == "cube" else math.log10(2 * 60)
+    out += inner * (fact(turns) - (0 if shape == "cube" else math.log10(2)))                        # a minx has only even turns
+    centres = inner * inner + (inner if n % 2 else 0)
+    return out + centres * (fact(turns) - turns / sides * fact(sides))
+
+
+def series_frames(name: str, s) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Where the app's puzzle has the stickers of the series puzzle ``s``: (centre, normal) of each one, the rotation from the
+    axes of ``s`` to the app's, and (centre, normal) of the middles of the faces, which never move."""
+    if s.shape == "cube":
+        middles = np.c_[s.faces, s.faces] if s.n % 2 else np.zeros((0, 6))
+        return np.c_[s.points, s.faces[s.face]], np.eye(3), middles
+    from deeprubik.puzzles.solved_shape import SolvedShape
+
+    app = SolvedShape.load(PIPELINE_DATA / "data/collection" / f"{name}.npz")
+    puzzle, frames = app.puzzle, np.asarray(app.frames)[:, :6]
+    faces = np.unique(np.round(frames[:, 3:], 3), axis=0)
+    faces /= np.linalg.norm(faces, axis=1, keepdims=True)
+    if len(faces) != len(s.faces):
+        raise ValueError(f"{len(faces)} faces")
+    near = lambda f: np.flatnonzero(np.abs(f @ f[0] - np.sort(f @ f[0])[-2]) < 1e-2)[0]  # noqa: E731
+    pair = lambda f: np.stack([f[0], f[near(f)], np.cross(f[0], f[near(f)])]).T  # noqa: E731
+    turn = pair(faces) @ np.linalg.inv(pair(s.faces))
+    apart = np.abs((s.faces @ turn.T)[:, None] - faces[None]).max(axis=2)
+    if apart.min(axis=1).max() > 1e-2:
+        raise ValueError("the faces do not fit")
+    turn = kabsch(s.faces, faces[apart.argmin(axis=1)])                 # the app's are rounded
+    face = np.argmax(frames[:, 3:] @ turn @ s.faces.T, axis=1)
+    # a sticker is known by its face and the layers it lies in
+    where = np.arange(puzzle.dim)
+    layers: dict[tuple[int, int], np.ndarray] = {}
+    images = []
+    for i, word in enumerate(app.words or [(m,) for m in puzzle.move_names]):
+        # "@" is a turn of the whole puzzle: a corner of an even one is held still in the app's tables
+        found = re.fullmatch(r"(\d?)([A-Za-z]+)('?)", word[0]) if all(w[0] == "@" for w in word[1:]) else None
+        moved = np.asarray(puzzle.idx[i]) != where
+        if not found or not moved.any():
+            continue
+        rest = moved.sum() > puzzle.dim / 2                             # the faces of that corner turn all the rest instead
+        layer = ~moved if rest else moved
+        depth = int(found[1] or 1)
+        axis = int(np.argmax(frames[layer, :3].mean(axis=0) @ turn @ s.faces.T))
+        layers.setdefault((axis, depth), layer)
+        if not rest:
+            images.append((axis, depth, np.argsort(puzzle.idx[i])))
+    if set(layers) != {(f, d) for f in range(len(s.faces)) for d in range(1, s.inner + 1)}:
+        raise ValueError(f"not the layers of a minx of order {s.n}")
+    names = {}
+    for i in where:
+        outer = face[i]
+        names.setdefault((int(outer), frozenset(k for k, m in layers.items() if m[i]) | {(int(outer), 1)}), []).append(i)
+    own = series_names(s)
+    if any(len(names.get(k, ())) != 1 for k in own):
+        raise ValueError("a sticker of the ladder is not on the app's puzzle")
+    at = np.array([names[k][0] for k in own])
+    for axis, depth, image in images:                                   # every single turn, sticker by sticker
+        if not any((at[s.turn(axis, depth, k)] == image[at]).all() for k in range(1, s.sides)):
+            raise ValueError(f"layer {depth} of a face turns in another way")
+    rest = np.setdiff1d(where, at)
+    if any(np.linalg.norm(np.cross(frames[i, :3], frames[i, 3:])) > TOL for i in rest) or len(rest) != (12 if s.n % 2 else 0):
+        raise ValueError(f"{len(rest)} stickers of the app's puzzle are not in the ladder")
+    return frames[at], turn, frames[rest]
+
+
+def series_names(s) -> list[tuple[int, frozenset]]:
+    """(face, the layers it lies in) of every sticker."""
+    inside = {(f, d): s.layer(f, d) for f in range(len(s.faces)) for d in range(1, s.inner + 1)}
+    return [(int(s.face[i]), frozenset(k for k, m in inside.items() if m[i])) for i in range(s.size)]
+
+
+def export_series(name: str) -> dict:
+    """As ``export``, for the ladders of the cubes and the minxes. Every place has the name of a rotation there, so motions are
+    exact and nothing has to be fitted."""
+    from deeprubik.ladder.series import load, series_ladder, unlike
+    from deeprubik.puzzles.series import Series, rotations
+
+    shape, n = SERIES[name]
+    s = Series(shape, n)
+    kinds_of_rung = load(shape)
+    if not all(r.complete for r in kinds_of_rung) or unlike(s):
+        raise ValueError("the ladder is not proven for this order")
+    ladder = series_ladder(s, kinds_of_rung)
+    frames, turn, middles = series_frames(name, s)
+
+    turns = rotations(shape)
+    solid = np.array([turn @ np.linalg.lstsq(s.faces, s.faces[g], rcond=None)[0].T @ turn.T for g in turns])
+    index = {tuple(np.round(m, 3).ravel() + 0.0): i for i, m in enumerate(solid)}
+    between = np.array([[index[tuple(np.round(b @ a.T, 3).ravel() + 0.0)] for b in solid] for a in solid])      # from a to b
+    label, orbit = np.zeros(s.size, dtype=int), np.zeros(s.size, dtype=int)
+    for i, o in enumerate(s.orbits):
+        label[o.at[::-1]], orbit[o.at] = np.arange(len(o.at))[::-1], i
+
+    # -- pieces: the stickers that lie in the same layers. Kinds: the orbits; a wing has a sticker of two.
+    groups: dict[frozenset, list[int]] = {}
+    for i, (_, inside) in enumerate(series_names(s)):
+        groups.setdefault(inside, []).append(i)
+    pieces = sorted((sorted(p, key=lambda i: (orbit[i], i)) for p in groups.values()), key=lambda p: (orbit[p[0]], p[0]))
+    heads = sorted({int(orbit[p[0]]) for p in pieces})
+    kind_of = [heads.index(int(orbit[p[0]])) for p in pieces]
+    kinds = [{"name": SERIES_KINDS[s.orbits[h].type], "n": kind_of.count(i), "turns": {"corner": 3, "edge": 2}.get(s.orbits[h].type, 1)}
+             for i, h in enumerate(heads)]
+    n_p = len(pieces)
+    piece = np.zeros(s.size, dtype=int)
+    for p, stickers in enumerate(pieces):
+        piece[stickers] = p
+    first = np.array([p[0] for p in pieces])
+
+    def position(at: np.ndarray) -> list[int]:
+        """The motion of every piece when sticker i is at the place at[i]."""
+        out = between[label, label[at]]
+        out[at == np.arange(s.size)] = 0
+        if any(len(set(out[p].tolist())) > 1 for p in pieces):
+            raise ValueError("a piece does not move rigidly")
+        return out[first].tolist()
+
+    def wrong(at: np.ndarray) -> np.ndarray:
+        """Which places look wrong."""
+        out = np.zeros(n_p, dtype=bool)
+        out[piece[at[s.face[at] != s.face]]] = True
+        return out
+
+    home = np.arange(s.size)
+    rungs, tables = [], []
+    solved = np.zeros(s.size, dtype=bool)
+    for r in ladder:
+        now = np.zeros(s.size, dtype=bool)
+        for x, classes in r.type.classes.items():
+            now[r.orbits[x].at[np.asarray(classes) >= 0]] = True
+        both = [p for p, stickers in enumerate(pieces) if now[stickers].all() and not solved[stickers].all()]
+        if any(now[p].any() and not now[p].all() for p in pieces):
+            raise ValueError(f"{r.name} solves a part of a piece")
+        solved |= now
+        rungs.append(both)
+        acts = []
+        for word in r.type.words:
+            at = home
+            for f, role, sign in word:
+                at = s.turn(f, r.depths[role], sign)[at]
+            acts.append(at)
+        tables.append(np.stack(acts))
+    if not solved.all():
+        raise ValueError("no rung solves some of the pieces")
+    order = np.full(n_p, -1)
+    for i, solves in enumerate(rungs):
+        order[solves] = i
+
+    rng = np.random.default_rng(int.from_bytes(hashlib.sha256(name.encode()).digest()[:4], "little"))
+    states = [home] * (len(rungs) + 1)
+    for i in reversed(range(len(rungs))):
+        best, score = None, 0
+        for _ in range(6):
+            at = states[i + 1]
+            for a in rng.integers(len(tables[i]), size=max(24, 2 * (ladder[i].type.mixing or 0))):
+                at = tables[i][a][at]
+            got = int(wrong(at)[rungs[i]].sum())
+            if got > score:
+                best, score = at, got
+        if best is None:
+            raise ValueError(f"rung {i} has nothing to do")
+        states[i] = best
+        if wrong(best)[order < i].any():
+            raise ValueError(f"the moves of rung {i} disturb an earlier rung")
+
+    out = []
+    for i, r in enumerate(ladder):
+        touched, choice = np.zeros(n_p, dtype=bool), None
+        for a, table in enumerate(tables[i]):
+            moved = np.zeros(n_p, dtype=bool)
+            moved[piece[table != home]] = True
+            touched |= moved
+            look = wrong(table)
+            if look[order < i].any():
+                raise ValueError(f"a move of rung {i} disturbs an earlier rung")
+            if look[rungs[i]].any():
+                size = len(r.type.words[a]), int(moved.sum())
+                key = size if i == 0 else size[::-1]
+                if choice is None or key < choice[0]:
+                    choice = (key, a, size)
+        _, a, (length, shown) = choice
+        out.append({
+            "type": r.type.name, "layers": list(r.depths[1:]),
+            "parts": [[k, sum(1 for p in rungs[i] if kind_of[p] == k)] for k in sorted({kind_of[p] for p in rungs[i]})],
+            "pieces": rungs[i], "touched": np.flatnonzero(touched & (order > i)).tolist(), "method": r.type.mode,
+            "log10": round(r.type.bits * math.log10(2), 1), "moves": round(r.type.moves), "actions": len(r.type.words),
+            "before": position(states[i]), "example": {"turns": length, "moved": shown, "at": position(tables[i][a])},
+        })
+
+    colour = {tuple(np.round(f, 2) + 0.0): i for i, f in enumerate(s.faces @ turn.T)}
+    sticker = lambda f, c: [*(round(float(x), 4) + 0.0 for x in f), c]  # noqa: E731
+    return {
+        "format": "rungs/1", "puzzle": name, "title": f"{shape} of order {n}", "order": n,
+        "moves": round(sum(r.type.moves for r in ladder)), "changesShape": False, "complete": True, "certified": True,
+        "log10": round(series_positions(shape, n), 1), "series": {"shape": shape, "order": n, "rungs": len(kinds_of_rung)},
+        "kinds": kinds, "stickers": [[sticker(frames[i], int(s.face[i])) for i in p] for p in pieces],
+        "fixed": [sticker(f, colour[min(colour, key=lambda c: np.abs(np.array(c) - f[3:]).max())]) for f in middles],
+        "kindOf": kind_of, "motions": [[round(x, 5) + 0.0 for x in (*quaternion(m), 0, 0, 0)] for m in solid], "rungs": out,
+    }
+
+
 def run(name: str) -> tuple[str, str]:
     began = time.time()
     try:
-        data = export(name)
+        data = export_series(name) if name in SERIES else export(name)
         (OUT / f"{name}.json").write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
         size = (OUT / f"{name}.json").stat().st_size
         return name, f"ok {len(data['rungs'])} rungs {len(data['kindOf'])} pieces {len(data['motions'])} motions " \
@@ -524,9 +739,10 @@ def main() -> int:
     ap.add_argument("--jobs", type=int, default=5)
     args = ap.parse_args()
     every = sorted(p.parent.parent.name for p in (PIPELINE_DATA / "data/auto").glob("*/shared_r7/shared.json"))
-    names = args.names or [n for n in every if not n.startswith("pg_") and n not in SKIP]
+    names = args.names or sorted({n for n in every if not n.startswith("pg_") and n not in SKIP} | set(SERIES))
     OUT.mkdir(parents=True, exist_ok=True)
-    names.sort(key=lambda n: -(PIPELINE_DATA / "data/collection" / f"{n}.npz").stat().st_size)      # the long ones first
+    size = lambda n: SERIES[n][1] * 1e6 if n in SERIES else (PIPELINE_DATA / "data/collection" / f"{n}.npz").stat().st_size  # noqa: E731
+    names.sort(key=size, reverse=True)                                  # the long ones first
     bad = 0
     with ProcessPoolExecutor(args.jobs) as pool:
         for done in as_completed([pool.submit(run, n) for n in names]):

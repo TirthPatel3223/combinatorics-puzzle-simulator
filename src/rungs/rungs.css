@@ -116,7 +116,7 @@
   transition: background-color 0.15s;
 }
 
-.rungbar button:hover:not(:disabled) {
+.rungbar button:hover:not(:disabled, [aria-pressed='true']) {
   background: var(--glass-hover);
 }
 
@@ -348,5 +348,20 @@
   .rungbar__moments {
     margin-left: 2px;
     padding-left: 4px;
+  }
+}
+
+/* Four things to show do not fit beside the arrows on a phone. */
+@media (max-width: 480px) {
+  .rungbar--types .rungbar__row {
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: 26px;
+  }
+
+  .rungbar--types .rungbar__moments {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
   }
 }

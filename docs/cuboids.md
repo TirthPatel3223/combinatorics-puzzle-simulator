@@ -1,4 +1,4 @@
-# Twisty Cuboid Family (68 Models)
+# Twisty Cuboid Family (68 cuboids and 8 cubes)
 
 Research notes, taxonomy, exact geometry, algorithmic scrambling, and mechanical rules for the **Cuboids** gallery (`?puzzle=cuboids&cuboid=<id>`).
 
@@ -10,6 +10,7 @@ Every cuboid in the simulator is parameterized in exact doubled integer coordina
 
 | Family | Included Models | Mechanics |
 |---|---|---|
+| **N×N×N Cubes** | 2×2×2 to 9×9×9 | All three axes are alike, so the `domino` rule lets every slice turn 90°; nothing bandages. Scrambles are random turns of random slices. They are in the gallery for the solver rungs, which are the same at every size ([solver-rungs.md](solver-rungs.md)) |
 | **Bricks & 3×5×7** | **3×5×7 Extended (Cube Corners)**, 2×3×4, **Maass 2×3×5**, 3×4×5, 4×5×6, **Calvin's Flat 2×4×6** | Extended `3×5×7` uses `[3,1,3] × [3,1,1,1,3] × [3,1,1,1,1,1,3]` (`7×9×11`, exact `3×3×3` cube corners) built on a `7×7×7` base (a proportional `1×1×1` `3×5×7` cannot mechanically exist) with exact AABB straddle bandaging; **Calvin's Flat `2×4×6`** uses `[1,1,1,1] × [1⁶] × [2,2]` (`4×6×4` proportions on TomZ's `4×4×6` core) combining straddle bandaging and outer cap bandaging; bricks enforce parity (90° same-parity, 180° mixed-parity) + axis-center support & connectivity |
 | **2×2×N Towers** | 2×2×3, 2×2×4 (Rubik's Tower), 2×2×5, 2×2×6, 2×2×7 | Odd heights (`2×2×3, 5, 7`) are non-shapeshifting (`domino`); even heights (`2×2×4, 6`) shape-shift on a `2×2×2` core with cap bandaging |
 | **3×3×N Towers** | 3×3×4, 3×3×5 (Prop & Cubic), 3×3×6, 3×3×7 (Prop & Cubic), 3×3×8, 3×3×9 (Prop, Cubic I, **WitEden II Split Centers**), **WitEden 3×3×10 / 11 / 13 / 15 / 17 Type I & Type II** | Even heights (`3×3×4, 6, 8`) are `domino`; proportional odd heights (`3×3×5, 7, 9`) shape-shift on a `3×3×3` core; cubic variants (`[2,1,2]`, `[3,1,3]`, `[3,3,3]`) preserve a cube silhouette with straddle bandaging; **WitEden `3×3×9 II`** splits `U`/`D` centers at `x = ±1` (unlocking `2R`/`2L` after `F B'`); **WitEden `3×3×10–17 I`** pair a `9×9×9` core with stacked thin caps (`shiftY: 1` on `10 I`), while **Type II** replaces the middle equatorial band with solid `3×3` centers and `Z`-split equatorial edges |

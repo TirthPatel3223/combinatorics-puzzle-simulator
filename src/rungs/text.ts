@@ -7,11 +7,48 @@ const count = (n: number, one: string, more: string) => `${n.toLocaleString('en-
 
 /** The name of every rung, numbered where the same pieces take several: "Edges, part 2 of 3". */
 export function rungNames(ladder: Pick<Ladder, 'rungs' | 'kinds'>): string[] {
-  const names = ladder.rungs.map((r) => capital(list([...new Set(r.parts.map(([k]) => many(ladder.kinds[k].name)))])));
+  const names = ladder.rungs.map((r) => capital(list([...new Set(r.parts.map(([k]) => many(ladder.kinds[k].name)))])) + layersText(r));
   return names.map((name, i) => {
     const total = names.filter((n) => n === name).length;
     return total === 1 ? name : `${name}, part ${names.slice(0, i + 1).filter((n) => n === name).length} of ${total}`;
   });
+}
+
+const layersText = ({ layers }: Pick<Rung, 'layers'>) => (layers?.length ? `, ${layers.length > 1 ? 'layers' : 'layer'} ${list(layers.map(String))}` : '');
+
+/** The types of piece of a cube or a minx: where they are, and their colour in the picture of all types. */
+export const PIECE_TYPES: Readonly<Record<string, { readonly where: string; readonly colour: string }>> = {
+  corner: { where: 'the tips, where three faces meet', colour: '#f2c230' },
+  edge: { where: 'the middle of a side', colour: '#e4572e' },
+  wing: { where: 'on a side, beside its middle', colour: '#2f7de1' },
+  'x-centre': { where: 'on the lines from a face’s middle to its corners', colour: '#2fa36b' },
+  't-centre': { where: 'on the lines from a face’s middle to its sides', colour: '#8e5bd0' },
+  'oblique centre': { where: 'on neither line', colour: '#e58fb8' },
+};
+
+/** Which layers a rung of a cube or a minx is about, for someone who looks at the puzzle. Nothing for other puzzles. */
+export function placeText(ladder: Pick<Ladder, 'kinds' | 'series'>, rung: Pick<Rung, 'parts' | 'layers'>): string {
+  if (!ladder.series || !rung.parts.length) return '';
+  const { name } = ladder.kinds[rung.parts[0][0]];
+  const start = `${capital(many(name))}: ${PIECE_TYPES[name].where}.`;
+  if (!rung.layers?.length) return start;
+  const mirror = rung.layers.length > 1 ? ` Layers ${list(rung.layers.map(String))} and layers ${list([...rung.layers].reverse().map(String))} are mirror images.` : '';
+  return `${start} Layer 1 is the outer one, layer 2 the next one in.${mirror}`;
+}
+
+/** The rungs that one network solves together with rung i, itself included. */
+export function sharedRungs(ladder: Pick<Ladder, 'rungs'>, i: number): number[] {
+  const { type } = ladder.rungs[i];
+  return ladder.rungs.flatMap((r, j) => (j === i || (type !== undefined && r.type === type) ? [j] : []));
+}
+
+/** How the ladder of a cube or a minx goes on for bigger ones. */
+export function seriesText({ series, rungs }: Pick<Ladder, 'series' | 'rungs'>): string {
+  if (!series) return '';
+  const used = new Set(rungs.map((r) => r.type)).size;
+  const all = series.shape === 'cube' ? 'Cubes of every size are' : 'Megaminxes of every size are';
+  const here = rungs.length === used ? `This one needs ${used === series.rungs ? 'each of them once' : used === 1 ? 'one of them' : `${used} of them`}.` : `This one uses ${used === series.rungs ? 'all' : used} of them, some more than once, which makes ${rungs.length}.`;
+  return `${all} solved with the same ${series.rungs} rungs, used again for every inner layer. ${here}`;
 }
 
 type Goal = 'place' | 'both' | 'turn';

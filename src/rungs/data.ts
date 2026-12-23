@@ -17,6 +17,10 @@ export interface PieceKind {
 }
 
 export interface Rung {
+  /** For the cubes and the minxes: the rung of the shared ladder this is, such as "centre-x-0". Equal ones use one network. */
+  readonly type?: string;
+  /** The inner layers it is about, counted from the outside (the face itself is 1). The order matters. */
+  readonly layers?: readonly number[];
   /** [kind, how many of its pieces this rung solves]. */
   readonly parts: readonly (readonly [number, number])[];
   readonly pieces: readonly number[];
@@ -45,6 +49,8 @@ export interface Ladder {
   readonly changesShape: boolean;
   readonly certified: boolean;
   readonly log10: number;
+  /** The cubes, and the minxes, have one ladder for all their sizes: so many rungs, each used again for every layer. */
+  readonly series?: { readonly shape: 'cube' | 'minx'; readonly order: number; readonly rungs: number };
   readonly kinds: readonly PieceKind[];
   readonly stickers: readonly (readonly StickerSpot[])[];
   /** Stickers that never move. */

@@ -269,7 +269,23 @@ export function generateDetailedScramble(model: CuboidModel, rng: () => number):
   // CLASS 1: DOMINO / NON-SHAPESHIFTING CUBOIDS, IDEAL CUBES & FLOPPIES
   // ===========================================================================
   if (rule === 'domino') {
-    if (ySlices.length === 0) {
+    if (model.spec.family === 'cubes') {
+      // A cube never bandages and turns 90° everywhere, so plain random turns mix it, as in competitions.
+      const n = model.spec.widths.X.length;
+      tag = 'random turns';
+      const len = n === 2 ? 11 : n === 3 ? 25 : 20 * (n - 2);
+      const seq: CuboidMove[] = [];
+      let last: AxisId | null = null;
+      for (let k = 0; k < len; k++) {
+        const s = pick(slices.filter((x) => x.axis !== last));
+        const m: CuboidMove = { token: s.token, amount: pick(QUARTER_OR_HALF) };
+        st.apply(m, true);
+        moves.push(m);
+        seq.push(m);
+        last = s.axis;
+      }
+      groups.push(formatSequence(seq));
+    } else if (ySlices.length === 0) {
       // Flat 1×N×M floppy: strictly alternate X and Z 180° slices across every depth.
       tag = 'alternating 180°';
       const xList = st.catalog.byAxis.X;

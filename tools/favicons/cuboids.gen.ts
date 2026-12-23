@@ -1,5 +1,5 @@
 /**
- * Generates crisp solved-corner 64×64 vector SVG favicons for all 68 cuboids in `CUBOID_CATALOG`
+ * Generates crisp solved-corner 64×64 vector SVG favicons for all models in `CUBOID_CATALOG`
  * (`public/favicons/cuboids/<id>.svg`) plus `public/favicons/cuboids.svg` directly from each
  * cuboid's real 3D rounded Three.js meshes in the app's corner view preset.
  *
@@ -32,7 +32,7 @@ const CUBOID_CORNER_PRESET: ViewPreset = {
   elevation: 26,
 };
 
-it('generates solved-corner SVG favicons for all 68 cuboids', () => {
+it('generates solved-corner SVG favicons for all cuboids', () => {
   mkdirSync(OUT_DIR, { recursive: true });
 
   for (const spec of CUBOID_CATALOG) {

@@ -12,6 +12,9 @@ For every rung the page shows the puzzle before and after it, one of its moves, 
 | dark grey | a later rung solves it, and this rung's moves disturb it |
 | light grey | a later rung solves it, and this rung leaves it alone |
 
+The cubes and the minxes also have **Types**: the solved puzzle with every type of piece in a colour of its own (corner, edge, wing,
+x-centre, t-centre, oblique centre). Their rungs are named by type and layer, and each one lists the rungs that share its network.
+
 `&rung=3` opens a rung directly. The arrow keys step through them.
 
 ## Where the data comes from
@@ -21,9 +24,15 @@ For every rung the page shows the puzzle before and after it, one of its moves, 
 moves, and the positions before and after the rungs belong to one real solve. The script stops with an error for a puzzle if the
 ladder was made for another version of it, if a rung breaks an earlier one, or if a piece would have to bend.
 
+The cubes (2×2×2 to 9×9×9), Kilominx, Megaminx, Master Kilominx, Gigaminx, Teraminx and Petaminx use the pipeline's *series* ladders
+(`data/series`, `docs/series.md` there): 7 rungs that solve a cube of any size and 20 that solve a minx of any size, used again for
+every inner layer. `SERIES` in the script lists them. It also checks that every turn of the app's minxes is the ladder's, sticker by
+sticker, and that the proof of the ladder holds at that size.
+
 What the numbers are:
 
-- **Positions** are exact for ladders with a certificate and an estimate for the Gigaminx, Teraminx, Petaminx, Sunminx and Time Machine.
+- **Positions** are exact for ladders with a certificate and an estimate for the Sunminx and Time Machine. For a cube or a minx the total
+  is exact and that of a rung is an upper limit.
 - **Turns** are estimates from the design of the ladder, not measured solves.
 - **Neural network** means a rung has too many positions for a table. Those networks are not trained yet.
 - For puzzles that change shape, the rungs start once the solved shape is back. Getting there is a separate step of the solver.
