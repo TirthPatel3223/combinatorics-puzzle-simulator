@@ -137,7 +137,7 @@ describe('Gear 3×3 engine — exact group kinematics & 41,472 state-space proof
     }
     expect(seenFull.size).toBe(165_888);
     expect(seenVisual.size).toBe(41_472);
-  }, 15_000);
+  });
 
   it('scrambles deterministically and its exact inverse returns to solved', () => {
     const moves = generateGear3Scramble(model, mulberry32(42));

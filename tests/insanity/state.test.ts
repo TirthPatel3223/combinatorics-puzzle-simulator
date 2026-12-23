@@ -136,5 +136,5 @@ describe('Pitcher Insanity Cube engine', () => {
       lpz.state.apply(invertTurn(lpz.turns[i]), true);
     }
     expect(lpz.state.isSolved(true)).toBe(true);
-  }, 15000);
+  });
 });
