@@ -18,10 +18,24 @@ import { formatMove, invertMove, nameTurn, parseSequence, resolveMove } from '..
 import { axisAt } from '../../src/bauhinia2/pick';
 import { PIECES, PIECE_COUNT, SHAPES, STICKER_COUNT, inCap, ringOf } from '../../src/bauhinia2/pieces';
 import { SHAPE_SAMPLES } from '../../src/bauhinia2/samples';
-import { EXAMPLES, MIN_FREE, MIX_MOVES, hydrateScramble, mixing, scramble, scramblePortable, seededRng } from '../../src/bauhinia2/scramble';
+import { ALGORITHMS, SYMMETRIES, algorithmTurns } from '../../src/bauhinia2/algorithms';
+import {
+  ALGORITHM_COUNT,
+  EXAMPLES,
+  JUMBLE_INTACT,
+  JUMBLE_MIN,
+  JUMBLE_SIDE,
+  MIN_FREE,
+  calmestSide,
+  hydrateScramble,
+  mixing,
+  scramble,
+  scramblePortable,
+  seededRng,
+} from '../../src/bauhinia2/scramble';
 import { BauhiniaModel, BauhiniaState, invertTurn, thirdTurn } from '../../src/bauhinia2/state';
 import { CORE_RADIUS, CUT_RADIUS } from '../../src/bauhinia2/config';
-import { ChunkMeter, largestChunk } from '../../src/puzzle/jumble';
+import { ChunkMeter, intactness, largestChunk } from '../../src/puzzle/jumble';
 import { type Vec3, cross, dot, length, mat3Transpose, mat3Vec, scale, sub } from '../../src/puzzle/vec';
 
 const model = new BauhiniaModel();
@@ -289,25 +303,89 @@ describe('scramble', () => {
     expect(st.isSolved()).toBe(true);
   });
 
-  it('mixes every kind of piece, then breaks up the shape', () => {
+  it('mixes every kind of piece, then breaks up the shape on every side', () => {
     const meter = new ChunkMeter(DODECA_ROTATIONS);
     const moved = SHAPES.map(() => 0);
-    for (let seed = 1; seed <= 4; seed++) {
+    const ends = new Set<string>();
+    const SEEDS = 8;
+    for (let seed = 1; seed <= SEEDS; seed++) {
       const s = scramble(model, seededRng(seed));
-      expect(s.mixed).toBe(MIX_MOVES);
-      expect(s.turns.length - s.mixed).toBeGreaterThanOrEqual(15);
       const st = solved();
-      s.turns.slice(0, s.mixed).forEach((t) => st.apply(t));
-      expect(st.isDodecahedron()).toBe(true);
+      let back = 0;
+      s.turns.slice(0, s.mixed).forEach((t) => {
+        const was = st.isDodecahedron();
+        expect(st.apply(t)).toBe(true);
+        if (!was && st.isDodecahedron()) back++;
+      });
+      // Every algorithm left the shape and came back to it.
+      expect(back).toBe(ALGORITHM_COUNT);
       const m = mixing(st);
       expect(m.placed).toBeLessThan(0.12);
       expect(m.home).toBeLessThan(0.2);
+      expect(m.joined).toBeLessThan(0.1);
       PIECES.forEach((p, i) => (moved[p.shape] += length(sub(st.center(i), p.center)) > 1e-3 ? 1 : 0));
-      s.turns.slice(s.mixed).forEach((t) => st.apply(t));
-      expect(st.isDodecahedron()).toBe(false);
+      const end = s.turns.slice(s.mixed);
+      expect(end.length).toBeGreaterThanOrEqual(JUMBLE_MIN);
+      end.forEach((t) => expect(st.apply(t)).toBe(true));
+      // A good part of the walk really jumbles.
+      expect(end.filter((t) => Math.abs(Math.cos(t.angle) + 0.5) > 1e-6).length).toBeGreaterThan(end.length / 3);
       expect(st.freeAxes().length).toBeGreaterThanOrEqual(MIN_FREE);
-      expect(largestChunk(PIECES.map((_, i) => meter.label(st.matrix(i))))).toBeLessThan(0.4);
+      const labels = PIECES.map((_, i) => meter.label(st.matrix(i)));
+      expect(intactness(labels)).toBeLessThanOrEqual(JUMBLE_INTACT);
+      expect(largestChunk(labels)).toBeLessThan(0.4);
+      expect(calmestSide(st)).toBeGreaterThanOrEqual(JUMBLE_SIDE);
+      ends.add(`${labels.join()}`);
     }
-    SHAPES.forEach((s, k) => expect(moved[k] / (4 * PIECES.filter((p) => p.shape === k).length), s.name).toBeGreaterThan(0.75));
+    expect(ends.size).toBe(SEEDS);
+    SHAPES.forEach((s, k) => expect(moved[k] / (SEEDS * PIECES.filter((p) => p.shape === k).length), s.name).toBeGreaterThan(0.75));
+  }, 60_000);
+
+  it('sees a whole face as no jumbling at all', () => {
+    expect(calmestSide(solved())).toBe(0);
+    // One jumbled corner leaves the faces that do not touch it whole.
+    expect(calmestSide(play(solved(), 'A+'))).toBe(0);
+  });
+});
+
+describe('algorithms', () => {
+  // What each one moves: corners/edges/petals/triangles/centres that end up in another place.
+  const MOVES: Record<string, string> = {
+    'Small cycle': '3/0/3/9/3',
+    'Small split': '4/3/10/15/4',
+    'Three corners': '9/9/27/36/9',
+    'Three corners, near': '8/9/26/33/8',
+    'Two corners': '9/8/23/30/6',
+    'Four corners': '9/9/26/31/6',
+    'Four corners, near': '9/8/24/30/7',
+    'Scattered cap': '3/3/9/12/3',
+    'Scattered cap, two setups': '3/3/9/12/3',
+    'Far cycle': '0/3/10/14/4',
+  };
+
+  it('leave the dodecahedron at once and come back to it only at the end, with these pieces moved', () => {
+    const got: Record<string, string> = {};
+    for (const a of ALGORITHMS) {
+      const s = solved();
+      const turns = algorithmTurns(model, a, SYMMETRIES[0], false);
+      turns.forEach((t, n) => {
+        expect(s.apply(t), a.name).toBe(true);
+        expect(s.isDodecahedron(), `${a.name} ${n}`).toBe(n === turns.length - 1);
+      });
+      expect(s.freeAxes()).toHaveLength(20);
+      got[a.name] = SHAPES.map((_, k) => PIECES.filter((p, i) => p.shape === k && length(sub(s.center(i), p.center)) > 1e-3).length).join('/');
+    }
+    expect(got).toEqual(MOVES);
+  });
+
+  it('work from every side of the puzzle, mirrored too, and backwards', () => {
+    expect(SYMMETRIES).toHaveLength(120);
+    for (const a of ALGORITHMS) {
+      for (const [k, g] of SYMMETRIES.entries()) {
+        if (k % 7) continue;
+        const s = solved();
+        for (const inverse of [false, true]) for (const t of algorithmTurns(model, a, g, inverse)) expect(s.apply(t), a.name).toBe(true);
+        expect(same(s, solved()), a.name).toBe(true);
+      }
+    }
   });
 });

@@ -68,11 +68,55 @@ and one session.
 
 ## 4. Scramble
 
-120 random 120° turns, then the shared jumbling walk ([jumbling-scrambles.md](jumbling-scrambles.md)). Every move is listed and played.
+Three stages, about 205 to 260 turns. Every turn is listed and played, and undoing them all solves the puzzle.
 
-- After 120 turns 2.9 % of the pieces are in place, and 8.1 % of the stickers' pieces are on their own face (chance: 8.3 %).
-- The walk adds 15 to 35 turns and leaves about 130 pieces out of shape, 3 or 4 corners free, and a largest chunk of 24 to 32 %.
-  A longer walk or other settings did not make the chunk smaller.
+1. **40 random 120° turns.** They keep the shape and never block.
+2. **16 jumbling algorithms** (`src/bauhinia2/algorithms.ts`), each from a random one of the 120 sides (mirrored too), forwards or
+   backwards, with two 120° turns after each. All ten are used before any comes back. Each leaves the dodecahedron and returns to it.
+3. **The jumbling walk** ([jumbling-scrambles.md](jumbling-scrambles.md)), 40 to 90 turns. It ends at the first shape that is broken up
+   well enough (`intactness` 0.22 or less) *and* has at least half the stickers of each of the 12 sides on pieces out of shape.
+
+### The algorithms
+
+No published ones were found. These were found on the engine by `tools/bauhinia2/jumbleAlgs.gen.ts`: two jumbled paths that end in
+the same shape with different pieces, or a jumbled setup, a few turns, and the setup undone. Pieces that end in another place:
+
+| Algorithm | Turns | corner | edge | petal | triangle | centre |
+| --- | --- | --- | --- | --- | --- | --- |
+| Small cycle | `D4+ A4- D A4+ D2+` | 3 | 0 | 3 | 9 | 3 |
+| Small split | `D4+ A4- D' A4+ D2+` | 4 | 3 | 10 | 15 | 4 |
+| Three corners | `D2- L2- S L4- D-` | 9 | 9 | 27 | 36 | 9 |
+| Three corners, near | `D2- F2- D4- N F4-` | 8 | 9 | 26 | 33 | 8 |
+| Two corners | `D2- G2- D4- I G-` | 9 | 8 | 23 | 30 | 6 |
+| Four corners | `D4+ L A K A' D-` | 9 | 9 | 26 | 31 | 6 |
+| Four corners, near | `D4+ F A K A' D-` | 9 | 8 | 24 | 30 | 7 |
+| Scattered cap | `E2+ N4- P2+ O P2- N4+ E2-` | 3 | 3 | 9 | 12 | 3 |
+| Scattered cap, two setups | `J4+ H' C N C' H J4-` | 3 | 3 | 9 | 12 | 3 |
+| Far cycle | `M- F' D E J' E' J D' F M+` | 0 | 3 | 10 | 14 | 4 |
+
+A plain turn moves 31 pieces that all sit under one corner. "Scattered cap" moves as many with 47 % of them under any one corner,
+"Three corners" 93 pieces with 33 %.
+
+Jumbling was not found to reach dodecahedron positions that 120° turns do not: the 56 random jumbles that came back to shape were
+all even permutations of every kind of piece, with an even number of flipped edges (`jumbleReach.gen.ts`). That is a search, not a proof.
+
+### Numbers
+
+`mixing.gen.ts`, 120 scrambles each:
+
+| | 120 turns + short walk (before) | now |
+| --- | --- | --- |
+| calmest side: stickers on pieces out of shape, mean | 45 % | 54 % |
+| calmest side, worst scramble | 0 % (a whole face) | 50 % |
+| scrambles with a side under 50 % | 60 | 0 |
+| largest chunk, mean | 28.6 % | 28.5 % |
+| different end shapes | 27 | 41 |
+
+- Before the walk 2.8 % of the pieces are in place, 8.8 % of the stickers on their own face (chance: 8.3 %), and 3 % of solved
+  neighbours still together.
+- 24 % (44 pieces) is about the smallest the largest chunk gets with three corners left free: long guided walks
+  (`finale.gen.ts`) got below it only once in a while, to 21 %, with two corners free.
+- Building a scramble takes 0.1 to 1.7 s, in a worker, ahead of the click. Playing it takes about 16 s.
 
 ## 5. Solver rungs
 

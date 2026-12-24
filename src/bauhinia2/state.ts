@@ -258,13 +258,15 @@ export class BauhiniaState {
     return true;
   }
 
-  /** Pieces that cross a cap's cut or stick out of the body (out of place for the shape). */
+  /** Does the piece cross a cap's cut or stick out of the body (out of place for the shape)? */
+  isOut(piece: number): boolean {
+    const r = this.relation(piece);
+    return r.protrudes || r.straddle !== 0;
+  }
+
   outOfShapeCount(): number {
     let n = 0;
-    for (let i = 0; i < PIECE_COUNT; i++) {
-      const r = this.relation(i);
-      if (r.protrudes || r.straddle) n++;
-    }
+    for (let i = 0; i < PIECE_COUNT; i++) if (this.isOut(i)) n++;
     return n;
   }
 
