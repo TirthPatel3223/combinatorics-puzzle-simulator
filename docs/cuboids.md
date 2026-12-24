@@ -47,6 +47,21 @@ Every piece is tracked by its exact integer bounding box `Box6 = [x0, x1, y0, y1
 4. **Axis Support & Connectivity (`brick` & Super Floppy):** Turning any slice requires its rotation-axis center cell(s) immediately outside `c` to be occupied, all moving pieces face-connected to those center cell(s), and the post-move puzzle to remain a single face-connected component.
 5. **Procedural Rounded Geometry:** `buildRoundedBox(hx, hy, hz, r)` computes the exact analytic-normal Minkowski sum of any rectangular prism with a sphere, and `buildRoundedSticker` generates bevel-skirted rounded-rectangle vinyl stickers with identical uniform black margins on `1×1`, `3×1`, `2×1`, and `3×3` faces.
 
+### Outer layers of the big cubes
+
+From the 5×5×5 on, the outer layers of the cubes are drawn thicker than the inner ones, so corners are the largest pieces, edges are oblong and centres are the smallest. Real cubes need this: with a face turned 45°, the inner tip of its corner lies `√2·c` from the axis (`c` = distance from the middle to the outermost cut), and past the side of the cube nothing would hold it. So the outer layer must be thicker than `(√2 − 1)·c`, plus room for the corner's stalk. `outerLayer(n) = max(1, (√2 − 1)(n/2 − 1) + 0.5)` in `src/cuboids/proportions.ts` puts half a layer there, which agrees with product photographs (outer layer ÷ inner layer, read off by eye, ±0.1):
+
+| Cube | Must exceed | Drawn | Measured |
+|---|---|---|---|
+| 2×2×2 to 4×4×4 | ≤ 0.41 | 1 | – |
+| 5×5×5 | 0.62 | 1.12 | ShengShou Legend 1.03, MoYu AoChuang V6 1.27 |
+| 6×6×6 | 0.83 | 1.33 | ShengShou 1.1, MoYu AoShi V4 1.43 |
+| 7×7×7 | 1.04 | 1.54 | ShengShou 1.47, DianSheng SMC 56 mm 2.0 |
+| 8×8×8 | 1.24 | 1.74 | SengSo MoSheng 1.48, ShengShou 1.7 |
+| 9×9×9 | 1.45 | 1.95 | DianSheng Galaxy 1.96, SengSo MoSheng 1.9 |
+
+Only the drawing changes. The engine keeps equal whole-number layers, and `drawnBox` in `src/cuboids/model.ts` stretches them when a piece is placed, picked or meshed. The stretch is odd and the same on every axis, so it goes with every turn. The solver's rung files also have equal layers; `asDrawn` in `src/rungs/data.ts` stretches their stickers in the same way.
+
 ---
 
 ## 4. Authentic Algorithmic Cuboid Scrambling (`src/cuboids/scramble.ts`)

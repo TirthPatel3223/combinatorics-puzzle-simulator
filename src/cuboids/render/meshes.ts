@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { LOOK, STICKER_PALETTES } from '../config';
 import { type Box6, CUBE_GROUP, type FaceId, boxCenter } from '../geometry';
-import type { CuboidModel } from '../model';
+import { type CuboidModel, drawnBox } from '../model';
 import {
   type BodyMeshData,
   type CuboidGeometry,
   type PickMeshData,
   type StickerMeshData,
+  drawnSize,
   sizeKey,
 } from './pieces';
 
@@ -84,7 +85,7 @@ export function buildCuboidSceneAssets(model: CuboidModel, geo: CuboidGeometry):
   const visuals: CuboidVisual[] = [];
 
   for (const piece of model.pieces) {
-    const key = sizeKey(piece.size);
+    const key = sizeKey(drawnSize(model, piece));
     const group = new THREE.Group();
 
     const bodyMat = new THREE.MeshPhysicalMaterial({
@@ -152,14 +153,14 @@ export function buildCuboidSceneAssets(model: CuboidModel, geo: CuboidGeometry):
   };
 }
 
-/** Place a piece's group at exact doubled AABB `box` with orientation `oriIdx`. */
+/** Place a piece's group where the exact doubled AABB `box` is drawn, with orientation `oriIdx`. */
 export function setPieceTransform(
   vis: CuboidVisual,
   model: CuboidModel,
   box: Box6,
   oriIdx: number,
 ): void {
-  const [cx, cy, cz] = boxCenter(box);
+  const [cx, cy, cz] = boxCenter(drawnBox(model, box));
   const s = model.halfUnitScale;
   vis.group.position.set(cx * s, cy * s, cz * s);
   const [qx, qy, qz, qw] = CUBE_GROUP.quats[oriIdx];
