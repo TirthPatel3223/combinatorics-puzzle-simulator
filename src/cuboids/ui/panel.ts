@@ -1,6 +1,6 @@
 import { DISCLAIMER_HTML } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
-import type { CuboidRule } from '../catalog';
+import type { CuboidRule, CuboidSpec } from '../catalog';
 import type { AxisId } from '../geometry';
 import type { CuboidModel } from '../model';
 import type { CuboidMoveCatalog } from '../moves';
@@ -72,6 +72,14 @@ const AXIS_LABEL: Readonly<Record<AxisId, string>> = {
   X: 'Left – Right',
   Z: 'Front – Back',
 };
+
+function circleLabel(spec: CuboidSpec): string {
+  const { style, faces } = spec.circles!;
+  const n = Object.keys(faces).length;
+  const circles = `${n} circle${n === 1 ? '' : 's'}`;
+  if (style === 'locked') return `${circles}, type ${Object.values(faces).join(' and ')}`;
+  return style === 'free' ? `${circles}, each turns alone` : circles;
+}
 
 function esc(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -223,7 +231,11 @@ export function createCuboidPanel(host: HTMLElement, h: CuboidPanelHandlers): Cu
 
     designerEl.textContent = spec.designer;
     titleEl.textContent = spec.name;
-    const ruleLabel = spec.capFaces
+    const ruleLabel = spec.circles
+      ? circleLabel(spec)
+      : spec.framed
+      ? 'framed stickers'
+      : spec.capFaces
       ? `${spec.capFaces.length}-cap extension`
       : spec.splitStyle === 'roadblock-v1' || spec.splitStyle === 'roadblock-v2'
         ? 'roadblock bandaged'
@@ -244,7 +256,12 @@ export function createCuboidPanel(host: HTMLElement, h: CuboidPanelHandlers): Cu
     algError.hidden = true;
     alg.classList.remove('is-invalid');
     const tokensPreview = catalog.primary.map((s) => (s.quarterAllowed ? s.token : `${s.token}2`)).join(' ');
-    algHint.innerHTML = `Valid slices: <code>${esc(tokensPreview)}</code>. Supports <code>'</code>, <code>2</code>, and <code>( ... )n</code>.`;
+    const extra = spec.circles?.style === 'free'
+      ? ' <code>Fo</code> turns the F circle alone.'
+      : catalog.primary.some((s) => s.beyond)
+        ? ` <code>${catalog.primary.find((s) => s.beyond)!.token}</code> turns what a half turn has made stick out there.`
+        : '';
+    algHint.innerHTML = `Valid slices: <code>${esc(tokensPreview)}</code>. Supports <code>'</code>, <code>2</code>, and <code>( ... )n</code>.${extra}`;
 
     // Rebuild axis slice buttons cleanly for this cuboid.
     const groupsHtml: string[] = [];
@@ -344,12 +361,16 @@ export function createCuboidPanel(host: HTMLElement, h: CuboidPanelHandlers): Cu
       for (const b of currentButtons) {
         const token = b.dataset.token!;
         const q = b.dataset.quarter === '1';
+        const sl = v.catalog.byToken.get(token);
+        const idle = !!sl?.beyond && v.report.idleTokens.includes(token);
         const blocked = bandagedSet.has(token);
         const suf = !q || v.mode === 'half' ? '2' : '';
+        b.classList.toggle('is-idle', idle);
         b.textContent = `${token}${suf}`;
         b.classList.toggle('is-blocked', blocked);
-        const sl = v.catalog.byToken.get(token);
-        b.title = blocked
+        b.title = idle
+          ? `${token}: nothing sticks out there now`
+          : blocked
           ? `${token} — currently bandaged`
           : `${token}${suf} — ${sl?.label ?? token}${q ? '' : ' (180° only)'}`;
       }

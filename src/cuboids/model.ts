@@ -1,4 +1,5 @@
 import type { CuboidSpec } from './catalog';
+import { type CirclePieceInfo, buildFreeCircleModel, buildLockedCircleModel, buildStemModel } from './circles';
 import {
   AXES,
   AXIS_INDEX,
@@ -17,6 +18,8 @@ export interface CuboidSticker {
   readonly face: FaceId;
   /** Solved face color id (equals `face` in solved state). */
   readonly color: FaceId;
+  /** Coloured strips along some sides of the sticker (`framed` models). `side` is the direction in which the strip lies. */
+  readonly strips?: readonly { readonly side: FaceId; readonly color: FaceId }[];
 }
 
 export interface CuboidPieceDef {
@@ -28,6 +31,8 @@ export interface CuboidPieceDef {
   readonly stickers: readonly CuboidSticker[];
   /** Grid index along each axis in solved state. */
   readonly gridIdx: readonly [number, number, number];
+  /** Only on cuboids with circles. */
+  readonly circle?: CirclePieceInfo;
 }
 
 export interface CuboidModel {
@@ -58,8 +63,11 @@ export function boxKey(b: Box6): string {
   return `${b[0]},${b[1]},${b[2]},${b[3]},${b[4]},${b[5]}`;
 }
 
-/** A box of the engine as it is drawn: the same, but for the thicker outer layers of the big cubes. Still in doubled units. */
+/** A box of the engine as it is drawn: the same, but for the thicker outer layers of the big cubes and the flat ones of the Super
+ * 3×3×4. Still in doubled units. */
 export function drawnBox(model: Pick<CuboidModel, 'spec' | 'bounds'>, box: Box6): Box6 {
+  const h = model.spec.layerHeight;
+  if (h) return [box[0], box[1], box[2] * h, box[3] * h, box[4], box[5]];
   const outer = model.spec.outerLayer ?? 1;
   if (outer === 1) return box;
   const at = (c: number) => drawnCoord(c, model.bounds[1], outer);
@@ -104,7 +112,7 @@ function computeQuarterAllowed(spec: CuboidSpec): Readonly<Record<AxisId, boolea
   };
 }
 
-function computeScale(bounds: Box6): number {
+export function computeScale(bounds: Box6): number {
   // Auto-scale so every cuboid — from a tiny 2×2×1 floppy to a towering 3×3×17 or 3×5×7 Extended
   // (7×9×11) — fills the 3D stage at a comfortable, consistent apparent radius (~1.15–1.35 units).
   const spanX = (bounds[1] - bounds[0]) / 2;
@@ -254,7 +262,47 @@ function buildCapFacesModel(spec: CuboidSpec): CuboidModel {
   };
 }
 
+/**
+ * The strips of the TomZ Super 4×4×6, read off the shop photograph: the outer ring of a face points at the edge of the puzzle it
+ * lies on, and so do the centres, but the outermost layers show no side strips and the layers next to them none of the ends.
+ */
+function frameStickers(model: CuboidModel): CuboidModel {
+  const b = model.bounds;
+  const at: Record<FaceId, (h: Box6) => number> = {
+    U: (h) => (b[3] - h[3]) / 2,
+    D: (h) => (h[2] - b[2]) / 2,
+    R: (h) => (b[1] - h[1]) / 2,
+    L: (h) => (h[0] - b[0]) / 2,
+    F: (h) => (b[5] - h[5]) / 2,
+    B: (h) => (h[4] - b[4]) / 2,
+  };
+  const strips = (h: Box6, face: FaceId) => {
+    const sides = FACES.filter((f) => FACE_AXIS[f].axis !== FACE_AXIS[face].axis);
+    const depth = Math.min(...sides.map((f) => at[f](h)));
+    return sides
+      .filter((f) => {
+        const d = at[f](h);
+        if (FACE_AXIS[face].axis === 'Y') return d === depth;
+        // On a side face: strips to the left or right half, except on the outermost layers' middle cells.
+        if (FACE_AXIS[f].axis === 'Y') return d === depth;
+        const end = Math.min(at.U(h), at.D(h));
+        return d < 2 && (end > 0 || d === 0);
+      })
+      .map((f) => ({ side: f, color: f }));
+  };
+  return {
+    ...model,
+    pieces: model.pieces.map((p) => ({ ...p, stickers: p.stickers.map((s) => ({ ...s, strips: strips(p.homeBox, s.face) })) })),
+  };
+}
+
 export function buildCuboidModel(spec: CuboidSpec): CuboidModel {
+  if (spec.circles) {
+    if (spec.circles.style === 'free') return buildFreeCircleModel(spec, computeScale);
+    const plain = { ...buildCuboidModel({ ...spec, circles: undefined }), spec };
+    return spec.circles.style === 'stem' ? buildStemModel(spec, plain) : buildLockedCircleModel(spec, plain);
+  }
+  if (spec.framed) return { ...frameStickers(buildCuboidModel({ ...spec, framed: undefined })), spec };
   if (spec.capFaces && spec.capFaces.length > 0) {
     return buildCapFacesModel(spec);
   }

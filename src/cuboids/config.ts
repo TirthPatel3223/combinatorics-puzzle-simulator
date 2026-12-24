@@ -1,11 +1,12 @@
 import type { FaceId } from './geometry';
 
-export type PaletteId = 'western' | 'crazybad';
+export type PaletteId = 'western' | 'crazybad' | 'ziina' | 'crossoid' | 'l-cube' | 't-cube' | 'trio' | 'tomz';
 
 /**
  * High-contrast, vivid sticker palettes (matched to NeutralToneMapping and the existing simulators):
  *  - western:  standard WCA / TwistyTex scheme (U white, D yellow, F green, B blue, R red, L orange)
  *  - crazybad: Calvin's CrazyBad 4×4×5 scheme (U orange cap, D red, F green, B blue, R white, L yellow)
+ *  - the others: read off the shop photographs of one puzzle each
  */
 export const STICKER_PALETTES: Readonly<Record<PaletteId, Readonly<Record<FaceId, number>>>> = {
   western: {
@@ -24,7 +25,69 @@ export const STICKER_PALETTES: Readonly<Record<PaletteId, Readonly<Record<FaceId
     R: 0xf4f6fa,
     L: 0xffd500,
   },
+  ziina: {
+    U: 0x00a650,
+    D: 0x0052d9,
+    F: 0xffd500,
+    B: 0xf4f6fa,
+    R: 0xd91e2a,
+    L: 0xff6e00,
+  },
+  crossoid: {
+    U: 0xffd500,
+    D: 0xf4f6fa,
+    F: 0xd91e2a,
+    B: 0xff6e00,
+    R: 0x00a650,
+    L: 0x0052d9,
+  },
+  'l-cube': {
+    U: 0x00a650,
+    D: 0x0052d9,
+    F: 0xff6e00,
+    B: 0xd91e2a,
+    R: 0xffd500,
+    L: 0xf4f6fa,
+  },
+  't-cube': {
+    U: 0xd91e2a,
+    D: 0xff6e00,
+    F: 0x0052d9,
+    B: 0x00a650,
+    R: 0xf4f6fa,
+    L: 0xffd500,
+  },
+  trio: {
+    U: 0xff6e00,
+    D: 0xd91e2a,
+    F: 0xf4f6fa,
+    B: 0xffd500,
+    R: 0x0052d9,
+    L: 0x00a650,
+  },
+  tomz: {
+    U: 0xd91e2a,
+    D: 0xff6e00,
+    F: 0x00a650,
+    B: 0x0052d9,
+    R: 0xffd500,
+    L: 0xf4f6fa,
+  },
 };
+
+export interface CuboidLook {
+  readonly cornerRadius: number;
+  readonly stickerMargin: number;
+  readonly stickerRadius: number;
+}
+
+/** The pieces round a circle are thin, and the photographs show narrower borders: one margin, on the straight sides and on the arcs. */
+export const CIRCLE_LOOK: CuboidLook = { cornerRadius: 0.075, stickerMargin: 0.1, stickerRadius: 0.11 };
+/** Rounding of the stickers beside and inside a circle, which are too narrow for more. */
+export const CIRCLE_STICKER_RADIUS = 0.045;
+
+/** Width of the coloured strips on the stickers of the TomZ Super 4×4×6, in cubies. Measured on the shop photograph. */
+export const FRAME_STRIP = 0.19;
 
 export const LOOK = {
   /** Base unit cubie spacing (in abstract cubie units = 1.0 before model auto-scaling). */

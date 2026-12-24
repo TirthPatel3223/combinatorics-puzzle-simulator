@@ -9,7 +9,8 @@ import {
   rotateBox,
   rotateFace,
 } from './geometry';
-import { type CuboidModel, boxKey } from './model';
+import { checkCircleMove, circlesOverlap, discFace, placeKey } from './circles';
+import { type CuboidModel, type CuboidSticker, boxKey } from './model';
 import { type CuboidMoveCatalog, type SliceSpec, buildMoveCatalog } from './moves';
 
 export type TurnAmount = -1 | 1 | 2;
@@ -27,6 +28,8 @@ export interface CuboidReport {
   readonly solved: boolean;
   readonly shapeShifted: boolean;
   readonly bandagedTokens: readonly string[];
+  /** Turns that have nothing to turn at the moment. */
+  readonly idleTokens: readonly string[];
   readonly moveCountHint: string;
 }
 
@@ -76,6 +79,12 @@ export class CuboidState {
     return -slice.side * amount;
   }
 
+  /** Whether pieces can share a cubie: a circle piece and the ring piece round it. */
+  private get hasCircles(): boolean {
+    const style = this.model.spec.circles?.style;
+    return style === 'free' || style === 'locked';
+  }
+
   /** Look up a slice by token (throws if unknown for this cuboid). */
   sliceFor(token: string): SliceSpec {
     const s = this.catalog.byToken.get(token);
@@ -99,6 +108,8 @@ export class CuboidState {
         blockers: [],
       };
     }
+
+    if (this.hasCircles) return checkCircleMove(this, slice);
 
     const ai = AXIS_INDEX[slice.axis];
     const c = slice.cut;
@@ -155,7 +166,7 @@ export class CuboidState {
    * (supports both unit 1×1×1 caps and extended multi-cell caps like Calvin's Flat 2×4×6), and no
    * piece in the moving cap may overhang outside [-coreHalf, +coreHalf] in the transverse plane.
    */
-  private checkTowerCap(slice: SliceSpec, coreHalf: number, moving: number[]): MoveCheck {
+  checkTowerCap(slice: SliceSpec, coreHalf: number, moving: number[]): MoveCheck {
     const ai = AXIS_INDEX[slice.axis];
     const ui = ((ai + 1) % 3) as 0 | 1 | 2;
     const vi = ((ai + 2) % 3) as 0 | 1 | 2;
@@ -338,6 +349,10 @@ export class CuboidState {
   /** Piece indices currently belonging to `token`'s half-space (assuming non-straddling). */
   movingPieces(token: string): number[] {
     const slice = this.sliceFor(token);
+    if (this.hasCircles) {
+      const res = checkCircleMove(this, slice);
+      return res.ok ? [...res.moving] : [];
+    }
     const ai = AXIS_INDEX[slice.axis];
     const c = slice.cut;
     const out: number[] = [];
@@ -414,7 +429,8 @@ export class CuboidState {
       let ok = true;
       for (let i = 0; i < pieces.length; i++) {
         const rb = rotateBox(g, this.boxes[i]);
-        const extFaces = extByBox.get(boxKey(rb));
+        const disc = discFace(this, i);
+        const extFaces = extByBox.get(this.model.spec.circles ? placeKey(rb, disc && rotateFace(g, disc)) : boxKey(rb));
         if (!extFaces) {
           ok = false;
           break;
@@ -431,13 +447,27 @@ export class CuboidState {
         }
         if (!ok) break;
       }
+      if (ok && this.model.spec.framed) ok = this.stripsMatch(g);
       if (ok) return true;
     }
     return false;
   }
 
+  /** `framed` models: whether every sticker looks as in the solved puzzle, strips included, after turning the puzzle by `g`. */
+  private stripsMatch(g: number): boolean {
+    const look = (rot: number, s: CuboidSticker) =>
+      `${rotateFace(rot, s.face)}${s.color}:${(s.strips ?? []).map((t) => rotateFace(rot, t.side) + t.color).sort().join()}`;
+    const home = new Map(this.model.pieces.map((p) => [boxKey(p.homeBox), p.stickers.map((s) => look(0, s)).sort().join('|')]));
+    return this.model.pieces.every(
+      (p, i) =>
+        home.get(boxKey(rotateBox(g, this.boxes[i]))) ===
+        p.stickers.map((s) => look(CUBE_GROUP.mul(g, this.ori[i]), s)).sort().join('|'),
+    );
+  }
+
   /** Verify zero pairwise strict interior overlap across all pieces (used in tests). */
   hasOverlaps(): boolean {
+    if (this.hasCircles) return circlesOverlap(this);
     for (let i = 0; i < this.boxes.length; i++) {
       for (let j = i + 1; j < this.boxes.length; j++) {
         if (boxesOverlapStrict(this.boxes[i], this.boxes[j])) return true;
@@ -451,7 +481,9 @@ export class CuboidState {
     const out: string[] = [];
     for (const s of this.catalog.primary) {
       const testAmount: TurnAmount = s.quarterAllowed ? 1 : 2;
-      if (!this.checkMove(s.token, testAmount).ok) out.push(s.token);
+      const check = this.checkMove(s.token, testAmount);
+      // Nothing to turn is not the same as blocked.
+      if (!check.ok && !(s.beyond && check.blockers.length === 0)) out.push(s.token);
     }
     return out;
   }
@@ -464,6 +496,7 @@ export class CuboidState {
       solved,
       shapeShifted,
       bandagedTokens: bandaged,
+      idleTokens: this.catalog.primary.filter((s) => s.beyond && !bandaged.includes(s.token) && !this.checkMove(s.token, 2).ok).map((s) => s.token),
       moveCountHint: `${this.model.pieces.length} pieces · ${this.model.totalStickers} stickers`,
     };
   }

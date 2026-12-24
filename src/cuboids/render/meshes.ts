@@ -1,15 +1,15 @@
 import * as THREE from 'three';
-import { LOOK, STICKER_PALETTES } from '../config';
-import { type Box6, CUBE_GROUP, type FaceId, boxCenter } from '../geometry';
+import { FRAME_STRIP, LOOK, STICKER_PALETTES } from '../config';
+import { AXIS_INDEX, type Box6, CUBE_GROUP, FACE_AXIS, type FaceId, boxCenter } from '../geometry';
 import { type CuboidModel, drawnBox } from '../model';
 import {
   type BodyMeshData,
   type CuboidGeometry,
   type PickMeshData,
   type StickerMeshData,
-  drawnSize,
-  sizeKey,
+  shapeKey,
 } from './pieces';
+import { buildFramedSticker } from './circlePieces';
 
 /** Raycast-only layer (the camera never draws it; the picker queries only this layer). */
 export const PICK_LAYER = 1;
@@ -85,7 +85,7 @@ export function buildCuboidSceneAssets(model: CuboidModel, geo: CuboidGeometry):
   const visuals: CuboidVisual[] = [];
 
   for (const piece of model.pieces) {
-    const key = sizeKey(drawnSize(model, piece));
+    const key = shapeKey(model, piece);
     const group = new THREE.Group();
 
     const bodyMat = new THREE.MeshPhysicalMaterial({
@@ -108,19 +108,40 @@ export function buildCuboidSceneAssets(model: CuboidModel, geo: CuboidGeometry):
 
     const sGeos = stickerGeos.get(key)!;
     const stickerMats: THREE.MeshPhysicalMaterial[] = [];
-    for (const st of piece.stickers) {
+    const addSticker = (g: THREE.BufferGeometry, color: FaceId) => {
       const smat = new THREE.MeshPhysicalMaterial({
-        color: palette[st.color],
+        color: palette[color],
         roughness: LOOK.stickerRoughness,
         metalness: 0.0,
         clearcoat: LOOK.stickerClearcoat,
         clearcoatRoughness: LOOK.stickerClearcoatRoughness,
       });
       ownedMats.push(smat);
-      const smesh = new THREE.Mesh(sGeos[st.face]!, smat);
+      const smesh = new THREE.Mesh(g, smat);
       smesh.userData.pieceId = piece.id;
       group.add(smesh);
       stickerMats.push(smat);
+    };
+    for (const st of piece.stickers) {
+      if (!st.strips?.length) {
+        addSticker(sGeos[st.face]!, st.color);
+        continue;
+      }
+      const shape = geo.shapes.get(key)!;
+      const pitch = geo.cubiePitch;
+      const axis = AXIS_INDEX[FACE_AXIS[st.face].axis];
+      const framed = buildFramedSticker(
+        st.face,
+        [(piece.size[0] * pitch) / 4, (piece.size[1] * pitch) / 4, (piece.size[2] * pitch) / 4],
+        shape.halfBody[axis],
+        st.strips.map((s) => s.side),
+        { margin: geo.stickerMargin, radius: geo.stickerRadius, lift: geo.stickerLift, strip: FRAME_STRIP * pitch, seg: 6 },
+      );
+      for (const part of framed) {
+        const g = toStickerGeometry(part.mesh);
+        ownedGeos.push(g);
+        addSticker(g, part.side ? st.strips.find((s) => s.side === part.side)!.color : st.color);
+      }
     }
 
     const vis: CuboidVisual = { pieceId: piece.id, group, bodyMat, stickerMats };
