@@ -119,6 +119,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Fifth turns',
   },
   {
+    id: 'kilominx-8x8',
+    tabId: 'kilominx-8x8',
+    title: '8×8 Kilominx',
+    subtitle: 'ShengShou · 8x8 Royal Kilominx, 8 layers on the Petaminx mechanism, 12 faces, 972 stickers · face and slice turns',
+    category: 'face',
+    subGroup: 'Dodecahedra',
+    badge: 'Fifth turns',
+  },
+  {
     id: 'megaminx',
     tabId: 'megaminx',
     title: 'Megaminx',

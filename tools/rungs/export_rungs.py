@@ -13,7 +13,7 @@ A position is one rigid motion per piece, so gears and pieces that turn in place
 error if it fails: the ladder is for this version of the puzzle, the kinds of piece are the ones it was designed with, every rung
 keeps the earlier ones solved, and every piece moves rigidly onto a place of the puzzle.
 
-    npx vitest run --config tools/rungs/vitest.config.ts          # once: the sticker frames of the Copters
+    npx vitest run --config tools/rungs/vitest.config.ts          # once: the sticker frames of the Copters and the 8x8 Kilominx
     python tools/rungs/export_rungs.py [puzzle ...] [--jobs 5]
 
 PIPELINE_CODE is a checkout that has deeprubik/ladder/shared.py, PIPELINE_DATA the one that has data/auto. Both are only read.
@@ -509,7 +509,9 @@ def describe(name, shape, report, proof, kinds, pieces, in_slot, kind_of, fixed,
 # network for each. Ladder file -> (shape, order).
 SERIES = {**{f"cuboid-{n}x{n}x{n}": ("cube", n) for n in range(2, 10)}, "kilominx": ("minx", 2), "megaminx-faces": ("minx", 3),
           "master-kilominx": ("minx", 4), "gigaminx": ("minx", 5), "elite-kilominx": ("minx", 6),
-          "teraminx": ("minx", 7), "petaminx": ("minx", 9)}
+          "teraminx": ("minx", 7), "kilominx-8x8": ("minx", 8), "petaminx": ("minx", 9)}
+OWN = {"kilominx-8x8"}                              # not in the collection: written by the app itself, tools/rungs/kilominx8-frames.gen.ts
+CAPPED = {"kilominx-8x8"}                           # of even order, but with a sticker in the middle of every face, which never moves
 SERIES_KINDS = {"corner": "corner", "edge": "edge", "wing": "wing", "x": "x-centre", "t": "t-centre", "oblique": "oblique centre"}
 
 
@@ -528,6 +530,16 @@ def series_positions(shape: str, n: int) -> float:
     return out + centres * (fact(turns) - turns / sides * fact(sides))
 
 
+class OwnExport:
+    """What ``series_frames`` needs of a SolvedShape, from the app's own export."""
+
+    def __init__(self, name: str) -> None:
+        data = json.loads((HERE / "out" / f"{name}.json").read_text(encoding="utf-8"))
+        self.frames, self.words, self.puzzle = np.asarray(data["frames"]), None, self
+        self.dim, self.move_names = len(self.frames), list(data["moves"])
+        self.idx = [np.argsort(image) for image in data["moves"].values()]                                     # the file has where each goes
+
+
 def series_frames(name: str, s) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Where the app's puzzle has the stickers of the series puzzle ``s``: (centre, normal) of each one, the rotation from the
     axes of ``s`` to the app's, and (centre, normal) of the middles of the faces, which never move."""
@@ -536,7 +548,7 @@ def series_frames(name: str, s) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         return np.c_[s.points, s.faces[s.face]], np.eye(3), middles
     from deeprubik.puzzles.solved_shape import SolvedShape
 
-    app = SolvedShape.load(PIPELINE_DATA / "data/collection" / f"{name}.npz")
+    app = OwnExport(name) if name in OWN else SolvedShape.load(PIPELINE_DATA / "data/collection" / f"{name}.npz")
     puzzle, frames = app.puzzle, np.asarray(app.frames)[:, :6]
     faces = np.unique(np.round(frames[:, 3:], 3), axis=0)
     faces /= np.linalg.norm(faces, axis=1, keepdims=True)
@@ -581,7 +593,7 @@ def series_frames(name: str, s) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         if not any((at[s.turn(axis, depth, k)] == image[at]).all() for k in range(1, s.sides)):
             raise ValueError(f"layer {depth} of a face turns in another way")
     rest = np.setdiff1d(where, at)
-    if any(np.linalg.norm(np.cross(frames[i, :3], frames[i, 3:])) > TOL for i in rest) or len(rest) != (12 if s.n % 2 else 0):
+    if any(np.linalg.norm(np.cross(frames[i, :3], frames[i, 3:])) > TOL for i in rest) or len(rest) != (12 if s.n % 2 or name in CAPPED else 0):
         raise ValueError(f"{len(rest)} stickers of the app's puzzle are not in the ladder")
     return frames[at], turn, frames[rest]
 

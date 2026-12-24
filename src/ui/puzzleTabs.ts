@@ -57,6 +57,7 @@ export type PuzzleTabId =
   | 'kilominx'
   | 'master-kilominx'
   | 'elite-kilominx'
+  | 'kilominx-8x8'
   | 'pyraminx'
   | 'master-pyraminx'
   | 'megaminx'
@@ -134,6 +135,7 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'kilominx', label: 'Kilominx' },
   { id: 'master-kilominx', label: 'Master Kilominx' },
   { id: 'elite-kilominx', label: 'Elite Kilominx' },
+  { id: 'kilominx-8x8', label: '8×8 Kilominx' },
   { id: 'pyraminx', label: 'Pyraminx' },
   { id: 'master-pyraminx', label: 'Master Pyraminx' },
   { id: 'megaminx', label: 'Megaminx' },
