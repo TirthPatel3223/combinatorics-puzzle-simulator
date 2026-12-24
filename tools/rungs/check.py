@@ -87,6 +87,8 @@ async def main() -> int:
         else:
             if r['lost']:
                 why.append(f"{len(r['lost'])} of {r['stickers']} stickers not found, such as {r['lost'][0]}")
+            if r['empty']:
+                why.append(f"nothing at the places of colours {r['empty']}")
             if r['wrongColour']:
                 why.append(f"{r['wrongColour']} wrong colours")
             if r['missing']:

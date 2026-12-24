@@ -19,6 +19,8 @@ export interface MatchReport {
   readonly wrongColour: number;
   /** Colour numbers that stand for black plastic. */
   readonly black: readonly number[];
+  /** Those of them with nothing at all at their places, though their pieces are on the model: the frame does not fit. */
+  readonly empty: readonly number[];
   /** Pieces of the solver with no mesh at all. */
   readonly missing: readonly number[];
   /** The same, but black all over: parts of the mechanism that the model does not show. */
@@ -347,12 +349,13 @@ export function matchPieces(ladder: Ladder, root: THREE.Object3D, camera: THREE.
   let fit = fits[0];
   let top = -Infinity;
   for (const f of fits) {
-    const { hits, wrong, colours } = look(sample, sample.map((s) => hitsAt(targets, s, f, size)));
+    const found = sample.map((s) => hitsAt(targets, s, f, size));
+    const { hits, wrong, colours } = look(sample, found);
     const score = hits.filter(Boolean).length - 2 * wrong;
     tries.push(`${f.round ? 'round ' : ''}${f.frame.elements[0].toFixed(3)}:${score}/${sample.length}`);
     if (score > top) [fit, top] = [f, score];
-    // Good enough when the only stickers not found are the solver's names for black plastic.
-    if (!wrong && score > 0.75 * sample.length && sample.every((s, i) => hits[i] || !colours.get(s[6]))) break;
+    // Good enough when the only stickers not found are the solver's names for black plastic, and there is black plastic there.
+    if (!wrong && score > 0.75 * sample.length && sample.every((s, i) => hits[i] || (!colours.get(s[6]) && found[i].length))) break;
   }
   const named = byName(ladder, targets);
   const all = spots.map((s, i) => named?.[i] ?? hitsAt(targets, s, fit, size));
@@ -417,6 +420,7 @@ export function matchPieces(ladder: Ladder, root: THREE.Object3D, camera: THREE.
     lost,
     wrongColour: wrong,
     black: [...colours].filter(([, c]) => !c).map(([c]) => c),
+    empty: [...colours].filter(([c, seen]) => !seen && spots.every((s, i) => s[6] !== c || !all[i].length) && spots.some((s, i) => s[6] === c && !without.includes(owner[i]))).map(([c]) => c),
     missing: without.filter((p) => !black(p)),
     hidden: without.filter(black),
     torn,
