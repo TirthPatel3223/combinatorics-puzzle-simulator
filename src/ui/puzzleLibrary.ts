@@ -110,6 +110,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Fifth turns',
   },
   {
+    id: 'elite-kilominx',
+    tabId: 'elite-kilominx',
+    title: 'Elite Kilominx',
+    subtitle: 'Grégoire Pfennig · 6-layer Kilominx on the Teraminx mechanism, 12 faces, 540 stickers · face and slice turns · ShengShou build',
+    category: 'face',
+    subGroup: 'Dodecahedra',
+    badge: 'Fifth turns',
+  },
+  {
     id: 'megaminx',
     tabId: 'megaminx',
     title: 'Megaminx',
