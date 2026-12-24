@@ -994,6 +994,11 @@ svg {
   font-size: 17px;
 }
 
+/* A turn that has nothing to turn at the moment. */
+.mv.is-idle {
+  opacity: 0.45;
+}
+
 .mv.is-blocked {
   border-color: var(--danger);
   color: var(--danger);

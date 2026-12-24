@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Stage } from '../../render/scene';
 import { AXIS_INDEX, FACE_AXIS, type FaceId, boxCenter, boxSize, normalToFace } from '../geometry';
+import { discFace } from '../circles';
 import { drawnBox } from '../model';
 import type { CuboidState } from '../state';
 import { type CuboidVisual, PICK_LAYER } from './meshes';
@@ -94,7 +95,13 @@ export class CuboidPicker {
     // 1. Prefer the outermost slice on `(axis, sign)` that contains `box`.
     const axisSlices = st.catalog.byAxis[axis].filter((sl) => sl.side === sign);
     axisSlices.sort((a, b) => a.depth - b.depth);
+    const inCircle = discFace(st, pieceId);
     for (const sl of axisSlices) {
+      // A click on a circle turns the circle, a click beside it the layer.
+      if (sl.slot) {
+        if (sl.slot === inCircle) return sl.token;
+        continue;
+      }
       if (sign === 1 ? box[ai * 2] >= sl.cut : box[ai * 2 + 1] <= sl.cut) {
         return sl.token;
       }
@@ -106,6 +113,7 @@ export class CuboidPicker {
     let bestToken: string | null = null;
     let bestScore = -Infinity;
     for (const sl of st.catalog.primary) {
+      if (sl.slot) continue;
       const sai = AXIS_INDEX[sl.axis];
       const inside = sl.side === 1 ? box[sai * 2] >= sl.cut : box[sai * 2 + 1] <= sl.cut;
       if (!inside) continue;

@@ -1,6 +1,8 @@
-import { LOOK } from '../config';
-import { FACE_NORMAL, FACES, type FaceId, type Vec3, boxSize } from '../geometry';
+import { CIRCLE_LOOK, CIRCLE_STICKER_RADIUS, LOOK } from '../config';
+import { type PrismPart, sideAxes } from '../circles';
+import { FACE_AXIS, FACE_NORMAL, FACES, type FaceId, type Vec3, boxCenter, boxSize } from '../geometry';
 import { type CuboidModel, type CuboidPieceDef, drawnBox } from '../model';
+import { buildCircleSticker, buildPickPrisms, buildPrisms } from './circlePieces';
 
 /**
  * Procedural high-polish geometry for arbitrary rectangular-prism cuboids:
@@ -60,6 +62,13 @@ export function drawnSize(model: CuboidModel, piece: CuboidPieceDef): Vec3 {
   const [x, y, z] = boxSize(drawnBox(model, piece.homeBox));
   const round = (d: number) => Math.round(d * 1e4) / 1e4;
   return [round(x), round(y), round(z)];
+}
+
+/** Which of the shapes in `CuboidGeometry` a piece has. Pieces next to a circle each have their own. */
+export function shapeKey(model: CuboidModel, piece: CuboidPieceDef): string {
+  return piece.circle && (piece.circle.parts.length > 0 || piece.circle.stickerDisc.some(Boolean))
+    ? `piece-${piece.id}`
+    : sizeKey(drawnSize(model, piece));
 }
 
 export function sizeKey(s: Vec3): string {
@@ -309,9 +318,10 @@ export function buildCuboidGeometry(model: CuboidModel, rounded = true): CuboidG
   const halfUnit = model.halfUnitScale;
   const cubiePitch = halfUnit * 2;
   const gap = LOOK.cubieGap * cubiePitch;
-  const cornerRadius = (rounded ? LOOK.cornerRadius : 0.015) * cubiePitch;
-  const stickerMargin = LOOK.stickerMargin * cubiePitch;
-  const stickerRadius = LOOK.stickerRadius * cubiePitch;
+  const look = { ...LOOK, ...(model.spec.circles ? CIRCLE_LOOK : {}), ...model.spec.look };
+  const cornerRadius = (rounded ? look.cornerRadius : 0.015) * cubiePitch;
+  const stickerMargin = look.stickerMargin * cubiePitch;
+  const stickerRadius = look.stickerRadius * cubiePitch;
   const stickerLift = LOOK.stickerLift * cubiePitch;
 
   // Use slightly lighter tessellation on large piece counts so tall 3×3×15/17 towers stay 60fps on mobile.
@@ -321,7 +331,7 @@ export function buildCuboidGeometry(model: CuboidModel, rounded = true): CuboidG
   const shapes = new Map<string, PieceShapeGeometry>();
   for (const p of model.pieces) {
     const size = drawnSize(model, p);
-    const key = sizeKey(size);
+    const key = shapeKey(model, p);
     if (shapes.has(key)) continue;
 
     const px = size[0] * halfUnit * 0.5;
@@ -331,8 +341,17 @@ export function buildCuboidGeometry(model: CuboidModel, rounded = true): CuboidG
     const hy = py - gap * 0.5;
     const hz = pz - gap * 0.5;
 
-    const body = buildRoundedBox(hx, hy, hz, cornerRadius, seg);
-    const pick = buildPickBox(px, py, pz);
+    const c = p.circle;
+    const home = drawnBox(model, p.homeBox);
+    const at = boxCenter(home);
+    const middle: Vec3 = [at[0] * halfUnit, at[1] * halfUnit, at[2] * halfUnit];
+    // The parts of a piece beside a circle, with the layers as thick as they are drawn.
+    const high = (q: PrismPart): number => (FACE_AXIS[q.face].axis === 'Y' ? (model.spec.layerHeight ?? 1) : 1);
+    const parts = c?.parts.map((q) => ({ ...q, from: q.from * high(q), to: q.to * high(q) })) ?? [];
+    const rho = (model.spec.circles?.rho ?? 0) * cubiePitch;
+    const prisms = { unit: halfUnit, rho, gap, cornerRadius, seg };
+    const body = parts.length ? buildPrisms(parts, prisms, middle) : buildRoundedBox(hx, hy, hz, cornerRadius, seg);
+    const pick = parts.length ? buildPickPrisms(parts, prisms, middle) : buildPickBox(px, py, pz);
     const stickers = {} as Record<FaceId, StickerMeshData>;
     for (const f of FACES) {
       stickers[f] = buildRoundedSticker(
@@ -349,6 +368,21 @@ export function buildCuboidGeometry(model: CuboidModel, rounded = true): CuboidG
         stickerSegs,
       );
     }
+    c?.stickerDisc.forEach((disc, i) => {
+      if (!disc) return;
+      const { face } = p.stickers[i];
+      // The surface the sticker lies on: the end of the part that points there.
+      const reach = Math.max(...parts.filter((q) => q.face === face).map((q) => q.to));
+      const [u, v] = sideAxes(face);
+      stickers[face] = buildCircleSticker(
+        face,
+        [home[2 * u], home[2 * u + 1], home[2 * v], home[2 * v + 1]],
+        disc,
+        reach * halfUnit - gap / 2,
+        { unit: halfUnit, rho, margin: stickerMargin, radius: Math.min(stickerRadius, CIRCLE_STICKER_RADIUS * cubiePitch), lift: stickerLift, seg: stickerSegs },
+        middle,
+      );
+    });
     shapes.set(key, {
       key,
       size,

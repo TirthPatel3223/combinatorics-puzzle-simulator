@@ -65,6 +65,7 @@ export type PuzzleTabId =
   | 'teraminx'
   | 'petaminx'
   | 'square-1'
+  | 'ji-2x2x6-sq2'
   | 'time-machine'
   | 'cuboids'
   | 'mixup';
@@ -143,6 +144,7 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'teraminx', label: 'Teraminx' },
   { id: 'petaminx', label: 'Petaminx' },
   { id: 'square-1', label: 'Square-1' },
+  { id: 'ji-2x2x6-sq2', label: 'Ji Camouflage 2×2×6 SQ2' },
   { id: 'time-machine', label: '2×2 Time Machine' },
   { id: 'cuboids', label: 'Cuboids' },
   { id: 'mixup', label: 'Mixup Cubes' },

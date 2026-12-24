@@ -5,6 +5,9 @@
  * Frames: a sticker sits on its piece's current box face. A rectangular sticker turned 90° about its normal keeps its
  * centre but is physically different, so it carries the direction of its long side as a tangent (sign-free); square
  * stickers carry none (a plain square turned in place looks the same).
+ *
+ * Left out: the cuboids with circles, whose stickers are not rectangles, and the TomZ Super 4×4×6, whose centres show which way
+ * they point.
  */
 import { CUBOID_CATALOG, type CuboidSpec } from '../../../../src/cuboids/catalog';
 import { AXIS_INDEX, FACE_AXIS, FACE_NORMAL, FACES, boxCenter, boxSize, rotateVec } from '../../../../src/cuboids/geometry';
@@ -74,4 +77,4 @@ function cuboidAdapter(spec: CuboidSpec): EngineAdapter<CuboidState> {
 
 void AXIS_INDEX;
 void FACE_AXIS;
-export const adapters: EngineAdapter<CuboidState>[] = CUBOID_CATALOG.map(cuboidAdapter);
+export const adapters: EngineAdapter<CuboidState>[] = CUBOID_CATALOG.filter((s) => !s.circles && !s.framed).map(cuboidAdapter);

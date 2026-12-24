@@ -90,6 +90,37 @@ export function ladderId(entry: Pick<LibraryEntry, 'tabId' | 'cuboidId' | 'gear3
   return TAB_LADDERS[entry.tabId] ?? entry.tabId;
 }
 
+/**
+ * Puzzles the solving pipeline has no ladder for yet: the 21 cuboids added on 2026-12-24. Take a name off when its file is exported.
+ */
+export const WITHOUT_LADDER: ReadonlySet<string> = new Set([
+  'ji-2x2x6-sq2',
+  ...[
+    '1x1x4',
+    '3x3x4-cubic',
+    '4x4x6-super',
+    '2x2x4-super',
+    '3x3x3-super',
+    '3x3x4-super',
+    '3x3x4-super-01',
+    '3x3x5-super-i',
+    '3x3x5-super-ii',
+    '3x3x5-super-00',
+    '3x3x5-super-01',
+    '3x3x6-super',
+    '3x3x5-super-cuboid',
+    '3x3x4-super-icube',
+    '3x3x5-super-semi',
+    '3x3x5-super-l-cube',
+    '3x3x5-super-t-cube',
+    '3x3x5-super-trio',
+    '3x3x5-super-crossoid',
+    '3x3x5-super-temple',
+  ].map((id) => `cuboid-${id}`),
+]);
+
+export const hasLadder = (entry: Parameters<typeof ladderId>[0]): boolean => !WITHOUT_LADDER.has(ladderId(entry));
+
 /** The solver has the layers of a cube equally thick, and the model does not: puts the solver's stickers where they are drawn. */
 export function asDrawn(ladder: Ladder): Ladder {
   if (ladder.series?.shape !== 'cube') return ladder;
