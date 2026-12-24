@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { FACES, FACE_NORMAL, type FaceId } from '../geometry';
-import type { CuboidModel } from '../model';
+import { type CuboidModel, drawnBox } from '../model';
 
 /**
  * Floating face badges (U, D, R, L, F, B) positioned cleanly outside the active cuboid's faces
@@ -22,7 +22,7 @@ export class CuboidFaceLabels {
     this.items.clear();
 
     const s = model.halfUnitScale;
-    const [x0, x1, y0, y1, z0, z1] = model.bounds;
+    const [x0, x1, y0, y1, z0, z1] = drawnBox(model, model.bounds);
     const pad = 0.28;
     const cx = ((x0 + x1) * 0.5) * s;
     const cy = ((y0 + y1) * 0.5) * s;

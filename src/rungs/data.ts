@@ -1,3 +1,4 @@
+import { drawnCoord, outerLayer } from '../cuboids/proportions';
 import type { LibraryEntry } from '../ui/puzzleLibrary';
 import type { PuzzleTabId } from '../ui/puzzleTabs';
 
@@ -89,8 +90,20 @@ export function ladderId(entry: Pick<LibraryEntry, 'tabId' | 'cuboidId' | 'gear3
   return TAB_LADDERS[entry.tabId] ?? entry.tabId;
 }
 
+/** The solver has the layers of a cube equally thick, and the model does not: puts the solver's stickers where they are drawn. */
+export function asDrawn(ladder: Ladder): Ladder {
+  if (ladder.series?.shape !== 'cube') return ladder;
+  const n = ladder.series.order;
+  const outer = outerLayer(n);
+  if (outer === 1) return ladder;
+  // The solver's cube goes from -1 to 1.
+  const at = (c: number) => drawnCoord(c * n, n, outer) / drawnCoord(n, n, outer);
+  const place = ([x, y, z, ...rest]: StickerSpot): StickerSpot => [at(x), at(y), at(z), ...rest];
+  return { ...ladder, stickers: ladder.stickers.map((s) => s.map(place)), fixed: ladder.fixed.map(place) };
+}
+
 export async function loadLadder(id: string, base: string): Promise<Ladder> {
   const res = await fetch(`${base}rungs/${id}.json`);
   if (!res.ok) throw new Error(`no ladder for ${id} (${res.status})`);
-  return (await res.json()) as Ladder;
+  return asDrawn((await res.json()) as Ladder);
 }

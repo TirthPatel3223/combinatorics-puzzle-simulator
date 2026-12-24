@@ -1,6 +1,6 @@
 import { LOOK } from '../config';
-import { FACE_NORMAL, FACES, type FaceId, type Vec3 } from '../geometry';
-import type { CuboidModel } from '../model';
+import { FACE_NORMAL, FACES, type FaceId, type Vec3, boxSize } from '../geometry';
+import { type CuboidModel, type CuboidPieceDef, drawnBox } from '../model';
 
 /**
  * Procedural high-polish geometry for arbitrary rectangular-prism cuboids:
@@ -13,7 +13,7 @@ import type { CuboidModel } from '../model';
  *      `3×1`, `3×3`, `2×1`, etc.) and a chamfered vinyl skirt tucked flush into the plastic face.
  *   3. Exact sharp picking boxes and an optional matte dark inner core solid.
  *
- * Shapes are cached by exact integer doubled size `${sx}x${sy}x${sz}` so even a 105-piece 3×5×7
+ * Shapes are cached by doubled size as drawn `${sx}x${sy}x${sz}` so even a 105-piece 3×5×7
  * or 81-piece 3×3×9 generates only a handful of meshes in a few milliseconds.
  */
 
@@ -53,6 +53,13 @@ export interface CuboidGeometry {
   readonly stickerMargin: number;
   readonly stickerRadius: number;
   readonly stickerLift: number;
+}
+
+/** Size of a piece as it is drawn, in doubled cubie units. A whole number except in the outer layers of the big cubes. */
+export function drawnSize(model: CuboidModel, piece: CuboidPieceDef): Vec3 {
+  const [x, y, z] = boxSize(drawnBox(model, piece.homeBox));
+  const round = (d: number) => Math.round(d * 1e4) / 1e4;
+  return [round(x), round(y), round(z)];
 }
 
 export function sizeKey(s: Vec3): string {
@@ -313,12 +320,13 @@ export function buildCuboidGeometry(model: CuboidModel, rounded = true): CuboidG
 
   const shapes = new Map<string, PieceShapeGeometry>();
   for (const p of model.pieces) {
-    const key = sizeKey(p.size);
+    const size = drawnSize(model, p);
+    const key = sizeKey(size);
     if (shapes.has(key)) continue;
 
-    const px = p.size[0] * halfUnit * 0.5;
-    const py = p.size[1] * halfUnit * 0.5;
-    const pz = p.size[2] * halfUnit * 0.5;
+    const px = size[0] * halfUnit * 0.5;
+    const py = size[1] * halfUnit * 0.5;
+    const pz = size[2] * halfUnit * 0.5;
     const hx = px - gap * 0.5;
     const hy = py - gap * 0.5;
     const hz = pz - gap * 0.5;
@@ -343,7 +351,7 @@ export function buildCuboidGeometry(model: CuboidModel, rounded = true): CuboidG
     }
     shapes.set(key, {
       key,
-      size: p.size,
+      size,
       halfBody: [hx, hy, hz],
       cornerRadius,
       body,

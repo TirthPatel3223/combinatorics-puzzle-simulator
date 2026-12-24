@@ -10,6 +10,7 @@ import {
   type Vec3,
   boxSize,
 } from './geometry';
+import { drawnCoord } from './proportions';
 
 export interface CuboidSticker {
   /** Local face on the piece in its solved orientation (+Y, -Y, +X, -X, +Z, -Z). */
@@ -43,7 +44,7 @@ export interface CuboidModel {
   readonly pieces: readonly CuboidPieceDef[];
   /** Total sticker count across all 6 faces. */
   readonly totalStickers: number;
-  /** Scale factor: 1 doubled coordinate unit -> Three.js world units. */
+  /** Scale factor: 1 doubled coordinate unit (after `drawnBox`) -> Three.js world units. */
   readonly halfUnitScale: number;
   /** Optional dark inner core box [x0, x1, y0, y1, z0, z1] in doubled coords if interior cells were omitted. */
   readonly coreBox: Box6 | null;
@@ -55,6 +56,14 @@ export interface CuboidModel {
 
 export function boxKey(b: Box6): string {
   return `${b[0]},${b[1]},${b[2]},${b[3]},${b[4]},${b[5]}`;
+}
+
+/** A box of the engine as it is drawn: the same, but for the thicker outer layers of the big cubes. Still in doubled units. */
+export function drawnBox(model: Pick<CuboidModel, 'spec' | 'bounds'>, box: Box6): Box6 {
+  const outer = model.spec.outerLayer ?? 1;
+  if (outer === 1) return box;
+  const at = (c: number) => drawnCoord(c, model.bounds[1], outer);
+  return [at(box[0]), at(box[1]), at(box[2]), at(box[3]), at(box[4]), at(box[5])];
 }
 
 function buildIntervals(widths: readonly number[], shiftDoubled = 0): readonly (readonly [number, number])[] {
@@ -431,7 +440,7 @@ export function buildCuboidModel(spec: CuboidSpec): CuboidModel {
     quarterAllowed,
     pieces,
     totalStickers,
-    halfUnitScale: computeScale(bounds),
+    halfUnitScale: computeScale(drawnBox({ spec, bounds }, bounds)),
     coreBox,
     homeBoxKeys,
     exteriorFacesByBoxKey,

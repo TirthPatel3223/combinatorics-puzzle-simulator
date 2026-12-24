@@ -1,5 +1,6 @@
 import type { PaletteId } from './config';
 import type { FaceId } from './geometry';
+import { outerLayer } from './proportions';
 
 export type CuboidFamilyId =
   | 'cubes'
@@ -37,6 +38,8 @@ export interface CuboidSpec {
     readonly Y: readonly number[];
     readonly Z: readonly number[];
   };
+  /** Cubes only: how thick the outer layers are drawn, where an inner layer is 1. The engine's layers stay equal. */
+  readonly outerLayer?: number;
   /** Origin shift along Y in doubled cubie units (+1 = +0.5 cubie upward shift). */
   readonly shiftY?: number;
   /** For `tower` cuboids: half-span of the central M×M×M core in doubled units (M). */
@@ -93,6 +96,7 @@ const CUBES: readonly CuboidSpec[] = (
   family: 'cubes',
   rule: 'domino',
   widths: { X: ones(n), Y: ones(n), Z: ones(n) },
+  outerLayer: outerLayer(n),
   designer,
   summary,
   exampleAlg,

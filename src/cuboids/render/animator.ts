@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { type AxisId, CUBE_GROUP, boxCenter } from '../geometry';
+import { drawnBox } from '../model';
 import { type CuboidMove, CuboidState } from '../state';
 import { type CuboidVisual, setPieceTransform } from './meshes';
 
@@ -127,7 +128,7 @@ export class CuboidAnimator {
 
     for (const id of moving) {
       const v = this.visuals[id];
-      const [cx, cy, cz] = boxCenter(this.state.boxes[id]);
+      const [cx, cy, cz] = boxCenter(drawnBox(model, this.state.boxes[id]));
       this.tmpPos.set(cx * s, cy * s, cz * s).applyQuaternion(this.tmpQ);
       v.group.position.copy(this.tmpPos);
 

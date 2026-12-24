@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Stage } from '../../render/scene';
-import { AXIS_INDEX, FACE_AXIS, type FaceId, boxCenter, normalToFace } from '../geometry';
+import { AXIS_INDEX, FACE_AXIS, type FaceId, boxCenter, boxSize, normalToFace } from '../geometry';
+import { drawnBox } from '../model';
 import type { CuboidState } from '../state';
 import { type CuboidVisual, PICK_LAYER } from './meshes';
 
@@ -70,10 +71,9 @@ export class CuboidPicker {
     const st = this.getState();
     const box = st.boxes[pieceId];
     const s = st.model.halfUnitScale;
-    const [cx, cy, cz] = boxCenter(box);
-    const hx = Math.max(1e-6, ((box[1] - box[0]) * s) * 0.5);
-    const hy = Math.max(1e-6, ((box[3] - box[2]) * s) * 0.5);
-    const hz = Math.max(1e-6, ((box[5] - box[4]) * s) * 0.5);
+    const drawn = drawnBox(st.model, box);
+    const [cx, cy, cz] = boxCenter(drawn);
+    const [hx, hy, hz] = boxSize(drawn).map((d) => Math.max(1e-6, d * s * 0.5));
 
     const local = this.stage.root.worldToLocal(hit.point.clone());
     const nx = (local.x - cx * s) / hx;
