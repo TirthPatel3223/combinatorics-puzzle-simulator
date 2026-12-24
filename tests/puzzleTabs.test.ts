@@ -149,8 +149,8 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 159 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(159);
+  it('indexes all 171 unique puzzles with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(171);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
@@ -206,8 +206,8 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('pull-apart', 'gears').map((e) => e.id)).toEqual(['gear-shift']);
     expect(filterPuzzleLibrary('gear 5x5', 'gears').map((e) => e.id)).toEqual(['gear-5x5']);
     // Cuboids
-    expect(filterPuzzleLibrary('', 'cuboids')).toHaveLength(76);
-    expect(filterPuzzleLibrary('', 'cuboids', 'cubes')).toHaveLength(8);
+    expect(filterPuzzleLibrary('', 'cuboids')).toHaveLength(88);
+    expect(filterPuzzleLibrary('', 'cuboids', 'cubes')).toHaveLength(20);
     expect(filterPuzzleLibrary('', 'cuboids', '2x2xN')).toHaveLength(5);
     expect(filterPuzzleLibrary('', 'cuboids', 'shifted')).toHaveLength(9);
     expect(filterPuzzleLibrary('', 'cuboids', 'extensions')).toHaveLength(10);

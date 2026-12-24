@@ -507,7 +507,7 @@ def describe(name, shape, report, proof, kinds, pieces, in_slot, kind_of, fixed,
 
 # Cubes and minxes: their ladders are made of the same few rungs at every order (deeprubik/ladder/series.py, data/series), one
 # network for each. Ladder file -> (shape, order).
-SERIES = {**{f"cuboid-{n}x{n}x{n}": ("cube", n) for n in range(2, 10)}, "kilominx": ("minx", 2), "megaminx-faces": ("minx", 3),
+SERIES = {**{f"cuboid-{n}x{n}x{n}": ("cube", n) for n in range(2, 22)}, "kilominx": ("minx", 2), "megaminx-faces": ("minx", 3),
           "master-kilominx": ("minx", 4), "gigaminx": ("minx", 5), "elite-kilominx": ("minx", 6),
           "teraminx": ("minx", 7), "kilominx-8x8": ("minx", 8), "petaminx": ("minx", 9)}
 OWN = {"kilominx-8x8"}                              # not in the collection: written by the app itself, tools/rungs/kilominx8-frames.gen.ts
