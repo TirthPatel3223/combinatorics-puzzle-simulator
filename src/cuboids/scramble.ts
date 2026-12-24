@@ -1,7 +1,9 @@
 import type { AxisId } from './geometry';
 import type { CuboidModel } from './model';
 import type { SliceSpec } from './moves';
-import { formatSequence, invertMove as invert } from './notation';
+import { formatSequence } from './notation';
+import { recipeFor } from './algorithms';
+import { recipeScramble } from './recipeScramble';
 import { type CuboidMove, CuboidState, type TurnAmount } from './state';
 
 export interface CuboidScrambleResult {
@@ -10,13 +12,12 @@ export interface CuboidScrambleResult {
   readonly text: string;
   /** Short badge describing the scrambling method used for this cuboid class. */
   readonly tag: string;
+  /** Index of the first move of the last stage, which is played slowly enough to follow. */
+  readonly lastStage?: number;
 }
 
 const QUARTER_OR_HALF: readonly TurnAmount[] = [1, -1, 2];
 const QUARTERS: readonly TurnAmount[] = [1, -1];
-
-/** Lengths of a scramble of the cuboids with circles: measured in tests/cuboids/circleScramble.test.ts. */
-export const OPEN_TURNS = { base: 30, perPiece: 0.8, finale: 16 };
 
 interface OppositePair {
   readonly axis: AxisId;
@@ -59,6 +60,9 @@ function symmetricPairs(st: CuboidState): OppositePair[] {
  * are physically legal, collision-free, and exactly invertible.
  */
 export function generateDetailedScramble(model: CuboidModel, rng: () => number): CuboidScrambleResult {
+  const recipe = recipeFor(model.spec.id);
+  if (recipe) return recipeScramble(model, recipe, rng);
+
   const st = CuboidState.solved(model);
   const slices = st.catalog.primary;
   if (slices.length === 0) return { moves: [], text: '', tag: 'empty' };
@@ -90,54 +94,6 @@ export function generateDetailedScramble(model: CuboidModel, rng: () => number):
     groups.push(wrap ? `(${formatSequence(seq)})` : formatSequence(seq));
     return true;
   };
-
-  /**
-   * For the cuboids with circles. A layer with a circle only turns while the circle is whole, and most turns of the sides end that,
-   * so a random walk soon turns nothing but sides. Here the first part is made of blocks that end in an open position, one where every
-   * layer that turns at the start still does: single turns, conjugates (S X S') and commutators (S X S' X'). In between, any shape goes.
-   * The second part is a plain walk over all turns that are free, which leaves the puzzle in one of its shapes.
-   */
-  function openScramble(): void {
-    const first = slices.filter((s) => s.beyond === undefined && st.checkMove(s.token, s.quarterAllowed ? 1 : 2).ok);
-    const open = (s: CuboidState) => first.every((x) => s.checkMove(x.token, x.quarterAllowed ? 1 : 2).ok);
-    const used = new Map<string, number>(slices.map((s) => [s.token, 0]));
-    const turnOf = (s: SliceSpec): CuboidMove => ({ token: s.token, amount: s.quarterAllowed ? pick(QUARTER_OR_HALF) : 2 });
-    /** Any layer but the last one, those turned least before the others. */
-    const next = (last: string): SliceSpec => {
-      const a = pick(slices);
-      const b = pick(slices);
-      const s = used.get(a.token)! <= used.get(b.token)! ? a : b;
-      return s.token === last ? next(last) : s;
-    };
-    const back = (seq: readonly CuboidMove[]) => seq.slice().reverse().map(invert);
-    const target = OPEN_TURNS.base + OPEN_TURNS.perPiece * model.pieces.length;
-    for (let tries = 0; moves.length < target && tries < 4000; tries++) {
-      let last = moves.length ? moves[moves.length - 1].token : '';
-      const kind = rng();
-      const setup: CuboidMove[] = [];
-      const length = kind < 0.35 ? 0 : 1 + Math.floor(rng() * 3);
-      for (let k = 0; k < length; k++) {
-        const m = turnOf(next(last));
-        setup.push(m);
-        last = m.token;
-      }
-      const x = turnOf(next(last));
-      const seq = length === 0 ? [x] : [...setup, x, ...back(setup), ...(kind > 0.8 ? [invert(x)] : [])];
-      if (commit(seq, length > 0, open)) for (const m of seq) used.set(m.token, used.get(m.token)! + 1);
-    }
-    const walk: CuboidMove[] = [];
-    let last = moves.length ? moves[moves.length - 1].token : '';
-    for (let k = 0; k < OPEN_TURNS.finale; k++) {
-      const free = slices.filter((s) => s.token !== last).map(turnOf).filter((m) => st.checkMove(m.token, m.amount).ok);
-      if (free.length === 0) break;
-      const m = pick(free);
-      st.apply(m, true);
-      moves.push(m);
-      walk.push(m);
-      last = m.token;
-    }
-    if (walk.length) groups.push(formatSequence(walk));
-  }
 
   /** Commit a single legal move if valid. */
   const stepOne = (m: CuboidMove): boolean => commit([m], false);
@@ -310,11 +266,6 @@ export function generateDetailedScramble(model: CuboidModel, rng: () => number):
 
     if (localSeq.length > 0) groups.push(formatSequence(localSeq));
   };
-
-  if (model.spec.circles) {
-    openScramble();
-    return { moves, text: groups.join(' '), tag: 'every layer, then shapes' };
-  }
 
   const rule = model.spec.rule;
   const ySlices = st.catalog.byAxis.Y;

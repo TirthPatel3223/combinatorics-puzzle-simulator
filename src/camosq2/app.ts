@@ -109,9 +109,15 @@ export function start(ctx: AppContext): void {
       const made = generateScramble();
       scramble = made.moves.map(formatMove);
       scrambling = made.moves.length;
-      for (const group of groupMoves(made.moves)) {
-        for (const m of group) state.apply(m);
-        animator?.enqueue(group, duration(group) * TIMING.scramble);
+      const stages = [
+        { moves: made.moves.slice(0, made.lastStage), pace: TIMING.scramble },
+        { moves: made.moves.slice(made.lastStage), pace: TIMING.jumble },
+      ];
+      for (const { moves, pace } of stages) {
+        for (const group of groupMoves(moves)) {
+          for (const m of group) state.apply(m);
+          animator?.enqueue(group, duration(group) * pace);
+        }
       }
       report();
     },

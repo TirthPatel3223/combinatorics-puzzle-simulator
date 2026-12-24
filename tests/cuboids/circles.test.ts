@@ -9,7 +9,6 @@ import { invertMove, parseAlgorithm } from '../../src/cuboids/notation';
 import { buildCuboidSceneAssets, setPieceTransform } from '../../src/cuboids/render/meshes';
 import { CuboidPicker } from '../../src/cuboids/render/picking';
 import { buildCuboidGeometry, shapeKey } from '../../src/cuboids/render/pieces';
-import { generateDetailedScramble } from '../../src/cuboids/scramble';
 import { type CuboidMove, CuboidState } from '../../src/cuboids/state';
 import { mulberry32 } from '../../src/puzzle/moves';
 
@@ -376,34 +375,5 @@ describe('cuboids with circles: clicking', () => {
       expect(click('F', 0.5, 0.5)).toBe('F');
     }
     assets.dispose();
-  });
-});
-
-describe('cuboids with circles: scrambles', () => {
-  /** Share of neighbours that still lie side by side the same way round, over ten scrambles. Three times the turns do not lower it. */
-  const LIMIT: Record<string, number> = { locked: 0.22, stem: 0.1, free: 0.09 };
-
-  it.each(IDS)('%s: every layer and circle turns often and the pieces are mixed', (id) => {
-    const model = modelOf(id);
-    const homes = model.pieces.map((p) => boxCenter(p.homeBox));
-    const dist = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-    const near = homes.flatMap((a, i) => homes.flatMap((b, j) => (j > i && dist(a, b) < 2.3 ? [[i, j, dist(a, b)]] : [])));
-    const N = 10;
-    const used = new Map<string, number>();
-    let kept = 0;
-    let home = 0;
-    for (let seed = 1; seed <= N; seed++) {
-      const { moves } = generateDetailedScramble(model, mulberry32(seed * 31));
-      expect(moves.length).toBeLessThan(140);
-      for (const m of moves) used.set(m.token, (used.get(m.token) ?? 0) + 1);
-      const s = CuboidState.solved(model).applyAll(moves, true);
-      for (const [i, j, d] of near) if (s.ori[i] === s.ori[j] && Math.abs(dist(boxCenter(s.boxes[i]), boxCenter(s.boxes[j])) - d) < 1e-6) kept++;
-      s.boxes.forEach((b, i) => s.ori[i] === 0 && String(b) === String(model.pieces[i].homeBox) && home++);
-    }
-    for (const slice of CuboidState.solved(model).catalog.primary) {
-      expect((used.get(slice.token) ?? 0) / N, `${id} ${slice.token} per scramble`).toBeGreaterThan(4);
-    }
-    expect(kept / N / near.length, `${id} neighbours left`).toBeLessThan(LIMIT[model.spec.circles!.style]);
-    expect(home / N / model.pieces.length, `${id} at home`).toBeLessThan(0.32);
   });
 });

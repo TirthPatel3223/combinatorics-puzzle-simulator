@@ -56,11 +56,16 @@ The white end is seen at a flat angle on both photos that show it, and glare spl
 
 ## Scramble
 
-Every move is listed and played from the solved puzzle. In each of 32 rounds all four rings turn by random amounts, two disjoint ones at
-a time, and a side turns by 180°, which hands half of either end to the other. Then come 14 random quarter turns that mix the corners
-and leave a real shape. A side cuts a ring in only two places, which is why it takes so many rounds: after 10, a wedge ring still had
-5.1 pairs of old neighbours, where a random deal leaves about 1.2 and the 32 rounds leave less than 1.65 (the limit in
-`tests/camosq2/scramble.test.ts`). It takes about 15 seconds at normal speed.
+Every move is listed and played from the solved puzzle, about 206 of them in some 19 seconds.
+
+1. **Wedges.** In each of 32 rounds all four rings turn by random amounts, two disjoint ones at a time, and a side turns by 180°, which
+   hands half of either end to the other. A side cuts a ring in only two places, which is why it takes so many rounds: after 10, a
+   wedge ring still had 5.1 pairs of old neighbours. A random deal leaves about 1.2, the 32 rounds 1.4.
+2. **Corners.** After every sixth round comes an algorithm that moves three to six corners and leaves both ends whole, such as
+   `U B2 U' F2 U B2 U' F2`.
+3. **The jumble.** A guided walk of 16 to 28 turns (`src/puzzle/jumble.ts`) breaks the puzzle into ever smaller chunks. The largest
+   part that is still in line is 13 % of the pieces, against 18 % after the 14 random quarter turns that used to end the scramble, and
+   the corners point three ways, three, three and two of them.
 
 ## Guesses
 

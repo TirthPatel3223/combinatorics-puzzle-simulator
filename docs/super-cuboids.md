@@ -79,13 +79,50 @@ push pieces through each other.
 
 ## Scramble
 
-Every move is listed and played from the solved puzzle. A layer with a circle turns only while the circle is whole, and most turns of the sides
-end that, so a plain random walk soon turns nothing but sides. The first part of a scramble is therefore made of blocks that end where
-every layer can turn again: single turns, conjugates and commutators, always starting with the layers used least. Then 16 random turns
-leave a real shape. Lengths are 60 to 115 moves.
+Every puzzle has a recipe of its own in `src/cuboids/algorithms.ts`; `src/cuboids/recipeScramble.ts` plays it. Every move is listed and
+played from the solved puzzle.
 
-Measured over 24 scrambles each: between 5 and 19 % of the neighbouring pairs are still together, and three times as many moves do
-not lower that. Every layer and every circle turns at least six times on average.
+**1. Algorithms.** A layer with a circle turns only while the circle is whole, a cap only while it is complete, and most turns of the
+sides end that. Random turns therefore soon move nothing but sides. So the first stage uses algorithms that begin and end with
+every layer free and the puzzle in shape. They were found by search (`tools/super-cuboids/algs.gen.ts`), 8 to 14 per puzzle. "Fine" ones move
+a few pieces of one or two kinds: three corners, three edges, the pieces of a circle, pieces of a cap for pieces of a circle. "Wide" ones carry big
+parts of the puzzle from one end or arm to another. They come in turn, from any side the puzzle looks the same from, forwards or
+backwards, with one or two single turns before each.
+
+**2. The jumble.** On the 15 puzzles that change shape, a guided walk of 14 to 26 turns then breaks the outline. At every step it weighs six
+possible turns and prefers those that leave fewer boxes in the solved outline and fewer side by side; it always keeps some layers
+free. Of four such walks the best is played, slowly enough to follow.
+
+The other puzzles have no shape to lose. On the two Super 3×3×3 the walk spreads the circle pieces evenly over all six faces instead, which jams the
+circles. The Super 3×3×4, the :01 and the Cubic 3×3×4 never jam, so they end with plain turns. The 1×1×4 is only four cubes that turn on one axis.
+
+How far the outline is broken: first the share of the boxes outside the core that are still where some position of the solved outline has
+one, then the contacts between them compared with the solved puzzle. Medians of 16 (`tools/super-cuboids/jumble.gen.ts`):
+
+| Puzzle | Moves | 500 random turns | Scramble |
+| --- | --- | --- | --- |
+| Super 2×2×4 | 65 + 14 | 50 % / 25 % | 38 % / 0 % |
+| Super 3×3×5 I | 107 + 18 | 67 % / 50 % | 56 % / 17 % |
+| Super 3×3×5 II | 96 + 17 | 56 % / 50 % | 56 % / 17 % |
+| Super 3×3×5 :00 | 115 + 14 | 54 % / 100 % | 56 % / 17 % |
+| Super 3×3×5 :01 | 105 + 14 | 55 % / 92 % | 56 % / 0 % |
+| Super 3×3×6 | 89 + 15 | 34 % / 64 % | 30 % / 33 % |
+| Calvin's Super 3×3×5 | 116 + 21 | 39 % / 33 % | 33 % / 17 % |
+| Calvin's Super i-Cube | 122 + 18 | 33 % / 25 % | 22 % / 0 % |
+| Calvin's Semi-Super | 140 + 20 | 44 % / 33 % | 33 % / 8 % |
+| Calvin's Super L-Cube | 122 + 21 | 44 % / 33 % | 39 % / 21 % |
+| Calvin's Super T-Cube | 119 + 22 | 63 % / 53 % | 56 % / 36 % |
+| Calvin's Super Trio | 124 + 21 | 59 % / 50 % | 52 % / 36 % |
+| Calvin's Super Crossoid | 122 + 21 | 72 % / 67 % | 67 % / 60 % |
+| Calvin's Super Temple | 122 + 18 | 87 % / 82 % | 84 % / 82 % |
+| TomZ Super 4×4×6 | 146 + 20 | 41 % / 31 % | 34 % / 21 % |
+
+On the 3×3×5s only the nine boxes of one end can stick out, five of nine (56 %) is the least one side can keep. The Crossoid has four caps and the
+Temple five, for six faces, so most places are filled whatever one does. The pieces are as mixed as after 700 random turns
+(`tests/cuboids/superScramble.test.ts`).
+
+The Semi-Super is the exception to "in shape": its whole pieces hold the circles, and no short algorithm was found that moves the core and
+gets back into shape. Three of its algorithms only leave every layer free.
 
 ## Photo layover
 

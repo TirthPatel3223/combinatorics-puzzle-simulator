@@ -120,4 +120,6 @@ export const LOOK = {
 export const TIMING = {
   moveMs: 245,
   fastMoveMs: 65,
+  /** A turn of a scramble's last stage, slow enough to follow. */
+  jumbleMs: 150,
 } as const;

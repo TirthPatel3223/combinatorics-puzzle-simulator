@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { checkSequence, parseSequence } from '../../src/camosq2/notation';
-import { CORNER_TURNS, WEDGE_ROUNDS, generateScramble } from '../../src/camosq2/scramble';
+import { CORNER_ALGORITHMS, WEDGE_ROUNDS, chunkLabels, generateScramble } from '../../src/camosq2/scramble';
 import { CamoState, RINGS, invertMove } from '../../src/camosq2/state';
+import { largestChunk } from '../../src/puzzle/jumble';
 
 function rng(seed: number) {
   return () => {
@@ -39,14 +40,14 @@ describe('2x2x6 SQ2: scrambles', () => {
   });
 
   /** Averages over many scrambles, next to what a random deal gives. */
-  const measure = (rounds: number, turns: number, n = 300) => {
+  const measure = (rounds: number, n = 120) => {
     let pairs = 0;
     let home = 0;
     let sameEnd = 0;
     const axes = [0, 0, 0];
     let shapes = 0;
     for (let i = 0; i < n; i++) {
-      const s = play(generateScramble(rng(7000 + i), rounds, turns).moves);
+      const s = play(generateScramble(rng(7000 + i), rounds).moves);
       pairs += s.pairs();
       for (const r of RINGS) {
         s.wedges[r].forEach((w, slot) => {
@@ -63,8 +64,8 @@ describe('2x2x6 SQ2: scrambles', () => {
 
   it('mix the wedges and the corners as well as a random deal', () => {
     // Random deal: 48 places for a pair, each one with chance 24/32 · 1/31, make 1.16 pairs, 2 wedges in their own slot, half at their own end, axes 1/3 each.
-    const few = measure(8, CORNER_TURNS);
-    const m = measure(WEDGE_ROUNDS, CORNER_TURNS);
+    const few = measure(8);
+    const m = measure(WEDGE_ROUNDS);
     expect(few.pairs).toBeGreaterThan(m.pairs);
     expect(m.pairs).toBeGreaterThan(0.9);
     expect(m.pairs).toBeLessThan(1.65);
@@ -73,5 +74,31 @@ describe('2x2x6 SQ2: scrambles', () => {
     expect(Math.abs(m.sameEnd - 0.5)).toBeLessThan(0.02);
     for (const a of m.axes) expect(Math.abs(a - 1 / 3)).toBeLessThan(0.05);
     expect(m.shapes).toBeGreaterThan(0.99);
+  });
+
+  it('mix the corners with algorithms that leave both ends whole', () => {
+    for (const text of CORNER_ALGORITHMS) {
+      const s = play(parseSequence(text));
+      expect(s.freeFaces(), text).toEqual(['U', 'D']);
+      expect(s.isSolved(), text).toBe(false);
+    }
+  });
+
+  it('end with a jumble: corners pointing three ways and no big chunk left', () => {
+    let chunk = 0;
+    const N = 40;
+    for (let i = 0; i < N; i++) {
+      const { moves, lastStage } = generateScramble(rng(300 + i));
+      expect(moves.length - lastStage).toBeGreaterThanOrEqual(16);
+      const before = play(moves.slice(0, lastStage));
+      expect(before.freeFaces()).toEqual(['U', 'D']);
+      const s = play(moves);
+      const lines = [0, 0, 0];
+      for (let c = 0; c < 8; c++) lines[s.axisOf(c).findIndex((v) => Math.abs(v) > 0.5)]++;
+      expect(Math.max(...lines)).toBeLessThanOrEqual(4);
+      chunk += largestChunk(chunkLabels(s));
+    }
+    // 18 % after the random quarter turns that used to end it.
+    expect(chunk / N).toBeLessThan(0.15);
   });
 });

@@ -58,5 +58,7 @@ export const TIMING = {
   ringMs: 170,
   ringStepMs: 45,
   /** How fast a scramble plays, as a share of the above. */
-  scramble: 0.55,
+  scramble: 0.4,
+  /** The same for its last stage, the jumble. */
+  jumble: 0.85,
 } as const;
