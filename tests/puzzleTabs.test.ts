@@ -91,6 +91,7 @@ describe('puzzle selector', () => {
       'MoYu Puppet Cube II',
       'Kilominx',
       'Master Kilominx',
+      '8×8 Kilominx',
       'Pyraminx',
       'Master Pyraminx',
       'Megaminx',
@@ -147,8 +148,8 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 157 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(157);
+  it('indexes all 158 unique puzzles with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(158);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
@@ -229,6 +230,7 @@ describe('searchable puzzle library', () => {
     expect(ids('face')).toEqual([
       'kilominx',
       'master-kilominx',
+      'kilominx-8x8',
       'megaminx',
       'gigaminx',
       'teraminx',

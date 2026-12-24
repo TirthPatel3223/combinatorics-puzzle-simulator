@@ -58,7 +58,7 @@ describe('solver rungs', () => {
 
   const series = files.filter((id) => read(id).series);
   it('has the same few rungs at every size of the cubes and the minxes', () => {
-    expect(series.length).toBe(14);
+    expect(series.length).toBe(15);
     for (const id of series) {
       const l = read(id);
       const { shape, order, rungs } = l.series!;
@@ -72,7 +72,8 @@ describe('solver rungs', () => {
       // Every sticker of the puzzle is there once, and its type is the one its place on the face says.
       const inner = Math.floor(order / 2);
       const n = shape === 'cube' ? 6 * order * order : 12 * (5 * inner * (inner + (order % 2)) + (order % 2));
-      expect(l.stickers.flat().length + l.fixed.length, id).toBe(n);
+      // the 8×8 Kilominx has a sticker in the middle of every face, though its order is even
+      expect(l.stickers.flat().length + l.fixed.length, id).toBe(n + (id === 'kilominx-8x8' ? 12 : 0));
       expect(l.kinds.every((k) => k.name in PIECE_TYPES)).toBe(true);
       if (shape === 'cube') {
         l.stickers.forEach((stickers, p) => {

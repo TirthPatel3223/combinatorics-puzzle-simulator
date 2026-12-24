@@ -116,6 +116,8 @@ const boot =
     ? import('./kilominx/app').then((m) => m.start(ctx))
     : puzzle === 'master-kilominx'
     ? import('./masterkilominx/app').then((m) => m.start(ctx))
+    : puzzle === 'kilominx-8x8'
+    ? import('./kilominx8/app').then((m) => m.start(ctx))
     : puzzle === 'megaminx'
     ? import('./megaminx/app').then((m) => m.start(ctx))
     : puzzle === 'gigaminx'
