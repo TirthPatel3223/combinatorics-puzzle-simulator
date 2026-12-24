@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { FRAME_STRIP, LOOK, STICKER_PALETTES } from '../config';
+import { CIRCLE_STICKER_RADIUS, FRAME_STRIP, INNER_STICKER_LIFT, LOOK, STICKER_PALETTES } from '../config';
+import { sideAxes } from '../circles';
 import { AXIS_INDEX, type Box6, CUBE_GROUP, FACE_AXIS, type FaceId, boxCenter } from '../geometry';
-import { type CuboidModel, drawnBox } from '../model';
+import { type CuboidModel, type CuboidPieceDef, drawnBox } from '../model';
 import {
   type BodyMeshData,
   type CuboidGeometry,
@@ -9,7 +10,7 @@ import {
   type StickerMeshData,
   shapeKey,
 } from './pieces';
-import { buildFramedSticker } from './circlePieces';
+import { buildCircleSticker, buildFramedSticker, buildSideSticker } from './circlePieces';
 
 /** Raycast-only layer (the camera never draws it; the picker queries only this layer). */
 export const PICK_LAYER = 1;
@@ -51,6 +52,52 @@ function toStickerGeometry(data: StickerMeshData): THREE.BufferGeometry {
   g.setAttribute('normal', new THREE.BufferAttribute(data.normals, 3));
   g.setIndex(new THREE.BufferAttribute(data.indices, 1));
   return g;
+}
+
+/** Several stickers as one mesh. */
+function joined(parts: readonly StickerMeshData[]): StickerMeshData {
+  if (parts.length === 1) return parts[0];
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const indices: number[] = [];
+  for (const p of parts) {
+    const from = positions.length / 3;
+    positions.push(...p.positions);
+    normals.push(...p.normals);
+    for (const i of p.indices) indices.push(from + i);
+  }
+  return { face: parts[0].face, positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices) };
+}
+
+/** The stickers on the sides of a piece that the solved puzzle hides, one mesh per colour. */
+export function innerStickers(model: CuboidModel, geo: CuboidGeometry, piece: CuboidPieceDef): Map<FaceId, StickerMeshData> {
+  const byColor = new Map<FaceId, StickerMeshData[]>();
+  const add = (color: FaceId, mesh: StickerMeshData) => byColor.set(color, [...(byColor.get(color) ?? []), mesh]);
+  const pitch = geo.cubiePitch;
+  const { halfBody } = geo.shapes.get(shapeKey(model, piece))!;
+  const unit = model.halfUnitScale;
+  const look = { margin: geo.stickerMargin, lift: INNER_STICKER_LIFT * pitch, seg: 6 };
+  for (const { face, colors, ring } of piece.inner ?? []) {
+    const { axis, sign } = FACE_AXIS[face];
+    const height = halfBody[AXIS_INDEX[axis]];
+    if (ring) {
+      const b = piece.homeBox;
+      const [u, v] = sideAxes(face);
+      const middle = boxCenter(b).map((x) => x * unit) as unknown as readonly [number, number, number];
+      add(colors[0], buildCircleSticker(
+        face,
+        [b[2 * u], b[2 * u + 1], b[2 * v], b[2 * v + 1]],
+        'out',
+        middle[AXIS_INDEX[axis]] * sign + height,
+        { ...look, unit, rho: model.spec.circles!.rho * pitch, radius: Math.min(geo.stickerRadius, CIRCLE_STICKER_RADIUS * pitch) },
+        middle,
+      ));
+      continue;
+    }
+    const half = piece.size.map((x) => (x * unit) / 2) as unknown as readonly [number, number, number];
+    buildSideSticker(face, half, height, colors, { ...look, radius: geo.stickerRadius }).forEach((mesh, i) => add(colors[i]!, mesh));
+  }
+  return new Map([...byColor].map(([color, parts]) => [color, joined(parts)]));
 }
 
 /** Build all piece visuals + optional core mesh, sharing BufferGeometries per shape signature. */
@@ -142,6 +189,12 @@ export function buildCuboidSceneAssets(model: CuboidModel, geo: CuboidGeometry):
         ownedGeos.push(g);
         addSticker(g, part.side ? st.strips.find((s) => s.side === part.side)!.color : st.color);
       }
+    }
+
+    for (const [color, mesh] of innerStickers(model, geo, piece)) {
+      const g = toStickerGeometry(mesh);
+      ownedGeos.push(g);
+      addSticker(g, color);
     }
 
     const vis: CuboidVisual = { pieceId: piece.id, group, bodyMat, stickerMats };

@@ -289,35 +289,70 @@ export interface FramedPart {
   readonly mesh: StickerMeshData;
 }
 
+interface SquareLook {
+  readonly margin: number;
+  readonly radius: number;
+  readonly lift: number;
+  readonly seg: number;
+}
+
+/** Outline of a sticker that fills a side of a piece, about its middle, and where its sides are. */
+function square(face: FaceId, half: Vec3, { margin, radius, seg }: SquareLook) {
+  const [ui, vi] = sideAxes(face);
+  const su = half[ui] - margin;
+  const sv = half[vi] - margin;
+  const row = samples(outline([-su + radius, su - radius, -sv + radius, sv - radius], undefined, 0, [1, 1, 1, 1], 1), seg);
+  return {
+    whole: row.map((s): P2 => [s.p[0] + radius * s.n[0], s.p[1] + radius * s.n[1]]),
+    /** Outward direction of a side in (u, v), and how far the sticker reaches there. */
+    dir: (s: FaceId): readonly [number, number, number] => {
+      const n = FACE_NORMAL[s];
+      return n[ui] ? [n[ui], 0, su] : [0, n[vi], sv];
+    },
+  };
+}
+
+/** A flat convex piece of a sticker. */
+function patch(face: FaceId, poly: readonly P2[], height: number, lift: number): StickerMeshData {
+  const b = new Builder([0, 0, 0]);
+  b.flat(poly, height + lift, face, 1);
+  const mid: P2 = [poly.reduce((s, p) => s + p[0], 0) / poly.length, poly.reduce((s, p) => s + p[1], 0) / poly.length];
+  skirt(b, face, poly, poly.map((p) => {
+    const d = Math.hypot(p[0] - mid[0], p[1] - mid[1]) || 1;
+    return [(p[0] - mid[0]) / d, (p[1] - mid[1]) / d] as const;
+  }), height, lift);
+  return { face, ...b.mesh() };
+}
+
+/** A sticker that fills a side: one mesh, or two that meet on the diagonal from the corner between the two given sides. */
+export function buildSideSticker(
+  face: FaceId,
+  half: Vec3,
+  height: number,
+  sides: readonly [FaceId] | readonly [FaceId, FaceId],
+  look: SquareLook,
+): StickerMeshData[] {
+  const { whole, dir } = square(face, half, look);
+  if (sides.length === 1) return [patch(face, whole, height, look.lift)];
+  return sides.map((s, i) => {
+    const [a, b, reach] = dir(s);
+    const [c, d, other] = dir(sides[1 - i]!);
+    // Nearer to this side than to the other one.
+    return patch(face, clip(whole, [c - a, d - b, other - reach]), height, look.lift);
+  });
+}
+
 /** A square sticker with strips of width `strip` along some sides, mitred where two meet. World sizes, about the piece's middle. */
 export function buildFramedSticker(
   face: FaceId,
   half: Vec3,
   height: number,
   sides: readonly FaceId[],
-  look: { readonly margin: number; readonly radius: number; readonly lift: number; readonly strip: number; readonly seg: number },
+  look: SquareLook & { readonly strip: number },
 ): FramedPart[] {
-  const { margin, radius, lift, strip, seg } = look;
-  const [ui, vi] = sideAxes(face);
-  const su = half[ui] - margin;
-  const sv = half[vi] - margin;
-  const row = samples(outline([-su + radius, su - radius, -sv + radius, sv - radius], undefined, 0, [1, 1, 1, 1], 1), seg);
-  const whole = row.map((s): P2 => [s.p[0] + radius * s.n[0], s.p[1] + radius * s.n[1]]);
-  /** Outward direction of a side in (u, v), and how far the sticker reaches there. */
-  const dir = (s: FaceId): readonly [number, number, number] => {
-    const n = FACE_NORMAL[s];
-    return n[ui] ? [n[ui], 0, su] : [0, n[vi], sv];
-  };
-  const make = (side: FaceId | null, poly: readonly P2[]): FramedPart => {
-    const b = new Builder([0, 0, 0]);
-    b.flat(poly, height + lift, face, 1);
-    const mid: P2 = [poly.reduce((s, p) => s + p[0], 0) / poly.length, poly.reduce((s, p) => s + p[1], 0) / poly.length];
-    skirt(b, face, poly, poly.map((p) => {
-      const d = Math.hypot(p[0] - mid[0], p[1] - mid[1]) || 1;
-      return [(p[0] - mid[0]) / d, (p[1] - mid[1]) / d] as const;
-    }), height, lift);
-    return { side, mesh: { face, ...b.mesh() } };
-  };
+  const { lift, strip } = look;
+  const { whole, dir } = square(face, half, look);
+  const make = (side: FaceId | null, poly: readonly P2[]): FramedPart => ({ side, mesh: patch(face, poly, height, lift) });
   let middle: P2[] = whole;
   const parts: FramedPart[] = [];
   for (const s of sides) {

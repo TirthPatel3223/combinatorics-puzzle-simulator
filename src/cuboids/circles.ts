@@ -27,7 +27,7 @@ import {
   boxesOverlapStrict,
   rotateFace,
 } from './geometry';
-import type { CuboidModel, CuboidPieceDef, CuboidSticker } from './model';
+import type { CuboidModel, CuboidPieceDef, CuboidSticker, InnerSticker } from './model';
 import type { SliceSpec } from './moves';
 import type { CuboidState, MoveCheck } from './state';
 
@@ -39,6 +39,8 @@ export interface CircleSpec {
   readonly rho: number;
   /** The faces that have a circle. For `locked`, the type of their centre piece. */
   readonly faces: Partial<Record<FaceId, CentreType>>;
+  /** Stickers also on the sides that show only when the puzzle is out of shape, coloured like the plastic of the stickerless edition. */
+  readonly innerStickers?: boolean;
 }
 
 /** How deep a circle piece reaches where another layer lies right under it, in doubled units. */
@@ -146,6 +148,7 @@ interface Draft {
   readonly box: Box6;
   readonly stickers: CuboidSticker[];
   readonly info: CirclePieceInfo;
+  readonly inner?: readonly InnerSticker[];
   readonly gridIdx: readonly [number, number, number];
 }
 
@@ -167,6 +170,7 @@ function finish(
     stickers: d.stickers,
     gridIdx: d.gridIdx,
     circle: d.info,
+    inner: d.inner,
   }));
   const homeBoxKeys = new Set<string>();
   const exteriorFacesByBoxKey = new Map<string, Set<FaceId>>();
@@ -192,11 +196,25 @@ const CORE: readonly (readonly [number, number])[] = [
   [1, 3],
 ];
 
+/**
+ * The hidden sides of a cap piece that can come to light, coloured as on Calvin's stickerless puzzles: a side has the colours of the
+ * outer faces it touches, the cap's own and that of the cap's edge if the piece lies there, and they meet on the diagonal from the
+ * corner they share. Not the underside: something always lies under a cap piece.
+ */
+function capInner(cap: FaceId, outer: readonly FaceId[]): InnerSticker[] {
+  const { axis } = FACE_AXIS[cap];
+  return FACES.filter((s) => FACE_AXIS[s].axis !== axis && !outer.includes(s)).map((face) => {
+    const next = outer.find((g) => FACE_AXIS[g].axis !== FACE_AXIS[face].axis);
+    return { face, colors: next ? [cap, next] : [cap] };
+  });
+}
+
 /** Calvin's Super cuboids: a 3×3×3 whose six faces each carry nine pieces, tall ones (a cap) or flat ones (a circle). */
 export function buildFreeCircleModel(spec: CuboidSpec, scale: (b: Box6) => number): CuboidModel {
   const caps = new Set<FaceId>(spec.capFaces ?? []);
   const circles = spec.circles!.faces;
   const whole = (f: FaceId) => !caps.has(f) && circles[f] === undefined;
+  const inside = spec.circles!.innerStickers === true;
   const drafts: Draft[] = [];
 
   for (let ix = 0; ix < 3; ix++) {
@@ -213,6 +231,8 @@ export function buildFreeCircleModel(spec: CuboidSpec, scale: (b: Box6) => numbe
           box,
           gridIdx: [ix, iy, iz],
           stickers: shown.map(sticker),
+          // Under a cap the core has the cap's colour. It shows round the circle when flat pieces take the cap's place.
+          inner: inside && !centre ? outer.filter((f) => caps.has(f)).map((f) => ({ face: f, colors: [f], ring: true })) : undefined,
           info: {
             role: 'body',
             recess,
@@ -262,6 +282,7 @@ export function buildFreeCircleModel(spec: CuboidSpec, scale: (b: Box6) => numbe
           box,
           gridIdx,
           stickers,
+          inner: inside && tall ? capInner(f, stickers.slice(1).map((x) => x.face)) : undefined,
           info: {
             role: 'disc',
             disc: f,

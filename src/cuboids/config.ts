@@ -86,6 +86,9 @@ export const CIRCLE_LOOK: CuboidLook = { cornerRadius: 0.075, stickerMargin: 0.1
 /** Rounding of the stickers beside and inside a circle, which are too narrow for more. */
 export const CIRCLE_STICKER_RADIUS = 0.045;
 
+/** Lift of the stickers on hidden sides, in cubies. Two of them can lie face to face in one gap, so it is less than half of `cubieGap`. */
+export const INNER_STICKER_LIFT = 0.009;
+
 /** Width of the coloured strips on the stickers of the TomZ Super 4×4×6, in cubies. Measured on the shop photograph. */
 export const FRAME_STRIP = 0.19;
 

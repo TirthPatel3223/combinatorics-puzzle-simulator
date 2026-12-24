@@ -248,7 +248,7 @@ export function createCuboidPanel(host: HTMLElement, h: CuboidPanelHandlers): Cu
             : spec.shiftY
               ? 'center-shifted'
               : RULE_META[spec.rule];
-    metaEl.textContent = `${spec.dimsLabel} · ${model.pieces.length} pieces · ${model.totalStickers} stickers · ${ruleLabel}`;
+    metaEl.textContent = `${spec.dimsLabel} · ${model.pieces.length} pieces · ${model.totalStickers} stickers${spec.circles?.innerStickers ? ' and more inside' : ''} · ${ruleLabel}`;
     summaryEl.textContent = spec.summary;
 
     alg.placeholder = spec.exampleAlg ?? 'R2 U R2';

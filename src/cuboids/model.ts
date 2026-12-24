@@ -22,6 +22,15 @@ export interface CuboidSticker {
   readonly strips?: readonly { readonly side: FaceId; readonly color: FaceId }[];
 }
 
+/** A sticker on a side of a piece that the solved puzzle hides. */
+export interface InnerSticker {
+  readonly face: FaceId;
+  /** One colour, or two that meet on the diagonal. Each colour lies on the side that its face is on. */
+  readonly colors: readonly [FaceId] | readonly [FaceId, FaceId];
+  /** Only the part outside the circle. */
+  readonly ring?: boolean;
+}
+
 export interface CuboidPieceDef {
   readonly id: number;
   readonly homeBox: Box6;
@@ -33,6 +42,8 @@ export interface CuboidPieceDef {
   readonly gridIdx: readonly [number, number, number];
   /** Only on cuboids with circles. */
   readonly circle?: CirclePieceInfo;
+  /** Only where `circles.innerStickers` is set. They never count for whether the puzzle is solved. */
+  readonly inner?: readonly InnerSticker[];
 }
 
 export interface CuboidModel {

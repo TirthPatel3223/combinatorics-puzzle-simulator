@@ -1276,7 +1276,7 @@ export const CUBOID_CATALOG: readonly CuboidSpec[] = [
     widths: { X: ones(3), Y: ones(5), Z: ones(3) },
     coreHalf: 3,
     capFaces: ['U', 'D'],
-    circles: { style: 'free', rho: CALVIN_RHO, faces: { R: 1, L: 1, F: 1, B: 1 } },
+    circles: { style: 'free', rho: CALVIN_RHO, faces: { R: 1, L: 1, F: 1, B: 1 }, innerStickers: true },
     palette: 'crazybad',
     designer: "Calvin's Puzzle",
     summary:
@@ -1293,7 +1293,7 @@ export const CUBOID_CATALOG: readonly CuboidSpec[] = [
     widths: { X: ones(3), Y: ones(4), Z: ones(3) },
     coreHalf: 3,
     capFaces: ['U'],
-    circles: { style: 'free', rho: CALVIN_RHO, faces: { D: 1, R: 1, L: 1, F: 1, B: 1 } },
+    circles: { style: 'free', rho: CALVIN_RHO, faces: { D: 1, R: 1, L: 1, F: 1, B: 1 }, innerStickers: true },
     palette: 'crazybad',
     designer: "Calvin's Puzzle",
     summary:
@@ -1327,7 +1327,7 @@ export const CUBOID_CATALOG: readonly CuboidSpec[] = [
     widths: { X: ones(4), Y: ones(4), Z: ones(3) },
     coreHalf: 3,
     capFaces: ['U', 'R'],
-    circles: { style: 'free', rho: CALVIN_RHO, faces: { D: 1, L: 1, F: 1, B: 1 } },
+    circles: { style: 'free', rho: CALVIN_RHO, faces: { D: 1, L: 1, F: 1, B: 1 }, innerStickers: true },
     palette: 'l-cube',
     designer: "Calvin's Puzzle",
     summary:
@@ -1344,7 +1344,7 @@ export const CUBOID_CATALOG: readonly CuboidSpec[] = [
     widths: { X: ones(5), Y: ones(4), Z: ones(3) },
     coreHalf: 3,
     capFaces: ['R', 'L', 'D'],
-    circles: { style: 'free', rho: CALVIN_RHO, faces: { U: 1, F: 1, B: 1 } },
+    circles: { style: 'free', rho: CALVIN_RHO, faces: { U: 1, F: 1, B: 1 }, innerStickers: true },
     palette: 't-cube',
     designer: "Calvin's Puzzle",
     summary:
@@ -1362,7 +1362,7 @@ export const CUBOID_CATALOG: readonly CuboidSpec[] = [
     coreHalf: 3,
     // The three caps are at the back so that one of the circles faces the viewer.
     capFaces: ['U', 'R', 'B'],
-    circles: { style: 'free', rho: CALVIN_RHO, faces: { D: 1, L: 1, F: 1 } },
+    circles: { style: 'free', rho: CALVIN_RHO, faces: { D: 1, L: 1, F: 1 }, innerStickers: true },
     palette: 'trio',
     designer: "Calvin's Puzzle",
     summary:
@@ -1379,7 +1379,7 @@ export const CUBOID_CATALOG: readonly CuboidSpec[] = [
     widths: { X: ones(5), Y: ones(5), Z: ones(3) },
     coreHalf: 3,
     capFaces: ['U', 'D', 'R', 'L'],
-    circles: { style: 'free', rho: CALVIN_RHO, faces: { F: 1, B: 1 } },
+    circles: { style: 'free', rho: CALVIN_RHO, faces: { F: 1, B: 1 }, innerStickers: true },
     palette: 'crossoid',
     designer: "Calvin's Puzzle",
     summary:
@@ -1396,7 +1396,7 @@ export const CUBOID_CATALOG: readonly CuboidSpec[] = [
     widths: { X: ones(5), Y: ones(5), Z: ones(4) },
     coreHalf: 3,
     capFaces: ['U', 'D', 'R', 'L', 'B'],
-    circles: { style: 'free', rho: CALVIN_RHO, faces: { F: 1 } },
+    circles: { style: 'free', rho: CALVIN_RHO, faces: { F: 1 }, innerStickers: true },
     palette: 'crossoid',
     designer: "Calvin's Puzzle",
     summary:

@@ -68,13 +68,28 @@ Unit: one cubie. All constants are in `src/cuboids/catalog.ts` (`WITEDEN_RHO`, `
 | Cubic 3×3×4 | 1/2, 1, 1, 1/2 | product photo; the control with nearly equal layers scores clearly lower |
 | 1×1×4 stickers | margin 0.035, corner radius 0.06 | they fill the faces nearly to the edge |
 
-Stickers next to a circle keep one margin from the straight and from the round sides. The app draws all of them on black plastic, also
-those of Calvin's puzzles, which are really made of coloured plastic with black lines between the pieces.
+Stickers next to a circle keep one margin from the straight and from the round sides. The app draws all of them on black plastic.
 
 Inside, a circle piece has a flat foot in a pocket of the pieces round it. The feet are 0.35 cubies deep on WitEden's and 0.28 on
 Calvin's: three circles meet at a corner, which leaves no more than 1.5 − 1.2 = 0.3. `tests/cuboids/circles.test.ts` fills every piece with points and checks that no
 two pieces share room at rest, 17° and 45° into a turn, for 30 random turns of each puzzle, and that turns the engine refuses do
 push pieces through each other.
+
+### Stickers on the hidden sides
+
+Calvin's Supers exist with stickers on black plastic and without stickers, in coloured plastic. The stickered ones are bare black on the sides
+that show when the puzzle changes shape (HKNowStore's photos of a turned black Trio, NS-CB1869, and X-Cube, NS-CB1683), and so are WitEden's
+(video Vyy7c9nnDg8, 0:35). The stickerless ones are coloured there too. TheCubicle sells seven of the eight only stickerless, so those seven
+(`circles.innerStickers`) have black plastic with stickers on the hidden sides as well, in the colours of the stickerless plastic. The
+Semi-Super is sold with stickers and stays bare.
+
+The colours are read off the maker's video of the stickerless X-Cube (cYS8XaxCBHs, 0:17 to 0:35) and a solve of the stickerless Super 3×3×5 (Tmfi5fpxRyU):
+
+- A side of a cap piece has the colours of the outer faces it touches. If there are two, they meet on the diagonal from the corner they share.
+- The core under a cap has the cap's colour, seen round the circle once flat pieces lie there.
+- The underside of a cap piece has no sticker: something always lies under it, and it shows only during a turn.
+
+They do not count for whether the puzzle is solved. `tests/cuboids/innerStickers.test.ts` checks that no bare side shows after any move of a scramble.
 
 ## Scramble
 
@@ -163,6 +178,7 @@ What the table does not hide:
 
 ## Guesses
 
+- The other five stickerless puzzles have the same colours on their hidden sides as the X-Cube and the Super 3×3×5; the videos show only these two.
 - The Super 3×3×6 is of type 0/0. Its page does not say so; the pictures on its box show the bar with two arms.
 - The unnumbered Supers of 2011 are of type 0/0. TheCubicle says of the 3×3×3 that only the middle layer turns its circles, which agrees. The :00
   then plays the same, so it has no entry of its own; no source compares the two directly.
