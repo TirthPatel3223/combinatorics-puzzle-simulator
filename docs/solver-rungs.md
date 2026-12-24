@@ -24,7 +24,7 @@ x-centre, t-centre, oblique centre). Their rungs are named by type and layer, an
 moves, and the positions before and after the rungs belong to one real solve. The script stops with an error for a puzzle if the
 ladder was made for another version of it, if a rung breaks an earlier one, or if a piece would have to bend.
 
-The cubes (2×2×2 to 9×9×9), Kilominx, Megaminx, Master Kilominx, Gigaminx, Teraminx and Petaminx use the pipeline's *series* ladders
+The cubes (2×2×2 to 9×9×9), Kilominx, Megaminx, Master Kilominx, Gigaminx, Elite Kilominx, Teraminx and Petaminx use the pipeline's *series* ladders
 (`data/series`, `docs/series.md` there): 6 rungs that solve a cube of any size and 6 that solve a minx of any size, one for each
 type of piece, used again for every inner layer. Alike pieces are never split over several rungs. `SERIES` in the script lists them. It also checks that every turn of the app's minxes is the ladder's, sticker by
 sticker, and that the proof of the ladder holds at that size.

@@ -58,7 +58,7 @@ describe('solver rungs', () => {
 
   const series = files.filter((id) => read(id).series);
   it('has the same few rungs at every size of the cubes and the minxes', () => {
-    expect(series.length).toBe(14);
+    expect(series.length).toBe(15);
     for (const id of series) {
       const l = read(id);
       const { shape, order, rungs } = l.series!;
