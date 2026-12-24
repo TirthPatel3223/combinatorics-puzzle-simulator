@@ -67,6 +67,9 @@ import { buildSunVisuals, setPieceTransform as setSunTransform } from '../../src
 import { SunState } from '../../src/sun/state';
 import { buildVisuals as buildSquare1Visuals, placeAll as placeSquare1 } from '../../src/square1/render/meshes';
 import { Square1State } from '../../src/square1/state';
+import { placeAll as placeCamo } from '../../src/camosq2/render/animator';
+import { buildVisuals as buildCamoVisuals } from '../../src/camosq2/render/meshes';
+import { CamoState } from '../../src/camosq2/state';
 import { QUANTUM_PIECES } from '../../src/quantum4/pieces';
 import { buildQuantumVisuals, setPieceTransform as setQuantumTransform } from '../../src/quantum4/render/meshes';
 import { QuantumState } from '../../src/quantum4/state';
@@ -94,6 +97,12 @@ it('generates the solved-corner SVG favicon for the Square-1', () => {
   const { root, visuals } = buildSquare1Visuals();
   placeSquare1(visuals, Square1State.solved());
   writeIcon('square-1', 'Square-1', root, { rows: IDENTITY_ROWS, azimuth: 36, elevation: 28 });
+});
+
+it('generates the solved-corner SVG favicon for the Ji 2×2×6 SQ2', () => {
+  const { root, visuals } = buildCamoVisuals();
+  placeCamo(visuals, CamoState.solved());
+  writeIcon('ji-2x2x6-sq2', 'Ji Camouflage 2×2×6 SQ2', root, { rows: IDENTITY_ROWS, azimuth: 36, elevation: 28 });
 });
 
 it('generates the solved-corner SVG favicon for the MF8 DeCETH Cube', () => {

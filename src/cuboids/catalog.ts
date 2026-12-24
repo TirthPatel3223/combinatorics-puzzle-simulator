@@ -652,6 +652,7 @@ export const CUBOID_CATALOG: readonly CuboidSpec[] = [
     family: 'floppies',
     rule: 'domino',
     widths: { X: [1], Y: ones(4), Z: [1] },
+    look: { cornerRadius: 0.07, stickerMargin: 0.035, stickerRadius: 0.06 },
     palette: 'ziina',
     designer: 'ZiinA',
     summary:

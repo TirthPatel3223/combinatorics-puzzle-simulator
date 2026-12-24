@@ -119,20 +119,26 @@ def run(job):
     full = use > 0
     if job.get('body') == 'black':
         # Black lines: darker than half way between the darkest and the lightest thing within a cubie's width.
-        v = cv2.cvtColor(g, cv2.COLOR_BGR2LAB)[..., 0].astype(np.float32); n = np.ones((61, 61), np.uint8); lo, hi = cv2.blur(cv2.erode(v, n), (61, 61)), cv2.blur(cv2.dilate(v, n), (61, 61)); C0[v < lo + np.where(C0 == 5, .28, .45) * (hi - lo)] = 0  # the green side is behind the haze of the box
+        v = cv2.cvtColor(g, cv2.COLOR_BGR2LAB)[..., 0].astype(np.float32); n = np.ones((61, 61), np.uint8); lo, hi = cv2.blur(cv2.erode(v, n), (61, 61)), cv2.blur(cv2.dilate(v, n), (61, 61)); C0[v < lo + np.where(C0 == 5, *job.get('half', (.28, .45))) * (hi - lo)] = 0  # the green side is behind the haze of the box
     def at(width):
         z = (width, round(h * width / w)); return cv2.resize(C0, z, interpolation=0), cv2.resize(use, z, interpolation=0) > 0
     body = job.get('body'); X = np.array(job['points'], float); px = (X[:, 3:] - [x0, y0]) / w
     # A first camera from corners read off the photo by hand, good to a few pixels. The colours decide the rest.
     def off(c): return np.r_[((project(c, X[:, :3], (1000, 1000 * h / w))[0] / 1000 - px) * 1000).ravel(), np.log(c[5] / 16) * 25]
     best = []
-    for a in range(-180, 180, 45):
+    f0 = 16 * np.linalg.norm(px - px.mean(0)) / np.linalg.norm(X[:, :3] - X[:, :3].mean(0)); m0 = (px.mean(0) - [.5, h / w / 2]) * 16 / f0
+    for a in range(-180, 180, 30):
         q = cv2.Rodrigues(rot(np.array([np.radians(30), 0, 0])) @ rot(np.array([0, np.radians(a), 0])) @ UP[job.get('up', 'U')])[0].ravel()
-        try: best.append(least_squares(off, np.r_[q, 0, 0, 16, 1.6], x_scale=[.1, .1, .1, .3, .3, 3, .3], max_nfev=300, bounds=([-9] * 5 + [6, .2], [9] * 5 + [60, 9])))
+        try: best.append(least_squares(off, np.r_[q, m0[0], -m0[1], 16, f0], x_scale=[.1, .1, .1, .3, .3, 3, .3], max_nfev=120, bounds=([-19] * 5 + [6, .2], [19] * 5 + [60, 29])))
         except ValueError: pass
-    cam = min(best, key=lambda t: t.cost).x; first = float(np.sqrt(np.mean(off(cam)[:-1] ** 2)) * w / 1000); deg = guess
+    # Seen from far off, a box and its hollow opposite look alike, so the colours choose among the good ones.
+    best.sort(key=lambda t: t.cost); cams = []
+    for t in best:
+        if t.cost < 30 * best[0].cost + 200 and all(np.abs(rot(t.x[:3]) - rot(c.x[:3])).max() > .15 for c in cams): cams.append(t)
+    C, U = at(150); sz = (C.shape[1], C.shape[0]); T = spin(small, turns, [g[0] if isinstance(g, (list, tuple)) else g for g in guess])
+    pick = max(cams, key=lambda t: total(tally(T, t.x, C, U, sz, body)[0])); cam = pick.x; first = float(np.sqrt(np.mean(off(cam)[:-1] ** 2)) * w / 1000)
     # A part-turned layer may have been turned either way: try all given starts on a small picture.
-    C, U = at(150); ways = [fit(small, turns, C, U, cam, list(g), 130 if guess else 1, .5, body) for g in itertools.product(*[g if isinstance(g, (list, tuple)) else (g,) for g in guess])]
+    ways = [fit(small, turns, C, U, cam, list(g), 130 if guess else 1, .5, body) for g in itertools.product(*[g if isinstance(g, (list, tuple)) else (g,) for g in guess])]
     cam, deg, s = max(ways, key=lambda t: t[2])
     for width, n, st in ((200, 220, .6), (min(w, 420), 240, .35), (min(w, 420), 160, .2), (min(w, 420), 140, .1)): C, U = at(width); cam, deg, s = fit(small, turns, C, U, cam, deg, n, st, body)
     tris = spin(load(job['name']), turns, deg); t, img, kind = tally(tris, cam, C0, full, (w, h), body)
@@ -151,7 +157,7 @@ def run(job):
 JOBS = []
 
 
-def job(name, id, photo, roi, circles, alg='', partial=(), **k): JOBS.append(dict(name=name, id=id, photo=f'photos/calvins-3x3x5-{photo}-1.jpg', roi=roi, circles=circles, alg=alg, partial=list(partial), **k))
+def job(name, id, photo, roi, circles, alg='', partial=(), **k): JOBS.append(dict(name=name, id=id, photo=photo if '/' in photo else f'photos/calvins-3x3x5-{photo}-1.jpg', roi=roi, circles=circles, alg=alg, partial=list(partial), **k))
 
 
 # The control: another member of the family, or the same one without its turns, in the right colours.
@@ -189,11 +195,25 @@ job('c-trio', '3x3x5-super-trio', 'super-trio-cube', (180, 120, 860, 890), 'UF',
     points=[(-1.5, 1.5, 1.5, 204, 425), (-1.5, -2.5, 1.5, 256, 783), (2.5, -1.5, 1.5, 669, 807), (2.5, -0.5, 1.5, 665, 707), (1.5, -1.5, 1.5, 557, 778), (0.5, -2.5, 1.5, 454, 845), (1.5, -2.5, 1.5, 554, 872), (2.5, 1.5, -1.5, 799, 307)],
     outline=[(204, 421), (321, 268), (306, 164), (410, 143), (503, 243), (699, 193), (731, 279), (799, 307), (796, 457), (724, 743), (669, 809), (610, 865), (556, 871), (454, 846), (454, 814), (417, 827), (319, 814), (299, 786), (260, 782)])
 
+# Not Calvin's, but the same kind of fit: few stickers or a blurred picture.
+THICK = {'look': {'cornerRadius': .13, 'stickerMargin': .1, 'stickerRadius': .11}}
+job('z114-a', '1x1x4', 'photos/ziina-1x1x4-1.png', (290, 40, 490, 560), '', body='dark', bad='1x1x4', badlook=THICK, palette='ziina',
+    points=[(-0.5, 2, -0.5, 317, 101), (-0.5, 2, 0.5, 420, 116), (0.5, 2, 0.5, 459, 80), (-0.5, -2, -0.5, 318, 518), (-0.5, -2, 0.5, 421, 534), (0.5, -2, 0.5, 458, 494)])
+job('z114-c', '1x1x4', 'photos/ziina-1x1x4-5.jpg', (425, 665, 1170, 1180), '', "U' 2U' D'", body='dark', bad='1x1x4', badlook=THICK, palette='ziina', up='L',
+    skip=[(425, 665, 680, 665, 650, 800, 600, 830, 425, 890)],
+    seeds=[('r', 628, 882), ('r', 560, 861), ('r', 506, 888), ('r', 831, 949), ('r', 804, 1044), ('y', 764, 828), ('y', 967, 895), ('y', 953, 990), ('o', 899, 767), ('o', 804, 767), ('o', 1089, 841), ('o', 1075, 922),
+           ('w', 682, 1004), ('w', 1001, 719), ('w', 709, 1098), ('b', 520, 949), ('b', 527, 1105), ('k', 899, 699), ('k', 967, 1058), ('k', 831, 1139), ('k', 1035, 1044), ('k', 1136, 1004), ('k', 1001, 1017)],
+    points=[(0.5, -2, 0.5, 612, 941), (-0.5, -2, 0.5, 442, 895), (0.5, -2, -0.5, 609, 1158), (-0.5, -2, -0.5, 440, 1104), (0.5, 2, 0.5, 1151, 720), (0.5, 2, -0.5, 1144, 912), (-0.5, 2, 0.5, 988, 677), (0.5, 0, 0.5, 901, 822), (0.5, 0, -0.5, 898, 1020)])
+job('tomz-b', '4x4x6-super', 'photos/tomz-super-4x4x6-cuboid-1-1.jpg', (125, 45, 395, 420), '', body='black', half=(.5, .5), bad='4x4x6-super', badlook={'framed': False}, palette='tomz',
+    skip=[(120, 40, 199, 60, 212, 372, 120, 420), (205, 374, 230, 355, 265, 352, 282, 370, 400, 362, 400, 425, 205, 425), (373, 40, 400, 40, 400, 425, 373, 425), (358, 114, 92, 66, 0)],
+    seeds=[('w', 232, 110), ('w', 296, 219), ('w', 344, 208), ('w', 243, 337), ('b', 210, 107), ('b', 217, 222), ('b', 275, 278), ('r', 232, 85), ('g', 363, 272), ('o', 299, 355)],
+    points=[(-2, 2, -1, 259, 131), (-2, 1, -1, 263, 191), (-2, 0, -1, 266, 253), (-2, -1, -1, 269, 312), (-2, 1, 0, 318, 186), (-2, 0, 0, 320, 246), (-2, -1, 0, 324, 302), (-2, 2, -2, 198, 132), (-2, -1, -2, 210, 316), (2, 2, -2, 127, 114), (2, -1, -2, 140, 278)])
+
 if __name__ == '__main__':
     flt = sys.argv[1:]; jobs = [j for j in JOBS if not flt or any(f in j['name'] for f in flt)]; spec = []
     for j in jobs:
-        look = {} if 'body' in j else PLAIN; spec.append([j['id'], j['alg'], j['name'], [[t, 0] for t, _ in j['partial']], look])
-        if 'bad' in j: spec.append([j['bad'], '', j['name'] + '-bad', [], {**look, 'palette': j.get('palette', 'crazybad'), **({'circles': {'style': 'free', 'rho': j['thin'], 'faces': {'F': 1, 'R': 1}}} if 'thin' in j else {})}])
+        look = {} if 'body' in j else PLAIN; spec.append([j['id'], j['alg'], j['name'], [[t, 0] for t, _ in j['partial']], {**look, **j.get('over', {})}])
+        if 'bad' in j: spec.append([j['bad'], j['alg'] if 'badlook' in j else '', j['name'] + '-bad', [], {**look, 'palette': j.get('palette', 'crazybad'), **j.get('badlook', {}), **({'circles': {'style': 'free', 'rho': j['thin'], 'faces': {'F': 1, 'R': 1}}} if 'thin' in j else {})}])
     r = subprocess.run('npx vitest run -c tools/super-cuboids/vitest.config.ts dump', shell=True, env={**os.environ, 'JOBS': json.dumps(spec)}, capture_output=True, text=True, encoding='utf-8')
     if r.returncode: sys.exit(r.stdout[-3000:])
     res = {}

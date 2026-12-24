@@ -112,6 +112,8 @@ const boot =
     ? startLanding()
     : puzzle === 'square-1'
     ? import('./square1/app').then((m) => m.start(ctx))
+    : puzzle === 'ji-2x2x6-sq2'
+    ? import('./camosq2/app').then((m) => m.start(ctx))
     : puzzle === 'kilominx'
     ? import('./kilominx/app').then((m) => m.start(ctx))
     : puzzle === 'master-kilominx'

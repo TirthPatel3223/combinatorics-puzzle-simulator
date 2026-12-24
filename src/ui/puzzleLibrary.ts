@@ -619,6 +619,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Shape-shifting',
   },
   {
+    id: 'ji-2x2x6-sq2',
+    tabId: 'ji-2x2x6-sq2',
+    title: 'Ji Camouflage 2×2×6 SQ2',
+    subtitle: 'Ji · TheCubicle Camouflage · 2×2×2 whose corners carry 64 wedges, four Square-2 rings in 22.5° steps, shape-shifting',
+    category: 'shape',
+    subGroup: 'Square-1',
+    badge: 'Shape-shifting',
+  },
+  {
     id: 'limcube-discrete-pyraminx',
     tabId: 'limcube-discrete-pyraminx',
     title: 'LimCube Discrete Pyraminx',
