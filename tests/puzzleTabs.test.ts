@@ -150,8 +150,8 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 181 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(181);
+  it('indexes all 180 unique puzzles with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(180);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1', 'ji-2x2x6-sq2']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
@@ -207,13 +207,13 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('pull-apart', 'gears').map((e) => e.id)).toEqual(['gear-shift']);
     expect(filterPuzzleLibrary('gear 5x5', 'gears').map((e) => e.id)).toEqual(['gear-5x5']);
     // Cuboids
-    expect(filterPuzzleLibrary('', 'cuboids')).toHaveLength(97);
+    expect(filterPuzzleLibrary('', 'cuboids')).toHaveLength(96);
     expect(filterPuzzleLibrary('', 'cuboids', 'cubes')).toHaveLength(8);
     expect(filterPuzzleLibrary('', 'cuboids', '2x2xN')).toHaveLength(5);
     expect(filterPuzzleLibrary('', 'cuboids', 'shifted')).toHaveLength(9);
     expect(filterPuzzleLibrary('', 'cuboids', 'extensions')).toHaveLength(10);
-    expect(filterPuzzleLibrary('', 'cuboids', 'super')).toHaveLength(19);
-    expect(filterPuzzleLibrary('witeden super', 'cuboids', 'super')).toHaveLength(10);
+    expect(filterPuzzleLibrary('', 'cuboids', 'super')).toHaveLength(18);
+    expect(filterPuzzleLibrary('witeden super', 'cuboids', 'super')).toHaveLength(9);
     expect(filterPuzzleLibrary('calvin', 'cuboids', 'super')).toHaveLength(9);
     // Mixup & 45° Cubes: 18 mixups (4 oskar + 4 edge-split + 4 plus + 1 30deg + 5 son-mum) + 7 face-turning 45° cubes
     expect(filterPuzzleLibrary('', 'mixup')).toHaveLength(25);

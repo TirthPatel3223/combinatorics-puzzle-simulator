@@ -1,7 +1,7 @@
 # TheCubicle puzzles that are not in the app
 
 Collected 2026-12-24 from the product sitemap of [thecubicle.com](https://www.thecubicle.com): 4,819 products, sold-out and discontinued ones
-included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 718 entries at first; the 22 cuboids have been built since
+included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 718 entries at first; the 22 cuboids have been built since (the Super 3×3×3 and its :00 as one model)
 ([super-cuboids.md](super-cuboids.md), [camouflage-2x2x6-sq2.md](camouflage-2x2x6-sq2.md)) and are off the list, which leaves 696.
 
 **Left out:** the same puzzle from another maker, recoloured or printed cubes (calendar, sudoku, mosaic), size variants, pillowed and novelty-shaped cubes,

@@ -297,5 +297,4 @@ export const SCRAMBLE_RECIPES: Readonly<Record<string, ScrambleRecipe>> = {
   },
 };
 
-/** Two editions of the same mechanism. */
-export const recipeFor = (id: string): ScrambleRecipe | undefined => SCRAMBLE_RECIPES[id === '3x3x3-super-00' ? '3x3x3-super' : id];
+export const recipeFor = (id: string): ScrambleRecipe | undefined => SCRAMBLE_RECIPES[id];

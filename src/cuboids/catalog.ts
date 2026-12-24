@@ -1161,20 +1161,6 @@ export const CUBOID_CATALOG: readonly CuboidSpec[] = [
     exampleAlg: "U R2 U' R2 D",
   },
   {
-    id: '3x3x3-super-00',
-    name: 'WitEden Super 3×3×3 :00',
-    shortName: 'Super 3×3×3 :00',
-    dimsLabel: '3×3×3 · circles :00',
-    family: 'super',
-    rule: 'domino',
-    widths: { X: ones(3), Y: ones(3), Z: ones(3) },
-    circles: { style: 'locked', rho: WITEDEN_RHO, faces: { U: 0, D: 0 } },
-    designer: 'WitEden',
-    summary:
-      'The later edition of the Super 3×3×3. :00 names the two circles, white and yellow: both are of type 0, which stay where they are while the ring round them turns.',
-    exampleAlg: "U F2 D' F2 U2",
-  },
-  {
     id: '3x3x4-super',
     name: 'WitEden Super 3×3×4',
     shortName: 'Super 3×3×4',

@@ -10,8 +10,7 @@ came at the same time and need nothing special; their numbers are at the end.
 | Id | Puzzle | Circles |
 | --- | --- | --- |
 | `2x2x4-super` | WitEden Super 2×2×4 | both ends, tops of the inner cubies |
-| `3x3x3-super` | WitEden Super 3×3×3 (2011) | white 0, yellow 0 |
-| `3x3x3-super-00` | WitEden Super 3×3×3 :00 | white 0, yellow 0 |
+| `3x3x3-super` | WitEden Super 3×3×3 (2011), also its later edition :00 | white 0, yellow 0 |
 | `3x3x4-super` | WitEden Super 3×3×4 (2011) | white 0, yellow 0; layers 3/4 as thick |
 | `3x3x4-super-01` | WitEden Super 3×3×4 :01 | white 1, yellow 0 |
 | `3x3x5-super-i` / `-ii` | WitEden Super 3×3×5 I / II | white 0 / white 1, yellow end plain |
@@ -93,7 +92,7 @@ backwards, with one or two single turns before each.
 possible turns and prefers those that leave fewer boxes in the solved outline and fewer side by side; it always keeps some layers
 free. Of four such walks the best is played, slowly enough to follow.
 
-The other puzzles have no shape to lose. On the two Super 3×3×3 the walk spreads the circle pieces evenly over all six faces instead, which jams the
+The other puzzles have no shape to lose. On the Super 3×3×3 the walk spreads the circle pieces evenly over all six faces instead, which jams the
 circles. The Super 3×3×4, the :01 and the Cubic 3×3×4 never jam, so they end with plain turns. The 1×1×4 is only four cubes that turn on one axis.
 
 How far the outline is broken: first the share of the boxes outside the core that are still where some position of the solved outline has
@@ -133,7 +132,7 @@ thinner or differently circled puzzle for Calvin's. Sheets are in `fit-out/super
 | Puzzle | Dice per photo (control) | Inside the circle |
 | --- | --- | --- |
 | Super 3×3×3 | 0.920 (0.878); 0.915 (0.879) | 0.899, 0.895 |
-| Super 3×3×3 :00 | 0.928 (0.880); 0.915 (0.865) | 0.882, 0.891 |
+| The same, photos of the :00 | 0.928 (0.880); 0.915 (0.865) | 0.882, 0.891 |
 | Super 3×3×4 | 0.922 (0.885); 0.904 (0.870) | 0.895, 0.926 |
 | Super 3×3×4 :01 | 0.885 (0.867); 0.907 (0.871); 0.897 (0.881); 0.903 (0.858) white end half turned; 0.904 (0.861) yellow end half turned | 0.853, 0.936, 0.848, 0.931, 0.905 |
 | Super 3×3×5 I | 0.931 (0.913); 0.889 (0.845); 0.912 (0.894); 0.895 (0.845) layer half turned | 0.904, 0.895, 0.860, 0.917 |
@@ -165,7 +164,8 @@ What the table does not hide:
 ## Guesses
 
 - The Super 3×3×6 is of type 0/0. Its page does not say so; the pictures on its box show the bar with two arms.
-- The unnumbered Supers of 2011 are of type 0/0.
+- The unnumbered Supers of 2011 are of type 0/0. TheCubicle says of the 3×3×3 that only the middle layer turns its circles, which agrees. The :00
+  then plays the same, so it has no entry of its own; no source compares the two directly.
 - The depth of the feet and pockets inside, and that a ring which is not complete still turns on the round track.
 - No solver ladder exists for these puzzles yet, so they have no "Solver rungs" button.
 

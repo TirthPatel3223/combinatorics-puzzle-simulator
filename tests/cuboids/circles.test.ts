@@ -172,7 +172,7 @@ describe('cuboids with circles: what a turn takes along', () => {
         expect(at, `${spec.id} ${face}`).toBeDefined();
       }
     }
-    expect(taken(CuboidState.solved(modelOf('3x3x3-super-00')), 'U')).toEqual({ discs: {}, bodies: 8 });
+    expect(taken(CuboidState.solved(modelOf('3x3x3-super')), 'U')).toEqual({ discs: {}, bodies: 8 });
     expect(taken(CuboidState.solved(modelOf('3x3x4-super-01')), 'U')).toEqual({ discs: { U: 9 }, bodies: 8 });
     expect(taken(CuboidState.solved(modelOf('3x3x4-super-01')), 'D')).toEqual({ discs: {}, bodies: 8 });
   });

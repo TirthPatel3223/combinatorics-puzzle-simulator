@@ -1,10 +1,10 @@
-# Twisty Cuboid Family (89 cuboids and 8 cubes)
+# Twisty Cuboid Family (88 cuboids and 8 cubes)
 
 Research notes, taxonomy, exact geometry, algorithmic scrambling, and mechanical rules for the **Cuboids** gallery (`?puzzle=cuboids&cuboid=<id>`).
 
 ---
 
-## 1. Complete Taxonomy (89 Real Cuboid Puzzles across 9 Families)
+## 1. Complete Taxonomy (88 Real Cuboid Puzzles across 9 Families)
 
 Every cuboid in the simulator is parameterized in exact doubled integer coordinates by per-axis layer thicknesses `(widthsX, widthsY, widthsZ)`, an optional center shift `shiftY`, optional multi-face `3×3×1` extensions (`capFaces`), optional internal splitting/fusion (`splitStyle`), and one of four physical mechanical rules (`domino`, `tower`, `brick`, `extended`).
 
@@ -19,7 +19,7 @@ Every cuboid in the simulator is parameterized in exact doubled integer coordina
 | **Dominoes & Flats** | 3×3×2 (Rubik's Domino), 4×4×2, **WitEden 4×4×2 Camouflage**, 4×4×3, **5×5×3 (Kanyon)**, 5×5×4 (Ayi) | Mixed-parity flats turn 90° on U/D and 180° on sides; **5×5×3** is all-odd and shape-shifts in all 3 axes; **4×4×2 Camouflage** (`[2,1,1,2] × [2,2] × [2,1,1,2]`) shape-shifts and dynamically straddle-bandages on every axis |
 | **Center-Shifted (iCubes)** | 2×2×3 Asymmetric, 2×2×5 Shifted, **WitEden 2×2×6 II (+1)**, **WitEden 2×2×7 Shifted**, **WitEden 3×3×2 Camouflage**, 3×3×4 i-Cube, 3×3×5 II (+1), 3×3×6 II, 4×4×5 CrazyBad | Truncated shape-shifting towers whose turning origin is offset by `+½` or `+1` layer so odd×even side faces turn 90° and bandage incomplete caps; **3×3×2 Camouflage** (`[2,1,2] × [2,2] × [2,1,2]`, `shiftY: +1`) aligns `y = +1` with a `3×3×3` core cut |
 | **3×3×5 Mods & Roadblock** | **Cube4You Roadblock 3×3×5 V1/V2 & 3×3×7 V1/V2**, **Calvin's 3×3×5 L-Cube, T-Cube, Trio Cube, Crossoid (X-Cube), Temple Cube, Cross Cube** | **Roadblock V1** fuses the 4 top `U` edges (roadblocking `U`/`2U` until split `D` edges are brought up); **Roadblock V2** splits all 12 edges with C4-pinwheel middle edges; **Calvin's Multi-Cap Extensions** place `2`–`6` `3×3×1` caps onto a `3×3×3` core with exact non-convex cap bandaging |
-| **Super Cuboids** | **WitEden Super 2×2×4, 3×3×3, 3×3×3 :00, 3×3×4, 3×3×4 :01, 3×3×5 I, II, :00, :01, 3×3×6**, **Calvin's Super 3×3×5, i-Cube, Semi-Super, L-Cube, T-Cube, Trio, Crossoid, Temple**, **TomZ Super 4×4×6** | Round cuts in the faces. WitEden's circles stay with the core (type 0) or go with the ring (type 1); Calvin's turn by themselves; the 4×4×6 has framed stickers instead. Everything about them is in [super-cuboids.md](super-cuboids.md) |
+| **Super Cuboids** | **WitEden Super 2×2×4, 3×3×3, 3×3×4, 3×3×4 :01, 3×3×5 I, II, :00, :01, 3×3×6**, **Calvin's Super 3×3×5, i-Cube, Semi-Super, L-Cube, T-Cube, Trio, Crossoid, Temple**, **TomZ Super 4×4×6** | Round cuts in the faces. WitEden's circles stay with the core (type 0) or go with the ring (type 1); Calvin's turn by themselves; the 4×4×6 has framed stickers instead. Everything about them is in [super-cuboids.md](super-cuboids.md) |
 
 ---
 

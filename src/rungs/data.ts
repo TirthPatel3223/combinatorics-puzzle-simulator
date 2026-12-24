@@ -91,7 +91,7 @@ export function ladderId(entry: Pick<LibraryEntry, 'tabId' | 'cuboidId' | 'gear3
 }
 
 /**
- * Puzzles the solving pipeline has no ladder for yet: the 22 cuboids added on 2026-12-24. Take a name off when its file is exported.
+ * Puzzles the solving pipeline has no ladder for yet: the 21 cuboids added on 2026-12-24. Take a name off when its file is exported.
  */
 export const WITHOUT_LADDER: ReadonlySet<string> = new Set([
   'ji-2x2x6-sq2',
@@ -101,7 +101,6 @@ export const WITHOUT_LADDER: ReadonlySet<string> = new Set([
     '4x4x6-super',
     '2x2x4-super',
     '3x3x3-super',
-    '3x3x3-super-00',
     '3x3x4-super',
     '3x3x4-super-01',
     '3x3x5-super-i',
