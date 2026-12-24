@@ -83,10 +83,10 @@ describe('the outline of the big cubes', () => {
   });
 
   it.each([13, 16, 17, 20, 21])('%i: is the same all round, leaves every cut flat, and ends on the faces it should', (n) => {
-    const { outer, pillow, round } = cubeShape(n);
+    const { outer, pillow } = cubeShape(n);
     const cut = n / 2 - 1;
     const half = cut + outer;
-    const o = cubeOutline(half, cut, pillow, round);
+    const o = cubeOutline(half, cut, pillow);
     const rng = mulberry32(n);
     const some = () => (2 * rng() - 1) * half;
     const near = (a: readonly number[], b: readonly number[], d = 1e-9) => a.forEach((x, i) => expect(Math.abs(x - b[i])).toBeLessThan(d));
@@ -118,11 +118,8 @@ describe('the outline of the big cubes', () => {
         expect(c).toBeGreaterThan(0.7);
       }
     } else {
-      // The corner is a ball.
-      for (let k = 0; k < 100; k++) {
-        const p: Vec3 = [half, half - round * rng(), half - round * rng()];
-        expect(Math.hypot(...o.at(p).map((x) => x - (half - round)))).toBeCloseTo(round, 8);
-      }
+      // A flat cube has sharp edges, whatever its size.
+      near(o.at([half, half, half]), [half, half, half]);
     }
   });
 });

@@ -1,5 +1,5 @@
 /**
- * The outside of the big cubes: how thick their outer layers are, how far their faces bulge and how round their edges are.
+ * The outside of the big cubes: how thick their outer layers are and how far their faces bulge.
  *
  * The engine counts every layer as one cubie. A real cube cannot be built like that from the 7×7×7 on: with a face
  * turned 45°, the inner tip of its corner lies √2·c from the axis, where c is the distance from the middle to the outermost cut,
@@ -13,8 +13,6 @@ export interface CubeShape {
   readonly outer: number;
   /** Pillowed cubes: how far out a corner is, as a part of the distance to the middle of a face. 1 is flat. */
   readonly pillow: number;
-  /** Radius of the rounded edges and corners, in inner layers. 0: only the small bevel every piece has. */
-  readonly round: number;
 }
 
 /**
@@ -28,16 +26,13 @@ const PILLOWED_FROM = 17;
 const PILLOWED_OUTER = 0.65;
 const PILLOW = 0.806;
 
-/** Edge radius of the YuXin HuangLong 13×13×13 to 16×16×16, which are flat with rounded edges: set by eye against photographs. */
-const ROUND: Readonly<Record<number, number>> = { 13: 0.9, 14: 1.3, 15: 1.4, 16: 1.6 };
-
 /** Thickness of the outer layers of an n×n×n cube, where an inner layer is 1. The 2×2×2, 3×3×3 and 4×4×4 have equal layers. */
 export function outerLayer(n: number): number {
   return n >= PILLOWED_FROM ? PILLOWED_OUTER * (n / 2 - 1) : Math.max(1, (Math.SQRT2 - 1) * (n / 2 - 1) + STALK);
 }
 
 export function cubeShape(n: number): CubeShape {
-  return { outer: outerLayer(n), pillow: n >= PILLOWED_FROM ? PILLOW : 1, round: ROUND[n] ?? 0 };
+  return { outer: outerLayer(n), pillow: n >= PILLOWED_FROM ? PILLOW : 1 };
 }
 
 /**
@@ -65,7 +60,7 @@ export interface Outline {
  * a cut stays on it, so the pieces still meet in flat cuts and turn past each other as before. The map is the same for all axes
  * and both directions, so it goes with every turn.
  */
-export function cubeOutline(half: number, cut: number, pillow: number, round: number): Outline {
+export function cubeOutline(half: number, cut: number, pillow: number): Outline {
   const rim = half - cut;
   const corner = pillow * half;
   // the sphere of a face: centre −d along its axis, through (0, 0, half) and (corner, corner, corner)
@@ -75,30 +70,16 @@ export function cubeOutline(half: number, cut: number, pillow: number, round: nu
   const height = (u: number, v: number) => (pillow < 1 ? Math.sqrt(r2 - u * u - v * v) - d : half);
   const edge = (v: number) => (pillow < 1 ? (Math.sqrt(d * d - 2 * (d * d + v * v - r2)) - d) / 2 : half);
 
-  if (pillow >= 1 && round <= 0) return { at: (p) => [p[0], p[1], p[2]], normal: (_, n) => [n[0], n[1], n[2]] };
+  if (pillow >= 1) return { at: (p) => [p[0], p[1], p[2]], normal: (_, n) => [n[0], n[1], n[2]] };
 
   const at = (p: V3): [number, number, number] => {
     let [x, y, z] = [Math.abs(p[0]), Math.abs(p[1]), Math.abs(p[2])];
-    if (round > 0) {
-      // the block of side `round` at an edge or a corner, squeezed into a cylinder or a ball
-      const flat = half - round;
-      const [a, b, c] = [Math.max(0, x - flat), Math.max(0, y - flat), Math.max(0, z - flat)];
-      const length = Math.hypot(a, b, c);
-      if (length > 0) {
-        const k = Math.max(a, b, c) / length;
-        if (a) x = flat + a * k;
-        if (b) y = flat + b * k;
-        if (c) z = flat + c * k;
-      }
-    }
-    if (pillow < 1) {
-      // how far each coordinate is through the outer layer, and where it is on the edges and at the corner
-      const part = (t: number) => (t - cut) / rim;
-      const onCorner = (t: number) => (t > cut ? cut + part(t) * (corner - cut) : t);
-      const onEdge = (t: number, other: number) => (t > cut ? cut + part(t) * (edge(onCorner(other)) - cut) : t);
-      const out = (t: number, u: number, v: number) => (t > cut ? cut + part(t) * (height(onEdge(u, v), onEdge(v, u)) - cut) : t);
-      [x, y, z] = [out(x, y, z), out(y, z, x), out(z, x, y)];
-    }
+    // how far each coordinate is through the outer layer, and where it is on the edges and at the corner
+    const part = (t: number) => (t - cut) / rim;
+    const onCorner = (t: number) => (t > cut ? cut + part(t) * (corner - cut) : t);
+    const onEdge = (t: number, other: number) => (t > cut ? cut + part(t) * (edge(onCorner(other)) - cut) : t);
+    const out = (t: number, u: number, v: number) => (t > cut ? cut + part(t) * (height(onEdge(u, v), onEdge(v, u)) - cut) : t);
+    [x, y, z] = [out(x, y, z), out(y, z, x), out(z, x, y)];
     return [p[0] < 0 ? -x : x, p[1] < 0 ? -y : y, p[2] < 0 ? -z : z];
   };
 

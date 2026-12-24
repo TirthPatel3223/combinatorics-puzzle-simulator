@@ -62,11 +62,11 @@ it('writes the meshes', () => {
     dump(`${n}`, n, shape);
     dump(`${n}-even`, n, { ...shape, outer: 1.2 });
     dump(`${n}-thin`, n, { ...shape, outer: shape.outer * 0.8 });
-    if (shape.pillow < 1) dump(`${n}-flat`, n, { outer: shape.outer, pillow: 1, round: 0 });
+    if (shape.pillow < 1) dump(`${n}-flat`, n, { outer: shape.outer, pillow: 1 });
   }
   // the pillowed MoYu 15×15×15 is not in the app: a check that the shape of the 17, 19 and 21 fits a cube it was not made from
-  dump('15-pillow', 15, { outer: 0.65 * 6.5, pillow: 0.806, round: 0 });
-  dump('15-pillow-thin', 15, { outer: 0.52 * 6.5, pillow: 0.806, round: 0 });
-  dump('15-pillow-flat', 15, { outer: 0.65 * 6.5, pillow: 1, round: 0 });
-  dump('15-pillow-even', 15, { outer: 1.2, pillow: 0.95, round: 0 });
+  dump('15-pillow', 15, { outer: 0.65 * 6.5, pillow: 0.806 });
+  dump('15-pillow-thin', 15, { outer: 0.52 * 6.5, pillow: 0.806 });
+  dump('15-pillow-flat', 15, { outer: 0.65 * 6.5, pillow: 1 });
+  dump('15-pillow-even', 15, { outer: 1.2, pillow: 0.95 });
 });

@@ -94,11 +94,11 @@ export function ladderId(entry: Pick<LibraryEntry, 'tabId' | 'cuboidId' | 'gear3
 export function asDrawn(ladder: Ladder): Ladder {
   if (ladder.series?.shape !== 'cube') return ladder;
   const n = ladder.series.order;
-  const { outer, pillow, round } = cubeShape(n);
+  const { outer, pillow } = cubeShape(n);
   if (outer === 1) return ladder;
   // The solver's cube goes from -1 to 1.
   const at = (c: number) => drawnCoord(c * n, n, outer) / drawnCoord(n, n, outer);
-  const outline = cubeOutline(1, (n - 2) / drawnCoord(n, n, outer), pillow, round / (n / 2 - 1 + outer));
+  const outline = cubeOutline(1, (n - 2) / drawnCoord(n, n, outer), pillow);
   const place = ([x, y, z, nx, ny, nz, colour]: StickerSpot): StickerSpot => {
     const flat = [at(x), at(y), at(z)] as const;
     return [...outline.at(flat), ...outline.normal(flat, [nx, ny, nz]), colour];

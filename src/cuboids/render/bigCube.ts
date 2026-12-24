@@ -44,11 +44,11 @@ export function pieceKinds(model: CuboidModel): Kind[] {
 
 /** The outline of a cube in world units, for its meshes and for picking. */
 export function outlineOf(model: CuboidModel): Outline & { readonly half: number } {
-  const { outer, pillow, round } = model.spec.shape!;
+  const { outer, pillow } = model.spec.shape!;
   const unit = 2 * model.halfUnitScale;
   const cut = (model.bounds[1] / 2 - 1) * unit;
   const half = cut + outer * unit;
-  return { ...cubeOutline(half, cut, pillow, round * unit), half };
+  return { ...cubeOutline(half, cut, pillow), half };
 }
 
 /** Moves flat geometry, built around the origin, to `centre` and onto the outline. */
@@ -72,8 +72,7 @@ const BLOCKER = new THREE.Color(LOOK.highlightBlocker);
 
 export function buildBigCubeAssets(model: CuboidModel, rounded = true): CuboidSceneAssets {
   const palette = STICKER_PALETTES[model.spec.palette ?? 'western'];
-  const { pillow, round } = model.spec.shape!;
-  const bent = pillow < 1 || round > 0;
+  const bent = model.spec.shape!.pillow < 1;
   const outline = outlineOf(model);
   const unit = 2 * model.halfUnitScale;
   const root = new THREE.Group();
@@ -106,8 +105,7 @@ export function buildBigCubeAssets(model: CuboidModel, rounded = true): CuboidSc
     const [hx, hy, hz] = pitch.map((p) => p - gap);
     // Centre pieces are many and small, and their one face is nearly flat; edges and corners are bent along their length.
     const centrePiece = first.stickers.length === 1;
-    // A rounded edge bends sharply: with fewer lines the body shows through the stickers there.
-    const lines = !bent || centrePiece ? 0 : round > 0 ? 7 : 3;
+    const lines = bent && !centrePiece ? 3 : 0;
     const add = (geometry: THREE.BufferGeometry, material: THREE.Material, name: string) => {
       const mesh = new THREE.InstancedMesh(geometry, material, kind.pieces.length);
       mesh.name = name;

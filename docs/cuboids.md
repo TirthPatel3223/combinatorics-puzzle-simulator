@@ -70,7 +70,7 @@ Every slice turns and nothing blocks; a 21×21×21 has 60 slices. `10R` is the t
 |---|---|---|
 | 10, 11 | MoYu MeiLong, QiYi | flat, sharp edges |
 | 12 | MoYu MeiLong | flat, sharp edges |
-| 13, 14, 15, 16 | YuXin HuangLong | flat, rounded edges and corners |
+| 13, 14, 15, 16 | YuXin HuangLong | flat, sharp edges (the real ones are rounded) |
 | 17 | YuXin HuangLong | pillowed |
 | 19 | SengSo | pillowed |
 | 21 | MoYu | pillowed |
@@ -85,7 +85,7 @@ Cubes of the same size from other makers can look different: MoYu's 13×13×13 a
 - Outer layer, from 17: 0.65·c. Pillow, the corner's coordinate over half the width at the middle of a face: 0.806. Every face is a piece of a sphere.
   Single photographs give 5.23 and 0.784 (17), 5.84 and 0.766 (19), 5.56 and 0.865 (21). On one photograph the two numbers and the camera can make up for
   each other, so the means of the three are used for all.
-- Radius of the rounded edges: 0.9, 1.3, 1.4 and 1.6 for 13 to 16, **set by eye** against the photographs.
+- Edges: 13 to 16 have the edges of the 11×11×11, by choice. The YuXin cubes have rounded edges and corners, about 0.9 to 1.6 in radius.
 
 The bent outline leaves every cut where it was and looks the same from all 24 directions, so each piece stays in its own cell and no turn can make two touch.
 
@@ -102,10 +102,10 @@ fixed; only the camera is found. Dice of the front face, and how many of its til
 | YuXin 11 \* | 0.850 | 100% | 0.792 | 0.548 | |
 | MeiLong 12 \* | 0.826 | 100% | 0.783 | 0.617 | |
 | YuXin 12 \* | 0.878 | 100% | 0.859 | 0.755 | |
-| YuXin 13 | 0.819 | 100% | 0.796 | 0.720 | |
-| YuXin 14 | 0.920 | 100% | 0.922 | 0.878 | |
-| YuXin 15 \* (solved) | 0.989 | | 0.966 | 0.874 | |
-| YuXin 16 \* (solved) | 0.979 | | 0.980 | 0.915 | |
+| YuXin 13 | 0.822 | 100% | 0.809 | 0.737 | |
+| YuXin 14 | 0.903 | 100% | 0.929 | 0.888 | |
+| YuXin 15 \* (solved) | 0.966 | | 0.981 | 0.885 | |
+| YuXin 16 \* (solved) | 0.947 | | 0.982 | 0.937 | |
 | YuXin 17 | 0.809 | 100% | 0.636 | 0.530 | 0.603 |
 | SengSo 19 | 0.846 | 99.7% | 0.747 | 0.620 | 0.588 |
 | MoYu 21 | 0.826 | 100% | 0.812 | 0.514 | 0.650 |
@@ -115,8 +115,9 @@ fixed; only the camera is found. Dice of the front face, and how many of its til
 
 - Seven of the sixteen are below 0.85, the target of the playbook. The photographs are only 900 to 1200 pixels wide and the checkers fine: the model against
   itself, one pixel off, already loses 0.03 to 0.09. The tiles are in the right places, but their borders can be a pixel or two off.
-- The 14, the 16 and the MoYu 15 do not tell the app's outer layer from one 20% thinner.
-- The right and top faces are seen at a slant. They fit on some photographs (YuXin 12: 0.85 and 0.83, YuXin 16: 0.97, QiYi 10: 0.86). On others the camera was not
+- On the 14, 15 and 16 a 20% thinner outer layer scores higher. It makes up for the rounded edges that the real cubes have and the app's do not. The MoYu 15 does
+  not tell the two apart.
+- The right and top faces are seen at a slant. They fit on some photographs (YuXin 12: 0.85 and 0.83, YuXin 16: 0.92, QiYi 10: 0.86). On others the camera was not
   found well enough for them to say anything (14, 19, 21, MeiLong 12, MoYu 15).
 - 13 to 17, 19 and 21 have one photograph each of the cube modelled, not the two of the playbook, and 18 and 20 have none.
 
