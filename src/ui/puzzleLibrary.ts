@@ -281,6 +281,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Corner-turning',
   },
   {
+    id: 'aj-bauhinia-dodecahedron-ii',
+    tabId: 'aj-bauhinia-dodecahedron-ii',
+    title: 'AJ Bauhinia Dodecahedron II',
+    subtitle: 'AJ · Jason Smith · corner-turning dodecahedron, 20 spherical cuts, 182 pieces, 252 stickers · Radiolarian 3, jumbling',
+    category: 'corner',
+    subGroup: 'Corner-Turning Dodecahedra',
+    badge: 'Jumble',
+  },
+  {
     id: 'curvy-copter-plus',
     tabId: 'curvy-copter-plus',
     title: 'Curvy Copter Plus',
