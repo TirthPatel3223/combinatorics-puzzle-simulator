@@ -60,10 +60,10 @@ export const STICKER_PALETTES: Readonly<Record<PaletteId, Readonly<Record<FaceId
   trio: {
     U: 0xff6e00,
     D: 0xd91e2a,
-    F: 0xf4f6fa,
-    B: 0xffd500,
-    R: 0x0052d9,
-    L: 0x00a650,
+    F: 0x00a650,
+    B: 0x0052d9,
+    R: 0xf4f6fa,
+    L: 0xffd500,
   },
   tomz: {
     U: 0xd91e2a,

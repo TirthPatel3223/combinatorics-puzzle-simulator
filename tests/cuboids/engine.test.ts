@@ -8,8 +8,8 @@ import { CuboidState } from '../../src/cuboids/state';
 import { mulberry32 } from '../../src/puzzle/moves';
 
 describe('cuboids catalog & universal engine invariants', () => {
-  it('defines 76 physically real puzzles, 8 cubes and 68 cuboids of 8 families (no impossible non-EXT 3×5×7)', () => {
-    expect(CUBOID_CATALOG.length).toBe(76);
+  it('defines 97 physically real puzzles, 8 cubes and 89 cuboids of 9 families (no impossible non-EXT 3×5×7)', () => {
+    expect(CUBOID_CATALOG.length).toBe(97);
     expect(CUBOID_CATALOG.filter((c) => c.family === 'cubes').length).toBe(8);
     expect(new Set(CUBOID_CATALOG.map((c) => c.id)).size).toBe(CUBOID_CATALOG.length);
     expect(CUBOID_CATALOG.find((c) => c.id === '3x5x7')).toBeUndefined();
@@ -20,7 +20,7 @@ describe('cuboids catalog & universal engine invariants', () => {
     expect(CUBE_GROUP.mats.length).toBe(24);
   });
 
-  it('satisfies exact geometry, move orders, zero overlaps, example algs, and invertible algorithmic scrambles across ALL 76 puzzles', () => {
+  it('satisfies exact geometry, move orders, zero overlaps, example algs, and invertible algorithmic scrambles across ALL 97 puzzles', () => {
     for (const spec of CUBOID_CATALOG) {
       const model = buildCuboidModel(spec);
       const st = CuboidState.solved(model);
@@ -41,6 +41,9 @@ describe('cuboids catalog & universal engine invariants', () => {
         else if (spec.splitStyle === 'roadblock-v2') expectedStickers = base + 4 * (midM - 1);
         else expectedStickers = base;
       }
+      // Cells the circles cut in two: the four edges and four corners of the nine a circle goes through (2×2×4: all four).
+      const circles = Object.keys(spec.circles?.faces ?? {}).length;
+      expectedStickers += circles * (spec.circles?.style === 'stem' ? 4 : 8);
       expect(model.totalStickers, `${spec.id} stickers`).toBe(expectedStickers);
       expect(st.isSolved(), `${spec.id} solved`).toBe(true);
       expect(st.hasOverlaps(), `${spec.id} solved overlaps`).toBe(false);
@@ -97,6 +100,8 @@ describe('cuboids catalog & universal engine invariants', () => {
       const isShapeInvariant =
         spec.rule === 'domino' ||
         spec.id.endsWith('-cubic') ||
+        // Three equal layers, or a round cut in a puzzle as wide as its core: no turn changes the outline.
+        ['3x3x3-super', '3x3x3-super-00', '3x3x4-super', '3x3x4-super-01'].includes(spec.id) ||
         spec.id === '3x3x9-ii' ||
         spec.id.includes('-roadblock-') ||
         spec.capFaces?.length === 6;

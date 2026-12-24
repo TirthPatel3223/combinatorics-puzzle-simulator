@@ -652,7 +652,7 @@ export const CUBOID_CATALOG: readonly CuboidSpec[] = [
     family: 'floppies',
     rule: 'domino',
     widths: { X: [1], Y: ones(4), Z: [1] },
-    look: { cornerRadius: 0.07, stickerMargin: 0.035, stickerRadius: 0.06 },
+    look: { cornerRadius: 0.022, stickerMargin: 0.035, stickerRadius: 0.06 },
     palette: 'ziina',
     designer: 'ZiinA',
     summary:
@@ -1374,13 +1374,14 @@ export const CUBOID_CATALOG: readonly CuboidSpec[] = [
     rule: 'tower',
     widths: { X: ones(4), Y: ones(4), Z: ones(4) },
     coreHalf: 3,
-    capFaces: ['U', 'R', 'F'],
-    circles: { style: 'free', rho: CALVIN_RHO, faces: { D: 1, L: 1, B: 1 } },
+    // The three caps are at the back so that one of the circles faces the viewer.
+    capFaces: ['U', 'R', 'B'],
+    circles: { style: 'free', rho: CALVIN_RHO, faces: { D: 1, L: 1, F: 1 } },
     palette: 'trio',
     designer: "Calvin's Puzzle",
     summary:
       'Three caps round one corner and three circles round the opposite one.',
-    exampleAlg: "L U Do B' Lo",
+    exampleAlg: "F U Do L' Fo",
   },
   {
     id: '3x3x5-super-crossoid',

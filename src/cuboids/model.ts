@@ -263,8 +263,9 @@ function buildCapFacesModel(spec: CuboidSpec): CuboidModel {
 }
 
 /**
- * The strips of the TomZ Super 4×4×6, read off the shop photograph: the outer ring of a face points at the edge of the puzzle it
- * lies on, and so do the centres, but the outermost layers show no side strips and the layers next to them none of the ends.
+ * The strips of the TomZ Super 4×4×6, read off the shop photograph. On an end, a sticker points at the nearest edges of the puzzle. On
+ * a side it points at the left or right edge, whichever is nearer, and at the top or bottom one if that is the nearest of all. Only the
+ * two middle stickers of the outermost layers point at nothing but their end.
  */
 function frameStickers(model: CuboidModel): CuboidModel {
   const b = model.bounds;

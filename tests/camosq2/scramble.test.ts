@@ -65,7 +65,6 @@ describe('2x2x6 SQ2: scrambles', () => {
     // Random deal: 48 places for a pair, each one with chance 24/32 · 1/31, make 1.16 pairs, 2 wedges in their own slot, half at their own end, axes 1/3 each.
     const few = measure(8, CORNER_TURNS);
     const m = measure(WEDGE_ROUNDS, CORNER_TURNS);
-    console.log('rounds 8', few, 'rounds', WEDGE_ROUNDS, m);
     expect(few.pairs).toBeGreaterThan(m.pairs);
     expect(m.pairs).toBeGreaterThan(0.9);
     expect(m.pairs).toBeLessThan(1.65);

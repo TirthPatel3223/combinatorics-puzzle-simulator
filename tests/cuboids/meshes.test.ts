@@ -33,6 +33,9 @@ const REPRESENTATIVE_IDS = [
   '3x3x5-l-cube',
   '3x3x5-crossoid',
   '3x3x5-cross',
+  '3x3x4-cubic',
+  '1x1x4',
+  '4x4x6-super',
 ] as const;
 
 describe('cuboid procedural rounded-box & sticker meshes', () => {
