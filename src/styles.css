@@ -1185,6 +1185,24 @@ kbd {
   grid-template-columns: 64px repeat(4, minmax(0, 1fr));
 }
 
+/* Icosahedral puzzles: rings of five, with names up to six letters long (sBRDBR). */
+.edge-grid--axes .edge-row__label {
+  font-size: 11px;
+  letter-spacing: 0.03em;
+}
+
+.edge-grid--axes .edge-row--faces.edge-row--five {
+  grid-template-columns: 50px repeat(5, minmax(0, 1fr));
+}
+
+.edge-grid--axes .edge-row--faces .mv {
+  letter-spacing: -0.03em;
+}
+
+.edge-grid--axes .edge-row--faces .mv--long {
+  font-size: 11.5px;
+}
+
 /* Megaminx: six face turns on one row, with names up to three letters long (DBR, DBL). */
 .edge-row--faces {
   grid-template-columns: 50px repeat(6, minmax(0, 1fr));

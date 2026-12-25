@@ -27,11 +27,11 @@ const TOP: readonly number[] = [0xf6f6f4, 0xf56fb8, 0xd0192b, 0x1c9be6];
 const BELT: readonly number[] = [0xf08a10, 0x5cc46e, 0xf2cf1d, 0x5a38a8];
 const LOW: readonly number[] = [0x8a4b22, 0x1b6b30, 0x98a0a8, 0x14306e];
 
-const T = D1_OSKAR;
 const UP: Vec3 = [0, 1, 0];
 const n = (f: FaceId) => FACES[f].normal;
 
-export function buildIcosaShellPieces(gapUnit: number): readonly PieceDef[] {
+/** `T` is the depth of the cuts; only the photo check (tools/icosa/witeden.gen.ts) asks for another one. */
+export function buildIcosaShellPieces(gapUnit: number, T = D1_OSKAR): readonly PieceDef[] {
   const out: PieceDef[] = [];
   const sticker = (plane: Plane, color: number): StickerDef => ({ face: 'U', color, normal: plane.n, planeOffset: plane.d });
   const push = (kind: PieceKind, label: string, walls: readonly Plane[], outer: readonly StickerDef[]) => {

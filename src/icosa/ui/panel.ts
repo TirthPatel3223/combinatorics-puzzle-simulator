@@ -83,8 +83,8 @@ function template(model: Model): string {
         .map((r) => {
           const y = r.reduce((s, i) => s + model.axes[i].a[1], 0) / r.length;
           const label = y > 0.75 ? 'Top' : y > 0.12 ? 'Upper' : y > -0.12 ? 'Middle' : y > -0.75 ? 'Lower' : 'Bottom';
-          return `<div class="edge-row edge-row--faces"><span class="edge-row__label">${label}</span>${r
-            .map((i) => `<button type="button" class="mv mv--edge" data-axis="${i}" title="${cap(f.label)} ${model.axes[i].name}">${model.axes[i].name}</button>`)
+          return `<div class="edge-row edge-row--faces${r.length < 6 ? ' edge-row--five' : ''}"><span class="edge-row__label">${label}</span>${r
+            .map((i) => `<button type="button" class="mv mv--edge${model.axes[i].name.length > 5 ? ' mv--long' : ''}" data-axis="${i}" title="${cap(f.label)} ${model.axes[i].name}">${model.axes[i].name}</button>`)
             .join('')}</div>`;
         })
         .join('');
