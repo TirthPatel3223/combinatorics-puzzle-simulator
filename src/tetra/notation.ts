@@ -6,7 +6,8 @@ import type { TetraState, TetraTurn } from './state';
  *   U  R'          one step clockwise (seen from outside), one anticlockwise
  *   UL  UL2        half of the Trefoil with corners U and L, letters in any order; two steps
  *   Uo             (Trefoil) the cap opposite U
- *   2U 3U 4U       (Volcanoes) the layers behind U
+ *   2U 3U 4U       (Volcanoes, puzzles of many layers) the layers behind U
+ *   u              (Pyraminxes with tips) the tip alone
  *   U+  U-         (Lee Pyraminx II) to the next place where it can stop, clockwise or anticlockwise
  *   U+2            to the second such place
  */
@@ -18,7 +19,7 @@ export interface Notated {
 }
 
 export function notate(model: TetraModel, label: string): Notated | null {
-  const m = /^([234]?)([ULRB]+)(o?)(?:([+\-−])([2-9]?)|([2-9]?)(['’]?)|(['’])([2-9]))$/.exec(label);
+  const m = /^([2-9]?)([ULRBDF]+|[ulrb]|M[1-6])(o?)(?:([+\-−])([2-9]?)|([2-9]?)(['’]?)|(['’])([2-9]))$/.exec(label);
   if (!m) return null;
   const g = gripNamed(model, m[1], m[2], m[3]);
   if (!g) return null;

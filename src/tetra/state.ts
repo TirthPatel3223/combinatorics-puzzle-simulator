@@ -253,6 +253,8 @@ export class TetraState {
         for (const part of s.parts) {
           const at = rotateVec3(m, part.centre);
           left = left.filter((g) => (spec.round ? spec.round.colourAt(rotateVec3(g, scale(at, 1 / k))) : spec.colour(nearestCorner(rotateVec3(g, scale(n, -1))), nearestCorner(rotateVec3(g, at)))) === part.colour);
+          const mark = spec.round?.markAt;
+          if (mark) left = left.filter((g) => mark(rotateVec3(g, scale(at, 1 / k))) === mark(scale(part.centre, 1 / k)));
           if (!left.length) return false;
         }
       }

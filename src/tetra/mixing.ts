@@ -1,8 +1,7 @@
 import { ChunkMeter, chunkSizes } from '../puzzle/jumble';
-import { distance, mat3Vec, scale } from '../puzzle/vec';
+import { type Vec3, distance, dot, mat3Vec } from '../puzzle/vec';
 import type { TetraModel } from './pieces';
 import { FACE_NORMALS } from './directions';
-import { nearestCorner } from './specs';
 import type { TetraState } from './state';
 
 /** Two pieces that touch along an edge or face when solved, and the kind of pair they are. */
@@ -71,11 +70,13 @@ export function measure(state: TetraState): Mixing {
   let worst = { kind: '', share: 0, of: 0 };
   for (const [kind, [k, n]] of byKind) if (k / n > worst.share) worst = { kind, share: k / n, of: n };
   // Colours seen in each of the solved face directions (a jumbled piece counts where it faces most nearly).
-  const seen = FACE_NORMALS.map(() => new Map<number, number>());
+  const faces = model.spec.round?.faces ?? FACE_NORMALS;
+  const nearest = (n: Vec3) => faces.reduce((best, f, i) => (dot(f, n) > dot(faces[best], n) + 1e-9 ? i : best), 0);
+  const seen = faces.map(() => new Map<number, number>());
   for (let i = 0; i < model.surface; i++) {
     const m = state.matrix(i);
     for (const s of model.pieces[i].stickers) {
-      const f = nearestCorner(scale(mat3Vec(m, s.normal), -1));
+      const f = nearest(mat3Vec(m, s.normal));
       for (const part of s.parts) seen[f].set(part.colour, (seen[f].get(part.colour) ?? 0) + 1);
     }
   }

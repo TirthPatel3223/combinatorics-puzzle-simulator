@@ -25,6 +25,8 @@ export interface ScrambleOptions {
   readonly breaks: number;
   /** Trefoil: length of the walk at the end that breaks the shape up. */
   readonly jumble: number;
+  /** Puzzles that only jumble: length of a walk that also stops part way, wherever other cuts line up. */
+  readonly stops?: number;
 }
 
 export function defaultScramble(model: TetraModel): ScrambleOptions {
@@ -32,6 +34,12 @@ export function defaultScramble(model: TetraModel): ScrambleOptions {
   if (id === 'lee-pyraminx-2') return { turns: 24, breaks: 0, jumble: 0 };
   if (id.startsWith('limcube')) return { turns: 12, breaks: 4, jumble: 60 };
   if (id.startsWith('diansheng')) return { turns: 0, breaks: 0, jumble: 70 };
+  if (id === 'lanlan-star-pyraminx') return { turns: 0, breaks: 0, jumble: 0, stops: 80 };
+  if (id === 'mf8-oskar-more-madness-pyraminx') return { turns: 0, breaks: 0, jumble: 0, stops: 60 };
+  if (/professor|yuxin/.test(id)) return { turns: 100, breaks: 0, jumble: 0 };
+  if (/6x6|royal/.test(id)) return { turns: 130, breaks: 0, jumble: 0 };
+  if (/gemini|mutabilis/.test(id)) return { turns: 24, breaks: 0, jumble: 0 };
+  if (/^(moyu|qj|mefferts-flat|mefferts-tet|qiyi|shengshou-void|zep)/.test(id) && id !== 'qiyi-coin-pyraminx') return { turns: 30, breaks: 0, jumble: 0 };
   if (id === 'qiyi-duomo-cube' || id === 'heshu-gear-pyraminx') return { turns: 30, breaks: 0, jumble: 0 };
   return { turns: 60, breaks: 0, jumble: 0 };
 }
@@ -105,6 +113,38 @@ export function generateScramble(model: TetraModel, seed: number, options = defa
       whole(each, inShape);
       attempt();
     }
+  }
+  if (options.stops) {
+    // Turns to any place where another part comes free, and half turns. The best mixed of a few walks is played.
+    let best: { turns: TetraTurn[]; rank: number } | null = null;
+    for (let w = 0; w < WALKS; w++) {
+      const at = state.clone();
+      const done: TetraTurn[] = [];
+      let before = last;
+      for (let i = 0; i < options.stops; i++) {
+        let next: { t: TetraTurn; ways: number }[] = [];
+        for (const g of at.freeGrips()) {
+          if (g === before) continue;
+          for (const { turn } of [...at.stops(g, 1), ...at.stops(g, -1)]) {
+            const then = at.clone();
+            then.apply(turn);
+            next.push({ t: turn, ways: then.freeGrips().length });
+          }
+        }
+        // Never into a dead end, where only the way back is left; mostly to where much can turn.
+        next = next.filter((n) => n.ways > 1);
+        if (!next.length) break;
+        const [a, b] = [pick(next), pick(next)];
+        const t = (a.ways >= b.ways ? a : b).t;
+        at.apply(t);
+        done.push(t);
+        before = t.grip;
+      }
+      const m = measure(at);
+      const rank = m.together + m.chunk + m.worstPair.share / 2 + 0.2 * (1 - done.length / options.stops);
+      if (!best || rank < best.rank) best = { turns: done, rank };
+    }
+    best!.turns.forEach(play);
   }
   if (options.jumble) {
     // A walk of random turns that breaks the shape up. Some pairs only part at a cap opposite a corner, so such a

@@ -13,7 +13,8 @@ export class TetraLabels {
   constructor(private readonly root: THREE.Group, model: TetraModel) {
     root.add(this.group);
     for (const g of model.grips) {
-      if (g.hi !== null || g.id.endsWith('o') || g.id.startsWith('4')) continue;
+      // Slices, discs, tips and far layers share the place of a part that has its badge already.
+      if (g.hi !== null || /[a-z]$/.test(g.id) || /^\d/.test(g.id)) continue;
       const el = document.createElement('div');
       el.className = 'part-label';
       el.textContent = g.id;

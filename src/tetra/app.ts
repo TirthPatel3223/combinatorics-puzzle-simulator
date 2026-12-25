@@ -9,14 +9,14 @@ import { resolveAlgorithm } from './notation';
 import { type Grip, tetraModel } from './pieces';
 import { TetraAnimator } from './render/animator';
 import { TetraLabels } from './render/labels';
-import { type Highlight, buildCore, buildVisuals, highlight, roundSolids } from './render/meshes';
+import { type Highlight, buildCore, buildVisuals, highlight, roundSolidsInSteps } from './render/meshes';
 import { TetraPicker } from './render/picking';
 import { generateScramble } from './scramble';
 import type { ClickMode, TetraId } from './specs';
 import { TetraState, type TetraTurn, invertTurn } from './state';
 import { bindTetraKeyboard } from './ui/keyboard';
-import { createTetraPanel } from './ui/panel';
-import { TETRA_VIEWS } from './views';
+import { createTetraPanel, letterGrips } from './ui/panel';
+import { viewsOf } from './views';
 
 /** One of the tetrahedra of `ids.ts`. */
 export async function start(ctx: AppContext, id: TetraId): Promise<void> {
@@ -25,8 +25,11 @@ export async function start(ctx: AppContext, id: TetraId): Promise<void> {
   const { spec } = model;
   document.title = `${spec.name} · 3D simulator`;
 
-  const stage = createStage(stageEl, TETRA_VIEWS, 'corner');
-  const visuals = buildVisuals(model, spec.round ? roundSolids(await loadManifoldKernel(wasmUrl), model) : []);
+  const stage = createStage(stageEl, viewsOf(id), 'corner');
+  const progress = (done: number, of: number) => {
+    panelEl.innerHTML = `<p class="hint" role="status">Cutting the pieces of the ${spec.name}: ${done} of ${of} kinds</p>`;
+  };
+  const visuals = buildVisuals(model, spec.round ? await roundSolidsInSteps(await loadManifoldKernel(wasmUrl), model, progress) : []);
   const core = buildCore(model);
   if (core) stage.root.add(core);
   const animator = new TetraAnimator(stage.root, visuals, model);
@@ -54,7 +57,11 @@ export async function start(ctx: AppContext, id: TetraId): Promise<void> {
       clear();
       scramble = s.turns.map((t) => t.label);
       scrambling = s.turns.length;
-      for (const t of s.turns) animator.enqueue(t, TIMING.scrambleMoveMs / speed);
+      // The scramble is part of the history, so undoing it all leads back to solved.
+      for (const t of s.turns) {
+        animator.enqueue(t, TIMING.scrambleMoveMs / speed);
+        history.push(t);
+      }
       logical = s.state.clone();
       refresh();
     },
@@ -119,8 +126,8 @@ export async function start(ctx: AppContext, id: TetraId): Promise<void> {
   /** What a click may turn in the present mode. */
   const offered = (g: Grip): boolean => {
     if (mode !== 'inner' && mode !== 'outer') return true;
-    // On the Trefoil the halves are the inner part, on the Volcanoes the two layers in between.
-    const inner = g.hi !== null || g.order === 4 || (spec.round !== undefined && g.id.endsWith('o'));
+    // On the Trefoil the halves are the inner part, on the Volcanoes the two layers in between; discs and tips count as inner too.
+    const inner = g.hi !== null || g.order === 4 || (spec.round !== undefined && /[a-z]$/.test(g.id));
     return inner === (mode === 'inner');
   };
 
@@ -225,7 +232,7 @@ export async function start(ctx: AppContext, id: TetraId): Promise<void> {
     pointer = null;
     show(null);
   });
-  bindTetraKeyboard({
+  bindTetraKeyboard(letterGrips(model), {
     onFace(letter, alternate) {
       const g = model.gripById.get(letter);
       if (g) turnGrip(g, alternate);

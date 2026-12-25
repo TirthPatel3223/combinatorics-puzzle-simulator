@@ -70,6 +70,35 @@ export type PuzzleTabId =
   | 'shengshou-q-platypus-3'
   | 'diansheng-carnation-tetrahedron'
   | 'heshu-gear-pyraminx'
+  | 'yuxin-5x5-pyraminx'
+  | 'mefferts-professor-pyraminx'
+  | 'shengshou-6x6-pyraminx'
+  | 'timur-royal-pyraminx'
+  | 'mefferts-tetraminx-mod'
+  | 'qiyi-dna-pyraminx'
+  | 'qiyi-dimension-pyraminx'
+  | 'qiyi-volcano-pyraminx'
+  | 'mefferts-flat-jing-pyraminx'
+  | 'qj-jing-pyraminx'
+  | 'shengshou-void-pyraminx'
+  | 'qiyi-tori-pyraminx'
+  | 'kanyon-fot-face-obstructed-tetrahedron'
+  | 'moyu-pyraminx-duo'
+  | 'moyu-corner-twist-pyraminx'
+  | 'moyu-bead-pyraminx'
+  | 'moyu-boomerang-pyraminx'
+  | 'moyu-windmill-pyraminx'
+  | 'moyu-triangle-pyraminx'
+  | 'moyu-maple-leaf-pyraminx'
+  | 'qiyi-coin-pyraminx'
+  | 'yj-petal-pyraminx'
+  | 'calvins-time-wheel-pyraminx'
+  | 'qiyi-clover-pyraminx'
+  | 'zepuzzles-tricky-pyraminx'
+  | 'lefun-gemini-pyraminx'
+  | 'lee-3-axis-mutabilis-pyraminx'
+  | 'lanlan-star-pyraminx'
+  | 'mf8-oskar-more-madness-pyraminx'
   | 'megaminx'
   | 'gigaminx'
   | 'teraminx'
@@ -158,6 +187,35 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'shengshou-q-platypus-3', label: 'ShengShou Q-Platypus V3' },
   { id: 'diansheng-carnation-tetrahedron', label: 'DianSheng Carnation Tetrahedron' },
   { id: 'heshu-gear-pyraminx', label: 'HeShu Gear Pyraminx' },
+  { id: 'yuxin-5x5-pyraminx', label: 'YuXin 5x5 Pyraminx' },
+  { id: 'mefferts-professor-pyraminx', label: 'Professor Pyraminx' },
+  { id: 'shengshou-6x6-pyraminx', label: 'ShengShou 6x6 Pyraminx' },
+  { id: 'timur-royal-pyraminx', label: 'Royal Pyraminx' },
+  { id: 'mefferts-tetraminx-mod', label: 'Tetraminx (Mod)' },
+  { id: 'qiyi-dna-pyraminx', label: 'QiYi DNA Pyraminx' },
+  { id: 'qiyi-dimension-pyraminx', label: 'QiYi Dimension Pyraminx' },
+  { id: 'qiyi-volcano-pyraminx', label: 'QiYi Volcano Pyraminx' },
+  { id: 'mefferts-flat-jing-pyraminx', label: "Flat Jing's Pyraminx" },
+  { id: 'qj-jing-pyraminx', label: "Jing's Pyraminx" },
+  { id: 'shengshou-void-pyraminx', label: 'ShengShou Void Pyraminx' },
+  { id: 'qiyi-tori-pyraminx', label: 'QiYi Tori Pyraminx' },
+  { id: 'kanyon-fot-face-obstructed-tetrahedron', label: 'Face Obstructed Tetrahedron' },
+  { id: 'moyu-pyraminx-duo', label: 'Pyraminx Duo' },
+  { id: 'moyu-corner-twist-pyraminx', label: 'MoYu Corner Twist Pyraminx' },
+  { id: 'moyu-bead-pyraminx', label: 'MoYu Bead Pyraminx' },
+  { id: 'moyu-boomerang-pyraminx', label: 'MoYu Boomerang Pyraminx' },
+  { id: 'moyu-windmill-pyraminx', label: 'MoYu Windmill Pyraminx' },
+  { id: 'moyu-triangle-pyraminx', label: 'MoYu Triangle Pyraminx' },
+  { id: 'moyu-maple-leaf-pyraminx', label: 'MoYu Maple Leaf Pyraminx' },
+  { id: 'qiyi-coin-pyraminx', label: 'QiYi Coin Pyraminx' },
+  { id: 'yj-petal-pyraminx', label: 'YJ Petal Pyraminx' },
+  { id: 'calvins-time-wheel-pyraminx', label: 'Time Wheel Pyraminx' },
+  { id: 'qiyi-clover-pyraminx', label: 'QiYi Clover Pyraminx' },
+  { id: 'zepuzzles-tricky-pyraminx', label: 'ZePuzzles Tricky Pyraminx' },
+  { id: 'lefun-gemini-pyraminx', label: 'LeFun Gemini Pyraminx' },
+  { id: 'lee-3-axis-mutabilis-pyraminx', label: 'Lee 3-Axis Mutabilis Pyraminx' },
+  { id: 'lanlan-star-pyraminx', label: 'LanLan Star Pyraminx' },
+  { id: 'mf8-oskar-more-madness-pyraminx', label: 'More Madness Pyraminx' },
   { id: 'megaminx', label: 'Megaminx' },
   { id: 'gigaminx', label: 'Gigaminx' },
   { id: 'teraminx', label: 'Teraminx' },

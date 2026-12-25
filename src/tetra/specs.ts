@@ -2,7 +2,8 @@ import { type Vec3, add, axisAngleMat3, dot, mat3Vec, normalize } from '../puzzl
 import { FIT } from './config';
 import { carnation, duomo, gearPyraminx, platypus } from './curved';
 import { CORNER_NAMES, FACE_NAMES, V, neg } from './directions';
-import type { TetraId } from './ids';
+import { TETRA_IDS, type TetraId } from './ids';
+import { PYRA_MAKERS } from './pyraSpecs';
 import type { RoundDef } from './round';
 
 export { TETRA_IDS, type TetraId } from './ids';
@@ -65,6 +66,12 @@ export interface Look {
   readonly inner?: number;
   /** A slightly different shade for the cut faces of a stickered puzzle. */
   readonly cut?: number;
+  /** Stickers of one colour on coloured plastic. */
+  readonly tile?: number;
+  /** Stickers that are only an outline, this wide. */
+  readonly ring?: number;
+  /** Clear plastic: how much of the light it stops. */
+  readonly opacity?: number;
 }
 
 export interface TetraSpec {
@@ -362,18 +369,25 @@ function gearSpec(): TetraSpec {
   };
 }
 
-export const TETRA_SPECS: Readonly<Record<TetraId, TetraSpec>> = {
-  'lee-pyraminx-2': lee(),
-  'limcube-trefoil-1': trefoil(1),
-  'limcube-trefoil-2': trefoil(2),
-  'limcube-trefoil-3': trefoil(3),
-  'mefferts-vulcano': volcano('mefferts-vulcano'),
-  'z-magic-volcano': volcano('z-magic-volcano'),
-  'qiyi-duomo-cube': duomoSpec(),
-  'diansheng-carnation-tetrahedron': carnationSpec(),
-  'shengshou-q-platypus-3': platypusSpec(),
-  'heshu-gear-pyraminx': gearSpec(),
+const MAKERS: Readonly<Record<TetraId, () => TetraSpec>> = {
+  'lee-pyraminx-2': lee,
+  'limcube-trefoil-1': () => trefoil(1),
+  'limcube-trefoil-2': () => trefoil(2),
+  'limcube-trefoil-3': () => trefoil(3),
+  'mefferts-vulcano': () => volcano('mefferts-vulcano'),
+  'z-magic-volcano': () => volcano('z-magic-volcano'),
+  'qiyi-duomo-cube': duomoSpec,
+  'diansheng-carnation-tetrahedron': carnationSpec,
+  'shengshou-q-platypus-3': platypusSpec,
+  'heshu-gear-pyraminx': gearSpec,
+  ...PYRA_MAKERS,
 };
+
+/** Every puzzle's description, made when first asked for: finding the pieces takes a moment. */
+export const TETRA_SPECS = Object.defineProperties({}, Object.fromEntries(TETRA_IDS.map((id) => {
+  let made: TetraSpec | null = null;
+  return [id, { enumerable: true, get: () => (made ??= MAKERS[id]()) }];
+}))) as Readonly<Record<TetraId, TetraSpec>>;
 
 /** Corner nearest to a point of the surface. */
 export function nearestCorner(p: Vec3): number {
