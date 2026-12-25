@@ -57,7 +57,7 @@ const DISC_NOTATION = `<code>U</code> = corner by 120° clockwise, <code>Uo</cod
 
 // ---------------------------------------------------------------- many layers
 
-function layers(id: PyraId, count: number, colours: readonly number[], fit: { ball: number; heights: readonly number[] }, rest: Omit<Rest, 'id' | 'rows' | 'example' | 'shape'>): TetraSpec {
+function layers(id: PyraId, count: number, colours: readonly number[], fit: { ball: number; heights: readonly number[]; slopes: readonly number[] }, rest: Omit<Rest, 'id' | 'rows' | 'example' | 'shape'>): TetraSpec {
   const name = (k: number, i: number) => `${i ? i + 1 : ''}${CORNER_NAMES[k]}`;
   return round(colours, layered(colours, fit), {
     id,
@@ -118,7 +118,7 @@ export const PYRA_MAKERS: Readonly<Record<PyraId, () => TetraSpec>> = {
   'calvins-time-wheel-pyraminx': () => {
     const colours = [0x1b6fd0, 0x18c23c, 0xf2e018, 0xd8242c];
     return round(colours, timeWheel(colours), {
-      id: 'calvins-time-wheel-pyraminx', name: 'Time Wheel Pyraminx', maker: "Calvin's Puzzle", year: 2022, shape: 'Pyraminx with numbered discs', size: '98 mm edge', acrossMm: 98, look: { ...BLACK, tile: 0x17181a, border: 0.06, rim: 0.12, edge: 0.06 },
+      id: 'calvins-time-wheel-pyraminx', name: 'Time Wheel Pyraminx', maker: "Calvin's Puzzle", year: 2022, shape: 'Pyraminx with numbered discs', size: '98 mm edge', acrossMm: 98, look: { ...BLACK, tile: 0x17181a, border: 0.085, rim: 0.12, edge: 0.06 },
       rows: [corners('corner with edges and sectors'), discs('the disc on the face opposite that corner')], modes: DISC_MODES, notation: DISC_NOTATION,
       about: 'Every face carries a wheel with the numbers 1 to 6. Corners and wheels turn by 120°. It is solved only when the colours match and the numbers of every wheel run in order.',
       example: "U Lo R' Bo' L",
@@ -144,11 +144,11 @@ export const PYRA_MAKERS: Readonly<Record<PyraId, () => TetraSpec>> = {
     });
   },
   'mefferts-professor-pyraminx': () => layers('mefferts-professor-pyraminx', 5, MEFFERT, PYRA.professor, {
-    name: 'Professor Pyraminx', maker: "Meffert's", year: 2011, size: '93 mm edge', acrossMm: 93, look: { ...BLACK, border: 0.045, rim: 0.05, edge: 0.05 },
+    name: 'Professor Pyraminx', maker: "Meffert's", year: 2011, size: '93 mm edge', acrossMm: 93, look: { ...BLACK, border: 0.052, rim: 0.06, edge: 0.05 },
     about: 'Timur Evbatyrov\'s five-layer Pyraminx. Its faces are puffed up, or the middle edges would be cut off when a layer turns.',
   }),
   'yuxin-5x5-pyraminx': () => layers('yuxin-5x5-pyraminx', 5, [0x25c02c, 0xf0641e, 0x1a56c8, 0xfbf000], PYRA.yuxin5, {
-    name: '5x5 Pyraminx', maker: 'YuXin', year: 2020, size: '', acrossMm: 100, look: { ...BLACK, border: 0.028, rim: 0.012, corner: 0.02, edge: 0.03, groove: 0.02 },
+    name: '5x5 Pyraminx', maker: 'YuXin', year: 2020, size: '', acrossMm: 100, look: { ...BLACK, border: 0.02, rim: 0.01, corner: 0.02, edge: 0.03, groove: 0.018 },
     about: 'YuXin\'s five-layer Pyraminx with large tiles. All five layers turn on each of the four axes.',
   }),
   'shengshou-6x6-pyraminx': () => layers('shengshou-6x6-pyraminx', 6, [0x35c81e, 0x1f62f0, 0xffd400, 0xf4313e], PYRA.shengshou6, {
@@ -156,7 +156,7 @@ export const PYRA_MAKERS: Readonly<Record<PyraId, () => TetraSpec>> = {
     about: 'ShengShou\'s six-layer Pyraminx in bare coloured plastic. All six layers turn on each of the four axes.',
   }),
   'timur-royal-pyraminx': () => layers('timur-royal-pyraminx', 6, [0x1c50c8, 0x119a48, 0xb8202a, 0xf6dd12], PYRA.royal, {
-    name: 'Royal Pyraminx', maker: "Calvin's Puzzle", year: 2015, size: '', acrossMm: 110, look: { ...BLACK, border: 0.035, rim: 0.04, corner: 0.035, edge: 0.045 },
+    name: 'Royal Pyraminx', maker: "Calvin's Puzzle", year: 2015, size: '', acrossMm: 110, look: { ...BLACK, border: 0.037, rim: 0.04, corner: 0.035, edge: 0.045 },
     about: 'Timur Evbatyrov\'s six-layer Pyraminx, the big brother of his Master and Professor Pyraminx.',
   }),
   'qj-jing-pyraminx': () => {
@@ -216,7 +216,7 @@ export const PYRA_MAKERS: Readonly<Record<PyraId, () => TetraSpec>> = {
   },
   'qiyi-dna-pyraminx': () => {
     const colours = [0xe01818, 0x62d80c, 0xf6e60a, 0x08b4d2];
-    return round(colours, layered(colours, { heights: [PYRA.pyraminx.heights[1]], wall: PYRA.dna.wall, bar: PYRA.dna.bar, core: 0.55 }), {
+    return round(colours, layered(colours, { heights: [PYRA.pyraminx.heights[1]], wall: PYRA.dna.wall, lattice: true, core: 0.55 }), {
       id: 'qiyi-dna-pyraminx', name: 'DNA Pyraminx', maker: 'QiYi', year: 2019, shape: 'lattice Pyraminx', size: '98 mm edge', acrossMm: 98, look: { ...BARE, edge: 0.05, groove: 0.03, inner: 0.02 },
       rows: [corners('corner with three edges')],
       about: 'A Pyraminx made of bars. Tip and corner are one piece here, so there are no tips to turn: four corners and six edges.',
@@ -226,7 +226,7 @@ export const PYRA_MAKERS: Readonly<Record<PyraId, () => TetraSpec>> = {
   'qiyi-dimension-pyraminx': () => {
     const colours = [0x1c74f0, 0x70e018, 0xf4e010, 0xee1238];
     return round(colours, layered(colours, { heights: PYRA.pyraminx.heights, wca: true, core: 0.35 }), {
-      id: 'qiyi-dimension-pyraminx', name: 'Dimension Pyraminx', maker: 'QiYi', year: 2019, shape: 'clear Pyraminx', size: '98 mm edge', acrossMm: 98, look: { ...BLACK, body: 0x2c2620, border: 0.11, rim: 0.15, corner: 0.01, ring: 0.085, opacity: 0.8 },
+      id: 'qiyi-dimension-pyraminx', name: 'Dimension Pyraminx', maker: 'QiYi', year: 2019, shape: 'clear Pyraminx', size: '98 mm edge', acrossMm: 98, look: { ...BLACK, body: 0x2c2620, border: 0.155, rim: 0.21, corner: 0.01, ring: 0.115, opacity: 0.8 },
       rows: PYRAMINX_ROWS, modes: PYRAMINX_MODES, notation: PYRAMINX_NOTATION,
       about: 'An ordinary Pyraminx in smoky clear plastic, with the outline of a triangle for every tile.',
       example: "U L' R B' u l'",
@@ -235,7 +235,7 @@ export const PYRA_MAKERS: Readonly<Record<PyraId, () => TetraSpec>> = {
   'qiyi-volcano-pyraminx': () => {
     const [lava, rock, sea] = [0xd8202c, 0xf2ee14, 0x12908c];
     const colours = [sea, rock, rock, rock];
-    const look = { ...BLACK, border: 0.05, rim: 0.1 };
+    const look = { ...BLACK, border: 0.085, rim: 0.14 };
     return round(colours, layered(colours, {
       heights: PYRA.pyraminx.heights, wca: true, core: 0.35,
       colourAt: (p) => (-p[1] > Math.max(...[1, 2, 3].map((k) => -(p[0] * V[k][0] + p[1] * V[k][1] + p[2] * V[k][2]))) ? sea : p[1] > PYRA.pyraminx.heights[1] ? lava : rock),
@@ -280,7 +280,7 @@ export const PYRA_MAKERS: Readonly<Record<PyraId, () => TetraSpec>> = {
   'lanlan-star-pyraminx': () => {
     const colours = [0x1a50c8, 0xc8202c, 0x109048, 0xf4d008];
     return round(colours, star(colours), {
-      id: 'lanlan-star-pyraminx', name: 'Star Pyraminx', maker: 'LanLan', year: 2021, shape: 'twelve axes, all jumbling', size: '', acrossMm: 90, look: { ...BLACK, border: 0.075, rim: 0.12, corner: 0.03 },
+      id: 'lanlan-star-pyraminx', name: 'Star Pyraminx', maker: 'LanLan', year: 2021, shape: 'twelve axes, all jumbling', size: '', acrossMm: 90, look: { ...BLACK, border: 0.097, rim: 0.14, corner: 0.02 },
       rows: FOUR.map((k) => ({ label: `Corner ${CORNER_NAMES[k]}`, what: `corner ${CORNER_NAMES[k]} with the middle of the edge towards the second letter`, grips: faceTurns(STAR_AXES.filter(([id]) => id[0] === CORNER_NAMES[k]), 2, true) })),
       modes: [{ id: 'stop', label: 'Next stop', title: 'A click turns to the next place where other cuts line up' }, { id: 'whole', label: 'Half turns', title: 'A click turns by 180 degrees' }],
       notation: '<code>UL</code> = corner U with the edge towards L, half a turn; <code>UL+</code> <code>UL-</code> = to the next stop, clockwise or anticlockwise, <code>UL+2</code> = to the second one',

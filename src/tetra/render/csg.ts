@@ -68,7 +68,7 @@ function solidOf(wasm: ManifoldToplevel, q: Region, grow: number, keep: Keep, ax
     case 'lathe': {
       // Above the profile, moved down by the distance along its own normal.
       const line: [number, number][] = [];
-      const N = 40;
+      const N = q.profile.length === 2 ? 1 : 40;
       for (let i = 0; i <= N; i++) {
         const r = (4 * i) / N;
         const { z, slope } = profileAt(q.profile, r);

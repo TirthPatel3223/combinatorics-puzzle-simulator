@@ -55,7 +55,7 @@ class Mesh:
             elif 'platypus' in u['puzzle']: f = np.where(z.max(1) > z.max() - .03, 4, f)
             else: q = [np.linalg.norm(c + V[i] * (1 - u.get('ball', 3.52)), axis=1) for i in range(4)]; f = np.argmax(q, 0)
             if u.get('one'): f[:] = u['faces'][0]
-            self.lab = np.where((self.lab > 1) | (not u.get('stick')), f.astype(np.int32) + 2, 1).astype(np.int32)
+            self.lab = np.where((self.lab > 1) | (not u.get('stick')) | bool(u.get('pure')), f.astype(np.int32) + 2, 1).astype(np.int32)
     def thin(self, g):
         """A lighter copy for searching: corners snapped to a grid of size g, empty and repeated triangles dropped."""
         if len(self.lab) < 20000: return self

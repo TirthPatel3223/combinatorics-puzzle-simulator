@@ -1,6 +1,6 @@
 """The round body of the Tori Pyraminx: ball radius, radius of the ball that trims the corners, blend of the edges, size and flare of the holes, and where the cuts
 run, fitted to colours and outline of two photos at once.   python tools/tetra/tori.py"""
-import math, sys, numpy as np, cv2, numba
+import json, math, sys, numpy as np, cv2, numba
 from concurrent.futures import ProcessPoolExecutor
 from scipy.optimize import minimize
 s2, s6 = math.sqrt(2), math.sqrt(6)
@@ -70,14 +70,20 @@ def pose(a):
     for _ in range(60):   # the colours tell which face is in front
         q = rng.normal(size=3); q *= rng.uniform(0, 1.1) / np.linalg.norm(q); x = np.r_[q, c, s, .08]; got.append((err(x, G0, lab, k == 'box', 1.6), x))
     got.sort(key=lambda t: t[0]); return k, min((nm(lambda y: err(y, G0, lab, k == 'box', 1.5), x, ST, 160) for _, x in got[:3]), key=lambda t: t[0])
+def camera(a):
+    k, x, g, W, s = a; lab = load(k, W)[1]; z = W / 60; up = np.array([1, 1, 1, z, z, z, 1]); f = lambda y: err(y * up, g, lab, k == 'box', s); rng = np.random.default_rng(3)
+    if W == 60: x = min([x, *(x + rng.normal(size=7) * ST * [2.5, 2.5, 2.5, .6, .6, .6, .5] for _ in range(50))], key=f)
+    return nm(f, x, ST * (.7 if W == 60 else .3), 130)[1]
 if __name__ == '__main__':
-    with ProcessPoolExecutor(8) as ex: got = list(ex.map(pose, [(k, s) for k in PHOTOS for s in range(5)]))
-    best = {k: min((r for q, r in got if q == k), key=lambda t: t[0]) for k in PHOTOS}; print('poses', {k: round(b[0], 4) for k, b in best.items()}); cams = {k: b[1].copy() for k, b in best.items()}; g = G0.copy(); keys = list(PHOTOS)
-    for W, s, it in ((60, 1.4, 260), (100, 1.4, 260)):
-        labs = {k: load(k, W)[1] for k in keys}; z = W / 60; c0 = {k: np.r_[cams[k][:3], cams[k][3:6] * z, cams[k][6]] for k in keys}
-        f = lambda y: sum(err(y[5 + 7 * i:12 + 7 * i], np.maximum(y[:5], [1.2, .02, .05, .02, 1.2]), labs[k], k == 'box', s) for i, k in enumerate(keys)); e, y = nm(f, np.r_[g, *[c0[k] for k in keys]], np.r_[.25, .04, .05, .04, .12, *[ST * .5 for _ in keys]], it * 3); g = y[:5]
-        for i, k in enumerate(keys): cams[k] = np.r_[y[5 + 7 * i:8 + 7 * i], y[8 + 7 * i:11 + 7 * i] / z, y[11 + 7 * i]]
-        print(W, round(e, 5), np.round(g, 3))
+    best = json.load(open('fit-out/toribest.json')); keys = list(PHOTOS); cams = dict(zip(keys, map(np.array, best[3]))); g = np.array(best[2])   # from toriscan.py: the best of a grid of shapes
+    low = lambda g: np.maximum(g, [1.2, .02, .05, .02, 1.2])
+    with ProcessPoolExecutor(2) as ex:
+        for W, s, it in ((60, 1.4, 2), (100, 1.4, 2), (140, 1.4, 1)):
+            z = W / 60; labs = {k: load(k, W)[1] for k in keys}; up = np.array([1, 1, 1, z, z, z, 1])
+            for _ in range(it):   # the cameras one by one, then the body, by turns
+                cams.update(zip(keys, ex.map(camera, [(k, cams[k], g, W, s) for k in keys])))
+                e, g = nm(lambda y: sum(err(cams[k] * up, low(y), labs[k], k == 'box', s) for k in keys), g, np.array([.2, .03, .03, .03, .08]), 90); g = low(g)
+            print(W, round(e, 5), np.round(g, 3), flush=True)
     t = []
     for k in keys:
         im, lab = load(k, 420); z = 7; x = np.r_[cams[k][:3], cams[k][3:6] * z, cams[k][6]]; f, gap = view(x, g, lab.shape); on = [i for i in range(4) if k == 'box' or i != 2]; hit = sum(((f == i) & (lab == i)).sum() for i in on); print(k, 'Dice', round(2 * hit / sum((f == i).sum() + (lab == i).sum() for i in on), 3))

@@ -22,20 +22,21 @@ export const PYRA = {
   clover: { dip: 0.245, radius: 2.34 },
   /**
    * Puffed-up puzzles: radius of the balls the faces are part of (tools/tetra/curved.py), and the heights of the cuts on a
-   * corner's axis from the top. All grooves meet in points, which leaves only one set of heights for a radius (tools/tetra/grid.py).
+   * corner's axis from the top. With many layers the cuts are cones: `slopes` is the height the first and the last one gain per
+   * unit away from the axis. All grooves meet in points, which leaves only one set of heights (tools/tetra/grid.py); a free fit gave the same within 0.05.
    */
-  professor: { ball: 4.2, heights: [1.572, 1.106, 0.536, -0.097] },
-  yuxin5: { ball: 3.78, heights: [1.532, 1.084, 0.531, -0.088] },
-  shengshou6: { ball: 2.9, heights: [1.479, 1.171, 0.78, 0.332, -0.166] },
-  royal: { ball: 2.85, heights: [1.471, 1.166, 0.777, 0.332, -0.164] },
+  professor: { ball: 5.9, heights: [1.447, 0.900, 0.340, -0.281], slopes: [0.2, 0.2] },
+  yuxin5: { ball: 4.1, heights: [1.429, 0.942, 0.418, -0.152], slopes: [0.16, 0.086] },
+  shengshou6: { ball: 2.96, heights: [1.322, 0.955, 0.575, 0.177, -0.266], slopes: [0.234, 0.141] },
+  royal: { ball: 3, heights: [1.223, 0.836, 0.452, 0.049, -0.410], slopes: [0.3, 0.3] },
   /** The Jing's cuts go through its middle (0.009, 0.027 on two photos): it is a Skewb. */
   jing: { ball: 2.6, cut: 0 },
   flatJing: { cut: -0.186 },
   void: { cut: -0.0755 },
   /** Thirds of the height, as on every Pyraminx. */
   pyraminx: { heights: [5 / 3, 1 / 3] },
-  /** DNA: thickness of the plastic and width of its bars. */
-  dna: { wall: 0.16, bar: 0.17 },
+  /** DNA: thickness of the plastic, width of the bars along the sides of corners and edges, and of the slats between the openings. */
+  dna: { wall: 0.16, bar: 0.19, edgeBar: 0.135, slat: 0.12 },
   tricky: { cut: Math.sqrt(3) / 3 },
   /** Gemini: how far the cuts of the 1x3x3 are from the middle. Its axes run along two opposite edges (tools/tetra/gemini.py). */
   gemini: { cut: 0.527 },
@@ -48,5 +49,6 @@ export const PYRA = {
    */
   madness: { short: 2 / 3, cut: 1 / 7 },
   fot: { cut: -0.176, depth: 0.55 },
-  tori: { ball: 2.4, blend: 0.16, hole: 0.42, flare: 0.12, meet: 1 },
+  /** Tori: balls of the faces, a ball that trims the corners, how softly they blend, radius and flare of the holes (tools/tetra/tori.py). */
+  tori: { ball: 1.401, trim: 1.533, blend: 0.08, hole: 0.243, flare: 0.14, meet: 1 },
 } as const;

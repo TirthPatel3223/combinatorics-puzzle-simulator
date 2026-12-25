@@ -53,7 +53,7 @@ PHOTOS = {
  'prof2': P('mefferts-professor-pyraminx', 'photos/mefferts-professor-pyraminx_0.jpg', [110, 15, 910, 800], model='grid5', faces=[2, 1], hues=[[20, 38], [105, 125]], dark=95, sat=60, white=128, span=3.6),
  'yu5': P('yuxin-5x5-pyraminx', 'photos/yuxin-5x5-pyraminx_0.jpg', [462, 165, 872, 620], model='grid5', faces=[3, 2], hues=[[22, 38], [170, 16]], dark=110, sat=150, white=170, span=3.6, drop=[[[0, 0], [.3, 0], [.3, .2], [.1, .45], [0, .65]], [[0, .79], [.3, .9], [.5, .945], [.8, .955], [1, .95], [1, 1], [0, 1]]]),
  'ss6': P('shengshou-6x6-pyraminx', 'photos/shengshou-6x6-pyraminx_0.png', [545, 155, 970, 590], model='grid6', faces=[2, 3, 0], hues=[[165, 12], [98, 122], [40, 75]], sat=100, groove=8, both=True, span=3.6),
- 'roy1': P('timur-royal-pyraminx', 'photos/timur-royal-pyraminx_0.jpg', [675, 155, 965, 490], model='grid6', faces=[3, 2], hues=[[20, 38], [165, 12]], dark=110, sat=100, white=236, span=3.6),
+ 'roy1': P('timur-royal-pyraminx', 'photos/timur-royal-pyraminx_0.jpg', [675, 155, 965, 490], model='grid6', faces=[3, 2], hues=[[20, 38], [165, 12]], dark=110, sat=100, white=236, span=3.6, keep=[[113, 6], [159, 26], [197, 52], [232, 87], [256, 131], [258, 191], [254, 223], [238, 238], [191, 264], [131, 275], [79, 275], [32, 265], [14, 238], [2, 191], [1, 147], [10, 99], [34, 52], [70, 19]]),
  'jing1': P('qj-jing-pyraminx', 'photos/qj-jing-pyraminx_0.jpg', [522, 25, 875, 500], model='jing', faces=[3], hues=[[20, 38]], dark=100, sat=110, white=128, span=3.),
  'jing2': P('qj-jing-pyraminx', 'museum/01578-01.jpg', model='jing', faces=[2, 3], hues=[[92, 118], [155, 176]], dark=95, sat=100, span=3.),
 }
@@ -61,7 +61,7 @@ for _k in ('prof1', 'prof2', 'yu5', 'ss6', 'roy1', 'roy2'): PHOTOS[_k + 'k'] = {
 def use(p):
     """What layover.py needs to know about a photo."""
     import flatcuts
-    u = {'file': p['file'], 'own': 1, **{a: p[a] for a in ('puzzle', 'faces', 'flat', 'seams', 'ball', 'bare', 'one', 'print') if a in p and not (a == 'faces' and 'hues' not in p)}}
+    u = {'file': p['file'], 'own': 1, **{a: p[a] for a in ('puzzle', 'faces', 'flat', 'seams', 'ball', 'bare', 'one', 'print', 'pure') if a in p and not (a == 'faces' and 'hues' not in p)}}
     if 'dark' in p or 'glow' in p or 'light' in p or 'pure' in p: u['stick'] = 1
     body = {'madness': (flatcuts.MAD, [1] * 6), 'tetraminx': ([*-flatcuts.V, *flatcuts.V], [1] * 4 + [5 / 3] * 4)}.get(p.get('model'))
     if body: u['normals'], u['dists'] = [list(n) for n in body[0]], body[1]

@@ -134,7 +134,7 @@ export function timeWheel(colours: readonly number[]): RoundDef {
   });
   return {
     ...def,
-    cornerFrame: 0.15,
+    cornerFrame: 0.11,
     prints,
     markAt: (p) => {
       const near = prints.reduce((a, b) => (length(sub(b.at, p)) < length(sub(a.at, p)) ? b : a));
@@ -193,14 +193,19 @@ const layerOf = (grip: string): [number, number] => {
   const [, n, letter] = /^(\d?)([ULRB])$/.exec(grip)!;
   return [LETTERS.indexOf(letter), Number(n || 1) - 1];
 };
-/** What lies above a height on the axis of corner k. */
-const above = (k: number, d: number): Region => ({ type: 'half', n: scale(V[k], -1), d: -d });
+/** What lies above a height on the axis of corner k; with a slope the cut is a cone that rises away from the axis. */
+const above = (k: number, d: number, slope = 0): Region =>
+  (slope ? { type: 'lathe', n: V[k], profile: [[0, d], [9, d + 9 * slope]] } : { type: 'half', n: scale(V[k], -1), d: -d });
+const below = (k: number, d: number, slope = 0): Region =>
+  (slope ? { type: 'lathe', n: scale(V[k], -1), profile: [[0, -d], [9, -d - 9 * slope]] } : { type: 'half', n: V[k], d });
 
 interface Layers {
   /** Radius of the balls the faces are part of; flat faces without it. */
   readonly ball?: number;
   /** Heights of the cuts on every corner's axis, from the top. */
   readonly heights: readonly number[];
+  /** The cuts are cones that rise this much per unit away from the axis: the first and the last one, the others in between. */
+  readonly slopes?: readonly number[];
   readonly core?: number;
   readonly colourAt?: (p: Vec3) => number;
   /** Corners cut off at this height, with a tile on the cut. */
@@ -209,9 +214,9 @@ interface Layers {
   readonly hollow?: boolean;
   /** Pyraminx grips: `u` is the tip, `U` the tip and the layer behind it. */
   readonly wca?: boolean;
-  /** Thickness of the plastic, where the pieces are thin shells, with openings between bars this wide. */
+  /** Thickness of the plastic, where the pieces are thin shells; `lattice` has openings through every tile. */
   readonly wall?: number;
-  readonly bar?: number;
+  readonly lattice?: boolean;
   /** Colours of the raised tiles on the cut-off corners U, L, R, B. */
   readonly caps?: readonly number[];
 }
@@ -226,7 +231,8 @@ export function layered(colours: readonly number[], options: Layers): RoundDef {
     for (const q of outer) d = Math.max(d, distanceTo(q, p));
     return d;
   };
-  const cuts = heights.flatMap((h) => [0, 1, 2, 3].map((k) => above(k, h)));
+  const slopes = heights.map((_, i) => (options.slopes ? options.slopes[0] + ((options.slopes[1] - options.slopes[0]) * i) / (heights.length - 1) : 0));
+  const cuts = heights.flatMap((h, i) => [0, 1, 2, 3].map((k) => above(k, h, slopes[i])));
   const core = options.core ?? 0.4;
   let reach = 3;
   if (ball !== undefined) {
@@ -241,7 +247,7 @@ export function layered(colours: readonly number[], options: Layers): RoundDef {
     outer, cuts, shell, core, reach, hollow: options.hollow || options.wall !== undefined,
     also: options.wall === undefined ? [] : [{ region: { type: 'solid', faces: FACE_NORMALS.map((n) => ({ n, d: 1 - options.wall! })) }, inside: false }],
   });
-  const windows = new Map(options.bar === undefined ? [] : kinds.map((k) => [k.name, openings(k, options.wall!, options.bar!)] as const));
+  const windows = new Map(options.lattice ? kinds.map((k) => [k.name, openings(k, options.wall!)] as const) : []);
   return {
     axes: V,
     shell,
@@ -257,12 +263,12 @@ export function layered(colours: readonly number[], options: Layers): RoundDef {
     layer: (grip) => {
       if (options.wca) return above(LETTERS.indexOf(grip.toUpperCase()), grip === grip.toLowerCase() ? heights[0] : heights[heights.length - 1]);
       const [k, i] = layerOf(grip);
-      return i < heights.length ? above(k, heights[i]) : { type: 'half', n: V[k], d: heights[i - 1] };
+      return i < heights.length ? above(k, heights[i], slopes[i]) : below(k, heights[i - 1], slopes[i - 1]);
     },
     beyond: (grip) => {
       if (options.wca) return null;
       const [k, i] = layerOf(grip);
-      return i > 0 && i < heights.length ? above(k, heights[i - 1]) : null;
+      return i > 0 && i < heights.length ? above(k, heights[i - 1], slopes[i - 1]) : null;
     },
     kinds: options.hollow ? kinds.filter((k) => k.tiles.length !== 1) : kinds,
     core,
@@ -271,8 +277,8 @@ export function layered(colours: readonly number[], options: Layers): RoundDef {
   };
 }
 
-/** The openings of a lattice piece: three long ones from the tip of a corner; on an edge three round a small triangle, and that. */
-function openings(kind: RoundKind, wall: number, bar: number) {
+/** The openings of a lattice piece: two beside a slat from the tip of a corner; on an edge three round a Y. */
+function openings(kind: RoundKind, wall: number) {
   return kind.tiles.flatMap((tile) => {
     const n = FACE_NORMALS[nearestFace(tile)];
     let ring: Vec3[] = V.filter((v) => dot(v, n) > 0).map((v) => scale(v, 3));
@@ -288,20 +294,26 @@ function openings(kind: RoundKind, wall: number, bar: number) {
         return a >= -1e-9 ? (b < -1e-9 && a > 1e-9 ? [p, cut] : [p]) : b > 1e-9 ? [cut] : [];
       });
     }
-    const mix = (a: Vec3, b: Vec3, t: number) => add(a, scale(sub(b, a), t));
+    // The bars along the sides are wider than the slats between the openings.
+    const corner = ring.length === 4;
+    const { bar, edgeBar, slat } = PYRA.dna;
+    const by = (corner ? bar : edgeBar) - slat / 2;
+    ring = ring.map((p, i) => {
+      const [a, b] = [normalize(sub(p, ring[(i + ring.length - 1) % ring.length])), normalize(sub(ring[(i + 1) % ring.length], p))];
+      return add(p, scale(sub(b, a), by / length(crossed(a, b))));
+    });
     let shapes: Vec3[][];
-    if (ring.length === 4) {
-      // From the tip, the corner furthest out, to the two sides beyond.
+    if (corner) {
+      // One slat from the tip, the corner furthest out, to the middle of the face.
       const tip = ring.reduce((best, p, i) => (length(p) > length(ring[best]) + 1e-6 ? i : best), 0);
       const [t, a, c, b] = [0, 1, 2, 3].map((i) => ring[(tip + i) % 4]);
-      const [p, q] = [mix(a, c, 0.45), mix(b, c, 0.45)];
-      shapes = [[t, a, p], [t, p, c, q], [t, q, b]];
+      shapes = [[t, a, c], [t, c, b]];
     } else {
+      // Three slats from the middle to the corners.
       const g = ring.reduce((s, p) => add(s, scale(p, 1 / ring.length)), [0, 0, 0] as Vec3);
-      const small = ring.map((p) => mix(g, p, 0.4));
-      shapes = [small, ...ring.map((p, i) => [p, ring[(i + 1) % ring.length], small[(i + 1) % ring.length], small[i]])];
+      shapes = ring.map((p, i) => [p, ring[(i + 1) % ring.length], g]);
     }
-    return shapes.map((outline) => ({ n, d: 1, depth: wall * 1.5, outline: dot(n, crossed(sub(outline[1], outline[0]), sub(outline[2], outline[0]))) < 0 ? outline.slice().reverse() : outline, inset: bar / 2 }));
+    return shapes.map((outline) => ({ n, d: 1, depth: wall * 1.5, outline: dot(n, crossed(sub(outline[1], outline[0]), sub(outline[2], outline[0]))) < 0 ? outline.slice().reverse() : outline, inset: slat / 2 }));
   });
 }
 const crossed = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -455,13 +467,13 @@ function grownInto(kinds: readonly RoundKind[], m: Mat3, fused: readonly Vec3[])
 
 /** Tori: a round-edged tetrahedron with a flared hole through the middle of every face. */
 export function tori(colours: readonly number[]): RoundDef {
-  const { ball, blend, hole, flare } = PYRA.tori;
+  const { ball, blend, hole, flare, trim } = PYRA.tori;
   const soft = (xs: readonly number[], b: number): number => {
     const m = Math.max(...xs);
     return m + b * Math.log(xs.reduce((s, x) => s + Math.exp((x - m) / b), 0));
   };
   const balls = FACE_NORMALS.map((n) => ({ c: scale(n, 1 - ball), r: ball }));
-  const body = (p: Vec3) => soft(balls.map((b) => length(sub(p, b.c)) - b.r), blend);
+  const body = (p: Vec3) => soft([...balls.map((b) => length(sub(p, b.c)) - b.r), length(p) - trim], blend);
   const whole = (p: Vec3) => {
     const n = FACE_NORMALS[nearestFace(p)];
     const z = dot(n, p);
