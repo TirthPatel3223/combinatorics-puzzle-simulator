@@ -82,3 +82,5 @@ try {
     rmSync(profile, { recursive: true, force: true });
   } catch {}
 }
+// Chrome's children can keep the pipe open.
+process.exit(0);
