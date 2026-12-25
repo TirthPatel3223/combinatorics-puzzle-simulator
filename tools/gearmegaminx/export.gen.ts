@@ -1,6 +1,7 @@
 /**
  * World-space meshes of the shipped model for the photo layover.
  * WHOLE=<cube group element> turns the whole puzzle afterwards.
+ * CUT=ringTip:0.04,ringRoot:0.04 shifts cuts, for a deliberately wrong model.
  *   ALG="R2 U2" OUT=mesh-solved.json npx vitest run -c tools/gearmegaminx/vitest.config.ts export
  */
 import { writeFileSync } from 'node:fs';
@@ -9,12 +10,17 @@ import { CUBE_GROUP } from '../../src/gear3/geometry';
 import { parseAlgorithm } from '../../src/gear3/notation';
 import type { PiecePartGeometry } from '../../src/gear3/render/pieces';
 import { Gear3State } from '../../src/gear3/state';
+import { CUTS } from '../../src/gearmegaminx/config';
 import { GEAR_MEGAMINX_MODEL as MODEL } from '../../src/gearmegaminx/model';
 import { buildGearMegaminxGeometry } from '../../src/gearmegaminx/render/pieces';
 import type { Mat3, Vec3 } from '../../src/puzzle/vec';
 import { loadManifoldKernel } from '../../src/render/manifold';
 
 it('exports the meshes', async () => {
+  for (const c of (process.env.CUT ?? '').split(',').filter(Boolean)) {
+    const [k, v] = c.split(':');
+    (CUTS as Record<string, number>)[k] += +v;
+  }
   const geo = buildGearMegaminxGeometry(await loadManifoldKernel(), MODEL);
   const state = Gear3State.solved(MODEL);
   const p = parseAlgorithm(process.env.ALG ?? '', MODEL);
