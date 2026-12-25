@@ -46,7 +46,8 @@ the puzzle was most broken up. Every turn is a real one, listed and played like 
 Handled differently:
 
 - **Clover Octahedron Fragmentation**: the walk's `accept` option ends it at the first shape that is broken up enough on every one of
-  the eight sides. Largest chunk 25 to 31 %.
+  the eight sides, has 12 horns turned (the most possible) and has hardly any piece back in place. The last two steer the walk
+  through its `penalty` option. Largest chunk 23 to 31 %.
 - **Insanity Cube**: the walk counts all pieces inside the cube as one chunk. Pieces sticking out: 29 % before, 39 % now.
 - **Skewb Mixup II / III**: 12 shape-shifting steps, each the best of six by sectors sticking out.
 - **Polaris**: corner twists leave at least six of the eight corners out of line.

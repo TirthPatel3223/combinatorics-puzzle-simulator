@@ -42,16 +42,42 @@ Units: the octahedron `|x| + |y| + |z| <= 1`. All constants are in `src/cloveroc
 
 ## 4. Scramble
 
-1. 14 algorithms from random sides (48 symmetries), forwards or backwards. All seven return to the octahedron with pieces
-   moved: tips, edge tips, lenses, leaves and saddles. They were found on the engine (`search.gen.ts`), as no published
-   ones turned up.
-2. The shared jumbling walk (`src/puzzle/jumble.ts`), at least 60 turns, until all eight sides are broken up.
+**Where pieces can go** (`reach.gen.ts`: one piece at a time, under every stop angle the puzzle offers)
 
-Over 48 scrambles: 228 to 288 turns; the largest chunk still in one frame is 25 to 31 % of the pieces; on the calmest side at
-least 45 % of the stickers are on pieces out of shape. It takes 40 to 610 ms and runs in a worker.
+| Pieces | Can change places? |
+| --- | --- |
+| 8 centres | never, they are in no disc |
+| 24 horns | never: only their own disc ever carries them, so they turn on the spot. At most 12 can be turned at once, two of the four round a vertex (`horns.gen.ts`) |
+| petals, saddles | with the one straight across their vertex |
+| tips, edge tips, slivers, kites, leaves, lenses | with many others |
 
-The search found no algorithm that returns to the octahedron with petals, slivers, kites or horns in other places. Whether one exists
-is open. The walk does move them: about 15 % of petals, slivers and kites and half of the horns are still in their own place at the end.
+**Steps** (`src/cloveroct/scramble.ts`)
+
+1. Every vertex gets one algorithm that sends its petals, slivers and kites across (28 or 29 turns) and one for its
+   saddles and leaves (16 to 22), in random order.
+2. Five "far" algorithms (17 to 23 turns) carry kites, slivers and leaves to other vertices.
+3. Two to six small cycles, until few pieces are in place and few solved neighbours are together.
+4. The shared jumbling walk (`src/puzzle/jumble.ts`), 60 to 160 turns, until the shape is broken up on all eight sides, 12
+   horns are turned and hardly any piece has wandered home.
+
+Each algorithm is played from the best of six random sides, mirrored or not, forwards or backwards. All 20 start and end in the octahedron.
+They were found on the engine (`search.gen.ts`, and `deep.gen.ts` for the longer ones), as no published ones turned up. An
+earlier, shallower search had missed those for petals, slivers and kites.
+
+Over 60 scrambles, against the first version of this scramble (12):
+
+| | First version | Now |
+| --- | --- | --- |
+| Turns | 228 to 285 | 446 to 635 |
+| Before the walk: pieces that can move but are in place | about 70 % | 6 % |
+| Before the walk: stickers on their own face (chance alone: 12.5 %) | 67 % | 19 % |
+| Before the walk: solved neighbours still together | 51 % | 19 % |
+| At the end, still in place: petals, slivers, kites | 14 % | 0 to 1 % |
+| At the end, still in place: saddles and leaves | 31 % | 0 to 2 % |
+| Calmest side: stickers on pieces out of shape | 45 to 56 % | 50 to 59 % |
+
+The largest chunk still in one frame is 23 to 31 % of the pieces, as before. It cannot get much smaller: the centres and the 12 horns that
+cannot be turned are always in it. A scramble took 0.3 to 4.8 s, 1.1 s on average, with six being made at once, and runs in a worker.
 
 ## 5. Photo layover
 
@@ -92,5 +118,5 @@ A cone 3 % wider, or a tip 14 % nearer the centre, cuts the horn's sticker in tw
 
 `cams.py` (corner picks and cameras), `border_fit.py` (the final fit, on sticker borders; it builds on `final_fit.py`, `full.py`, `ex.py`, `scan.py`,
 `joint.py`, `ov.py` and `fit_main.py`), `turned.py` and `part.py` (which turns ZiiCube 11 shows), `layover.py`, `controls.py`. On the engine:
-`cover`, `explore`, `search` (with `kinds.py`), `mixing`, `build`, `render` and `favicon` `.gen.ts`, run with
+`cover`, `explore`, `reach`, `horns`, `orbits`, `search` (with `kinds.py`), `deep`, `mixing`, `build`, `render` and `favicon` `.gen.ts`, run with
 `npx vitest run --disable-console-intercept -c tools/cloveroct/vitest.config.ts <name>`.

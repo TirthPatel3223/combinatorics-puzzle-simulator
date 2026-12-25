@@ -99,7 +99,7 @@ function template(): string {
     <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
   </div>
 
-  ${scrambleCard('Shape-returning algorithms · jumbling walk')}
+  ${scrambleCard('Algorithms at every vertex · far cycles · jumbling walk')}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>

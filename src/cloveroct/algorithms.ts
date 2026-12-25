@@ -3,7 +3,7 @@
  *
  * Every turn of this puzzle changes its shape, so pieces trade places inside the octahedron only through
  * sequences that leave the shape and come back to it. These were found on the engine by
- * tools/cloveroct/search.gen.ts; none is shorter than six turns. tests/cloveroct/engine.test.ts pins what each
+ * tools/cloveroct/search.gen.ts and deep.gen.ts; none is shorter than six turns. tests/cloveroct/engine.test.ts pins what each
  * one does. No published algorithms for the puzzle were found.
  *
  * All start and end in the octahedron with every disc free, so they can follow each other in any order, and
@@ -15,20 +15,41 @@ import { AXES, OCTA_ROTATIONS } from './geometry';
 import { parseSequence, resolveMove } from './notation';
 import { type CloverOctModel, CloverOctState, type Turn, invertTurn } from './state';
 
+/**
+ * What an algorithm is for. `petals` and `leaves` work on everything round one vertex (R as written); `far` ones
+ * carry kites, slivers and leaves to another vertex, which the others never do; `mix` ones
+ * are the smaller cycles that split up what those carry along together.
+ */
+export type AlgorithmRole = 'petals' | 'leaves' | 'far' | 'mix';
+
 export interface Algorithm {
   readonly name: string;
+  readonly role: AlgorithmRole;
   readonly text: string;
 }
 
 /** A lens is the overlap of the two discs of an edge: a bar over the ridge and a tip on either side. */
 export const ALGORITHMS: readonly Algorithm[] = [
-  { name: 'Tip and lens swap', text: "LU' UL' LU' UR UL UR" },
-  { name: 'Tip cycle with edges', text: "UR' DR' RD' RU' RD DR RU UR" },
-  { name: 'Lens cycle', text: "UL' RD' RU' UR' RU RD UR UL" },
-  { name: 'Tip cycle', text: "RF' FR' RF' RU' UR' RU' RF FR RF RU UR RU" },
-  { name: 'Edge tip cycle', text: "RB- RD' DR' RD' RB+ RU' UR' RU' RB- RD DR RD RB+ RU UR RU" },
-  { name: 'Leaf and lens cycle', text: 'RU+ RF2+ RU3+ RF2- RU- RB2- RU3- RB2+ RF+ RD2+ RF3+ RD2- RF- RU2- RF3- RU2+' },
-  { name: 'Leaf swap', text: "RF' FR' RF' RU2- RF- FR' RF+ RU2+ RD2+ RF+ FR RF- RD2- RU2- RF- FR RF+ RU2+" },
+  { name: 'Petal flip', role: 'petals', text: 'RD- RF+ RD+ RF- RU+ RF- RU- RF+ RU+ RF- RU- RF+ RD+ RB- RD- RB+ RU+ RF- RU- RF+ RB- RD+ RB+ RD- RB+ RU- RB- RU+' },
+  { name: 'Petal flip with edge tips', role: 'petals', text: "RU' UR' RU2+ RB+ RU2- UR' RU' RB- RU+ RF- RU- RF+ RU- RB+ RU2- UR RU2+ RB- RU+ RF- RU UR RU2- RF+ RU- RB- RD+ RB+ RD-" },
+  { name: 'Petal flip with tips', role: 'petals', text: "RU- RB+ RU2- UR' RU' RB- RU+ RF- RU- RF+ RU' UR' RU2+ RB+ RU2- UR RU2+ RB- RU+ RF- RU UR RU2- RF+ RU- RB- RD+ RB+ RD-" },
+  { name: 'Leaf and lens cycle', role: 'leaves', text: 'RU+ RF2+ RU3+ RF2- RU- RB2- RU3- RB2+ RF+ RD2+ RF3+ RD2- RF- RU2- RF3- RU2+' },
+  { name: 'Leaf, lens and tip cycle', role: 'leaves', text: "RF2+ UR' RU3- RF2- RU- RB2- RU3+ RB2+ RU2- UR' RU' RD DR RD- RF3- RD2- DR RF- RU2- RF3+ RU2+ RF+" },
+  { name: 'Leaf cycle with tips', role: 'leaves', text: "RF2+ UR' RU3- RF2- RU- RB2- RU3+ RB2+ RU+ DR' RD2+ RF3- RD2- DR RF- RU2- RF3+ RU2+ UR RF+" },
+  { name: 'Far kite and tip swap', role: 'far', text: "RU- RB+ RU2- UF+ UR' RU2+ RB- RU2- UR' RU UR RU UR UF- UR RU UR" },
+  { name: 'Far kite cycle', role: 'far', text: "RF- RU+ RF+ RU- RB+ RU' UR- UF+ UR2- RU' RB- RU UR2+ UF- UR+ RU2- RF- RU- RF+" },
+  { name: 'Far kite and leaf swap', role: 'far', text: "RU- RB2- RU3- RB2+ UF+ UR' RU- RF3+ RU+ UR' RU- RF3- RU+ RB2- UR RU3+ RB3- RU2- UR UF- RU2+ RB- RU+" },
+  { name: 'Far leaf and lens swap', role: 'far', text: "RU2+ RB+ BL2+ BD3- BL3+ BD3+ BL2- BR' RB- BL3+ BR BL- BD3- BL3- BD3+ BL2- RU2-" },
+  { name: 'Far leaf and tip swap', role: 'far', text: "RB' BD2- BL3+ BD2+ BL2- BR' RB+ RU3+ RB2+ BR' RB' BL2+ BD2- BL3- BD2+ BR RB BR RB2- RU3- RB2+" },
+  { name: 'Kite and tip swap', role: 'mix', text: "RU' UR' RU' RF- RU' UR' RU' RF+ RB+ RU- RB- RU2- UR RU RF- RU UR RU RF+ RU- RB+ RU+ RB-" },
+  { name: 'Kite and lens swap', role: 'mix', text: "RF- RU' UR' RU' RF+ RB+ UR' RU- RB- RU2- RD' UR' RU RD RF- RU UR RU RF+ RU- RB+ RU+ RB-" },
+  { name: 'Sliver and lens swap', role: 'mix', text: "RF- RU+ RF+ RU2+ UR' RU' RD+ RB- RD- RB+ RU' UR' RU' RB- RD+ RB+ RD2+ RU UR RD RU2- RF- RU- UR RF+" },
+  { name: 'Tip and lens swap', role: 'mix', text: "LU' UL' LU' UR UL UR" },
+  { name: 'Tip cycle with edges', role: 'mix', text: "UR' DR' RD' RU' RD DR RU UR" },
+  { name: 'Lens cycle', role: 'mix', text: "UL' RD' RU' UR' RU RD UR UL" },
+  { name: 'Tip cycle', role: 'mix', text: "RF' FR' RF' RU' UR' RU' RF FR RF RU UR RU" },
+  { name: 'Edge tip cycle', role: 'mix', text: "RB- RD' DR' RD' RB+ RU' UR' RU' RB- RD DR RD RB+ RU UR RU" },
+  { name: 'Leaf swap', role: 'mix', text: "RF' FR' RF' RU2- RF- FR' RF+ RU2+ RD2+ RF+ FR RF- RD2- RU2- RF- FR RF+ RU2+" },
 ];
 
 /** The 48 symmetries of the octahedron: its 24 rotations, and the same turned inside out (mirrored). */

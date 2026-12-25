@@ -18,17 +18,22 @@ import { axisAt } from '../../src/cloveroct/pick';
 import { CUTS, PIECES, PIECE_COUNT, SHAPES, STICKER_COUNT, inShape } from '../../src/cloveroct/pieces';
 import { SHAPE_SAMPLES } from '../../src/cloveroct/samples';
 import {
-  ALGORITHM_COUNT,
   EXAMPLES,
+  FAR_COUNT,
+  JUMBLE_HORNS,
   JUMBLE_INTACT,
   JUMBLE_MIN,
   JUMBLE_SIDE,
   MIN_FREE,
+  MIX_COUNT,
   calmestSide,
   hydrateScramble,
+  mixing,
+  placedShare,
   scramble,
   scramblePortable,
   seededRng,
+  turnedHorns,
 } from '../../src/cloveroct/scramble';
 import { CloverOctModel, CloverOctState, halfTurn, invertTurn } from '../../src/cloveroct/state';
 import { ChunkMeter, intactness, largestChunk } from '../../src/puzzle/jumble';
@@ -279,7 +284,7 @@ describe('scramble', () => {
     expect(st.isSolved()).toBe(true);
   }, 20_000);
 
-  it('plays its algorithms, then breaks up the shape on every side and moves every kind of piece', () => {
+  it('mixes the octahedron with algorithms, then breaks up the shape on every side and moves every kind of piece', () => {
     const meter = new ChunkMeter(OCTA_ROTATIONS);
     const moved = SHAPES.map(() => 0);
     const ends = new Set<string>();
@@ -292,7 +297,14 @@ describe('scramble', () => {
         expect(st.apply(t)).toBe(true);
         if (st.isOctahedron()) back++;
       });
-      expect(back).toBe(ALGORITHM_COUNT);
+      // One for the petals and one for the leaves of each vertex, the far ones, and the small ones.
+      expect(back).toBeGreaterThanOrEqual(12 + FAR_COUNT + MIX_COUNT[0]);
+      expect(back).toBeLessThanOrEqual(12 + FAR_COUNT + MIX_COUNT[1]);
+      expect(st.isOctahedron()).toBe(true);
+      const mix = mixing(st);
+      expect(mix.placed).toBeLessThan(0.15);
+      expect(mix.home).toBeLessThan(0.27);
+      expect(mix.joined).toBeLessThan(0.3);
       const end = s.turns.slice(s.mixed);
       expect(end.length).toBeGreaterThanOrEqual(JUMBLE_MIN);
       end.forEach((t) => expect(st.apply(t)).toBe(true));
@@ -302,6 +314,8 @@ describe('scramble', () => {
       expect(intactness(labels)).toBeLessThanOrEqual(JUMBLE_INTACT);
       expect(largestChunk(labels)).toBeLessThan(0.36);
       expect(calmestSide(st)).toBeGreaterThanOrEqual(JUMBLE_SIDE);
+      expect(turnedHorns(st)).toBe(JUMBLE_HORNS);
+      expect(placedShare(st)).toBeLessThan(0.05);
       PIECES.forEach((p, i) => (moved[p.shape] += length(sub(st.center(i), p.center)) > 1e-3 ? 1 : 0));
       ends.add(labels.join());
     }
@@ -309,7 +323,8 @@ describe('scramble', () => {
     SHAPES.forEach((s, k) => {
       const share = moved[k] / (SEEDS * PIECES.filter((p) => p.shape === k).length);
       if (s.name === 'centre') expect(share).toBe(0);
-      else expect(share, s.name).toBeGreaterThan(s.name === 'horn' ? 0.35 : 0.5);
+      else if (s.name === 'horn') expect(share).toBeCloseTo(0.5, 6);
+      else expect(share, s.name).toBeGreaterThan(0.93);
     });
   }, 60_000);
 
@@ -322,12 +337,25 @@ describe('scramble', () => {
 describe('algorithms', () => {
   // Pieces that end up in another place, by kind.
   const MOVES: Record<string, string> = {
+    'Petal flip': 'petal 4, sliver 8, kite 4',
+    'Petal flip with edge tips': 'edge tip 3, petal 4, sliver 8, kite 4',
+    'Petal flip with tips': 'tip 2, edge tip 2, petal 4, sliver 6, kite 2',
+    'Leaf and lens cycle': 'saddle 4, leaf bar 4, leaf tip 8, lens bar 4, lens tip 8',
+    'Leaf, lens and tip cycle': 'tip 3, edge tip 6, saddle 4, leaf bar 4, leaf tip 8, lens bar 4, lens tip 8',
+    'Leaf cycle with tips': 'tip 2, edge tip 4, saddle 4, leaf bar 4, leaf tip 8, lens bar 2, lens tip 4',
+    'Far kite and tip swap': 'tip 2, edge tip 2, sliver 2, kite 2',
+    'Far kite cycle': 'sliver 3, kite 3',
+    'Far kite and leaf swap': 'edge tip 2, sliver 2, kite 2, leaf bar 2, leaf tip 4',
+    'Far leaf and lens swap': 'leaf bar 2, leaf tip 4, lens bar 2, lens tip 4',
+    'Far leaf and tip swap': 'tip 2, edge tip 4, leaf bar 2, leaf tip 4',
+    'Kite and tip swap': 'tip 2, edge tip 2, sliver 2, kite 2',
+    'Kite and lens swap': 'edge tip 2, sliver 2, kite 2, lens bar 2, lens tip 4',
+    'Sliver and lens swap': 'sliver 4, kite 2, lens bar 2, lens tip 4',
     'Tip and lens swap': 'tip 2, edge tip 4, lens bar 2, lens tip 4',
     'Tip cycle with edges': 'tip 3, edge tip 6',
     'Lens cycle': 'lens bar 3, lens tip 6',
     'Tip cycle': 'tip 3',
     'Edge tip cycle': 'edge tip 3',
-    'Leaf and lens cycle': 'saddle 4, leaf bar 4, leaf tip 8, lens bar 4, lens tip 8',
     'Leaf swap': 'tip 2, edge tip 4, leaf bar 2, leaf tip 4',
   };
 
@@ -351,6 +379,32 @@ describe('algorithms', () => {
     }
     expect(got).toEqual(MOVES);
   });
+
+  it('of the far kind take kites, slivers or leaves to another vertex', () => {
+    const vertexOf = (v: Vec3) => {
+      const k = v.map(Math.abs).indexOf(Math.max(...v.map(Math.abs)));
+      return `${k}${v[k] > 0}`;
+    };
+    for (const a of ALGORITHMS.filter((x) => x.role === 'far')) {
+      const s = play(solved(), a.text);
+      const far = PIECES.filter((p, i) => /kite|sliver|leaf/.test(SHAPES[p.shape].name) && vertexOf(p.center) !== vertexOf(s.center(i)));
+      expect(far.length, a.name).toBeGreaterThanOrEqual(4);
+    }
+  });
+
+  it('can between them move every piece except the centres and the horns', () => {
+    const moved = new Set<number>();
+    for (const a of ALGORITHMS) {
+      for (const g of SYMMETRIES) {
+        const s = solved();
+        for (const t of algorithmTurns(model, a, g, false)) s.apply(t, false);
+        PIECES.forEach((p, i) => length(sub(s.center(i), p.center)) > 1e-3 && moved.add(i));
+      }
+    }
+    const still = PIECES.flatMap((p, i) => (moved.has(i) ? [] : [SHAPES[p.shape].name]));
+    expect(new Set(still)).toEqual(new Set(['centre', 'horn']));
+    expect(still).toHaveLength(32);
+  }, 30_000);
 
   it('work from every side of the puzzle, mirrored too, and backwards', () => {
     expect(SYMMETRIES).toHaveLength(48);

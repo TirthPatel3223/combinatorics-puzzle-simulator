@@ -69,6 +69,13 @@ describe('jumbleWalk', () => {
     expect(any.moves).toHaveLength(5);
   });
 
+  it('weighs a penalty against how broken up the puzzle is', () => {
+    const options = { moves: 40, minFree: 1, patience: 40, heat: 0 };
+    const r = jumbleWalk([0, 0, 0, 0, 0, 0], rules, mulberry32(4), { ...options, penalty: (s) => s.filter((x) => x !== 2).length });
+    expect(r.state).toEqual([2, 2, 2, 2, 2, 2]);
+    expect(r.score).toBe(1);
+  });
+
   it('plays nothing when asked for no moves or when every move would lock the puzzle', () => {
     expect(jumbleWalk([0, 0], rules, mulberry32(1), { moves: 0, minFree: 1 }).moves).toEqual([]);
     expect(jumbleWalk([0, 0], rules, mulberry32(1), { moves: 9, minFree: 3 }).moves).toEqual([]);
