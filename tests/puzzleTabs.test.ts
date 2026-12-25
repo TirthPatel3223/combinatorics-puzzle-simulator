@@ -36,7 +36,7 @@ const MIXUP_FAVICONS = import.meta.glob<string>('../public/favicons/mixup/*.svg'
 const from = (query: string) => puzzleFromUrl(new URLSearchParams(query));
 
 describe('puzzle selector', () => {
-  it('lists all 65 puzzle tabs, the Extreme first', () => {
+  it('lists all 91 puzzle tabs, the Extreme first', () => {
     expect(PUZZLE_TABS.map((t) => t.label)).toEqual([
       'Tangram Cube Extreme',
       'Tangram Cube',
@@ -100,6 +100,32 @@ describe('puzzle selector', () => {
       'Gigaminx',
       'Teraminx',
       'Petaminx',
+      '1×1 Megaminx',
+      'ShengShou Examinx',
+      'ShengShou Zettaminx',
+      'ShengShou Yottaminx',
+      'ShengShou Ronnaminx',
+      'Hanoiminx',
+      'Void Hanoiminx',
+      'MF8 Constrained Megaminx',
+      'AJ Split Megaminx',
+      'MF8 Multi Dodecahedron',
+      'MF8 Skewby Multi Dodecahedron',
+      'QJ Pyraminx Crystal',
+      'MF8 Starminx I',
+      'MF8 Starminx II',
+      'MF8 Curvy Starminx',
+      'Evgeniy Curvy Megaminx',
+      'MFJS MeiLong Rediminx',
+      'MF8 Bauhinia Rex Dodecahedron',
+      'MF8 Bauhinia Ball',
+      'MF8 Helicopter Dodecahedron',
+      'MF8 Helicopter Ball',
+      'YuXin Petal Dodecahedron',
+      'VeryPuzzle Clover Dodecahedron',
+      'Andromeda Dodecahedron',
+      'Andromeda Dodecahedron Plus',
+      'LanLan 12-Axis Dodecahedron',
       'Square-1',
       '2×2 Time Machine',
       'Cuboids',
@@ -150,8 +176,8 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 160 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(160);
+  it('indexes all 186 unique puzzles with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(186);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
@@ -238,11 +264,30 @@ describe('searchable puzzle library', () => {
       'gigaminx',
       'teraminx',
       'petaminx',
+      '1x1-megaminx',
+      'shengshou-examinx',
+      'shengshou-zettaminx',
+      'shengshou-yottaminx',
+      'shengshou-ronnaminx',
+      'hanoiminx',
+      'void-hanoiminx',
+      'mf8-constrained-megaminx',
+      'aj-split-megaminx',
+      'mf8-multi-dodecahedron',
+      'mf8-skewby-multi-dodecahedron',
+      'pyraminx-crystal',
+      'mf8-starminx-2',
+      'mf8-curvy-starminx',
+      'evgeniy-curvy-megaminx',
       'mf8-sunminx',
     ]);
     expect(ids('corner')).toEqual([
       'pyraminx',
       'master-pyraminx',
+      'mf8-starminx-1',
+      'meilong-rediminx',
+      'mf8-bauhinia-rex-dodecahedron',
+      'mf8-bauhinia-ball',
       'mf8-elite-skewb-cube',
       'dayan-7x7-skewb',
       'yuxin-multi-skewb-cube',
@@ -262,6 +307,13 @@ describe('searchable puzzle library', () => {
       'aj-clover-mastermorphix-plus',
       'mf8-deceth-cube',
       'lanlan-sunflower-cube',
+      'mf8-helicopter-ball',
+      'mf8-helicopter-dodecahedron',
+      'yuxin-petal-dodecahedron',
+      'verypuzzle-clover-dodecahedron',
+      'andromeda-dodecahedron',
+      'andromeda-dodecahedron-plus',
+      'lanlan-12-axis-dodecahedron',
     ]);
     expect(ids('hybrid')).toEqual([
       'tangram-cube-extreme',

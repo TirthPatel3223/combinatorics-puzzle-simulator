@@ -110,8 +110,8 @@ const bare = (more: Partial<Look> = {}): Look => ({ body: 0x1a1a1c, bare: true, 
 const turning = (axes: readonly Axis[], order: number): GripSpec[] => axes.map((a) => ({ ...a, order }));
 
 const FACE_TURN = { axisWord: 'Faces', turnWord: '72°', example: "F R2 U' DL" };
-const CORNER_TURN = { axisWord: 'Corners', turnWord: '120°', example: "UFR UFL' DRDBRB" };
-const EDGE_TURN = { axisWord: 'Edges', turnWord: '180° and jumbling stops', example: 'UF UR+ FR- UF' };
+const CORNER_TURN = { axisWord: 'Corners', turnWord: '120°', example: "UFR UFL' URBR" };
+const EDGE_TURN = { axisWord: 'Edges', turnWord: '180° and jumbling stops', example: 'UF UR+ UR- UF' };
 
 const evgeniyLine = (): [number, number][] => {
   const { h, r, q, z } = FIT.evgeniy;
@@ -227,7 +227,7 @@ const list: DodecaSpec[] = [
   },
   {
     ...EDGE_TURN, id: 'lanlan-12-axis-dodecahedron', name: 'LanLan 12-Axis Dodecahedron', maker: 'LanLan', year: 2010, shape: 'rhombic dodecahedron, corners cut off', sizeMm: 32, unit: 1,
-    axisWord: 'Faces', example: 'UF RF+ UR UF-', solid: LANLAN, zones: LANLAN.faces, group: CUBE_GROUP,
+    axisWord: 'Faces', example: 'UF UR+ UR- UF', solid: LANLAN, zones: LANLAN.faces, group: CUBE_GROUP,
     colours: [0xff7a1a, 0x1a4fc4, 0x8a4bc4, 0xf6eaa6, 0xf4f4f1, 0xd01c2c, 0x86d92f, 0xf07cba, 0x0f8a3e, 0x2ba3ee, 0xffd21f, 0x8d9096, ...CUBE_FACES.map(() => 0xb39a5a)],
     grips: turning(CUBE_EDGES, 2), cut: ball(FIT.lanlan.d, FIT.lanlan.bend), caps: [...CUBE_EDGES.map((e) => ({ ...e, cut: ball(FIT.lanlan.d, FIT.lanlan.bend) })), ...LANLAN_EXTRA],
     ignore: (inside) => (cut) => cut.includes('~') && !cut.split('~').every((id) => inside.has(id)), jumbles: true, look: stickered(0.043, 0.038, { corner: 0.04, groove: 0.03, edge: 0.03 }),
@@ -308,14 +308,14 @@ const list: DodecaSpec[] = [
     about: "Justin Costa's mix of a Redi Cube and a Megaminx: the 20 corners turn and carry three edges each. 20 corners and 30 edges; the little stars in the middle of the faces stay put.",
   },
   {
-    ...DODECA, ...CORNER_TURN, id: 'mf8-bauhinia-rex-dodecahedron', name: 'Bauhinia Rex Dodecahedron', maker: 'mf8', year: 2011, sizeMm: 44, size: 'edge 44 mm',
-    colours: CLASSIC, grips: turning(DODECA_CORNERS, 3), cut: { type: 'ball', n: Z, c: CORNER, r: EDGE }, jumbles: false, look: stickered(0.03, 0.045, { corner: 0.03 }),
-    about: 'Every cut is a ball round a corner that runs through the three corners next to it. The 20 corners turn: 30 edges, 60 petals, 60 small triangles and 12 centres.',
+    ...DODECA, ...CORNER_TURN, id: 'mf8-bauhinia-rex-dodecahedron', name: 'Bauhinia Rex Dodecahedron', maker: 'mf8', year: 2011, sizeMm: 44, size: 'edge 44 mm', example: "UFR UFL' UFR+ UFR-",
+    colours: CLASSIC, grips: turning(DODECA_CORNERS, 3), cut: { type: 'ball', n: Z, c: CORNER, r: EDGE }, jumbles: true, look: stickered(0.03, 0.045, { corner: 0.03 }),
+    about: 'Every cut is a ball round a corner that runs through the three corners next to it. The 20 corners turn: 30 edges, 60 petals, 60 small triangles and 12 centres. It also jumbles: 44.5° and 75.5° into a turn, cuts line up with those of corners further off.',
   },
   {
-    ...CORNER_TURN, id: 'mf8-bauhinia-ball', name: 'Bauhinia Ball', maker: 'mf8', year: 2022, shape: 'ball', size: '75 mm', sizeMm: 75, unit: 2, solid: { faces: [], ball: 1 }, zones: FACES, group: DODECA_GROUP,
-    colours: CLASSIC, grips: turning(DODECA_CORNERS, 3), cut: flat(FIT.bauhiniaBall), jumbles: false, grid: 0.022, look: stickered(0.03, 0.03, { body: 0xe4e0d6, corner: 0.025, groove: 0.02 }),
-    about: 'The Bauhinia cuts on a ball: 20 axes under the corners of a dodecahedron, flat cuts. The twelve colours lie round the middles of its faces.',
+    ...CORNER_TURN, id: 'mf8-bauhinia-ball', name: 'Bauhinia Ball', maker: 'mf8', year: 2022, example: "UFR UFL' UFR+ UFR-", shape: 'ball', size: '75 mm', sizeMm: 75, unit: 2, solid: { faces: [], ball: 1 }, zones: FACES, group: DODECA_GROUP,
+    colours: CLASSIC, grips: turning(DODECA_CORNERS, 3), cut: flat(FIT.bauhiniaBall), jumbles: true, grid: 0.022, look: stickered(0.03, 0.03, { body: 0xe4e0d6, corner: 0.025, groove: 0.02 }),
+    about: 'The Bauhinia cuts on a ball: 20 axes under the corners of a dodecahedron, flat cuts, and the same stops part way through a turn. The twelve colours lie round the middles of its faces.',
   },
   {
     ...DODECA, ...EDGE_TURN, id: 'mf8-helicopter-dodecahedron', name: 'Helicopter Dodecahedron', maker: 'mf8', year: 2010, size: 'edge 35 mm',

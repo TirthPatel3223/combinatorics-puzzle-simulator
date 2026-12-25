@@ -79,20 +79,21 @@ function rowsHtml(model: DodecaModel): string {
 function template(model: DodecaModel): string {
   const { spec } = model;
   const stops = spec.jumbles && model.grips[0].order > 1;
+  const [step, stepOf] = model.grips[0].order === 2 ? ['Half', 'half a turn'] : ['Third', 'a third of a turn'];
   const modes = stops
-    ? `<div class="seg seg--sm" role="group" aria-label="How far a click turns"><button type="button" data-mode="step" title="Half a turn, which keeps the shape">Half</button><button type="button" data-mode="stop" title="On to the next place where cuts line up">Jumble</button></div>`
+    ? `<div class="seg seg--sm" role="group" aria-label="How far a click turns"><button type="button" data-mode="step" title="${stepOf[0].toUpperCase()}${stepOf.slice(1)}, which keeps the shape">${step}</button><button type="button" data-mode="stop" title="On to the next place where cuts line up">Jumble</button></div>`
     : '';
   const keys = spec.group.length === 60 && spec.axisWord === 'Faces' ? ' Keys <kbd>U</kbd> <kbd>F</kbd> <kbd>R</kbd> <kbd>L</kbd> <kbd>D</kbd> <kbd>B</kbd> turn those faces.' : '';
-  const fixed = model.pieces.slice(0, model.surface).filter((p) => !model.kinds[p.kind].inside.length).length;
+  const seen = model.pieces.slice(0, model.surface).filter((p) => model.kinds[p.kind].faces.length).length;
   const notation = spec.jumbles
-    ? `<code>${spec.grips[0].id}+</code> <code>${spec.grips[0].id}-</code> on to the next stop, clockwise or anticlockwise; <code>${spec.grips[0].id}+2</code> to the second one.${stops ? ` <code>${spec.grips[0].id}</code> is half a turn.` : ''}`
+    ? `<code>${spec.grips[0].id}+</code> <code>${spec.grips[0].id}-</code> on to the next stop, clockwise or anticlockwise; <code>${spec.grips[0].id}+2</code> to the second one.${stops ? ` <code>${spec.grips[0].id}</code> is ${stepOf}.` : ''}`
     : `<code>${spec.grips[0].id}</code> clockwise seen from outside, <code>${spec.grips[0].id}'</code> anticlockwise${spec.grips[0].order > 3 ? `, <code>${spec.grips[0].id}2</code> two steps` : ''}.`;
   const limit = spec.limit ? ` Every face stops ${spec.limit} step${spec.limit > 1 ? 's' : ''} either side of its place.` : '';
   return /* html */ `
   <header class="panel__header">
     <p class="eyebrow eyebrow--brand">${ICON.gem}<span>${spec.maker} · ${spec.year}</span></p>
     <h1 class="brand__title">${spec.name}</h1>
-    <p class="brand__meta">${[spec.shape, spec.size, `${model.surface - fixed} moving pieces`].filter(Boolean).join(' · ')}</p>
+    <p class="brand__meta">${[spec.shape, spec.size, `${seen} pieces`].filter(Boolean).join(' · ')}</p>
   </header>
 
   <section class="card" aria-labelledby="h-turn">
