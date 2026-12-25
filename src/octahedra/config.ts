@@ -13,6 +13,8 @@ export const STRADDLE_TOL = 1e-5;
 export const LOOK = {
   bodyColor: 0x141416,
   gapMm: 0.3,
+  /** How far below the surface a cut through the centre is closed, so that no light comes through it. */
+  fillingDepthMm: 1,
   bevelOuterMm: 0.5,
   bevelCutMm: 0.25,
   stickerLiftMm: 0.12,

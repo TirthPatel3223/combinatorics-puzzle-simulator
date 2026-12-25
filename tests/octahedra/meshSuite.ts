@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LOOK } from '../../src/octahedra/config';
 import { type OctaModel, octaModel } from '../../src/octahedra/pieces';
-import { bodyGeometry, shrink, stickerOutline } from '../../src/octahedra/render/meshes';
+import { bodyGeometry, shrink, slitFilling, stickerOutline } from '../../src/octahedra/render/meshes';
 import { generateScramble } from '../../src/octahedra/scramble';
 import type { OctaId } from '../../src/octahedra/specs';
 import type { OctaState } from '../../src/octahedra/state';
@@ -86,6 +86,36 @@ export function meshSuite(id: OctaId): void {
         }
       }
     }
+  });
+
+  it('closes the cuts through the centre just below the surface', () => {
+    const central = [...new Map(model.pieces.flatMap((p) => p.atom.planes).filter((q) => Math.abs(q.d) < 1e-9)
+      .map((q) => [q.n.map((x) => Math.abs(x) < 1e-9 ? 0 : x).map((x) => x.toFixed(6)).join(), q])).values()];
+    const fillings = model.pieces.map((p) => slitFilling(model, p));
+    // Never outside its own piece, and at least a sticker's thickness below the surface.
+    model.pieces.forEach((p, i) => {
+      for (const v of fillings[i]?.vertices ?? []) {
+        for (const f of p.atom.planes) expect(dot(f.n, v)).toBeLessThan(f.d + 1e-9);
+        for (const f of model.faces) expect(dot(f.n, v)).toBeLessThan(f.d - LOOK.fillingDepthMm * model.mm + 1e-9);
+      }
+    });
+    const others = model.pieces.flatMap((p) => p.atom.planes).filter((q) => Math.abs(q.d) > 1e-9);
+    const deep = (model.spec.roundMm ?? 0) + LOOK.fillingDepthMm + 0.01;
+    let looked = 0;
+    let open = 0;
+    for (const q of central) {
+      for (let k = 0; k < 400; k++) {
+        const raw = [Math.sin(k * 12.9898) * 43758.5453, Math.sin(k * 78.233) * 12543.123, Math.sin(k * 37.719) * 9631.77].map((x) => 2 * (x - Math.floor(x)) - 1);
+        const off = dot(q.n, raw as unknown as Vec3);
+        const at = raw.map((x, i) => x - off * q.n[i]) as unknown as Vec3;
+        if (model.faces.some((f) => dot(f.n, at) > f.d - deep * model.mm)) continue;
+        if ([...others, ...central].some((o) => Math.abs(Math.abs(dot(o.n, q.n)) - 1) > 1e-6 && Math.abs(dot(o.n, at) - o.d) < LOOK.gapMm * model.mm)) continue;
+        looked++;
+        if (!fillings.some((c) => c?.planes.every((o) => dot(o.n, at) <= o.d + 1e-9))) open++;
+      }
+    }
+    expect(open).toBe(0);
+    if (central.length) expect(looked).toBeGreaterThan(50);
   });
 
   it('leaves a gap no wider than the real one', () => {

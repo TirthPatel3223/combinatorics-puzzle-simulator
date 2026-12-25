@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
-import { insetPlane, samePlane } from '../../puzzle/planes';
+import { type Plane, insetPlane, samePlane } from '../../puzzle/planes';
 import { type ConvexPolyhedron, polyhedronFromPlanes } from '../../puzzle/polyhedron';
 import type { Mat3, Vec3 } from '../../puzzle/vec';
 import { type P2, type PlaneBasis, insetConvex, planeBasis, roundConvex, signedArea, to2D, to3D } from '../../render/polygon2d';
 import { buildVinylStickerGeometry } from '../../render/vinylSticker';
 import { LOOK } from '../config';
 import type { OctaModel, OctaPiece } from '../pieces';
-import { roundCell, roundedBody } from './rounding';
+import { roundCell, roundedBody, roundingPlanes } from './rounding';
 import { capGeometries, corePolyhedron } from './stickerless';
 
 export const PICK_LAYER = 1;
@@ -22,6 +22,20 @@ export function shrink(model: OctaModel, piece: OctaPiece): ConvexPolyhedron {
 
 function outer(model: OctaModel, plane: ConvexPolyhedron['planes'][number]): boolean {
   return model.faces.some((f) => samePlane(f, plane, 1e-6));
+}
+
+/**
+ * A cut through the centre is one flat slit across the whole puzzle: seen edge-on, light comes through the gap.
+ * So a piece on such a cut also gets a hidden solid that does reach the cut, a little below the surface.
+ */
+export function slitFilling(model: OctaModel, piece: OctaPiece): ConvexPolyhedron | null {
+  const central = (p: Plane) => Math.abs(p.d) < 1e-9;
+  if (!piece.atom.faces.some((f) => central(f.plane))) return null;
+  const depth = LOOK.fillingDepthMm * model.mm;
+  const half = (LOOK.gapMm / 2) * model.mm;
+  const planes = piece.atom.faces.map((f) => (central(f.plane) ? f.plane : insetPlane(f.plane, outer(model, f.plane) ? depth : half)));
+  const round = model.spec.roundMm ? roundingPlanes(model).map((p) => insetPlane(p, depth)) : [];
+  return polyhedronFromPlanes([...planes, ...round], 1e-12);
 }
 
 /** Hull of the piece's faces, each drawn in within its own plane: straight bevels that never leave the piece. */
@@ -129,6 +143,8 @@ export function buildVisuals(model: OctaModel): OctaVisual[] {
     group.name = `octa-${surface ? 'piece' : 'inside'}-${piece.id}`;
     const body = surface ? core() : inside;
     group.add(new THREE.Mesh(geo.body, body));
+    const filling = slitFilling(model, piece);
+    if (filling) group.add(new THREE.Mesh(flatGeometry(filling), body));
     const stickers = geo.stickers.map((s) => {
       const colour = model.spec.faces[s.face].color;
       const m = open ? moulded(colour, s.shade) : vinyl(colour);
