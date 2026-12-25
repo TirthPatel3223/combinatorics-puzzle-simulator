@@ -33,7 +33,8 @@ heights (`tools/tetra/grid.py`), and it agrees with a free fit to within about 0
 
 **Scrambles** are real moves from solved, listed and played one by one, and can be undone back to solved. Star and More Madness
 stop at every angle where another part comes free. The clash check (`tests/tetra/roundMeshes*.test.ts`) intersects the drawn
-solids at rest, at four stages of a turn, and after a turn: no two parts share more than 0.05 cubic millimetres.
+solids of every puzzle solved, at two stages of a turn, once more after it, and after a whole scramble: no two parts share more than
+0.05 cubic millimetres. `tools/tetra/play.mjs` plays every puzzle in a browser: example, buttons, a click, scramble, undo to solved.
 
 ## Photo layovers
 

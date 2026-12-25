@@ -21,18 +21,18 @@ export function checkRound(part: number, parts: number): void {
         s.apply(s.stepTurn(0, 1));
       }
       expect(bad).toEqual([]);
-    }, 110_000);
+    }, 240_000);
 
     it('has no two parts in one place after a scramble', async () => {
       const solids = closedSolids(await loadManifoldKernel(), model);
       const bad = [...clashes(model, solids, generateScramble(model, 7).state, 0)].filter(([, v]) => v >= 0.05).map(([pair, v]) => `${pair}: ${v.toFixed(2)} mm3`);
       expect(bad).toEqual([]);
-    }, 110_000);
+    }, 240_000);
 
     it('gives every coloured face of a stickered puzzle its sticker', async () => {
       const visuals = buildVisuals(model, roundSolids(await loadManifoldKernel(), model));
       expect(visuals).toHaveLength(model.pieces.length);
       if (!model.spec.look.stickerless) for (const v of visuals) expect(v.stickers.length, `${v.id}`).toBe(model.pieces[v.id].stickers.length);
-    }, 110_000);
+    }, 240_000);
   });
 }

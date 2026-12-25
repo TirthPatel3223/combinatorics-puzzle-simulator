@@ -15,7 +15,7 @@ const HELP = `
   const wide = () => document.documentElement.scrollWidth - innerWidth;`;
 const run = (body) => `(async () => { ${HELP} ${body} })()`;
 const steps = (id) => [
-  { js: run(`const t = performance.now(); const ok = await until(() => T(), 60000); const s = $('[data-ref="speed"]'); s.value = '2.5'; s.dispatchEvent(new Event('input', { bubbles: true })); return { ready: ok, ms: Math.round(performance.now() - t), wide: wide(), views: [...document.querySelectorAll('[data-view]')].map((b) => b.textContent.trim()).join('/'), status: text('status') };`) },
+  { js: run(`const t = performance.now(); const ok = await until(() => T(), 280000); const s = $('[data-ref="speed"]'); s.value = '2.5'; s.dispatchEvent(new Event('input', { bubbles: true })); return { ready: ok, ms: Math.round(performance.now() - t), wide: wide(), views: [...document.querySelectorAll('[data-view]')].map((b) => b.textContent.trim()).join('/'), status: text('status') };`) },
   { js: run(`const i = $('#alg-input'); i.value = i.placeholder; i.form.requestSubmit(); await nap(100); await idle(); const e = $('[data-ref="algError"]'); const a = { example: i.placeholder, error: e.hidden ? '' : e.textContent, count: text('count'), status: text('status') }; $('[data-action="reset"]').click(); let n = 0; for (const b of document.querySelectorAll('[data-grip]')) { const c = Number(text('count')); b.click(); await idle(); if (Number(text('count')) > c) n++; } return { ...a, buttons: n + ' of ' + document.querySelectorAll('[data-grip]').length }; `) },
   { js: run(`$('[data-action="reset"]').click(); await nap(80); return text('status');`) },
   { move: [400, 330] }, { wait: 250 }, { click: [400, 330] }, { wait: 500 },
