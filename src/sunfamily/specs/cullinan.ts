@@ -35,7 +35,7 @@ export const CULLINAN: SunSpec = {
   model: 'cullinan',
   id: 'mf8-cullinan-cube',
   name: 'MF8 Cullinan Cube',
-  year: 2020,
+  year: 2019,
   designer: 'Mr. Fok',
   solid: 'pentagonal dipyramid without tips',
   size: '145 mm',
@@ -76,7 +76,7 @@ export const CULLINAN: SunSpec = {
     { name: 'Block', text: 'R+ U+' },
   ],
   about:
-    "mf8's Cullinan Cube (2020, designed by Mr. Fok, first shown as the Sun Jumblix): the pieces of " +
+    "mf8's Cullinan Cube (2019, designed by Mr. Fok, first shown as the Sun Jumblix): the pieces of " +
     'the Sunminx on a five-sided double pyramid with its tips cut off, twelve faces that turn in 36° ' +
     'steps. Top and bottom look like Sunminx faces. Where four of the ten side faces meet, four ' +
     "pieces make a small sunken square in a colour of its own. The angles are only nearly the Sunminx's; " +
