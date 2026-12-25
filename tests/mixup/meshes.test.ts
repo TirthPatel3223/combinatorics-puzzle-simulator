@@ -7,6 +7,7 @@ import { type SliceId } from '../../src/mixup/geometry';
 import {
   axisTurnAngleMat3,
 } from '../../src/mixup/orient';
+import { parseMoves } from '../../src/mixup/notation';
 import { buildAllPieceMeshSpecs, SCENE_HALF_EXTENT, SCENE_MM } from '../../src/mixup/render/pieces';
 import { scrambleMixup } from '../../src/mixup/scramble';
 import { MixupState } from '../../src/mixup/state';
@@ -129,7 +130,7 @@ function checkMidTurnSweep(
 }
 
 describe('Mixup 3D watertightness & manifold zero-overlap verification', () => {
-  it('builds watertight valid beveled solids and passes solved + mid-turn + scrambled overlap < 0.01 mm³ for all 14 models', () => {
+  it('builds watertight valid beveled solids and passes solved + mid-turn + scrambled overlap < 0.01 mm³ for every model', () => {
     for (let idx = 0; idx < MIXUP_CATALOG.length; idx++) {
       const spec = MIXUP_CATALOG[idx];
       const state = MixupState.solved(spec);
@@ -159,7 +160,7 @@ describe('Mixup 3D watertightness & manifold zero-overlap verification', () => {
           expect(
             minR,
             `${spec.id} piece ${pi} (${state.pieces[pi].label}) minR=${minR.toFixed(4)} anchored near core`,
-          ).toBeLessThan(spec.family === 'sonmum-v1' || spec.family === 'sonmum4-v2' || spec.family === 'sonmum4-v3' ? 0.95 : 0.78);
+          ).toBeLessThan(spec.family === 'sonmum-v1' || spec.family === 'sonmum4-v2' || spec.family === 'sonmum4-v3' || spec.family === 'sonmum-hybrid' ? 0.95 : spec.family === 'limcube4v4' || spec.family === 'limcube-master' ? 0.85 : 0.78);
           return m;
         });
 
@@ -170,10 +171,40 @@ describe('Mixup 3D watertightness & manifold zero-overlap verification', () => {
         const sweepAngles = spec.middleStepDeg === 30 ? [10, 20, 30, 45, 60] : [15, 22.5, 35, 45];
         checkMidTurnSweep(bases, spec, state, 'E', sweepAngles, t);
 
-        // Apply E (45° or 30°), then test sweep of outer U and perpendicular M, and 4-layer Eu / Rw if available
+        // Apply E (45° or 30°), then test sweep of outer U and perpendicular M, and 4-layer Eu / Rw / Uw if available
+        if (spec.id === 'limcube-4x4-mixup-iv') {
+          checkMidTurnSweep(bases, spec, state, 'Uw', [30, 60], t);
+          checkMidTurnSweep(bases, spec, state, 'Eu', [10, 20], t);
+        } else if (spec.id === 'limcube-4x4-mixup-ii') {
+          expect(state.tryTurn('E', 1)).toBe(true);
+          expect(state.tryTurn('R', 1)).toBe(true);
+          expect(state.tryTurn('L', 1)).toBe(true);
+          checkMidTurnSweep(bases, spec, state, 'Uw', [30, 60], t);
+          checkMidTurnSweep(bases, spec, state, 'Eu', [10, 20], t);
+          expect(state.tryTurn('L', -1)).toBe(true);
+          expect(state.tryTurn('R', -1)).toBe(true);
+          expect(state.tryTurn('E', -1)).toBe(true);
+        }
+        if (spec.family === 'limcube-master' || spec.family === 'sonmum-hybrid') {
+          // Clear a middle plane where blocks or bars keep it shut, then sweep every kind of slice that is free
+          // there, and again in a full scramble: the half layers are what these puzzles are about.
+          const unlock = { 'limcube-master-mixup-ii': 'M E', 'limcube-master-mixup-vii': 'M E3 S3 M3' }[spec.id as string] ?? '';
+          const opened = state.clone();
+          for (const m of unlock ? parseMoves(unlock, opened.sliceMap) : []) opened.turn(m.slice, m.steps);
+          const scrambled = MixupState.solved(spec);
+          scrambleMixup(scrambled, undefined, 7);
+          for (const [name, s] of [['opened', opened], ['scrambled', scrambled]] as const) {
+            const free = s.legalSlices();
+            if (spec.layers[0] === 4 && name === 'opened') expect(free.length, `${spec.id} has a clear plane`).toBeGreaterThan(9);
+            for (const kind of [/^[UDLRFB]$/, /^[MES]$/, /w$/, /^[MES][lrudfb]$/]) {
+              const slice = free.find((x) => kind.test(x.id));
+              if (slice) checkMidTurnSweep(bases, spec, s, slice.id, slice.stepOrder === 4 ? [20, 45] : [10, 20], t);
+            }
+          }
+        }
         expect(state.tryTurn('E', 1)).toBe(true);
         checkMidTurnSweep(bases, spec, state, 'U', [22.5, 45, 67.5], t);
-        if (spec.edgeSplit && spec.layers[0] === 4) {
+        if (spec.family === 'edge-split' && spec.layers[0] === 4) {
           checkMidTurnSweep(bases, spec, state, 'Rw', [30, 60], t);
         }
 
@@ -192,5 +223,5 @@ describe('Mixup 3D watertightness & manifold zero-overlap verification', () => {
         for (const s of ms.stickers) s.geometry.dispose();
       }
     }
-  }, 120_000);
+  }, 300_000);
 });

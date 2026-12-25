@@ -152,6 +152,8 @@ export class MixupState {
   readonly sliceMap: ReadonlyMap<SliceId, SliceSpec>;
   readonly orients: OrientationTable;
   private poses: PiecePose[];
+  /** For `extents`, by piece and then orientation. */
+  private readonly reach: (readonly [Vec3, Vec3])[][];
   /** For every piece, the indices of all convex parts of its rigid group (just itself when ungrouped). */
   private readonly members: readonly (readonly number[])[];
 
@@ -161,6 +163,7 @@ export class MixupState {
     slices?: readonly SliceSpec[],
     orients?: OrientationTable,
     poses?: PiecePose[],
+    reach?: (readonly [Vec3, Vec3])[][],
   ) {
     this.spec = spec;
     this.pieces = pieces ?? buildMixupPieces(spec);
@@ -168,6 +171,7 @@ export class MixupState {
     this.sliceMap = new Map(this.slices.map((s) => [s.id, s]));
     this.orients = orients ?? new OrientationTable();
     this.poses = poses ?? this.pieces.map(() => ({ orient: 0 }));
+    this.reach = reach ?? [];
     const byGroup = new Map<number, number[]>();
     this.pieces.forEach((p, i) => {
       if (p.group === undefined) return;
@@ -189,6 +193,7 @@ export class MixupState {
       this.slices,
       this.orients,
       this.poses.map((p) => ({ orient: p.orient })),
+      this.reach,
     );
   }
 
@@ -203,6 +208,27 @@ export class MixupState {
   worldVertices(pieceIdx: number): Vec3[] {
     const m = this.getPieceMatrix(pieceIdx);
     return this.pieces[pieceIdx].poly.vertices.map((v) => rotateVec3(m, v));
+  }
+
+  /** Lowest and highest x, y, z the piece reaches; remembered per orientation. */
+  private extents(pieceIdx: number): readonly [Vec3, Vec3] {
+    const orient = this.poses[pieceIdx].orient;
+    const known = (this.reach[pieceIdx] ??= []);
+    let r = known[orient];
+    if (!r) {
+      const m = this.orients.get(orient);
+      const min: [number, number, number] = [Infinity, Infinity, Infinity];
+      const max: [number, number, number] = [-Infinity, -Infinity, -Infinity];
+      for (const v of (this.pieces[pieceIdx].mech ?? this.pieces[pieceIdx].poly).vertices) {
+        const w = rotateVec3(m, v);
+        for (let a = 0; a < 3; a++) {
+          if (w[a] < min[a]) min[a] = w[a];
+          if (w[a] > max[a]) max[a] = w[a];
+        }
+      }
+      known[orient] = r = [min, max];
+    }
+    return r;
   }
 
   worldCentroid(pieceIdx: number): Vec3 {
@@ -232,16 +258,9 @@ export class MixupState {
     const lo: number[] = [];
     const hi: number[] = [];
     for (let i = 0; i < this.pieces.length; i++) {
-      let minC = Infinity;
-      let maxC = -Infinity;
-      const m = this.getPieceMatrix(i);
-      for (const v of (this.pieces[i].mech ?? this.pieces[i].poly).vertices) {
-        const c = rotateVec3(m, v)[ax];
-        if (c < minC) minC = c;
-        if (c > maxC) maxC = c;
-      }
-      lo.push(minC);
-      hi.push(maxC);
+      const [min, max] = this.extents(i);
+      lo.push(min[ax]);
+      hi.push(max[ax]);
     }
 
     for (let i = 0; i < this.pieces.length; i++) {
@@ -281,8 +300,8 @@ export class MixupState {
 
     // Swept SAT check across intermediate fractional steps + final angle
     const normSteps = ((steps % slice.stepOrder) + slice.stepOrder) % slice.stepOrder;
-    // Son-Mum pieces are cells of one grid: a piece wholly inside the slab cannot meet one wholly outside it.
-    if (normSteps !== 0 && this.spec.family !== 'sonmum') {
+    // On these the slabs are the only cuts that turn: a piece wholly inside one cannot meet a piece wholly outside it.
+    if (normSteps !== 0 && this.spec.family !== 'sonmum' && this.spec.family !== 'limcube-master' && this.spec.family !== 'sonmum-hybrid') {
       const rot = sliceTurnMat3(slice, steps);
       // stationary pieces are tested against every moving piece: build their world vertices once
       const stationaryVerts = stationaryIndices.map((si) => this.worldVertices(si));
