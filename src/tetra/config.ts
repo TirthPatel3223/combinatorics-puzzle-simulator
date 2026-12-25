@@ -26,6 +26,12 @@ export const FIT = {
 export const CURVED = {
   /** DuoMo: height of the cup's floor and radius of its wall (tools/tetra/duomo.py; a straight wall fits best). */
   duomo: { floor: -0.111, wall: 1.31 },
+  /**
+   * Carnation (tools/tetra/curved.py, two photos): the faces are parts of balls of radius `ball` (3.54, 3.51);
+   * a cone round every corner through the middles of the edges (54.8 and 54.4 degrees for 54.7); a cone round
+   * every face of half-angle 39.9 and 40.0 degrees with its tip below the centre (-0.40, -0.38).
+   */
+  carnation: { ball: 3.52, discDeg: 39.9, tip: -0.39 },
 } as const;
 
 /** A turn is blocked when a piece crosses the cut by more than this (aligned cuts give 1e-12). */
@@ -35,6 +41,8 @@ export const STRADDLE_TOL = 1e-5;
 export const LOOK = {
   /** Next to nothing: the cuts that run through the middle would let light through. The bevels make the grooves. */
   gapMm: 0.02,
+  /** Round-cut puzzles of bare plastic: a real gap, which gives the dark seams. */
+  gapBareMm: 0.2,
   bevelOuterMm: 0.75,
   bevelCutMm: 0.4,
   stickerLiftMm: 0.1,

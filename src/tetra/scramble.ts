@@ -31,6 +31,7 @@ export function defaultScramble(model: TetraModel): ScrambleOptions {
   const { id } = model.spec;
   if (id === 'lee-pyraminx-2') return { turns: 24, breaks: 0, jumble: 0 };
   if (id.startsWith('limcube')) return { turns: 12, breaks: 4, jumble: 60 };
+  if (id.startsWith('diansheng')) return { turns: 0, breaks: 0, jumble: 70 };
   if (id === 'qiyi-duomo-cube') return { turns: 30, breaks: 0, jumble: 0 };
   return { turns: 60, breaks: 0, jumble: 0 };
 }
@@ -118,7 +119,9 @@ export function generateScramble(model: TetraModel, seed: number, options = defa
         const grips = at.freeGrips().filter((g) => !parallel(before, g));
         const open = grips.filter((g) => caps.has(g));
         const g = pick(open.length && rng() < 0.7 ? open : grips);
-        const t = at.stepTurn(g, 1 + Math.floor(rng() * (model.grips[g].order - 1)));
+        const { order } = model.grips[g];
+        // A hidden layer of the Carnation left half way would lock its corners.
+        const t = at.stepTurn(g, model.spec.round && caps.has(g) ? pick([2, order - 2]) : 1 + Math.floor(rng() * (order - 1)));
         at.apply(t);
         done.push(t);
         before = g;

@@ -216,7 +216,7 @@ export function roundSolids(wasm: ManifoldToplevel, model: TetraModel): RoundSol
   const lift = (LOOK.stickerLiftMm * model.mm) / model.k;
   return round!.kinds.map((kind) =>
     buildRoundSolid(wasm, round!, kind, {
-      gap: ((LOOK.gapMm / 2) * model.mm) / model.k,
+      gap: (((look.stickerless ? LOOK.gapBareMm : LOOK.gapMm) / 2) * model.mm) / model.k,
       outer: look.groove ?? 0.03,
       rim: look.edge,
       inner: look.inner ?? 0.02,

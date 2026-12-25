@@ -1,6 +1,6 @@
 import { type Vec3, add, axisAngleMat3, dot, mat3Vec, normalize } from '../puzzle/vec';
 import { FIT } from './config';
-import { duomo } from './curved';
+import { carnation, duomo } from './curved';
 import { CORNER_NAMES, FACE_NAMES, V, neg } from './directions';
 import type { TetraId } from './ids';
 import type { RoundDef } from './round';
@@ -276,6 +276,33 @@ function duomoSpec(): TetraSpec {
   };
 }
 
+function carnationSpec(): TetraSpec {
+  const colours = [0x19b52e, 0xdb2026, 0xe9e022, 0x2f74ee];
+  return {
+    ...ROUND,
+    id: 'diansheng-carnation-tetrahedron',
+    name: 'Galaxy Carnation Tetrahedron',
+    maker: 'DianSheng',
+    year: 2024,
+    shape: 'rounded tetrahedron with hidden cuts',
+    size: '',
+    acrossMm: 80,
+    look: { body: 0x6f7276, border: 0, rim: 0, corner: 0, edge: 0.045, groove: 0.022, inner: 0.02, stickerless: true },
+    colour: (f) => colours[f],
+    round: carnation(colours),
+    rows: [
+      { label: 'Corners', what: 'corner cap', grips: FOUR.map((k) => cap(CORNER_NAMES[k], V[k], 0, 6)) },
+      { label: 'Hidden', what: 'the star and three leaves of the face opposite that corner, free once its three corners are half way', grips: FOUR.map((k) => cap(`${CORNER_NAMES[k]}o`, neg(V[k]), 0, 6)) },
+    ],
+    modes: [],
+    notation: '<code>U</code> = corner by 60° clockwise, <code>U2</code> = 120°, <code>Uo</code> = the hidden layer of the face opposite U, <code>\'</code> = anticlockwise.',
+    scrambleNote: 'corners · hidden layers',
+    about:
+      'The four corners turn in steps of 60°. Turn the three corners round a face by one step each, and their leaves close up into a disc round the star: now the face itself turns, which mixes the leaves of different corners. Try <code>L R B Uo2 B\' R\' L\'</code>.',
+    example: "L R B Uo2 L'",
+  };
+}
+
 export const TETRA_SPECS: Readonly<Record<TetraId, TetraSpec>> = {
   'lee-pyraminx-2': lee(),
   'limcube-trefoil-1': trefoil(1),
@@ -284,6 +311,7 @@ export const TETRA_SPECS: Readonly<Record<TetraId, TetraSpec>> = {
   'mefferts-vulcano': volcano('mefferts-vulcano'),
   'z-magic-volcano': volcano('z-magic-volcano'),
   'qiyi-duomo-cube': duomoSpec(),
+  'diansheng-carnation-tetrahedron': carnationSpec(),
 };
 
 /** Corner nearest to a point of the surface. */

@@ -118,7 +118,7 @@ export async function start(ctx: AppContext, id: TetraId): Promise<void> {
   const offered = (g: Grip): boolean => {
     if (mode !== 'inner' && mode !== 'outer') return true;
     // On the Trefoil the halves are the inner part, on the Volcanoes the two layers in between.
-    const inner = g.hi !== null || g.order === 4;
+    const inner = g.hi !== null || g.order === 4 || (spec.round !== undefined && g.id.endsWith('o'));
     return inner === (mode === 'inner');
   };
 
