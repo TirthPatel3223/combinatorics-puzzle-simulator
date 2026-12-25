@@ -1,7 +1,7 @@
 """Fits the cut distance of the Dual Octahedron (a corner is at 1) to the lines of the photos.
   PYTHONUTF8=1 python tools/octahedra/dual_fit.py [photo ...]      -> <OCTA_OUT>/fit.json and fit-<photo>.png
 The camera starts from the six corners and is refined with the cut distance, one photo at a time. The score
-is a two-way chamfer distance, in pixels of a 1000 px wide crop, cut off at TAU: the model's lines to the
+is a two-way chamfer distance, in pixels of a 700 px wide crop, cut off at TAU: the model's lines to the
 photo's and the photo's lines inside the puzzle to the model's."""
 import os, sys, json
 from concurrent.futures import ProcessPoolExecutor
@@ -16,7 +16,7 @@ STEP = np.array([.03, .03, .03, 4, 4, 4, .03, .04, .04, .012])
 class Problem:
     def __init__(self, name):
         self.p, self.img, picks = load(name); self.cam, self.rms = camera_from_picks(picks)
-        self.edges = photo_edges(self.img); region = inside(self.cam, self.img.shape[:2], 6); self.edges_in = self.edges & region
+        self.edges = photo_edges(self.img); region = inside(self.cam, self.img.shape[:2], 6, self.p.get('turn')); self.edges_in = self.edges & region
         self.dt = np.minimum(cv2.distanceTransform((~self.edges).astype(np.uint8), cv2.DIST_L2, 5), TAU)
         self.ys, self.xs = np.nonzero(self.edges_in); self.faces = {}
     def model(self, d, cam):

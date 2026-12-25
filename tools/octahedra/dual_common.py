@@ -85,17 +85,22 @@ def boundaries(lab):
     d = lab[:, 1:] != lab[:, :-1]; b[:, 1:] |= d
     return b
 
-def photo_edges(img, low=30, high=75):
-    """Lines of the photo: Canny edges on lightness and on both colour axes."""
-    lab = cv2.cvtColor(cv2.bilateralFilter(img, 5, 30, 3), cv2.COLOR_BGR2LAB)
+def photo_edges(img, low=15, high=40):
+    """Lines of the photo: Canny edges on every colour channel and on both colour axes of Lab. The thresholds
+    are low because a seam on a red face is faint."""
+    soft = cv2.bilateralFilter(img, 5, 30, 3); lab = cv2.cvtColor(soft, cv2.COLOR_BGR2LAB)
     e = np.zeros(img.shape[:2], np.uint8)
-    for i in range(3): e |= cv2.Canny(lab[..., i], low, high, L2gradient=True)
+    for i in range(3): e |= cv2.Canny(soft[..., i], low, high, L2gradient=True) | cv2.Canny(lab[..., i], low, high, L2gradient=True)
     return e > 0
 
-def inside(picks_cam, shape, shrink=0):
-    """The puzzle's own silhouette, from the camera and the six corners alone."""
-    pts, _ = project(np.array(list(CORNER_AT.values()), float), picks_cam)
-    m = np.zeros(shape, np.uint8); cv2.fillConvexPoly(m, cv2.convexHull(pts.astype(np.float32)).astype(np.int32), 1)
+def inside(picks_cam, shape, shrink=0, turn=None):
+    """The puzzle's own silhouette, from the camera and the six corners alone; with a turned layer, the
+    silhouette of the octahedron turned as far goes with it."""
+    corners = np.array(list(CORNER_AT.values()), float)
+    m = np.zeros(shape, np.uint8)
+    for M in [np.eye(3)] + ([rotation(CORNER_AT[turn['axis']], turn['degrees'])] if turn else []):
+        pts, _ = project(corners @ M.T, picks_cam)
+        cv2.fillConvexPoly(m, cv2.convexHull(pts.astype(np.float32)).astype(np.int32), 1)
     if shrink > 0: m = cv2.erode(m, np.ones((2 * shrink + 1,) * 2, np.uint8))
     elif shrink < 0: m = cv2.dilate(m, np.ones((-2 * shrink + 1,) * 2, np.uint8))
     return m > 0
