@@ -1,3 +1,4 @@
+import { ICOSA_PUZZLES } from '../icosa/ids';
 import { drawnCoord, outerLayer } from '../cuboids/proportions';
 import type { LibraryEntry } from '../ui/puzzleLibrary';
 import type { PuzzleTabId } from '../ui/puzzleTabs';
@@ -89,6 +90,11 @@ export function ladderId(entry: Pick<LibraryEntry, 'tabId' | 'cuboidId' | 'gear3
   if (entry.mixupId) return MIXUP_LADDERS[entry.mixupId] ?? entry.mixupId;
   return TAB_LADDERS[entry.tabId] ?? entry.tabId;
 }
+
+/** Puzzles the solving pipeline has no ladder for yet: the 26 added on 2026-12-25. Take a name off when its file is exported. */
+export const WITHOUT_LADDER: ReadonlySet<string> = new Set([...ICOSA_PUZZLES.map((p) => p.id), 'icosahedral-mixup']);
+
+export const hasLadder = (entry: Parameters<typeof ladderId>[0]): boolean => !WITHOUT_LADDER.has(ladderId(entry));
 
 /** The solver has the layers of a cube equally thick, and the model does not: puts the solver's stickers where they are drawn. */
 export function asDrawn(ladder: Ladder): Ladder {

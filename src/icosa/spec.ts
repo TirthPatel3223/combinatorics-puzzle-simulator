@@ -153,6 +153,8 @@ export interface PuzzleSpec {
      */
     readonly algorithms?: readonly string[];
     readonly rounds?: number;
+    /** Two shapes that only an extra cut parts: the algorithms go where most such pairs still turn as one. */
+    readonly parts?: readonly [number, number];
     readonly jumble?: number;
     readonly jumbleMin?: number;
     readonly minFree?: number;

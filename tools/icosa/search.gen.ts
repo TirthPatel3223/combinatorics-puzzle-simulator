@@ -9,11 +9,14 @@ import { specOf } from '../../src/icosa/specs';
 import { State, type Turn, gripAxis, gripLayer, invertTurn } from '../../src/icosa/state';
 import { formatMove, nameTurn } from '../../src/icosa/notation';
 import { length, mat3Vec, sub } from '../../src/puzzle/vec';
+import { pairsOf } from '../../src/icosa/scramble';
 import { GROUP } from '../../src/icosa/frame';
 
 it('search', { timeout: 600000 }, () => {
   const m = new Model(specOf(env.P ?? 'verypuzzle-clover-icosahedron-d1'));
   const max = Number(env.DEPTH ?? 6);
+  // Neighbours of two kinds that belong to one piece of the puzzle without the extra cut: PAIR=1-3 shows the finds that part them.
+  const near = env.PAIR ? pairsOf(m).find((q) => q.name === env.PAIR)!.list : [];
   const limit = Number(env.MAX ?? 150000);
   const budget = Number(env.SECS ?? 45) * 1000;
   for (const set of (env.AXES ?? 'UF,FU,UR').split('/')) {
@@ -67,7 +70,9 @@ it('search', { timeout: 600000 }, () => {
                 if (!ok || !st.inShape()) continue;
                 const moved = m.shapes.map((_, k) => m.pieces.filter((p, i) => p.shape === k && length(sub(st.center(i), p.center)) > 1e-3).length);
                 const spun = m.pieces.filter((_, i) => st.deltaId(i) !== 0 && length(sub(st.center(i), m.pieces[i].center)) < 1e-3).length;
-                const id = `${moved.join(' ')} ~${spun}`;
+                const parted = near.filter(([a, b]) => st.deltaId(a) !== st.deltaId(b)).length;
+                if (env.PAIR && !parted) continue;
+                const id = `${moved.join(' ')} ~${spun} parts ${parted}`;
                 const old = found.get(id);
                 if (old) { old.n++; if (old.len <= seq.length) continue; }
                 found.set(id, { len: seq.length, text: names.join(' '), moved: id, n: (old?.n ?? 0) + 1 });

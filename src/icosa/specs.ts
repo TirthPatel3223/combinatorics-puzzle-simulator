@@ -123,6 +123,9 @@ const tidFamilies = (hexagon: Surface, decagon: Surface, square: Surface): reado
   { ...edges([square]), axes: marked('s', E), label: 'square', plural: 'squares' },
 ];
 
+/** Parts two pairs that only the extra cut parts, and ends in shape (tools/icosa/search.gen.ts). */
+const PARTING = ['UF2- UR2+ UF4+ UL2- UF UL2+ UF4- UR2- UF2+'];
+
 export const SPECS: readonly PuzzleSpec[] = [
   {
     id: 'mf8-icosaminx',
@@ -275,7 +278,7 @@ export const SPECS: readonly PuzzleSpec[] = [
     core: 0.9,
     colors: TWENTY,
     look: look(108 / EDGE, 0.018),
-    scramble: { mix: 80, jumble: 80, jumbleMin: 30, minFree: 3 },
+    scramble: { mix: 40, algorithms: PARTING, rounds: 30, parts: [1, 3], jumble: 80, jumbleMin: 30, minFree: 3 },
   },
   {
     id: 'shengshou-3-layer-helicopter-icosahedron',
@@ -306,7 +309,7 @@ export const SPECS: readonly PuzzleSpec[] = [
     core: 0.9,
     colors: TWENTY,
     look: look(52 / EDGE, 0.02),
-    scramble: { mix: 80, jumble: 80, jumbleMin: 30, minFree: 3 },
+    scramble: { mix: 40, algorithms: PARTING, rounds: 30, parts: [1, 2], jumble: 80, jumbleMin: 30, minFree: 3 },
   },
   {
     id: 'aj-clover-icosahedron-12-color',
@@ -336,7 +339,7 @@ export const SPECS: readonly PuzzleSpec[] = [
     core: 0.9,
     colors: THIRTY_TWO,
     look: look(45, 0.02),
-    scramble: { mix: 80, jumble: 80, jumbleMin: 30, minFree: 3 },
+    scramble: { mix: 40, algorithms: ['UF3- UR3+ UF6+ UL3- UF UL3+ UF6- UR3- UF3+'], rounds: 30, parts: [1, 3], jumble: 80, jumbleMin: 30, minFree: 3 },
   },
   {
     id: 'verypuzzle-clover-icosahedron-d1',

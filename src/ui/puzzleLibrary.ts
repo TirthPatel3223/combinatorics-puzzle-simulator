@@ -92,7 +92,6 @@ export const LIBRARY_CATEGORIES: readonly CategoryMeta[] = [
 ];
 
 const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] = [
-  ...ICOSA_PUZZLES.map((p) => ({ ...p, tabId: p.id })),
   {
     id: 'kilominx',
     tabId: 'kilominx',
@@ -657,6 +656,7 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     subGroup: 'Off-Centre Cores',
     badge: '2×2 / 3×3',
   },
+  ...ICOSA_PUZZLES.map((p) => ({ ...p, tabId: p.id })),
 ];
 
 const FAMILY_LABEL = new Map<CuboidFamilyId, string>(CUBOID_FAMILIES.map((f) => [f.id, f.label]));

@@ -44,6 +44,8 @@ const pick = <T>(list: readonly T[], rng: () => number): T => list[Math.floor(rn
 interface Placed {
   readonly moves: ReturnType<typeof parseSequence>;
   readonly from: readonly number[];
+  /** Places of the pairs it parts (see `parts` in the scramble's settings). */
+  readonly parted: ReadonlyArray<readonly [number, number]>;
 }
 
 const placedMemo = new WeakMap<Model, Placed[]>();
@@ -66,14 +68,33 @@ function algorithmsOf(model: Model): Placed[] {
     }
     if (!st.inShape()) throw new Error(`${model.spec.id}: "${text}" does not end in shape`);
     const moved = model.pieces.flatMap((_, i) => (st.deltaId(i) ? [i] : []));
+    const pairs = partsOf(model).filter(([a, b]) => st.deltaId(a) !== st.deltaId(b));
     for (const g of GROUP) {
       const axis = model.axes.map((x) => axisAt.get(`${x.family}${placeKey(mat3Vec(g, x.a))}`)!);
       const from = moved.map((i) => at.get(placeKey(mat3Vec(g, model.pieces[i].center)))!);
-      for (const seq of [forth, back]) known.push({ moves: seq.map((m) => ({ ...m, axis: axis[m.axis] })), from });
+      const place = (i: number) => at.get(placeKey(mat3Vec(g, model.pieces[i].center)))!;
+      known.push({ moves: forth.map((m) => ({ ...m, axis: axis[m.axis] })), from, parted: pairs.map(([a, b]) => [place(a), place(b)] as const) });
+      // Backwards it takes pairs apart where they went.
+      const later = pairsWhere(model, st, at);
+      known.push({ moves: back.map((m) => ({ ...m, axis: axis[m.axis] })), from, parted: later.map(([a, b]) => [place(a), place(b)] as const) });
     }
   }
   placedMemo.set(model, known);
   return known;
+}
+
+/** The pairs of neighbours that only an extra cut parts. */
+const partsOf = (model: Model): readonly (readonly [number, number])[] => {
+  const { parts } = model.spec.scramble;
+  return parts ? pairsOf(model).find((q) => q.name === parts.join('-'))!.list : [];
+};
+/** Of the places of such pairs, those whose two pieces came there from different pairs. */
+function pairsWhere(model: Model, state: State, at: ReadonlyMap<string, number>): readonly (readonly [number, number])[] {
+  const now = new Map(model.pieces.map((_, i) => [at.get(placeKey(state.center(i))), i]));
+  return partsOf(model).filter(([a, b]) => {
+    const [p, q] = [now.get(a), now.get(b)];
+    return p !== undefined && q !== undefined && state.deltaId(p) !== state.deltaId(q);
+  });
 }
 
 const placeKey = (v: Vec3): string => v.map((x) => Math.round(x * 1e4) || 0).join(',');
@@ -115,9 +136,10 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
     const here = (p: number) => at.get(placeKey(model.pieces[p].center))!;
     let best = algorithms[0];
     let least = Infinity;
-    for (let t = 0; t < 40; t++) {
+    for (let t = 0; t < (model.spec.scramble.parts ? 160 : 40); t++) {
       const a = pick(algorithms, rng);
-      const cost = a.from.reduce((sum, p) => sum + 3 ** Math.min(6, reached[here(p)]), 0) / a.from.length + rng() * 0.01;
+      const whole = a.parted.filter(([p, q]) => state.deltaId(here(p)) === state.deltaId(here(q))).length;
+      const cost = -1e4 * whole + a.from.reduce((sum, p) => sum + 3 ** Math.min(6, reached[here(p)]), 0) / a.from.length + rng() * 0.01;
       if (cost < least) [best, least] = [a, cost];
     }
     for (const p of best.from) reached[here(p)]++;
@@ -201,7 +223,7 @@ export function pairShares(state: State): { name: string; share: number; count: 
 }
 
 const pairMemo = new WeakMap<Model, { name: string; list: [number, number][] }[]>();
-function pairsOf(model: Model) {
+export function pairsOf(model: Model) {
   let known = pairMemo.get(model);
   if (known) return known;
   known = [];
