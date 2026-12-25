@@ -64,6 +64,11 @@ export type PuzzleTabId =
   | 'gigaminx'
   | 'teraminx'
   | 'petaminx'
+  | '1x1-megaminx'
+  | 'shengshou-examinx'
+  | 'shengshou-zettaminx'
+  | 'shengshou-yottaminx'
+  | 'shengshou-ronnaminx'
   | 'pyraminx-crystal'
   | 'mf8-starminx-1'
   | 'mf8-starminx-2'
@@ -157,6 +162,11 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'gigaminx', label: 'Gigaminx' },
   { id: 'teraminx', label: 'Teraminx' },
   { id: 'petaminx', label: 'Petaminx' },
+  { id: '1x1-megaminx', label: '1×1 Megaminx' },
+  { id: 'shengshou-examinx', label: 'ShengShou Examinx' },
+  { id: 'shengshou-zettaminx', label: 'ShengShou Zettaminx' },
+  { id: 'shengshou-yottaminx', label: 'ShengShou Yottaminx' },
+  { id: 'shengshou-ronnaminx', label: 'ShengShou Ronnaminx' },
   { id: 'pyraminx-crystal', label: 'QJ Pyraminx Crystal' },
   { id: 'mf8-starminx-1', label: 'MF8 Starminx I' },
   { id: 'mf8-starminx-2', label: 'MF8 Starminx II' },

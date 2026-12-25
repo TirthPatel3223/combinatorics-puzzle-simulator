@@ -92,6 +92,11 @@ export function ladderId(entry: Pick<LibraryEntry, 'tabId' | 'cuboidId' | 'gear3
 
 /** Puzzles the solving pipeline has no ladder for yet. Take a name off when its file is exported. */
 export const WITHOUT_LADDER: ReadonlySet<string> = new Set([
+  '1x1-megaminx',
+  'shengshou-examinx',
+  'shengshou-zettaminx',
+  'shengshou-yottaminx',
+  'shengshou-ronnaminx',
   'pyraminx-crystal',
   'mf8-starminx-1',
   'mf8-starminx-2',

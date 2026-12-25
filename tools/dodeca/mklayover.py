@@ -18,4 +18,6 @@ add('petal-07', 'yuxin-petal-dodecahedron', 'seams-petal-cone-museum-07126-07.js
 add('redi-04', 'meilong-rediminx', 'seams-rediminx-ball-museum-07436-04.json', bare=True); add('redi-05', 'meilong-rediminx', 'seams-rediminx-ball-museum-07436-05.json', bare=True); add('redi-s', 'meilong-rediminx', 'seams-rediminx-ball-mfjs-meilong-rediminx-00.json', bare=True)
 add('clover-01', 'verypuzzle-clover-dodecahedron', 'clover-cone-06084-01.json'); add('clover-03', 'verypuzzle-clover-dodecahedron', 'clover-cone-06084-03.json')
 add('andro-s', 'andromeda-dodecahedron', 'andro3-cone-00-s.json')
+for key, puzzle in (('exa-s', 'examinx'), ('zet-01', 'zettaminx'), ('zet-02', 'zettaminx'), ('yot-03', 'yottaminx'), ('yot-s', 'yottaminx'), ('ron-06a', 'ronnaminx'), ('ron-06b', 'ronnaminx')):
+    r = json.load(open(D + f'rows-{key}.json')); w = json.load(open(D + f'lines-{key}-p0.6.json')); P[key] = dict(puzzle='shengshou-' + puzzle, photo=r['photo'].split('dodeca27/')[1], box=r['box'], cam=[round(x, 5) for x in w['cam']], bare=True, rows=True)
 json.dump(P, open('tools/dodeca/layover.json', 'w'), indent=1)

@@ -6,6 +6,7 @@ import type { AppContext } from './apps/context';
 import { getCuboidSpec } from './cuboids/catalog';
 import { getReleasedGear3Spec } from './gear3/catalog';
 import { getMixupSpec } from './mixup/catalog';
+import { BIGMINX_IDS, type BigminxId } from './bigminx/ids';
 import { DODECA_IDS, type DodecaId } from './dodeca/ids';
 import { hasLadder } from './rungs/data';
 import { activeLibraryEntry, mountPuzzleSwitcher } from './ui/puzzleLibrary';
@@ -114,9 +115,12 @@ if (withRungs) {
 }
 /** The dodecahedra and their relatives of one engine share one app. */
 const isDodeca = (id: string): id is DodecaId => (DODECA_IDS as readonly string[]).includes(id);
+const isBigminx = (id: string): id is BigminxId => (BIGMINX_IDS as readonly string[]).includes(id);
 const boot =
   puzzle === null
     ? startLanding()
+    : isBigminx(puzzle)
+    ? import('./bigminx/app').then((m) => m.start(ctx, puzzle))
     : isDodeca(puzzle)
     ? import('./dodeca/app').then((m) => m.start(ctx, puzzle))
     : puzzle === 'square-1'

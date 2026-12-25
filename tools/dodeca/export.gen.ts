@@ -12,6 +12,12 @@ import { mat3Vec } from '../../src/puzzle/vec';
 import { buildModel, dodecaModel, zoneAt, type DodecaModel } from '../../src/dodeca/model';
 import type { Region } from '../../src/dodeca/region';
 import { knobOf, solidsOf } from '../../src/dodeca/render/meshes';
+import { BIGMINX_IDS, type BigminxId } from '../../src/bigminx/ids';
+import { bigminxModel, buildModel as buildBig } from '../../src/bigminx/model';
+import { tileGeometry } from '../../src/bigminx/render/meshes';
+import { BIGMINX_SPECS } from '../../src/bigminx/specs';
+import { SPOT } from '../../src/bigminx/state';
+import { GROUP } from '../../src/petaminx/geometry';
 import { loadManifoldKernel } from '../../src/render/manifold';
 
 const wasm = await loadManifoldKernel();
@@ -35,11 +41,31 @@ function dump(model: DodecaModel, file: string) {
   }
   writeFileSync(file, Buffer.concat([Buffer.from(Uint32Array.of(tag.length / 2).buffer), Buffer.from(Float32Array.from(at).buffer), Buffer.from(Uint16Array.from(tag).buffer)]));
 }
+/** The many-layered minxes keep their meshes instanced: one per tile kind, home places from the model. */
+function dumpBig(id: BigminxId, file: string, wrong: boolean) {
+  const own = BIGMINX_SPECS[id];
+  const model = wrong ? buildBig({ ...own, cuts: own.cuts.map((c) => own.cuts[own.cuts.length - 1] + 0.012 + 0.85 * (c - own.cuts[own.cuts.length - 1])) }) : bigminxModel(id);
+  const at: number[] = [];
+  const tag: number[] = [];
+  const faces = model.kinds.map((k) => k.stickers.map((s) => ({ p: tileGeometry(model.spec.cuts, model.spec.bulge, s.tile).getAttribute('position').array, turn: s.turn })));
+  model.pieces.forEach((piece, i) => faces[piece.kind].forEach(({ p, turn }) => {
+    for (let t = 0; t < p.length; t += 9) {
+      for (let j = 0; j < 9; j += 3) at.push(...mat3Vec(GROUP[piece.home], mat3Vec(GROUP[turn], [p[t + j], p[t + j + 1], p[t + j + 2]])));
+      tag.push(i, 2 + SPOT[piece.home * 12 + SPOT[turn * 12]]);
+    }
+  }));
+  writeFileSync(file, Buffer.concat([Buffer.from(Uint32Array.of(tag.length / 2).buffer), Buffer.from(Float32Array.from(at).buffer), Buffer.from(Uint16Array.from(tag).buffer)]));
+}
 const off = (r: Region): Region =>
   r.type === 'half' ? { ...r, d: r.d + (r.d > 0.6 ? -0.08 : 0.08) } : r.type === 'ball' ? { ...r, r: r.r * 0.92, c: r.c } : r.type === 'cone' ? { ...r, angle: r.angle * 0.92 } : { ...r, profile: r.profile.map(([a, b]) => [a, b + 0.06] as [number, number]) };
 mkdirSync('fit-out/dodeca/mesh', { recursive: true });
 const which = process.argv[3] ?? 'both';
 for (const id of process.argv[2].split(',')) {
+  if ((BIGMINX_IDS as readonly string[]).includes(id)) {
+    for (const w of ['right', 'wrong']) if (which === 'both' || which === w) dumpBig(id as BigminxId, `fit-out/dodeca/mesh/${id}.${w}`, w === 'wrong');
+    console.log(id, 'written');
+    continue;
+  }
   const model = dodecaModel(id as never);
   if (process.env.VARY) {
     for (const [name, v] of Object.entries(JSON.parse(process.env.VARY) as Record<string, { look?: object; cut?: object; spec?: object }>))

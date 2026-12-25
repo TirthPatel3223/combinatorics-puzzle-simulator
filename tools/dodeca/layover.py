@@ -5,7 +5,8 @@ Only the camera is fitted here, from where fit.py or seams.py left it. Shapes, c
 model and one with its cuts about 8% off both get their own best camera. The photo's own picture of stickers comes from
 its colours: each pixel goes to the nearest of the colours seen on each face and on the plastic. Dice compares the coloured
 pixels of photo and model face by face. Stickerless puzzles have no plastic to see: for them the distance from the photo's
-dark seams to the model's nearest seam counts, in % of the picture's width, and Dice compares the faces' colours."""
+dark seams to the model's nearest seam counts, in % of the picture's width, as does `match`, the correlation of the model's
+seams with the photo's dark lines, and Dice compares the faces' colours."""
 import os, sys, json, glob, time
 os.environ.setdefault('OMP_NUM_THREADS', '1')
 from concurrent.futures import ProcessPoolExecutor
@@ -90,7 +91,7 @@ def run(a):
         _, x = nm(loss, x, st * z, it)
     S = 640; p = pic(S); L = cv2.cvtColor(p.astype(np.float32) / 255, cv2.COLOR_BGR2LAB); r, own = view(x, S); col = colours(L, r, u.get('bare')); q = classify(L, r, col) if not u.get('bare') else None; res = dict(cam=turned(c0, x).tolist()); ov = p.copy(); diff = np.zeros_like(p)
     if u.get('bare'):
-        faces = [f for f in col if f > 1]; d = np.stack([np.linalg.norm(L - col[f], axis=-1) for f in faces], -1); q = np.array(faces)[d.argmin(-1)] * (r > 0); H = hat(L[..., 0]); g = (H > np.percentile(H[cv2.erode((r > 0).astype(np.uint8), np.ones((9, 9))) > 0], 95)) & (cv2.erode((r > 0).astype(np.uint8), np.ones((9, 9))) > 0); e = seams(own); far = cv2.distanceTransform((~(e | (own < 0))).astype(np.uint8), cv2.DIST_L2, 5)[g]; res['seam'] = round(float(np.median(far)) / S * 100, 2); res['p90'] = round(float(np.percentile(far, 90)) / S * 100, 2); band = cv2.dilate(e.astype(np.uint8), np.ones((7, 7))) > 0; res['hit'] = round(float((g & band).sum() / max(1, g.sum())), 3)
+        faces = [f for f in col if f > 1]; d = np.stack([np.linalg.norm(L - col[f], axis=-1) for f in faces], -1); q = np.array(faces)[d.argmin(-1)] * (r > 0); H = hat(L[..., 0]); g = (H > np.percentile(H[cv2.erode((r > 0).astype(np.uint8), np.ones((9, 9))) > 0], 95)) & (cv2.erode((r > 0).astype(np.uint8), np.ones((9, 9))) > 0); e = seams(own); far = cv2.distanceTransform((~(e | (own < 0))).astype(np.uint8), cv2.DIST_L2, 5)[g]; res['seam'] = round(float(np.median(far)) / S * 100, 2); res['p90'] = round(float(np.percentile(far, 90)) / S * 100, 2); band = cv2.dilate(e.astype(np.uint8), np.ones((7, 7))) > 0; res['hit'] = round(float((g & band).sum() / max(1, g.sum())), 3); inner = cv2.erode((r > 0).astype(np.uint8), np.ones((9, 9))) > 0; s1 = G(e, 1)[inner]; h1 = np.minimum(H / (np.sqrt(G(H * H, 18)) + .8), 3)[inner]; res['match'] = round(float(np.corrcoef(s1, h1)[0, 1]), 3)
     else: e = cv2.morphologyEx((r > 1).astype(np.uint8), cv2.MORPH_GRADIENT, np.ones((2, 2), np.uint8)) > 0
     clear = [f for f in col if f > 1 and (1 not in col or np.linalg.norm(col[f] - col[1]) > 18)]   # a white sticker on white plastic cannot be told
     known = np.isin(r, clear) | ((r == 1) & np.isin(q, [1] + clear)); A = np.isin(q, clear) & known; B = (r > 1) & known; res['dice'] = round(float(2 * (A & (q == r)).sum() / max(1, A.sum() + B.sum())), 3)
@@ -105,6 +106,6 @@ if __name__ == '__main__':
     with ProcessPoolExecutor(3) as ex:
         for k, w, res, pic in ex.map(run, [(k, w) for k in keys for w in ('right', 'wrong') if os.path.exists(f"fit-out/dodeca/mesh/{USE[k]['puzzle']}.{w}")]): got.setdefault(k, {})[w] = res; cv2.imwrite(f'{OUT}/{k}{"" if w == "right" else "-wrong"}.png', pic)
     for k, r in got.items():
-        json.dump(r, open(f'{OUT}/{k}.json', 'w'), indent=1); f = lambda r: ' '.join(f'{a} {r[a]}' for a in ('dice', 'seam', 'p90', 'hit') if a in r) if r else '-'
+        json.dump(r, open(f'{OUT}/{k}.json', 'w'), indent=1); f = lambda r: ' '.join(f'{a} {r[a]}' for a in ('dice', 'seam', 'p90', 'hit', 'match') if a in r) if r else '-'
         print(f"{k:16} {USE[k]['puzzle']:32} {f(r.get('right'))} | wrong {f(r.get('wrong'))}", flush=True)
     print(round(time.time() - t0), 's')
