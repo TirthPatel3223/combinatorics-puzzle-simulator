@@ -378,18 +378,6 @@ null
 "other/x-ice-cream-conaminx-1-1.png",
 null
 ],
-"din1": [
-"photos/traiphums-dinomorphix-1.jpg",
-null
-],
-"din2": [
-"photos/traiphums-dinomorphix-2.jpg",
-null
-],
-"din3": [
-"photos/traiphums-dinomorphix-3.jpg",
-null
-],
 "lef1": [
 "photos/lefun-ghost-pyraminx-1.jpg",
 null
@@ -564,15 +552,6 @@ null
 587
 ]
 ],
-"din3_": [
-"photos/traiphums-dinomorphix-3.jpg",
-[
-152,
-48,
-715,
-708
-]
-],
 "tw1": [
 "other/kewbz.-qiyi-twisty-skewb-6.jpg",
 null
@@ -666,6 +645,42 @@ null
 6,
 387,
 587
+]
+],
+"din4": [
+"dino/pc2.jpg",
+[
+350,
+840,
+1550,
+1960
+]
+],
+"din5": [
+"dino/pc1.jpg",
+[
+0,
+580,
+860,
+1460
+]
+],
+"din6": [
+"dino/pc1.jpg",
+[
+1660,
+580,
+2520,
+1460
+]
+],
+"din7": [
+"dino/pc1.jpg",
+[
+860,
+580,
+1680,
+1460
 ]
 ]
 }

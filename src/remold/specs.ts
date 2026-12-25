@@ -7,7 +7,7 @@ import {
 } from './frames';
 import type { RemoldId } from './ids';
 import type { Face, Look, PreTurn, Side, Site, Spec } from './spec';
-import { type Profile, type Surf, ball, cone, cylinder, lathe, plane, polar, spin, wedge } from './surface';
+import { type Profile, type Surf, along, ball, cone, cylinder, dome, gap, lathe, normalAt, plane, polar, spin, wedge } from './surface';
 
 type Rest = Omit<Spec, 'id'>;
 
@@ -217,7 +217,7 @@ const qjMegaminx = (): Rest => {
     look: { ...TILES, border: 0.045, corner: 0.04 },
     views: TWELVE_VIEWS(normalize([0.5, 0.72, 1])),
     lead: [],
-    scramble: 24,
+    scramble: 30,
     example: "R U R' U'",
   };
 };
@@ -230,7 +230,7 @@ const minxNormals = MINX.map((f) => f.n);
 const minxRest = {
   kind: 'Megaminx',
   lead: [] as string[],
-  scramble: 60,
+  scramble: 70,
   example: "R U R' U'",
   views: MINX_VIEWS,
 };
@@ -310,7 +310,7 @@ const ghostGigaminx = (): Rest => {
     look: { ...FOIL, border: 0.013, corner: 0.011, round: 0.009, gap: 0.002 },
     views: seen(mat3Vec(FROM_FIT, [0.35, 0.5, 0.8]), MINX_VIEWS),
     lead,
-    scramble: 90,
+    scramble: 150,
     example: `${lead.slice(0, 2).join(' ')}`,
     legend: '<code>U</code> turns a face’s outer layer, <code>2U</code> the slice under it.',
     fine: true,
@@ -429,7 +429,7 @@ const ahsoka = (): Rest => ({
 const pyraRest = {
   kind: 'Pyraminx',
   lead: [] as string[],
-  scramble: 12,
+  scramble: 18,
   example: "U R' L B'",
   views: TETRA_VIEWS,
 };
@@ -468,61 +468,56 @@ const conaminx = (): Rest => {
   };
 };
 
-/** Where a ray from the middle leaves a tetrahedron whose faces are balls of radius r, at distance 1. */
-const reached = (d: Vec3, r: number): Vec3 =>
-  scale(d, Math.min(...TETRA.map((t) => {
-    const b = (r - 1) * dot(d, t.v);
-    return b + Math.sqrt(b * b + r * r - (r - 1) ** 2);
-  })));
-
 const dinomorphix = (): Rest => {
-  const { ball: r, ring, line } = FIT.dinomorphix;
-  const body = TETRA.map((t, i): Face => ({ s: ball(scale(t.v, r - 1), r), color: i }));
-  /** The groove's half section, from the direction of an edge's middle to that of a corner or a face's middle. */
-  const curve = (axis: Vec3, from: Vec3, to: Vec3): Profile => {
-    const points = Array.from({ length: 25 }, (_, i): [number, number] => {
-      const d = normalize(add(scale(from, 1 - i / 24), scale(to, i / 24)));
-      const { h, l } = polar(O, axis, reached(d, r));
-      return [l, h];
-    });
-    if (points[0][0] > points[24][0]) points.reverse();
-    const [l, h] = points[24];
-    return [[0, 0], ...points, [4, h + (4 - l) * 0.1], [4, 5], [0, 5]];
-  };
-  const mid = (a: number, b: number) => normalize(add(TETRA[a].v, TETRA[b].v));
-  const sharp = TETRA.map((t, i) => spin(t.v, curve(t.v, mid(i, (i + 1) % 4), neg(TETRA[(i + 2) % 4].v))));
-  const blunt = TETRA.map((t, i) => spin(neg(t.v), curve(neg(t.v), mid((i + 1) % 4, (i + 2) % 4), TETRA[(i + 1) % 4].v)));
+  const { rise, slope, border, arc, ring, line, round } = FIT.dinomorphix;
+  const corners = TETRA.map((t) => scale(t.v, 3));
+  const body = TETRA.map((_, i): Face => ({ s: dome(corners, i, rise), color: i }));
+  // A corner's groove is a cone through the middles of its three edges, a face's groove the plane through its edges.
+  const sharp = TETRA.map((t) => lathe(t.v, [[0, 1 - slope * Math.SQRT2], [Math.SQRT2, 1]]));
+  const blunt = TETRA.map((t) => plane(neg(t.v), 1));
   const names = ['U', 'L', 'R', 'B', 'D', 'BR', 'BL', 'F'];
   const cuts = [...sharp, ...blunt];
-  const border = 0.045;
+  /** Distance along a face to its edge with the face opposite corner j. */
+  const edgeGap = (p: Vec3, n: Vec3, face: number, j: number) => along(plane(sub(TETRA[j].v, TETRA[face].v)), p, n);
+  const cornerOf = (face: number, at: Vec3) => {
+    const k = TETRA.findIndex((_, j) => j !== face && gap(sharp[j], at) > 0);
+    return k < 0 ? null : k;
+  };
+  /** The distance to the edge of a sticker's part of its face, so that its curve at `level` has corners of radius `r`. */
+  const inside = (p: Vec3, face: number, at: Vec3, level: number, r: number): number => {
+    const n = normalAt(body[face].s, p);
+    const c = cornerOf(face, at);
+    const others = TETRA.map((_, j) => j).filter((j) => j !== face);
+    if (c === null) return Math.min(...others.flatMap((j) => [-along(sharp[j], p, n) / arc, edgeGap(p, n, face, j)]));
+    const d = [along(sharp[c], p, n) / arc, ...others.filter((j) => j !== c).map((j) => edgeGap(p, n, face, j))];
+    const R = level + r;
+    const under = d.map((x) => Math.max(0, R - x));
+    return under.some((x) => x > 0) ? R - Math.hypot(...under) : Math.min(...d);
+  };
   return {
     ...pyraRest,
     name: "Traiphum's Dinomorphix",
     kind: 'Dino Cube',
     meta: "Traiphum · Calvin's Puzzle",
-    about: 'A Dino Cube in the shape of a pillowed tetrahedron. It turns by thirds about eight axes: its four points and the middles of its four faces. All twelve pieces are the Dino Cube’s edges. Every piece has one colour, three pieces each, and most turns change the shape. The black version with double ring stickers is shown.',
+    about: 'A Dino Cube in the shape of a tetrahedron with puffed-up faces. It turns by thirds about eight axes: its four points and the middles of its four faces. The twelve pieces with rings are the Dino Cube’s edges; the four triangles in the middles of the faces only turn on the spot. The shape never changes. The black version with ring stickers is shown.',
     body,
-    colors: ['#f2d21d', '#1f58c8', '#f4f5f6', '#1f8a44'],
+    colors: ['#f2d21d', '#b3261e', '#f4f5f6', '#1f8a44'],
     cuts,
     grips: cuts.map((s, i) => ({ name: names[i], label: i < 4 ? `the ${names[i]} point` : `the ${names[i]} face`, group: i < 4 ? 'Points' : 'Faces', axis: i < 4 ? TETRA[i].v : neg(TETRA[i - 4].v), region: [[s, 1]], degrees: 120 })),
-    // A piece lies between a point and a face that are neighbours. Under the seams lie parts that turn with one point or one
-    // face alone, and the core, as in any Dino Cube; slivers between the grooves are left out.
+    // A piece lies between a point and a face that are neighbours, or on a face alone. Under them lie parts that turn with
+    // one point alone, and the core.
     hollow: (sides) => {
       const on = sides.flatMap((s, i) => (s > 0 ? [i] : []));
-      return on.length > 2 || (on.length === 2 && !(on[0] < 4 && on[1] >= 4 && on[1] - 4 !== on[0]));
+      return !on.length || on.length > 2 || (on.length === 2 && !(on[0] < 4 && on[1] >= 4 && on[1] - 4 !== on[0]));
     },
     look: {
-      ...TILES, border, corner: 0.03, round: 0.02, gap: 0.002,
-      // A sticker lies in a corner of a face: between two edges of the body and the mirror planes that halve the third.
-      room: (p, { face, at }) => {
-        const c = TETRA.map((_, j) => j).filter((j) => j !== face).sort((a, b) => dot(TETRA[b].v, at) - dot(TETRA[a].v, at));
-        const seams = c.slice(1).map((k) => dot(p, normalize(sub(TETRA[c[0]].v, TETRA[k].v))));
-        const edges = c.slice(1).map((k) => dot(p, normalize(sub(TETRA[k].v, TETRA[face].v))));
-        return Math.min(...seams, ...edges);
-      },
-      trim: (_, __, room) => Math.min(room, Math.max(border + ring - (room - border) , room - ring - line)),
+      ...TILES, border, corner: 0.012, round: 0.02, gap: 0.002,
+      room: (p, { face, at }) => inside(p, face, at, border, round[0]),
+      trim: (p, { face, at }) => cornerOf(face, at) === null ? Infinity
+        : Math.max(2 * border + ring - inside(p, face, at, border + ring, round[1]), inside(p, face, at, border + ring + line, round[2]) - ring - line),
     },
-    scramble: 24,
+    core: { r: 0.95, color: '#0c0d0f' },
+    scramble: 40,
     example: "U F' L D",
   };
 };
@@ -633,7 +628,7 @@ const pagoda = (): Rest => {
     body: solid(TETRA_FACES, [0, 1, 2, 3]),
     hollow: (sides) => count(sides) !== 1,
     core: { r: 0.3, color: '#0c0d0f' },
-    scramble: 8,
+    scramble: 12,
     example: "U l R' b",
   };
 };

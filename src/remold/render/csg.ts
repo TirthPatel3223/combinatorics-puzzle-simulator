@@ -6,7 +6,7 @@ import { type FilletOptions, type Surface, bodyData, creaseRemovers, findCreases
 import { scoped } from '../../render/manifold';
 import type { Model, Piece } from '../model';
 import type { Post } from '../spec';
-import { type Surf, curveAt, frameOf, gap, grown, normalAt } from '../surface';
+import { type Dome, type Surf, curveAt, domeArc, domeHeight, frameOf, gap, grown, normalAt, openGap } from '../surface';
 import { type P2, stickerOutline } from './outline';
 
 export interface BuiltPiece {
@@ -51,8 +51,10 @@ function solidOf(wasm: ManifoldToplevel, s: Surf, keep: Keep): Manifold {
   };
   const flat = (loop: P2[]): CrossSection => keep(new wasm.CrossSection([loop], 'Positive'));
   switch (s.kind) {
-    case 'ball':
-      return keep(M.sphere(s.r * fair, s.r > 3 ? 2 * SEGS : SEGS)).translate([s.c[0], s.c[1], s.c[2]]);
+    case 'ball': {
+      const segs = s.r > 8 ? 4 * SEGS : s.r > 3 ? 2 * SEGS : SEGS;
+      return keep(M.sphere((s.r * 2) / (1 + Math.cos(Math.PI / segs)), segs)).translate([s.c[0], s.c[1], s.c[2]]);
+    }
     case 'plane':
       return place(keep(M.cube([2 * FAR, 2 * FAR, FAR])).translate([-FAR, -FAR, -FAR]), s.n, scale(s.n, s.d));
     case 'cylinder':
@@ -120,7 +122,8 @@ function solidOf(wasm: ManifoldToplevel, s: Surf, keep: Keep): Manifold {
       return bar.transform([...side, 0, ...mid, 0, ...z, 0, 0, 0, 0, 1]);
     }
     case 'twist':
-      throw new Error('Twisted faces come as a whole column');
+    case 'dome':
+      throw new Error('Twisted and domed faces come as a whole body');
   }
 }
 
@@ -136,9 +139,54 @@ function twistedColumn(wasm: ManifoldToplevel, keep: Keep): Manifold {
   });
 }
 
+/** A tetrahedron with puffed-up faces. Each face is laid out from its three corners, along the straight lines of their cones. */
+function domedTetrahedron(wasm: ManifoldToplevel, dome: Dome): Manifold {
+  const { corners, rise } = dome;
+  const { r, most } = domeArc(rise);
+  const [N, M] = [24, 36];
+  const verts: number[] = [];
+  const ids = new Map<string, number>();
+  const id = (p: Vec3): number => {
+    const key = p.map((x) => Math.round(x * 1e5)).join();
+    let i = ids.get(key);
+    if (i === undefined) {
+      ids.set(key, (i = verts.length / 3));
+      verts.push(...p);
+    }
+    return i;
+  };
+  const tris: number[] = [];
+  corners.forEach((_, face) => {
+    const s = { ...dome, face };
+    const n = scale(normalize(corners[face]), -1);
+    const middle = scale(corners[face], -1 / 3);
+    corners.forEach((tip, c) => {
+      if (c === face) return;
+      const m = normalize(sub(middle, tip));
+      const side = cross(n, m);
+      const half = length(sub(corners[(c + 1) % 4], tip)) / 2;
+      const end = Math.asin(most / r);
+      const at = (i: number, j: number): number => {
+        const u = r * Math.sin(end * ((2 * j) / M - 1));
+        const long = (half / (Math.cos(Math.PI / 6) + 0.5 * Math.abs(u))) * (i / N);
+        const p = add(tip, add(scale(m, long), scale(side, u * long)));
+        return id(i === 0 ? tip : j === 0 || j === M ? p : add(p, scale(n, domeHeight(s, p))));
+      };
+      for (let i = 0; i < N; i++) {
+        for (let j = 0; j < M; j++) {
+          const [a, b, d, e] = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
+          tris.push(a, b, d);
+          if (i) tris.push(a, d, e);
+        }
+      }
+    });
+  });
+  return new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: new Float32Array(verts), triVerts: new Uint32Array(tris) }));
+}
+
 const surfaceOf = (kind: string, s: Surf, sign: number, outer: boolean, group: number): Surface => ({
   kind,
-  g: (p) => sign * gap(s, p),
+  g: (p) => sign * openGap(s, p),
   n: (p) => scale(normalAt(s, p), sign),
   outer,
   group,
@@ -156,12 +204,12 @@ export function* pieceBuilder(wasm: ManifoldToplevel, model: Model, pieces: read
     const surfaces: Surface[] = [];
     const prims = new Map<number, readonly number[]>();
     let whole: Manifold | null = null;
-    const twists = body.flatMap((f, i) => (f.s.kind === 'twist' ? [{ s: f.s, i }] : []));
+    const twists = body.flatMap((f, i) => (f.s.kind === 'twist' || f.s.kind === 'dome' ? [{ s: f.s, i }] : []));
     body.forEach((f, i) => {
       surfaces.push(surfaceOf('body', f.s, 1, true, i));
-      const isTwist = f.s.kind === 'twist';
+      const isTwist = f.s.kind === 'twist' || f.s.kind === 'dome';
       if (isTwist && i !== twists[0].i) return;
-      const prim = keep(keep(isTwist ? twistedColumn(wasm, keep) : solidOf(wasm, f.s, keep)).asOriginal());
+      const prim = keep(keep(f.s.kind === 'dome' ? domedTetrahedron(wasm, f.s) : f.s.kind === 'twist' ? twistedColumn(wasm, keep) : solidOf(wasm, f.s, keep)).asOriginal());
       prims.set(prim.originalID(), isTwist ? twists.map((t) => t.i) : [i]);
       whole = whole ? keep(whole.intersect(prim)) : prim;
     });
@@ -198,10 +246,10 @@ export function* pieceBuilder(wasm: ManifoldToplevel, model: Model, pieces: read
 export const buildPieces = (wasm: ManifoldToplevel, model: Model, pieces: readonly Piece[] = model.pieces, fillet = true): BuiltPiece[] => [...pieceBuilder(wasm, model, pieces, fillet)];
 
 /** A loop whose sides are short enough to bend with the face. */
-const densified = (loop: readonly P2[]): P2[] =>
+const densified = (loop: readonly P2[], tile: number): P2[] =>
   loop.flatMap((p, i) => {
     const q = loop[(i + 1) % loop.length];
-    const n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / TILE));
+    const n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / tile));
     return Array.from({ length: n }, (_, k): P2 => [p[0] + ((q[0] - p[0]) * k) / n, p[1] + ((q[1] - p[1]) * k) / n]);
   });
 
@@ -344,7 +392,8 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
       if (!loops.length) continue;
       const color = site.color;
       const isFlat = chart.s.kind === 'plane';
-      const outline = isFlat ? loops : loops.map(densified);
+      const size = chart.s.kind === 'dome' ? 0.05 : TILE;
+      const outline = isFlat ? loops : loops.map((l) => densified(l, size));
       const vertex = (x: number, y: number, h: number) => {
         const p = chart.from(x, y, h);
         positions.push(...p);
@@ -371,10 +420,10 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
       // On a curved face the sticker is laid in small tiles.
       const whole = keep(new wasm.CrossSection(outline as P2[][], 'NonZero'));
       const { min, max } = whole.bounds();
-      for (let i = Math.floor(min[0] / TILE); i * TILE < max[0]; i++) {
-        for (let j = Math.floor(min[1] / TILE); j * TILE < max[1]; j++) {
-          const [x, y] = [i * TILE, j * TILE];
-          const tile = keep(whole.intersect(keep(new wasm.CrossSection([[[x, y], [x + TILE, y], [x + TILE, y + TILE], [x, y + TILE]]], 'NonZero'))));
+      for (let i = Math.floor(min[0] / size); i * size < max[0]; i++) {
+        for (let j = Math.floor(min[1] / size); j * size < max[1]; j++) {
+          const [x, y] = [i * size, j * size];
+          const tile = keep(whole.intersect(keep(new wasm.CrossSection([[[x, y], [x + size, y], [x + size, y + size], [x, y + size]]], 'NonZero'))));
           const polygons = tile.toPolygons();
           if (!polygons.length) continue;
           const at = paint.length;

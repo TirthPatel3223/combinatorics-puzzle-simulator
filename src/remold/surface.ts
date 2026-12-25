@@ -20,6 +20,11 @@ export type Surf =
   | { readonly kind: 'spin'; readonly a: Vec3; readonly outline: Profile; readonly off: number }
   /** The half-space n·p < d (n level) turned about the y axis by `rate` radians per unit of height and `start` at height 0. */
   | { readonly kind: 'twist'; readonly n: Vec3; readonly d: number }
+  /**
+   * A face of a tetrahedron with straight edges, puffed up from each of its corners like a cone: `rise` is how high it
+   * stands over the middle of its corner, at distance 1 from it. `corners` are the tetrahedron's, `face` the one across.
+   */
+  | { readonly kind: 'dome'; readonly corners: readonly Vec3[]; readonly face: number; readonly rise: number }
   /** What lies below two planes at once, the edge between them rounded to radius r. */
   | { readonly kind: 'wedge'; readonly n: Vec3; readonly m: Vec3; readonly d: number; readonly r: number };
 
@@ -27,6 +32,7 @@ export type Lathe = Extract<Surf, { kind: 'lathe' }>;
 type Spin = Extract<Surf, { kind: 'spin' }>;
 type Twist = Extract<Surf, { kind: 'twist' }>;
 type Wedge = Extract<Surf, { kind: 'wedge' }>;
+export type Dome = Extract<Surf, { kind: 'dome' }>;
 
 const O: Vec3 = [0, 0, 0];
 export const plane = (n: Vec3, d = 0): Surf => ({ kind: 'plane', n: normalize(n), d });
@@ -36,6 +42,7 @@ export const lathe = (a: Vec3, curve: Profile, q: Vec3 = O): Surf => ({ kind: 'l
 /** Everything but the cone of half-angle w about a with its tip at q: the layer is the inside of the cone. */
 export const cone = (a: Vec3, w: number, q: Vec3 = O): Surf => lathe(a, [[0, 0], [1, 1 / Math.tan(w)]], q);
 export const spin = (a: Vec3, outline: Profile): Surf => ({ kind: 'spin', a: normalize(a), outline, off: 0 });
+export const dome = (corners: readonly Vec3[], face: number, rise: number): Surf => ({ kind: 'dome', corners, face, rise });
 export const wedge = (n: Vec3, m: Vec3, d: number, r: number): Surf => ({ kind: 'wedge', n: normalize(n), m: normalize(m), d, r });
 
 /** The curve's height and slope at l. */
@@ -103,6 +110,53 @@ const twisted = (s: Twist, y: number): readonly [m: Vec3, dm: Vec3, h: number, d
   return [[s.n[0] * c + s.n[2] * k, 0, s.n[2] * c - s.n[0] * k], [(s.n[2] * c - s.n[0] * k) * w, 0, -(s.n[0] * c + s.n[2] * k) * w], h, y / (2 * h)];
 };
 
+/** Half the angle of a face's corner, as a slope. */
+const HALF = Math.tan(Math.PI / 6);
+/** The radius of a dome's cross section at distance 1 from its corner, and the slope of its edge there. */
+export const domeArc = (rise: number) => {
+  const r = (HALF * HALF + rise * rise) / (2 * rise);
+  return { r, most: HALF };
+};
+
+/** How high a dome stands over the point of its flat face under p. The three cones run into each other softly. */
+export function domeHeight({ corners, face, rise }: Dome, p: Vec3): number {
+  const { r } = domeArc(rise);
+  const top = corners[face];
+  const size = length(top);
+  const up = dot(p, top) / (size * size);
+  // The point of the flat face under p, from the middle of the face.
+  const q = sub(p, scale(top, up));
+  let sum = 0;
+  let low = Infinity;
+  for (let c = 0; c < 4; c++) {
+    if (c === face) continue;
+    // A corner seen from the middle of the face.
+    const [x, y, z] = [corners[c][0] + top[0] / 3, corners[c][1] + top[1] / 3, corners[c][2] + top[2] / 3];
+    const far = Math.hypot(x, y, z);
+    const s = far - (q[0] * x + q[1] * y + q[2] * z) / far;
+    const l2 = (q[0] - x) ** 2 + (q[1] - y) ** 2 + (q[2] - z) ** 2;
+    if (s <= 0) return -Math.sqrt(l2);
+    const u = Math.sqrt(Math.max(0, l2 - s * s)) / s;
+    const h = u < 0.97 * r ? s * (Math.sqrt(r * r - u * u) - r + rise) : s * (0.243 * r - r + rise - 4 * (u - 0.97 * r));
+    low = Math.min(low, h);
+    if (low > 1e-9) sum += h ** -5;
+  }
+  return low <= 1e-9 ? low : sum ** -0.2;
+}
+
+/** The face of the tetrahedron a point is under. */
+const sectorOf = (corners: readonly Vec3[], p: Vec3): number => corners.reduce((b, v, i) => (dot(v, p) < dot(corners[b], p) ? i : b), 0);
+
+/** Square to a dome, not made a unit, with 1 along the face's own normal; and how far p is above it along that normal. */
+function domeAt(s: Dome, p: Vec3): { g: Vec3; h: number } {
+  const n = scale(normalize(s.corners[s.face]), -1);
+  const [u, w] = frameOf(n);
+  const E = 1e-4;
+  const h = domeHeight(s, p);
+  const slope = (d: Vec3) => (domeHeight(s, add(p, scale(d, E))) - h) / E;
+  return { g: sub(n, add(scale(u, slope(u)), scale(w, slope(w)))), h: dot(n, p) - length(s.corners[s.face]) / 3 - h };
+}
+
 /** Seen along the rounded edge: the middle of its circle and the two directions square to the faces, or null off the rounding. */
 function ridge(s: Wedge, p: Vec3): { c: Vec3; v: Vec3; on: boolean } {
   // The middle lies on the bisector, r under both faces.
@@ -137,11 +191,25 @@ export function gap(s: Surf, p: Vec3): number {
       const [m, dm, h, dh] = twisted(s, p[1]);
       return (dot(m, p) - h - s.d) / Math.sqrt(1 + (dot(dm, p) - dh) ** 2);
     }
+    case 'dome': {
+      // The domes stand steeply over the edges, so each face only bounds what is under it.
+      const own = sectorOf(s.corners, p);
+      if (own !== s.face) return (dot(sub(s.corners[own], s.corners[s.face]), p) / length(s.corners[own])) * 0.6;
+      const { g, h } = domeAt(s, p);
+      return h / length(g);
+    }
     case 'wedge': {
       const { v, on } = ridge(s, p);
       return on ? length(v) - s.r : Math.max(dot(s.n, p), dot(s.m, p)) - s.d;
     }
   }
+}
+
+/** The same for a surface that goes on past the part that bounds the body. */
+export function openGap(s: Surf, p: Vec3): number {
+  if (s.kind !== 'dome') return gap(s, p);
+  const { g, h } = domeAt(s, p);
+  return h / length(g);
 }
 
 export function normalAt(s: Surf, p: Vec3): Vec3 {
@@ -166,12 +234,17 @@ export function normalAt(s: Surf, p: Vec3): Vec3 {
       const [m, dm, , dh] = twisted(s, p[1]);
       return normalize([m[0], dot(dm, p) - dh, m[2]]);
     }
+    case 'dome':
+      return normalize(domeAt(s, p).g);
     case 'wedge': {
       const { v, on } = ridge(s, p);
       return on ? normalize(v) : dot(s.n, p) > dot(s.m, p) ? s.n : s.m;
     }
   }
 }
+
+/** Distance along a face to a surface that crosses it, from its distance through space. */
+export const along = (r: Surf, p: Vec3, n: Vec3): number => gap(r, p) / Math.sqrt(Math.max(1e-3, 1 - dot(normalAt(r, p), n) ** 2));
 
 /** Moved outwards. */
 export function grown(s: Surf, by: number): Surf {
@@ -181,6 +254,8 @@ export function grown(s: Surf, by: number): Surf {
       return { ...s, d: s.d + by };
     case 'wedge':
       return { ...s, d: s.d + by, r: s.r + by };
+    case 'dome':
+      throw new Error('A dome only bounds bodies');
     case 'spin':
       return { ...s, off: s.off + by };
     case 'lathe':
@@ -210,7 +285,8 @@ export function moved(s: Surf, m: Mat3): Surf {
     case 'wedge':
       return { ...s, n: f(s.n), m: f(s.m) };
     case 'twist':
-      throw new Error('A twisted face cannot be turned');
+    case 'dome':
+      throw new Error('Twisted and domed faces cannot be turned');
   }
 }
 
@@ -296,6 +372,44 @@ export function chartOf(s: Surf, middle: Vec3): Chart {
     }
     case 'spin':
       throw new Error('A spin only cuts');
+    case 'dome': {
+      // Seen from in front of the face.
+      const n = scale(normalize(s.corners[s.face]), -1);
+      const [u, w] = frameOf(n);
+      const o = scale(s.corners[s.face], -1 / 3);
+      const flat = sub(middle, scale(n, dot(sub(middle, o), n)));
+      if (length(sub(flat, o)) > 0.5) {
+        // A corner's cone unrolled across: y runs along its middle.
+        const tip = s.corners.reduce((a, b) => (b !== s.corners[s.face] && length(sub(b, flat)) < length(sub(a, flat)) ? b : a), s.corners[s.face]);
+        const m = normalize(sub(o, tip));
+        const side = cross(m, n);
+        const { r } = domeArc(s.rise);
+        return {
+          s,
+          to: (p) => {
+            const v = sub(p, tip);
+            const y = Math.max(1e-3, dot(v, m));
+            return [Math.asin(Math.max(-1, Math.min(1, dot(v, side) / y / r))) * r * y, y];
+          },
+          from: (x, y, lift) => {
+            const long = Math.max(1e-3, y);
+            const t = Math.max(-1.55, Math.min(1.55, x / (r * long)));
+            const q = add(tip, add(scale(m, long), scale(side, r * Math.sin(t) * long)));
+            const p = add(q, scale(n, domeHeight(s, q)));
+            return lift ? add(p, scale(normalAt(s, p), lift)) : p;
+          },
+        };
+      }
+      return {
+        s,
+        to: (p) => [dot(p, u), dot(p, w)],
+        from: (x, y, lift) => {
+          const q = add(o, add(scale(u, x), scale(w, y)));
+          const p = add(q, scale(n, domeHeight(s, q)));
+          return lift ? add(p, scale(normalAt(s, p), lift)) : p;
+        },
+      };
+    }
     case 'twist':
       return {
         s,

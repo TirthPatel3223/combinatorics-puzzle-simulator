@@ -1,9 +1,9 @@
 /** Sticker outlines: the part of a face that belongs to a piece, with the same border taken off on every side. */
 
 import type { CrossSection, ManifoldToplevel } from 'manifold-3d';
-import { type Vec3, dot, sub } from '../../puzzle/vec';
+import { dot, sub } from '../../puzzle/vec';
 import type { Model, Piece } from '../model';
-import { type Chart, type Surf, chartOf, gap, normalAt } from '../surface';
+import { type Chart, type Surf, along, chartOf, normalAt } from '../surface';
 
 export type P2 = [number, number];
 const FAR = 8;
@@ -35,9 +35,6 @@ function trace(chart: Chart, s: Surf): P2[] | 'all' | 'none' | null {
   }
   return null;
 }
-
-/** Distance along a face to a surface that crosses it, from its distance through space. */
-export const along = (r: Surf, p: Vec3, n: Vec3): number => gap(r, p) / Math.sqrt(Math.max(1e-3, 1 - dot(normalAt(r, p), n) ** 2));
 
 /** An edge of a flat face moved into the face by so much. */
 const moreInside = (r: Surf, by: number, face: Surf): Surf =>

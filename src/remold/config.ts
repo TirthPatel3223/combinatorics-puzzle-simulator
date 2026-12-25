@@ -38,14 +38,15 @@ export const FIT = {
   },
   /** Cones: half-angle and how far out the tip is; the outer and then both layers of three faces turned. */
   ghostGigaminx: {
-    turn: [0.999, -1.691, 0.75],
-    outer: { angle: 0.948, tip: 0.127 },
-    inner: { angle: 1.061, tip: 0.07 },
-    pre: [[0, -9.5, -34.7], [3, -8.8, -17.5], [4, -30.5, -10.6]],
+    turn: [1.015, -1.716, 0.787],
+    outer: { angle: 0.957, tip: 0.124 },
+    inner: { angle: 1.058, tip: 0.077 },
+    pre: [[0, -4.9, -37.1], [3, -9.2, -16.1], [4, -34.2, -10.2]],
   },
   /** Heights of the cuts, and the radius of the round point. */
   conaminx: { layer: 1 / 3, tip: 5 / 3, nose: 0.13 },
-  dinomorphix: { ball: 3.2, ring: 0.09, line: 0.04 },
+  /** How high the domes rise, the slope of the corners' grooves, and the stickers: `arc` widens all rings along the grooves. */
+  dinomorphix: { rise: 0.48, slope: 0.146, border: 0.145, arc: 1, ring: 0.167, line: 0.179, round: [0.16, 0.16, 0.1] },
   ghostPyraminx: { turn: [0.156, -0.851, 1.623], cuts: [-0.0177, -0.2324, 0.0711, 0.118], pre: 52.5 },
   /** Heights of the four cuts on the axes to the top, back, right and left corner. */
   mirrorPyraminx: { cuts: [-0.157, -0.377, -0.05, -0.21] },
