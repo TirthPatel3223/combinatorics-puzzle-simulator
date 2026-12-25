@@ -22,6 +22,12 @@ export const FIT = {
   volcano: { recess: 0.48 },
 } as const;
 
+/** Free proportions of the round-cut puzzles, from the photo fits. */
+export const CURVED = {
+  /** DuoMo: height of the cup's floor and radius of its wall (tools/tetra/duomo.py; a straight wall fits best). */
+  duomo: { floor: -0.111, wall: 1.31 },
+} as const;
+
 /** A turn is blocked when a piece crosses the cut by more than this (aligned cuts give 1e-12). */
 export const STRADDLE_TOL = 1e-5;
 

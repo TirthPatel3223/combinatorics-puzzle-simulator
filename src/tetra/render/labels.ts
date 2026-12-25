@@ -19,7 +19,7 @@ export class TetraLabels {
       el.textContent = g.id;
       const obj = new CSS2DObject(el);
       const dir = new THREE.Vector3(...g.normal);
-      const reach = Math.max(...model.pieces.flatMap((p) => p.atom.vertices.map((v) => dot(v, g.normal))));
+      const reach = Math.max(...model.pieces.flatMap((p) => p.points.map((v) => dot(v, g.normal))));
       obj.position.copy(dir).multiplyScalar(Math.max(reach, VIEW_RADIUS * 0.6) + 0.12);
       this.group.add(obj);
       this.badges.set(g.id, { el, dir });

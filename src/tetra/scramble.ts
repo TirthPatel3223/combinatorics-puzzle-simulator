@@ -31,6 +31,7 @@ export function defaultScramble(model: TetraModel): ScrambleOptions {
   const { id } = model.spec;
   if (id === 'lee-pyraminx-2') return { turns: 24, breaks: 0, jumble: 0 };
   if (id.startsWith('limcube')) return { turns: 12, breaks: 4, jumble: 60 };
+  if (id === 'qiyi-duomo-cube') return { turns: 30, breaks: 0, jumble: 0 };
   return { turns: 60, breaks: 0, jumble: 0 };
 }
 

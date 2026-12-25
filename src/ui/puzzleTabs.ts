@@ -66,6 +66,10 @@ export type PuzzleTabId =
   | 'limcube-trefoil-3'
   | 'mefferts-vulcano'
   | 'z-magic-volcano'
+  | 'qiyi-duomo-cube'
+  | 'shengshou-q-platypus-3'
+  | 'diansheng-carnation-tetrahedron'
+  | 'heshu-gear-pyraminx'
   | 'megaminx'
   | 'gigaminx'
   | 'teraminx'
@@ -150,6 +154,10 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'limcube-trefoil-3', label: 'LimCube Trefoil Tetrahedron V3' },
   { id: 'mefferts-vulcano', label: "Meffert's Vulcano" },
   { id: 'z-magic-volcano', label: 'Z Magic Volcano' },
+  { id: 'qiyi-duomo-cube', label: 'QiYi DuoMo Cube' },
+  { id: 'shengshou-q-platypus-3', label: 'ShengShou Q-Platypus V3' },
+  { id: 'diansheng-carnation-tetrahedron', label: 'DianSheng Carnation Tetrahedron' },
+  { id: 'heshu-gear-pyraminx', label: 'HeShu Gear Pyraminx' },
   { id: 'megaminx', label: 'Megaminx' },
   { id: 'gigaminx', label: 'Gigaminx' },
   { id: 'teraminx', label: 'Teraminx' },

@@ -1,7 +1,7 @@
 import { aligningTurn } from '../curvy/orient';
 import { type Mat3, type Vec3, axisAngleMat3, dot, scale } from '../puzzle/vec';
 import { type OrientationTable, rotateVec3 } from '../quantum4/orient';
-import { ACROSS, BEYOND, type TetraModel, type Grip, sideOf } from './pieces';
+import { ACROSS, BEYOND, type Cut, type TetraModel, type Grip, sideOf } from './pieces';
 import { nearestCorner } from './specs';
 
 /** A turn as performed: `angle` is clockwise seen from outside the grip, `label` how it is written. */
@@ -33,6 +33,8 @@ const SIDES = new WeakMap<OrientationTable, Uint8Array[]>();
 export function turnMatrix(g: Grip, angle: number): Mat3 {
   return axisAngleMat3(g.normal, -angle);
 }
+
+const beyond = (p: Cut, x: Vec3): boolean => (p.value ? p.value(x) > 0 : dot(p.n, x) > p.d);
 
 /** Label of a plain turn of `steps` steps (positive = clockwise). */
 export function stepLabel(g: Grip, steps: number): string {
@@ -86,7 +88,7 @@ export class TetraState {
           }
           // The hidden cells only fill the inside: they go with the side their centre is on.
           const p = model.planes[b.plane];
-          s = dot(p.n, rotateVec3(this.matrix(i), model.pieces[i].centroid)) > p.d ? BEYOND : 0;
+          s = beyond(p, rotateVec3(this.matrix(i), model.pieces[i].centroid)) ? BEYOND : 0;
         }
         if ((s === BEYOND) !== b.beyond) inside = false;
       }
@@ -202,10 +204,11 @@ export class TetraState {
 
   /** Whether a piece lies flush in the solved shape. */
   private flush(piece: number): boolean {
-    const { faces, pieces, k, convex } = this.model;
+    const { faces, pieces, k, convex, shell } = this.model;
     // Every turn of the fused Pyraminxes keeps their shape.
     if (!convex || this.orients[piece] === 0) return true;
     const m = this.matrix(piece);
+    if (shell) return pieces[piece].stickers.every((s) => s.verts.every((v) => Math.abs(shell(rotateVec3(m, v))) < 0.004 * k));
     return pieces[piece].stickers.every((s) => {
       const n = rotateVec3(m, s.normal);
       if (!faces.some((p) => dot(p.n, n) > 1 - 1e-6)) return false;
@@ -230,7 +233,7 @@ export class TetraState {
   /** The shape and all colours are those of the solved puzzle. The whole puzzle may be turned over. */
   isSolved(): boolean {
     if (!this.isShape()) return false;
-    const { pieces, surface, group, spec } = this.model;
+    const { pieces, surface, group, spec, k } = this.model;
     let left = group.slice();
     for (let i = 0; i < surface; i++) {
       const m = this.matrix(i);
@@ -238,7 +241,7 @@ export class TetraState {
         const n = rotateVec3(m, s.normal);
         for (const part of s.parts) {
           const at = rotateVec3(m, part.centre);
-          left = left.filter((g) => spec.colour(nearestCorner(rotateVec3(g, scale(n, -1))), nearestCorner(rotateVec3(g, at))) === part.colour);
+          left = left.filter((g) => (spec.round ? spec.round.colourAt(rotateVec3(g, scale(at, 1 / k))) : spec.colour(nearestCorner(rotateVec3(g, scale(n, -1))), nearestCorner(rotateVec3(g, at)))) === part.colour);
           if (!left.length) return false;
         }
       }

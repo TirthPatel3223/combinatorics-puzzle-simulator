@@ -1,3 +1,4 @@
+import type { ManifoldToplevel } from 'manifold-3d';
 import * as THREE from 'three';
 import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -7,9 +8,14 @@ import { type Mat3, type Vec3, add, distance, dot, normalize, scale, sub } from 
 import { type P2, type PlaneBasis, insetConvexBy, planeBasis, roundConvex, signedArea, to2D, to3D } from '../../render/polygon2d';
 import { buildVinylStickerGeometry } from '../../render/vinylSticker';
 import { LOOK } from '../config';
-import { type TetraModel, type TetraPiece, type TetraTile, clipPolygon, zoneCuts } from '../pieces';
+import { type RoundSolid, buildRoundSolid, carried } from './csg';
+import { type TetraModel, type TetraPiece as AnyPiece, type TetraTile, clipPolygon, zoneCuts } from '../pieces';
 
 export const PICK_LAYER = 1;
+
+/** A piece of a flat-cut puzzle. */
+type TetraPiece = AnyPiece & { readonly atom: ConvexPolyhedron };
+const isFlat = (p: AnyPiece): p is TetraPiece => p.atom !== null;
 
 /** Which faces of the piece's atom are outer faces of the puzzle, by plane. */
 const isOuter = (piece: TetraPiece, plane: Plane): boolean => piece.stickers.some((s) => samePlane(piece.atom.faces[s.side].plane, plane, 1e-6));
@@ -204,10 +210,71 @@ const vinyl = (color: number) =>
   });
 const PICK = new THREE.MeshBasicMaterial();
 
-export function buildVisuals(model: TetraModel): TetraVisual[] {
-  const { look } = model.spec;
-  const inside = plastic(look.body, false);
+/** The solids of a round-cut puzzle, one per kind of piece. */
+export function roundSolids(wasm: ManifoldToplevel, model: TetraModel): RoundSolid[] {
+  const { look, round } = model.spec;
+  const lift = (LOOK.stickerLiftMm * model.mm) / model.k;
+  return round!.kinds.map((kind) =>
+    buildRoundSolid(wasm, round!, kind, {
+      gap: ((LOOK.gapMm / 2) * model.mm) / model.k,
+      outer: look.groove ?? 0.03,
+      rim: look.edge,
+      inner: look.inner ?? 0.02,
+      sticker: look.stickerless ? null : { border: look.border, rim: look.rim, corner: look.corner, lift },
+    }),
+  );
+}
+
+const triangles = (positions: Float32Array, normals: Float32Array | null): THREE.BufferGeometry => {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  if (normals) geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  return geo;
+};
+
+function roundVisuals(model: TetraModel, solids: readonly RoundSolid[]): TetraVisual[] {
+  const { look, round } = model.spec;
+  const def = round!;
+  const c = new THREE.Color();
+  const homes = def.kinds.flatMap((kind, i) => kind.at.map((m) => ({ solid: solids[i], m })));
   return model.pieces.map((piece) => {
+    const { solid, m } = homes[piece.id];
+    const group = new THREE.Group();
+    group.name = `tetra-piece-${piece.id}`;
+    const geo = triangles(carried(solid.positions, m, model.k), carried(solid.normals, m, 1));
+    if (look.stickerless) {
+      const at = geo.getAttribute('position');
+      const rgb = new Float32Array(at.count * 3);
+      solid.outside.forEach((out, t) => {
+        const mid = [0, 1, 2].map((a) => (at.getComponent(3 * t, a) + at.getComponent(3 * t + 1, a) + at.getComponent(3 * t + 2, a)) / (3 * model.k)) as unknown as Vec3;
+        c.setHex(out ? def.colourAt(mid) : look.body);
+        for (let j = 0; j < 3; j++) rgb.set([c.r, c.g, c.b], (3 * t + j) * 3);
+      });
+      geo.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
+    }
+    const body = plastic(look.body, look.stickerless);
+    group.add(new THREE.Mesh(geo, body));
+    const stickers = solid.stickers.map((s) => {
+      const at = carried(s.positions, m, model.k);
+      const mid = [0, 1, 2].map((a) => at[a] / model.k) as unknown as Vec3;
+      const mat = vinyl(def.colourAt(mid));
+      group.add(new THREE.Mesh(triangles(at, carried(s.normals, m, 1)), mat));
+      return mat;
+    });
+    const pick = new THREE.Mesh(triangles(carried(solid.pick, m, model.k), null), PICK);
+    pick.layers.set(PICK_LAYER);
+    pick.userData.pieceId = piece.id;
+    group.add(pick);
+    return { id: piece.id, group, pick, body, stickers };
+  });
+}
+
+/** `solids` are needed for the round-cut puzzles only. */
+export function buildVisuals(model: TetraModel, solids: readonly RoundSolid[] = []): TetraVisual[] {
+  const { look } = model.spec;
+  if (model.spec.round) return roundVisuals(model, solids);
+  const inside = plastic(look.body, false);
+  return model.pieces.filter(isFlat).map((piece) => {
     const geo = pieceGeometry(model, piece);
     const group = new THREE.Group();
     const surface = piece.id < model.surface;

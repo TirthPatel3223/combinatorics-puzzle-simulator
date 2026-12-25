@@ -1,6 +1,7 @@
 import { ChunkMeter, chunkSizes } from '../puzzle/jumble';
 import { distance, mat3Vec, scale } from '../puzzle/vec';
 import type { TetraModel } from './pieces';
+import { FACE_NORMALS } from './directions';
 import { nearestCorner } from './specs';
 import type { TetraState } from './state';
 
@@ -11,12 +12,9 @@ interface Pair {
   readonly kind: string;
 }
 
-/** Kinds of piece: the same number of stickers, size and distance from the centre. */
+/** One letter per piece for its kind. */
 export function pieceKinds(model: TetraModel): string[] {
-  const keys = model.pieces.slice(0, model.surface).map((p) => {
-    const sizes = p.stickers.map((s) => s.verts.length).sort().join('');
-    return `${sizes}/${p.atom.volume.toFixed(4)}/${Math.hypot(...p.centroid).toFixed(3)}`;
-  });
+  const keys = model.pieces.slice(0, model.surface).map((p) => p.kind);
   const names = [...new Set(keys)];
   return keys.map((k) => String.fromCharCode(65 + names.indexOf(k)));
 }
@@ -29,7 +27,14 @@ export function neighbours(model: TetraModel): readonly Pair[] {
   out = [];
   for (let a = 0; a < model.surface; a++) {
     for (let b = a + 1; b < model.surface; b++) {
-      const near = model.pieces[a].atom.vertices.filter((v) => model.pieces[b].atom.vertices.some((w) => distance(v, w) < 1e-6));
+      const [pa, pb] = [model.pieces[a], model.pieces[b]];
+      if (!pa.atom || !pb.atom) {
+        // Round pieces: neighbours when tiles touch.
+        const touch = pa.touch?.has(b) ?? false;
+        if (touch) out.push({ a, b, kind: [kinds[a], kinds[b]].sort().join('') });
+        continue;
+      }
+      const near = pa.atom.vertices.filter((v) => pb.atom!.vertices.some((w) => distance(v, w) < 1e-6));
       // Two shared corners make an edge; count it only if both lie on the outside.
       const outer = near.filter((v) => model.pieces[a].stickers.some((s) => s.verts.some((w) => distance(v, w) < 1e-6)));
       if (outer.length >= 2) out.push({ a, b, kind: [kinds[a], kinds[b]].sort().join('') });
@@ -66,7 +71,7 @@ export function measure(state: TetraState): Mixing {
   let worst = { kind: '', share: 0, of: 0 };
   for (const [kind, [k, n]] of byKind) if (k / n > worst.share) worst = { kind, share: k / n, of: n };
   // Colours seen in each of the solved face directions (a jumbled piece counts where it faces most nearly).
-  const seen = model.faces.map(() => new Map<number, number>());
+  const seen = FACE_NORMALS.map(() => new Map<number, number>());
   for (let i = 0; i < model.surface; i++) {
     const m = state.matrix(i);
     for (const s of model.pieces[i].stickers) {

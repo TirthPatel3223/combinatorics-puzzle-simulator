@@ -1,5 +1,7 @@
+import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
+import { loadManifoldKernel } from '../render/manifold';
 import { GestureControls } from '../render/controls';
 import { createStage } from '../render/scene';
 import { TIMING } from './config';
@@ -7,7 +9,7 @@ import { resolveAlgorithm } from './notation';
 import { type Grip, tetraModel } from './pieces';
 import { TetraAnimator } from './render/animator';
 import { TetraLabels } from './render/labels';
-import { type Highlight, buildVisuals, highlight } from './render/meshes';
+import { type Highlight, buildVisuals, highlight, roundSolids } from './render/meshes';
 import { TetraPicker } from './render/picking';
 import { generateScramble } from './scramble';
 import type { ClickMode, TetraId } from './specs';
@@ -16,7 +18,7 @@ import { bindTetraKeyboard } from './ui/keyboard';
 import { createTetraPanel } from './ui/panel';
 import { TETRA_VIEWS } from './views';
 
-/** One of the flat-cut tetrahedra: Lee Pyraminx II, Trefoil Tetrahedron V1 to V3, Vulcano, Magic Volcano. */
+/** One of the tetrahedra of `ids.ts`. */
 export async function start(ctx: AppContext, id: TetraId): Promise<void> {
   const { stageEl, panelEl, tipEl } = ctx;
   const model = tetraModel(id);
@@ -24,7 +26,7 @@ export async function start(ctx: AppContext, id: TetraId): Promise<void> {
   document.title = `${spec.name} · 3D simulator`;
 
   const stage = createStage(stageEl, TETRA_VIEWS, 'corner');
-  const visuals = buildVisuals(model);
+  const visuals = buildVisuals(model, spec.round ? roundSolids(await loadManifoldKernel(wasmUrl), model) : []);
   const animator = new TetraAnimator(stage.root, visuals, model);
   const picker = new TetraPicker(stageEl, stage.camera, stage.root, visuals);
   const labels = new TetraLabels(stage.root, model);

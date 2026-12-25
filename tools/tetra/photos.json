@@ -221,5 +221,13 @@
    1,
    1
   ]
+ },
+ "duo": {
+  "puzzle": "trefoil",
+  "file": "photos/qiyi-duomo-cube_1.jpg",
+  "sat": 120,
+  "val": 60,
+  "hole": 0.002,
+  "edge": 0.06
  }
 }

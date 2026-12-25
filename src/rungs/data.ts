@@ -98,6 +98,10 @@ export const WITHOUT_LADDER: ReadonlySet<string> = new Set([
   'limcube-trefoil-3',
   'mefferts-vulcano',
   'z-magic-volcano',
+  'qiyi-duomo-cube',
+  'shengshou-q-platypus-3',
+  'diansheng-carnation-tetrahedron',
+  'heshu-gear-pyraminx',
 ]);
 
 export const hasLadder = (entry: Parameters<typeof ladderId>[0]): boolean => !WITHOUT_LADDER.has(ladderId(entry));

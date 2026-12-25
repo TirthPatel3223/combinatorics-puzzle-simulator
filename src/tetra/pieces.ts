@@ -1,8 +1,10 @@
 import { type Plane, complement, halfSpace, signedDistance } from '../puzzle/planes';
 import { type ConvexPolyhedron, polyhedronFromPlanes } from '../puzzle/polyhedron';
-import { IDENTITY3, type Mat3, type Vec3, add, axisAngleMat3, distance, dot, length, mat3Equal, mat3Mul, normalize, scale, sub } from '../puzzle/vec';
+import { type Mat3, type Vec3, add, distance, dot, length, mat3Vec, normalize, scale, sub } from '../puzzle/vec';
 import { OrientationTable } from '../quantum4/orient';
 import { STRADDLE_TOL, VIEW_RADIUS } from './config';
+import { buildRoundModel } from './round';
+import { TETRA_GROUP } from './directions';
 import { FACE_NORMALS, type GripSpec, type RawPlane, TETRA_SPECS, type TetraId, type TetraSpec, V } from './specs';
 
 /** One colour of a tile. Most tiles have one; on the Trefoil a tile can lie across two colours. */
@@ -19,17 +21,29 @@ export interface TetraTile {
   readonly normal: Vec3;
   readonly verts: readonly Vec3[];
   readonly parts: readonly TilePart[];
-  /** Index of the piece's own face. */
+  /** Index of the piece's own face (flat cuts), or of its outer surface (round cuts). */
   readonly side: number;
+}
+
+/** A surface along which parts turn: a plane, or for the round cuts whatever `value` says (> 0 beyond it). */
+export interface Cut extends Plane {
+  readonly value?: (p: Vec3) => number;
 }
 
 export interface TetraPiece {
   readonly id: number;
-  readonly atom: ConvexPolyhedron;
+  /** Pieces of the same kind have the same shape. */
+  readonly kind: string;
+  /** Flat-cut puzzles: the exact piece. */
+  readonly atom: ConvexPolyhedron | null;
+  /** Points that span the piece; it lies across a cut when they lie on both sides. */
+  readonly points: readonly Vec3[];
   readonly centroid: Vec3;
   readonly stickers: readonly TetraTile[];
   /** Cut planes on this piece's surface, as the plane's own distance and unit normal with d >= 0. */
   readonly cuts: readonly Plane[];
+  /** Round pieces: ids of the pieces next to it when solved. */
+  readonly touch?: ReadonlySet<number>;
 }
 
 export interface Grip extends GripSpec {
@@ -54,8 +68,10 @@ export interface TetraModel {
   readonly pieces: readonly TetraPiece[];
   readonly surface: number;
   readonly tileCount: number;
-  /** The planes along which parts turn. */
-  readonly planes: readonly Plane[];
+  /** The surfaces along which parts turn. */
+  readonly planes: readonly Cut[];
+  /** Round puzzles: signed distance to the outside of the solved shape. */
+  readonly shell: ((p: Vec3) => number) | null;
   readonly grips: readonly Grip[];
   readonly gripById: ReadonlyMap<string, Grip>;
   /** The twelve rotations of a tetrahedron. */
@@ -108,19 +124,8 @@ function tileParts(spec: TetraSpec, face: number, verts: readonly Vec3[]): TileP
   });
 }
 
-function tetraGroup(): Mat3[] {
-  const all: Mat3[] = [IDENTITY3];
-  const turns = [axisAngleMat3(V[0], (2 * Math.PI) / 3), axisAngleMat3(V[1], (2 * Math.PI) / 3)];
-  for (let i = 0; i < all.length; i++) {
-    for (const t of turns) {
-      const m = mat3Mul(t, all[i]);
-      if (!all.some((e) => mat3Equal(e, m))) all.push(m);
-    }
-  }
-  return all;
-}
-
 export function buildModel(spec: TetraSpec): TetraModel {
+  if (spec.round) return buildRoundModel(spec, spec.round);
   const raw = (p: RawPlane, s = 1): Plane => {
     const h = halfSpace(p.n, p.d);
     return { n: h.n, d: h.d * s };
@@ -168,7 +173,9 @@ export function buildModel(spec: TetraSpec): TetraModel {
       if (out) stickers.push({ face, normal: f.plane.n, verts, parts: tileParts(spec, face, verts), side });
       if (!out || !convex) cuts.push(f.plane.d >= 0 ? f.plane : complement(f.plane));
     });
-    return { atom, centroid: atom.centroid, stickers, cuts };
+    // Kinds of piece: the same tiles, size and distance from the centre.
+    const kind = `${stickers.map((s) => s.verts.length).sort().join('')}/${(atom.volume / k ** 3).toFixed(4)}/${(length(atom.centroid) / k).toFixed(3)}`;
+    return { atom, kind, points: atom.vertices, centroid: atom.centroid, stickers, cuts };
   });
   const order = (a: { centroid: Vec3 }, b: { centroid: Vec3 }) => {
     for (const i of [1, 2, 0]) if (Math.abs(a.centroid[i] - b.centroid[i]) > 1e-6) return b.centroid[i] - a.centroid[i];
@@ -206,13 +213,14 @@ export function buildModel(spec: TetraSpec): TetraModel {
     mm: (across * k) / spec.acrossMm,
     faces,
     convex,
+    shell: null,
     pieces: [...outside, ...hidden].map((p, id) => ({ id, ...p })),
     surface: outside.length,
     tileCount: outside.reduce((s, p) => s + p.stickers.length, 0),
     planes,
     grips,
     gripById: new Map(grips.map((g) => [g.id, g])),
-    group: tetraGroup(),
+    group: TETRA_GROUP,
     table: new OrientationTable(),
   };
 }
@@ -228,7 +236,16 @@ export const BEHIND = 1;
 export const BEYOND = 2;
 export const ACROSS = 3;
 /** Where a piece turned by `m` lies against a plane. */
-export function sideOf(piece: TetraPiece, m: Mat3, plane: Plane): number {
+export function sideOf(piece: TetraPiece, m: Mat3, plane: Cut): number {
+  const { value } = plane;
+  if (value) {
+    let [out, within] = [false, false];
+    for (const p of piece.points) {
+      if (value(mat3Vec(m, p)) > 0) out = true;
+      else within = true;
+    }
+    return out && within ? ACROSS : out ? BEYOND : BEHIND;
+  }
   // n . (m v) = (m^T n) . v
   const [x, y, z] = plane.n;
   const a = m[0] * x + m[3] * y + m[6] * z;
@@ -236,7 +253,7 @@ export function sideOf(piece: TetraPiece, m: Mat3, plane: Plane): number {
   const c = m[2] * x + m[5] * y + m[8] * z;
   let lo = false;
   let hi = false;
-  for (const v of piece.atom.vertices) {
+  for (const v of piece.points) {
     const s = a * v[0] + b * v[1] + c * v[2] - plane.d;
     if (s > STRADDLE_TOL) hi = true;
     else if (s < -STRADDLE_TOL) lo = true;

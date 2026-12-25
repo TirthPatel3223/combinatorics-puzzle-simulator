@@ -1,6 +1,9 @@
 import { type Vec3, add, axisAngleMat3, dot, mat3Vec, normalize } from '../puzzle/vec';
 import { FIT } from './config';
+import { duomo } from './curved';
+import { CORNER_NAMES, FACE_NAMES, V, neg } from './directions';
 import type { TetraId } from './ids';
+import type { RoundDef } from './round';
 
 export { TETRA_IDS, type TetraId } from './ids';
 
@@ -55,6 +58,9 @@ export interface Look {
   readonly edge: number;
   /** Coloured plastic, no stickers: the bodies take the colours of their faces. */
   readonly stickerless: boolean;
+  /** Round cuts: rounding along the grooves, and of the edges between two cuts. */
+  readonly groove?: number;
+  readonly inner?: number;
 }
 
 export interface TetraSpec {
@@ -77,6 +83,8 @@ export interface TetraSpec {
   readonly colour: (face: number, corner: number) => number;
   /** Every face carries three colours that meet in its middle. */
   readonly zones: boolean;
+  /** Round cuts: the pieces and the surfaces between them (see round.ts). */
+  readonly round?: RoundDef;
   readonly rows: readonly GripRow[];
   readonly modes: readonly ClickMode[];
   readonly notation: string;
@@ -88,15 +96,7 @@ export interface TetraSpec {
 
 // ---------------------------------------------------------------- directions
 
-const S2 = Math.SQRT2;
-const S6 = Math.sqrt(6);
-/** Directions of the corners. */
-export const CORNER_NAMES = ['U', 'L', 'R', 'B'] as const;
-export const V: readonly Vec3[] = [[0, 1, 0], [-S6 / 3, -1 / 3, S2 / 3], [S6 / 3, -1 / 3, S2 / 3], [0, -1 / 3, (-2 * S2) / 3]];
-/** Faces D, R, L and F lie opposite the corners U, L, R and B. */
-export const FACE_NAMES = ['D', 'R', 'L', 'F'] as const;
-const neg = (v: Vec3): Vec3 => [0 - v[0], 0 - v[1], 0 - v[2]];
-export const FACE_NORMALS: readonly Vec3[] = V.map(neg);
+export { CORNER_NAMES, FACE_NAMES, FACE_NORMALS, V } from './directions';
 const FOUR = [0, 1, 2, 3] as const;
 
 const plane = (n: Vec3, d: number): RawPlane => ({ n, d });
@@ -248,6 +248,34 @@ function volcano(id: 'mefferts-vulcano' | 'z-magic-volcano'): TetraSpec {
   };
 }
 
+// ---------------------------------------------------------------- the round cuts
+
+const ROUND = { cuts: [], localCuts: [], whole: [], union: [], zones: false } as const;
+
+function duomoSpec(): TetraSpec {
+  const colours = [0x0d9f3f, 0x0b47b5, 0xd8202a, 0xfaf62a];
+  return {
+    ...ROUND,
+    id: 'qiyi-duomo-cube',
+    name: 'DuoMo Cube',
+    maker: 'QiYi',
+    year: 2018,
+    shape: 'tetrahedron with round cuts',
+    size: '98 mm edge',
+    acrossMm: 98,
+    look: { body: 0x111113, border: 0.053, rim: 0.122, corner: 0.04, edge: 0.07, groove: 0.03, inner: 0.02, stickerless: false },
+    colour: (f) => colours[f],
+    round: duomo(colours),
+    rows: [{ label: 'Corners', what: 'corner cup', grips: FOUR.map((k) => cap(CORNER_NAMES[k], V[k], 0)) }],
+    modes: [],
+    notation: '<code>U</code> = the cup at corner U, 120° clockwise, <code>\'</code> = anticlockwise.',
+    scrambleNote: 'random turns',
+    about:
+      'Designed by Justin Eplett. Each corner turns a round cup that reaches past the middle of the puzzle: the corner itself, three edges and three face centres go along. The curved triangle on a face is where three cups meet. Nothing ever blocks.',
+    example: "U R' L B",
+  };
+}
+
 export const TETRA_SPECS: Readonly<Record<TetraId, TetraSpec>> = {
   'lee-pyraminx-2': lee(),
   'limcube-trefoil-1': trefoil(1),
@@ -255,6 +283,7 @@ export const TETRA_SPECS: Readonly<Record<TetraId, TetraSpec>> = {
   'limcube-trefoil-3': trefoil(3),
   'mefferts-vulcano': volcano('mefferts-vulcano'),
   'z-magic-volcano': volcano('z-magic-volcano'),
+  'qiyi-duomo-cube': duomoSpec(),
 };
 
 /** Corner nearest to a point of the surface. */
