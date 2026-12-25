@@ -55,13 +55,17 @@ export async function start(ctx: AppContext, id: DodecaId): Promise<void> {
       clear();
       refresh();
       const now = round;
+      // The first scramble may still be in the making.
+      panel.flash('Working out a scramble …', 60000);
       scrambler.request((s) => {
+        if (now === round) panel.flash('');
         if (now !== round || history.moves.length) return;
         scramble = s.turns.map((t) => t.label);
         scrambling = s.turns.length;
+        const ms = Math.min(TIMING.scrambleMoveMs, TIMING.scrambleMs / s.turns.length);
         for (const t of s.turns) {
           logical.apply(t);
-          animator.enqueue(t, TIMING.scrambleMoveMs / speed);
+          animator.enqueue(t, ms / speed);
         }
         refresh();
       });
@@ -92,6 +96,7 @@ export async function start(ctx: AppContext, id: DodecaId): Promise<void> {
 
   function clear(): void {
     round++;
+    panel.flash('');
     animator.reset();
     logical = DodecaState.solved(model);
     history.clear();

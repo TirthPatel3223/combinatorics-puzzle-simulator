@@ -10,7 +10,7 @@ from seams import flats, S
 from model import *
 D = 'dev-assets/dodeca27/'
 PHOTOS = {
- 'exa-s': (5, 'photos/shengshou-examinx/00.jpg', [.56, .24, .99, .82]), 'zet-s': (6, 'photos/shengshou-zettaminx/00.jpg', [.5, .24, .97, .88]), 'zet-01': (6, 'museum/10786-01.jpg', None), 'zet-02': (6, 'museum/10786-02.jpg', None),
+ 'exa-04': (5, 'photos/cut/exa-04.png', None), 'exa-s': (5, 'photos/shengshou-examinx/00.jpg', [.56, .24, .99, .82]), 'zet-s': (6, 'photos/shengshou-zettaminx/00.jpg', [.5, .24, .97, .88]), 'zet-01': (6, 'museum/10786-01.jpg', None), 'zet-02': (6, 'museum/10786-02.jpg', None),
  'yot-s': (7, 'photos/shengshou-yottaminx/00.jpg', [.48, .25, .97, .96]), 'yot-03': (7, 'museum/01185-03.jpg', [0, .2, .435, .85]), 'yot-01': (7, 'museum/01185-01.jpg', None),
  'ron-06a': (8, 'photos/shengshou-ronnaminx/06.jpg', [.14, .425, .49, .68]), 'ron-06b': (8, 'photos/shengshou-ronnaminx/06.jpg', [.53, .425, .99, .68]),
 }

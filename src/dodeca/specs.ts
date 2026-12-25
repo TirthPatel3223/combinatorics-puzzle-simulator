@@ -226,7 +226,7 @@ const list: DodecaSpec[] = [
     about: 'The Hanoiminx without the four small pieces in the middle of its triangles: there you look into the puzzle. Also sold as the Free Hanoiminx.',
   },
   {
-    ...EDGE_TURN, id: 'lanlan-12-axis-dodecahedron', name: 'LanLan 12-Axis Dodecahedron', maker: 'LanLan', year: 2010, shape: 'rhombic dodecahedron, corners cut off', sizeMm: 32, unit: 1,
+    ...EDGE_TURN, id: 'lanlan-12-axis-dodecahedron', name: 'LanLan 12-Axis Dodecahedron', maker: 'LanLan', year: 2010, shape: 'rhombic dodecahedron, corners cut off', sizeMm: 33.7, unit: 1,
     axisWord: 'Faces', example: 'UF UR+ UR- UF', solid: LANLAN, zones: LANLAN.faces, group: CUBE_GROUP,
     colours: [0xff7a1a, 0x1a4fc4, 0x8a4bc4, 0xf6eaa6, 0xf4f4f1, 0xd01c2c, 0x86d92f, 0xf07cba, 0x0f8a3e, 0x2ba3ee, 0xffd21f, 0x8d9096, ...CUBE_FACES.map(() => 0xb39a5a)],
     grips: turning(CUBE_EDGES, 2), cut: ball(FIT.lanlan.d, FIT.lanlan.bend), caps: [...CUBE_EDGES.map((e) => ({ ...e, cut: ball(FIT.lanlan.d, FIT.lanlan.bend) })), ...LANLAN_EXTRA],
@@ -280,20 +280,20 @@ const list: DodecaSpec[] = [
   {
     ...DODECA, ...FACE_TURN, id: 'pyraminx-crystal', name: 'Pyraminx Crystal', maker: 'QJ', year: 2008,
     colours: CLASSIC, grips: turning(DODECA_FACES, 5), cut: flat(FIT.crystal), jumbles: false, look: stickered(0.032, 0.05, { corner: 0.045 }),
-    about: 'A dodecahedron with twelve turning faces whose cuts run through the middles of the neighbouring faces: 20 corners and 30 edges, and no centres. Aleh Hladzilin, 1987; mass-produced since 2008.',
+    about: 'A dodecahedron with twelve turning faces whose cuts run through the middles of the neighbouring faces: 20 corners and 30 edges, and no centres. Designed by Aleh Hladzilin in 2006, mass-produced since 2008.',
   },
   {
-    ...DODECA, ...CORNER_TURN, id: 'mf8-starminx-1', name: 'Starminx I', maker: 'mf8', year: 2008,
+    ...DODECA, ...CORNER_TURN, id: 'mf8-starminx-1', name: 'Starminx I', maker: 'mf8', year: 2008, sizeMm: 40.4,
     colours: CLASSIC, grips: turning(DODECA_CORNERS, 3), cut: flat(FIT.star1), jumbles: false, look: stickered(0.044, 0.045, { corner: 0.035 }),
     about: 'The Dino Dodecahedron: the 20 corners turn, each cut runs through the diagonals of three faces. 20 corners and 30 edges move; the twelve pentagons in the middle of the stars never do.',
   },
   {
-    ...DODECA, ...FACE_TURN, id: 'mf8-starminx-2', name: 'Starminx II', maker: 'mf8', year: 2009,
+    ...DODECA, ...FACE_TURN, id: 'mf8-starminx-2', name: 'Starminx II', maker: 'mf8', year: 2009, sizeMm: 40.4,
     colours: CLASSIC, grips: turning(DODECA_FACES, 5), cut: flat(FIT.star2), jumbles: false, look: stickered(0.037, 0.036, { corner: 0.03 }),
     about: 'The same stars as the Starminx I, but the faces turn, and deep: every cut runs through the diagonals of the five faces around it. 12 centres, 30 edges and 60 points.',
   },
   {
-    ...DODECA, ...FACE_TURN, id: 'mf8-curvy-starminx', name: 'Curvy Starminx', maker: 'mf8', year: 2012,
+    ...DODECA, ...FACE_TURN, id: 'mf8-curvy-starminx', name: 'Curvy Starminx', maker: 'mf8', year: 2012, sizeMm: 40.4,
     colours: CLASSIC, grips: turning(DODECA_FACES, 5), cut: ball(FIT.curvyStar.d, FIT.curvyStar.bend), jumbles: false, look: stickered(0.036, 0.034, { corner: 0.03 }),
     about: 'A Starminx II with cuts bent into balls, which sets 20 small corners free: 12 centres, 30 edges, 60 points and 20 corners. The faces turn.',
   },
@@ -318,7 +318,7 @@ const list: DodecaSpec[] = [
     about: 'The Bauhinia cuts on a ball: 20 axes under the corners of a dodecahedron, flat cuts, and the same stops part way through a turn. The twelve colours lie round the middles of its faces.',
   },
   {
-    ...DODECA, ...EDGE_TURN, id: 'mf8-helicopter-dodecahedron', name: 'Helicopter Dodecahedron', maker: 'mf8', year: 2010, size: 'edge 35 mm',
+    ...DODECA, ...EDGE_TURN, id: 'mf8-helicopter-dodecahedron', name: 'Helicopter Dodecahedron', maker: 'mf8', year: 2011, size: 'edge 35 mm',
     colours: CLASSIC, grips: turning(DODECA_EDGES, 2), cut: ball(FIT.helicopter.d, FIT.helicopter.bend), jumbles: true, look: stickered(0.029, 0.034, { corner: 0.028 }),
     about: 'The 30 edges turn by half a turn, and also stop part way where the curved cuts of two edges line up; from there the puzzle loses its shape. 20 corners, 30 edges and 60 petals; the centres stay put.',
   },
@@ -328,7 +328,7 @@ const list: DodecaSpec[] = [
     about: 'A Helicopter Cube as a ball, with a button on every corner to hold it by. It jumbles like the cube, but a ball has no shape to lose.',
   },
   {
-    ...DODECA, ...EDGE_TURN, id: 'yuxin-petal-dodecahedron', name: 'Petal Dodecahedron', maker: 'YuXin', year: 2024, size: '92 mm',
+    ...DODECA, ...EDGE_TURN, id: 'yuxin-petal-dodecahedron', name: 'Petal Dodecahedron', maker: 'YuXin', year: 2024, sizeMm: 41, size: '92 mm',
     colours: YUXIN, grips: turning(DODECA_EDGES, 2), cut: cone(FIT.petal.angle, FIT.petal.tip), jumbles: true, look: bare(),
     about: "Eitan Cher's Flower Dodecahedron, mass-produced by YuXin: a Helicopter Dodecahedron with narrower cones. The 30 edges turn by half a turn or stop part way, and then the puzzle loses its shape.",
   },
@@ -339,13 +339,13 @@ const list: DodecaSpec[] = [
     about: 'Two circles turn on every edge, 60 in all. They have no turns that keep the shape: each one goes on until its cuts line up with those of its neighbours, so every move jumbles. The twelve ten-sided centres stay put.',
   },
   {
-    ...DODECA, id: 'andromeda-dodecahedron', name: 'Andromeda Dodecahedron', maker: 'GalaxyPuzzle', year: 2025, size: '130 mm', sizeMm: 52,
+    ...DODECA, id: 'andromeda-dodecahedron', name: 'Andromeda Dodecahedron', maker: 'GalaxyPuzzle', year: 2025, size: '130 mm', sizeMm: 58.4,
     axisWord: 'Circles', turnWord: 'jumbling stops', example: 'Ua+ Fb- Ua-',
     colours: ANDROMEDA, grips: turning(roundFaces(FIT.andromeda.polar, FIT.andromeda.turn), 1), cut: cone(FIT.andromeda.angle, FIT.andromeda.tip), jumbles: true, look: stickered(0.0155, 0.017, { corner: 0.015, groove: 0.012, edge: 0.016 }),
     about: "David Pitcher's Andromeda on a dodecahedron: 60 axes, five around every face, at the corners of a snub dodecahedron. Nothing turns by a fixed angle; every move goes on until cuts line up again, and it always jumbles.",
   },
   {
-    ...DODECA, id: 'andromeda-dodecahedron-plus', name: 'Andromeda Dodecahedron Plus', maker: 'GalaxyPuzzle', year: 2025, size: '130 mm', sizeMm: 52,
+    ...DODECA, id: 'andromeda-dodecahedron-plus', name: 'Andromeda Dodecahedron Plus', maker: 'GalaxyPuzzle', year: 2025, size: '130 mm', sizeMm: 58.4,
     axisWord: 'Circles', turnWord: 'jumbling stops', example: 'Ua+ Ub- Ua-',
     colours: ANDROMEDA, grips: turning(ANDROMEDA_AXES, 1), cut: cone(FIT.andromeda.angle, FIT.andromeda.tip), caps: [...ANDROMEDA_AXES.map((a) => ({ ...a, cut: cone(FIT.andromeda.angle, FIT.andromeda.tip) })), ...PLUS_EXTRA],
     ignore: (inside) => (cut) => !!PLUS_OWNERS.get(cut)?.some((id) => !inside.has(id)),

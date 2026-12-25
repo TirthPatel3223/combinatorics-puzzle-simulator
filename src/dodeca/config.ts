@@ -64,4 +64,4 @@ export const LOOK = {
   smallBorder: 0.5,
 } as const;
 
-export const TIMING = { moveMs: 340, fastMoveMs: 190, scrambleMoveMs: 80 } as const;
+export const TIMING = { moveMs: 340, fastMoveMs: 190, scrambleMoveMs: 80, scrambleMs: 24000 } as const;

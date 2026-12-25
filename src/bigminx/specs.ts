@@ -39,7 +39,7 @@ const list: BigminxSpec[] = [
     about: 'The Megaminx for a rest day: one solid piece with twelve stickers, about as big as the centre of a real Megaminx. It is solved however you hold it.',
   },
   {
-    id: 'shengshou-examinx', name: 'Examinx', maker: 'ShengShou', year: '2019', layers: 11, edgeMm: 60, edgeNote: 'about', cuts: rows(5, 0.8655, 0.6258), bulge: 0.0073, colours: SHENGSHOU,
+    id: 'shengshou-examinx', name: 'Examinx', maker: 'ShengShou', year: '2019', layers: 11, edgeMm: 62, cuts: rows(5, 0.8655, 0.6258), bulge: 0.0073, colours: SHENGSHOU,
     about: 'The 11-layer Megaminx: five cuts parallel to every face, 151 tiles on each. It never blocks; the face and slice turns are all its moves.',
   },
   {

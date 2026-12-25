@@ -40,7 +40,8 @@ export interface DodecaPanel {
   /** One more move of the listed scramble has been played. */
   scrambleStep(): void;
   setView(view: DodecaView): void;
-  flash(message: string): void;
+  /** A message in place of the status line for a while; an empty one brings the line back at once. */
+  flash(message: string, ms?: number): void;
 }
 
 const svg = (paths: string) =>
@@ -211,14 +212,16 @@ export function createDodecaPanel(host: HTMLElement, model: DodecaModel, h: Dode
   return {
     scrambleStep: scrambleBox.step,
     setView,
-    flash(message) {
+    flash(message, ms = 2400) {
       window.clearTimeout(flashTimer);
-      status.textContent = message;
-      status.classList.add('is-alert');
-      flashTimer = window.setTimeout(() => {
+      const calm = () => {
         status.textContent = line;
         status.classList.remove('is-alert');
-      }, 2400);
+      };
+      if (!message) return calm();
+      status.textContent = message;
+      status.classList.add('is-alert');
+      flashTimer = window.setTimeout(calm, ms);
     },
     update(r) {
       const shape = r.solved ? 'Solved ✓' : r.out ? `Out of shape: ${r.out} piece${r.out === 1 ? '' : 's'}` : 'Shape intact';
