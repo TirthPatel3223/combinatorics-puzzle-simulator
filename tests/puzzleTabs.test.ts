@@ -36,7 +36,7 @@ const MIXUP_FAVICONS = import.meta.glob<string>('../public/favicons/mixup/*.svg'
 const from = (query: string) => puzzleFromUrl(new URLSearchParams(query));
 
 describe('puzzle selector', () => {
-  it('lists all 65 puzzle tabs, the Extreme first', () => {
+  it('lists all 75 puzzle tabs, the Extreme first', () => {
     expect(PUZZLE_TABS.map((t) => t.label)).toEqual([
       'Tangram Cube Extreme',
       'Tangram Cube',
@@ -95,6 +95,16 @@ describe('puzzle selector', () => {
       '8×8 Kilominx',
       'Pyraminx',
       'Master Pyraminx',
+      'Lee Pyraminx II',
+      'LimCube Trefoil Tetrahedron V1',
+      'LimCube Trefoil Tetrahedron V2',
+      'LimCube Trefoil Tetrahedron V3',
+      "Meffert's Vulcano",
+      'Z Magic Volcano',
+      'QiYi DuoMo Cube',
+      'ShengShou Q-Platypus V3',
+      'DianSheng Carnation Tetrahedron',
+      'HeShu Gear Pyraminx',
       'Megaminx',
       'Gigaminx',
       'Teraminx',
@@ -149,8 +159,8 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 159 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(159);
+  it('indexes all 169 unique puzzles with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(169);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
@@ -242,6 +252,11 @@ describe('searchable puzzle library', () => {
     expect(ids('corner')).toEqual([
       'pyraminx',
       'master-pyraminx',
+      'mefferts-vulcano',
+      'z-magic-volcano',
+      'qiyi-duomo-cube',
+      'shengshou-q-platypus-3',
+      'heshu-gear-pyraminx',
       'mf8-elite-skewb-cube',
       'dayan-7x7-skewb',
       'yuxin-multi-skewb-cube',
@@ -283,6 +298,11 @@ describe('searchable puzzle library', () => {
     expect(ids('shape')).toEqual([
       'square-1',
       'limcube-discrete-pyraminx',
+      'lee-pyraminx-2',
+      'limcube-trefoil-1',
+      'limcube-trefoil-2',
+      'limcube-trefoil-3',
+      'diansheng-carnation-tetrahedron',
       'mf8-duo-axis-cube',
       'moyu-puppet-cube-1',
       'moyu-puppet-cube-2',
