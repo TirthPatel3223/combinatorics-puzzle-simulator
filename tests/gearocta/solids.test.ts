@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Manifold, ManifoldToplevel } from 'manifold-3d';
 import { loadManifoldKernel, scoped } from '../../src/render/manifold';
-import { CORNER_MM, LOOK, MM, STICKER_MARGIN } from '../../src/gearocta/config';
+import { CORNER_MM, LOOK, MM, STICKER_MARGIN, STICKER_RADIUS } from '../../src/gearocta/config';
 import { CORNERS, CORNER_AXIS, CORNER_SLOTS, EDGE_SLOTS } from '../../src/gearocta/geometry';
 import type { Move } from '../../src/gearocta/notation';
 import { PIECES } from '../../src/gearocta/pieces';
@@ -64,8 +64,8 @@ describe('bodies', () => {
           }
           console.info(`${kind} border ${(min * CORNER_MM).toFixed(2)} to ${(max * CORNER_MM).toFixed(2)} mm`);
           expect(min).toBeGreaterThan(0.97 * STICKER_MARGIN);
-          // wider only in the rounded corners and at the notches of the corner stickers
-          expect(max).toBeLessThan((kind === 'edgeGear' ? 1.25 : 2.1) * STICKER_MARGIN);
+          // wider only where a corner is rounded (at most by that radius) and at the notches of the corner stickers
+          expect(max).toBeLessThan(kind === 'cornerGear' ? 2.1 * STICKER_MARGIN : STICKER_MARGIN + STICKER_RADIUS);
         }
       }
     });

@@ -1,11 +1,10 @@
-import { mat3Mul, type Mat3, type Vec3 } from '../../src/puzzle/vec';
-import { CORNER_SLOTS, EDGE_SLOTS } from '../../src/gearocta/geometry';
+import { mat3Mul, mat3Vec, type Mat3, type Vec3 } from '../../src/puzzle/vec';
+import { CORNER_SLOTS, EDGE_SLOTS, FACE_SLOTS } from '../../src/gearocta/geometry';
 import { FACES, PIECES, faceAt } from '../../src/gearocta/pieces';
 import type { GearOctaGeometry, PartGeometry } from '../../src/gearocta/render/solids';
 import type { GearOctaState } from '../../src/gearocta/state';
-import { mat3Vec } from '../../src/puzzle/vec';
 
-export interface Tri3 { p: Float32Array; n: Float32Array; color: number; /** 0 body, 1 corner, 2 edge, 3 face sticker */ kind: number }
+export interface Tri3 { p: Float32Array; n: Float32Array; color: number; /** 0 plastic, else 1 + the face the sticker belongs to */ kind: number }
 /** Every triangle of the puzzle in a state, in the frame x = R, y = U, z = F. `turn` rotates the listed pieces (part of a move). */
 export function triangles(geo: GearOctaGeometry, st: GearOctaState, turn?: (id: number, m: Mat3) => Mat3, carrierTurn?: (kind: 'corner' | 'edge', slot: number) => Mat3 | null): Tri3[] {
   const out: Tri3[] = [];
@@ -18,28 +17,29 @@ export function triangles(geo: GearOctaGeometry, st: GearOctaState, turn?: (id: 
     }
     out.push({ p, n, color, kind });
   };
-  const part = (g: PartGeometry, m: Mat3, home: Mat3, kind: number) => {
+  const part = (g: PartGeometry, m: Mat3, home: Mat3) => {
     add(g.body.indices, g.body.positions, g.body.normals, m, 0x141416, 0);
-    for (const s of g.stickers) add(s.indices, s.positions, s.normal, m, FACES[faceAt(mat3Vec(home, s.normal))].color, kind);
+    for (const s of g.stickers) {
+      const face = faceAt(mat3Vec(home, s.normal));
+      add(s.indices, s.positions, s.normal, m, FACES[face].color, face + 1);
+    }
   };
-  const solved = PIECES.map((p) => p);
-  for (const p of solved) {
+  for (const p of PIECES) {
     let m = st.matrix(p.id);
     if (turn) m = turn(p.id, m);
     const g = p.kind === 'corner' ? geo.cornerGear : p.kind === 'edge' ? geo.edgeGear : geo.face;
-    part(g, m, homeOf(p.id), p.kind === 'corner' ? 1 : p.kind === 'edge' ? 2 : 3);
+    part(g, m, homeOf(p.id));
   }
-  CORNER_SLOTS.forEach((s, i) => { const t = carrierTurn?.('corner', i); part(geo.cornerCarrier, t ? mat3Mul(t, s.frame) : s.frame, s.frame, 0); });
-  EDGE_SLOTS.forEach((s, i) => { const t = carrierTurn?.('edge', i); part(geo.edgeCarrier, t ? mat3Mul(t, s.frame) : s.frame, s.frame, 0); });
+  CORNER_SLOTS.forEach((s, i) => { const t = carrierTurn?.('corner', i); part(geo.cornerCarrier, t ? mat3Mul(t, s.frame) : s.frame, s.frame); });
+  EDGE_SLOTS.forEach((s, i) => { const t = carrierTurn?.('edge', i); part(geo.edgeCarrier, t ? mat3Mul(t, s.frame) : s.frame, s.frame); });
   return out;
 }
-import { FACE_SLOTS } from '../../src/gearocta/geometry';
 export function homeOf(id: number): Mat3 {
   const p = PIECES[id];
   return (p.kind === 'corner' ? CORNER_SLOTS : p.kind === 'edge' ? EDGE_SLOTS : FACE_SLOTS)[p.home].frame;
 }
 
-/** Pinhole z-buffer. `q` maps a model point to camera coordinates (x right, y down, z away). Returns RGB and the kind of each pixel. */
+/** Pinhole z-buffer. `q` maps a model point to camera coordinates (x right, y down, z away). Returns RGB and what each pixel shows (255: background). */
 export function raster(tris: Tri3[], W: number, H: number, cam: (p: Vec3) => Vec3, px: (c: Vec3) => [number, number], rot: (n: Vec3) => Vec3) {
   const z = new Float32Array(W * H).fill(Infinity), rgb = new Uint8Array(W * H * 3).fill(255), kind = new Uint8Array(W * H).fill(255);
   const L = (() => { const l = [-0.35, -0.8, -0.6]; const k = Math.hypot(...l); return l.map((v) => v / k); })();

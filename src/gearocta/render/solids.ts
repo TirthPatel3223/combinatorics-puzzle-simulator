@@ -13,7 +13,7 @@
  */
 import type { CrossSection, Manifold, ManifoldToplevel, Mat4, Vec2 } from 'manifold-3d';
 import { Outline, insideSphere, outsideSphere, planeSurface, radialWall } from '../../maltese/render/surfaces';
-import { type Mat3, type Vec3, cross, dot, mat3Mul, mat3Transpose, mat3Vec, normalize } from '../../puzzle/vec';
+import { type Mat3, type Vec3, cross, dot, mat3Transpose, mat3Vec, normalize } from '../../puzzle/vec';
 import { type BodyData, type FilletOptions, type MeshData, type Surface, bodyData, creaseRemovers, findCreases, meshData } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
 import { CORNER_GEAR, EDGE_GEAR, FACE_TRIANGLE, type GearShape, INSIDE, LOOK, MM, NOTCH, POINTER, STICKER_MARGIN, STICKER_RADIUS } from '../config';
@@ -303,6 +303,3 @@ export function buildGearOctaGeometry(wasm: ManifoldToplevel, fillet: FilletOpti
     return Object.fromEntries(PART_KINDS.map((k) => [k, geo(parts[k])])) as Record<PartKind, PartGeometry>;
   });
 }
-
-/** The rotation of a part standing in slot `s`, turned `k` teeth. */
-export const placed = (s: Slot, spin: Mat3): Mat3 => mat3Mul(s.frame, spin);
