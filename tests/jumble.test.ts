@@ -59,6 +59,16 @@ describe('jumbleWalk', () => {
     expect(r.moves.length).toBeGreaterThanOrEqual(12);
   });
 
+  it('stops at the first state it is told to accept, once it is long enough', () => {
+    const options = { moves: 40, minFree: 1, minMoves: 5, patience: 40 };
+    const r = jumbleWalk([0, 0, 0, 0, 0, 0, 0, 0], rules, mulberry32(2), { ...options, accept: (s) => s[3] !== 0 });
+    expect(r.moves.length).toBeGreaterThanOrEqual(5);
+    expect(r.state[3]).not.toBe(0);
+    expect(r.moves.slice(5).every((m, k, all) => m.i !== 3 || k === all.length - 1 || m.to === 0)).toBe(true);
+    const any = jumbleWalk([0, 0, 0, 0], rules, mulberry32(3), { ...options, accept: () => true });
+    expect(any.moves).toHaveLength(5);
+  });
+
   it('plays nothing when asked for no moves or when every move would lock the puzzle', () => {
     expect(jumbleWalk([0, 0], rules, mulberry32(1), { moves: 0, minFree: 1 }).moves).toEqual([]);
     expect(jumbleWalk([0, 0], rules, mulberry32(1), { moves: 9, minFree: 3 }).moves).toEqual([]);

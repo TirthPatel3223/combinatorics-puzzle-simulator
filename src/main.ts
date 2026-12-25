@@ -199,6 +199,8 @@ const boot =
               )
           : puzzle === 'mf8-sunminx'
             ? import('./sunminx/app').then((m) => m.start(ctx))
+          : puzzle === 'aj-bauhinia-dodecahedron-ii'
+            ? import('./bauhinia2/app').then((m) => m.start(ctx))
           : puzzle === 'mf8-grilles-2'
             ? import('./grilles2/app').then((m) => m.start(ctx))
           : puzzle === 'crazybad-4x4x5'

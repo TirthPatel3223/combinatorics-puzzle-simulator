@@ -57,5 +57,8 @@ python tools/rungs/check.py                              # in another terminal: 
 - `view.ts`: draws copies of the app's meshes in the positions and colours of a rung. The app's own puzzle is hidden and stays solved.
 - `start.ts`: the page. `src/render/stageHook.ts` hands it the stage and turns off tapping.
 
+The AJ Bauhinia Dodecahedron II has no ladder in the pipeline: `tools/bauhinia2/rungs.gen.ts` writes its file from the app's engine, and
+`rungs_check.py` there checks it.
+
 A new puzzle needs a ladder in the pipeline, an export, and a line in `ladderId` if its name differs. `tests/rungs.test.ts` fails for a
 library entry without a file.

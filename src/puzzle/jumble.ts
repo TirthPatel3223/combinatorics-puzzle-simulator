@@ -72,7 +72,7 @@ export interface JumbleRules<S, M, A> {
   sameAxis?(a: A, b: A): boolean;
 }
 
-export interface JumbleOptions {
+export interface JumbleOptions<S = unknown> {
   /** Most moves to play. */
   readonly moves: number;
   /** A move must leave at least this many axes able to turn, so the walk never locks itself up. */
@@ -87,6 +87,11 @@ export interface JumbleOptions {
   readonly minMoves?: number;
   /** Past that, a walk gives up after this many steps without a new best. */
   readonly patience?: number;
+  /**
+   * Good enough: past `minMoves`, stop at the first state this accepts (`score` is its `intactness`) instead of
+   * looking for the most broken up one. Without it, a puzzle nearly always ends in the same one or two shapes.
+   */
+  readonly accept?: (state: S, score: number) => boolean;
 }
 
 export interface JumbleResult<S, M> {
@@ -102,8 +107,8 @@ export interface JumbleResult<S, M> {
  * step weighs a few random legal moves and prefers those that leave smaller chunks, taking a worse one
  * now and then to get out of dead ends. The walk is cut off where, past `minMoves`, the puzzle was most broken up.
  */
-export function jumbleWalk<S, M, A>(start: S, rules: JumbleRules<S, M, A>, rng: () => number, options: JumbleOptions, lastAxis?: A): JumbleResult<S, M> {
-  const { choices = 5, heat = 0.02, walks = 1, minMoves = 12, patience = 12 } = options;
+export function jumbleWalk<S, M, A>(start: S, rules: JumbleRules<S, M, A>, rng: () => number, options: JumbleOptions<S>, lastAxis?: A): JumbleResult<S, M> {
+  const { choices = 5, heat = 0.02, walks = 1, minMoves = 12, patience = 12, accept } = options;
   const same = rules.sameAxis ?? ((a: A, b: A) => a === b);
   const startScore = intactness(rules.labels(start));
   let best: JumbleResult<S, M> = { moves: [], state: start, score: startScore };
@@ -146,6 +151,7 @@ export function jumbleWalk<S, M, A>(start: S, rules: JumbleRules<S, M, A>, rng: 
       stale = value < walkBest ? 0 : stale + 1;
       walkBest = Math.min(walkBest, value);
       if (value < worth(best)) best = { moves: played.slice(), state, score: pick.score };
+      if (played.length >= minMoves && accept?.(state, pick.score)) return { moves: played, state, score: pick.score };
     }
   }
   return best;

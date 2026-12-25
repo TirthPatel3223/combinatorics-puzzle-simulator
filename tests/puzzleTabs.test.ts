@@ -59,6 +59,7 @@ describe('puzzle selector', () => {
       'MF8 Sun Cube',
       'MF8 Bandaged Sun Cube',
       'MF8 Sunminx',
+      'AJ Bauhinia Dodecahedron II',
       'MF8 Quantum Cube V1',
       'MF8 Quantum Cube V2',
       'MF8 Quantum Cube V3',
@@ -149,8 +150,8 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 159 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(159);
+  it('indexes all 160 unique puzzles with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(160);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
@@ -252,6 +253,7 @@ describe('searchable puzzle library', () => {
       'lanlan-mosaic-cube',
       'carls-bubbloid-5x5x4',
       'carls-bubbloid-4x4x5',
+      'aj-bauhinia-dodecahedron-ii',
     ]);
     expect(ids('curvy')).toEqual([
       'curvy-copter-plus',
