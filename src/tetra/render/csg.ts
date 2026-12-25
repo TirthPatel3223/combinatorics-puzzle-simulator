@@ -14,6 +14,8 @@ type Keep = <M extends { delete(): void }>(m: M) => M;
 
 const BIG = 9;
 const SEGMENTS = 144;
+/** Edges shorter than this, about a third of a millimetre, stay sharp. */
+const CRUMB = 0.015;
 
 const basis = (n: Vec3): [Vec3, Vec3] => {
   const u = normalize(cross(Math.abs(n[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0], n));
@@ -26,7 +28,7 @@ function frameTo(n: Vec3, at: Vec3 = [0, 0, 0]): Mat4 {
 }
 
 /** The primitive of a region, grown by `grow`; its surfaces come in the order of `surfacesOf`. */
-function solidOf(wasm: ManifoldToplevel, q: Region, grow: number, keep: Keep, axes: readonly Vec3[]): Manifold {
+function primitive(wasm: ManifoldToplevel, q: Region, grow: number, keep: Keep, axes: readonly Vec3[]): Manifold {
   const { Manifold } = wasm;
   switch (q.type) {
     case 'half':
@@ -92,6 +94,23 @@ function solidOf(wasm: ManifoldToplevel, q: Region, grow: number, keep: Keep, ax
       return raw;
     }
   }
+}
+
+/** Round solids that several pieces share, cut down to the room a puzzle takes up: most of a big ball never comes near it. */
+const shared = new WeakMap<ManifoldToplevel, Map<string, Manifold>>();
+function solidOf(wasm: ManifoldToplevel, q: Region, grow: number, keep: Keep, axes: readonly Vec3[]): Manifold {
+  if (q.type !== 'ball' && q.type !== 'cone' && q.type !== 'spin' && q.type !== 'lathe') return primitive(wasm, q, grow, keep, axes);
+  if (!shared.has(wasm)) shared.set(wasm, new Map());
+  const known = shared.get(wasm)!;
+  const key = JSON.stringify([q, grow]);
+  if (!known.has(key)) {
+    known.set(key, scoped((own) => {
+      const solid = primitive(wasm, q, grow, own, axes).intersect(own(wasm.Manifold.cube([7, 7, 7], true)));
+      solid.numTri(); // worked out now, while the two it is made of still exist
+      return solid;
+    }));
+  }
+  return known.get(key)!;
 }
 
 interface Skin {
@@ -265,6 +284,8 @@ function roundBody(wasm: ManifoldToplevel, def: RoundDef, kind: RoundKind, look:
   const onOutside = new Set<number>();
   const removers: Manifold[] = [];
   for (const c of findCreases(sharp.getMesh(), surfaces, prims)) {
+    // Cuts that lie a hair apart leave hundreds of crumbs of an edge, too short to see and each as dear as a whole one.
+    if (c.points.slice(1).reduce((sum, p, i) => sum + length(sub(p, c.points[i])), 0) < CRUMB) continue;
     const [A, B] = [surfaces[c.a], surfaces[c.b]];
     const radius = A.outer && B.outer ? look.rim : A.outer || B.outer ? look.outer : look.inner;
     // An even number of strips round the edge, so two colours meet exactly in its middle.
