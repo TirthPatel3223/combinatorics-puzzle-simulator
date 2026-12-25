@@ -6,16 +6,14 @@
 import type { FaceSpec, SunSpec } from '../spec';
 
 /**
- * How far the ten side faces lean away from vertical, degrees. Fitted to five shop photos at once, in two
- * ways that agree: to the grooves alone 29.8 (tools/sunfamily/cullinan/fit_arcs.py), and with the app's own
- * stickers 29.8 (fit_spec.py). All neighbouring axes are then 59.6-61.3° apart; the cap of a regular
- * dodecahedron would need 26.6°.
+ * How far the ten side faces lean away from vertical, degrees. Fitted to five shop photos at once: 29.8
+ * from the grooves alone (tools/sunfamily/cullinan/fit_arcs.py), 29.95 with the app's own stickers
+ * (fit_spec.py). At 30 the two pentagons and the two halves meet the side faces' axes at exactly 60°, as
+ * all neighbours do on the Heaven's Eyes, and the side faces' own axes are 61.2° apart. (The cap of a
+ * regular dodecahedron would need 26.6°.) The faces' distances are left at the values at which neighbouring
+ * pieces meet, 1.057 for a side and 1.071 for a pentagon: the photos say 1.058 and 1.03 to 1.09.
  */
-const LEAN = 29.8;
-/** Distance of the side faces and of the two pentagons from the centre: the same fits (1.057, 1.088). */
-const SIDE = 1.056;
-const POLE = 1.088;
-
+const LEAN = 30;
 const rad = Math.PI / 180;
 /** A side face, `k` fifths of a turn from the front towards the right, leaning up or down. */
 const side = (name: string, k: number, up: 1 | -1, color: string): FaceSpec => ({
@@ -25,7 +23,6 @@ const side = (name: string, k: number, up: 1 | -1, color: string): FaceSpec => (
     up * Math.sin(LEAN * rad),
     Math.cos(k * 72 * rad) * Math.cos(LEAN * rad),
   ],
-  distance: SIDE,
   color,
 });
 
@@ -39,7 +36,7 @@ export const CULLINAN: SunSpec = {
   size: '145 mm',
   // Named like the Megaminx from above; the face below F is DF, and so on around.
   faces: [
-    { name: 'U', normal: [0, 1, 0], distance: POLE, color: '#f4f4f1' }, // white
+    { name: 'U', normal: [0, 1, 0], color: '#f4f4f1' }, // white
     side('F', 0, 1, '#6cb320'), // light green
     side('R', 1, 1, '#ff8538'), // orange
     side('BR', 2, 1, '#64b2ea'), // light blue
@@ -50,7 +47,7 @@ export const CULLINAN: SunSpec = {
     side('DBR', 2, -1, '#74459c'), // purple
     side('DBL', 3, -1, '#0c9447'), // dark green
     side('DL', 4, -1, '#d3303a'), // red
-    { name: 'D', normal: [0, -1, 0], distance: POLE, color: '#fac40a' }, // yellow
+    { name: 'D', normal: [0, -1, 0], color: '#fac40a' }, // yellow
   ],
   topRow: 6,
   // Each sunken square has the colour of an upper face on the far side of the puzzle, always the next but
