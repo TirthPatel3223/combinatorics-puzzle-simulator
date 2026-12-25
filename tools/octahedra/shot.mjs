@@ -74,7 +74,8 @@ try {
   }
 } finally {
   console.log(errors.length ? 'console errors:\n' + [...new Set(errors)].join('\n') : 'no console errors');
-  await send('Browser.close').catch(() => {});
+  // Chrome may close the socket before it answers.
+  await Promise.race([send('Browser.close'), sleep(2000)]);
   chrome.kill();
   await sleep(500);
   try {
