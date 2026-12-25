@@ -84,6 +84,10 @@ export function buildVisuals(shapes: Readonly<Record<PieceKind, BuiltShape>>): {
         specularIntensity: 0.5,
         clearcoat: 0.25,
         clearcoatRoughness: 0.3,
+        // The sticker is a hair above the plastic: keep the two apart in the depth buffer.
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
       });
       const mesh = new THREE.Mesh(stickers.get(`${piece.kind}:${face}`)!, material);
       mesh.name = `sticker-${FACE_NAMES[at]}`;

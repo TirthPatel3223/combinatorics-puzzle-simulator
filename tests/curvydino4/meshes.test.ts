@@ -33,7 +33,7 @@ it('makes one watertight solid with every sticker for each kind', () => {
 
 it('gives every sticker one border, the same distance from every edge of its piece', () => {
   const margin = LOOK.stickerMarginMm * MM;
-  const sides = { corner: 4, wing: 3, edge: 4, star: 4, core: 5 };
+  const sides = { corner: 5, wing: 3, edge: 4, star: 4, core: 5 };
   for (const k of PIECE_KINDS) {
     const piece = PROTOTYPES[k];
     for (const face of piece.faces) {

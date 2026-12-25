@@ -52,7 +52,7 @@ export const FACE_COLORS: readonly number[] = [
   0xf3e63a, // DR  lemon yellow
   0xec4899, // DBR pink
   0x16bccb, // B   turquoise
-  0xff6d12, // DBL orange
+  0xff7a0d, // DBL orange
   0x35a6ee, // DL  light blue
 ];
 
@@ -72,7 +72,7 @@ export const LOOK = {
 
 export const TIMING = {
   turnMs: 340,
-  /** Turns in a scramble (tools/curvydino4/mixing.gen.ts) and how fast each plays. */
+  /** Turns in a scramble, three deals of the 40 layers (tools/curvydino4/mixing.gen.ts), and how fast each plays. */
   scrambleTurns: 120,
   scrambleMoveMs: 60,
 } as const;
