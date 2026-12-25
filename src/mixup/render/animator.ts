@@ -81,8 +81,9 @@ export class MixupAnimator {
 
       const order = slice.stepOrder;
       const modSteps = ((next.move.steps % order) + order) % order;
-      const signedSteps = modSteps > order / 2 ? modSteps - order : modSteps;
-      if (signedSteps === 0) return;
+      if (modSteps === 0) return;
+      // A half turn goes round whichever way is open.
+      const signedSteps = this.state.openWay(slice.id, modSteps > order / 2 ? modSteps - order : modSteps);
 
       const check = this.state.checkTurn(slice.id, signedSteps);
       if (!check.ok) return;

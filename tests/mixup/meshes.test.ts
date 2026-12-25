@@ -14,7 +14,8 @@ import { type Mat3, mat3Mul } from '../../src/puzzle/vec';
 import { loadManifoldKernel, scoped } from '../../src/render/manifold';
 
 /** The 13 WitEden cubes plus the Son-Mum V1; Son-Mum V2 has its own tests in sonmum.test.ts (shell cells, not core-anchored). */
-const MIXUP_CATALOG = ALL_MIXUP.filter((s) => s.family !== 'sonmum');
+// The octahedral Mixups rub a little as they turn, as the real ones do: octahedral.test.ts checks theirs.
+const MIXUP_CATALOG = ALL_MIXUP.filter((s) => s.family !== 'sonmum' && s.family !== 'octahedral');
 
 let wasm: Awaited<ReturnType<typeof loadManifoldKernel>>;
 

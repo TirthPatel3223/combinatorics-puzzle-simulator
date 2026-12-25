@@ -90,6 +90,22 @@ export function ladderId(entry: Pick<LibraryEntry, 'tabId' | 'cuboidId' | 'gear3
   return TAB_LADDERS[entry.tabId] ?? entry.tabId;
 }
 
+/** Puzzles the solving pipeline has no ladder for yet: the eight added on 2026-12-24. Take a name off when its file is exported. */
+export const WITHOUT_LADDER: ReadonlySet<string> = new Set([
+  'mefferts-4d8',
+  ...[
+    'octahedral-mixup-1',
+    'octahedral-mixup-1-plus',
+    'octahedral-mixup-2',
+    'mike-armbrust-octahedral-mixup',
+    'octahedral-mixup-3',
+    'octahedral-mixup-4',
+    'octahedral-mixup-30deg',
+  ],
+]);
+
+export const hasLadder = (entry: Parameters<typeof ladderId>[0]): boolean => !WITHOUT_LADDER.has(ladderId(entry));
+
 /** The solver has the layers of a cube equally thick, and the model does not: puts the solver's stickers where they are drawn. */
 export function asDrawn(ladder: Ladder): Ladder {
   if (ladder.series?.shape !== 'cube') return ladder;

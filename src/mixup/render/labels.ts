@@ -31,6 +31,11 @@ export class MixupFaceLabels {
     }
   }
 
+  /** Distance of the labels from the centre, in half edges of the cube. */
+  setReach(r: number): void {
+    for (const { obj, dir } of this.items.values()) obj.position.copy(dir).multiplyScalar(r * SCENE_HALF_EXTENT);
+  }
+
   setVisible(on: boolean): void {
     this.visible = on;
     this.group.visible = on;

@@ -1,6 +1,8 @@
 import '@fontsource-variable/plus-jakarta-sans';
 import './styles.css';
 import './landing/landing.css';
+import { activeLibraryEntry } from './ui/puzzleLibrary';
+import { hasLadder } from './rungs/data';
 import './rungs/rungs.css';
 import type { AppContext } from './apps/context';
 import { getCuboidSpec } from './cuboids/catalog';
@@ -99,8 +101,13 @@ if (withRungs) {
   const rungs = await import('./rungs/start');
   rungs.mountRungs(ctx, puzzle);
 } else if (puzzle !== null) {
+  const link = document.getElementById('rungs-link')!;
+  // Not every puzzle has a ladder. The Mixup app says so when another of its models is picked.
+  const showLink = () => (link.hidden = !hasLadder(activeLibraryEntry(puzzle, new URLSearchParams(location.search))));
+  showLink();
+  window.addEventListener('mixup-model-changed', showLink);
   // Read the address on the click: the catalogs change it when another model is picked.
-  document.getElementById('rungs-link')!.addEventListener('click', (e) => {
+  link.addEventListener('click', (e) => {
     const u = new URLSearchParams(location.search);
     if (!u.has('puzzle')) u.set('puzzle', puzzle);
     u.set('rungs', '1');
@@ -128,6 +135,8 @@ const boot =
     ? import('./teraminx/app').then((m) => m.start(ctx))
     : puzzle === 'petaminx'
     ? import('./petaminx/app').then((m) => m.start(ctx))
+    : puzzle === 'mefferts-4d8'
+    ? import('./mefferts4d8/app').then((m) => m.start(ctx))
     : puzzle === 'pyraminx'
     ? import('./pyraminx/app').then((m) => m.start(ctx))
     : puzzle === 'master-pyraminx'
