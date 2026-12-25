@@ -114,8 +114,9 @@ function template(model: Model): string {
     <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
   </div>
 
-  ${scrambleCard('Random turns', `Played from solved, so these turns alone make this position. Each
-      36° turn is followed by turns of its neighbours, and the last turns break up what is still whole.`)}
+  ${scrambleCard('algorithms · jumbling walk', `Played from solved, so these turns alone make this position. Short
+      algorithms part each piece from its neighbours; turns of 36° and 108° then mix what 72° turns never
+      move, and the last ones break up what is still whole.`)}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -247,7 +248,7 @@ export function createPanel(host: HTMLElement, model: Model, h: PanelHandlers): 
     },
     update(r: PanelReport) {
       const shape = r.inShape ? '' : ' · shape-shifted';
-      const blocked = r.blocked.length ? ` · ${r.blocked.length} faces blocked` : '';
+      const blocked = r.blocked.length ? ` · ${r.blocked.length} face${r.blocked.length === 1 ? '' : 's'} blocked` : '';
       statusEl.textContent = r.loading
         ? 'Building the pieces…'
         : r.solved

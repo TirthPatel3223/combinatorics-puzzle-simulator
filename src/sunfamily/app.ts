@@ -167,6 +167,7 @@ function run(ctx: AppContext, model: Model): void {
         scrambleList = moves.map(formatMove);
         scrambling = steps.length;
         for (const s of steps) {
+          history.push(s.move); // so that undoing them all solves it
           state.carry(s.move, s.moving);
           animator?.enqueue(s.move, s.moving, TIMING.scrambleMoveMs / speedFactor, true);
         }
