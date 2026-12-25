@@ -124,3 +124,13 @@ it('keeps the pieces apart when jumbled', () => {
   const next = NEIGHBOURS[0].find((k) => s.canTurn(k))!;
   expect(midTurn(s, next, 0.7)).toBeLessThan(0.01);
 }, 120_000);
+
+it('blocks only what really collides: forcing a blocked disc drives solids into each other', () => {
+  for (const stop of [0, 1]) {
+    const s = CloverOctState.solved();
+    s.apply(s.stops(0)[stop].turn);
+    const blocked = NEIGHBOURS[0].filter((k) => !s.canTurn(k));
+    expect(blocked.length).toBe(stop === 0 ? 3 : 2);
+    for (const k of blocked) expect(midTurn(s, k, 0.2), `${stop} ${k}`).toBeGreaterThan(1);
+  }
+}, 120_000);
