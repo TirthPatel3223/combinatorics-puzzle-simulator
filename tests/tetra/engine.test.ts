@@ -113,6 +113,13 @@ describe.each(TETRA_IDS)('%s', (id) => {
 });
 
 describe('tetrahedra', () => {
+  it('Face Obstructed Tetrahedron: the front face is stuck when it is solved, by its two grown edges', () => {
+    const s = TetraState.solved(tetraModel('kanyon-fot-face-obstructed-tetrahedron'));
+    const free = Object.fromEntries(s.model.grips.map((g) => [g.id, s.check(g.index)]));
+    expect(['D', 'R', 'L', 'F'].filter((f) => free[f].ok)).toEqual(['D', 'R', 'L']);
+    expect(free.F.blockers).toHaveLength(2);
+  });
+
   it('Lee Pyraminx II: a Skewb solved with one half turned by 90 degrees against its cuts', () => {
     const model = tetraModel('lee-pyraminx-2');
     const s = TetraState.solved(model);

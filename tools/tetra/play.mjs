@@ -10,7 +10,7 @@ mkdirSync(out, { recursive: true });
 const HELP = `
   const T = () => window.tetra, $ = (a) => document.querySelector(a), nap = (ms) => new Promise((r) => setTimeout(r, ms));
   const until = async (f, ms) => { const t = performance.now(); while (!f()) { if (performance.now() - t > ms) return false; await nap(60); } return true; };
-  const idle = () => until(() => !T().busy, 60000);
+  const idle = () => until(() => !T().busy, 200000);
   const text = (ref) => $('[data-ref="' + ref + '"]').textContent.trim();
   const wide = () => document.documentElement.scrollWidth - innerWidth;`;
 const run = (body) => `(async () => { ${HELP} ${body} })()`;
@@ -20,12 +20,12 @@ const steps = (id) => [
   { js: run(`$('[data-action="reset"]').click(); await nap(80); return text('status');`) },
   { move: [400, 330] }, { wait: 250 }, { click: [400, 330] }, { wait: 500 },
   { js: run(`await idle(); return { clicked: text('count') };`) },
-  { js: run(`$('[data-action="reset"]').click(); $('[data-action="scramble"]').click(); await nap(150); const ok = await until(() => !$('[data-action="undo"]').disabled, 100000); await idle(); return { scramble: ok, length: $('[data-ref="scrambleText"]').textContent.trim().split(/\\s+/).length, count: text('count'), status: text('status') };`) },
+  { js: run(`$('[data-action="reset"]').click(); $('[data-action="scramble"]').click(); await nap(150); const ok = await until(() => !$('[data-action="undo"]').disabled, 280000); await idle(); return { scramble: ok, length: $('[data-ref="scrambleText"]').textContent.trim().split(/\\s+/).length, count: text('count'), status: text('status') };`) },
   { shot: `${id}.scrambled.png` },
   { js: run(`const u = $('[data-action="undo"]'); let n = 0; while (!u.disabled && n < 400) { u.click(); n++; if (n % 12 === 0) await idle(); } await idle(); return { undone: n, status: text('status'), solved: T().state.isSolved() };`) },
   { size: [390, 844] }, { wait: 700 }, { js: run(`return { wide390: wide() };`) }, { shot: `${id}.phone.png` },
 ];
-const lanes = 4;
+const lanes = Number(process.env.LANES ?? 4);
 await Promise.all(Array.from({ length: Math.min(lanes, ids.length) }, async (_, lane) => {
   const file = `${out}/play${lane}.json`;
   writeFileSync(file, JSON.stringify(ids.filter((_, i) => i % lanes === lane).map((id) => ({ url: `?puzzle=${id}`, w: 1280, h: 820, load: 300, steps: steps(id) }))));

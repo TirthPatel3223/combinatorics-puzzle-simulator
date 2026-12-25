@@ -404,7 +404,7 @@ export const MADNESS = (() => {
 export const madness = (colours: readonly number[]): RoundDef =>
   free(colours, { normals: MADNESS.faces.map(([, n]) => n), group: MADNESS.group, across: MADNESS.across, reach: MADNESS.reach, core: 0.12, jumbles: true, layers: new Map(MADNESS.faces.map(([id, n]) => [id, beyondCut(n, PYRA.madness.cut)])) });
 
-const nearestEdge = (p: Vec3): Vec3 => EDGES.map(([, e]) => e).reduce((a, b) => (dot(b, p) > dot(a, p) ? b : a));
+const nearestEdge = (p: Vec3, among: readonly Vec3[] = EDGES.map(([, e]) => e)): Vec3 => among.reduce((a, b) => (dot(b, p) > dot(a, p) ? b : a));
 /** Letters of the faces D, R, L, F. */
 const FACE_LETTERS = 'DRLF';
 /** Face Obstructed Tetrahedron: a face turns while the circle in its middle stays; two edges are grown together with a part of a circle. */
@@ -458,11 +458,12 @@ function grownInto(kinds: readonly RoundKind[], m: Mat3, fused: readonly Vec3[])
       if (dot(t, F) < 0.999) continue;
       const middle = kinds.find((k) => k.tiles.length === 2)!.tiles.reduce((s, x) => add(s, x), [0, 0, 0] as Vec3);
       const own = fused.find((e) => e === nearestEdge(mat3Vec(m, middle)));
-      const flat = normalize(sub(t, F));
-      if (own && length(sub(t, F)) > 0.2 && dot(flat, normalize(sub(own, scale(F, dot(own, F))))) > 0.9) return kind.stands!.map((p) => mat3Vec(back, mat3Vec(g, p)));
+      // Of the three edges of the front face the part of the circle belongs to the nearest; the middle one belongs to none.
+      const mine = nearestEdge(add(t, scale(F, -1)), EDGES.map(([, e]) => e).filter((e) => dot(e, F) > 0.1));
+      if (own && own === mine && length(sub(t, F)) > 0.2) return kind.stands!.map((p) => mat3Vec(back, mat3Vec(g, p)));
     }
   }
-  return [];
+  throw new Error('the grown edge has no part of the circle');
 }
 
 /** Tori: a round-edged tetrahedron with a flared hole through the middle of every face. */

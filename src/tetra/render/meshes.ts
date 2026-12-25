@@ -9,6 +9,7 @@ import { type P2, type PlaneBasis, insetConvexBy, planeBasis, roundConvex, signe
 import { buildVinylStickerGeometry } from '../../render/vinylSticker';
 import { LOOK } from '../config';
 import { FACE_NORMALS } from '../directions';
+import type { RoundKind } from '../round';
 import { type RoundSolid, buildRoundSolid, carried } from './csg';
 import { digitTriangles } from './digits';
 import { type TetraModel, type TetraPiece as AnyPiece, type TetraTile, clipPolygon, zoneCuts } from '../pieces';
@@ -233,17 +234,31 @@ const PICK = new THREE.MeshBasicMaterial();
 
 /** The solids of a round-cut puzzle, one per kind of piece. */
 export function roundSolids(wasm: ManifoldToplevel, model: TetraModel, body?: (solid: Manifold) => void): RoundSolid[] {
+  return model.spec.round!.kinds.map((kind) => solidOfKind(wasm, model, kind, body));
+}
+
+/** The same with a pause after every kind of piece, so that the page can draw how far it is. */
+export async function roundSolidsInSteps(wasm: ManifoldToplevel, model: TetraModel, progress: (done: number, of: number) => void): Promise<RoundSolid[]> {
+  const { kinds } = model.spec.round!;
+  const solids: RoundSolid[] = [];
+  for (const kind of kinds) {
+    progress(solids.length, kinds.length);
+    await new Promise((ok) => setTimeout(ok));
+    solids.push(solidOfKind(wasm, model, kind));
+  }
+  return solids;
+}
+
+function solidOfKind(wasm: ManifoldToplevel, model: TetraModel, kind: RoundKind, body?: (solid: Manifold) => void): RoundSolid {
   const { look, round } = model.spec;
   const lift = (LOOK.stickerLiftMm * model.mm) / model.k;
-  return round!.kinds.map((kind) =>
-    buildRoundSolid(wasm, round!, kind, {
-      gap: (((look.stickerless ? LOOK.gapBareMm : LOOK.gapMm) / 2) * model.mm) / model.k,
-      outer: look.groove ?? 0.03,
-      rim: look.edge,
-      inner: look.inner ?? 0.02,
-      sticker: look.stickerless ? null : { border: look.border, rim: look.rim, corner: look.corner, lift, ring: look.ring },
-    }, body),
-  );
+  return buildRoundSolid(wasm, round!, kind, {
+    gap: (((look.stickerless ? LOOK.gapBareMm : LOOK.gapMm) / 2) * model.mm) / model.k,
+    outer: look.groove ?? 0.03,
+    rim: look.edge,
+    inner: look.inner ?? 0.02,
+    sticker: look.stickerless ? null : { border: look.border, rim: look.rim, corner: look.corner, lift, ring: look.ring },
+  }, body);
 }
 
 const triangles = (positions: Float32Array, normals: Float32Array | null): THREE.BufferGeometry => {

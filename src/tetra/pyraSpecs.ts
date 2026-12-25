@@ -202,7 +202,7 @@ export const PYRA_MAKERS: Readonly<Record<PyraId, () => TetraSpec>> = {
       rows: [{ label: 'Faces', what: 'the face without the circle in its middle', grips: ['D', 'R', 'L', 'F'].map((id, k) => grip(id, FACE_NORMALS[k])) }],
       notation: `<code>D</code> <code>R</code> <code>L</code> <code>F</code> = bottom, right, left and front face, 120° clockwise, ${TURN} The circle of the turning face stays where it is.`,
       about: 'When a face turns, the circle in its middle stays put. Two of the six edges are grown together with the piece of circle beside them: a face cannot turn while such a piece lies on it. In the solved puzzle both sit on the front face, so F is stuck at the start.',
-      example: "R L' D R",
+      example: "L D' R F",
     });
   },
   'mefferts-tetraminx-mod': () => {

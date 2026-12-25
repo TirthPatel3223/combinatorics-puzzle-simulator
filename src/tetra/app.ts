@@ -9,7 +9,7 @@ import { resolveAlgorithm } from './notation';
 import { type Grip, tetraModel } from './pieces';
 import { TetraAnimator } from './render/animator';
 import { TetraLabels } from './render/labels';
-import { type Highlight, buildCore, buildVisuals, highlight, roundSolids } from './render/meshes';
+import { type Highlight, buildCore, buildVisuals, highlight, roundSolidsInSteps } from './render/meshes';
 import { TetraPicker } from './render/picking';
 import { generateScramble } from './scramble';
 import type { ClickMode, TetraId } from './specs';
@@ -26,7 +26,10 @@ export async function start(ctx: AppContext, id: TetraId): Promise<void> {
   document.title = `${spec.name} · 3D simulator`;
 
   const stage = createStage(stageEl, viewsOf(id), 'corner');
-  const visuals = buildVisuals(model, spec.round ? roundSolids(await loadManifoldKernel(wasmUrl), model) : []);
+  const progress = (done: number, of: number) => {
+    panelEl.innerHTML = `<p class="hint" role="status">Cutting the pieces of the ${spec.name}: ${done} of ${of} kinds</p>`;
+  };
+  const visuals = buildVisuals(model, spec.round ? await roundSolidsInSteps(await loadManifoldKernel(wasmUrl), model, progress) : []);
   const core = buildCore(model);
   if (core) stage.root.add(core);
   const animator = new TetraAnimator(stage.root, visuals, model);
