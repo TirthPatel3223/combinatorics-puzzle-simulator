@@ -39,7 +39,9 @@ the five kinds in the museum's signature (F, C, W, T, X).
 
 Every turn carries the whole set of cut planes onto itself, so no piece can ever lie across a cut: every
 turn is free in every position, and the shape never changes. A test checks both the plane set and 20 random
-walks. No owner report of a blocked turn was found (they do say it turns roughly).
+walks. No owner report of a blocked turn was found (they do say it turns roughly). Nothing can
+touch part way through a turn either: each turning part is bounded by planes at right angles to its axis.
+The mesh tests check that no two drawn pieces overlap, solved or scrambled.
 
 ## Colours
 
