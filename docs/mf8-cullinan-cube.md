@@ -91,20 +91,20 @@ follows that.
 
 ## Scramble
 
-Shared with the other two puzzles (`src/sunfamily/scramble.ts`): short algorithms of two neighbouring faces chosen to
-separate solved neighbours, Sunminx-like phrases, then the jumbling walk. Every turn is listed and played.
-`tools/sunfamily/mixing.gen.ts`, 10 seeds, 131-147 turns, 0.5 s to build:
+Shared with the other two puzzles (`src/sunfamily/scramble.ts`): short algorithms that separate solved neighbours, chosen
+by a search (`parting.ts`), then the jumbling walk. Every turn is listed and played.
+`tools/sunfamily/mixing.gen.ts`, 10 seeds, 214-221 turns:
 
 | Measure | Result |
 | --- | --- |
 | largest block still in one piece | median 2%, worst 3% |
-| calmest side: stickers that have left it | 23 on average, never under 20 |
-| faces that can still turn | 4.4 on average, at least 4 |
-| pieces out of place | corners 99%, edges 99%, kites 93%, slivers 83% (shallow) and 62% (deep) |
-| solved neighbours still together | centre-sliver 23%, kite-sliver 25%, edge-kite 48%, corner-kite 2%, corner-edge 0%, corner-corner 1% |
+| calmest side: stickers that have left it | 23 on average, never under 21 |
+| faces that can still turn | 4.8 on average, at least 4 |
+| pieces out of place | corners 100%, edges 100%, kites 90-93%, slivers 89% (shallow) and 47% (deep) |
+| solved neighbours still together | centre-sliver 28%, kite-sliver 27%, edge-kite 35%, corner-kite 2%, corner-edge 0%, corner-corner 1% |
 
-No edge keeps all four of its kites. The edge-kite share stays near a half: a kite can only leave its edge while the edge is in a
-place of the solved shape.
+No edge keeps all four of its kites. A scramble takes several seconds to work out, so the app makes two ahead in the
+background; pressed too early, the button shows "Scrambling…" until one is ready.
 
 ## Photo layover
 
@@ -146,7 +146,7 @@ The photos are in the gitignored `dev-assets/dodeca9/mf8-cullinan-cube/photos/`.
   around yellow.
 - That the pieces are exactly the Sunminx's is taken from the article and the layover. Nobody measured both.
 - The inside is not photographed. The hidden pieces and the core follow from the cut model.
-- Neighbouring pieces overlap slightly in places, because the angles are not ideal: at most 0.26 mm after a 36° turn
-  and up to 0.8 mm for a moment in the middle of a 144° turn (`tools/sunfamily/overlap.gen.ts`).
+- Neighbouring pieces overlap slightly in places, because the angles are not ideal: at most 0.26 mm in the 36° and 144°
+  turns measured with `tools/sunfamily/overlap.gen.ts`.
 - The mf8 logo on the white centre is left out.
 - There is no solver ladder.
