@@ -78,6 +78,6 @@ export const LOOK = {
 export const TIMING = {
   turnMs: 320,
   /** Scramble: how many turns (tools/voidmasterpent/mixing.gen.ts), and how fast each plays. */
-  scrambleMoves: 80,
+  scrambleMoves: 60,
   scrambleMoveMs: 45,
 } as const;
