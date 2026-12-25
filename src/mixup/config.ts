@@ -60,13 +60,14 @@ export const BEVEL_CUT_MM = 0.26;
 export const BEVEL_RADIUS_MM = BEVEL_OUTER_MM;
 
 /** Core sphere radius per Mixup family in normalized [-1, 1] cube units. */
-export function coreRadiusForFamily(family: 'oskar' | 'edge-split' | 'plus' | '30deg' | 'sonmum' | 'sonmum-v1' | 'sonmum4-v2' | 'sonmum4-v3'): number {
+export function coreRadiusForFamily(family: 'oskar' | 'edge-split' | 'plus' | '30deg' | 'sonmum' | 'sonmum-v1' | 'sonmum4-v2' | 'sonmum4-v3' | 'icosahedral'): number {
   switch (family) {
     case 'sonmum-v1':
     case 'sonmum4-v2':
     case 'sonmum4-v3':
       return 0.5;
     case 'oskar':
+    case 'icosahedral':
     case 'edge-split':
       return 0.685;
     case 'plus':
@@ -81,6 +82,9 @@ export function coreRadiusForFamily(family: 'oskar' | 'edge-split' | 'plus' | '3
 
 /** Default margin from outer sticker polygon edge to face boundary in mm. */
 export const STICKER_INSET_MM = 1.15;
+
+/** The same on the Icosahedral Mixup, fitted on the shop's photo (tools/icosa/witeden_layover.py). */
+export const ICOSA_INSET_MM = 1.8;
 
 /** Sticker lift above plastic face in mm. */
 export const STICKER_LIFT_MM = 0.08;

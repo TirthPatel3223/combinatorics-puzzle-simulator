@@ -1,7 +1,7 @@
 import { D1_OSKAR, D_IN_PLUS, D_OUT_PLUS, SON_B, T1_30, T2_30, T3_30 } from './config';
 import { SM_D, SM_OUT } from './sonmumPieces';
 
-export type MixupFamily = 'oskar' | 'edge-split' | 'plus' | '30deg' | 'sonmum' | 'sonmum-v1' | 'sonmum4-v2' | 'sonmum4-v3';
+export type MixupFamily = 'oskar' | 'edge-split' | 'plus' | '30deg' | 'sonmum' | 'sonmum-v1' | 'sonmum4-v2' | 'sonmum4-v3' | 'icosahedral';
 
 export type MixupId =
   | '3x3-mixup'
@@ -22,7 +22,8 @@ export type MixupId =
   | '4x4-son-mum-v1'
   | '4x4-son-mum-v2'
 
-  | '4x4-son-mum-v3';
+  | '4x4-son-mum-v3'
+  | 'icosahedral-mixup';
 
 export const DEFAULT_MIXUP_ID: MixupId = '3x3-mixup';
 
@@ -40,6 +41,7 @@ export const MIXUP_FAMILIES: readonly MixupFamilyInfo[] = [
   { id: 'sonmum', label: 'Son-Mum V2' },
   { id: 'sonmum4-v2', label: 'Son-Mum V2' },
   { id: 'sonmum4-v3', label: 'Son-Mum V3' },
+  { id: 'icosahedral', label: 'Icosahedral Mixup' },
 ];
 
 export interface MixupSpec {
@@ -372,6 +374,22 @@ export const MIXUP_CATALOG: readonly MixupSpec[] = [
     expectedPieces: 86,
     expectedStickers: 126,
     credit: 'MF8',
+  },
+  {
+    id: 'icosahedral-mixup',
+    name: 'WitEden Icosahedral Mixup',
+    shortName: 'Icosahedral Mixup',
+    family: 'icosahedral',
+    layers: [3, 3, 3],
+    tCut: D1_OSKAR,
+    edgeSplit: false,
+    middleStepDeg: 45,
+    subtitle: '3x3 Mixup in a shell with six tips',
+    summary:
+      'The 3x3 Mixup mechanism with eight flat triangles, twelve flat squares and six pointed pieces. Every square piece fits every square slot, so 45° turns of E, M and S carry the tips all over the puzzle and nothing ever blocks.',
+    expectedPieces: 26,
+    expectedStickers: 44,
+    credit: 'WitEden',
   },
 ];
 
