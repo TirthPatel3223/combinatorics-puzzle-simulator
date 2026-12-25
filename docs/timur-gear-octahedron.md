@@ -58,11 +58,14 @@ Final meshes rendered through the fitted cameras, Dice of the sticker area. One 
 | JRCuber 320 s | yes | **0.877** | 0.833 | 0.696 |
 | JRCuber 272 s | yes | 0.838 | 0.818 | 0.675 |
 | Jaap (256 px) | yes | 0.827 | 0.786 | 0.656 |
-| JRCuber 216 s | no | 0.792 | 0.764 | 0.670 |
-| JRCuber 194 s | no | 0.789 | 0.748 | 0.665 |
+| JRCuber 194 s | no | 0.825 | 0.789 | 0.672 |
 
-The target of 0.85 is met on two independent photos (Storer, JRCuber 320 s) and missed on the other four. The two frames that took no
-part in the fit are the weakest; only their cameras were fitted.
+The target of 0.85 is met on two independent photos (Storer, JRCuber 320 s) and missed on the other three. The frame that took no
+part in the fit is the weakest; only its camera was fitted.
+
+Two corrections: one face alone looks nearly the same tilted the other way, and the camera of the 194 s frame had the wrong one of the two (it
+scored 0.789); `poses_more.py` now tries both. A frame at 216 s was used at first (0.792) and is left out: the edges of two neighbouring
+stickers are not parallel there, so a layer is part way through a turn.
 
 The rest of the difference is mostly play: on the photos single gears stand 1 to 4 degrees off. When each gear may slip by itself,
 the fitted outlines alone (not the meshes) reach 0.93 to 0.96 on the sharp photos.

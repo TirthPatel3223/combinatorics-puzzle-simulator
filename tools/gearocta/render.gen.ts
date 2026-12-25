@@ -15,7 +15,7 @@ import { raster, triangles } from './lib';
 
 const OUT = 'fit-out/timur';
 /** Photo size at scale 1 and the scale rendered. */
-const VIEWS: Record<string, [number, number, number]> = { GearOctahedronPhoto: [913, 1000, 1], jaap: [256, 256, 3], jr272: [1130, 634, 1], jr320: [1130, 634, 1], jr194: [1130, 634, 1], jr216: [1130, 634, 1], SampleMove: [852, 1000, 1] };
+const VIEWS: Record<string, [number, number, number]> = { GearOctahedronPhoto: [913, 1000, 1], jaap: [256, 256, 3], jr272: [1130, 634, 1], jr320: [1130, 634, 1], jr194: [1130, 634, 1], SampleMove: [852, 1000, 1] };
 /** Storer turned the corner R for his photo; the angle in quarter turns, found by trying (layover.py prints the score of each). */
 const TURNS = (process.env.TURNS ?? '0.31').split(',').map(Number);
 

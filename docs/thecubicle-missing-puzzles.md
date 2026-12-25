@@ -146,7 +146,7 @@ WitEden Roadblock I and II may be the same as the app's Cube4You Roadblocks. Eac
 - [VeryPuzzle Clover Octahedron Fragmentation](https://www.thecubicle.com/products/verypuzzle-clover-octahedron-fragmentation)
 - [Eitan & LanLan Edge Turning Octahedron](https://www.thecubicle.com/products/eitan-lanlan-edge-turning-octahedron) (built)
 - [LimCube Hexagram Octahedron](https://www.thecubicle.com/products/limcube-hexagram-octahedron) (built)
-- [Timur Corner-Turning Gear Octahedron](https://www.thecubicle.com/products/timur-corner-turning-gear-octahedron)
+- [Timur Corner-Turning Gear Octahedron](https://www.thecubicle.com/products/timur-corner-turning-gear-octahedron) (built)
 - [WitEden Octahedral Mixup I](https://www.thecubicle.com/products/witeden-octahedral-mixup-i)
 - [WitEden Octahedral Mixup I Plus](https://www.thecubicle.com/products/witeden-octahedral-mixup-i-plus)
 - [WitEden Octahedral Mixup II](https://www.thecubicle.com/products/witeden-octahedral-mixup-ii)

@@ -1,5 +1,5 @@
 """One camera per photo for the layover, all gears standing exactly in place: refits those of the outline fit, and adds
-the photos that took no part in it (jr194, jr216) and Storer's photo of a half made turn
+the one that took no part in it (jr194; at 216 s of the same video a layer is part way through a turn) and Storer's photo of a half made turn
 (SampleMove: only the layers that stand still are used). Writes lay_poses.json with all of them for render.gen.ts."""
 import json, sys, numpy as np, cv2
 from scipy.optimize import least_squares
@@ -9,9 +9,20 @@ import joint, shape
 J = json.load(open(f'{OUT}/shape2.json')); P0 = json.load(open(f'{OUT}/poses0.json')); St = shape.stickers(unpack(J['x']))
 only = 'turned' in sys.argv      # python poses_more.py turned: just the last photo
 poses = json.load(open(f'{OUT}/lay_poses.json')) if only else {k: dict(v, faces=f) for (k, v), f in zip(J['poses'].items(), (['xyz', 'xzY'], ['zYx', 'xYZ'], ['xyz'], ['xyz']))}
-for n in () if only else ('jr216', 'jr194'):
-    q = Photo(n, ['xyz'], P0[n]['p'], P0[n]['c']); q.fitpose(St, (6, 3, 1.5)); q.targets(); q.fitpose(St, (2, 1.2)); q.targets()
-    print(n, 'outline dice', q.dice(St)); poses[n] = dict(p=list(q.p), c=list(q.c), faces=['xyz'])
+def other_tilt(p):
+    """One face alone looks nearly the same tilted the other way: the camera with the face mirrored in depth."""
+    R = cv2.Rodrigues(np.array(p[:3], float))[0]; n = np.ones(3) / 3 ** .5; m = np.ones(3) / 3
+    R2 = np.diag([1, 1, -1]) @ R @ (np.eye(3) - 2 * np.outer(n, n))
+    return np.r_[cv2.Rodrigues(R2)[0].ravel(), R @ m + p[3:6] - R2 @ m, p[6:]]
+for n in () if only else ('jr194',):
+    best = None
+    for name, p in (('picked', np.array(P0[n]['p'], float)), ('other tilt', other_tilt(np.array(P0[n]['p'], float)))):
+        q = Photo(n, ['xyz'], p, P0[n]['c']); q.fitpose(St, (6, 3, 1.5)); q.targets(); cost = q.fitpose(St, (2, 1.2)); q.targets()
+        print(n, name, 'cost', round(float(cost), 1), 'outline dice', q.dice(St), 'corners x X y Y z Z', np.round(q.px(np.array([V[k] for k in 'xXyYzZ'], float))).astype(int).tolist(), flush=True)
+        if best is None or cost < best[0]: best = (cost, q)
+    q = best[1]; poses[n] = dict(p=list(q.p), c=list(q.c), faces=['xyz'])
+if 'frame' in sys.argv:          # python poses_more.py frame: only that one, the other cameras stay
+    old = json.load(open(f'{OUT}/lay_poses.json')); json.dump({k: poses[k] if k == 'jr194' else old[k] for k in old if k != 'jr216'}, open(f'{OUT}/lay_poses.json', 'w'), indent=1); sys.exit()
 for n in () if only else ('GearOctahedronPhoto', 'jaap', 'jr272', 'jr320'):
     v = poses[n]; q = Photo(n, v['faces'], v['p'], v['c']); a = q.dice(St); q.fitpose(St, (2, 1.2)); q.targets(); print(n, 'outline dice', a, '->', q.dice(St), flush=True); poses[n] = dict(p=list(q.p), c=list(q.c), faces=v['faces'])
 class Still(Photo):

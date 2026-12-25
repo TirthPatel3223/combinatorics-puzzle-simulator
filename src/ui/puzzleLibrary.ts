@@ -658,7 +658,7 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     id: 'timur-gear-octahedron',
     tabId: 'timur-gear-octahedron',
     title: 'Timur Corner-Turning Gear Octahedron',
-    subtitle: "Timur Evbatyrov · Calvin's Puzzle · geared Trajber octahedron, corner and edge gears that roll on each other",
+    subtitle: "Timur Evbatyrov · Meffert's / Calvin's Puzzle, 2013 · corner turns that roll eighteen 8-tooth gears",
     category: 'gears',
     subGroup: 'Standalone Gear Engines',
     subGroupId: 'standalone-gears',
