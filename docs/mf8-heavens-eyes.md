@@ -131,6 +131,9 @@ charges extra for a stuck pair, gets lower. It levels off, though:
 | 300 | 31% | 23% | 21% | 54% |
 | 600 | 30% | 15% | 17% | 68% |
 
+The price is that the deep petals are mixed a little less than by the earlier scramble (49% out of place
+against 59%).
+
 So about a third is what this search reaches; a cleverer one might go lower. No edge keeps all four of its
 rays, so an edge travels with at most a few of them.
 
