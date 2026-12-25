@@ -18,7 +18,7 @@ export const SCRAMBLE = {
   others: 0.04,
   tries: 0.4,
   openFaces: 10,
-  runs: 5,
+  runs: 3,
   /** How many faces must stay free after each turn of the jumbling walk. */
   minFreeFaces: 4,
 } as const;

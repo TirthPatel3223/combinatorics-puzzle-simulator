@@ -65,18 +65,18 @@ dodecahedron's slots and only the drawing absorbs the difference.
 ## Scramble
 
 The family's scramble (`src/sunfamily/scramble.ts`): short algorithms that part solved neighbours,
-found by a search (`parting.ts`), then the jumbling walk. 212 to 222 turns, all listed and played. Ten
+found by a search (`parting.ts`), then the jumbling walk. 212 to 221 turns, all listed and played, 0.7 s to build. Ten
 seeds (`MODEL=big-dipper npx vitest run -c tools/sunfamily/vitest.config.ts tools/sunfamily/mixing --disableConsoleIntercept`):
 
 | measure | value |
 | --- | --- |
 | largest block still whole | median 2 %, worst 3 % |
-| stickers gone from the calmest face | 22.8 on average, at least 20 |
-| faces free to turn afterwards | 4.4 on average, at least 4 |
-| centre–petal pairs still together | 26 % (worst 33 %) |
-| petal–ray pairs | 23 % (worst 29 %) |
-| edge–ray pairs | 33 % (worst 39 %); no edge keeps all four rays |
-| corner–ray pairs | 1 % (worst 3 %) |
+| stickers gone from the calmest face | 22.6 on average, at least 21 |
+| faces free to turn afterwards | 5.0 on average, at least 4 |
+| centre–petal pairs still together | 26 % (worst 31 %) |
+| petal–ray pairs | 24 % (worst 28 %) |
+| edge–ray pairs | 33 % (worst 38 %); no edge keeps all four rays |
+| corner–ray pairs | 1 % (worst 5 %) |
 | corner–edge, corner–corner pairs | 0 % (worst 2 % and 4 %) |
 
 Edge and ray pairs are the hardest to part; `docs/mf8-heavens-eyes.md` explains why and how low they get.

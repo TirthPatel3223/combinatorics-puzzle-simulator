@@ -84,7 +84,7 @@ describe.each(IDS)('sun engine: %s', (id) => {
   });
 
   it('scrambles by legal turns, the same for the same seed, and undoes to solved', () => {
-    // one search instead of the best of five, for speed
+    // one search instead of the best of three, for speed
     const steps = scramble(model, 7, { runs: 1 });
     expect(scramble(model, 7, { runs: 1 }).map((s) => s.move)).toEqual(steps.map((s) => s.move));
     expect(steps.length).toBeGreaterThan(100);

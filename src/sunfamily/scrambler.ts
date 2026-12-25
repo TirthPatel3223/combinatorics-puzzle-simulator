@@ -1,4 +1,4 @@
-/** Scrambles off the main thread (one takes seconds), with two made ahead so that Scramble starts at once. */
+/** Scrambles off the main thread (one takes about a second), with two made ahead so that Scramble starts at once. */
 
 import { type ScrambleStep, scramble } from './scramble';
 import type { Model } from './state';

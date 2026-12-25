@@ -93,17 +93,17 @@ follows that.
 
 Shared with the other two puzzles (`src/sunfamily/scramble.ts`): short algorithms that separate solved neighbours, chosen
 by a search (`parting.ts`), then the jumbling walk. Every turn is listed and played.
-`tools/sunfamily/mixing.gen.ts`, 10 seeds, 214-221 turns:
+`tools/sunfamily/mixing.gen.ts`, 10 seeds, 212-221 turns, 0.7 s to build:
 
 | Measure | Result |
 | --- | --- |
 | largest block still in one piece | median 2%, worst 3% |
-| calmest side: stickers that have left it | 23 on average, never under 21 |
+| calmest side: stickers that have left it | 21.9 on average, never under 19 |
 | faces that can still turn | 4.8 on average, at least 4 |
-| pieces out of place | corners 100%, edges 100%, kites 90-93%, slivers 89% (shallow) and 47% (deep) |
-| solved neighbours still together | centre-sliver 28%, kite-sliver 27%, edge-kite 35%, corner-kite 2%, corner-edge 0%, corner-corner 1% |
+| pieces out of place | corners 100%, edges 100%, kites 91-92%, slivers 92% (shallow) and 44% (deep) |
+| solved neighbours still together | centre-sliver 28%, kite-sliver 26%, edge-kite 33%, corner-kite 1%, corner-edge 0%, corner-corner 0% |
 
-No edge keeps all four of its kites. A scramble takes several seconds to work out, so the app makes two ahead in the
+No edge keeps all four of its kites. The app makes two scrambles ahead in the
 background; pressed too early, the button shows "Scrambling…" until one is ready.
 
 ## Photo layover

@@ -91,27 +91,27 @@ PeteTheGeek196. The model alternates the hands (a **guess** at the intended asse
 solved, listed and played, and undo goes back through them to solved.
 
 1. `parting.ts` looks for short algorithms (X Y, X Y X', X Y X' Y') that part solved neighbours, 200 turns.
-   Five searches; the best is kept.
+   Three searches; the best is kept.
 2. The jumbling walk shared by all jumbling puzzles (`docs/jumbling-scrambles.md`), 12 to 20 turns.
 
 `MODEL=heavens-eyes npx vitest run -c tools/sunfamily/vitest.config.ts tools/sunfamily/mixing --disableConsoleIntercept`,
-ten seeds, 212-222 turns, 5-7 s to build on a busy machine:
+ten seeds, 212-221 turns, 0.7 s to build (the slowest of 20 seeds 0.8 s, in node):
 
 | Measure | Result |
 | --- | --- |
 | Largest block still whole | median 2%, worst 3% |
-| Stickers gone from the calmest face | 21.9 on average, at least 19 |
-| Pieces out of place | edges, corners 99%; rays 92%; shallow petals 91%; deep petals 49% |
-| Faces free at the end | 4.5 on average, at least 4 |
+| Stickers gone from the calmest face | 22.9 on average, at least 20 |
+| Pieces out of place | edges 100%; corners 99%; rays 92%; shallow petals 92%; deep petals 47% |
+| Faces free at the end | 4.2 on average, at least 4 |
 
 | Solved neighbours still together | Heaven's Eyes | worst seed | earlier scramble¹ | Sunminx² |
 | --- | --- | --- | --- | --- |
-| centre-petal | 27% | 34% | 25% | 25% |
-| petal-ray | 25% | 30% | 27% | 29% |
-| edge-ray | **33%** | 38% | 47% | 50% |
-| corner-ray | 2% | 3% | 4% | 5% |
-| corner-edge | 0% | 0% | 1% | |
-| corner-corner | 0% | 0% | 2% | |
+| centre-petal | 28% | 33% | 25% | 25% |
+| petal-ray | 24% | 29% | 27% | 29% |
+| edge-ray | **32%** | 35% | 47% | 50% |
+| corner-ray | 1% | 3% | 4% | 5% |
+| corner-edge | 0% | 2% | 1% | |
+| corner-corner | 1% | 4% | 2% | |
 
 ¹ Algorithms that part most neighbours of any kind, then random phrases, 138-159 turns. ² The shipped
 Sunminx scramble, 150 turns, measured by `tools/sunfamily/sunminx.gen.ts`.
@@ -123,15 +123,15 @@ with it until it comes back. Random turns do this to nearly every edge: after 10
 were still together. It is not a hard limit: any pair can be parted from solved in two turns, and the search, which
 charges extra for a stuck pair, gets lower. It levels off, though:
 
-| Turns of the search (6 seeds) | edge-ray | centre-petal | petal-ray | deep petals out of place |
+| Turns of the search (10 seeds) | edge-ray | centre-petal | petal-ray | deep petals out of place |
 | --- | --- | --- | --- | --- |
-| 60 | 56% | 43% | 41% | 27% |
-| 120 | 35% | 32% | 29% | 39% |
-| **200** (10 seeds) | **33%** | **27%** | **25%** | **49%** |
-| 300 | 31% | 23% | 21% | 54% |
-| 600 | 30% | 15% | 17% | 68% |
+| 60 | 58% | 44% | 43% | 25% |
+| 120 | 37% | 35% | 31% | 36% |
+| **200** | **32%** | **28%** | **24%** | **47%** |
+| 300 | 32% | 22% | 21% | 55% |
+| 600 | 32% | 15% | 18% | 64% |
 
-The price is that the deep petals are mixed a little less than by the earlier scramble (49% out of place
+The price is that the deep petals are mixed a little less than by the earlier scramble (47% out of place
 against 59%).
 
 So about a third is what this search reaches; a cleverer one might go lower. No edge keeps all four of its

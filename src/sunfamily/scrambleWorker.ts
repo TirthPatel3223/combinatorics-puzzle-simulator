@@ -12,7 +12,14 @@ const scope = self as unknown as DedicatedWorkerGlobalScope;
 let model: Promise<Model> | null = null;
 
 scope.onmessage = async (e: MessageEvent<{ model: ModelId; seed: number }>) => {
-  model ??= loadSpec(e.data.model).then(createModel);
-  const reply: ScrambleReply = { steps: scramble(await model, e.data.seed) };
-  scope.postMessage(reply);
+  try {
+    model ??= loadSpec(e.data.model).then(createModel);
+    const reply: ScrambleReply = { steps: scramble(await model, e.data.seed) };
+    scope.postMessage(reply);
+  } catch (err) {
+    // A rejected promise never reaches the page's onerror, which would then wait for ever.
+    setTimeout(() => {
+      throw err;
+    });
+  }
 };

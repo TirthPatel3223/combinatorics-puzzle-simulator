@@ -44,7 +44,7 @@ export function partNeighbours(model: Model, rand: () => number, o: PartingOptio
 
   const ids = model.pieces.flatMap((p, i) => (p.colors.length ? [i] : []));
   const index = new Map(ids.map((id, i) => [id, i]));
-  // the edge-kite pairs first, the kite as their A
+  // the edge-kite pairs first
   const all = touchingPairs(model);
   const pairs = [...all.filter((p) => p.kind === 'edge-kite'), ...all.filter((p) => p.kind !== 'edge-kite')];
   const edgeKites = pairs.filter((p) => p.kind === 'edge-kite').length;
@@ -52,6 +52,7 @@ export function partNeighbours(model: Model, rand: () => number, o: PartingOptio
   const B = Int32Array.from(pairs, (p) => index.get(p.b)!);
   const kite = Int32Array.from({ length: edgeKites }, (_, i) => (shapeKind(model.pieces[pairs[i].a].shape) === 'kite' ? A[i] : B[i]));
 
+  /** Buffers, filled again for every turn tried. */
   interface Position {
     /** Place of each sticker piece, the faces that hold it, and those whose cut it lies across. */
     readonly at: Int32Array;
@@ -59,99 +60,170 @@ export function partNeighbours(model: Model, rand: () => number, o: PartingOptio
     readonly over: Int32Array;
     readonly joined: Uint8Array;
     /** How many of the pairs other than edge-kite are together. */
-    readonly others: number;
+    others: number;
     /** Faces that cannot turn. */
-    readonly blocked: number;
+    blocked: number;
   }
-  const turn = (p: Position, face: number, k: number): Position => {
-    const bit = 1 << face;
-    const at = p.at.slice();
-    const held = p.held.slice();
-    const over = p.over.slice();
-    let blocked = 0;
-    for (let i = 0; i < at.length; i++) {
-      if (held[i] & bit) {
-        const to = model.turned(at[i], face, k);
-        at[i] = to;
-        held[i] = holds(to);
-        over[i] = across(to);
-      }
-      blocked |= over[i];
+  const blank = (): Position => ({
+    at: new Int32Array(ids.length),
+    held: new Int32Array(ids.length),
+    over: new Int32Array(ids.length),
+    joined: new Uint8Array(pairs.length),
+    others: 0,
+    blocked: 0,
+  });
+  const copy = (from: Position, to: Position): void => {
+    to.at.set(from.at);
+    to.held.set(from.held);
+    to.over.set(from.over);
+    to.joined.set(from.joined);
+    to.others = from.others;
+    to.blocked = from.blocked;
+  };
+
+  /** What a turn of a face moves in a position, and the pairs its cut runs between: the same for every angle. */
+  interface Layer {
+    readonly moving: Int32Array;
+    count: number;
+    readonly cut: Int32Array;
+    cuts: number;
+    /** The cut runs between an edge and a kite that are together. */
+    useful: boolean;
+    /** Faces blocked by the pieces that stay. */
+    blocked: number;
+  }
+  const layerBlank = (): Layer => ({ moving: new Int32Array(ids.length), count: 0, cut: new Int32Array(pairs.length), cuts: 0, useful: false, blocked: 0 });
+  const readLayer = (p: Position, face: number, l: Layer): void => {
+    const { held, over, joined } = p;
+    l.count = l.cuts = l.blocked = 0;
+    l.useful = false;
+    for (let i = 0; i < held.length; i++) {
+      if ((held[i] >> face) & 1) l.moving[l.count++] = i;
+      else l.blocked |= over[i];
     }
-    const joined = p.joined.slice();
-    let others = p.others;
-    // only a pair that the cut runs between can meet, and if it was together it parts
     for (let i = 0; i < joined.length; i++) {
-      if (!((p.held[A[i]] ^ p.held[B[i]]) & bit)) continue;
-      const now = !joined[i] && placesTogether(model, at[A[i]], at[B[i]], pairs[i]) ? 1 : 0;
-      if (i >= edgeKites) others += now - joined[i];
+      if (!(((held[A[i]] ^ held[B[i]]) >> face) & 1)) continue;
+      l.cut[l.cuts++] = i;
+      if (i < edgeKites && joined[i]) l.useful = true;
+    }
+  };
+  /**
+   * `to` becomes `from` after the turn. A pair that the cut runs between parts; it is together again only
+   * if both pieces are back where they are in one of `earlier`. (Pieces that meet by accident are found by
+   * `exact`, once the algorithm has been chosen.)
+   */
+  const turn = (from: Position, to: Position, l: Layer, face: number, k: number, earlier: readonly Position[]): void => {
+    copy(from, to);
+    const { at, held, over, joined } = to;
+    let blocked = l.blocked;
+    for (let n = 0; n < l.count; n++) {
+      const i = l.moving[n];
+      const place = model.turned(at[i], face, k);
+      at[i] = place;
+      held[i] = holds(place);
+      blocked |= over[i] = across(place);
+    }
+    to.blocked = blocked;
+    for (let n = 0; n < l.cuts; n++) {
+      const i = l.cut[n];
+      let now = 0;
+      for (const e of earlier) if (e.at[A[i]] === at[A[i]] && e.at[B[i]] === at[B[i]]) now = e.joined[i];
+      if (i >= edgeKites) to.others += now - joined[i];
       joined[i] = now;
     }
-    return { at, held, over, joined, others, blocked };
+  };
+  const exact = (p: Position): void => {
+    p.others = 0;
+    for (let i = 0; i < pairs.length; i++) {
+      p.joined[i] = placesTogether(model, p.at[A[i]], p.at[B[i]], pairs[i]) ? 1 : 0;
+      if (i >= edgeKites) p.others += p.joined[i];
+    }
   };
   const cost = (p: Position): number => {
     let sum = p.others * o.others;
     for (let i = 0; i < edgeKites; i++) if (p.joined[i]) sum += flush(p.at[kite[i]]) & ~p.blocked ? 1 : 1 + o.stuck;
     return sum;
   };
-  const free = (p: Position): number => faces.reduce((n, _, f) => n + ((p.blocked >> f) & 1 ? 0 : 1), 0);
+  const free = (p: Position): number => {
+    let n = faces.length;
+    for (let m = p.blocked; m; m &= m - 1) n--;
+    return n;
+  };
 
   const start = SunState.solved(model);
-  const at = Int32Array.from(ids, (id) => start.place(id));
-  const none = new Int32Array(at.length);
-  const solved: Position = { at, held: at.map(holds), over: none, joined: new Uint8Array(pairs.length).fill(1), others: pairs.length - edgeKites, blocked: 0 };
-  type Run = { readonly moves: readonly Move[]; readonly cost: number };
-  const runs = Array.from({ length: o.runs }, run);
-  return [...runs.reduce((a, b) => (b.cost < a.cost ? b : a)).moves];
+  const solved = blank();
+  ids.forEach((id, i) => {
+    solved.at[i] = start.place(id);
+    solved.held[i] = holds(solved.at[i]);
+    solved.over[i] = across(solved.at[i]);
+    solved.blocked |= solved.over[i];
+  });
+  exact(solved);
+  const [now, p1, p2, p3, p4, best] = Array.from({ length: 6 }, blank);
+  const [ofX, ofY, backX, backY] = Array.from({ length: 4 }, layerBlank);
 
-  function run(): Run {
-    let now = solved;
+  const runs = Array.from({ length: o.runs }, run);
+  return runs.reduce((a, b) => (b.cost < a.cost ? b : a)).moves;
+
+  function run(): { readonly moves: Move[]; readonly cost: number } {
+    copy(solved, now);
     const out: Move[] = [];
     let last = -1;
     /** No algorithm cuts a pair: any will do, with some chance in the choice. */
     let stray = false;
-    for (let tries = 0; out.length < o.partingTurns && tries < 2 * o.partingTurns; tries++) {
+    /** Lowered while nothing is found, so that a search never hangs on a position. */
+    let open = o.openFaces;
+    while (out.length < o.partingTurns && open > 0) {
       const before = cost(now);
-      let best: { moves: Move[]; to: Position; rank: number } | null = null;
-      const offer = (to: Position, ...moves: Move[]) => {
-        if (free(to) < o.openFaces) return;
-        const rank = (cost(to) - before) / moves.length + (stray ? 0.3 : 0.02) * rand();
-        if (!best || rank < best.rank) best = { moves, to, rank };
+      let found: Move[] | null = null;
+      let rank = Infinity;
+      const offer = (to: Position, x: Move, y: Move, length: number) => {
+        if (free(to) < open) return;
+        const r = (cost(to) - before) / length + (stray ? 0.3 : 0.02) * rand();
+        if (r >= rank) return;
+        rank = r;
+        found = [x, y, invertMove(x), invertMove(y)].slice(0, length);
+        copy(to, best);
       };
-      faces.forEach((face, f) => {
-        if (f === last || (now.blocked >> f) & 1) return;
+      for (let f = 0; f < faces.length; f++) {
+        if (f === last || (now.blocked >> f) & 1) continue;
+        readLayer(now, f, ofX);
         for (const k of STEPS) {
           if (rand() > o.tries) continue;
           const x: Move = { face: f, k };
-          const p1 = turn(now, f, k);
-          for (const { face: g } of face.neighbours) {
+          turn(now, p1, ofX, f, k, []);
+          for (const { face: g } of faces[f].neighbours) {
             if ((p1.blocked >> g) & 1) continue;
-            let cuts = stray;
-            for (let i = 0; i < edgeKites && !cuts; i++) cuts = p1.joined[i] === 1 && (((p1.held[A[i]] ^ p1.held[B[i]]) >> g) & 1) === 1;
-            if (!cuts) continue;
+            readLayer(p1, g, ofY);
+            if (!ofY.useful && !stray) continue;
             for (const k2 of STEPS) {
-              if (rand() > (stray ? o.tries / 4 : 1)) continue;
+              if (stray && rand() > o.tries) continue;
               const y: Move = { face: g, k: k2 };
-              const p2 = turn(p1, g, k2);
-              offer(p2, x, y);
+              turn(p1, p2, ofY, g, k2, []);
+              offer(p2, x, y, 2);
               if ((p2.blocked >> f) & 1) continue;
-              const p3 = turn(p2, f, -k);
-              offer(p3, x, y, invertMove(x));
+              readLayer(p2, f, backX);
+              turn(p2, p3, backX, f, -k, [now]);
+              offer(p3, x, y, 3);
               if ((p3.blocked >> g) & 1) continue;
-              offer(turn(p3, g, -k2), x, y, invertMove(x), invertMove(y));
+              readLayer(p3, g, backY);
+              turn(p3, p4, backY, g, -k2, [now, p1]);
+              offer(p4, x, y, 4);
             }
           }
         }
-      });
-      const found = best as { moves: Move[]; to: Position } | null;
+      }
       if (!found) {
+        if (stray) open--;
         stray = true;
         last = -1;
         continue;
       }
       stray = false;
-      out.push(...found.moves);
-      now = found.to;
+      open = o.openFaces;
+      out.push(...(found as Move[]));
+      copy(best, now);
+      exact(now);
       last = out[out.length - 1].face;
     }
     return { moves: out, cost: cost(now) };
