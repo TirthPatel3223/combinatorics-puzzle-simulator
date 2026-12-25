@@ -38,13 +38,13 @@ Model units: the dodecahedron's inradius is 1 (45 mm). All values are in `src/vo
 | value | what | how it was found |
 |---|---|---|
 | `hole` 0.338 | inradius of the hole at the face (a face's inradius is 0.618) | corners of the holes back-projected from the white-body photo (0.28 to 0.36, mean 0.33); mf8 stickers end at 0.353, one border outside it |
-| `wallSlope` 0.53 | walls lean in 28 degrees from the face's axis | shape of the round stickers on the front face's walls (short/long axis 0.47), and the walls' lower corners |
-| `cavity` 0.8 | radius of the ball the hollow is | where the walls end in the white-body photo |
+| `wallSlope` 0.53 | walls lean in 28 degrees from the face's axis | shape of the round stickers on the front face's walls: short/long axis 0.45 to 0.50 in mf8's three photos, 0.48 to 0.51 in the model (`tools/voidpent/fit/dots.py`) |
+| `cavity` 0.8 | radius of the ball the hollow is | **rough**: three back-projected inner corners of the white body gave 0.80 to 0.89; checked by eye with the overlay below |
 | sticker border 0.36 mm on the flat | | ring sticker 0.353 to 0.482 and triangles 0.513 to 0.587 measured on rectified faces |
-| `DOT` radius 0.105, depth 0.118 | the wall stickers, centred on the wall | the dots on the front face of the mf8 photo |
+| `DOT` radius 0.105, depth 0.118 | the wall stickers, centred on the wall | the dots on the front face of the mf8 photos (they read about 4% wider than the model's) |
 
 `tools/voidpent/fit/hollow.py` draws the model's mouths, wall creases and inner lips over TheCubicle's white
-body (`fit-out/voidpent/hollow-cubicle-white.png`); they land on the real ones.
+body (`fit-out/voidpent/hollow-cubicle-white.png`); by eye they land on the real ones.
 
 The inner surface of the real puzzle carries screws and the mechanism's rails; the model has a smooth ball
 surface there. **That is a simplification.**
