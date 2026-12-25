@@ -37,8 +37,12 @@ def labels(img, refs, body):
 
 def project(params, pts, size):
     rvec, tvec, f = params[:3], params[3:6], params[6]
-    K = np.array([[f, 0, size[1] / 2], [0, f, size[0] / 2], [0, 0, 1.0]])
-    return cv2.projectPoints(pts.astype(float), rvec, tvec, K, None)[0].reshape(-1, 2)
+    # params: rvec, tvec, f and optionally the principal point's offset (the photos are cropped) and the
+    # lens's radial distortion
+    cx, cy = (params[7], params[8]) if len(params) > 7 else (0, 0)
+    dist = np.array([params[9], 0, 0, 0.0]) if len(params) > 9 else None
+    K = np.array([[f, 0, size[1] / 2 + cx], [0, f, size[0] / 2 + cy], [0, 0, 1.0]])
+    return cv2.projectPoints(pts.astype(float), rvec, tvec, K, dist)[0].reshape(-1, 2)
 
 
 def render(params, size, names, scale=1.0):
