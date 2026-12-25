@@ -7,7 +7,7 @@ import { type P2, type PlaneBasis, insetConvex, planeBasis, roundConvex, signedA
 import { buildVinylStickerGeometry } from '../../render/vinylSticker';
 import { LOOK } from '../config';
 import type { OctaModel, OctaPiece } from '../pieces';
-import { roundCell, roundedBody, roundingPlanes } from './rounding';
+import { roundCell, roundedBody } from './rounding';
 import { capGeometries, corePolyhedron } from './stickerless';
 
 export const PICK_LAYER = 1;
@@ -34,8 +34,8 @@ export function slitFilling(model: OctaModel, piece: OctaPiece): ConvexPolyhedro
   const depth = LOOK.fillingDepthMm * model.mm;
   const half = (LOOK.gapMm / 2) * model.mm;
   const planes = piece.atom.faces.map((f) => (central(f.plane) ? f.plane : insetPlane(f.plane, outer(model, f.plane) ? depth : half)));
-  const round = model.spec.roundMm ? roundingPlanes(model).map((p) => insetPlane(p, depth)) : [];
-  return polyhedronFromPlanes([...planes, ...round], 1e-12);
+  const cell = polyhedronFromPlanes(planes, 1e-12);
+  return cell && model.spec.roundMm ? roundCell(model, cell, depth) : cell;
 }
 
 /** Hull of the piece's faces, each drawn in within its own plane: straight bevels that never leave the piece. */

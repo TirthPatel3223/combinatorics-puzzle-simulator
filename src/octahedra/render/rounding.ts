@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
-import { type Plane, samePlane, signedDistance } from '../../puzzle/planes';
+import { type Plane, insetPlane, samePlane, signedDistance } from '../../puzzle/planes';
 import { type ConvexPolyhedron, polyhedronFromPlanes } from '../../puzzle/polyhedron';
 import { type Vec3, add, dot, normalize, scale } from '../../puzzle/vec';
 import { insetConvexBy, planeBasis, to2D, to3D } from '../../render/polygon2d';
@@ -68,9 +68,9 @@ export function roundingPlanes(model: OctaModel): readonly Plane[] {
   return out;
 }
 
-/** A piece's cell with the round taken off it. */
-export function roundCell(model: OctaModel, cell: ConvexPolyhedron): ConvexPolyhedron {
-  const touching = roundingPlanes(model).filter((r) => cell.vertices.some((v) => signedDistance(r, v) > 1e-9));
+/** A piece's cell with the round taken off it, or the same round `depth` further in. */
+export function roundCell(model: OctaModel, cell: ConvexPolyhedron, depth = 0): ConvexPolyhedron {
+  const touching = roundingPlanes(model).map((p) => (depth ? insetPlane(p, depth) : p)).filter((r) => cell.vertices.some((v) => signedDistance(r, v) > 1e-9));
   return touching.length ? (polyhedronFromPlanes([...cell.planes, ...touching], 1e-12) ?? cell) : cell;
 }
 
