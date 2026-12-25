@@ -4,7 +4,7 @@
  *
  *   - `UF` = half a turn (`UF'` is the same turn, played the other way)
  *   - `UF+` / `UF-` = to the next stop clockwise / anticlockwise, seen from outside: the next angle where a
- *     neighbour's cut lines up, such as 94.5° or 132.7° from solved
+ *     neighbour's cut lines up, such as 94.5Â° or 132.7Â° from solved
  *   - `UF2+`, `UF3-` = to the second, third stop
  *
  * Brackets, inverses and repeats work: `(UF FU) X 3`, `[UF+ UR UF-]'`.

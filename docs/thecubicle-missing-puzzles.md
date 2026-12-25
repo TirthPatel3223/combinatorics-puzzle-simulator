@@ -1,7 +1,7 @@
 # TheCubicle puzzles that are not in the app
 
 Collected 2026-12-24 from the product sitemap of [thecubicle.com](https://www.thecubicle.com): 4,819 products, sold-out and discontinued ones
-included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 718 entries.
+included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 717 entries.
 
 **Left out:** the same puzzle from another maker, recoloured or printed cubes (calendar, sudoku, mosaic), size variants, pillowed and novelty-shaped cubes,
 accessories, and puzzles that do not twist (Klotski, Tower of Hanoi, Rubik's Magic, snakes, burr and Luban locks, Hanayama, mazes).
@@ -132,7 +132,7 @@ WitEden Roadblock I and II may be the same as the app's Cube4You Roadblocks. Eac
 - [ShengShou Q-Platypus V3](https://www.thecubicle.com/products/shengshou-q-platypus-v3)
 - [QiYi DuoMo Cube](https://www.thecubicle.com/products/qiyi-duomo-cube)
 
-### Octahedra (21)
+### Octahedra (20)
 
 - [LanLan FTO](https://www.thecubicle.com/products/lanlan-octahedron)
 - [mf8 Master FTO](https://www.thecubicle.com/products/mf8-master-fto)
@@ -143,7 +143,6 @@ WitEden Roadblock I and II may be the same as the app's Cube4You Roadblocks. Eac
 - [DaYan Octahedron](https://www.thecubicle.com/products/dayan-octahedron)
 - [DianSheng Octahedron](https://www.thecubicle.com/products/diansheng-octahedron)
 - [VeryPuzzle Clover Octahedron](https://www.thecubicle.com/products/verypuzzle-clover-octahedron)
-- [VeryPuzzle Clover Octahedron Fragmentation](https://www.thecubicle.com/products/verypuzzle-clover-octahedron-fragmentation)
 - [Eitan & LanLan Edge Turning Octahedron](https://www.thecubicle.com/products/eitan-lanlan-edge-turning-octahedron)
 - [LimCube Hexagram Octahedron](https://www.thecubicle.com/products/limcube-hexagram-octahedron)
 - [Timur Corner-Turning Gear Octahedron](https://www.thecubicle.com/products/timur-corner-turning-gear-octahedron)

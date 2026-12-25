@@ -5,8 +5,8 @@
  * crosses the cone.
  *
  * No turn but a full one gives the octahedron back: the axis is square to neither face nor edge, so every
- * turn changes the shape. After a half turn (180°) the two discs ahead and behind on the same equator can
- * turn, and the two beside it are blocked. After 94.5° or 132.7° one side neighbour can turn, which only
+ * turn changes the shape. After a half turn (180Â°) the two discs ahead and behind on the same equator can
+ * turn, and the two beside it are blocked. After 94.5Â° or 132.7Â° one side neighbour can turn, which only
  * the extra cuts make possible. More such angles appear once the puzzle is jumbled. They are the stops.
  *
  * Orientations are interned in an `OrientationTable`, so long jumbled sessions never drift.

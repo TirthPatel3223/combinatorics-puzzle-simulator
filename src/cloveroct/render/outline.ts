@@ -15,7 +15,7 @@ import { faceFrame } from './body';
 
 export type P2 = readonly [number, number];
 
-const LINES = 1440;
+const LINES = 720;
 /** Curves are followed this far from the cone's tip; the solid ends well inside. */
 const FAR = 6;
 
@@ -57,7 +57,7 @@ export function conicOnFace(axis: Vec3, face: number, move: number): P2[] | null
   return area > 0 ? loop : loop.reverse();
 }
 
-/** The ridges of a face as half planes m·p <= d in the face's frame. */
+/** The ridges of a face as half planes mÂ·p <= d in the face's frame. */
 export function ridgesOf(face: number): readonly { readonly m: P2; readonly d: number }[] {
   const { u, w, n } = faceFrame(face);
   return FACE_NORMAL.flatMap((g) => {
@@ -100,7 +100,7 @@ export function stickerOutlines(wasm: ManifoldToplevel, shape: PieceShape, face:
     const loop = conicOnFace(a, face, pull);
     if (loop) area = keep(area.subtract(poly(loop)));
   }
-  const loops = keep(area.offset(corner, 'Round', 2, 64)).toPolygons().map((l) => l.map((p): P2 => [p[0], p[1]]));
+  const loops = keep(keep(area.offset(corner, 'Round', 2, 64)).simplify(2e-5)).toPolygons().map((l) => l.map((p): P2 => [p[0], p[1]]));
   owned.forEach((c) => c.delete());
   return loops;
 }

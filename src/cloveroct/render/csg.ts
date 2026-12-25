@@ -39,12 +39,14 @@ export interface BuiltShape {
 export const DEFAULT_FILLET: FilletOptions = {
   outerRadius: LOOK.bevelMm * MM,
   innerRadius: 0.25 * MM,
-  step: 0.4 * MM,
-  arcStep: (15 * Math.PI) / 180,
+  step: 1.2 * MM,
+  arcStep: (30 * Math.PI) / 180,
   maxReach: 0.4 * MM,
 };
 
-const CUT_SEGS = 256;
+const CUT_SEGS = 128;
+/** The ball inside is seen only through the gaps of a turned disc. */
+const CORE_SEGS = 48;
 /** How far a sticker sinks into the plastic so no gap shows. */
 const SINK = 0.2 * MM;
 
@@ -101,7 +103,7 @@ function makeTrack(
     apply(makeCone(Manifold, a, shrink, keep), s, false);
   }
   const core = CORE_RADIUS + shrink;
-  apply(Manifold.sphere(core, CUT_SEGS), { kind: 'core', g: (p) => core - length(p), n: (p) => scale(normalize(p), -1) }, false);
+  apply(Manifold.sphere(core, CORE_SEGS), { kind: 'core', g: (p) => core - length(p), n: (p) => scale(normalize(p), -1) }, false);
   if (shape.ownOctant) {
     // Outside every disc lie eight separate stars; keep the one on the shape's own face.
     const parts = solid.decompose().map((p) => keep(p));
