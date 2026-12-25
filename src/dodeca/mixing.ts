@@ -1,6 +1,7 @@
 import { ChunkMeter, chunkSizes } from '../puzzle/jumble';
-import { type Vec3, dot, length, mat3Vec, sub } from '../puzzle/vec';
-import type { DodecaModel } from './model';
+import { type Vec3, length, mat3Vec, sub } from '../puzzle/vec';
+import { faceDistance } from './cells';
+import { type DodecaModel, zoneAt } from './model';
 import { type DodecaState, spotsOf } from './state';
 
 /** Two pieces side by side on the outside when solved, and the kinds they are of. */
@@ -13,8 +14,7 @@ const PAIRS = new WeakMap<DodecaModel, readonly Pair[]>();
 export function neighbours(model: DodecaModel): readonly Pair[] {
   let out = PAIRS.get(model);
   if (out) return out;
-  const { solid } = model.spec;
-  const skin = model.pieces.slice(0, model.surface).map((p) => p.points.filter((q) => (solid.ball ? length(q) > solid.ball - 0.05 : p.faces.some((f) => dot(solid.faces[f].n, q) > solid.faces[f].d - 0.05))));
+  const skin = model.pieces.slice(0, model.surface).map((p) => p.points.filter((q) => (p.solid.ball ? length(q) > p.solid.ball - 0.05 : p.faces.some((f) => faceDistance(p.solid.faces[f], q) > -0.05))));
   const cell = 0.07;
   const at = new Map<string, Map<number, Vec3[]>>();
   const key = (p: Vec3, d: readonly number[]) => p.map((x, i) => Math.floor(x / cell) + d[i]).join();
@@ -28,7 +28,7 @@ export function neighbours(model: DodecaModel): readonly Pair[] {
   skin.forEach((pts, i) => pts.forEach((p) => {
     const near = new Set<number>();
     for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) at.get(key(p, [x, y, z]))?.forEach((qs, j) => {
-      if (j > i && !near.has(j) && qs.some((q) => length(sub(p, q)) < 0.05)) near.add(j);
+      if (j > i && !near.has(j) && model.pieces[i].solid === model.pieces[j].solid && qs.some((q) => length(sub(p, q)) < 0.05)) near.add(j);
     });
     near.forEach((j) => touch.set(i * n + j, (touch.get(i * n + j) ?? 0) + 1));
   }));
@@ -79,11 +79,8 @@ export function measure(state: DodecaState): Mixing {
   const spots = spotsOf(model);
   for (let i = 0; i < model.surface; i++) for (const s of spots[i]) {
     const p = mat3Vec(state.matrix(i), s.at);
-    let zone = 0;
-    model.spec.zones.forEach((z, j) => {
-      if (dot(z.n, p) > dot(model.spec.zones[zone].n, p)) zone = j;
-    });
-    seen[zone].set(s.zone, (seen[zone].get(s.zone) ?? 0) + 1);
+    const zone = zoneAt(model.spec, p);
+    seen[zone].set(model.spec.colours[s.zone], (seen[zone].get(model.spec.colours[s.zone]) ?? 0) + 1);
   }
   return {
     chunk: chunkSizes(labels)[0] / labels.length,

@@ -6,15 +6,30 @@ import { type Region, distanceTo } from './region';
  * The rotations that keep the puzzle's shape carry pieces to pieces, so only one of each kind is worked out.
  */
 export interface Solid {
-  /** Flat faces `n . x <= d`; none for a ball. */
-  readonly faces: ReadonlyArray<{ readonly n: Vec3; readonly d: number }>;
+  /** The faces: flat ones `n . x <= d`, or with `r` part of a ball of that radius which is highest at `d` on the axis; none for a ball. */
+  readonly faces: readonly Face[];
   /** Radius of a ball-shaped puzzle. */
   readonly ball?: number;
+  /** A hollow ball in the middle, with a window through every face: the space within all `walls` of one window. */
+  readonly hollow?: { readonly r: number; readonly windows: ReadonlyArray<{ readonly n: Vec3; readonly walls: ReadonlyArray<{ readonly n: Vec3; readonly d: number }> }> };
 }
+export interface Face {
+  readonly n: Vec3;
+  readonly d: number;
+  readonly r?: number;
+}
+/** How far a point lies outside a face. */
+export const faceDistance = (f: Face, p: Vec3): number => (f.r ? length(sub(p, scale(f.n, f.d - f.r))) - f.r : dot(f.n, p) - f.d);
+/** How deep a point lies in the hollow or a window, negative in the shell. */
+const hollowDistance = (h: NonNullable<Solid['hollow']>, p: Vec3): number => {
+  let d = h.r - length(p);
+  for (const w of h.windows) if (dot(w.n, p) > 0) d = Math.max(d, Math.min(...w.walls.map((q) => q.d - dot(q.n, p))));
+  return d;
+};
 export const solidDistance = (s: Solid, p: Vec3): number => {
   let d = s.ball ? length(p) - s.ball : -Infinity;
-  for (const f of s.faces) d = Math.max(d, dot(f.n, p) - f.d);
-  return d;
+  for (const f of s.faces) d = Math.max(d, faceDistance(f, p));
+  return s.hollow ? Math.max(d, hollowDistance(s.hollow, p)) : d;
 };
 
 export interface CellKind {
@@ -42,14 +57,20 @@ const faceAt = (s: Solid, p: Vec3): number => {
 };
 const keyOf = (ids: readonly number[]) => ids.join();
 
-export function findCells(solid: Solid, caps: readonly Region[], group: readonly Mat3[], coarse: number): CellKind[] {
+/** Caps that share an axis are told apart by their shape. */
+const shapeOf = (c: Region) => JSON.stringify({ ...c, n: 0 });
+
+/** `ignore` names the caps that do not divide a cell, given the caps it lies in: real puzzles leave some cuts out. */
+export function findCells(solid: Solid, caps: readonly Region[], group: readonly Mat3[], coarse: number, ignore: (inside: readonly number[]) => ReadonlySet<number> = () => new Set()): CellKind[] {
   const reach = solid.ball ?? 1.42;
   /** Which cap each rotation carries each cap to. */
-  const carry = group.map((m) => caps.map((c) => {
+  const shapes = caps.map(shapeOf);
+  const carry = group.map((m) => caps.map((c, i) => {
     const n = mat3Vec(m, c.n);
-    return caps.findIndex((o) => dot(o.n, n) > 1 - 1e-7);
+    return caps.findIndex((o, j) => dot(o.n, n) > 1 - 1e-7 && shapes[j] === shapes[i]);
   }));
-  const found = new Map<string, { inside: number[]; lo: Vec3; hi: Vec3; n: number }>();
+  const found = new Map<string, { inside: number[]; off: ReadonlySet<number>; lo: Vec3; hi: Vec3; n: number }>();
+  const known = new Map<string, { inside: number[]; off: ReadonlySet<number> }>();
   /** Caps that hold a whole box, and those whose cut may run through it. Distances are never too large, so this is safe. */
   const sort = (mid: Vec3, r: number, among: readonly number[]) => {
     const holds: number[] = [];
@@ -77,10 +98,17 @@ export function findCells(solid: Solid, caps: readonly Region[], group: readonly
   every([-reach, -reach, -reach], [reach, reach, reach], coarse, (p, holds, open) => {
     if (solidDistance(solid, p) > 0) return;
     const more = open.filter((i) => distanceTo(caps[i], p) < 0);
-    const inside = more.length ? [...holds, ...more].sort((a, b) => a - b) : [...holds];
+    const all = more.length ? [...holds, ...more].sort((a, b) => a - b) : [...holds];
+    const raw = keyOf(all);
+    let cell = known.get(raw);
+    if (!cell) {
+      const off = ignore(all);
+      known.set(raw, (cell = { inside: all.filter((i) => !off.has(i)), off }));
+    }
+    const { inside, off } = cell;
     const key = keyOf(inside);
     const hit = found.get(key);
-    if (!hit) found.set(key, { inside, lo: p, hi: p, n: 1 });
+    if (!hit) found.set(key, { inside, off, lo: p, hi: p, n: 1 });
     else {
       hit.lo = [Math.min(hit.lo[0], p[0]), Math.min(hit.lo[1], p[1]), Math.min(hit.lo[2], p[2])];
       hit.hi = [Math.max(hit.hi[0], p[0]), Math.max(hit.hi[1], p[1]), Math.max(hit.hi[2], p[2])];
@@ -129,6 +157,7 @@ export function findCells(solid: Solid, caps: readonly Region[], group: readonly
       let wrong = -1;
       let near = -Infinity;
       for (const i of open) {
+        if (cell.off.has(i)) continue;
         const d = distanceTo(caps[i], p) * (is.has(i) ? 1 : -1);
         near = Math.max(near, d);
         if (d <= 0) continue;
@@ -137,7 +166,7 @@ export function findCells(solid: Solid, caps: readonly Region[], group: readonly
       }
       // The caps that hold the whole block must be the piece's own, but for one.
       let missing = 0;
-      for (const i of holds) if (!is.has(i)) {
+      for (const i of holds) if (!is.has(i) && !cell.off.has(i)) {
         missing++;
         wrong = i;
       }
@@ -148,8 +177,9 @@ export function findCells(solid: Solid, caps: readonly Region[], group: readonly
       if (missing > 1 || (missing && near > 0)) return;
       if (out > 0) {
         if (wrong >= 0) return;
-        const f = solid.ball ? 0 : solid.faces.findIndex((q) => dot(q.n, p) - q.d === out);
-        if (solid.ball || solid.faces.every((q, i) => i === f || dot(q.n, p) < q.d)) faces.add(f);
+        const f = solid.ball ? 0 : solid.faces.findIndex((q) => faceDistance(q, p) === out);
+        if (f < 0) return;
+        if (solid.ball || solid.faces.every((q, i) => i === f || faceDistance(q, p) < 0)) faces.add(f);
         return;
       }
       if (wrong >= 0) {

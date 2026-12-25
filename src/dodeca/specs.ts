@@ -1,5 +1,5 @@
 import type { Mat3, Vec3 } from '../puzzle/vec';
-import type { Solid } from './cells';
+import type { Face, Solid } from './cells';
 import { FIT } from './config';
 import { type Axis, CUBE_EDGES, CUBE_FACES, CUBE_GROUP, DODECA_CORNERS, DODECA_EDGES, DODECA_FACES, DODECA_GROUP, alongEdges, roundFaces } from './frames';
 import type { DodecaId } from './ids';
@@ -13,6 +13,18 @@ export interface GripSpec {
   readonly n: Vec3;
   /** Steps in a full turn; 1 = the axis has no turns of its own, it only stops where cuts line up. */
   readonly order: number;
+  /** What it takes along, for the puzzle and for the one inside it, by the names of cuts; the cut of its own name if left out. */
+  readonly takes?: ReadonlyArray<{ readonly within?: readonly string[]; readonly without?: readonly string[] } | null>;
+  /** Free only when the pieces happen to line up. */
+  readonly rare?: boolean;
+  /** Heading of its buttons in the panel, when there are several kinds. */
+  readonly group?: string;
+}
+export interface CapSpec {
+  readonly id: string;
+  readonly n: Vec3;
+  readonly cut: Region;
+  readonly body?: number;
 }
 export interface Look {
   readonly body: number;
@@ -38,8 +50,21 @@ export interface DodecaSpec {
   readonly sizeMm: number;
   readonly unit: number;
   readonly solid: Solid;
+  /** A second puzzle inside a hollow one. */
+  readonly inner?: Solid;
+  /** All cuts, where there are more kinds than one per axis; those that no turn names only divide pieces. */
+  readonly caps?: readonly CapSpec[];
+  /** Cuts that leave a cell whole, given the cuts it lies in: what the maker did not divide. */
+  readonly ignore?: (inside: ReadonlySet<string>) => (cut: string) => boolean;
+  /** Pieces the puzzle does without. */
+  readonly omit?: (inside: ReadonlySet<string>, body: number) => boolean;
+  /** Lines printed on a sticker, from its middle to these points, for the piece in these cuts. */
+  readonly lines?: (inside: ReadonlySet<string>) => readonly Vec3[];
+  /** Every face stops this many steps either side of its solved place. */
+  readonly limit?: number;
+  readonly scramble?: { readonly turns: number; readonly algorithms: number; readonly jumble: number };
   /** Colour areas: the faces, or on a ball the directions they lie round; a colour for each. */
-  readonly zones: ReadonlyArray<{ readonly n: Vec3; readonly d: number }>;
+  readonly zones: readonly Face[];
   readonly colours: readonly number[];
   readonly group: readonly Mat3[];
   readonly grips: readonly GripSpec[];

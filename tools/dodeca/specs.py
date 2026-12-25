@@ -105,3 +105,21 @@ def andro3(kind, hand=1):
 SPECS.update({'andro3-cone': andro3('cone'), 'andro3-ball': andro3('ball')})
 SPECS['none'] = flat(F, 1.6, 1.5, 1.7)
 SPECS['andro4-cone'] = andro3('cone', -1)
+def comet3():
+    """Comet with cuts bent into balls, and on every face the four cuts carried there by a jumbling turn."""
+    s = comet2(); n = CE; own = []
+    for f in range(12):
+        for j in range(12):
+            if abs(float(n[f] @ n[j]) - .5) < 1e-4:
+                for sg in (1, -1):
+                    m = rot(n[f].tolist(), sg * ACOS3) @ n[j]
+                    if float((n @ m).max()) < .999: own.append((f, j, m))
+    FF = torch.tensor([k[0] for k in own], device=DEV); J = torch.tensor([k[1] for k in own], device=DEV); M = torch.stack([k[2] for k in own])
+    def cuts(q): r = 1 / q('b'); c = q('d') + r; return [('ball', CE, (c, r)), ('ball', M, (c, r))]
+    def solid(p): B = p.shape[0]; k = torch.cat([CE, CF]); return k[None].expand(B, -1, -1), torch.cat([torch.ones(B, 12, device=DEV), p[:, 2:3].expand(-1, 6)], 1)
+    r = make(cuts, {'d': (.7, .4, .95), 'b': (.4, .02, 1.6), 't': (1.17, 1.05, 1.35)}, solid, 18, 1.25, shape='comet')
+    def mask(kind, dist, P, par, face):
+        if dist.shape[-1] == 12: return dist
+        rr = 1 / par[:, 1, None, None]; c = par[:, 0, None, None] + rr; inside = (P[:, :, None] - n[J][None, None] * c[..., None]).norm(dim=-1) < rr; return dist.masked_fill(~((face[..., None] == FF) & inside), 9.)
+    r['mask'] = mask; return r
+SPECS['comet3'] = comet3

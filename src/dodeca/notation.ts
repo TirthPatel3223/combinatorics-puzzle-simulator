@@ -6,7 +6,8 @@ import type { DodecaState, Turn } from './state';
  *   F  R2  U'      one step clockwise (seen from outside), two steps, one anticlockwise
  *   UF+  UF-       (jumbling puzzles) to the next place where cuts line up, clockwise or anticlockwise
  *   UF+2           to the second such place
- * Edges and corners are named after their faces (UF, UFR), circles after their edge or face with a small letter.
+ * Edges and corners are named after their faces (UF, UFR), circles after their edge or face with a small letter,
+ * layers of one face too: Uo its outer half, Ui its inner half, Um the middle layer.
  */
 export interface Notated {
   readonly grip: number;
@@ -16,7 +17,7 @@ export interface Notated {
 }
 
 export function notate(model: DodecaModel, label: string): Notated | null {
-  const m = /^([A-Z]+[a-e]?)(?:([+\-−])([2-9]?)|([2-9]?)(['’]?)|(['’])([2-9]))$/.exec(label);
+  const m = /^([A-Z]+[a-z]?)(?:([+\-−])([2-9]?)|([2-9]?)(['’]?)|(['’])([2-9]))$/.exec(label);
   if (!m) return null;
   const g = model.gripById.get(m[1]);
   if (!g) return null;
@@ -31,7 +32,10 @@ export type Resolved = { readonly ok: true; readonly turn: Turn } | { readonly o
 export function resolveTurn(state: DodecaState, n: Notated): Resolved {
   const g = state.model.grips[n.grip];
   if (!state.canTurn(n.grip)) return { ok: false, reason: `${g.id} is blocked` };
-  if (n.kind === 'step') return { ok: true, turn: state.stepTurn(n.grip, n.count) };
+  if (n.kind === 'step') {
+    const turn = state.stepTurn(n.grip, n.count);
+    return state.within(turn) ? { ok: true, turn } : { ok: false, reason: `${g.id} is at its stop` };
+  }
   const turn = state.stops(n.grip, n.count > 0 ? 1 : -1)[Math.abs(n.count) - 1];
   return turn ? { ok: true, turn } : { ok: false, reason: `${g.id} has no such stop` };
 }

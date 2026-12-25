@@ -20,6 +20,7 @@ export interface ScrambleOptions {
 }
 export function defaultScramble(model: DodecaModel): ScrambleOptions {
   const { spec, grips } = model;
+  if (spec.scramble) return spec.scramble;
   if (!spec.jumbles) return { turns: spec.group.length === 60 ? 70 : 40, algorithms: 0, jumble: 0 };
   if (grips[0].order === 1) return { turns: 0, algorithms: 0, jumble: 260 };
   return { turns: Math.round(grips.length * 1.5), algorithms: ALGORITHMS[spec.id]?.length ? 16 : 0, jumble: 70 };
@@ -56,15 +57,21 @@ export function generateScramble(model: DodecaModel, seed: number, options = def
     state.apply(t);
     turns.push({ ...t, label });
   };
-  const apart = grips.map((g) => grips.map((h) => dot(g.n, h.n) < -1 + 1e-9));
+  const apart = grips.map((g) => grips.map((h) => g !== h && Math.abs(dot(g.n, h.n)) > 1 - 1e-9));
   /** Axes turned since the last turn that got in their way: turning one of those again would be one turn. */
   let spent = new Set<number>();
+  const blocks = grips.some((g) => g.rare);
   const steps = (n: number) => {
     for (let i = 0; i < n; i++) {
       let g: number;
-      do g = Math.floor(rng() * grips.length);
-      while (spent.has(g));
-      play(state.stepTurn(g, 1 + Math.floor(rng() * (grips[g].order - 1))));
+      let turn: Turn;
+      do {
+        // Turns that are free only now and then (half layers) are taken when they are.
+        const rare = blocks && rng() < 0.6 ? grips.filter((x) => x.rare && !spent.has(x.index) && state.canTurn(x.index)) : [];
+        g = rare.length ? rare[Math.floor(rng() * rare.length)].index : Math.floor(rng() * grips.length);
+        turn = state.stepTurn(g, 1 + Math.floor(rng() * (grips[g].order - 1)));
+      } while (spent.has(g) || !state.canTurn(g) || !state.within(turn));
+      play(turn);
       spent = new Set([...spent].filter((x) => apart[g][x]).concat(g));
     }
   };

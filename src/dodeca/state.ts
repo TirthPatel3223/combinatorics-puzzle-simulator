@@ -1,7 +1,9 @@
 import { aligningTurn } from '../curvy/orient';
 import { type Mat3, type Vec3, axisAngleMat3, dot, mat3Vec } from '../puzzle/vec';
 import type { OrientationTable } from '../quantum4/orient';
-import { ACROSS, type DodecaModel, type Grip, INSIDE, sideOf, standsOut, zoneAt } from './model';
+import { faceDistance } from './cells';
+import { distanceTo } from './region';
+import { ACROSS, type DodecaModel, type Grip, INSIDE, OUTSIDE, sideOf, standsOut, zoneAt } from './model';
 
 /** A turn as performed: `angle` is clockwise seen from outside, `label` how it is written. */
 export interface Turn {
@@ -39,11 +41,12 @@ export function spotsOf(model: DodecaModel): ReadonlyArray<ReadonlyArray<{ reado
   if (all) return all;
   const { spec } = model;
   all = model.pieces.slice(0, model.surface).map((p) => {
+    const { ball } = p.solid;
     const zones = new Map<number, Vec3[]>();
     for (const q of p.points) {
       const zone = zoneAt(spec, q);
-      const near = spec.solid.ball ? 1 - Math.hypot(...q) : spec.zones[zone].d - dot(spec.zones[zone].n, q);
-      if (near < 0.05 && (spec.solid.ball || p.faces.includes(zone))) (zones.get(zone) ?? zones.set(zone, []).get(zone)!).push(q);
+      const near = ball ? ball - Math.hypot(...q) : -faceDistance(spec.zones[zone], q);
+      if (near < 0.05 && (ball || p.faces.includes(zone))) (zones.get(zone) ?? zones.set(zone, []).get(zone)!).push(q);
     }
     return [...zones].filter(([, q]) => q.length > 6).map(([zone, q]) => ({ zone, at: q.reduce((a, b) => [a[0] + b[0] / q.length, a[1] + b[1] / q.length, a[2] + b[2] / q.length] as Vec3, [0, 0, 0] as Vec3) }));
   });
@@ -62,13 +65,32 @@ export class DodecaState {
   matrix(piece: number): Mat3 {
     return this.model.table.get(this.orients[piece]);
   }
+  /** Where a piece lies for a turn: taken along, left behind or in the way. */
   side(piece: number, grip: number, orient = this.orients[piece]): number {
-    const { table, pieces, grips } = this.model;
+    const { pieces, kinds, grips } = this.model;
+    const part = grips[grip].parts[kinds[pieces[piece].kind].body];
+    if (!part) return OUTSIDE;
+    let all = INSIDE;
+    let across = false;
+    for (const c of part.within) {
+      const s = this.sideOfCap(piece, c, orient);
+      if (s === ACROSS) across = true;
+      else if (s === OUTSIDE) all = OUTSIDE;
+    }
+    for (const c of part.without) {
+      const s = this.sideOfCap(piece, c, orient);
+      if (s === ACROSS) across = true;
+      else if (s === INSIDE) all = OUTSIDE;
+    }
+    return across ? ACROSS : all;
+  }
+  private sideOfCap(piece: number, cap: number, orient: number): number {
+    const { table, pieces, caps } = this.model;
     let memo = SIDES.get(table);
     if (!memo) SIDES.set(table, (memo = []));
-    const row = (memo[orient] ??= new Uint8Array(pieces.length * grips.length));
-    const key = piece * grips.length + grip;
-    return (row[key] ||= sideOf(pieces[piece], table.get(orient), grips[grip].region));
+    const row = (memo[orient] ??= new Uint8Array(pieces.length * caps.length));
+    const key = piece * caps.length + cap;
+    return (row[key] ||= sideOf(pieces[piece], table.get(orient), caps[cap].region));
   }
 
   check(grip: number): TurnCheck {
@@ -93,7 +115,9 @@ export class DodecaState {
   }
   private middleInside(piece: number, grip: number): boolean {
     const at = mat3Vec(this.matrix(piece), this.model.pieces[piece].centre);
-    return sideOf({ ...this.model.pieces[piece], points: [], centre: at, radius: 0 }, [1, 0, 0, 0, 1, 0, 0, 0, 1], this.model.grips[grip].region) === INSIDE;
+    const { pieces, kinds, grips, caps } = this.model;
+    const part = grips[grip].parts[kinds[pieces[piece].kind].body];
+    return !!part && part.within.every((c) => distanceTo(caps[c].region, at) < 0) && part.without.every((c) => distanceTo(caps[c].region, at) >= 0);
   }
   canTurn(grip: number): boolean {
     for (let i = 0; i < this.model.surface; i++) if (this.side(i, grip) === ACROSS) return false;
@@ -127,7 +151,7 @@ export class DodecaState {
     for (const i of surface) {
       const m = this.matrix(i);
       for (const c of model.pieces[i].cuts) {
-        const n = mat3Vec(m, model.grips[c].n);
+        const n = mat3Vec(m, model.caps[c].n);
         carried.set(n.map((x) => Math.round(x * 1e5) + 0).join(), n);
       }
     }
@@ -163,9 +187,25 @@ export class DodecaState {
     const g = this.model.grips[grip];
     return { grip, angle: shortest(g, steps) * g.step, label: stepLabel(g, steps) };
   }
+  /** How many steps a face stands from its solved place, -2 to 2, for puzzles whose faces turn only part of the way. */
+  position(grip: number): number {
+    const { grips, pieces, kinds, caps } = this.model;
+    const g = grips[grip];
+    const own = pieces.findIndex((p) => kinds[p.kind].inside.length === 1 && dot(mat3Vec(p.home, caps[kinds[p.kind].inside[0]].n), g.n) > 1 - 1e-7);
+    const m = this.matrix(own);
+    for (let k = 0; k < g.order; k++) if (turnMatrix(g, k * g.step).every((x, i) => Math.abs(x - m[i]) < 1e-4)) return shortest(g, k);
+    throw new Error(`${g.id} stands between two steps`);
+  }
+  /** Whether a face may be turned that far: always, but for puzzles with a stop on every face. */
+  within(turn: Turn): boolean {
+    const { limit } = this.model.spec;
+    if (!limit) return true;
+    return Math.abs(this.position(turn.grip) + Math.round(turn.angle / this.model.grips[turn.grip].step)) <= limit;
+  }
   /** Makes the turn, unless a piece blocks it. */
   apply(turn: Turn): TurnCheck {
-    const check = this.check(turn.grip);
+    let check = this.check(turn.grip);
+    if (check.ok && !this.within(turn)) check = { ...check, ok: false };
     if (!check.ok) return check;
     const { table, grips } = this.model;
     const rot = table.intern(turnMatrix(grips[turn.grip], turn.angle));

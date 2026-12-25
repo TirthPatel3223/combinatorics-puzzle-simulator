@@ -10,7 +10,7 @@ export const PICK_LAYER = 1;
 /** The solids, one per kind of piece. */
 export function solidsOf(wasm: ManifoldToplevel, model: DodecaModel): PieceSolid[] {
   const { look } = model.spec;
-  return model.kinds.map((kind) => buildSolid(wasm, model, kind, {
+  return model.kinds.map((kind) => buildSolid(wasm, model, kind, model.pieces.find((p) => model.kinds[p.kind] === kind)!.solid, {
     gap: ((look.bare ? LOOK.gapBareMm : LOOK.gapMm) / 2) * model.mm,
     outer: look.groove,
     rim: look.edge,
@@ -74,7 +74,7 @@ export function knobOf(model: DodecaModel, kind: number): { readonly at: Vec3; r
   const { knobs } = model.spec;
   const k = model.kinds[kind];
   if (!knobs || k.at.length !== knobs.count || !k.inside.length) return null;
-  return { at: scale(normalize(k.inside.map((i) => model.grips[i].n).reduce(add)), 1 + knobs.out - knobs.r), r: knobs.r };
+  return { at: scale(normalize(k.inside.map((i) => model.caps[i].n).reduce(add)), 1 + knobs.out - knobs.r), r: knobs.r };
 }
 
 export function buildVisuals(model: DodecaModel, solids: readonly PieceSolid[]): DodecaVisual[] {

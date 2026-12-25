@@ -33,7 +33,7 @@ export function bestGrip(state: DodecaState, piece: number, at: readonly [number
   let top = -Infinity;
   for (const g of state.model.grips) {
     const c = state.check(g.index);
-    if (!c.moving.includes(piece) && !c.blockers.includes(piece)) continue;
+    if ((!c.moving.includes(piece) && !c.blockers.includes(piece)) || (g.rare && !c.ok)) continue;
     const facing = g.n[0] * at[0] + g.n[1] * at[1] + g.n[2] * at[2];
     const score = facing + (c.ok ? 10 : 0);
     if (score > top) [top, best] = [score, g];
