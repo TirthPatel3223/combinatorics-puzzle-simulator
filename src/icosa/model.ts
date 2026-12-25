@@ -474,7 +474,7 @@ export class Model {
     const buried = !!at && !cap;
     const middleOf = this.axes.findIndex((x) => length(sub(normalize(c.center), x.a)) < 1e-3);
     const family = middleOf < 0 ? -1 : this.axes[middleOf].family;
-    const absent = !!spec.open?.families.includes(family);
+    const absent = !!spec.open?.families.includes(family) || (!!spec.traced && c.faces.length < 3);
     return {
       name: `${c.faces.length}-colour ${count}`,
       absent,

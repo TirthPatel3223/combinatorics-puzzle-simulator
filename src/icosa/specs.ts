@@ -2,10 +2,12 @@
 
 import { type Vec3, add, cross, dot, length, normalize, scale, sub } from '../puzzle/vec';
 import { type Axis, E, F, V, discs } from './frame';
+import { BIRD, CLAWS, EYE } from './lovebird';
 import { type Solid, type Surface, solidOf } from './solid';
 import type { Family, Look, PuzzleSpec } from './spec';
 
 const plane = (h: number): Surface => ({ kind: 'plane', h });
+const ball = (c: number, r: number): Surface => ({ kind: 'ball', c, r });
 const cone = (w: number, t: number): Surface => ({ kind: 'cone', w, t });
 /** Where corners, faces and edges turn on one puzzle, the names of the latter two need a mark: `hUF` a hexagon, `sUF` a square. */
 const marked = (mark: string, axes: readonly Axis[]): readonly Axis[] => axes.map((x) => ({ name: mark + x.name, a: x.a }));
@@ -416,6 +418,25 @@ export const SPECS: readonly PuzzleSpec[] = [
     colors: THIRTY_TWO,
     look: look(50, 0.017),
     scramble: { mix: 220 },
+  },
+  {
+    id: 'verypuzzle-lovebird',
+    name: 'VeryPuzzle Lovebird',
+    meta: 'VeryPuzzle · 60 corners',
+    kind: 'Face-turning football, corners only',
+    about: '',
+    solid: TRUNCATED,
+    // Balls through the gaps between the birds of photo 5649-01 (tools/icosa/lovebird_trace.py).
+    families: [
+      { ...corners([ball(0.9751, 0.5547)]), label: 'pentagon', plural: 'pentagons' },
+      { ...faces([ball(0.8566, 0.6098)]), axes: marked('h', F), label: 'hexagon', plural: 'hexagons' },
+    ],
+    traced: { bird: BIRD, eye: EYE, claws: CLAWS, slit: { inner: 0.055, wide: 0.031 } },
+    jumbles: false,
+    core: 0.86,
+    colors: THIRTY_TWO,
+    look: look(50, 0.018),
+    scramble: { mix: 150 },
   },
   {
     id: 'verypuzzle-void-tuttminx',

@@ -107,6 +107,19 @@ export interface Flowers {
   readonly cap: { readonly r: number; readonly stem: number; readonly height: number; readonly pins: number };
 }
 
+/**
+ * Corner pieces of a football with outlines traced off a photo, and nothing else on the puzzle: no edges, no middles.
+ * Loops are in units from the middle of the face, y towards the corner, seen from outside.
+ */
+export interface TracedOutlines {
+  /** The sticker on a hexagon with the pentagon on its left; the other one is its mirror image. */
+  readonly bird: ReadonlyArray<readonly [number, number]>;
+  readonly eye: { readonly x: number; readonly y: number; readonly r: number };
+  readonly claws: readonly ReadonlyArray<readonly [number, number]>[];
+  /** The slits between the pieces on a pentagon: where they start, and half their greatest width. */
+  readonly slit: { readonly inner: number; readonly wide: number };
+}
+
 export interface PuzzleSpec {
   readonly id: string;
   readonly name: string;
@@ -124,6 +137,7 @@ export interface PuzzleSpec {
   readonly open?: Open;
   readonly grip?: Grip;
   readonly flowers?: Flowers;
+  readonly traced?: TracedOutlines;
   /** The part inside this radius never shows. */
   readonly core: number;
   readonly colors: readonly number[];

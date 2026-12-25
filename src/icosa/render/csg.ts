@@ -10,6 +10,7 @@ import { type Face, cutDistance, cutNormal, grown } from '../solid';
 import type { Grip } from '../spec';
 import { type RoundBody, roundBody } from './body';
 import { pegOf } from './flower';
+import { tracedOf } from './traced';
 import { dishOutline, inDish, stickerOutline } from './outline';
 
 export interface BuiltShape extends BodyData {
@@ -86,6 +87,9 @@ export function buildShape(wasm: ManifoldToplevel, model: Model, shape: Shape, r
     }
     const core = spec.core + GAP;
     cut(M.sphere(core, 64), { g: (p) => core - length(p), n: (p) => scale(normalize(p), -1) }, false);
+
+    const traced = tracedOf(wasm, model, shape);
+    if (traced) cut(traced.mesh(), traced, true);
 
     // Pieces on the same side of every cut come out together: keep the one round this shape's middle.
     const dir = normalize(shape.center);
@@ -181,6 +185,21 @@ export function buildShape(wasm: ManifoldToplevel, model: Model, shape: Shape, r
         indices.push(wall + i, wall + m + i, wall + m + j, wall + i, wall + m + j, wall + j);
       }
     };
+    /** A flat plate with holes. */
+    const patch = (f: Face, loops: ReadonlyArray<ReadonlyArray<readonly [number, number]>>, high: number, low: number) => {
+      const base = positions.length / 3;
+      const all = loops.flat();
+      for (const h of [high, low]) for (const [x, y] of all) (positions.push(...add(scale(f.n, h), add(scale(f.u, x), scale(f.w, y)))), normals.push(...f.n));
+      for (const t of wasm.triangulate(loops.map((l) => l.map((p): [number, number] => [p[0], p[1]])))) indices.push(base + t[0], base + t[1], base + t[2]);
+      let from = base;
+      for (const { length: m } of loops) {
+        for (let i = 0; i < m; i++) {
+          const j = (i + 1) % m;
+          indices.push(from + i, from + all.length + i, from + all.length + j, from + i, from + all.length + j, from + j);
+        }
+        from += m;
+      }
+    };
     const star = spec.grip && shape.middleOf >= 0 && model.axes[shape.middleOf].family === spec.grip.family ? starOf(wasm, model, shape, spec.grip) : null;
     if (star) plate(star.face, star.outline(0), star.face.d + spec.grip!.height, star.face.d - 0.01, true);
     const peg = pegOf(model, shape);
@@ -195,6 +214,10 @@ export function buildShape(wasm: ManifoldToplevel, model: Model, shape: Shape, r
     const stickers = (shape.bare ? [] : shape.faces).map((face): [number, number] => {
       const f = spec.solid.faces[face];
       const from = positions.length / 3;
+      if (traced) {
+        for (const p of traced.stickers(face)) patch(f, p, f.d + look.lift, f.d - 0.004);
+        return [from, positions.length / 3];
+      }
       if (f.dish) {
         const own = dishOutline(wasm, model, shape, face, look.border, look.corner);
         if (own.length !== 1) faults++;
