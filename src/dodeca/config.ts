@@ -21,7 +21,7 @@ export const FIT = {
   /** Balls round the face axes: height where they cross the axis, and 1 / radius (-0.31 / 0.83, -0.33 / 0.85). */
   curvyStar: { d: -0.318, bend: 0.838 },
   /** Curvy Megaminx: flat at `h`, with a ridge of radius `r` at distance `q` from the axis, its middle at height `z`. */
-  evgeniy: { h: 0.707, r: 0.115, q: 0.89, z: 0.75 },
+  evgeniy: { h: 0.7124, r: 0.1201, q: 0.8924, z: 0.7561 },
   /** Rediminx: balls round the corners, from the seams of three photos (0.675 / 1.140, 0.645 / 1.246; prototype 0.611 / 1.378). */
   rediminx: { d: 0.668, bend: 1.165 },
   /** Petal: cones round the edges with their tip behind the centre (0.2877 / -0.551; prototype 0.2851 / -0.554). */
@@ -33,7 +33,7 @@ export const FIT = {
   /** Clover: lean of the axes from the middle of the edge, cone (0.1711 / 0.286 / 0.050, 0.1712 / 0.281 / 0.026). */
   clover: { lean: 0.1711, angle: 0.2837, tip: 0.038 },
   /** Andromeda: axes at the corners of a snub dodecahedron, exactly; cones (0.395 / 0.030). */
-  andromeda: { polar: 0.405611, turn: 0.228746, angle: 0.3947, tip: 0.03 },
+  andromeda: { polar: 0.405611, turn: -0.228746, angle: 0.3947, tip: 0.03 },
 } as const;
 
 /** Physical look in millimetres, where a puzzle does not say otherwise. */
@@ -41,6 +41,8 @@ export const LOOK = {
   gapMm: 0.12,
   gapBareMm: 0.2,
   stickerLiftMm: 0.12,
+  /** On small tiles the border takes this share of the largest circle that fits in them. */
+  smallBorder: 0.5,
 } as const;
 
 export const TIMING = { moveMs: 340, fastMoveMs: 190, scrambleMoveMs: 80 } as const;

@@ -1,6 +1,6 @@
 import type { ManifoldToplevel } from 'manifold-3d';
 import * as THREE from 'three';
-import { type Mat3, type Vec3, mat3Vec } from '../../puzzle/vec';
+import { type Mat3, type Vec3, add, mat3Vec, normalize, scale } from '../../puzzle/vec';
 import { LOOK, VIEW_SCALE } from '../config';
 import { type DodecaModel, zoneAt } from '../model';
 import { type PieceSolid, buildSolid } from './csg';
@@ -15,7 +15,7 @@ export function solidsOf(wasm: ManifoldToplevel, model: DodecaModel): PieceSolid
     outer: look.groove,
     rim: look.edge,
     inner: 0,
-    sticker: look.bare ? null : { border: look.border, rim: look.rim, corner: look.corner, lift: LOOK.stickerLiftMm * model.mm },
+    sticker: look.bare ? null : { border: look.border, rim: look.rim, corner: look.corner, lift: LOOK.stickerLiftMm * model.mm, small: LOOK.smallBorder },
   }));
 }
 
@@ -69,6 +69,14 @@ export function paint(model: DodecaModel, solid: PieceSolid, home: Mat3): Float3
   return rgb;
 }
 
+/** The button on a kind of piece, if it has one: over the middle of the caps it lies in. */
+export function knobOf(model: DodecaModel, kind: number): { readonly at: Vec3; readonly r: number } | null {
+  const { knobs } = model.spec;
+  const k = model.kinds[kind];
+  if (!knobs || k.at.length !== knobs.count || !k.inside.length) return null;
+  return { at: scale(normalize(k.inside.map((i) => model.grips[i].n).reduce(add)), 1 + knobs.out - knobs.r), r: knobs.r };
+}
+
 export function buildVisuals(model: DodecaModel, solids: readonly PieceSolid[]): DodecaVisual[] {
   const { spec } = model;
   // One geometry per kind and one group per piece: the home rotation sits between them.
@@ -98,15 +106,10 @@ export function buildVisuals(model: DodecaModel, solids: readonly PieceSolid[]):
       home.add(new THREE.Mesh(tiles[piece.kind][i], mat));
       return mat;
     });
-    if (spec.knobs) for (const i of piece.cuts) {
-      // A button on the piece that lies in its own cap alone.
-      if (model.kinds[piece.kind].inside.length !== 1 || model.kinds[piece.kind].cuts.length === 0) break;
-      const own = model.kinds[piece.kind].inside[0];
-      if (i !== piece.cuts[0]) continue;
-      const { r, out } = spec.knobs;
-      const n = model.grips[own].n;
-      const mesh = new THREE.Mesh(new THREE.SphereGeometry(r * VIEW_SCALE, 32, 20), body);
-      mesh.position.set(...(n.map((x) => x * (1 + out - r) * VIEW_SCALE) as unknown as [number, number, number]));
+    const knob = knobOf(model, piece.kind);
+    if (knob) {
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(knob.r * VIEW_SCALE, 32, 20), body);
+      mesh.position.set(knob.at[0] * VIEW_SCALE, knob.at[1] * VIEW_SCALE, knob.at[2] * VIEW_SCALE);
       home.add(mesh);
     }
     let pick: THREE.Mesh | null = null;

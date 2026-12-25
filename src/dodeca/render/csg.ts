@@ -55,7 +55,7 @@ function solidOf(wasm: ManifoldToplevel, q: Region, grow: number, keep: Keep): M
   if (q.type === 'half') return keep(keep(keep(Manifold.cube([2 * BIG, 2 * BIG, BIG], true)).translate([0, 0, BIG / 2])).transform(frameTo(q.n, scale(q.n, q.d - grow))));
   const line = lineOf(q, grow);
   const top = Math.max(BIG, line[line.length - 1][1] + 0.5);
-  return keep(keep(Manifold.revolve([[...line, [line[line.length - 1][0], top], [0, top]]], SEGMENTS)).transform(frameTo(q.n)));
+  return keep(keep(Manifold.revolve([[...line, [line[line.length - 1][0], top], [0, top]]], q.type === 'lathe' ? 2.5 * SEGMENTS : SEGMENTS)).transform(frameTo(q.n)));
 }
 
 /** Direction in which the distance to a region grows. */
@@ -81,7 +81,9 @@ export interface SolidLook {
   readonly rim: number;
   readonly inner: number;
   /** Stickers, or none. */
-  readonly sticker: { readonly border: number; readonly rim: number; readonly corner: number; readonly lift: number } | null;
+  readonly sticker: { readonly border: number; readonly rim: number; readonly corner: number; readonly lift: number;
+    /** Most of a tile's inner radius that its border may take. */
+    readonly small: number } | null;
 }
 export interface PieceSolid {
   /** Triangles, three corners each, with their normals. */
@@ -231,9 +233,9 @@ interface Chart {
 
 /** Outline with corners rounded, as triangles: a flat top and a short slope down to the plastic. */
 function sheetTriangles(wasm: ManifoldToplevel, sheet: CrossSection, look: StickerLook, chart: Chart, keep: Keep): { positions: Float32Array; normals: Float32Array; area: number } | null {
-  const soft = keep(keep(sheet.offset(-look.corner, 'Round', 2, 48)).offset(look.corner, 'Round', 2, 48));
+  const soft = rounded(sheet, look.corner, keep);
   const rings = keep(soft.simplify(2e-4)).toPolygons();
-  if (!rings.length || soft.area() < 2e-4) return null;
+  if (!rings.length || soft.area() < 2e-5) return null;
   const inset = look.lift * 0.4;
   const cap = keep(keep(wasm.CrossSection.ofPolygons(rings)).offset(-inset, 'Miter', 3));
   const positions: number[] = [];
@@ -282,14 +284,16 @@ function flatStickers(wasm: ManifoldToplevel, model: DodecaModel, kind: CellKind
     const [u, w] = basis(f.n);
     // Lay the face flat: rows u, w, n.
     const flat = keep(exact.transform([u[0], w[0], f.n[0], 0, u[1], w[1], f.n[1], 0, u[2], w[2], f.n[2], 0, 0, 0, 0, 1] as unknown as Mat4));
-    let sheet = keep(keep(flat.slice(f.d - 1e-4)).offset(-look.border, 'Miter', 4));
+    const outline = keep(flat.slice(f.d - 1e-4));
+    const own = fitted(outline, look, keep);
+    let sheet = keep(outline.offset(-own.border, 'Miter', 4));
     // The puzzle's own edges: `rim` from the lines where the other faces cross this one.
     faces.forEach((g, i) => {
       const c = dot(g.n, f.n);
       if (i === zone || c < -0.99) return;
       const [a, b] = [dot(g.n, u), dot(g.n, w)];
       const l = Math.hypot(a, b);
-      const d = (g.d - c * f.d) / l - look.rim;
+      const d = (g.d - c * f.d) / l - own.rim;
       if (d > 2) return;
       const [nx, ny] = [a / l, b / l];
       const corner = (s: number, back: number): [number, number] => [nx * (d - back) - ny * s, ny * (d - back) + nx * s];
@@ -297,67 +301,94 @@ function flatStickers(wasm: ManifoldToplevel, model: DodecaModel, kind: CellKind
     });
     // Separate areas of one piece on the same face would be separate stickers of one colour, which looks the same.
     const lay = (x: number, y: number, h: number): Vec3 => add(add(scale(u, x), scale(w, y)), scale(f.n, f.d + h));
-    const made = sheetTriangles(wasm, sheet, look, { lay, normal: () => f.n, curved: false }, keep);
+    const made = sheetTriangles(wasm, sheet, own, { lay, normal: () => f.n, curved: false }, keep);
     return made ? [{ zone, ...made }] : [];
   });
 }
 
-/** On a ball every colour zone of a piece gets a sticker of its own; outlines are worked out on a true-to-angle map. */
+/**
+ * On a ball a tile has one outline, `border` in from its cuts, and its colours meet inside it: side by side, or `rim` in
+ * from the line between them. Outlines are worked out on a map that keeps angles.
+ */
 function ballStickers(wasm: ManifoldToplevel, model: DodecaModel, exact: Manifold, look: StickerLook, keep: Keep): PieceSolid['stickers'] {
   const { zones, solid } = model.spec;
   const R = solid.ball!;
-  return zones.flatMap((z, zone) => {
-    let part = exact;
-    zones.forEach((o, j) => {
-      if (j === zone || dot(o.n, z.n) < -0.2) return;
-      part = keep(part.intersect(solidOf(wasm, { type: 'half', n: normalize(sub(z.n, o.n)), d: 0 }, 0, keep)));
+  const mesh = exact.getMesh();
+  const P = mesh.numProp;
+  const spot = (v: number): Vec3 => [mesh.vertProperties[v * P], mesh.vertProperties[v * P + 1], mesh.vertProperties[v * P + 2]];
+  const name = (p: Vec3) => p.map((x) => Math.round(x * 1e5) + 0).join();
+  const edges = new Map<string, [Vec3, Vec3]>();
+  let mid: Vec3 = [0, 0, 0];
+  for (let t = 0; t < mesh.triVerts.length; t += 3) {
+    const ps = [0, 1, 2].map((j) => spot(mesh.triVerts[t + j]));
+    // Facets of the ball reach at most 0.0002 below it.
+    if (ps.some((p) => length(p) < R - 5e-4) || length(scale(add(add(ps[0], ps[1]), ps[2]), 1 / 3)) < R - 2e-3) continue;
+    ps.forEach((p, j) => {
+      const q = ps[(j + 1) % 3];
+      mid = add(mid, scale(add(p, q), length(sub(p, q))));
+      const back = `${name(q)}|${name(p)}`;
+      if (!edges.delete(back)) edges.set(`${name(p)}|${name(q)}`, [p, q]);
     });
-    if (part.isEmpty() || part.volume() < 1e-6) return [];
-    const mesh = part.getMesh();
-    const P = mesh.numProp;
-    const spot = (v: number): Vec3 => [mesh.vertProperties[v * P], mesh.vertProperties[v * P + 1], mesh.vertProperties[v * P + 2]];
-    const name = (p: Vec3) => p.map((x) => Math.round(x * 1e5) + 0).join();
-    const edges = new Map<string, [Vec3, Vec3]>();
-    let mid: Vec3 = [0, 0, 0];
-    for (let t = 0; t < mesh.triVerts.length; t += 3) {
-      const ps = [0, 1, 2].map((j) => spot(mesh.triVerts[t + j]));
-      // Facets of the ball reach at most 0.0002 below it.
-      if (ps.some((p) => length(p) < R - 5e-4) || length(scale(add(add(ps[0], ps[1]), ps[2]), 1 / 3)) < R - 2e-3) continue;
-      ps.forEach((p, j) => {
-        const q = ps[(j + 1) % 3];
-        mid = add(mid, scale(add(p, q), length(sub(p, q))));
-        const back = `${name(q)}|${name(p)}`;
-        if (!edges.delete(back)) edges.set(`${name(p)}|${name(q)}`, [p, q]);
+  }
+  if (edges.size < 3) return [];
+  const c = normalize(mid);
+  const [u, w] = basis(c);
+  const flat = (p: Vec3): [number, number] => {
+    const k = (2 * R) / (R + dot(p, c));
+    return [dot(p, u) * k, dot(p, w) * k];
+  };
+  const next = new Map([...edges.values()].map(([p, q]) => [name(p), q]));
+  const rings: [number, number][][] = [];
+  while (next.size) {
+    const [first] = next.keys();
+    const ring: [number, number][] = [];
+    let key = first;
+    while (next.has(key)) {
+      const q = next.get(key)!;
+      next.delete(key);
+      ring.push(flat(q));
+      key = name(q);
+    }
+    if (ring.length > 2) rings.push(ring);
+  }
+  const lay = (x: number, y: number, h: number): Vec3 => {
+    const s = (x * x + y * y) / (4 * R * R);
+    const p = scale(add(add(scale(u, x), scale(w, y)), scale(c, R * (1 - s))), 1 / (1 + s));
+    return scale(p, (R + h) / R);
+  };
+  const outline = keep(wasm.CrossSection.ofPolygons(rings, 'Positive'));
+  look = fitted(outline, look, keep);
+  const whole = keep(outline.offset(-look.border, 'Miter', 4));
+  const soft = look.rim > 0 ? whole : rounded(whole, look.corner, keep);
+  return zones.flatMap((z, zone) => {
+    if (dot(z.n, c) < -0.3) return [];
+    // The outline of the colour's area, met along great circles from its middle.
+    const [a, b] = basis(z.n);
+    const area = Array.from({ length: 1440 }, (_, i): [number, number] => {
+      const d = add(scale(a, Math.cos((i * Math.PI) / 720)), scale(b, Math.sin((i * Math.PI) / 720)));
+      let t = Math.PI;
+      zones.forEach((o, j) => {
+        const m = sub(z.n, o.n);
+        if (j !== zone && dot(d, m) < -1e-9) t = Math.min(t, Math.atan2(dot(z.n, m), -dot(d, m)));
       });
-    }
-    if (edges.size < 3) return [];
-    const c = normalize(mid);
-    const [u, w] = basis(c);
-    const flat = (p: Vec3): [number, number] => {
-      const k = (2 * R) / (R + dot(p, c));
-      return [dot(p, u) * k, dot(p, w) * k];
-    };
-    const next = new Map([...edges.values()].map(([p, q]) => [name(p), q]));
-    const rings: [number, number][][] = [];
-    while (next.size) {
-      const [first] = next.keys();
-      const ring: [number, number][] = [];
-      let key = first;
-      while (next.has(key)) {
-        const q = next.get(key)!;
-        next.delete(key);
-        ring.push(flat(q));
-        key = name(q);
-      }
-      if (ring.length > 2) rings.push(ring);
-    }
-    const lay = (x: number, y: number, h: number): Vec3 => {
-      const s = (x * x + y * y) / (4 * R * R);
-      const p = scale(add(add(scale(u, x), scale(w, y)), scale(c, R * (1 - s))), 1 / (1 + s));
-      return scale(p, (R + h) / R);
-    };
-    const sheet = keep(keep(wasm.CrossSection.ofPolygons(rings, 'Positive')).offset(-look.border, 'Miter', 4));
-    const made = sheetTriangles(wasm, sheet, look, { lay, normal: (x, y) => normalize(lay(x, y, 0)), curved: true }, keep);
+      return flat(scale(add(scale(z.n, Math.cos(t)), scale(d, Math.sin(t))), R));
+    });
+    let own = keep(wasm.CrossSection.ofPolygons([area], 'NonZero'));
+    if (look.rim > 0) own = keep(own.offset(-look.rim, 'Miter', 4));
+    const sheet = keep(soft.intersect(own));
+    const made = sheetTriangles(wasm, sheet, look.rim > 0 ? look : { ...look, corner: 0 }, { lay, normal: (x, y) => normalize(lay(x, y, 0)), curved: true }, keep);
     return made ? [{ zone, ...made }] : [];
   });
 }
+/** Small tiles have narrower borders and sharper corners, in step with the largest circle that fits in them. */
+function fitted(sheet: CrossSection, look: StickerLook, keep: Keep): StickerLook {
+  let [lo, hi] = [0, 4 * look.border];
+  for (let i = 0; i < 7; i++) {
+    const mid = (lo + hi) / 2;
+    if (keep(sheet.offset(-mid, 'Miter', 4)).isEmpty()) hi = mid;
+    else lo = mid;
+  }
+  return { ...look, border: Math.min(look.border, look.small * lo), corner: Math.min(look.corner, 0.3 * lo), rim: Math.min(look.rim, look.small * lo) };
+}
+/** The outline with its corners rounded. */
+const rounded = (sheet: CrossSection, corner: number, keep: Keep): CrossSection => (corner > 0 ? keep(keep(sheet.offset(-corner, 'Round', 2, 48)).offset(corner, 'Round', 2, 48)) : sheet);

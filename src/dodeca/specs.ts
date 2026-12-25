@@ -50,7 +50,7 @@ export interface DodecaSpec {
   readonly grid?: number;
   readonly look: Look;
   /** Round black buttons on the axes (Helicopter Ball): radius and how far they stand out. */
-  readonly knobs?: { readonly r: number; readonly out: number };
+  readonly knobs?: { readonly r: number; readonly out: number; readonly count: number };
   readonly axisWord: string;
   readonly turnWord: string;
   readonly about: string;
@@ -87,7 +87,7 @@ const EDGE_TURN = { axisWord: 'Edges', turnWord: '180° and jumbling stops', exa
 const evgeniyLine = (): [number, number][] => {
   const { h, r, q, z } = FIT.evgeniy;
   const from = Math.asin((z - h) / r);
-  const n = 16;
+  const n = 40;
   return [[0, h], ...Array.from({ length: n + 1 }, (_, i): [number, number] => {
     const a = from + ((Math.PI - 2 * from) * i) / n;
     return [q - r * Math.cos(a), z - r * Math.sin(a)];
@@ -117,7 +117,7 @@ const list: DodecaSpec[] = [
   },
   {
     ...DODECA, ...FACE_TURN, id: 'evgeniy-curvy-megaminx', name: 'Evgeniy Curvy Megaminx', maker: "Calvin's Puzzle", year: 2016,
-    colours: CLASSIC, grips: turning(DODECA_FACES, 5), cut: { type: 'lathe', n: Z, profile: evgeniyLine() }, jumbles: false, look: stickered(0.036, 0.036, { corner: 0.03 }),
+    colours: CLASSIC, grips: turning(DODECA_FACES, 5), cut: { type: 'lathe', n: Z, profile: evgeniyLine() }, jumbles: false, look: stickered(0.03, 0.032, { corner: 0.02 }),
     about: "Evgeniy Grigoriev's round-cornered Megaminx. It turns and solves like a Megaminx, but a ridge along every cut rounds the corners off and hollows out the edges and the centres.",
   },
   {
@@ -142,8 +142,8 @@ const list: DodecaSpec[] = [
   },
   {
     ...EDGE_TURN, id: 'mf8-helicopter-ball', name: 'Helicopter Ball', maker: 'mf8', year: 2023, shape: 'ball', size: '53 mm', sizeMm: 53, unit: 2, solid: { faces: [], ball: 1 }, zones: CUBE_FACES.map((f) => ({ n: f.n, d: 1 })), group: CUBE_GROUP,
-    colours: [0xf4f4f1, 0xffd21f, 0xe03020, 0xff7a1a, 0x1fae45, 0x1a5fd0], grips: turning(CUBE_EDGES, 2), cut: flat(0.6), jumbles: true, look: stickered(0.035, 0.03, { corner: 0.02, groove: 0.03 }), knobs: { r: 0.1, out: 0.09 },
-    about: 'A Helicopter Cube as a ball, with a button on every edge to turn it by. It jumbles like the cube, but a ball has no shape to lose.',
+    colours: [0xf4f4f1, 0xffd21f, 0xe03020, 0xff7a1a, 0x1fae45, 0x1a5fd0], grips: turning(CUBE_EDGES, 2), cut: flat(0.6), jumbles: true, look: stickered(0.03, 0, { corner: 0.02, groove: 0.03 }), knobs: { r: 0.112, out: 0.09, count: 8 },
+    about: 'A Helicopter Cube as a ball, with a button on every corner to hold it by. It jumbles like the cube, but a ball has no shape to lose.',
   },
   {
     ...DODECA, ...EDGE_TURN, id: 'yuxin-petal-dodecahedron', name: 'Petal Dodecahedron', maker: 'YuXin', year: 2024, size: '92 mm',
@@ -153,7 +153,7 @@ const list: DodecaSpec[] = [
   {
     ...DODECA, id: 'verypuzzle-clover-dodecahedron', name: 'Clover Dodecahedron', maker: 'VeryPuzzle', year: 2017, size: '110 mm', sizeMm: 43,
     axisWord: 'Circles', turnWord: 'jumbling stops', example: 'UFa+ UFa- URb+',
-    colours: CLASSIC, grips: turning(alongEdges(FIT.clover.lean), 1), cut: cone(FIT.clover.angle, FIT.clover.tip), jumbles: true, look: stickered(0.03, 0.024, { corner: 0.022, groove: 0.018 }),
+    colours: CLASSIC, grips: turning(alongEdges(FIT.clover.lean), 1), cut: cone(FIT.clover.angle, FIT.clover.tip), jumbles: true, look: stickered(0.025, 0.024, { corner: 0.012, groove: 0.018 }),
     about: 'Two circles turn on every edge, 60 in all. They have no turns that keep the shape: each one goes on until its cuts line up with those of its neighbours, so every move jumbles. The twelve ten-sided centres stay put.',
   },
   {
