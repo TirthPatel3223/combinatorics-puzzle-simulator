@@ -6,17 +6,15 @@
 import type { FaceSpec, SunSpec } from '../spec';
 
 /**
- * How far the ten side faces lean away from vertical, degrees. Fitted to the grooves of five shop
- * photos at once: 29.4, each photo alone 28.9-29.7 (tools/sunfamily/cullinan/fit_arcs.py). It makes
- * all neighbouring axes 59-61.6° apart; a regular dodecahedron's cap would need 26.6°.
+ * How far the ten side faces lean away from vertical, degrees. Fitted to five shop photos at once, in two
+ * ways that agree: to the grooves alone 29.8 (tools/sunfamily/cullinan/fit_arcs.py), and with the app's own
+ * stickers 29.8 (fit_spec.py). All neighbouring axes are then 59.6-61.3° apart; the cap of a regular
+ * dodecahedron would need 26.6°.
  */
-const LEAN = 29.5;
-/**
- * Distance of the side faces and of the two pentagons from the centre. The same fit gives their ratio,
- * 1.022, and the grooves' distance from a face's centre sets the scale (0.315, as on the Sunminx).
- */
-const SIDE = 1.051;
-const POLE = 1.074;
+const LEAN = 29.8;
+/** Distance of the side faces and of the two pentagons from the centre: the same fits (1.057, 1.088). */
+const SIDE = 1.056;
+const POLE = 1.088;
 
 const rad = Math.PI / 180;
 /** A side face, `k` fifths of a turn from the front towards the right, leaning up or down. */
@@ -55,7 +53,8 @@ export const CULLINAN: SunSpec = {
     { name: 'D', normal: [0, -1, 0], distance: POLE, color: '#fac40a' }, // yellow
   ],
   topRow: 6,
-  // Each sunken square has the colour of the upper face on the far side of the puzzle.
+  // Each sunken square has the colour of an upper face on the far side of the puzzle, always the next but
+  // one to the left of the square's own two.
   clusters: [
     { faces: ['F', 'R', 'DR', 'DF'], color: 'L' },
     { faces: ['R', 'BR', 'DBR', 'DR'], color: 'F' },
@@ -63,6 +62,9 @@ export const CULLINAN: SunSpec = {
     { faces: ['BL', 'L', 'DL', 'DBL'], color: 'BR' },
     { faces: ['L', 'F', 'DF', 'DL'], color: 'BL' },
   ],
+  // On the real puzzle the two loose kites of every face around white are of one hand and around yellow of
+  // the other (PeteTheGeek196's video). Which is which could not be seen: a guess.
+  clusterKites: { F: 'a', R: 'a', BR: 'a', BL: 'a', L: 'a', DF: 'b', DR: 'b', DBR: 'b', DBL: 'b', DL: 'b' },
   views: {
     // The three-fold corner of white, green and orange, with a sunken square below it.
     corner: { toward: [0.75, 1, 1.03], up: [0, 1, 0] },

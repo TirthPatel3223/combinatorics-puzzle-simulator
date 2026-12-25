@@ -44,14 +44,15 @@ def arcs(f, geo):
 
 def residual(cam, geo, k, D, cap=6.):
     out = []
+    if not (.05 < geo[4] < 4 and 0 < geo[3] < 4): geo = [*geo[:3], .6, 1.]; cap = cap * 50   # nonsense shapes
     for name in VIS[k]:
         P, ok = arcs(NAMES.index(name), geo); q = project(cam, P.reshape(-1, 3), WH)
         d = map_coordinates(D, [(q[:, 1] + .5) * UP - .5, (q[:, 0] + .5) * UP - .5], order=1, mode='nearest')
-        out.append(np.where(ok.ravel(), np.minimum(d, cap), 0))
+        out.append(np.where(ok.ravel(), np.minimum(d, cap) if cap < 100 or cap == 99 else 50., 0))
     return np.concatenate(out)
 
-def solve(G, keys, x, fixed=None, caps=(8, 5, 3), pp=8):
-    """fixed: lean in degrees held at that value."""
+def solve(G, keys, x, fixed=None, caps=(8, 5, 3), pp=8, centred=False):
+    """fixed: lean in degrees held at that value. centred: the photo's middle is on the camera's axis."""
     x = x.copy(); K = len(keys)
     if fixed is not None: x[0] = np.deg2rad(fixed)
     split = lambda x: ([x[NG + 9 * i:NG + 9 + 9 * i] for i in range(K)], x[:NG])
@@ -74,6 +75,9 @@ def solve(G, keys, x, fixed=None, caps=(8, 5, 3), pp=8):
                     cols.append((np.append(residual(c, g, k, G[k][0], cap), c[7:] / pp) - base[i]) / s); idx.append(NG + 9 * i + j)
                 J = np.stack(cols, 1); W = 1 / np.sqrt(1 + (base[i] / .8) ** 2)
                 H[np.ix_(idx, idx)] += J.T @ (J * W[:, None]); gr[idx] += J.T @ (W * base[i])
+            if centred:
+                for i in range(K):
+                    for j in (7, 8): q = NG + 9 * i + j; H[q] = H[:, q] = 0; H[q, q] = 1; gr[q] = 0
             if fixed is not None: H[0] = H[:, 0] = 0; H[0, 0] = 1; gr[0] = 0
             for _ in range(8):
                 d = np.linalg.solve(H + lam * np.diag(np.diag(H) + 1e-9), -gr); q = parts(x + d, cap); c2 = sum(rho(r) for r in q)
@@ -83,6 +87,15 @@ def solve(G, keys, x, fixed=None, caps=(8, 5, 3), pp=8):
             done = cost - c2 < 1e-5 * cost; x, cost, base, lam = x + d, c2, q, lam / 5
             if done: break
     return x, cost, H, split
+
+def start_pose(k, cam, geo):
+    """Best camera with its axis through the middle of the photo for the points the shifted one shows."""
+    P = np.concatenate([arcs(NAMES.index(n), geo)[0].reshape(-1, 3)[::7] for n in VIS[k]]); q = project(cam, P, WH)
+    best = None
+    for d in (7, 9, 12):
+        c = np.array([*cam[:3], 0, 0, d, d * 280.]); r = least_squares(lambda y: (project(np.array([*y, 0, 0]), P, WH) - q).ravel(), c, x_scale=[.01, .01, .01, .02, .02, .3, 80])
+        if best is None or r.cost < best.cost: best = r
+    print('  ', k, 'recentred, rms', round(float(np.sqrt((best.fun ** 2).mean())), 2), 'px'); return np.array([*best.x, 0, 0])
 
 NG = 5
 GEO = ['lean', 'pole', 'near', 'slope', 'w']
@@ -96,7 +109,10 @@ if __name__ == '__main__':
     x = np.array([S['geo'][0], S['geo'][1], .2996, .5, .5])
     # the start cameras may hide a tilt behind a shifted principal point: relax it in steps
     x = np.concatenate([x[:NG], *[np.array(S['cams'][k]) for k in keys]])
-    for pp in (30, 10, 4, 2): x, cost, H, split = solve(G, keys, x, caps=(8,), pp=pp)
+    if os.path.exists(f'{OUT}/arcs.json') and '--fresh' not in sys.argv:
+        S = json.load(open(f'{OUT}/arcs.json')); x = np.concatenate([[S['geo'][a] for a in GEO], *[S['cams'][k] for k in keys]])
+    else:
+     for pp in (30, 10, 4, 2): x, cost, H, split = solve(G, keys, x, caps=(8,), pp=pp)
     x, cost, H, split = solve(G, keys, x, pp=2)
     show = lambda g: dict(zip(GEO, np.round([np.rad2deg(g[0]), *g[1:]], 4).tolist()))
     print('all photos', round(cost, 1), show(x[:NG]))
@@ -109,6 +125,16 @@ if __name__ == '__main__':
             for a in range(10): cv2.polylines(im, [((project(c, P[a][ok[a]], WH) + .5) * UP - .5).round().astype(int)], False, (255, 0, 255), 1, cv2.LINE_AA)
         cv2.imwrite(f'{OUT}/arcs-{k}.png', im)
     json.dump(dict(geo=dict(zip(GEO, g.tolist())), cams={k: c.tolist() for k, c in zip(keys, cs)}), open(f'{OUT}/arcs.json', 'w'), indent=1)
+    z = x.copy()
+    for i in range(len(keys)): z[NG + 9 * i + 7:NG + 9 * i + 9] = 0
+    # turn each camera back by the angle the shift stood for
+    S2 = [start_pose(k, c, g) for k, c in zip(keys, cs)]
+    z = np.concatenate([g, *S2])
+    z, c1, _, _ = solve(G, keys, z, caps=(12, 8, 5, 3), centred=True); print('camera axis through the middle of each photo: cost', round(c1, 1), show(z[:NG]))
+    json.dump(dict(geo=dict(zip(GEO, z[:NG].tolist())), cams={k: z[NG + 9 * i:NG + 9 + 9 * i].tolist() for i, k in enumerate(keys)}), open(f'{OUT}/arcs-centred.json', 'w'), indent=1)
+    for lean in (28, 28.5, 29, 29.5, 30, 30.5, 31):
+        y, c1, _, _ = solve(G, keys, z, fixed=lean, centred=True); print('  centred, lean', lean, 'cost', round(c1, 1), show(y[:NG]), flush=True)
+    if '--more' not in sys.argv: sys.exit()
     for i, k in enumerate(keys):
         y, c1, _, _ = solve({k: G[k]}, [k], np.concatenate([g, cs[i]]), pp=2); print(' ', k, 'alone', round(c1, 1), show(y[:NG]))
     for lean in (26.565, 28, 29, 29.5, 30, 30.45, 31, 32):
