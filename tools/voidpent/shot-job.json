@@ -1,0 +1,32 @@
+[
+  { "url": "/?puzzle=mf8-void-megaminx-pentultimate", "w": 1280, "h": 820, "load": 6000, "steps": [
+    { "shot": "corner.png" },
+    { "js": "(async()=>{const s=document.querySelector('[data-ref=speed]'); s.value='0.4'; s.dispatchEvent(new Event('input')); voidpent.turn('R'); await new Promise(r=>setTimeout(r,420)); return 'mid '+voidpent.busy})()" },
+    { "shot": "midturn.png" },
+    { "wait": 1500 },
+    { "js": "(async()=>{const s=document.querySelector('[data-ref=speed]'); s.value='2.5'; s.dispatchEvent(new Event('input')); document.querySelector('[data-action=undo]').click(); await new Promise(r=>setTimeout(r,800)); return document.querySelector('[data-ref=status]').textContent})()" },
+    { "js": "document.querySelector('[data-action=scramble]').click()" },
+    { "wait": 2500 },
+    { "js": "document.querySelector('[data-ref=status]').textContent + ' | moves listed ' + document.querySelectorAll('[data-ref=scrambleText] span').length + ' | dim ' + document.querySelectorAll('[data-ref=scrambleText] span.is-ahead').length + ' | busy ' + voidpent.busy" },
+    { "shot": "scrambled.png" },
+    { "js": "[...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(), p = e.parentElement?.getBoundingClientRect(); const clipped = e.scrollWidth > e.clientWidth + 1 && !/auto|scroll/.test(getComputedStyle(e).overflowX); const outside = p && r.width > 0 && (r.right > p.right + 1 || r.left < p.left - 1); return clipped || outside; }).map(e => e.className || e.tagName).join(', ')" },
+    { "js": "(async()=>{ const c=[...document.querySelectorAll('[data-face]')]; document.querySelector('[data-action=reset]').click(); for (const b of c) b.click(); await new Promise(r=>setTimeout(r,6000)); const moved=document.querySelectorAll('.history__move').length; for (let i=0;i<24;i++) document.querySelector('[data-action=undo]').click(); await new Promise(r=>setTimeout(r,5000)); return 'buttons '+c.length+' history '+moved+' after undo: '+document.querySelector('[data-ref=status]').textContent})()" },
+    { "js": "(async()=>{ const i=document.querySelector('[data-ref=alg]'); i.value='[U2, B2]3'; document.querySelector('[data-ref=algForm]').requestSubmit(); await new Promise(r=>setTimeout(r,4000)); return document.querySelector('[data-ref=status]').textContent})()" },
+    { "js": "(async()=>{ const d=document.querySelector('[data-ref=dots]'); d.click(); const t=document.querySelector('[data-ref=status]').textContent; document.querySelector('[data-action=reset]').click(); await new Promise(r=>setTimeout(r,500)); return t })()" },
+    { "shot": "nodots.png" },
+    { "js": "document.querySelector('[data-ref=dots]').click()" },
+    { "js": "document.querySelector('[data-view=face]').click()" }, { "wait": 1500 },
+    { "click": [445, 420] }, { "wait": 1500 },
+    { "js": "'after click in the front hole: ' + [...document.querySelectorAll('.history__move')].map(e=>e.textContent).join(' ')" },
+    { "click": [445, 420], "shift": true }, { "wait": 1500 },
+    { "js": "document.querySelector('[data-ref=status]').textContent" },
+    { "shot": "face.png" }
+  ] },
+  { "url": "/?puzzle=mf8-void-megaminx-pentultimate", "w": 390, "h": 844, "load": 6000, "steps": [
+    { "shot": "narrow.png" },
+    { "js": "document.querySelector('[data-action=scramble]').click()" }, { "wait": 8000 },
+    { "js": "[...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(), p = e.parentElement?.getBoundingClientRect(); const clipped = e.scrollWidth > e.clientWidth + 1 && !/auto|scroll/.test(getComputedStyle(e).overflowX); const outside = p && r.width > 0 && (r.right > p.right + 1 || r.left < p.left - 1); return clipped || outside; }).map(e => e.className || e.tagName).join(', ') + ' | doc ' + document.documentElement.scrollWidth" },
+    { "shot": "narrow-scrambled.png" },
+    { "js": "window.scrollTo(0, 700)" }, { "wait": 500 }, { "shot": "narrow-panel.png" }
+  ] }
+]
