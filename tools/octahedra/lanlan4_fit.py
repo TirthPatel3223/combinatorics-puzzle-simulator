@@ -1,6 +1,7 @@
 """Third fit of the LanLan 4x4 Octahedron: its small corner triangles have a narrower black border than the
 large stickers, which refit.py's one border cannot show. Cut distance, both borders, both corner radii and the
 camera together, starting from refit.json; then the small stickers alone, over their own neighbourhoods.
+The model here has sharp edges; the app's borders now come from lanlan4_round.py, which adds the rounding.
   python tools/octahedra/lanlan4_fit.py            (after refit.py) -> $OCTA_OUT/small.json"""
 import sys, os, json
 from concurrent.futures import ProcessPoolExecutor

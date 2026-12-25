@@ -76,6 +76,8 @@ export interface OctaSpec {
    * seen right through when looked at edge-on. A ball never comes through a turning part.
    */
   readonly coreBall?: number;
+  /** Radius of the round on the solid's outer edges and points (render/rounding.ts). None: they stay sharp. */
+  readonly roundMm?: number;
   readonly faces: readonly SolidFace[];
   readonly cuts: readonly RawPlane[];
   readonly localCuts: readonly LocalCut[];

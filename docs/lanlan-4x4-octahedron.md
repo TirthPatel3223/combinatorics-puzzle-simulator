@@ -37,16 +37,36 @@ octahedron's edges. Fitted to the black and the white puzzle of the shop photo s
 
 | | black | white | app |
 |---|---|---|---|
-| cut distance (`refit.py`, `lanlan4_fit.py`) | 0.2848, 0.2860 | 0.2845, 0.2843 | 0.285 |
-| border, large stickers (mm) | 2.13 | 2.15 | 2.15 |
-| border, small triangles (mm) | 0.72 | 0.97 | 0.85 |
+| cut distance, sharp model (`refit.py`, `lanlan4_fit.py`) | 0.2848, 0.2860 | 0.2845, 0.2843 | 0.285 |
+| cut distance, rounded model (`lanlan4_round.py`) | 0.2856 | held out | |
 
 `CUT` is below 1/3, so the three cuts of a face do not meet in one point: they leave a small triangle the same way up
 as the face, and it carries a sticker of its own (seen on every face in the shop photos, the museum photos and the
-video). The mirror case, an upside-down triangle (`CUT` = 0.382), scores 0.66 against 0.87 on the black puzzle.
+video). The mirror case, an upside-down triangle (`CUT` = 0.382), scores 0.66 against 0.87 on the black puzzle
+(sharp model).
 
-The small stickers have a narrower border than the large ones. With one border for all, they all but vanish (Dice
-0.28 on the triangles alone); the photos show them clearly. Each sticker still has the same border on all its sides.
+## Rounding and borders
+
+The plastic is strongly rounded along the octahedron's edges and at its six points. `OctaSpec.roundMm`
+(`render/rounding.ts`, off unless a puzzle sets it) takes off what a ball of that radius rolled inside cannot reach:
+each face keeps a flat triangle that stops radius/√2 from the edges, and every sticker is inset from the drawn flat,
+so it is centred on what one sees of the face. One radius serves edges and points.
+
+Radius, both borders, both corner radii, cut distance and camera were fitted together on the black puzzle only
+(three starts, which agree):
+
+| | fitted | app |
+|---|---|---|
+| rounding radius (mm) | 2.27 – 2.36 | 2.35 |
+| border, large stickers (mm) | 1.63 – 1.67 | 1.65 |
+| border, small triangles (mm) | 0.85 – 0.97 | 0.95 |
+| sticker corner radius, large / small (mm) | 1.78 – 1.90 / 1.20 – 1.29 | 1.8 / 1.2 |
+
+With sharp edges the same photo gave a border of 2.15 mm: the border had to stand in for the rounding, and the
+stickers stuck out towards the edges and points and fell short towards the grooves.
+
+The small stickers have a narrower border than the large ones. With the large stickers' border they all but vanish.
+Each sticker has the same border on all its sides.
 
 ## Colours
 
@@ -89,16 +109,29 @@ colour .087 (same kind) or .125 (different kinds). The numbers stop changing by 
 
 ## Layover
 
-The app's meshes over the two puzzles of the shop photo, only the camera fitted (`tools/octahedra/layover.py`).
-Dice of the sticker pixels; "square" counts faces seen at under 60°. The control has every cut 10% further out.
+The app's meshes over photographs, only the camera fitted (`tools/octahedra/layover.py`). Dice of the sticker
+pixels; "square" counts faces seen at under 60°. The control has every cut 10% further out. The white puzzle took no
+part in fitting the rounding or the borders.
 
-| photo | all | square | centres | wings | triangles | control all / square |
-|---|---|---|---|---|---|---|
-| black | 0.872 | 0.881 | 0.869 | 0.899 | 0.684 | 0.791 / 0.793 |
-| white | 0.871 | 0.880 | 0.866 | 0.894 | 0.871 | 0.790 / 0.792 |
+| photo | all | square | centres | wings | triangles | control all / square | sharp model before |
+|---|---|---|---|---|---|---|---|
+| black (fitted) | 0.900 | 0.914 | 0.931 | 0.906 | 0.684 | 0.802 / 0.806 | 0.872 |
+| white (held out) | 0.921 | 0.938 | 0.933 | 0.944 | 0.857 | 0.817 / 0.821 | 0.871 |
 
-The two puzzles are separate objects but stand in one photograph. As a check on another photograph, the model's cut
-lines were laid on the grooves of the stickerless puzzle (`tools/octahedra/lanlan4_grooves.py`, camera fitted):
+The two are separate objects but stand in one photograph. A second photograph (`shop2`) shows the black puzzle
+part way through a turn. The caps at the two ends of the axis are rigid and turned against each other; everything
+between is on moving layers and is left out. `tools/octahedra/lanlan4_mid.py` compares those eight stickers, fitting
+the camera and the one angle between the caps (32°):
+
+| stickers | right model | control |
+|---|---|---|
+| 4 white + 4 yellow | 0.968 | 0.823 |
+
+That number is not comparable with the two above: it has one more free parameter, only eight stickers, and no
+silhouette.
+
+As a further check, the model's cut lines were laid on the grooves of the stickerless puzzle in `shop2`
+(`tools/octahedra/lanlan4_grooves.py`, camera fitted):
 
 | cut distance | median distance to a groove (photo px, enlarged 2×) | share of line within 3 px |
 |---|---|---|
@@ -118,15 +151,20 @@ export OCTA_OUT=fit-out/lanlan4 OCTA_JOBS=3 PYTHONUTF8=1
 python tools/octahedra/fitall.py e lanlan4-black:a
 python tools/octahedra/refit.py lanlan4-black lanlan4-white
 python tools/octahedra/lanlan4_fit.py
+python tools/octahedra/lanlan4_round.py
 npx vitest run -c tools/octahedra/vitest.config.ts export -t lanlan-4x4-octahedron
 python tools/octahedra/layover.py lanlan4-black lanlan4-white
+python tools/octahedra/lanlan4_mid.py
 python tools/octahedra/lanlan4_grooves.py
 ```
 
 ## Guesses and limits
 
 - UBL white / UBR blue (above).
-- Plastic rounding, gap and sticker colours are the shared octahedron values, not measured.
+- The rounding radius comes from one photograph of one puzzle. Edges and points share it; no close-up of a point
+  was used to check them apart.
+- Gap, the small bevels at cuts and the sticker colours are the shared octahedron values, not measured.
+- The small triangles of the black puzzle still score low (0.68): they are a few pixels wide there.
 - No straight face-on photo exists; all scores are through a fitted camera.
 - The real mechanism is stiff and locks; the app models none of that, and draws a dark ball inside so that the middle
   cuts are not seen through.

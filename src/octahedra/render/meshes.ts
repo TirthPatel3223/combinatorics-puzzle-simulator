@@ -7,15 +7,17 @@ import { type P2, type PlaneBasis, insetConvex, planeBasis, roundConvex, signedA
 import { buildVinylStickerGeometry } from '../../render/vinylSticker';
 import { LOOK } from '../config';
 import type { OctaModel, OctaPiece } from '../pieces';
+import { roundCell, roundedBody } from './rounding';
 import { capGeometries, corePolyhedron } from './stickerless';
 
 export const PICK_LAYER = 1;
 
-/** The piece with its cut faces moved in by half the gap; the outer faces stay where they are. */
+/** The piece with its cut faces moved in by half the gap; outer faces stay, the puzzle's round is taken off. */
 export function shrink(model: OctaModel, piece: OctaPiece): ConvexPolyhedron {
   const half = (LOOK.gapMm / 2) * model.mm;
   const planes = piece.atom.faces.map((f) => (outer(model, f.plane) ? f.plane : insetPlane(f.plane, half)));
-  return polyhedronFromPlanes(planes, 1e-12) ?? piece.atom;
+  const cell = polyhedronFromPlanes(planes, 1e-12) ?? piece.atom;
+  return model.spec.roundMm ? roundCell(model, cell) : cell;
 }
 
 function outer(model: OctaModel, plane: ConvexPolyhedron['planes'][number]): boolean {
@@ -24,6 +26,7 @@ function outer(model: OctaModel, plane: ConvexPolyhedron['planes'][number]): boo
 
 /** Hull of the piece's faces, each drawn in within its own plane: straight bevels that never leave the piece. */
 export function bodyGeometry(model: OctaModel, body: ConvexPolyhedron): THREE.BufferGeometry {
+  if (model.spec.roundMm) return roundedBody(model, body);
   const points: THREE.Vector3[] = [];
   for (const f of body.faces) {
     const b = planeBasis(body.vertices[f.verts[0]], f.plane.n);

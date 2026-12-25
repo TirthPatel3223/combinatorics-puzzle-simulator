@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { VIEW_RADIUS } from '../../src/octahedra/config';
 import { measure, pieceKinds } from '../../src/octahedra/mixing';
 import { resolveAlgorithm } from '../../src/octahedra/notation';
 import { octaModel } from '../../src/octahedra/pieces';
@@ -7,7 +8,7 @@ import { generateScramble } from '../../src/octahedra/scramble';
 import { OctaState } from '../../src/octahedra/state';
 import { polygonArea } from '../../src/puzzle/polyhedron';
 import { dot, mat3Vec } from '../../src/puzzle/vec';
-import { signedArea } from '../../src/render/polygon2d';
+import { signedArea, to3D } from '../../src/render/polygon2d';
 import { octaSuite } from './suite';
 
 octaSuite('lanlan-4x4-octahedron', { pieces: 56, stickers: 56, grips: 12, angles: ['90.0'] });
@@ -18,6 +19,7 @@ describe('lanlan-4x4-octahedron as a 4x4x4', () => {
   // Named by their outline: the only triangles are the 4x4x4's corners; wings are trapezoids touching them.
   const sides = outside.map((p) => p.stickers[0].verts.length);
   const isCorner = sides.map((n) => n === 3);
+  const bodies = outside.map((p) => shrink(model, p));
   const cornerAt = outside.filter((_, i) => isCorner[i]);
   const isWing = outside.map(
     (p, i) => !isCorner[i] && cornerAt.some((c) => c.stickers[0].face === p.stickers[0].face && p.stickers[0].verts.filter((v) => c.stickers[0].verts.some((w) => Math.hypot(v[0] - w[0], v[1] - w[1], v[2] - w[2]) < 1e-6)).length === 2),
@@ -108,5 +110,28 @@ describe('lanlan-4x4-octahedron as a 4x4x4', () => {
     for (const [name, [, of]] of pairs[0].byKind) {
       expect(pairs.reduce((s, m) => s + m.byKind.get(name)![0], 0) / (of * runs.length), name).toBeLessThan(0.09);
     }
+  });
+
+  it('rounds the outer edges and the six points', () => {
+    const r = model.spec.roundMm!;
+    const reach = Math.max(...bodies.flatMap((b) => b.vertices.map((v) => Math.hypot(...v))));
+    // A sharp point is at VIEW_RADIUS; a ball of radius r rolled into it stops r (sqrt 3 - 1) short.
+    expect(Math.abs(reach / model.mm - (VIEW_RADIUS / model.mm - r * (Math.sqrt(3) - 1)))).toBeLessThan(0.1);
+  });
+
+  it('cuts every sticker from the flat part of its face, the border clear of the round', () => {
+    const { roundMm, borderMm, small } = model.spec;
+    const flatEnds = roundMm! / Math.SQRT2;
+    outside.forEach((p, i) => {
+      const face = p.stickers[0].face;
+      const o = stickerOutline(model, bodies[i], face)!;
+      const border = Math.min(borderMm, small!.borderMm);
+      for (const q of o.outline) {
+        const at = to3D(o.b, q);
+        // Distance within the face to the nearest of its three edges, where one coordinate is zero.
+        const inward = Math.min(...at.map((x, k) => x * Math.sign(model.faces[face].n[k]))) / Math.sqrt(2 / 3);
+        expect(inward / model.mm).toBeGreaterThan(flatEnds + border - 1e-3);
+      }
+    });
   });
 });
