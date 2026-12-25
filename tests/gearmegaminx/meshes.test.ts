@@ -14,7 +14,7 @@ const wasm = await loadManifoldKernel();
 const T = (m: Mat3): Mat3 => [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]];
 
 /** Largest pairwise overlap for each of the times, while `face` does a half turn from `state`. */
-function overlaps(state: Gear3State, face: Face, times: readonly number[]): string[] {
+function overlaps(state: Gear3State, face: Face, times: readonly number[], spinPerHalf = GEAR_SPIN_PER_HALF_RAD): string[] {
   return scoped((keepAll) => {
     const { parts, cogs, core } = buildSolids(wasm, keepAll, MODEL);
     const { layer, slice } = state.movingParts(face);
@@ -33,7 +33,7 @@ function overlaps(state: Gear3State, face: Face, times: readonly number[]): stri
           place(p.name, parts[p.id], p.homeOri, p.homePos, go(state.baseMatrix(p.id)));
           if (p.edgeIndex < 0) continue;
           let m = state.cogMatrix(p.edgeIndex);
-          if (slice.includes(p.id)) m = mat3Mul(m, rotAxisAngle([0, 1, 1], GEAR_SPIN_PER_HALF_RAD * t));
+          if (slice.includes(p.id)) m = mat3Mul(m, rotAxisAngle([0, 1, 1], spinPerHalf * t));
           place(`cog ${p.name}`, cogs[p.edgeIndex], p.homeOri, p.homePos, go(m));
         }
         for (let i = 0; i < posed.length; i++) {
@@ -85,5 +85,11 @@ describe('Gear Megaminx solids', () => {
     ]);
     expect(overlaps(solved, 'R', [0, 0.03, 0.07, 0.1, 0.14, 0.2, 0.5])).toEqual([]);
     expect(overlaps(mixed, 'U', [0, 0.05, 0.12, 0.25, 0.37])).toEqual([]);
+  });
+
+  it('meshes only with the real ratio and direction: other spins drive teeth through teeth', { timeout: 400000 }, () => {
+    const solved = Gear3State.solved(MODEL);
+    const deg = Math.PI / 180;
+    for (const spin of [-300, 0, 180, 240, 360]) expect(overlaps(solved, 'R', [0.1, 0.25], spin * deg), `${spin}`).not.toEqual([]);
   });
 });

@@ -8,7 +8,6 @@ import { Gear3Animator } from '../gear3/render/animator';
 import { Gear3FaceLabels } from '../gear3/render/labels';
 import { type Gear3SceneAssets, buildGear3SceneAssets, setHighlight } from '../gear3/render/meshes';
 import { Gear3Picker } from '../gear3/render/picking';
-import { generateGear3Scramble } from '../gear3/scramble';
 import { Gear3State } from '../gear3/state';
 import { bindGear3Keyboard } from '../gear3/ui/keyboard';
 import { MoveHistory } from '../puzzle/history';
@@ -19,6 +18,7 @@ import { type ViewPreset, createStage } from '../render/scene';
 import { TIMING } from './config';
 import { GEAR_MEGAMINX_MODEL as model } from './model';
 import { buildGearMegaminxGeometry } from './render/pieces';
+import { gearMegaminxScramble } from './scramble';
 import { type GearMegaminxView, createGearMegaminxPanel } from './ui/panel';
 
 const IDENTITY_ROWS: ViewPreset['rows'] = [
@@ -157,7 +157,7 @@ export async function start(ctx: AppContext): Promise<void> {
 
   function scramble(): void {
     if (!ready) return;
-    const moves = generateGear3Scramble(model, mulberry32((Math.random() * 2 ** 32) >>> 0));
+    const moves = gearMegaminxScramble(mulberry32((Math.random() * 2 ** 32) >>> 0));
     logical = Gear3State.solved(model);
     animator.reset(Gear3State.solved(model));
     picker.invalidate();
