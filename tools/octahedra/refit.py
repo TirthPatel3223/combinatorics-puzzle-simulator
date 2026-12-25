@@ -89,6 +89,6 @@ def job(k):
     return k, dict(gem=g, px=max(img.shape), cam=x[:9].tolist(), border=abs(x[9]) / R, corner=abs(x[10]) / R, geo=dict(zip(names, x[11:].tolist())), edge=abs(x[-1]) / R if TWO else None, all=L.dice(A & ok, B & ok), square=L.dice(A & see, B & see), skipped=bad)
 if __name__ == '__main__':
     ks = [k for a in sys.argv[1:] if a[0] != '-' for k in L.USE if k == a or str(L.PHOTOS[k]['gem']) == a] or L.USE; path = f"{fit.WORK}/refit{'-two' if TWO else ''}.json"; out = json.load(open(path)) if os.path.exists(path) else {}
-    with ProcessPoolExecutor(min(len(ks), max(2, os.cpu_count() - 2))) as ex:
+    with ProcessPoolExecutor(min(len(ks), int(os.environ.get('OCTA_JOBS', 4)))) as ex:
         for q in as_completed([ex.submit(job, k) for k in ks]):
             k, r = q.result(); out[k] = r; print(f"{k:4} all {r['all']:.3f} square {r['square']:.3f} border {r['border']:.4f} corner {r['corner']:.4f} " + ' '.join(f'{a}={b:.4f}' for a, b in r['geo'].items()), r['skipped'] or '', f"edge border {r['edge']:.4f}" if r['edge'] else '', flush=True); json.dump(out, open(path, 'w'), indent=1)

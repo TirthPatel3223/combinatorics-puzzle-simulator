@@ -105,7 +105,7 @@ def job(k):
     a, b = res['right'].pop('img'), res['wrong'].pop('img'); pic = np.hstack([img, a, b]); cv2.imwrite(f'{OUT}/{k}.png', pic); return k, res
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); ks = sys.argv[1:] or USE; path = f'{OUT}/layover.json'; out = json.load(open(path)) if os.path.exists(path) else {}
-    with ProcessPoolExecutor(min(len(ks), max(2, os.cpu_count() - 2))) as ex:
+    with ProcessPoolExecutor(min(len(ks), int(os.environ.get('OCTA_JOBS', 4)))) as ex:
         for k, r in ex.map(job, ks):
             a, b = r['right'], r['wrong']; out[k] = r
             print(f"{k:4} all {a['all']:.3f} square {a['square']:.3f} outline {a.get('outline', '-')} | wrong all {b['all']:.3f} square {b['square']:.3f} | " + ' '.join(f'{q}:{v}' for q, v in a['families'].items()), flush=True)

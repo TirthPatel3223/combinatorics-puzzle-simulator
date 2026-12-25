@@ -15,7 +15,7 @@ if __name__ == '__main__':
         g, *f = s.split(':'); free = tuple(x for x in f[0].split(',') if x) if f else (); fixed = dict((q.split('=')[0], float(q.split('=')[1])) for q in f[1].split(',')) if len(f) > 1 else {}
         jobs += [(tag, k, free, fixed) for k, p in P.items() if str(p['gem']) == g or k == g]
     out = {}
-    with ProcessPoolExecutor(min(len(jobs), max(2, os.cpu_count() - 2))) as ex:
+    with ProcessPoolExecutor(min(len(jobs), int(os.environ.get('OCTA_JOBS', 4)))) as ex:
         for k, r in ex.map(job, jobs):
             out[k] = r; print(k, r.get('error') or f"Dice {r['dice']:.3f} outline {r['outline']:.3f} margin {r['cam'][7]:.4f} " + ' '.join(f'{a}={b:.4f}' for a, b in r['geo'].items()), flush=True)
     json.dump(out, open(f'{fit.WORK}/{tag}.json', 'w'), indent=1)
