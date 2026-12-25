@@ -38,3 +38,12 @@ if __name__=='__main__':
     print(len(PERM))
     for k in ('cubicle-3','cubicle-5','cubicle-1','c-5','c-2','cubicle-6','c-6','c-1'): merge(k)
     for f in range(32): print(f,'P' if f<12 else 'H',glob.get(f),'opposite',glob.get(int(np.argmin(AX@AX[f]))),' '.join('%s:#%02x%02x%02x(%.2f)'%(k,*[int(x) for x in tab[k][g][1]],tab[k][g][0]) for k in done for g in range(32) if PERM[done[k]][g]==f and g in tab[k]))
+    # The same faces in the app's frame: white on top (y), the green pentagon in front (z).
+    glob[26]='turquoise'; glob[29]='amber'   # from cubicle-7 and cubicle-9: beside the violet pentagon
+    inv={n:f for f,n in glob.items()}; y=AX[inv['white']]; g=AX[inv['greenP']]; z=g-y*(g@y); z/=np.linalg.norm(z); x=np.cross(y,z)
+    M=np.array([x,y,z]); A=AX@M.T; az=np.degrees(np.arctan2(A[:,0],A[:,2]))
+    el=np.arctan(.5); ring=lambda a,s:(np.cos(el)*np.sin(np.radians(a)),s*np.sin(el),np.cos(el)*np.cos(np.radians(a)))
+    names=['U','F','R','BR','BL','L','D','DR','DBR','B','DBL','DL']; dirs=[(0,1,0)]+[ring(a,1) for a in (0,72,144,216,288)]+[(0,-1,0)]+[ring(a,-1) for a in (36,108,180,252,324)]
+    for n,d in zip(names,dirs): print(n,glob[int(np.argmax(A@np.array(d)))],end='  ')
+    print(); H=sorted(range(12,32),key=lambda f:-A[f,1])
+    for r in range(4): print('ABCD'[r],[glob[f] for f in sorted(H[5*r:5*r+5],key=lambda f:round(720-az[f])%360)])

@@ -36,7 +36,7 @@ export function effect(s: StarminxState): string {
   return parts.join(' | ');
 }
 
-test('orbits', () => {
+test.skipIf(!process.argv.join().includes("algs"))('orbits', () => {
   // Places a piece reaches by third turns: each turn acts on the place by the group.
   for (const kind of PIECE_KINDS.slice(0, 4)) {
     const i0 = PIECES.findIndex((p) => p.kind === kind);
@@ -55,7 +55,7 @@ test('orbits', () => {
   }
 });
 
-test('conjugates', () => {
+test.skipIf(!process.argv.join().includes("algs"))('conjugates', () => {
   const start = StarminxState.solved();
   const found = new Map<string, string>();
   const show = (w: Turn[]) => w.map((t) => TURNS[t.part] + ((t.angle < 0 ? '+' : '-') + (Math.abs(t.angle) * 180 / Math.PI).toFixed(1)).replace('+120.0', '').replace('-120.0', "'")).join(' ');

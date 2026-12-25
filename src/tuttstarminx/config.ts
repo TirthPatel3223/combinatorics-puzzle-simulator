@@ -31,19 +31,32 @@ export const MM = (2 * HEX_DISTANCE) / 100;
 /** Model units to scene units. */
 export const SCENE_SCALE = 0.58;
 
-/** Colours of the pentagons, in the order of FACES in ../megaminx/geometry (U F R BR BL L D DR DBR B DBL DL). */
+/**
+ * The 32 colours, read from the photos (tools/tuttstarminx/scheme.py joins eight photos into one scheme; every
+ * face is seen in at least one of them, so no place is a guess, only the exact shades are approximate).
+ * Pentagons, in the order of FACES in ../megaminx/geometry: U F R BR BL L D DR DBR B DBL DL.
+ */
 export const PENT_COLORS: readonly string[] = [
-  '#f6f6f4', // white, with the XJ logo
-  '#22b84a', // green
-  '#e23440', // red
-  '#0e62d8', // blue
-  '#ffec00', // yellow
-  '#6328c8', // violet
-  '#b7b7c3', // grey, with the flower logo
-  '#0', '#0', '#0', '#0', '#0',
+  '#f7f7f5', // white (carries the XJ logo)
+  '#1fb848', // green
+  '#e23540', // red
+  '#0f62d6', // blue
+  '#ffee00', // yellow
+  '#6a35cc', // violet
+  '#b4b4c0', // grey (carries the designer's flower logo)
+  '#f3e6c4', // cream
+  '#ff62bb', // hot pink
+  '#93cf12', // lime
+  '#ff6a00', // orange
+  '#abdcf3', // ice blue
 ];
-/** Colours of the hexagons A1-A5, B1-B5, C1-C5, D1-D5. */
-export const HEX_COLORS: readonly string[] = [];
+/** Hexagons A1-A5, B1-B5, C1-C5, D1-D5. */
+export const HEX_COLORS: readonly string[] = [
+  '#ffa40c', '#0a35c6', '#8f1022', '#068858', '#9c3fa8', // orange, dark blue, dark red, sea green, purple
+  '#bb3b28', '#00cbbb', '#9175dd', '#80502f', '#14a3cf', // brick, turquoise, lavender, brown, cyan
+  '#e01674', '#ffcd05', '#5a97f0', '#0a84a2', '#d5e2d9', // magenta, amber, periwinkle, teal, pale green
+  '#d0b0ea', '#98ecd9', '#fbb6e0', '#fb9d72', '#0b9cf0', // lilac, mint, pink, salmon, sky blue
+];
 
 export const LOOK = {
   bodyColor: '#131315',
