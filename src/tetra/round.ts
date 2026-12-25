@@ -21,6 +21,11 @@ export type Region =
   | { readonly type: 'lathe'; readonly n: Vec3; readonly profile: ReadonlyArray<readonly [number, number]> }
   /** A thin round groove between radius `r` and `r + width`, down to `n . x = lo`. */
   | { readonly type: 'tube'; readonly n: Vec3; readonly r: number; readonly width: number; readonly lo: number }
+  /** A conical gear with its tip at the centre: `teeth` teeth round `n`, one of them towards `to` (angles in radians). */
+  | {
+      readonly type: 'gear'; readonly n: Vec3; readonly to: Vec3; readonly teeth: number;
+      readonly mean: number; readonly height: number; readonly square: number; readonly slim: number;
+    }
   /** The Platypus: four columns that flow into each other. */
   | { readonly type: 'columns'; readonly r: number; readonly h: number; readonly blend: number };
 
@@ -36,8 +41,16 @@ export interface RoundKind {
   readonly parts: readonly Constraint[];
   /** Where the piece and its copies sit. */
   readonly at: readonly Mat3[];
-  /** A point well inside the piece, and one on each of its coloured faces. */
+  /** A point on each of its coloured faces. */
   readonly tiles: readonly Vec3[];
+  /** Only the lumps within this angle of the middle of a face belong to the piece. */
+  readonly within?: number;
+  /** Points that decide which layers the piece belongs to, where its real outline reaches across the cuts. */
+  readonly stands?: readonly Vec3[];
+  /** Stickers of a shape of their own: these parts in place of `parts`, and the border along the puzzle's edges. */
+  readonly sticker?: { readonly parts: readonly Constraint[]; readonly rim: number };
+  /** A gear: how far it turns round the grip's axis, and round its own one, for every unit the layer turns. */
+  readonly gear?: { readonly along: number; readonly spin: number; readonly axis: Vec3 };
 }
 
 export interface RoundDef {
@@ -49,6 +62,8 @@ export interface RoundDef {
   readonly layer: (grip: string) => Region;
   /** Axes of the four columns (Platypus). */
   readonly axes: readonly Vec3[];
+  /** Colour of the ball in the middle, when it is not that of the plastic. */
+  readonly coreColour?: number;
   /** Pieces are only told apart from the cuts beyond this distance from the centre. */
   readonly core: number;
   /** Largest distance across, in units of the frame. */
@@ -82,6 +97,19 @@ export function columnsDistance(p: Vec3, axes: readonly Vec3[], r: number, h: nu
 /** The one puzzle with columns has them along the corners; set once by `buildRoundModel`. */
 let COLUMN_AXES: readonly Vec3[] = [];
 
+type Gear = Extract<Region, { type: 'gear' }>;
+/** Half-angle of a gear's outline at an azimuth from the tooth towards `to`. */
+export function gearOutline(q: Gear, azimuth: number): number {
+  const f = (c: number) => Math.tanh(q.square * (c - q.slim));
+  const [lo, hi] = [f(-1), f(1)];
+  return q.mean + q.height * ((2 * (f(Math.cos(q.teeth * azimuth)) - lo)) / (hi - lo) - 1);
+}
+/** Directions across the axis: azimuth 0 and 90 degrees. */
+export function gearFrame(q: Gear): [Vec3, Vec3] {
+  const u = normalize(sub(q.to, scale(q.n, dot(q.to, q.n))));
+  return [u, cross(q.n, u)];
+}
+
 /** Signed distance to a region, negative inside; exact near its surface. */
 export function distanceTo(q: Region, p: Vec3): number {
   switch (q.type) {
@@ -93,6 +121,14 @@ export function distanceTo(q: Region, p: Vec3): number {
       return radial(p, q.n) * Math.cos(q.angle) - dot(p, q.n) * Math.sin(q.angle);
     case 'cup':
       return Math.max(radial(p, q.n) - q.r, q.lo - dot(p, q.n));
+    case 'gear': {
+      const [u, w] = gearFrame(q);
+      const a = Math.atan2(dot(p, w), dot(p, u));
+      const r = radial(p, q.n);
+      const angle = Math.atan2(r, dot(p, q.n));
+      const lean = (gearOutline(q, a + 1e-4) - gearOutline(q, a - 1e-4)) / 2e-4;
+      return ((angle - gearOutline(q, a)) * length(p)) / Math.hypot(1, lean / Math.max(0.05, Math.sin(angle)));
+    }
     case 'tube': {
       const r = radial(p, q.n);
       return Math.max(r - q.r - q.width, q.r - r, q.lo - dot(p, q.n));
@@ -157,7 +193,7 @@ export function buildRoundModel(spec: TetraSpec, def: RoundDef): TetraModel {
 
   const pieces: TetraPiece[] = [];
   for (const kind of def.kinds) {
-    const own = samplePoints(kind.parts, def.shell, def.core, reach);
+    const own = kind.stands ?? samplePoints(kind.parts, def.shell, def.core, reach);
     if (!own.length) throw new Error(`${spec.id}: ${kind.name} is empty`);
     for (const m of kind.at) {
       const points = own.map((p) => scale(mat3Vec(m, p), k));
@@ -168,7 +204,7 @@ export function buildRoundModel(spec: TetraSpec, def: RoundDef): TetraModel {
         const spot = scale(at, k);
         return { face: 0, normal: grad, verts: [spot], parts: [{ colour: def.colourAt(at), verts: [spot], centre: spot }], side };
       });
-      pieces.push({ id: pieces.length, kind: kind.name, atom: null, points, centroid: mean(points), stickers, cuts: [], touch: new Set() });
+      pieces.push({ id: pieces.length, kind: kind.name, atom: null, points, centroid: mean(points), stickers, cuts: [], touch: new Set(), gear: kind.gear && { ...kind.gear, axis: mat3Vec(m, kind.gear.axis) } });
     }
   }
   // Neighbours: walk over the surface and see which pieces lie side by side.

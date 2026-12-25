@@ -37,6 +37,16 @@ export const CURVED = {
    * straight line half way along a column (0.006, 0.012), and the button on every side.
    */
   platypus: { height: 1.53, ring: 0.98, blend: 0.09, lift: 0.01, button: 0.21 },
+  /**
+   * Gear Pyraminx, after Timur Evbatyrov's own tutorial: gears of 9 (corner), 6 (edge) and 15 teeth (the rest), cut
+   * by cones from the centre that touch each other. The stickers' outlines are fitted to a front photo of the
+   * Meffert's one (tools/tetra/gear.py): half-angle, height, squareness and slimness of the teeth, border at the rim.
+   */
+  gear: {
+    body: { square: 2, slim: 0.2, gap: 0.012 },
+    corner: { mean: 0.47, height: 0.115, square: 3.7, slim: 0.6, rim: 0.127 },
+    edge: { mean: 0.29, height: 0.1045, square: 2.8, slim: 0.26, rim: 0.091 },
+  },
   carnation: { ball: 3.52, discDeg: 39.9, tip: -0.39 },
 } as const;
 

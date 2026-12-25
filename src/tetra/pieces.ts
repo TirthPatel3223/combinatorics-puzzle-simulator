@@ -42,6 +42,8 @@ export interface TetraPiece {
   readonly stickers: readonly TetraTile[];
   /** Cut planes on this piece's surface, as the plane's own distance and unit normal with d >= 0. */
   readonly cuts: readonly Plane[];
+  /** A geared piece: see `RoundKind.gear`; the axis where it stands in the solved puzzle. */
+  readonly gear?: { readonly along: number; readonly spin: number; readonly axis: Vec3 };
   /** Round pieces: ids of the pieces next to it when solved. */
   readonly touch?: ReadonlySet<number>;
 }

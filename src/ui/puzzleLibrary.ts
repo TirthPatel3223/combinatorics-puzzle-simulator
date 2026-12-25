@@ -227,6 +227,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Columns',
   },
   {
+    id: 'heshu-gear-pyraminx',
+    tabId: 'heshu-gear-pyraminx',
+    title: 'HeShu Gear Pyraminx',
+    subtitle: 'Timur Evbatyrov · HeShu, Meffert\'s · Pyraminx with 9-tooth corners and 6-tooth edges that roll as a layer turns · 24 stickers',
+    category: 'corner',
+    subGroup: 'Pyraminxes',
+    badge: 'Gears',
+  },
+  {
     id: 'mf8-elite-skewb-cube',
     tabId: 'mf8-elite-skewb-cube',
     title: 'MF8 Elite Skewb Cube',

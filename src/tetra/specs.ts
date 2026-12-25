@@ -1,6 +1,6 @@
 import { type Vec3, add, axisAngleMat3, dot, mat3Vec, normalize } from '../puzzle/vec';
 import { FIT } from './config';
-import { carnation, duomo, platypus } from './curved';
+import { carnation, duomo, gearPyraminx, platypus } from './curved';
 import { CORNER_NAMES, FACE_NAMES, V, neg } from './directions';
 import type { TetraId } from './ids';
 import type { RoundDef } from './round';
@@ -61,6 +61,8 @@ export interface Look {
   /** Round cuts: rounding along the grooves, and of the edges between two cuts. */
   readonly groove?: number;
   readonly inner?: number;
+  /** A slightly different shade for the cut faces of a stickered puzzle. */
+  readonly cut?: number;
 }
 
 export interface TetraSpec {
@@ -334,6 +336,30 @@ function platypusSpec(): TetraSpec {
   };
 }
 
+function gearSpec(): TetraSpec {
+  const colours = [0x1552b8, 0xf3c40c, 0xd01a28, 0x0b9446];
+  return {
+    ...ROUND,
+    id: 'heshu-gear-pyraminx',
+    name: 'Gear Pyraminx',
+    maker: 'HeShu',
+    year: 2012,
+    shape: 'Pyraminx with gears',
+    size: '',
+    acrossMm: 90,
+    look: { body: 0xf3f3ee, cut: 0xdadad4, border: 0, rim: 0.1, corner: 0.012, edge: 0.07, groove: 0.025, inner: 0.02, stickerless: false },
+    colour: (f) => colours[f],
+    round: gearPyraminx(colours),
+    rows: [{ label: 'Corners', what: 'corner layer with its three edge gears', grips: FOUR.map((k) => cap(CORNER_NAMES[k], V[k], 0)) }],
+    modes: [],
+    notation: '<code>U</code> = the layer at corner U, 120° clockwise, <code>\'</code> = anticlockwise.',
+    scrambleNote: 'random turns',
+    about:
+      'Timur Evbatyrov\'s Pyraminx with gears: 9 teeth on a corner, 6 on an edge. While a layer turns by 120°, its three edges roll over the teeth below by 5 of 6 teeth and drive the corner on by 8 of 9, so one turn already breaks the shape up. Three turns of one corner bring the shape back with its edges flipped.',
+    example: "U R' L B",
+  };
+}
+
 export const TETRA_SPECS: Readonly<Record<TetraId, TetraSpec>> = {
   'lee-pyraminx-2': lee(),
   'limcube-trefoil-1': trefoil(1),
@@ -344,6 +370,7 @@ export const TETRA_SPECS: Readonly<Record<TetraId, TetraSpec>> = {
   'qiyi-duomo-cube': duomoSpec(),
   'diansheng-carnation-tetrahedron': carnationSpec(),
   'shengshou-q-platypus-3': platypusSpec(),
+  'heshu-gear-pyraminx': gearSpec(),
 };
 
 /** Corner nearest to a point of the surface. */

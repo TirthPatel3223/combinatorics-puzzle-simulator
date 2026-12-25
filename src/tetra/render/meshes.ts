@@ -242,17 +242,18 @@ function roundVisuals(model: TetraModel, solids: readonly RoundSolid[]): TetraVi
     const group = new THREE.Group();
     group.name = `tetra-piece-${piece.id}`;
     const geo = triangles(carried(solid.positions, m, model.k), carried(solid.normals, m, 1));
-    if (look.stickerless) {
+    const painted = look.stickerless || look.cut !== undefined;
+    if (painted) {
       const at = geo.getAttribute('position');
       const rgb = new Float32Array(at.count * 3);
       solid.outside.forEach((out, t) => {
         const mid = [0, 1, 2].map((a) => (at.getComponent(3 * t, a) + at.getComponent(3 * t + 1, a) + at.getComponent(3 * t + 2, a)) / (3 * model.k)) as unknown as Vec3;
-        c.setHex(out ? def.colourAt(mid) : look.body);
+        c.setHex(look.stickerless ? (out ? def.colourAt(mid) : look.body) : out ? look.body : look.cut!);
         for (let j = 0; j < 3; j++) rgb.set([c.r, c.g, c.b], (3 * t + j) * 3);
       });
       geo.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
     }
-    const body = plastic(look.body, look.stickerless);
+    const body = plastic(look.body, painted);
     group.add(new THREE.Mesh(geo, body));
     const stickers = solid.stickers.map((s) => {
       const at = carried(s.positions, m, model.k);
@@ -273,7 +274,7 @@ function roundVisuals(model: TetraModel, solids: readonly RoundSolid[]): TetraVi
 export function buildCore(model: TetraModel): THREE.Mesh | null {
   const { round, look } = model.spec;
   if (!round) return null;
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry(round.core * model.k * 0.99, 64, 40), plastic(look.body, false));
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(round.core * model.k * 0.99, 64, 40), plastic(round.coreColour ?? look.body, false));
   mesh.name = 'tetra-core';
   return mesh;
 }

@@ -1,7 +1,7 @@
 import { aligningTurn } from '../curvy/orient';
-import { type Mat3, type Vec3, axisAngleMat3, dot, scale } from '../puzzle/vec';
+import { type Mat3, type Vec3, axisAngleMat3, dot, mat3Mul, scale } from '../puzzle/vec';
 import { type OrientationTable, rotateVec3 } from '../quantum4/orient';
-import { ACROSS, BEYOND, type Cut, type TetraModel, type Grip, sideOf } from './pieces';
+import { ACROSS, BEYOND, type Cut, type TetraModel, type Grip, type TetraPiece, sideOf } from './pieces';
 import { nearestCorner } from './specs';
 
 /** A turn as performed: `angle` is clockwise seen from outside the grip, `label` how it is written. */
@@ -32,6 +32,14 @@ const SIDES = new WeakMap<OrientationTable, Uint8Array[]>();
 
 export function turnMatrix(g: Grip, angle: number): Mat3 {
   return axisAngleMat3(g.normal, -angle);
+}
+
+/** How a piece moves when its layer turns: all pieces alike, but gears roll. `m` is its orientation before the turn. */
+export function pieceMotion(piece: TetraPiece, m: Mat3, g: Grip, angle: number): Mat3 {
+  const { gear } = piece;
+  if (!gear) return turnMatrix(g, angle);
+  const own = axisAngleMat3(rotateVec3(m, gear.axis), -angle * gear.spin);
+  return mat3Mul(turnMatrix(g, angle * gear.along), own);
 }
 
 const beyond = (p: Cut, x: Vec3): boolean => (p.value ? p.value(x) > 0 : dot(p.n, x) > p.d);
@@ -196,9 +204,12 @@ export class TetraState {
   apply(turn: TetraTurn): TurnCheck {
     const check = this.check(turn.grip);
     if (!check.ok) return check;
-    const { table, grips } = this.model;
+    const { table, grips, pieces } = this.model;
     const rot = table.intern(turnMatrix(grips[turn.grip], turn.angle));
-    for (const i of check.moving) this.orients[i] = table.compose(rot, this.orients[i]);
+    for (const i of check.moving) {
+      const own = pieces[i].gear ? table.intern(pieceMotion(pieces[i], this.matrix(i), grips[turn.grip], turn.angle)) : rot;
+      this.orients[i] = table.compose(own, this.orients[i]);
+    }
     return check;
   }
 

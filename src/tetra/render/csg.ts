@@ -2,7 +2,8 @@ import type { Manifold, ManifoldToplevel, Mat4 } from 'manifold-3d';
 import { type Mat3, type Vec3, add, cross, dot, length, mat3Vec, normalize, scale, sub } from '../../puzzle/vec';
 import { type Surface, creaseRemovers, findCreases, triangleOrigins, triangleSurface } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
-import { type Constraint, type Region, type RoundDef, type RoundKind, columnsDistance, distanceTo, profileAt, radial } from '../round';
+import { FACE_NORMALS } from '../directions';
+import { type Constraint, type Region, type RoundDef, type RoundKind, columnsDistance, distanceTo, gearFrame, gearOutline, profileAt, radial } from '../round';
 
 /**
  * Solids of the round-cut pieces (DuoMo, Carnation, Platypus): exact mesh booleans of planes, balls, cones,
@@ -38,6 +39,22 @@ function solidOf(wasm: ManifoldToplevel, q: Region, grow: number, keep: Keep, ax
     }
     case 'cup':
       return keep(keep(Manifold.cylinder(BIG, q.r + grow, q.r + grow, SEGMENTS)).transform(frameTo(q.n, scale(q.n, q.lo - grow))));
+    case 'gear': {
+      // A cone over the outline, from the centre to a flat end far outside.
+      const [u, w] = gearFrame(q);
+      const n = q.teeth * 36;
+      const far = 7;
+      const at: number[] = [0, 0, 0, ...scale(q.n, far)];
+      const tris: number[] = [];
+      for (let i = 0; i < n; i++) {
+        const a = (2 * Math.PI * i) / n;
+        const r = far * Math.tan(gearOutline(q, a));
+        at.push(...add(scale(q.n, far), add(scale(u, r * Math.cos(a)), scale(w, r * Math.sin(a)))));
+        const j = (i + 1) % n;
+        tris.push(0, 2 + j, 2 + i, 1, 2 + i, 2 + j);
+      }
+      return keep(new Manifold(new wasm.Mesh({ numProp: 3, vertProperties: Float32Array.from(at), triVerts: Uint32Array.from(tris) })));
+    }
     case 'tube': {
       const pipe = keep(keep(Manifold.cylinder(BIG, q.r + q.width + grow, q.r + q.width + grow, SEGMENTS)).subtract(keep(keep(Manifold.cylinder(3 * BIG, q.r - grow, q.r - grow, SEGMENTS)).translate([0, 0, -BIG]))));
       return keep(pipe.transform(frameTo(q.n, scale(q.n, q.lo))));
@@ -110,8 +127,9 @@ function skinsOf(c: Constraint, shrink: number, group: number, axes: readonly Ve
         make('floor', (p) => q.lo - dot(p, q.n), () => scale(q.n, -1)),
       ];
     }
+    case 'gear':
     case 'lathe':
-      return [make('lathe', (p) => distanceTo(q, p), (p) => gradient((x) => distanceTo(q, x), p))];
+      return [make(q.type, (p) => distanceTo(q, p), (p) => gradient((x) => distanceTo(q, x), p))];
     case 'columns': {
       const d = (p: Vec3) => columnsDistance(p, axes, q.r, 50, q.blend);
       return [make('columns', d, (p) => gradient(d, p))];
@@ -145,10 +163,10 @@ export function buildRoundSolid(wasm: ManifoldToplevel, def: RoundDef, kind: Rou
   return scoped((keep) => {
     const skins: Skin[] = [];
     const prims = new Map<number, readonly number[]>();
-    const body = (shrink: number, track: boolean): Manifold => {
+    const body = (shrink: number, track: boolean, parts = kind.parts): Manifold => {
       let solid: Manifold | null = null;
       // Start from the outside, which bounds the piece.
-      const order = [...kind.parts].sort((a, b) => Number(b.outer ?? false) - Number(a.outer ?? false) || Number(b.inside) - Number(a.inside));
+      const order = [...parts].sort((a, b) => Number(b.outer ?? false) - Number(a.outer ?? false) || Number(b.inside) - Number(a.inside));
       order.forEach((c, i) => {
         const inset = c.outer ? 0 : shrink;
         let m = solidOf(wasm, c.region, c.inside ? -inset : inset, keep, def.axes);
@@ -160,7 +178,14 @@ export function buildRoundSolid(wasm: ManifoldToplevel, def: RoundDef, kind: Rou
         }
         solid = !solid ? m : keep(c.inside ? solid.intersect(m) : solid.subtract(m));
       });
-      return solid!;
+      if (kind.within === undefined) return solid!;
+      const cos = Math.cos(kind.within);
+      const lumps = solid!.decompose().map(keep).filter((l) => {
+        const { min, max } = l.boundingBox();
+        const mid = normalize([0, 1, 2].map((i) => min[i] + max[i]) as unknown as Vec3);
+        return l.volume() > 1e-4 && FACE_NORMALS.some((n) => dot(n, mid) > cos);
+      });
+      return keep(wasm.Manifold.compose(lumps));
     };
     const sharp = body(look.gap, true);
     const surfaces = skins.map((s) => s.surface);
@@ -227,7 +252,7 @@ export function buildRoundSolid(wasm: ManifoldToplevel, def: RoundDef, kind: Rou
       normals: Float32Array.from(normals),
       outside: Uint8Array.from(outside),
       pick: Float32Array.from(pick),
-      stickers: look.sticker ? stickersOf(wasm, kind, body(0, false), look.sticker, keep) : [],
+      stickers: look.sticker && kind.tiles.length ? stickersOf(wasm, kind, body(0, false, kind.sticker?.parts), kind.sticker ? { ...look.sticker, border: 0, rim: kind.sticker.rim } : look.sticker, keep) : [],
       volume: sharp.volume(),
     };
   });

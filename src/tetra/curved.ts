@@ -161,3 +161,60 @@ export function platypus(sides: readonly number[], ends: readonly number[]): Rou
     across: 2 * Math.hypot(h, 1) * 0.95,
   };
 }
+
+// ---------------------------------------------------------------- HeShu Gear Pyraminx
+
+/**
+ * A Pyraminx whose corners and edges are gears. When a corner layer turns by 120 degrees, its three edge gears roll
+ * over the 15 teeth of everything below: 5 teeth, so 5/6 of a turn each, and they drive the corner gear on by 5 of
+ * its own 9 teeth, 8 of 9 altogether.
+ */
+export function gearPyraminx(colours: readonly number[]): RoundDef {
+  const { body, corner, edge } = CURVED.gear;
+  // The cones of a corner and an edge touch, with sines as 9 to 6.
+  const apart = Math.acos(1 / Math.sqrt(3));
+  const small = Math.atan(Math.sin(apart) / (1.5 + Math.cos(apart)));
+  const big = apart - small;
+  const ring = apart + small;
+  const m = Math.sin(small) / 3;
+  const between = (i: number, j: number) => normalize(add(V[i], V[j]));
+  const e = between(0, 1);
+  const F = FACE_NORMALS[3];
+  const shape = { square: body.square, slim: body.slim, height: m * 1.1 };
+  const cornerGear: Region = { type: 'gear', n: V[0], to: F, teeth: 9, mean: big - 0.05 * m - body.gap, ...shape };
+  const edgeGear: Region = { type: 'gear', n: e, to: V[0], teeth: 6, mean: small - 0.05 * m - body.gap, ...shape };
+  /** The layer of corner k down to the teeth of the parts below it: a gap at every edge, a tooth in the middle of a face. */
+  const below = (k: number): Region => ({ type: 'gear', n: V[k], to: V[(k + 1) % 4], teeth: 15, mean: ring + 0.05 * m, height: m * 1.1, square: body.square, slim: 0 });
+  // What a turning gear sweeps, and what passes over the fixed teeth.
+  const sweep = (n: Vec3, a: number) => outside({ type: 'cone', n, angle: a + 1.15 * m });
+  const above = (k: number) => inside({ type: 'cone', n: V[k], angle: ring - 1.15 * m });
+  const tetra = FACE_NORMALS.map((n): Constraint => ({ region: { type: 'half', n, d: 1 }, inside: true, outer: true }));
+  const core = 0.62;
+  const hollow = outside({ type: 'ball', c: [0, 0, 0], r: core });
+  return {
+    axes: [],
+    shell: (p) => Math.max(...FACE_NORMALS.map((n) => dot(n, p) - 1)),
+    colourAt: (p) => colours[nearestFace(p)],
+    layer: (grip) => ({ type: 'cone', n: V[['U', 'L', 'R', 'B'].indexOf(grip)], angle: ring }),
+    kinds: [
+      {
+        name: 'corner', parts: [...tetra, inside(cornerGear), hollow], at: places(V[0]), stands: [scale(V[0], 1.5)],
+        tiles: [1, 2, 3].map((f) => add(FACE_NORMALS[f], scale(V[0], 1.6))),
+        sticker: { parts: [...tetra, inside({ ...cornerGear, ...corner })], rim: corner.rim },
+        gear: { along: 8 / 3, spin: 0, axis: V[0] },
+      },
+      {
+        name: 'edge', parts: [...tetra, inside(edgeGear), hollow], at: places(e), stands: [e],
+        tiles: [2, 3].map((f) => add(scale(e, 1.6), scale(FACE_NORMALS[f], 0.2))),
+        sticker: { parts: [...tetra, inside({ ...edgeGear, ...edge })], rim: edge.rim },
+        gear: { along: 1, spin: -5 / 2, axis: e },
+      },
+      // The two bare parts in the middle of a face: three lumps on a corner's axis, two on an edge's.
+      { name: 'bone', parts: [...tetra, above(0), sweep(V[0], big), ...[1, 2, 3].flatMap((k) => [sweep(between(0, k), small), outside(below(k))]), hollow], at: places(V[0]), stands: [scale(V[0], 0.7)], tiles: [], within: 0.6 },
+      { name: 'wedge', parts: [...tetra, above(0), above(1), sweep(e, small), sweep(V[0], big), sweep(V[1], big), outside(below(2)), outside(below(3)), hollow], at: places(e), stands: [scale(e, 0.7)], tiles: [], within: 0.6 },
+    ],
+    core,
+    coreColour: 0xbfc0bb,
+    across: 2 * Math.sqrt(6),
+  };
+}
