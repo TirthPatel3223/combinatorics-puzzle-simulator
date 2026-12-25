@@ -65,7 +65,7 @@ function template(): string {
       const faces = AXIS_FACES[k].map((f) => FACE_NAMES[f]).join(', ');
       return `<button type="button" class="mv mv--edge" data-axis="${k}" title="Corner of faces ${faces}">${AXIS_NAMES[k]}</button>`;
     }).join('');
-    return `<div class="edge-row edge-row--faces"><span class="edge-row__label">${label}</span>${btns}</div>`;
+    return `<div class="edge-row edge-row--faces" style="grid-template-columns: 50px repeat(5, minmax(0, 1fr))"><span class="edge-row__label">${label}</span>${btns}</div>`;
   });
   const examples = EXAMPLES.map(
     ([label, alg]) => `<button type="button" class="btn btn--ghost" data-example="${alg}">${label}</button>`,

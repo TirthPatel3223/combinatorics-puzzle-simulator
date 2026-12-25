@@ -21,7 +21,7 @@ export const CIRCUMRADIUS = Math.sqrt(3) * Math.tan(Math.PI / 5);
  * Every corner has one flat cut across its axis, this far from the centre: phi/3 of the way to the corner. At
  * exactly this depth every cut runs through middles of edges, which gives the pentagram on each face, the
  * piece counts of the museum's piece signature, and no pieces on the edges. Five photos fitted one by one
- * (tools/pentagram/fit.py) give 0.997 to 0.998 of it.
+ * (tools/pentagram/fit.py) give 0.997 to 0.998 of it, 0.1 mm away.
  */
 export const CUT_DEPTH = (CIRCUMRADIUS * PHI) / 3;
 
@@ -69,10 +69,10 @@ export const LOOK = {
   /** Rounding of the plastic along the cuts: on the outer faces, and on the cut faces inside. */
   bevelOuterMm: 0.45,
   bevelInnerMm: 0.12,
-  /** Black from a cut line to the sticker; the photos give 0.8 to 0.95 mm on a 36 mm edge, so 0.9 to 1.05 mm here. */
-  stickerMarginMm: 1,
+  /** Black from a cut line to the sticker; the photos give 0.8 to 0.95 mm on a 36 mm edge, so about 0.9 to 1 mm here. */
+  stickerMarginMm: 0.92,
   /** How far in from the dodecahedron's own edges the flat of a face stops (the edges are rounded). */
-  edgeRoundMm: 0.5,
+  edgeRoundMm: 0.6,
   stickerRadiusMm: 0.5,
   stickerLiftMm: 0.06,
 } as const;
