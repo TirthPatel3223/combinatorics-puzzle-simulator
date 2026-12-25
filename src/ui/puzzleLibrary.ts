@@ -5,6 +5,7 @@ import {
   type Gear3FamilyId,
   getReleasedGear3Spec,
 } from '../gear3/catalog';
+import { SHAPE_MODS } from '../shapemods/ids';
 import {
   getMixupSpec,
   MIXUP_CATALOG,
@@ -655,6 +656,7 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     subGroup: 'Off-Centre Cores',
     badge: '2×2 / 3×3',
   },
+  ...SHAPE_MODS.map((p) => ({ ...p, tabId: p.id })),
 ];
 
 const FAMILY_LABEL = new Map<CuboidFamilyId, string>(CUBOID_FAMILIES.map((f) => [f.id, f.label]));
