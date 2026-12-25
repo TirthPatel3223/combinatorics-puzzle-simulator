@@ -37,6 +37,7 @@
   outline-offset: 2px;
 }
 
+.rungs-link[hidden],
 :is(.is-rungs, .is-embed, .is-landing) .rungs-link,
 .is-rungs :is(#panel, .stage__tip, .stage-labels) {
   display: none;

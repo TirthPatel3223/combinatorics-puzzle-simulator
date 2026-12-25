@@ -36,7 +36,7 @@ const MIXUP_FAVICONS = import.meta.glob<string>('../public/favicons/mixup/*.svg'
 const from = (query: string) => puzzleFromUrl(new URLSearchParams(query));
 
 describe('puzzle selector', () => {
-  it('lists all 65 puzzle tabs, the Extreme first', () => {
+  it('lists all 66 puzzle tabs, the Extreme first', () => {
     expect(PUZZLE_TABS.map((t) => t.label)).toEqual([
       'Tangram Cube Extreme',
       'Tangram Cube',
@@ -93,6 +93,7 @@ describe('puzzle selector', () => {
       'Master Kilominx',
       'Elite Kilominx',
       '8×8 Kilominx',
+      "Meffert's 4D8",
       'Pyraminx',
       'Master Pyraminx',
       'Megaminx',
@@ -149,8 +150,8 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 159 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(159);
+  it('indexes all 167 unique puzzles with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(167);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
@@ -211,8 +212,10 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('', 'cuboids', '2x2xN')).toHaveLength(5);
     expect(filterPuzzleLibrary('', 'cuboids', 'shifted')).toHaveLength(9);
     expect(filterPuzzleLibrary('', 'cuboids', 'extensions')).toHaveLength(10);
-    // Mixup & 45° Cubes: 18 mixups (4 oskar + 4 edge-split + 4 plus + 1 30deg + 5 son-mum) + 7 face-turning 45° cubes
-    expect(filterPuzzleLibrary('', 'mixup')).toHaveLength(25);
+    // Mixup & 45° Cubes: 25 mixups (4 oskar + 4 edge-split + 4 plus + 1 30deg + 5 son-mum + 7 octahedral) + 7 face-turning 45° cubes
+    expect(filterPuzzleLibrary('', 'mixup')).toHaveLength(32);
+    expect(filterPuzzleLibrary('', 'mixup', 'octahedral')).toHaveLength(7);
+    expect(filterPuzzleLibrary('octahedral mixup', 'all')).toHaveLength(7);
     expect(filterPuzzleLibrary('', 'mixup', 'eighth-turns')).toHaveLength(7);
     expect(filterPuzzleLibrary('', 'mixup', 'oskar')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'mixup', 'edge-split')).toHaveLength(4);
@@ -238,6 +241,7 @@ describe('searchable puzzle library', () => {
       'teraminx',
       'petaminx',
       'mf8-sunminx',
+      'mefferts-4d8',
     ]);
     expect(ids('corner')).toEqual([
       'pyraminx',

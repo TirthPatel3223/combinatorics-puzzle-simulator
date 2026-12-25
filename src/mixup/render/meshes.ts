@@ -79,8 +79,8 @@ export function buildMixupVisuals(
   pieces: readonly PieceDef[],
   wasm?: ManifoldToplevel,
 ): MixupSceneVisuals {
-  const coreNorm = coreRadiusForFamily(spec.family);
-  const meshSpecs = buildAllPieceMeshSpecs(pieces, coreNorm, wasm);
+  const coreNorm = coreRadiusForFamily(spec.family, spec.octa?.mech);
+  const meshSpecs = buildAllPieceMeshSpecs(pieces, coreNorm, wasm, spec.octa);
   const visuals: MixupPieceVisual[] = pieces.map((piece, i) => {
     const ms = meshSpecs[i];
     const group = new THREE.Group();
@@ -99,7 +99,7 @@ export function buildMixupVisuals(
     const stickerMeshes: THREE.Mesh[] = [];
     const stickerMaterials: THREE.MeshPhysicalMaterial[] = [];
     for (const st of ms.stickers) {
-      const mat = stickerMaterial(FACE_COLORS[st.face]);
+      const mat = stickerMaterial(st.color ?? FACE_COLORS[st.face]);
       const mesh = new THREE.Mesh(st.geometry, mat);
       mesh.userData.pieceId = piece.id;
       group.add(mesh);

@@ -6,7 +6,8 @@ import { MixupState } from './state';
 
 /** Puzzles whose full scramble takes long enough (over ~100 ms) to be built off the main thread. */
 export function scrambleNeedsWorker(specId: string): boolean {
-  return getMixupSpec(specId).family === 'sonmum4-v2';
+  const { family } = getMixupSpec(specId);
+  return family === 'sonmum4-v2' || family === 'octahedral';
 }
 
 let worker: Worker | null = null;
