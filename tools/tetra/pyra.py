@@ -31,6 +31,8 @@ PHOTOS = {
  'clover1': P('qiyi-clover-pyraminx', 'photos/qiyi-clover-pyraminx_1.jpg', [533, 205, 960, 705], sat=110, val=110, hole=6e-3, faces=[0], seams=1),
  'pduo1': P('moyu-pyraminx-duo', 'photos/moyu-pyraminx-duo_0.jpg', [548, 320, 900, 735], sat=110, val=90, hole=6e-3, faces=[0], seams=1),
  # flat bodies with flat cuts (flatcuts.py)
+ 'tori1': P('qiyi-tori-pyraminx', 'photos/qiyi-tori-pyraminx_0.png', [540, 200, 950, 660], faces=[3, 1, 0, 2], hues=[[20, 36], [168, 8], [45, 85], [108, 125]], sat=110, drop=[[[0, 0], [.1, 0], [.1, .2], [0, .33]]]),
+ 'tori2': P('qiyi-tori-pyraminx', 'photos/qiyi-tori-pyraminx_4.jpg', [260, 420, 740, 890], faces=[3, 1, 0], hues=[[20, 36], [168, 8], [45, 85]], sat=110, keep=[[188, 26], [224, 28], [260, 49], [305, 111], [338, 186], [352, 246], [364, 288], [352, 319], [317, 343], [247, 356], [183, 359], [111, 352], [62, 330], [22, 288], [22, 230], [37, 171], [71, 98], [113, 47], [149, 30]]),
  'fot1': P('kanyon-fot-face-obstructed-tetrahedron', 'photos/kanyon-fot-face-obstructed-tetrahedron_0.png', [532, 210, 895, 700], model='fot3', faces=[3, 1], hues=[[20, 38], [165, 12]], sat=90, groove=14, drop=[[[0, 0], [.03, 0], [.02, .45], [0, .5]]]),
  'fot2': P('kanyon-fot-face-obstructed-tetrahedron', 'photos/kanyon-fot-face-obstructed-tetrahedron_1.png', None, model='fot3', faces=[3, 1], hues=[[20, 38], [165, 12]], sat=90, groove=14, drop=[[[0, .6], [.14, .6], [.6, .95], [.6, 1], [0, 1]]]),
  'muta1': P('lee-3-axis-mutabilis-pyraminx', 'photos/lee-3-axis-mutabilis-pyraminx_0.png', [15, 5, 385, 530], model='mutabilis', faces=[1, 2], hues=[[92, 115], [45, 85]], dark=95, sat=60, gw=4),

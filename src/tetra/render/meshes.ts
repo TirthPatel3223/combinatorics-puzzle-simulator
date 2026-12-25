@@ -1,4 +1,4 @@
-import type { ManifoldToplevel } from 'manifold-3d';
+import type { Manifold, ManifoldToplevel } from 'manifold-3d';
 import * as THREE from 'three';
 import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -232,7 +232,7 @@ const vinyl = (color: number) =>
 const PICK = new THREE.MeshBasicMaterial();
 
 /** The solids of a round-cut puzzle, one per kind of piece. */
-export function roundSolids(wasm: ManifoldToplevel, model: TetraModel): RoundSolid[] {
+export function roundSolids(wasm: ManifoldToplevel, model: TetraModel, body?: (solid: Manifold) => void): RoundSolid[] {
   const { look, round } = model.spec;
   const lift = (LOOK.stickerLiftMm * model.mm) / model.k;
   return round!.kinds.map((kind) =>
@@ -242,7 +242,7 @@ export function roundSolids(wasm: ManifoldToplevel, model: TetraModel): RoundSol
       rim: look.edge,
       inner: look.inner ?? 0.02,
       sticker: look.stickerless ? null : { border: look.border, rim: look.rim, corner: look.corner, lift, ring: look.ring },
-    }),
+    }, body),
   );
 }
 

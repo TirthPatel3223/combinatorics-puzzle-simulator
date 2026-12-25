@@ -63,6 +63,8 @@ interface Cell {
   readonly spots: Array<{ readonly p: Vec3; readonly room: number }>;
   /** Cuts that come close. */
   readonly near: Set<number>;
+  /** How close each cut comes to a spot of the cell. */
+  readonly gap: Float64Array;
   /** Per face the best spot on its surface, and how much of it was seen. */
   readonly tiles: Map<number, { p: Vec3; room: number; seen: number }>;
 }
@@ -96,7 +98,7 @@ export function arrange(def: Arrangement): RoundKind[] {
       key += ds[i] < 0 ? '1' : '0';
     }
     let c = cells.get(key);
-    if (!c) cells.set(key, (c = { key, bits: [...key].map((x) => x === '1'), volume: 0, spots: [], near: new Set(), tiles: new Map() }));
+    if (!c) cells.set(key, (c = { key, bits: [...key].map((x) => x === '1'), volume: 0, spots: [], near: new Set(), gap: new Float64Array(cuts.length).fill(Infinity), tiles: new Map() }));
     return c;
   };
   const close = 1.8 * step;
@@ -109,6 +111,7 @@ export function arrange(def: Arrangement): RoundKind[] {
     let room = Infinity;
     ds.forEach((d, i) => {
       room = Math.min(room, Math.abs(d));
+      c.gap[i] = Math.min(c.gap[i], Math.abs(d));
       if (Math.abs(d) < close) c.near.add(i);
     });
     c.spots.push({ p, room });
@@ -169,6 +172,12 @@ export function arrange(def: Arrangement): RoundKind[] {
       done.add(key);
       places.push(m);
     });
+    // A small pointed cell may miss a cut that bounds it. Then another cell fits the list as well: the nearest cut between the two belongs on it.
+    for (const o of cells.values()) {
+      if (o === cell || !o.spots.length || [...cell.near].some((i) => o.bits[i] !== cell.bits[i])) continue;
+      const between = cuts.map((_, i) => i).filter((i) => o.bits[i] !== cell.bits[i]);
+      cell.near.add(between.reduce((a, b) => (cell.gap[b] < cell.gap[a] ? b : a)));
+    }
     const parts: Constraint[] = [
       ...outer.map((region): Constraint => ({ region, inside: true, outer: true })),
       ...cuts.flatMap((region, i): Constraint[] => (cell.near.has(i) ? [{ region, inside: cell.bits[i] }] : [])),

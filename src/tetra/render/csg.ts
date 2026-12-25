@@ -74,7 +74,7 @@ function solidOf(wasm: ManifoldToplevel, q: Region, grow: number, keep: Keep, ax
         const { z, slope } = profileAt(q.profile, r);
         line.push([r, z - grow * Math.hypot(1, slope)]);
       }
-      const top = Math.max(...line.map((p) => p[1])) + 1;
+      const top = Math.max(4, ...line.map((p) => p[1] + 1)); // beyond every corner
       return keep(keep(Manifold.revolve([[...line, [4, top], [0, top]]], SEGMENTS)).transform(frameTo(q.n)));
     }
     case 'spin': {
@@ -187,11 +187,12 @@ export interface RoundSolid {
 /** Vertices and normals of a sticker, flat or on a puffed-up face. */
 type StickerSolid = RoundSolid['stickers'][number];
 
-export function buildRoundSolid(wasm: ManifoldToplevel, def: RoundDef, kind: RoundKind, look: RoundLook): RoundSolid {
+/** `body` gets the closed solid that is drawn; it is only good for the length of the call. */
+export function buildRoundSolid(wasm: ManifoldToplevel, def: RoundDef, kind: RoundKind, look: RoundLook, body?: (solid: Manifold) => void): RoundSolid {
   return scoped((keep) => {
     const flat = look.sticker && kind.tiles.length ? stickersOf(wasm, kind, exactBody(wasm, def, kind, kind.sticker?.parts ?? kind.parts, keep), kind.sticker ? { ...look.sticker, border: 0, rim: kind.sticker.rim } : look.sticker, keep, def) : [];
     const puffed = look.sticker ? kind.parts.flatMap((c) => (c.outer && c.region.type === 'ball' ? puffedSticker(wasm, def, kind, look.sticker!, c, keep) : [])) : [];
-    return { ...roundBody(wasm, def, kind, look, () => look.gap, keep), stickers: [...flat, ...puffed] };
+    return { ...roundBody(wasm, def, kind, look, () => look.gap, keep, body), stickers: [...flat, ...puffed] };
   });
 }
 
@@ -244,7 +245,7 @@ function puffedSticker(wasm: ManifoldToplevel, def: RoundDef, kind: RoundKind, l
 }
 
 /** The body with rounded edges; `insetOf` tells how far each bounding surface is moved in. */
-function roundBody(wasm: ManifoldToplevel, def: RoundDef, kind: RoundKind, look: RoundLook, insetOf: (c: Constraint) => number, keep: Keep): Omit<RoundSolid, 'stickers'> {
+function roundBody(wasm: ManifoldToplevel, def: RoundDef, kind: RoundKind, look: RoundLook, insetOf: (c: Constraint) => number, keep: Keep, body?: (solid: Manifold) => void): Omit<RoundSolid, 'stickers'> {
   const skins: Skin[] = [];
   const prims = new Map<number, readonly number[]>();
   let solid: Manifold | null = null;
@@ -286,6 +287,7 @@ function roundBody(wasm: ManifoldToplevel, def: RoundDef, kind: RoundKind, look:
     return keep(keep(flat.extrude(w.depth + 0.2)).transform([...u, 0, ...v, 0, ...w.n, 0, ...scale(w.n, w.d - w.depth), 1] as unknown as Mat4));
   });
   const whole = holes.length ? keep(wasm.Manifold.difference([round, ...holes])) : round;
+  body?.(whole);
 
   // Triangles with exact normals.
   const mesh = whole.getMesh();

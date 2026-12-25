@@ -188,8 +188,8 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 169 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(169);
+  it('indexes all 198 unique puzzles with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(198);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
