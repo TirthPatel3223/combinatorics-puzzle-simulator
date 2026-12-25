@@ -16,11 +16,11 @@ import { parseSequence, resolveMove } from './notation';
 import { type CloverOctModel, CloverOctState, type Turn, invertTurn } from './state';
 
 /**
- * What an algorithm is for. `petals` and `leaves` work on everything round one vertex (R as written); `far` ones
- * carry kites, slivers and leaves to another vertex, which the others never do; `mix` ones
- * are the smaller cycles that split up what those carry along together.
+ * What an algorithm is for. `petals` and `leaves` work on everything round one vertex (R as written); `mix` ones part
+ * pieces those carry along together: nothing but the leaf split ever takes a leaf's tip off its bar, and
+ * nothing but the lens splits a lens's. The far ones carry kites, slivers and leaves to another vertex.
  */
-export type AlgorithmRole = 'petals' | 'leaves' | 'far' | 'mix';
+export type AlgorithmRole = 'petals' | 'leaves' | 'mix';
 
 export interface Algorithm {
   readonly name: string;
@@ -36,11 +36,15 @@ export const ALGORITHMS: readonly Algorithm[] = [
   { name: 'Leaf and lens cycle', role: 'leaves', text: 'RU+ RF2+ RU3+ RF2- RU- RB2- RU3- RB2+ RF+ RD2+ RF3+ RD2- RF- RU2- RF3- RU2+' },
   { name: 'Leaf, lens and tip cycle', role: 'leaves', text: "RF2+ UR' RU3- RF2- RU- RB2- RU3+ RB2+ RU2- UR' RU' RD DR RD- RF3- RD2- DR RF- RU2- RF3+ RU2+ RF+" },
   { name: 'Leaf cycle with tips', role: 'leaves', text: "RF2+ UR' RU3- RF2- RU- RB2- RU3+ RB2+ RU+ DR' RD2+ RF3- RD2- DR RF- RU2- RF3+ RU2+ UR RF+" },
-  { name: 'Far kite and tip swap', role: 'far', text: "RU- RB+ RU2- UF+ UR' RU2+ RB- RU2- UR' RU UR RU UR UF- UR RU UR" },
-  { name: 'Far kite cycle', role: 'far', text: "RF- RU+ RF+ RU- RB+ RU' UR- UF+ UR2- RU' RB- RU UR2+ UF- UR+ RU2- RF- RU- RF+" },
-  { name: 'Far kite and leaf swap', role: 'far', text: "RU- RB2- RU3- RB2+ UF+ UR' RU- RF3+ RU+ UR' RU- RF3- RU+ RB2- UR RU3+ RB3- RU2- UR UF- RU2+ RB- RU+" },
-  { name: 'Far leaf and lens swap', role: 'far', text: "RU2+ RB+ BL2+ BD3- BL3+ BD3+ BL2- BR' RB- BL3+ BR BL- BD3- BL3- BD3+ BL2- RU2-" },
-  { name: 'Far leaf and tip swap', role: 'far', text: "RB' BD2- BL3+ BD2+ BL2- BR' RB+ RU3+ RB2+ BR' RB' BL2+ BD2- BL3- BD2+ BR RB BR RB2- RU3- RB2+" },
+  { name: 'Leaf split', role: 'mix', text: "FL' LD2- LF- FL2+ FU+ FL2- LF+ LD2+ LU2+ LF+ FL2+ FU- FL2- LF- LU2- LD2- LF- FL2+ FU+ FL2- LF+ LD3- LF FL2+ FU- FL2- LF LD- FL" },
+  { name: 'Lens split', role: 'mix', text: "RF' RB' RF' RB' RU' UR' RU' RF' RB' RF' RB' RU' UR' RU' RB RF RB RF RU UR RU RB RF RB RF RU UR RU" },
+  { name: 'Lens split with edge tips', role: 'mix', text: "RF' RB' RF' RB' RU' UR' RU' RF' RB' RF' RB' UR' RU' RD' UR RU RD RB RF RB RF RU UR RU RB RF RB RF" },
+  { name: 'Kite split', role: 'mix', text: "RB+ RU- RB- RU2- UR- UF+ UR2- RU' RF- RU' UR' RU' RF+ RU UR RU2+ RB+ RU2- UR2+ UF- UR+ RU RB-" },
+  { name: 'Far kite and tip swap', role: 'mix', text: "RU- RB+ RU2- UF+ UR' RU2+ RB- RU2- UR' RU UR RU UR UF- UR RU UR" },
+  { name: 'Far kite cycle', role: 'mix', text: "RF- RU+ RF+ RU- RB+ RU' UR- UF+ UR2- RU' RB- RU UR2+ UF- UR+ RU2- RF- RU- RF+" },
+  { name: 'Far kite and leaf swap', role: 'mix', text: "RU- RB2- RU3- RB2+ UF+ UR' RU- RF3+ RU+ UR' RU- RF3- RU+ RB2- UR RU3+ RB3- RU2- UR UF- RU2+ RB- RU+" },
+  { name: 'Far leaf and lens swap', role: 'mix', text: "RU2+ RB+ BL2+ BD3- BL3+ BD3+ BL2- BR' RB- BL3+ BR BL- BD3- BL3- BD3+ BL2- RU2-" },
+  { name: 'Far leaf and tip swap', role: 'mix', text: "RB' BD2- BL3+ BD2+ BL2- BR' RB+ RU3+ RB2+ BR' RB' BL2+ BD2- BL3- BD2+ BR RB BR RB2- RU3- RB2+" },
   { name: 'Kite and tip swap', role: 'mix', text: "RU' UR' RU' RF- RU' UR' RU' RF+ RB+ RU- RB- RU2- UR RU RF- RU UR RU RF+ RU- RB+ RU+ RB-" },
   { name: 'Kite and lens swap', role: 'mix', text: "RF- RU' UR' RU' RF+ RB+ UR' RU- RB- RU2- RD' UR' RU RD RF- RU UR RU RF+ RU- RB+ RU+ RB-" },
   { name: 'Sliver and lens swap', role: 'mix', text: "RF- RU+ RF+ RU2+ UR' RU' RD+ RB- RD- RB+ RU' UR' RU' RB- RD+ RB+ RD2+ RU UR RD RU2- RF- RU- UR RF+" },

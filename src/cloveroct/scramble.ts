@@ -3,8 +3,8 @@
  *
  *   1. Algorithms (algorithms.ts), each leaving the octahedron and coming back to it with pieces in other places.
  *      Every vertex gets one that flips its petals, slivers and kites across and one that does the same to its saddles and leaves,
- *      in random order. Then come far ones, which carry kites, slivers and leaves to other vertices, and small
- *      cycles of tips, edge tips, lenses and kites until few solved neighbours are left together.
+ *      in random order. Those carry whole groups along, so more follow, each played where it parts the most
+ *      solved neighbours that are still together, until few pairs of any kind are left (PAIRS).
  *   2. The jumbling walk shared by every jumbling puzzle (puzzle/jumble.ts), which ends out of shape on
  *      every side, with as many horns turned as can be.
  *
@@ -14,9 +14,9 @@
 import { type StopTurn, jumbleWalk, stopRules } from '../puzzle/jumble';
 import { type Mat3, type Vec3, dot, length, mat3Vec, normalize, sub } from '../puzzle/vec';
 import { ALGORITHMS, type Algorithm, type AlgorithmRole, SYMMETRIES, algorithmTurns } from './algorithms';
-import { FACE_NORMAL, OCTA_ROTATIONS, VERTICES } from './geometry';
+import { AXES, FACE_NORMAL, OCTA_ROTATIONS, VERTICES } from './geometry';
 import { formatMove, nameTurn } from './notation';
-import { PIECES, SHAPES, faceOfNormal } from './pieces';
+import { PIECES, type PieceKind, SHAPES, faceOfNormal } from './pieces';
 import { seededRng } from './rng';
 import { CloverOctModel, CloverOctState, type Turn } from './state';
 
@@ -47,18 +47,14 @@ export interface PortableScramble {
 /** Shown as examples in the panel. */
 export const EXAMPLES: ReadonlyArray<readonly [label: string, text: string]> = [
   ['One jumble', 'UF+'],
-  ...ALGORITHMS.filter((a) => /^(Lens cycle|Far kite cycle|Petal flip)$/.test(a.name)).map((a) => [a.name, a.text] as const),
+  ...ALGORITHMS.filter((a) => /^(Lens cycle|Far kite cycle|Leaf split)$/.test(a.name)).map((a) => [a.name, a.text] as const),
 ];
 
 const byRole = (role: AlgorithmRole) => ALGORITHMS.filter((a) => a.role === role);
-/** Each vertex gets one algorithm for its petals and one for its leaves; then come this many far ones... */
-export const FAR_COUNT = 5;
-/** ...and small ones until the octahedron is this well mixed: pieces that can move but are in place, and solved neighbours still together... */
-export const MIXED = { placed: 0.08, joined: 0.2 } as const;
-/** ...but no fewer and no more than this. */
-export const MIX_COUNT = [2, 6] as const;
-/** Sides each algorithm is tried from, to play it where it mixes best. */
-const TRIES = 6;
+/** Most algorithms played to part neighbours, after one for the petals and one for the leaves of each vertex. */
+export const MIX_LIMIT = 60;
+/** They go on until at most this share of the pieces that can change places is in place. */
+export const MIX_PLACED = 0.06;
 
 /** Most turns of the jumbling walk at the end of a scramble, and the least. */
 export const JUMBLE_MOVES = 160;
@@ -87,12 +83,37 @@ const JUMBLE_RULES = stopRules<Turn, CloverOctState>(
 
 export { seededRng };
 
-/** Pieces of different kinds that sit side by side when solved: each piece with the nearest ones of another kind. */
-export const BONDS: readonly (readonly [number, number])[] = PIECES.flatMap((p, i) => {
-  const cos = PIECES.map((q) => (q.shape === p.shape ? -1 : dot(normalize(p.center), normalize(q.center))));
-  const most = Math.max(...cos);
-  return cos.flatMap((c, j) => (c > most - 1e-6 ? [[i, j] as const] : []));
-});
+const kindOf = (i: number): PieceKind => SHAPES[PIECES[i].shape].name;
+const neighbours = (a: PieceKind, b: PieceKind) => {
+  const all = PIECES.flatMap((p, i) =>
+    kindOf(i) === a ? PIECES.flatMap((q, j) => (kindOf(j) === b ? [{ i, j, cos: dot(normalize(p.center), normalize(q.center)) }] : [])) : [],
+  );
+  const most = Math.max(...all.map((x) => x.cos));
+  return all.filter((x) => x.cos > most - 1e-6);
+};
+
+/**
+ * Pieces side by side when solved, kind by kind, and the most of them (0 to 1) that the algorithms may leave together. Kept
+ * apart by kind because an average hides a kind that never splits, as leaves and lenses once did.
+ */
+export const PAIRS = (
+  [
+    ['leaf bar', 'leaf tip', 0.25],
+    ['lens bar', 'lens tip', 0.1],
+    ['kite', 'sliver', 0.4],
+    ['petal', 'sliver', 0.4],
+    ['petal', 'kite', 0.4],
+    ['saddle', 'leaf bar', 0.6],
+    ['tip', 'edge tip', 0.2],
+  ] as const
+).map(([a, b, most]) => ({ name: `${a} and ${b}`, most, list: neighbours(a, b) }));
+
+/** Turned by the same rotation: the same matrix of the orientation table. */
+const together = (state: CloverOctState, i: number, j: number) => state.deltaMatrix(i) === state.deltaMatrix(j);
+
+/** Share of the pairs of each kind that are still together. */
+export const joinedShares = (state: CloverOctState): Record<string, number> =>
+  Object.fromEntries(PAIRS.map((p) => [p.name, p.list.filter(({ i, j }) => together(state, i, j)).length / p.list.length]));
 
 const HORNS = PIECES.flatMap((p, i) => (SHAPES[p.shape].name === 'horn' ? [i] : []));
 /** The pieces that can change places. The centres never move and a horn only ever turns with its own disc. */
@@ -106,8 +127,8 @@ export const placedShare = (state: CloverOctState): number => MOVABLE.filter((i)
 /** How many of the 24 horns are turned from their solved position. */
 export const turnedHorns = (state: CloverOctState): number => HORNS.filter((i) => !isPlaced(state, i)).length;
 
-/** How mixed an octahedron-shaped puzzle is: shares of MOVABLE pieces in their own place, of stickers on their own face, and of BONDS still together. */
-export function mixing(state: CloverOctState): { placed: number; home: number; joined: number } {
+/** How mixed an octahedron-shaped puzzle is: shares of MOVABLE pieces in their own place, and of stickers on their own face. */
+export function mixing(state: CloverOctState): { placed: number; home: number } {
   let home = 0;
   let all = 0;
   PIECES.forEach((p, i) => {
@@ -117,8 +138,7 @@ export function mixing(state: CloverOctState): { placed: number; home: number; j
       if (faceOfNormal(mat3Vec(m, FACE_NORMAL[f])) === p.colors[k]) home++;
     });
   });
-  const together = ([a, b]: readonly [number, number]) => length(sub(mat3Vec(state.deltaMatrix(a), PIECES[b].center), state.center(b))) < 1e-3;
-  return { placed: placedShare(state), home: home / all, joined: BONDS.filter(together).length / BONDS.length };
+  return { placed: placedShare(state), home: home / all };
 }
 
 /** The least jumbled side of the puzzle: the share of its stickers that are on pieces out of shape. 0 = a whole face. */
@@ -148,6 +168,79 @@ function shuffle<T>(list: T[], rng: () => number): T[] {
   return list;
 }
 
+interface Mix {
+  readonly algorithm: Algorithm;
+  readonly symmetry: Mat3;
+  readonly inverse: boolean;
+  readonly first: number;
+  readonly turns: number;
+  /** Per kind in PAIRS, the places (as numbers in its list) whose two pieces it parts. */
+  readonly parts: readonly (readonly number[])[];
+  /** Where it takes the pieces it moves, from place to place. */
+  readonly takes: ReadonlyMap<number, number>;
+}
+
+/** The place where a piece is, as the number of the piece that is there when solved. */
+const placeOf = (kind: PieceKind, at: Vec3): number => PIECES.findIndex((p, i) => kindOf(i) === kind && length(sub(p.center, at)) < 1e-3);
+/** The number in a PAIRS list of the pair at two places, or -1. */
+const pairAt = (k: number, a: number, b: number): number => PAIRS[k].list.findIndex((q) => q.i === a && q.j === b);
+
+const mixes = new WeakMap<CloverOctModel, readonly Mix[]>();
+
+/** Every way to play every `mix` algorithm, with what it parts. */
+function allMixes(model: CloverOctModel): readonly Mix[] {
+  let known = mixes.get(model);
+  if (known) return known;
+  // Where each symmetry takes each place, and each pair.
+  const to = SYMMETRIES.map((g) => PIECES.map((p, i) => placeOf(kindOf(i), mat3Vec(g, p.center))));
+  const moved = to.map((at) => PAIRS.map(({ list }, k) => list.map(({ i, j }) => pairAt(k, at[i], at[j]))));
+  known = byRole('mix').flatMap((algorithm) =>
+    [false, true].flatMap((inverse) => {
+      const s = CloverOctState.solved(model);
+      const list = algorithmTurns(model, algorithm, SYMMETRIES[0], inverse);
+      for (const t of list) s.apply(t, false);
+      const parts = PAIRS.map((p) => p.list.flatMap(({ i, j }, n) => (together(s, i, j) ? [] : [n])));
+      const takes = MOVABLE.flatMap((i) => (isPlaced(s, i) ? [] : [[i, placeOf(kindOf(i), s.center(i))] as const]));
+      return SYMMETRIES.map((symmetry, g) => ({
+        algorithm,
+        symmetry,
+        inverse,
+        first: AXES.findIndex((a) => dot(a, mat3Vec(symmetry, AXES[list[0].axis])) > 1 - 1e-6),
+        turns: list.length,
+        parts: parts.map((q, k) => q.map((n) => moved[g][k][n])),
+        takes: new Map(takes.map(([a, b]) => [to[g][a], to[g][b]])),
+      }));
+    }),
+  );
+  mixes.set(model, known);
+  return known;
+}
+
+/** What a share of the pieces taken from home counts, next to a share of a kind of pair parted: above MIX_PLACED, and below. */
+const HOME_WEIGHT = [4, 1] as const;
+
+/** One of the ways that do the most for their length: part pairs of the `wanted` kinds, and take pieces out of their own places. */
+function bestMix(model: CloverOctModel, state: CloverOctState, wanted: readonly boolean[], last: number, rng: () => number): Mix {
+  const at = PIECES.map((_, i) => placeOf(kindOf(i), state.center(i)));
+  const owner = new Map(MOVABLE.map((i) => [at[i], i]));
+  // The places whose pair is still together, by kind.
+  const whole = PAIRS.map(({ list }, k) => new Set(wanted[k] ? list.flatMap(({ i, j }) => (together(state, i, j) ? [pairAt(k, at[i], at[j])] : [])) : []));
+  const home = HOME_WEIGHT[placedShare(state) > MIX_PLACED ? 0 : 1] / MOVABLE.length;
+  const worth = (m: Mix) => {
+    let gain = 0;
+    m.parts.forEach((places, k) => (gain += places.filter((n) => whole[k].has(n)).length / PAIRS[k].list.length));
+    for (const [from, dest] of m.takes) {
+      const piece = owner.get(from);
+      if (piece === from) gain += home;
+      else if (piece === dest) gain -= home;
+    }
+    return gain / m.turns;
+  };
+  const options = allMixes(model).filter((m) => m.first !== last).map((m) => ({ m, value: worth(m) }));
+  const most = Math.max(...options.map((x) => x.value));
+  return pickFrom(options.filter((x) => x.value >= most - 0.1 * Math.abs(most)), rng).m;
+}
+
 /** What the end of the walk is missing besides small chunks: turned horns, calm sides, and pieces away from home. */
 const walkPenalty = (s: CloverOctState): number =>
   (0.3 * (JUMBLE_HORNS - turnedHorns(s))) / JUMBLE_HORNS + 0.3 * Math.max(0, JUMBLE_SIDE - calmestSide(s)) + 0.3 * placedShare(s);
@@ -162,32 +255,26 @@ export function scramble(model: CloverOctModel, rng: () => number = Math.random)
   };
   const last = () => turns[turns.length - 1].axis;
 
-  /** Play an algorithm where it mixes best out of a few random sides of the puzzle, moving vertex R to `vertex` if given. */
-  const algorithm = (list: readonly Algorithm[], vertex?: Vec3) => {
-    const a = pickFrom(list, rng);
-    const sides = vertex ? SYMMETRIES.filter((g) => dot(mat3Vec(g, [1, 0, 0]), vertex) > 0.5) : SYMMETRIES;
-    let best: { list: Turn[]; value: number } | null = null;
-    for (let n = 0; n < TRIES || !best; n++) {
-      const option = algorithmTurns(model, a, pickFrom(sides, rng), rng() < 0.5);
-      if (turns.length && option[0].axis === last()) continue;
-      const after = state.clone();
-      for (const t of option) after.apply(t, false);
-      const { placed, joined } = mixing(after);
-      const value = placed + joined;
-      if (!best || value < best.value) best = { list: option, value };
-    }
-    for (const turn of best.list) play({ turn, dir: turn.angle > 0 ? 1 : -1 });
-  };
-  const wellMixed = () => {
-    const { placed, joined } = mixing(state);
-    return placed <= MIXED.placed && joined <= MIXED.joined;
+  const algorithm = (list: readonly Turn[]) => {
+    for (const turn of list) play({ turn, dir: turn.angle > 0 ? 1 : -1 });
   };
   shuffle(
-    VERTICES.flatMap((v) => [() => algorithm(byRole('petals'), v), () => algorithm(byRole('leaves'), v)]),
+    VERTICES.flatMap((v) => (['petals', 'leaves'] as const).map((role) => ({ v, role }))),
     rng,
-  ).forEach((step) => step());
-  for (let n = 0; n < FAR_COUNT; n++) algorithm(byRole('far'));
-  for (let n = 0; n < MIX_COUNT[1] && (n < MIX_COUNT[0] || !wellMixed()); n++) algorithm(byRole('mix'));
+  ).forEach(({ v, role }) => {
+    const sides = SYMMETRIES.filter((g) => dot(mat3Vec(g, [1, 0, 0]), v) > 0.5);
+    let list: Turn[];
+    do list = algorithmTurns(model, pickFrom(byRole(role), rng), pickFrom(sides, rng), rng() < 0.5);
+    while (turns.length && list[0].axis === last());
+    algorithm(list);
+  });
+  for (let n = 0; n < MIX_LIMIT; n++) {
+    const shares = joinedShares(state);
+    const wanted = PAIRS.map((p) => shares[p.name] > p.most);
+    if (!wanted.includes(true) && placedShare(state) <= MIX_PLACED) break;
+    const next = bestMix(model, state, wanted, last(), rng);
+    algorithm(algorithmTurns(model, next.algorithm, next.symmetry, next.inverse));
+  }
   const mixed = turns.length;
 
   const options = {

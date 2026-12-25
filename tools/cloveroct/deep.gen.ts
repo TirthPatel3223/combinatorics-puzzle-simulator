@@ -20,6 +20,14 @@ const DISCS = (process.env.DISCS ?? 'RU,RF,RD,RB').split(',').map((n) => AXIS_NA
 const KINDS = (process.env.KINDS ?? 'petal,kite,sliver').split(',');
 /** FAR=1: only what goes to another vertex counts; for lens bars, another equator. */
 const FAR = !!process.env.FAR;
+/** SPLIT=leaf,lens,kite: only what parts pieces that are side by side when solved counts, and KINDS is not used. */
+const SPLIT = process.env.SPLIT?.split(',');
+const SPLITS: Record<string, readonly [string, string]> = { leaf: ['leaf bar', 'leaf tip'], lens: ['lens bar', 'lens tip'], kite: ['kite', 'sliver'], petal: ['petal', 'sliver'], saddle: ['saddle', 'leaf bar'] };
+/**
+ * START=FL:0:1,LD:1:0 looks for loops from the shape those turns lead to (disc, times 132.7 deg, times 180 deg) and
+ * reports them with the turns before and their undoing after.
+ */
+const START = (process.env.START ?? '').split(',').filter(Boolean).map((x) => x.split(':')).map(([d, m, h]) => ({ axis: AXIS_NAMES.indexOf(d), m: Number(m), h: Number(h) }));
 const DEPTH = Number(process.env.DEPTH ?? 9);
 const BUDGET = Number(process.env.BUDGET ?? 50) * 1000;
 /** Most states kept; beyond that new ones are only looked up. */
@@ -39,6 +47,13 @@ it('searches deep', () => {
   const angles: number[] = [];
   for (let m = -3; m <= 3; m++) for (const h of [0, Math.PI]) if (m || h) angles.push((((m * T + h) % TAU) + TAU) % TAU);
   const NA = angles.length;
+  const setup = START.map(({ axis, m, h }): Turn => {
+    const a = m * T + h * Math.PI;
+    const turn = { axis, angle: Math.atan2(Math.sin(a), Math.cos(a)), rotId: table.intern(rotation(AXES[axis], Math.cos(a), Math.sin(a))) };
+    if (!start.apply(turn)) throw new Error(`${AXIS_NAMES[axis]} is blocked in START`);
+    return turn;
+  });
+  const oriOf = (i: number) => table.intern(start.matrix(i));
   const rot = DISCS.map((d) => angles.map((a) => table.intern(rotation(AXES[d], Math.cos(a), Math.sin(a)))));
   const ND = DISCS.length;
 
@@ -55,6 +70,9 @@ it('searches deep', () => {
   const pOut: number[] = [];
   const pSig: number[] = [];
   const canonSig = new Map<number, number>();
+  /** Number of the pose's class: poses that look the same. */
+  const canonOf: number[] = [];
+  const classes = new Map<number, number>();
   const rnd = () => Math.floor(Math.random() * 2 ** 44);
   const pose = (shape: number, ori: number) => {
     const key = ori * 16 + shape;
@@ -77,6 +95,8 @@ it('searches deep', () => {
       let s = canonSig.get(c);
       if (s === undefined) canonSig.set(c, (s = rnd()));
       pSig.push(s);
+      if (!classes.has(c)) classes.set(c, classes.size);
+      canonOf.push(classes.get(c)!);
     }
     return p;
   };
@@ -112,6 +132,24 @@ it('searches deep', () => {
     if (v === undefined) own[i].set(p, (v = rnd()));
     return v;
   };
+  // Solved neighbours, as positions in `involved`. Their label says which poses sit together, whoever is in them.
+  const pairs = (SPLIT ?? []).flatMap((name) => {
+    const [a, b] = SPLITS[name];
+    const cos = involved.flatMap((i, x) => (SHAPES[PIECES[i].shape].name !== a ? [] : involved.flatMap((j, y) => {
+      if (SHAPES[PIECES[j].shape].name !== b) return [];
+      const [u, v] = [PIECES[i].center, PIECES[j].center];
+      return [{ name, x, y, c: (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / length(u) / length(v) }];
+    })));
+    const most = Math.max(...cos.map((q) => q.c));
+    return cos.filter((q) => q.c > most - 1e-6);
+  });
+  const pairSig = new Map<number, number>();
+  const pairLabel = (p: number, q: number) => {
+    const key = canonOf[p] * 4194304 + canonOf[q];
+    let v = pairSig.get(key);
+    if (v === undefined) pairSig.set(key, (v = rnd()));
+    return v;
+  };
   const near = DISCS.map((d) => DISCS.reduce((m, e, k) => (NEIGHBOURS[d].includes(e) ? m | (1 << k) : m), 0));
 
   const CAP = 1 << 23;
@@ -129,13 +167,14 @@ it('searches deep', () => {
   const labels = new Set<number>();
   let nodes = 1;
   via[0] = -1;
-  const w0 = involved.map((i) => pose(PIECES[i].shape, model.solvedOrientIds[i]));
+  const w0 = involved.map((i) => pose(PIECES[i].shape, oriOf(i)));
   let sig0 = 0;
   let lab0 = 0;
   w0.forEach((p, i) => {
     sig0 += pSig[p];
-    if (wanted[i]) lab0 += labelOf(i, p);
+    if (wanted[i] && !SPLIT) lab0 += labelOf(i, p);
   });
+  for (const q of pairs) lab0 += pairLabel(w0[q.x], w0[q.y]);
   hNode[slot(sig0)] = 0;
   hKey[slot(sig0)] = sig0;
   want[0] = lab0;
@@ -147,7 +186,18 @@ it('searches deep', () => {
   };
   const found = new Map<string, { n: number; text: string }>();
   const report = (out: number[], back: number[]) => {
-    const seq = [...out.map(toTurn), ...back.map(toTurn).reverse().map((x) => invertTurn(model, x))];
+    const undo = (l: Turn[]) => [...l].reverse().map((x) => invertTurn(model, x));
+    const seq: Turn[] = [];
+    for (const t of [...setup, ...out.map(toTurn), ...undo(back.map(toTurn)), ...undo(setup)]) {
+      const u = seq[seq.length - 1];
+      if (u?.axis !== t.axis) seq.push(t);
+      else {
+        // Two turns of one disc in a row are one, or none.
+        const a = u.angle + t.angle;
+        seq.pop();
+        if (Math.abs(Math.sin(a / 2)) > 1e-4) seq.push({ axis: t.axis, angle: Math.atan2(Math.sin(a), Math.cos(a)), rotId: table.mul(t.rotId, u.rotId) });
+      }
+    }
     const st = CloverOctState.solved(model);
     const names: string[] = [];
     for (const x of seq) {
@@ -162,8 +212,18 @@ it('searches deep', () => {
       if (length(sub(st.center(i), PIECES[i].center)) > 1e-3) count[name] = (count[name] ?? 0) + 1;
       if (FAR && KINDS.includes(name) && region(st.center(i), name) !== regionOf(i)) count[`far ${name}`] = (count[`far ${name}`] ?? 0) + 1;
     });
-    if (FAR && !KINDS.some((k) => count[`far ${k}`])) return;
-    if (!KINDS.some((k) => count[k])) return;
+    if (SPLIT) {
+      const apart: Record<string, number> = {};
+      for (const q of pairs) {
+        const [a, b] = [st.deltaMatrix(involved[q.x]), st.deltaMatrix(involved[q.y])];
+        if (a.some((v, k) => Math.abs(v - b[k]) > 1e-6)) apart[q.name] = (apart[q.name] ?? 0) + 1;
+      }
+      if (!Object.keys(apart).length) return;
+      for (const [k, n] of Object.entries(apart)) count[`split ${k}`] = n;
+    } else {
+      if (FAR && !KINDS.some((k) => count[`far ${k}`])) return;
+      if (!KINDS.some((k) => count[k])) return;
+    }
     const desc = Object.entries(count).map(([a, b]) => `${a} ${b}`).join(', ');
     const old = found.get(desc);
     if (!old || old.n > seq.length) found.set(desc, { n: seq.length, text: names.join(' ') });
@@ -175,6 +235,7 @@ it('searches deep', () => {
   let labs = Float64Array.of(lab0);
   const nw = new Int32Array(P);
   const members = new Int32Array(P);
+  const now = new Int32Array(P);
   let hits = 0;
   let over = false;
   for (let d = 1; d <= DEPTH && !over; d++) {
@@ -190,6 +251,7 @@ it('searches deep', () => {
       if ((f & 255) === 0 && performance.now() - t0 > BUDGET) { over = true; console.log(`out of time at depth ${d}: ${f} of ${n}`); }
       const base = f * P;
       let blocked = 0;
+      for (let i = 0; i < P; i++) now[i] = front[base + i];
       for (let i = 0; i < P; i++) blocked |= pOut[front[base + i]];
       const v = via[ids[f]];
       const last = v < 0 ? -1 : (v / NA) | 0;
@@ -212,9 +274,15 @@ it('searches deep', () => {
             if (!clear) break;
             nw[j] = q;
             sig += pSig[q] - pSig[p];
-            if (wanted[i]) lab += labelOf(i, q) - labelOf(i, p);
+            if (wanted[i] && !SPLIT) lab += labelOf(i, q) - labelOf(i, p);
           }
           if (!clear) continue;
+          if (SPLIT) {
+            for (let j = 0; j < m; j++) now[members[j]] = nw[j];
+            lab = 0;
+            for (const q of pairs) lab += pairLabel(now[q.x], now[q.y]);
+            for (let j = 0; j < m; j++) now[members[j]] = front[base + members[j]];
+          }
           looked++;
           const h = slot(sig);
           const known = hNode[h];
@@ -251,8 +319,8 @@ it('searches deep', () => {
     labs = Float64Array.from(nlab);
     if (!nid.length) break;
   }
-  /** Pieces moved per turn. */
-  const worth = (k: string, n: number) => k.split(', ').reduce((x, y) => x + Number(y.split(' ').pop()), 0) / n;
+  /** Pieces moved, or pairs split, per turn. */
+  const worth = (k: string, n: number) => k.split(', ').filter((y) => !SPLIT || y.startsWith('split')).reduce((x, y) => x + Number(y.split(' ').pop()), 0) / n;
   const lines = [...found].sort((a, b) => worth(b[0], b[1].n) - worth(a[0], a[1].n)).map(([k, v]) => `${worth(k, v.n).toFixed(2)} a turn, ${v.n} turns  [${k}]  ${v.text}`);
   mkdirSync('fit-out/cloveroct', { recursive: true });
   writeFileSync(`fit-out/cloveroct/deep-${TAG}.txt`, lines.join('\n'));

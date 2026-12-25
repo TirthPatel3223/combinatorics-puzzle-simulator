@@ -55,29 +55,35 @@ Units: the octahedron `|x| + |y| + |z| <= 1`. All constants are in `src/cloveroc
 
 1. Every vertex gets one algorithm that sends its petals, slivers and kites across (28 or 29 turns) and one for its
    saddles and leaves (16 to 22), in random order.
-2. Five "far" algorithms (17 to 23 turns) carry kites, slivers and leaves to other vertices.
-3. Two to six small cycles, until few pieces are in place and few solved neighbours are together.
-4. The shared jumbling walk (`src/puzzle/jumble.ts`), 60 to 160 turns, until the shape is broken up on all eight sides, 12
+2. Those carry whole groups along. More algorithms follow, each chosen with the side it is played from to part the most
+   neighbours still together and to take the most pieces from home for its length. They stop when every kind of pair is down to its limit (`PAIRS`).
+3. The shared jumbling walk (`src/puzzle/jumble.ts`), 60 to 160 turns, until the shape is broken up on all eight sides, 12
    horns are turned and hardly any piece has wandered home.
 
-Each algorithm is played from the best of six random sides, mirrored or not, forwards or backwards. All 20 start and end in the octahedron.
-They were found on the engine (`search.gen.ts`, and `deep.gen.ts` for the longer ones), as no published ones turned up. An
-earlier, shallower search had missed those for petals, slivers and kites.
+All 24 algorithms start and end in the octahedron. They were found on the engine (`search.gen.ts`, and `deep.gen.ts` for the longer ones), as
+no published ones turned up.
 
-Over 60 scrambles, against the first version of this scramble (12):
+**Leaves and lenses** are the ovals on the ridges: a bar with a tip on either side. They hold together stubbornly. Turning at random first
+took a tip off a leaf after 123 turns and off a lens after 50 (`bonds.gen.ts`), and the second version of this scramble never did: its one average
+over all neighbours hid that. The leaf split takes 29 turns for two tips, the best any search found, so it makes up a good third of the scramble.
 
-| | First version | Now |
+| | First version (12 scrambles) | Now (60) |
 | --- | --- | --- |
-| Turns | 228 to 285 | 446 to 635 |
-| Before the walk: pieces that can move but are in place | about 70 % | 6 % |
-| Before the walk: stickers on their own face (chance alone: 12.5 %) | 67 % | 19 % |
-| Before the walk: solved neighbours still together | 51 % | 19 % |
-| At the end, still in place: petals, slivers, kites | 14 % | 0 to 1 % |
-| At the end, still in place: saddles and leaves | 31 % | 0 to 2 % |
-| Calmest side: stickers on pieces out of shape | 45 to 56 % | 50 to 59 % |
+| Turns | 228 to 285 | 1335 to 1564 |
+| Before the walk: pieces that can move but are in place | about 70 % | 5 % |
+| Before the walk: stickers on their own face (chance alone: 12.5 %) | 67 % | 18 % |
+| At the end, still in place: petals, slivers, kites, saddles | 14 % (saddles 31 %) | under 1 % |
+| At the end, still in place: leaves | 31 % | 2 to 8 % |
+| Calmest side: stickers on pieces out of shape | 45 to 56 % | 50 to 64 % |
 
-The largest chunk still in one frame is 23 to 31 % of the pieces, as before. It cannot get much smaller: the centres and the 12 horns that
-cannot be turned are always in it. A scramble took 0.3 to 4.8 s, 1.1 s on average, with six being made at once, and runs in a worker.
+Solved neighbours still together at the end, of each kind:
+
+| Leaf bar and tip | Lens bar and tip | Kite and sliver | Petal and sliver | Petal and kite | Saddle and leaf bar | Tip and edge tip |
+| --- | --- | --- | --- | --- | --- | --- |
+| 25 % | 2 % | 12 % | 18 % | 6 % | 48 % | 3 % |
+
+The largest chunk still in one frame is 25 to 31 % of the pieces, as before. It cannot get much smaller: the centres and the 12 horns that
+cannot be turned are always in it. A scramble took 0.3 to 4.1 s with six being made at once, and runs in a worker.
 
 ## 5. Photo layover
 
@@ -118,5 +124,5 @@ A cone 3 % wider, or a tip 14 % nearer the centre, cuts the horn's sticker in tw
 
 `cams.py` (corner picks and cameras), `border_fit.py` (the final fit, on sticker borders; it builds on `final_fit.py`, `full.py`, `ex.py`, `scan.py`,
 `joint.py`, `ov.py` and `fit_main.py`), `turned.py` and `part.py` (which turns ZiiCube 11 shows), `layover.py`, `controls.py`. On the engine:
-`cover`, `explore`, `reach`, `horns`, `orbits`, `search` (with `kinds.py`), `deep`, `mixing`, `build`, `render` and `favicon` `.gen.ts`, run with
+`cover`, `explore`, `reach`, `horns`, `orbits`, `search` (with `kinds.py`), `deep`, `shrink`, `bonds`, `mixing`, `build`, `render` and `favicon` `.gen.ts`, run with
 `npx vitest run --disable-console-intercept -c tools/cloveroct/vitest.config.ts <name>`.

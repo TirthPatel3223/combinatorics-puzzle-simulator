@@ -70,10 +70,10 @@ export class CloverOctAnimator {
         const share = 0.55 + 0.45 * Math.min(1, Math.abs(next.turn.angle) / Math.PI);
         // A long scramble plays every move, so a long queue runs faster.
         const n = this.queue.length;
-        const batchScale = n > 40 ? 0.26 : n > 6 ? 0.36 : n > 2 ? 0.58 : 1;
+        const batchScale = n > 500 ? 0.13 : n > 40 ? 0.26 : n > 6 ? 0.36 : n > 2 ? 0.58 : 1;
         this.active = {
           turn: next.turn,
-          durationMs: Math.max(n > 150 ? 36 : 55, next.durationMs * share * batchScale),
+          durationMs: Math.max(n > 500 ? 13 : n > 150 ? 26 : 55, next.durationMs * share * batchScale),
           start: startAt,
           axis: new THREE.Vector3(...AXES[next.turn.axis]),
           pieces: this.state.members(next.turn.axis).map((id) => ({

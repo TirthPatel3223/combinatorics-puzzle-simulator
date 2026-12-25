@@ -19,15 +19,17 @@ import { CUTS, PIECES, PIECE_COUNT, SHAPES, STICKER_COUNT, inShape } from '../..
 import { SHAPE_SAMPLES } from '../../src/cloveroct/samples';
 import {
   EXAMPLES,
-  FAR_COUNT,
   JUMBLE_HORNS,
   JUMBLE_INTACT,
   JUMBLE_MIN,
   JUMBLE_SIDE,
   MIN_FREE,
-  MIX_COUNT,
+  MIX_LIMIT,
+  MIX_PLACED,
+  PAIRS,
   calmestSide,
   hydrateScramble,
+  joinedShares,
   mixing,
   placedShare,
   scramble,
@@ -297,14 +299,15 @@ describe('scramble', () => {
         expect(st.apply(t)).toBe(true);
         if (st.isOctahedron()) back++;
       });
-      // One for the petals and one for the leaves of each vertex, the far ones, and the small ones.
-      expect(back).toBeGreaterThanOrEqual(12 + FAR_COUNT + MIX_COUNT[0]);
-      expect(back).toBeLessThanOrEqual(12 + FAR_COUNT + MIX_COUNT[1]);
+      // One for the petals and one for the leaves of each vertex, and those that part neighbours; it never runs out of them.
+      expect(back).toBeGreaterThan(12);
+      expect(back).toBeLessThan(12 + MIX_LIMIT);
       expect(st.isOctahedron()).toBe(true);
-      const mix = mixing(st);
-      expect(mix.placed).toBeLessThan(0.15);
-      expect(mix.home).toBeLessThan(0.27);
-      expect(mix.joined).toBeLessThan(0.3);
+      expect(mixing(st).placed).toBeLessThanOrEqual(MIX_PLACED);
+      expect(mixing(st).home).toBeLessThan(0.24);
+      // Kind by kind: an average once hid that no leaf and no lens ever came apart.
+      const mixed = joinedShares(st);
+      for (const p of PAIRS) expect(mixed[p.name], p.name).toBeLessThanOrEqual(p.most);
       const end = s.turns.slice(s.mixed);
       expect(end.length).toBeGreaterThanOrEqual(JUMBLE_MIN);
       end.forEach((t) => expect(st.apply(t)).toBe(true));
@@ -316,6 +319,8 @@ describe('scramble', () => {
       expect(calmestSide(st)).toBeGreaterThanOrEqual(JUMBLE_SIDE);
       expect(turnedHorns(st)).toBe(JUMBLE_HORNS);
       expect(placedShare(st)).toBeLessThan(0.05);
+      const joined = joinedShares(st);
+      for (const p of PAIRS) expect(joined[p.name], p.name).toBeLessThanOrEqual(p.most + 0.1);
       PIECES.forEach((p, i) => (moved[p.shape] += length(sub(st.center(i), p.center)) > 1e-3 ? 1 : 0));
       ends.add(labels.join());
     }
@@ -324,7 +329,7 @@ describe('scramble', () => {
       const share = moved[k] / (SEEDS * PIECES.filter((p) => p.shape === k).length);
       if (s.name === 'centre') expect(share).toBe(0);
       else if (s.name === 'horn') expect(share).toBeCloseTo(0.5, 6);
-      else expect(share, s.name).toBeGreaterThan(0.93);
+      else expect(share, s.name).toBeGreaterThan(0.85);
     });
   }, 60_000);
 
@@ -343,6 +348,10 @@ describe('algorithms', () => {
     'Leaf and lens cycle': 'saddle 4, leaf bar 4, leaf tip 8, lens bar 4, lens tip 8',
     'Leaf, lens and tip cycle': 'tip 3, edge tip 6, saddle 4, leaf bar 4, leaf tip 8, lens bar 4, lens tip 8',
     'Leaf cycle with tips': 'tip 2, edge tip 4, saddle 4, leaf bar 4, leaf tip 8, lens bar 2, lens tip 4',
+    'Leaf split': 'sliver 2, kite 2, leaf bar 2, leaf tip 2',
+    'Lens split': 'tip 2, lens bar 2',
+    'Lens split with edge tips': 'edge tip 4, lens bar 4, lens tip 4',
+    'Kite split': 'edge tip 2, sliver 2, kite 4',
     'Far kite and tip swap': 'tip 2, edge tip 2, sliver 2, kite 2',
     'Far kite cycle': 'sliver 3, kite 3',
     'Far kite and leaf swap': 'edge tip 2, sliver 2, kite 2, leaf bar 2, leaf tip 4',
@@ -385,11 +394,23 @@ describe('algorithms', () => {
       const k = v.map(Math.abs).indexOf(Math.max(...v.map(Math.abs)));
       return `${k}${v[k] > 0}`;
     };
-    for (const a of ALGORITHMS.filter((x) => x.role === 'far')) {
+    for (const a of ALGORITHMS.filter((x) => x.name.startsWith('Far'))) {
       const s = play(solved(), a.text);
       const far = PIECES.filter((p, i) => /kite|sliver|leaf/.test(SHAPES[p.shape].name) && vertexOf(p.center) !== vertexOf(s.center(i)));
       expect(far.length, a.name).toBeGreaterThanOrEqual(4);
     }
+  });
+
+  it('take tips off the bars of leaves and lenses, two or four at a time', () => {
+    const parted = (name: string, pair: string) => {
+      const { list } = PAIRS.find((p) => p.name === pair)!;
+      return Math.round((1 - joinedShares(play(solved(), ALGORITHMS.find((a) => a.name === name)!.text))[pair]) * list.length);
+    };
+    expect(PAIRS.map((p) => p.list.length)).toEqual([48, 24, 48, 48, 24, 24, 24]);
+    expect(parted('Leaf split', 'leaf bar and leaf tip')).toBe(2);
+    expect(parted('Lens split', 'lens bar and lens tip')).toBe(4);
+    expect(parted('Lens split with edge tips', 'lens bar and lens tip')).toBe(4);
+    expect(parted('Kite split', 'kite and sliver')).toBe(6);
   });
 
   it('can between them move every piece except the centres and the horns', () => {
