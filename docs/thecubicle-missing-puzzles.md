@@ -1,7 +1,7 @@
 # TheCubicle puzzles that are not in the app
 
 Collected 2026-12-24 from the product sitemap of [thecubicle.com](https://www.thecubicle.com): 4,819 products, sold-out and discontinued ones
-included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 718 entries.
+included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 718 entries then; the ten DaYan Gem Cubes have been built since and are off the list.
 
 **Left out:** the same puzzle from another maker, recoloured or printed cubes (calendar, sudoku, mosaic), size variants, pillowed and novelty-shaped cubes,
 accessories, and puzzles that do not twist (Klotski, Tower of Hanoi, Rubik's Magic, snakes, burr and Luban locks, Hanayama, mazes).
@@ -271,21 +271,11 @@ WitEden Roadblock I and II may be the same as the app's Cube4You Roadblocks. Eac
 - [LimCube Circle Pyramorphix I](https://www.thecubicle.com/products/limcube-circle-pyramorphix-i)
 - [LimCube Circle Pyramorphix II](https://www.thecubicle.com/products/limcube-circle-pyramorphix-ii)
 
-### Hybrids and many-axis puzzles (52)
+### Hybrids and many-axis puzzles (42)
 
 - [LimCube 3x3 Dreidel V2](https://www.thecubicle.com/products/fangshi-limcube-3x3-dreidel-v2)
 - [mf8 Crystal Dreidel](https://www.thecubicle.com/products/mf8-crystal-dreidel)
 - [mf8 Grilles I](https://www.thecubicle.com/products/mf8-grilles-i)
-- [DaYan Gem Cube I](https://www.thecubicle.com/products/dayan-gem-cube-i)
-- [DaYan Gem Cube II](https://www.thecubicle.com/products/dayan-gem-cube-ii)
-- [DaYan Gem Cube III](https://www.thecubicle.com/products/dayan-gem-cube-iii)
-- [DaYan Gem Cube IV](https://www.thecubicle.com/products/dayan-gem-cube-iv)
-- [DaYan Gem Cube V](https://www.thecubicle.com/products/dayan-gem-cube-v)
-- [DaYan Gem Cube VI](https://www.thecubicle.com/products/dayan-gem-cube-vi)
-- [DaYan Gem Cube VII](https://www.thecubicle.com/products/dayan-gem-cube-vii)
-- [DaYan Gem Cube VIII](https://www.thecubicle.com/products/dayan-gem-cube-viii)
-- [DaYan Gem 9 Cube](https://www.thecubicle.com/products/dayan-gem-9-cube)
-- [DaYan Gem 10 Cube](https://www.thecubicle.com/products/dayan-gem-10-cube)
 - [ZePuzzles Super Gem III Cube (Tetradecaminx)](https://www.thecubicle.com/products/super-gem-iii-cube-tetradecaminx)
 - [DaYan 12-Axis Hexadecagon](https://www.thecubicle.com/products/dayan-12-axis-hexadecagon)
 - [DaYan 16-Axis Hexadecagon](https://www.thecubicle.com/products/dayan-16-axis-hexadecagon)

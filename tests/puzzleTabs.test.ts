@@ -36,7 +36,7 @@ const MIXUP_FAVICONS = import.meta.glob<string>('../public/favicons/mixup/*.svg'
 const from = (query: string) => puzzleFromUrl(new URLSearchParams(query));
 
 describe('puzzle selector', () => {
-  it('lists all 65 puzzle tabs, the Extreme first', () => {
+  it('lists all 75 puzzle tabs, the Extreme first', () => {
     expect(PUZZLE_TABS.map((t) => t.label)).toEqual([
       'Tangram Cube Extreme',
       'Tangram Cube',
@@ -56,6 +56,16 @@ describe('puzzle selector', () => {
       'DaYan Bagua Cube',
       'DaYan ShuangFeiYan',
       'DaYan BiYiNiao',
+      'DaYan Gem Cube I',
+      'DaYan Gem Cube II',
+      'DaYan Gem Cube III',
+      'DaYan Gem Cube IV',
+      'DaYan Gem Cube V',
+      'DaYan Gem Cube VI',
+      'DaYan Gem Cube VII',
+      'DaYan Gem Cube VIII',
+      'DaYan Gem 9 Cube',
+      'DaYan Gem 10 Cube',
       'MF8 Sun Cube',
       'MF8 Bandaged Sun Cube',
       'MF8 Sunminx',
@@ -149,8 +159,8 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 159 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(159);
+  it('indexes all 169 unique puzzles with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(169);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
@@ -211,9 +221,9 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('', 'cuboids', '2x2xN')).toHaveLength(5);
     expect(filterPuzzleLibrary('', 'cuboids', 'shifted')).toHaveLength(9);
     expect(filterPuzzleLibrary('', 'cuboids', 'extensions')).toHaveLength(10);
-    // Mixup & 45° Cubes: 18 mixups (4 oskar + 4 edge-split + 4 plus + 1 30deg + 5 son-mum) + 7 face-turning 45° cubes
-    expect(filterPuzzleLibrary('', 'mixup')).toHaveLength(25);
-    expect(filterPuzzleLibrary('', 'mixup', 'eighth-turns')).toHaveLength(7);
+    // Mixup & 45° Cubes: 18 mixups (4 oskar + 4 edge-split + 4 plus + 1 30deg + 5 son-mum) + 8 face-turning 45° puzzles
+    expect(filterPuzzleLibrary('', 'mixup')).toHaveLength(26);
+    expect(filterPuzzleLibrary('', 'mixup', 'eighth-turns')).toHaveLength(8);
     expect(filterPuzzleLibrary('', 'mixup', 'oskar')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'mixup', 'edge-split')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'mixup', 'plus')).toHaveLength(4);
@@ -252,6 +262,9 @@ describe('searchable puzzle library', () => {
       'lanlan-mosaic-cube',
       'carls-bubbloid-5x5x4',
       'carls-bubbloid-4x4x5',
+      'dayan-gem-4',
+      'dayan-gem-5',
+      'dayan-gem-8',
     ]);
     expect(ids('curvy')).toEqual([
       'curvy-copter-plus',
@@ -260,6 +273,8 @@ describe('searchable puzzle library', () => {
       'aj-clover-mastermorphix-plus',
       'mf8-deceth-cube',
       'lanlan-sunflower-cube',
+      'dayan-gem-1',
+      'dayan-gem-9',
     ]);
     expect(ids('hybrid')).toEqual([
       'tangram-cube-extreme',
@@ -272,6 +287,10 @@ describe('searchable puzzle library', () => {
       'limcube-3x3-dreidel',
       'mf8-grilles-2',
       'time-machine',
+      'dayan-gem-2',
+      'dayan-gem-3',
+      'dayan-gem-7',
+      'dayan-gem-10',
     ]);
     expect(ids('tilted')).toEqual([
       'pitcher-insanity-cube',
