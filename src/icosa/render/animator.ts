@@ -1,8 +1,8 @@
 /** Plays turns one after another on its own copy of the state; each ends exactly on the state's matrices. */
 
 import * as THREE from 'three';
-import type { State, Turn } from '../state';
-import { type PieceVisual, pieceQuaternion } from './meshes';
+import { type State, type Turn, flowerTurns } from '../state';
+import { type FlowerVisual, type PieceVisual, pieceQuaternion } from './meshes';
 
 interface Queued {
   readonly turn: Turn;
@@ -13,6 +13,7 @@ interface Active extends Queued {
   readonly start: number;
   readonly axis: THREE.Vector3;
   readonly pieces: readonly { readonly id: number; readonly from: THREE.Quaternion }[];
+  readonly rolling: readonly { readonly axis: number; readonly from: number; readonly by: number }[];
 }
 
 const easeCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -28,6 +29,7 @@ export class TurnAnimator {
   constructor(
     private readonly visuals: readonly PieceVisual[],
     private state: State,
+    private readonly flowers: readonly FlowerVisual[] = [],
   ) {
     this.syncAll();
   }
@@ -53,6 +55,7 @@ export class TurnAnimator {
 
   syncAll(): void {
     this.visuals.forEach((v, i) => pieceQuaternion(this.state.matrix(i), v.mesh.quaternion));
+    this.flowers.forEach((f, i) => f.mesh.quaternion.setFromAxisAngle(f.axis, this.state.flowerAngle(i)));
   }
 
   update(now: number): void {
@@ -74,6 +77,7 @@ export class TurnAnimator {
             id,
             from: this.visuals[id].mesh.quaternion.clone(),
           })),
+          rolling: flowerTurns(this.state.model, next.turn).map(({ axis, sectors }) => ({ axis, from: this.state.flowerAngle(axis), by: (sectors * 2 * Math.PI) / this.state.model.flowers!.sides[axis] })),
         };
       }
       const a = this.active;
@@ -84,6 +88,7 @@ export class TurnAnimator {
       for (const p of a.pieces) {
         this.visuals[p.id].mesh.quaternion.multiplyQuaternions(this.spin, p.from);
       }
+      for (const r of a.rolling) this.flowers[r.axis].mesh.quaternion.setFromAxisAngle(this.flowers[r.axis].axis, r.from + r.by * k);
       if (t < 1) return;
       const nextStart = a.start + a.durationMs;
       this.state.apply(a.turn, false);

@@ -6,6 +6,7 @@ import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Mat3 } from '../../puzzle/vec';
 import { loadManifoldKernel } from '../../render/manifold';
 import type { Model } from '../model';
+import { flowerGeometry } from './flower';
 import { type BuiltCore, type BuiltShape, buildCore, buildShapes } from './csg';
 
 /** Radius of every puzzle on the stage. */
@@ -16,9 +17,16 @@ export interface PieceVisual {
   readonly mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>;
 }
 
+export interface FlowerVisual {
+  readonly mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>;
+  readonly axis: THREE.Vector3;
+}
+
 export interface SceneAssets {
   readonly root: THREE.Group;
   readonly visuals: readonly PieceVisual[];
+  /** By axis; empty where faces carry none. */
+  readonly flowers: readonly FlowerVisual[];
 }
 
 const m4 = new THREE.Matrix4();
@@ -80,7 +88,15 @@ export function buildVisuals(model: Model, { shapes, core: hollow }: Built): Sce
   });
 
   root.add(hollow ? shellOf(hollow, plastic) : solidCore(spec.core, plastic));
-  return { root, visuals };
+  const flowers = !model.flowers
+    ? []
+    : model.axes.map((x, i) => {
+        const mesh = new THREE.Mesh(flowerGeometry(model, i), material.clone());
+        mesh.userData.flower = i;
+        root.add(mesh);
+        return { mesh, axis: new THREE.Vector3(...x.a) };
+      });
+  return { root, visuals, flowers };
 }
 
 function solidCore(radius: number, color: THREE.Color): THREE.Object3D {

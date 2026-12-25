@@ -30,3 +30,42 @@ x=best.x; print('cost',best.cost); print('scale',np.exp(x[5]),'D',1/x[6],'height
 s=np.exp(x[5]); 
 for n,p,h in (('corner cap',cor[1],x[9]),('hex knob',f[2],x[10]),('pent',v*P,x[11])):
     X=(p+h*unit(p))@Rot.from_rotvec(x[:3]).as_matrix().T; print(n,'px/unit',round(s/(1-X[2]*x[6]),1))
+# ---- the cuts, from grooves read off the photo: how far from an edge's middle they cross it, how close they come to a face's middle
+if '--cuts' in sys.argv:
+    import json, fit as FT, models
+    up=lambda n,x: x-(x@n)*n
+    def cutd(w,t,a,p): al=p@a; return np.sqrt(max(p@p-al*al,1e-12))*np.cos(w)-(al-t)*np.sin(w)
+    hexd=f[0]; rh=ed; ah=ed*np.cos(np.pi/6)
+    def onface(n,d,toward,ap,t,inward=0.):   # point on face n by the edge towards axis `toward`, t along the edge anticlockwise
+        a=unit(up(n,toward)); return n*d+a*(ap-inward)+np.cross(n,a)*t
+    fn=ring(f[0],V,3,v); hn=ring(f[0],F,3,F[1])
+    ap=rc*np.cos(np.pi/5); res=[]
+    ccw=lambda n,a,b: np.sign(np.cross(n,a)@b)
+    def con(x):
+        wf,tf,wv,tv=x; r=[]
+        # pentagon face: hexagon cuts of its neighbours
+        for g in (f[1],f[4]): r.append((cutd(wf,tf,g,onface(v,P,f[0],ap,ccw(v,f[0],g)*.05)),1))
+        r.append((cutd(wf,tf,f[0],v*P+unit(up(v,f[0]))*.15),.3))
+        for q in fn:            # hexagon face: pentagon cuts cross the edges to the hexagons on either side
+            for g in hn:
+                if q@g>.7: r.append((cutd(wv,tv,q,onface(f[0],1.,g,ah,ccw(f[0],g,q)*.05)),1)); r.append((cutd(wf,tf,g,onface(f[0],1.,q,ah,ccw(f[0],q,g)*.05)),1))
+            r.append((cutd(wv,tv,q,f[0]+unit(up(f[0],q))*.2),1))
+        for g in hn: r.append((cutd(wf,tf,g,f[0]+unit(up(f[0],g))*.2),1))
+        return np.array([a*b for a,b in r])
+    best2=min((least_squares(con,[a,b,c,d],bounds=([.1,-3,.1,-3],[1.5,.98,1.5,.98])) for a in (.5,.9) for b in (-.3,.4) for c in (.5,.9) for d in (-.3,.4)),key=lambda z:z.cost)
+    print('cones wf tf wv tv',np.round(best2.x,3),'worst',np.abs(con(best2.x)).max().round(3))
+    k=350/1200; q=Rot.from_rotvec(x[:3]).as_quat(); cam=[x[3]*k,x[4]*k,np.exp(x[5])*k,1/x[6],x[7]*x[6],x[8]*x[6]]
+    models.ph('wander2','tuttcone','museum/7315-02.jpg'); models.MODELS['tuttcone'].params.update(wf=(.3,1.4),wv=(.2,1.4),tf=(-3,.95),tv=(-3,.95))
+    st=dict(q=[q[3],*q[:3]],cam=cam,w=[.018,.018],th=dict(p=1.0265,wf=best2.x[0],tf=best2.x[1],wv=best2.x[2],tv=best2.x[3]))
+    r=FT.fit('wander2',start=st); print(r['dice'],r['all'],{a:round(b,3) for a,b in r['th'].items()},np.round(r['cam'],2))
+if '--flat' in sys.argv:
+    import cv2
+    img=cv2.resize(cv2.imread('dev-assets/icosa26/museum/7315-02.jpg'),(1200,1200),interpolation=cv2.INTER_CUBIC); N=560; L=.5
+    def flat(n,d,toward):
+        a=unit(toward-(toward@n)*n); b=np.cross(n,a); g=np.linspace(-L,L,N); X,Y=np.meshgrid(g,-g); P3=n*d+X[...,None]*(-b)+Y[...,None]*a
+        uv=proj(x,Q=P3.reshape(-1,3),K=['g']*(N*N)).reshape(N,N,2).astype(np.float32); return cv2.remap(img,uv[...,0],uv[...,1],cv2.INTER_LINEAR)
+    fl=[flat(f[i],1.,v) for i in range(5)]; hexm=np.median(np.stack(fl),0).astype(np.uint8); hexn=np.min(np.stack(fl).max(-1,keepdims=True),0).repeat(3,-1)
+    pen=flat(v,P,f[0]); out=np.hstack([fl[2],fl[1],hexm,pen])
+    for o in range(4):
+        for r in (.1,.2,.3,.4): cv2.circle(out,(N*o+N//2,N//2),int(r*N/(2*L)),(255,0,255),1)
+    cv2.imwrite('fit-out/icosa/b.png',np.vstack([out,np.hstack([fl[0],fl[3],fl[4],hexn])]))

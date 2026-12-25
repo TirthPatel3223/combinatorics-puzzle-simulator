@@ -36,7 +36,7 @@ export class Picker {
     private readonly stage: Stage,
     private readonly assets: SceneAssets,
   ) {
-    this.meshes = assets.visuals.map((v) => v.mesh);
+    this.meshes = [...assets.visuals, ...assets.flowers].map((v) => v.mesh);
   }
 
   gripUnder(clientX: number, clientY: number, state: State, deep: boolean): number | null {
@@ -47,6 +47,9 @@ export class Picker {
     this.stage.root.updateMatrixWorld();
     const hit = this.raycaster.intersectObjects(this.meshes, false)[0];
     if (!hit) return null;
+    const flower = hit.object.userData.flower as number | undefined;
+    // A flower turns alone if flowers are what the player turns, else with its face.
+    if (flower !== undefined) return grip(flower, deep ? state.model.axes[flower].cuts.length : 0);
     const p = this.assets.root.worldToLocal(hit.point.clone());
     return gripAt(state, hit.object.userData.piece as number, [p.x, p.y, p.z], deep);
   }

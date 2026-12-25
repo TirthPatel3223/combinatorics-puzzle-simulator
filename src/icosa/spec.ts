@@ -85,6 +85,28 @@ export interface Grip {
   readonly corner: number;
 }
 
+/** One kind of flower (Wandering Tuttminx): lengths in units, from the middle of its face. */
+export interface FlowerSize {
+  readonly hub: number;
+  readonly knob: number;
+  readonly height: number;
+  /** Half the width of a petal. */
+  readonly petal: number;
+  /** Tips of the coloured petals, which point at the sides of the face, and of the black ones, which point at its corners. */
+  readonly tip: number;
+  readonly black: number;
+  readonly pointed: boolean;
+  /** Length of a petal's sticker. */
+  readonly label: number;
+}
+
+/** A gear shaped like a flower on every face, driven by pins on the corner pieces, which also carry a mushroom each. */
+export interface Flowers {
+  /** By family. */
+  readonly sizes: readonly FlowerSize[];
+  readonly cap: { readonly r: number; readonly stem: number; readonly height: number; readonly pins: number };
+}
+
 export interface PuzzleSpec {
   readonly id: string;
   readonly name: string;
@@ -101,6 +123,7 @@ export interface PuzzleSpec {
   readonly knob?: Knob;
   readonly open?: Open;
   readonly grip?: Grip;
+  readonly flowers?: Flowers;
   /** The part inside this radius never shows. */
   readonly core: number;
   readonly colors: readonly number[];

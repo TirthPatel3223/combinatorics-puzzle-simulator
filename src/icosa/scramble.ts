@@ -9,8 +9,8 @@ import { ChunkMeter, type StopTurn, intactness, jumbleWalk } from '../puzzle/jum
 import { type Mat3, type Vec3, dot, length, mat3Vec, sub } from '../puzzle/vec';
 import { GROUP } from './frame';
 import type { Model } from './model';
-import { formatMove, nameTurn, parseSequence, resolveMove, stepsOf } from './notation';
-import { State, type Turn, type TurnDir, grip, gripAxis, gripLayer, invertTurn } from './state';
+import { formatMove, nameTurn, parseSequence, resolveMove } from './notation';
+import { State, type Turn, type TurnDir, grip, gripAxis, gripLayer, invertTurn, stepsIn } from './state';
 
 export interface NamedTurn extends Turn {
   readonly name: string;
@@ -104,6 +104,7 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
   const own = model.axes.flatMap((x, axis) => (spec.families[x.family].order > 1 ? x.cuts.map((_, layer) => grip(axis, layer)) : []));
   // The same share of turns for every kind of axis, however many there are of it.
   const kinds = spec.families.map((_, f) => own.filter((g) => model.axes[gripAxis(g)].family === f)).filter((l) => l.length);
+  if (model.flowers) kinds.push(model.axes.map((x, axis) => grip(axis, x.cuts.length)));
   let last: number[] = [];
   const algorithms = algorithmsOf(model);
   const rounds = algorithms.length ? (spec.scramble.rounds ?? 0) : 0;
@@ -137,11 +138,13 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
     whole++;
     const near = model.neighbours[axis][gripLayer(g)];
     last = last.filter((h) => {
+      // A flower's own turns only add up, whatever comes between them.
+      if (!near || model.isFlower(gripAxis(h), gripLayer(h))) return true;
       const c = model.axes[gripAxis(h)].cuts[gripLayer(h)];
       return !(near[c >> 5] & (1 << (c & 31)));
     });
     last.push(g);
-    const n = stepsOf(model, axis);
+    const n = stepsIn(model, axis, gripLayer(g));
     const k = 1 + Math.floor(rng() * (n - 1));
     play(state.step(axis, gripLayer(g), 2 * k > n ? k - n : k));
   }

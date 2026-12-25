@@ -2,8 +2,7 @@ import type { Vec3 } from '../../puzzle/vec';
 import { DISCLAIMER_HTML } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import type { Model } from '../model';
-import { stepsOf } from '../notation';
-import { grip } from '../state';
+import { grip, stepsIn } from '../state';
 
 export type View = 'corner' | 'face' | 'edge';
 
@@ -94,8 +93,8 @@ function template(model: Model): string {
     })
     .join('');
   const first = spec.families[0];
-  const layers = first.cuts.length > 1
-    ? `<div class="seg seg--sm seg--depth" role="group" aria-label="Layer">${(first.layerNames ?? ['Outer layer', 'Inner layer'])
+  const layers = model.layersOf(0) > 1
+    ? `<div class="seg seg--sm seg--depth" role="group" aria-label="Layer">${(first.layerNames ?? (model.flowers ? ['Face', 'Flower alone'] : ['Outer layer', 'Inner layer']))
         .map((n, i) => `<button type="button" class="${i ? '' : 'is-on'}" data-layer="${i}" aria-pressed="${!i}">${n}</button>`)
         .join('')}</div>`
     : '';
@@ -107,7 +106,7 @@ function template(model: Model): string {
     </div>`
     : '';
   const [a, b] = [model.axes[1].name, model.axes[2].name];
-  const n = stepsOf(model, 1);
+  const n = stepsIn(model, 1, 0);
   const examples = spec.jumbles ? `${a}+ ${b} ${a}-` : `(${a} ${b}${n > 2 ? "'" : ''}) X 3`;
   const whole = spec.families.map((f) => `<code>${model.axes.find((x) => x.family === spec.families.indexOf(f))!.name}</code> = ${360 / Math.max(2, f.order)}° clockwise`).join(', ');
 
@@ -147,6 +146,7 @@ function template(model: Model): string {
       ${whole}, <code>'</code> = anticlockwise.
       ${spec.jumbles ? `<code>${a}+</code>/<code>${a}-</code> = to the next stop clockwise/anticlockwise, <code>${a}2+</code> = to the second.` : ''}
       ${first.cuts.length > 1 ? `<code>2${a}</code> = the ${(first.layerNames?.[1] ?? 'inner layer').toLowerCase()}.` : ''}
+      ${model.flowers ? `<code>g${a}</code> = the flower on that face alone.` : ''}
       Brackets group, <code>(…) X 3</code> repeats.
     </p>
   </section>
@@ -203,8 +203,8 @@ export function createPanel(host: HTMLElement, model: Model, h: PanelHandlers): 
   const paintAxisButtons = () =>
     axisButtons.forEach((b) => {
       const axis = Number(b.dataset.axis);
-      const l = Math.min(layer, model.axes[axis].cuts.length - 1);
-      b.classList.toggle('is-blocked', !!last && !last.loading && !last.free.has(grip(axis, l)));
+      const l = Math.min(layer, model.layersOf(axis) - 1);
+      b.classList.toggle('is-blocked', !!last && !last.loading && !model.isFlower(axis, l) && !last.free.has(grip(axis, l)));
     });
   axisButtons.forEach((b) => {
     const axis = Number(b.dataset.axis);

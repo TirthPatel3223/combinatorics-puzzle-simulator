@@ -34,14 +34,16 @@ export class State {
     private readonly deltaIds: Int32Array,
     /** Orientation of each piece's shape. */
     private readonly worldIds: Int32Array,
+    /** Sectors each axis' flower has turned, anticlockwise. */
+    private readonly flowers: Int16Array,
   ) {}
 
   static solved(model: Model): State {
-    return new State(model, new Int32Array(model.pieces.length), Int32Array.from(model.solvedIds));
+    return new State(model, new Int32Array(model.pieces.length), Int32Array.from(model.solvedIds), new Int16Array(model.axes.length));
   }
 
   clone(): State {
-    const c = new State(this.model, this.deltaIds.slice(), this.worldIds.slice());
+    const c = new State(this.model, this.deltaIds.slice(), this.worldIds.slice(), this.flowers.slice());
     c.blockedBits = this.blockedBits;
     return c;
   }
@@ -91,6 +93,7 @@ export class State {
   }
 
   canTurn(axis: number, layer = 0): boolean {
+    if (this.model.isFlower(axis, layer)) return true;
     return this.edges(axis, layer).every((c) => this.clear(c));
   }
 
@@ -102,6 +105,7 @@ export class State {
   }
 
   members(axis: number, layer = 0): number[] {
+    if (this.model.isFlower(axis, layer)) return [];
     const [mine, outer] = this.edges(axis, layer);
     const out: number[] = [];
     for (let i = 0; i < this.worldIds.length; i++) {
@@ -115,8 +119,7 @@ export class State {
 
   /** The turn by k whole steps of the axis' own symmetry, anticlockwise when positive. */
   step(axis: number, layer: number, k: number): Turn {
-    const { order } = this.model.spec.families[this.model.axes[axis].family];
-    const angle = (k * TAU) / Math.max(2, order);
+    const angle = (k * TAU) / stepsIn(this.model, axis, layer);
     return { axis, layer, angle, rotId: this.model.table.intern(rotation(this.model.axes[axis].a, Math.cos(angle), Math.sin(angle))) };
   }
 
@@ -130,7 +133,8 @@ export class State {
     const x = model.axes[axis];
     const { order } = model.spec.families[x.family];
     if (!model.spec.jumbles) {
-      return Array.from({ length: order - 1 }, (_, k) => ({ turn: this.step(axis, layer, dir * (k + 1)), angle: ((k + 1) * TAU) / order }));
+      const n = model.isFlower(axis, layer) ? model.flowers!.sides[axis] : order;
+      return Array.from({ length: n - 1 }, (_, k) => ({ turn: this.step(axis, layer, dir * (k + 1)), angle: ((k + 1) * TAU) / n }));
     }
     const moving = this.members(axis, layer);
     const near = model.neighbours[axis][layer];
@@ -178,12 +182,18 @@ export class State {
     return true;
   }
 
+  /** How far a flower has turned from its solved place, in radians anticlockwise. */
+  flowerAngle(axis: number): number {
+    return (this.flowers[axis] * TAU) / this.model.flowers!.sides[axis];
+  }
+
   apply(turn: Turn, check = true): boolean {
     if (check && !this.canTurn(turn.axis, turn.layer)) return false;
     for (const i of this.members(turn.axis, turn.layer)) {
       this.deltaIds[i] = this.model.table.mul(turn.rotId, this.deltaIds[i]);
       this.worldIds[i] = this.model.table.mul(turn.rotId, this.worldIds[i]);
     }
+    for (const { axis, sectors } of flowerTurns(this.model, turn)) this.flowers[axis] = (this.flowers[axis] + sectors) % this.model.flowers!.sides[axis];
     this.blockedBits = null;
     return true;
   }
@@ -207,7 +217,7 @@ export class State {
 
   /** Shows what the solved puzzle shows, whichever way round it is held. */
   isSolved(): boolean {
-    if (!this.inShape()) return false;
+    if (!this.inShape() || this.flowers.some((k) => k !== 0)) return false;
     const { model } = this;
     const shown = new Int32Array(model.stickerCount).fill(-1);
     for (let i = 0; i < this.worldIds.length; i++) {
@@ -227,6 +237,23 @@ export class State {
     });
   }
 }
+
+/**
+ * What a turn does to the flowers, in sectors (one side of the flower's face), anticlockwise. The pins of a turning face
+ * carry its own flower along and roll those of the faces round it the other way, one sector for every corner that goes by.
+ * Museum photo 7315-02 shows just that after one turn of the yellow pentagon.
+ */
+export function flowerTurns(model: Model, turn: Turn): { readonly axis: number; readonly sectors: number }[] {
+  if (!model.flowers) return [];
+  const { sides, near } = model.flowers;
+  const k = Math.round((turn.angle * sides[turn.axis]) / TAU);
+  const own = { axis: turn.axis, sectors: k };
+  return model.isFlower(turn.axis, turn.layer) ? [own] : [own, ...near[turn.axis].map((axis) => ({ axis, sectors: -k }))];
+}
+
+/** Whole steps in a full turn; a disc without symmetry of its own still has its half turn. */
+export const stepsIn = (model: Model, axis: number, layer: number): number =>
+  model.isFlower(axis, layer) ? model.flowers!.sides[axis] : Math.max(2, model.spec.families[model.axes[axis].family].order);
 
 /** One number for an axis and a layer. */
 export const grip = (axis: number, layer: number): number => axis * 4 + layer;

@@ -9,6 +9,7 @@ import type { Model, Shape, Wall } from '../model';
 import { type Face, cutDistance, cutNormal, grown } from '../solid';
 import type { Grip } from '../spec';
 import { type RoundBody, roundBody } from './body';
+import { pegOf } from './flower';
 import { dishOutline, inDish, stickerOutline } from './outline';
 
 export interface BuiltShape extends BodyData {
@@ -182,6 +183,13 @@ export function buildShape(wasm: ManifoldToplevel, model: Model, shape: Shape, r
     };
     const star = spec.grip && shape.middleOf >= 0 && model.axes[shape.middleOf].family === spec.grip.family ? starOf(wasm, model, shape, spec.grip) : null;
     if (star) plate(star.face, star.outline(0), star.face.d + spec.grip!.height, star.face.d - 0.01, true);
+    const peg = pegOf(model, shape);
+    const pour = (s: { readonly positions: ArrayLike<number>; readonly normals: ArrayLike<number> }) => {
+      const base = positions.length / 3;
+      for (let i = 0; i < s.positions.length; i++) (positions.push(s.positions[i]), normals.push(s.normals[i]));
+      for (let i = 0; i < s.positions.length / 3; i++) indices.push(base + i);
+    };
+    if (peg) pour(peg.body);
     const bodyVerts = positions.length / 3;
     let faults = 0;
     const stickers = (shape.bare ? [] : shape.faces).map((face): [number, number] => {
@@ -218,6 +226,7 @@ export function buildShape(wasm: ManifoldToplevel, model: Model, shape: Shape, r
       if (loops.length !== 1) faults++;
       for (const loop of loops) plate(f, loop, f.d + look.lift, f.d - 0.004, false);
       if (star) plate(f, star.outline(look.border), f.d + spec.grip!.height + look.lift, f.d + spec.grip!.height - 0.004, false);
+      if (peg?.capFace === face) pour(peg.sticker);
       return [from, positions.length / 3];
     });
     return { positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices), stickers, bodyVerts, faults };

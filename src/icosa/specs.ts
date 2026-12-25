@@ -393,6 +393,31 @@ export const SPECS: readonly PuzzleSpec[] = [
     scramble: { mix: 150 },
   },
   {
+    id: 'verypuzzle-wandering-tuttminx',
+    name: 'VeryPuzzle Wandering Tuttminx',
+    meta: 'VeryPuzzle',
+    kind: 'Face-turning football with gears',
+    about: '',
+    solid: TRUNCATED,
+    // Read off photo 7315-02 laid flat: 0.2 from a hexagon's middle, crossing the edges 0.05 beside theirs.
+    families: [
+      { ...corners([cone(1.291, 0.787)]), label: 'pentagon', plural: 'pentagons' },
+      { ...faces([cone(1.232, 0.697)]), axes: marked('h', F), label: 'hexagon', plural: 'hexagons' },
+    ],
+    flowers: {
+      sizes: [
+        { hub: 0.05, knob: 0.048, height: 0.14, petal: 0.024, tip: 0.205, black: 0.212, pointed: false, label: 0.06 },
+        { hub: 0.105, knob: 0.108, height: 0.165, petal: 0.034, tip: 0.24, black: 0.28, pointed: true, label: 0.072 },
+      ],
+      cap: { r: 0.089, stem: 0.043, height: 0.125, pins: 0.085 },
+    },
+    jumbles: false,
+    core: 0.93,
+    colors: THIRTY_TWO,
+    look: look(50, 0.017),
+    scramble: { mix: 220 },
+  },
+  {
     id: 'verypuzzle-void-tuttminx',
     name: 'VeryPuzzle Void Tuttminx',
     meta: 'Lee Tutt · VeryPuzzle 2015 · 150 mm',

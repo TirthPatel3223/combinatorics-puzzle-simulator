@@ -110,6 +110,8 @@ export class Model {
   readonly solvedIds: Int32Array;
   /** Per axis and layer, the cuts of other axes that turning it can block. */
   readonly neighbours: readonly (readonly Int32Array[])[];
+  /** Where faces carry flowers: how many sides each axis' face has, and the axes of the faces across them. */
+  readonly flowers: { readonly sides: readonly number[]; readonly near: readonly (readonly number[])[] } | null;
   /** Stickers by where they are when solved. */
   private readonly slots = new Map<string, number>();
   private readonly slotColor: number[] = [];
@@ -157,6 +159,14 @@ export class Model {
     }
     this.walls = walls;
 
+    const faceOf = axes.map((x) => spec.solid.faces.find((f) => dot(f.n, x.a) > 1 - 1e-6));
+    this.flowers = spec.flowers
+      ? {
+          sides: faceOf.map((f) => f!.corners.length),
+          near: faceOf.map((f) => faceOf.flatMap((g, j) => (g !== f && f!.corners.filter((p) => g!.corners.some((q) => length(sub(p, q)) < 1e-6)).length === 2 ? [j] : []))),
+        }
+      : null;
+
     const cells = this.findCells();
     const shapes: Shape[] = [];
     const pieces: Piece[] = [];
@@ -201,6 +211,15 @@ export class Model {
       }),
     );
     this.neighbours = this.findAllNeighbours(to);
+  }
+
+  /** Layers a player can turn at an axis: its cuts, then its flower alone. */
+  layersOf(axis: number): number {
+    return this.axes[axis].cuts.length + (this.flowers ? 1 : 0);
+  }
+
+  isFlower(axis: number, layer: number): boolean {
+    return !!this.flowers && layer === this.axes[axis].cuts.length;
   }
 
   private keyOf(inside: readonly number[]): string {

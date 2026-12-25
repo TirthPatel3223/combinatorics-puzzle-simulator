@@ -5,14 +5,14 @@ import { GestureControls } from '../render/controls';
 import { type ViewPreset, createStage } from '../render/scene';
 import { E, F } from './frame';
 import { Model } from './model';
-import { type Move, formatMove, nameTurn, parseSequence, resolveMove } from './notation';
+import { type Move, formatMove, layerMark, nameTurn, parseSequence, resolveMove } from './notation';
 import { TurnAnimator } from './render/animator';
 import { AxisLabels } from './render/labels';
 import { type SceneAssets, buildVisuals, loadBodies } from './render/meshes';
 import { Picker } from './render/picking';
 import { Scrambler } from './scrambler';
 import { specOf } from './specs';
-import { State, type Turn, type TurnDir, grip, gripAxis, gripLayer, invertTurn } from './state';
+import { State, type Turn, type TurnDir, grip, gripAxis, flowerTurns, gripLayer, invertTurn } from './state';
 import { bindKeyboard } from './ui/keyboard';
 import { type View, createPanel } from './ui/panel';
 
@@ -71,8 +71,8 @@ export function start(ctx: AppContext, id: string): void {
   let animator: TurnAnimator | null = null;
   let picker: Picker | null = null;
 
-  const gripFor = (axis: number) => grip(axis, Math.min(layer, model.axes[axis].cuts.length - 1));
-  const nameOf = (g: number) => `${gripLayer(g) ? gripLayer(g) + 1 : ''}${model.axes[gripAxis(g)].name}`;
+  const gripFor = (axis: number) => grip(axis, Math.min(layer, model.layersOf(axis) - 1));
+  const nameOf = (g: number) => `${layerMark(model, gripAxis(g), gripLayer(g))}${model.axes[gripAxis(g)].name}`;
 
   const report = () => {
     dirtyLight = true;
@@ -217,7 +217,7 @@ export function start(ctx: AppContext, id: string): void {
   void loadBodies(model).then((built) => {
     assets = buildVisuals(model, built);
     stage.root.add(assets.root);
-    animator = new TurnAnimator(assets.visuals, state.clone());
+    animator = new TurnAnimator(assets.visuals, state.clone(), assets.flowers);
     picker = new Picker(stage, assets);
     animator.onApplied = () => panel.scrambleStep();
     loading = false;
@@ -238,6 +238,8 @@ export function start(ctx: AppContext, id: string): void {
     const free = active !== null && st.canTurn(gripAxis(active), gripLayer(active));
     const members = new Set(active === null ? [] : st.members(gripAxis(active), gripLayer(active)));
     labels.setActive(active === null ? null : gripAxis(active), active !== null && !free);
+    const rolling = new Set(active === null || !model.flowers ? [] : flowerTurns(model, st.step(gripAxis(active), gripLayer(active), 1)).slice(0, 1).map((f) => f.axis));
+    assets.flowers.forEach((f, i) => f.mesh.material.emissive.setHex(rolling.has(i) ? 0x0c131c : 0x000000));
     for (const v of assets.visuals) {
       const { emissive } = v.mesh.material;
       emissive.setHex(!members.has(v.id) ? 0x000000 : flashing ? 0x3a0c0c : free ? 0x0c131c : 0x260c0c);
