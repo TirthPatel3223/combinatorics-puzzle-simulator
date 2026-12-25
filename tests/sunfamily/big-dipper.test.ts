@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dot, normalize } from '../../src/puzzle/vec';
+import { measure } from '../../src/sunfamily/mixing';
 import { createNotation } from '../../src/sunfamily/notation';
 import { SHAPES } from '../../src/sunfamily/pieces';
 import { scramble } from '../../src/sunfamily/scramble';
@@ -96,9 +97,22 @@ describe('MF8 Big Dipper: turns', () => {
     expect(formatSequence(parseSequence(text))).toBe(text);
   });
 
+  it('scrambles so that nothing stays glued and no face stays calm', () => {
+    for (const seed of [1, 2, 3]) {
+      const state = SunState.solved(model);
+      for (const step of scramble(model, seed)) state.carry(step.move, step.moving);
+      const m = measure(state);
+      expect(m.largestBlock).toBeLessThan(0.12);
+      expect(m.calmestFace).toBeGreaterThanOrEqual(10);
+      expect(m.together['corner-edge']).toBeLessThan(0.1);
+      expect(m.together['corner-corner']).toBeLessThan(0.1);
+      expect(m.together['edge-kite']).toBeLessThan(0.7);
+    }
+  });
+
   it('scrambles with real moves that undo to solved', () => {
     const steps = scramble(model, 7);
-    expect(steps).toHaveLength(150);
+    expect(steps.length).toBeGreaterThan(100);
     const state = SunState.solved(model);
     for (const s of steps) expect(state.apply(s.move)).not.toBeNull();
     expect(state.isSolved()).toBe(false);

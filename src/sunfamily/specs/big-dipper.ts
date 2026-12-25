@@ -56,7 +56,7 @@ export const BIG_DIPPER: SunSpec = {
     corner: { toward: [-0.471, 0.333, 0.816], up: [0, 1, 0] },
     face: { toward: [0, 0, 1], up: [0, 1, 0] },
     // The edge between the blue rhombus and the white trapezoid.
-    edge: { toward: [-0.289, 0.816, 1.5], up: [0, 1, 0] },
+    edge: { toward: [-0.289, 0.816, 1.5], up: [-0.289, 0.816, -0.5] },
   },
   examples: [
     { name: 'Sexy move', text: "UL F UL' F'" },
