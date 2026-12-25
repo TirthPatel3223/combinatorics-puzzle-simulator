@@ -10,6 +10,9 @@ from scipy.optimize import minimize
 cv2.setNumThreads(1)
 HERE = os.path.dirname(os.path.abspath(__file__)); BASE = 'dev-assets/tetra10/'; OUT = 'fit-out/tetra/fit'
 PHOTOS = json.load(open(os.path.join(HERE, 'curved.json')))
+sys.path.insert(0, HERE)
+import pyra
+PHOTOS.update(pyra.PHOTOS)
 s2, s6 = math.sqrt(2), math.sqrt(6)
 V = np.array([[0, 1, 0], [-s6 / 3, -1 / 3, s2 / 3], [s6 / 3, -1 / 3, s2 / 3], [0, -1 / 3, -2 * s2 / 3]])
 EDGE = np.radians(54.7356)
@@ -17,6 +20,7 @@ EDGE = np.radians(54.7356)
 def load(k, size=480):
     p = PHOTOS[k]; im = cv2.imread(BASE + p['file'], cv2.IMREAD_UNCHANGED)
     if im.shape[2] == 4: a = im[..., 3:] / 255.; im = (im[..., :3] * a + 255 * (1 - a)).astype(np.uint8)
+    if 'at' in p: x0, y0, x1, y1 = [int(v * max(im.shape[:2]) / 1000) for v in p['at']]; im = im[y0:y1, x0:x1]
     c = p.get('box', [0, 0, im.shape[1], im.shape[0]])
     if 'line' in p:   # nothing below the line y = a - b x belongs to the puzzle
         a, b = p['line']; Y, X = np.indices(im.shape[:2]); im = im.copy(); im[Y > a - b * X] = 255
@@ -30,7 +34,8 @@ def load(k, size=480):
     for i, (lo, hi) in enumerate(p['hues']):   # every pixel takes the face of the nearest clear colour
         m = fg & (sat < 70) & (v > 120) if lo < 0 else strong & ((h - lo) % 180 <= (hi - lo) % 180); m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); dist[..., i] = cv2.distanceTransform(1 - m, cv2.DIST_L2, 5)
     face = np.where(fg, np.array(p['faces'])[dist.argmin(2)], -1)
-    if 'light' in p: gro = fg & (sat < p['light'])   # stickers with light plastic between them
+    if 'dark' in p: gro = cv2.morphologyEx((fg & (v < p['dark'])).astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)) > 0   # stickers on black plastic
+    elif 'light' in p: gro = fg & (sat < p['light'])   # stickers with light plastic between them
     else:
         k = np.ones((11, 11), np.uint8); L = cv2.cvtColor(im, cv2.COLOR_BGR2LAB)[..., 0]; gro = (np.maximum(cv2.morphologyEx(L, cv2.MORPH_BLACKHAT, k), cv2.morphologyEx(L, cv2.MORPH_TOPHAT, k) if p.get('both') else 0) > p.get('groove', 14)) & fg
     for x0, y0, x1, y1 in p.get('logos', []): gro[int(y0 * im.shape[0]):int(y1 * im.shape[0]), int(x0 * im.shape[1]):int(x1 * im.shape[1])] = False
@@ -99,7 +104,30 @@ class Platypus:
                 for n in (-V[e], 2 * a * (a @ -V[e]) + V[e]):
                     zz = Q @ n; rr = np.sqrt(np.maximum(q - zz * zz, 0)); s = np.abs(np.interp(rr, pr, pz) - zz) * .85; out[m] = np.minimum(out[m], s)
         return out
-MODELS = {'carnation': Carnation, 'platypus': Platypus}
+# ---------------------------------------------------------------- Puffed-up faces and flat cuts: geo = ball radius, heights of the cuts on a corner's axis
+def layers(n, start):
+    class Layers:
+        names = ['ball'] + [f'h{i + 1}' for i in range(n)]
+        @staticmethod
+        def hit(o, d, geo): return Carnation.hit(o, d, [max(geo[0], 1.6)])
+        @staticmethod
+        def cuts(P, face, geo):
+            z = P @ V.T; nrm = P + V[face] * (1 - geo[0]); nrm /= np.linalg.norm(nrm, axis=1)[:, None]; sl = np.sqrt(np.maximum(1 - (nrm @ V.T) ** 2, .02)); out = np.full(len(P), 9.)
+            for h in geo[1:]: out = np.minimum(out, (np.abs(z - h) / sl).min(1))
+            return out
+    Layers.start = start; Layers.step = [.3] + [.08] * n; return Layers
+def meeting(n):
+    """All grooves meet in points (grid.py), which leaves the radius of the balls as the only free number."""
+    import grid
+    R = np.array([2.2, 2.6, 3., 3.5, 4.2, 5.2, 7.]); H = np.array([grid.solve(n, r)[0] for r in R]); L = layers(n - 1, [3.] + [0] * (n - 1))
+    class Meeting(L):
+        names = ['ball']; start = [3.2]; step = [.3]
+        @staticmethod
+        def cuts(P, face, geo): return L.cuts(P, face, [geo[0], *[np.interp(geo[0], R, H[:, i]) for i in range(n - 1)]])
+    return Meeting
+import patterns
+MODELS = {**{k: patterns.flat(k) for k in patterns.PATTERNS}, 'grid5': meeting(5), 'grid6': meeting(6), 'layers5': layers(4, [3.2, 1.45, .9, .35, -.25]), 'layers6': layers(5, [3., 1.5, 1.05, .6, .15, -.35]), 'jing': layers(1, [2.6, -.2]),
+          'carnation': Carnation, 'platypus': Platypus}
 
 def trace(M, c, geo, shape):
     o, d = rays(c, shape); t, ok, face = M.hit(o, d, geo); face = np.minimum(face, getattr(M, 'top', 9)); g = np.full(len(d), 9.); i = np.nonzero(ok)[0]

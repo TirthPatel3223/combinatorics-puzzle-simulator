@@ -10,6 +10,7 @@ import { buildVinylStickerGeometry } from '../../render/vinylSticker';
 import { LOOK } from '../config';
 import { FACE_NORMALS } from '../directions';
 import { type RoundSolid, buildRoundSolid, carried } from './csg';
+import { digitTriangles } from './digits';
 import { type TetraModel, type TetraPiece as AnyPiece, type TetraTile, clipPolygon, zoneCuts } from '../pieces';
 
 export const PICK_LAYER = 1;
@@ -240,7 +241,7 @@ export function roundSolids(wasm: ManifoldToplevel, model: TetraModel): RoundSol
       outer: look.groove ?? 0.03,
       rim: look.edge,
       inner: look.inner ?? 0.02,
-      sticker: look.stickerless ? null : { border: look.border, rim: look.rim, corner: look.corner, lift },
+      sticker: look.stickerless ? null : { border: look.border, rim: look.rim, corner: look.corner, lift, ring: look.ring },
     }),
   );
 }
@@ -252,6 +253,26 @@ const triangles = (positions: Float32Array, normals: Float32Array | null): THREE
   return geo;
 };
 
+/** The piece whose own tile spot is nearest to a printed number. */
+const ownerOf = (model: TetraModel, at: Vec3): number => {
+  let [best, id] = [Infinity, -1];
+  for (const p of model.pieces) for (const s of p.stickers) {
+    const d = distance(scale(s.verts[0], 1 / model.k), at);
+    if (d < best) [best, id] = [d, p.id];
+  }
+  return id;
+};
+
+function printGeometry(print: NonNullable<NonNullable<TetraModel['spec']['round']>['prints']>[number], model: TetraModel, lift: number): THREE.BufferGeometry {
+  const up = normalize(sub(print.up, scale(print.n, dot(print.up, print.n))));
+  const right: Vec3 = [up[1] * print.n[2] - up[2] * print.n[1], up[2] * print.n[0] - up[0] * print.n[2], up[0] * print.n[1] - up[1] * print.n[0]];
+  const xs = digitTriangles(print.text, 0.16).flatMap(([x, y]) => add(scale(add(print.at, add(scale(right, x * print.size), scale(up, y * print.size))), model.k), scale(print.n, lift)));
+  const at = Float32Array.from(xs);
+  const normals = new Float32Array(at.length);
+  for (let i = 0; i < at.length; i += 3) normals.set(print.n, i);
+  return triangles(at, normals);
+}
+
 function roundVisuals(model: TetraModel, solids: readonly RoundSolid[]): TetraVisual[] {
   const { look, round } = model.spec;
   const def = round!;
@@ -262,26 +283,33 @@ function roundVisuals(model: TetraModel, solids: readonly RoundSolid[]): TetraVi
     const group = new THREE.Group();
     group.name = `tetra-piece-${piece.id}`;
     const geo = triangles(carried(solid.positions, m, model.k), carried(solid.normals, m, 1));
-    const painted = look.stickerless || look.cut !== undefined;
+    const painted = look.stickerless || look.cut !== undefined || look.tile !== undefined;
     if (painted) {
       const at = geo.getAttribute('position');
       const rgb = new Float32Array(at.count * 3);
       solid.outside.forEach((out, t) => {
         const mid = [0, 1, 2].map((a) => (at.getComponent(3 * t, a) + at.getComponent(3 * t + 1, a) + at.getComponent(3 * t + 2, a)) / (3 * model.k)) as unknown as Vec3;
-        c.setHex(look.stickerless ? (out ? def.colourAt(mid) : look.body) : out ? look.body : look.cut!);
+        // Open pieces are of one plastic through and through, in the colour of the face they belong to.
+        c.setHex(look.stickerless || look.tile !== undefined ? (out || (def.open && look.stickerless) ? def.colourAt(mid) : look.body) : out ? look.body : look.cut!);
         for (let j = 0; j < 3; j++) rgb.set([c.r, c.g, c.b], (3 * t + j) * 3);
       });
       geo.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
     }
     const body = plastic(look.body, painted);
+    if (look.opacity !== undefined) Object.assign(body, { transparent: true, opacity: look.opacity });
     group.add(new THREE.Mesh(geo, body));
     const stickers = solid.stickers.map((s) => {
       const at = carried(s.positions, m, model.k);
       const mid = [0, 1, 2].map((a) => at[a] / model.k) as unknown as Vec3;
-      const mat = vinyl(def.colourAt(mid));
+      const mat = vinyl(look.tile ?? def.colourAt(mid));
       group.add(new THREE.Mesh(triangles(at, carried(s.normals, m, 1)), mat));
       return mat;
     });
+    for (const print of def.prints ?? []) {
+      // A number belongs to the piece whose sticker it lies on.
+      if (!piece.stickers.some((s) => distance(scale(s.verts[0], 1 / model.k), print.at) < 0.45) || ownerOf(model, print.at) !== piece.id) continue;
+      group.add(new THREE.Mesh(printGeometry(print, model, (look.stickerless ? 0 : LOOK.stickerLiftMm * model.mm) + 0.0015 * model.k), vinyl(def.colourAt(print.at))));
+    }
     const pick = new THREE.Mesh(triangles(carried(solid.pick, m, model.k), null), PICK);
     pick.layers.set(PICK_LAYER);
     pick.userData.pieceId = piece.id;
@@ -293,7 +321,7 @@ function roundVisuals(model: TetraModel, solids: readonly RoundSolid[]): TetraVi
 /** What lies behind the pieces of a round-cut puzzle: a ball that never moves. */
 export function buildCore(model: TetraModel): THREE.Mesh | null {
   const { round, look } = model.spec;
-  if (!round) return null;
+  if (!round || (round.open && round.coreColour === undefined)) return null;
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(round.core * model.k * 0.99, 64, 40), plastic(round.coreColour ?? look.body, false));
   mesh.name = 'tetra-core';
   return mesh;

@@ -18,6 +18,7 @@ BALL = np.array([v / np.linalg.norm(v) for v in np.array([[x, y, z] for x in (-1
 # ---------------------------------------------------------------- photos
 def load(k, size=900):
     p = PHOTOS[k]; im = cv2.imread(BASE + p['file'], cv2.IMREAD_UNCHANGED)
+    if 'at' in p: x0, y0, x1, y1 = [int(v * max(im.shape[:2]) / 1000) for v in p['at']]; im = im[y0:y1, x0:x1]
     if p.get('crop'): H, W = im.shape[:2]; c = p['crop']; im = im[int(c[1] * H):int(c[3] * H), int(c[0] * W):int(c[2] * W)]
     s = size / max(im.shape[:2]); im = cv2.resize(im, None, fx=s, fy=s, interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC)
     if im.shape[2] == 4: a = im[..., 3:] / 255.; bg = im[..., 3] < 128; img = (im[..., :3] * a + 255 * (1 - a)).astype(np.uint8)
