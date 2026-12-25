@@ -32,6 +32,21 @@ export const T2_30 = 2 * T1_30;
 export const T3_30 = (1 + 2 * T1_30) / SQRT3;
 
 /**
+ * LimCube 4x4 Mixup I & IV (30° 4-layer Mixup) cut constants in [-1, 1]^3 normalized cube units:
+ *   T_LIM4  = (sqrt(3) - 1) / (2 + sqrt(3)) = 3*sqrt(3) - 5 ≈ 0.1961524  (corner cut / half-center)
+ *   C1_LIM4 = (1 - 2 * T_LIM4) / sqrt(3) ≈ 0.3508530  (inner wing B1 -> inner-edge B2)
+ *   C2_LIM4 = 1 / sqrt(3) ≈ 0.5773503                 (B2 -> B3, maps to 0 under 30°)
+ *   C3_LIM4 = (1 + 2 * T_LIM4) / sqrt(3) ≈ 0.8038476  (B3 -> outer-edge B4, satisfies 1 - C3_LIM4 = T_LIM4)
+ *
+ * Fitted from rectified face-on photos of black stickered (TwistyPuzzles Museum pkey=5342, TheCubicle,
+ * Konrad t=37268) Mixup I and black/stickerless Mixup IV.
+ */
+export const T_LIM4 = (SQRT3 - 1) / (2 + SQRT3);
+export const C1_LIM4 = (1 - 2 * T_LIM4) / SQRT3;
+export const C2_LIM4 = 1 / SQRT3;
+export const C3_LIM4 = (1 + 2 * T_LIM4) / SQRT3;
+
+/**
  * MF8 Son-Mum 3x3 V1 (Mike Armbrust, 2017) cut constants, in half-edge units:
  *   SON_A = 1 / (1 + 2*sqrt(2))  = 0.2612  (the "son" 3x3 seams at +-a, same number as D_IN_PLUS)
  *   SON_B = 2 * SON_A            = 0.5224  (the layer planes: outer layers z > b, middle slab |s| <= b)
@@ -60,7 +75,7 @@ export const BEVEL_CUT_MM = 0.26;
 export const BEVEL_RADIUS_MM = BEVEL_OUTER_MM;
 
 /** Core sphere radius per Mixup family in normalized [-1, 1] cube units. */
-export function coreRadiusForFamily(family: 'oskar' | 'edge-split' | 'plus' | '30deg' | 'sonmum' | 'sonmum-v1' | 'sonmum4-v2' | 'sonmum4-v3'): number {
+export function coreRadiusForFamily(family: 'oskar' | 'edge-split' | 'plus' | '30deg' | 'limcube4v4' | 'sonmum' | 'sonmum-v1' | 'sonmum4-v2' | 'sonmum4-v3'): number {
   switch (family) {
     case 'sonmum-v1':
     case 'sonmum4-v2':
@@ -72,6 +87,7 @@ export function coreRadiusForFamily(family: 'oskar' | 'edge-split' | 'plus' | '3
     case 'plus':
       return 0.665;
     case '30deg':
+    case 'limcube4v4':
       return 0.705;
     case 'sonmum':
       // Inside the inner faces of the face cells (|x| = D = 5/9); the corner and edge cells sit further out.
