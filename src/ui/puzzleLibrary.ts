@@ -356,10 +356,10 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     id: 'verypuzzle-clover-octahedron',
     tabId: 'verypuzzle-clover-octahedron',
     title: 'VeryPuzzle Clover Octahedron',
-    subtitle: 'VeryPuzzle · edge-turning octahedron, two discs on every edge',
+    subtitle: 'VeryPuzzle · Leslie Le · 2017 · two discs on every edge, 98 pieces, 176 stickers · jumbling',
     category: 'curvy',
     subGroup: 'Edge-Turning Octahedra',
-    badge: '24-Axis',
+    badge: '24-Axis Jumbler',
   },
   {
     id: 'lanlan-edge-turning-octahedron',
