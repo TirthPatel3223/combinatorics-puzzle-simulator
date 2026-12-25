@@ -890,6 +890,23 @@ svg {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
+/* Dodecahedra with 20 to 60 axes: small buttons in a box that scrolls. */
+.dodeca-grid {
+  gap: 6px;
+  max-height: 208px;
+  overflow-y: auto;
+}
+
+.dodeca-grid .mv {
+  height: 34px;
+  padding: 0 2px;
+  font-size: 11.5px;
+}
+
+.dodeca-grid--5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
 .mv--face {
   min-width: 0;
   height: 46px;

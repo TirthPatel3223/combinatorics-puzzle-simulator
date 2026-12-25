@@ -1,0 +1,363 @@
+import type { CrossSection, Manifold, ManifoldToplevel, Mat4 } from 'manifold-3d';
+import { type Vec3, add, cross, dot, length, normalize, scale, sub } from '../../puzzle/vec';
+import { type Surface, creaseRemovers, findCreases, triangleOrigins, triangleSurface } from '../../render/fillet';
+import { scoped } from '../../render/manifold';
+import type { CellKind } from '../cells';
+import type { DodecaModel } from '../model';
+import { type Region, distanceTo } from '../region';
+
+/**
+ * Solids of the pieces: exact mesh booleans of the outside and the caps, every edge rounded by a rolling ball
+ * (src/render/fillet.ts), and the stickers. All in units of the frame.
+ */
+type Keep = <M extends { delete(): void }>(m: M) => M;
+const BIG = 6;
+const SEGMENTS = 144;
+
+const basis = (n: Vec3): [Vec3, Vec3] => {
+  const u = normalize(cross(Math.abs(n[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0], n));
+  return [u, cross(n, u)];
+};
+/** Carries +z to `n` and the origin to `at`. */
+function frameTo(n: Vec3, at: Vec3 = [0, 0, 0]): Mat4 {
+  const [u, w] = basis(n);
+  return [...u, 0, ...w, 0, ...n, 0, ...at, 1] as unknown as Mat4;
+}
+
+/** The line whose turn round the axis bounds a region, moved outwards by `grow`: radius and height from the axis on. */
+function lineOf(q: Exclude<Region, { type: 'half' }>, grow: number): [number, number][] {
+  switch (q.type) {
+    case 'ball': {
+      // The lower half of the ball, with a tube on top of it: no puzzle reaches up there.
+      const r = q.r + grow;
+      const reach = Math.min(1.7, r);
+      const end = Math.asin(reach / r);
+      const n = Math.max(8, Math.ceil(end / Math.min(0.045, 0.045 / Math.sqrt(r))));
+      const line = Array.from({ length: n + 1 }, (_, i): [number, number] => [r * Math.sin((end * i) / n), q.c - r * Math.cos((end * i) / n)]);
+      line[0][0] = 0;
+      return line;
+    }
+    case 'cone': {
+      const tip = q.t - grow / Math.sin(q.angle);
+      return [[0, tip], [BIG * Math.tan(q.angle), tip + BIG]];
+    }
+    case 'lathe':
+      return q.profile.map(([r, z], i): [number, number] => {
+        const [a, b] = [q.profile[Math.max(0, i - 1)], q.profile[Math.min(q.profile.length - 1, i + 1)]];
+        const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        return [i ? r + (grow * (b[1] - a[1])) / l : 0, z - (grow * (b[0] - a[0])) / l];
+      });
+  }
+}
+
+function solidOf(wasm: ManifoldToplevel, q: Region, grow: number, keep: Keep): Manifold {
+  const { Manifold } = wasm;
+  if (q.type === 'half') return keep(keep(keep(Manifold.cube([2 * BIG, 2 * BIG, BIG], true)).translate([0, 0, BIG / 2])).transform(frameTo(q.n, scale(q.n, q.d - grow))));
+  const line = lineOf(q, grow);
+  const top = Math.max(BIG, line[line.length - 1][1] + 0.5);
+  return keep(keep(Manifold.revolve([[...line, [line[line.length - 1][0], top], [0, top]]], SEGMENTS)).transform(frameTo(q.n)));
+}
+
+/** Direction in which the distance to a region grows. */
+function gradient(q: Region, p: Vec3): Vec3 {
+  if (q.type === 'half') return scale(q.n, -1);
+  if (q.type === 'ball') return normalize(sub(p, scale(q.n, q.c)));
+  const h = dot(p, q.n);
+  const out = sub(p, scale(q.n, h));
+  const l = length(out);
+  if (l < 1e-9) return scale(q.n, -1);
+  if (q.type === 'cone') return sub(scale(out, Math.cos(q.angle) / l), scale(q.n, Math.sin(q.angle)));
+  const e = 1e-4;
+  const at = (r: number) => distanceTo(q, add(scale(q.n, h), scale(out, r / l)));
+  const slope = -(at(l + e) - at(l - e)) / (2 * e);
+  return normalize(sub(scale(out, -slope / l), scale(q.n, Math.sqrt(Math.max(1e-6, 1 - slope * slope)))));
+}
+
+export interface SolidLook {
+  /** Half the gap between two pieces. */
+  readonly gap: number;
+  /** Rounding where a cut meets the outside, where two outside faces meet, and between two cuts. */
+  readonly outer: number;
+  readonly rim: number;
+  readonly inner: number;
+  /** Stickers, or none. */
+  readonly sticker: { readonly border: number; readonly rim: number; readonly corner: number; readonly lift: number } | null;
+}
+export interface PieceSolid {
+  /** Triangles, three corners each, with their normals. */
+  readonly positions: Float32Array;
+  readonly normals: Float32Array;
+  /** One flag per triangle: 1 = outside of the puzzle. */
+  readonly outside: Uint8Array;
+  readonly pick: Float32Array;
+  readonly stickers: ReadonlyArray<{ readonly zone: number; readonly positions: Float32Array; readonly normals: Float32Array; readonly area: number }>;
+  readonly volume: number;
+}
+
+export function buildSolid(wasm: ManifoldToplevel, model: DodecaModel, kind: CellKind, look: SolidLook): PieceSolid {
+  const { solid } = model.spec;
+  return scoped((keep) => {
+    // A round middle that never shows is only there to stop the light.
+    if (!kind.faces.length && kind.at.length === 1 && kind.cuts.some((c) => model.grips[c].region.type !== 'half')) {
+      const r = Math.min(...model.grips.map((g) => Math.abs(distanceTo(g.region, [0, 0, 0])))) - look.gap;
+      return ballOf(wasm, Math.max(0.05, r), keep);
+    }
+    const surfaces: Surface[] = [];
+    const prims = new Map<number, readonly number[]>();
+    const track = (m: Manifold, s: Surface): Manifold => {
+      const own = keep(m.asOriginal());
+      prims.set(own.originalID(), [surfaces.length]);
+      surfaces.push(s);
+      return own;
+    };
+    const inside = new Set(kind.inside);
+    const shown = kind.faces.length > 0;
+    const caps = [...new Set([...kind.cuts])].sort((a, b) => Number(inside.has(b)) - Number(inside.has(a)));
+    let group = 0;
+    const outsideOf = (tracked: boolean): Manifold => {
+      if (solid.ball) {
+        const m = keep(wasm.Manifold.sphere(solid.ball, 224));
+        return tracked ? track(m, { kind: 'ball', g: (p) => length(p) - solid.ball!, n: normalize, outer: true, group: group++ }) : m;
+      }
+      let body: Manifold | null = null;
+      const faces = kind.faces.length === solid.faces.length || !shown ? solid.faces.map((_, i) => i) : kind.faces;
+      for (const f of faces) {
+        const { n, d } = solid.faces[f];
+        let m = solidOf(wasm, { type: 'half', n: scale(n, -1), d: -d }, 0, keep);
+        if (tracked) m = track(m, { kind: 'face', g: (p) => dot(n, p) - d, n: () => n, outer: true, group: group++ });
+        body = body ? keep(body.intersect(m)) : m;
+      }
+      return body!;
+    };
+    // Cuts that only meet the piece far away are not listed, so a box keeps it from running on behind.
+    const [lo, hi] = [0, 1, 2].reduce<[number[], number[]]>(([a, b], i) => {
+      const xs = kind.points.map((p) => p[i]);
+      return [[...a, Math.min(...xs) - 0.08], [...b, Math.max(...xs) + 0.08]];
+    }, [[], []]);
+    const box = keep(keep(wasm.Manifold.cube([hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]])).translate(lo as [number, number, number]));
+    const cell = (shrink: number, tracked: boolean): Manifold => {
+      let body = kind.wedge === undefined ? keep(outsideOf(tracked).intersect(box)) : outsideOf(tracked);
+      if (kind.wedge !== undefined) solid.faces.forEach((f, i) => {
+        const own = solid.faces[kind.wedge!];
+        if (i === kind.wedge || dot(f.n, own.n) < 0.2) return;
+        const n = normalize(sub(scale(own.n, 1 / own.d), scale(f.n, 1 / f.d)));
+        let m = solidOf(wasm, { type: 'half', n, d: 0 }, 0, keep);
+        if (tracked) m = track(m, { kind: 'seam', g: (p) => -dot(n, p), n: () => scale(n, -1), outer: false, group: -1 });
+        body = keep(body.intersect(m));
+      });
+      for (const c of caps) {
+        const q = model.grips[c].region;
+        const s = inside.has(c) ? 1 : -1;
+        let m = solidOf(wasm, q, -s * shrink, keep);
+        if (tracked) m = track(m, { kind: q.type, g: (p) => s * distanceTo(q, p) + shrink, n: (p) => scale(gradient(q, p), s), outer: false, group: group++ });
+        body = keep(s > 0 ? body.intersect(m) : body.subtract(m));
+      }
+      return body;
+    };
+    const sharp = cell(look.gap, true);
+    const onOutside = new Set<number>();
+    const removers: Manifold[] = [];
+    if (shown) for (const c of findCreases(sharp.getMesh(), surfaces, prims)) {
+      const [A, B] = [surfaces[c.a], surfaces[c.b]];
+      const radius = A.outer && B.outer ? look.rim : A.outer || B.outer ? look.outer : look.inner;
+      if (radius <= 0 || A.kind === 'seam' || B.kind === 'seam') continue;
+      const phi = Math.max(...c.points.map((p) => Math.acos(Math.max(-1, Math.min(1, dot(A.n(p), B.n(p)))))));
+      const arcStep = (phi * 1.02) / (2 * Math.max(1, Math.ceil(phi / (Math.PI / 7))));
+      for (const m of creaseRemovers(wasm, A, B, c.points, { outerRadius: radius, innerRadius: radius, step: 0.05, arcStep, maxReach: 2.2 * radius, maxTurn: 0.12 })) {
+        const r = keep(keep(m).asOriginal());
+        if (A.outer || B.outer) onOutside.add(r.originalID());
+        removers.push(r);
+      }
+    }
+    const round = removers.length ? keep(wasm.Manifold.difference([sharp, ...removers])) : sharp;
+
+    const mesh = round.getMesh();
+    const origins = triangleOrigins(mesh);
+    const P = mesh.numProp;
+    const at = (v: number): Vec3 => [mesh.vertProperties[v * P], mesh.vertProperties[v * P + 1], mesh.vertProperties[v * P + 2]];
+    const positions: number[] = [];
+    const normals: number[] = [];
+    const outside: number[] = [];
+    for (let t = 0; t < origins.length; t++) {
+      const vs = [0, 1, 2].map((j) => mesh.triVerts[3 * t + j]);
+      const ps = vs.map(at) as [Vec3, Vec3, Vec3];
+      const face = cross(sub(ps[1], ps[0]), sub(ps[2], ps[0]));
+      if (length(face) < 1e-13) continue;
+      const flat = normalize(face);
+      const own = prims.get(origins[t]);
+      let ns: Vec3[];
+      let out = onOutside.has(origins[t]);
+      if (own) {
+        const s = surfaces[triangleSurface(surfaces, own, ...ps)];
+        out = s.outer;
+        ns = ps.map((p) => s.n(p));
+      } else {
+        ns = vs.map((v) => (P >= 6 ? [mesh.vertProperties[v * P + 3], mesh.vertProperties[v * P + 4], mesh.vertProperties[v * P + 5]] : flat) as Vec3).map((n) => (length(n) > 0.5 ? normalize(n) : flat));
+        // A remover's own normals point out of it, into the piece.
+        ns = ns.map((n) => (dot(n, flat) < 0 ? scale(n, -1) : n));
+      }
+      ns = ns.map((n) => (dot(n, flat) > 0.3 ? n : flat));
+      ps.forEach((p, j) => {
+        positions.push(...p);
+        normals.push(...ns[j]);
+      });
+      outside.push(out ? 1 : 0);
+    }
+    const coarse = sharp.getMesh();
+    const pick: number[] = [];
+    if (shown) for (const v of coarse.triVerts) pick.push(coarse.vertProperties[v * coarse.numProp], coarse.vertProperties[v * coarse.numProp + 1], coarse.vertProperties[v * coarse.numProp + 2]);
+    return {
+      positions: Float32Array.from(positions), normals: Float32Array.from(normals), outside: Uint8Array.from(outside), pick: Float32Array.from(pick),
+      stickers: look.sticker && shown ? (solid.ball ? ballStickers(wasm, model, cell(0, false), look.sticker, keep) : flatStickers(wasm, model, kind, cell(0, false), look.sticker, keep)) : [],
+      volume: sharp.volume(),
+    };
+  });
+}
+
+function ballOf(wasm: ManifoldToplevel, r: number, keep: Keep): PieceSolid {
+  const ball = keep(wasm.Manifold.sphere(r, 64));
+  const m = ball.getMesh();
+  const positions = Float32Array.from([...m.triVerts].flatMap((v) => [0, 1, 2].map((i) => m.vertProperties[v * m.numProp + i])));
+  return { positions, normals: positions.map((x) => x / r), outside: new Uint8Array(positions.length / 9), pick: new Float32Array(), stickers: [], volume: ball.volume() };
+}
+
+type StickerLook = NonNullable<SolidLook['sticker']>;
+/** Lays a flat outline on the outside: `lay(x, y, h)` gives the spot `h` above it. */
+interface Chart {
+  readonly lay: (x: number, y: number, h: number) => Vec3;
+  readonly normal: (x: number, y: number) => Vec3;
+  readonly curved: boolean;
+}
+
+/** Outline with corners rounded, as triangles: a flat top and a short slope down to the plastic. */
+function sheetTriangles(wasm: ManifoldToplevel, sheet: CrossSection, look: StickerLook, chart: Chart, keep: Keep): { positions: Float32Array; normals: Float32Array; area: number } | null {
+  const soft = keep(keep(sheet.offset(-look.corner, 'Round', 2, 48)).offset(look.corner, 'Round', 2, 48));
+  const rings = keep(soft.simplify(2e-4)).toPolygons();
+  if (!rings.length || soft.area() < 2e-4) return null;
+  const inset = look.lift * 0.4;
+  const cap = keep(keep(wasm.CrossSection.ofPolygons(rings)).offset(-inset, 'Miter', 3));
+  const positions: number[] = [];
+  const normals: number[] = [];
+  if (chart.curved) {
+    // Fine enough to follow the ball.
+    const slab = keep(keep(wasm.Manifold.extrude(cap, 1)).refineToLength(0.07));
+    const m = slab.getMesh();
+    const v = (i: number) => [m.vertProperties[i * m.numProp], m.vertProperties[i * m.numProp + 1], m.vertProperties[i * m.numProp + 2]];
+    for (let t = 0; t < m.triVerts.length; t += 3) {
+      const tri = [0, 1, 2].map((j) => v(m.triVerts[t + j]));
+      if (!tri.every((p) => p[2] > 1 - 1e-6)) continue;
+      for (const p of tri) {
+        positions.push(...chart.lay(p[0], p[1], look.lift));
+        normals.push(...chart.normal(p[0], p[1]));
+      }
+    }
+  } else {
+    const top = cap.toPolygons();
+    const flat = top.flat();
+    for (const tri of wasm.triangulate(top, 1e-9)) for (const i of tri) {
+      positions.push(...chart.lay(flat[i][0], flat[i][1], look.lift));
+      normals.push(...chart.normal(flat[i][0], flat[i][1]));
+    }
+  }
+  for (const ring of rings) ring.forEach((p, i) => {
+    const q = ring[(i + 1) % ring.length];
+    const e = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (e < 1e-9) return;
+    const out: [number, number] = [(q[1] - p[1]) / e, (p[0] - q[0]) / e];
+    const inn = (x: readonly number[]): [number, number] => [x[0] - out[0] * inset, x[1] - out[1] * inset];
+    const up = chart.normal(p[0], p[1]);
+    const side = sub(chart.lay(p[0] + out[0] * 1e-3, p[1] + out[1] * 1e-3, 0), chart.lay(p[0], p[1], 0));
+    const n = normalize(add(scale(normalize(side), 1), scale(up, 0.55)));
+    const [a, b, c, d] = [chart.lay(p[0], p[1], 0), chart.lay(q[0], q[1], 0), chart.lay(...inn(q), look.lift), chart.lay(...inn(p), look.lift)];
+    positions.push(...a, ...b, ...c, ...a, ...c, ...d);
+    for (let j = 0; j < 6; j++) normals.push(...n);
+  });
+  return { positions: Float32Array.from(positions), normals: Float32Array.from(normals), area: soft.area() };
+}
+
+function flatStickers(wasm: ManifoldToplevel, model: DodecaModel, kind: CellKind, exact: Manifold, look: StickerLook, keep: Keep): PieceSolid['stickers'] {
+  const { faces } = model.spec.solid;
+  return kind.faces.flatMap((zone) => {
+    const f = faces[zone];
+    const [u, w] = basis(f.n);
+    // Lay the face flat: rows u, w, n.
+    const flat = keep(exact.transform([u[0], w[0], f.n[0], 0, u[1], w[1], f.n[1], 0, u[2], w[2], f.n[2], 0, 0, 0, 0, 1] as unknown as Mat4));
+    let sheet = keep(keep(flat.slice(f.d - 1e-4)).offset(-look.border, 'Miter', 4));
+    // The puzzle's own edges: `rim` from the lines where the other faces cross this one.
+    faces.forEach((g, i) => {
+      const c = dot(g.n, f.n);
+      if (i === zone || c < -0.99) return;
+      const [a, b] = [dot(g.n, u), dot(g.n, w)];
+      const l = Math.hypot(a, b);
+      const d = (g.d - c * f.d) / l - look.rim;
+      if (d > 2) return;
+      const [nx, ny] = [a / l, b / l];
+      const corner = (s: number, back: number): [number, number] => [nx * (d - back) - ny * s, ny * (d - back) + nx * s];
+      sheet = keep(sheet.intersect(keep(wasm.CrossSection.ofPolygons([[corner(BIG, 0), corner(BIG, BIG), corner(-BIG, BIG), corner(-BIG, 0)]]))));
+    });
+    // Separate areas of one piece on the same face would be separate stickers of one colour, which looks the same.
+    const lay = (x: number, y: number, h: number): Vec3 => add(add(scale(u, x), scale(w, y)), scale(f.n, f.d + h));
+    const made = sheetTriangles(wasm, sheet, look, { lay, normal: () => f.n, curved: false }, keep);
+    return made ? [{ zone, ...made }] : [];
+  });
+}
+
+/** On a ball every colour zone of a piece gets a sticker of its own; outlines are worked out on a true-to-angle map. */
+function ballStickers(wasm: ManifoldToplevel, model: DodecaModel, exact: Manifold, look: StickerLook, keep: Keep): PieceSolid['stickers'] {
+  const { zones, solid } = model.spec;
+  const R = solid.ball!;
+  return zones.flatMap((z, zone) => {
+    let part = exact;
+    zones.forEach((o, j) => {
+      if (j === zone || dot(o.n, z.n) < -0.2) return;
+      part = keep(part.intersect(solidOf(wasm, { type: 'half', n: normalize(sub(z.n, o.n)), d: 0 }, 0, keep)));
+    });
+    if (part.isEmpty() || part.volume() < 1e-6) return [];
+    const mesh = part.getMesh();
+    const P = mesh.numProp;
+    const spot = (v: number): Vec3 => [mesh.vertProperties[v * P], mesh.vertProperties[v * P + 1], mesh.vertProperties[v * P + 2]];
+    const name = (p: Vec3) => p.map((x) => Math.round(x * 1e5) + 0).join();
+    const edges = new Map<string, [Vec3, Vec3]>();
+    let mid: Vec3 = [0, 0, 0];
+    for (let t = 0; t < mesh.triVerts.length; t += 3) {
+      const ps = [0, 1, 2].map((j) => spot(mesh.triVerts[t + j]));
+      // Facets of the ball reach at most 0.0002 below it.
+      if (ps.some((p) => length(p) < R - 5e-4) || length(scale(add(add(ps[0], ps[1]), ps[2]), 1 / 3)) < R - 2e-3) continue;
+      ps.forEach((p, j) => {
+        const q = ps[(j + 1) % 3];
+        mid = add(mid, scale(add(p, q), length(sub(p, q))));
+        const back = `${name(q)}|${name(p)}`;
+        if (!edges.delete(back)) edges.set(`${name(p)}|${name(q)}`, [p, q]);
+      });
+    }
+    if (edges.size < 3) return [];
+    const c = normalize(mid);
+    const [u, w] = basis(c);
+    const flat = (p: Vec3): [number, number] => {
+      const k = (2 * R) / (R + dot(p, c));
+      return [dot(p, u) * k, dot(p, w) * k];
+    };
+    const next = new Map([...edges.values()].map(([p, q]) => [name(p), q]));
+    const rings: [number, number][][] = [];
+    while (next.size) {
+      const [first] = next.keys();
+      const ring: [number, number][] = [];
+      let key = first;
+      while (next.has(key)) {
+        const q = next.get(key)!;
+        next.delete(key);
+        ring.push(flat(q));
+        key = name(q);
+      }
+      if (ring.length > 2) rings.push(ring);
+    }
+    const lay = (x: number, y: number, h: number): Vec3 => {
+      const s = (x * x + y * y) / (4 * R * R);
+      const p = scale(add(add(scale(u, x), scale(w, y)), scale(c, R * (1 - s))), 1 / (1 + s));
+      return scale(p, (R + h) / R);
+    };
+    const sheet = keep(keep(wasm.CrossSection.ofPolygons(rings, 'Positive')).offset(-look.border, 'Miter', 4));
+    const made = sheetTriangles(wasm, sheet, look, { lay, normal: (x, y) => normalize(lay(x, y, 0)), curved: true }, keep);
+    return made ? [{ zone, ...made }] : [];
+  });
+}
