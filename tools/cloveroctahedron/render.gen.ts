@@ -11,7 +11,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { it } from 'vitest';
 import { loadManifoldKernel } from '../../src/render/manifold';
-import { FACE_COLORS } from '../../src/cloveroctahedron/config';
+import { APEX, CONE_ANGLE, FACE_COLORS, LOOK } from '../../src/cloveroctahedron/config';
 import { PIECES, SHAPES } from '../../src/cloveroctahedron/pieces';
 import { buildShapeCsg } from '../../src/cloveroctahedron/render/csg';
 import { formatMove, parseSequence, resolveMove } from '../../src/cloveroctahedron/notation';
@@ -22,10 +22,10 @@ import { type Mat3, type Vec3, axisAngleMat3, mat3Mul, mat3Vec } from '../../src
 it('renders the solved puzzle through a camera', async () => {
   const cams = JSON.parse(readFileSync(process.env.CAMS!, 'utf8')) as Camera[];
   const wasm = await loadManifoldKernel();
-  const t0 = performance.now();
   const shapes = SHAPES.map((_, i) => buildShapeCsg(wasm, i));
-  console.log(`meshes built in ${Math.round(performance.now() - t0)} ms`);
-  for (const s of shapes) console.log(SHAPES[shapes.indexOf(s)].name, 'body triangles', s.body.indices.length / 3, 'stickers', s.stickers.length);
+  // Printed by fit.py, to show that a control really is another model.
+  const sum = shapes.map((s) => s.body.positions.reduce((a, x) => a + x * x, 0).toFixed(3)).join(' ');
+  console.log(`MODEL half angle ${CONE_ANGLE}, tip ${APEX}, border ${LOOK.stickerMarginMm} mm, meshes ${sum}`);
   for (const cam of cams) draw(cam, shapes);
 }, 900000);
 

@@ -81,6 +81,10 @@ export function buildPieceVisuals(shapes: readonly BuiltShape[]): CloverOctScene
         specularIntensity: 0.5,
         clearcoat: 0.25,
         clearcoatRoughness: 0.3,
+        // Keeps the plastic just beneath from showing through on faces seen at a slant.
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
       });
       stickerMaterials.push(mat);
       group.add(new THREE.Mesh(geo, mat));

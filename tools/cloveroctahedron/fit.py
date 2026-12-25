@@ -108,6 +108,7 @@ def layover():
     json.dump(jobs, open(OUT + f'cams{tag}.json', 'w'))
     r = subprocess.run('npx vitest run --disable-console-intercept -c tools/cloveroctahedron/vitest.config.ts render.gen', shell=True, env={**os.environ, 'CAMS': OUT + f'cams{tag}.json'}, capture_output=True, text=True, encoding='utf-8')
     if r.returncode: sys.exit(r.stdout[-3000:] + r.stderr[-2000:])
+    print(*[l for l in r.stdout.splitlines() if l.startswith('MODEL')])
     dice = lambda x, y: 2 * (x & y).sum() / max(1, x.sum() + y.sum())
     count = lambda m: sum(s[4] > 12 for s in cv2.connectedComponentsWithStats(m.astype(np.uint8), connectivity=4)[2][1:])
     for n in names:
