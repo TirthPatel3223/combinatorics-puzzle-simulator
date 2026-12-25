@@ -26,15 +26,24 @@ export const OVERLAP_MM = 0.3;
 /** Step of that check along the turn. */
 export const SWEEP_STEP_DEG = 2;
 
-/** Physical look in millimetres; the border and the sticker corners are fitted to the photos. */
+/** Physical look in millimetres. */
 export const LOOK = {
   bodyColor: 0x141416,
   gapMm: 0.3,
   bevelOuterMm: 0.7,
   bevelCutMm: 0.45,
   stickerLiftMm: 0.12,
-  borderMm: 1.45,
-  cornerMm: 1.0,
+} as const;
+
+/**
+ * Border round a sticker, the same on all its sides, and the radius of its corners, in millimetres. The real
+ * ones differ by kind of piece; fitted on two photos by tools/eto/fitlook.py.
+ */
+export const STICKER = {
+  corner: { borderMm: 1.4, cornerMm: 1.75 },
+  wing: { borderMm: 1.7, cornerMm: 0.7 },
+  flat: { borderMm: 1.2, cornerMm: 0.4 },
+  centre: { borderMm: 2.15, cornerMm: 1.9 },
 } as const;
 
 export const TIMING = {

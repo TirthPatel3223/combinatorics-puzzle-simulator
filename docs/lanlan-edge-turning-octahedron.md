@@ -66,8 +66,14 @@ White UFR, green UFL, red UBL, purple UBR, blue DFR, grey DFL, yellow DBL, orang
 PuzzleMad photos agree, handedness included. Museum picture 13 shows a copy with another arrangement. Hex values
 are picked by eye.
 
-The real stickers have borders that vary by kind of piece, 1.2 to 2.3 mm. The model has the same 1.45 mm border
-on every side of every sticker.
+Every sticker has one even border on all its sides. The border and the radius of the corners differ by kind of
+piece, as on the real puzzle. They were fitted on two photos only, the shop's and museum 9, with the cuts kept at 1/2
+(`tools/eto/fitlook.py`); each photo alone gives the same borders to within about 0.1 mm:
+
+| | corner | wing | flat | centre |
+|---|---|---|---|---|
+| border, mm | 1.4 | 1.7 | 1.2 | 2.15 |
+| corner radius, mm | 1.75 | 0.7 | 0.4 | 1.9 |
 
 ## Moves
 
@@ -101,19 +107,24 @@ and 3 edges can turn.
 ## Layover
 
 The app's own meshes over five photos (`tools/eto/run.py`), Dice of the sticker pixels. "Wrong" has every cut 10 %
-further out, with its own camera.
+further out, with its own camera. The sticker sizes were fitted on the first two photos; the other three were held out.
 
-| photo | whole puzzle | faces seen at under 60° | wrong: whole / under 60° |
-|---|---|---|---|
-| shop | 0.819 | 0.870 | 0.643 / 0.676 |
-| museum 9 | 0.846 | 0.879 | 0.668 / 0.684 |
-| museum 10 | 0.812 | 0.833 | 0.621 / 0.624 |
-| PuzzleMad, first | 0.864 | 0.881 | 0.679 / 0.695 |
-| PuzzleMad, face-on | 0.795 | 0.884 | 0.625 / 0.685 |
+| photo | whole puzzle | faces seen at under 60° | corner / wing / flat / centre | wrong: whole / under 60° |
+|---|---|---|---|---|
+| shop | 0.832 | 0.890 | 0.904 / 0.724 / 0.890 / 0.949 | 0.596 / 0.628 |
+| museum 9 | 0.874 | 0.909 | 0.947 / 0.801 / 0.857 / 0.962 | 0.632 / 0.652 |
+| museum 10 * | 0.884 | 0.916 | 0.954 / 0.866 / 0.881 / 0.929 | 0.612 / 0.611 |
+| PuzzleMad, first * | 0.906 | 0.913 | 0.926 / 0.800 / 0.901 / 0.959 | 0.645 / 0.659 |
+| PuzzleMad, face-on * | 0.856 | 0.923 | 0.950 / 0.825 / 0.889 / 0.969 | 0.607 / 0.653 |
 
-The target of 0.85 is met on the whole puzzle by one photo only. On the faces turned towards the camera four of
-five meet it. The rest is mostly the uniform border (real centres have a wider one, wings and flats reach further
-into the hubs), and stickers lost in shadow or seen almost edge-on. The grooves themselves lie on the photos'.
+\* The mask of the photo was corrected, because it was plainly wrong: it lost dark green stickers on museum 10 and
+counted granite outside the puzzle as stickers on both PuzzleMad photos. With the masks left as they were, whole and
+under 60°: 0.846 / 0.873, 0.897 / 0.912 and 0.785 / 0.916. The corrections (`fix` in `tools/eto/photos.json`) use only
+the photo: a colour threshold, and an outline drawn by hand.
+
+The target of 0.85 on the whole puzzle is met on four photos and missed on the shop's, where the blue face on top and
+the one on the right are seen almost edge-on. On the faces turned towards the camera all five meet it. The wings
+are the weakest: the real ones do not sit in the middle of their plastic, the model's do on purpose.
 
 ## Guesses
 

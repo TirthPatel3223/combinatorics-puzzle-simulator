@@ -32,7 +32,11 @@ export class EtoScrambler {
   private ready: readonly EtoTurn[] | null = null;
   private waiting: ((turns: readonly EtoTurn[]) => void) | null = null;
 
-  constructor(makeWorker: () => ScrambleWorkerLike | null) {
+  /** `build` makes a scramble on the spot. */
+  constructor(
+    makeWorker: () => ScrambleWorkerLike | null,
+    private readonly build: () => readonly EtoTurn[] = () => generateScramble(etoModel(), randomSeed()).turns,
+  ) {
     try {
       this.worker = makeWorker();
     } catch {
@@ -55,7 +59,7 @@ export class EtoScrambler {
     } else if (this.worker) {
       this.waiting = cb;
       this.prefetch();
-    } else cb(generateScramble(etoModel(), randomSeed()).turns);
+    } else cb(this.build());
   }
 
   cancel(): void {
@@ -85,7 +89,7 @@ export class EtoScrambler {
     this.worker = null;
     const cb = this.waiting;
     this.waiting = null;
-    cb?.(generateScramble(etoModel(), randomSeed()).turns);
+    cb?.(this.build());
   }
 }
 

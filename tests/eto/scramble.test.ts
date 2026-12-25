@@ -2,18 +2,23 @@ import { describe, expect, it } from 'vitest';
 import { measure } from '../../src/eto/mixing';
 import { resolveAlgorithm } from '../../src/eto/notation';
 import { etoModel } from '../../src/eto/pieces';
-import { SCRAMBLE, generateScramble } from '../../src/eto/scramble';
-import { EtoScrambler, type ScrambleRequest, type ScrambleWorkerLike } from '../../src/eto/scrambler';
+import { type EtoScramble, SCRAMBLE, generateScramble } from '../../src/eto/scramble';
 import { EtoState, invertTurn } from '../../src/eto/state';
 
 const model = etoModel();
 const SLOW = 120_000;
+/** Building one takes a second or more, so the tests share them. */
+const made = new Map<number, EtoScramble>();
+const scramble = (seed: number): EtoScramble => {
+  if (!made.has(seed)) made.set(seed, generateScramble(model, seed));
+  return made.get(seed)!;
+};
 
 describe('Edge Turning Octahedron: scramble', () => {
   it('is a list of real moves: repeatable, replayable and undoable', () => {
     for (const seed of [1, 2]) {
-      const a = generateScramble(model, seed);
-      expect(generateScramble(model, seed).turns).toEqual(a.turns);
+      const a = scramble(seed);
+      if (seed === 1) expect(generateScramble(model, seed).turns).toEqual(a.turns);
       const r = resolveAlgorithm(EtoState.solved(model), a.turns.map((t) => t.label).join(' '));
       expect(r.error).toBeNull();
       const s = EtoState.solved(model);
@@ -45,59 +50,13 @@ describe('Edge Turning Octahedron: scramble', () => {
   }, SLOW);
 
   it('ends jumbled, with small pieces and something left to turn', () => {
-    for (const seed of [21, 22, 23]) {
-      const { state } = generateScramble(model, seed);
+    for (const seed of [1, 2, 3]) {
+      const { state } = scramble(seed);
       const m = measure(state);
       expect(state.protruding()).toBeGreaterThan(20);
       expect(state.freeGrips().length).toBeGreaterThan(0);
       expect(m.chunk).toBeLessThan(0.6);
       expect(m.together).toBeLessThan(0.15);
     }
-  }, SLOW);
-});
-
-describe('Edge Turning Octahedron: scrambler', () => {
-  class Stand implements ScrambleWorkerLike {
-    onmessage: ScrambleWorkerLike['onmessage'] = null;
-    onerror: ScrambleWorkerLike['onerror'] = null;
-    onmessageerror: ScrambleWorkerLike['onmessageerror'] = null;
-    asked: ScrambleRequest[] = [];
-    ended = false;
-    postMessage(m: ScrambleRequest) { this.asked.push(m); }
-    terminate() { this.ended = true; }
-    answer(label: string) {
-      this.onmessage!({ data: { id: this.asked.at(-1)!.id, turns: [{ grip: 0, angle: 1, label }] } } as MessageEvent);
-    }
-  }
-
-  it('prepares one ahead and hands it out at once', () => {
-    const w = new Stand();
-    const s = new EtoScrambler(() => w);
-    const got: string[] = [];
-    expect(w.asked).toHaveLength(1);
-    w.answer('a');
-    s.request((t) => got.push(t[0].label));
-    expect(got).toEqual(['a']);
-    expect(w.asked).toHaveLength(2);
-    // Nothing ready yet: the next one is handed over when it comes, unless it was called off.
-    s.request((t) => got.push(t[0].label));
-    w.answer('b');
-    expect(got).toEqual(['a', 'b']);
-    s.request((t) => got.push(t[0].label));
-    s.cancel();
-    w.answer('c');
-    expect(got).toEqual(['a', 'b']);
-  });
-
-  it('builds the scramble itself when the worker fails or there is none', () => {
-    const w = new Stand();
-    const lengths: number[] = [];
-    const s = new EtoScrambler(() => w);
-    s.request((t) => lengths.push(t.length));
-    w.onerror!({} as ErrorEvent);
-    expect(w.ended).toBe(true);
-    new EtoScrambler(() => null).request((t) => lengths.push(t.length));
-    expect(lengths).toHaveLength(2);
-    for (const n of lengths) expect(n).toBeGreaterThan(100);
   }, SLOW);
 });

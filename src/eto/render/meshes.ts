@@ -5,8 +5,10 @@ import { type ConvexPolyhedron, polyhedronFromPlanes } from '../../puzzle/polyhe
 import type { Mat3, Vec3 } from '../../puzzle/vec';
 import { type P2, type PlaneBasis, insetConvex, planeBasis, roundConvex, to2D, to3D } from '../../render/polygon2d';
 import { buildVinylStickerGeometry } from '../../render/vinylSticker';
-import { FACES, LOOK } from '../config';
+import { FACES, LOOK, STICKER } from '../config';
 import type { EtoModel, EtoPiece } from '../pieces';
+
+type StickerKind = keyof typeof STICKER;
 
 export const PICK_LAYER = 1;
 
@@ -37,15 +39,16 @@ export function bodyGeometry(model: EtoModel, body: ConvexPolyhedron): THREE.Buf
 }
 
 /** Outline of a sticker: the plastic's own face with the same border on every side, corners rounded. */
-export function stickerOutline(model: EtoModel, body: ConvexPolyhedron, face: number): { b: PlaneBasis; outline: P2[] } | null {
+export function stickerOutline(model: EtoModel, kind: StickerKind, body: ConvexPolyhedron, face: number): { b: PlaneBasis; outline: P2[] } | null {
   const f = body.faces.find((x) => samePlane(x.plane, model.faces[face], 1e-6));
   if (!f) return null;
   const b = planeBasis(body.vertices[f.verts[0]], f.plane.n);
   const ring = f.verts.map((v) => to2D(b, body.vertices[v]));
   const { mm } = model;
-  const border = LOOK.borderMm * mm;
+  const { borderMm, cornerMm } = STICKER[kind];
+  const border = borderMm * mm;
   for (const [part, corner] of [[1, 1], [1, 0.5], [1, 0.2], [0.75, 0.2], [0.5, 0.1]]) {
-    const r = LOOK.cornerMm * corner * mm;
+    const r = cornerMm * corner * mm;
     const core = insetConvex(ring, border * part + r);
     if (core) return { b, outline: roundConvex(core, r, 4) };
   }
@@ -75,7 +78,7 @@ export function pieceGeometry(model: EtoModel, piece: EtoPiece): PieceGeometry {
   return {
     body: bodyGeometry(model, body),
     stickers: piece.stickers.flatMap((s) => {
-      const o = stickerOutline(model, body, s.face);
+      const o = stickerOutline(model, piece.kind as StickerKind, body, s.face);
       return o ? [{ face: s.face, geometry: buildVinylStickerGeometry(o.b, o.outline, LOOK.stickerLiftMm * model.mm) }] : [];
     }),
   };

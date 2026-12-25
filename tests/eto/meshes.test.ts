@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { rotationByAngle } from '../../src/curvy/orient';
-import { LOOK } from '../../src/eto/config';
+import { STICKER } from '../../src/eto/config';
 import { etoModel } from '../../src/eto/pieces';
 import { bodyGeometry, shrink, stickerOutline } from '../../src/eto/render/meshes';
 import { generateScramble } from '../../src/eto/scramble';
@@ -12,6 +12,8 @@ import { insetConvex, to2D } from '../../src/render/polygon2d';
 const model = etoModel();
 const bodies = model.pieces.map((p) => shrink(model, p));
 const all = model.pieces.map((p) => p.id);
+/** Shared by the two slow tests. */
+const first = generateScramble(model, 12);
 
 /** Largest volume two drawn pieces share, in cubic millimetres. */
 function worstOverlap(at: (piece: number) => Mat3): number {
@@ -31,16 +33,18 @@ function worstOverlap(at: (piece: number) => Mat3): number {
 describe('Edge Turning Octahedron: meshes', () => {
   it('puts the same border on every side of every sticker', () => {
     for (const p of model.pieces.slice(0, model.surface)) {
+      const kind = p.kind as keyof typeof STICKER;
+      const { borderMm } = STICKER[kind];
       for (const s of p.stickers) {
-        const o = stickerOutline(model, bodies[p.id], s.face)!;
+        const o = stickerOutline(model, kind, bodies[p.id], s.face)!;
         expect(o, p.kind).not.toBeNull();
         const ring = bodies[p.id].faces.find((f) => dot(f.plane.n, model.faces[s.face].n) > 1 - 1e-9)!.verts.map((v) => to2D(o.b, bodies[p.id].vertices[v]));
-        expect(insetConvex(ring, LOOK.borderMm * model.mm), 'room for the full border').not.toBeNull();
+        expect(insetConvex(ring, borderMm * model.mm), 'room for the full border').not.toBeNull();
         ring.forEach((a, k) => {
           const b = ring[(k + 1) % ring.length];
           const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
           const m = Math.min(...o.outline.map((q) => Math.abs((q[1] - a[1]) * (b[0] - a[0]) - (q[0] - a[0]) * (b[1] - a[1])) / l)) / model.mm;
-          expect(m, p.kind).toBeCloseTo(LOOK.borderMm, 3);
+          expect(m, p.kind).toBeCloseTo(borderMm, 3);
         });
       }
     }
@@ -57,14 +61,13 @@ describe('Edge Turning Octahedron: meshes', () => {
 
   it('never runs two pieces into each other, solved or scrambled', () => {
     expect(worstOverlap(() => [1, 0, 0, 0, 1, 0, 0, 0, 1])).toBeLessThan(1e-6);
-    for (const seed of [7, 8, 9]) {
-      const { state } = generateScramble(model, seed);
-      expect(worstOverlap((i) => state.matrix(i)), `seed ${seed}`).toBeLessThan(0.05);
+    for (const { state } of [first, generateScramble(model, 7), generateScramble(model, 8)]) {
+      expect(worstOverlap((i) => state.matrix(i))).toBeLessThan(0.05);
     }
   }, 120_000);
 
   it('never runs two pieces into each other on the way, in jumbled turns past overhangs', () => {
-    const { turns } = generateScramble(model, 12);
+    const { turns } = first;
     const s = EtoState.solved(model);
     let tried = 0;
     for (const t of turns) {
