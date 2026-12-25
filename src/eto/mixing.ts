@@ -1,5 +1,5 @@
 import { ChunkMeter, chunkSizes } from '../puzzle/jumble';
-import { distance } from '../puzzle/vec';
+import { distance, dot, mat3Vec } from '../puzzle/vec';
 import type { EtoModel } from './pieces';
 import type { EtoState } from './state';
 
@@ -71,4 +71,25 @@ export function measure(state: EtoState): Mixing {
   }
   const calm = seen.map((m) => (m.size ? Math.max(...m.values()) / [...m.values()].reduce((a, b) => a + b, 0) : 0));
   return { chunk: chunkSizes(labels)[0] / labels.length, together: kept / pairs.length, worstPair: worst, calmestFace: Math.max(...calm), byKind };
+}
+
+/**
+ * The side that kept its shape best: the share of its stickers that are on pieces out of shape. 0 = a whole face.
+ * Small chunks alone do not rule that out (measure's `calmestFace` looks at colours only).
+ */
+export function calmestSide(state: EtoState): number {
+  const { model } = state;
+  const all = model.faces.map(() => 0);
+  const out = model.faces.map(() => 0);
+  for (let i = 0; i < model.surface; i++) {
+    const m = state.matrix(i);
+    const isOut = state.flush(i).includes(-1);
+    for (const s of model.pieces[i].stickers) {
+      const cos = model.faces.map((f) => dot(f.n, mat3Vec(m, s.normal)));
+      const side = cos.indexOf(Math.max(...cos));
+      all[side]++;
+      if (isOut) out[side]++;
+    }
+  }
+  return Math.min(...out.map((n, f) => (all[f] ? n / all[f] : 1)));
 }

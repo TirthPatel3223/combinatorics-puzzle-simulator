@@ -89,20 +89,26 @@ the Helicopter Cube family, keeps the shape and moves two flats to other sets.
 
 1. 20 random half turns;
 2. 20 combos, each in a random place or mirrored, with one or two half turns after it;
-3. the shared jumbling walk (`src/puzzle/jumble.ts`), at most 60 turns.
+3. the shared jumbling walk (`src/puzzle/jumble.ts`), at most 60 turns, tried again (up to 10 times) until the pieces
+   are well broken up and no side of the octahedron keeps its shape.
 
-About 176 moves (170 to 187), all listed and all played from solved. A worker prepares the next one. Over 12 seeds:
+About 174 moves (149 to 199), all listed and all played from solved. A worker prepares the next one. Over 12 seeds:
 
 | | before the walk | full scramble |
 |---|---|---|
-| away from home: corner / wing / flat / centre | 78 / 98 / 95 / 88 % | 99 / 98 / 96 / 97 % |
-| flats in another set | 67 % | 77 % |
-| still together: corner-wing / flat-wing / centre-flat | 3.8 / 3.3 / 3.1 % | 2.4 / 2.6 / 1.7 % |
+| away from home: corner / wing / flat / centre | 78 / 98 / 95 / 88 % | 99 / 99 / 98 / 97 % |
+| flats in another set | 67 % | 76 % |
+| still together: corner-wing / flat-wing / centre-flat | 3.8 / 3.3 / 3.1 % | 2.4 / 2.6 / 2.4 % |
 | commonest colour on the calmest face, mean / worst | 36 / 46 % | 32 / 38 % |
-| largest block still in one frame, mean / worst | all (shape whole) | 34 / 45 % |
+| largest block still in one frame, mean / worst | all (shape whole) | 35 / 45 % |
+| stickers on pieces out of shape on the calmest side, mean / worst (60 seeds) | 0 | 44 / 33 % |
 
-Before the walk, random places would give 83 / 96 / 96 / 88 % away from home. At the end about 41 pieces stick out
+Before the walk, random places would give 83 / 96 / 96 / 88 % away from home. At the end about 40 pieces stick out
 and 3 edges can turn.
+
+Small blocks alone do not rule out a side that kept its shape: when walks were chosen by blocks only, 2 of 40 scrambles left
+a side with 8 % out of shape and 5 more one with under 30 % (`calm` in `tools/eto`). 46 % is the most any walk reached.
+Always waiting for the best end would give 7 outlines in 80 scrambles; the rule used gives 19 (`shapes`).
 
 ## Layover
 

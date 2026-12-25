@@ -1,6 +1,7 @@
-import { type StopTurn, jumbleWalk, stopRules } from '../puzzle/jumble';
+import { type JumbleResult, type StopTurn, jumbleWalk, stopRules } from '../puzzle/jumble';
 import { mulberry32 } from '../puzzle/moves';
 import { type Vec3, dot, mat3Vec } from '../puzzle/vec';
+import { calmestSide } from './mixing';
 import { notate, resolveTurn } from './notation';
 import type { EtoModel } from './pieces';
 import { EtoState, type EtoTurn } from './state';
@@ -22,6 +23,15 @@ export interface ScrambleOptions {
   readonly jumble: number;
 }
 export const SCRAMBLE: ScrambleOptions = { turns: 20, combos: 20, jumble: 60 };
+
+/** Every one of the 8 sides should end with about this share of its stickers on pieces out of shape; 0.46 is the most seen. */
+const JUMBLE_SIDE = 0.35;
+/**
+ * Walks are tried until one ends with at most this `intactness` and no calm side; about four in ten do. The best end
+ * known has 0.257, but asking for that leaves only a handful of different outlines (tools/eto/shapes.gen.ts).
+ */
+const GOOD_END = 0.31;
+const MAX_WALKS = 10;
 
 export interface EtoScramble {
   readonly turns: EtoTurn[];
@@ -88,7 +98,15 @@ export function generateScramble(model: EtoModel, seed: number, options = SCRAMB
   }
   if (options.jumble) {
     const rules = stopRules<EtoTurn, EtoState>(model.group, Array.from({ length: model.surface }, (_, i) => i), (s) => s.freeGrips());
-    const walk = jumbleWalk<EtoState, StopTurn<EtoTurn>, number>(state, rules, rng, { moves: options.jumble, minFree: 3, walks: 3, choices: 6, minMoves: 24, patience: 16 }, last);
+    const limits = { moves: options.jumble, minFree: 3, choices: 6, minMoves: 24, patience: 16 };
+    let walk: JumbleResult<EtoState, StopTurn<EtoTurn>> | null = null;
+    let cost = Infinity;
+    for (let w = 0; w < MAX_WALKS && cost > GOOD_END; w++) {
+      const next = jumbleWalk<EtoState, StopTurn<EtoTurn>, number>(state, rules, rng, limits, last);
+      const c = next.score + Math.max(0, JUMBLE_SIDE - calmestSide(next.state));
+      if (c < cost) [walk, cost] = [next, c];
+    }
+    if (!walk) throw new Error('no walk');
     for (const m of walk.moves) turns.push(m.turn);
     state = walk.state;
   }

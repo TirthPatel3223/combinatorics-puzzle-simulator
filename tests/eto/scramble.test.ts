@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { measure } from '../../src/eto/mixing';
+import { calmestSide, measure } from '../../src/eto/mixing';
 import { resolveAlgorithm } from '../../src/eto/notation';
 import { etoModel } from '../../src/eto/pieces';
 import { type EtoScramble, SCRAMBLE, generateScramble } from '../../src/eto/scramble';
@@ -58,5 +58,11 @@ describe('Edge Turning Octahedron: scramble', () => {
       expect(m.chunk).toBeLessThan(0.6);
       expect(m.together).toBeLessThan(0.15);
     }
+  }, SLOW);
+
+  it('leaves no side of the octahedron in shape', () => {
+    // Small chunks do not rule it out: chosen by those alone, these seeds left a side with 8 to 23 % out of shape.
+    expect(calmestSide(EtoState.solved(model))).toBe(0);
+    for (const seed of [9001, 9005, 9014]) expect(calmestSide(scramble(seed).state), `seed ${seed}`).toBeGreaterThan(0.3);
   }, SLOW);
 });

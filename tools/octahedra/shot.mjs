@@ -2,7 +2,7 @@
  * Drives the running dev server in headless Chrome and writes screenshots.
  *   node tools/octahedra/shot.mjs <base url> <out dir> <job.json>
  * job: [{ url, w, h, steps: [{ js }, { wait }, { shot }, { size: [w, h] }, { move: [x, y] }, { click: [x, y], shift }] }]
- * Prints what each `js` step returns, and every console error.
+ * GPU=1 draws on the graphics card: real speed, and light on the processor. Prints what each `js` step returns, and every console error.
  */
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -13,7 +13,7 @@ const [base, out, jobFile] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const profile = mkdtempSync(join(tmpdir(), 'gemshot-'));
 const chrome = spawn(process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', [
-  '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--hide-scrollbars', 'about:blank',
+  '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', ...(process.env.GPU ? ['--use-angle=d3d11', '--enable-gpu'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']), '--hide-scrollbars', 'about:blank',
 ]);
 const wsUrl = await new Promise((ok) => {
   let s = '';

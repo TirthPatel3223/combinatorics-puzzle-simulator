@@ -321,7 +321,7 @@ export class EtoState {
   }
 
   /** Which face of the solved shape each sticker lies flush in, or -1; one entry per sticker. */
-  private flush(piece: number): number[] {
+  flush(piece: number): number[] {
     const { faces, pieces, k } = this.model;
     const m = this.matrix(piece);
     return pieces[piece].stickers.map((s) => {

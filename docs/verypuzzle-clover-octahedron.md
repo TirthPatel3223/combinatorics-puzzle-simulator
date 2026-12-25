@@ -84,8 +84,13 @@ Only half turns along an equator were found to trade pieces and come back to the
 
 Both came from `search.gen.ts`; they are not published algorithms. Tips reach all six vertices, lenses stay on
 their equator. In the octahedron petals, blades and centres were always at home, as the museum and the reviewer
-say. `reach.gen.ts` shows that a petal alone, with nothing in its way, could cross its vertex; no sequence that
-does it was found, and that is not a proof that none exists.
+say. `reach.gen.ts` shows that a petal alone, with nothing in its way, could cross its vertex, but the others are in its
+way: `deep.gen.ts` went through every shape that these sets of discs can reach, and no route back to the octahedron
+trades a petal: the four discs of a vertex; the eight round an equator; both discs of the five edges of two faces
+side by side; the eight of two vertices; the twelve of three. (With `UR UL LU RU` it finds the swap, and a vertex cycle of 8
+turns that takes six edge tips along, so it does find what is there.) All 24 discs at once are too many to go through.
+
+A blade is in one disc only and never gets inside another (`blades.gen.ts`), so it can never trade places at all.
 
 ## Scramble
 
@@ -99,12 +104,15 @@ jumbling walk (`jumbleWalk`), the best of 6. It is made in a worker, one ahead. 
   14 %, petal and blade 50 %, blade and centre 50 %.
 - On the calmest side 50 to 73 % of the stickers are on pieces out of shape, mean 63 %. All 60 ends differ.
 
-Half of the blades staying at home looks like the most this puzzle allows, as no walk did better, but that is not proved.
+Half of the blades at home is the most this puzzle allows. A turned blade leaves the other discs of its ring clear at
+180°, or one of the two discs beside it at 94.5° or 265.5°, never both kinds; and of two overlapping discs that are turned, the
+later one needs the earlier one's blade out of its way. `bound.py` solves that exactly: at most 12 blades of 24. Every scramble
+ends there. In 870 more walks, petals still beside their blade never went below 50 % either.
 
 ## Tools
 
 `python tools/cloveroctahedron/fit.py fit [photos]` fits cameras and constants, `... layover [photos]` compares.
 `CONE`, `APEX` and `MARGIN` replace a constant for a control, `TAG` names its output. The others run with
 `npx vitest run --disable-console-intercept -c tools/cloveroctahedron/vitest.config.ts <name>`: `render`,
-`favicon`, `mixing`, `search`, `reach`. That config turns vitest's cache on disk off: the cache does not see the
+`favicon`, `mixing`, `search`, `reach`, `deep`, `blades`. That config turns vitest's cache on disk off: the cache does not see the
 variables and gave three controls the same meshes.
