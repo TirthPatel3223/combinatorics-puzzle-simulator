@@ -6,11 +6,11 @@
  */
 
 import { ChunkMeter, type StopTurn, intactness, jumbleWalk } from '../puzzle/jumble';
-import { type Mat3, dot, length, mat3Vec, sub } from '../puzzle/vec';
+import { type Mat3, type Vec3, dot, length, mat3Vec, sub } from '../puzzle/vec';
 import { GROUP } from './frame';
 import type { Model } from './model';
-import { formatMove, nameTurn, stepsOf } from './notation';
-import { State, type Turn, type TurnDir, grip, gripAxis, gripLayer } from './state';
+import { formatMove, nameTurn, parseSequence, resolveMove, stepsOf } from './notation';
+import { State, type Turn, type TurnDir, grip, gripAxis, gripLayer, invertTurn } from './state';
 
 export interface NamedTurn extends Turn {
   readonly name: string;
@@ -40,7 +40,59 @@ export function seededRng(seed: number): () => number {
 
 const pick = <T>(list: readonly T[], rng: () => number): T => list[Math.floor(rng() * list.length)];
 
+/** A sequence, and the places it moves pieces from, on the solved puzzle and in every other way round. */
+interface Placed {
+  readonly moves: ReturnType<typeof parseSequence>;
+  readonly from: readonly number[];
+}
+
+const placedMemo = new WeakMap<Model, Placed[]>();
+/** Every algorithm of the puzzle at all sixty places, forwards and backwards. */
+function algorithmsOf(model: Model): Placed[] {
+  let known = placedMemo.get(model);
+  if (known) return known;
+  known = [];
+  const at = new Map(model.pieces.map((p, i) => [placeKey(p.center), i]));
+  const axisAt = new Map(model.axes.map((x, i) => [`${model.axes[i].family}${placeKey(x.a)}`, i]));
+  for (const text of model.spec.scramble.algorithms ?? []) {
+    const forth = parseSequence(model, text);
+    const st = State.solved(model);
+    const back: typeof forth = [];
+    for (const m of forth) {
+      const turn = resolveMove(st, m);
+      if (!turn) throw new Error(`${model.spec.id}: "${text}" is blocked`);
+      st.apply(turn, false);
+      back.unshift(nameTurn(st, invertTurn(model, turn), m.dir > 0 ? -1 : 1));
+    }
+    if (!st.inShape()) throw new Error(`${model.spec.id}: "${text}" does not end in shape`);
+    const moved = model.pieces.flatMap((_, i) => (st.deltaId(i) ? [i] : []));
+    for (const g of GROUP) {
+      const axis = model.axes.map((x) => axisAt.get(`${x.family}${placeKey(mat3Vec(g, x.a))}`)!);
+      const from = moved.map((i) => at.get(placeKey(mat3Vec(g, model.pieces[i].center)))!);
+      for (const seq of [forth, back]) known.push({ moves: seq.map((m) => ({ ...m, axis: axis[m.axis] })), from });
+    }
+  }
+  placedMemo.set(model, known);
+  return known;
+}
+
+const placeKey = (v: Vec3): string => v.map((x) => Math.round(x * 1e4) || 0).join(',');
+
+/** A scramble; where the puzzle jumbles, the best of a few: the one that leaves no side of the solid in shape. */
 export function scramble(model: Model, rng: () => number = Math.random): Scramble {
+  const tries = model.spec.jumbles && model.spec.scramble.jumble ? 6 : 1;
+  let best: Scramble | null = null;
+  let most = -Infinity;
+  for (let k = 0; k < tries; k++) {
+    const { state, ...s } = once(model, rng);
+    if (tries === 1) return s;
+    const worth = Math.min(calmestSide(state), 0.35) - intact(state);
+    if (worth > most) [best, most] = [s, worth];
+  }
+  return best!;
+}
+
+function once(model: Model, rng: () => number): Scramble & { readonly state: State } {
   const { spec } = model;
   const state = State.solved(model);
   const turns: NamedTurn[] = [];
@@ -49,15 +101,40 @@ export function scramble(model: Model, rng: () => number = Math.random): Scrambl
     state.apply(turn, false);
   };
   // Axes whose own symmetry keeps the shape.
-  const whole = model.axes.flatMap((x, axis) => (spec.families[x.family].order > 1 ? x.cuts.map((_, layer) => grip(axis, layer)) : []));
+  const own = model.axes.flatMap((x, axis) => (spec.families[x.family].order > 1 ? x.cuts.map((_, layer) => grip(axis, layer)) : []));
   // The same share of turns for every kind of axis, however many there are of it.
-  const kinds = spec.families.map((_, f) => whole.filter((g) => model.axes[gripAxis(g)].family === f)).filter((l) => l.length);
+  const kinds = spec.families.map((_, f) => own.filter((g) => model.axes[gripAxis(g)].family === f)).filter((l) => l.length);
   let last: number[] = [];
-  while (turns.length < spec.scramble.mix) {
+  const algorithms = algorithmsOf(model);
+  const rounds = algorithms.length ? (spec.scramble.rounds ?? 0) : 0;
+  /** How often an algorithm has moved each piece: the next one goes where that was least. */
+  const reached = model.pieces.map(() => 0);
+  const algorithm = () => {
+    const at = new Map(model.pieces.map((_, i) => [placeKey(state.center(i)), i]));
+    const here = (p: number) => at.get(placeKey(model.pieces[p].center))!;
+    let best = algorithms[0];
+    let least = Infinity;
+    for (let t = 0; t < 40; t++) {
+      const a = pick(algorithms, rng);
+      const cost = a.from.reduce((sum, p) => sum + 3 ** Math.min(6, reached[here(p)]), 0) / a.from.length + rng() * 0.01;
+      if (cost < least) [best, least] = [a, cost];
+    }
+    for (const p of best.from) reached[here(p)]++;
+    for (const m of best.moves) play(resolveMove(state, m)!, m.dir);
+    last = [];
+  };
+  let played = 0;
+  for (let whole = 0; whole < spec.scramble.mix || played < rounds; ) {
+    if (rounds && played * spec.scramble.mix <= whole * rounds) {
+      algorithm();
+      played++;
+    }
+    if (whole >= spec.scramble.mix) continue;
     const g = pick(pick(kinds, rng), rng);
     const axis = gripAxis(g);
     // Not a turn that only adds to the one before, even past turns that do not touch it.
     if (last.includes(g)) continue;
+    whole++;
     const near = model.neighbours[axis][gripLayer(g)];
     last = last.filter((h) => {
       const c = model.axes[gripAxis(h)].cuts[gripLayer(h)];
@@ -99,7 +176,7 @@ export function scramble(model: Model, rng: () => number = Math.random): Scrambl
     );
     walk.moves.forEach((m) => play(m.turn, m.dir));
   }
-  return { turns, mixed };
+  return { turns, mixed, state };
 }
 
 // ---------------------------------------------------------------- how mixed a puzzle is

@@ -57,6 +57,12 @@ const cone = (w: number, t: number): Surface => ({ kind: 'cone', w, t });
 /** Colour by corner: every sticker has the colour of the corner it is nearest to. */
 const byCorner = (_: number, at: Vec3): number => V.reduce((best, v, i) => (dot(v.a, at) > dot(V[best].a, at) ? i : best), 0);
 
+/** Two discs to an edge at this angle from its corners lie on the corners of the regular football, equally far from their three neighbours (photos: 0.3514 to 0.3523). */
+const FOOTBALL = (() => {
+  const half = Math.atan(2 / (1 + Math.sqrt(5)));
+  return Math.atan2(Math.sin(half), Math.cos(half) + Math.sin(Math.PI / 5));
+})();
+
 /** The AJ Clover's cut: a ball through the face's own corners and the middles of its three neighbours. */
 const CLOVER: Surface = (() => {
   const c = (R * R - 1) / (2 * (1 - Math.sqrt(5) / 3));
@@ -237,14 +243,21 @@ export const SPECS: readonly PuzzleSpec[] = [
     about: '',
     solid: ICOSAHEDRON,
     families: [
-      { label: 'disc', plural: 'discs', axes: discs(0.352), cuts: [cone(0.2035, -0.2615)], order: 1 },
+      { label: 'disc', plural: 'discs', axes: discs(FOOTBALL), cuts: [cone(0.2035, -0.2615)], order: 1 },
       corners([plane(1.0615)]),
     ],
     jumbles: true,
     core: 0.9,
     colors: TWENTY,
     look: look(67 / EDGE, 0.02),
-    scramble: { mix: 60, jumble: 80, jumbleMin: 30, minFree: 3 },
+    scramble: {
+      mix: 36,
+      algorithms: ['UR2+ UF- UL2- UF2- UL2+ UF2- UR2-', 'UF- UL2- UF2- UL2+ FU2- UF2- FU2+', 'UR- UF- UL+ UF3- UR+ UF- UL-', 'UR- UF2- FU2+ UF- FU2- UF2- UR+'],
+      rounds: 30,
+      jumble: 60,
+      jumbleMin: 40,
+      minFree: 3,
+    },
     grid: 60,
   },
   {

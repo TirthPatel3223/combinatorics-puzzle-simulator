@@ -76,7 +76,19 @@ export interface PuzzleSpec {
   /** The colour of a sticker from its face and its middle. Default: one colour a face. */
   readonly colorOf?: (face: number, at: Vec3) => number;
   readonly look: Look;
-  readonly scramble: { readonly mix: number; readonly jumble?: number; readonly jumbleMin?: number; readonly minFree?: number };
+  readonly scramble: {
+    /** Turns that keep the shape. */
+    readonly mix: number;
+    /**
+     * Short sequences that cycle a few pieces and end in shape, played at random places all over the puzzle (`rounds` of
+     * them, with `mix` turns spread between): for puzzles that jumbling alone would mix too slowly.
+     */
+    readonly algorithms?: readonly string[];
+    readonly rounds?: number;
+    readonly jumble?: number;
+    readonly jumbleMin?: number;
+    readonly minFree?: number;
+  };
   /** Grid steps from the middle to the rim of a face when looking for pieces; more for smaller pieces. */
   readonly grid?: number;
 }
