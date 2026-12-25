@@ -80,12 +80,60 @@ Run it: `npx vitest run -c tools/octahedra/vitest.config.ts hexagram-mixing --di
 
 ## Fit and layover
 
-FIT_SECTION
+One free proportion (`a`), the sticker border and the radius of the sticker corners. `refit.py` fits them
+with a perspective camera to each photo's mask of stickers against plastic:
+
+| photo | a (corner = 1) | border | sticker corner radius |
+|---|---|---|---|
+| ZiiCube 02 | 0.1667 | 1.49 mm | 1.23 mm |
+| ZiiCube 03 | 0.1655 | 1.46 mm | 1.14 mm |
+| ZiiCube 04 | 0.1648 | 1.49 mm | 1.12 mm |
+| ZiiCube 06 | 0.1661 | 1.44 mm | 1.08 mm |
+| ZiiCube 09 | 0.1668 | 1.46 mm | 1.06 mm |
+| TheCubicle | 0.1681 | 1.43 mm | 1.07 mm |
+
+The model uses `a = 1/6`, a border of 1.47 mm and a radius of 1.1 mm (from the five studio photos; the
+TheCubicle photo was fitted afterwards and agrees).
+
+The camera search needs a starting pose. A random search locked onto wrong poses on two photos, so the
+search starts from the octahedron's tips picked by hand (`hexagram-start.py`); every score comes from the
+camera fitted after that, not from the picked points.
+
+`layover.py` then draws the app's final sticker meshes over each photo, fitting only the camera. "Square"
+counts the faces seen at less than 60°. The perturbed control has the 3×3×3 cuts 10% further out, with its
+own best camera.
+
+| photo | Dice, all | Dice, square | perturbed, all | perturbed, square |
+|---|---|---|---|---|
+| ZiiCube 02 | 0.905 | 0.940 | 0.851 | 0.876 |
+| ZiiCube 03 | 0.901 | 0.923 | 0.840 | 0.858 |
+| ZiiCube 04 | 0.883 | 0.899 | 0.825 | 0.832 |
+| ZiiCube 06 (turned) | 0.897 | 0.905 | 0.847 | 0.852 |
+| ZiiCube 09 (turned) | 0.908 | 0.930 | 0.851 | 0.868 |
+| TheCubicle (held out) | 0.860 | 0.909 | 0.817 | 0.862 |
+
+Six photos from two shops (five studio photos by one photographer, one by another, which a cardboard box
+in the background pulls down a little). Per kind of sticker on
+the studio photos: corners 0.75 to 0.93, wings 0.91 to 0.95, hexagons 0.94 to 0.97, the two small triangles
+0.78 to 0.86 (small stickers, where a pixel of rim weighs more). The low corner figure is ZiiCube 04, where
+the shop's watermark band cuts the bottom tip off the photo's mask.
+
+Run it:
+
+```
+export OCTA_OUT=fit-out/hexagram OCTA_JOBS=3 PYTHONUTF8=1
+python tools/octahedra/hexagram-start.py
+python tools/octahedra/refit.py hexagram
+npx vitest run -c tools/octahedra/vitest.config.ts export -t limcube-hexagram
+python tools/octahedra/layover.py hx-shop hx-z02 hx-z03 hx-z04 hx-z06 hx-z09
+```
 
 ## Guesses and limits
 
-- The cuts are taken as exactly 1/6 (a regular hexagram). The photos put them within a few thousandths.
+- The cuts are taken as exactly 1/6 (a regular hexagram). The photos put them within 0.002.
 - The corner-turn angle, the half-turn angle and the absence of blocking follow from the geometry and the
   mid-turn photos; nobody has tried this model against the puzzle in hand.
 - The inside of the puzzle is not modelled; a dark ball hides the view through the two gaps.
 - The LimCube logo on the white centre is left off.
+- A score of 0.85 on its own is a loose test here: cuts 10% out still reach 0.82 to 0.85. What shows the
+  model right is the gap to the perturbed one, on every photo, and the overlay pictures.
