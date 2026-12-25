@@ -36,7 +36,10 @@ function toothHeight(u: number, tipFrac: number, rootFrac: number): number {
   return 1 - Math.min(1, Math.max(0, t));
 }
 
-function toothedOutline(teeth: number, phase: number, tipFrac: number, rootFrac: number, radius: (h: number) => number): Vec2[] {
+/** The twenty-tooth ring as a polar curve on the plane z = 1. */
+function ringOutline(): Vec2[] {
+  const { ringTip, ringRoot, ringTipFrac: tipFrac, ringRootFrac: rootFrac } = CUTS;
+  const teeth = 20;
   // Break points of the profile, plus samples on the flanks and arcs between them.
   const a = tipFrac / 2;
   const b = 0.5 - rootFrac / 2;
@@ -45,8 +48,8 @@ function toothedOutline(teeth: number, phase: number, tipFrac: number, rootFrac:
   const pts: Vec2[] = [];
   for (let k = 0; k < teeth; k++) {
     for (const u of us) {
-      const ang = phase + ((k + u) * 2 * Math.PI) / teeth;
-      const r = radius(toothHeight(u, tipFrac, rootFrac));
+      const ang = Math.PI / 4 + ((k + u) * 2 * Math.PI) / teeth;
+      const r = 1 / (ringRoot + (ringTip - ringRoot) * toothHeight(u, tipFrac, rootFrac));
       pts.push([r * Math.cos(ang), r * Math.sin(ang)]);
     }
   }
@@ -55,9 +58,18 @@ function toothedOutline(teeth: number, phase: number, tipFrac: number, rootFrac:
 
 /** Everything on the far side of the toothed cut round +Z, i.e. steeper than the ring's teeth. */
 function ringConeZ(wasm: ManifoldToplevel, keep: Keep): Manifold {
-  const { ringTip, ringRoot, ringTipFrac, ringRootFrac } = CUTS;
-  const poly = toothedOutline(20, Math.PI / 4, ringTipFrac, ringRootFrac, (h) => 1 / (ringRoot + (ringTip - ringRoot) * h));
-  return radialCone(keep(new wasm.CrossSection([poly], 'Positive')), keep, 0.14, Z1);
+  return radialCone(keep(new wasm.CrossSection([ringOutline()], 'Positive')), keep, 0.14, Z1);
+}
+
+/** Hub and six parallel-sided, round-ended teeth, on the plane z = 1 of the cog's axis. */
+function cogOutline(wasm: ManifoldToplevel, keep: Keep): CrossSection {
+  const { cogHub, cogTip, cogTooth } = CUTS;
+  const r = cogTooth / 2;
+  const bar = keep(
+    wasm.CrossSection.hull([keep(wasm.CrossSection.circle(r, 32)), keep(keep(wasm.CrossSection.circle(r, 32)).translate([cogTip - r, 0]))]),
+  );
+  const teeth = [30, 90, 150, 210, 270, 330].map((deg) => keep(bar.rotate(deg)));
+  return keep(wasm.CrossSection.union([keep(wasm.CrossSection.circle(cogHub, 96)), ...teeth]));
 }
 
 export interface GearMegaminxSolids {
@@ -116,14 +128,7 @@ export function buildSolids(wasm: ManifoldToplevel, keep: Keep, model: Gear3Mode
     onEdge(keep(square(CUTS.baseHalf, 1).intersect(keep(wasm.CrossSection.circle(CUTS.pocket + 0.01, 72))))).intersect(shell(INSIDE.plateMax)),
   );
   const base = keep(lobes.add(plate));
-  const cog = onEdge(
-    keep(
-      new wasm.CrossSection(
-        [toothedOutline(6, Math.PI / 6, CUTS.cogTipFrac, CUTS.cogRootFrac, (h) => CUTS.cogRoot + (CUTS.cogTip - CUTS.cogRoot) * h)],
-        'Positive',
-      ),
-    ),
-  );
+  const cog = onEdge(cogOutline(wasm, keep));
 
   const parts = model.pieces.map((p) => {
     const cone = p.kind === 'corner' ? corner : p.kind === 'centre' ? centre : base;
