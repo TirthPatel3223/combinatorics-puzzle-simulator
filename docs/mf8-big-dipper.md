@@ -65,22 +65,21 @@ dodecahedron's slots and only the drawing absorbs the difference.
 ## Scramble
 
 The family's scramble (`src/sunfamily/scramble.ts`): short algorithms that part solved neighbours,
-phrases, then the jumbling walk. About 130 to 150 turns, all listed and played. Ten seeds
-(`MODEL=big-dipper npx vitest run -c tools/sunfamily/vitest.config.ts tools/sunfamily/mixing --disableConsoleIntercept`):
+found by a search (`parting.ts`), then the jumbling walk. 212 to 222 turns, all listed and played. Ten
+seeds (`MODEL=big-dipper npx vitest run -c tools/sunfamily/vitest.config.ts tools/sunfamily/mixing --disableConsoleIntercept`):
 
 | measure | value |
 | --- | --- |
 | largest block still whole | median 2 %, worst 3 % |
-| stickers gone from the calmest face | 23.4 on average, at least 21 |
-| faces free to turn afterwards | 4.5 on average, at least 4 |
-| centre–petal pairs still together | 23 % (worst 27 %) |
-| petal–ray pairs | 27 % (worst 28 %) |
-| edge–ray pairs | 47 % (worst 49 %) |
-| corner–ray pairs | 2 % (worst 4 %) |
-| corner–edge, corner–corner pairs | 0 % |
+| stickers gone from the calmest face | 22.8 on average, at least 20 |
+| faces free to turn afterwards | 4.4 on average, at least 4 |
+| centre–petal pairs still together | 26 % (worst 33 %) |
+| petal–ray pairs | 23 % (worst 29 %) |
+| edge–ray pairs | 33 % (worst 39 %); no edge keeps all four rays |
+| corner–ray pairs | 1 % (worst 3 %) |
+| corner–edge, corner–corner pairs | 0 % (worst 2 % and 4 %) |
 
-Edge and ray pairs stay high: once an edge has left a home-type place, the rays on its folded side
-cannot be cut from it until it comes back.
+Edge and ray pairs are the hardest to part; `docs/mf8-heavens-eyes.md` explains why and how low they get.
 
 ## Layover
 

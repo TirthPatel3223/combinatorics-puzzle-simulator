@@ -1,4 +1,4 @@
-/** Scrambles off the main thread, with the next one made ahead so that Scramble starts at once. */
+/** Scrambles off the main thread (one takes seconds), with two made ahead so that Scramble starts at once. */
 
 import { type ScrambleStep, scramble } from './scramble';
 import type { Model } from './state';
@@ -6,9 +6,11 @@ import type { ScrambleReply } from './scrambleWorker';
 
 const randomSeed = (): number => (Math.random() * 0xffffffff) >>> 0;
 
+const AHEAD = 2;
+
 export class Scrambler {
   private worker: Worker | null = null;
-  private ready: ScrambleStep[] | null = null;
+  private readonly ready: ScrambleStep[][] = [];
   private waiting: ((steps: ScrambleStep[]) => void) | null = null;
   private pending = false;
 
@@ -19,12 +21,9 @@ export class Scrambler {
       this.pending = false;
       const cb = this.waiting;
       this.waiting = null;
-      if (cb) {
-        this.prefetch();
-        cb(e.data.steps);
-      } else {
-        this.ready = e.data.steps;
-      }
+      if (!cb) this.ready.push(e.data.steps);
+      this.prefetch();
+      cb?.(e.data.steps);
     };
     this.worker.onerror = () => {
       this.worker?.terminate();
@@ -38,9 +37,8 @@ export class Scrambler {
 
   /** Call `cb` with a new scramble; a later request before it arrives replaces the callback. */
   request(cb: (steps: ScrambleStep[]) => void): void {
-    if (this.ready) {
-      const steps = this.ready;
-      this.ready = null;
+    const steps = this.ready.shift();
+    if (steps) {
       this.prefetch();
       cb(steps);
     } else if (this.worker) {
@@ -57,7 +55,7 @@ export class Scrambler {
   }
 
   private prefetch(): void {
-    if (!this.worker || this.pending || this.ready) return;
+    if (!this.worker || this.pending || this.ready.length >= AHEAD) return;
     this.pending = true;
     this.worker.postMessage({ model: this.model.spec.model, seed: randomSeed() });
   }
