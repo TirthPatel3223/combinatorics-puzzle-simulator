@@ -60,6 +60,12 @@ export type PuzzleTabId =
   | 'kilominx-8x8'
   | 'pyraminx'
   | 'master-pyraminx'
+  | 'lee-pyraminx-2'
+  | 'limcube-trefoil-1'
+  | 'limcube-trefoil-2'
+  | 'limcube-trefoil-3'
+  | 'mefferts-vulcano'
+  | 'z-magic-volcano'
   | 'megaminx'
   | 'gigaminx'
   | 'teraminx'
@@ -138,6 +144,12 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'kilominx-8x8', label: '8×8 Kilominx' },
   { id: 'pyraminx', label: 'Pyraminx' },
   { id: 'master-pyraminx', label: 'Master Pyraminx' },
+  { id: 'lee-pyraminx-2', label: 'Lee Pyraminx II' },
+  { id: 'limcube-trefoil-1', label: 'LimCube Trefoil Tetrahedron V1' },
+  { id: 'limcube-trefoil-2', label: 'LimCube Trefoil Tetrahedron V2' },
+  { id: 'limcube-trefoil-3', label: 'LimCube Trefoil Tetrahedron V3' },
+  { id: 'mefferts-vulcano', label: "Meffert's Vulcano" },
+  { id: 'z-magic-volcano', label: 'Z Magic Volcano' },
   { id: 'megaminx', label: 'Megaminx' },
   { id: 'gigaminx', label: 'Gigaminx' },
   { id: 'teraminx', label: 'Teraminx' },

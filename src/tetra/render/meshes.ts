@@ -1,0 +1,243 @@
+import * as THREE from 'three';
+import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+import { type Plane, insetPlane, samePlane } from '../../puzzle/planes';
+import { type ConvexPolyhedron, type PolyFace, polyhedronFromPlanes } from '../../puzzle/polyhedron';
+import { type Mat3, type Vec3, add, distance, dot, normalize, scale, sub } from '../../puzzle/vec';
+import { type P2, type PlaneBasis, insetConvexBy, planeBasis, roundConvex, signedArea, to2D, to3D } from '../../render/polygon2d';
+import { buildVinylStickerGeometry } from '../../render/vinylSticker';
+import { LOOK } from '../config';
+import { type TetraModel, type TetraPiece, type TetraTile, clipPolygon, zoneCuts } from '../pieces';
+
+export const PICK_LAYER = 1;
+
+/** Which faces of the piece's atom are outer faces of the puzzle, by plane. */
+const isOuter = (piece: TetraPiece, plane: Plane): boolean => piece.stickers.some((s) => samePlane(piece.atom.faces[s.side].plane, plane, 1e-6));
+
+/** The piece with its cut faces moved in by half the gap; the outer faces stay where they are. */
+export function shrink(model: TetraModel, piece: TetraPiece): ConvexPolyhedron {
+  const half = (LOOK.gapMm / 2) * model.mm;
+  const planes = piece.atom.faces.map((f) => (isOuter(piece, f.plane) ? f.plane : insetPlane(f.plane, half)));
+  return polyhedronFromPlanes(planes, 1e-12) ?? piece.atom;
+}
+
+/** For every side of an outer face: whether the face beyond it is an outer face too (a rim of the puzzle). */
+function rimsOf(piece: TetraPiece, body: ConvexPolyhedron, face: PolyFace): boolean[] {
+  return face.verts.map((v, i) => {
+    const w = face.verts[(i + 1) % face.verts.length];
+    return body.faces.some((g) => g !== face && g.verts.includes(v) && g.verts.includes(w) && isOuter(piece, g.plane));
+  });
+}
+
+const ARC = 6;
+/**
+ * Hull of the piece's faces, each drawn in within its own plane, so edges are bevelled and never leave the
+ * piece. The puzzle's own rims are rounded: points on a circle that touches both faces.
+ */
+export function bodyGeometry(model: TetraModel, piece: TetraPiece, body: ConvexPolyhedron): THREE.BufferGeometry {
+  const { mm, spec, k } = model;
+  const points: THREE.Vector3[] = [];
+  const put = (p: Vec3) => points.push(new THREE.Vector3(...p));
+  const outer = body.faces.map((f) => isOuter(piece, f.plane));
+  const r = spec.look.edge * k;
+  // Distance from a rim to where the rounding starts, on both faces.
+  const reach = (a: Vec3, b: Vec3) => r * Math.tan((Math.PI - Math.acos(-dot(a, b))) / 2);
+  body.faces.forEach((f, at) => {
+    const b = planeBasis(body.vertices[f.verts[0]], f.plane.n);
+    const ring = f.verts.map((v) => to2D(b, body.vertices[v]));
+    const { stickerless } = spec.look;
+    const bevel = (outer[at] ? (stickerless ? LOOK.bevelBareMm : LOOK.bevelOuterMm) : LOOK.bevelCutMm) * mm;
+    const beyond = f.verts.map((v, i) => {
+      const w = f.verts[(i + 1) % f.verts.length];
+      return body.faces.findIndex((g, j) => j !== at && g.verts.includes(v) && g.verts.includes(w));
+    });
+    const rim = beyond.map((j) => outer[at] && j >= 0 && outer[j]);
+    // Bare plastic tiles have rounded corners: the edges between two cut faces are cut back.
+    const post = beyond.map((j) => stickerless && !outer[at] && j >= 0 && !outer[j]);
+    let drawn: P2[] | null = null;
+    let part = 1;
+    const round = LOOK.tileCornerMm;
+    for (part of [1, 0.5, 0.25, 0.1]) {
+      drawn = insetConvexBy(ring, (i) => part * (rim[i] ? Math.max(bevel, reach(f.plane.n, body.faces[beyond[i]].plane.n)) : post[i] ? LOOK.postMm * mm : bevel) + (stickerless && outer[at] ? round * mm : 0));
+      if (drawn) break;
+    }
+    if (drawn && stickerless && outer[at]) drawn = roundConvex(drawn, round * mm * part, 5);
+    const mean = (i: 0 | 1) => ring.reduce((s, p) => s + p[i], 0) / ring.length;
+    for (const p of drawn ?? [[mean(0), mean(1)] as P2]) {
+      const q = to3D(b, p);
+      put(q);
+      // Round every rim this corner belongs to, from this face over to the middle of the arc.
+      rim.forEach((is, i) => {
+        if (!is || !drawn) return;
+        const n = body.faces[beyond[i]].plane;
+        const t = reach(f.plane.n, n.n) * part;
+        const away = n.d - dot(n.n, q);
+        // Only the corners that lie on the line where the rounding starts.
+        const sin = Math.sqrt(1 - dot(f.plane.n, n.n) ** 2);
+        if (Math.abs(away - t * sin) > 1e-6) return;
+        const c = sub(q, scale(f.plane.n, r * part));
+        for (let s = 1; s <= ARC / 2; s++) put(add(c, scale(normalize(add(scale(f.plane.n, ARC - s), scale(n.n, s))), r * part)));
+      });
+    }
+  });
+  const hull = new ConvexGeometry(points);
+  return spec.look.stickerless || (r > 0 && outer.filter(Boolean).length > 1) ? toCreasedNormals(hull, spec.look.stickerless ? 0.2 : 0.45) : hull;
+}
+
+/** Outline of a sticker: the plastic's own face with an even border along cuts and along rims, corners rounded. */
+export function stickerOutline(model: TetraModel, piece: TetraPiece, body: ConvexPolyhedron, tile: TetraTile): { b: PlaneBasis; outline: P2[] } | null {
+  const f = body.faces.find((x) => samePlane(x.plane, piece.atom.faces[tile.side].plane, 1e-6));
+  if (!f) return null;
+  const b = planeBasis(body.vertices[f.verts[0]], f.plane.n);
+  const ring = f.verts.map((v) => to2D(b, body.vertices[v]));
+  const rims = rimsOf(piece, body, f);
+  const { border, rim, corner: round, edgeBorder } = model.spec.look;
+  const own = edgeBorder !== undefined && isEdgePiece(piece) ? edgeBorder : null;
+  for (const [part, corner] of [[1, 1], [1, 0.5], [1, 0.2], [0.75, 0.2], [0.5, 0.1]]) {
+    const r = round * corner * model.k;
+    const core = insetConvexBy(ring, (i) => (own ?? (rims[i] ? rim : border)) * part * model.k + r);
+    if (core) return { b, outline: roundConvex(core, r, 4) };
+  }
+  return null;
+}
+
+/** Vulcano: the pieces between two tips; they show one big and two small triangles, the others trapezia. */
+const isEdgePiece = (piece: TetraPiece): boolean => piece.stickers.length === 3 && piece.stickers.every((s) => s.verts.length === 3);
+
+/** The part of an outline on one colour's side of the lines between colours. */
+function clipOutline(model: TetraModel, tile: TetraTile, colour: number, b: PlaneBasis, outline: readonly P2[]): P2[][] {
+  const { spec } = model;
+  if (tile.parts.length === 1) return [outline.slice()];
+  return [0, 1, 2, 3].flatMap((corner) => {
+    if (corner === tile.face || spec.colour(tile.face, corner) !== colour) return [];
+    let poly = outline.map((p) => to3D(b, p));
+    for (const n of zoneCuts(tile.face, corner)) poly = clipPolygon(poly, n, 0);
+    const flat = poly.map((p) => to2D(b, p)).filter((p, i, all) => Math.hypot(p[0] - all[(i + 1) % all.length][0], p[1] - all[(i + 1) % all.length][1]) > 1e-6);
+    return flat.length >= 3 && signedArea(flat) > 1e-7 ? [flat] : [];
+  });
+}
+
+function flatGeometry(poly: ConvexPolyhedron): THREE.BufferGeometry {
+  const at: number[] = [];
+  const push = (v: Vec3) => at.push(v[0], v[1], v[2]);
+  for (const f of poly.faces) {
+    for (let k = 1; k + 1 < f.verts.length; k++) [0, k, k + 1].forEach((i) => push(poly.vertices[f.verts[i]]));
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(at, 3));
+  geo.computeVertexNormals();
+  return geo;
+}
+
+export interface TileGeometry {
+  readonly tile: number;
+  readonly face: number;
+  readonly colour: number;
+  readonly geometry: THREE.BufferGeometry;
+}
+export interface PieceGeometry {
+  readonly body: THREE.BufferGeometry;
+  readonly stickers: readonly TileGeometry[];
+}
+
+export function pieceGeometry(model: TetraModel, piece: TetraPiece): PieceGeometry {
+  const body = shrink(model, piece);
+  if (!piece.stickers.length) return { body: flatGeometry(body), stickers: [] };
+  const lift = LOOK.stickerLiftMm * model.mm * (model.spec.look.stickerless ? 0.3 : 1);
+  return {
+    body: bodyGeometry(model, piece, body),
+    stickers: piece.stickers.flatMap((s, tile) => {
+      // Bare plastic in one colour needs nothing on top.
+      if (model.spec.look.stickerless && s.parts.length === 1) return [];
+      const o = stickerOutline(model, piece, body, s);
+      if (!o) return [];
+      return s.parts.flatMap((part) =>
+        clipOutline(model, s, part.colour, o.b, o.outline).map((outline) => ({ tile, face: s.face, colour: part.colour, geometry: buildVinylStickerGeometry(o.b, outline, lift) })),
+      );
+    }),
+  };
+}
+
+/** Coloured plastic: rounded edges take the colour of the tile they belong to, the cut faces stay dark. */
+function paintBody(piece: TetraPiece, geo: THREE.BufferGeometry, dark: number): void {
+  const at = geo.getAttribute('position');
+  const rgb = new Float32Array(at.count * 3);
+  const c = new THREE.Color();
+  const [a, b, d, n] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  for (let i = 0; i < at.count; i += 3) {
+    a.fromBufferAttribute(at, i);
+    b.fromBufferAttribute(at, i + 1);
+    d.fromBufferAttribute(at, i + 2);
+    n.copy(b).sub(a).cross(new THREE.Vector3().subVectors(d, a)).normalize();
+    let hue = dark;
+    let best = 0.25;
+    const cut = piece.atom.faces.some((f, j) => !piece.stickers.some((s) => s.side === j) && dot(f.plane.n, [n.x, n.y, n.z]) > 0.9999);
+    if (!cut) for (const s of piece.stickers) {
+      const facing = dot(s.normal, [n.x, n.y, n.z]);
+      if (facing <= best) continue;
+      best = facing;
+      const mid: Vec3 = [(a.x + b.x + d.x) / 3, (a.y + b.y + d.y) / 3, (a.z + b.z + d.z) / 3];
+      hue = s.parts.reduce((p, q) => (distance(q.centre, mid) < distance(p.centre, mid) ? q : p)).colour;
+    }
+    c.setHex(hue);
+    for (let j = 0; j < 3; j++) rgb.set([c.r, c.g, c.b], (i + j) * 3);
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
+}
+
+export interface TetraVisual {
+  readonly id: number;
+  readonly group: THREE.Group;
+  readonly pick: THREE.Mesh | null;
+  readonly body: THREE.MeshPhysicalMaterial;
+  readonly stickers: readonly THREE.MeshPhysicalMaterial[];
+}
+
+const plastic = (color: number, painted: boolean) =>
+  new THREE.MeshPhysicalMaterial({
+    color: painted ? 0xffffff : color, vertexColors: painted, roughness: 0.42, metalness: 0, specularIntensity: 0.35, clearcoat: 0.3, clearcoatRoughness: 0.25, envMapIntensity: 0.7,
+  });
+const vinyl = (color: number) =>
+  new THREE.MeshPhysicalMaterial({
+    color, roughness: 0.45, metalness: 0, specularIntensity: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.3,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+  });
+const PICK = new THREE.MeshBasicMaterial();
+
+export function buildVisuals(model: TetraModel): TetraVisual[] {
+  const { look } = model.spec;
+  const inside = plastic(look.body, false);
+  return model.pieces.map((piece) => {
+    const geo = pieceGeometry(model, piece);
+    const group = new THREE.Group();
+    const surface = piece.id < model.surface;
+    group.name = `tetra-${surface ? 'piece' : 'inside'}-${piece.id}`;
+    if (surface && look.stickerless) paintBody(piece, geo.body, look.body);
+    const body = surface ? plastic(look.body, look.stickerless) : inside;
+    group.add(new THREE.Mesh(geo.body, body));
+    const stickers = geo.stickers.map((s) => {
+      const m = vinyl(s.colour);
+      group.add(new THREE.Mesh(s.geometry, m));
+      return m;
+    });
+    let pick: THREE.Mesh | null = null;
+    if (surface) {
+      pick = new THREE.Mesh(flatGeometry(piece.atom), PICK);
+      pick.layers.set(PICK_LAYER);
+      pick.userData.pieceId = piece.id;
+      group.add(pick);
+    }
+    return { id: piece.id, group, pick, body, stickers };
+  });
+}
+
+export function placeVisual(v: TetraVisual, m: Mat3): void {
+  v.group.quaternion.setFromRotationMatrix(new THREE.Matrix4().set(m[0], m[1], m[2], 0, m[3], m[4], m[5], 0, m[6], m[7], m[8], 0, 0, 0, 0, 1));
+}
+
+export type Highlight = 'none' | 'moving' | 'blocker';
+export function highlight(v: TetraVisual, how: Highlight): void {
+  if (!v.pick) return;
+  v.body.emissive.setHex(how === 'blocker' ? 0x551818 : how === 'moving' ? 0x2a2f3a : 0);
+  for (const s of v.stickers) s.emissive.setHex(how === 'blocker' ? 0x451212 : how === 'moving' ? 0x1e1e1e : 0);
+}

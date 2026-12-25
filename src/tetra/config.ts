@@ -1,0 +1,45 @@
+/**
+ * Constants of the flat-cut tetrahedral puzzles. Change them here only.
+ *
+ * Frame of src/pyraminx: y up, the inscribed sphere has radius 1, so a face is n·x = 1 and a corner is 3
+ * from the centre. U is the top corner, L front left, R front right, B at the back.
+ */
+
+/** Distance from the centre to the furthest corner in scene units (a [-1, 1] cube has 1.73). */
+export const VIEW_RADIUS = 1.86;
+
+/** The free proportions, fitted to photos with `tools/tetra/fit.py` (camera and proportions together). */
+export const FIT = {
+  /**
+   * Lee Pyraminx II: a Skewb whose half above the U plane is turned. Free in the fit: that angle (90.8, 91.0,
+   * 90.8 degrees on three photos), the angle of the lower half (-0.1, 0.2, -0.2) and the height of the
+   * centre (0.003, 0.009, -0.016). So 90 degrees, 0, and the middle of the tetrahedron.
+   */
+  lee: { topDeg: 90, lowDeg: 0, height: 0 },
+  /** Trefoil: the grooves meet in the middle of a face, which puts the corner caps at exactly 1/3. */
+  trefoil: { cap: 1 / 3 },
+  /** Vulcano: how far out the recessed faces lie, where the outer plates lie at 1 (0.496, 0.475, 0.476 on three photos). */
+  volcano: { recess: 0.48 },
+} as const;
+
+/** A turn is blocked when a piece crosses the cut by more than this (aligned cuts give 1e-12). */
+export const STRADDLE_TOL = 1e-5;
+
+/** Physical look in millimetres, where a puzzle does not say otherwise. */
+export const LOOK = {
+  /** Next to nothing: the cuts that run through the middle would let light through. The bevels make the grooves. */
+  gapMm: 0.02,
+  bevelOuterMm: 0.75,
+  bevelCutMm: 0.4,
+  stickerLiftMm: 0.1,
+  /** Stickerless pieces: bevel round a tile, and how far its corners and the upright edges below them are rounded. */
+  bevelBareMm: 0.6,
+  tileCornerMm: 1.6,
+  postMm: 1.6,
+} as const;
+
+export const TIMING = {
+  moveMs: 340,
+  fastMoveMs: 190,
+  scrambleMoveMs: 80,
+} as const;
