@@ -24,6 +24,12 @@ export type PuzzleTabId =
   | 'mf8-sun-cube'
   | 'mf8-sun-cube-bandaged'
   | 'mf8-sunminx'
+  | 'diansheng-dual-octahedron'
+  | 'lanlan-4x4-octahedron'
+  | 'verypuzzle-clover-octahedron'
+  | 'lanlan-edge-turning-octahedron'
+  | 'limcube-hexagram-octahedron'
+  | 'timur-gear-octahedron'
   | 'mf8-quantum-cube-v1'
   | 'mf8-quantum-cube-v2'
   | 'mf8-quantum-cube-v3'
@@ -102,6 +108,12 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'mf8-sun-cube', label: 'MF8 Sun Cube' },
   { id: 'mf8-sun-cube-bandaged', label: 'MF8 Bandaged Sun Cube' },
   { id: 'mf8-sunminx', label: 'MF8 Sunminx' },
+  { id: 'diansheng-dual-octahedron', label: 'DianSheng Galaxy Dual Octahedron' },
+  { id: 'lanlan-4x4-octahedron', label: 'LanLan 4×4 Octahedron' },
+  { id: 'verypuzzle-clover-octahedron', label: 'VeryPuzzle Clover Octahedron' },
+  { id: 'lanlan-edge-turning-octahedron', label: 'Eitan & LanLan Edge Turning Octahedron' },
+  { id: 'limcube-hexagram-octahedron', label: 'LimCube Hexagram Octahedron' },
+  { id: 'timur-gear-octahedron', label: 'Timur Corner-Turning Gear Octahedron' },
   { id: 'mf8-quantum-cube-v1', label: 'MF8 Quantum Cube V1' },
   { id: 'mf8-quantum-cube-v2', label: 'MF8 Quantum Cube V2' },
   { id: 'mf8-quantum-cube-v3', label: 'MF8 Quantum Cube V3' },

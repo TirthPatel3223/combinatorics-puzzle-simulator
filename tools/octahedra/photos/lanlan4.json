@@ -1,0 +1,4 @@
+{
+ "lanlan4-black": {"gem": "lanlan4", "file": "lanlan4/photos/shop1.jpg", "crop": [0.02, 0.1, 0.485, 0.87], "dark": 80},
+ "lanlan4-white": {"gem": "lanlan4", "file": "lanlan4/photos/shop1.jpg", "crop": [0.485, 0.1, 0.97, 0.93], "sat": 80}
+}
