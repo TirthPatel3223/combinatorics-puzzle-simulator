@@ -22,7 +22,8 @@ def proj(p, X):
     """p = rvec(3) t(3) f ; principal point is added by the caller."""
     R = cv2.Rodrigues(np.asarray(p[:3], float))[0]
     Y = X @ R.T + p[3:6]
-    return p[6] * Y[:, :2] / Y[:, 2:3]
+    a = p[7] if len(p) > 7 else 1.0      # pixel aspect: some photos were stretched when they were resized
+    return p[6] * Y[:, :2] / Y[:, 2:3] * np.array([1, a])
 def pp(name, shape):
     # principal point: photo centre; JR crops keep the video centre
     if name.startswith('jr'):

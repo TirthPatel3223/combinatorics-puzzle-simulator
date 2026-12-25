@@ -15,7 +15,7 @@ class Photo:
     def __init__(s, name, faces, p, c):
         s.name, s.faces, s.k = name, faces, SC[name]; im = cv2.imread(f'{PH}/{name}.jpg')
         if name.startswith('jr'): im = im[:634, :1130]
-        s.im = cv2.resize(im, None, fx=s.k, fy=s.k, interpolation=cv2.INTER_AREA if s.k < 1 else cv2.INTER_CUBIC); s.c = np.array(c); s.p = np.array(p, float); s.targets()
+        s.im = cv2.resize(im, None, fx=s.k, fy=s.k, interpolation=cv2.INTER_AREA if s.k < 1 else cv2.INTER_CUBIC); s.c = np.array(c); s.p = np.r_[np.array(p, float), np.ones(8 - len(p))]; s.targets()
     def px(s, X, p=None): return (proj(s.p if p is None else p, X) + s.c) * s.k
     def targets(s):
         lab = cv2.cvtColor(cv2.GaussianBlur(s.im, (0, 0), .8), cv2.COLOR_BGR2LAB).astype(float); s.T = []; h, w = lab.shape[:2]
@@ -55,19 +55,19 @@ class Photo:
         """Gauss-Newton on the blurred masks; the principal point is free too (the photos are cropped)."""
         from scipy.optimize import least_squares
         for bl in blurs:
-            x0 = np.r_[s.p, s.c]; D = x0[5]; sc = np.r_[.004, .004, .004, .004, .004, .02 * D, .004 * x0[6], 6, 6]
+            x0 = np.r_[s.p, s.c]; D = x0[5]; sc = np.r_[.004, .004, .004, .004, .004, .02 * D, .004 * x0[6], .004, 6, 6]
             T = [cv2.GaussianBlur(m, (0, 0), bl)[reg][::3] for _, reg, m in s.T]
             def put(q):
-                x = x0 + q * sc; x[6] = (x0[6] + q[6] * sc[6]) * x[5] / D; s.p, s.c = x[:7], x[7:]
+                x = x0 + q * sc; x[6] = (x0[6] + q[6] * sc[6]) * x[5] / D; s.p, s.c = x[:8], x[8:]
             def res(q):
-                put(q); return np.r_[np.concatenate([cv2.GaussianBlur(s.render(St, f).astype(np.float32) / 255, (0, 0), bl)[reg][::3] - t for (f, (_, reg, _m), t) in zip(s.faces, s.T, T)]), q[7:] * .3, q[5] * .3]
-            r = least_squares(res, np.zeros(9), diff_step=None, method='trf', x_scale=1.0, max_nfev=n, jac=lambda q: np.stack([(res(q + e) - res(q - e)) / (2 * .7) for e in np.eye(9) * .7], 1)); put(r.x)
+                put(q); return np.r_[np.concatenate([cv2.GaussianBlur(s.render(St, f).astype(np.float32) / 255, (0, 0), bl)[reg][::3] - t for (f, (_, reg, _m), t) in zip(s.faces, s.T, T)]), q[8:] * .3, q[5] * .3]
+            r = least_squares(res, np.zeros(10), diff_step=None, method='trf', x_scale=1.0, max_nfev=n, jac=lambda q: np.stack([(res(q + e) - res(q - e)) / (2 * .7) for e in np.eye(10) * .7], 1)); put(r.x)
         return r.cost
 def unpack(x): return dict(v=x[:5], e=x[5:10], m=x[10], t=x[11], r=.006)
 if __name__ == '__main__':
     P0 = json.load(open(f'{OUT}/poses0.json')); ph = [Photo(n, f, P0[n]['p'], P0[n]['c']) for n, f in FIT.items()]
     x = np.array([0.30, 0.49, 0.066, 0.22, 0.016, 0.30, 0.49, 0.062, 0.18, 0.022, 0.016, 0.125])
-    for it in range(4):
+    for it in range(3):
         St = shape.stickers(unpack(x))
         for q in ph:
             q.fitpose(St, (6, 3, 1.5) if it == 0 else (2, 1.2)); q.targets()
