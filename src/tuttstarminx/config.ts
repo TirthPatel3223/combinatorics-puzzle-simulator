@@ -29,7 +29,7 @@ export const CUT = (HEX_DISTANCE * Math.sqrt(5)) / 3;
 /** Millimetres to model units: the box says 10 x 10 x 10 cm, taken as the distance between opposite hexagons. */
 export const MM = (2 * HEX_DISTANCE) / 100;
 /** Model units to scene units. */
-export const SCENE_SCALE = 0.58;
+export const SCENE_SCALE = 0.65;
 
 /**
  * The 32 colours, read from the photos (tools/tuttstarminx/scheme.py joins eight photos into one scheme; every
@@ -43,7 +43,7 @@ export const PENT_COLORS: readonly string[] = [
   '#0f62d6', // blue
   '#ffee00', // yellow
   '#6a35cc', // violet
-  '#b4b4c0', // grey (carries the designer's flower logo)
+  '#c6c5cf', // grey (carries the designer's flower logo)
   '#f3e6c4', // cream
   '#ff62bb', // hot pink
   '#93cf12', // lime
