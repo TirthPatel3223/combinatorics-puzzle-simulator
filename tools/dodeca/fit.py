@@ -30,11 +30,20 @@ def shade(spec, par, cam, uv, soft):
         b = (o * d).sum(-1); c = (o * o).sum(-1) - 1; near = c - b * b; disc = b * b - c; t = -b - torch.sqrt(disc.clamp(min=1e-6)); P = o + t[..., None] * d; N = P; hit = disc.detach() > 0
         mis = torch.sqrt((c + 1 - b * b).clamp(min=1e-9)); s = torch.sigmoid((1 - mis) / soft); face = spec['face'](P.detach()); edge = spec['rim'](P) if 'rim' in spec else torch.full_like(t, 9)
     else:
-        n, h = spec['solid'](par); nd = torch.einsum('bpi,bfi->bpf', d, n); no = h[:, None] - torch.einsum('bpi,bfi->bpf', o, n); t = no / torch.where(nd.abs() < 1e-6, torch.full_like(nd, 1e-6), nd)
-        tn, face = torch.where(nd < 0, t, torch.full_like(t, -1e3)).max(-1); tf = torch.where(nd > 0, t, torch.full_like(t, 1e3)).min(-1).values
-        # soft outline: how far the ray's middle point lies outside or inside the solid
-        m = o + ((tn + tf) / 2)[..., None] * d; out = (torch.einsum('bpi,bfi->bpf', m, n) - h[:, None]).max(-1).values; s = torch.sigmoid(-out / soft); P = o + tn[..., None] * d
-        N = torch.gather(n, 1, face[..., None].expand(-1, -1, 3)); v = h[:, None] - torch.einsum('bpi,bfi->bpf', P, n); cosn = torch.einsum('bpi,bfi->bpf', N, n); sn = torch.sqrt((1 - cosn ** 2).clamp(min=1e-4)); v = v / sn; v = v.masked_fill(torch.nn.functional.one_hot(face, n.shape[1]).bool(), 9.); edge = v.min(-1).values
+        if 'domes' in spec:   # faces that are parts of balls: middles C, radii r (0 = flat)
+            n, h, r = spec['domes'](par); C = n * (h - r)[..., None]; nd = torch.einsum('bpi,bfi->bpf', d, n); no = h[:, None] - torch.einsum('bpi,bfi->bpf', o, n); t = no / torch.where(nd.abs() < 1e-6, torch.full_like(nd, 1e-6), nd)
+            q = o[:, :, None] - C[:, None]; bb = (q * d[:, :, None]).sum(-1); cc = (q * q).sum(-1) - (r * r)[:, None]; disc = bb * bb - cc; sq = torch.sqrt(disc.clamp(min=1e-6)); rd = (r > 0)[:, None].expand_as(t)
+            t_in = torch.where(rd, torch.where(disc > 0, -bb - sq, torch.full_like(t, 1e3)), torch.where(nd < 0, t, torch.full_like(t, -1e3))); t_out = torch.where(rd, torch.where(disc > 0, -bb + sq, -bb), torch.where(nd > 0, t, torch.full_like(t, 1e3)))
+            tn, face = t_in.clamp(max=20).max(-1); tf = t_out.min(-1).values
+            def outside(m): return torch.where(rd, (m[:, :, None] - C[:, None]).norm(dim=-1) - r[:, None], torch.einsum('bpi,bfi->bpf', m, n) - h[:, None])
+            mid = -(o * d).sum(-1); m = o + torch.where(tn < tf, (tn + tf) / 2, mid)[..., None] * d; out = outside(m).max(-1).values; s = torch.sigmoid(-out / soft); P = o + tn[..., None] * d
+            full = torch.where(rd[..., None], (P[:, :, None] - C[:, None]) / r.clamp(min=1e-3)[:, None, :, None], n[:, None].expand(-1, P.shape[1], -1, -1)); N = torch.gather(full, 2, face[..., None, None].expand(-1, -1, 1, 3))[:, :, 0]; v = -outside(P); cosn = (N[:, :, None] * full).sum(-1); v = v / torch.sqrt((1 - cosn ** 2).clamp(min=1e-4)); v = v.masked_fill(torch.nn.functional.one_hot(face, n.shape[1]).bool(), 9.); edge = v.min(-1).values
+        else:
+            n, h = spec['solid'](par); nd = torch.einsum('bpi,bfi->bpf', d, n); no = h[:, None] - torch.einsum('bpi,bfi->bpf', o, n); t = no / torch.where(nd.abs() < 1e-6, torch.full_like(nd, 1e-6), nd)
+            tn, face = torch.where(nd < 0, t, torch.full_like(t, -1e3)).max(-1); tf = torch.where(nd > 0, t, torch.full_like(t, 1e3)).min(-1).values
+            # soft outline: how far the ray's middle point lies outside or inside the solid
+            m = o + ((tn + tf) / 2)[..., None] * d; out = (torch.einsum('bpi,bfi->bpf', m, n) - h[:, None]).max(-1).values; s = torch.sigmoid(-out / soft); P = o + tn[..., None] * d
+            N = torch.gather(n, 1, face[..., None].expand(-1, -1, 3)); v = h[:, None] - torch.einsum('bpi,bfi->bpf', P, n); cosn = torch.einsum('bpi,bfi->bpf', N, n); sn = torch.sqrt((1 - cosn ** 2).clamp(min=1e-4)); v = v / sn; v = v.masked_fill(torch.nn.functional.one_hot(face, n.shape[1]).bool(), 9.); edge = v.min(-1).values
     g = torch.full_like(edge, 9.)
     for kind, A, pp in spec['cuts'](par):
         val, gr = {'plane': plane, 'ball': ball, 'cone': cone, 'knob': knob}[kind](P, A, *pp); slope = (gr - (gr * N[:, :, None]).sum(-1, keepdim=True) * N[:, :, None]).norm(dim=-1).clamp(min=.05); dist = val.abs() / slope
@@ -63,6 +72,8 @@ def optimise(spec, par, cam, im, n, soft, steps, lr, free=True, keep=None, some=
     return par.detach()[r], cam.detach()[r], e[r]
 def fit(name, path, box=None, seeds=360, quiet=False, start=None, size=300):
     spec = SPECS[name](); im = load(path, box); torch.manual_seed(1); t0 = time.time(); p0 = T(spec['init'])[None]
+    known_sizes = os.environ.get('SIZES')   # sizes from another photo's fit: only the view is searched at first
+    if known_sizes: p0 = T(json.load(open(known_sizes))['par'])[None]
     # rough outline: everything unlike the background
     bg = np.median(np.concatenate([im[0], im[-1], im[:, 0], im[:, -1]]), 0); m = (np.abs(im.astype(int) - bg).sum(-1) > 45).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)); ys, xs = np.nonzero(m); S = im.shape[0]
     cx, cy, ext = ((xs.min() + xs.max()) / S - 1), ((ys.min() + ys.max()) / S - 1), max(np.ptp(xs), np.ptp(ys)) / S
@@ -70,9 +81,11 @@ def fit(name, path, box=None, seeds=360, quiet=False, start=None, size=300):
         q = torch.randn(seeds, 4, device=DEV); q = q / q.norm(dim=-1, keepdim=True); cam = torch.zeros(seeds, 10, device=DEV); cam[:, :4] = q; cam[:, 4], cam[:, 5] = cx, cy; cam[:, 6] = math.log(ext / spec['R']); cam[:, 7] = .14; par = p0.expand(seeds, -1).clone()
         lo, hi = T(spec['lo']), T(spec['hi']); nb = len(spec['names']) - 2
         def spread(n):
-            r = p0.expand(n, -1).clone(); u = torch.rand(n, nb, device=DEV); r[:, :nb] = lo[:nb] + u * (hi - lo)[:nb]; return r
+            r = p0.expand(n, -1).clone()
+            if known_sizes: return r
+            u = torch.rand(n, nb, device=DEV); r[:, :nb] = lo[:nb] + u * (hi - lo)[:nb]; return r
         known = f"{OUT}/cam-{spec.get('shape', 'dodeca')}-{os.path.basename(os.path.dirname(path))}-{os.path.splitext(os.path.basename(path))[0]}.json"
-        if os.path.exists(known): cam = T(json.load(open(known)))[None]
+        if os.path.exists(known) and not known_sizes: cam = T(json.load(open(known)))[None]
         else: par, cam, e = optimise(spec, spread(seeds), cam, im, 40, .05, 45, .03, False, 90)
         # different views only, each with many sizes
         keep = []

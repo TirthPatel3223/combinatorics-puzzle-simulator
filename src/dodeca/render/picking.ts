@@ -38,5 +38,10 @@ export function bestGrip(state: DodecaState, piece: number, at: readonly [number
     const score = facing + (c.ok ? 10 : 0);
     if (score > top) [top, best] = [score, g];
   }
+  // Of a puzzle cut in halves the far half cannot be held; turning the near one is the same turn.
+  if (!best && state.model.spec.halves) for (const g of state.model.grips) {
+    const facing = -(g.n[0] * at[0] + g.n[1] * at[1] + g.n[2] * at[2]);
+    if (facing > top) [top, best] = [facing, g];
+  }
   return best;
 }

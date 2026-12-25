@@ -70,6 +70,12 @@ export type PuzzleTabId =
   | 'shengshou-zettaminx'
   | 'shengshou-yottaminx'
   | 'shengshou-ronnaminx'
+  | 'hanoiminx'
+  | 'void-hanoiminx'
+  | 'mf8-constrained-megaminx'
+  | 'aj-split-megaminx'
+  | 'mf8-multi-dodecahedron'
+  | 'mf8-skewby-multi-dodecahedron'
   | 'pyraminx-crystal'
   | 'mf8-starminx-1'
   | 'mf8-starminx-2'
@@ -169,6 +175,12 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'shengshou-zettaminx', label: 'ShengShou Zettaminx' },
   { id: 'shengshou-yottaminx', label: 'ShengShou Yottaminx' },
   { id: 'shengshou-ronnaminx', label: 'ShengShou Ronnaminx' },
+  { id: 'hanoiminx', label: 'Hanoiminx' },
+  { id: 'void-hanoiminx', label: 'Void Hanoiminx' },
+  { id: 'mf8-constrained-megaminx', label: 'mf8 Constrained Megaminx' },
+  { id: 'aj-split-megaminx', label: 'AJ Split Megaminx' },
+  { id: 'mf8-multi-dodecahedron', label: 'mf8 Multi Dodecahedron' },
+  { id: 'mf8-skewby-multi-dodecahedron', label: 'mf8 Skewby Multi Dodecahedron' },
   { id: 'pyraminx-crystal', label: 'QJ Pyraminx Crystal' },
   { id: 'mf8-starminx-1', label: 'MF8 Starminx I' },
   { id: 'mf8-starminx-2', label: 'MF8 Starminx II' },

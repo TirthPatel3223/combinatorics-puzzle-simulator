@@ -1,7 +1,7 @@
-import type { Mat3, Vec3 } from '../puzzle/vec';
+import { type Mat3, type Vec3, add, axisAngleMat3, dot, length, mat3Vec, normalize, scale, sub } from '../puzzle/vec';
 import type { Face, Solid } from './cells';
 import { FIT } from './config';
-import { type Axis, CUBE_EDGES, CUBE_FACES, CUBE_GROUP, DODECA_CORNERS, DODECA_EDGES, DODECA_FACES, DODECA_GROUP, alongEdges, roundFaces } from './frames';
+import { type Axis, CUBE_EDGES, CUBE_FACES, CUBE_GROUP, FIVE_GROUP, HANOI_GROUP, HANOI_HEXAGONS, HANOI_TRIANGLES, DODECA_CORNERS, DODECA_EDGES, DODECA_FACES, DODECA_GROUP, alongEdges, roundFaces } from './frames';
 import type { DodecaId } from './ids';
 import type { Region } from './region';
 
@@ -62,6 +62,10 @@ export interface DodecaSpec {
   readonly lines?: (inside: ReadonlySet<string>) => readonly Vec3[];
   /** Every face stops this many steps either side of its solved place. */
   readonly limit?: number;
+  /** A scramble starts by twisting the corners of these faces until their half layers come free. */
+  readonly unlock?: ReadonlyArray<{ readonly face: string; readonly half: string; readonly corner: readonly [string, string]; readonly by: readonly [string, string] }>;
+  /** A click on the far half turns the near one against it. */
+  readonly halves?: boolean;
   readonly scramble?: { readonly turns: number; readonly algorithms: number; readonly jumble: number };
   /** Colour areas: the faces, or on a ball the directions they lie round; a colour for each. */
   readonly zones: readonly Face[];
@@ -119,7 +123,128 @@ const evgeniyLine = (): [number, number][] => {
   }), [2.2, h]];
 };
 
+const HANOI: Solid = { faces: [...HANOI_HEXAGONS.map((h) => ({ n: h.n, d: 1, r: 1 / FIT.hanoi.bend })), ...HANOI_TRIANGLES.map((t) => ({ n: t.n, d: FIT.hanoi.triangle }))] };
+const HANOI_AXES = [...HANOI_HEXAGONS.map((h) => ({ ...h, cut: flat(FIT.hanoi.hexagon), group: 'Hexagons' })), ...HANOI_TRIANGLES.map((t) => ({ ...t, cut: flat(FIT.hanoi.small), group: 'Triangles' }))];
+/** F R L D yellow, blue, green, red; a triangle has the colour of the hexagon opposite. */
+const hanoi = (body: number, red: number): Omit<DodecaSpec, 'id' | 'name' | 'about' | 'omit'> => ({
+  shape: 'truncated tetrahedron', maker: 'Mai Phu Son', year: 2013, sizeMm: 35, unit: 1, axisWord: 'Faces', turnWord: '120°', example: "F U R' DL",
+  solid: HANOI, zones: HANOI.faces, colours: [0xffc81e, 0x1f86c8, 0x2fa84a, red, 0xffc81e, 0x1f86c8, 0x2fa84a, red], group: HANOI_GROUP,
+  grips: HANOI_AXES.map(({ id, n, group }) => ({ id, n, order: 3, group })), caps: HANOI_AXES.map(({ id, n, cut }) => ({ id, n, cut })), cut: flat(FIT.hanoi.hexagon), jumbles: false,
+  look: stickered(0.05, 0.045, { body, corner: 0.05, groove: 0.03, edge: 0.03 }),
+  // The big stickers have three lines from the middle towards the triangles.
+  lines: (inside) => {
+    const own = inside.size === 1 && HANOI_HEXAGONS.find((h) => inside.has(h.id));
+    return own ? HANOI_TRIANGLES.filter((t) => dot(t.n, own.n) > 0).map((t) => add(scale(own.n, 1), scale(normalize(sub(t.n, scale(own.n, dot(t.n, own.n)))), 0.6))) : [];
+  },
+});
+
+/** Rhombic dodecahedron with its pointed corners cut off. */
+const LANLAN: Solid = { faces: [...CUBE_EDGES.map((e) => ({ n: e.n, d: 1 })), ...CUBE_FACES.map((f) => ({ n: f.n, d: FIT.lanlan.square }))] };
+/**
+ * Beside every pointed corner an edge is cut once more: a turn of either face by arccos(1/3) carries the other's cut there,
+ * to the same place from both sides.
+ */
+const LANLAN_EXTRA: CapSpec[] = CUBE_EDGES.flatMap((f, i) => CUBE_EDGES.slice(i + 1).flatMap((j) => {
+  if (Math.abs(dot(f.n, j.n) - 0.5) > 1e-6) return [];
+  const n = [1, -1].map((s) => mat3Vec(axisAngleMat3(f.n, s * Math.acos(1 / 3)), j.n)).find((m) => !CUBE_EDGES.some((e) => dot(e.n, m) > 0.999))!;
+  return [{ id: `${f.id}~${j.id}`, n, cut: ball(FIT.lanlan.d, FIT.lanlan.bend) }];
+}));
+
+/** The five neighbours of a face of the dodecahedron, and the window through it: its corners point at the middles of the sides. */
+const window = (n: Vec3, half: number, slope: number) => ({
+  n,
+  walls: DODECA_FACES.filter((g) => dot(g.n, n) > 0.4 && dot(g.n, n) < 0.9).map((g) => {
+    const e = normalize(sub(g.n, scale(n, dot(g.n, n))));
+    const m = sub(scale(e, -1), scale(n, slope));
+    return { n: normalize(m), d: (half - slope) / length(m) };
+  }),
+});
+const shell = (r: number, half: number, slope: number): Solid => ({ faces: FACES, hollow: { r, windows: DODECA_FACES.map((f) => window(f.n, half, slope)) } });
+const opposite = (n: Vec3): string => DODECA_FACES.find((f) => dot(f.n, n) < -0.999)!.id;
+const inner = (depth: number): CapSpec[] => DODECA_FACES.map((f) => ({ id: `${f.id}'`, n: f.n, cut: flat(depth), body: 1 }));
+
+/**
+ * AJ Split Megaminx: which of its faces' half cuts divides a corner or an edge, read off the photos. The pattern looks the
+ * same after a fifth of a turn about U: U and D divide the edges round them, never a corner.
+ */
+const SPLIT_BY = new Map<string, string>();
+{
+  const upper = ['F', 'R', 'BR', 'BL', 'L'];
+  const lower = ['DR', 'DBR', 'B', 'DBL', 'DL'];
+  const put = (faces: readonly string[], by: string) => SPLIT_BY.set([...faces].sort().join(), by);
+  for (let i = 0; i < 5; i++) {
+    const [f, next, down, before] = [upper[i], upper[(i + 1) % 5], lower[i], lower[(i + 4) % 5]];
+    put(['U', f, next], f);
+    put([f, next, down], down);
+    put([f, down, before], f);
+    put(['D', down, before], down);
+    put(['U', f], 'U');
+    put(['D', down], 'D');
+    put([f, next], next);
+    put([f, down], f);
+    put([f, before], before);
+    put([down, before], before);
+  }
+}
+
 const list: DodecaSpec[] = [
+  {
+    ...hanoi(0xf4f4f2, 0xe02b2b), id: 'hanoiminx', name: 'Hanoiminx',
+    about: 'A truncated tetrahedron with four domed hexagons and four flat triangles, designed by Mai Phu Son of Hanoi. All eight faces turn, on the axes of a Master Tetraminx.',
+  },
+  {
+    ...hanoi(BLACK, 0xf08cc4), id: 'void-hanoiminx', name: 'Void Hanoiminx', omit: (inside) => inside.size === 1 && HANOI_TRIANGLES.some((t) => inside.has(t.id)),
+    about: 'The Hanoiminx without the four small pieces in the middle of its triangles: there you look into the puzzle. Also sold as the Free Hanoiminx.',
+  },
+  {
+    ...EDGE_TURN, id: 'lanlan-12-axis-dodecahedron', name: 'LanLan 12-Axis Dodecahedron', maker: 'LanLan', year: 2010, shape: 'rhombic dodecahedron, corners cut off', sizeMm: 32, unit: 1,
+    axisWord: 'Faces', example: 'UF RF+ UR UF-', solid: LANLAN, zones: LANLAN.faces, group: CUBE_GROUP,
+    colours: [0xff7a1a, 0x1a4fc4, 0x8a4bc4, 0xf6eaa6, 0xf4f4f1, 0xd01c2c, 0x86d92f, 0xf07cba, 0x0f8a3e, 0x2ba3ee, 0xffd21f, 0x8d9096, ...CUBE_FACES.map(() => 0xb39a5a)],
+    grips: turning(CUBE_EDGES, 2), cut: ball(FIT.lanlan.d, FIT.lanlan.bend), caps: [...CUBE_EDGES.map((e) => ({ ...e, cut: ball(FIT.lanlan.d, FIT.lanlan.bend) })), ...LANLAN_EXTRA],
+    ignore: (inside) => (cut) => cut.includes('~') && !cut.split('~').every((id) => inside.has(id)), jumbles: true, look: stickered(0.043, 0.038, { corner: 0.04, groove: 0.03, edge: 0.03 }),
+    about: "Oskar van Deventer's Crazy Comet, mass-produced by LanLan: twelve rhombic faces turn by half a turn, or by 70.5°, where the cuts of its neighbours line up again and the puzzle jumbles.",
+  },
+  {
+    ...DODECA, ...FACE_TURN, id: 'mf8-constrained-megaminx', name: 'Constrained Megaminx', maker: 'mf8', year: 2012, size: '90 mm', sizeMm: 40.4,
+    colours: CLASSIC, grips: turning(DODECA_FACES, 5), cut: flat(FIT.constrained), jumbles: false, limit: 1, look: bare({ groove: 0.02 }), example: "F R' F' U",
+    about: 'A Megaminx whose faces are on a leash: a lock in every centre lets it stand in only three of its five positions, one step either side of home. From its last position a face can only go back.',
+  },
+  {
+    ...DODECA, ...FACE_TURN, id: 'aj-split-megaminx', name: 'AJ Split Megaminx', maker: 'AJ', year: 2023, size: '90 mm', sizeMm: 40.4, turnWord: '72°', example: "R' DR' R DR U2",
+    colours: [0x12a5ee, 0xf2502a, 0xf6ea1e, 0xe01f2d, 0x1f7a3a, 0xc9b6d8, 0x9a9c9e, 0xff9a2a, 0x2a8f86, 0xf4f4f1, 0x5a90d8, 0xf07cba], group: FIVE_GROUP,
+    grips: [
+      ...DODECA_FACES.map((f) => ({ ...f, order: 5, group: 'Faces' })),
+      ...DODECA_FACES.map((f) => ({ id: `${f.id}o`, n: f.n, order: 5, takes: [{ within: [`${f.id}o`] }], rare: true, group: 'Outer halves' })),
+      ...DODECA_FACES.map((f) => ({ id: `${f.id}i`, n: f.n, order: 5, takes: [{ within: [f.id], without: [`${f.id}o`] }], rare: true, group: 'Inner halves' })),
+    ],
+    cut: flat(FIT.split.whole), caps: [...DODECA_FACES.map((f) => ({ ...f, cut: flat(FIT.split.whole) })), ...DODECA_FACES.map((f) => ({ id: `${f.id}o`, n: f.n, cut: flat(FIT.split.half) }))],
+    ignore: (inside) => {
+      const by = SPLIT_BY.get([...inside].filter((c) => !c.endsWith('o')).sort().join());
+      return (cut) => cut.endsWith('o') && cut !== `${by}o`;
+    },
+    jumbles: false, look: stickered(0.028, 0.032, { corner: 0.028 }),
+    unlock: [{ face: 'U', half: 'Uo', corner: ['F', 'R'], by: ['R', 'DR'] }, { face: 'D', half: 'Do', corner: ['DR', 'DBR'], by: ['DBR', 'BR'] }],
+    about: 'A Megaminx whose corners and edges are each split in two, half of them one way and half another. When all ten pieces round a face are split alongside it, its layer comes apart in two halves that turn alone.',
+  },
+  {
+    ...DODECA, ...FACE_TURN, id: 'mf8-multi-dodecahedron', name: 'Multi Dodecahedron', maker: 'mf8', year: 2018, size: '90 mm', sizeMm: 40.4, turnWord: '72°', example: "F Um2 R' U",
+    colours: CLASSIC, solid: shell(FIT.multi.hollow, FIT.multi.window, FIT.multi.slope), inner: { faces: [], ball: FIT.multi.ball },
+    grips: [
+      ...DODECA_FACES.map((f) => ({ ...f, order: 5, takes: [{ within: [f.id] }, { within: [`${f.id}'`] }], group: 'Faces' })),
+      ...DODECA_FACES.slice(0, 6).map((f) => ({ id: `${f.id}m`, n: f.n, order: 5, takes: [{ without: [f.id, opposite(f.n)] }, { without: [`${f.id}'`, `${opposite(f.n)}'`] }], group: 'Middle layers' })),
+    ],
+    cut: flat(FIT.multi.cut), caps: [...DODECA_FACES.map((f) => ({ ...f, cut: flat(FIT.multi.cut) })), ...inner(FIT.multi.inner * FIT.multi.ball)],
+    jumbles: false, look: stickered(0.026, 0.03, { corner: 0.02 }), grid: 0.022,
+    about: "Carl Hoff's idea, made by mf8: a Master Pentultimate with windows, and inside it a ball with the pieces of a Megaminx that such a puzzle otherwise hides. Every turn moves both.",
+  },
+  {
+    ...DODECA, ...FACE_TURN, id: 'mf8-skewby-multi-dodecahedron', name: 'Skewby Multi Dodecahedron', maker: 'mf8', year: 2019, size: '90 mm', sizeMm: 40.4, example: "F R2 U' BL",
+    colours: CLASSIC, solid: shell(FIT.skewby.hollow, FIT.skewby.window, FIT.skewby.slope), inner: { faces: [], ball: FIT.skewby.ball }, halves: true,
+    grips: DODECA_FACES.slice(0, 6).map((f) => ({ ...f, order: 5, takes: [{ within: [f.id] }, { within: [`${f.id}'`] }] })),
+    cut: flat(0), caps: [...DODECA_FACES.map((f) => ({ ...f, cut: flat(0) })), ...inner(FIT.skewby.inner * FIT.skewby.ball)],
+    jumbles: false, look: stickered(0.03, 0.034, { corner: 0.03 }),
+    about: 'A Pentultimate with windows: every turn takes half of the puzzle. Inside sits a Pyraminx Crystal as a ball. There are six cuts and so six turns, and each takes one cap of the Crystal along.',
+  },
   {
     ...DODECA, ...FACE_TURN, id: 'pyraminx-crystal', name: 'Pyraminx Crystal', maker: 'QJ', year: 2008,
     colours: CLASSIC, grips: turning(DODECA_FACES, 5), cut: flat(FIT.crystal), jumbles: false, look: stickered(0.032, 0.05, { corner: 0.045 }),

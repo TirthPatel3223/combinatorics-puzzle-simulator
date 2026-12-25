@@ -3,5 +3,6 @@ export const DODECA_IDS = [
   'pyraminx-crystal', 'mf8-starminx-1', 'mf8-starminx-2', 'mf8-curvy-starminx', 'evgeniy-curvy-megaminx', 'meilong-rediminx',
   'mf8-bauhinia-rex-dodecahedron', 'mf8-bauhinia-ball', 'mf8-helicopter-dodecahedron', 'mf8-helicopter-ball', 'yuxin-petal-dodecahedron',
   'verypuzzle-clover-dodecahedron', 'andromeda-dodecahedron', 'andromeda-dodecahedron-plus', 'lanlan-12-axis-dodecahedron',
+  'hanoiminx', 'void-hanoiminx', 'mf8-constrained-megaminx', 'aj-split-megaminx', 'mf8-multi-dodecahedron', 'mf8-skewby-multi-dodecahedron',
 ] as const;
 export type DodecaId = (typeof DODECA_IDS)[number];

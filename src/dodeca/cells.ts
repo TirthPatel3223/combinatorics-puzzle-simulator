@@ -83,6 +83,10 @@ export function findCells(solid: Solid, caps: readonly Region[], group: readonly
     return { holds, open };
   };
   const all = caps.map((_, i) => i);
+  const halves = (i: number, j: number): boolean => {
+    const [a, b] = [caps[i], caps[j]];
+    return a.type === 'half' && b.type === 'half' && dot(a.n, b.n) < -1 + 1e-9 && Math.abs(a.d + b.d) < 1e-9;
+  };
   // Points of a grid, off the planes of symmetry so that none lies on a cut, taken block by block.
   const every = (lo: Vec3, hi: Vec3, step: number, visit: (p: Vec3, holds: readonly number[], open: readonly number[]) => void) => {
     const B = 6;
@@ -161,7 +165,11 @@ export function findCells(solid: Solid, caps: readonly Region[], group: readonly
         const d = distanceTo(caps[i], p) * (is.has(i) ? 1 : -1);
         near = Math.max(near, d);
         if (d <= 0) continue;
-        if (wrong >= 0) return;
+        if (wrong >= 0) {
+          if (!halves(wrong, i)) return;
+          // The two halves of one cut change together.
+          if (is.has(i)) continue;
+        }
         wrong = i;
       }
       // The caps that hold the whole block must be the piece's own, but for one.

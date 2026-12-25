@@ -15,4 +15,10 @@ const CUBE: Record<DodecaView, ViewPreset> = {
   face: { rows: ROWS, azimuth: 0, elevation: 0 },
   edge: { rows: ROWS, azimuth: 45, elevation: 0 },
 };
-export const viewsOf = (spec: DodecaSpec): Record<DodecaView, ViewPreset> => (spec.group.length === 60 ? DODECA : CUBE);
+/** Hanoiminx: at the middle between U, F and their neighbours DL side, straight at the hexagon F, and at the edge between F and R. */
+const HANOI: Record<DodecaView, ViewPreset> = {
+  corner: { rows: ROWS, azimuth: 22, elevation: 34 },
+  face: { rows: ROWS, azimuth: 0, elevation: deg(Math.asin(1 / 3)) },
+  edge: { rows: ROWS, azimuth: 60, elevation: 30 },
+};
+export const viewsOf = (spec: DodecaSpec): Record<DodecaView, ViewPreset> => (spec.group.length % 5 === 0 ? DODECA : spec.group.length === 12 ? HANOI : CUBE);

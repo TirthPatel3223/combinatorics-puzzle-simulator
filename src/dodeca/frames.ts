@@ -1,4 +1,4 @@
-import { type Mat3, type Vec3, axisAngleMat3, add, cross, dot, mat3Vec, normalize, scale, sub } from '../puzzle/vec';
+import { type Mat3, type Vec3, axisAngleMat3, add, cross, dot, mat3Vec, mat3Mul, normalize, scale, sub } from '../puzzle/vec';
 import { FACES, GROUP } from '../megaminx/geometry';
 
 /** Directions and rotation groups the specs are built from. The dodecahedron stands as in src/megaminx: U up, F in front, inradius 1. */
@@ -47,3 +47,18 @@ export const CUBE_GROUP: readonly Mat3[] = CUBE_FACES.flatMap(({ n: z }) => CUBE
   const y = cross(z, x);
   return [[x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]] as Mat3];
 }));
+
+/** Hanoiminx: hexagons F, R, L and D, and opposite them the triangles B, DL, DR and U. */
+const lean = (degrees: number): Vec3 => normalize([Math.sqrt(8) * Math.sin((degrees * Math.PI) / 180), 1, Math.sqrt(8) * Math.cos((degrees * Math.PI) / 180)]);
+export const HANOI_HEXAGONS: readonly Axis[] = [{ id: 'F', n: lean(0) }, { id: 'R', n: lean(120) }, { id: 'L', n: lean(240) }, { id: 'D', n: [0, -1, 0] }];
+export const HANOI_TRIANGLES: readonly Axis[] = HANOI_HEXAGONS.map((h, i) => ({ id: ['B', 'DL', 'DR', 'U'][i], n: scale(h.n, -1) }));
+/** The twelve rotations of a tetrahedron with these corners. */
+export const HANOI_GROUP: readonly Mat3[] = [0, 1, 2, 3].flatMap((i) => [0, 1, 2].map((k) => {
+  const [a, b] = [HANOI_HEXAGONS[3].n, HANOI_HEXAGONS[i].n];
+  // First the corner D to corner i, then a turn round that one.
+  const half = normalize(add(a, b));
+  const to = i === 3 ? axisAngleMat3(a, 0) : axisAngleMat3(half, Math.PI);
+  return mat3Mul(axisAngleMat3(b, (k * 2 * Math.PI) / 3), to);
+}));
+/** The five rotations about U. */
+export const FIVE_GROUP: readonly Mat3[] = [0, 1, 2, 3, 4].map((k) => axisAngleMat3(DODECA_FACES[0].n, (k * 2 * Math.PI) / 5));

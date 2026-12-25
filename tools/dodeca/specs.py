@@ -123,3 +123,12 @@ def comet3():
         rr = 1 / par[:, 1, None, None]; c = par[:, 0, None, None] + rr; inside = (P[:, :, None] - n[J][None, None] * c[..., None]).norm(dim=-1) < rr; return dist.masked_fill(~((face[..., None] == FF) & inside), 9.)
     r['mask'] = mask; return r
 SPECS['comet3'] = comet3
+
+# ---- Hanoiminx: four domed hexagons (F R L D), four flat triangles opposite (B DL DR U)
+_k = math.sqrt(8) / 3; _az = lambda a, y: (_k * math.sin(math.radians(a)), y, _k * math.cos(math.radians(a)))
+HX = _c([_az(0, 1 / 3), _az(120, 1 / 3), _az(240, 1 / 3), (0, -1, 0)])
+def hanoi():
+    n = torch.cat([HX, -HX])
+    def domes(p): B = p.shape[0]; one = torch.ones(B, 4, device=DEV); return n[None].expand(B, -1, -1), torch.cat([one, one * p[:, 0:1]], 1), torch.cat([one / p[:, 1:2], one * 0], 1)
+    r = make(lambda q: [('plane', HX, (q('dh'),)), ('plane', -HX, (q('dt'),))], {'t': (1.35, .9, 1.9), 'b': (.5, .1, .85), 'dh': (.7, .3, .95), 'dt': (.95, .4, 1.6)}, None, 8, 1.5, shape='hanoi'); r['domes'] = domes; r['solid'] = lambda p: domes(p)[:2]; return r
+SPECS['hanoi'] = hanoi

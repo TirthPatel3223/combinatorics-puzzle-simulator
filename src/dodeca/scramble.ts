@@ -5,6 +5,7 @@ import { ALGORITHMS } from './algorithms';
 import type { DodecaId } from './ids';
 import { type DodecaModel, dodecaModel } from './model';
 import { notate, resolveTurn } from './notation';
+import { distanceTo } from './region';
 import { DodecaState, type Turn, invertTurn } from './state';
 
 /**
@@ -75,6 +76,19 @@ export function generateScramble(model: DodecaModel, seed: number, options = def
       spent = new Set([...spent].filter((x) => apart[g][x]).concat(g));
     }
   };
+  for (const u of spec.unlock ?? []) {
+    const [face, half, by, low] = [u.face, u.half, ...u.by].map((id) => model.gripById.get(id)!.index);
+    const cap = (id: string) => model.caps.findIndex((c) => c.id === id);
+    const corner = [u.face, ...u.corner].map(cap);
+    // The corner in the working place, twisted until it is split alongside the face; then on to the next one.
+    const stuck = () => state.check(half).blockers.some((i) => corner.every((c) => distanceTo(model.caps[c].region, mat3Vec(state.matrix(i), model.pieces[i].centre)) < 0));
+    for (let i = 0; i < 5; i++) {
+      for (let tries = 0; stuck() && tries < 2; tries++) for (let k = 0; k < 2; k++) for (const [g, s] of [[by, -1], [low, -1], [by, 1], [low, 1]] as const) play(state.stepTurn(g, s));
+      if (i < 4) play(state.stepTurn(face, 1));
+    }
+    if (state.canTurn(half)) play(state.stepTurn(half, 1 + Math.floor(rng() * 4)));
+    spent = new Set();
+  }
   steps(options.turns);
   if (options.algorithms) {
     const book = algorithmsOf(model);

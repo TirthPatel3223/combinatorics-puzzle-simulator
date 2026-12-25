@@ -60,6 +60,15 @@ function rowsHtml(model: DodecaModel): string {
   const long = grips.some((g) => g.id.length > 4);
   // The faces in the order they are met going down the puzzle.
   const ids = grips.length === 12 && spec.group.length === 60 ? DODECA_FACES.map((f) => f.id) : grips.map((g) => g.id);
+  const groups = [...new Set(grips.map((g) => g.group))];
+  if (groups.length > 1) return groups.map((name) => {
+    const own = grips.filter((g) => g.group === name);
+    return /* html */ `
+    <div class="slice-group">
+      <div class="slice-group__head"><span class="edge-row__label">${name}</span><span class="tag tag--muted">${own[0].rare ? 'when they line up' : spec.turnWord}</span></div>
+      <div class="face-grid cuboid-slice-grid">${own.map((g) => button(g.id)).join('')}</div>
+    </div>`;
+  }).join('');
   return /* html */ `
     <div class="slice-group">
       <div class="slice-group__head"><span class="edge-row__label">${spec.axisWord}</span><span class="tag tag--muted">${spec.turnWord}</span></div>
