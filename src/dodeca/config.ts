@@ -41,10 +41,14 @@ export const FIT = {
   /** Constrained Megaminx and AJ Split: the cut under a face; Split: the cut through its layer. */
   constrained: 0.685,
   split: { whole: 0.6854, half: 0.843 },
-  /** Multi Dodecahedron: cuts exactly at 1 - 2/sqrt5; half width of the windows at the face and their walls' slope; the ball inside and its cuts. */
-  multi: { cut: 1 - 2 / Math.sqrt(5), window: 0.27, slope: 0.27, hollow: 0.66, ball: 0.65, inner: 0.53 },
+  /**
+   * Multi Dodecahedron: cuts exactly at 1 - 2/sqrt5. The rest is measured on one straight view (museum 06671-04) in distances
+   * from the centre: top of the sunken rings, their coloured bars, how far the rings stand in from the cuts, the hollow, the
+   * ball inside, its cuts (times its radius), and its dots: sizes, and angles from the middle of a face.
+   */
+  multi: { cut: 1 - 2 / Math.sqrt(5), top: 0.985, bar: [0.87, 0.96], inset: 0.022, hollow: 0.73, ball: 0.68, inner: 0.6, dots: { middle: 0.073, small: 0.044, edge: 0.3, corner: 0.395 } },
   /** Skewby Multi: cuts through the middle; the inner cuts meet in the middle of every window. */
-  skewby: { window: 0.338, slope: 0.53, hollow: 0.72, ball: 0.71, inner: 1 / Math.sqrt(5) },
+  skewby: { window: 0.338, slope: 0.53, hollow: 0.84, ball: 0.83, inner: 1 / Math.sqrt(5) },
 } as const;
 
 /** Physical look in millimetres, where a puzzle does not say otherwise. */

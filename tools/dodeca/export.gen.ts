@@ -10,6 +10,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { SphereGeometry } from 'three';
 import { mat3Vec } from '../../src/puzzle/vec';
 import { buildModel, dodecaModel, zoneAt, type DodecaModel } from '../../src/dodeca/model';
+import type { DodecaSpec } from '../../src/dodeca/specs';
 import type { Region } from '../../src/dodeca/region';
 import { knobOf, solidsOf } from '../../src/dodeca/render/meshes';
 import { BIGMINX_IDS, type BigminxId } from '../../src/bigminx/ids';
@@ -58,6 +59,12 @@ function dumpBig(id: BigminxId, file: string, wrong: boolean) {
 }
 const off = (r: Region): Region =>
   r.type === 'half' ? { ...r, d: r.d + (r.d > 0.6 ? -0.08 : 0.08) } : r.type === 'ball' ? { ...r, r: r.r * 0.92, c: r.c } : r.type === 'cone' ? { ...r, angle: r.angle * 0.92 } : { ...r, profile: r.profile.map(([a, b]) => [a, b + 0.06] as [number, number]) };
+/** Another size for the ball inside, or other bars on the sunken rings. */
+const resized = (spec: DodecaSpec, ball?: number, bar?: [number, number]): DodecaSpec => {
+  const old = spec.inner?.ball;
+  if (old && ball) spec = { ...spec, inner: { ...spec.inner!, ball }, solid: { ...spec.solid, hollow: { ...spec.solid.hollow!, r: Math.max(spec.solid.hollow!.r + ball - old, ball + 0.01) } }, caps: spec.caps!.map((c) => (c.body && c.cut.type === 'half' ? { ...c, cut: { ...c.cut, d: (c.cut.d * ball) / old } } : c)) };
+  return bar ? { ...spec, solid: { ...spec.solid, sunk: { ...spec.solid.sunk!, bar, top: bar[1] + 0.02 } } } : spec;
+};
 mkdirSync('fit-out/dodeca/mesh', { recursive: true });
 const which = process.argv[3] ?? 'both';
 for (const id of process.argv[2].split(',')) {
@@ -68,11 +75,11 @@ for (const id of process.argv[2].split(',')) {
   }
   const model = dodecaModel(id as never);
   if (process.env.VARY) {
-    for (const [name, v] of Object.entries(JSON.parse(process.env.VARY) as Record<string, { look?: object; cut?: object; spec?: object }>))
-      dump(buildModel({ ...model.spec, look: { ...model.spec.look, ...v.look }, cut: { ...model.spec.cut, ...v.cut } as Region, ...v.spec }), `fit-out/dodeca/mesh/${id}.${name}`);
+    for (const [name, v] of Object.entries(JSON.parse(process.env.VARY) as Record<string, { look?: object; cut?: object; spec?: object; ball?: number; bar?: [number, number] }>))
+      dump(buildModel({ ...resized(model.spec, v.ball, v.bar), look: { ...model.spec.look, ...v.look }, cut: { ...model.spec.cut, ...v.cut } as Region, ...v.spec }), `fit-out/dodeca/mesh/${id}.${name}`);
     continue;
   }
   if (which !== 'wrong') dump(model, `fit-out/dodeca/mesh/${id}.right`);
-  if (which !== 'right') dump(buildModel({ ...model.spec, cut: off(model.spec.cut) }), `fit-out/dodeca/mesh/${id}.wrong`);
+  if (which !== 'right') dump(buildModel({ ...model.spec, cut: off(model.spec.cut), caps: model.spec.caps?.map((c) => ({ ...c, cut: off(c.cut) })) }), `fit-out/dodeca/mesh/${id}.wrong`);
   console.log(id, 'written');
 }

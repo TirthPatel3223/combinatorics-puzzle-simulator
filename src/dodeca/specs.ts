@@ -159,7 +159,36 @@ const window = (n: Vec3, half: number, slope: number) => ({
     return { n: normalize(m), d: (half - slope) / length(m) };
   }),
 });
-const shell = (r: number, half: number, slope: number): Solid => ({ faces: FACES, hollow: { r, windows: DODECA_FACES.map((f) => window(f.n, half, slope)) } });
+const ANDROMEDA_AXES = roundFaces(FIT.andromeda.polar, FIT.andromeda.turn);
+/**
+ * Andromeda Plus: round every axis stand five neighbours, four steps of 61.9 degrees and a gap of 112.5. A turn by one step
+ * carries the last of them into the gap, from either side, and the neighbour across the gap's edge carries one to the same
+ * place. The maker cut it where those two circles overlap (tools/dodeca/plusarc.py).
+ */
+const PLUS_OWNERS = new Map<string, string[]>();
+const PLUS_EXTRA: CapSpec[] = [];
+for (const a of ANDROMEDA_AXES) {
+  const near = ANDROMEDA_AXES.filter((b) => dot(a.n, b.n) < 0.9999 && dot(a.n, b.n) > 0.89);
+  const flatOn = (b: Vec3) => normalize(sub(b, scale(a.n, dot(a.n, b))));
+  const step = Math.min(...near.flatMap((b, i) => near.slice(i + 1).map((c) => Math.acos(dot(flatOn(b.n), flatOn(c.n))))));
+  for (const b of near) for (const s of [1, -1]) {
+    const n = mat3Vec(axisAngleMat3(a.n, s * step), b.n);
+    if (ANDROMEDA_AXES.some((c) => dot(c.n, n) > 1 - 1e-7)) continue;
+    const old = PLUS_EXTRA.find((c) => dot(c.n, n) > 1 - 1e-7);
+    if (old) PLUS_OWNERS.get(old.id)!.push(a.id);
+    else {
+      PLUS_EXTRA.push({ id: `${a.id}~${b.id}`, n, cut: cone(FIT.andromeda.angle, FIT.andromeda.tip) });
+      PLUS_OWNERS.set(`${a.id}~${b.id}`, [a.id]);
+    }
+  }
+}
+
+/** The hole that the cuts of its neighbours leave in the middle of a face, `inset` further in. */
+const sunken = (inset: number) => DODECA_FACES.map((f) => ({
+  n: f.n,
+  walls: DODECA_FACES.filter((g) => dot(g.n, f.n) > 0.4 && dot(g.n, f.n) < 0.9).map((g) => ({ n: scale(g.n, -1), d: -FIT.multi.cut - inset })),
+}));
+const shell = (r: number, half: number, slope: number): Solid => ({ faces: FACES, hollow: { r, rim: 0.008, windows: DODECA_FACES.map((f) => window(f.n, half, slope)) } });
 const opposite = (n: Vec3): string => DODECA_FACES.find((f) => dot(f.n, n) < -0.999)!.id;
 const inner = (depth: number): CapSpec[] => DODECA_FACES.map((f) => ({ id: `${f.id}'`, n: f.n, cut: flat(depth), body: 1 }));
 
@@ -228,21 +257,22 @@ const list: DodecaSpec[] = [
   },
   {
     ...DODECA, ...FACE_TURN, id: 'mf8-multi-dodecahedron', name: 'Multi Dodecahedron', maker: 'mf8', year: 2018, size: '90 mm', sizeMm: 40.4, turnWord: '72°', example: "F Um2 R' U",
-    colours: CLASSIC, solid: shell(FIT.multi.hollow, FIT.multi.window, FIT.multi.slope), inner: { faces: [], ball: FIT.multi.ball },
+    colours: CLASSIC, solid: { faces: FACES, hollow: { r: FIT.multi.hollow, windows: [] }, sunk: { top: FIT.multi.top, bar: FIT.multi.bar, windows: sunken(FIT.multi.inset) } },
+    inner: { faces: [], ball: FIT.multi.ball, dots: FIT.multi.dots, look: { groove: 0.012 } },
     grips: [
       ...DODECA_FACES.map((f) => ({ ...f, order: 5, takes: [{ within: [f.id] }, { within: [`${f.id}'`] }], group: 'Faces' })),
       ...DODECA_FACES.slice(0, 6).map((f) => ({ id: `${f.id}m`, n: f.n, order: 5, takes: [{ without: [f.id, opposite(f.n)] }, { without: [`${f.id}'`, `${opposite(f.n)}'`] }], group: 'Middle layers' })),
     ],
     cut: flat(FIT.multi.cut), caps: [...DODECA_FACES.map((f) => ({ ...f, cut: flat(FIT.multi.cut) })), ...inner(FIT.multi.inner * FIT.multi.ball)],
     jumbles: false, look: stickered(0.026, 0.03, { corner: 0.02 }), grid: 0.022,
-    about: "Carl Hoff's idea, made by mf8: a Master Pentultimate with windows, and inside it a ball with the pieces of a Megaminx that such a puzzle otherwise hides. Every turn moves both.",
+    about: "Carl Hoff's idea, brought to life by Tom van der Zanden and mass-produced by mf8: a Master Pentultimate whose middles are sunken rings, and inside it, as a ball with dots, the Megaminx that such a puzzle otherwise hides. Every turn moves both.",
   },
   {
     ...DODECA, ...FACE_TURN, id: 'mf8-skewby-multi-dodecahedron', name: 'Skewby Multi Dodecahedron', maker: 'mf8', year: 2019, size: '90 mm', sizeMm: 40.4, example: "F R2 U' BL",
-    colours: CLASSIC, solid: shell(FIT.skewby.hollow, FIT.skewby.window, FIT.skewby.slope), inner: { faces: [], ball: FIT.skewby.ball }, halves: true,
+    colours: CLASSIC, solid: shell(FIT.skewby.hollow, FIT.skewby.window, FIT.skewby.slope), inner: { faces: [], ball: FIT.skewby.ball, look: { border: 0.027, rim: 0, corner: 0.02, groove: 0.01 } }, halves: true,
     grips: DODECA_FACES.slice(0, 6).map((f) => ({ ...f, order: 5, takes: [{ within: [f.id] }, { within: [`${f.id}'`] }] })),
     cut: flat(0), caps: [...DODECA_FACES.map((f) => ({ ...f, cut: flat(0) })), ...inner(FIT.skewby.inner * FIT.skewby.ball)],
-    jumbles: false, look: stickered(0.03, 0.034, { corner: 0.03 }),
+    jumbles: false, look: stickered(0.032, 0.041, { corner: 0.03 }),
     about: 'A Pentultimate with windows: every turn takes half of the puzzle. Inside sits a Pyraminx Crystal as a ball. There are six cuts and so six turns, and each takes one cap of the Crystal along.',
   },
   {
@@ -311,6 +341,14 @@ const list: DodecaSpec[] = [
     axisWord: 'Circles', turnWord: 'jumbling stops', example: 'Ua+ Fb- Ua-',
     colours: ANDROMEDA, grips: turning(roundFaces(FIT.andromeda.polar, FIT.andromeda.turn), 1), cut: cone(FIT.andromeda.angle, FIT.andromeda.tip), jumbles: true, look: stickered(0.0155, 0.017, { corner: 0.015, groove: 0.012, edge: 0.016 }),
     about: "David Pitcher's Andromeda on a dodecahedron: 60 axes, five around every face, at the corners of a snub dodecahedron. Nothing turns by a fixed angle; every move goes on until cuts line up again, and it always jumbles.",
+  },
+  {
+    ...DODECA, id: 'andromeda-dodecahedron-plus', name: 'Andromeda Dodecahedron Plus', maker: 'GalaxyPuzzle', year: 2025, size: '130 mm', sizeMm: 52,
+    axisWord: 'Circles', turnWord: 'jumbling stops', example: 'Ua+ Ub- Ua-',
+    colours: ANDROMEDA, grips: turning(ANDROMEDA_AXES, 1), cut: cone(FIT.andromeda.angle, FIT.andromeda.tip), caps: [...ANDROMEDA_AXES.map((a) => ({ ...a, cut: cone(FIT.andromeda.angle, FIT.andromeda.tip) })), ...PLUS_EXTRA],
+    ignore: (inside) => (cut) => !!PLUS_OWNERS.get(cut)?.some((id) => !inside.has(id)),
+    jumbles: true, look: stickered(0.0135, 0.015, { corner: 0.012, groove: 0.01, edge: 0.014 }),
+    about: 'The Andromeda Dodecahedron with fewer pieces glued together: every petal is cut once more, where a turn by one step brings a neighbour\'s cut. More turns stay free after the first jumble.',
   },
 ];
 export const DODECA_SPECS = Object.fromEntries(list.map((s) => [s.id, s])) as Readonly<Record<DodecaId, DodecaSpec>>;

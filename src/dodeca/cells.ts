@@ -11,7 +11,16 @@ export interface Solid {
   /** Radius of a ball-shaped puzzle. */
   readonly ball?: number;
   /** A hollow ball in the middle, with a window through every face: the space within all `walls` of one window. */
-  readonly hollow?: { readonly r: number; readonly windows: ReadonlyArray<{ readonly n: Vec3; readonly walls: ReadonlyArray<{ readonly n: Vec3; readonly d: number }> }> };
+  readonly hollow?: { readonly r: number; /** Black between a window and the sticker round it, if not the usual border. */ readonly rim?: number; readonly windows: ReadonlyArray<{ readonly n: Vec3; readonly walls: ReadonlyArray<{ readonly n: Vec3; readonly d: number }> }> };
+  /**
+   * Middle pieces that sit down in their holes as rings: a ball of radius `top` closes them above, `window` goes through
+   * them, and on every wall of it they carry a coloured bar between the radii `bar`.
+   */
+  readonly sunk?: { readonly top: number; readonly bar: readonly [number, number]; readonly windows: ReadonlyArray<{ readonly n: Vec3; readonly walls: ReadonlyArray<{ readonly n: Vec3; readonly d: number }> }> };
+  /** On a ball: round stickers of one size in the middle of every face and a smaller one further out, `edge` and `corner` (angles) from it, on pieces of two and three colours. */
+  readonly dots?: { readonly middle: number; readonly small: number; readonly edge: number; readonly corner: number };
+  /** Where this puzzle's stickers differ from the rest. */
+  readonly look?: { readonly border?: number; readonly rim?: number; readonly corner?: number; readonly groove?: number };
 }
 export interface Face {
   readonly n: Vec3;

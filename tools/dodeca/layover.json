@@ -262,6 +262,92 @@
   ],
   "starts": 6
  },
+ "hanoi-06": {
+  "puzzle": "hanoiminx",
+  "photo": "museum/05279-06.jpg",
+  "box": null,
+  "cam": [
+   -0.25391,
+   -0.89598,
+   -0.31306,
+   0.18639,
+   0.0622,
+   0.01358,
+   -0.28054,
+   0.09061,
+   0.06934,
+   0.01886
+  ],
+  "light": true
+ },
+ "hanoi-05": {
+  "puzzle": "void-hanoiminx",
+  "photo": "museum/05279-05.jpg",
+  "box": null,
+  "cam": [
+   -0.00297,
+   -0.0042,
+   -0.68763,
+   0.72605,
+   0.01068,
+   0.05597,
+   -0.23092,
+   -0.05657,
+   -0.03165,
+   -0.14716
+  ]
+ },
+ "lanlan-05": {
+  "puzzle": "lanlan-12-axis-dodecahedron",
+  "photo": "museum/01523-05.jpg",
+  "box": null,
+  "cam": [
+   -0.40531,
+   -0.06575,
+   0.90222,
+   0.13193,
+   -0.03155,
+   0.01019,
+   -0.2007,
+   0.20972,
+   0.00855,
+   0.05638
+  ]
+ },
+ "lanlan-07": {
+  "puzzle": "lanlan-12-axis-dodecahedron",
+  "photo": "museum/01523-07.jpg",
+  "box": null,
+  "cam": [
+   0.00618,
+   -0.00239,
+   0.61299,
+   0.79006,
+   -0.00068,
+   0.0228,
+   -0.21817,
+   0.20709,
+   0.01482,
+   0.07291
+  ]
+ },
+ "lanlan-09": {
+  "puzzle": "lanlan-12-axis-dodecahedron",
+  "photo": "museum/01523-09.jpg",
+  "box": null,
+  "cam": [
+   -0.20185,
+   -0.66679,
+   0.69532,
+   -0.17656,
+   -0.00058,
+   -0.02993,
+   -0.21777,
+   0.18925,
+   0.01531,
+   0.11256
+  ]
+ },
  "petal-07": {
   "puzzle": "yuxin-petal-dodecahedron",
   "photo": "museum/07126-07.jpg",
@@ -396,6 +482,28 @@
    0.05443
   ]
  },
+ "plus-s": {
+  "puzzle": "andromeda-dodecahedron-plus",
+  "photo": "photos/andromeda-dodecahedron-plus/00.jpg",
+  "box": [
+   0.1,
+   0.03,
+   0.9,
+   0.95
+  ],
+  "cam": [
+   0.09305,
+   0.13762,
+   0.50643,
+   -0.84612,
+   -0.00273,
+   0.02569,
+   -0.45015,
+   0.17033,
+   0.02732,
+   -0.00225
+  ]
+ },
  "andro-s": {
   "puzzle": "andromeda-dodecahedron",
   "photo": "photos/andromeda-dodecahedron/00.jpg",
@@ -417,6 +525,234 @@
    0.02289,
    -0.02986
   ]
+ },
+ "multi-04": {
+  "puzzle": "mf8-multi-dodecahedron",
+  "photo": "museum/06671-04.jpg",
+  "box": null,
+  "cam": [
+   -0.38925,
+   0.67918,
+   0.3626,
+   0.50569,
+   -0.01195,
+   -0.0318,
+   -0.22053,
+   0.19499,
+   -0.04596,
+   -0.00473
+  ],
+  "deep": 0.5
+ },
+ "multi-06": {
+  "puzzle": "mf8-multi-dodecahedron",
+  "photo": "museum/06671-06.jpg",
+  "box": null,
+  "cam": [
+   -0.4049,
+   0.12916,
+   0.6374,
+   0.64272,
+   -0.01879,
+   -0.03421,
+   -0.22194,
+   0.1938,
+   -0.02572,
+   0.00831
+  ],
+  "deep": 0.5,
+  "light": true
+ },
+ "multi-01": {
+  "puzzle": "mf8-multi-dodecahedron",
+  "photo": "museum/06671-01.jpg",
+  "box": null,
+  "cam": [
+   0.23878,
+   0.90306,
+   -0.29629,
+   0.19918,
+   0.01709,
+   -0.00057,
+   -0.22803,
+   0.13565,
+   -0.15614,
+   -0.03402
+  ],
+  "deep": 0.5
+ },
+ "skewby-01": {
+  "puzzle": "mf8-skewby-multi-dodecahedron",
+  "photo": "museum/09043-01.jpg",
+  "box": null,
+  "cam": [
+   -0.77041,
+   0.41363,
+   0.30223,
+   -0.37953,
+   -0.01741,
+   0.01619,
+   -0.23815,
+   0.1892,
+   0.13926,
+   -0.05571
+  ],
+  "deep": 0.5
+ },
+ "skewby-02": {
+  "puzzle": "mf8-skewby-multi-dodecahedron",
+  "photo": "museum/09043-02.jpg",
+  "box": null,
+  "cam": [
+   -0.54021,
+   0.53239,
+   -0.64145,
+   0.11522,
+   -0.01418,
+   0.03548,
+   -0.21929,
+   0.2105,
+   -0.06779,
+   0.08867
+  ],
+  "deep": 0.5
+ },
+ "multi-s": {
+  "puzzle": "mf8-multi-dodecahedron",
+  "photo": "photos/mf8-multi-dodecahedron/00.jpg",
+  "box": [
+   0.54,
+   0.28,
+   0.93,
+   1.0
+  ],
+  "cam": [
+   0.53382,
+   0.56792,
+   0.62416,
+   -0.05408,
+   0.06985,
+   -0.19684,
+   -0.38555,
+   0.0448,
+   0.00245,
+   -0.21516
+  ],
+  "deep": 0.5
+ },
+ "skewby-s": {
+  "puzzle": "mf8-skewby-multi-dodecahedron",
+  "photo": "photos/mf8-skewby-multi-dodecahedron/00.jpg",
+  "box": [
+   0.54,
+   0.22,
+   1.0,
+   0.95
+  ],
+  "cam": [
+   0.14945,
+   -0.82932,
+   -0.51015,
+   0.17217,
+   -0.09878,
+   -0.08706,
+   -0.44343,
+   0.11141,
+   -0.24582,
+   0.04634
+  ],
+  "deep": 0.5
+ },
+ "constr-01": {
+  "puzzle": "mf8-constrained-megaminx",
+  "photo": "museum/04058-01.jpg",
+  "box": null,
+  "cam": [
+   -0.33989,
+   0.65659,
+   0.34261,
+   0.57964,
+   0.0163,
+   -0.01216,
+   -0.26485,
+   0.22742,
+   -0.07255,
+   -0.02208
+  ],
+  "bare": true
+ },
+ "constr-02": {
+  "puzzle": "mf8-constrained-megaminx",
+  "photo": "museum/04058-02.jpg",
+  "box": null,
+  "cam": [
+   -0.25386,
+   -0.03053,
+   -0.65412,
+   0.71186,
+   -0.01594,
+   -0.01136,
+   -0.23085,
+   0.22164,
+   -0.02566,
+   -0.03286
+  ],
+  "bare": true
+ },
+ "split-01": {
+  "puzzle": "aj-split-megaminx",
+  "photo": "museum/12479-01.jpg",
+  "box": null,
+  "cam": [
+   -0.78281,
+   -0.27977,
+   0.04951,
+   -0.55362,
+   -0.01656,
+   -0.0085,
+   -0.23017,
+   0.1853,
+   -0.01924,
+   -0.12038
+  ],
+  "turns": "dodeca"
+ },
+ "split-02": {
+  "puzzle": "aj-split-megaminx",
+  "photo": "museum/12479-02.jpg",
+  "box": null,
+  "cam": [
+   0.06276,
+   -0.85529,
+   0.30074,
+   0.41724,
+   0.01254,
+   0.00361,
+   -0.22592,
+   0.16168,
+   -0.09279,
+   -0.07245
+  ],
+  "turns": "dodeca"
+ },
+ "split-04": {
+  "puzzle": "aj-split-megaminx",
+  "photo": "museum/12479-04.jpg",
+  "box": null,
+  "cam": [
+   -0.61425,
+   0.03571,
+   0.37629,
+   0.6927,
+   0.01981,
+   0.05707,
+   -0.27485,
+   0.25024,
+   -0.06889,
+   0.15037
+  ],
+  "turns": "dodeca",
+  "light": true
  },
  "exa-s": {
   "puzzle": "shengshou-examinx",

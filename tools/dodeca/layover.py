@@ -27,7 +27,7 @@ class Mesh:
     def thin(self, c, S, g):
         """A lighter copy for searching: corners snapped to a grid of size g, and only what faces this camera or nearly so."""
         o = object.__new__(Mesh); T = self.P.reshape(-1, 3, 3); n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
-        R = Rotation.from_quat([c[1], c[2], c[3], c[0]]).as_matrix(); D = 1 / np.clip(abs(c[7]), .02, .45); eye = np.array([-c[8] * D, -c[9] * D, D]) @ R; v = eye - T.mean(1); v /= np.linalg.norm(v, axis=1, keepdims=True); up = T.mean(1); keep = ((n * v).sum(1) > -.1) & (np.linalg.norm(up, axis=1) > .8) & ((up * v).sum(1) > -.15)
+        R = Rotation.from_quat([c[1], c[2], c[3], c[0]]).as_matrix(); D = 1 / np.clip(abs(c[7]), .02, .45); eye = np.array([-c[8] * D, -c[9] * D, D]) @ R; v = eye - T.mean(1); v /= np.linalg.norm(v, axis=1, keepdims=True); up = T.mean(1); keep = ((n * v).sum(1) > -.1) & (np.linalg.norm(up, axis=1) > getattr(self, 'deep', .8)) & ((up * v).sum(1) > -.15)
         q = np.round(T[keep] / g).astype(np.int64); i = ((q[..., 0] + 2000) * 4000 + q[..., 1] + 2000) * 4000 + q[..., 2] + 2000; ok = (i[:, 0] != i[:, 1]) & (i[:, 1] != i[:, 2]) & (i[:, 0] != i[:, 2]); j = np.nonzero(keep)[0][ok]; o.P = (q[ok] * g).reshape(-1, 3); o.lab, o.piece = self.lab[j], self.piece[j]; return o
 def camera(P, c, S):
     """The camera of fit.py: q(4) tx ty logscale persp sx sy, eye at 1/persp, a picture from -1 to 1."""
@@ -73,8 +73,18 @@ def hat(L):
 def nm(f, x, st, it):
     n = len(x); r = minimize(lambda d: f(x + d * st), np.zeros(n), method='Nelder-Mead', options=dict(initial_simplex=np.vstack([np.zeros(n), np.eye(n)]), maxiter=it, xatol=.002, fatol=1e-9, adaptive=True)); return r.fun, x + r.x * st
 def turned(c, d): q = Rotation.from_rotvec(d[:3]) * Rotation.from_quat([c[1], c[2], c[3], c[0]]); x, y, z, w = q.as_quat(); return np.r_[w, x, y, z, np.array(c[4:]) + d[3:]]
+def closure(gens):
+    out = [Rotation.identity()]; i = 0
+    while i < len(out):
+        for g in gens:
+            n = g * out[i]
+            if all((n * o.inv()).magnitude() > 1e-3 for o in out): out.append(n)
+        i += 1
+    return out
+_s = np.sqrt(.2); _t = np.arccos(1 / 3)
+TURNS = {'dodeca': closure([Rotation.from_rotvec([0, 2 * np.pi / 5, 0]), Rotation.from_rotvec(np.array([0, _s, 2 * _s]) * 2 * np.pi / 5)])}
 def run(a):
-    key, which = a; u = USE[key]; USE_LIGHT[0] = u.get('light', False); m = Mesh(u['puzzle'], which); im = load('dev-assets/dodeca27/' + u['photo'], u.get('box')); c0 = np.array(u['cam'], float); st = np.array([.01, .01, .01, .006, .006, .006, .01, .015, .015]); t0 = time.time(); x = np.zeros(9)
+    key, which = a; u = USE[key]; USE_LIGHT[0] = u.get('light', False); m = Mesh(u['puzzle'], which); m.deep = u.get('deep', .8); im = load('dev-assets/dodeca27/' + u['photo'], u.get('box')); c0 = np.array(u['cam'], float); st = np.array([.01, .01, .01, .006, .006, .006, .01, .015, .015]); t0 = time.time(); x = np.zeros(9)
     pic = lambda S: cv2.resize(im, (S, S), interpolation=cv2.INTER_AREA if S < im.shape[0] else cv2.INTER_LINEAR)
     view = lambda x, S, k=m: raster(camera(k.P, turned(c0, x), S), k.lab, k.piece, S, S)
     for S, sig, z, it in ((200, 1.6, 1.2, 90), (320, 1.2, .5, 70)):
@@ -86,10 +96,15 @@ def run(a):
             e = np.where((r > 0)[..., None] & (pred.any(-1))[..., None], G(pred, sig) - G(L, sig), 0); v = float(np.minimum(np.linalg.norm(e, axis=-1), 40)[r > 0].mean())
             if u.get('bare'): s = G(seams(own), sig) * sig * 2.5; v -= 60 * float((s * H).sum() / np.sqrt((s * s).sum() * (H * H)[r > 0].sum() + 1))
             return v + 200 * max(0, .02 - (r > 0).mean()) + 30 * float(np.sum(np.maximum(0, np.abs(x[7:]) - .12)))
+        if S == 200 and u.get('turns'):   # the puzzle looks different from its several sides: the best of all its turns
+            def at(g):
+                nonlocal few
+                c = Rotation.from_quat([c1[1], c1[2], c1[3], c1[0]]) * g; w = c.as_quat(); k = np.r_[w[3], w[:3], c1[4:]]; q, _ = raster(camera(m.P, k, S), m.lab, m.piece, S, S); e = G(q > 1, sig) - G(sharp, sig); return float((e * e)[q > 0].mean()), k
+            r0 = r > 0; near = np.stack([np.linalg.norm(L - v, axis=-1) for f, v in col.items() if f > 1], -1).min(-1); body = np.linalg.norm(L - col[1], axis=-1) if 1 in col else 0 * near + 1e3; sharp = (near < body) & r0; c1 = c0.copy(); got = sorted((at(g) for g in TURNS[u['turns']]), key=lambda t: t[0]); c0 = got[0][1]; res0 = [round(t[0], 4) for t in got[:7]]; r, own = view(x, S); few = m.thin(turned(c0, x), S, 1.1 / S); col = colours(L, r, u.get('bare'))
         if S == 200 and u.get('starts'):   # a doubtful camera: also try from views beside it
             rng = np.random.default_rng(3); x = min((nm(loss, x + rng.normal(size=9) * st * (5 if i else 0), st * 2, 90) for i in range(u['starts'])), key=lambda r: r[0])[1]
         _, x = nm(loss, x, st * z, it)
-    S = 640; p = pic(S); L = cv2.cvtColor(p.astype(np.float32) / 255, cv2.COLOR_BGR2LAB); r, own = view(x, S); col = colours(L, r, u.get('bare')); q = classify(L, r, col) if not u.get('bare') else None; res = dict(cam=turned(c0, x).tolist()); ov = p.copy(); diff = np.zeros_like(p)
+    S = 640; p = pic(S); L = cv2.cvtColor(p.astype(np.float32) / 255, cv2.COLOR_BGR2LAB); r, own = view(x, S); col = colours(L, r, u.get('bare')); q = classify(L, r, col) if not u.get('bare') else None; res = dict(cam=turned(c0, x).tolist(), **({'turns': res0} if u.get('turns') else {})); ov = p.copy(); diff = np.zeros_like(p)
     if u.get('bare'):
         faces = [f for f in col if f > 1]; d = np.stack([np.linalg.norm(L - col[f], axis=-1) for f in faces], -1); q = np.array(faces)[d.argmin(-1)] * (r > 0); H = hat(L[..., 0]); g = (H > np.percentile(H[cv2.erode((r > 0).astype(np.uint8), np.ones((9, 9))) > 0], 95)) & (cv2.erode((r > 0).astype(np.uint8), np.ones((9, 9))) > 0); e = seams(own); far = cv2.distanceTransform((~(e | (own < 0))).astype(np.uint8), cv2.DIST_L2, 5)[g]; res['seam'] = round(float(np.median(far)) / S * 100, 2); res['p90'] = round(float(np.percentile(far, 90)) / S * 100, 2); band = cv2.dilate(e.astype(np.uint8), np.ones((7, 7))) > 0; res['hit'] = round(float((g & band).sum() / max(1, g.sum())), 3); inner = cv2.erode((r > 0).astype(np.uint8), np.ones((9, 9))) > 0; s1 = G(e, 1)[inner]; h1 = np.minimum(H / (np.sqrt(G(H * H, 18)) + .8), 3)[inner]; res['match'] = round(float(np.corrcoef(s1, h1)[0, 1]), 3)
     else: e = cv2.morphologyEx((r > 1).astype(np.uint8), cv2.MORPH_GRADIENT, np.ones((2, 2), np.uint8)) > 0

@@ -132,3 +132,11 @@ def hanoi():
     def domes(p): B = p.shape[0]; one = torch.ones(B, 4, device=DEV); return n[None].expand(B, -1, -1), torch.cat([one, one * p[:, 0:1]], 1), torch.cat([one / p[:, 1:2], one * 0], 1)
     r = make(lambda q: [('plane', HX, (q('dh'),)), ('plane', -HX, (q('dt'),))], {'t': (1.35, .9, 1.9), 'b': (.5, .1, .85), 'dh': (.7, .3, .95), 'dt': (.95, .4, 1.6)}, None, 8, 1.5, shape='hanoi'); r['domes'] = domes; r['solid'] = lambda p: domes(p)[:2]; return r
 SPECS['hanoi'] = hanoi
+
+# ---- windows: dark where a point lies within six caps, those of its own face and of all five neighbours
+def windowed(planes, hole, lo, hi):
+    s = make(lambda q: [('plane', F, (q("d") * k,)) for k in planes], {"d": (lo[0], lo[1], hi)})
+    def mask(kind, dist, P, par, face): return dist.masked_fill((((P @ F.T) > hole).sum(-1) >= 6)[..., None], 0.)
+    s['mask'] = mask; return s
+SPECS['mpent'] = lambda: windowed((1, -1), 1 - 2 / math.sqrt(5), (.1056, .09), .12)
+SPECS['pent'] = lambda: windowed((1,), .145, (.0, -.002), .002)
