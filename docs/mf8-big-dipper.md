@@ -109,9 +109,10 @@ are the smallest stickers and lose most to a few pixels of error.
 
 ## Overlaps
 
-`tools/sunfamily/overlap` measures how far the rigid pieces run into each other on this solid. Turns
-of 36° stay under 1 mm³ (0.06 mm thick). Half way through a 144° turn they reach about 190 mm³, up to
-0.46 mm thick, and some positions at rest after a half step keep up to 36 mm³ (0.35 mm).
+`tools/sunfamily/overlap` measures how far the rigid pieces run into each other on this solid. Part
+way through a 36° turn they stay under 1 mm³ (0.06 mm thick). At rest after one or two turns some
+positions keep up to 36 mm³ (0.35 mm), and half way through a 144° turn they reach about 190 mm³,
+up to 0.46 mm thick.
 
 ## Guesses and limits
 
