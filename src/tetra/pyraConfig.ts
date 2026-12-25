@@ -4,6 +4,9 @@
  * its faces have sides of 4.90, corners 2.83 and side middles 1.41 from their middle.
  */
 export const PYRA = {
+  /** Corner Twist and Boomerang: their grooves are straight. */
+  twist: { bulge: 0 },
+  boomerang: { bulge: 0 },
   /** Size of the triangle in the middle of a face, as a share of the face. */
   duo: { triangle: 0.376 },
   windmill: { triangle: 0.363 },
@@ -13,7 +16,7 @@ export const PYRA = {
   /** Where a groove meets the puzzle's edge (share of the side, from the corner) and how far it bends. */
   maple: { foot: 0.161, bulge: 0.085 },
   petal: { circle: 1.28, foot: 0.226, bulge: 0.092 },
-  timeWheel: { circle: 1.0, foot: 0.26, bulge: 0.12 },
+  timeWheel: { circle: 1.231, foot: 0.0525, bulge: 0.156 },
   coin: { circle: 1.33, dip: 0.455 },
   /** Clover: the arcs are circles of this radius, their tops this far above the middle; close to the corners they run into them. */
   clover: { dip: 0.245, radius: 2.34 },
@@ -24,7 +27,7 @@ export const PYRA = {
   professor: { ball: 4.2, heights: [1.572, 1.106, 0.536, -0.097] },
   yuxin5: { ball: 3.78, heights: [1.532, 1.084, 0.531, -0.088] },
   shengshou6: { ball: 2.9, heights: [1.479, 1.171, 0.78, 0.332, -0.166] },
-  royal: { ball: 2.72, heights: [1.449, 1.151, 0.77, 0.332, -0.158] },
+  royal: { ball: 2.85, heights: [1.471, 1.166, 0.777, 0.332, -0.164] },
   /** The Jing's cuts go through its middle (0.009, 0.027 on two photos): it is a Skewb. */
   jing: { ball: 2.6, cut: 0 },
   flatJing: { cut: -0.186 },

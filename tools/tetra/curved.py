@@ -22,6 +22,7 @@ def load(k, size=480):
     if im.shape[2] == 4: a = im[..., 3:] / 255.; im = (im[..., :3] * a + 255 * (1 - a)).astype(np.uint8)
     if 'at' in p: x0, y0, x1, y1 = [int(v * max(im.shape[:2]) / 1000) for v in p['at']]; im = im[y0:y1, x0:x1]
     if 'drop' in p: im = cv2.fillPoly(im.copy(), [np.int32([[x * im.shape[1], y * im.shape[0]] for x, y in q]) for q in p['drop']], (255, 255, 255))   # what is no part of the puzzle, in shares of the crop
+    if 'keep' in p: m = cv2.fillPoly(np.zeros(im.shape[:2], np.uint8), [np.int32(p['keep'])], 1); im = np.where(m[..., None] > 0, im, 255).astype(np.uint8)   # the outline read by hand, where the ground is as dark as the puzzle
     c = p.get('box', [0, 0, im.shape[1], im.shape[0]])
     if 'line' in p:   # nothing below the line y = a - b x belongs to the puzzle
         a, b = p['line']; Y, X = np.indices(im.shape[:2]); im = im.copy(); im[Y > a - b * X] = 255
@@ -36,6 +37,7 @@ def load(k, size=480):
         m = fg & (sat < 70) & (v > 120) if lo < 0 else strong & ((h - lo) % 180 <= (hi - lo) % 180); m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); dist[..., i] = cv2.distanceTransform(1 - m, cv2.DIST_L2, 5)
     face = np.where(fg, np.array(p['faces'])[dist.argmin(2)], -1)
     if 'glow' in p: gro = fg & (sat > 100) & (v > 60) & (h >= p['glow'][0]) & (h <= p['glow'][1])   # bright lines between dark stickers
+    elif 'pure' in p: gro = fg & ~(strong & np.any([(h - lo) % 180 <= (hi - lo) % 180 for lo, hi in p['hues']], 0))   # a lattice: what shows through it is no part of the face
     elif 'dark' in p: gro = cv2.morphologyEx((fg & (v < p['dark'])).astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)) > 0   # stickers on black plastic
     elif 'light' in p: gro = fg & (sat < p['light'])   # stickers with light plastic between them
     else:
@@ -127,8 +129,22 @@ def meeting(n):
         @staticmethod
         def cuts(P, face, geo): return L.cuts(P, face, [geo[0], *[np.interp(geo[0], R, H[:, i]) for i in range(n - 1)]])
     return Meeting
+def coned(n):
+    """Cuts that are cones round the corners' axes: ball radius, slope of the first and of the last cut (height gained per unit away from the axis), heights on the axis."""
+    class Coned:
+        names = ['ball', 'first', 'last'] + [f'h{i + 1}' for i in range(n - 1)]; start = [3.2, .2, .1] + list(np.linspace(1.3, -.3, n - 1)); step = [.25, .1, .1] + [.06] * (n - 1)
+        @staticmethod
+        def hit(o, d, geo): return Carnation.hit(o, d, [max(geo[0], 1.6)])
+        @staticmethod
+        def cuts(P, face, geo):
+            z = P @ V.T; r = np.sqrt(np.maximum((P * P).sum(1)[:, None] - z * z, 1e-6)); nrm = P + V[face] * (1 - geo[0]); nrm /= np.linalg.norm(nrm, axis=1)[:, None]; out = np.full(len(P), 9.)
+            for i, h in enumerate(geo[3:]):
+                t = geo[1] + (geo[2] - geo[1]) * i / (n - 2)   # gradient of z - t r along the surface
+                for k in range(4): g = V[k] - (P - z[:, k:k + 1] * V[k]) * (t / r[:, k:k + 1]); g = g - nrm * (g * nrm).sum(1)[:, None]; out = np.minimum(out, np.abs(z[:, k] - t * r[:, k] - h) / np.maximum(np.linalg.norm(g, axis=1), .15))
+            return out
+    return Coned
 import patterns, flatcuts
-MODELS = {**{k: patterns.flat(k) for k in patterns.PATTERNS}, **flatcuts.MODELS, 'grid5': meeting(5), 'grid6': meeting(6), 'layers5': layers(4, [3.2, 1.45, .9, .35, -.25]), 'layers6': layers(5, [3., 1.5, 1.05, .6, .15, -.35]), 'jing': layers(1, [2.6, -.2]),
+MODELS = {**{k: patterns.flat(k) for k in patterns.PATTERNS}, **flatcuts.MODELS, 'grid5': meeting(5), 'grid6': meeting(6), 'layers5': layers(4, [3.2, 1.45, .9, .35, -.25]), 'layers6': layers(5, [3., 1.5, 1.05, .6, .15, -.35]), 'cone5': coned(5), 'cone6': coned(6), 'jing': layers(1, [2.6, -.2]),
           'carnation': Carnation, 'platypus': Platypus}
 
 def trace(M, c, geo, shape):

@@ -66,6 +66,7 @@ function rowHtml(row: GripRow): string {
 
 function template(model: TetraModel): string {
   const { spec } = model;
+  const keys = letterGrips(model);
   const modes = spec.modes.length
     ? `<div class="seg seg--sm" role="group" aria-label="What a click turns">${spec.modes
         .map((m) => `<button type="button" data-mode="${m.id}" title="${m.title}">${m.label}</button>`)
@@ -86,7 +87,7 @@ function template(model: TetraModel): string {
     ${spec.rows.map(rowHtml).join('')}
     <p class="status" data-ref="status" role="status"></p>
     <p class="hint">Drag to rotate, scroll or pinch to zoom. Click a piece to turn the part that lights up; Shift-click or
-      right-click turns it anticlockwise. Keys <kbd>U</kbd> <kbd>L</kbd> <kbd>R</kbd> <kbd>B</kbd> turn those corners.${spec.modes.length ? ' <kbd>J</kbd> switches what a click does.' : ''}</p>
+      right-click turns it anticlockwise.${keys.length ? ` Keys ${keys.map((k) => `<kbd>${k}</kbd>`).join(' ')} turn those parts.` : ''}${spec.modes.length ? ' <kbd>J</kbd> switches what a click does.' : ''}</p>
   </section>
 
   <div class="actions">
@@ -140,6 +141,9 @@ function template(model: TetraModel): string {
   ${DISCLAIMER_HTML}
 `;
 }
+
+/** Parts named by a single letter, which is their key. */
+export const letterGrips = (model: TetraModel): readonly string[] => model.grips.map((g) => g.id).filter((g) => /^[A-Z]$/.test(g));
 
 export function createTetraPanel(host: HTMLElement, model: TetraModel, h: TetraPanelHandlers): TetraPanel {
   host.innerHTML = template(model);

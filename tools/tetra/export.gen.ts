@@ -52,12 +52,12 @@ function wrong(spec: TetraSpec): TetraSpec {
   if (!spec.round)
     return { ...spec, cuts: spec.cuts.map(off), localCuts: spec.localCuts.map((c) => ({ ...off(c), within: c.within.map(off) })), whole: spec.whole.map((r) => r.map(off)), union: spec.union.map((r) => r.map(off)) };
   if ((PYRA_IDS as readonly string[]).includes(spec.id)) {
-    // Every number that places a cut, 10% off; sizes of the body stay.
+    // Every number that places a cut, 10% off, or 0.1 of the inscribed radius for depths near the middle; sizes of the body stay.
     const cfg = PYRA as unknown as Record<string, Record<string, number | number[]>>;
     const keep = structuredClone(cfg);
     const turned = cfg.mutabilis.deg as number;
     for (const [name, c] of Object.entries(cfg)) for (const [key, v] of Object.entries(c)) {
-      if (key !== 'ball') cfg[name][key] = Array.isArray(v) ? v.map((x) => (Math.abs(x) < 0.3 ? x + 0.1 : x * 1.1)) : Math.abs(v) < 0.05 ? v + 0.1 : v * 1.1;
+      if (key !== 'ball') cfg[name][key] = Array.isArray(v) ? v.map((x) => (Math.abs(x) < 0.3 ? x + 0.1 : x * 1.1)) : Math.abs(v) < 0.05 || key === 'cut' ? v + 0.1 : v * 1.1;
     }
     // An angle: 10% of a quarter turn off, not 10% of its own size.
     cfg.mutabilis.deg = turned + 9;
@@ -85,7 +85,7 @@ function recessed(spec: TetraSpec, to?: number): TetraSpec {
   return { ...spec, cuts: spec.cuts.map(move), union: spec.union.map((u) => u.map(move)) };
 }
 
-it.each(TETRA_IDS.filter((x) => !process.env.ONLY || x.includes(process.env.ONLY)))('export %s', async (id) => {
+it.each(TETRA_IDS.filter((x) => !process.env.ONLY || new RegExp(process.env.ONLY).test(x)))('export %s', async (id) => {
   mkdirSync('fit-out/tetra/mesh', { recursive: true });
   if (process.env.LOOK) {
     // Tries of the look, to compare: LOOK='{"name": {"border": 0.1}}'.

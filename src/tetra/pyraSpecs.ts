@@ -95,7 +95,7 @@ export const PYRA_MAKERS: Readonly<Record<PyraId, () => TetraSpec>> = {
     const colours = [0x1f5fc4, 0xc9303c, 0x139a52, 0xf8d90c];
     return round(colours, duoMinx(colours), {
       id: 'moyu-pyraminx-duo', name: 'Pyraminx Duo', maker: "MoYu / Meffert's", year: 2015, shape: 'corners and centres only', size: '98 mm edge', acrossMm: 98,
-      look: { ...BLACK, border: 0.06, rim: 0.12 }, rows: [corners('corner with the three triangles round it')],
+      look: { ...BLACK, border: 0.075, rim: 0.14, corner: 0.03 }, rows: [corners('corner with the three triangles round it')],
       about: 'Rob Stegmann\'s idea, built by Oskar van Deventer: only four corners and four triangles. A turn of a corner takes the three triangles beside it along, so a scrambled Duo is never more than four turns from solved, if the way the triangles point does not matter.',
       example: "U L R'",
     });
@@ -118,7 +118,7 @@ export const PYRA_MAKERS: Readonly<Record<PyraId, () => TetraSpec>> = {
   'calvins-time-wheel-pyraminx': () => {
     const colours = [0x1b6fd0, 0x18c23c, 0xf2e018, 0xd8242c];
     return round(colours, timeWheel(colours), {
-      id: 'calvins-time-wheel-pyraminx', name: 'Time Wheel Pyraminx', maker: "Calvin's Puzzle", year: 2022, shape: 'Pyraminx with numbered discs', size: '98 mm edge', acrossMm: 98, look: { ...BLACK, tile: 0x17181a, border: 0.05, rim: 0.12, edge: 0.06 },
+      id: 'calvins-time-wheel-pyraminx', name: 'Time Wheel Pyraminx', maker: "Calvin's Puzzle", year: 2022, shape: 'Pyraminx with numbered discs', size: '98 mm edge', acrossMm: 98, look: { ...BLACK, tile: 0x17181a, border: 0.06, rim: 0.12, edge: 0.06 },
       rows: [corners('corner with edges and sectors'), discs('the disc on the face opposite that corner')], modes: DISC_MODES, notation: DISC_NOTATION,
       about: 'Every face carries a wheel with the numbers 1 to 6. Corners and wheels turn by 120°. It is solved only when the colours match and the numbers of every wheel run in order.',
       example: "U Lo R' Bo' L",
@@ -127,7 +127,7 @@ export const PYRA_MAKERS: Readonly<Record<PyraId, () => TetraSpec>> = {
   'qiyi-coin-pyraminx': () => {
     const colours = [0x2166c8, 0xd2222c, 0x1fa53c, 0xf4ee10];
     return round(colours, coin(colours), {
-      id: 'qiyi-coin-pyraminx', name: 'Coin Pyraminx', maker: 'QiYi', year: 2019, shape: 'corners and coins', size: '98 mm edge', acrossMm: 98, look: { ...BLACK, border: 0.045 },
+      id: 'qiyi-coin-pyraminx', name: 'Coin Pyraminx', maker: 'QiYi', year: 2019, shape: 'corners and coins', size: '98 mm edge', acrossMm: 98, look: { ...BLACK, border: 0.065, rim: 0.135, corner: 0.025 },
       rows: [corners('corner with the three leaves beside it'), discs('the coin on the face opposite that corner')], modes: DISC_MODES, notation: DISC_NOTATION,
       about: 'A round coin fills the middle of every face: three leaves and a hollow-sided triangle. The coins turn by 120°, and a corner takes the leaf next to it on each of its three faces along.',
       example: "U Lo R' Bo L",
@@ -136,7 +136,7 @@ export const PYRA_MAKERS: Readonly<Record<PyraId, () => TetraSpec>> = {
   'qiyi-clover-pyraminx': () => {
     const colours = [0x1c9a3a, 0x1c62c4, 0xd2222c, 0xf4ee10];
     return round(colours, clover(colours), {
-      id: 'qiyi-clover-pyraminx', name: 'Clover Pyraminx', maker: 'QiYi', year: 2019, shape: '3x3x3 with round cuts', size: '98 mm edge', acrossMm: 98, look: { ...BLACK, border: 0.045 },
+      id: 'qiyi-clover-pyraminx', name: 'Clover Pyraminx', maker: 'QiYi', year: 2019, shape: '3x3x3 with round cuts', size: '98 mm edge', acrossMm: 98, look: { ...BLACK, border: 0.06, rim: 0.13, corner: 0.025 },
       rows: [{ label: 'Edges', what: 'edge between those two corners, 90 degrees', grips: EDGES.map(([id, n]) => grip(id, n, 4)) }],
       notation: `<code>UL</code> = the edge between corners U and L, 90° clockwise, <code>UL2</code> = half a turn, ${TURN}`,
       about: 'It turns about its edges. Half turns keep the shape, quarter turns break it up: inside it is a 3x3x3 with round cuts, and every edge is one of the cube\'s six faces.',
@@ -171,7 +171,7 @@ export const PYRA_MAKERS: Readonly<Record<PyraId, () => TetraSpec>> = {
   'mefferts-flat-jing-pyraminx': () => {
     const colours = [0x1c50c8, 0xc8242c, 0x00865a, 0xf8d800];
     return round(colours, layered(colours, { heights: [PYRA.flatJing.cut], core: 0.35 }), {
-      id: 'mefferts-flat-jing-pyraminx', name: "Flat Jing's Pyraminx", maker: "Meffert's", year: 2011, shape: 'Halpern-Meier tetrahedron', size: '', acrossMm: 90, look: { ...BLACK, border: 0.05, rim: 0.1 },
+      id: 'mefferts-flat-jing-pyraminx', name: "Flat Jing's Pyraminx", maker: "Meffert's", year: 2011, shape: 'Halpern-Meier tetrahedron', size: '', acrossMm: 90, look: { ...BLACK, border: 0.07, rim: 0.12 },
       rows: [corners('corner with three edges and three centres')],
       about: 'The Halpern-Meier tetrahedron with flat faces: four corners, six edges and a triangle on every face. One cut on each axis goes close to the middle, so a turn moves half of the puzzle.',
       example: "U R' L B",
@@ -180,7 +180,7 @@ export const PYRA_MAKERS: Readonly<Record<PyraId, () => TetraSpec>> = {
   'shengshou-void-pyraminx': () => {
     const colours = [0x1a6fd8, 0xc81e28, 0x18d020, 0xf07010];
     return round(colours, layered(colours, { heights: [PYRA.void.cut], core: 0.75, hollow: true }), {
-      id: 'shengshou-void-pyraminx', name: 'Void Pyraminx', maker: 'ShengShou', year: 2021, shape: 'Halpern-Meier tetrahedron without centres', size: '', acrossMm: 80, look: { ...BLACK, border: 0.05, rim: 0.1 },
+      id: 'shengshou-void-pyraminx', name: 'Void Pyraminx', maker: 'ShengShou', year: 2021, shape: 'Halpern-Meier tetrahedron without centres', size: '', acrossMm: 80, look: { ...BLACK, border: 0.065, rim: 0.115 },
       rows: [corners('corner with three edges')],
       about: 'A Halpern-Meier tetrahedron with nothing in the middle of its faces: you can look right through it. What the missing triangles would show still counts, so a solve can end with edges that seem impossible.',
       example: "U R' L B",
@@ -226,7 +226,7 @@ export const PYRA_MAKERS: Readonly<Record<PyraId, () => TetraSpec>> = {
   'qiyi-dimension-pyraminx': () => {
     const colours = [0x1c74f0, 0x70e018, 0xf4e010, 0xee1238];
     return round(colours, layered(colours, { heights: PYRA.pyraminx.heights, wca: true, core: 0.35 }), {
-      id: 'qiyi-dimension-pyraminx', name: 'Dimension Pyraminx', maker: 'QiYi', year: 2019, shape: 'clear Pyraminx', size: '98 mm edge', acrossMm: 98, look: { ...BLACK, body: 0x2c2620, border: 0.11, rim: 0.15, corner: 0.01, ring: 0.06, opacity: 0.8 },
+      id: 'qiyi-dimension-pyraminx', name: 'Dimension Pyraminx', maker: 'QiYi', year: 2019, shape: 'clear Pyraminx', size: '98 mm edge', acrossMm: 98, look: { ...BLACK, body: 0x2c2620, border: 0.11, rim: 0.15, corner: 0.01, ring: 0.085, opacity: 0.8 },
       rows: PYRAMINX_ROWS, modes: PYRAMINX_MODES, notation: PYRAMINX_NOTATION,
       about: 'An ordinary Pyraminx in smoky clear plastic, with the outline of a triangle for every tile.',
       example: "U L' R B' u l'",
@@ -249,7 +249,7 @@ export const PYRA_MAKERS: Readonly<Record<PyraId, () => TetraSpec>> = {
   'zepuzzles-tricky-pyraminx': () => {
     const colours = [0x10a83c, 0x1a7ad0, 0xe0202c, 0xf8d010];
     return round(colours, tricky(colours), {
-      id: 'zepuzzles-tricky-pyraminx', name: 'Tricky Pyraminx', maker: 'ZePuzzles', year: 2024, shape: '3x3x3 dressed as a Pyraminx', size: '110 mm edge', acrossMm: 110, look: { ...BLACK, border: 0.045, rim: 0.09 },
+      id: 'zepuzzles-tricky-pyraminx', name: 'Tricky Pyraminx', maker: 'ZePuzzles', year: 2024, shape: '3x3x3 dressed as a Pyraminx', size: '110 mm edge', acrossMm: 110, look: { ...BLACK, border: 0.055, rim: 0.1 },
       rows: [{ label: 'Edges', what: 'edge between those two corners, 90 degrees', grips: faceTurns(EDGES, 4) }],
       notation: `<code>UL</code> = the edge between corners U and L, 90° clockwise, <code>UL2</code> = half a turn, ${TURN}`,
       about: 'It looks like a Pyraminx, but no corner turns. Every edge is a face of a hidden 3x3x3: half turns keep the shape, quarter turns throw it out of shape.',
@@ -260,7 +260,7 @@ export const PYRA_MAKERS: Readonly<Record<PyraId, () => TetraSpec>> = {
     const black = 0x1a1b1d;
     const colours = [black, black, black, black];
     return round(colours, gemini(colours), {
-      id: 'lefun-gemini-pyraminx', name: 'Gemini Pyraminx', maker: 'LeFun', year: 2020, shape: '1x3x3 in a tetrahedron', size: '101 mm edge', acrossMm: 101, look: { ...BLACK, body: 0x1c8cc8, border: 0.045, rim: 0.07, corner: 0.02, edge: 0.06 },
+      id: 'lefun-gemini-pyraminx', name: 'Gemini Pyraminx', maker: 'LeFun', year: 2020, shape: '1x3x3 in a tetrahedron', size: '101 mm edge', acrossMm: 101, look: { ...BLACK, body: 0x1c8cc8, border: 0.055, rim: 0.085, corner: 0.02, edge: 0.06 },
       rows: [{ label: 'Sides', what: 'side, half a turn', grips: faceTurns(geminiAxes(), 2) }],
       notation: '<code>U</code> <code>D</code> <code>L</code> <code>R</code> = one side of the hidden 1x3x3, half a turn',
       about: 'A 1x3x3 floppy cube, tilted inside a tetrahedron. It has four moves, all of them half turns, and one colour: you solve it by its shape alone.',
@@ -270,7 +270,7 @@ export const PYRA_MAKERS: Readonly<Record<PyraId, () => TetraSpec>> = {
   'lee-3-axis-mutabilis-pyraminx': () => {
     const colours = [0xe02028, 0x10904c, 0xf4dc10, 0x1a90e0];
     return round(colours, mutabilis(colours), {
-      id: 'lee-3-axis-mutabilis-pyraminx', name: '3-Axis Mutabilis Pyraminx', maker: 'Lee', year: 2024, shape: "Rubik's Cheese in a tetrahedron", size: '', acrossMm: 100, look: { ...BLACK, border: 0.055, rim: 0.1 },
+      id: 'lee-3-axis-mutabilis-pyraminx', name: '3-Axis Mutabilis Pyraminx', maker: 'Lee', year: 2024, shape: "Rubik's Cheese in a tetrahedron", size: '', acrossMm: 100, look: { ...BLACK, border: 0.075, rim: 0.13 },
       rows: [{ label: 'Halves', what: 'half of the puzzle, flipped over', grips: faceTurns(mutabilisAxes(), 2) }],
       notation: '<code>M1</code> to <code>M6</code> = one half of the puzzle, turned over by 180°; opposite halves are three numbers apart',
       about: "A Rubik's Cheese carved into a tetrahedron. Three cuts cross in one line and make six wedges; every move flips three neighbouring wedges over and breaks the shape.",
@@ -280,7 +280,7 @@ export const PYRA_MAKERS: Readonly<Record<PyraId, () => TetraSpec>> = {
   'lanlan-star-pyraminx': () => {
     const colours = [0x1a50c8, 0xc8202c, 0x109048, 0xf4d008];
     return round(colours, star(colours), {
-      id: 'lanlan-star-pyraminx', name: 'Star Pyraminx', maker: 'LanLan', year: 2021, shape: 'twelve axes, all jumbling', size: '', acrossMm: 90, look: { ...BLACK, border: 0.045, rim: 0.09, corner: 0.03 },
+      id: 'lanlan-star-pyraminx', name: 'Star Pyraminx', maker: 'LanLan', year: 2021, shape: 'twelve axes, all jumbling', size: '', acrossMm: 90, look: { ...BLACK, border: 0.075, rim: 0.12, corner: 0.03 },
       rows: FOUR.map((k) => ({ label: `Corner ${CORNER_NAMES[k]}`, what: `corner ${CORNER_NAMES[k]} with the middle of the edge towards the second letter`, grips: faceTurns(STAR_AXES.filter(([id]) => id[0] === CORNER_NAMES[k]), 2, true) })),
       modes: [{ id: 'stop', label: 'Next stop', title: 'A click turns to the next place where other cuts line up' }, { id: 'whole', label: 'Half turns', title: 'A click turns by 180 degrees' }],
       notation: '<code>UL</code> = corner U with the edge towards L, half a turn; <code>UL+</code> <code>UL-</code> = to the next stop, clockwise or anticlockwise, <code>UL+2</code> = to the second one',
@@ -292,7 +292,7 @@ export const PYRA_MAKERS: Readonly<Record<PyraId, () => TetraSpec>> = {
   'mf8-oskar-more-madness-pyraminx': () => {
     const colours = [0xe2e3e4, 0x10d010, 0xf09018, 0xe01c24, 0x1a50d0, 0xf4e010];
     return round(colours, madness(colours), {
-      id: 'mf8-oskar-more-madness-pyraminx', name: 'More Madness Pyraminx', maker: 'MF8 / Oskar', year: 2020, shape: 'face-turning triangular dipyramid', size: '130 mm edge', acrossMm: 130, look: { ...BLACK, border: 0.07, rim: 0.1, edge: 0.08 },
+      id: 'mf8-oskar-more-madness-pyraminx', name: 'More Madness Pyraminx', maker: 'MF8 / Oskar', year: 2020, shape: 'face-turning triangular dipyramid', size: '130 mm edge', acrossMm: 130, look: { ...BLACK, border: 0.055, rim: 0.085, edge: 0.08 },
       rows: [
         { label: 'Upper faces', what: 'face with everything down to its cut', grips: faceTurns(MADNESS.faces.slice(0, 3), 2, true) },
         { label: 'Lower faces', what: 'face with everything down to its cut', grips: faceTurns(MADNESS.faces.slice(3), 2, true) },

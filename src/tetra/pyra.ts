@@ -61,11 +61,14 @@ const across = (spots: readonly Spot[]): Spot[] => beside(spots, (t) => HAIR * (
 const shared = (n: Vec3, hub: number, ring: readonly Spot[] | null, ...lines: readonly (readonly Spot[])[]): Region =>
   swept(n, [...(ring ?? []), ...lines.flatMap((l, i) => (ring || i ? l.slice(1) : l))], hub, [...(ring ? across(ring) : []), ...lines.flatMap(along)]);
 
+/** A groove from the middle of the face, straight unless it bulges. */
+const bent = (to: Spot, bulge: number): Spot[] => (bulge ? arc(MIDDLE, to, bulge) : line(MIDDLE, to));
+
 /** Corner Twist: nothing but the four corners; a groove runs from the middle of a face to every side. */
-export const cornerTwist = (colours: readonly number[]): RoundDef => flat(colours, { corner: shared(V[0], 0, null, line(MIDDLE, HALF)), dimple: 0.09 });
+export const cornerTwist = (colours: readonly number[]): RoundDef => flat(colours, { corner: shared(V[0], 0, null, bent(HALF, PYRA.twist.bulge)), dimple: 0.09 });
 
 /** Boomerang: nothing but the six edges; the grooves run into the corners. */
-export const boomerang = (colours: readonly number[]): RoundDef => flat(colours, { corner: shared(V[0], 0, null, line(MIDDLE, third([0, HEIGHT], 1))), dimple: 0.09 });
+export const boomerang = (colours: readonly number[]): RoundDef => flat(colours, { corner: shared(V[0], 0, null, bent(third([0, HEIGHT], 1), PYRA.boomerang.bulge)), dimple: 0.09 });
 
 /** Corners of an upright triangle in the middle of a face: right and bottom of centre. */
 const triangle = (size: number): { right: Spot; bottom: Spot } => ({ right: third([0, HEIGHT * size], 1), bottom: [0, -INNER * size] });
@@ -131,6 +134,7 @@ export function timeWheel(colours: readonly number[]): RoundDef {
   });
   return {
     ...def,
+    cornerFrame: 0.15,
     prints,
     markAt: (p) => {
       const near = prints.reduce((a, b) => (length(sub(b.at, p)) < length(sub(a.at, p)) ? b : a));
@@ -386,7 +390,7 @@ export const MADNESS = (() => {
   return { faces, group, across: long / d, reach: R / d, cut };
 })();
 export const madness = (colours: readonly number[]): RoundDef =>
-  free(colours, { normals: MADNESS.faces.map(([, n]) => n), group: MADNESS.group, across: MADNESS.across, reach: MADNESS.reach, core: 0.12, jumbles: true, layers: new Map(MADNESS.faces.map(([id, n]) => [id, beyondCut(n, MADNESS.cut)])) });
+  free(colours, { normals: MADNESS.faces.map(([, n]) => n), group: MADNESS.group, across: MADNESS.across, reach: MADNESS.reach, core: 0.12, jumbles: true, layers: new Map(MADNESS.faces.map(([id, n]) => [id, beyondCut(n, PYRA.madness.cut)])) });
 
 const nearestEdge = (p: Vec3): Vec3 => EDGES.map(([, e]) => e).reduce((a, b) => (dot(b, p) > dot(a, p) ? b : a));
 /** Letters of the faces D, R, L, F. */

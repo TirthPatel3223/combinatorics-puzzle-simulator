@@ -20,10 +20,25 @@ for k, p in USE.items():
 V = curved.V; USE.update(pyra.USE)
 for k, p in pyra.PHOTOS.items(): curved.PHOTOS[k] = fit.PHOTOS[k] = p
 
+def clean(lab):
+    """Tiles with numbers printed on them: closes the numbers, drops slivers of glare."""
+    out = np.where(lab > 0, 1, 0)
+    for f in np.unique(lab[lab > 1]):
+        m = cv2.morphologyEx((lab == f).astype(np.uint8), cv2.MORPH_OPEN, np.ones((7, 7), np.uint8)); n, c, st, _ = cv2.connectedComponentsWithStats(1 - m, connectivity=4)
+        for i in range(1, n):
+            if st[i, 4] < .003 * lab.size: m[c == i] = 1
+        out[m > 0] = f
+    return out
 def load(k):
     """Photo, label of every pixel (0 outside, 1 plastic, 2.. coloured), grooves."""
     u = USE[k]
-    if u.get('faces'): p, im, face, gro = curved.load(k, 640); return im, face + 2 - (face < 0), sorted(set(p['faces'])), gro
+    if u.get('faces'):
+        p, im, face, gro = curved.load(k, 640); lab = face + 2 - (face < 0)
+        if not u.get('stick'): return im, lab, sorted(set(p['faces'])), gro if gro.sum() > 50 else None
+        # Stickers on plastic of another colour: they are what is compared, and they tell where every cut runs.
+        lab[(face >= 0) & (cv2.dilate(gro.astype(np.uint8), np.ones((2, 2), np.uint8)) > 0)] = 1
+        if u.get('print'): lab = clean(lab)
+        return im, lab, sorted(set(p['faces'])), None
     p, im, mask = fit.load(k, 640)
     if u.get('bare'):   # white plastic on a pale ground: only the stickers can be told, the outline is a guess and not scored
         h = cv2.convexHull(np.argwhere(mask == 2)[:, ::-1].astype(np.int32)); mask = np.where(mask == 2, 2, cv2.fillConvexPoly(np.zeros_like(mask), h, 1))
@@ -35,10 +50,12 @@ class Mesh:
         self.R = np.linalg.norm(self.P, axis=1).max()
         if u.get('faces'):
             c = self.P.reshape(-1, 3, 3).mean(1); z = c @ V.T; f = (-z).argmax(1)
-            if u.get('flat'): pass
+            if u.get('normals'): f = (c @ np.array(u['normals']).T / np.array(u.get('dists', [1] * len(u['normals'])))).argmax(1)
+            elif u.get('flat'): pass
             elif 'platypus' in u['puzzle']: f = np.where(z.max(1) > z.max() - .03, 4, f)
             else: q = [np.linalg.norm(c + V[i] * (1 - u.get('ball', 3.52)), axis=1) for i in range(4)]; f = np.argmax(q, 0)
-            self.lab = f.astype(np.int32) + 2
+            if u.get('one'): f[:] = u['faces'][0]
+            self.lab = np.where((self.lab > 1) | (not u.get('stick')), f.astype(np.int32) + 2, 1).astype(np.int32)
     def thin(self, g):
         """A lighter copy for searching: corners snapped to a grid of size g, empty and repeated triangles dropped."""
         if len(self.lab) < 20000: return self

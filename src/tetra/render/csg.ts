@@ -340,7 +340,7 @@ function stickersOf(wasm: ManifoldToplevel, kind: RoundKind, exact: Manifold, ba
   const faces = kind.parts.flatMap((c) => (c.outer && c.region.type === 'half' ? [c.region] : []));
   return faces.flatMap((f) => {
     const raised = def.raised?.(f.n);
-    const look = raised ? { ...base, lift: raised.lift, border: raised.border, rim: raised.border, ring: undefined } : base;
+    const look = raised ? { ...base, lift: raised.lift, border: raised.border, rim: raised.border, ring: undefined } : def.cornerFrame && kind.tiles.length === 3 ? { ...base, ring: def.cornerFrame } : base;
     const [u, w] = basis(f.n);
     // Lay the face flat: rows u, w, n.
     const flat = keep(exact.transform([u[0], w[0], f.n[0], 0, u[1], w[1], f.n[1], 0, u[2], w[2], f.n[2], 0, 0, 0, 0, 1] as unknown as Mat4));

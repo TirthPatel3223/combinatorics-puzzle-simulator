@@ -15,8 +15,8 @@ import { generateScramble } from './scramble';
 import type { ClickMode, TetraId } from './specs';
 import { TetraState, type TetraTurn, invertTurn } from './state';
 import { bindTetraKeyboard } from './ui/keyboard';
-import { createTetraPanel } from './ui/panel';
-import { TETRA_VIEWS } from './views';
+import { createTetraPanel, letterGrips } from './ui/panel';
+import { viewsOf } from './views';
 
 /** One of the tetrahedra of `ids.ts`. */
 export async function start(ctx: AppContext, id: TetraId): Promise<void> {
@@ -25,7 +25,7 @@ export async function start(ctx: AppContext, id: TetraId): Promise<void> {
   const { spec } = model;
   document.title = `${spec.name} · 3D simulator`;
 
-  const stage = createStage(stageEl, TETRA_VIEWS, 'corner');
+  const stage = createStage(stageEl, viewsOf(id), 'corner');
   const visuals = buildVisuals(model, spec.round ? roundSolids(await loadManifoldKernel(wasmUrl), model) : []);
   const core = buildCore(model);
   if (core) stage.root.add(core);
@@ -119,8 +119,8 @@ export async function start(ctx: AppContext, id: TetraId): Promise<void> {
   /** What a click may turn in the present mode. */
   const offered = (g: Grip): boolean => {
     if (mode !== 'inner' && mode !== 'outer') return true;
-    // On the Trefoil the halves are the inner part, on the Volcanoes the two layers in between.
-    const inner = g.hi !== null || g.order === 4 || (spec.round !== undefined && g.id.endsWith('o'));
+    // On the Trefoil the halves are the inner part, on the Volcanoes the two layers in between; discs and tips count as inner too.
+    const inner = g.hi !== null || g.order === 4 || (spec.round !== undefined && /[a-z]$/.test(g.id));
     return inner === (mode === 'inner');
   };
 
@@ -225,7 +225,7 @@ export async function start(ctx: AppContext, id: TetraId): Promise<void> {
     pointer = null;
     show(null);
   });
-  bindTetraKeyboard({
+  bindTetraKeyboard(letterGrips(model), {
     onFace(letter, alternate) {
       const g = model.gripById.get(letter);
       if (g) turnGrip(g, alternate);

@@ -88,6 +88,8 @@ export interface RoundDef {
   readonly seams?: readonly Vec3[];
   /** Openings through a flat face, by the kind of piece: straight-sided outlines on its first place, drawn in by `inset`. */
   readonly windows?: ReadonlyMap<string, ReadonlyArray<{ readonly n: Vec3; readonly d: number; readonly depth: number; readonly outline: readonly Vec3[]; readonly inset: number }>>;
+  /** The tiles of the corners are only frames of this width; the plastic shows inside them. */
+  readonly cornerFrame?: number;
   /** Tiles that stand out from the plastic: how thick they are on the outer surface with this direction. */
   readonly raised?: (n: Vec3) => { readonly lift: number; readonly border: number } | null;
   /** Numbers printed on the tiles. */
