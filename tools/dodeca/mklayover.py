@@ -19,6 +19,7 @@ add('bball-05', 'mf8-bauhinia-ball', 'bauball-08573-05.json', light=True); add('
 add('heli-01', 'mf8-helicopter-dodecahedron', 'heli-ball-02318-01.json'); add('heli-03', 'mf8-helicopter-dodecahedron', 'heli-ball-02318-03.json')
 add('hball-s', 'mf8-helicopter-ball', 'heliball-00-s.json', starts=6)
 add('hanoi-06', 'hanoiminx', 'hanoi-05279-06.json', light=True); add('hanoi-05', 'void-hanoiminx', 'hanoi-05279-05.json')
+add('hanoi-s', 'hanoiminx', 'hanoi-hanoi-black-s.json'); add('void-s', 'void-hanoiminx', 'hanoi-void-black-s.json')
 for k in ('05', '07', '09'): add('lanlan-' + k, 'lanlan-12-axis-dodecahedron', f'comet3-01523-{k}.json')
 add('petal-07', 'yuxin-petal-dodecahedron', 'seams-petal-cone-museum-07126-07.json', bare=True); add('petal-c03', 'yuxin-petal-dodecahedron', 'seams-petal-cone-cut-petal-03.json', bare=True); add('petal-s', 'yuxin-petal-dodecahedron', 'seams-petal-ball-yuxin-petal-dodecahedron-00.json', bare=True)
 add('redi-04', 'meilong-rediminx', 'seams-rediminx-ball-museum-07436-04.json', bare=True); add('redi-05', 'meilong-rediminx', 'seams-rediminx-ball-museum-07436-05.json', bare=True); add('redi-s', 'meilong-rediminx', 'seams-rediminx-ball-mfjs-meilong-rediminx-00.json', bare=True)
@@ -28,14 +29,14 @@ for k in ('02', '06'): add('plus-c' + k, 'andromeda-dodecahedron-plus', f'andro3
 for k in ('02', '06'): add('andro-c' + k, 'andromeda-dodecahedron', f'andro3-cone-andro-{k}-s.json')
 add('andro-s', 'andromeda-dodecahedron', 'andro3-cone-00-s.json')
 for k in ('04', '06', '01'): add('multi-' + k, 'mf8-multi-dodecahedron', f'mpent-06671-{k}.json', deep=.5, **({'light': True} if k == '06' else {}))
-for k in ('01', '02'): add('skewby-' + k, 'mf8-skewby-multi-dodecahedron', f'pent-09043-{k}.json', deep=.5)
-for k in ('02', '03'): add('skewby-c' + k, 'mf8-skewby-multi-dodecahedron', f'pent-skewby-{k}-s.json', deep=.5)
-add('multi-s', 'mf8-multi-dodecahedron', 'mpent-00-s.json', deep=.5); add('skewby-s', 'mf8-skewby-multi-dodecahedron', 'pent-00-s.json', deep=.5)
+for k in ('01', '02'): add('skewby-' + k, 'mf8-skewby-multi-dodecahedron', f'pent-09043-{k}.json', deep=.5, starts=5)
+for k in ('02', '03'): add('skewby-c' + k, 'mf8-skewby-multi-dodecahedron', f'pent-skewby-{k}-s.json', deep=.5, starts=5)
+add('multi-s', 'mf8-multi-dodecahedron', 'mpent-multi-black-s.json', deep=.5, starts=5); add('skewby-s', 'mf8-skewby-multi-dodecahedron', 'pent-00-s.json', deep=.5, starts=5)
 for k in ('01', '02'): add('constr-' + k, 'mf8-constrained-megaminx', f'mega-04058-{k}.json', bare=True)
 for k in ('01', '02', '04'): add('split-' + k, 'aj-split-megaminx', f'mega-12479-{k}.json', turns='dodeca', **({'light': True} if k == '04' else {}))
 for key, puzzle in (('exa-s', 'examinx'), ('exa-04', 'examinx'), ('zet-01', 'zettaminx'), ('zet-02', 'zettaminx'), ('yot-03', 'yottaminx'), ('yot-s', 'yottaminx'), ('ron-06a', 'ronnaminx'), ('ron-06b', 'ronnaminx')):
     r = json.load(open(D + f'rows-{key}.json')); w = json.load(open(D + f'lines-{key}-p0.6.json')); P[key] = dict(puzzle='shengshou-' + puzzle, photo=r['photo'].split('dodeca27/')[1], box=r['box'], cam=[round(x, 5) for x in w['cam']], bare=True, rows=True)
 # cameras found on the cut-outs; scored on the photos themselves
 for v in P.values():
-    if 'photos/cut/' in v['photo']: v['photo'] = v['photo'].replace('photos/cut/', 'photos/cubein/').replace('.png', '.jpg')
+    if 'photos/cut/' in v['photo']: v['photo'] = v['photo'].replace('photos/cut/', 'photos/crop/' if '-black' in v['photo'] else 'photos/cubein/').replace('.png', '.jpg')
 json.dump(P, open('tools/dodeca/layover.json', 'w'), indent=1)

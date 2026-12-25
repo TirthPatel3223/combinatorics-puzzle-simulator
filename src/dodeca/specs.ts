@@ -38,6 +38,8 @@ export interface Look {
   /** Rounding of the plastic along the cuts and along the puzzle's edges. */
   readonly groove: number;
   readonly edge: number;
+  /** Corner pieces that lie `low` under the middles of the faces, with an edge and a black rim of their own. */
+  readonly corners?: { readonly low: number; readonly edge: number; readonly rim: number };
 }
 export interface DodecaSpec {
   readonly id: DodecaId;
@@ -274,7 +276,7 @@ const list: DodecaSpec[] = [
     colours: CLASSIC, solid: shell(FIT.skewby.hollow, FIT.skewby.window, FIT.skewby.slope), inner: { faces: [], ball: FIT.skewby.ball, look: { border: 0.027, rim: 0, corner: 0.02, groove: 0.01 } }, halves: true,
     grips: DODECA_FACES.slice(0, 6).map((f) => ({ ...f, order: 5, takes: [{ within: [f.id] }, { within: [`${f.id}'`] }] })),
     cut: flat(0), caps: [...DODECA_FACES.map((f) => ({ ...f, cut: flat(0) })), ...inner(FIT.skewby.inner * FIT.skewby.ball)],
-    jumbles: false, look: stickered(0.032, 0.041, { corner: 0.03 }),
+    jumbles: false, look: stickered(0.03, 0.036, { corner: 0.03, edge: 0.064, corners: FIT.skewby.corners }),
     about: 'A Pentultimate with windows: every turn takes half of the puzzle. Inside sits a Pyraminx Crystal as a ball. There are six cuts and so six turns, and each takes one cap of the Crystal along.',
   },
   {

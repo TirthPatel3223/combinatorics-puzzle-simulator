@@ -36,7 +36,7 @@ export const FIT = {
    * it free and gave 0.1711 and 0.1712, 0.1 deg off. Cone 0.286 / 0.050 and 0.281 / 0.026.
    */
   clover: { lean: Math.asin(1 / 5.93889803172), angle: 0.2837, tip: 0.038 },
-  /** Andromeda: axes at the corners of a snub dodecahedron, exactly; cones (0.395 / 0.030). */
+  /** Andromeda: axes at the corners of a snub dodecahedron, exactly; cones (0.395 / 0.030, 0.378 / -0.020, 0.377 / -0.023; Plus 0.378 / -0.021, 0.371 / -0.044: the same circles, and laid over no better). */
   andromeda: { polar: 0.405610969666734, turn: -0.228749892022033, angle: 0.3947, tip: 0.03 },
   /** Hanoiminx: height of the triangles, 1 / radius of the domed hexagons, cuts of the hexagons and of the triangles (1.163 / 0.400 / 0.470 / 0.813, 1.154 / 0.415 / 0.458 / 0.802). */
   hanoi: { triangle: 1.158, bend: 0.4075, hexagon: 0.464, small: 0.8075 },
@@ -51,8 +51,11 @@ export const FIT = {
    * ball inside, its cuts (times its radius), and its dots: sizes, and angles from the middle of a face.
    */
   multi: { cut: 1 - 2 / Math.sqrt(5), top: 0.985, bar: [0.87, 0.96], inset: 0.022, hollow: 0.73, ball: 0.68, inner: 0.6, dots: { middle: 0.073, small: 0.044, edge: 0.3, corner: 0.395 } },
-  /** Skewby Multi: cuts through the middle; the inner cuts meet in the middle of every window. */
-  skewby: { window: 0.338, slope: 0.53, hollow: 0.84, ball: 0.83, inner: 1 / Math.sqrt(5) },
+  /**
+   * Skewby Multi: cuts through the middle; the inner cuts meet in the middle of every window. The corner pieces lie a little
+   * under the rings and have a broad bevel along the puzzle's edges (seen on CubeIn's photo 03; sizes tried on four photos).
+   */
+  skewby: { window: 0.338, slope: 0.53, hollow: 0.84, ball: 0.83, inner: 1 / Math.sqrt(5), corners: { low: 0.01, edge: 0.08, rim: 0.048 } },
 } as const;
 
 /** Physical look in millimetres, where a puzzle does not say otherwise. */

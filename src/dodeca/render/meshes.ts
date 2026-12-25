@@ -10,8 +10,10 @@ export const PICK_LAYER = 1;
 /** The solids, one per kind of piece. */
 export function solidsOf(wasm: ManifoldToplevel, model: DodecaModel): PieceSolid[] {
   return model.kinds.map((kind) => {
-    const { solid } = model.pieces.find((p) => model.kinds[p.kind] === kind)!;
-    const look = { ...model.spec.look, ...solid.look };
+    const { solid: whole } = model.pieces.find((p) => model.kinds[p.kind] === kind)!;
+    const own = kind.faces.length === 3 ? model.spec.look.corners : undefined;
+    const solid = own ? { ...whole, faces: whole.faces.map((f) => ({ ...f, d: f.d - own.low })) } : whole;
+    const look = { ...model.spec.look, ...solid.look, ...(own && { edge: own.edge, rim: own.rim }) };
     return buildSolid(wasm, model, kind, solid, {
     gap: ((look.bare ? LOOK.gapBareMm : LOOK.gapMm) / 2) * model.mm,
     outer: look.groove,

@@ -24,6 +24,16 @@ ShengShou's 11-, 13-, 15- and 17-layer Megaminxes and the one-piece novelty, all
 Same method as in [dodecahedra-27.md](dodecahedra-27.md#layover-of-the-final-meshes). They are stickerless, so Dice only compares the faces' colours; `match` is what tells right cuts from wrong ones (correlation of the model's seams with the photo's dark lines).
 
 <!-- layover -->
+| Puzzle | Photo | Dice | Match | Match, wrong cuts |
+|---|---|---|---|---|
+| shengshou-examinx | CubeIn exa-04 | 0.965 | 0.284 | 0.167 |
+| shengshou-examinx | store shengshou-examinx/00 | 0.987 | 0.244 | 0.091 |
+| shengshou-ronnaminx | store shengshou-ronnaminx/06 | 0.958 | 0.154 | 0.015 |
+| shengshou-ronnaminx | store shengshou-ronnaminx/06 | 0.881 | 0.213 | 0.052 |
+| shengshou-yottaminx | museum 01185-03 | 0.917 | 0.220 | 0.027 |
+| shengshou-yottaminx | store shengshou-yottaminx/00 | 0.848 | -0.007 | 0.011 |
+| shengshou-zettaminx | museum 10786-01 | 0.955 | 0.272 | 0.128 |
+| shengshou-zettaminx | museum 10786-02 | 0.833 | 0.210 | 0.135 |
 <!-- /layover -->
 
 ## Limits
