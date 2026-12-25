@@ -21,10 +21,13 @@ def load(key):
     p = models.PHOTOS[key]; img = cv2.imread('dev-assets/icosa26/' + p['file'], cv2.IMREAD_UNCHANGED)
     if img.shape[2] == 4: a = img[..., 3:] / 255.; img = (img[..., :3] * a + 255 * (1 - a)).astype(np.uint8)
     if 'crop' in p: x0, y0, x1, y1 = p['crop']; img = img[y0:y1, x0:x1]
+    if 'hull' in p:   # corners of the outline marked by hand: everything outside becomes white
+        m = np.zeros(img.shape[:2], np.uint8); cv2.fillPoly(m, [np.round(np.array(p['hull'])).astype(np.int32)], 1); img = np.where(m[..., None] > 0, img, 255).astype(np.uint8); p = {**p, 'mask': m}
     return p, img
 
 def silhouette(img, p):
     """The puzzle against a plain background: what differs from the border colour, filled."""
+    if 'mask' in p: ys, xs = np.nonzero(p['mask']); return p['mask'], (int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max()))
     if 'box' in p: return None, p['box']
     bg = np.median(np.concatenate([img[:3].reshape(-1, 3), img[-3:].reshape(-1, 3), img[:, :3].reshape(-1, 3), img[:, -3:].reshape(-1, 3)]), 0)
     m = (np.abs(img.astype(int) - bg).max(2) > p.get('bgtol', 14)).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))

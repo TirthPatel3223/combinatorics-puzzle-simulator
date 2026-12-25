@@ -65,9 +65,7 @@ export function buildShape(wasm: ManifoldToplevel, model: Model, shape: Shape, r
       prims.set(prim.originalID(), [surfaces.push({ kind: 'cut', ...s, outer: false, group: surfaces.length }) - 1]);
       solid = keep(isIn ? solid.intersect(prim) : solid.subtract(prim));
     };
-    const cuts = [...shape.inside.map((i) => [i, true] as const), ...shape.outside.map((i) => [i, false] as const)]
-      // An outer cut's inside lies wholly in a deeper one's.
-      .filter(([i, isIn]) => shape.bounds.includes(i) || !isIn);
+    const cuts = [...shape.inside.map((i) => [i, true] as const), ...shape.outside.map((i) => [i, false] as const)];
     for (const [i, isIn] of cuts) {
       const wall = model.walls[i];
       const s = grown(wall.surface, isIn ? -GAP : GAP);
@@ -123,13 +121,33 @@ export function buildShape(wasm: ManifoldToplevel, model: Model, shape: Shape, r
       const removers = findCreases(solid.getMesh(), surfaces, prims).flatMap((c) => creaseRemovers(wasm, surfaces[c.a], surfaces[c.b], c.points, opts).map(keep));
       if (removers.length) solid = pick(keep(M.difference([solid, ...removers])));
     }
+    // After the rounding: the slivers a ball leaves at a petal's tip are thinner than the rounding tool.
+    if (spec.knob) {
+      const { r, at } = spec.knob;
+      for (const a of shape.knob ? [shape.knob] : V.map((v) => v.a).filter((v) => dot(v, normalize(shape.center)) > 0.5)) {
+        const c = scale(a, at);
+        const far = (p: Vec3) => add(p, scale(c, -1));
+        if (!shape.knob) cut(M.sphere(r + GAP, 48).translate([...c]), { g: (p) => length(far(p)) - r - GAP, n: (p) => scale(normalize(far(p)), -1) }, false);
+        else {
+          // What is left of the corner under the ball holds it.
+          const k = 0.96;
+          const low = M.hull(spec.solid.faces.flatMap((f) => f.corners.map((p): [number, number, number] => [p[0] * k, p[1] * k, p[2] * k])));
+          const top = (p: Vec3) => spec.solid.faces.reduce((x, f) => (dot(f.n, p) / f.d > dot(x.n, p) / x.d ? f : x));
+          cut(low, { g: (p) => dot(top(p).n, p) - k * top(p).d, n: (p) => top(p).n }, true);
+          const ball = keep(keep(M.sphere(r, 48).translate([...c])).asOriginal());
+          prims.set(ball.originalID(), [surfaces.push({ kind: 'ball', g: (p) => length(far(p)) - r, n: (p) => normalize(far(p)), outer: true, group: surfaces.length }) - 1]);
+          solid = keep(solid.add(ball));
+        }
+      }
+      solid = pick(solid);
+    }
     const body = bodyData(solid.getMesh(), surfaces, prims);
     const positions = [...body.positions];
     const normals = [...body.normals];
     const indices = [...body.indices];
     const bodyVerts = positions.length / 3;
     let faults = 0;
-    const stickers = (shape.buried ? [] : shape.faces).map((face): [number, number] => {
+    const stickers = (shape.bare ? [] : shape.faces).map((face): [number, number] => {
       const f = spec.solid.faces[face];
       const from = positions.length / 3;
       const loops = stickerOutline(wasm, model, shape, face, look.border, look.corner);

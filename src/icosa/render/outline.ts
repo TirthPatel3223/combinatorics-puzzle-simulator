@@ -77,7 +77,7 @@ export function stickerOutline(wasm: ManifoldToplevel, model: Model, shape: Shap
   try {
     let area = keep(new C(f.corners.map((p): [number, number] => [dot(p, f.u), dot(p, f.w)]), 'NonZero'));
     const { cap } = shape;
-    const rim = (a: Vec3) => trace(f, { a, surface: { kind: 'plane', h: model.spec.overhang!.plane }, family: 0, layer: 0, axis: -1, within: -1 });
+    const rim = (a: Vec3) => trace(f, { a, surface: { kind: 'plane', h: model.spec.overhang!.plane }, family: 0, layer: 0, axis: -1, within: -1, also: -1 });
     if (cap) area = keep(area.intersect(keep(new C(rim(cap)!, 'NonZero'))));
     else if (model.spec.overhang) for (const v of V) if (dot(v.a, f.n) > 0.5) area = keep(area.subtract(keep(new C(rim(v.a)!, 'NonZero'))));
     for (const i of cap ? [] : [...shape.inside, ...shape.outside]) {
@@ -89,6 +89,13 @@ export function stickerOutline(wasm: ManifoldToplevel, model: Model, shape: Shap
       }
       const cut = keep(new C(ring, 'NonZero'));
       area = keep(isIn ? area.intersect(cut) : area.subtract(cut));
+    }
+    const { knob } = model.spec;
+    if (knob) {
+      for (const v of V) {
+        const ring = dot(v.a, f.n) > 0.5 && trace(f, { a: v.a, surface: { kind: 'ball', c: knob.at, r: knob.r }, family: 0, layer: 0, axis: -1, within: -1, also: -1 });
+        if (ring) area = keep(area.subtract(keep(new C(ring, 'NonZero'))));
+      }
     }
     const small = keep(area.offset(-(border + corner), 'Miter', 4, 48));
     let done = keep(small.offset(corner, 'Round', 2, 48));

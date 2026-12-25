@@ -1,7 +1,7 @@
 /** The puzzles built on this engine. Cut depths, borders and sizes are fitted to photos; docs/icosa.md says how. */
 
-import { type Vec3, dot, scale } from '../puzzle/vec';
-import { type Axis, E, F, V, discs } from './frame';
+import { type Vec3, dot } from '../puzzle/vec';
+import { E, F, V, discs } from './frame';
 import { type Solid, type Surface, solidOf } from './solid';
 import type { Family, Look, PuzzleSpec } from './spec';
 
@@ -46,12 +46,9 @@ const TRUNCATED: Solid = solidOf([...F.map((f) => ({ n: f.a, d: 1 })), ...V.map(
 /** Faces of the rhombic triacontahedron at distance 1; its corners lie on the 12 and the 20 axes. */
 const TRIACONTAHEDRON: Solid = solidOf(E.map((e) => ({ n: e.a, d: 1 })));
 
-/** A cone of half angle w about axis a whose surface goes through the point p. */
-const coneThrough = (w: number, a: Vec3, p: Vec3): Surface => {
-  const along = dot(p, a);
-  return { kind: 'cone', w, t: along - Math.sqrt(dot(p, p) - along * along) / Math.tan(w) };
-};
-const nearest = (list: readonly Axis[], a: Vec3): Vec3 => list.reduce((x, y) => (dot(y.a, a) > dot(x.a, a) + 1e-9 ? y : x)).a;
+/** The Triacontahedron Plus: a cone round the short way of a face through its two five-fold corners (photos: 1.08 to 1.10). */
+const TRI = 1.09;
+const TRI_TIP = 1 - Math.tan(Math.atan(2 / (1 + Math.sqrt(5)))) / Math.tan(TRI);
 const cone = (w: number, t: number): Surface => ({ kind: 'cone', w, t });
 
 /** Colour by corner: every sticker has the colour of the corner it is nearest to. */
@@ -143,7 +140,7 @@ export const SPECS: readonly PuzzleSpec[] = [
     solid: TRUNCATED,
     families: [faces([plane(0.882)])],
     jumbles: false,
-    core: 0.9,
+    core: 0.95,
     colors: THIRTY_TWO,
     look: look(45, 0.027),
     scramble: { mix: 60 },
@@ -199,11 +196,59 @@ export const SPECS: readonly PuzzleSpec[] = [
     kind: 'Edge-turning icosahedron',
     about: '',
     solid: ICOSAHEDRON,
-    families: [edges([cone(0.83, 0.506)])],
+    families: [edges([cone(0.9067, 0.5708)])],
+    knob: { r: 0.03, at: R - 0.045 },
     jumbles: true,
     core: 0.9,
     colors: TWENTY,
     look: look(67 / EDGE, 0.024),
+    scramble: { mix: 80, jumble: 80, jumbleMin: 30, minFree: 3 },
+  },
+  {
+    id: 'yuxin-petal-icosahedron-ultimate',
+    name: 'YuXin Petal Icosahedron Ultimate',
+    meta: 'Kevin Uhrik · YuXin 2025 · 108 mm edge',
+    kind: 'Edge-turning icosahedron',
+    about: '',
+    solid: ICOSAHEDRON,
+    families: [edges([cone(0.909, 0.5814)])],
+    splits: [{ family: 0, layer: 0, angles: [Math.atan(2), -Math.atan(2)], shared: true }],
+    knob: { r: 0.026, at: R - 0.03 },
+    jumbles: true,
+    core: 0.9,
+    colors: TWENTY,
+    look: look(108 / EDGE, 0.018),
+    scramble: { mix: 80, jumble: 80, jumbleMin: 30, minFree: 3 },
+  },
+  {
+    id: 'shengshou-3-layer-helicopter-icosahedron',
+    name: 'ShengShou 3-Layer Helicopter Icosahedron',
+    meta: 'ShengShou · 52 mm edge',
+    kind: 'Edge-turning icosahedron',
+    about: '',
+    solid: ICOSAHEDRON,
+    families: [edges([cone(0.8088, 0.4697)])],
+    knob: { r: 0.06, at: R - 0.045, color: 0xa9d62f },
+    jumbles: true,
+    core: 0.9,
+    colors: TWENTY,
+    look: look(52 / EDGE, 0.02),
+    scramble: { mix: 80, jumble: 80, jumbleMin: 30, minFree: 3 },
+  },
+  {
+    id: 'shengshou-5-layer-helicopter-icosahedron',
+    name: 'ShengShou 5-Layer Helicopter Icosahedron',
+    meta: 'ShengShou · 52 mm edge',
+    kind: 'Edge-turning icosahedron',
+    about: '',
+    solid: ICOSAHEDRON,
+    families: [edges([cone(0.8424, 0.5009)])],
+    splits: [{ family: 0, layer: 0, angles: [Math.atan(2), -Math.atan(2)], shared: true }],
+    knob: { r: 0.06, at: R - 0.045, color: 0xf2f2ee },
+    jumbles: true,
+    core: 0.9,
+    colors: TWENTY,
+    look: look(52 / EDGE, 0.02),
     scramble: { mix: 80, jumble: 80, jumbleMin: 30, minFree: 3 },
   },
   {
@@ -228,7 +273,8 @@ export const SPECS: readonly PuzzleSpec[] = [
     kind: 'Face-turning rhombic triacontahedron',
     about: '',
     solid: TRIACONTAHEDRON,
-    families: [{ ...edges([coneThrough(1.06, E[0].a, scale(nearest(V, E[0].a), TRIACONTAHEDRON.radius))]), label: 'face', plural: 'faces' }],
+    families: [{ ...edges([cone(TRI, TRI_TIP)]), label: 'face', plural: 'faces' }],
+    splits: [{ family: 0, layer: 0, angles: [Math.atan(2), -Math.atan(2)], cos: Math.cos(Math.PI / 5), shared: true }],
     jumbles: true,
     core: 0.9,
     colors: THIRTY_TWO,
@@ -244,7 +290,7 @@ export const SPECS: readonly PuzzleSpec[] = [
     solid: ICOSAHEDRON,
     families: [
       { label: 'disc', plural: 'discs', axes: discs(FOOTBALL), cuts: [cone(0.2035, -0.2615)], order: 1 },
-      corners([plane(1.0615)]),
+      corners([cone(0.26, 0)]),
     ],
     jumbles: true,
     core: 0.9,
@@ -269,7 +315,7 @@ export const SPECS: readonly PuzzleSpec[] = [
     solid: TRUNCATED,
     families: [{ ...corners([plane(0.9125)]), label: 'pentagon', plural: 'pentagons' }, { ...faces([plane(0.8742)]), label: 'hexagon', plural: 'hexagons' }],
     jumbles: false,
-    core: 0.9,
+    core: 0.95,
     colors: THIRTY_TWO,
     look: look(23 / 0.4406, 0.02),
     scramble: { mix: 150 },

@@ -23,6 +23,8 @@ export interface Wall {
   readonly axis: number;
   /** For a split, the real cut it is inside of. */
   readonly within: number;
+  /** For a split shared by two turning parts, the other one; -1 otherwise. */
+  readonly also: number;
 }
 
 export interface Axis {
@@ -51,6 +53,10 @@ export interface Shape {
   readonly cap: Vec3 | null;
   /** Lies under another piece's cap: no stickers. */
   readonly buried: boolean;
+  /** The corner whose plain ball this piece is (see Knob). */
+  readonly knob: Vec3 | null;
+  /** Without stickers, as a ball or under a cap. */
+  readonly bare: boolean;
   /** Packed sample points. */
   readonly pts: Float64Array;
   readonly mid: Vec3;
@@ -112,7 +118,7 @@ export class Model {
     const axes: Axis[] = [];
     spec.families.forEach((f, family) => {
       for (const x of f.axes) {
-        const cuts = f.cuts.map((surface, layer) => walls.push({ a: x.a, surface, family, layer, axis: axes.length, within: -1 }) - 1);
+        const cuts = f.cuts.map((surface, layer) => walls.push({ a: x.a, surface, family, layer, axis: axes.length, within: -1, also: -1 }) - 1);
         axes.push({ name: x.name, a: x.a, family, cuts });
       }
     });
@@ -121,6 +127,7 @@ export class Model {
     this.words = Math.ceil(walls.length / 32);
     for (const s of spec.splits ?? []) {
       const real = walls.slice(0, this.cutCount);
+      const made: Wall[] = [];
       axes.forEach((x) => {
         if (x.family !== s.family) return;
         const within = x.cuts[s.layer];
@@ -130,11 +137,19 @@ export class Model {
             if (j.a === x.a || dot(j.a, x.a) < -0.99 || (s.cos !== undefined && Math.abs(dot(j.a, x.a) - s.cos) > 1e-3)) continue;
             const a = mat3Vec(m, j.a);
             // Already a cut there?
-            if (walls.some((q) => (q.within < 0 || q.within === within) && q.surface === j.surface && dot(q.a, a) > 1 - 1e-7)) continue;
-            walls.push({ a, surface: j.surface, family: j.family, layer: j.layer, axis: -1, within });
+            if ([...walls, ...made].some((q) => (q.within < 0 || q.within === within) && q.surface === j.surface && dot(q.a, a) > 1 - 1e-7)) continue;
+            made.push({ a, surface: j.surface, family: j.family, layer: j.layer, axis: -1, within, also: -1 });
           }
         }
       });
+      if (!s.shared) walls.push(...made);
+      else {
+        made.forEach((q, i) =>
+          made.slice(i + 1).forEach((r) => {
+            if (q.surface === r.surface && dot(q.a, r.a) > 1 - 1e-7) walls.push({ ...q, also: r.within });
+          }),
+        );
+      }
     }
     this.walls = walls;
 
@@ -144,8 +159,8 @@ export class Model {
     // Where each rotation takes each wall.
     const to = GROUP.map((g) => {
       const moved = walls.map((q) => mat3Vec(g, q.a));
-      const real = moved.map((a, i) => (i < this.cutCount ? this.wallAt(a, walls[i], -1) : -1));
-      return moved.map((a, i) => (i < this.cutCount ? real[i] : this.wallAt(a, walls[i], real[walls[i].within])));
+      const real = moved.map((a, i) => (i < this.cutCount ? this.wallAt(a, walls[i], -1, -1) : -1));
+      return moved.map((a, i) => (i < this.cutCount ? real[i] : this.wallAt(a, walls[i], real[walls[i].within], walls[i].also < 0 ? -1 : real[walls[i].also])));
     });
     const keyed = new Map<string, Cell[]>();
     for (const c of cells) keyed.set(c.key, [...(keyed.get(c.key) ?? []), c]);
@@ -175,7 +190,7 @@ export class Model {
     this.pieces = pieces;
     this.solvedIds = Int32Array.from(pieces, (p) => this.table.intern(p.orientation));
     pieces.forEach((p) =>
-      (shapes[p.shape].buried ? [] : shapes[p.shape].middles).forEach((m, k) => {
+      (shapes[p.shape].bare ? [] : shapes[p.shape].middles).forEach((m, k) => {
         const at = mat3Vec(p.orientation, m);
         this.slots.set(slotKey(at), this.slotColor.push(p.colors[k]) - 1);
         this.slotAt.push(at);
@@ -188,8 +203,8 @@ export class Model {
     return [...inside].sort((a, b) => a - b).join(',');
   }
 
-  private wallAt(a: Vec3, like: Wall, within: number): number {
-    const i = this.walls.findIndex((q) => q.surface === like.surface && q.within === within && dot(q.a, a) > 1 - 1e-6);
+  private wallAt(a: Vec3, like: Wall, within: number, also: number): number {
+    const i = this.walls.findIndex((q) => q.surface === like.surface && ((q.within === within && q.also === also) || (q.within === also && q.also === within)) && dot(q.a, a) > 1 - 1e-6);
     if (i < 0) throw new Error(`${this.spec.id}: the cuts are not symmetric`);
     return i;
   }
@@ -205,7 +220,7 @@ export class Model {
     const out: number[] = [];
     for (let i = 0; i < this.walls.length; i++) {
       const q = this.walls[i];
-      if (q.within >= 0 && !out.includes(q.within)) continue;
+      if (!(q.within < 0 || out.includes(q.within)) || !(q.also < 0 || out.includes(q.also))) continue;
       const d = this.dist(i, p);
       if (Math.abs(d) < 1e-6) return null;
       if (d < 0) out.push(i);
@@ -336,7 +351,7 @@ export class Model {
     const reach = c.reach + 0.1;
     const near = this.walls
       .map((_, i) => i)
-      .filter((i) => (this.walls[i].within < 0 || isIn.has(this.walls[i].within)) && Math.abs(this.dist(i, c.center)) < reach + 1.2 - spec.core);
+      .filter((i) => (this.walls[i].within < 0 || isIn.has(this.walls[i].within)) && (this.walls[i].also < 0 || isIn.has(this.walls[i].also)) && Math.abs(this.dist(i, c.center)) < reach + 1.2 - spec.core);
     const out: number[] = [];
     const least = this.walls.map(() => Infinity);
     const bounds = new Set<number>();
@@ -429,10 +444,14 @@ export class Model {
     const { overhang } = spec;
     const at = overhang && V.find((v) => dot(v.a, c.center) > overhang.plane)?.a;
     const cap = at && length(sub(normalize(c.center), at)) < 1e-3 ? at : null;
+    const knob = (spec.knob && V.find((v) => length(sub(normalize(c.center), v.a)) < 1e-3)?.a) || null;
+    const buried = !!at && !cap;
     return {
       name: `${c.faces.length}-colour ${count}`,
       cap,
-      buried: !!at && !cap,
+      buried,
+      knob,
+      bare: buried || !!knob,
       inside: c.inside,
       outside: near.filter((i) => !isIn.has(i) && least[i] < 0.06),
       bounds: [...bounds],

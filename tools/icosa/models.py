@@ -85,3 +85,13 @@ ph('astrominx2', 'astrominx', mu(0, 6677, 2)); ph('astrominx3', 'astrominx', mu(
 for i in (8, 9, 10): ph(f'petalplus{i}', 'edge-cone', mu(0, 12938, i))
 ph('xj2', 'rt-cone', mu(0, 13309, 2)); ph('speed13', 'tuttcone', mu(0, 1557, 13))
 ph('hexe3', 'hexe', 'photos/zepuzzles-hexecontaminx-04.jpg', crop=[60, 320, 480, 760])
+add('petal', {'w': (.7, 1.15), 't': (.35, .75)}, ico, lambda p, B: [cone(tE, B, p['w'], p['t'])], R_V, width=90)
+_h = 'photos/shengshou-%d-layer-helicopter-icosahedron-0%d.jpg'
+def marked(key, model, file, pts, sx, sy, m=12):
+    """A photo with a busy background: the corners of the puzzle's outline, read off a sheet at scale sx, sy."""
+    q = np.array(pts, float) * [sx, sy]; a, b = np.floor(q.min(0) - m).astype(int), np.ceil(q.max(0) + m).astype(int); a = np.maximum(a, 0)
+    ph(key, model, file, crop=[int(a[0]), int(a[1]), int(b[0]), int(b[1])], hull=(q - a).tolist())
+marked('heli3-7', 'petal', _h % (3, 7), [(180, 305), (440, 282), (632, 428), (525, 620), (265, 655), (85, 497)], 790 / 700, 1086 / 700)
+marked('heli3-4', 'petal', _h % (3, 4), [(180, 333), (317, 418), (322, 578), (180, 662), (47, 578), (43, 418)], 790 / 700, 763 / 700)
+marked('heli5-6', 'petal', _h % (5, 6), [(368, 172), (522, 228), (612, 465), (360, 618), (118, 460), (218, 225)], 790 / 700, 949 / 700)
+marked('heli5-3', 'petal', _h % (5, 3), [(172, 183), (310, 262), (310, 397), (178, 493), (42, 398), (38, 262)], 800 / 700, 800 / 700)

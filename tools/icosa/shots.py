@@ -4,7 +4,7 @@ out, jobs = sys.argv[1], sys.argv[2:]; d = 'fit-out/icosa/shots'; os.makedirs(d,
 READY = "const nap=t=>new Promise(r=>setTimeout(r,t));const q=s=>document.querySelector(s);for(let i=0;i<200&&(!q('[data-ref=speed]')||/Building/.test(q('[data-ref=status]').textContent));i++)await nap(100);const sp=v=>{const r=q('[data-ref=speed]');r.min=.001;r.max=400;r.step=.001;r.value=v;r.dispatchEvent(new Event('input'))};"
 WRAP = lambda b: '(async()=>{' + READY + b + '})()'
 SCR = "sp(400);q('[data-action=scramble]').click();for(let i=0;i<900&&(!q('[data-ref=scrambleText] span')||q('[data-ref=scrambleText] .is-ahead'));i++)await nap(50);await nap(200)"
-MID = lambda a, b: f"sp(400);const f=q('[data-ref=algForm]'),go=t=>{{q('[data-ref=alg]').value=t;f.requestSubmit()}};if({json.dumps(a)}){{go({json.dumps(a)});await nap(2500)}}sp(.1);go({json.dumps(b)});await nap(1700)"
+MID = lambda a, b: f"sp(400);const f=q('[data-ref=algForm]'),go=t=>{{q('[data-ref=alg]').value=t;f.requestSubmit()}};if({json.dumps(a)}){{go({json.dumps(a)});await nap(2500)}}sp(.1);go({json.dumps(b)});await nap(1250)"
 def script(j):
     """'' | view=face | scr | mid=<played before>;<caught half way> | any javascript; joined with '&&'"""
     out = ''

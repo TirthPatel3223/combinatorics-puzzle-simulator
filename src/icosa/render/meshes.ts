@@ -43,6 +43,7 @@ export function buildVisuals(model: Model, shapes: readonly BuiltShape[]): Scene
     index: new THREE.BufferAttribute(s.indices, 1),
   }));
   const plastic = new THREE.Color(spec.look.plastic);
+  const knob = new THREE.Color(spec.knob?.color ?? spec.look.plastic);
   const palette = spec.colors.map((c) => new THREE.Color(c));
   const material = plasticMaterial({ vertexColors: true });
   const painted = new Map<string, THREE.BufferAttribute>();
@@ -56,7 +57,7 @@ export function buildVisuals(model: Model, shapes: readonly BuiltShape[]): Scene
       const fill = (from: number, to: number, c: THREE.Color) => {
         for (let i = from; i < to; i++) c.toArray(data, 3 * i);
       };
-      fill(0, s.bodyVerts, plastic);
+      fill(0, s.bodyVerts, model.shapes[piece.shape].knob ? knob : plastic);
       s.stickers.forEach(([from, to], k) => fill(from, to, palette[piece.colors[k]]));
       painted.set(key, (color = new THREE.BufferAttribute(data, 3)));
     }

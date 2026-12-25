@@ -212,7 +212,7 @@ export class State {
     const shown = new Int32Array(model.stickerCount).fill(-1);
     for (let i = 0; i < this.worldIds.length; i++) {
       const p = model.pieces[i];
-      if (model.shapes[p.shape].buried) continue;
+      if (model.shapes[p.shape].bare) continue;
       const m = this.matrix(i);
       for (const [k, at] of model.shapes[p.shape].middles.entries()) {
         const slot = model.slotOf(mat3Vec(m, at));

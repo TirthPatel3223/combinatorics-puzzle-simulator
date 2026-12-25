@@ -30,6 +30,8 @@ export interface Split {
   readonly angles: readonly number[];
   /** Only the cuts of axes at this cosine from the turning one, or all. */
   readonly cos?: number;
+  /** Only the cuts that two turning parts make alike, and only where the two overlap. */
+  readonly shared?: boolean;
 }
 
 export interface Look {
@@ -57,6 +59,14 @@ export interface Overhang {
   readonly from: number;
 }
 
+/** A plain ball in place of every corner's stickers. */
+export interface Knob {
+  readonly r: number;
+  /** Distance of its middle from the puzzle's. */
+  readonly at: number;
+  readonly color?: number;
+}
+
 export interface PuzzleSpec {
   readonly id: string;
   readonly name: string;
@@ -70,6 +80,7 @@ export interface PuzzleSpec {
   /** Turns can stop where cuts line up again part-way, and the puzzle changes shape. */
   readonly jumbles: boolean;
   readonly overhang?: Overhang;
+  readonly knob?: Knob;
   /** The part inside this radius never shows. */
   readonly core: number;
   readonly colors: readonly number[];
