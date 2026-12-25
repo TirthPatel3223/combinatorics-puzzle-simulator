@@ -29,8 +29,14 @@ export const CORNER_GEAR: GearShape = { root: 0.2921, tip: 0.4968, half: 0.0648,
 /** Edge gear: x axis along the edge of the octahedron, so two teeth point at the corners. */
 export const EDGE_GEAR: GearShape = { root: 0.2799, tip: 0.4923, half: 0.0646, inner: 0.1994, fillet: 0.0201, phase: 0 };
 
-/** Plastic border around every sticker, in the face plane (0.82 mm), fitted with the outlines. */
+/**
+ * Plastic border around every sticker, in the face plane (0.82 mm), fitted with the outlines. The one exception are the
+ * necks of a corner sticker's teeth: on the photos those teeth are full ellipses that meet the sticker's disc at sharp
+ * notches, while the plastic below has rounded valleys. NOTCH is that outline (fitted by itself, then widened by 0.3 mm
+ * so that it only cuts at the necks).
+ */
 export const STICKER_MARGIN = 0.0153;
+export const NOTCH: GearShape = { root: 0.2741, tip: 0.48, half: 0.0485, inner: 0.2621, fillet: 0.002, phase: 22.5 };
 export const STICKER_RADIUS = 0.006;
 /** The raised triangle of a face piece, as a fraction of the whole face. Fitted with the outlines. */
 export const FACE_TRIANGLE = 0.1173;
@@ -41,11 +47,12 @@ export const SPIN_TEETH = 5;
 
 /**
  * The pointers: four on every corner piece's carrier, one towards each face. They stay still while the
- * corner's gear spins, and stand in the ring of teeth the edge gears roll on. Position and height were triangulated
- * from three photos; the outline is in the plane at distance 1 along the face's axis, from the face centre
- * towards the corner.
+ * corner's gear spins, and stand in the ring of teeth the edge gears roll on. Place and height were triangulated from
+ * three photos. The outline (distance from the face centre towards the corner, half width; in the plane at distance 1
+ * along the face's axis) is the room the passing gears leave (tools/gearocta/pointer_room.py) less about 1 degree,
+ * and agrees with the blunt-ended spearheads on Storer's photo of a turn.
  */
-export const POINTER = { from: 0.297, widest: 0.355, to: 0.462, half: 0.034, halfStart: 0.02, height: 0.56 } as const;
+export const POINTER = { outline: [[0.283, 0.036], [0.297, 0.054], [0.385, 0.052], [0.478, 0.008]], height: 0.56 } as const;
 
 /** What lies under the gears (depths judged from the photos). */
 export const INSIDE = {
@@ -60,14 +67,16 @@ export const INSIDE = {
   gapMm: 0.35,
   /** The foot of the raised triangle: circumradius and height above the centre, along the face's axis. */
   foot: [0.2, 0.478],
-  shoulder: [0.118, 0.53],
-  /** Nothing of a face piece may reach nearer than this (degrees) to the teeth that sweep past it. */
+  shoulder: [0.0958, 0.53],
+  /** Nothing of a face piece may reach nearer than this (degrees) to the teeth that sweep past it, */
   sweep: 1,
+  /** nor further than this from its own three corners: it passes the pointers of the next layer, which begin at 61.75. */
+  reach: 61,
 } as const;
 
 export const LOOK = {
   bodyColor: 0x141416,
-  roundMm: 0.45,
+  roundMm: 0.6,
   roundInnerMm: 0.3,
   stickerLiftMm: 0.1,
 } as const;

@@ -16,7 +16,7 @@ import { Outline, insideSphere, outsideSphere, planeSurface, radialWall } from '
 import { type Mat3, type Vec3, cross, dot, mat3Mul, mat3Transpose, mat3Vec, normalize } from '../../puzzle/vec';
 import { type BodyData, type FilletOptions, type MeshData, type Surface, bodyData, creaseRemovers, findCreases, meshData } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
-import { CORNER_GEAR, EDGE_GEAR, FACE_TRIANGLE, type GearShape, INSIDE, LOOK, MM, POINTER, STICKER_MARGIN, STICKER_RADIUS } from '../config';
+import { CORNER_GEAR, EDGE_GEAR, FACE_TRIANGLE, type GearShape, INSIDE, LOOK, MM, NOTCH, POINTER, STICKER_MARGIN, STICKER_RADIUS } from '../config';
 import { CORNERS, CORNER_AXIS, CORNER_SLOTS, EDGE_SLOTS, FACE_SLOTS, type Slot } from '../geometry';
 
 type Keep = <M extends { delete(): void }>(m: M) => M;
@@ -134,9 +134,10 @@ function frameAt(z: Vec3, xNear: Vec3): Mat3 {
   return [x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]];
 }
 
-/** A sticker on the face with normal `n`: the plastic's own outline there, pulled in by one margin on every side. */
-function sticker(wasm: ManifoldToplevel, keep: Keep, top: CrossSection, f: Mat3): StickerMesh {
-  const inner = keep(keep(top.offset(-(STICKER_MARGIN + STICKER_RADIUS), 'Round', 2, 24)).offset(STICKER_RADIUS, 'Round', 2, 24));
+/** A sticker in the face with frame `f`: the plastic's own outline there, pulled in by one margin on every side. */
+function sticker(wasm: ManifoldToplevel, keep: Keep, top: CrossSection, f: Mat3, notch: CrossSection | null = null): StickerMesh {
+  let inner = keep(keep(top.offset(-(STICKER_MARGIN + STICKER_RADIUS), 'Round', 2, 24)).offset(STICKER_RADIUS, 'Round', 2, 24));
+  if (notch) inner = keep(inner.intersect(notch));
   const clean = keep(inner.simplify(0.004 * MM));
   const ps = clean.toPolygons();
   const flat = ps.flat();
@@ -146,33 +147,38 @@ function sticker(wasm: ManifoldToplevel, keep: Keep, top: CrossSection, f: Mat3)
   return { positions, indices: Uint32Array.from(wasm.triangulate(ps, 1e-9).flat()), normal: [f[2], f[5], f[8]] };
 }
 
-function gear(wasm: ManifoldToplevel, keep: Keep, g: GearShape, slot: Slot): Part {
+function gear(wasm: ManifoldToplevel, keep: Keep, g: GearShape, notch: GearShape | null, slot: Slot): Part {
   const sh = new Shape(wasm, keep);
   const outline = gearOutline(wasm, keep, g);
   const planes = planesOf(slot);
   let solid = sh.cone(I3, outline, 0.35, 1.1);
   planes.forEach((n, i) => (solid = keep(solid.intersect(sh.halfSpace(n, FACE_DIST, i + 1)))));
   solid = keep(solid.subtract(sh.ball(INSIDE.gearFloor, false)));
+  const petals = notch && gearOutline(wasm, keep, notch);
   const stickers = planes.map((n) => {
     const f = frameAt(n, [0, 0, 1]);
-    // The part of the outline whose rays meet this face before any other: where n is the nearest normal.
+    const inv = mat3Transpose(f);
+    /** An outline around the gear's axis, seen from the centre, on this face. */
+    const onFace = (cs: CrossSection): CrossSection => {
+      const pts = cs.toPolygons().map((p) =>
+        p.map((v): Vec2 => {
+          const q = mat3Vec(inv, [v[0], v[1], 1]);
+          return [(q[0] / q[2]) * FACE_DIST, (q[1] / q[2]) * FACE_DIST];
+        }),
+      );
+      return keep(new wasm.CrossSection(pts, 'NonZero'));
+    };
+    // The part of the outline whose rays meet this face first. All faces lean the same way to the gear's axis, so the
+    // borders between them run through it.
     let own = outline;
     for (const m of planes) {
       if (m === n) continue;
-      // every face of the octahedron leans the same way to the gear's axis, so the border runs through it
       const l = Math.hypot(n[0] - m[0], n[1] - m[1]);
       const [dx, dy] = [(n[0] - m[0]) / l, (n[1] - m[1]) / l];
       const half: Vec2[] = [[dy * 2, -dx * 2], [dy * 2 + dx * 2, -dx * 2 + dy * 2], [-dy * 2 + dx * 2, dx * 2 + dy * 2], [-dy * 2, dx * 2]];
       own = keep(own.intersect(keep(new wasm.CrossSection([half], 'NonZero'))));
     }
-    const inv = mat3Transpose(f);
-    const onFace = own.toPolygons().map((p) =>
-      p.map((v): Vec2 => {
-        const q = mat3Vec(inv, [v[0], v[1], 1]);
-        return [(q[0] / q[2]) * FACE_DIST, (q[1] / q[2]) * FACE_DIST];
-      }),
-    );
-    return sticker(wasm, keep, keep(new wasm.CrossSection(onFace, 'NonZero')), f);
+    return sticker(wasm, keep, onFace(own), f, petals && onFace(petals));
   });
   return { solid, shape: sh, stickers };
 }
@@ -213,20 +219,18 @@ function facePiece(wasm: ManifoldToplevel, keep: Keep): Part {
     const d = mat3Vec(inv, e.dir);
     base = keep(base.subtract(sh.round(d, clear, false)));
   }
-  const reach = 90 - Math.atan(EDGE_GEAR.tip) / RAD - INSIDE.sweep;
+  const reach = Math.min(INSIDE.reach, 90 - Math.atan(EDGE_GEAR.tip) / RAD - INSIDE.sweep);
   for (const c of cornersIn(slot)) {
     if (c[2] < 0) continue;
     base = keep(base.intersect(sh.round(c, reach * RAD, true)));
   }
   const solid = keep(wasm.Manifold.union([plate(sh, slot), base, post]));
-  return { solid, shape: sh, stickers: [sticker(wasm, keep, keep(triangle(wasm, keep, R)), I3)] };
+  return { solid, shape: sh, stickers: [sticker(wasm, keep, triangle(wasm, keep, R), I3)] };
 }
 
 function pointerOutline(wasm: ManifoldToplevel, keep: Keep): CrossSection {
-  const p = POINTER;
-  const pts: Vec2[] = [
-    [p.from, -p.halfStart], [p.widest, -p.half], [p.to - 0.035, -p.half * 0.62], [p.to, 0], [p.to - 0.035, p.half * 0.62], [p.widest, p.half], [p.from, p.halfStart],
-  ];
+  const half = POINTER.outline;
+  const pts: Vec2[] = [...half.map(([u, v]): Vec2 => [u, -v]), ...[...half].reverse().map(([u, v]): Vec2 => [u, v])];
   return rounded(keep(new wasm.CrossSection([pts], 'NonZero')), 0.006, keep);
 }
 
@@ -268,8 +272,8 @@ export function buildParts(wasm: ManifoldToplevel, keepEach: Keep): Record<PartK
   const seen = new Set<unknown>();
   const keep: Keep = (m) => (seen.has(m) ? m : (seen.add(m), keepEach(m)));
   return {
-    cornerGear: gear(wasm, keep, CORNER_GEAR, CORNER_SLOTS[0]),
-    edgeGear: gear(wasm, keep, EDGE_GEAR, EDGE_SLOTS[0]),
+    cornerGear: gear(wasm, keep, CORNER_GEAR, NOTCH, CORNER_SLOTS[0]),
+    edgeGear: gear(wasm, keep, EDGE_GEAR, null, EDGE_SLOTS[0]),
     face: facePiece(wasm, keep),
     edgeCarrier: carrier(wasm, keep, EDGE_SLOTS[0], false),
     cornerCarrier: carrier(wasm, keep, CORNER_SLOTS[0], true),
