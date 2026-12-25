@@ -38,6 +38,9 @@ Same method as in [dodecahedra-27.md](dodecahedra-27.md#layover-of-the-final-mes
 
 ## Limits
 
+- **Ronnaminx:** both scores pass, but the two views come from one and the same shop picture, so they are not independent photos.
+- **Zettaminx:** only one of its two photos reaches 0.85 (0.955 and 0.833).
+- **Yottaminx:** the weakest evidence of the four. The museum photo that passes (0.917) is Matthew Bahner's 15-layer puzzle of 2011, not ShengShou's. The shop photo of ShengShou's gives 0.848, and its seams do not tell the right row depths from the wrong ones.
 - The four large ones were fitted on ShengShou's photos and TheCubicle's; each photo resolves the rows on two or three faces.
 - The colours of the 1×1 are FangShi's LimCube set, as the shop says; which colour is opposite which is a guess for the faces its photo does not show.
 - No solver ladder.

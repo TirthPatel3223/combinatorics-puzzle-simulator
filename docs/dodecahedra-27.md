@@ -84,15 +84,17 @@ Share of solved neighbours still together afterwards (`mix.gen.ts`, 6 or more sc
 | andromeda-dodecahedron | CubeIn andro-02 | 0.933 | 0.762 |  |
 | andromeda-dodecahedron | CubeIn andro-06 | 0.934 | 0.757 |  |
 | andromeda-dodecahedron | store andromeda-dodecahedron/00 | 0.905 | 0.767 |  |
-| andromeda-dodecahedron-plus | CubeIn plus-02 | 0.919 | 0.771 |  |
+| andromeda-dodecahedron-plus | CubeIn plus-02 | 0.917 | 0.770 |  |
 | andromeda-dodecahedron-plus | CubeIn plus-06 | 0.918 | 0.765 |  |
 | andromeda-dodecahedron-plus | store andromeda-dodecahedron-plus/00 | 0.915 | 0.746 |  |
 | evgeniy-curvy-megaminx | store evgeniy-curvy-megaminx/00 | 0.893 | 0.744 |  |
 | evgeniy-curvy-megaminx | store evgeniy-curvy-megaminx/01 | 0.899 | 0.741 |  |
 | hanoiminx | museum 05279-06 | 0.897 | 0.715 |  |
+| hanoiminx | store hanoi-black | 0.893 | 0.717 |  |
 | lanlan-12-axis-dodecahedron | museum 01523-05 | 0.895 | 0.721 |  |
 | lanlan-12-axis-dodecahedron | museum 01523-07 | 0.876 | 0.737 |  |
 | lanlan-12-axis-dodecahedron | museum 01523-09 | 0.847 | 0.741 |  |
+| meilong-rediminx | museum 07436-04 | 0.941 | 0.912 | 0.34 % / 1.53 % |
 | meilong-rediminx | store mfjs-meilong-rediminx/00 | 0.934 | 0.922 | 0.47 % / 1.84 % |
 | mf8-bauhinia-ball | museum 08573-05 | 0.890 | 0.583 |  |
 | mf8-bauhinia-ball | museum 08573-06 | 0.898 | 0.592 |  |
@@ -105,15 +107,15 @@ Share of solved neighbours still together afterwards (`mix.gen.ts`, 6 or more sc
 | mf8-helicopter-ball | store mf8-helicopter-ball/00 | 0.882 | 0.728 |  |
 | mf8-helicopter-dodecahedron | museum 02318-01 | 0.884 | 0.693 |  |
 | mf8-helicopter-dodecahedron | museum 02318-03 | 0.859 | 0.730 |  |
-| mf8-multi-dodecahedron | museum 06671-01 | 0.737 | 0.737 |  |
+| mf8-multi-dodecahedron | museum 06671-01 | 0.775 | 0.629 |  |
 | mf8-multi-dodecahedron | museum 06671-04 | 0.891 | 0.627 |  |
 | mf8-multi-dodecahedron | museum 06671-06 | 0.805 | 0.686 |  |
-| mf8-multi-dodecahedron | store mf8-multi-dodecahedron/00 | 0.799 | 0.618 |  |
-| mf8-skewby-multi-dodecahedron | museum 09043-01 | 0.858 | 0.527 |  |
-| mf8-skewby-multi-dodecahedron | museum 09043-02 | 0.830 | 0.458 |  |
-| mf8-skewby-multi-dodecahedron | CubeIn skewby-02 | 0.832 | 0.472 |  |
-| mf8-skewby-multi-dodecahedron | CubeIn skewby-03 | 0.800 | 0.473 |  |
-| mf8-skewby-multi-dodecahedron | store mf8-skewby-multi-dodecahedron/00 | 0.818 | 0.499 |  |
+| mf8-multi-dodecahedron | store multi-black | 0.851 | 0.623 |  |
+| mf8-skewby-multi-dodecahedron | museum 09043-01 | 0.857 | 0.457 |  |
+| mf8-skewby-multi-dodecahedron | museum 09043-02 | 0.843 | 0.477 |  |
+| mf8-skewby-multi-dodecahedron | CubeIn skewby-02 | 0.849 | 0.519 |  |
+| mf8-skewby-multi-dodecahedron | CubeIn skewby-03 | 0.810 | 0.525 |  |
+| mf8-skewby-multi-dodecahedron | store mf8-skewby-multi-dodecahedron/00 | 0.821 | 0.525 |  |
 | mf8-starminx-1 | museum 01760-01 | 0.857 | 0.616 |  |
 | mf8-starminx-1 | museum 01760-04 | 0.859 | 0.610 |  |
 | mf8-starminx-1 | museum 01760-07 | 0.871 | 0.590 |  |
@@ -127,10 +129,20 @@ Share of solved neighbours still together afterwards (`mix.gen.ts`, 6 or more sc
 | verypuzzle-clover-dodecahedron | museum 06084-01 | 0.901 | 0.792 |  |
 | verypuzzle-clover-dodecahedron | museum 06084-03 | 0.896 | 0.783 |  |
 | void-hanoiminx | museum 05279-05 | 0.895 | 0.718 |  |
+| void-hanoiminx | store void-black | 0.886 | 0.748 |  |
+| yuxin-petal-dodecahedron | museum 07126-07 | 0.966 | 0.971 | 0.34 % / 0.91 % |
 | yuxin-petal-dodecahedron | CubeIn petal-03 | 0.949 | 0.966 | 0.31 % / 0.56 % |
 <!-- /layover -->
 
 **Photos that cannot be scored fairly:** the Crystal in its box (`crystal-s`, plastic reflections), the unstickered black Starminx I (`star1-s`), the glossy Petal of the store (`petal-s`), and the Rediminx `redi-05` (blurred).
+
+**Puzzles that miss the goal of two photos at 0.85:**
+
+- **Skewby Multi:** one of five photos passes (0.857); the others give 0.849, 0.843, 0.821 and 0.810, against 0.46 to 0.53 for wrong cuts. Its corner bevels were chosen by trying sizes on four of these photos, so those four scores are not an independent check of the bevels.
+- **Helicopter Ball:** passes on the only usable photo that was found; there is no second one.
+
+The Multi Dodecahedron passes on two of four. Photo 06671-01 shows an edition with star stickers on its core and 06671-06 a white one without the bars in the wells, so both differ from the model there.
+
 
 ## Guesses and limits
 
