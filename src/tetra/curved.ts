@@ -1,6 +1,6 @@
 import { type Vec3, add, axisAngleMat3, dot, length, mat3Vec, normalize, scale, sub } from '../puzzle/vec';
 import { CURVED } from './config';
-import { type Constraint, type Region, type RoundDef, places } from './round';
+import { type Constraint, type Region, type RoundDef, columnsDistance, places, radial } from './round';
 import { FACE_NORMALS, V } from './directions';
 
 const FOUR = [0, 1, 2, 3] as const;
@@ -85,5 +85,79 @@ export function carnation(colours: readonly number[]): RoundDef {
     ],
     core,
     across: 2 * Math.SQRT2 * 1.5,
+  };
+}
+
+// ---------------------------------------------------------------- ShengShou Q-Platypus V3
+
+/**
+ * Four columns along the corner axes. A column turns by 60 degrees above the ring cut round it. A face layer is
+ * everything beyond one lathed cut round the face's axis: the body side and a slice of three columns; the cut
+ * crosses the end of a column in a straight line, and with its copies 60 degrees on they draw a hexagram there.
+ */
+export function platypus(sides: readonly number[], ends: readonly number[]): RoundDef {
+  const { height: h, ring, blend, lift, button } = CURVED.platypus;
+  const flow = (p: Vec3) => columnsDistance(p, V, 1, h, blend);
+  // Two face cuts touch in the saddle between two columns.
+  const saddle = normalize(add(V[0], V[1]));
+  let [lo, hi] = [0.5, 3];
+  for (let i = 0; i < 40; i++) {
+    const m = (lo + hi) / 2;
+    if (flow(scale(saddle, m)) < 0) lo = m;
+    else hi = m;
+  }
+  const inner = lo * Math.sqrt(2 / 3);
+  // At the end of a column the cut runs through two points of its rim, 120 degrees apart, and so stays at one height.
+  const z = h / 3 + Math.SQRT2 / 3;
+  const outerR = Math.sqrt(h * h + 1 - z * z);
+  const cut = (n: Vec3, down = 0): Region => ({
+    type: 'lathe', n,
+    profile: [[0, -down], [inner, inner * Math.SQRT1_2 - down], [(inner + outerR) / 2, (inner * Math.SQRT1_2 + z) / 2 + lift - down], [outerR, z - down], [4, z - down]],
+  });
+  const click = axisAngleMat3(V[0], Math.PI / 3);
+  // The six cuts across the top column: faces L, F, R and the same turned by 60 degrees, in order round the column.
+  const around = [2, 3, 1].flatMap((f) => [FACE_NORMALS[f], mat3Vec(click, FACE_NORMALS[f])]);
+  const column: Constraint[] = [
+    { region: { type: 'cup', n: V[0], r: 1, lo: -5 }, inside: true, outer: true },
+    { region: { type: 'half', n: V[0], d: h }, inside: true, outer: true },
+    outside({ type: 'half', n: V[0], d: ring }),
+  ];
+  const six = [0, 1, 2, 3, 4, 5].map((i) => axisAngleMat3(V[0], (i * Math.PI) / 3));
+  const flat = (n: Vec3) => normalize(add(n, scale(V[0], -dot(n, V[0]))));
+  const F = FACE_NORMALS[3];
+  const between = normalize(add(flat(around[0]), flat(around[1])));
+  const end = (n: Vec3, r: number) => add(scale(V[0], h), scale(n, r));
+  const core = 0.8;
+  return {
+    axes: V,
+    shell: flow,
+    colourAt: (p) => {
+      const k = FOUR.reduce<number>((a, b) => (dot(V[b], p) > dot(V[a], p) ? b : a), 0);
+      return h - dot(V[k], p) <= 1 - radial(p, V[k]) ? ends[k] : sides[nearestFace(p)];
+    },
+    layer: (grip) => {
+      const k = ['U', 'L', 'R', 'B'].indexOf(grip[0]);
+      return grip.endsWith('o') ? cut(FACE_NORMALS[k]) : { type: 'cup', n: V[k], r: 3, lo: ring };
+    },
+    kinds: [
+      { name: 'hub', parts: [...column, ...around.map((n) => outside(cut(n)))], at: places(V[0]), tiles: [scale(V[0], h)] },
+      { name: 'tip', parts: [...column, inside(cut(around[0])), outside(cut(around[1])), outside(cut(around[5]))], at: places(end(flat(around[0]), 0.7), six), tiles: [end(flat(around[0]), 0.7)] },
+      { name: 'rim', parts: [...column, inside(cut(around[0])), inside(cut(around[1]))], at: places(end(between, 0.8), six), tiles: [end(between, 0.8), add(scale(V[0], (h + ring) / 2), between)] },
+      {
+        name: 'body',
+        parts: [
+          { region: { type: 'columns', r: 1, h, blend }, inside: true, outer: true },
+          ...V.map((n) => inside({ type: 'half', n, d: ring })),
+          inside(cut(F, 0.03)),
+          ...[0, 1, 2].map((j) => inside({ type: 'half', n: normalize(add(FACE_NORMALS[j], scale(F, -1))), d: 0 })),
+          outside({ type: 'ball', c: [0, 0, 0], r: core }),
+          outside({ type: 'tube', n: F, r: button, width: 0.002, lo: 0.95 }),
+        ],
+        at: places(F),
+        tiles: [F],
+      },
+    ],
+    core,
+    across: 2 * Math.hypot(h, 1) * 0.95,
   };
 }

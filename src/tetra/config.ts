@@ -31,6 +31,12 @@ export const CURVED = {
    * a cone round every corner through the middles of the edges (54.8 and 54.4 degrees for 54.7); a cone round
    * every face of half-angle 39.9 and 40.0 degrees with its tip below the centre (-0.40, -0.38).
    */
+  /**
+   * Platypus V3 (tools/tetra/curved.py, two photos), in radii of a column: its end (1.56, 1.50), the cut round it
+   * (1.01, 0.95), how softly the columns flow together (0.085, 0.091), how far the face cut bends away from a
+   * straight line half way along a column (0.006, 0.012), and the button on every side.
+   */
+  platypus: { height: 1.53, ring: 0.98, blend: 0.09, lift: 0.01, button: 0.21 },
   carnation: { ball: 3.52, discDeg: 39.9, tip: -0.39 },
 } as const;
 

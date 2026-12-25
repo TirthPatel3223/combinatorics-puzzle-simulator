@@ -1,6 +1,6 @@
 import { type Vec3, add, axisAngleMat3, dot, mat3Vec, normalize } from '../puzzle/vec';
 import { FIT } from './config';
-import { carnation, duomo } from './curved';
+import { carnation, duomo, platypus } from './curved';
 import { CORNER_NAMES, FACE_NAMES, V, neg } from './directions';
 import type { TetraId } from './ids';
 import type { RoundDef } from './round';
@@ -303,6 +303,37 @@ function carnationSpec(): TetraSpec {
   };
 }
 
+function platypusSpec(): TetraSpec {
+  const sides = [0xf2ec12, 0x17b51c, 0x1668dc, 0xe3121c];
+  const ends = [0xf1f1e8, 0x9a9ca3, 0x7a2196, 0xf97a12];
+  return {
+    ...ROUND,
+    id: 'shengshou-q-platypus-3',
+    name: 'Q-Platypus V3',
+    maker: 'ShengShou',
+    year: 2022,
+    shape: 'four columns on a tetrahedron',
+    size: 'Magic Column Cube III',
+    acrossMm: 80,
+    look: { body: 0xa9aaa5, border: 0, rim: 0, corner: 0, edge: 0.04, groove: 0.018, inner: 0.015, stickerless: true },
+    colour: (f) => sides[f],
+    round: platypus(sides, ends),
+    rows: [
+      { label: 'Columns', what: 'column', grips: FOUR.map((k) => cap(CORNER_NAMES[k], V[k], 0, 6)) },
+      { label: 'Sides', what: 'the side between three columns, opposite the named one', grips: FOUR.map((k) => cap(`${CORNER_NAMES[k]}o`, neg(V[k]), 0)) },
+    ],
+    modes: [
+      { id: 'inner', label: 'Sides', title: 'A click turns a side with its slices of three columns by 120 degrees' },
+      { id: 'outer', label: 'Columns', title: 'A click turns a column by 60 degrees' },
+    ],
+    notation: '<code>U</code> = column by 60° clockwise, <code>U2</code> = 120°, <code>Uo</code> = the side opposite column U by 120°, <code>\'</code> = anticlockwise.',
+    scrambleNote: 'random turns',
+    about:
+      'Four columns that flow into one another. A column turns by itself in steps of 60°; a side turns together with a slice of the three columns round it. After an odd turn of a column the sides take other pieces with them, and the six lines on a column\'s end always leave the same star.',
+    example: "U Bo R' Lo U2",
+  };
+}
+
 export const TETRA_SPECS: Readonly<Record<TetraId, TetraSpec>> = {
   'lee-pyraminx-2': lee(),
   'limcube-trefoil-1': trefoil(1),
@@ -312,6 +343,7 @@ export const TETRA_SPECS: Readonly<Record<TetraId, TetraSpec>> = {
   'z-magic-volcano': volcano('z-magic-volcano'),
   'qiyi-duomo-cube': duomoSpec(),
   'diansheng-carnation-tetrahedron': carnationSpec(),
+  'shengshou-q-platypus-3': platypusSpec(),
 };
 
 /** Corner nearest to a point of the surface. */

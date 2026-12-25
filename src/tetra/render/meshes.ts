@@ -269,6 +269,15 @@ function roundVisuals(model: TetraModel, solids: readonly RoundSolid[]): TetraVi
   });
 }
 
+/** What lies behind the pieces of a round-cut puzzle: a ball that never moves. */
+export function buildCore(model: TetraModel): THREE.Mesh | null {
+  const { round, look } = model.spec;
+  if (!round) return null;
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(round.core * model.k * 0.99, 64, 40), plastic(look.body, false));
+  mesh.name = 'tetra-core';
+  return mesh;
+}
+
 /** `solids` are needed for the round-cut puzzles only. */
 export function buildVisuals(model: TetraModel, solids: readonly RoundSolid[] = []): TetraVisual[] {
   const { look } = model.spec;

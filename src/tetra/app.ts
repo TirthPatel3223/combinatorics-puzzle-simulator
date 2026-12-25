@@ -9,7 +9,7 @@ import { resolveAlgorithm } from './notation';
 import { type Grip, tetraModel } from './pieces';
 import { TetraAnimator } from './render/animator';
 import { TetraLabels } from './render/labels';
-import { type Highlight, buildVisuals, highlight, roundSolids } from './render/meshes';
+import { type Highlight, buildCore, buildVisuals, highlight, roundSolids } from './render/meshes';
 import { TetraPicker } from './render/picking';
 import { generateScramble } from './scramble';
 import type { ClickMode, TetraId } from './specs';
@@ -27,6 +27,8 @@ export async function start(ctx: AppContext, id: TetraId): Promise<void> {
 
   const stage = createStage(stageEl, TETRA_VIEWS, 'corner');
   const visuals = buildVisuals(model, spec.round ? roundSolids(await loadManifoldKernel(wasmUrl), model) : []);
+  const core = buildCore(model);
+  if (core) stage.root.add(core);
   const animator = new TetraAnimator(stage.root, visuals, model);
   const picker = new TetraPicker(stageEl, stage.camera, stage.root, visuals);
   const labels = new TetraLabels(stage.root, model);

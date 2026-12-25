@@ -19,6 +19,8 @@ export type Region =
   | { readonly type: 'cup'; readonly n: Vec3; readonly r: number; readonly lo: number }
   /** Turned on a lathe round `n`: above the line of `profile`, points [radius, height] from the axis outwards. */
   | { readonly type: 'lathe'; readonly n: Vec3; readonly profile: ReadonlyArray<readonly [number, number]> }
+  /** A thin round groove between radius `r` and `r + width`, down to `n . x = lo`. */
+  | { readonly type: 'tube'; readonly n: Vec3; readonly r: number; readonly width: number; readonly lo: number }
   /** The Platypus: four columns that flow into each other. */
   | { readonly type: 'columns'; readonly r: number; readonly h: number; readonly blend: number };
 
@@ -91,6 +93,10 @@ export function distanceTo(q: Region, p: Vec3): number {
       return radial(p, q.n) * Math.cos(q.angle) - dot(p, q.n) * Math.sin(q.angle);
     case 'cup':
       return Math.max(radial(p, q.n) - q.r, q.lo - dot(p, q.n));
+    case 'tube': {
+      const r = radial(p, q.n);
+      return Math.max(r - q.r - q.width, q.r - r, q.lo - dot(p, q.n));
+    }
     case 'lathe': {
       const { z, slope } = profileAt(q.profile, radial(p, q.n));
       return (z - dot(p, q.n)) / Math.hypot(1, slope);

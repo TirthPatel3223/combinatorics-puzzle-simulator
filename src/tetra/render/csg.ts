@@ -38,6 +38,10 @@ function solidOf(wasm: ManifoldToplevel, q: Region, grow: number, keep: Keep, ax
     }
     case 'cup':
       return keep(keep(Manifold.cylinder(BIG, q.r + grow, q.r + grow, SEGMENTS)).transform(frameTo(q.n, scale(q.n, q.lo - grow))));
+    case 'tube': {
+      const pipe = keep(keep(Manifold.cylinder(BIG, q.r + q.width + grow, q.r + q.width + grow, SEGMENTS)).subtract(keep(keep(Manifold.cylinder(3 * BIG, q.r - grow, q.r - grow, SEGMENTS)).translate([0, 0, -BIG]))));
+      return keep(pipe.transform(frameTo(q.n, scale(q.n, q.lo))));
+    }
     case 'lathe': {
       // Above the profile, moved down by the distance along its own normal.
       const line: [number, number][] = [];
@@ -98,6 +102,14 @@ function skinsOf(c: Constraint, shrink: number, group: number, axes: readonly Ve
         make('wall', (p) => radial(p, q.n) - q.r, (p) => normalize(sub(p, scale(q.n, dot(p, q.n)))), { type: 'half', n: scale(q.n, -1), d: -q.lo + 1e-3 }),
         make('floor', (p) => q.lo - dot(p, q.n), () => scale(q.n, -1), { ...q, lo: -BIG / 2, r: q.r + 1e-3 }),
       ];
+    case 'tube': {
+      const out = (p: Vec3) => normalize(sub(p, scale(q.n, dot(p, q.n))));
+      return [
+        make('pipe', (p) => radial(p, q.n) - q.r - q.width, out),
+        make('plug', (p) => q.r - radial(p, q.n), (p) => scale(out(p), -1)),
+        make('floor', (p) => q.lo - dot(p, q.n), () => scale(q.n, -1)),
+      ];
+    }
     case 'lathe':
       return [make('lathe', (p) => distanceTo(q, p), (p) => gradient((x) => distanceTo(q, x), p))];
     case 'columns': {
@@ -158,7 +170,10 @@ export function buildRoundSolid(wasm: ManifoldToplevel, def: RoundDef, kind: Rou
     for (const c of findCreases(sharp.getMesh(), surfaces, prims)) {
       const [A, B] = [surfaces[c.a], surfaces[c.b]];
       const radius = A.outer && B.outer ? look.rim : A.outer || B.outer ? look.outer : look.inner;
-      const made = creaseRemovers(wasm, A, B, c.points, { outerRadius: radius, innerRadius: radius, step: 0.05, arcStep: Math.PI / 14, maxReach: 2.2 * radius, maxTurn: 0.12 });
+      // An even number of strips round the edge, so two colours meet exactly in its middle.
+      const phi = Math.max(...c.points.map((p) => Math.acos(Math.max(-1, Math.min(1, dot(A.n(p), B.n(p)))))));
+      const arcStep = (phi * 1.02) / (2 * Math.max(1, Math.ceil(phi / (Math.PI / 7))));
+      const made = creaseRemovers(wasm, A, B, c.points, { outerRadius: radius, innerRadius: radius, step: 0.05, arcStep, maxReach: 2.2 * radius, maxTurn: 0.12 });
       for (const m of made) {
         let r = keep(m);
         for (const s of [skins[c.a], skins[c.b]]) if (s.within) r = keep(r.intersect(solidOf(wasm, s.within, 0, keep, def.axes)));
