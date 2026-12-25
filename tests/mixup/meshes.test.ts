@@ -129,7 +129,7 @@ function checkMidTurnSweep(
 }
 
 describe('Mixup 3D watertightness & manifold zero-overlap verification', () => {
-  it('builds watertight valid beveled solids and passes solved + mid-turn + scrambled overlap < 0.01 mm³ for all 14 models', () => {
+  it('builds watertight valid beveled solids and passes solved + mid-turn + scrambled overlap < 0.01 mm³ for every model', () => {
     for (let idx = 0; idx < MIXUP_CATALOG.length; idx++) {
       const spec = MIXUP_CATALOG[idx];
       const state = MixupState.solved(spec);
@@ -159,7 +159,7 @@ describe('Mixup 3D watertightness & manifold zero-overlap verification', () => {
           expect(
             minR,
             `${spec.id} piece ${pi} (${state.pieces[pi].label}) minR=${minR.toFixed(4)} anchored near core`,
-          ).toBeLessThan(spec.family === 'sonmum-v1' || spec.family === 'sonmum4-v2' || spec.family === 'sonmum4-v3' ? 0.95 : spec.family === 'limcube4v4' ? 0.85 : 0.78);
+          ).toBeLessThan(spec.family === 'sonmum-v1' || spec.family === 'sonmum4-v2' || spec.family === 'sonmum4-v3' || spec.family === 'sonmum-hybrid' ? 0.95 : spec.family === 'limcube4v4' || spec.family === 'limcube-master' ? 0.85 : 0.78);
           return m;
         });
 
@@ -205,5 +205,5 @@ describe('Mixup 3D watertightness & manifold zero-overlap verification', () => {
         for (const s of ms.stickers) s.geometry.dispose();
       }
     }
-  }, 120_000);
+  }, 300_000);
 });

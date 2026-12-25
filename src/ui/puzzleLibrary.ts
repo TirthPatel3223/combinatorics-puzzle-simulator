@@ -753,7 +753,7 @@ function buildAllEntries(): readonly LibraryEntry[] {
           ? 'Split'
           : spec.family === 'plus'
             ? 'Plus'
-            : spec.family === 'sonmum' || spec.family === 'sonmum-v1' || spec.family === 'sonmum4-v2' || spec.family === 'sonmum4-v3'
+            : spec.family.startsWith('sonmum')
               ? 'Son'
               : '45°';
     const nameAscii = spec.name.replace(/×/g, 'x');
@@ -762,7 +762,7 @@ function buildAllEntries(): readonly LibraryEntry[] {
         ? `limcube fangshi master mixup ${spec.id === 'limcube-4x4-mixup-i' ? 'i 1' : spec.id === 'limcube-4x4-mixup-ii' ? 'ii 2' : 'iv 4'}`
         : spec.family === 'limcube-master'
         ? `limcube fangshi guan yang master mixup ${spec.id.split('-').pop()}`
-        : spec.family === 'sonmum' || spec.family === 'sonmum-v1' || spec.family === 'sonmum4-v2' || spec.family === 'sonmum4-v3'
+        : spec.family.startsWith('sonmum')
           ? `mf8 son mum son-mum${spec.credit?.includes('Armbrust') ? ' armbrust ambrust' : ''}${spec.family === 'sonmum' ? ' shallow' : ''}`
           : 'witeden oskar';
     entries.push({

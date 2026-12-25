@@ -10,10 +10,12 @@ import { scrambleSonMum4 } from './sonmum4Scramble';
 import { scrambleSonMum4V2 } from './sonmum4v2Scramble';
 import { scrambleLimCube4V2 } from './limcube4v2Scramble';
 import { scrambleLimCube4V4 } from './limcube4v4Scramble';
-import { scrambleLimCubeMaster } from './limcubeMasterScramble';
+import { scrambleByParting } from './partingScramble';
 
 /** The jumbling walk at the end of a full scramble. */
 const JUMBLE_WALK = { moves: 30, minFree: 3 };
+
+const partsByAlgorithm = ({ spec }: MixupState): boolean => spec.family === 'limcube-master' || spec.family === 'sonmum-hybrid';
 
 const meter = new ChunkMeter(CUBE_ROTATIONS);
 
@@ -67,7 +69,7 @@ export function scrambleMixup(
   const applied = mixStages(state, moveCount, seed);
   if (moveCount !== undefined) return applied;
   // A full scramble ends with the jumbling walk, which breaks the shape into small chunks.
-  const options = state.spec.family === 'limcube-master' ? { ...JUMBLE_WALK, walks: 5, choices: 8 } : JUMBLE_WALK;
+  const options = partsByAlgorithm(state) ? { ...JUMBLE_WALK, walks: 5, choices: 8 } : JUMBLE_WALK;
   const walk = jumbleWalk(state, JUMBLE_RULES, mulberry32(seed ^ 0x6a756d62), options, applied[applied.length - 1]?.slice);
   for (const move of walk.moves) state.turn(move.slice, move.steps);
   return [...applied, ...walk.moves];
@@ -85,7 +87,7 @@ function mixStages(state: MixupState, moveCount: number | undefined, seed: numbe
   if (state.spec.family === 'sonmum4-v2') return scrambleSonMum4V2(state, moveCount, seed);
   // Son-Mum 4x4 V3 has the 3x3 V1 son cells and slice set, so it uses the 3x3 V1 scramble.
   if (state.spec.family === 'sonmum4-v3') return scrambleSonMumV1(state, moveCount, seed);
-  if (state.spec.family === 'limcube-master') return scrambleLimCubeMaster(state, moveCount, seed);
+  if (partsByAlgorithm(state)) return scrambleByParting(state, moveCount, seed);
   if (state.spec.family === 'limcube4v4') {
     return state.spec.id === 'limcube-4x4-mixup-ii'
       ? scrambleLimCube4V2(state, moveCount, seed)

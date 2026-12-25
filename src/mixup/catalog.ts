@@ -1,7 +1,7 @@
 import { C1_LIM4, C3_LIM4, D1_OSKAR, D_IN_PLUS, D_OUT_PLUS, SON_B, T1_30, T2_30, T3_30, T_LIM4 } from './config';
 import { SM_D, SM_OUT } from './sonmumPieces';
 
-export type MixupFamily = 'oskar' | 'edge-split' | 'plus' | '30deg' | 'limcube4v4' | 'limcube-master' | 'sonmum' | 'sonmum-v1' | 'sonmum4-v2' | 'sonmum4-v3';
+export type MixupFamily = 'oskar' | 'edge-split' | 'plus' | '30deg' | 'limcube4v4' | 'limcube-master' | 'sonmum' | 'sonmum-v1' | 'sonmum4-v2' | 'sonmum4-v3' | 'sonmum-hybrid';
 
 export type MixupId =
   | '3x3-mixup'
@@ -30,7 +30,8 @@ export type MixupId =
   | '4x4-son-mum-v1'
   | '4x4-son-mum-v2'
 
-  | '4x4-son-mum-v3';
+  | '4x4-son-mum-v3'
+  | 'son-mum-hybrid';
 
 export const DEFAULT_MIXUP_ID: MixupId = '3x3-mixup';
 
@@ -50,6 +51,7 @@ export const MIXUP_FAMILIES: readonly MixupFamilyInfo[] = [
   { id: 'sonmum', label: 'Son-Mum V2' },
   { id: 'sonmum4-v2', label: 'Son-Mum V2' },
   { id: 'sonmum4-v3', label: 'Son-Mum V3' },
+  { id: 'sonmum-hybrid', label: 'Son-Mum Hybrid' },
 ];
 
 export interface MixupSpec {
@@ -520,6 +522,23 @@ export const MIXUP_CATALOG: readonly MixupSpec[] = [
       'MF8 Son-Mum 4x4 V3 (Hybrid Son 3 - Mum 4): the 4x4 V1 shell (4 corners and 8 wings per face, layer planes at 0 and 0.522 of the half-edge) around the 3x3 V1 son (nine cells per face centre, seamed at 0.261, with no seam at 0). Each face shows 21 stickers. The outer layers turn 90 degrees, the middle layers 90 or 45 degrees where the big centre cells let them; a 45 degree turn carries the son seams onto the layer planes, so the centre cells separate and mix between faces.',
     expectedPieces: 86,
     expectedStickers: 126,
+    credit: 'MF8',
+  },
+  {
+    id: 'son-mum-hybrid',
+    name: 'MF8 Son-Mum Hybrid 4x4+3x3',
+    shortName: 'Son-Mum Hybrid',
+    family: 'sonmum-hybrid',
+    // The seams through the middle of the son never line up with a layer that can turn: only the 3x3 layers do.
+    layers: [3, 3, 3],
+    tCut: SON_B,
+    edgeSplit: false,
+    middleStepDeg: 45,
+    subtitle: 'A 4x4 "son" in every centre of a 3x3 "mum"',
+    summary:
+      'A 3x3 with a 4x4 set into each centre. Turn a middle layer 45° and the outer layers cut through the small pieces, which then trade places with the pieces of other faces.',
+    expectedPieces: 116,
+    expectedStickers: 144,
     credit: 'MF8',
   },
 ];

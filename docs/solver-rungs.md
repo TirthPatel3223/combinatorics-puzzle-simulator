@@ -15,6 +15,9 @@ For every rung the page shows the puzzle before and after it, one of its moves, 
 The cubes and the minxes also have **Types**: the solved puzzle with every type of piece in a colour of its own (corner, edge, wing,
 x-centre, t-centre, oblique centre). Their rungs are named by type and layer, and each one lists the rungs that share its network.
 
+A few puzzles have no ladder yet (`WITHOUT_LADDER` in `src/rungs/data.ts`: LimCube 4x4 Mixup I and II, the LimCube Master Mixups and the
+MF8 Son-Mum Hybrid). They have no rungs link, and their rungs page says so.
+
 `&rung=3` opens a rung directly. The arrow keys step through them.
 
 ## Where the data comes from

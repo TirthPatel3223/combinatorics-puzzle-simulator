@@ -9,6 +9,7 @@ import { buildSonMumV1Pieces } from './sonmumV1';
 import { buildSonMum4Pieces } from './sonmum4';
 import { buildSonMum4V2Pieces } from './sonmum4v2';
 import { buildSonMum4V3Pieces } from './sonmum4v3';
+import { buildSonMumHybridPieces } from './sonmumHybrid';
 import { buildLimCube4V4Pieces } from './limcube4v4';
 import { buildLimCubeMasterPieces } from './limcubeMaster';
 
@@ -159,6 +160,7 @@ export function buildMixupPieces(spec: MixupSpec, gapUnit = 0.12 / 33.0): readon
   if (spec.family === 'sonmum') return buildSonMumPieces(spec, gapUnit);
   if (spec.family === 'sonmum4-v2') return buildSonMum4V2Pieces(spec, gapUnit);
   if (spec.family === 'limcube-master') return buildLimCubeMasterPieces(spec, gapUnit);
+  if (spec.family === 'sonmum-hybrid') return buildSonMumHybridPieces(spec, gapUnit);
   if (spec.family === 'sonmum4-v3') return buildSonMum4V3Pieces(spec, gapUnit);
   if (spec.family === 'limcube4v4') return buildLimCube4V4Pieces(spec, gapUnit);
   if (spec.family === 'sonmum-v1') {

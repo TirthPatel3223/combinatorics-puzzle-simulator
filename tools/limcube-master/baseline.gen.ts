@@ -1,7 +1,7 @@
 import { it } from 'vitest';
 import { MIXUP_CATALOG } from '../../src/mixup/catalog';
 import { MixupState } from '../../src/mixup/state';
-import { mixing, neighboursOf } from '../../src/mixup/limcubeMasterMetrics';
+import { mixing, neighboursOf } from '../../src/mixup/mixing';
 import { mulberry32 } from '../../src/puzzle/moves';
 
 /** How well plain random turns mix, as something to compare the scrambles with. */

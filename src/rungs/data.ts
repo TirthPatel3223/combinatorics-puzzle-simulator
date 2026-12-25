@@ -91,7 +91,16 @@ export function ladderId(entry: Pick<LibraryEntry, 'tabId' | 'cuboidId' | 'gear3
 }
 
 /** Puzzles the solving pipeline has no ladder for yet. Take a name off when its file is exported. */
-export const WITHOUT_LADDER: ReadonlySet<string> = new Set(['limcube-4x4-mixup-i', 'limcube-4x4-mixup-ii']);
+export const WITHOUT_LADDER: ReadonlySet<string> = new Set([
+  'limcube-4x4-mixup-i',
+  'limcube-4x4-mixup-ii',
+  'limcube-master-mixup-0',
+  'limcube-master-mixup-i',
+  'limcube-master-mixup-ii',
+  'limcube-master-mixup-iii',
+  'limcube-master-mixup-vii',
+  'son-mum-hybrid',
+]);
 
 export const hasLadder = (entry: Parameters<typeof ladderId>[0]): boolean => !WITHOUT_LADDER.has(ladderId(entry));
 

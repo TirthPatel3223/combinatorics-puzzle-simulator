@@ -3,8 +3,8 @@
  */
 import { it } from 'vitest';
 import { getMixupSpec, MIXUP_CATALOG } from '../../src/mixup/catalog';
-import { mixing } from '../../src/mixup/limcubeMasterMetrics';
-import { scrambleLimCubeMaster } from '../../src/mixup/limcubeMasterScramble';
+import { mixing } from '../../src/mixup/mixing';
+import { scrambleByParting } from '../../src/mixup/partingScramble';
 import { scrambleMixup } from '../../src/mixup/scramble';
 import { MixupState } from '../../src/mixup/state';
 
@@ -14,7 +14,7 @@ const ONLY = process.env.LIM_ONLY?.split(',');
 it('measures the scrambles', () => {
   for (const { id, shortName } of MIXUP_CATALOG.filter((s) => s.family === 'limcube-master' && (!ONLY || ONLY.includes(s.id.split('-').at(-1)!)))) {
     for (const [stage, run] of [
-      ['before jumbling', (s: MixupState, seed: number) => scrambleLimCubeMaster(s, undefined, seed)],
+      ['before jumbling', (s: MixupState, seed: number) => scrambleByParting(s, undefined, seed)],
       ['full scramble  ', (s: MixupState, seed: number) => scrambleMixup(s, undefined, seed)],
     ] as const) {
       const rows: number[][] = [];

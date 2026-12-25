@@ -301,7 +301,7 @@ export class MixupState {
     // Swept SAT check across intermediate fractional steps + final angle
     const normSteps = ((steps % slice.stepOrder) + slice.stepOrder) % slice.stepOrder;
     // On these the slabs are the only cuts that turn: a piece wholly inside one cannot meet a piece wholly outside it.
-    if (normSteps !== 0 && this.spec.family !== 'sonmum' && this.spec.family !== 'limcube-master') {
+    if (normSteps !== 0 && this.spec.family !== 'sonmum' && this.spec.family !== 'limcube-master' && this.spec.family !== 'sonmum-hybrid') {
       const rot = sliceTurnMat3(slice, steps);
       // stationary pieces are tested against every moving piece: build their world vertices once
       const stationaryVerts = stationaryIndices.map((si) => this.worldVertices(si));

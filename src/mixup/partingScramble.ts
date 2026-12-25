@@ -1,11 +1,15 @@
 import { mulberry32 } from '../puzzle/moves';
-import { MasterTables, type Pose } from './limcubeMasterFast';
-import { type Neighbours, neighboursOf } from './limcubeMasterMetrics';
+import { SlabTables, type Pose } from './slabTables';
+import { type Neighbours, neighboursOf } from './mixing';
 import { type MixupMove } from './notation';
 import { type MixupState } from './state';
 
 /**
- * Scrambles for the LimCube Master Mixups (docs/limcube-master-mixup.md).
+ * Scrambles for the LimCube Master Mixups and the Son-Mum Hybrid (docs/limcube-master-mixup.md,
+ * docs/mf8-son-mum-hybrid.md): play the algorithm that parts the most pieces that belong side by side,
+ * and again.
+ *
+ * On the 4-layer Master Mixups that needs a middle plane to be clear.
  *
  * The outer and whole middle layers always turn, but the halves of a middle layer turn only while no
  * centre block and no crosswise inner-edge bar lies across the plane between them. Plain random turns
@@ -27,6 +31,7 @@ const LONGEST: Readonly<Record<string, number>> = {
   'limcube-master-mixup-ii': 100,
   'limcube-master-mixup-iii': 80,
   'limcube-master-mixup-vii': 130,
+  'son-mum-hybrid': 80,
 };
 const SHORTEST = 36;
 /** Good enough: shares of all neighbours, and of those across a middle plane, that may stay joined. */
@@ -46,8 +51,8 @@ const BEAM = 260;
 const OPEN_DEPTH = 10;
 const AXES = [0, 1, 2];
 
-export function scrambleLimCubeMaster(state: MixupState, moveCount: number | undefined, seed: number): MixupMove[] {
-  const tables = new MasterTables(state);
+export function scrambleByParting(state: MixupState, moveCount: number | undefined, seed: number): MixupMove[] {
+  const tables = new SlabTables(state);
   let turns: readonly Turn[];
   if (moveCount !== undefined) turns = new Search(state, tables, seed).short(moveCount);
   else {
@@ -76,18 +81,22 @@ class Search {
   private readonly neighbours: readonly Neighbours[];
   private readonly acrossMiddle: readonly Neighbours[];
   private readonly all: readonly number[];
-  /** The slices that nothing ever locks. */
+  /** The slices that no block across a middle plane can lock. */
   private readonly always: readonly number[];
   private readonly layered: boolean;
+  private readonly sonMum: boolean;
 
   constructor(
     state: MixupState,
-    private readonly tables: MasterTables,
+    private readonly tables: SlabTables,
     seed: number,
   ) {
     this.pose = this.tables.home(state);
     this.rng = mulberry32(seed);
-    this.neighbours = neighboursOf(state);
+    this.sonMum = state.spec.family === 'sonmum-hybrid';
+    const four = state.spec.layers[0] === 4;
+    // On a 3-layer puzzle nothing turns about a middle plane, so what it separates can never part.
+    this.neighbours = neighboursOf(state).filter((n) => four || n.across === 'other');
     this.acrossMiddle = this.neighbours.filter((n) => n.across === 'middle');
     this.all = this.tables.slices.map((_, i) => i);
     this.always = this.all.filter((i) => !this.tables.slices[i].cutCoords.includes(0));
@@ -154,13 +163,25 @@ class Search {
     if (!this.layered) return this.joined(p, this.neighbours) / this.neighbours.length;
     // A joined pair that lies across a clear plane is as good as half parted: this is what makes it worth
     // swapping an unmixed edge into the open layer, which parts nothing by itself.
-    const middle = this.joined(p, this.acrossMiddle) - READY * this.reachable(p);
-    const locks = this.tables.blockers(p).reduce((x, y) => x + y);
+    const across = this.tables.blockers(p);
+    const middle = this.joined(p, this.acrossMiddle) - READY * this.reachable(across, this.tables.lying(p, this.acrossMiddle));
+    const locks = across[0] + across[1] + across[2];
     return this.joined(p, this.neighbours) / this.neighbours.length + (0.3 * middle) / this.acrossMiddle.length + LOCK_COST * locks;
   }
 
   private isOpen(p: Pose): boolean {
     return this.tables.middleSlices.some((m) => m.length > 0 && this.tables.free(p, m[0]));
+  }
+
+  /** Son-Mum: up to two face turns, then a 45° turn of a slab around one to three outer turns. */
+  private slabConjugate(): readonly Turn[] {
+    const { tables, rng } = this;
+    const slabs = this.all.filter((i) => tables.slices[i].stepOrder === 8);
+    const outer = this.all.filter((i) => tables.slices[i].stepOrder === 4);
+    const some = (most: number, least: number): Turn[] => Array.from({ length: least + Math.floor(rng() * (most - least + 1)) }, () => this.randomTurn(outer));
+    const slab = slabs[Math.floor(rng() * 3)];
+    const k = [1, 3, 5, 7][Math.floor(rng() * 4)];
+    return [...some(2, 0), [slab, k], ...some(3, 1), [slab, 8 - k]];
   }
 
   /** (E+ R2 E- L2), once or twice, on any axis: the published cycle of wings and edges that leaves the blocks alone. */
@@ -176,6 +197,11 @@ class Search {
     return rng() < 0.5 ? once : [...once, ...once];
   }
 
+  /** At least two thirds of the slices can turn. */
+  private roomy(p: Pose): boolean {
+    return this.all.filter((i) => this.tables.free(p, i)).length * 3 >= this.all.length * 2;
+  }
+
   private bestAlgorithm(room: number): readonly Turn[] | null {
     const { tables, rng } = this;
     const undo = ([slice, steps]: Turn): Turn => [slice, tables.slices[slice].stepOrder - steps];
@@ -187,10 +213,10 @@ class Search {
       const y = this.randomTurn(kind >= 0.45 && kind < 0.65 ? this.always : this.all);
       const z = this.randomTurn(this.all);
       const w = this.randomTurn(this.always);
-      const cycle = this.layered && c % 4 === 0 ? this.edgeCycle() : null;
-      const word: readonly Turn[] = cycle
-        ? rng() < 0.3 ? cycle : [w, ...cycle, undo(w)]
-        : kind < 0.1 ? [w, x, y, z, undo(y), undo(x), undo(w)] : kind < 0.2 ? [z] : kind < 0.45 ? [x, y, undo(x)] : kind < 0.65 ? [x, y, z, undo(y), undo(x)] : kind < 0.85 ? [x, y, undo(x), undo(y)] : [x, y, z];
+      const known = this.sonMum ? this.slabConjugate() : this.layered && c % 4 === 0 ? this.edgeCycle() : null;
+      const word: readonly Turn[] = known
+        ? this.sonMum || rng() < 0.3 ? known : [w, ...known, undo(w)]
+        : kind < 0.1 ? [w, x, y, z, undo(y), undo(x), undo(w)] : kind < 0.2 ? [z] : kind < 0.45 ? [x, y, undo(x)] : kind < 0.65 ? [x, y, z, undo(y), undo(x)] : kind < 0.75 ? [x, y, undo(x), undo(y)] : kind < 0.9 ? [x, y, z, undo(x)] : [x, y, z];
       if (word.length > room) continue;
       let p = this.pose;
       let last = this.played.at(-1)?.[0];
@@ -203,23 +229,16 @@ class Search {
         p = tables.turn(p, ...t);
         last = t[0];
       }
-      if (!legal || (this.layered && !this.isOpen(p))) continue;
+      if (!legal || !(this.layered ? this.isOpen(p) : this.roomy(p))) continue;
       const rank = this.worth(p) + TURN_COST * word.length;
       if (rank < bestRank) [best, bestRank] = [word, rank];
     }
     return best;
   }
 
-  /** Pairs still joined with the middle plane of an axis between them. */
-  private lying(p: Pose, axis: number): number {
-    let n = 0;
-    for (const { a, b } of this.acrossMiddle) if (p[a] === p[b] && this.tables.splits(p, a, b, axis)) n++;
-    return n;
-  }
-
-  /** The same for the clear plane with the most: what mixing from here could part. */
-  private reachable(p: Pose): number {
-    return Math.max(0, ...AXES.map((a) => (this.tables.free(p, this.tables.middleSlices[a][0]) ? this.lying(p, a) : 0)));
+  /** Pairs still joined with a clear middle plane between them, for the best plane: what mixing from here could part. */
+  private reachable(across: readonly number[], lying: readonly number[]): number {
+    return Math.max(...AXES.map((a) => (across[a] ? 0 : lying[a])));
   }
 
   /** Beam search for a short way to a position with a clear middle plane that joined pairs lie across. */
@@ -249,8 +268,8 @@ class Search {
             seen.add(hash);
             const word = [...node.word, [slice, steps] as const];
             const across = tables.blockers(pose);
-            const lying = AXES.map((a) => this.lying(pose, a));
-            const reach = Math.max(0, ...AXES.map((a) => (across[a] ? 0 : lying[a])));
+            const lying = tables.lying(pose, this.acrossMiddle);
+            const reach = this.reachable(across, lying);
             if (reach >= wanted) goals.push({ word, rank: this.worth(pose) - 0.01 * reach + 0.05 * rng() });
             else if (reach > (fallback?.reach ?? 0)) fallback = { word, reach };
             next.push({ pose, word, rank: Math.min(...AXES.map((a) => across[a] - 3 * Math.min(lying[a], wanted + 2))) + 1.5 * rng() });

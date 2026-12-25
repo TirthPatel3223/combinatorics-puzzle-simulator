@@ -7,10 +7,10 @@ import { type MixupState } from './state';
 export type Pose = Int16Array;
 
 /**
- * The Master Mixups for searching: the same turns and the same locks as MixupState, from tables. A piece in
+ * A Mixup for searching: the same turns and the same locks as MixupState, from tables. A piece in
  * an orientation touches some of the four layers of each axis; a slice can turn when no piece is partly in it.
  */
-export class MasterTables {
+export class SlabTables {
   readonly n: number;
   readonly slices: readonly SliceSpec[];
   /** The slices bounded by the plane through the centre of the cube, by axis; empty on a 3-layer puzzle. */
@@ -73,11 +73,20 @@ export class MasterTables {
     return n;
   }
 
-  /** Whether the two pieces lie on either side of the middle plane of an axis, both next to it. */
-  splits(pose: Pose, a: number, b: number, axis: number): boolean {
-    const p = (this.touched(a, pose[a]) >> (4 * axis)) & 0xf;
-    const q = (this.touched(b, pose[b]) >> (4 * axis)) & 0xf;
-    return (p === 0b0010 && q === 0b0100) || (p === 0b0100 && q === 0b0010);
+  /** By axis, the pairs that still sit together with the middle plane of that axis between them. */
+  lying(pose: Pose, pairs: readonly { readonly a: number; readonly b: number }[]): readonly [number, number, number] {
+    const n: [number, number, number] = [0, 0, 0];
+    for (const { a, b } of pairs) {
+      if (pose[a] !== pose[b]) continue;
+      const p = this.touched(a, pose[a]);
+      const q = this.touched(b, pose[b]);
+      for (let k = 0; k < 3; k++) {
+        const x = (p >> (4 * k)) & 0xf;
+        const y = (q >> (4 * k)) & 0xf;
+        if ((x === 0b0010 && y === 0b0100) || (x === 0b0100 && y === 0b0010)) n[k]++;
+      }
+    }
+    return n;
   }
 
   free(pose: Pose, slice: number): boolean {

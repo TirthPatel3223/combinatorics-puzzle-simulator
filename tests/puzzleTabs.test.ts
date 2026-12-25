@@ -149,8 +149,8 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 162 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(162);
+  it('indexes all 168 unique puzzles with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(168);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
@@ -211,8 +211,8 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('', 'cuboids', '2x2xN')).toHaveLength(5);
     expect(filterPuzzleLibrary('', 'cuboids', 'shifted')).toHaveLength(9);
     expect(filterPuzzleLibrary('', 'cuboids', 'extensions')).toHaveLength(10);
-    // Mixup & 45° Cubes: 21 mixups (4 oskar + 4 edge-split + 4 plus + 1 30deg + 3 limcube4v4 + 5 son-mum) + 7 face-turning 45° cubes
-    expect(filterPuzzleLibrary('', 'mixup')).toHaveLength(28);
+    // Mixup & 45° Cubes: 27 mixups (4 oskar + 4 edge-split + 4 plus + 1 30deg + 3 limcube4v4 + 5 limcube-master + 6 son-mum) + 7 face-turning 45° cubes
+    expect(filterPuzzleLibrary('', 'mixup')).toHaveLength(34);
     expect(filterPuzzleLibrary('', 'mixup', 'eighth-turns')).toHaveLength(7);
     expect(filterPuzzleLibrary('', 'mixup', 'oskar')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'mixup', 'edge-split')).toHaveLength(4);
@@ -223,11 +223,20 @@ describe('searchable puzzle library', () => {
       'limcube-4x4-mixup-iv',
       'limcube-4x4-mixup-ii',
     ]);
+    expect(filterPuzzleLibrary('', 'mixup', 'limcube-master').map((e) => e.mixupId)).toEqual([
+      'limcube-master-mixup-0',
+      'limcube-master-mixup-i',
+      'limcube-master-mixup-ii',
+      'limcube-master-mixup-iii',
+      'limcube-master-mixup-vii',
+    ]);
+    expect(filterPuzzleLibrary('', 'mixup', 'sonmum-hybrid').map((e) => e.mixupId)).toEqual(['son-mum-hybrid']);
+    expect(filterPuzzleLibrary('master mixup vii', 'all').map((e) => e.mixupId)).toEqual(['limcube-master-mixup-vii']);
     expect(filterPuzzleLibrary('', 'mixup', 'sonmum-v1').map((e) => e.mixupId)).toEqual(['3x3-son-mum-v1', '4x4-son-mum-v1']);
     expect(filterPuzzleLibrary('', 'mixup', 'sonmum').map((e) => e.mixupId)).toEqual(['son-mum-v2', '4x4-son-mum-v2']);
     expect(filterPuzzleLibrary('', 'mixup', 'sonmum4-v3').map((e) => e.mixupId)).toEqual(['4x4-son-mum-v3']);
     expect(filterPuzzleLibrary('son-mum armbrust', 'mixup').map((e) => e.mixupId)).toEqual(['3x3-son-mum-v1', 'son-mum-v2']);
-    expect(filterPuzzleLibrary('son-mum 4x4', 'mixup').map((e) => e.mixupId)).toEqual(['4x4-son-mum-v1', '4x4-son-mum-v2', '4x4-son-mum-v3']);
+    expect(filterPuzzleLibrary('son-mum 4x4', 'mixup').map((e) => e.mixupId)).toEqual(['4x4-son-mum-v1', '4x4-son-mum-v2', '4x4-son-mum-v3', 'son-mum-hybrid']);
     expect(filterPuzzleLibrary('witeden edge-split', 'mixup')).toHaveLength(4);
   });
 

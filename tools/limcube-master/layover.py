@@ -105,9 +105,10 @@ def main():
     mesh, layout, face, photo, mode, pts, out = sys.argv[1:8]
     im = cv2.imread(photo)
     quad = np.array(list(map(float, pts.split(','))), float).reshape(4, 2)
-    k = max(1.0, 420 / np.sqrt(cv2.contourArea(quad.astype(np.float32))))
-    if k > 1:
-        im = cv2.resize(im, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
+    size = np.sqrt(cv2.contourArea(quad.astype(np.float32)))
+    k = 420 / size if size < 420 else min(1.0, 600 / size)
+    if k != 1:
+        im = cv2.resize(im, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC if k > 1 else cv2.INTER_AREA)
         quad *= k
     im = im.astype(np.float32)
 
@@ -119,7 +120,7 @@ def main():
     inner = first[int(.06 * R):int(.94 * R), int(.06 * R):int(.94 * R)]
     if mode == 'stickers':
         # Sticker colour = the middle of the corner pieces; plastic = the darkest pixels.
-        col = np.median(np.concatenate([first[int(a * R):int((a + .1) * R), int(b * R):int((b + .1) * R)].reshape(-1, 3) for a in (.2, .7) for b in (.2, .7)]), 0)
+        col = np.median(np.concatenate([first[int(a * R):int((a + .1) * R), int(b * R):int((b + .1) * R)].reshape(-1, 3) for a in (.1, .8) for b in (.1, .8)]), 0)
         v = inner.reshape(-1, 3)
         dark = np.median(v[v.sum(1) < np.percentile(v.sum(1), 6)], 0)
         w = col - dark
@@ -132,7 +133,7 @@ def main():
         rl = rect(quad, lines)
         soft = np.clip(lines / np.percentile(rl, 95), 0, 1)
 
-    e = int(PAD * SC * .5)
+    e = int(PAD * SC) + 2          # only the face itself: beside it is table or background
     def cost_img(q, model):
         d = rect(q, soft) - model
         return float((d[e:-e, e:-e] ** 2).mean())
