@@ -63,7 +63,7 @@ export async function start(ctx: AppContext): Promise<void> {
     onUndo: undo,
     onRedo: redo,
     onAlgorithm: (text) => {
-      if (!ready) return 'Still building the gears…';
+      if (!ready) return 'Still building the gearsâ€¦';
       if (!text.trim()) return `Type some moves first, e.g. ${model.spec.exampleAlg}.`;
       const p = parseAlgorithm(text, model);
       if (!p.ok) return p.error;
@@ -191,7 +191,7 @@ export async function start(ctx: AppContext): Promise<void> {
     if (at) {
       const m = { face, amount: 2 } as const;
       const label = formatMove(m);
-      tipEl.textContent = `${label} · 180° (${SLICE_NAME[FACE_AXIS[face]]} slice 90°, its gears spin 300°)`;
+      tipEl.textContent = `${label} Â· 180Â° (${SLICE_NAME[FACE_AXIS[face]]} slice 90Â°, its gears spin 300Â°)`;
       tipEl.classList.remove('is-blocked');
       const r = stageEl.getBoundingClientRect();
       tipEl.style.transform = `translate(${at.x - r.left + 14}px, ${at.y - r.top + 16}px)`;

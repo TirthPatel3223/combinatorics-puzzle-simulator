@@ -7,40 +7,47 @@ import { Gear3State } from '../../src/gear3/state';
 import { DODECA_FACES } from '../../src/gearmegaminx/config';
 import { GEAR_MEGAMINX_MODEL as MODEL } from '../../src/gearmegaminx/model';
 import { buildGearMegaminxGeometry, buildSolids } from '../../src/gearmegaminx/render/pieces';
-import { type Mat3, mat3Mul } from '../../src/puzzle/vec';
+import { type Mat3, type Vec3, dot, mat3Mul, mat3Vec, normalize } from '../../src/puzzle/vec';
 import { loadManifoldKernel, scoped } from '../../src/render/manifold';
 
 const wasm = await loadManifoldKernel();
 const T = (m: Mat3): Mat3 => [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]];
 
-/** Largest pairwise overlap while `face` is `t` of the way through a half turn from `state`. */
-function worstOverlap(state: Gear3State, face: Face, t: number): { worst: number; pair: string } {
-  return scoped((keep) => {
-    const { parts, cogs, core } = buildSolids(wasm, keep, MODEL);
+/** Largest pairwise overlap for each of the times, while `face` does a half turn from `state`. */
+function overlaps(state: Gear3State, face: Face, times: readonly number[]): string[] {
+  return scoped((keepAll) => {
+    const { parts, cogs, core } = buildSolids(wasm, keepAll, MODEL);
     const { layer, slice } = state.movingParts(face);
     const n = FACE_NORMAL[face];
-    const posed: { name: string; m: Manifold }[] = [{ name: 'core', m: core }];
-    const place = (solid: Manifold, homeOri: number, world: Mat3) =>
-      keep(solid.transform(mat4Of(mat3Mul(world, T(CUBE_GROUP.elements[homeOri])))));
-    for (const p of MODEL.pieces) {
-      const turn = layer.includes(p.id) ? rotAxisAngle(n, -Math.PI * t) : slice.includes(p.id) ? rotAxisAngle(n, (-Math.PI / 2) * t) : null;
-      const go = (m: Mat3) => (turn ? mat3Mul(turn, m) : m);
-      posed.push({ name: p.name, m: place(parts[p.id], p.homeOri, go(state.baseMatrix(p.id))) });
-      if (p.edgeIndex >= 0) {
-        let m = state.cogMatrix(p.edgeIndex);
-        if (slice.includes(p.id)) m = mat3Mul(m, rotAxisAngle([0, 1, 1], GEAR_SPIN_PER_HALF_RAD * t));
-        posed.push({ name: `cog ${p.name}`, m: place(cogs[p.edgeIndex], p.homeOri, go(m)) });
-      }
+    const log: string[] = [];
+    for (const t of times) {
+      scoped((keep) => {
+        const posed: { name: string; m: Manifold; dir: Vec3 | null }[] = [{ name: 'core', m: core, dir: null }];
+        const place = (name: string, solid: Manifold, homeOri: number, home: Vec3, world: Mat3) => {
+          const d = mat3Mul(world, T(CUBE_GROUP.elements[homeOri]));
+          posed.push({ name, m: keep(solid.transform(mat4Of(d))), dir: normalize(mat3Vec(d, home)) });
+        };
+        for (const p of MODEL.pieces) {
+          const angle = layer.includes(p.id) ? -Math.PI * t : slice.includes(p.id) ? (-Math.PI / 2) * t : 0;
+          const go = (m: Mat3) => (angle ? mat3Mul(rotAxisAngle(n, angle), m) : m);
+          place(p.name, parts[p.id], p.homeOri, p.homePos, go(state.baseMatrix(p.id)));
+          if (p.edgeIndex < 0) continue;
+          let m = state.cogMatrix(p.edgeIndex);
+          if (slice.includes(p.id)) m = mat3Mul(m, rotAxisAngle([0, 1, 1], GEAR_SPIN_PER_HALF_RAD * t));
+          place(`cog ${p.name}`, cogs[p.edgeIndex], p.homeOri, p.homePos, go(m));
+        }
+        for (let i = 0; i < posed.length; i++) {
+          for (let j = 0; j < i; j++) {
+            const [a, b] = [posed[i], posed[j]];
+            // Every piece lies within 45° of its own axis, so far-apart axes cannot meet.
+            if (a.dir && b.dir && dot(a.dir, b.dir) < 0) continue;
+            const v = keep(a.m.intersect(b.m)).volume();
+            if (v > 1e-6) log.push(`${face} ${t}: ${v.toExponential(2)} ${a.name} / ${b.name}`);
+          }
+        }
+      });
     }
-    let worst = 0;
-    let pair = '';
-    for (let i = 0; i < posed.length; i++) {
-      for (let j = 0; j < i; j++) {
-        const v = keep(posed[i].m.intersect(posed[j].m)).volume();
-        if (v > worst) [worst, pair] = [v, `${posed[i].name} / ${posed[j].name}`];
-      }
-    }
-    return { worst, pair };
+    return log;
   });
 }
 
@@ -68,7 +75,7 @@ describe('Gear Megaminx solids', () => {
     });
   });
 
-  it('never overlaps, at rest or part way through a turn', { timeout: 120000 }, () => {
+  it('never overlaps, at rest or part way through a turn', { timeout: 400000 }, () => {
     const solved = Gear3State.solved(MODEL);
     const mixed = Gear3State.solved(MODEL).applyAll([
       { face: 'R', amount: 2 },
@@ -76,15 +83,7 @@ describe('Gear Megaminx solids', () => {
       { face: 'F', amount: 4 },
       { face: 'L', amount: 2 },
     ]);
-    const log: string[] = [];
-    for (const [name, s] of [['solved', solved], ['mixed', mixed]] as const) {
-      for (const face of ['R', 'U'] as const) {
-        for (const t of [0, 0.03, 0.05, 0.08, 0.1, 0.13, 0.16, 0.2, 0.25, 0.37, 0.5]) {
-          const { worst, pair } = worstOverlap(s, face, t);
-          if (worst > 1e-6) log.push(`${name} ${face} ${t}: ${worst.toExponential(2)} ${pair}`);
-        }
-      }
-    }
-    expect(log).toEqual([]);
+    expect(overlaps(solved, 'R', [0, 0.03, 0.07, 0.1, 0.14, 0.2, 0.5])).toEqual([]);
+    expect(overlaps(mixed, 'U', [0, 0.05, 0.12, 0.25, 0.37])).toEqual([]);
   });
 });

@@ -139,9 +139,9 @@ export function buildSolids(wasm: ManifoldToplevel, keep: Keep, model: Gear3Mode
 export function faceFrame(n: Vec3): { u: Vec3; v: Vec3; origin: Vec3 } {
   const k = n.findIndex((x) => Math.abs(x) > 0.8);
   const j = n.findIndex((x) => Math.abs(x) > 0.3 && Math.abs(x) < 0.8);
-  const origin: Vec3 = [0, 0, 0];
+  const origin: [number, number, number] = [0, 0, 0];
   origin[k] = Math.sign(n[k]) * PHI;
-  const tip: Vec3 = [0, 0, 0];
+  const tip: [number, number, number] = [0, 0, 0];
   tip[j] = Math.sign(n[j]) * PHI;
   tip[k] = Math.sign(n[k]) / PHI;
   const v = normalize([tip[0] - origin[0], tip[1] - origin[1], tip[2] - origin[2]]);
