@@ -139,7 +139,16 @@ function buildSticker(wasm: ManifoldToplevel, piece: Piece, face: number): Stick
   at(1 + LOOK.stickerLiftMm * MM);
   at(1 - SINK);
   const m = loop.length;
-  const indices = wasm.triangulate([loop.map((p): [number, number] => [p[0], p[1]])]).flatMap((t) => [t[0], t[1], t[2]]);
+  // A fan from the middle: every sticker is seen whole from there. (A general triangulation leaves needle
+  // triangles along the arcs, whose joints let single dark pixels through.)
+  const mid = loop.reduce<[number, number]>((a, p) => [a[0] + p[0] / m, a[1] + p[1] / m], [0, 0]);
+  positions.push(...add(scale(n, 1 + LOOK.stickerLiftMm * MM), add(scale(u, mid[0]), scale(w, mid[1]))));
+  const indices: number[] = [];
+  for (let i = 0; i < m; i++) {
+    const [a, b] = [loop[i], loop[(i + 1) % m]];
+    if ((a[0] - mid[0]) * (b[1] - mid[1]) - (a[1] - mid[1]) * (b[0] - mid[0]) <= 0) throw new Error(`The ${piece.kind}'s sticker is not star-shaped`);
+    indices.push(2 * m, i, (i + 1) % m);
+  }
   for (let i = 0; i < m; i++) {
     const j = (i + 1) % m;
     indices.push(i, m + i, m + j, i, m + j, j);
