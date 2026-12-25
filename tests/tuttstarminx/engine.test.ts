@@ -157,8 +157,9 @@ describe('notation', () => {
     expect(q.ok && resolveAlgorithm(StarminxState.solved(), q.turns)).toMatchObject({ ok: false });
   });
 
-  it('plays the hint from the panel', () => {
-    expect(run('A1+44.5 A4+44.5').state.isInShape()).toBe(false);
+  it('plays the examples from the panel', () => {
+    expect(run("A1+44.5 A4 A1'").state.isInShape()).toBe(false);
+    expect(run('A1+44.5 A4+44.5 B2').state.isInShape()).toBe(false);
   });
 });
 

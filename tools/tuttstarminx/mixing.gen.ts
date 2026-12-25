@@ -62,6 +62,6 @@ const rel = (s: StarminxState, i: number) => mat3Mul(s.matrix(i), mat3Transpose(
 
 test('mixing', () => {
   console.log([...PAIRS].map(([k, l]) => `${k} ${l.length}`).join(', '));
-  for (const thirds of [10, 20, 30, 40, 60, 80, 120]) measure({ thirds, between: 0, jumble: 0 });
-  for (const jumble of [20, 40, 60]) measure({ ...DEFAULT_SCRAMBLE, jumble });
+  for (const thirds of process.env.QUICK ? [] : [10, 20, 30, 40, 60, 80, 120]) measure({ thirds, between: 0, jumble: 0 });
+  for (const jumble of [0, 40]) measure({ ...DEFAULT_SCRAMBLE, jumble });
 }, 1800000);

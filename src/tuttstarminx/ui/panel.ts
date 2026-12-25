@@ -2,12 +2,12 @@ import { DISCLAIMER_HTML, creditLink } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import { HEX_COLORS, PUZZLE_INFO } from '../config';
 import { TURNS, TURN_COUNT } from '../geometry';
+import type { ViewId } from '../views';
 import type { AppliedTurn } from '../notation';
 import { COLOURED, STICKER_COUNT } from '../pieces';
 import { ALGORITHMS } from '../scramble';
 
 export type TurnMode = 'full' | 'jumble';
-export type ViewId = 'corner' | 'face' | 'edge';
 
 export interface PanelHandlers {
   onMode(mode: TurnMode): void;
@@ -152,7 +152,7 @@ const template = /* html */ `
     <h2 id="h-jumble" class="eyebrow">Jumbling</h2>
     <p class="hint hint--tight">Thirds of a turn never block anything. Stop a hexagon at 44.5° or 75.5° instead
       and it lines up with three of its neighbours, which can then turn while the solid is out of shape. Try
-      <code>A1+44.5 A4+44.5 A2</code>.</p>
+      <code>A1+44.5 A4+44.5 B2</code>.</p>
   </section>
 
   <footer class="about">A truncated icosahedron, the football shape, in 32 colours. Only the 20 hexagons turn. Every cut

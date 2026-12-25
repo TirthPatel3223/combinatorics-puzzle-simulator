@@ -74,7 +74,7 @@ export const LOOK = {
 
 export const TIMING = {
   moveMs: 420,
-  scrambleMs: 170,
+  scrambleMs: 120,
 } as const;
 
 

@@ -1,9 +1,9 @@
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
-import { type ViewPreset, createStage } from '../render/scene';
+import { createStage } from '../render/scene';
 import { PUZZLE_INFO, SCENE_SCALE, TIMING } from './config';
-import { HEXAGONS, TURNS, TURN_COUNT } from './geometry';
+import { TURNS, TURN_COUNT } from './geometry';
 import { type AppliedTurn, type Notated, formatNotated, invertTurn, parseTurns, resolveAlgorithm, resolveTurn } from './notation';
 import { type PieceKind, PIECES } from './pieces';
 import { StarminxAnimator } from './render/animator';
@@ -13,21 +13,10 @@ import { StarminxPicker } from './render/picking';
 import { ScrambleSource, createScrambleWorker } from './scrambler';
 import { StarminxState } from './state';
 import { bindKeyboard } from './ui/keyboard';
-import { type Status, type TurnMode, type ViewId, createPanel } from './ui/panel';
+import { type Status, type TurnMode, createPanel } from './ui/panel';
+import { STARMINX_VIEWS } from './views';
 
 const DEG = 180 / Math.PI;
-const IDENTITY_ROWS: ViewPreset['rows'] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
-/** Direction of the vertex where the white pentagon meets A1 and A5 (both in the plane x = 0). */
-const [A1, A5] = [HEXAGONS[0], HEXAGONS[4]];
-const midEdge = Math.atan2(A1[1] + A5[1], A1[2] + A5[2]);
-export const STARMINX_VIEWS: Readonly<Record<ViewId, ViewPreset>> = {
-  // The vertex where the white pentagon, orange (A1) and purple (A5) meet: 23.3° beyond the middle of their edge.
-  corner: { rows: IDENTITY_ROWS, azimuth: 0, elevation: (midEdge + Math.asin(0.5 / 2.478018658945341)) * DEG },
-  // Straight at the white pentagon with dark red (A3) above it, as in the maker's photos.
-  face: { rows: [[1, 0, 0], [0, 0, -1], [0, 1, 0]], azimuth: 0, elevation: 0 },
-  // The edge between orange (A1) and purple (A5).
-  edge: { rows: IDENTITY_ROWS, azimuth: 0, elevation: midEdge * DEG },
-};
 
 const KIND_LABEL: Record<PieceKind, string> = {
   pentagon: 'a pentagon centre',
