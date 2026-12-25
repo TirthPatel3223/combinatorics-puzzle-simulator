@@ -8,9 +8,10 @@ than the black plastic) is compared with them inside those faces. The holes' mid
 (one sees the inside or the backdrop there). Writes layover-<name>.png: photo | render | blend | photo
 with the model's outlines.
 """
-import sys, json, numpy as np, cv2
+import os, sys, json, numpy as np, cv2
 from scipy.optimize import minimize
 sys.path.insert(0, __file__.rsplit('\\',1)[0].rsplit('/',1)[0])
+HERE = os.path.dirname(os.path.abspath(__file__))
 from dodeca import *
 from fit import project, camera_centre, visible_faces, fit
 
@@ -19,8 +20,12 @@ PHOTOS = {
     #        brightness above which a pixel is sticker: about half way between the black plastic (~40) and the
     #        darkest sticker colour (~230); a lower level counts the blur round each upscaled sticker)
     'museum-4': ('big-4.png', 'picks-museum-4.json', False, False, 135),
+    'museum-6': ('big-6b.png', 'picks-museum-6.json', False, False, 150),
     'museum-1': ('big-1.png', 'picks-museum-1.json', True, True, 135),
 }
+# museum-6 (a dim hand-held photo, brightened: v -> 2.2 v + 10) has layers standing a little out of line, and no
+# one camera lays the whole solid on it. Only its front face, which the camera does fit, is compared.
+ONLY = {'museum-6': [1]}
 DIR = '../../dev-assets/dodeca9/mf8-void-master-pentultimate/photos/'
 CUTS = {'fitted': 1-2/np.sqrt(5), 'shallow': 0.08, 'deep': 0.135}
 
@@ -66,16 +71,26 @@ def scores(a, b):
     return 2*both/max(1, a.sum()+b.sum()), both/max(1, (a | b).sum())
 
 models = json.load(open('outlines.json'))
-table = {}
+# `python layover.py name ...` reruns only those photos and keeps the other rows of layover.json
+table = json.load(open('layover.json')) if sys.argv[1:] else {}
+def prepare(name, image):
+    """The museum's 350 px photo scaled to 1050 px, as fitted (and brightened for museum-6)."""
+    if os.path.exists(DIR+image): return
+    big = cv2.resize(cv2.imread(DIR+name+'.jpg'), (1050, 1050), interpolation=cv2.INTER_CUBIC)
+    if image.endswith('b.png'): big = np.clip(big*2.2+10, 0, 255).astype(np.uint8)
+    cv2.imwrite(DIR+image, big)
+
 for name, (image, picks, capped, used, level) in PHOTOS.items():
+    if sys.argv[1:] and name not in sys.argv[1:]: continue
+    prepare(name, image)
     img = cv2.imread(DIR+image); h, w = img.shape[:2]; size = (w, h)
-    picks = json.load(open(picks))
+    picks = json.load(open(os.path.join(HERE, 'picks', picks)))
     bright = img.max(axis=2) > level
     for model, cut in CUTS.items():
         r = fit(img, picks, fix=cut)
         p = r['pose']; C = camera_centre(p)
         # faces seen at more than about 75 degrees from edge-on are a few pixels wide: left out
-        faces = [f for f in visible_faces(p, 0.28)]
+        faces = ONLY.get(name) or visible_faces(p, 0.28)
         wanted = [s for s in models[model] if s['face'] in faces and (capped or s['kind'] != 'centre')]
         p = refine(p, img, bright, faces, wanted, capped)
         region = mask_of(img.shape, [project(p, face_polygon(f), size) for f in faces])
