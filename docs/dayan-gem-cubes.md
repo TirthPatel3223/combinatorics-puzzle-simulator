@@ -77,7 +77,51 @@ move a piece out of its orbit, the combo does), then the shared `jumbleWalk`. Me
 solved neighbours still together, at most 16% for the worst kind of pair; the largest group of jumbled pieces that still
 fit together is 28% (I), 34% (II), 45% (VII) and 28% (10) of the puzzle. Generation takes at most 0.12 s.
 
-LAYOVER
+## Layover
+
+`tools/gem/layover.py` puts the app's own sticker meshes over photos of real puzzles; only the camera is fitted. Dice compares
+sticker pixels: over the whole puzzle ("all"; the target is 0.85 on two photos) and over faces seen at less than 60°
+("square"). "Wrong" is the same puzzle with every cut 10% further out and its own best camera. Sheets and scores per family of
+stickers are in `fit-out/gem/layover/` (not in the repository). `tools/gem/photos.json` names the photos.
+
+| Gem | Photo | All | Square | Outline | Wrong, all |
+| --- | --- | --- | --- | --- | --- |
+| I | 1a | 0.891 | 0.908 | 0.997 | 0.620 |
+| I | 1b | 0.893 | 0.922 | 0.968 | 0.601 |
+| I | 1c | 0.899 | 0.925 |  | 0.596 |
+| II | 2a | 0.883 | 0.907 | 0.996 | 0.624 |
+| II | 2b | 0.899 | 0.911 |  | 0.645 |
+| III | 3a | 0.926 | 0.949 | 0.997 | 0.646 |
+| III | 3b | 0.917 | 0.929 | 0.997 | 0.634 |
+| III | 3c | 0.929 | 0.938 | 0.997 | 0.626 |
+| IV | 4a | 0.920 | 0.931 | 0.996 | 0.757 |
+| IV | 4b | 0.908 | 0.916 | 0.976 | 0.751 |
+| IV | 4c | 0.906 | 0.918 |  | 0.753 |
+| IV | 4d | 0.919 | 0.940 |  | 0.744 |
+| V | 5a | 0.939 | 0.944 | 0.989 | 0.852 |
+| V | 5b | 0.916 | 0.939 | 0.971 | 0.838 |
+| V | 5c | 0.886 | 0.933 | 0.991 | 0.797 |
+| V | 5d | 0.889 | 0.893 | 0.984 | 0.816 |
+| V | 5e | 0.923 | 0.937 |  | 0.843 |
+| VI | 6a | 0.841 | 0.826 | 0.997 | 0.651 |
+| VI | 6b | 0.851 | 0.853 | 0.997 | 0.657 |
+| VI | 6c | 0.810 | 0.833 |  | 0.636 |
+| VII | 7a | 0.827 | 0.875 |  | 0.596 |
+| VII | 7b | 0.861 | 0.863 |  | 0.609 |
+| VIII | 8a | 0.879 | 0.882 | 0.994 | 0.770 |
+| VIII | 8b | 0.888 | 0.890 | 0.991 | 0.766 |
+| 9 | 9a | 0.946 | 0.956 | 0.996 | 0.882 |
+| 9 | 9b | 0.962 | 0.975 | 0.997 | 0.891 |
+| 10 | 10a | 0.884 | 0.884 | 0.994 | 0.545 |
+| 10 | 10b | 0.860 | 0.881 |  | 0.552 |
+
+- **Gem VI** reaches 0.85 on one photo only (0.851, 0.841, 0.810). Its cuts and edges run along the photo's grooves on all three; what is
+  left is the shape of its small stickers. The real ones on the pentagons sit closer to the middle of the wheel, with a
+  wider rim at the pentagon's edge, and the model keeps one border on every side.
+- **Gem VII, 7a:** 0.827 over everything, 0.875 on the faces seen squarely; the two darkest faces are nearly edge-on. 7b is a copy in white plastic: its
+  white stickers cannot be told from the plastic, so those faces are left out.
+- 1b/1c and 5b/5e are pairs of nearly the same view; count each pair once.
+- 9c, 6d and 8c in `photos.json` are not scored: the sticker mask or the pose fails there (white stickers on white, or puzzles hiding each other).
 
 ## Guesses and limits
 
