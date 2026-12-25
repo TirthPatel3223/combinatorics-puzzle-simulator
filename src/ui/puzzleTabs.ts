@@ -24,6 +24,15 @@ export type PuzzleTabId =
   | 'mf8-sun-cube'
   | 'mf8-sun-cube-bandaged'
   | 'mf8-sunminx'
+  | 'mf8-heavens-eyes'
+  | 'mf8-big-dipper'
+  | 'mf8-cullinan-cube'
+  | 'xj-tutt-starminx'
+  | 'mf8-void-megaminx-pentultimate'
+  | 'mf8-void-master-pentultimate'
+  | 'mf8-vergo-pentagram'
+  | 'aj-4x4-curvy-dinominx'
+  | 'lanlan-gear-megaminx'
   | 'mf8-quantum-cube-v1'
   | 'mf8-quantum-cube-v2'
   | 'mf8-quantum-cube-v3'
@@ -102,6 +111,15 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'mf8-sun-cube', label: 'MF8 Sun Cube' },
   { id: 'mf8-sun-cube-bandaged', label: 'MF8 Bandaged Sun Cube' },
   { id: 'mf8-sunminx', label: 'MF8 Sunminx' },
+  { id: 'mf8-heavens-eyes', label: "MF8 Heaven's Eyes" },
+  { id: 'mf8-big-dipper', label: 'MF8 Big Dipper' },
+  { id: 'mf8-cullinan-cube', label: 'MF8 Cullinan Cube' },
+  { id: 'xj-tutt-starminx', label: 'XJ Tutt-Starminx' },
+  { id: 'mf8-void-megaminx-pentultimate', label: 'MF8 Void Megaminx Pentultimate' },
+  { id: 'mf8-void-master-pentultimate', label: 'MF8 Void Master Pentultimate' },
+  { id: 'mf8-vergo-pentagram', label: 'MF8 & Vergo Pentagram' },
+  { id: 'aj-4x4-curvy-dinominx', label: 'AJ 4x4 Curvy Dinominx' },
+  { id: 'lanlan-gear-megaminx', label: 'LanLan Gear Megaminx' },
   { id: 'mf8-quantum-cube-v1', label: 'MF8 Quantum Cube V1' },
   { id: 'mf8-quantum-cube-v2', label: 'MF8 Quantum Cube V2' },
   { id: 'mf8-quantum-cube-v3', label: 'MF8 Quantum Cube V3' },

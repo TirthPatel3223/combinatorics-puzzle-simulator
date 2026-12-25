@@ -1,7 +1,8 @@
 # TheCubicle puzzles that are not in the app
 
 Collected 2026-12-24 from the product sitemap of [thecubicle.com](https://www.thecubicle.com): 4,819 products, sold-out and discontinued ones
-included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 718 entries.
+included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 718 entries then; nine dodecahedra
+and relatives (the Sun family, Curvy Dinominx, Tutt-Starminx, Gear Megaminx, Pentagram and both Void Pentultimates) have been built since and are off the list.
 
 **Left out:** the same puzzle from another maker, recoloured or printed cubes (calendar, sudoku, mosaic), size variants, pillowed and novelty-shaped cubes,
 accessories, and puzzles that do not twist (Klotski, Tower of Hanoi, Rubik's Magic, snakes, burr and Luban locks, Hanayama, mazes).
@@ -49,7 +50,7 @@ WitEden Roadblock I and II may be the same as the app's Cube4You Roadblocks. Eac
 - [Calvin's 3x3x5 Super Temple Cube](https://www.thecubicle.com/products/calvins-3x3x5-super-temple-cube)
 - [WitEden Super 3x3](https://www.thecubicle.com/products/witeden-super-3x3x3)
 
-### Megaminx family and dodecahedra (37)
+### Megaminx family and dodecahedra (28)
 
 - [1x1 Megaminx](https://www.thecubicle.com/products/1x1-megaminx)
 - [ShengShou Examinx](https://www.thecubicle.com/products/shengshou-examinx)
@@ -79,15 +80,6 @@ WitEden Roadblock I and II may be the same as the app's Cube4You Roadblocks. Eac
 - [YuXin Petal Dodecahedron](https://www.thecubicle.com/products/yuxin-petal-dodecahedron)
 - [MFJS MeiLong Rediminx](https://www.thecubicle.com/products/mfjs-meilong-rediminx)
 - [Meffert's Flowerminx](https://www.thecubicle.com/products/mefferts-flowerminx)
-- [AJ 4x4 Curvy Dinominx](https://www.thecubicle.com/products/aj-4x4-curvy-dinominx-1)
-- [mf8 Big Dipper](https://www.thecubicle.com/products/mf8-big-dipper)
-- [mf8 Heaven's Eyes](https://www.thecubicle.com/products/mf8-heavens-eyes)
-- [mf8 Cullinan Cube](https://www.thecubicle.com/products/mf8-cullinan-cube)
-- [XJ Tutt-Starminx](https://www.thecubicle.com/products/xj-tutt-starminx)
-- [LanLan Gear Megaminx](https://www.thecubicle.com/products/lanlan-gear-megaminx)
-- [mf8 & Vergo Pentagram](https://www.thecubicle.com/products/mf8-vergo-pentagram)
-- [mf8 Void Master Pentultimate](https://www.thecubicle.com/products/mf8-void-master-pentultimate)
-- [mf8 Void Megaminx Pentultimate](https://www.thecubicle.com/products/mf8-void-megaminx-pentultimate)
 
 ### Pyraminx family and tetrahedra (40)
 

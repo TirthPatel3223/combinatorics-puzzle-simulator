@@ -90,6 +90,21 @@ export function ladderId(entry: Pick<LibraryEntry, 'tabId' | 'cuboidId' | 'gear3
   return TAB_LADDERS[entry.tabId] ?? entry.tabId;
 }
 
+/** Puzzles the solving pipeline has no ladder for yet. Take a name off when its file is exported. */
+export const WITHOUT_LADDER: ReadonlySet<string> = new Set([
+  'mf8-heavens-eyes',
+  'mf8-big-dipper',
+  'mf8-cullinan-cube',
+  'xj-tutt-starminx',
+  'mf8-void-megaminx-pentultimate',
+  'mf8-void-master-pentultimate',
+  'mf8-vergo-pentagram',
+  'aj-4x4-curvy-dinominx',
+  'lanlan-gear-megaminx',
+]);
+
+export const hasLadder = (entry: Parameters<typeof ladderId>[0]): boolean => !WITHOUT_LADDER.has(ladderId(entry));
+
 /** The solver has the layers of a cube equally thick, and the model does not: puts the solver's stickers where they are drawn. */
 export function asDrawn(ladder: Ladder): Ladder {
   if (ladder.series?.shape !== 'cube') return ladder;
