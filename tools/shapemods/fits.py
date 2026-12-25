@@ -64,10 +64,11 @@ def shift():
     f = Fit(lambda x: (box(*b), shifted(x[0]), x[1]), x0, [p]); f.run(PLAN); finish('shift-colour', f, 'h border'.split())
     f = Fit(lambda x: (box(*b), layers(x[0], -x[0], SQ2_MID + (90,), 90), x[1]), x0, [q]); f.run(PLAN); finish('shift-silver', f, 'h border'.split())
 def barrel():
-    h, z = .24, 1.0
+    # Started long, the fit ends in a cylinder that leaves the outline: it has to start short.
+    h, z = .2, .75
     pts = [(1, h, z), (1, -h, z), (1, h, -z), (1, -h, -z), (0, 0, z), (0, 1, z), (0, -1, z), (-1, 0, z)]
-    p = photo('lee-square-2-barrel-00.jpg', (470, 140, 890, 530), M((638, 415), (638, 565), (873, 325), (870, 445), (298, 460), (293, 115), (315, 805), (10, 432)), pts, blank=[(0, 0, 22, 320 * k), (150, 195, 192, 240)])
-    f = Fit(lambda x: ([('cyl', (0, x[3], 0), (0, 0, 1), 1.), ('plane', (0, 0, 1), x[1]), ('plane', (0, 0, -1), x[1])], shifted(x[0]), x[2]), [h, z, .05, 0], [p]); f.run(PLAN); finish('barrel', f, 'h half border up'.split())
+    p = photo('lee-square-2-barrel-00.jpg', (470, 140, 890, 530), M((638, 415), (638, 565), (873, 325), (870, 445), (298, 460), (293, 115), (315, 805), (10, 432)), pts, f0=2200, blank=[(0, 0, 22, 320 * k), (150, 195, 192, 240)])
+    f = Fit(lambda x: ([('cyl', (0, 0, 0), (0, 0, 1), 1.), ('plane', (0, 0, 1), x[1]), ('plane', (0, 0, -1), x[1])], shifted(x[0]), x[2]), [h, z, .035], [p]); f.run(PLAN); finish('barrel', f, 'h half border'.split())
 if __name__ == '__main__':
     if len(sys.argv) == 2: globals()[sys.argv[1]]()
     else:

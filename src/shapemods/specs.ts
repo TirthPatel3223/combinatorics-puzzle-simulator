@@ -136,13 +136,13 @@ const barrel: Omit<Spec, 'id'> = {
   about: 'The Square-2 as a cylinder lying on its side. In the solved shape the left half is turned a quarter round the slice’s axis, so its layers stand upright: the slice has to line the halves up (s) before a layer can turn. It has one colour and is solved by shape.',
   body: [
     { s: cylinder([0, 0, 0], Z, 1), color: 0 },
-    { s: plane(Z, 0.923), color: 0 },
-    { s: plane(neg(Z), 0.923), color: 0 },
+    { s: plane(Z, 0.772), color: 0 },
+    { s: plane(neg(Z), 0.772), color: 0 },
   ],
   colors: [SILVER],
-  cuts: shiftedCuts(0.198),
-  grips: shiftedGrips(0.198),
-  look: { ...FOIL, border: 0.029, corner: 0.04 },
+  cuts: shiftedCuts(0.195),
+  grips: shiftedGrips(0.195),
+  look: { ...FOIL, border: 0.033, corner: 0.04 },
   views: { corner: { dir: look(35, 24), up: Y }, face: { dir: Z, up: Y }, edge: { dir: X, up: Y } },
 };
 

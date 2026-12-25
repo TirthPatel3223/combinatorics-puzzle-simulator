@@ -26,7 +26,7 @@ def geometry(x):
 def crops():
     out = []
     for i, (n, b, s, ox, oy) in enumerate(VIEW):
-        k = 1.0203 / s; kw = dict(light=True) if i == 1 else {}
+        k = 1.0203 / s; kw = dict(light=True, dark=(110, 190)) if i == 1 else {}
         P = photo(n, b, np.array(list(CORNER[i].values())) * k, list(CORNER[i].keys()), **kw)
         P['marks'] = [(x * k, y * k, f, w) for x, y, f, w in MARK[i]]; P['size'] = P['dark'].shape[::-1]; P['f0'] = 1500; out.append(P)
     return out
