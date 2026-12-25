@@ -55,7 +55,7 @@ if __name__ == '__main__':
     # which way round is the white face? the colours of its neighbours, with nothing turned
     face_turn = [cv2.Rodrigues(F[0] * 2 * np.pi * k / 5)[0] for k in range(5)]; rot = cv2.Rodrigues(q[:3])[0]
     qs = [np.r_[cv2.Rodrigues(rot @ r)[0].ravel(), q[3:]] for r in face_turn]; q = min(qs, key=lambda x: cost({}, x))
-    eye = -cv2.Rodrigues(q[:3])[0].T @ np.r_[q[3], q[4], np.exp(q[5])]; seen = [a for a in range(20) if AX[a] @ eye / np.linalg.norm(eye) > .2]
+    eye = -cv2.Rodrigues(q[:3])[0].T @ np.r_[q[3], q[4], np.exp(q[5])]; seen = [a for a in range(20) if AX[a] @ eye / np.linalg.norm(eye) > -.1]
     turns = {}
     for sweep in range(2):
         for a in seen:

@@ -239,6 +239,15 @@ describe('scramble', () => {
     expect(signature(run([...a, ...invertSequence(a)]))).toBe(SOLVED);
   });
 
+  it('deals the 40 layers evenly, so no part of the puzzle is left out', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const times = new Map<string, number>();
+      for (const m of scrambleMoves(seeded(seed))) times.set(m.axis + m.layer, (times.get(m.axis + m.layer) ?? 0) + 1);
+      expect(times.size).toBe(40);
+      expect(Math.min(...times.values())).toBeGreaterThanOrEqual(2);
+    }
+  });
+
   it('never repeats a layer that nothing has touched since', () => {
     const moves = scrambleMoves(seeded(4), 2000);
     moves.forEach((m, i) => {
