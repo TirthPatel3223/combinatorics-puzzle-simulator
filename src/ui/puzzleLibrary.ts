@@ -747,7 +747,7 @@ function buildAllEntries(): readonly LibraryEntry[] {
     const subGroup = MIXUP_FAMILY_LABEL.get(spec.family) ?? 'Mixup Cubes';
     const href = `?puzzle=mixup&mixup=${encodeURIComponent(spec.id)}`;
     const badge =
-      spec.family === '30deg' || spec.family === 'limcube4v4'
+      spec.family === '30deg' || spec.family === 'limcube4v4' || spec.family === 'limcube-master'
         ? '30°'
         : spec.family === 'edge-split'
           ? 'Split'
@@ -760,6 +760,8 @@ function buildAllEntries(): readonly LibraryEntry[] {
     const brandSearch =
       spec.family === 'limcube4v4'
         ? `limcube fangshi master mixup ${spec.id === 'limcube-4x4-mixup-i' ? 'i 1' : spec.id === 'limcube-4x4-mixup-ii' ? 'ii 2' : 'iv 4'}`
+        : spec.family === 'limcube-master'
+        ? `limcube fangshi guan yang master mixup ${spec.id.split('-').pop()}`
         : spec.family === 'sonmum' || spec.family === 'sonmum-v1' || spec.family === 'sonmum4-v2' || spec.family === 'sonmum4-v3'
           ? `mf8 son mum son-mum${spec.credit?.includes('Armbrust') ? ' armbrust ambrust' : ''}${spec.family === 'sonmum' ? ' shallow' : ''}`
           : 'witeden oskar';

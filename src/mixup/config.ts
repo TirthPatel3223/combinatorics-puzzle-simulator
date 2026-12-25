@@ -75,7 +75,7 @@ export const BEVEL_CUT_MM = 0.26;
 export const BEVEL_RADIUS_MM = BEVEL_OUTER_MM;
 
 /** Core sphere radius per Mixup family in normalized [-1, 1] cube units. */
-export function coreRadiusForFamily(family: 'oskar' | 'edge-split' | 'plus' | '30deg' | 'limcube4v4' | 'sonmum' | 'sonmum-v1' | 'sonmum4-v2' | 'sonmum4-v3'): number {
+export function coreRadiusForFamily(family: 'oskar' | 'edge-split' | 'plus' | '30deg' | 'limcube4v4' | 'limcube-master' | 'sonmum' | 'sonmum-v1' | 'sonmum4-v2' | 'sonmum4-v3'): number {
   switch (family) {
     case 'sonmum-v1':
     case 'sonmum4-v2':
@@ -88,6 +88,7 @@ export function coreRadiusForFamily(family: 'oskar' | 'edge-split' | 'plus' | '3
       return 0.665;
     case '30deg':
     case 'limcube4v4':
+    case 'limcube-master':
       return 0.705;
     case 'sonmum':
       // Inside the inner faces of the face cells (|x| = D = 5/9); the corner and edge cells sit further out.

@@ -224,8 +224,10 @@ function buildStickerSpecs(piece: PieceDef): StickerMeshSpec[] {
     const inset =
       piece.kind === 'sm-wing'
         ? Math.min(WING_INSET_SCENE, inr * 0.6)
-        : Math.min(STICKER_INSET_SCENE, inr * 0.24);
-    const cornerR = Math.min(0.9 * SCENE_MM, inr * 0.24);
+        : piece.stickerInsetMm !== undefined
+          ? piece.stickerInsetMm * SCENE_MM
+          : Math.min(STICKER_INSET_SCENE, inr * 0.24);
+    const cornerR = Math.min(0.9 * SCENE_MM, (inr - inset) * 0.5, inr * 0.24);
     const inner = insetConvex(raw2, inset + cornerR);
     let outline: P2[];
     if (inner && signedArea(inner) > 1e-8) {

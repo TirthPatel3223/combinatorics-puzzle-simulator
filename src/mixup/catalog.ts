@@ -1,7 +1,7 @@
 import { C1_LIM4, C3_LIM4, D1_OSKAR, D_IN_PLUS, D_OUT_PLUS, SON_B, T1_30, T2_30, T3_30, T_LIM4 } from './config';
 import { SM_D, SM_OUT } from './sonmumPieces';
 
-export type MixupFamily = 'oskar' | 'edge-split' | 'plus' | '30deg' | 'limcube4v4' | 'sonmum' | 'sonmum-v1' | 'sonmum4-v2' | 'sonmum4-v3';
+export type MixupFamily = 'oskar' | 'edge-split' | 'plus' | '30deg' | 'limcube4v4' | 'limcube-master' | 'sonmum' | 'sonmum-v1' | 'sonmum4-v2' | 'sonmum4-v3';
 
 export type MixupId =
   | '3x3-mixup'
@@ -20,6 +20,11 @@ export type MixupId =
   | 'limcube-4x4-mixup-i'
   | 'limcube-4x4-mixup-ii'
   | 'limcube-4x4-mixup-iv'
+  | 'limcube-master-mixup-0'
+  | 'limcube-master-mixup-i'
+  | 'limcube-master-mixup-ii'
+  | 'limcube-master-mixup-iii'
+  | 'limcube-master-mixup-vii'
   | '3x3-son-mum-v1'
   | 'son-mum-v2'
   | '4x4-son-mum-v1'
@@ -40,6 +45,7 @@ export const MIXUP_FAMILIES: readonly MixupFamilyInfo[] = [
   { id: 'plus', label: 'Mixup Plus' },
   { id: '30deg', label: '30° Mixup' },
   { id: 'limcube4v4', label: 'LimCube Mixup' },
+  { id: 'limcube-master', label: 'LimCube Master Mixup' },
   { id: 'sonmum-v1', label: 'Son-Mum V1' },
   { id: 'sonmum', label: 'Son-Mum V2' },
   { id: 'sonmum4-v2', label: 'Son-Mum V2' },
@@ -335,6 +341,92 @@ export const MIXUP_CATALOG: readonly MixupSpec[] = [
     expectedPieces: 206,
     expectedStickers: 222,
     credit: 'LimCube · FangShi',
+  },
+  // LimCube Master Mixup 0, I, II, III and VII (docs/limcube-master-mixup.md)
+  {
+    id: 'limcube-master-mixup-0',
+    name: 'LimCube Master Mixup 0',
+    shortName: 'Master Mixup 0',
+    family: 'limcube-master',
+    layers: [3, 3, 3],
+    tCut: T_LIM4,
+    tMid30: [C1_LIM4, C3_LIM4],
+    edgeSplit: false,
+    middleStepDeg: 30,
+    subtitle: '3-layer 30° mixup with one-piece centres and arms',
+    summary:
+      'The 3-layer Master Mixup: every centre, wing, inner edge and outer edge is one piece. A 30° turn of a middle layer drops an inner edge into each centre slot, so centres and edges trade places.',
+    expectedPieces: 74,
+    expectedStickers: 102,
+    credit: 'LimCube · Guan Yang',
+  },
+  {
+    id: 'limcube-master-mixup-i',
+    name: 'LimCube Master Mixup I',
+    shortName: 'Master Mixup I',
+    family: 'limcube-master',
+    layers: [4, 4, 4],
+    tCut: T_LIM4,
+    tMid30: [C1_LIM4, C3_LIM4],
+    edgeSplit: false,
+    middleStepDeg: 30,
+    subtitle: '4-layer 30° mixup, cut into the most pieces',
+    summary:
+      'The Master Mixup with nothing glued together: each face has four centre pieces and four arms of six small pieces. On the solved cube every layer can turn.',
+    expectedPieces: 200,
+    expectedStickers: 240,
+    credit: 'LimCube · Guan Yang',
+  },
+  {
+    id: 'limcube-master-mixup-ii',
+    name: 'LimCube Master Mixup II',
+    shortName: 'Master Mixup II',
+    family: 'limcube-master',
+    layers: [4, 4, 4],
+    tCut: T_LIM4,
+    tMid30: [C1_LIM4, C3_LIM4],
+    edgeSplit: false,
+    middleStepDeg: 30,
+    subtitle: '4-layer 30° mixup with solid centres',
+    summary:
+      'Master Mixup I with each centre in one piece. A centre lies across two middle planes, so the layers next to it stay locked until 30° turns move it out of the way.',
+    expectedPieces: 182,
+    expectedStickers: 222,
+    credit: 'LimCube · Guan Yang',
+  },
+  {
+    id: 'limcube-master-mixup-iii',
+    name: 'LimCube Master Mixup III',
+    shortName: 'Master Mixup III',
+    family: 'limcube-master',
+    layers: [4, 4, 4],
+    tCut: T_LIM4,
+    tMid30: [C1_LIM4, C3_LIM4],
+    edgeSplit: false,
+    middleStepDeg: 30,
+    subtitle: '4-layer 30° mixup with inner-edge bars',
+    summary:
+      'Master Mixup I with each pair of inner-edge pieces joined into a bar. A bar turned across a centre slot locks a middle plane until it is turned back.',
+    expectedPieces: 152,
+    expectedStickers: 192,
+    credit: 'LimCube · Guan Yang',
+  },
+  {
+    id: 'limcube-master-mixup-vii',
+    name: 'LimCube Master Mixup VII',
+    shortName: 'Master Mixup VII',
+    family: 'limcube-master',
+    layers: [4, 4, 4],
+    tCut: T_LIM4,
+    tMid30: [C1_LIM4, C3_LIM4],
+    edgeSplit: false,
+    middleStepDeg: 30,
+    subtitle: '4-layer 30° mixup with solid centres and inner-edge bars',
+    summary:
+      'Solid centres as on Master Mixup II and inner-edge bars as on III: the most glued of the 4-layer Master Mixups here, and the one that locks most often.',
+    expectedPieces: 134,
+    expectedStickers: 174,
+    credit: 'LimCube · Guan Yang',
   },
 
   // 5. MF8 Son-Mum V1 (Mike Armbrust, 2017)
