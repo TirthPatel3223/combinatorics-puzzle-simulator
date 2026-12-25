@@ -21,6 +21,7 @@ export const HEXAGRAM: OctaSpec = {
   shape: 'Octahedral 3×3×3 + Skewb',
   // ZiiCube lists 96 x 96 x 79 mm: a 96 mm edge, so a corner is 96 / sqrt 2 = 68 mm from the centre.
   size: '96 mm edge', unitMm: 68, borderMm: 1.5, cornerMm: 1,
+  coreBall: 0.97,
   faces: octahedron(COLOURS), cuts: [...planes(FACES, CUT), ...planes(TETRA, 0)], localCuts: [],
   rows: [
     { label: 'Corners', what: 'corner layer', grips: caps(FACES, CUT, 4) },
