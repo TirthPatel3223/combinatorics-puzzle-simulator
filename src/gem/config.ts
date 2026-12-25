@@ -13,20 +13,23 @@ const R2 = Math.SQRT2;
 const R3 = Math.sqrt(3);
 
 /**
- * The free proportions, fitted to photos with `tools/gem/fit.py` (camera and proportions together, no
+ * The free proportions, fitted to photos with `tools/gem/refit.py` (camera and proportions together, no
  * hand-picked points). The fitted values are in the comments; where they came out next to a value the
  * geometry singles out, that one is used.
  */
 export const FIT = {
-  /** Gem II: squares at x = t. 1.698 and 1.702 on two photos. */
-  gem2: { square: 1.7 },
-  /** Gem V: squares at x = t, near cuts also at t, far cuts at -0.6. */
-  gem5: { square: 1.8, near: 1.8, far: 0.6 },
-  /** Gem VI: octagons at x = h: 1.3235, 1.3230. The rest follows from the wheels' eightfold symmetry. */
-  gem6: { octagon: 1.323, wheel: 1, layer: R2 - 1, tilt: R2 - 1 },
-  /** Gem VII: squares at x = t (1.498), hexagon cuts x + y = e (1.491), square cuts x = d (1.253). */
+  /** Gem II: squares at x = t. 1.702 and 1.708 on two photos. */
+  gem2: { square: 1.705 },
+  /**
+   * Gem V: squares at x = t (1.787 to 1.800 on five photos), near cuts also at t, far cuts at -c (0.620 to
+   * 0.631). The far cuts run along edges of the squares (no photo shows a sliver there), so c = 2t - 3.
+   */
+  gem5: { square: 1.805, near: 1.805, far: 0.61 },
+  /** Gem VI: octagons at x = h: 1.326, 1.324. The rest follows from the wheels' eightfold symmetry. */
+  gem6: { octagon: 1.324, wheel: 1, layer: R2 - 1, tilt: R2 - 1 },
+  /** Gem VII: squares at x = t (1.505, 1.503), hexagon cuts x + y = e (1.495, 1.496), square cuts x = d (1.254, 1.254). */
   gem7: { square: 1.5, edgeCut: 1.5, faceCut: 1.25 },
-  /** Gem 9: squares as far out as the hexagons, sqrt 3 (1.728, 1.722); cuts x + y = g (0.420, 0.422). */
+  /** Gem 9: squares as far out as the hexagons, sqrt 3 (1.731, 1.726); cuts x + y = g (0.422, 0.422). */
   gem9: { square: R3, edgeCut: (3 - R3) / 3 },
 } as const;
 
@@ -40,7 +43,6 @@ export const LOOK = {
   bevelOuterMm: 0.5,
   bevelCutMm: 0.25,
   stickerLiftMm: 0.12,
-  stickerCornerMm: 0.9,
 } as const;
 
 export const TIMING = {

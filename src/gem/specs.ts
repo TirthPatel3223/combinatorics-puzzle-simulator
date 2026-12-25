@@ -61,6 +61,10 @@ export interface GemSpec {
   readonly unitMm: number;
   /** Width of the black border around every sticker, measured on the plastic's face; from the photo fit. */
   readonly borderMm: number;
+  /** Radius of the stickers' corners, from the same fit. */
+  readonly cornerMm: number;
+  /** Gem VI: stickers on plastic smaller than `below` (square mm) are cut with a narrower border. */
+  readonly small?: { readonly below: number; readonly borderMm: number; readonly cornerMm: number };
   readonly faces: readonly SolidFace[];
   readonly cuts: readonly RawPlane[];
   readonly localCuts: readonly LocalCut[];
@@ -151,7 +155,7 @@ const COLOURS: Readonly<Record<number, Colours>> = {
   // Seen on photos: F U DFL DFR UBL UBR UFL UFR.
   4: { U: C.orange, F: C.sky, UBL: C.red, UBR: C.grey, UFL: C.mint, UFR: C.white, DFL: C.magenta, DFR: C.orange, B: C.yellow, L: C.blue, R: C.red, D: C.white, DBL: C.purple, DBR: C.lime },
   // Seen on photos: F R U DFR UFL UFR.
-  5: { F: C.orange, R: C.white, U: C.blue, DFR: C.red, UFR: C.green, UFL: C.white, D: C.yellow, L: C.red, B: C.lime, UBR: C.purple, DBR: C.yellow, DBL: C.sky, UBL: C.orange, DFL: C.magenta },
+  5: { F: C.orange, R: C.white, U: C.blue, DFR: C.red, UFR: C.green, UFL: C.white, D: C.yellow, L: C.red, B: C.lime, UBR: C.purple, DBR: C.pink, DBL: C.sky, UBL: C.orange, DFL: C.magenta },
   // Seen on photos: B F L R U DFl DFr DfL UBl UBr UFl UFr UbL UbR UfL UfR dBR dFL dFR uBL uBR uFL uFR.
   6: { U: C.red, L: C.yellow, F: C.blue, B: C.mint, R: C.white, UfL: C.blue, UbL: C.lime, DfL: C.sky, uFL: C.red, uBL: C.pink, dFL: C.purple, UFr: C.silver, UFl: C.yellow, UBl: C.cream, UBr: C.white, uBR: C.red, dBR: C.purple, UfR: C.sky, UbR: C.mint, uFR: C.pink, dFR: C.orange, DFr: C.white, DFl: C.cream, D: C.orange, dBL: C.orange, DbL: C.mint, DBl: C.yellow, DBr: C.blue, DbR: C.lime, DfR: C.silver },
   // Seen on photos: F R U FL FR UF UL UR.
@@ -214,20 +218,20 @@ const { gem2, gem5, gem7, gem9 } = FIT;
 
 export const GEM_SPECS: Readonly<Record<GemId, GemSpec>> = {
   'dayan-gem-1': {
-    id: 'dayan-gem-1', numeral: 'I', name: 'DaYan Gem Cube I', year: 2011, shape: TRUNC_OCT, size: '30 mm edge', unitMm: 30 / Math.SQRT2, borderMm: 2.1,
+    id: 'dayan-gem-1', numeral: 'I', name: 'DaYan Gem Cube I', year: 2011, shape: TRUNC_OCT, size: '30 mm edge', unitMm: 30 / Math.SQRT2, borderMm: 1.95, cornerMm: 1.1,
     faces: truncatedOctahedron(2, COLOURS[1]), cuts: planes(EDGES, 2), localCuts: [], rows: [edgeRow(2, true)], modes: JUMBLE_MODES, tetrahedral: false,
     about: 'Twelve axes through the edges between two hexagons. A half turn keeps the shape; stopping where the cuts of two edges line up (70.5° or 109.5° from solved) jumbles it, as on a Helicopter Cube.',
     example: 'UL- FR- UF FR+ UL+',
   },
   'dayan-gem-2': {
-    id: 'dayan-gem-2', numeral: 'II', name: 'DaYan Gem Cube II', year: 2011, shape: TRUNC_OCT, size: '75 mm', unitMm: 75 / (2 * gem2.square), borderMm: 1.5,
+    id: 'dayan-gem-2', numeral: 'II', name: 'DaYan Gem Cube II', year: 2011, shape: TRUNC_OCT, size: '75 mm', unitMm: 75 / (2 * gem2.square), borderMm: 1.4, cornerMm: 0.9,
     faces: truncatedOctahedron(gem2.square, COLOURS[2]), cuts: [...planes(EDGES, 2), ...planes(FACES, 1)], localCuts: [],
     rows: [faceRow(1, 'square face, 90° a step'), edgeRow(2, true)], modes: JUMBLE_MODES, tetrahedral: false,
     about: 'The square faces turn by 90° and the edges by 180°. The edges also jumble: they stop where their cuts line up with those of another edge.',
     example: 'U UF R UL- FR- UF FR+ UL+',
   },
   'dayan-gem-3': {
-    id: 'dayan-gem-3', numeral: 'III', name: 'DaYan Gem Cube III', year: 2011, shape: TRUNC_OCT, size: '32 mm edge', unitMm: 32 / Math.SQRT2, borderMm: 1.85,
+    id: 'dayan-gem-3', numeral: 'III', name: 'DaYan Gem Cube III', year: 2011, shape: TRUNC_OCT, size: '32 mm edge', unitMm: 32 / Math.SQRT2, borderMm: 1.85, cornerMm: 0.9,
     faces: truncatedOctahedron(2, COLOURS[3]), cuts: [...planes(CORNERS, 2), ...planes(FACES, 1.5)], localCuts: [],
     rows: [
       faceRow(1.5, 'square face, 90° a step'),
@@ -237,7 +241,7 @@ export const GEM_SPECS: Readonly<Record<GemId, GemSpec>> = {
     example: "U UFR R' UFL2",
   },
   'dayan-gem-4': {
-    id: 'dayan-gem-4', numeral: 'IV', name: 'DaYan Gem Cube IV', year: 2011, shape: TRUNC_OCT, size: '32 mm edge', unitMm: 32 / Math.SQRT2, borderMm: 1.85,
+    id: 'dayan-gem-4', numeral: 'IV', name: 'DaYan Gem Cube IV', year: 2011, shape: TRUNC_OCT, size: '32 mm edge', unitMm: 32 / Math.SQRT2, borderMm: 1.8, cornerMm: 0.95,
     faces: truncatedOctahedron(2, COLOURS[4]), cuts: [...planes(CORNERS, 2), ...planes(TETRA, 0)], localCuts: [],
     rows: [
       { label: 'Hexagons', what: 'hexagon, 120° a step', grips: caps(CORNERS, 2, 3) },
@@ -247,7 +251,7 @@ export const GEM_SPECS: Readonly<Record<GemId, GemSpec>> = {
     example: "UFR 2UFR UBL' 2DFL",
   },
   'dayan-gem-5': {
-    id: 'dayan-gem-5', numeral: 'V', name: 'DaYan Gem Cube V', year: 2013, shape: TRUNC_OCT, size: '75 mm', unitMm: 75 / (2 * gem5.square), borderMm: 2.0,
+    id: 'dayan-gem-5', numeral: 'V', name: 'DaYan Gem Cube V', year: 2013, shape: TRUNC_OCT, size: '75 mm', unitMm: 75 / (2 * gem5.square), borderMm: 1.95, cornerMm: 1.05,
     faces: truncatedOctahedron(gem5.square, COLOURS[5]), cuts: [...planes(TETRA, gem5.near), ...planes(ANTI, gem5.far)], localCuts: [],
     rows: [
       { label: 'Shallow', what: 'shallow hexagon, 120° a step', grips: caps(TETRA, gem5.near, 3) },
@@ -258,13 +262,13 @@ export const GEM_SPECS: Readonly<Record<GemId, GemSpec>> = {
     example: "UFR DBL' 2UBL UFL",
   },
   'dayan-gem-6': {
-    id: 'dayan-gem-6', numeral: 'VI', name: 'DaYan Gem Cube VI', year: 2014, shape: 'Truncated deltoidal solid', size: '78 mm', unitMm: 78 / (2 * FIT.gem6.octagon), borderMm: 1.3,
+    id: 'dayan-gem-6', numeral: 'VI', name: 'DaYan Gem Cube VI', year: 2014, shape: 'Truncated deltoidal solid', size: '78 mm', unitMm: 78 / (2 * FIT.gem6.octagon), borderMm: 1.3, cornerMm: 0.5, small: { below: 45, borderMm: 0.9, cornerMm: 0.5 },
     ...gem6(), modes: LAYER_MODES('Wheels', 'Layers'), tetrahedral: false,
     about: 'A 3×3×3 whose six faces also carry shallow wheels. A wheel stops every 45°, and its pieces fit in all eight positions, so the deep layers can turn after any of them. The shape never changes.',
     example: "U Rw F3 Uw' M",
   },
   'dayan-gem-7': {
-    id: 'dayan-gem-7', numeral: 'VII', name: 'DaYan Gem Cube VII', year: 2014, shape: 'Chamfered cube', size: '92 mm across', unitMm: 92 / (2 * Math.sqrt(3)), borderMm: 1.5,
+    id: 'dayan-gem-7', numeral: 'VII', name: 'DaYan Gem Cube VII', year: 2014, shape: 'Chamfered cube', size: '92 mm across', unitMm: 92 / (2 * Math.sqrt(3)), borderMm: 1.35, cornerMm: 0.7,
     faces: [...EDGES.map((k) => face(k, 2, COLOURS[7])), ...FACES.map((k) => face(k, gem7.square, COLOURS[7]))],
     cuts: [...planes(EDGES, gem7.edgeCut), ...planes(FACES, gem7.faceCut)], localCuts: [],
     rows: [faceRow(gem7.faceCut, 'square face, 90° a step'), edgeRow(gem7.edgeCut, true, 'Hexagons', 'hexagon, 180°')],
@@ -273,7 +277,7 @@ export const GEM_SPECS: Readonly<Record<GemId, GemSpec>> = {
     example: 'U UF R UL- FR- UF FR+ UL+',
   },
   'dayan-gem-8': {
-    id: 'dayan-gem-8', numeral: 'VIII', name: 'DaYan Gem Cube VIII', year: 2014, shape: 'Truncated tetrahedron', size: '66 mm', unitMm: 66 / (8 / Math.sqrt(3)), borderMm: 1.95,
+    id: 'dayan-gem-8', numeral: 'VIII', name: 'DaYan Gem Cube VIII', year: 2014, shape: 'Truncated tetrahedron', size: '66 mm', unitMm: 66 / (8 / Math.sqrt(3)), borderMm: 1.85, cornerMm: 1.3,
     faces: [...TETRA.map((k) => face(k, 3, COLOURS[8])), ...ANTI.map((k) => face(k, 5, COLOURS[8]))],
     cuts: [...planes(TETRA, 1), ...planes(ANTI, 3)], localCuts: [],
     rows: [
@@ -285,7 +289,7 @@ export const GEM_SPECS: Readonly<Record<GemId, GemSpec>> = {
     example: "UFR DBL' 2UBL DFL",
   },
   'dayan-gem-9': {
-    id: 'dayan-gem-9', numeral: '9', name: 'DaYan Gem 9 Cube', year: 2023, shape: TRUNC_OCT, size: '90 mm between faces', unitMm: 90 / (2 * gem9.square), borderMm: 1.1,
+    id: 'dayan-gem-9', numeral: '9', name: 'DaYan Gem 9 Cube', year: 2023, shape: TRUNC_OCT, size: '90 mm between faces', unitMm: 90 / (2 * gem9.square), borderMm: 1.0, cornerMm: 0.9,
     faces: truncatedOctahedron(gem9.square, COLOURS[9]), cuts: planes(EDGES, gem9.edgeCut), localCuts: [],
     rows: [
       edgeRow(gem9.edgeCut, false),
@@ -295,7 +299,7 @@ export const GEM_SPECS: Readonly<Record<GemId, GemSpec>> = {
     example: 'UF 2UR FR DL 2UF',
   },
   'dayan-gem-10': {
-    id: 'dayan-gem-10', numeral: '10', name: 'DaYan Gem 10 Cube', year: 2022, shape: TRUNC_OCT, size: '30 mm edge', unitMm: 30 / Math.SQRT2, borderMm: 2.1,
+    id: 'dayan-gem-10', numeral: '10', name: 'DaYan Gem 10 Cube', year: 2022, shape: TRUNC_OCT, size: '30 mm edge', unitMm: 30 / Math.SQRT2, borderMm: 2.0, cornerMm: 1.05,
     faces: truncatedOctahedron(2, COLOURS[10]), cuts: [...planes(EDGES, 2), ...planes(FACES, 1)], localCuts: [],
     rows: [faceRow(1, 'square face, 90° a step'), edgeRow(2, true)], modes: JUMBLE_MODES, tetrahedral: false,
     about: 'Looks like the Gem I, but the square faces turn as well, by 90°, through cuts that only show once something is moved. The edges turn by 180° and jumble; the squares do not jumble.',

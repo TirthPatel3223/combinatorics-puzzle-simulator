@@ -40,13 +40,13 @@ def photo_mask(img, dark, hull=False):
     return out
 
 def inset(q, m):
-    """Polygon q (3D, planar, convex, ccw) moved in by m on every side; None if nothing is left."""
+    """Polygon q (3D, planar, convex, ccw) moved in by m on every side; None if nothing is left. m may differ per side."""
     q = np.array(q); n = np.cross(q[1] - q[0], q[2] - q[1]); n = n / np.linalg.norm(n)
     c = q.mean(0); u = (q[1] - q[0]) / np.linalg.norm(q[1] - q[0]); w = np.cross(n, u)
     p = np.stack([(q - c) @ u, (q - c) @ w], 1); L = len(p); out = p
     for i in range(L):
         a, b = p[i], p[(i + 1) % L]; d = (b - a) / np.linalg.norm(b - a); nn = np.array([-d[1], d[0]])
-        s = (out - a) @ nn - m; r = []
+        s = (out - a) @ nn - (m if np.isscalar(m) else m[i]); r = []
         for j in range(len(out)):
             k = (j + 1) % len(out)
             if s[j] >= 0: r.append(out[j])
@@ -158,7 +158,7 @@ def run(g, path, crop=None, free=(), fixed=None, dark=95, out=None, starts=5, ve
         ov = img.copy(); cs, _ = cv2.findContours((r == 2).astype(np.uint8), cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE); cv2.drawContours(ov, cs, -1, (255, 0, 255), 1)
         cv2.imwrite(out, np.hstack([img, mv, rv, ov]))
     return dict(gem=g, colours=face_colours(mod, x[:8], img, abs(x[7])), cam=x[:8].tolist(), geo=dict(zip(free, x[8:].tolist())), dice=d, outline=o)
-DEF = {2: dict(t=1.7), 5: dict(t=1.8, c=-.6), 6: dict(h=1.3233), 7: dict(t=1.5, e=1.5, d=1.25), 9: dict(t=proto.R3, g=(3 - proto.R3) / 3)}
+DEF = {2: dict(t=1.705), 5: dict(t=1.805, c=-.61), 6: dict(h=1.324), 7: dict(t=1.5, e=1.5, d=1.25), 9: dict(t=proto.R3, g=(3 - proto.R3) / 3)}
 
 if __name__ == '__main__':
     a = sys.argv[1:]; g = int(a.pop(0)); path = a.pop(0); crop = None; free = (); fixed = {}; dark = 95; out = None

@@ -11,7 +11,7 @@ S = {
  2: ('U darkGreen, R red, F white, UFR blue, UBR grey, DFR mint, UFL maroon', 'L orange, D yellow, B sky, UBL pink, DFL purple, DBL lime, DBR lemon'),
  3: ('R yellow, L green, U white, D red, F orange, B blue, UFR red, UBR green, DFR white, DBR orange, UFL pink, DFL blue', 'UBL purple, DBL yellow'),
  4: ('R orange, D sky, UFR red, UBR grey, DFR mint, DBR white, DFL magenta, DBL orange', 'U yellow, F blue, B red, L white, UFL purple, UBL lime'),
- 5: ('L orange, U white, B blue, UFL red, UBL green, DBL white', 'F yellow, D red, R lime, UBR purple, UFR yellow, DFR sky, DBR orange, DFL magenta'),
+ 5: ('L orange, U white, B blue, UFL red, UBL green, DBL white', 'F yellow, D red, R lime, UBR purple, UFR pink, DFR sky, DBR orange, DFL magenta'),
  6: ('U red, L yellow, F blue, B mint, R white, UfL blue, UbL lime, DfL sky, uFL red, uBL pink, dFL purple, UFr silver, UFl yellow, UBl cream, UBr white, uBR red, dBR purple, UfR sky, UbR mint, uFR pink, dFR orange, DFr white, DFl cream',
      'D orange, dBL orange, DbL mint, DBl yellow, DBr blue, DbR lime, DfR silver'),
  7: ('R blue, U red, F lemon, UR white, FR orange, UF lime, UB grey, BR purple', 'D orange, L green, B white, UL yellow, DF pink, DR darkGreen, DL maroon, FL navy, BL magenta, DB cream'),

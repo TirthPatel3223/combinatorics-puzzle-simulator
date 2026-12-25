@@ -77,7 +77,7 @@ function symmetries(faces: readonly Plane[]): Mat3[] {
   }));
 }
 
-function build(spec: GemSpec): GemModel {
+export function buildModel(spec: GemSpec): GemModel {
   const raw = (p: RawPlane, k = 1): Plane => {
     const h = halfSpace(p.n, p.d);
     return { n: h.n, d: h.d * k };
@@ -158,7 +158,7 @@ function build(spec: GemSpec): GemModel {
 const models = new Map<GemId, GemModel>();
 export function gemModel(id: GemId): GemModel {
   let m = models.get(id);
-  if (!m) models.set(id, (m = build(GEM_SPECS[id])));
+  if (!m) models.set(id, (m = buildModel(GEM_SPECS[id])));
   return m;
 }
 
