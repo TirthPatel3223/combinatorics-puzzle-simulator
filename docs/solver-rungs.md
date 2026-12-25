@@ -17,6 +17,8 @@ x-centre, t-centre, oblique centre). Their rungs are named by type and layer, an
 
 `&rung=3` opens a rung directly. The arrow keys step through them.
 
+The VeryPuzzle Clover Octahedron Fragmentation has no ladder yet (`WITHOUT_LADDER` in `src/rungs/data.ts`), so its page does not show the button.
+
 ## Where the data comes from
 
 `public/rungs/<ladder>.json` is written by `tools/rungs/export_rungs.py` from the shared ladders of the solving pipeline

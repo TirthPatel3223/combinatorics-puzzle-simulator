@@ -6,7 +6,8 @@ import type { AppContext } from './apps/context';
 import { getCuboidSpec } from './cuboids/catalog';
 import { getReleasedGear3Spec } from './gear3/catalog';
 import { getMixupSpec } from './mixup/catalog';
-import { mountPuzzleSwitcher } from './ui/puzzleLibrary';
+import { hasLadder } from './rungs/data';
+import { activeLibraryEntry, mountPuzzleSwitcher } from './ui/puzzleLibrary';
 import { cuboidFaviconHref, faviconHref, gear3FaviconHref, mixupFaviconHref, puzzleFromUrl } from './ui/puzzleTabs';
 
 // Light / dark theme: the initial value (light unless the visitor chose dark) is set by the inline
@@ -100,7 +101,10 @@ if (withRungs) {
   rungs.mountRungs(ctx, puzzle);
 } else if (puzzle !== null) {
   // Read the address on the click: the catalogs change it when another model is picked.
-  document.getElementById('rungs-link')!.addEventListener('click', (e) => {
+  const link = document.getElementById('rungs-link')!;
+  // Not every puzzle has a ladder.
+  link.hidden = !hasLadder(activeLibraryEntry(puzzle, new URLSearchParams(location.search)));
+  link.addEventListener('click', (e) => {
     const u = new URLSearchParams(location.search);
     if (!u.has('puzzle')) u.set('puzzle', puzzle);
     u.set('rungs', '1');
@@ -186,6 +190,8 @@ const boot =
               )
           : puzzle === 'mf8-sunminx'
             ? import('./sunminx/app').then((m) => m.start(ctx))
+          : puzzle === 'clover-octahedron-fragmentation'
+            ? import('./cloveroct/app').then((m) => m.start(ctx))
           : puzzle === 'mf8-grilles-2'
             ? import('./grilles2/app').then((m) => m.start(ctx))
           : puzzle === 'crazybad-4x4x5'
