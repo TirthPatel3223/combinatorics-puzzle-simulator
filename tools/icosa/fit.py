@@ -57,22 +57,24 @@ class Scene:
         """Distance along the surface to the nearest cut, and to the nearest edge of the solid."""
         N, H = self.m.shell(th); c = torch.einsum('bpi,bki->bpk', nf, N); gap = H[:, None] - torch.einsum('bpi,bki->bpk', P, N)
         sn = (1 - c * c).clamp_min(1e-6).sqrt(); e = gap / sn; e = torch.where(c > .99999, torch.full_like(e, 9.), e); edge = e.min(-1).values
-        cut = torch.full_like(edge, 9.)
+        cut = torch.full_like(edge, 9.); void = getattr(self.m, 'void', False); inside = torch.zeros_like(edge)
         for k in self.m.cuts(th):
             A = k['axes']; a = torch.einsum('bpi,bki->bpk', P, A)                    # along every axis
             an = torch.einsum('bpi,bki->bpk', nf, A)
             r2 = (P * P).sum(-1)[..., None]
             if k['kind'] == 'plane':
-                h = k['h'][:, None, None]; f = (a - h).abs(); g = (1 - an * an).clamp_min(1e-4).sqrt()
+                h = k['h'][:, None, None]; sd = h - a; f = sd.abs(); g = (1 - an * an).clamp_min(1e-4).sqrt()
             elif k['kind'] == 'sphere':
-                c0 = k['c'][:, None, None]; r = k['r'][:, None, None]; rho = (r2 - 2 * a * c0 + c0 * c0).clamp_min(1e-9).sqrt(); f = (rho - r).abs()
+                c0 = k['c'][:, None, None]; r = k['r'][:, None, None]; rho = (r2 - 2 * a * c0 + c0 * c0).clamp_min(1e-9).sqrt(); sd = rho - r; f = sd.abs()
                 gn = ((P * nf).sum(-1)[..., None] - c0 * an) / rho; g = (1 - gn * gn).clamp_min(1e-4).sqrt()
             else:                                        # cone: half angle w, tip at t along the axis
-                w = k['w'][:, None, None]; t = k['t'][:, None, None]; rho = (r2 - a * a).clamp_min(1e-9).sqrt(); f = (rho * torch.cos(w) - (a - t) * torch.sin(w)).abs()
+                w = k['w'][:, None, None]; t = k['t'][:, None, None]; rho = (r2 - a * a).clamp_min(1e-9).sqrt(); sd = rho * torch.cos(w) - (a - t) * torch.sin(w); f = sd.abs()
                 pn = (P * nf).sum(-1)[..., None]; gn = (pn - a * an) / rho * torch.cos(w) - an * torch.sin(w); g = (1 - gn * gn).clamp_min(1e-4).sqrt()
             f = f / g
             if k.get('where') is not None: f = torch.where(k['where'](P, nf, a), f, torch.full_like(f, 9.))
             cut = torch.minimum(cut, f.min(-1).values)
+            if void: inside = inside + (sd < 0).sum(-1)
+        if void: cut = torch.where(inside <= 1, torch.zeros_like(cut), cut)   # the middle of a face is an opening
         return cut, edge
     def shade(self, q, cam, xy, th, w, soft):
         P, face, nf, hit, cos, _ = self.dist(q, cam, xy, th, soft)

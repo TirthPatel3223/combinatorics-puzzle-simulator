@@ -29,6 +29,10 @@ export const ICOSA_PUZZLES = [
   { id: 'verypuzzle-clover-icosahedron-d1', title: 'VeryPuzzle Clover Icosahedron D1', subtitle: 'Leslie Le · two overlapping discs on every edge that jumble, and 12 corners in fifths · 500 stickers', category: 'curvy', subGroup: 'Icosahedra', badge: 'Jumble' },
   { id: 'xj-curvy-face-turning-rhombic-triacontahedron-plus', title: 'XJ Curvy Rhombic Triacontahedron Plus', subtitle: 'Kairis Wu · 30 rhombic faces with curved cuts, jumbles · pieces split by the jumbling cuts', category: 'curvy', subGroup: 'Rhombic triacontahedra', badge: 'Jumble' },
   { id: 'verypuzzle-classical-tuttminx', title: 'VeryPuzzle Classical Tuttminx', subtitle: 'Lee Tutt · football whose 12 pentagons turn in fifths and 20 hexagons in thirds · 182 pieces, 392 stickers', category: 'face', subGroup: 'Footballs', badge: '32 faces' },
+  { id: 'verypuzzle-void-tuttminx', title: 'VeryPuzzle Void Tuttminx', subtitle: 'Lee Tutt · the Tuttminx without face centres, one looks right through · 12 pentagons and 20 hexagons turn · 150 pieces', category: 'face', subGroup: 'Footballs', badge: '32 faces' },
+  { id: 'verypuzzle-truncated-icosidodecahedron', title: 'VeryPuzzle Truncated Icosidodecahedron', subtitle: '12 decagons, 20 hexagons and 30 squares, all of them turn · 62 axes', category: 'curvy', subGroup: 'Truncated icosidodecahedra', badge: '62 faces' },
+  { id: 'verypuzzle-void-truncated-icosidodecahedron', title: 'VeryPuzzle Void Truncated Icosidodecahedron', subtitle: 'The same without the middles of its decagons and hexagons · 62 axes', category: 'curvy', subGroup: 'Truncated icosidodecahedra', badge: '62 faces' },
+  { id: 'zepuzzles-hexecontaminx', title: 'ZePuzzles Hexecontaminx', subtitle: 'Jacob Keener · pentakis dodecahedron with sixty faces · all 32 corners turn, curved cuts', category: 'curvy', subGroup: 'Pentakis dodecahedra', badge: '32 corners' },
 ] as const satisfies readonly IcosaEntry[];
 
 export type IcosaId = (typeof ICOSA_PUZZLES)[number]['id'];

@@ -67,6 +67,24 @@ export interface Knob {
   readonly color?: number;
 }
 
+/** Openings: the middle pieces of these families' axes are missing, and the inside is a hollow shell one can look through. */
+export interface Open {
+  readonly families: readonly number[];
+  /** Inner radius of the shell; its outer radius is the core. */
+  readonly inner: number;
+  /** Families whose middle pieces are there, but bare. */
+  readonly plain?: readonly number[];
+}
+
+/** A raised star to turn a face by: five blunt tips towards the hexagons, hollow sides between them. In units from its middle. */
+export interface Grip {
+  readonly family: number;
+  readonly tip: number;
+  readonly notch: number;
+  readonly height: number;
+  readonly corner: number;
+}
+
 export interface PuzzleSpec {
   readonly id: string;
   readonly name: string;
@@ -81,6 +99,8 @@ export interface PuzzleSpec {
   readonly jumbles: boolean;
   readonly overhang?: Overhang;
   readonly knob?: Knob;
+  readonly open?: Open;
+  readonly grip?: Grip;
   /** The part inside this radius never shows. */
   readonly core: number;
   readonly colors: readonly number[];

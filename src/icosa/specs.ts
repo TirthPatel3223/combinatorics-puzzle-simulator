@@ -1,11 +1,14 @@
 /** The puzzles built on this engine. Cut depths, borders and sizes are fitted to photos; docs/icosa.md says how. */
 
-import { type Vec3, dot } from '../puzzle/vec';
-import { E, F, V, discs } from './frame';
+import { type Vec3, add, cross, dot, length, normalize, scale, sub } from '../puzzle/vec';
+import { type Axis, E, F, V, discs } from './frame';
 import { type Solid, type Surface, solidOf } from './solid';
 import type { Family, Look, PuzzleSpec } from './spec';
 
 const plane = (h: number): Surface => ({ kind: 'plane', h });
+const cone = (w: number, t: number): Surface => ({ kind: 'cone', w, t });
+/** Where corners, faces and edges turn on one puzzle, the names of the latter two need a mark: `hUF` a hexagon, `sUF` a square. */
+const marked = (mark: string, axes: readonly Axis[]): readonly Axis[] => axes.map((x) => ({ name: mark + x.name, a: x.a }));
 
 export const ICOSAHEDRON: Solid = solidOf(F.map((f) => ({ n: f.a, d: 1 })));
 
@@ -19,7 +22,11 @@ export const TWELVE: readonly number[] = [
   0xf5c400, 0xf4f4f2, 0x7a3fb0, 0xd9232e, 0x9aa0a6, 0x1560c8, 0xf49ac1, 0x8c5a2b, 0x35b5d8, 0x8bc53f, 0xf07818, 0x1f8a3b,
 ];
 /** The twenty faces' colours, then twelve for the corners' faces. */
-export const THIRTY_TWO: readonly number[] = [...TWENTY, 0x17181c, 0x4a90e2, 0xffe08a, 0xa5d6a7, 0xff8a65, 0x6d4c9f, 0xdedede, 0x00a693, 0xb03a5b, 0xffb3c6, 0x3d5a40, 0x8d6e63];
+export const THIRTY_TWO: readonly number[] = [...TWENTY, 0x5d6b7a, 0x4a90e2, 0xffe08a, 0xa5d6a7, 0xff8a65, 0x6d4c9f, 0xdedede, 0x00a693, 0xb03a5b, 0xffb3c6, 0x3d5a40, 0x8d6e63];
+
+const SQUARE_TONES = [0xf4f4f2, 0x9aa0a6, 0xf5c400, 0x5cc9a7, 0xf49ac1, 0x4a90e2];
+/** The thirty squares between them: greys and washed-out tones, apart from the big faces round them. */
+const SQUARES: readonly number[] = Array.from({ length: 30 }, (_, i) => SQUARE_TONES[i % SQUARE_TONES.length]);
 
 const OPPOSITE = F.map((f) => F.findIndex((g) => dot(f.a, g.a) < -0.999));
 
@@ -49,7 +56,7 @@ const TRIACONTAHEDRON: Solid = solidOf(E.map((e) => ({ n: e.a, d: 1 })));
 /** The Triacontahedron Plus: a cone round the short way of a face through its two five-fold corners (photos: 1.08 to 1.10). */
 const TRI = 1.09;
 const TRI_TIP = 1 - Math.tan(Math.atan(2 / (1 + Math.sqrt(5)))) / Math.tan(TRI);
-const cone = (w: number, t: number): Surface => ({ kind: 'cone', w, t });
+
 
 /** Colour by corner: every sticker has the colour of the corner it is nearest to. */
 const byCorner = (_: number, at: Vec3): number => V.reduce((best, v, i) => (dot(v.a, at) > dot(V[best].a, at) ? i : best), 0);
@@ -65,6 +72,46 @@ const CLOVER: Surface = (() => {
   const c = (R * R - 1) / (2 * (1 - Math.sqrt(5) / 3));
   return { kind: 'ball', c, r: Math.sqrt(R * R - 2 * c + c * c) };
 })();
+
+/** The Hexecontaminx's corners: the twenty where six faces meet at distance 1, the twelve where five meet a little nearer (photo: 0.983). */
+const APEX = 0.983;
+const SIXTY = V.flatMap((v) =>
+  F.flatMap((f, i) =>
+    F.slice(i + 1).flatMap((g) => {
+      if (dot(f.a, v.a) < 0.7 || dot(g.a, v.a) < 0.7 || dot(f.a, g.a) < 0.7) return [];
+      const top = scale(v.a, APEX);
+      const n = normalize(cross(sub(f.a, top), sub(g.a, top)));
+      const d = dot(n, f.a);
+      // Its colour is that of the corner beyond its long side, so that the five faces round a corner all differ.
+      const beyond = V.findIndex((w) => w !== v && dot(w.a, f.a) > 0.7 && dot(w.a, g.a) > 0.7);
+      return [{ n: d > 0 ? n : scale(n, -1), d: Math.abs(d), beyond }];
+    }),
+  ),
+);
+const HEXECONTAHEDRON: Solid = solidOf(SIXTY);
+
+/** The truncated icosidodecahedron with its hexagons at distance 1: its corners are equally far from the three mirrors round them. */
+const [DECAGON, SQUARE, TID_RADIUS] = (() => {
+  const [v, e] = [V[0].a, E.find((x) => dot(x.a, V[0].a) > 0.8)!.a];
+  const near = F.find((x) => dot(x.a, v) > 0.7 && dot(x.a, e) > 0.9)!.a;
+  const mirrors = [cross(v, e), cross(e, near), cross(near, v)].map((m) => normalize(scale(m, Math.sign(dot(m, add(v, add(e, near)))))));
+  // The point at distance 1 from all three.
+  const [a, b, c] = mirrors;
+  const det = dot(a, cross(b, c));
+  const q = scale(add(cross(b, c), add(cross(c, a), cross(a, b))), 1 / det);
+  const h = dot(q, near);
+  return [dot(q, v) / h, dot(q, e) / h, length(q) / h];
+})();
+const TID: Solid = solidOf([...F.map((f) => ({ n: f.a, d: 1 })), ...V.map((v) => ({ n: v.a, d: DECAGON })), ...E.map((e) => ({ n: e.a, d: SQUARE }))]);
+/** A cone that meets the ball round that solid at `at` from its axis, opening at w. */
+const coneAt = (at: number, w: number): Surface => cone(w, TID_RADIUS * (Math.cos(at) - Math.sin(at) / Math.tan(w)));
+/** 62 colours: the hexagons', the decagons' and the squares'. */
+const SIXTY_TWO: readonly number[] = [...THIRTY_TWO, ...E.map((_, i) => SQUARES[i])];
+const tidFamilies = (hexagon: Surface, decagon: Surface, square: Surface): readonly Family[] => [
+  { ...corners([decagon]), label: 'decagon', plural: 'decagons' },
+  { ...faces([hexagon]), axes: marked('h', F), label: 'hexagon', plural: 'hexagons' },
+  { ...edges([square]), axes: marked('s', E), label: 'square', plural: 'squares' },
+];
 
 export const SPECS: readonly PuzzleSpec[] = [
   {
@@ -313,11 +360,80 @@ export const SPECS: readonly PuzzleSpec[] = [
     kind: 'Face-turning football',
     about: '',
     solid: TRUNCATED,
-    families: [{ ...corners([plane(0.9125)]), label: 'pentagon', plural: 'pentagons' }, { ...faces([plane(0.8742)]), label: 'hexagon', plural: 'hexagons' }],
+    families: [{ ...corners([plane(0.9125)]), label: 'pentagon', plural: 'pentagons' }, { ...faces([plane(0.8742)]), axes: marked('h', F), label: 'hexagon', plural: 'hexagons' }],
     jumbles: false,
     core: 0.95,
     colors: THIRTY_TWO,
     look: look(23 / 0.4406, 0.02),
+    scramble: { mix: 150 },
+  },
+  {
+    id: 'verypuzzle-void-tuttminx',
+    name: 'VeryPuzzle Void Tuttminx',
+    meta: 'Lee Tutt · VeryPuzzle 2015 · 150 mm',
+    kind: 'Face-turning football without face centres',
+    about: '',
+    solid: TRUNCATED,
+    families: [
+      { ...corners([cone(0.6807, 0.3823)]), label: 'pentagon', plural: 'pentagons' },
+      { ...faces([cone(0.347, -0.5019)]), axes: marked('h', F), label: 'hexagon', plural: 'hexagons' },
+    ],
+    open: { families: [0, 1], inner: 0.85 },
+    jumbles: false,
+    core: 0.9,
+    colors: THIRTY_TWO,
+    look: look(75 / 1.09, 0.013),
+    scramble: { mix: 150 },
+  },
+  {
+    id: 'verypuzzle-truncated-icosidodecahedron',
+    name: 'VeryPuzzle Truncated Icosidodecahedron',
+    meta: 'VeryPuzzle 2018 · 200 mm',
+    kind: 'Face-turning truncated icosidodecahedron',
+    about: '',
+    solid: TID,
+    families: tidFamilies(coneAt(0.3192, 0.473), coneAt(0.502, 0.67), coneAt(0.261, 0.26)),
+    // Read off the photo: tips at 0.53 of the way to the hexagons, hollows at 0.4.
+    grip: { family: 0, tip: 0.25, notch: 0.16, height: 0.085, corner: 0.02 },
+    jumbles: false,
+    core: 0.93,
+    colors: SIXTY_TWO,
+    look: look(100 / TID_RADIUS, 0.01, { corner: 0.01, lift: 0.004, ridge: 0.012 }),
+    scramble: { mix: 260 },
+    grid: 30,
+  },
+  {
+    id: 'verypuzzle-void-truncated-icosidodecahedron',
+    name: 'VeryPuzzle Void Truncated Icosidodecahedron',
+    meta: 'VeryPuzzle · 200 mm',
+    kind: 'Face-turning truncated icosidodecahedron without face centres',
+    about: '',
+    solid: TID,
+    families: tidFamilies(coneAt(0.3399, 0.3143), coneAt(0.5321, 0.5001), coneAt(0.2613, 0.2234)),
+    open: { families: [0, 1], inner: 0.85, plain: [2] },
+    jumbles: false,
+    core: 0.9,
+    colors: SIXTY_TWO,
+    look: look(100 / TID_RADIUS, 0.01, { corner: 0.01, lift: 0.004, ridge: 0.012 }),
+    scramble: { mix: 260 },
+    grid: 30,
+  },
+  {
+    id: 'zepuzzles-hexecontaminx',
+    name: 'ZePuzzles Hexecontaminx',
+    meta: 'Jacob Keener · ZePuzzles',
+    kind: 'Corner-turning pentakis dodecahedron',
+    about: '',
+    solid: HEXECONTAHEDRON,
+    families: [
+      { ...corners([cone(0.6058, 0.361)]), label: 'five-face corner', plural: 'five-face corners' },
+      { ...faces([cone(0.807, 0.4029)]), axes: marked('h', F), label: 'six-face corner', plural: 'six-face corners' },
+    ],
+    jumbles: false,
+    core: 0.86,
+    colors: TWELVE,
+    colorOf: (f) => SIXTY[f].beyond,
+    look: look(50, 0.017),
     scramble: { mix: 150 },
   },
 ];

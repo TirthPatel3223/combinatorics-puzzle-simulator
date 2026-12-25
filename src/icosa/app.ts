@@ -8,7 +8,7 @@ import { Model } from './model';
 import { type Move, formatMove, nameTurn, parseSequence, resolveMove } from './notation';
 import { TurnAnimator } from './render/animator';
 import { AxisLabels } from './render/labels';
-import { type SceneAssets, buildVisuals, loadShapes } from './render/meshes';
+import { type SceneAssets, buildVisuals, loadBodies } from './render/meshes';
 import { Picker } from './render/picking';
 import { Scrambler } from './scrambler';
 import { specOf } from './specs';
@@ -214,8 +214,8 @@ export function start(ctx: AppContext, id: string): void {
     hover = null;
   });
 
-  void loadShapes(model).then((shapes) => {
-    assets = buildVisuals(model, shapes);
+  void loadBodies(model).then((built) => {
+    assets = buildVisuals(model, built);
     stage.root.add(assets.root);
     animator = new TurnAnimator(assets.visuals, state.clone());
     picker = new Picker(stage, assets);

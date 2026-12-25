@@ -1,12 +1,13 @@
 /** Watertight rounded bodies and stickers for every piece shape of a puzzle, joined into one mesh each. */
 
 import type { Manifold, ManifoldToplevel } from 'manifold-3d';
-import { type Vec3, add, cross, dot, length, normalize, scale } from '../../puzzle/vec';
+import { type Vec3, add, cross, dot, length, mat3Vec, normalize, scale } from '../../puzzle/vec';
 import { type BodyData, type FilletOptions, type Surface, bodyData, creaseRemovers, findCreases } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
-import { V } from '../frame';
+import { F, GROUP, V } from '../frame';
 import type { Model, Shape, Wall } from '../model';
-import { cutDistance, cutNormal, grown } from '../solid';
+import { type Face, cutDistance, cutNormal, grown } from '../solid';
+import type { Grip } from '../spec';
 import { type RoundBody, roundBody } from './body';
 import { stickerOutline } from './outline';
 
@@ -48,6 +49,7 @@ export function buildShape(wasm: ManifoldToplevel, model: Model, shape: Shape, r
   const { spec } = model;
   const { look } = spec;
   const { Manifold: M } = wasm;
+  if (shape.absent) return { positions: new Float32Array(), normals: new Float32Array(), indices: new Uint32Array(), stickers: [], bodyVerts: 0, faults: 0 };
   return scoped((keep) => {
     const surfaces: Surface[] = [];
     const prims = new Map<number, readonly number[]>();
@@ -145,6 +147,32 @@ export function buildShape(wasm: ManifoldToplevel, model: Model, shape: Shape, r
     const positions = [...body.positions];
     const normals = [...body.normals];
     const indices = [...body.indices];
+    /** A flat plate on a face, its outline in the face's frame, between two heights over the middle of the puzzle. */
+    const plate = (f: Face, loop: ReadonlyArray<readonly [number, number]>, high: number, low: number, sharp: boolean) => {
+      const base = positions.length / 3;
+      const m = loop.length;
+      const at = ([x, y]: readonly [number, number], h: number) => add(scale(f.n, h), add(scale(f.u, x), scale(f.w, y)));
+      // The rim of a sticker is thinner than a pixel; shaded like the top its edge does not glint.
+      for (const h of sharp ? [high] : [high, low]) for (const p of loop) (positions.push(...at(p, h)), normals.push(...f.n));
+      for (const t of wasm.triangulate([loop.map((p): [number, number] => [p[0], p[1]])])) indices.push(base + t[0], base + t[1], base + t[2]);
+      const wall = sharp ? positions.length / 3 : base;
+      if (sharp) {
+        for (const h of [high, low]) {
+          loop.forEach((p, i) => {
+            const [a, b] = [loop[(i + m - 1) % m], loop[(i + 1) % m]];
+            const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+            positions.push(...at(p, h));
+            normals.push(...add(scale(f.u, (b[1] - a[1]) / l), scale(f.w, (a[0] - b[0]) / l)));
+          });
+        }
+      }
+      for (let i = 0; i < m; i++) {
+        const j = (i + 1) % m;
+        indices.push(wall + i, wall + m + i, wall + m + j, wall + i, wall + m + j, wall + j);
+      }
+    };
+    const star = spec.grip && shape.middleOf >= 0 && model.axes[shape.middleOf].family === spec.grip.family ? starOf(wasm, model, shape, spec.grip) : null;
+    if (star) plate(star.face, star.outline(0), star.face.d + spec.grip!.height, star.face.d - 0.01, true);
     const bodyVerts = positions.length / 3;
     let faults = 0;
     const stickers = (shape.bare ? [] : shape.faces).map((face): [number, number] => {
@@ -152,25 +180,72 @@ export function buildShape(wasm: ManifoldToplevel, model: Model, shape: Shape, r
       const from = positions.length / 3;
       const loops = stickerOutline(wasm, model, shape, face, look.border, look.corner);
       if (loops.length !== 1) faults++;
-      for (const loop of loops) {
-        const base = positions.length / 3;
-        for (const h of [f.d + look.lift, f.d - 0.004]) {
-          for (const [x, y] of loop) {
-            positions.push(...add(scale(f.n, h), add(scale(f.u, x), scale(f.w, y))));
-            // The rim is thinner than a pixel; shaded like the top its edge does not glint.
-            normals.push(...f.n);
-          }
-        }
-        const m = loop.length;
-        for (const t of wasm.triangulate([loop.map((p): [number, number] => [p[0], p[1]])])) indices.push(base + t[0], base + t[1], base + t[2]);
-        for (let i = 0; i < m; i++) {
-          const j = (i + 1) % m;
-          indices.push(base + i, base + m + i, base + m + j, base + i, base + m + j, base + j);
-        }
-      }
+      for (const loop of loops) plate(f, loop, f.d + look.lift, f.d - 0.004, false);
+      if (star) plate(f, star.outline(look.border), f.d + spec.grip!.height + look.lift, f.d + spec.grip!.height - 0.004, false);
       return [from, positions.length / 3];
     });
     return { positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices), stickers, bodyVerts, faults };
+  });
+}
+
+/** The outline of a face's grip, drawn in by some width, in the face's frame. */
+function starOf(wasm: ManifoldToplevel, model: Model, shape: Shape, grip: Grip) {
+  const face = model.spec.solid.faces[shape.faces[0]];
+  const tips = F.filter((x) => dot(x.a, face.n) > 0.7).map((x) => Math.atan2(dot(x.a, face.w), dot(x.a, face.u)));
+  tips.sort((a, b) => a - b);
+  const pts = tips.flatMap((t): [number, number][] => [[t, grip.tip], [t + Math.PI / tips.length, grip.notch]].map(([a, r]) => [r * Math.cos(a), r * Math.sin(a)]));
+  return {
+    face,
+    outline: (inset: number): [number, number][] =>
+      scoped((keep) => {
+        const raw = keep(new wasm.CrossSection([pts], 'NonZero'));
+        const { corner } = grip;
+        // Rounded at the tips, then in the notches.
+        const round = keep(keep(keep(raw.offset(-corner, 'Miter', 6, 32)).offset(2 * corner, 'Round', 2, 32)).offset(-corner - inset, 'Round', 2, 32));
+        return round.toPolygons()[0].map((p): [number, number] => [p[0], p[1]]);
+      }),
+  };
+}
+
+/** The hollow inside of a puzzle with openings: a shell of round lobes, one behind every turning part, held by screws at the corners. */
+export interface BuiltCore {
+  readonly positions: Float32Array;
+  readonly indices: Uint32Array;
+  /** Where the screw heads sit, inside. */
+  readonly screws: readonly Vec3[];
+}
+
+export function buildCore(wasm: ManifoldToplevel, model: Model): BuiltCore | null {
+  const { spec } = model;
+  const { open } = spec;
+  if (!open) return null;
+  const { Manifold: M } = wasm;
+  return scoped((keep) => {
+    const LEDGE = 0.01;
+    const holes = open.families.flatMap((family) => {
+      const shape = model.shapes.find((s) => s.absent && model.axes[s.middleOf].family === family)!;
+      let hole = keep(insideOf(M, model.walls[shape.inside[0]], 0, keep));
+      for (const i of shape.outside) hole = keep(hole.subtract(keep(insideOf(M, model.walls[i], LEDGE, keep))));
+      const axis = model.axes[shape.middleOf].a;
+      // The part on the axis, not the far end of it.
+      const from = keep(placed(keep(keep(M.cube([8, 8, 4])).translate([-4, -4, 0])), axis, open.inner * 0.8));
+      hole = keep(hole.intersect(from));
+      return model.axes.flatMap((x) => {
+        if (x.family !== family) return [];
+        const g = GROUP.find((m) => dot(mat3Vec(m, axis), x.a) > 1 - 1e-6)!;
+        return [keep(hole.transform([g[0], g[3], g[6], 0, g[1], g[4], g[7], 0, g[2], g[5], g[8], 0, 0, 0, 0, 1]))];
+      });
+    });
+    const outer = keep(M.sphere(spec.core, 128));
+    const inner = keep(M.sphere(open.inner, 128));
+    const shell = keep(M.difference([outer, inner, ...holes]));
+    const mesh = shell.getMesh();
+    const n = mesh.numProp;
+    const positions = new Float32Array((mesh.vertProperties.length / n) * 3);
+    for (let i = 0; i < positions.length / 3; i++) for (let k = 0; k < 3; k++) positions[3 * i + k] = mesh.vertProperties[n * i + k];
+    const screws = new Map<string, Vec3>();
+    for (const f of spec.solid.faces) for (const c of f.corners) screws.set(c.map((x) => x.toFixed(3)).join(), scale(normalize(c), open.inner));
+    return { positions, indices: new Uint32Array(mesh.triVerts), screws: [...screws.values()] };
   });
 }
 

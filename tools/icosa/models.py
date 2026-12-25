@@ -53,7 +53,7 @@ def add(name, params, shell, cuts, R, w=(.03, .03), width=60): MODELS[name] = Mo
 add('soccer', {'p': (1., 1.07), 'h': (.72, .97)}, tico, lambda p, B: [planes(tF, B, p['h'])], R_T, width=80)
 add('tuttminx', {'p': (1., 1.07), 'hf': (.8, .97), 'hv': (.8, .99)}, tico, lambda p, B: [planes(tF, B, p['hf']), planes(tV, B, p['hv'])], R_T, width=100)
 add('tuttcone', {'p': (1., 1.07), 'wf': (.3, .9), 'tf': (-.8, .8), 'wv': (.2, .9), 'tv': (-.8, .8)}, tico, lambda p, B: [cone(tF, B, p['wf'], p['tf']), cone(tV, B, p['wv'], p['tv'])], R_T, width=110)
-add('hexe', {'a': (1.0, 1.1), 'wf': (.38, .5), 'tf': (-.5, -.2), 'wv': (.65, .85), 'tv': (.2, .5)}, pentakis, lambda p, B: [cone(tF, B, p['wf'], p['tf']), cone(tV, B, p['wv'], p['tv'])], 1.1, width=160)
+add('hexe', {'a': (.95, 1.04), 'wf': (.25, 1.1), 'tf': (-.8, .75), 'wv': (.25, 1.1), 'tv': (-.8, .75)}, pentakis, lambda p, B: [cone(tF, B, p['wf'], p['tf']), cone(tV, B, p['wv'], p['tv'])], 1.1, width=160)
 add('tid', {'wf': (.15, .7), 'tf': (-.8, .8), 'wv': (.3, .9), 'tv': (-.8, .8), 'we': (.1, .6), 'te': (-.8, .8)}, tid, lambda p, B: [cone(tF, B, p['wf'], p['tf']), cone(tV, B, p['wv'], p['tv']), cone(tE, B, p['we'], p['te'])], TID[3] / TID[1], width=230)
 for kind in ('cone', 'ball'):
     a, b = cap(kind, tE); add(f'edge-{kind}', a, ico, b, R_V, width=90); add(f'rt-{kind}', a, rt, b, 1.1756, width=100)
@@ -95,3 +95,17 @@ marked('heli3-7', 'petal', _h % (3, 7), [(180, 305), (440, 282), (632, 428), (52
 marked('heli3-4', 'petal', _h % (3, 4), [(180, 333), (317, 418), (322, 578), (180, 662), (47, 578), (43, 418)], 790 / 700, 763 / 700)
 marked('heli5-6', 'petal', _h % (5, 6), [(368, 172), (522, 228), (612, 465), (360, 618), (118, 460), (218, 225)], 790 / 700, 949 / 700)
 marked('heli5-3', 'petal', _h % (5, 3), [(172, 183), (310, 262), (310, 397), (178, 493), (42, 398), (38, 262)], 800 / 700, 800 / 700)
+def marked_px(key, model, file, hull, x0, y0, s, m=14):
+    """The same with the outline in pixels of an enlarged crop: photo = (x0, y0) + p / s. Returns the way from there to the photo as cropped."""
+    q = np.array(hull, float) / s + [x0, y0]; a, b = np.maximum(np.floor(q.min(0) - m), 0).astype(int), np.ceil(q.max(0) + m).astype(int)
+    ph(key, model, file, crop=[int(a[0]), int(a[1]), int(b[0]), int(b[1])], hull=(q - a).tolist()); return lambda p: np.array(p, float) / s + [x0, y0] - a
+CROPS = {}
+CROPS['hexe2'] = marked_px('hexe2', 'hexe', 'photos/zepuzzles-hexecontaminx-02.jpg', [(410, 45), (650, 93), (795, 270), (850, 528), (705, 745), (465, 862), (215, 772), (38, 598), (48, 328), (180, 130)], 156, 156, 1.28023)
+for a, b in (('tuttcone', 'voidtutt'), ('tid', 'voidtid')): m = MODELS[a]; MODELS[b] = Model(m.params, m._s, m._c, m.radius, m.w, m.width); MODELS[b].void = True
+PHOTOS['voidtutt1']['model'] = PHOTOS['voidtutt2']['model'] = 'voidtutt'; PHOTOS['voidtid1']['model'] = PHOTOS['voidtid3']['model'] = 'voidtid'
+for k in ('tid1', 'voidtid1', 'voidtutt1'): CROPS[k] = lambda p: np.array(p, float) * .35 - .3
+PHOTOS['tid1']['hull'] = (np.array([(330, 45), (690, 45), (830, 135), (900, 210), (975, 330), (998, 480), (960, 650), (870, 830), (700, 960), (560, 998), (440, 998), (290, 950), (140, 830), (40, 660), (3, 500), (25, 300), (110, 180), (200, 100)]) * .35).tolist()   # without the grip on top
+_m = MODELS['tid']; _q = (TID[0] / TID[1], TID[2] / TID[1])
+for _n, _vd in (('tidf', False), ('voidtidf', True)):
+    MODELS[_n] = Model({**_m.params, 'dv': (_q[0] - .04, _q[0] + .04), 'de': (_q[1] - .04, _q[1] + .04)}, lambda p, B: [(tF[None], one(B, 20)), (tV[None], p['dv'][:, None].expand(B, 12)), (tE[None], p['de'][:, None].expand(B, 30))], _m._c, _m.radius, _m.w, _m.width); MODELS[_n].void = _vd
+PHOTOS['tid1f'] = dict(PHOTOS['tid1'], model='tidf'); PHOTOS['voidtid1f'] = dict(PHOTOS['voidtid1'], model='voidtidf')

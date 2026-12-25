@@ -55,6 +55,10 @@ export interface Shape {
   readonly buried: boolean;
   /** The corner whose plain ball this piece is (see Knob). */
   readonly knob: Vec3 | null;
+  /** An opening (see Open): nothing is there. */
+  readonly absent: boolean;
+  /** The axis whose middle piece this is, or -1. */
+  readonly middleOf: number;
   /** Without stickers, as a ball or under a cap. */
   readonly bare: boolean;
   /** Packed sample points. */
@@ -196,7 +200,7 @@ export class Model {
         this.slotAt.push(at);
       }),
     );
-    this.neighbours = this.findAllNeighbours();
+    this.neighbours = this.findAllNeighbours(to);
   }
 
   private keyOf(inside: readonly number[]): string {
@@ -228,35 +232,36 @@ export class Model {
     return out;
   }
 
+  private readonly grids = new Map<number, { pts: Vec3[]; tris: number[][] }>();
+
   /** The grid of one face: fans of triangles from its middle to its sides. */
-  private grid(face: number, n: number, visit: (p: Vec3) => number): { ids: number[]; tris: number[][] } {
+  private grid(face: number, n: number): { readonly pts: readonly Vec3[]; readonly tris: readonly number[][] } {
+    const known = this.grids.get(1000 * n + face);
+    if (known) return known;
     const { corners, n: normal, d } = this.spec.solid.faces[face];
     const o = scale(normal, d);
     const tris: number[][] = [];
-    const ids: number[] = [];
-    const seen = new Map<string, number>();
-    const at = (a: Vec3, b: Vec3, i: number, j: number) => {
-      // i steps from the middle, j of them towards the second corner.
-      const p = add(o, add(scale(sub(a, o), (i - j) / n), scale(sub(b, o), j / n)));
-      const k = slotKey(p);
-      let id = seen.get(k);
-      if (id === undefined) {
-        id = visit(p);
-        seen.set(k, id);
-        ids.push(id);
-      }
-      return id;
-    };
-    corners.forEach((a, c) => {
-      const b = corners[(c + 1) % corners.length];
+    const pts: Vec3[] = [o];
+    const sides = corners.length;
+    // Ring i has i points a fan; the last of a fan is the first of the next.
+    const at = (c: number, i: number, j: number) => (i === 0 ? 0 : 1 + (sides * i * (i - 1)) / 2 + ((c * i + j) % (sides * i)));
+    for (let i = 1; i <= n; i++) {
+      corners.forEach((a, c) => {
+        const b = corners[(c + 1) % sides];
+        for (let j = 0; j < i; j++) pts.push(add(o, add(scale(sub(a, o), (i - j) / n), scale(sub(b, o), j / n))));
+      });
+    }
+    for (let c = 0; c < sides; c++) {
       for (let i = 0; i < n; i++) {
         for (let j = 0; j <= i; j++) {
-          tris.push([at(a, b, i, j), at(a, b, i + 1, j), at(a, b, i + 1, j + 1)]);
-          if (j < i) tris.push([at(a, b, i, j), at(a, b, i + 1, j + 1), at(a, b, i, j + 1)]);
+          tris.push([at(c, i, j), at(c, i + 1, j), at(c, i + 1, j + 1)]);
+          if (j < i) tris.push([at(c, i, j), at(c, i + 1, j + 1), at(c, i, j + 1)]);
         }
       }
-    });
-    return { ids, tris };
+    }
+    const made = { pts, tris };
+    this.grids.set(1000 * n + face, made);
+    return made;
   }
 
   private findCells(): Cell[] {
@@ -283,11 +288,12 @@ export class Model {
     };
     const onFace: number[][] = [];
     this.spec.solid.faces.forEach((_, f) => {
-      const { ids, tris } = this.grid(f, n, visit);
+      const g = this.grid(f, n);
+      const ids = g.pts.map(visit);
       onFace.push(ids);
-      for (const t of tris) {
+      for (const t of g.tris) {
         for (let e = 0; e < 3; e++) {
-          const [a, b] = [t[e], t[(e + 1) % 3]];
+          const [a, b] = [ids[t[e]], ids[t[(e + 1) % 3]]];
           if (keys[a] !== null && keys[a] === keys[b]) parent[root(a)] = root(b);
         }
       }
@@ -375,10 +381,11 @@ export class Model {
       solid.faces.forEach((face, f) => {
         // Faces it does not show can only matter far from here.
         if (!c.faces.includes(f) && !c.faces.some((g) => dot(solid.faces[g].n, face.n) > 0.6)) return;
-        const pts: Vec3[] = [];
-        const { tris: every } = this.grid(f, n, (p) => pts.push(scale(p, s)) - 1);
+        const { pts: top, tris: every } = this.grid(f, n);
+        const pts = top.map((p) => scale(p, s));
         // Only the part of the face round this piece matters; one step of the grid is less than 0.1.
-        const close = pts.map((p) => length(sub(scale(p, 1 / s), c.center)) < reach);
+        const close = top.map((p) => length(sub(p, c.center)) < reach);
+        if (!close.includes(true)) return;
         const tris = every.filter((t) => close[t[0]] || close[t[1]] || close[t[2]]);
         const used = new Set(tris.flat());
         const d = pts.map((p, i) => (used.has(i) ? near.map((k) => this.dist(k, p)) : []));
@@ -446,12 +453,17 @@ export class Model {
     const cap = at && length(sub(normalize(c.center), at)) < 1e-3 ? at : null;
     const knob = (spec.knob && V.find((v) => length(sub(normalize(c.center), v.a)) < 1e-3)?.a) || null;
     const buried = !!at && !cap;
+    const middleOf = this.axes.findIndex((x) => length(sub(normalize(c.center), x.a)) < 1e-3);
+    const family = middleOf < 0 ? -1 : this.axes[middleOf].family;
+    const absent = !!spec.open?.families.includes(family);
     return {
       name: `${c.faces.length}-colour ${count}`,
+      absent,
+      middleOf,
       cap,
       buried,
       knob,
-      bare: buried || !!knob,
+      bare: buried || !!knob || absent || !!spec.open?.plain?.includes(family),
       inside: c.inside,
       outside: near.filter((i) => !isIn.has(i) && least[i] < 0.06),
       bounds: [...bounds],
@@ -504,10 +516,22 @@ export class Model {
     return r;
   }
 
-  /** Per axis and layer, the cuts its pieces come across as they turn. If one cut meets another, the other meets it. */
-  private findAllNeighbours(): Int32Array[][] {
-    const out = this.axes.map((x, i) => x.cuts.map((_, layer) => this.findNeighbours(i, layer)));
-    const meets = this.axes.map((x) => x.cuts.map((_, layer) => out[this.axes.indexOf(x)][layer].slice()));
+  /**
+   * Per axis and layer, the cuts its pieces come across as they turn: found for the first axis of each family and carried
+   * to the others by the rotations. If one cut meets another, the other meets it.
+   */
+  private findAllNeighbours(to: readonly (readonly number[])[]): Int32Array[][] {
+    const first = this.spec.families.map((_, f) => this.axes.findIndex((x) => x.family === f));
+    const found = first.map((i) => this.axes[i].cuts.map((_, layer) => this.findNeighbours(i, layer)));
+    const out = this.axes.map((x) => {
+      const g = GROUP.findIndex((m) => dot(mat3Vec(m, this.axes[first[x.family]].a), x.a) > 1 - 1e-6);
+      return found[x.family].map((from) => {
+        const moved = new Int32Array(this.words);
+        for (let i = 0; i < this.cutCount; i++) if (from[i >> 5] & (1 << (i & 31))) moved[to[g][i] >> 5] |= 1 << (to[g][i] & 31);
+        return moved;
+      });
+    });
+    const meets = out.map((l) => l.map((w) => w.slice()));
     this.axes.forEach((x, i) =>
       x.cuts.forEach((_, layer) =>
         this.axes.forEach((y, j) =>
@@ -546,7 +570,7 @@ export class Model {
 
   /** Pieces that show. */
   get visibleCount(): number {
-    return this.pieces.filter((p) => !this.shapes[p.shape].buried).length;
+    return this.pieces.filter((p) => !this.shapes[p.shape].buried && !this.shapes[p.shape].absent).length;
   }
 
   slotOf(p: Vec3): number {
