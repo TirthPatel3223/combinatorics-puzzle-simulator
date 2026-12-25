@@ -53,7 +53,7 @@ describe('lanlan-4x4-octahedron as a 4x4x4', () => {
         expect(Math.max(...along)).toBeGreaterThan(0);
         expect(along.filter((x) => x > 1e-6)).toHaveLength(1);
       }
-      expect(polygonArea(p.stickers[0].verts, p.stickers[0].normal)).toBeLessThan(polygonArea(outside.find((q) => !isCorner[q.id])!.stickers[0].verts, face) / 3);
+      expect(polygonArea(p.stickers[0].verts, p.stickers[0].normal)).toBeLessThan(polygonArea(outside.find((q) => !isCorner[q.id])!.stickers[0].verts, face) / 2);
     }
   });
 
@@ -80,10 +80,11 @@ describe('lanlan-4x4-octahedron as a 4x4x4', () => {
     }
   });
 
-  it('does the 4x4x4 parity swap: four wings change colour places and nothing else shows', () => {
-    // 2R2 U2 2R2 Uw2 2R2 2U2, the usual swap of two edge pairs.
+  it('does the 4x4x4 edge-swap algorithm: four wings, and eight centres a cube would not show', () => {
+    // 2R2 U2 2R2 Uw2 2R2 2U2, the usual swap of two edge pairs (Uw2 = U2 2U2). On a cube the eight centres
+    // stay on their own colour; here the four centres round a corner all have different colours.
     const s = play('2R2 U2 2R2 U2 2U2 2R2 2U2');
-    expect(tally(wrong(s))).toEqual([0, 4, 0]);
+    expect(tally(wrong(s))).toEqual([0, 4, 8]);
     expect(tally(wrong(play('2R2 U2 2R2 U2 2U2 2R2 2U2 2R2 U2 2R2 U2 2U2 2R2 2U2')))).toEqual([0, 0, 0]);
   });
 

@@ -2,7 +2,7 @@ import { type Colours, FACES, type OctaSpec, caps, inner, octahedron, planes } f
 
 /**
  * Distance of the outer cuts from the centre, where a corner is at 1; the middle cut is at 0. Fitted to the
- * black and the white puzzle of the shop photo separately (tools/octahedra/refit.py): 0.2848 and 0.2845.
+ * black and the white puzzle of the shop photo separately (tools/octahedra/refit.py and lanlan4_fit.py): 0.2843 to 0.2860.
  * Below 1/3, so the three cuts of a face leave a small upright triangle there: the 4x4x4's corner piece.
  */
 const CUT = 0.285;
@@ -19,11 +19,13 @@ export const LANLAN4: OctaSpec = {
   id: 'lanlan-4x4-octahedron', name: 'LanLan 4×4 Octahedron', maker: 'LanLan', year: 2010, shape: 'Octahedral 4×4×4',
   // Edge 74 mm (Twisty Puzzles museum), so a corner is 74 / sqrt 2 mm from the centre.
   size: '74 mm edges', unitMm: 52.33,
-  // Fitted with the cuts: border 0.044 and corner radius 0.032 of the centre-to-corner distance, less half the gap.
-  borderMm: 2.15, cornerMm: 1.65,
+  // Fitted to both puzzles of the photo (tools/octahedra/lanlan4_fit.py): border 2.13 and 2.15 mm on the large
+  // stickers, but only 0.7 and 1.0 mm on the small triangles, which would otherwise all but vanish.
+  borderMm: 2.15, cornerMm: 1.9, small: { below: 100, borderMm: 0.85, cornerMm: 1.1 },
   faces: octahedron(COLOURS), cuts: [...planes(FACES, CUT), ...planes(['U', 'F', 'R'], 0)], localCuts: [],
-  // The middle cuts go right through the puzzle; without this one sees through them edge-on.
-  coreBall: 0.4,
+  // The middle cuts go right through the puzzle; without this one sees through them edge-on. The ball is inside
+  // the pieces at any radius short of the faces, and shows only in the gaps.
+  coreBall: 0.95,
   rows: [
     { label: 'Corners', what: 'corner layer', grips: caps(FACES, CUT, 4) },
     { label: 'Inner', what: 'inner layer', grips: inner(FACES, 0, CUT, 4) },

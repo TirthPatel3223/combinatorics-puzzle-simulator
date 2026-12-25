@@ -15,8 +15,10 @@ HALF_GAP = .15              # config.ts: the app insets from the shrunk plastic
 class Two(F.Poly):
     """Poly with its own border and corner radius for the small cells."""
     def shape2(self, m, r, sm, sr):
-        self.shape(m, r); big = self.st; small = [fit.inset(p, 1e-6) is not None and self.area(p) < .03 for _, p in self.polys]
-        polys = self.polys; self.polys = [q for q, s in zip(polys, small) if s]; self.shape(sm, sr); tiny = self.st; self.polys = [q for q, s in zip(polys, small) if not s]; self.shape(m, r); self.polys = polys
+        polys = self.polys
+        if not hasattr(self, 'small'): self.small = [self.area(p) < .03 for _, p in polys]
+        self.polys = [q for q, s in zip(polys, self.small) if s]; self.shape(sm, sr); tiny = self.st
+        self.polys = [q for q, s in zip(polys, self.small) if not s]; self.shape(m, r); self.polys = polys
         self.st = self.st + tiny; self.pts = np.concatenate([s['at'] for s in self.st]); self.cut = np.cumsum([0] + [len(s['at']) for s in self.st]); return len(tiny)
     @staticmethod
     def area(p): return np.linalg.norm(sum(np.cross(p[i] - p[0], p[i + 1] - p[0]) for i in range(1, len(p) - 1))) / 2
@@ -35,7 +37,7 @@ def job(k):
             if len(memo) > 80: memo.clear()
             memo[a] = Two('lanlan4', dict(a=a), .03 * R, 0)
         memo[a].shape2(abs(y[9]), abs(y[10]), abs(y[11]), abs(y[12])); return memo[a]
-    for sig, W in ((1.4, 450), (.8, 750)):
+    for sig, W, its in ((1.4, 420, 450), (.8, 700, 300)):
         s = min(1, W / max(mask.shape)); mk = cv2.resize(mask, None, fx=s, fy=s, interpolation=cv2.INTER_NEAREST); t = fit.soft(mk, sig)
         px = lambda y: [*y[:3], y[3] * s, y[4] * s, y[5] * s, max(1e-4, abs(y[6])), y[7], y[8]]
         def fun(d, idx, keep):
@@ -44,15 +46,15 @@ def job(k):
             return float((((a - t[0]) ** 2) * keep).mean() + (.5 * ((b - t[1]) ** 2).mean() if flat else 0))
         def run(idx, keep, its):
             n = len(idx); r = minimize(fun, np.zeros(n), args=(idx, keep), method='Nelder-Mead', options=dict(initial_simplex=np.vstack([np.zeros(n), np.eye(n)]), maxiter=its, xatol=.01, fatol=1e-9, adaptive=True)); x[idx] += r.x * step[idx]
-        for _ in range(2):
-            run(np.arange(14), np.ones(mk.shape, np.float32), 700)
-            # The neighbourhoods of the small triangles only.
-            m = make(x); big = np.zeros(mk.shape, np.uint8); f = L.facing(m, px(x)); pr = L.project(m.pts, px(x))
-            n_small = m.shape2(abs(x[9]), abs(x[10]), abs(x[11]), abs(x[12]))
-            for j in range(len(m.st) - n_small, len(m.st)):
-                if f[m.st[j]['face']] > .3: L.fill(big, pr[m.cut[j]:m.cut[j + 1]], 1)
-            keep = cv2.dilate(big, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(W * .035) | 1,) * 2)).astype(np.float32)
-            run(np.array([11, 12]), keep, 250)
+        run(np.arange(14), np.ones(mk.shape, np.float32), its)
+        # The neighbourhoods of the small triangles only.
+        m = make(x); big = np.zeros(mk.shape, np.uint8); f = L.facing(m, px(x)); pr = L.project(m.pts, px(x))
+        n_small = m.shape2(abs(x[9]), abs(x[10]), abs(x[11]), abs(x[12]))
+        for j in range(len(m.st) - n_small, len(m.st)):
+            if f[m.st[j]['face']] > .3: L.fill(big, pr[m.cut[j]:m.cut[j + 1]], 1)
+        keep = cv2.dilate(big, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(W * .045) | 1,) * 2)).astype(np.float32)
+        run(np.array([11, 12]), keep, 160)
+        print(k, W, ' '.join(f'{v:.4f}' for v in x[9:]), flush=True)
     mm = lambda v: float(abs(v)) / R * UNIT_MM - 0
     return k, dict(a=float(x[13]), border=mm(x[9]) - HALF_GAP, corner=mm(x[10]), small_border=mm(x[11]) - HALF_GAP, small_corner=mm(x[12]))
 
