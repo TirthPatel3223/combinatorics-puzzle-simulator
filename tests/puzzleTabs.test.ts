@@ -36,7 +36,7 @@ const MIXUP_FAVICONS = import.meta.glob<string>('../public/favicons/mixup/*.svg'
 const from = (query: string) => puzzleFromUrl(new URLSearchParams(query));
 
 describe('puzzle selector', () => {
-  it('lists all 65 puzzle tabs, the Extreme first', () => {
+  it('lists all 90 puzzle tabs, the Extreme first', () => {
     expect(PUZZLE_TABS.map((t) => t.label)).toEqual([
       'Tangram Cube Extreme',
       'Tangram Cube',
@@ -101,6 +101,31 @@ describe('puzzle selector', () => {
       'Petaminx',
       'Square-1',
       '2×2 Time Machine',
+      'MF8 Icosaminx',
+      'MF8 Icosamate',
+      'MF8 Regular Astrominx',
+      'Evgeniy Icosahedron Standard',
+      'Evgeniy Icosahedron Dogix',
+      'Evgeniy Icosahedron Carousel',
+      'YuXin 20-Axis Soccer Cube',
+      "MF8 Eitan's Star",
+      'MF8 Radiolarian',
+      "MF8 Oskar's Icosaix",
+      'YuXin Petal Icosahedron',
+      'YuXin Petal Icosahedron Ultimate',
+      'ShengShou 3-Layer Helicopter Icosahedron',
+      'ShengShou 5-Layer Helicopter Icosahedron',
+      'AJ Clover Icosahedron',
+      'VeryPuzzle Clover Icosahedron D1',
+      'XJ Curvy Rhombic Triacontahedron Plus',
+      'VeryPuzzle Classical Tuttminx',
+      'VeryPuzzle Speed Tuttminx',
+      'VeryPuzzle Wandering Tuttminx',
+      'VeryPuzzle Lovebird',
+      'VeryPuzzle Void Tuttminx',
+      'VeryPuzzle Truncated Icosidodecahedron',
+      'VeryPuzzle Void Truncated Icosidodecahedron',
+      'ZePuzzles Hexecontaminx',
       'Cuboids',
       'Mixup Cubes',
     ]);
@@ -149,8 +174,8 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 159 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(159);
+  it('indexes all 185 unique puzzles with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(185);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
@@ -211,13 +236,15 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('', 'cuboids', '2x2xN')).toHaveLength(5);
     expect(filterPuzzleLibrary('', 'cuboids', 'shifted')).toHaveLength(9);
     expect(filterPuzzleLibrary('', 'cuboids', 'extensions')).toHaveLength(10);
-    // Mixup & 45° Cubes: 18 mixups (4 oskar + 4 edge-split + 4 plus + 1 30deg + 5 son-mum) + 7 face-turning 45° cubes
-    expect(filterPuzzleLibrary('', 'mixup')).toHaveLength(25);
+    // Mixup & 45° Cubes: 19 mixups (1 icosahedral + 4 oskar + 4 edge-split + 4 plus + 1 30deg + 5 son-mum) + 7 face-turning 45° cubes
+    expect(filterPuzzleLibrary('', 'mixup')).toHaveLength(26);
     expect(filterPuzzleLibrary('', 'mixup', 'eighth-turns')).toHaveLength(7);
     expect(filterPuzzleLibrary('', 'mixup', 'oskar')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'mixup', 'edge-split')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'mixup', 'plus')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'mixup', '30deg')).toHaveLength(1);
+    expect(filterPuzzleLibrary('', 'mixup', 'icosahedral').map((e) => e.mixupId)).toEqual(['icosahedral-mixup']);
+    expect(filterPuzzleLibrary('tuttminx', 'all').map((e) => e.id)).toEqual(expect.arrayContaining(['verypuzzle-classical-tuttminx', 'verypuzzle-lovebird']));
     expect(filterPuzzleLibrary('', 'mixup', 'sonmum-v1').map((e) => e.mixupId)).toEqual(['3x3-son-mum-v1', '4x4-son-mum-v1']);
     expect(filterPuzzleLibrary('', 'mixup', 'sonmum').map((e) => e.mixupId)).toEqual(['son-mum-v2', '4x4-son-mum-v2']);
     expect(filterPuzzleLibrary('', 'mixup', 'sonmum4-v3').map((e) => e.mixupId)).toEqual(['4x4-son-mum-v3']);
@@ -238,6 +265,15 @@ describe('searchable puzzle library', () => {
       'teraminx',
       'petaminx',
       'mf8-sunminx',
+      'yuxin-20-axis-soccer-cube',
+      'mf8-eitans-star',
+      'mf8-radiolarian',
+      'mf8-oskars-icosaix',
+      'verypuzzle-classical-tuttminx',
+      'verypuzzle-speed-tuttminx',
+      'verypuzzle-wandering-tuttminx',
+      'verypuzzle-lovebird',
+      'verypuzzle-void-tuttminx',
     ]);
     expect(ids('corner')).toEqual([
       'pyraminx',
@@ -252,6 +288,12 @@ describe('searchable puzzle library', () => {
       'lanlan-mosaic-cube',
       'carls-bubbloid-5x5x4',
       'carls-bubbloid-4x4x5',
+      'mf8-icosaminx',
+      'mf8-icosamate',
+      'mf8-regular-astrominx',
+      'evgeniy-icosahedron-standard',
+      'evgeniy-icosahedron-dogix',
+      'evgeniy-icosahedron-carousel',
     ]);
     expect(ids('curvy')).toEqual([
       'curvy-copter-plus',
@@ -260,6 +302,16 @@ describe('searchable puzzle library', () => {
       'aj-clover-mastermorphix-plus',
       'mf8-deceth-cube',
       'lanlan-sunflower-cube',
+      'yuxin-petal-icosahedron',
+      'yuxin-petal-icosahedron-ultimate',
+      'shengshou-3-layer-helicopter-icosahedron',
+      'shengshou-5-layer-helicopter-icosahedron',
+      'aj-clover-icosahedron-12-color',
+      'verypuzzle-clover-icosahedron-d1',
+      'xj-curvy-face-turning-rhombic-triacontahedron-plus',
+      'verypuzzle-truncated-icosidodecahedron',
+      'verypuzzle-void-truncated-icosidodecahedron',
+      'zepuzzles-hexecontaminx',
     ]);
     expect(ids('hybrid')).toEqual([
       'tangram-cube-extreme',
