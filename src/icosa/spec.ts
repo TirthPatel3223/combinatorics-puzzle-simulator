@@ -1,0 +1,82 @@
+/** What describes one of these puzzles: its solid, what turns, its colours and its looks. */
+
+import type { Vec3 } from '../puzzle/vec';
+import type { Axis } from './frame';
+import type { Solid, Surface } from './solid';
+
+/** Axes of one kind, all cut alike. */
+export interface Family {
+  /** What the player sees there: a corner, a face, an edge, a disc. */
+  readonly label: string;
+  readonly plural: string;
+  readonly axes: readonly Axis[];
+  /** The cuts of each axis, outermost first. */
+  readonly cuts: readonly Surface[];
+  /** A turn by a whole 1/order puts every cut back in line. 1: no turn but a full one does. */
+  readonly order: number;
+  /** With two cuts, the inner layer turns alone (`band`) or takes the outer one along (`deep`). */
+  readonly inner?: 'band' | 'deep';
+  /** Names of the layers in the panel. */
+  readonly layerNames?: readonly string[];
+}
+
+/**
+ * Extra cuts inside a turning part: where the cuts of its neighbours go when it is turned by `angles`. Pieces that
+ * would otherwise block are parted there.
+ */
+export interface Split {
+  readonly family: number;
+  readonly layer: number;
+  readonly angles: readonly number[];
+  /** Only the cuts of axes at this cosine from the turning one, or all. */
+  readonly cos?: number;
+}
+
+export interface Look {
+  /** Millimetres of the real puzzle per unit of the model. */
+  readonly mm: number;
+  /** Plastic between the edge of a piece and its sticker, in units. */
+  readonly border: number;
+  /** Radius of a sticker's corners, in units. */
+  readonly corner: number;
+  readonly plastic: number;
+  /** Height of a sticker above the plastic, in units. */
+  readonly lift: number;
+  /** How round the solid's own edges are, in units. */
+  readonly ridge: number;
+}
+
+/**
+ * Corner pieces drawn out over the small pieces round them: a thin cap out to a plane square to the corner's axis. The
+ * pieces below lie wholly under the cap, so they carry no stickers and are cut down to its underside.
+ */
+export interface Overhang {
+  /** Distance of that plane from the middle. */
+  readonly plane: number;
+  /** The cap is the outer part of the solid, from this share of its size. */
+  readonly from: number;
+}
+
+export interface PuzzleSpec {
+  readonly id: string;
+  readonly name: string;
+  /** Small print under the title: maker, year, size. */
+  readonly meta: string;
+  readonly kind: string;
+  readonly about: string;
+  readonly solid: Solid;
+  readonly families: readonly Family[];
+  readonly splits?: readonly Split[];
+  /** Turns can stop where cuts line up again part-way, and the puzzle changes shape. */
+  readonly jumbles: boolean;
+  readonly overhang?: Overhang;
+  /** The part inside this radius never shows. */
+  readonly core: number;
+  readonly colors: readonly number[];
+  /** The colour of a sticker from its face and its middle. Default: one colour a face. */
+  readonly colorOf?: (face: number, at: Vec3) => number;
+  readonly look: Look;
+  readonly scramble: { readonly mix: number; readonly jumble?: number; readonly jumbleMin?: number; readonly minFree?: number };
+  /** Grid steps from the middle to the rim of a face when looking for pieces; more for smaller pieces. */
+  readonly grid?: number;
+}

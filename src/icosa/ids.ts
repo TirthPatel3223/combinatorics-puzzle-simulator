@@ -1,0 +1,32 @@
+/** The puzzles of this engine as the library lists them. Kept apart from specs.ts, which only loads with a puzzle. */
+
+export interface IcosaEntry {
+  readonly id: string;
+  readonly title: string;
+  readonly subtitle: string;
+  /** Library group: by what turns. */
+  readonly category: 'face' | 'corner' | 'curvy' | 'hybrid' | 'mixup';
+  readonly subGroup: string;
+  readonly badge: string;
+}
+
+export const ICOSA_PUZZLES = [
+  { id: 'mf8-icosaminx', title: 'MF8 Icosaminx', subtitle: 'Megaminx as an icosahedron · 12 corners turning in fifths · 62 pieces, 140 stickers', category: 'corner', subGroup: 'Icosahedra', badge: 'Fifth turns' },
+  { id: 'mf8-icosamate', title: 'MF8 Icosamate', subtitle: 'Jason Smith · Pentultimate as an icosahedron · 12 corners, every turn moves half the puzzle · 80 stickers', category: 'corner', subGroup: 'Icosahedra', badge: 'Fifth turns' },
+  { id: 'mf8-regular-astrominx', title: 'MF8 Regular Astrominx', subtitle: 'Keisuke Maruyama · Starminx as an icosahedron · 12 corners, nine equal triangles a face · 180 stickers', category: 'corner', subGroup: 'Icosahedra', badge: 'Fifth turns' },
+  { id: 'evgeniy-icosahedron-standard', title: 'Evgeniy Icosahedron Standard', subtitle: 'Evgeniy Grigoriev · the Dogic in ten colours · 12 corners turning at two depths · 80 pieces', category: 'corner', subGroup: 'Icosahedra', badge: '2 depths' },
+  { id: 'evgeniy-icosahedron-dogix', title: 'Evgeniy Icosahedron Dogix', subtitle: 'Evgeniy Grigoriev · the Dogic in twelve colours, one round each corner · 12 corners turning at two depths · 80 pieces', category: 'corner', subGroup: 'Icosahedra', badge: '2 depths' },
+  { id: 'evgeniy-icosahedron-carousel', title: 'Evgeniy Icosahedron Carousel', subtitle: 'Evgeniy Grigoriev · the Dogic in twenty colours, one on each face · 12 corners turning at two depths · 80 pieces', category: 'corner', subGroup: 'Icosahedra', badge: '2 depths' },
+  { id: 'yuxin-20-axis-soccer-cube', title: 'YuXin 20-Axis Soccer Cube', subtitle: 'Football (truncated icosahedron) · its 20 hexagons turn in thirds · 62 pieces, 212 stickers', category: 'face', subGroup: 'Footballs', badge: 'Third turns' },
+  { id: 'mf8-eitans-star', title: "MF8 Eitan's Star", subtitle: 'Eitan Cher · deep-cut face-turning icosahedron (DeFTI) · 20 faces, jumbles · 260 stickers', category: 'face', subGroup: 'Icosahedra', badge: 'Jumble' },
+  { id: 'mf8-radiolarian', title: 'MF8 Radiolarian', subtitle: 'Jason Smith · face-turning icosahedron cut through the face centres · 20 faces, jumbles · 300 stickers', category: 'face', subGroup: 'Icosahedra', badge: 'Jumble' },
+  { id: 'mf8-oskars-icosaix', title: "MF8 Oskar's Icosaix", subtitle: 'Oskar van Deventer · face-turning icosahedron with nine equal triangles a face · 20 faces, jumbles · 180 stickers', category: 'face', subGroup: 'Icosahedra', badge: 'Jumble' },
+  { id: 'yuxin-petal-icosahedron', title: 'YuXin Petal Icosahedron', subtitle: 'Kevin Uhrik · edge-turning icosahedron with curved cuts (Leaf Icosahedron) · 30 edges, jumbles · 200 stickers', category: 'curvy', subGroup: 'Icosahedra', badge: 'Jumble' },
+  { id: 'aj-clover-icosahedron-12-color', title: 'AJ Clover Icosahedron', subtitle: 'A J Lu · face-turning icosahedron with ball cuts, twelve colours round the corners · 20 faces, jumbles · 120 stickers', category: 'curvy', subGroup: 'Icosahedra', badge: 'Jumble' },
+  { id: 'verypuzzle-clover-icosahedron-d1', title: 'VeryPuzzle Clover Icosahedron D1', subtitle: 'Leslie Le · two overlapping discs on every edge that jumble, and 12 corners in fifths · 500 stickers', category: 'curvy', subGroup: 'Icosahedra', badge: 'Jumble' },
+  { id: 'xj-curvy-face-turning-rhombic-triacontahedron-plus', title: 'XJ Curvy Rhombic Triacontahedron Plus', subtitle: 'Kairis Wu · 30 rhombic faces with curved cuts, jumbles · pieces split by the jumbling cuts', category: 'curvy', subGroup: 'Rhombic triacontahedra', badge: 'Jumble' },
+  { id: 'verypuzzle-classical-tuttminx', title: 'VeryPuzzle Classical Tuttminx', subtitle: 'Lee Tutt · football whose 12 pentagons turn in fifths and 20 hexagons in thirds · 182 pieces, 392 stickers', category: 'face', subGroup: 'Footballs', badge: '32 faces' },
+] as const satisfies readonly IcosaEntry[];
+
+export type IcosaId = (typeof ICOSA_PUZZLES)[number]['id'];
+export const isIcosaId = (id: string | null): id is IcosaId => ICOSA_PUZZLES.some((p) => p.id === id);

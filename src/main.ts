@@ -5,6 +5,7 @@ import './rungs/rungs.css';
 import type { AppContext } from './apps/context';
 import { getCuboidSpec } from './cuboids/catalog';
 import { getReleasedGear3Spec } from './gear3/catalog';
+import { isIcosaId } from './icosa/ids';
 import { getMixupSpec } from './mixup/catalog';
 import { mountPuzzleSwitcher } from './ui/puzzleLibrary';
 import { cuboidFaviconHref, faviconHref, gear3FaviconHref, mixupFaviconHref, puzzleFromUrl } from './ui/puzzleTabs';
@@ -110,6 +111,8 @@ if (withRungs) {
 const boot =
   puzzle === null
     ? startLanding()
+    : isIcosaId(puzzle)
+    ? import('./icosa/app').then((m) => m.start(ctx, puzzle))
     : puzzle === 'square-1'
     ? import('./square1/app').then((m) => m.start(ctx))
     : puzzle === 'kilominx'

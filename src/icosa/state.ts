@@ -1,0 +1,238 @@
+/** Positions of the pieces, which turns are possible, where they can stop, and what they do. */
+
+import { aligningTurn, rotation } from '../curvy/orient';
+import { type Mat3, type Vec3, dot, mat3Transpose, mat3Vec } from '../puzzle/vec';
+import { GROUP } from './frame';
+import type { Model, Relation } from './model';
+
+export type TurnDir = 1 | -1;
+
+export interface Turn {
+  readonly axis: number;
+  readonly layer: number;
+  /** Signed angle about the axis; positive is anticlockwise seen from outside. */
+  readonly angle: number;
+  readonly rotId: number;
+}
+
+export interface Stop {
+  readonly turn: Turn;
+  /** Angle in (0, 2π) along the direction asked for. */
+  readonly angle: number;
+}
+
+const TAU = 2 * Math.PI;
+const SAME = 1e-4;
+const normPos = (a: number) => ((a % TAU) + TAU) % TAU;
+
+export class State {
+  private blockedBits: Int32Array | null = null;
+
+  private constructor(
+    readonly model: Model,
+    /** Turn of each piece since solved. */
+    private readonly deltaIds: Int32Array,
+    /** Orientation of each piece's shape. */
+    private readonly worldIds: Int32Array,
+  ) {}
+
+  static solved(model: Model): State {
+    return new State(model, new Int32Array(model.pieces.length), Int32Array.from(model.solvedIds));
+  }
+
+  clone(): State {
+    const c = new State(this.model, this.deltaIds.slice(), this.worldIds.slice());
+    c.blockedBits = this.blockedBits;
+    return c;
+  }
+
+  matrix(piece: number): Mat3 {
+    return this.model.table.get(this.worldIds[piece]);
+  }
+
+  delta(piece: number): Mat3 {
+    return this.model.table.get(this.deltaIds[piece]);
+  }
+
+  deltaId(piece: number): number {
+    return this.deltaIds[piece];
+  }
+
+  center(piece: number): Vec3 {
+    return mat3Vec(this.delta(piece), this.model.pieces[piece].center);
+  }
+
+  relation(piece: number): Relation {
+    return this.model.relation(this.model.pieces[piece].shape, this.worldIds[piece]);
+  }
+
+  /** Bits of the cuts that some piece lies across. */
+  private blocked(): Int32Array {
+    if (!this.blockedBits) {
+      const out = new Int32Array(this.model.words);
+      for (let i = 0; i < this.worldIds.length; i++) {
+        const { across } = this.relation(i);
+        for (let w = 0; w < out.length; w++) out[w] |= across[w];
+      }
+      this.blockedBits = out;
+    }
+    return this.blockedBits;
+  }
+
+  private clear(cut: number): boolean {
+    return (this.blocked()[cut >> 5] & (1 << (cut & 31))) === 0;
+  }
+
+  /** The cuts a layer slides along: its own, and for an inner band the one outside it. */
+  private edges(axis: number, layer: number): number[] {
+    const { cuts, family } = this.model.axes[axis];
+    const band = layer > 0 && this.model.spec.families[family].inner !== 'deep';
+    return band ? [cuts[layer], cuts[layer - 1]] : [cuts[layer]];
+  }
+
+  canTurn(axis: number, layer = 0): boolean {
+    return this.edges(axis, layer).every((c) => this.clear(c));
+  }
+
+  /** Every turn that is possible, as axis * layers + layer (see `grip`). */
+  free(): number[] {
+    const out: number[] = [];
+    this.model.axes.forEach((x, axis) => x.cuts.forEach((_, layer) => this.canTurn(axis, layer) && out.push(grip(axis, layer))));
+    return out;
+  }
+
+  members(axis: number, layer = 0): number[] {
+    const [mine, outer] = this.edges(axis, layer);
+    const out: number[] = [];
+    for (let i = 0; i < this.worldIds.length; i++) {
+      const { inside } = this.relation(i);
+      if (!(inside[mine >> 5] & (1 << (mine & 31)))) continue;
+      if (outer !== undefined && inside[outer >> 5] & (1 << (outer & 31))) continue;
+      out.push(i);
+    }
+    return out;
+  }
+
+  /** The turn by k whole steps of the axis' own symmetry, anticlockwise when positive. */
+  step(axis: number, layer: number, k: number): Turn {
+    const { order } = this.model.spec.families[this.model.axes[axis].family];
+    const angle = (k * TAU) / Math.max(2, order);
+    return { axis, layer, angle, rotId: this.model.table.intern(rotation(this.model.axes[axis].a, Math.cos(angle), Math.sin(angle))) };
+  }
+
+  /**
+   * Where a layer can stop when turned in direction `dir`, nearest first: every angle at which the cut of some
+   * neighbour comes clear of the turned pieces.
+   */
+  stops(axis: number, dir: TurnDir = 1, layer = 0): Stop[] {
+    if (!this.canTurn(axis, layer)) return [];
+    const { model } = this;
+    const x = model.axes[axis];
+    const { order } = model.spec.families[x.family];
+    if (!model.spec.jumbles) {
+      return Array.from({ length: order - 1 }, (_, k) => ({ turn: this.step(axis, layer, dir * (k + 1)), angle: ((k + 1) * TAU) / order }));
+    }
+    const moving = this.members(axis, layer);
+    const near = model.neighbours[axis][layer];
+    const cands: Array<{ angle: number; c: number; s: number }> = [];
+    const seen = new Set<number>();
+    for (const i of moving) {
+      const { shape } = model.pieces[i];
+      const key = this.worldIds[i] * model.shapes.length + shape;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const m = this.matrix(i);
+      for (const b of model.shapes[shape].bounds) {
+        const wall = model.walls[b];
+        const w = mat3Vec(m, wall.a);
+        const along = dot(w, x.a);
+        for (let j = 0; j < model.cutCount; j++) {
+          if (!(near[j >> 5] & (1 << (j & 31)))) continue;
+          const q = model.walls[j];
+          if (q.surface !== wall.surface || Math.abs(along - dot(q.a, x.a)) > 1e-6) continue;
+          const res = aligningTurn(x.a, w, q.a);
+          if (!res) continue;
+          const angle = normPos(dir * res.angle);
+          if (angle < SAME || angle > TAU - SAME) continue;
+          if (!cands.some((p) => Math.abs(p.angle - angle) < SAME)) cands.push({ angle, c: res.c, s: res.s });
+        }
+      }
+    }
+    cands.sort((u, v) => u.angle - v.angle);
+    return cands.flatMap(({ angle, c, s }) => {
+      const rotId = model.table.intern(rotation(x.a, c, s));
+      if (!this.frees(moving, near, rotId)) return [];
+      return [{ turn: { axis, layer, angle: dir * angle, rotId }, angle }];
+    });
+  }
+
+  /** Would the moving pieces, turned, leave some neighbour's cut clear? */
+  private frees(moving: readonly number[], near: Int32Array, rotId: number): boolean {
+    const clear = near.slice();
+    for (const i of moving) {
+      const { across } = this.model.relation(this.model.pieces[i].shape, this.model.table.mul(rotId, this.worldIds[i]));
+      let any = 0;
+      for (let w = 0; w < clear.length; w++) any |= clear[w] &= ~across[w];
+      if (!any) return false;
+    }
+    return true;
+  }
+
+  apply(turn: Turn, check = true): boolean {
+    if (check && !this.canTurn(turn.axis, turn.layer)) return false;
+    for (const i of this.members(turn.axis, turn.layer)) {
+      this.deltaIds[i] = this.model.table.mul(turn.rotId, this.deltaIds[i]);
+      this.worldIds[i] = this.model.table.mul(turn.rotId, this.worldIds[i]);
+    }
+    this.blockedBits = null;
+    return true;
+  }
+
+  isOut(piece: number): boolean {
+    const r = this.relation(piece);
+    return r.protrudes || r.across.some((w) => w !== 0);
+  }
+
+  outCount(): number {
+    let n = 0;
+    for (let i = 0; i < this.worldIds.length; i++) if (this.isOut(i)) n++;
+    return n;
+  }
+
+  /** Every cut clear and nothing sticking out: the solid it was. */
+  inShape(): boolean {
+    if (!this.model.spec.jumbles) return true;
+    return this.blocked().every((w) => w === 0) && this.outCount() === 0;
+  }
+
+  /** Shows what the solved puzzle shows, whichever way round it is held. */
+  isSolved(): boolean {
+    if (!this.inShape()) return false;
+    const { model } = this;
+    const shown = new Int32Array(model.stickerCount).fill(-1);
+    for (let i = 0; i < this.worldIds.length; i++) {
+      const p = model.pieces[i];
+      if (model.shapes[p.shape].buried) continue;
+      const m = this.matrix(i);
+      for (const [k, at] of model.shapes[p.shape].middles.entries()) {
+        const slot = model.slotOf(mat3Vec(m, at));
+        if (slot < 0) return false;
+        shown[slot] = p.colors[k];
+      }
+    }
+    return GROUP.some((_, g) => {
+      const to = model.turnedSlots(g);
+      for (let s = 0; s < shown.length; s++) if (shown[to[s]] !== model.slotColorAt(s)) return false;
+      return true;
+    });
+  }
+}
+
+/** One number for an axis and a layer. */
+export const grip = (axis: number, layer: number): number => axis * 4 + layer;
+export const gripAxis = (g: number): number => g >> 2;
+export const gripLayer = (g: number): number => g & 3;
+
+export function invertTurn(model: Model, t: Turn): Turn {
+  return { ...t, angle: -t.angle, rotId: model.table.intern(mat3Transpose(model.table.get(t.rotId))) };
+}

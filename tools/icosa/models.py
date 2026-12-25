@@ -1,0 +1,87 @@
+"""Cut models with free proportions, and the photos they are fitted to (see fit.py)."""
+import numpy as np, torch
+from geom import V, F, E, R_V, PHI, unit
+DEV = 'cuda' if torch.cuda.is_available() else 'cpu'; T = lambda x: torch.tensor(np.asarray(x), dtype=torch.float32, device=DEV)
+tV, tF, tE = T(V), T(F), T(E)
+class Model:
+    """params: name -> (lowest, highest). shell(th) -> normals (B,K,3), distances (B,K). cuts(th) -> list of cut families."""
+    def __init__(self, params, shell, cuts, radius, w=(.03, .03), width=60): self.params, self._s, self._c, self.radius, self.w, self.width = params, shell, cuts, radius, w, width; self.names = list(params)
+    def p(self, th): return {n: th[:, i] for i, n in enumerate(self.names)}
+    def shell(self, th):
+        B = th.shape[0]; parts = self._s(self.p(th), B); return torch.cat([a.expand(B, -1, 3) for a, _ in parts], 1), torch.cat([d for _, d in parts], 1)
+    def cuts(self, th): return self._c(self.p(th), th.shape[0])
+one = lambda B, n, v=1.: torch.full((B, n), v, device=DEV)
+ico = lambda p, B: [(tF[None], one(B, 20))]
+ax = lambda A, B: A if A.dim() == 3 else A[None].expand(B, -1, 3)
+def planes(A, B, h): return dict(kind='plane', axes=ax(A, B), h=h if torch.is_tensor(h) else torch.full((B,), float(h), device=DEV))
+MODELS = {
+ 'icosaminx': Model({'h': (.65, 1.05)}, ico, lambda p, B: [planes(tV, B, p['h'])], R_V),
+ 'icosamate': Model({'h': (0., .1)}, ico, lambda p, B: [planes(tV, B, p['h'])], R_V),
+ 'astrominx': Model({'h': (.05, .4)}, ico, lambda p, B: [planes(tV, B, p['h'])], R_V),
+ 'dogic': Model({'h': (.75, 1.1)}, ico, lambda p, B: [planes(tV, B, p['h'])], R_V),
+ 'fti': Model({'h': (.4, .95)}, ico, lambda p, B: [planes(tF, B, p['h'])], R_V),
+}
+PHOTOS = {}
+def ph(key, model, file, **k): PHOTOS[key] = dict(model=model, file=file, **k)
+for i in (2, 3): ph(f'icosaminx{i}', 'icosaminx', f'museum/1633-0{i}.jpg')
+for i in (1, 4): ph(f'icosamate{i}', 'icosamate', f'museum/1743-0{i}.jpg')
+ph('astrominx1', 'astrominx', 'museum/6677-01.jpg')
+for i in (3, 5, 11): ph(f'dogic{i}', 'dogic', f'museum/9133-{i:02d}.jpg')
+for i in (1, 3, 4, 5): ph(f'radiolarian{i}', 'fti', f'museum/1746-0{i}.jpg')
+for i in (1, 5, 6): ph(f'eitan{i}', 'fti', f'museum/1844-0{i}.jpg')
+# ---------------------------------------------------------------- other solids and round cuts
+def cone(A, B, w, t): return dict(kind='cone', axes=ax(A, B), w=w, t=t)
+def sphere(A, B, c, r): return dict(kind='sphere', axes=ax(A, B), c=c, r=r)
+def tico(p, B): return [(tF[None], one(B, 20)), (tV[None], p['p'][:, None].expand(B, 12))]
+R_T = 1.1
+# truncated icosidodecahedron: the point at equal distance from the three mirrors
+def _tid():
+    v = V[0]; e = max(E, key=lambda x: x @ v); f = max(F, key=lambda x: x @ v + 1.001 * (x @ e)); m = [np.cross(v, e), np.cross(e, f), np.cross(f, v)]; m = np.array([unit(x * np.sign(x @ (v + e + f))) for x in m]); q = np.linalg.solve(m, np.ones(3)); return q @ v, q @ f, q @ e, np.linalg.norm(q)
+TID = _tid()
+tid = lambda p, B: [(tF[None], one(B, 20)), (tV[None], one(B, 12, TID[0] / TID[1])), (tE[None], one(B, 30, TID[2] / TID[1]))]
+rt = lambda p, B: [(tE[None], one(B, 30))]
+NEXT = [(v, f, g) for v in V for i, f in enumerate(F) for g in F[i + 1:] if f @ v > .7 and g @ v > .7 and f @ g > .7]   # the 60 triangles round the five-fold corners
+def pentakis(p, B):
+    v, f, g = [T(np.array([t[i] for t in NEXT])) for i in range(3)]; a = p['a'][:, None, None] * v[None]; n = torch.cross(f[None] - a, g[None] - a, dim=-1); n = n / n.norm(dim=-1, keepdim=True); d = (n * f[None]).sum(-1); s = torch.sign(d); return [(n * s[..., None], d * s)]
+# two discs an edge: axes tilted by `tilt` from a corner towards its neighbours
+VV = [(a, b) for a in V for b in V if .4 < a @ b < .5]; vA = T(np.array([a for a, _ in VV])); vB = T(unit(np.array([b - (a @ b) * a for a, b in VV])))
+def discs(p, B): t = p['tilt'][:, None, None]; return torch.cos(t) * vA[None] + torch.sin(t) * vB[None]
+def cap(kind, A):
+    """One round cut per axis: a cone or a ball."""
+    return ({'w': (.2, .9), 't': (-1., .6)}, lambda p, B: [cone(A, B, p['w'], p['t'])]) if kind == 'cone' else ({'c': (.6, 3.), 'r': (.4, 2.4)}, lambda p, B: [sphere(A, B, p['c'], p['r'])])
+def add(name, params, shell, cuts, R, w=(.03, .03), width=60): MODELS[name] = Model(params, shell, cuts, R, w, width)
+add('soccer', {'p': (1., 1.07), 'h': (.72, .97)}, tico, lambda p, B: [planes(tF, B, p['h'])], R_T, width=80)
+add('tuttminx', {'p': (1., 1.07), 'hf': (.8, .97), 'hv': (.8, .99)}, tico, lambda p, B: [planes(tF, B, p['hf']), planes(tV, B, p['hv'])], R_T, width=100)
+add('tuttcone', {'p': (1., 1.07), 'wf': (.3, .9), 'tf': (-.8, .8), 'wv': (.2, .9), 'tv': (-.8, .8)}, tico, lambda p, B: [cone(tF, B, p['wf'], p['tf']), cone(tV, B, p['wv'], p['tv'])], R_T, width=110)
+add('hexe', {'a': (1.0, 1.1), 'wf': (.38, .5), 'tf': (-.5, -.2), 'wv': (.65, .85), 'tv': (.2, .5)}, pentakis, lambda p, B: [cone(tF, B, p['wf'], p['tf']), cone(tV, B, p['wv'], p['tv'])], 1.1, width=160)
+add('tid', {'wf': (.15, .7), 'tf': (-.8, .8), 'wv': (.3, .9), 'tv': (-.8, .8), 'we': (.1, .6), 'te': (-.8, .8)}, tid, lambda p, B: [cone(tF, B, p['wf'], p['tf']), cone(tV, B, p['wv'], p['tv']), cone(tE, B, p['we'], p['te'])], TID[3] / TID[1], width=230)
+for kind in ('cone', 'ball'):
+    a, b = cap(kind, tE); add(f'edge-{kind}', a, ico, b, R_V, width=90); add(f'rt-{kind}', a, rt, b, 1.1756, width=100)
+    a, b = cap(kind, tF); add(f'face-{kind}', a, ico, b, R_V, width=70)
+add('d1', {'tilt': (.2, .45), 'w': (.15, .6), 't': (-.8, .8), 'h': (.8, 1.15)}, ico, lambda p, B: [cone(discs(p, B), B, p['w'], p['t']), planes(tV, B, p['h'])], R_V, width=180)
+mu = lambda k, n, i: f'museum/{n}-{i:02d}.jpg'
+for i in (1, 2): ph(f'soccer{i}', 'soccer', mu(0, 12829, i))
+for i in (3, 5, 6): ph(f'tutt{i}', 'tuttminx', mu(0, 1557, i))
+for i in (8,): ph(f'newtutt{i}', 'tuttcone', mu(0, 1557, i))
+for i in (1, 2): ph(f'voidtutt{i}', 'tuttcone', mu(0, 3689, i))
+ph('hexe2', 'hexe', 'photos/zepuzzles-hexecontaminx-02.jpg', crop=[160, 170, 840, 860])
+ph('tid1', 'tid', mu(0, 6762, 1)); ph('voidtid1', 'tid', mu(0, 5583, 1)); ph('voidtid3', 'tid', mu(0, 5583, 3))
+for i in (1, 2): ph(f'leaf{i}', 'edge-cone', mu(0, 8740, i))
+for i in (9, 13, 3): ph(f'clover{i}', 'face-ball', mu(0, 10158, i))
+for i in (1, 2, 10): ph(f'd1-{i}', 'd1', mu(0, 6137, i))
+ph('xj1', 'rt-cone', mu(0, 13310, 1)); ph('xjplain1', 'rt-cone', mu(0, 13309, 1))
+
+add('ajclover', {'c': (1.0, 1.3), 'r': (.74, .815)}, ico, lambda p, B: [sphere(tF, B, p['c'], p['r'])], R_V, width=70)
+add('ajclover-cone', {'w': (.6, 1.2), 't': (.1, .7)}, ico, lambda p, B: [cone(tF, B, p['w'], p['t'])], R_V, width=70)
+for k, v in PHOTOS.items():
+    if k.startswith('clover'): v['model'] = 'ajclover'
+# Cones given by the angle at which they meet a ball of the solid's radius R, and their half angle
+def cone2(A, B, a, w, R): return dict(kind='cone', axes=ax(A, B), w=w, t=R * torch.cos(a) - R * torch.sin(a) / torch.tan(w))
+_r = TID[3] / TID[1]; _an = {k: float(np.arccos(x / TID[3])) for k, x in zip('vfe', TID)}
+add('tid', {n: r for k in 'fve' for n, r in ((f'a{k}', (_an[k] + .01, _an[k] + .17)), (f'w{k}', (_an[k] - .1, _an[k] + .45)))}, tid,
+    lambda p, B: [cone2(tF, B, p['af'], p['wf'], _r), cone2(tV, B, p['av'], p['wv'], _r), cone2(tE, B, p['ae'], p['we'], _r)], _r, width=230)
+for i in (5, 6): ph(f'icosaix{i}', 'fti', mu(0, 2608, i))
+ph('astrominx2', 'astrominx', mu(0, 6677, 2)); ph('astrominx3', 'astrominx', mu(0, 6677, 3))
+for i in (8, 9, 10): ph(f'petalplus{i}', 'edge-cone', mu(0, 12938, i))
+ph('xj2', 'rt-cone', mu(0, 13309, 2)); ph('speed13', 'tuttcone', mu(0, 1557, 13))
+ph('hexe3', 'hexe', 'photos/zepuzzles-hexecontaminx-04.jpg', crop=[60, 320, 480, 760])

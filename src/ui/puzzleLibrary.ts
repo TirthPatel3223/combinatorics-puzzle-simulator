@@ -5,6 +5,7 @@ import {
   type Gear3FamilyId,
   getReleasedGear3Spec,
 } from '../gear3/catalog';
+import { ICOSA_PUZZLES } from '../icosa/ids';
 import {
   getMixupSpec,
   MIXUP_CATALOG,
@@ -91,6 +92,7 @@ export const LIBRARY_CATEGORIES: readonly CategoryMeta[] = [
 ];
 
 const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] = [
+  ...ICOSA_PUZZLES.map((p) => ({ ...p, tabId: p.id })),
   {
     id: 'kilominx',
     tabId: 'kilominx',
