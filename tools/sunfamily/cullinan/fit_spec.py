@@ -49,6 +49,6 @@ def fit(names, g):
     return x[:3], np.sqrt(np.diag(v)[:3] * 2 * r.cost / (len(r.fun) - len(x))) * unit[:3], float(np.median(e)), len(e)
 
 if __name__ == '__main__':
-    print('spec: lean, side, pole', SPEC); allp = [p['name'] for p in L.CONF['photos']]; shop = allp[:5]
-    for t, n in [('five CubeIn photos', shop), ('all photos', allp), *[('  ' + k, [k]) for k in allp]]:
-        g, s, e, k = fit(n, SPEC); print(f'{t:22} lean {g[0]:.2f} ± {s[0]:.2f}  side {g[1]:.4f} ± {s[1]:.4f}  pole {g[2]:.4f} ± {s[2]:.4f}  | {k} stickers, median {e:.2f} px of 900', flush=True)
+    # the five CubeIn photos together (a few minutes); the other four are kept out of the fit
+    names = [p['name'] for p in L.CONF['photos']][:5]; g, s, e, k = fit(names, SPEC); print('spec: lean, side, pole', SPEC)
+    print(f'five CubeIn photos: lean {g[0]:.2f} ± {s[0]:.2f}  side {g[1]:.4f} ± {s[1]:.4f}  pole {g[2]:.4f} ± {s[2]:.4f}  | {k} stickers, median {e:.2f} px of 900')

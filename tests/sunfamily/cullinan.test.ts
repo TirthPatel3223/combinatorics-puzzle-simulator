@@ -2,6 +2,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { mulberry32 } from '../../src/puzzle/moves';
 import { createNotation } from '../../src/sunfamily/notation';
 import { SHAPES, shapeKind } from '../../src/sunfamily/pieces';
+import { measure } from '../../src/sunfamily/mixing';
+import { scramble } from '../../src/sunfamily/scramble';
 import { loadSpec } from '../../src/sunfamily/specs';
 import { type Model, type Move, SunState, createModel, invertMove } from '../../src/sunfamily/state';
 
@@ -32,6 +34,7 @@ describe('MF8 Cullinan Cube', () => {
     const n: Record<string, number> = {};
     for (const p of model.pieces) n[shapeKind(p.shape)] = (n[shapeKind(p.shape)] ?? 0) + 1;
     expect(n).toMatchObject({ centre: 12, corner: 30, edge: 25, kite: 120, sliver: 120 });
+    expect(n.hidden).toBe(175);
     expect(model.pieceCount).toBe(307);
     expect(model.stickerCount).toBe(392);
     expect(model.pieces.filter((p) => p.cluster >= 0)).toHaveLength(20);
@@ -123,5 +126,19 @@ describe('MF8 Cullinan Cube', () => {
     expect(notation.parseSequence(text)).toEqual(done);
     for (const m of done.reverse()) expect(s.apply(invertMove(m))).not.toBeNull();
     expect(moved(s)).toEqual({});
+  });
+
+  it('scrambles with listed, legal turns that mix every face and undo to solved', () => {
+    const steps = scramble(model, 11);
+    expect(steps.length).toBeGreaterThan(100);
+    const text = steps.map((x) => notation.formatMove(x.move)).join(' ');
+    const s = play(text);
+    const m = measure(s);
+    expect(m.largestBlock).toBeLessThan(0.1);
+    expect(m.calmestFace).toBeGreaterThanOrEqual(15);
+    for (const [kind, share] of Object.entries(m.together)) expect(share, kind).toBeLessThan(0.6);
+    for (const x of [...steps].reverse()) expect(s.apply(invertMove(x.move))).not.toBeNull();
+    expect(s.isSolved()).toBe(true);
+    expect(scramble(model, 11).map((x) => notation.formatMove(x.move)).join(' ')).toBe(text);
   });
 });

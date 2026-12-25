@@ -7,11 +7,11 @@ import type { FaceSpec, SunSpec } from '../spec';
 
 /**
  * How far the ten side faces lean away from vertical, degrees. Fitted to five shop photos at once: 29.8
- * from the grooves alone (tools/sunfamily/cullinan/fit_arcs.py), 29.95 with the app's own stickers
+ * from the grooves alone (tools/sunfamily/cullinan/fit_arcs.py), 29.89 with the app's own stickers
  * (fit_spec.py). At 30 the two pentagons and the two halves meet the side faces' axes at exactly 60°, as
  * all neighbours do on the Heaven's Eyes, and the side faces' own axes are 61.2° apart. (The cap of a
  * regular dodecahedron would need 26.6°.) The faces' distances are left at the values at which neighbouring
- * pieces meet, 1.057 for a side and 1.071 for a pentagon: the photos say 1.058 and 1.03 to 1.09.
+ * pieces meet, 1.058 for a side and 1.070 for a pentagon: the photos say 1.057 and 1.075.
  */
 const LEAN = 30;
 const rad = Math.PI / 180;
