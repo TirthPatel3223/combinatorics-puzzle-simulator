@@ -1,4 +1,5 @@
 """Fits of the Megaminx family.  python tools/remold/minxes.py <name> ..."""
+import itertools
 import sys; sys.path.insert(0, 'tools/remold')
 from skewbs import *
 from scipy.spatial.transform import Rotation as Rn
@@ -168,5 +169,39 @@ def barrel3():
     b = lambda x: dict(body=[('cyl', O3, (0, 1, 0), 1.), ('plane', (0, 1, 0), x['h']), ('plane', (0, -1, 0), x['h'])], cuts=[('cone', O3, n, w) for n in ax], by='piece'); PL = ((110, 3, .035, 40), (200, 1.6, .015, 40))
     f = Fit(b, dict(h=H), [ph['bar1'], ph['bar3']], border=.05, own=True); f.run(PL, lr=dict(h=.006), f_prior=.1); f.save('barrel'); g = Fit(b, dict(h=f.x['h'].item()), [ph['bar2'], ph['bar4']], border=.05, own=True); g.run(PL, free=[], f_prior=.1); g.save('barrel2')
 B3 = [(363, 188), (392, 437), (510, 108), (128, 163), (207, 552), (28, 385), (640, 285), (578, 490), (160, 55), (388, 30)]
+def gigatriples():
+    """A real Gigaminx can only have odd turns on faces that share no pieces: three at most, each with an outer and an inner layer."""
+    ph = dodeca_photo('gig1', [(x * .6, y * .6) for x, y in G1]); ph.weight[int(.92 * ph.weight.shape[0]):, int(.73 * ph.weight.shape[1]):] = 0; dark = giga_dark(ph)
+    d = json.load(open('fit-out/remold/giga1.json'))['x']; D12 = np.array(DODECA); A = D12 @ D12.T > .4; rng = np.random.default_rng(5); B = 40; res = []
+    for t in itertools.combinations(range(12), 3):
+        if any(A[a, b] for a, b in itertools.combinations(t, 2)): continue
+        pre = [(j, i) for j in t for i in (0, 1)]; st = dict(r=np.repeat([[.862, -2.012, .866]], B, 0), w=np.repeat([[.94, 1.073]], B, 0), p=np.repeat([[.11, .079]], B, 0), a=rng.uniform(-.63, .63, (B, 6)))
+        g = search(ph, body, ghost_model(pre, 2), st, dark=dark, steps=45, size=90, lr=.03, keep=3, chunk=40); res += [(c, pre, x) for c, x in g[:2]]; print(t, round(g[0][0], 3), flush=True)
+    res.sort(key=lambda t: -t[0]); fine = []
+    for _, q, y in res[:6]: g = search(ph, body, ghost_model(q, 2), {k: v[None] for k, v in y.items()}, dark=dark, steps=90, size=140, blur=1.7, soft=.018, b=.03, lr=.008); fine.append((g[0][0], q, g[0][1]))
+    fine.sort(key=lambda t: -t[0])
+    for c, q, x in fine[:4]: print(round(c, 3), q, {k: np.round(v, 3).tolist() for k, v in x.items()}, flush=True)
+    c, q, x = fine[0]; json.dump(dict(pre=q, x={k: v.tolist() for k, v in x.items()}, score=c), open('fit-out/remold/giga3.json', 'w')); lines_of(ph, dark, ghost_model(q, 2), x, 'fit-out/remold/giga3.png', 900)
+def gigapolish():
+    ph = dodeca_photo('gig1', [(x * .6, y * .6) for x, y in G1]); ph.weight[int(.92 * ph.weight.shape[0]):, int(.73 * ph.weight.shape[1]):] = 0; dark = giga_dark(ph); d = json.load(open('fit-out/remold/giga3.json')); x = {k: np.array(v, np.float32) for k, v in d['x'].items()}; pre = [tuple(p) for p in d['pre']]
+    for r in range(2):
+        S = []
+        for i in range(6):
+            for v in np.linspace(-.63, .63, 22): y = {k: q.copy() for k, q in x.items()}; y['a'][i] = v; S.append(y)
+        g = search(ph, body, ghost_model(pre, 2), {k: np.stack([t[k] for t in S]) for k in x}, dark=dark, steps=30, size=120, blur=1.8, soft=.02, b=.03, lr=.008, keep=6, chunk=33); x = {k: np.array(v) for k, v in g[0][1].items()}; print(r, [round(t[0], 4) for t in g], {k: np.round(v, 3).tolist() for k, v in x.items()}, flush=True)
+    L = [.35, .55, .75, .95, 1.15]; w, p = x['w'], x['p']; h = [[l / np.tan(w[i]) + p[i] for l in L] for i in (0, 1)]
+    def build(y): R = rot(y['r']); ax = [R @ T(n) for n in DODECA]; return dict(body=body, cuts=[('turned', O3, a, L, y['h'][i]) for i in (0, 1) for a in ax], pre=[(ax[j], y['a'][k], [(j + 12 * i, -1)]) for k, (j, i) in enumerate(pre)])
+    return ph, pre, x, h, build
+def gigafine():
+    ph, pre, x, h, build = gigapolish(); f = Fit(build, dict(r=x['r'], h=h, a=-x['a']), [ph], border=.022, own=True)
+    for sg in (-1, 1):
+        g = Fit(build, dict(r=x['r'], h=h, a=sg * x['a']), [ph], border=.022, own=True); g.run(((150, 1.5, .02, 1),), free=[], cams=False, verbose=False); print('sign', sg, g.each); f = g if sg == -1 or g.each[0] < f.each[0] else f
+    f.run(((180, 1.6, .016, 40), (320, 1., .009, 40)), lr=dict(r=.002, h=.002, a=.004)); f.save('gigafine')
+def megatriples():
+    ph = dod('gmm', 800); dark = lambda l: ((.5 - l[..., 0]) / .3).clamp(0, 1); d = json.load(open('fit-out/remold/ghostmega1.json'))['x']; A = np.array(DODECA) @ np.array(DODECA).T > .4; rng = np.random.default_rng(5); B = 40; res = []
+    for t in itertools.combinations(range(12), 3):
+        if any(A[a, b] for a, b in itertools.combinations(t, 2)): continue
+        pre = [(j, 0) for j in t]; g = search(ph, body, ghost_model(pre, 1), dict(r=np.repeat([d['r']], B, 0), w=np.repeat([d['w']], B, 0), p=np.repeat([d['p']], B, 0), a=rng.uniform(-.63, .63, (B, 3))), dark=dark, steps=45, size=100, lr=.03, keep=2, chunk=40); res.append((round(g[0][0], 3), t, np.degrees(g[0][1]['a']).round(1).tolist()))
+    for r in sorted(res, reverse=True)[:6]: print(r, flush=True)
 if __name__ == '__main__':
     for n in sys.argv[1:]: globals()[n]()

@@ -6,7 +6,9 @@ import type { AppContext } from './apps/context';
 import { getCuboidSpec } from './cuboids/catalog';
 import { getReleasedGear3Spec } from './gear3/catalog';
 import { getMixupSpec } from './mixup/catalog';
-import { mountPuzzleSwitcher } from './ui/puzzleLibrary';
+import { isRemoldId } from './remold/ids';
+import { hasLadder } from './rungs/data';
+import { activeLibraryEntry, mountPuzzleSwitcher } from './ui/puzzleLibrary';
 import { cuboidFaviconHref, faviconHref, gear3FaviconHref, mixupFaviconHref, puzzleFromUrl } from './ui/puzzleTabs';
 
 // Light / dark theme: the initial value (light unless the visitor chose dark) is set by the inline
@@ -99,8 +101,11 @@ if (withRungs) {
   const rungs = await import('./rungs/start');
   rungs.mountRungs(ctx, puzzle);
 } else if (puzzle !== null) {
+  const link = document.getElementById('rungs-link')!;
+  // Not every puzzle has a ladder.
+  link.hidden = !hasLadder(activeLibraryEntry(puzzle, new URLSearchParams(location.search)));
   // Read the address on the click: the catalogs change it when another model is picked.
-  document.getElementById('rungs-link')!.addEventListener('click', (e) => {
+  link.addEventListener('click', (e) => {
     const u = new URLSearchParams(location.search);
     if (!u.has('puzzle')) u.set('puzzle', puzzle);
     u.set('rungs', '1');
@@ -110,6 +115,8 @@ if (withRungs) {
 const boot =
   puzzle === null
     ? startLanding()
+    : isRemoldId(puzzle)
+    ? import('./remold/app').then((m) => m.start(ctx, puzzle))
     : puzzle === 'square-1'
     ? import('./square1/app').then((m) => m.start(ctx))
     : puzzle === 'kilominx'
