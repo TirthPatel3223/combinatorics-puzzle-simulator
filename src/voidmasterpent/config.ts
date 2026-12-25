@@ -54,12 +54,12 @@ export const CAP_MM = 1.2;
  * Ring grooves in the hollow's wall, about each of the six axes: the band |n·x| near `at`, cut `depth`
  * into the wall. They stand for the tracks the real puzzle's inside shows (guessed places and sizes).
  */
-export const GROOVE = { at: [CUT + 0.075], halfWidth: 0.016, depth: 0.035 } as const;
+export const GROOVE = { at: [CUT + 0.05, CUT + 0.12], halfWidth: 0.014, depth: 0.022 } as const;
 
 export const LOOK = {
   bodyColor: '#131315',
   /** The plastic of the hollow's wall and of the funnels: unlit inside, so darker and duller. */
-  innerColor: '#202024',
+  innerColor: '#2e2e34',
   /** Space between neighbouring pieces. */
   gapMm: 0.3,
   /** Rounding of the plastic along the cuts: on the outer faces, and on the cut faces inside. */

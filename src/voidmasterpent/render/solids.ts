@@ -34,7 +34,7 @@ export const EDGE_ROUND = LOOK.edgeRoundMm * MM;
 /** Sticker margin from the ideal edge of the solid: the rounded part, then the same flat border. */
 export const RIM_MARGIN = EDGE_ROUND + FLAT_BORDER;
 
-export const SPHERE_SEGMENTS = 192;
+export const SPHERE_SEGMENTS = 128;
 
 /** The turn angle between two adjacent face normals: 180° minus the dihedral angle. */
 const TURN = Math.acos(1 / Math.sqrt(5));
@@ -117,23 +117,45 @@ export function bevelPoints(piece: Pick<Piece, 'poly'>): Vec3[] {
 
 type Keep = <T extends { delete(): void }>(m: T) => T;
 
-/** Everything the hollow takes away: the sphere and the ring grooves in its wall. */
-function hollowSolid(wasm: ManifoldToplevel, keep: Keep): Manifold {
+/** The thin slabs |n·x ∓ at| < halfWidth about all six axes, whose traces on the wall are the grooves. */
+function grooveSlabs(wasm: ManifoldToplevel, keep: Keep): Manifold[] {
   const { Manifold } = wasm;
-  const ball = keep(Manifold.sphere(HOLLOW, SPHERE_SEGMENTS));
-  const outer = keep(Manifold.sphere(HOLLOW + GROOVE.depth, SPHERE_SEGMENTS));
-  const parts: Manifold[] = [ball];
+  const parts: Manifold[] = [];
   for (let a = 0; a < 6; a++) {
     const n = FACES[a].n;
+    const u = normalize(cross(Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], n));
+    const w = cross(n, u);
     for (const at of GROOVE.at) {
-      for (const sign of [1, -1]) {
-        const d = sign * at;
-        const near = keep(outer.trimByPlane([n[0], n[1], n[2]], d - GROOVE.halfWidth));
-        parts.push(keep(near.trimByPlane([-n[0], -n[1], -n[2]], -d - GROOVE.halfWidth)));
+      for (const d of [at, -at]) {
+        const box = keep(Manifold.cube([2.4, 2.4, 2 * GROOVE.halfWidth], true));
+        parts.push(keep(box.transform([...u, 0, ...w, 0, ...n, 0, d * n[0], d * n[1], d * n[2], 1])));
       }
     }
   }
-  return keep(Manifold.union(parts));
+  return parts;
+}
+
+/**
+ * What the hollow takes away: the ball every piece ends at and the ring grooves in its wall. The
+ * grooves are cut slab by slab from (hull ∩ a slightly larger ball), so every boolean stays the size of
+ * one piece: cutting the slabs into one ball first, or joining them, is slow.
+ */
+function hollower(wasm: ManifoldToplevel, keep: Keep): (hull: Manifold) => Manifold {
+  const { Manifold } = wasm;
+  const ball = keep(Manifold.sphere(HOLLOW, SPHERE_SEGMENTS));
+  const outer = keep(Manifold.sphere(HOLLOW + GROOVE.depth, SPHERE_SEGMENTS));
+  const slabs = grooveSlabs(wasm, keep);
+  return (hull) => {
+    const core = keep(hull.intersect(outer));
+    let solid = keep(hull.subtract(ball));
+    for (const slab of slabs) {
+      const groove = keep(core.intersect(slab));
+      if (!groove.isEmpty()) solid = keep(solid.subtract(groove));
+    }
+    // booleans along coincident surfaces can leave specks of no volume behind
+    const parts = solid.decompose().map(keep);
+    return parts.length === 1 ? solid : parts.reduce((a, b) => (b.volume() > a.volume() ? b : a));
+  };
 }
 
 /** The corners of a pentagon of the given inradius on face f, turned like the centre piece's outline. */
@@ -203,10 +225,10 @@ export interface PieceSolids {
 export function pieceSolids(wasm: ManifoldToplevel, pieces: readonly Piece[]): PieceSolids[] {
   const { Manifold } = wasm;
   return scoped((keep) => {
-    const hollow = hollowSolid(wasm, keep);
+    const hollowed = hollower(wasm, keep);
     return pieces.map((piece): PieceSolids => {
       const hull = keep(Manifold.hull(bevelPoints(piece) as [number, number, number][]));
-      const solid = keep(hull.subtract(hollow));
+      const solid = hollowed(hull);
       if (piece.kind !== 'centre') return { body: solid.translate([0, 0, 0]), cap: null };
       const n = FACES[piece.stickers[0].face].n;
       const top = 1 - DIMS.cap;

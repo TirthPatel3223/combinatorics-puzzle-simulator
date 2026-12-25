@@ -128,7 +128,7 @@ export function buildVisuals(wasm: ManifoldToplevel): { root: THREE.Group; visua
     group.userData.piece = id;
     const k = PIECE_KINDS.indexOf(piece.kind);
     const turn = GROUP[placing(templates[k], piece)];
-    const bodyMaterials = [plastic(LOOK.bodyColor, 0.42, 0.3, 0.7), plastic(LOOK.innerColor, 0.7, 0.05, 0.45)];
+    const bodyMaterials = [plastic(LOOK.bodyColor, 0.42, 0.3, 0.7), plastic(LOOK.innerColor, 0.55, 0.15, 0.9)];
     const body = new THREE.Mesh(shapes[k].body, bodyMaterials);
     body.name = 'body';
     groupPlacement(turn, body.quaternion);
