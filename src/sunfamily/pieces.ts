@@ -57,7 +57,8 @@ export function createPieces(g: Geometry): readonly SunPiece[] {
         // At a four-face corner either hand fits. Taking them in turn around the corner makes 60 of each.
         const next = face.neighbours.find((x) => x.slot === (s + 2) % SLOTS)!.face;
         const c = g.clusters.find((k) => k.faces.includes(f) && k.faces.includes(next) && k.faces.includes(face.neighbours.find((x) => x.slot === (s + SLOTS - 1) % SLOTS)!.face))!;
-        if (c.faces.indexOf(f) % 2) add('kite-a', f, s + 1 - 6, [f]);
+        const hand = g.spec.clusterKites?.[face.name] ?? (c.faces.indexOf(f) % 2 ? 'a' : 'b');
+        if (hand === 'a') add('kite-a', f, s + 1 - 6, [f]);
         else add('kite-b', f, s - 4, [f]);
       }
     }
@@ -79,5 +80,7 @@ export function createPieces(g: Geometry): readonly SunPiece[] {
       else add('corner', f, s - 6, [f, c.color, next], i);
     });
   });
+  const kites = (name: string) => out.filter((p) => p.shape === shapeIndex(name)).length;
+  if (kites('kite-a') !== 60 || kites('kite-b') !== 60) throw new Error(`${g.spec.id}: ${kites('kite-a')} and ${kites('kite-b')} kites, expected 60 of each hand`);
   return out;
 }

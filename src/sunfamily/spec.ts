@@ -55,6 +55,12 @@ export interface SunSpec {
   readonly faces: readonly FaceSpec[];
   readonly topRow: number;
   readonly clusters: readonly ClusterSpec[];
+  /**
+   * Hand of the two kites each face has at its four-face corners, where either hand fits: 'a' or 'b'
+   * (the Sunminx's kite-a and kite-b) by face name. Left out: in turn around each corner. It must leave
+   * 60 of each hand.
+   */
+  readonly clusterKites?: Readonly<Record<string, 'a' | 'b'>>;
   readonly views: Readonly<Record<'corner' | 'face' | 'edge', ViewSpec>>;
   /** Buttons under the algorithm field. "Block" must end with a face blocked. */
   readonly examples: readonly { readonly name: string; readonly text: string }[];
