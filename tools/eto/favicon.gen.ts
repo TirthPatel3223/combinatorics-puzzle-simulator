@@ -14,5 +14,5 @@ it('favicon', () => {
     root.add(v.group);
   }
   const id = 'lanlan-edge-turning-octahedron';
-  writeFileSync(`public/favicons/${id}.svg`, renderCornerFaviconSvg(root, 'Eitan & LanLan Edge Turning Octahedron'.replace('&', 'and'), VIEWS.corner, `${id} solved corner`), 'utf-8');
+  writeFileSync(`public/favicons/${id}.svg`, renderCornerFaviconSvg(root, 'Eitan & LanLan Edge Turning Octahedron', VIEWS.corner, `${id} solved corner`), 'utf-8');
 });
