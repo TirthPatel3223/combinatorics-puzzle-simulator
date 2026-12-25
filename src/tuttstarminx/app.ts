@@ -163,6 +163,7 @@ export function start(ctx: AppContext): void {
       restart();
       // From solved, every turn played and listed.
       for (const t of s.turns) {
+        history.push(t); // so that undoing them all solves it
         logical.apply(t);
         animator!.enqueue(t, TIMING.scrambleMs / speed, true);
       }

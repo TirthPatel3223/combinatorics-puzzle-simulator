@@ -163,6 +163,7 @@ export async function start(ctx: AppContext): Promise<void> {
     picker.invalidate();
     history.clear();
     for (const m of moves) {
+      history.push(m); // so that undoing them all solves it
       logical.apply(m);
       animator.enqueue(m, TIMING.scrambleMoveMs / speed);
     }

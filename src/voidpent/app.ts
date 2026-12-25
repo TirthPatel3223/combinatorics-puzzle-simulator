@@ -115,6 +115,7 @@ export function start(ctx: AppContext): void {
       scrambleList = moves.map(formatMove);
       scrambling = moves.length;
       for (const m of moves) {
+        history.push(m); // so that undoing them all solves it
         state.apply(m);
         animator?.enqueue(m, TIMING.scrambleMoveMs / speedFactor, true);
       }
