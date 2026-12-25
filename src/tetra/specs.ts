@@ -53,6 +53,8 @@ export interface Look {
   readonly rim: number;
   /** Vulcano: the pieces between two tips have a border of their own. */
   readonly edgeBorder?: number;
+  /** ... and more black where a face runs into one that stands up from it. */
+  readonly valley?: number;
   readonly corner: number;
   /** Rounding of the puzzle's own edges. */
   readonly edge: number;
@@ -224,7 +226,7 @@ function volcano(id: 'mefferts-vulcano' | 'z-magic-volcano'): TetraSpec {
     shape: 'four fused Pyraminxes',
     size: '77 mm edge',
     acrossMm: 77,
-    look: { body: 0x111113, border: 0.12, rim: 0.112, edgeBorder: 0.074, corner: 0.056, edge: 0.05, stickerless: false },
+    look: { body: 0x111113, border: 0.12, rim: 0.112, ...(meffert ? { edgeBorder: 0.074 } : { edgeBorder: 0.055, valley: 0.12 }), corner: 0.056, edge: 0.05, stickerless: false },
     cuts: V.flatMap((v) => depth.map((d) => plane(v, d))),
     localCuts: [],
     whole: [],
@@ -355,7 +357,7 @@ function gearSpec(): TetraSpec {
     notation: '<code>U</code> = the layer at corner U, 120° clockwise, <code>\'</code> = anticlockwise.',
     scrambleNote: 'random turns',
     about:
-      'Timur Evbatyrov\'s Pyraminx with gears: 9 teeth on a corner, 6 on an edge. While a layer turns by 120°, its three edges roll over the teeth below by 5 of 6 teeth and drive the corner on by 8 of 9, so one turn already breaks the shape up. Three turns of one corner bring the shape back with its edges flipped.',
+      'Timur Evbatyrov\'s Pyraminx with gears: 9 teeth on a corner, 6 on an edge. While a layer turns by 120°, its three edges roll over the teeth below by 5 of 6 teeth and drive the corner on by 8 of 9, so one turn already breaks the shape up. Three turns of one corner bring the shape back, with the corner twisted and its edges flipped; 18 turns solve it again.',
     example: "U R' L B",
   };
 }

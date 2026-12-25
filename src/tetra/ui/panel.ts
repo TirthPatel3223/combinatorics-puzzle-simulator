@@ -75,7 +75,7 @@ function template(model: TetraModel): string {
   <header class="panel__header">
     <p class="eyebrow eyebrow--brand">${ICON.gem}<span>${spec.maker} · ${spec.year}</span></p>
     <h1 class="brand__title">${spec.name}</h1>
-    <p class="brand__meta">${spec.shape} · ${spec.size} · ${model.surface} pieces</p>
+    <p class="brand__meta">${[spec.shape, spec.size, `${model.surface} pieces`].filter(Boolean).join(' · ')}</p>
   </header>
 
   <section class="card" aria-labelledby="h-turn">

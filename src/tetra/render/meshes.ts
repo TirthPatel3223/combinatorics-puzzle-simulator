@@ -8,6 +8,7 @@ import { type Mat3, type Vec3, add, distance, dot, normalize, scale, sub } from 
 import { type P2, type PlaneBasis, insetConvexBy, planeBasis, roundConvex, signedArea, to2D, to3D } from '../../render/polygon2d';
 import { buildVinylStickerGeometry } from '../../render/vinylSticker';
 import { LOOK } from '../config';
+import { FACE_NORMALS } from '../directions';
 import { type RoundSolid, buildRoundSolid, carried } from './csg';
 import { type TetraModel, type TetraPiece as AnyPiece, type TetraTile, clipPolygon, zoneCuts } from '../pieces';
 
@@ -43,7 +44,17 @@ const ARC = 6;
 export function bodyGeometry(model: TetraModel, piece: TetraPiece, body: ConvexPolyhedron): THREE.BufferGeometry {
   const { mm, spec, k } = model;
   const points: THREE.Vector3[] = [];
-  const put = (p: Vec3) => points.push(new THREE.Vector3(...p));
+  // Where a cut meets a rim at a slant, the rounding would lean over the cut: such points go back onto it.
+  const put = (p: Vec3) => {
+    let q = p;
+    for (let pass = 0; pass < 8; pass++) {
+      for (const { plane } of body.faces) {
+        const over = dot(plane.n, q) - plane.d;
+        if (over > 0) q = sub(q, scale(plane.n, over));
+      }
+    }
+    points.push(new THREE.Vector3(...q));
+  };
   const outer = body.faces.map((f) => isOuter(piece, f.plane));
   const r = spec.look.edge * k;
   // Distance from a rim to where the rounding starts, on both faces.
@@ -97,11 +108,20 @@ export function stickerOutline(model: TetraModel, piece: TetraPiece, body: Conve
   const b = planeBasis(body.vertices[f.verts[0]], f.plane.n);
   const ring = f.verts.map((v) => to2D(b, body.vertices[v]));
   const rims = rimsOf(piece, body, f);
-  const { border, rim, corner: round, edgeBorder } = model.spec.look;
+  const { border, rim, corner: round, edgeBorder, valley } = model.spec.look;
   const own = edgeBorder !== undefined && isEdgePiece(piece) ? edgeBorder : null;
+  // Sides at the foot of another outer face.
+  const foot = ring.map((_, i) => {
+    if (valley === undefined || rims[i]) return false;
+    const ends = [f.verts[i], f.verts[(i + 1) % f.verts.length]].map((v) => body.vertices[v]);
+    return model.spec.union[0].some((_, j) => {
+      const n = FACE_NORMALS[j];
+      return dot(n, f.plane.n) < 0.999 && model.spec.union.some((u) => ends.every((v) => Math.abs(dot(n, v) - u[j].d * model.k) < 0.02 * model.k));
+    });
+  });
   for (const [part, corner] of [[1, 1], [1, 0.5], [1, 0.2], [0.75, 0.2], [0.5, 0.1]]) {
     const r = round * corner * model.k;
-    const core = insetConvexBy(ring, (i) => (own ?? (rims[i] ? rim : border)) * part * model.k + r);
+    const core = insetConvexBy(ring, (i) => (foot[i] ? valley! : own ?? (rims[i] ? rim : border)) * part * model.k + r);
     if (core) return { b, outline: roundConvex(core, r, 4) };
   }
   return null;

@@ -1,0 +1,16 @@
+{
+ "lee1": {"puzzle": "lee-pyraminx-2"}, "lee2": {"puzzle": "lee-pyraminx-2"}, "lee3": {"puzzle": "lee-pyraminx-2"},
+ "tre1": {"puzzle": "limcube-trefoil-1", "seams": 1},
+ "tre1b": {"puzzle": "limcube-trefoil-1", "seams": 1, "like": "tre1", "file": "photos/limcube-trefoil-tetrahedron-v1_0.png", "crop": [0.02, 0.05, 0.375, 0.62]},
+ "tre2": {"puzzle": "limcube-trefoil-2", "seams": 1},
+ "tre2b": {"puzzle": "limcube-trefoil-2", "seams": 1, "like": "tre1", "file": "photos/limcube-trefoil-tetrahedron-v2_0.png", "crop": [0.0, 0.0, 0.34, 0.53]},
+ "tre3": {"puzzle": "limcube-trefoil-3", "seams": 1},
+ "vul1": {"puzzle": "mefferts-vulcano"}, "vul2": {"puzzle": "mefferts-vulcano"},
+ "zv1": {"puzzle": "z-magic-volcano"}, "zv2": {"puzzle": "z-magic-volcano", "like": "zv1", "file": "photos/z-magic-volcano_1.jpg", "sat": 100, "val": 60, "hole": 0.0003, "min": 0.0002, "white": 100},
+ "duo": {"puzzle": "qiyi-duomo-cube"},
+ "duo2": {"puzzle": "qiyi-duomo-cube", "seams": 1, "like": "tre1", "file": "photos/qiyi-duomo-cube_0.jpg", "groove": 10},
+ "car1": {"puzzle": "diansheng-carnation-tetrahedron", "faces": 1}, "car2": {"puzzle": "diansheng-carnation-tetrahedron", "faces": 1},
+ "pla1": {"puzzle": "shengshou-q-platypus-3", "faces": 1}, "pla3": {"puzzle": "shengshou-q-platypus-3", "faces": 1},
+ "gear1": {"puzzle": "heshu-gear-pyraminx", "like": "lee1", "file": "museum/02259-01.jpg", "sat": 120, "val": 110, "hole": 0.0006, "white": 235, "min": 0.0002},
+ "gear2": {"puzzle": "heshu-gear-pyraminx", "like": "lee1", "file": "photos/heshu-gear-pyraminx_0.jpg", "crop": [0.55, 0.14, 0.97, 0.97], "sat": 95, "val": 60, "hole": 0.0006, "min": 0.0002, "bare": 1}
+}

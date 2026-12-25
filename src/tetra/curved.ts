@@ -184,7 +184,7 @@ export function gearPyraminx(colours: readonly number[]): RoundDef {
   const cornerGear: Region = { type: 'gear', n: V[0], to: F, teeth: 9, mean: big - 0.05 * m - body.gap, ...shape };
   const edgeGear: Region = { type: 'gear', n: e, to: V[0], teeth: 6, mean: small - 0.05 * m - body.gap, ...shape };
   /** The layer of corner k down to the teeth of the parts below it: a gap at every edge, a tooth in the middle of a face. */
-  const below = (k: number): Region => ({ type: 'gear', n: V[k], to: V[(k + 1) % 4], teeth: 15, mean: ring + 0.05 * m, height: m * 1.1, square: body.square, slim: 0 });
+  const below = (k: number): Region => ({ type: 'gear', n: V[k], to: V[(k + 1) % 4], teeth: 15, mean: ring + 0.15 * m, height: m * 1.1, square: body.square, slim: 0 });
   // What a turning gear sweeps, and what passes over the fixed teeth.
   const sweep = (n: Vec3, a: number) => outside({ type: 'cone', n, angle: a + 1.15 * m });
   const above = (k: number) => inside({ type: 'cone', n: V[k], angle: ring - 1.15 * m });
