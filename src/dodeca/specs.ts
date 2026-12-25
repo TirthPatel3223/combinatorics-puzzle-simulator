@@ -62,8 +62,8 @@ export interface DodecaSpec {
   readonly lines?: (inside: ReadonlySet<string>) => readonly Vec3[];
   /** Every face stops this many steps either side of its solved place. */
   readonly limit?: number;
-  /** A scramble starts by twisting the corners of these faces until their half layers come free. */
-  readonly unlock?: ReadonlyArray<{ readonly face: string; readonly half: string; readonly corner: readonly [string, string]; readonly by: readonly [string, string] }>;
+  /** How many times a scramble brings the pieces round a face into line, so that its half layers come free, and turns one. */
+  readonly unlock?: number;
   /** A click on the far half turns the near one against it. */
   readonly halves?: boolean;
   readonly scramble?: { readonly turns: number; readonly algorithms: number; readonly jumble: number };
@@ -248,11 +248,13 @@ const list: DodecaSpec[] = [
     ],
     cut: flat(FIT.split.whole), caps: [...DODECA_FACES.map((f) => ({ ...f, cut: flat(FIT.split.whole) })), ...DODECA_FACES.map((f) => ({ id: `${f.id}o`, n: f.n, cut: flat(FIT.split.half) }))],
     ignore: (inside) => {
-      const by = SPLIT_BY.get([...inside].filter((c) => !c.endsWith('o')).sort().join());
+      const faces = [...inside].filter((c) => !c.endsWith('o')).sort();
+      // A centre's cap goes with the outer half; the rest of it stays on the axle, out of sight.
+      const by = faces.length === 1 ? faces[0] : SPLIT_BY.get(faces.join());
       return (cut) => cut.endsWith('o') && cut !== `${by}o`;
     },
     jumbles: false, look: stickered(0.028, 0.032, { corner: 0.028 }),
-    unlock: [{ face: 'U', half: 'Uo', corner: ['F', 'R'], by: ['R', 'DR'] }, { face: 'D', half: 'Do', corner: ['DR', 'DBR'], by: ['DBR', 'BR'] }],
+    unlock: 14,
     about: 'A Megaminx whose corners and edges are each split in two, half of them one way and half another. When all ten pieces round a face are split alongside it, its layer comes apart in two halves that turn alone.',
   },
   {

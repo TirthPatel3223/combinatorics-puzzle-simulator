@@ -135,6 +135,10 @@ export async function start(ctx: AppContext, id: DodecaId): Promise<void> {
     if (scrambling || animator.pending >= 5) return;
     const c = logical.check(g.index);
     const t = c.ok ? nextTurn(logical, g, alternate) : null;
+    if (t && !logical.within(t)) {
+      panel.flash(`${g.id} is at its stop. It only turns back from here: ${alternate ? 'click' : 'Shift-click or right-click'}.`);
+      return;
+    }
     if (t) {
       play(t);
       return;
@@ -173,7 +177,7 @@ export async function start(ctx: AppContext, id: DodecaId): Promise<void> {
     if (!g) return;
     const ok = animator.state.canTurn(g.index);
     const t = ok ? nextTurn(animator.state, g, false) : null;
-    tipEl.textContent = t ? `${t.label} · ${((Math.abs(t.angle) * 180) / Math.PI).toFixed(1).replace('.0', '')}°` : `${g.id} blocked`;
+    tipEl.textContent = t && !animator.state.within(t) ? `${g.id} is at its stop, turns back with Shift` : t ? `${t.label} · ${((Math.abs(t.angle) * 180) / Math.PI).toFixed(1).replace('.0', '')}°` : `${g.id} blocked`;
     tipEl.classList.toggle('is-blocked', !t);
     const r = stageEl.getBoundingClientRect();
     tipEl.style.transform = `translate(${x - r.left + 14}px, ${y - r.top + 16}px)`;

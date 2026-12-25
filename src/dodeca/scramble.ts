@@ -3,29 +3,33 @@ import { mulberry32 } from '../puzzle/moves';
 import { dot, mat3Vec } from '../puzzle/vec';
 import { ALGORITHMS } from './algorithms';
 import type { DodecaId } from './ids';
-import { type DodecaModel, dodecaModel } from './model';
+import { type DodecaModel, type Grip, dodecaModel } from './model';
 import { notate, resolveTurn } from './notation';
-import { distanceTo } from './region';
 import { DodecaState, type Turn, invertTurn } from './state';
 
 /**
  * Scrambles, always a sequence of legal turns from solved that is listed and played in full:
- *   1. random turns by whole steps, which keep the shape;
+ *   1. random turns by whole steps, which keep the shape (puzzles without whole steps start with the algorithms);
  *   2. on jumbling puzzles, algorithms that leave the shape and come back to it with neighbours parted (algorithms.ts);
- *   3. on those, the jumbling walk of src/puzzle/jumble.ts, which breaks the shape up and leaves it so.
+ *   3. on those, random turns to any stop (`loose`), and then the jumbling walk of src/puzzle/jumble.ts, which breaks the shape up and leaves it so.
  */
 export interface ScrambleOptions {
   readonly turns: number;
   readonly algorithms: number;
+  /** Random turns to any stop that leaves enough axes free. */
+  readonly loose?: number;
   readonly jumble: number;
 }
 export function defaultScramble(model: DodecaModel): ScrambleOptions {
   const { spec, grips } = model;
   if (spec.scramble) return spec.scramble;
-  if (!spec.jumbles) return { turns: spec.group.length === 60 ? 70 : 40, algorithms: 0, jumble: 0 };
-  if (grips[0].order === 1) return { turns: 0, algorithms: 0, jumble: 260 };
-  return { turns: Math.round(grips.length * 1.5), algorithms: ALGORITHMS[spec.id]?.length ? 16 : 0, jumble: 70 };
+  if (!spec.jumbles) return { turns: spec.group.length % 5 === 0 ? 70 : 40, algorithms: 0, jumble: 0 };
+  const algorithms = ALGORITHMS[spec.id]?.length ? 20 : 0;
+  if (grips[0].order === 1) return { turns: 0, algorithms, loose: 500, jumble: 80 };
+  return { turns: Math.round(grips.length * 1.5), algorithms, loose: 120, jumble: 70 };
 }
+
+const shuffled = <T,>(list: readonly T[], rng: () => number): T[] => list.map((x) => [rng(), x] as const).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
 
 export interface Scramble {
   readonly turns: Turn[];
@@ -56,13 +60,23 @@ export function generateScramble(model: DodecaModel, seed: number, options = def
   const turns: Turn[] = [];
   const play = (t: Turn, label = t.label) => {
     state.apply(t);
-    turns.push({ ...t, label });
+    const last = turns[turns.length - 1];
+    if (spec.jumbles || last?.grip !== t.grip) {
+      turns.push({ ...t, label });
+      return;
+    }
+    // Two turns of one layer in a row are one, or none.
+    turns.pop();
+    const { step, order } = grips[t.grip];
+    const k = Math.round((last.angle + t.angle) / step);
+    if (k % order) turns.push(state.stepTurn(t.grip, k));
   };
   const apart = grips.map((g) => grips.map((h) => g !== h && Math.abs(dot(g.n, h.n)) > 1 - 1e-9));
   /** Axes turned since the last turn that got in their way: turning one of those again would be one turn. */
   let spent = new Set<number>();
   const blocks = grips.some((g) => g.rare);
   const steps = (n: number) => {
+    if (grips[0].order === 1) return;
     for (let i = 0; i < n; i++) {
       let g: number;
       let turn: Turn;
@@ -76,17 +90,39 @@ export function generateScramble(model: DodecaModel, seed: number, options = def
       spent = new Set([...spent].filter((x) => apart[g][x]).concat(g));
     }
   };
-  for (const u of spec.unlock ?? []) {
-    const [face, half, by, low] = [u.face, u.half, ...u.by].map((id) => model.gripById.get(id)!.index);
-    const cap = (id: string) => model.caps.findIndex((c) => c.id === id);
-    const corner = [u.face, ...u.corner].map(cap);
-    // The corner in the working place, twisted until it is split alongside the face; then on to the next one.
-    const stuck = () => state.check(half).blockers.some((i) => corner.every((c) => distanceTo(model.caps[c].region, mat3Vec(state.matrix(i), model.pieces[i].centre)) < 0));
-    for (let i = 0; i < 5; i++) {
-      for (let tries = 0; stuck() && tries < 2; tries++) for (let k = 0; k < 2; k++) for (const [g, s] of [[by, -1], [low, -1], [by, 1], [low, 1]] as const) play(state.stepTurn(g, s));
-      if (i < 4) play(state.stepTurn(face, 1));
+  // Half layers turn only when all ten pieces round a face are split alongside it. Such pieces are brought in, two at a
+  // time, from the layers below; then the half is turned; then on to another face.
+  const faces = grips.filter((g) => !g.rare);
+  const around = (g: Grip) => faces.filter((h) => h !== g && dot(g.n, h.n) > 0.1);
+  let from: Grip | null = null;
+  for (let round = 0; round < (spec.unlock ?? 0); round++) {
+    const before: Grip | null = from;
+    const to: Grip = shuffled(faces.filter((g) => !before || Math.abs(dot(g.n, before.n)) < 0.9), rng)[0];
+    from = to;
+    const halves = grips.filter((g) => g.rare && dot(g.n, to.n) > 1 - 1e-9);
+    const ring = around(to);
+    const below = faces.filter((g) => g !== to && !ring.includes(g));
+    const wrong = (s: DodecaState) => s.check(halves[0].index).blockers.length;
+    let left = wrong(state);
+    for (let tries = 0; left && tries < 90; tries++) {
+      let best: Turn[] | null = null;
+      for (const x of shuffled(ring, rng)) for (const y of below.filter((g) => dot(g.n, x.n) > 0.1)) for (const a of [1, -1, 2, -2]) {
+        const at = state.clone();
+        const out = at.stepTurn(x.index, a);
+        at.apply(out);
+        for (const b of [1, -1, 2, -2]) {
+          const then = at.clone();
+          const list = [out, then.stepTurn(y.index, b), then.stepTurn(x.index, -a)];
+          then.apply(list[1]);
+          then.apply(list[2]);
+          const n = wrong(then);
+          if (n < left) [left, best] = [n, list];
+        }
+      }
+      if (best) best.forEach((t) => play(t));
+      else play(state.stepTurn(below[Math.floor(rng() * below.length)].index, 1 + Math.floor(rng() * 4)));
     }
-    if (state.canTurn(half)) play(state.stepTurn(half, 1 + Math.floor(rng() * 4)));
+    if (!left) play(state.stepTurn(halves[Math.floor(rng() * halves.length)].index, 1 + Math.floor(rng() * 4)));
     spent = new Set();
   }
   steps(options.turns);
@@ -110,6 +146,21 @@ export function generateScramble(model: DodecaModel, seed: number, options = def
     }
   }
   const mixed = turns.length;
+  const minFree = Math.max(2, Math.round(grips.length * 0.08));
+  for (let i = 0, last = turns[turns.length - 1]?.grip; i < (options.loose ?? 0); i++) {
+    const free = state.freeGrips().filter((g) => g !== last);
+    for (let tries = 0; tries < 30; tries++) {
+      const stops = state.stops(free[Math.floor(rng() * free.length)], rng() < 0.5 ? 1 : -1);
+      if (!stops.length) continue;
+      const turn = stops[Math.floor(rng() * stops.length)];
+      const next = state.clone();
+      next.apply(turn);
+      if (next.freeGrips().length < minFree) continue;
+      play(turn);
+      last = turn.grip;
+      break;
+    }
+  }
   if (options.jumble) {
     const shown = Array.from({ length: model.surface }, (_, i) => i).filter((i) => model.kinds[model.pieces[i].kind].inside.length);
     const meter = new ChunkMeter(spec.group);
@@ -121,7 +172,7 @@ export function generateScramble(model: DodecaModel, seed: number, options = def
       labels: (s) => shown.map((i) => meter.label(s.matrix(i))),
     };
     const result = jumbleWalk(state, rules, rng, {
-      moves: options.jumble, minMoves: Math.round(options.jumble * 0.75), minFree: Math.max(2, Math.round(grips.length * 0.08)), walks: 2, choices: 4, patience: 16, heat: 0.02,
+      moves: options.jumble, minMoves: Math.round(options.jumble * 0.75), minFree, walks: 2, choices: 4, patience: 16, heat: 0.02,
     }, turns.length ? turns[turns.length - 1].grip : undefined);
     result.moves.forEach((t) => play(t));
   }

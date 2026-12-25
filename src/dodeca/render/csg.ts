@@ -265,7 +265,7 @@ interface Chart {
 function sheetTriangles(wasm: ManifoldToplevel, sheet: CrossSection, look: StickerLook, chart: Chart, keep: Keep): { positions: Float32Array; normals: Float32Array; area: number } | null {
   const soft = rounded(sheet, look.corner, keep);
   const rings = keep(soft.simplify(2e-4)).toPolygons();
-  if (!rings.length || soft.area() < 2e-5) return null;
+  if (!rings.length || soft.area() < 1.3e-3) return null; // no maker sticks on anything smaller than 1.5 mm
   const inset = look.lift * 0.4;
   const cap = keep(keep(wasm.CrossSection.ofPolygons(rings)).offset(-inset, 'Miter', 3));
   const positions: number[] = [];

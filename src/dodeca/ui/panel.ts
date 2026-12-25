@@ -87,6 +87,7 @@ function template(model: DodecaModel): string {
   const notation = spec.jumbles
     ? `<code>${spec.grips[0].id}+</code> <code>${spec.grips[0].id}-</code> on to the next stop, clockwise or anticlockwise; <code>${spec.grips[0].id}+2</code> to the second one.${stops ? ` <code>${spec.grips[0].id}</code> is half a turn.` : ''}`
     : `<code>${spec.grips[0].id}</code> clockwise seen from outside, <code>${spec.grips[0].id}'</code> anticlockwise${spec.grips[0].order > 3 ? `, <code>${spec.grips[0].id}2</code> two steps` : ''}.`;
+  const limit = spec.limit ? ` Every face stops ${spec.limit} step${spec.limit > 1 ? 's' : ''} either side of its place.` : '';
   return /* html */ `
   <header class="panel__header">
     <p class="eyebrow eyebrow--brand">${ICON.gem}<span>${spec.maker} · ${spec.year}</span></p>
@@ -102,7 +103,7 @@ function template(model: DodecaModel): string {
     ${rowsHtml(model)}
     <p class="status" data-ref="status" role="status"></p>
     <p class="hint">Drag to rotate, scroll or pinch to zoom. Click a piece to turn the part that lights up; Shift-click or
-      right-click turns it anticlockwise.${keys}${stops ? ' <kbd>J</kbd> switches how far a click turns.' : ''}</p>
+      right-click turns it anticlockwise.${limit}${keys}${stops ? ' <kbd>J</kbd> switches how far a click turns.' : ''}</p>
   </section>
 
   <div class="actions">

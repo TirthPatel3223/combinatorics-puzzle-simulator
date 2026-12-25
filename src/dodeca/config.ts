@@ -30,10 +30,14 @@ export const FIT = {
   bauhiniaBall: 0.7067,
   /** Helicopter Dodecahedron: balls round the edges (0.8745 / 0.485, 0.8746 / 0.475). */
   helicopter: { d: 0.8745, bend: 0.48 },
-  /** Clover: lean of the axes from the middle of the edge, cone (0.1711 / 0.286 / 0.050, 0.1712 / 0.281 / 0.026). */
-  clover: { lean: 0.1711, angle: 0.2837, tip: 0.038 },
+  /**
+   * Clover: the axes are the corners of a truncated dodecahedron, so that all three neighbours of a circle are equally far
+   * away (19.39 deg) and cuts line up with each of them: lean = asin(edge / 2 / radius). Both photos were first fitted with
+   * it free and gave 0.1711 and 0.1712, 0.1 deg off. Cone 0.286 / 0.050 and 0.281 / 0.026.
+   */
+  clover: { lean: Math.asin(1 / 5.93889803172), angle: 0.2837, tip: 0.038 },
   /** Andromeda: axes at the corners of a snub dodecahedron, exactly; cones (0.395 / 0.030). */
-  andromeda: { polar: 0.405611, turn: -0.228746, angle: 0.3947, tip: 0.03 },
+  andromeda: { polar: 0.405610969666734, turn: -0.228749892022033, angle: 0.3947, tip: 0.03 },
   /** Hanoiminx: height of the triangles, 1 / radius of the domed hexagons, cuts of the hexagons and of the triangles (1.163 / 0.400 / 0.470 / 0.813, 1.154 / 0.415 / 0.458 / 0.802). */
   hanoi: { triangle: 1.158, bend: 0.4075, hexagon: 0.464, small: 0.8075 },
   /** LanLan 12-Axis: balls round the axes, and where the pointed corners are cut off (0.694 / 0.255, 0.659 / 0.374, 0.644 / 0.429, prototype 0.685 / 0.311; 1.159, 1.156, 1.149, 1.164). */

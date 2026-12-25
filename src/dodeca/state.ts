@@ -33,6 +33,7 @@ const shortest = (g: Grip, steps: number): number => {
 
 /** Side of every axis per orientation and piece, remembered per puzzle. */
 const SIDES = new WeakMap<OrientationTable, Uint8Array[]>();
+const KNOWN = new WeakMap<DodecaModel, { readonly shape: readonly number[]; readonly sides: Map<number, Map<number, number>> }>();
 const SPOTS = new WeakMap<DodecaModel, ReadonlyArray<ReadonlyArray<{ readonly at: Vec3; readonly zone: number }>>>();
 
 /** A spot in every coloured area of every piece, with its colour zone. */
@@ -90,7 +91,32 @@ export class DodecaState {
     if (!memo) SIDES.set(table, (memo = []));
     const row = (memo[orient] ??= new Uint8Array(pieces.length * caps.length));
     const key = piece * caps.length + cap;
-    return (row[key] ||= sideOf(pieces[piece], table.get(orient), caps[cap].region));
+    return (row[key] ||= this.sideByKind(piece, cap, orient));
+  }
+
+  /** Pieces of a kind are copies: only the kind counts, and where the axis of the cut lies as seen from the piece. */
+  private sideByKind(piece: number, cap: number, orient: number): number {
+    const { table, pieces, caps } = this.model;
+    let known = KNOWN.get(this.model);
+    if (!known) {
+      const shapes = caps.map((c) => JSON.stringify({ ...c.region, n: 0 }));
+      KNOWN.set(this.model, (known = { shape: shapes.map((x) => shapes.indexOf(x)), sides: new Map() }));
+    }
+    const p = pieces[piece];
+    const m = table.get(orient);
+    const [x, y, z] = caps[cap].region.n;
+    const a = m[0] * x + m[3] * y + m[6] * z;
+    const b = m[1] * x + m[4] * y + m[7] * z;
+    const c = m[2] * x + m[5] * y + m[8] * z;
+    const h = p.home;
+    const at = (i: number) => Math.round((h[i] * a + h[3 + i] * b + h[6 + i] * c) * 2e4) + 20001;
+    const key = ((at(0) * 40003 + at(1)) * 40003 + at(2)) * 2;
+    const own = p.kind * caps.length + known.shape[cap];
+    let sides = known.sides.get(own);
+    if (!sides) known.sides.set(own, (sides = new Map()));
+    let side = sides.get(key);
+    if (side === undefined) sides.set(key, (side = sideOf(p, m, caps[cap].region)));
+    return side;
   }
 
   check(grip: number): TurnCheck {

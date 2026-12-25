@@ -1,12 +1,12 @@
-/** npx vite-node tools/dodeca/mix.gen.ts <id,id,...> [seeds] [turns algorithms jumble]: how well scrambles mix, per kind of neighbour pair. */
+/** npx vite-node tools/dodeca/mix.gen.ts <id,id,...> [seeds] [turns algorithms jumble loose]: how well scrambles mix, per kind of neighbour pair. */
 import { dodecaModel } from '../../src/dodeca/model';
 import { defaultScramble, generateScramble } from '../../src/dodeca/scramble';
 import { measure } from '../../src/dodeca/mixing';
 import { DodecaState } from '../../src/dodeca/state';
-const [ids, seeds = '3', a, b, c] = process.argv.slice(2);
+const [ids, seeds = '3', a, b, c, d = '0'] = process.argv.slice(2);
 for (const id of ids.split(',')) {
 const m = dodecaModel(id as never);
-const o = a ? { turns: +a, algorithms: +b, jumble: +c } : defaultScramble(m);
+const o = a ? { turns: +a, algorithms: +b, jumble: +c, loose: +d } : defaultScramble(m);
 console.log(id, JSON.stringify(o), m.kinds.map((k, i) => `${String.fromCharCode(65 + i)}=${k.at.length}x${k.faces.length}f`).slice(0, 8).join(' '));
 for (let s = 0; s < +seeds; s++) {
   const t = Date.now();
