@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
@@ -25,6 +26,10 @@ export async function start(ctx: AppContext, id: OctaId): Promise<void> {
 
   const stage = createStage(stageEl, VIEWS, 'corner');
   const visuals = buildVisuals(model);
+  if (spec.coreBall) {
+    const radius = spec.coreBall * model.faces[0].d;
+    stage.root.add(new THREE.Mesh(new THREE.SphereGeometry(radius, 64, 48), new THREE.MeshBasicMaterial({ color: 0x050506 })));
+  }
   const animator = new OctaAnimator(stage.root, visuals, model);
   const picker = new OctaPicker(stageEl, stage.camera, stage.root, visuals);
   const labels = new OctaLabels(stage.root, model);
@@ -114,6 +119,8 @@ export async function start(ctx: AppContext, id: OctaId): Promise<void> {
 
   /** What a click may turn in the present mode. */
   const offered = (g: Grip): boolean => {
+    const only = spec.modes.find((m) => m.id === mode)?.offers;
+    if (only) return only.includes(g.id);
     if (mode === 'inner') return g.hi !== null || g.id.endsWith('w');
     return g.hi === null && !g.id.endsWith('w');
   };

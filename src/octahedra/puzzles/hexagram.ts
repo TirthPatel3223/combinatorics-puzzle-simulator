@@ -2,7 +2,8 @@ import { type Colours, FACES, type OctaSpec, CORNERS, TETRA, caps, inner, octahe
 
 /**
  * Distance of the 3x3x3 cuts from the centre, where a corner is at 1. 1/6 makes the lines on a face a
- * regular hexagram. Fitted to six photos (tools/octahedra/refit.py), which gave 0.161 to 0.171.
+ * regular hexagram. Five studio photos
+ * fitted it at 0.165 to 0.167 (tools/octahedra/refit.py), with the border at 1.47 mm.
  */
 const CUT = 1 / 6;
 /**
@@ -20,7 +21,7 @@ export const HEXAGRAM: OctaSpec = {
   id: 'limcube-hexagram-octahedron', name: 'LimCube Hexagram Octahedron', maker: 'LimCube', year: 2021,
   shape: 'Octahedral 3×3×3 + Skewb',
   // ZiiCube lists 96 x 96 x 79 mm: a 96 mm edge, so a corner is 96 / sqrt 2 = 68 mm from the centre.
-  size: '96 mm edge', unitMm: 68, borderMm: 1.5, cornerMm: 1,
+  size: '96 mm edge', unitMm: 68, borderMm: 1.47, cornerMm: 1.1,
   coreBall: 0.97,
   faces: octahedron(COLOURS), cuts: [...planes(FACES, CUT), ...planes(TETRA, 0)], localCuts: [],
   rows: [
