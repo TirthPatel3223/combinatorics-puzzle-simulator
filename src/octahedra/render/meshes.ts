@@ -7,6 +7,7 @@ import { type P2, type PlaneBasis, insetConvex, planeBasis, roundConvex, signedA
 import { buildVinylStickerGeometry } from '../../render/vinylSticker';
 import { LOOK } from '../config';
 import type { OctaModel, OctaPiece } from '../pieces';
+import { capGeometries, corePolyhedron } from './stickerless';
 
 export const PICK_LAYER = 1;
 
@@ -67,12 +68,17 @@ function flatGeometry(poly: ConvexPolyhedron): THREE.BufferGeometry {
 
 export interface PieceGeometry {
   readonly body: THREE.BufferGeometry;
-  readonly stickers: readonly { readonly face: number; readonly geometry: THREE.BufferGeometry }[];
+  /** Stickers, or the caps of a stickerless piece, which are darkened by `shade` on their walls. */
+  readonly stickers: readonly { readonly face: number; readonly geometry: THREE.BufferGeometry; readonly shade?: number }[];
 }
 
 export function pieceGeometry(model: OctaModel, piece: OctaPiece): PieceGeometry {
   const body = shrink(model, piece);
   if (!piece.stickers.length) return { body: flatGeometry(body), stickers: [] };
+  if (model.spec.stickerless) {
+    const core = corePolyhedron(model, body);
+    return { body: core ? bodyGeometry(model, core) : flatGeometry(body), stickers: capGeometries(model, piece.atom, body, piece.stickers.map((s) => s.face)) };
+  }
   return {
     body: bodyGeometry(model, body),
     stickers: piece.stickers.flatMap((s) => {
@@ -99,19 +105,30 @@ const vinyl = (color: number) =>
     color, roughness: 0.45, metalness: 0, specularIntensity: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.3,
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
   });
+/** Coloured and pale plastic of a stickerless puzzle. */
+const moulded = (color: number, shade = 1) => {
+  const m = new THREE.MeshPhysicalMaterial({
+    color, roughness: 0.38, metalness: 0, specularIntensity: 0.4, clearcoat: 0.3, clearcoatRoughness: 0.25, envMapIntensity: 0.7,
+  });
+  m.color.multiplyScalar(shade);
+  return m;
+};
 const PICK = new THREE.MeshBasicMaterial();
 
 export function buildVisuals(model: OctaModel): OctaVisual[] {
-  const inside = plastic();
+  const open = model.spec.stickerless;
+  const core = () => (open ? moulded(open.coreColor) : plastic());
+  const inside = core();
   return model.pieces.map((piece) => {
     const geo = pieceGeometry(model, piece);
     const group = new THREE.Group();
     const surface = piece.id < model.surface;
     group.name = `octa-${surface ? 'piece' : 'inside'}-${piece.id}`;
-    const body = surface ? plastic() : inside;
+    const body = surface ? core() : inside;
     group.add(new THREE.Mesh(geo.body, body));
     const stickers = geo.stickers.map((s) => {
-      const m = vinyl(model.spec.faces[s.face].color);
+      const colour = model.spec.faces[s.face].color;
+      const m = open ? moulded(colour, s.shade) : vinyl(colour);
       group.add(new THREE.Mesh(s.geometry, m));
       return m;
     });

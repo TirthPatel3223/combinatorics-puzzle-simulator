@@ -47,6 +47,8 @@ export interface ClickMode {
   readonly id: 'outer' | 'inner' | 'half' | 'stop';
   readonly label: string;
   readonly title: string;
+  /** The grips a click may turn in this mode, where the usual choice by `id` will not do. */
+  readonly offers?: readonly string[];
 }
 
 export interface OctaSpec {
@@ -64,6 +66,16 @@ export interface OctaSpec {
   readonly cornerMm: number;
   /** Stickers on plastic smaller than `below` (square mm) are cut with a narrower border. */
   readonly small?: { readonly below: number; readonly borderMm: number; readonly cornerMm: number };
+  /**
+   * No stickers: a pale core with a coloured cap on every outer face and no border (render/stickerless.ts).
+   * `cornerMm` rounds the caps' corners, `borderMm` is not used.
+   */
+  readonly stickerless?: { readonly depthMm: number; readonly bevelMm: number; readonly coreColor: number };
+  /**
+   * A dark ball at the middle, as a share of the distance to a face: a cut through the centre is otherwise
+   * seen right through when looked at edge-on. A ball never comes through a turning part.
+   */
+  readonly coreBall?: number;
   readonly faces: readonly SolidFace[];
   readonly cuts: readonly RawPlane[];
   readonly localCuts: readonly LocalCut[];
