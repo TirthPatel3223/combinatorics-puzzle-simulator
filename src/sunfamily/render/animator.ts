@@ -1,12 +1,12 @@
 /**
  * Plays turns one after another on its own copy of the state, which lags behind the app's. The
  * carried pieces swing about the face's axis. On this core a piece's old and new places are not
- * exactly 36° apart, so the small difference is worked in evenly over the turn.
+ * exactly 36° apart, so it goes through its places at every 36° stop of the turn, and the small
+ * difference between two of them is worked in evenly on the way.
  */
 
 import * as THREE from 'three';
-import type { Vec3 } from '../../puzzle/vec';
-import { type Move, type Pose, type SunState, moveAngle } from '../state';
+import { type Move, type SunState, moveAngle } from '../state';
 import { type PieceVisual, orient, quaternionOf } from './meshes';
 
 interface Queued {
@@ -17,12 +17,13 @@ interface Queued {
   readonly steady: boolean;
 }
 
+/**
+ * Per piece, for every 36° stop from the start (0) to the end of the turn: where the piece must be
+ * before a perfect swing to that stop, to arrive in its place there.
+ */
 interface Path {
-  readonly from: THREE.Quaternion;
-  /** Where it must be at the start of a perfect swing to end in its new place. */
-  readonly settled: THREE.Quaternion;
-  readonly fromAt: THREE.Vector3;
-  readonly settledAt: THREE.Vector3;
+  readonly turn: readonly THREE.Quaternion[];
+  readonly at: readonly THREE.Vector3[];
 }
 
 interface Active extends Queued {
@@ -74,16 +75,14 @@ export class SunAnimator {
 
   private begin(next: Queued, start: number): Active {
     const axis = new THREE.Vector3(...(this.state.model.geometry.faces[next.move.face].normal as [number, number, number]));
-    const back = new THREE.Quaternion().setFromAxisAngle(axis, -moveAngle(next.move));
-    const vec = (v: Vec3) => new THREE.Vector3(v[0], v[1], v[2]);
+    const { model } = this.state;
+    const stops = Array.from({ length: Math.abs(next.move.k) + 1 }, (_, i) => ({ face: next.move.face, k: i * Math.sign(next.move.k) }));
+    const back = stops.map((m) => new THREE.Quaternion().setFromAxisAngle(axis, -moveAngle(m)));
     const paths = next.moving.map((id): Path => {
-      const now = this.state.pose(id);
-      const then: Pose = this.state.model.pose(this.state.model.turned(this.state.place(id), next.move.face, next.move.k));
+      const poses = stops.map((m) => model.pose(model.turned(this.state.place(id), m.face, m.k)));
       return {
-        from: quaternionOf(now.m),
-        fromAt: vec(now.t),
-        settled: back.clone().multiply(quaternionOf(then.m)),
-        settledAt: vec(then.t).applyQuaternion(back),
+        turn: poses.map((p, i) => back[i].clone().multiply(quaternionOf(p.m))),
+        at: poses.map((p, i) => new THREE.Vector3(p.t[0], p.t[1], p.t[2]).applyQuaternion(back[i])),
       };
     });
     return {
@@ -110,11 +109,14 @@ export class SunAnimator {
       const t = a.durationMs <= 0 ? 1 : Math.min(1, Math.max(0, (now - a.start) / a.durationMs));
       const s = ease(t);
       this.spin.setFromAxisAngle(a.axis, moveAngle(a.move) * s);
+      const tenths = Math.abs(a.move.k);
+      const i0 = Math.min(tenths - 1, Math.floor(s * tenths));
+      const part = s * tenths - i0;
       a.moving.forEach((id, i) => {
         const g = this.visuals[id].group;
         const p = a.paths[i];
-        g.quaternion.slerpQuaternions(p.from, p.settled, s).premultiply(this.spin);
-        g.position.lerpVectors(p.fromAt, p.settledAt, s).applyQuaternion(this.spin);
+        g.quaternion.slerpQuaternions(p.turn[i0], p.turn[i0 + 1], part).premultiply(this.spin);
+        g.position.lerpVectors(p.at[i0], p.at[i0 + 1], part).applyQuaternion(this.spin);
       });
       if (t < 1) return;
       this.state.carry(a.move, a.moving);

@@ -19,6 +19,8 @@ export interface Pair {
   readonly kind: string;
   /** Rotation of b seen from a, at home. */
   readonly between: Mat3;
+  /** Equal for pairs with the same `between`. */
+  readonly sort: number;
 }
 
 const relative = (a: Mat3, b: Mat3): Mat3 => mat3Mul(mat3Transpose(a), b);
@@ -26,10 +28,11 @@ const cache = new WeakMap<Model, readonly Pair[]>();
 
 /** Every two sticker pieces that share a groove on some face of the solved puzzle. */
 export function touchingPairs(model: Model): readonly Pair[] {
-  const known = cache.get(model);
-  if (known) return known;
+  const done = cache.get(model);
+  if (done) return done;
   const out: Pair[] = [];
   const seen = new Set<string>();
+  const sorts = new Map<string, number>();
   model.geometry.faces.forEach((_, f) => {
     // the pieces around the face by slot, from the middle of their sticker in the face's chart
     const ring = { petal: new Array<number>(SLOTS), rim: new Array<number>(SLOTS), kite: new Array<number>(SLOTS) };
@@ -57,7 +60,10 @@ export function touchingPairs(model: Model): readonly Pair[] {
         const k = shapeKind(model.pieces[id].shape);
         return k === 'sliver' ? 'petal' : k;
       };
-      out.push({ a, b, kind: [name(a), name(b)].sort().join('-'), between: relative(model.rotationIn(model.home[a], f), model.rotationIn(model.home[b], f)) });
+      const between = relative(model.rotationIn(model.home[a], f), model.rotationIn(model.home[b], f));
+      const look = between.map((v) => Math.round(v * 1e4) + 0).join(',');
+      if (!sorts.has(look)) sorts.set(look, sorts.size);
+      out.push({ a, b, kind: [name(a), name(b)].sort().join('-'), between, sort: sorts.get(look)! });
     };
     for (let s = 0; s < SLOTS; s++) {
       const next = (s + 1) % SLOTS;
@@ -73,21 +79,29 @@ export function touchingPairs(model: Model): readonly Pair[] {
   return out;
 }
 
-export function together(state: SunState, p: Pair): boolean {
-  const { model } = state;
-  const [a, b] = [state.place(p.a), state.place(p.b)];
+/** Answers of `sitTogether`, by model: the same places come up again and again. */
+const known = new WeakMap<Model, Map<number, boolean>[]>();
+
+export const together = (state: SunState, p: Pair): boolean => placesTogether(state.model, state.place(p.a), state.place(p.b), p);
+
+/** Do pieces in the places `a` and `b` sit together like the pair? */
+export function placesTogether(model: Model, a: number, b: number, p: Pair): boolean {
+  let memo = known.get(model);
+  if (!memo) known.set(model, (memo = []));
+  const map = (memo[p.sort] ??= new Map<number, boolean>());
+  // small keys are much faster than large ones
+  const key = a * 65536 + b;
+  let answer = map.get(key);
+  if (answer === undefined) map.set(key, (answer = sitTogether(model, a, b, p.between)));
+  return answer;
+}
+
+function sitTogether(model: Model, a: number, b: number, between: Mat3): boolean {
   const [na, nb] = [model.node(a), model.node(b)];
   const f = na.sides.findIndex((s, i) => s === INSIDE && nb.sides[i] === INSIDE);
   if (f < 0) return false;
   const now = relative(model.rotationIn(a, f), model.rotationIn(b, f));
-  return now.every((v, i) => Math.abs(v - p.between[i]) < 1e-4);
-}
-
-/** How unmixed a position is, for the scramble to bring down: the pairs still together, an edge-kite pair counted `edgeKite` times. */
-export function worth(state: SunState, edgeKite: number): number {
-  let sum = 0;
-  for (const p of touchingPairs(state.model)) if (together(state, p)) sum += p.kind === 'edge-kite' ? edgeKite : 1;
-  return sum;
+  return now.every((v, i) => Math.abs(v - between[i]) < 1e-4);
 }
 
 /** The block each sticker piece is in: equal numbers are one block. */

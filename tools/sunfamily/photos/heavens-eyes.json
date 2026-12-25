@@ -14,8 +14,8 @@
       "points": { "UF": [215, 85], "FR": [70, 158], "UR": [220, 235], "UF UR FR": [142, 162] }
     },
     {
-      "name": "museum2-turned", "file": "museum/02.jpg", "crop": [0, 0, 350, 350], "moves": "UL+ DL+",
-      "points": { "FL": [97, 165], "UF": [268, 170], "FL UF DF": [170, 260] }
+      "name": "museum2-turned", "file": "museum/02.jpg", "crop": [0, 0, 350, 350], "moves": "UL- DL+",
+      "points": { "FL": [107, 160], "UF": [285, 144], "UL": [172, 28], "DF": [95, 310] }
     }
   ]
 }

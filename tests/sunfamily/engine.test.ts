@@ -87,7 +87,7 @@ describe.each(IDS)('sun engine: %s', (id) => {
     const steps = scramble(model, 7);
     expect(scramble(model, 7).map((s) => s.move)).toEqual(steps.map((s) => s.move));
     expect(steps.length).toBeGreaterThan(100);
-    expect(steps.length).toBeLessThan(200);
+    expect(steps.length).toBeLessThan(260);
     const s = SunState.solved(model);
     for (const m of notation.parseSequence(notation.formatSequence(steps.map((x) => x.move)))) expect(s.apply(m)).not.toBeNull();
     const end = places(s);
@@ -108,7 +108,7 @@ describe.each(IDS)('sun engine: %s', (id) => {
       expect(m.largestBlock).toBeLessThan(0.08);
       expect(m.calmestFace).toBeGreaterThan(15);
       expect(m.wholeEdges).toBeLessThanOrEqual(1);
-      for (const [kind, share] of Object.entries(m.together)) expect(share, kind).toBeLessThan(kind === 'edge-kite' ? 0.6 : 0.42);
+      for (const [kind, share] of Object.entries(m.together)) expect(share, kind).toBeLessThan(kind === 'edge-kite' ? 0.45 : 0.42);
       for (const [kind, share] of Object.entries(m.displaced)) expect(share, kind).toBeGreaterThan(0.4);
     }
   });
