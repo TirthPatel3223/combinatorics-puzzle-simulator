@@ -158,6 +158,8 @@ WitEden Roadblock I and II may be the same as the app's Cube4You Roadblocks. Eac
 
 ### Icosahedra and larger solids (26)
 
+All 26 are built: [icosahedra.md](icosahedra.md) and [witeden-icosahedral-mixup.md](witeden-icosahedral-mixup.md).
+
 - [mf8 Icosaminx](https://www.thecubicle.com/products/mf8-icosaminx)
 - [mf8 Icosamate](https://www.thecubicle.com/products/mf8-icosamate)
 - [mf8 Eitan's Star](https://www.thecubicle.com/products/mf8-eitans-star)

@@ -83,7 +83,7 @@ export function coreRadiusForFamily(family: 'oskar' | 'edge-split' | 'plus' | '3
 /** Default margin from outer sticker polygon edge to face boundary in mm. */
 export const STICKER_INSET_MM = 1.15;
 
-/** The same on the Icosahedral Mixup, fitted on the shop's photo (tools/icosa/witeden_layover.py). */
+/** The same on the Icosahedral Mixup, fitted on the shop's photo (tools/icosa/layover.py). */
 export const ICOSA_INSET_MM = 1.8;
 
 /** Sticker lift above plastic face in mm. */

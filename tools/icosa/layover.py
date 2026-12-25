@@ -22,7 +22,7 @@ USE = {'mf8-icosaminx': ['icosaminx2', 'icosaminx3'], 'mf8-icosamate': ['icosama
 M = 'dev-assets/icosa26/museum/'
 W1 = 'dev-assets/icosa26/photos/witeden-icosahedral-mixup-02.jpg'
 FILES = {'witeden-black': (W1, (105, 130, 452, 500), 85), 'witeden-clear': (W1, (460, 130, 795, 500), -45), 'love1': (M+'5649-01.jpg', None, 85), 'love6': (M+'5649-06.jpg', None, 85), 'love8': (M+'5649-08.jpg', None, -60), 'wander1': (M+'7315-01.jpg', None, 85), 'astrominx3': (M+'6677-03.jpg', None, 70),
- 'voidtutt4': (M+'3689-04.jpg', None, 85), 'voidtid2': (M+'5583-02.jpg', None, 85), 'tid2': (M+'6762-02.jpg', (0, 80, 184, 285), 70), 'wander2': (M+'7315-02.jpg', None, 85), 'hexe4': ('dev-assets/icosa26/photos/zepuzzles-hexecontaminx-04.jpg', (60, 320, 480, 760), 70)}
+ 'voidtutt4': (M+'3689-04.jpg', None, 85), 'voidtid3': (M+'5583-03.jpg', None, 85), 'voidtid2': (M+'5583-02.jpg', None, 85), 'tid2': (M+'6762-02.jpg', (0, 80, 184, 285), 70), 'wander2': (M+'7315-02.jpg', None, 85), 'hexe4': ('dev-assets/icosa26/photos/zepuzzles-hexecontaminx-04.jpg', (60, 320, 480, 760), 70)}
 USE['verypuzzle-lovebird'] = ['love1', 'love6', 'love8']; USE['verypuzzle-wandering-tuttminx'] += ['wander1']; USE['verypuzzle-void-tuttminx'] += ['voidtutt2', 'voidtutt4']
 USE['verypuzzle-void-truncated-icosidodecahedron'] += ['voidtid2', 'voidtid3']; USE['verypuzzle-truncated-icosidodecahedron'] += ['tid2']; USE['zepuzzles-hexecontaminx'] += ['hexe4']
 USE['icosahedral-mixup'] = ['witeden-black', 'witeden-clear']

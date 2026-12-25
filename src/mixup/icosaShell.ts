@@ -9,7 +9,7 @@ import { type PieceDef, type PieceKind, type StickerDef } from './pieces';
 /**
  * WitEden Icosahedral Mixup: the 3x3 Mixup mechanism inside a rhombicuboctahedron with a pyramid on six of its eighteen
  * squares, U, D and the four edges of the belt. The six tips are the corners of a regular octahedron whose belt is set
- * 45 degrees round. Read off the shop's photo with a fitted camera (tools/icosa/witeden_free.py, docs/witeden-icosahedral-mixup.md).
+ * 45 degrees round. Read off the shop's photo with a fitted camera (tools/icosa/witeden_pose.py, docs/witeden-icosahedral-mixup.md).
  * Lengths are in half edges of the mechanism's cube.
  *
  * All eighteen square pieces share one body, a square pyramid with 45 degree walls, so any of them fits any slot.

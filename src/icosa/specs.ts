@@ -1,4 +1,4 @@
-/** The puzzles built on this engine. Cut depths, borders and sizes are fitted to photos; docs/icosa.md says how. */
+/** The puzzles built on this engine. Cut depths, borders and sizes are fitted to photos; docs/icosahedra.md says how. */
 
 import { type Vec3, add, cross, dot, length, normalize, scale, sub } from '../puzzle/vec';
 import { type Axis, E, F, V, discs } from './frame';
