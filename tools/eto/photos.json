@@ -1,0 +1,7 @@
+{
+ "shop": {"gem": "eto", "file": "edgeturn/photos/shop1c.png", "dark": 95},
+ "mus9": {"gem": "eto", "file": "edgeturn/photos/m09.jpg", "dark": 60},
+ "mus10": {"gem": "eto", "file": "edgeturn/photos/m10.jpg", "dark": 60},
+ "blog0": {"gem": "eto", "file": "edgeturn/photos/pm00.jpg", "crop": [0.03, 0.0, 0.93, 1.0], "dark": 110, "hull": true, "marks": {"U": [259, 489], "R": [793, 177], "B": [174, 51], "L": [34, 681], "F": [647, 838], "UR": [555, 315], "UB": [219, 242], "UL": [141, 585], "UF": [481, 652]}},
+ "blog6": {"gem": "eto", "file": "edgeturn/photos/pm06.jpg", "crop": [0.03, 0.08, 0.99, 0.95], "dark": 110, "hull": true, "marks": {"R": [425, 26], "U": [48, 719], "F": [835, 719], "RU": [245, 365], "RF": [645, 360], "UF": [442, 703]}}
+}
