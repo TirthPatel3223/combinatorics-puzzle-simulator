@@ -50,6 +50,14 @@ const DOGIC_LAYERS = ['Tip', 'Five faces'];
 const PENTAGON = 1.02653;
 const TRUNCATED: Solid = solidOf([...F.map((f) => ({ n: f.a, d: 1 })), ...V.map((v) => ({ n: v.a, d: PENTAGON }))]);
 
+/** The Speed Tuttminx's faces are hollow: balls of these radii through their corners (photo). */
+const dishOf = (d: number, rim: number, r: number) => ({ c: d + Math.sqrt(r * r - rim * rim), r });
+const FOOTBALL_EDGE = length(sub(TRUNCATED.faces[0].corners[0], TRUNCATED.faces[0].corners[1]));
+const HOLLOW: Solid = solidOf([
+  ...F.map((f) => ({ n: f.a, d: 1, dish: dishOf(1, FOOTBALL_EDGE, 1.196) })),
+  ...V.map((v) => ({ n: v.a, d: PENTAGON, dish: dishOf(PENTAGON, FOOTBALL_EDGE / 2 / Math.sin(Math.PI / 5), 0.738) })),
+]);
+
 /** Faces of the rhombic triacontahedron at distance 1; its corners lie on the 12 and the 20 axes. */
 const TRIACONTAHEDRON: Solid = solidOf(E.map((e) => ({ n: e.a, d: 1 })));
 
@@ -365,6 +373,23 @@ export const SPECS: readonly PuzzleSpec[] = [
     core: 0.95,
     colors: THIRTY_TWO,
     look: look(23 / 0.4406, 0.02),
+    scramble: { mix: 150 },
+  },
+  {
+    id: 'verypuzzle-speed-tuttminx',
+    name: 'VeryPuzzle Speed Tuttminx',
+    meta: 'VeryPuzzle · 28 mm edge',
+    kind: 'Face-turning football with hollow faces',
+    about: '',
+    solid: HOLLOW,
+    families: [
+      { ...corners([cone(0.3856, -0.2281)]), label: 'pentagon', plural: 'pentagons' },
+      { ...faces([cone(0.4361, -0.207)]), axes: marked('h', F), label: 'hexagon', plural: 'hexagons' },
+    ],
+    jumbles: false,
+    core: 0.87,
+    colors: THIRTY_TWO,
+    look: look(28 / 0.4406, 0.022),
     scramble: { mix: 150 },
   },
   {

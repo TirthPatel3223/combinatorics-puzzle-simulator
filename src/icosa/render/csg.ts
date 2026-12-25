@@ -1,7 +1,7 @@
 /** Watertight rounded bodies and stickers for every piece shape of a puzzle, joined into one mesh each. */
 
 import type { Manifold, ManifoldToplevel } from 'manifold-3d';
-import { type Vec3, add, cross, dot, length, mat3Vec, normalize, scale } from '../../puzzle/vec';
+import { type Vec3, add, cross, dot, length, mat3Vec, normalize, scale, sub } from '../../puzzle/vec';
 import { type BodyData, type FilletOptions, type Surface, bodyData, creaseRemovers, findCreases } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
 import { F, GROUP, V } from '../frame';
@@ -9,7 +9,7 @@ import type { Model, Shape, Wall } from '../model';
 import { type Face, cutDistance, cutNormal, grown } from '../solid';
 import type { Grip } from '../spec';
 import { type RoundBody, roundBody } from './body';
-import { stickerOutline } from './outline';
+import { dishOutline, inDish, stickerOutline } from './outline';
 
 export interface BuiltShape extends BodyData {
   /** Where each sticker's vertices start and end, in the order of the shape's faces; the body comes first. */
@@ -20,6 +20,7 @@ export interface BuiltShape extends BodyData {
 }
 
 const SEGS = 128;
+const DISH_SEGS = 168;
 type Keep = <T extends { delete(): void }>(m: T) => T;
 
 /** Half the gap between two pieces, in units. */
@@ -73,6 +74,14 @@ export function buildShape(wasm: ManifoldToplevel, model: Model, shape: Shape, r
       const s = grown(wall.surface, isIn ? -GAP : GAP);
       const sign = isIn ? 1 : -1;
       cut(insideOf(M, wall, isIn ? -GAP : GAP, keep), { g: (p) => sign * cutDistance(s, wall.a, p), n: (p) => scale(cutNormal(s, wall.a, p), sign) }, isIn);
+    }
+    for (const i of shape.faces) {
+      const { n, dish } = spec.solid.faces[i];
+      if (!dish) continue;
+      const c = scale(n, dish.c);
+      const prim = keep(placed(keep(M.sphere(dish.r, DISH_SEGS)), n, dish.c).asOriginal());
+      prims.set(prim.originalID(), [surfaces.push({ kind: 'body', g: (p) => dish.r - length(sub(p, c)), n: (p) => normalize(sub(c, p)), outer: true, group: surfaces.length }) - 1]);
+      solid = keep(solid.subtract(prim));
     }
     const core = spec.core + GAP;
     cut(M.sphere(core, 64), { g: (p) => core - length(p), n: (p) => scale(normalize(p), -1) }, false);
@@ -178,6 +187,33 @@ export function buildShape(wasm: ManifoldToplevel, model: Model, shape: Shape, r
     const stickers = (shape.bare ? [] : shape.faces).map((face): [number, number] => {
       const f = spec.solid.faces[face];
       const from = positions.length / 3;
+      if (f.dish) {
+        const own = dishOutline(wasm, model, shape, face, look.border, look.corner);
+        if (own.length !== 1) faults++;
+        const c = scale(f.n, f.dish.c);
+        for (const loop of own) {
+          // A flat plate, divided finely and laid into the hollow.
+          const flat = keep(keep(new wasm.CrossSection([loop.map((p): [number, number] => [p[0], p[1]])], 'NonZero')).extrude(1));
+          const laid = keep(
+            keep(flat.refineToLength(0.05)).warp((v) => {
+              const { r } = f.dish!;
+              const p = inDish(f, v[0], v[1]);
+              const out = v[2] > 0.5 ? look.lift : -0.004;
+              const q = add(p, scale(sub(c, p), out / r));
+              [v[0], v[1], v[2]] = q;
+            }),
+          );
+          const mesh = laid.getMesh();
+          const base = positions.length / 3;
+          for (let i = 0; i < mesh.vertProperties.length; i += mesh.numProp) {
+            const p: Vec3 = [mesh.vertProperties[i], mesh.vertProperties[i + 1], mesh.vertProperties[i + 2]];
+            positions.push(...p);
+            normals.push(...normalize(sub(c, p)));
+          }
+          for (const t of mesh.triVerts) indices.push(base + t);
+        }
+        return [from, positions.length / 3];
+      }
       const loops = stickerOutline(wasm, model, shape, face, look.border, look.corner);
       if (loops.length !== 1) faults++;
       for (const loop of loops) plate(f, loop, f.d + look.lift, f.d - 0.004, false);

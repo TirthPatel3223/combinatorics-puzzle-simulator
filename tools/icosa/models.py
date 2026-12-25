@@ -109,3 +109,18 @@ _m = MODELS['tid']; _q = (TID[0] / TID[1], TID[2] / TID[1])
 for _n, _vd in (('tidf', False), ('voidtidf', True)):
     MODELS[_n] = Model({**_m.params, 'dv': (_q[0] - .04, _q[0] + .04), 'de': (_q[1] - .04, _q[1] + .04)}, lambda p, B: [(tF[None], one(B, 20)), (tV[None], p['dv'][:, None].expand(B, 12)), (tE[None], p['de'][:, None].expand(B, 30))], _m._c, _m.radius, _m.w, _m.width); MODELS[_n].void = _vd
 PHOTOS['tid1f'] = dict(PHOTOS['tid1'], model='tidf'); PHOTOS['voidtid1f'] = dict(PHOTOS['voidtid1'], model='voidtidf')
+
+# The Speed Tuttminx: a football with a ball scooped out of every face, through the face's corners.
+_ed = 0.44064; _RF, _RP = _ed, _ed / 2 / np.sin(np.pi / 5); PENT = 1.02653
+def scoops(names):
+    def dish(th):
+        p = {n: th[:, i] for i, n in enumerate(names)}; B = th.shape[0]
+        c = lambda A, d, circ, r: (d + (r * r - circ * circ).clamp_min(1e-4).sqrt())[:, None, None] * A[None]
+        return torch.cat([c(tF, 1., _RF, p['rh']), c(tV, PENT, _RP, p['rp'])], 1), torch.cat([p['rh'][:, None].expand(B, 20), p['rp'][:, None].expand(B, 12)], 1)
+    return dish
+flat_tico = lambda p, B: [(tF[None], one(B, 20)), (tV[None], one(B, 12, PENT))]
+_c = {'rh': (.55, 1.6), 'rp': (.55, 1.6), 'wf': (.05, .9), 'tf': (-2.5, .8), 'wv': (.05, .9), 'tv': (-2.5, .8)}
+add('dishcone', _c, flat_tico, lambda p, B: [cone(tF, B, p['wf'], p['tf']), cone(tV, B, p['wv'], p['tv'])], R_T, width=110); MODELS['dishcone'].dish = scoops(list(_c))
+_c = {'rh': (.55, 1.6), 'rp': (.55, 1.6), 'hf': (.7, 1.), 'hv': (.7, 1.)}
+add('dishflat', _c, flat_tico, lambda p, B: [planes(tF, B, p['hf']), planes(tV, B, p['hv'])], R_T, width=110); MODELS['dishflat'].dish = scoops(list(_c))
+PHOTOS['speedc'] = dict(PHOTOS['speed13'], model='dishcone'); PHOTOS['speedf'] = dict(PHOTOS['speed13'], model='dishflat')

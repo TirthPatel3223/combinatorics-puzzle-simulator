@@ -11,6 +11,13 @@ export interface Face {
   /** In-plane axes: u, w and n are a right-handed frame. */
   readonly u: Vec3;
   readonly w: Vec3;
+  /** A hollow face: a ball scooped out of it, with its middle this far out on the face's axis. Pieces are found on the flat face. */
+  readonly dish?: Dish;
+}
+
+export interface Dish {
+  readonly c: number;
+  readonly r: number;
 }
 
 export interface Solid {
@@ -22,8 +29,8 @@ export interface Solid {
 const BIG = 20;
 
 /** The solid between planes n·x = d. */
-export function solidOf(planes: ReadonlyArray<{ readonly n: Vec3; readonly d: number }>): Solid {
-  const faces = planes.map(({ n, d }) => {
+export function solidOf(planes: ReadonlyArray<{ readonly n: Vec3; readonly d: number; readonly dish?: Dish }>): Solid {
+  const faces = planes.map(({ n, d, dish }) => {
     const u = normalize(cross(Math.abs(n[1]) < 0.95 ? [0, 1, 0] : [0, 0, -1], n));
     const w = cross(n, u);
     const o = scale(n, d);
@@ -40,7 +47,7 @@ export function solidOf(planes: ReadonlyArray<{ readonly n: Vec3; readonly d: nu
       poly = next;
     }
     const corners = poly.filter((p, i) => length(sub(p, poly[(i + 1) % poly.length])) > 1e-6);
-    return { n, d, corners, u, w };
+    return { n, d, corners, u, w, dish };
   });
   return { faces, radius: Math.max(...faces.flatMap((f) => f.corners.map(length))) };
 }

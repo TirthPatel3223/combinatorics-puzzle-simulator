@@ -51,12 +51,20 @@ class Scene:
         t0, face = tin.max(-1); t1 = tout.min(-1).values
         P = o[:, None] + d * t0[..., None]; hit = t1 - t0
         nf = torch.gather(N, 1, face[..., None].expand(-1, -1, 3))
+        if getattr(self.m, 'dish', None):               # hollow faces: follow the ray through the balls scooped out
+            C, Rb = self.m.dish(th); dd = (d * d).sum(-1)[..., None]; oc = o[:, None] - C; od = torch.einsum('bpi,bki->bpk', d, oc); disc = od * od - dd * ((oc * oc).sum(-1) - Rb * Rb)[:, None]; sq = disc.clamp_min(1e-7).sqrt()
+            a, b = (-od - sq) / dd, (-od + sq) / dd; t = t0
+            for _ in range(4):
+                isin = (disc > 0) & (a <= t[..., None] + 1e-5) & (b > t[..., None] + 1e-5); far, k = torch.where(isin, b, torch.full_like(b, -1e9)).max(-1); go = isin.any(-1); t = torch.where(go, far, t); face = torch.where(go, k, face)
+            P = o[:, None] + d * t[..., None]; c = torch.gather(C, 1, face[..., None].expand(-1, -1, 3)); nf = (c - P); nf = nf / nf.norm(dim=-1, keepdim=True); hit = torch.minimum(hit, t1 - t)
         cos = -(nf * d).sum(-1) / d.norm(dim=-1)
         return P, face, nf, hit, cos, t0
     def groove(self, P, face, nf, th):
         """Distance along the surface to the nearest cut, and to the nearest edge of the solid."""
         N, H = self.m.shell(th); c = torch.einsum('bpi,bki->bpk', nf, N); gap = H[:, None] - torch.einsum('bpi,bki->bpk', P, N)
         sn = (1 - c * c).clamp_min(1e-6).sqrt(); e = gap / sn; e = torch.where(c > .99999, torch.full_like(e, 9.), e); edge = e.min(-1).values
+        if getattr(self.m, 'dish', None):
+            C, Rb = self.m.dish(th); v = P[:, :, None] - C[:, None]; l = v.norm(dim=-1); c = -torch.einsum('bpki,bpi->bpk', v, nf) / l; e = (l - Rb[:, None]) / (1 - c * c).clamp_min(1e-4).sqrt(); edge = e.scatter(2, face[..., None], 9.).min(-1).values
         cut = torch.full_like(edge, 9.); void = getattr(self.m, 'void', False); inside = torch.zeros_like(edge)
         for k in self.m.cuts(th):
             A = k['axes']; a = torch.einsum('bpi,bki->bpk', P, A)                    # along every axis

@@ -4,10 +4,10 @@
  */
 
 import type { CrossSection, ManifoldToplevel } from 'manifold-3d';
-import { type Vec3, add, cross, dot, normalize, scale } from '../../puzzle/vec';
+import { type Vec3, add, cross, dot, length, normalize, scale, sub } from '../../puzzle/vec';
 import { V } from '../frame';
 import type { Model, Shape, Wall } from '../model';
-import type { Face } from '../solid';
+import { type Face, cutDistance, cutNormal } from '../solid';
 
 export type P2 = readonly [number, number];
 type Ring = [number, number][];
@@ -107,6 +107,88 @@ export function stickerOutline(wasm: ManifoldToplevel, model: Model, shape: Shap
   } finally {
     owned.forEach((c) => c.delete());
   }
+}
+
+/** The point of a hollow face over a place in the face's frame. */
+export function inDish(f: Face, x: number, y: number): Vec3 {
+  const { c, r } = f.dish!;
+  return add(scale(f.n, c - Math.sqrt(Math.max(0, r * r - x * x - y * y))), add(scale(f.u, x), scale(f.w, y)));
+}
+
+const STEPS = 130;
+
+/**
+ * The outline of a sticker in a hollow face, seen square to the face: the places at least `border` from every cut and
+ * from every ridge to a neighbouring face, measured along the surface.
+ */
+export function dishOutline(wasm: ManifoldToplevel, model: Model, shape: Shape, face: number, border: number, corner: number): P2[][] {
+  const { faces } = model.spec.solid;
+  const f = faces[face];
+  const own = scale(f.n, f.dish!.c);
+  const near = faces.flatMap((g) => (g !== f && g.dish && dot(g.n, f.n) > 0.5 ? [{ at: scale(g.n, g.dish.c), r: g.dish.r }] : []));
+  const walls = [...shape.inside.map((i) => [model.walls[i], -1] as const), ...shape.outside.map((i) => [model.walls[i], 1] as const)];
+  const inset = border + corner;
+  const wide = Math.max(...f.corners.map((p) => length(sub(p, scale(f.n, f.d))))) + 0.02;
+  const room = (x: number, y: number): number => {
+    const p = inDish(f, x, y);
+    const n = normalize(sub(own, p));
+    const across = (m: Vec3) => Math.sqrt(Math.max(1e-4, 1 - dot(m, n) ** 2));
+    let least = Infinity;
+    for (const g of near) {
+      const v = sub(p, g.at);
+      const l = length(v);
+      least = Math.min(least, (l - g.r) / across(scale(v, 1 / l)));
+    }
+    for (const [w, sign] of walls) least = Math.min(least, (sign * cutDistance(w.surface, w.a, p)) / across(cutNormal(w.surface, w.a, p)));
+    return least - inset;
+  };
+  // Marching squares, joined end to end.
+  const h = (2 * wide) / STEPS;
+  const at = (i: number) => i * h - wide;
+  const v = Array.from({ length: STEPS + 1 }, (_, i) => Float64Array.from({ length: STEPS + 1 }, (_, j) => room(at(i), at(j)) || 1e-12));
+  const next = new Map<string, readonly [string, P2]>();
+  for (let i = 0; i < STEPS; i++) {
+    for (let j = 0; j < STEPS; j++) {
+      // Corners anticlockwise; the outline runs with the inside on its left.
+      const c = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]] as const;
+      const val = c.map(([a, b]) => v[a][b]);
+      const starts: [string, P2][] = [];
+      const ends: string[] = [];
+      for (let e = 0; e < 4; e++) {
+        const [a, b] = [c[e], c[(e + 1) % 4]];
+        const [va, vb] = [val[e], val[(e + 1) % 4]];
+        if (va > 0 === vb > 0) continue;
+        const flip = a[0] + a[1] > b[0] + b[1];
+        const [p, q, vp, vq] = flip ? [b, a, vb, va] : [a, b, va, vb];
+        const t = vp / (vp - vq);
+        const key = `${p[0]},${p[1]},${q[0]}`;
+        // Leaving the inside along the rim of the cell starts a stretch of outline; entering it ends one.
+        if (va > 0) starts.push([key, [at(p[0]) + t * h * (q[0] - p[0]), at(p[1]) + t * h * (q[1] - p[1])]]);
+        else ends.push(key);
+      }
+      starts.forEach(([key, p], k) => next.set(key, [ends[k], p]));
+    }
+  }
+  const loops: [number, number][][] = [];
+  while (next.size) {
+    const loop: [number, number][] = [];
+    let key: string | undefined = next.keys().next().value;
+    while (key !== undefined && next.has(key)) {
+      const [to, p]: readonly [string, P2] = next.get(key)!;
+      next.delete(key);
+      loop.push([p[0], p[1]]);
+      key = to;
+    }
+    if (loop.length > 8) loops.push(loop);
+  }
+  if (!loops.length) return [];
+  const raw = new wasm.CrossSection(loops, 'NonZero');
+  const grown = raw.offset(corner, 'Round', 2, 48);
+  const done = grown.simplify(4e-5);
+  const parts = done.toPolygons().map((q) => q.map((p): P2 => [p[0], p[1]]));
+  for (const c of [raw, grown, done]) c.delete();
+  const m = shape.middles[shape.faces.indexOf(face)];
+  return parts.length < 2 ? parts : nearest(parts, dot(m, f.u), dot(m, f.w));
 }
 
 /** Pieces on the same side of every cut share an area; the sticker is the part round this piece's middle. */
