@@ -7,6 +7,7 @@ import { type SliceId } from '../../src/mixup/geometry';
 import {
   axisTurnAngleMat3,
 } from '../../src/mixup/orient';
+import { parseMoves } from '../../src/mixup/notation';
 import { buildAllPieceMeshSpecs, SCENE_HALF_EXTENT, SCENE_MM } from '../../src/mixup/render/pieces';
 import { scrambleMixup } from '../../src/mixup/scramble';
 import { MixupState } from '../../src/mixup/state';
@@ -183,6 +184,23 @@ describe('Mixup 3D watertightness & manifold zero-overlap verification', () => {
           expect(state.tryTurn('L', -1)).toBe(true);
           expect(state.tryTurn('R', -1)).toBe(true);
           expect(state.tryTurn('E', -1)).toBe(true);
+        }
+        if (spec.family === 'limcube-master' || spec.family === 'sonmum-hybrid') {
+          // Clear a middle plane where blocks or bars keep it shut, then sweep every kind of slice that is free
+          // there, and again in a full scramble: the half layers are what these puzzles are about.
+          const unlock = { 'limcube-master-mixup-ii': 'M E', 'limcube-master-mixup-vii': 'M E3 S3 M3' }[spec.id as string] ?? '';
+          const opened = state.clone();
+          for (const m of unlock ? parseMoves(unlock, opened.sliceMap) : []) opened.turn(m.slice, m.steps);
+          const scrambled = MixupState.solved(spec);
+          scrambleMixup(scrambled, undefined, 7);
+          for (const [name, s] of [['opened', opened], ['scrambled', scrambled]] as const) {
+            const free = s.legalSlices();
+            if (spec.layers[0] === 4 && name === 'opened') expect(free.length, `${spec.id} has a clear plane`).toBeGreaterThan(9);
+            for (const kind of [/^[UDLRFB]$/, /^[MES]$/, /w$/, /^[MES][lrudfb]$/]) {
+              const slice = free.find((x) => kind.test(x.id));
+              if (slice) checkMidTurnSweep(bases, spec, s, slice.id, slice.stepOrder === 4 ? [20, 45] : [10, 20], t);
+            }
+          }
         }
         expect(state.tryTurn('E', 1)).toBe(true);
         checkMidTurnSweep(bases, spec, state, 'U', [22.5, 45, 67.5], t);

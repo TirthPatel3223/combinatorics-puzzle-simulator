@@ -359,11 +359,8 @@ export function createMixupPanel(host: HTMLElement, h: MixupPanelHandlers): Mixu
         : `${SLICE_LABELS[id]} (${deg}° CW · Shift/right-click = ′)`;
     }
 
-    const msg = v.solved
-      ? 'Solved ✓ · all slices free'
-      : v.blockedSlices.size > 0
-        ? `Scrambled · ${v.blockedSlices.size} bandaged`
-        : 'Scrambled · all slices free';
+    const locked = v.blockedSlices.size;
+    const msg = `${v.solved ? 'Solved ✓' : 'Scrambled'} · ${locked > 0 ? `${locked} bandaged` : 'all slices free'}`;
     lastStatus = msg;
     statusEl.classList.toggle('is-good', v.solved);
     if (!statusEl.classList.contains('is-alert')) {
