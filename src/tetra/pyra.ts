@@ -1,7 +1,7 @@
 import { type Mat3, type Vec3, add, axisAngleMat3, dot, length, mat3Mul, mat3Vec, normalize, scale, sub } from '../puzzle/vec';
 import { arrange, copies } from './arrange';
 import { FACE_NORMALS, TETRA_GROUP, V } from './directions';
-import { HEIGHT, INNER, type Spot, alongRight, arc, onFace, swept, third } from './faces';
+import { HEIGHT, INNER, type Spot, alongRight, arc, beside, onFace, swept, third } from './faces';
 import { PYRA } from './pyraConfig';
 import { type Region, type RoundDef, type RoundKind, distanceTo } from './round';
 
@@ -22,6 +22,8 @@ interface Plan {
   readonly face?: Region;
   readonly core?: number;
   readonly least?: number;
+  /** Radius of a dimple in the middle of every face, where the cuts run level with it. */
+  readonly dimple?: number;
 }
 
 /** A flat-faced tetrahedron whose corners, and maybe faces, turn. */
@@ -37,7 +39,7 @@ function flat(colours: readonly number[], plan: Plan): RoundDef {
       const k = LETTERS.indexOf(grip[0]);
       return grip.endsWith('o') ? at(plan.face!, FACE_NORMALS[k]) : at(plan.corner!, V[k]);
     },
-    kinds: arrange({ outer: flatOuter, cuts, shell: flatShell, core, reach: 3, least: plan.least }),
+    kinds: arrange({ outer: flatOuter, cuts, shell: flatShell, core, reach: 3, least: plan.least, also: plan.dimple === undefined ? [] : FACE_NORMALS.map((n) => ({ region: { type: 'cup', n, r: plan.dimple!, lo: 0.8 }, inside: false })) }),
     core,
     across: 2 * Math.sqrt(6),
   };
@@ -48,11 +50,22 @@ const line = (a: Spot, b: Spot): Spot[] => arc(a, b, 0, 14);
 /** The middle of the right side. */
 const HALF = alongRight(0.5);
 
+const HAIR = 0.006;
+/**
+ * Two corners share the grooves of the simple puzzles: their cuts meet on the face and part below it. For the solids
+ * the one that bounds the pieces below also wins on the face: a groove on a mirror line (`along`) is drawn a hair to
+ * one side, one side of a triangle or ring in the middle (`across`) a hair askew.
+ */
+const along = (spots: readonly Spot[]): Spot[] => beside(spots, () => HAIR);
+const across = (spots: readonly Spot[]): Spot[] => beside(spots, (t) => HAIR * (2 * t - 1));
+const shared = (n: Vec3, hub: number, ring: readonly Spot[] | null, ...lines: readonly (readonly Spot[])[]): Region =>
+  swept(n, [...(ring ?? []), ...lines.flatMap((l, i) => (ring || i ? l.slice(1) : l))], hub, [...(ring ? across(ring) : []), ...lines.flatMap(along)]);
+
 /** Corner Twist: nothing but the four corners; a groove runs from the middle of a face to every side. */
-export const cornerTwist = (colours: readonly number[]): RoundDef => flat(colours, { corner: swept(V[0], line(MIDDLE, HALF), 0) });
+export const cornerTwist = (colours: readonly number[]): RoundDef => flat(colours, { corner: shared(V[0], 0, null, line(MIDDLE, HALF)), dimple: 0.09 });
 
 /** Boomerang: nothing but the six edges; the grooves run into the corners. */
-export const boomerang = (colours: readonly number[]): RoundDef => flat(colours, { corner: swept(V[0], line(MIDDLE, third([0, HEIGHT], 1)), 0) });
+export const boomerang = (colours: readonly number[]): RoundDef => flat(colours, { corner: shared(V[0], 0, null, line(MIDDLE, third([0, HEIGHT], 1))), dimple: 0.09 });
 
 /** Corners of an upright triangle in the middle of a face: right and bottom of centre. */
 const triangle = (size: number): { right: Spot; bottom: Spot } => ({ right: third([0, HEIGHT * size], 1), bottom: [0, -INNER * size] });
@@ -60,7 +73,7 @@ const triangle = (size: number): { right: Spot; bottom: Spot } => ({ right: thir
 /** Windmill: six edges and a triangle on every face. */
 export function windmill(colours: readonly number[]): RoundDef {
   const { right, bottom } = triangle(PYRA.windmill.triangle);
-  return flat(colours, { corner: swept(V[0], [...line(bottom, right), ...line(right, third([0, HEIGHT], 1)).slice(1)], -0.1) });
+  return flat(colours, { corner: swept(V[0], [...line(bottom, right), ...line(right, third([0, HEIGHT], 1)).slice(1)], -0.1, [...line(bottom, right).slice(0, -1), ...along(line(right, third([0, HEIGHT], 1)))]) });
 }
 
 /** Triangle: corners, edges and a triangle on every face. */
@@ -75,7 +88,7 @@ export function duoMinx(colours: readonly number[]): RoundDef {
   const { right, bottom } = triangle(PYRA.duo.triangle);
   // The groove from the middle of a side meets the middle of the triangle's side.
   const meet = third(bottom, -1);
-  return flat(colours, { corner: swept(V[0], [...line(bottom, right), ...line(right, meet).slice(1), ...line(meet, HALF).slice(1)], -0.1) });
+  return flat(colours, { corner: swept(V[0], [...line(bottom, right), ...line(right, meet).slice(1), ...line(meet, HALF).slice(1)], -0.1, [...beside(line(bottom, right), (t) => HAIR * (1 - t)), ...beside(line(right, meet), (t) => -HAIR * t), ...along(line(meet, HALF))]) });
 }
 
 /** Bead: like the Duo, with a round spot on every face. */
@@ -86,7 +99,7 @@ export function bead(colours: readonly number[]): RoundDef {
     const a = ((2 * Math.PI) / 3) * (i / 32);
     return [r * Math.sin(a), -r * Math.cos(a)];
   });
-  return flat(colours, { corner: swept(V[0], [...round, ...line(round[32], HALF).slice(1)], -0.1) });
+  return flat(colours, { corner: shared(V[0], -0.1, round, line(round[32], HALF)) });
 }
 
 /** Maple Leaf: a pointed leaf on every corner and six edges between them. */
@@ -146,12 +159,13 @@ export const EDGES: ReadonlyArray<readonly [string, Vec3]> = ([['UL', 0, 1], ['U
 
 /** Clover: a 3x3x3 with round cuts, turned about the edges; the arcs run from corner to corner. */
 export function clover(colours: readonly number[]): RoundDef {
-  const a = third([0, HEIGHT], 2);
-  const b = third([0, HEIGHT], 1);
-  const { dip } = PYRA.clover;
-  // The groove of the bottom edge: from corner to corner, up to `dip` above the middle.
-  const whole = arc(a, b, (dip + INNER) / (b[0] - a[0]), 64).slice(32);
-  const cut = swept(EDGES[5][1], whole, 0.25);
+  const { dip, radius } = PYRA.clover;
+  // The groove of the bottom edge: from its top above the middle to the corner on the right.
+  const groove = [...Array.from({ length: 23 }, (_, i): Spot => {
+    const a = (i / 22) * Math.asin(2.1 / radius);
+    return [radius * Math.sin(a), dip - radius * (1 - Math.cos(a))];
+  }), third([0, HEIGHT], 1)];
+  const cut = swept(EDGES[5][1], groove, 0.25);
   const cuts = copies(cut);
   const core = 0.45;
   return {
@@ -323,12 +337,9 @@ const beyondCut = (n: Vec3, d: number): Region => ({ type: 'half', n: scale(n, -
 export const tricky = (colours: readonly number[]): RoundDef =>
   free(colours, { ...TETRA, core: 0.3, layers: new Map(EDGES.map(([id, n]) => [id, beyondCut(n, PYRA.tricky.cut)])) });
 
-/** The two axes of the Gemini: `spin` turns them round the line across both, `lean` tips that line. */
+/** The two axes of the Gemini, along the edges from L to R and from B to U. */
 export function geminiAxes(): ReadonlyArray<readonly [string, Vec3]> {
-  const [x, y, z] = PYRA.gemini.turn;
-  const angle = Math.hypot(x, y, z);
-  const m = axisAngleMat3(normalize([x, y, z]), angle);
-  const [a, b] = [mat3Vec(m, [1, 0, 0]), mat3Vec(m, [0, 1, 0])];
+  const [a, b] = [normalize(sub(V[2], V[1])), normalize(sub(V[0], V[3]))];
   return [['R', a], ['L', scale(a, -1)], ['U', b], ['D', scale(b, -1)]];
 }
 /** Gemini: a 1x3x3, tilted inside a tetrahedron. */
@@ -353,11 +364,12 @@ export const STAR_AXES: ReadonlyArray<readonly [string, Vec3]> = [0, 1, 2, 3].fl
   return [LETTERS[a] + LETTERS[b], add(scale(V[a], Math.cos(t)), scale(side, Math.sin(t)))] as const;
 }));
 export const star = (colours: readonly number[]): RoundDef =>
-  free(colours, { ...TETRA, core: 0.35, jumbles: true, layers: new Map(STAR_AXES.map(([id, n]) => [id, { type: 'cone', n, angle: PYRA.star.angle }])) });
+  free(colours, { ...TETRA, core: 0.35, jumbles: true, layers: new Map(STAR_AXES.map(([id, n]) => [id, { type: 'spin', n, outline: [[0, PYRA.star.tip], [8 * Math.sin(PYRA.star.angle), PYRA.star.tip + 8 * Math.cos(PYRA.star.angle)], [8, 12], [0, 12]] }])) });
 
 /** More Madness: two pyramids on one triangle. Its faces turn, by cuts a seventh of the way from the middle to each face. */
 export const MADNESS = (() => {
-  const { long, short, cut } = PYRA.madness;
+  const { short, cut } = PYRA.madness;
+  const long = 1;
   const R = long / Math.sqrt(3);
   const h = Math.sqrt(short * short - R * R);
   // The triangle lies level; a face goes through one of its sides and a tip.
@@ -376,6 +388,7 @@ export const MADNESS = (() => {
 export const madness = (colours: readonly number[]): RoundDef =>
   free(colours, { normals: MADNESS.faces.map(([, n]) => n), group: MADNESS.group, across: MADNESS.across, reach: MADNESS.reach, core: 0.12, jumbles: true, layers: new Map(MADNESS.faces.map(([id, n]) => [id, beyondCut(n, MADNESS.cut)])) });
 
+const nearestEdge = (p: Vec3): Vec3 => EDGES.map(([, e]) => e).reduce((a, b) => (dot(b, p) > dot(a, p) ? b : a));
 /** Letters of the faces D, R, L, F. */
 const FACE_LETTERS = 'DRLF';
 /** Face Obstructed Tetrahedron: a face turns while the circle in its middle stays; two edges are grown together with a part of a circle. */
@@ -387,13 +400,13 @@ export function obstructed(colours: readonly number[]): RoundDef {
   const cuts = [...V.map((n): Region => ({ type: 'half', n, d: cut })), ...cups];
   const kinds = arrange({ outer: flatOuter, cuts, shell: flatShell, core: 0.4, reach: 3 });
   // On the front face the edges to the right and at the bottom swallow their part of the circle.
-  const fused = [[0, 2], [1, 2]].map(([a, b]) => normalize(add(V[a], V[b])));
+  const fused = ['UR', 'LR'].map((id) => EDGES.find((e) => e[0] === id)![1]);
   const F = FACE_NORMALS[3];
   const placeOf = (kind: RoundKind, m: Mat3): Vec3 => mat3Vec(m, normalize(kind.tiles.reduce((s, t) => add(s, t), [0, 0, 0] as Vec3)));
   const out: RoundKind[] = [];
   for (const kind of kinds) {
     if (kind.tiles.length === 2) {
-      const isFused = (m: Mat3) => fused.some((e) => dot(e, placeOf(kind, m)) > 0.999);
+      const isFused = (m: Mat3) => fused.includes(nearestEdge(placeOf(kind, m)));
       out.push({ ...kind, at: kind.at.filter((m) => !isFused(m)) });
       for (const m of kind.at.filter(isFused)) {
         // The circle of the front face, seen from the edge's first place, no longer bounds it.
@@ -427,9 +440,10 @@ function grownInto(kinds: readonly RoundKind[], m: Mat3, fused: readonly Vec3[])
     for (const g of kind.at) {
       const t = mat3Vec(g, kind.tiles[0]);
       if (dot(t, F) < 0.999) continue;
-      const own = fused.find((e) => dot(normalize(e), normalize(mat3Vec(m, normalize(kinds.find((k) => k.tiles.length === 2)!.tiles.reduce((s, x) => add(s, x), [0, 0, 0] as Vec3))))) > 0.999);
+      const middle = kinds.find((k) => k.tiles.length === 2)!.tiles.reduce((s, x) => add(s, x), [0, 0, 0] as Vec3);
+      const own = fused.find((e) => e === nearestEdge(mat3Vec(m, middle)));
       const flat = normalize(sub(t, F));
-      if (own && length(sub(t, F)) > 0.2 && dot(flat, normalize(sub(own, scale(F, dot(own, F))))) > 0.99) return kind.stands!.map((p) => mat3Vec(back, mat3Vec(g, p)));
+      if (own && length(sub(t, F)) > 0.2 && dot(flat, normalize(sub(own, scale(F, dot(own, F))))) > 0.9) return kind.stands!.map((p) => mat3Vec(back, mat3Vec(g, p)));
     }
   }
   return [];
@@ -463,6 +477,7 @@ export function tori(colours: readonly number[]): RoundDef {
   const cuts = [0, 1, 2, 3].map((k) => above(k, cut));
   return {
     axes: V,
+    seams: FACE_NORMALS.flatMap((a, i) => FACE_NORMALS.slice(i + 1).map((b) => sub(a, b))),
     shell: body,
     colourAt: (p) => colours[nearestFace(p)],
     layer: (grip) => cuts[LETTERS.indexOf(grip)],

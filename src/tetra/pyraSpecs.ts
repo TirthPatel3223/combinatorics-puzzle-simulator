@@ -41,9 +41,11 @@ function round(colours: readonly number[], def: RoundDef, rest: Rest): TetraSpec
 /** Colours of the faces D, R, L, F. */
 const MACARON = [0xf3b3aa, 0xf8e5b2, 0x8fc3dc, 0x86d9bf];
 
-function moyu(id: PyraId, name: string, make: (colours: readonly number[]) => RoundDef, carries: string, about: string, example = "U R' L B"): TetraSpec {
+/** Where the cuts run almost level with the face, only a fine rounding leaves enough plastic. */
+const FINE: Partial<Look> = { groove: 0.01, inner: 0.01 };
+function moyu(id: PyraId, name: string, make: (colours: readonly number[]) => RoundDef, carries: string, about: string, look: Partial<Look> = {}, example = "U R' L B"): TetraSpec {
   return round(MACARON, make(MACARON), {
-    id, name, maker: 'MoYu', year: 2020, shape: 'corner-turning tetrahedron', size: '92 mm edge', acrossMm: 92, look: BARE, rows: [corners(carries)], about, example,
+    id, name, maker: 'MoYu', year: 2020, shape: 'corner-turning tetrahedron', size: '92 mm edge', acrossMm: 92, look: { ...BARE, ...look }, rows: [corners(carries)], about, example,
   });
 }
 
@@ -98,9 +100,9 @@ export const PYRA_MAKERS: Readonly<Record<PyraId, () => TetraSpec>> = {
       example: "U L R'",
     });
   },
-  'moyu-corner-twist-pyraminx': () => moyu('moyu-corner-twist-pyraminx', 'Corner Twist Pyraminx', cornerTwist, 'corner', 'The simplest Pyraminx there is: four corners and nothing else. Every corner turns on its own, so a scramble is undone by turning each corner until the colours agree.'),
+  'moyu-corner-twist-pyraminx': () => moyu('moyu-corner-twist-pyraminx', 'Corner Twist Pyraminx', cornerTwist, 'corner', 'The simplest Pyraminx there is: four corners and nothing else. Every corner turns on its own, so a scramble is undone by turning each corner until the colours agree.', FINE),
   'moyu-bead-pyraminx': () => moyu('moyu-bead-pyraminx', 'Bead Pyraminx', bead, 'corner with the three beads round it', 'Four corners and a round bead in the middle of every face. A corner takes the three beads beside it along, exactly like a Pyraminx Duo.'),
-  'moyu-boomerang-pyraminx': () => moyu('moyu-boomerang-pyraminx', 'Boomerang Pyraminx', boomerang, 'three edges at a corner', 'It looks as if its edges should turn, but it turns round its corners: each turn carries the three edges that meet there. A Pyraminx with nothing but edges.'),
+  'moyu-boomerang-pyraminx': () => moyu('moyu-boomerang-pyraminx', 'Boomerang Pyraminx', boomerang, 'three edges at a corner', 'It looks as if its edges should turn, but it turns round its corners: each turn carries the three edges that meet there. A Pyraminx with nothing but edges.', FINE),
   'moyu-windmill-pyraminx': () => moyu('moyu-windmill-pyraminx', 'Windmill Pyraminx', windmill, 'three edges and three triangles at a corner', 'Six edges and a triangle on every face. A turn round a corner carries its three edges and the three triangles beside it: a Halpern-Meier tetrahedron without its corners.'),
   'moyu-triangle-pyraminx': () => moyu('moyu-triangle-pyraminx', 'Triangle Pyraminx', triangleMinx, 'corner with three edges and three triangles', 'Corners, edges and a triangle on every face: the edges move as on a Pyraminx, the triangles as on a Pyraminx Duo.'),
   'moyu-maple-leaf-pyraminx': () => moyu('moyu-maple-leaf-pyraminx', 'Maple Leaf Pyraminx', maple, 'three-leaved corner with three edges', 'A Pyraminx without tips in curved clothes: every corner is a piece with three leaves, and the six edges fill the space between them.'),
@@ -284,7 +286,7 @@ export const PYRA_MAKERS: Readonly<Record<PyraId, () => TetraSpec>> = {
       notation: '<code>UL</code> = corner U with the edge towards L, half a turn; <code>UL+</code> <code>UL-</code> = to the next stop, clockwise or anticlockwise, <code>UL+2</code> = to the second one',
       scrambleNote: 'random turns and stops part way',
       about: 'Every corner turns together with each of the three edges beside it: twelve overlapping parts. None of their cuts ever line up as on a cube, so every single move jumbles.',
-      example: 'UL RB UR LU',
+      example: 'UL+2 LB+2 UL-4 RU-2',
     });
   },
   'mf8-oskar-more-madness-pyraminx': () => {
@@ -299,7 +301,7 @@ export const PYRA_MAKERS: Readonly<Record<PyraId, () => TetraSpec>> = {
       notation: '<code>UR</code> <code>UL</code> <code>UB</code> = right, left and back face above, <code>DR</code> <code>DL</code> <code>DB</code> = below, half a turn; <code>UR+</code> <code>UR-</code> = to the next stop, <code>UR+2</code> = to the second one',
       scrambleNote: 'random turns and stops part way',
       about: 'Two flat pyramids on one triangle, with six faces that turn. The cuts divide every edge in sevenths. No turn keeps the shape, and after a few of them most faces are blocked by pieces across their cuts.',
-      example: 'UR+ DL+ UB-',
+      example: 'UR+2 DL+ UR- DL+',
     });
   },
 };

@@ -61,9 +61,8 @@ interface Cell {
   volume: number;
   /** Spots well inside, each with its distance from the nearest cut. */
   readonly spots: Array<{ readonly p: Vec3; readonly room: number }>;
-  /** Cuts and outer faces that come close. */
+  /** Cuts that come close. */
   readonly near: Set<number>;
-  readonly rims: Set<number>;
   /** Per face the best spot on its surface, and how much of it was seen. */
   readonly tiles: Map<number, { p: Vec3; room: number; seen: number }>;
 }
@@ -97,7 +96,7 @@ export function arrange(def: Arrangement): RoundKind[] {
       key += ds[i] < 0 ? '1' : '0';
     }
     let c = cells.get(key);
-    if (!c) cells.set(key, (c = { key, bits: [...key].map((x) => x === '1'), volume: 0, spots: [], near: new Set(), rims: new Set(), tiles: new Map() }));
+    if (!c) cells.set(key, (c = { key, bits: [...key].map((x) => x === '1'), volume: 0, spots: [], near: new Set(), tiles: new Map() }));
     return c;
   };
   const close = 1.8 * step;
@@ -111,9 +110,6 @@ export function arrange(def: Arrangement): RoundKind[] {
     ds.forEach((d, i) => {
       room = Math.min(room, Math.abs(d));
       if (Math.abs(d) < close) c.near.add(i);
-    });
-    if (-out < close) outer.forEach((q, i) => {
-      if (Math.abs(distanceTo(q, p)) < close) c.rims.add(i);
     });
     c.spots.push({ p, room });
   }
@@ -174,13 +170,11 @@ export function arrange(def: Arrangement): RoundKind[] {
       places.push(m);
     });
     const parts: Constraint[] = [
-      ...outer.flatMap((region, i): Constraint[] => (cell.rims.has(i) ? [{ region, inside: true, outer: true }] : [])),
+      ...outer.map((region): Constraint => ({ region, inside: true, outer: true })),
       ...cuts.flatMap((region, i): Constraint[] => (cell.near.has(i) ? [{ region, inside: cell.bits[i] }] : [])),
       ...(def.also ?? []),
       ...(core > 0 ? [{ region: { type: 'ball', c: [0, 0, 0], r: core } as const, inside: false }] : []),
     ];
-    // Something must bound the piece from outside.
-    if (!parts.some((c) => c.inside)) parts.unshift(...outer.map((region): Constraint => ({ region, inside: true, outer: true })));
     const tiles = [...cell.tiles.values()].filter((t) => t.seen > 12 && t.room > 0.03).map((t) => t.p);
     if (def.hollow && !tiles.length) continue;
     const roomy = cell.spots.filter((s) => s.room > 0.028);
@@ -194,8 +188,9 @@ export function arrange(def: Arrangement): RoundKind[] {
       tiles,
       ...(tiles.length ? {} : { hidden: true }),
       stands: good.filter((_, i) => i % every === 0).map((s) => s.p),
-      ...(def.jumbles ? { turns: cuts.flatMap((q, i) => (cell.near.has(i) && 'n' in q ? [q.n] : [])) } : {}),
+      ...(def.jumbles ? { turns: cuts.flatMap((q, i) => (cell.near.has(i) && 'n' in q ? [q.type === 'half' ? scale(q.n, -1) : q.n] : [])) } : {}),
     });
   }
-  return kinds;
+  // The engine counts on the pieces that show coming first.
+  return [...kinds.filter((k) => !k.hidden), ...kinds.filter((k) => k.hidden)];
 }

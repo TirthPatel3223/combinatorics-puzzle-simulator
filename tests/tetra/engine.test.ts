@@ -20,6 +20,42 @@ const FACTS: Record<TetraId, { pieces: number; tiles: number; grips: number; tog
   'diansheng-carnation-tetrahedron': { pieces: 20, tiles: 40, grips: 8, together: 0.15 },
   'shengshou-q-platypus-3': { pieces: 56, tiles: 80, grips: 8, together: 0.2 },
   'heshu-gear-pyraminx': { pieces: 20, tiles: 24, grips: 4, together: 0.2 },
+  'moyu-pyraminx-duo': { pieces: 8, tiles: 16, grips: 4, together: 0.2 },
+  'moyu-corner-twist-pyraminx': { pieces: 4, tiles: 12, grips: 4, together: 0.35 },
+  'moyu-bead-pyraminx': { pieces: 8, tiles: 16, grips: 4, together: 0.2 },
+  'moyu-boomerang-pyraminx': { pieces: 6, tiles: 12, grips: 4, together: 0.25 },
+  'moyu-windmill-pyraminx': { pieces: 10, tiles: 16, grips: 4, together: 0.2 },
+  'moyu-triangle-pyraminx': { pieces: 14, tiles: 28, grips: 4, together: 0.2 },
+  'moyu-maple-leaf-pyraminx': { pieces: 10, tiles: 24, grips: 4, together: 0.2 },
+  'yj-petal-pyraminx': { pieces: 34, tiles: 48, grips: 8, together: 0.15 },
+  'calvins-time-wheel-pyraminx': { pieces: 34, tiles: 48, grips: 8, together: 0.15 },
+  'qiyi-coin-pyraminx': { pieces: 20, tiles: 28, grips: 8, together: 0.25 },
+  'qiyi-clover-pyraminx': { pieces: 22, tiles: 28, grips: 6, together: 0.15 },
+  'mefferts-professor-pyraminx': { pieces: 54, tiles: 100, grips: 20, together: 0.2 },
+  'yuxin-5x5-pyraminx': { pieces: 54, tiles: 100, grips: 20, together: 0.2 },
+  'shengshou-6x6-pyraminx': { pieces: 86, tiles: 144, grips: 24, together: 0.2 },
+  'timur-royal-pyraminx': { pieces: 86, tiles: 144, grips: 24, together: 0.2 },
+  'qj-jing-pyraminx': { pieces: 14, tiles: 28, grips: 4, together: 0.2 },
+  'mefferts-flat-jing-pyraminx': { pieces: 14, tiles: 28, grips: 4, together: 0.2 },
+  'shengshou-void-pyraminx': { pieces: 10, tiles: 24, grips: 4, together: 0.2 },
+  'qiyi-tori-pyraminx': { pieces: 10, tiles: 16, grips: 4, together: 0.25 },
+  'kanyon-fot-face-obstructed-tetrahedron': { pieces: 24, tiles: 38, grips: 4, together: 0.25 },
+  'mefferts-tetraminx-mod': { pieces: 10, tiles: 28, grips: 4, together: 0.2 },
+  'qiyi-dna-pyraminx': { pieces: 10, tiles: 24, grips: 4, together: 0.2 },
+  'qiyi-dimension-pyraminx': { pieces: 14, tiles: 36, grips: 8, together: 0.25 },
+  'qiyi-volcano-pyraminx': { pieces: 14, tiles: 36, grips: 8, together: 0.25 },
+  'zepuzzles-tricky-pyraminx': { pieces: 22, tiles: 36, grips: 6, together: 0.15 },
+  'lefun-gemini-pyraminx': { pieces: 9, tiles: 24, grips: 4, together: 0.5 },
+  'lee-3-axis-mutabilis-pyraminx': { pieces: 6, tiles: 16, grips: 6, together: 0.45 },
+  'lanlan-star-pyraminx': { pieces: 35, tiles: 64, grips: 12, together: 0.5 },
+  'mf8-oskar-more-madness-pyraminx': { pieces: 26, tiles: 48, grips: 6, together: 0.25 },
+};
+
+/** Turns that change nothing one can see: discs of one colour, and Volcano's top, whose three sides are alike. */
+const LOOKS_SOLVED: Partial<Record<TetraId, (grip: string) => boolean>> = {
+  'yj-petal-pyraminx': (g) => g.endsWith('o'),
+  'qiyi-coin-pyraminx': (g) => g.endsWith('o'),
+  'qiyi-volcano-pyraminx': (g) => g.toUpperCase() === 'U',
 };
 
 describe.each(TETRA_IDS)('%s', (id) => {
@@ -43,11 +79,11 @@ describe.each(TETRA_IDS)('%s', (id) => {
       free++;
       const t = g.jumbles ? s.stops(g.index, 1)[0].turn : s.stepTurn(g.index, 1);
       expect(s.apply(t).ok, g.id).toBe(true);
-      expect(s.isSolved(), g.id).toBe(false);
+      expect(s.isSolved(), g.id).toBe(LOOKS_SOLVED[id]?.(g.id) ?? false);
       expect(s.apply(invertTurn(t)).ok, g.id).toBe(true);
       expect(s.orients.every((o) => o === 0), g.id).toBe(true);
     }
-    expect(free).toBeGreaterThanOrEqual(id === 'lee-pyraminx-2' ? 1 : 4);
+    expect(free).toBeGreaterThanOrEqual(id === 'lee-pyraminx-2' ? 1 : id.startsWith('kanyon') ? 3 : 4);
   });
 
   it('reads its own notation and its example', () => {

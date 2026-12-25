@@ -3,7 +3,7 @@ import { type Mat3, type Vec3, add, cross, dot, length, mat3Vec, normalize, scal
 import { type Surface, creaseRemovers, findCreases, triangleOrigins, triangleSurface } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
 import { FACE_NORMALS } from '../directions';
-import { type Constraint, type Region, type RoundDef, type RoundKind, columnsDistance, distanceTo, gearFrame, gearOutline, profileAt, radial } from '../round';
+import { type Constraint, type Region, type RoundDef, type RoundKind, columnsDistance, distanceTo, gearFrame, gearOutline, outlineDistance, profileAt, radial } from '../round';
 
 /**
  * Solids of the round-cut pieces (DuoMo, Carnation, Platypus): exact mesh booleans of planes, balls, cones,
@@ -38,7 +38,7 @@ function solidOf(wasm: ManifoldToplevel, q: Region, grow: number, keep: Keep, ax
       return keep(Manifold.levelSet((p) => -q.value(p as unknown as Vec3), { min: [-R, -R, -R], max: [R, R, R] }, 0.075, -grow, 1e-4));
     }
     case 'ball':
-      return keep(keep(Manifold.sphere(q.r + grow, SEGMENTS * 2)).translate([...q.c]));
+      return keep(keep(Manifold.sphere(q.r + grow, q.r > 2.2 ? SEGMENTS : SEGMENTS * 2)).translate([...q.c]));
     case 'cone': {
       const apex = -grow / Math.sin(q.angle);
       return keep(keep(Manifold.cylinder(BIG, 0, BIG * Math.tan(q.angle), SEGMENTS)).transform(frameTo(q.n, scale(q.n, apex))));
@@ -80,7 +80,7 @@ function solidOf(wasm: ManifoldToplevel, q: Region, grow: number, keep: Keep, ax
     case 'spin': {
       // Both halves of the section, so that growing or shrinking it leaves the axis alone.
       const { CrossSection } = wasm;
-      const half = keep(CrossSection.ofPolygons([q.outline.map((p) => [p[0], p[1]] as [number, number])], 'EvenOdd'));
+      const half = keep(CrossSection.ofPolygons([(q.drawn ?? q.outline).map((p) => [p[0], p[1]] as [number, number])], 'EvenOdd'));
       const whole = keep(half.add(keep(half.mirror([1, 0]))));
       const grown = Math.abs(grow) < 1e-9 ? whole : keep(whole.offset(grow, 'Miter', 4));
       const right = keep(grown.intersect([[[0, -BIG * 2], [BIG * 2, -BIG * 2], [BIG * 2, BIG * 2], [0, BIG * 2]]]));
@@ -147,8 +147,12 @@ function skinsOf(c: Constraint, shrink: number, group: number, axes: readonly Ve
         make('floor', (p) => q.lo - dot(p, q.n), () => scale(q.n, -1)),
       ];
     }
+    case 'spin': {
+      const line = q.drawn ?? q.outline;
+      const d = (p: Vec3) => outlineDistance(line, radial(p, q.n), dot(p, q.n));
+      return [make('spin', d, (p) => gradient(d, p))];
+    }
     case 'gear':
-    case 'spin':
     case 'lathe':
       return [make(q.type, (p) => distanceTo(q, p), (p) => gradient((x) => distanceTo(q, x), p))];
     case 'columns': {
@@ -265,7 +269,7 @@ function roundBody(wasm: ManifoldToplevel, def: RoundDef, kind: RoundKind, look:
     // An even number of strips round the edge, so two colours meet exactly in its middle.
     const phi = Math.max(...c.points.map((p) => Math.acos(Math.max(-1, Math.min(1, dot(A.n(p), B.n(p)))))));
     const arcStep = (phi * 1.02) / (2 * Math.max(1, Math.ceil(phi / (Math.PI / 7))));
-    const made = creaseRemovers(wasm, A, B, c.points, { outerRadius: radius, innerRadius: radius, step: 0.05, arcStep, maxReach: 2.2 * radius, maxTurn: 0.12 });
+    const made = creaseRemovers(wasm, A, B, c.points, { outerRadius: radius, innerRadius: radius, step: 0.05, arcStep, maxReach: 2.2 * radius, maxTurn: 0.2 });
     for (const m of made) {
       let r = keep(m);
       for (const s of [skins[c.a], skins[c.b]]) if (s.within) r = keep(r.intersect(solidOf(wasm, s.within, 0, keep, def.axes)));
@@ -348,6 +352,7 @@ function stickersOf(wasm: ManifoldToplevel, kind: RoundKind, exact: Manifold, ba
       if (g === f) continue;
       const [a, b, c] = [dot(g.n, u), dot(g.n, w), dot(g.n, f.n)];
       const l = Math.hypot(a, b);
+      if (l < 1e-6) continue;
       const d = (g.d - c * f.d) / l - look.rim;
       const [nx, ny] = [a / l, b / l];
       const corner = (s: number, back: number): [number, number] => [nx * (d - back) - ny * s, ny * (d - back) + nx * s];

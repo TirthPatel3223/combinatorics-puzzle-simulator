@@ -21,6 +21,7 @@ def load(k, size=480):
     p = PHOTOS[k]; im = cv2.imread(BASE + p['file'], cv2.IMREAD_UNCHANGED)
     if im.shape[2] == 4: a = im[..., 3:] / 255.; im = (im[..., :3] * a + 255 * (1 - a)).astype(np.uint8)
     if 'at' in p: x0, y0, x1, y1 = [int(v * max(im.shape[:2]) / 1000) for v in p['at']]; im = im[y0:y1, x0:x1]
+    if 'drop' in p: im = cv2.fillPoly(im.copy(), [np.int32([[x * im.shape[1], y * im.shape[0]] for x, y in q]) for q in p['drop']], (255, 255, 255))   # what is no part of the puzzle, in shares of the crop
     c = p.get('box', [0, 0, im.shape[1], im.shape[0]])
     if 'line' in p:   # nothing below the line y = a - b x belongs to the puzzle
         a, b = p['line']; Y, X = np.indices(im.shape[:2]); im = im.copy(); im[Y > a - b * X] = 255
@@ -34,7 +35,8 @@ def load(k, size=480):
     for i, (lo, hi) in enumerate(p['hues']):   # every pixel takes the face of the nearest clear colour
         m = fg & (sat < 70) & (v > 120) if lo < 0 else strong & ((h - lo) % 180 <= (hi - lo) % 180); m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); dist[..., i] = cv2.distanceTransform(1 - m, cv2.DIST_L2, 5)
     face = np.where(fg, np.array(p['faces'])[dist.argmin(2)], -1)
-    if 'dark' in p: gro = cv2.morphologyEx((fg & (v < p['dark'])).astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)) > 0   # stickers on black plastic
+    if 'glow' in p: gro = fg & (sat > 100) & (v > 60) & (h >= p['glow'][0]) & (h <= p['glow'][1])   # bright lines between dark stickers
+    elif 'dark' in p: gro = cv2.morphologyEx((fg & (v < p['dark'])).astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)) > 0   # stickers on black plastic
     elif 'light' in p: gro = fg & (sat < p['light'])   # stickers with light plastic between them
     else:
         k = np.ones((11, 11), np.uint8); L = cv2.cvtColor(im, cv2.COLOR_BGR2LAB)[..., 0]; gro = (np.maximum(cv2.morphologyEx(L, cv2.MORPH_BLACKHAT, k), cv2.morphologyEx(L, cv2.MORPH_TOPHAT, k) if p.get('both') else 0) > p.get('groove', 14)) & fg
@@ -125,8 +127,8 @@ def meeting(n):
         @staticmethod
         def cuts(P, face, geo): return L.cuts(P, face, [geo[0], *[np.interp(geo[0], R, H[:, i]) for i in range(n - 1)]])
     return Meeting
-import patterns
-MODELS = {**{k: patterns.flat(k) for k in patterns.PATTERNS}, 'grid5': meeting(5), 'grid6': meeting(6), 'layers5': layers(4, [3.2, 1.45, .9, .35, -.25]), 'layers6': layers(5, [3., 1.5, 1.05, .6, .15, -.35]), 'jing': layers(1, [2.6, -.2]),
+import patterns, flatcuts
+MODELS = {**{k: patterns.flat(k) for k in patterns.PATTERNS}, **flatcuts.MODELS, 'grid5': meeting(5), 'grid6': meeting(6), 'layers5': layers(4, [3.2, 1.45, .9, .35, -.25]), 'layers6': layers(5, [3., 1.5, 1.05, .6, .15, -.35]), 'jing': layers(1, [2.6, -.2]),
           'carnation': Carnation, 'platypus': Platypus}
 
 def trace(M, c, geo, shape):
@@ -154,9 +156,15 @@ def polish(a):
     for W, sig, it, z in plan:
         s, F, G = shrinkto(face, gro, W); v, x = nm(lambda y: loss(y, M, (F, G, set(p['faces'])), s, sig, p.get('gw', 2), p.get('weight', 1.5)), x, st * z, it)
     return v, x
+def wild(a):
+    """One colour says nothing about how the cuts lie: tries many tilts with a known camera, then settles the best few."""
+    k, x, seed = a; p, im, face, gro = load(k); M = MODELS[p['model']]; rng = np.random.default_rng(seed); s, F, G = shrinkto(face, gro, 90); T = (F, G, set(p['faces'])); f = lambda y: loss(y, M, T, s, 2.2, p.get('gw', 2), 3.); tries = []
+    for _ in range(260): v = rng.normal(size=3); v = v / np.linalg.norm(v) * rng.uniform(0, math.pi / 2); y = np.r_[x[:9], v, rng.uniform(.25, .75)]; tries.append((f(y), y))
+    tries.sort(key=lambda t: t[0]); st = np.r_[np.zeros(9) + 1e-9, M.step]
+    return min((nm(f, y, st, 120) for _, y in tries[:5]), key=lambda t: t[0])
 def report(k, x):
     p, im, face, gro = load(k); M = MODELS[p['model']]; f, g = trace(M, x[:9], x[9:], face.shape); d = lambda a, b: 2 * (a & b).sum() / max(1, a.sum() + b.sum()); line = (g * x[5] < 1.) & (f >= 0)
-    far = cv2.distanceTransform((~line).astype(np.uint8), cv2.DIST_L2, 5)[gro]; ov = im.copy(); ov[line] = (255, 0, 255); edge = cv2.morphologyEx((f + 1).astype(np.uint8), cv2.MORPH_GRADIENT, np.ones((2, 2), np.uint8)) > 0; ov[edge] = (0, 0, 0)
+    far = cv2.distanceTransform((~line).astype(np.uint8), cv2.DIST_L2, 5)[gro if gro.any() else line]; ov = im.copy(); ov[line] = (255, 0, 255); edge = cv2.morphologyEx((f + 1).astype(np.uint8), cv2.MORPH_GRADIENT, np.ones((2, 2), np.uint8)) > 0; ov[edge] = (0, 0, 0)
     seen = im.copy(); seen[gro] = (0, 0, 255); cv2.imwrite(f'{OUT}/{k}.png', np.hstack([ov, seen]))
     print(k, 'outline', round(d(f >= 0, face >= 0), 3), 'faces', [round(d(f == j, face == j), 3) for j in p['faces']], 'groove median', round(float(np.median(far)) / max(face.shape) * 100, 2), '% p90', round(float(np.percentile(far, 90)) / max(face.shape) * 100, 2), '%', dict(zip(M.names, x[9:].round(4))), 'persp', round(x[6], 3), 'axis', x[7:9].round(2), flush=True)
 if __name__ == '__main__':
@@ -168,6 +176,9 @@ if __name__ == '__main__':
         got = {}
         for (k, *_), r in zip(jobs, ex.map(pose, jobs)): got.setdefault(k, []).append(r)
         for k, rs in got.items(): rs.sort(key=lambda r: r[0]); print(k, 'poses', [round(r[0], 4) for r in rs]); best[k] = [r[1] for r in rs[:2]]
+        w = [(k, best[k][0], s) for k in new if PHOTOS[k].get('wild') for s in range(8)]; tilts = {}
+        for (k, *_), t in zip(w, ex.map(wild, w)): tilts.setdefault(k, []).append(t)
+        for k, ts in tilts.items(): ts.sort(key=lambda t: t[0]); print(k, 'tilts', [(round(float(t[0]), 4), [round(float(v), 2) for v in t[1][9:]]) for t in ts]); best[k] = [t[1] for t in ts[:3]]
         small = [((70, 1.6, 170, 1), (110, 1.4, 170, .5)) if PHOTOS[k]['model'] == 'platypus' else ((100, 2, 160, 1), (150, 1.6, 160, .5)) for k in keys]; jobs = [(k, x, plan) for k, plan in zip(keys, small) for x in best[k]]; out = {}
         for (k, *_), r in zip(jobs, ex.map(polish, jobs)):
             if k not in out or r[0] < out[k][0]: out[k] = r

@@ -55,9 +55,12 @@ function wrong(spec: TetraSpec): TetraSpec {
     // Every number that places a cut, 10% off; sizes of the body stay.
     const cfg = PYRA as unknown as Record<string, Record<string, number | number[]>>;
     const keep = structuredClone(cfg);
+    const turned = cfg.mutabilis.deg as number;
     for (const [name, c] of Object.entries(cfg)) for (const [key, v] of Object.entries(c)) {
       if (key !== 'ball') cfg[name][key] = Array.isArray(v) ? v.map((x) => (Math.abs(x) < 0.3 ? x + 0.1 : x * 1.1)) : Math.abs(v) < 0.05 ? v + 0.1 : v * 1.1;
     }
+    // An angle: 10% of a quarter turn off, not 10% of its own size.
+    cfg.mutabilis.deg = turned + 9;
     const out = PYRA_MAKERS[spec.id as PyraId]();
     Object.assign(cfg, keep);
     return out;

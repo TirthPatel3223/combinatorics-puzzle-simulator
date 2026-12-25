@@ -46,12 +46,25 @@ export function arc(a: Spot, b: Spot, bulge: number, steps = 24): Spot[] {
   });
 }
 
+/** A line of spots moved to its left by `by(t)`, t from 0 to 1 along it. */
+export const beside = (spots: readonly Spot[], by: (t: number) => number): Spot[] => spots.map((s, i) => {
+  const [a, b] = [spots[Math.max(0, i - 1)], spots[Math.min(spots.length - 1, i + 1)]];
+  const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const d = by(i / (spots.length - 1));
+  return [s[0] - ((b[1] - a[1]) / l) * d, s[1] + ((b[0] - a[0]) / l) * d];
+});
+
 /**
  * The part that turns round `n`, above the groove through `spots` on the front face: from the line that halves
  * the face (or from the turned part's own mirror line) outwards to the edge of the puzzle.
  * `hub` is the height at which the cut meets the axis.
  */
-export function swept(n: Vec3, spots: readonly Spot[], hub: number): Region {
+export function swept(n: Vec3, spots: readonly Spot[], hub: number, drawn?: readonly Spot[]): Region {
+  const outline = profile(n, spots, hub);
+  return { type: 'spin', n: length(n) > 0 ? normalize(n) : n, outline, ...(drawn ? { drawn: profile(n, drawn, hub) } : {}) };
+}
+
+function profile(n: Vec3, spots: readonly Spot[], hub: number): [number, number][] {
   const line = spots.map((s): [number, number] => {
     const p = onFace(s);
     const z = dot(n, p);
@@ -60,5 +73,5 @@ export function swept(n: Vec3, spots: readonly Spot[], hub: number): Region {
   const last = line[line.length - 1];
   // Beyond the puzzle's edge the cut may go on anyhow; straight away from the edge is safest.
   const away: [number, number] = [last[0] + 6, last[1] + 6 * Math.SQRT1_2];
-  return { type: 'spin', n: length(n) > 0 ? normalize(n) : n, outline: [[0, hub], ...line, away, [away[0], 12], [0, 12]] };
+  return [[0, hub], ...line, away, [away[0], 12], [0, 12]];
 }

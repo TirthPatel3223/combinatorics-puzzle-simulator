@@ -36,11 +36,11 @@ PATTERNS = {   # names, start, step, curves; every curve is repeated by the symm
  'maple': (['foot', 'bulge'], [.18, .2], [.05, .05], lambda g: [arc(O, right(1 - g[0]), g[1])]),
  'wheel': (['circle', 'foot', 'bulge'], [1., .26, .12], [.08, .04, .04], lambda g: [circle(g[0]), arc(O, right(1 - g[1]), g[2])]),
  'coin': (['circle', 'dip'], [1.39, .3], [.04, .07], lambda g: [circle(g[0]), arc([-HALF[0], HALF[1]], HALF, -(HALF[1] - g[1]) / (2 * HALF[0]), 40)]),
- 'clover': (['dip'], [.32], [.07], lambda g: [arc(corner(-1), corner(1), (g[0] + I) / (2 * s6), 48)]),
+ 'clover': (['dip', 'radius'], [.26, 2.37], [.04, .1], lambda g: [np.array([[g[1] * math.sin(a), g[0] - g[1] * (1 - math.cos(a))] for a in np.linspace(0, math.asin(min(2.1 / g[1], .99)), 22)] + [corner(1).tolist()])]),
  'planes': (['h'], [-.05], [.1], lambda g: [level(g[0], V[0])]),
  'fot': (['h', 'radius'], [-.1, 1.], [.1, .08], lambda g: [level(g[0], V[0])]),
  'pyra': (['mid', 'tip'], [1 / 3, 5 / 3], [.08, .08], lambda g: [level(g[0], V[0]), level(g[1], V[0])]),
- 'star': (['axis', 'angle'], [.48, .62], [.06, .05], star),
+ 'star': (['axis', 'angle'], [.478, .88], [.03, .03], star),
 }
 def segments(name, geo):
     curves = PATTERNS[name][3](geo); segs = []

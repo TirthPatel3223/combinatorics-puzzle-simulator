@@ -23,8 +23,11 @@ export type Region =
   | { readonly type: 'cup'; readonly n: Vec3; readonly r: number; readonly lo: number }
   /** Turned on a lathe round `n`: above the line of `profile`, points [radius, height] from the axis outwards. */
   | { readonly type: 'lathe'; readonly n: Vec3; readonly profile: ReadonlyArray<readonly [number, number]> }
-  /** Turned on a lathe round `n`: inside a closed outline of points [radius, height]; its line along the axis is no border. */
-  | { readonly type: 'spin'; readonly n: Vec3; readonly outline: ReadonlyArray<readonly [number, number]> }
+  /**
+   * Turned on a lathe round `n`: inside a closed outline of points [radius, height]; its line along the axis is no border.
+   * `drawn` is a hair off the outline, for solids: where two cuts share a groove one of them has to win.
+   */
+  | { readonly type: 'spin'; readonly n: Vec3; readonly outline: ReadonlyArray<readonly [number, number]>; readonly drawn?: ReadonlyArray<readonly [number, number]> }
   /** A thin round groove between radius `r` and `r + width`, down to `n . x = lo`. */
   | { readonly type: 'tube'; readonly n: Vec3; readonly r: number; readonly width: number; readonly lo: number }
   /** A conical gear with its tip at the centre: `teeth` teeth round `n`, one of them towards `to` (angles in radians). */
@@ -81,6 +84,8 @@ export interface RoundDef {
   readonly group?: readonly Mat3[];
   /** One can look into the puzzle: no ball in the middle, and the insides take the colour of the face above them. */
   readonly open?: boolean;
+  /** Planes through the centre where two colours meet on one piece, by their normals (stickerless puzzles). */
+  readonly seams?: readonly Vec3[];
   /** Openings through a flat face, by the kind of piece: straight-sided outlines on its first place, drawn in by `inset`. */
   readonly windows?: ReadonlyMap<string, ReadonlyArray<{ readonly n: Vec3; readonly d: number; readonly depth: number; readonly outline: readonly Vec3[]; readonly inset: number }>>;
   /** Tiles that stand out from the plastic: how thick they are on the outer surface with this direction. */
