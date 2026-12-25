@@ -17,8 +17,8 @@ Sources:
 - [Museum, pkey 10745](https://twistypuzzles.com/app/museum/museum_showitem.php?pkey=10745): the ETO++.
 
 **ETO+ and ETO++** (Eitan Cher, 2022, 3D prints) look the same when solved and turn on the same axes. More cuts
-are hidden inside, one level of unbandaging on the ETO+ and two on the ETO++, so they allow turns after a
-jumbling turn that are blocked here. This model is the plain ETO. The museum's pkey 10743 is a different
+are hidden inside (the museum speaks of two levels of unbandaging on the ETO++), so they allow turns after a
+jumbling turn that are blocked here. Where those cuts lie was not looked into. This model is the plain ETO. The museum's pkey 10743 is a different
 puzzle, the ETO Skewb Plus, which adds the turns of a skewb.
 
 ## Pieces and cuts
