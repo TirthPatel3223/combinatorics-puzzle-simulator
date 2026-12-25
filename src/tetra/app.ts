@@ -54,7 +54,11 @@ export async function start(ctx: AppContext, id: TetraId): Promise<void> {
       clear();
       scramble = s.turns.map((t) => t.label);
       scrambling = s.turns.length;
-      for (const t of s.turns) animator.enqueue(t, TIMING.scrambleMoveMs / speed);
+      // The scramble is part of the history, so undoing it all leads back to solved.
+      for (const t of s.turns) {
+        animator.enqueue(t, TIMING.scrambleMoveMs / speed);
+        history.push(t);
+      }
       logical = s.state.clone();
       refresh();
     },
