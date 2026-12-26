@@ -88,6 +88,17 @@ function solidOf(wasm: ManifoldToplevel, s: Surf, keep: Keep): Manifold {
       const loop: P2[] = [[0, -2 * FAR], [FAR * fair, -2 * FAR], ...top, [0, h(0)]];
       return place(keep(M.revolve(flat(loop), SEGS)), s.a, s.q);
     }
+    case 'column': {
+      const k = Math.max(0, Math.min(s.r, s.half));
+      const loop: P2[] = [[1, 1], [-1, 1], [-1, -1], [1, -1]].flatMap(([x, y], i) =>
+        Array.from({ length: 9 }, (_, j): P2 => {
+          const t = ((i + j / 8) * Math.PI) / 2;
+          return [x * (s.half - k) + k * Math.cos(t), y * (s.half - k) + k * Math.sin(t)];
+        }),
+      );
+      const bar = keep(keep(flat(loop).extrude(2 * FAR)).translate([0, 0, -FAR]));
+      return bar.transform([...s.u, 0, ...cross(s.a, s.u), 0, ...s.a, 0, 0, 0, 0, 1]);
+    }
     case 'spin': {
       // The outline on both sides of the axis, so that thinning it leaves the axis alone.
       const both: P2[] = [...s.outline.map(([l, h]): P2 => [l, h]), ...[...s.outline].reverse().map(([l, h]): P2 => [-l, h])];
@@ -203,6 +214,7 @@ export function* pieceBuilder(wasm: ManifoldToplevel, model: Model, pieces: read
     const { body, notches = [] } = model.spec;
     const surfaces: Surface[] = [];
     const prims = new Map<number, readonly number[]>();
+    const solids: Manifold[] = [];
     let whole: Manifold | null = null;
     const twists = body.flatMap((f, i) => (f.s.kind === 'twist' || f.s.kind === 'dome' ? [{ s: f.s, i }] : []));
     body.forEach((f, i) => {
@@ -211,6 +223,7 @@ export function* pieceBuilder(wasm: ManifoldToplevel, model: Model, pieces: read
       if (isTwist && i !== twists[0].i) return;
       const prim = keep(keep(f.s.kind === 'dome' ? domedTetrahedron(wasm, f.s) : f.s.kind === 'twist' ? twistedColumn(wasm, keep) : solidOf(wasm, f.s, keep)).asOriginal());
       prims.set(prim.originalID(), isTwist ? twists.map((t) => t.i) : [i]);
+      solids[i] = prim;
       whole = whole ? keep(whole.intersect(prim)) : prim;
     });
     for (const notch of notches) {
@@ -237,7 +250,17 @@ export function* pieceBuilder(wasm: ManifoldToplevel, model: Model, pieces: read
       }
       return it;
     };
-    for (const p of pieces) yield buildPiece(wasm, model, p, whole!, surfaces, prims, cutSolid, fillet);
+    const { parts } = model.spec;
+    const wholes = new Map<string, Manifold>();
+    /** The body as far as a piece's own faces bound it. */
+    const around = (p: Piece): Manifold => {
+      if (!parts) return whole!;
+      const key = parts(p.sides).join();
+      let it = wholes.get(key);
+      if (!it) wholes.set(key, (it = parts(p.sides).map((i) => solids[i]).reduce((a, b) => keep(a.intersect(b)))));
+      return it;
+    };
+    for (const p of pieces) yield buildPiece(wasm, model, p, around(p), surfaces, prims, cutSolid, fillet);
   } finally {
     owned.forEach((m) => m.delete());
   }

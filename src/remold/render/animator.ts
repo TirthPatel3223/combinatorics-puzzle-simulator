@@ -63,7 +63,7 @@ export class TurnAnimator {
         const next = this.queue.shift();
         if (!next) return;
         const grip = this.state.model.spec.grips[next.turn.grip];
-        const angle = angleOf(grip, next.turn.steps);
+        const angle = angleOf(grip, next.turn);
         const share = 0.55 + 0.45 * Math.min(1, Math.abs(angle) / Math.PI);
         // A long scramble plays every move, so a long queue runs faster.
         const n = this.queue.length;

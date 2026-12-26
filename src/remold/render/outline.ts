@@ -47,9 +47,10 @@ export function stickerOutline(wasm: ManifoldToplevel, model: Model, piece: Piec
   const { face, at: mean } = site;
   const { s } = faces[face];
   const chart = chartOf(s, mean);
+  const own = spec.parts?.(piece.sides);
   /** Every surface round the sticker, with the side it is on. */
   const round: (readonly [Surf, number])[] = [
-    ...body.flatMap((f, i): [Surf, number][] => (i === face || f.s === s ? [] : [[f.s, -1]])),
+    ...body.flatMap((f, i): [Surf, number][] => (i === face || f.s === s || (own && !own.includes(i)) ? [] : [[f.s, -1]])),
     ...(faces[face].only ?? []),
     ...piece.cuts.map((c): [Surf, number] => [c.s, c.side]),
   ];

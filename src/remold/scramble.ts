@@ -1,10 +1,12 @@
 /**
  * Scrambles: first the turns that undo the ones in the solved shape, then random turns, as the World Cube Association
- * scrambles such puzzles: never the same layer twice in a row, and tips last, each at most once.
+ * scrambles such puzzles: never the same layer twice in a row, and tips last, each at most once. Puzzles that would lock up or
+ * not mix this way have a recipe (recipes.ts).
  */
 
 import type { Model } from './model';
 import { parseTurns } from './notation';
+import { cook } from './recipes';
 import { State, type Turn, stepsOf } from './state';
 
 export type Rng = () => number;
@@ -25,6 +27,7 @@ export const TIPS = 'Tips';
 
 export function scramble(model: Model, rng: Rng = Math.random): Turn[] {
   const { spec } = model;
+  if (spec.recipe) return cook(model, spec.recipe, rng);
   const state = State.solved(model);
   const out: Turn[] = [];
   const play = (t: Turn) => {

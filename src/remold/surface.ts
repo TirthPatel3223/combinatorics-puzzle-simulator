@@ -25,6 +25,8 @@ export type Surf =
    * stands over the middle of its corner, at distance 1 from it. `corners` are the tetrahedron's, `face` the one across.
    */
   | { readonly kind: 'dome'; readonly corners: readonly Vec3[]; readonly face: number; readonly rise: number }
+  /** The inside of a square column along a through the centre: `half` its side, u square to a side, r the radius of its corners. */
+  | { readonly kind: 'column'; readonly a: Vec3; readonly u: Vec3; readonly half: number; readonly r: number }
   /** What lies below two planes at once, the edge between them rounded to radius r. */
   | { readonly kind: 'wedge'; readonly n: Vec3; readonly m: Vec3; readonly d: number; readonly r: number };
 
@@ -43,6 +45,7 @@ export const lathe = (a: Vec3, curve: Profile, q: Vec3 = O): Surf => ({ kind: 'l
 export const cone = (a: Vec3, w: number, q: Vec3 = O): Surf => lathe(a, [[0, 0], [1, 1 / Math.tan(w)]], q);
 export const spin = (a: Vec3, outline: Profile): Surf => ({ kind: 'spin', a: normalize(a), outline, off: 0 });
 export const dome = (corners: readonly Vec3[], face: number, rise: number): Surf => ({ kind: 'dome', corners, face, rise });
+export const column = (a: Vec3, u: Vec3, half: number, r: number): Surf => ({ kind: 'column', a: normalize(a), u: normalize(u), half, r });
 export const wedge = (n: Vec3, m: Vec3, d: number, r: number): Surf => ({ kind: 'wedge', n: normalize(n), m: normalize(m), d, r });
 
 /** The curve's height and slope at l. */
@@ -170,8 +173,23 @@ function ridge(s: Wedge, p: Vec3): { c: Vec3; v: Vec3; on: boolean } {
   return { c, v, on: a - k * b > 0 && b - k * a > 0 };
 }
 
+/** Seen along a square column: how far p is from its rounded sides, and the direction away from them. */
+function beside({ a, u, half, r }: Extract<Surf, { kind: 'column' }>, p: Vec3): { d: number; n: Vec3 } {
+  const w = cross(a, u);
+  const [x, y] = [dot(p, u), dot(p, w)];
+  const [dx, dy] = [Math.abs(x) - half + r, Math.abs(y) - half + r];
+  const [sx, sy] = [x < 0 ? -1 : 1, y < 0 ? -1 : 1];
+  if (dx > 0 && dy > 0) {
+    const l = Math.hypot(dx, dy);
+    return { d: l - r, n: add(scale(u, (sx * dx) / l), scale(w, (sy * dy) / l)) };
+  }
+  return dx > dy ? { d: dx - r, n: scale(u, sx) } : { d: dy - r, n: scale(w, sy) };
+}
+
 export function gap(s: Surf, p: Vec3): number {
   switch (s.kind) {
+    case 'column':
+      return beside(s, p).d;
     case 'plane':
       return dot(s.n, p) - s.d;
     case 'ball':
@@ -214,6 +232,8 @@ export function openGap(s: Surf, p: Vec3): number {
 
 export function normalAt(s: Surf, p: Vec3): Vec3 {
   switch (s.kind) {
+    case 'column':
+      return beside(s, p).n;
     case 'plane':
       return s.n;
     case 'ball':
@@ -254,6 +274,8 @@ export function grown(s: Surf, by: number): Surf {
       return { ...s, d: s.d + by };
     case 'wedge':
       return { ...s, d: s.d + by, r: s.r + by };
+    case 'column':
+      return { ...s, half: s.half + by, r: Math.max(0, s.r + by) };
     case 'dome':
       throw new Error('A dome only bounds bodies');
     case 'spin':
@@ -282,6 +304,8 @@ export function moved(s: Surf, m: Mat3): Surf {
       return { ...s, q: f(s.q), a: f(s.a) };
     case 'spin':
       return { ...s, a: f(s.a) };
+    case 'column':
+      return { ...s, a: f(s.a), u: f(s.u) };
     case 'wedge':
       return { ...s, n: f(s.n), m: f(s.m) };
     case 'twist':
@@ -371,7 +395,8 @@ export function chartOf(s: Surf, middle: Vec3): Chart {
       };
     }
     case 'spin':
-      throw new Error('A spin only cuts');
+    case 'column':
+      throw new Error('This surface only cuts');
     case 'dome': {
       // Seen from in front of the face.
       const n = scale(normalize(s.corners[s.face]), -1);

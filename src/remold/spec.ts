@@ -1,14 +1,17 @@
 /** What describes one puzzle: its body, its cuts, what turns, and its looks. The mechanism's centre is the origin. */
 
-import type { Vec3 } from '../puzzle/vec';
+import type { Mat3, Vec3 } from '../puzzle/vec';
 import type { Surf } from './surface';
 
 /** Beyond a cut (1, outside the surface, on the side of the layer) or before it (-1). */
 export type Side = 1 | -1;
 
+/** The colour of a face that has no sticker. */
+export const BARE = -1;
+
 export interface Face {
   readonly s: Surf;
-  /** Index into the spec's colours. */
+  /** Index into the spec's colours, or BARE for plastic without a sticker. */
   readonly color: number;
   /** One of several faces on the same surface: only where it is on these sides of planes through the axis. */
   readonly only?: ReadonlyArray<readonly [s: Surf, side: Side]>;
@@ -22,6 +25,9 @@ export interface PreTurn {
   readonly region: ReadonlyArray<readonly [cut: number, side: Side]>;
 }
 
+/** A part of space: on these sides of these surfaces. */
+export type Region = ReadonlyArray<readonly [s: Surf, side: Side]>;
+
 /** One way to turn a layer. */
 export interface Grip {
   readonly name: string;
@@ -32,7 +38,10 @@ export interface Grip {
   /** Points outwards; a plain turn is clockwise seen from its end. */
   readonly axis: Vec3;
   /** The part of space that turns. */
-  readonly region: ReadonlyArray<readonly [s: Surf, side: Side]>;
+  readonly region: Region;
+  /** Other parts that turn along with it. */
+  readonly also?: readonly Region[];
+  /** A plain turn; 0 for a layer that only has stops, where cuts line up. */
   readonly degrees: number;
   /** Turns by the angle of a turn that is part of the solved shape: no multiples, and a click prefers other turns. */
   readonly odd?: boolean;
@@ -86,6 +95,28 @@ export interface LookFrom {
   readonly up: Vec3;
 }
 
+/** Random turns of some groups of layers. */
+export interface Stage {
+  readonly groups: readonly string[];
+  readonly turns: number;
+  /** The steps to choose from, if not all: by group. */
+  readonly steps?: Readonly<Record<string, readonly number[]>>;
+  /** Before each turn the layers of this group are turned so that nothing is in its way. */
+  readonly align?: string;
+}
+
+/** Stages of a scramble, each made of real turns. */
+export interface Recipe {
+  /** Sequences that keep the shape and move pieces about, played anywhere on the puzzle, and how many of them. */
+  readonly algorithms?: { readonly list: readonly string[]; readonly rounds: number };
+  /** Random turns, one stage after another. */
+  readonly stages?: readonly Stage[];
+  /** Most turns of the walk that leaves the puzzle out of shape. */
+  readonly walk?: number;
+  /** The rotations of the solid that take its layers to themselves. */
+  readonly group: readonly Mat3[];
+}
+
 export interface Spec {
   readonly id: string;
   readonly name: string;
@@ -99,6 +130,10 @@ export interface Spec {
   /** The colour of a sticker, if it is not its face's. */
   readonly tint?: (site: Site) => number;
   readonly cuts: readonly Surf[];
+  /** Where a cut exists, by its number: only in cells for which this holds, judged by the sides of the cuts before it. */
+  readonly within?: Readonly<Record<number, (sides: readonly Side[]) => boolean>>;
+  /** The faces of the body that bound a cell, where they are not all: pieces that stand out or lie deeper than others. */
+  readonly parts?: (sides: readonly Side[]) => readonly number[];
   readonly pre?: readonly PreTurn[];
   readonly grips: readonly Grip[];
   /** The middle of the body, which is not the mechanism's on the shifted puzzles. */
@@ -117,8 +152,10 @@ export interface Spec {
   readonly halves?: boolean;
   /** One picture runs over all stickers, so only one place is right for each. */
   readonly picture?: boolean;
-  /** Turns of a scramble. */
+  /** Turns of a scramble; on a puzzle with a recipe, of its last stage. */
   readonly scramble: number;
+  /** How to scramble a puzzle that random turns would lock up or not mix (recipes.ts). */
+  readonly recipe?: Recipe;
   /** An example for the algorithm field. */
   readonly example: string;
   /** What to call the grips in the legend. */
