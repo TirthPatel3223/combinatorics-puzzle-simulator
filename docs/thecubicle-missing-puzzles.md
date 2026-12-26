@@ -8,7 +8,7 @@ included, against the app's library (159 puzzles with the Elite and 8×8 Kilomin
 included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 718 entries at first; the 22 cuboids have been built since (the Super 3×3×3 and its :00 as one model)
 ([super-cuboids.md](super-cuboids.md), [camouflage-2x2x6-sq2.md](camouflage-2x2x6-sq2.md)) and are off the list, which leaves 696.
 included, against the app's library (168 puzzles with the LimCube Mixups and the Son-Mum Hybrid). 709 entries.
-included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 718 entries then; ten tetrahedra ([tetrahedra.md](tetrahedra.md)) have been built since and are off the list.
+included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 718 entries then; ten tetrahedra ([tetrahedra.md](tetrahedra.md)) and 29 of the Pyraminx family ([pyraminxes.md](pyraminxes.md)) have been built since and are off the list.
 
 **Left out:** the same puzzle from another maker, recoloured or printed cubes (calendar, sudoku, mosaic), size variants, pillowed and novelty-shaped cubes,
 accessories, and puzzles that do not twist (Klotski, Tower of Hanoi, Rubik's Magic, snakes, burr and Luban locks, Hanayama, mazes).
@@ -59,38 +59,9 @@ WitEden Roadblock I and II may be the same as the app's Cube4You Roadblocks. Eac
 - [mf8 Void Master Pentultimate](https://www.thecubicle.com/products/mf8-void-master-pentultimate)
 - [mf8 Void Megaminx Pentultimate](https://www.thecubicle.com/products/mf8-void-megaminx-pentultimate)
 
-### Pyraminx family and tetrahedra (30)
+### Pyraminx family and tetrahedra (1)
 
 - [1x1 Pyraminx](https://www.thecubicle.com/products/1x1-pyraminx)
-- [MoYu Pyraminx Duo](https://www.thecubicle.com/products/moyu-pyraminx-duo)
-- [Meffert's Tetraminx (Mod)](https://www.thecubicle.com/products/mefferts-tetraminx-mod)
-- [Meffert's Professor Pyraminx](https://www.thecubicle.com/products/mefferts-professor-pyraminx)
-- [YuXin 5x5 Pyraminx](https://www.thecubicle.com/products/yuxin-5x5-pyraminx)
-- [ShengShou 6x6 Pyraminx](https://www.thecubicle.com/products/shengshou-6x6-pyraminx)
-- [Timur Royal Pyraminx](https://www.thecubicle.com/products/timur-royal-pyraminx)
-- [QJ Jing Pyraminx](https://www.thecubicle.com/products/qj-jing-pyraminx)
-- [Meffert's Flat Jing Pyraminx](https://www.thecubicle.com/products/mefferts-flat-jing-pyraminx)
-- [LanLan Star Pyraminx](https://www.thecubicle.com/products/lanlan-star-pyraminx)
-- [QiYi Clover Pyraminx](https://www.thecubicle.com/products/qiyi-clover-pyraminx)
-- [YJ Petal Pyraminx](https://www.thecubicle.com/products/yj-petal-pyraminx)
-- [QiYi Coin Pyraminx](https://www.thecubicle.com/products/qiyi-coin-pyraminx)
-- [QiYi Tori Pyraminx](https://www.thecubicle.com/products/qiyi-tori-pyraminx)
-- [QiYi Volcano Pyraminx](https://www.thecubicle.com/products/qiyi-volcano-pyraminx)
-- [MoYu Maple Leaf Pyraminx](https://www.thecubicle.com/products/moyu-maple-leaf-pyraminx)
-- [MoYu Boomerang Pyraminx](https://www.thecubicle.com/products/moyu-boomerang-pyraminx)
-- [MoYu Triangle Pyraminx](https://www.thecubicle.com/products/moyu-triangle-pyraminx)
-- [MoYu Windmill Pyraminx](https://www.thecubicle.com/products/moyu-windmill-pyraminx)
-- [MoYu Bead Pyraminx](https://www.thecubicle.com/products/moyu-bead-pyraminx)
-- [MoYu Corner Twist Pyraminx](https://www.thecubicle.com/products/moyu-corner-twist-pyraminx)
-- [QiYi DNA Pyraminx](https://www.thecubicle.com/products/qiyi-dna-pyraminx)
-- [QiYi Dimension Pyraminx](https://www.thecubicle.com/products/qiyi-dimension-pyraminx)
-- [mf8 & Oskar More Madness Pyraminx](https://www.thecubicle.com/products/mf8-oskar-more-madness-pyraminx)
-- [Lee 3-Axis Mutabilis Pyraminx](https://www.thecubicle.com/products/lee-3-axis-mutabilis-pyraminx)
-- [Calvin's Time Wheel Pyraminx](https://www.thecubicle.com/products/calvins-time-wheel-pyraminx)
-- [ShengShou Void Pyraminx](https://www.thecubicle.com/products/shengshou-void-pyraminx)
-- [Lefun Gemini Pyraminx](https://www.thecubicle.com/products/lefun-gemini-pyraminx)
-- [ZePuzzles Tricky Pyraminx](https://www.thecubicle.com/products/zepuzzles-tricky-pyraminx)
-- [Kanyon FOT (Face-Obstructed Tetrahedron)](https://www.thecubicle.com/products/kanyon-fot-face-obstructed-tetrahedron)
 
 ### Octahedra (20)
 

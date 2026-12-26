@@ -1,13 +1,13 @@
 export interface TetraKeyHandlers {
-  /** U L R B: the corner of that name. */
+  /** One of the letters given to `bindTetraKeyboard`. */
   onFace(letter: string, alternate: boolean): void;
   onToggleMode(): void;
   onUndo(): void;
   onRedo(): void;
 }
 
-/** U L R B turn corners (Shift = anticlockwise), J switches what clicks turn, Ctrl+Z / Ctrl+Y undo and redo. */
-export function bindTetraKeyboard(h: TetraKeyHandlers): void {
+/** The letters turn the parts of that name (Shift = anticlockwise), J switches what clicks turn, Ctrl+Z / Ctrl+Y undo and redo. */
+export function bindTetraKeyboard(letters: readonly string[], h: TetraKeyHandlers): void {
   window.addEventListener('keydown', (e) => {
     const target = e.target as HTMLElement | null;
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
@@ -22,6 +22,6 @@ export function bindTetraKeyboard(h: TetraKeyHandlers): void {
     }
     if (e.altKey || e.repeat || k.length !== 1) return;
     if (k === 'J') h.onToggleMode();
-    else if ('ULRB'.includes(k)) h.onFace(k, e.shiftKey);
+    else if (letters.includes(k)) h.onFace(k, e.shiftKey);
   });
 }
