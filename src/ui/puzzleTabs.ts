@@ -7,6 +7,8 @@ import { BANDAGED, type BandagedId } from '../bandaged/ids';
 import { GRID_MODS, type GridModId } from '../gridmods/ids';
 import { SHAPE_MODS, type ShapeModId } from '../shapemods/ids';
 
+import { REMOLDS, type RemoldId } from '../remold/ids';
+
 /**
  * The puzzle selector, centred above the 3D view. Each tab is a plain link to `?puzzle=<id>`, so
  * tabs are shareable, open in a new browser tab with a middle-click, and switching reloads a clean app.
@@ -20,6 +22,7 @@ export type PuzzleTabId =
   | BandagedId
   | GridModId
   | ShapeModId
+  | RemoldId
   | 'tangram-cube-extreme'
   | 'tangram-cube'
   | 'curvy-copter'
@@ -355,6 +358,7 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   ...BANDAGED.map((p) => ({ id: p.id, label: p.title })),
   ...SHAPE_MODS.map((p) => ({ id: p.id, label: p.title })),
   ...GRID_MODS.map((p) => ({ id: p.id, label: p.title })),
+  ...REMOLDS.map((p) => ({ id: p.id, label: p.title })),
   { id: 'cuboids', label: 'Cuboids' },
   { id: 'mixup', label: 'Mixup Cubes' },
 ];

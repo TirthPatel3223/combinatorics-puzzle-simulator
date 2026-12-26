@@ -7,6 +7,7 @@ import { MIXUP_CATALOG } from '../src/mixup/catalog';
 import { PRISMS } from '../src/prisms/ids';
 import { GRID_MODS } from '../src/gridmods/ids';
 import { SHAPE_MODS } from '../src/shapemods/ids';
+import { REMOLDS } from '../src/remold/ids';
 import { LIBRARY_CATEGORIES, PUZZLE_LIBRARY, activeLibraryEntry, filterPuzzleLibrary } from '../src/ui/puzzleLibrary';
 import {
   PUZZLE_TABS,
@@ -36,6 +37,9 @@ const MIXUP_FAVICONS = import.meta.glob<string>('../public/favicons/mixup/*.svg'
   import: 'default',
   eager: true,
 });
+
+/** The puzzles of src/remold in one sub-group of the library. */
+const remolds = (subGroup: string) => REMOLDS.filter((p) => p.subGroup === subGroup).map((p) => p.id);
 
 const from = (query: string) => puzzleFromUrl(new URLSearchParams(query));
 
@@ -252,6 +256,7 @@ describe('puzzle selector', () => {
       ...BANDAGED.map((p) => p.title),
       ...SHAPE_MODS.map((p) => p.title),
       ...GRID_MODS.map((p) => p.title),
+      ...REMOLDS.map((p) => p.title),
       'Cuboids',
       'Mixup Cubes',
     ]);
@@ -429,6 +434,7 @@ describe('searchable puzzle library', () => {
       'mf8-curvy-starminx',
       'evgeniy-curvy-megaminx',
       'pillowed-hexaminx',
+      ...remolds('Dodecahedra'),
       'mf8-sunminx',
       'mefferts-4d8',
       'yuxin-20-axis-soccer-cube',
@@ -486,6 +492,7 @@ describe('searchable puzzle library', () => {
       'mf8-bauhinia-ball',
       'slim-pyraminx',
       'pyramonx',
+      ...remolds('Pyraminxes'),
       'mf8-elite-skewb-cube',
       'dayan-7x7-skewb',
       'yuxin-multi-skewb-cube',
@@ -496,6 +503,7 @@ describe('searchable puzzle library', () => {
       'qiyi-corner-mastermorphix',
       'mfjs-container-cube',
       'golden-dodecahedron',
+      ...remolds('Skewb Mods'),
       'lanlan-mosaic-cube',
       'carls-bubbloid-5x5x4',
       'carls-bubbloid-4x4x5',
@@ -517,6 +525,7 @@ describe('searchable puzzle library', () => {
       'jumble-prism-2',
       'okamoto-lattice-cube',
       'qiyi-ivy-mastermorphix',
+      ...remolds('Dino Mods'),
     ]);
     expect(ids('curvy')).toEqual([
       'curvy-copter-plus',
@@ -592,6 +601,7 @@ describe('searchable puzzle library', () => {
       'mf8-duo-axis-cube',
       'troy-3d-star',
       'troy-truncated-3d-star',
+      ...remolds('Shape Mods'),
       'moyu-puppet-cube-1',
       'moyu-puppet-cube-2',
       'calvins-evil-twin-4x4',

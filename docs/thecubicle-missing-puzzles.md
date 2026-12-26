@@ -624,6 +624,8 @@ Built already: all 46 ([gridmods.md](gridmods.md)).
 
 Built already: the fifteen from the ZePuzzles Slim Pyraminx to the ZePuzzles Pyramonx ([shapemods.md](shapemods.md)).
 
+Built already: the thirty from the QJ Skewb Diamond to the FanXin Pyraminx Mod V3 ([remold.md](remold.md)).
+
 - [QJ Skewb Diamond](https://www.thecubicle.com/products/qj-skewb-diamond)
 - [QJ Skewb Ultimate](https://www.thecubicle.com/products/qj-skewb-ultimate)
 - [Meffert's Skewb Xtreme](https://www.thecubicle.com/products/mefferts-skewb-xtreme)
