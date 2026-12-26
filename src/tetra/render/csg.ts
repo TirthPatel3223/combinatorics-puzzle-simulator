@@ -1,6 +1,6 @@
-import type { Manifold, ManifoldToplevel, Mat4 } from 'manifold-3d';
+import type { CrossSection, Manifold, ManifoldToplevel, Mat4, Mesh } from 'manifold-3d';
 import { type Mat3, type Vec3, add, cross, dot, length, mat3Vec, normalize, scale, sub } from '../../puzzle/vec';
-import { type Surface, creaseRemovers, findCreases, triangleOrigins, triangleSurface } from '../../render/fillet';
+import { type Surface, creaseRemovers, findCreases, projectPair, triangleOrigins, triangleSurface } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
 import { FACE_NORMALS } from '../directions';
 import { type Constraint, type Region, type RoundDef, type RoundKind, columnsDistance, distanceTo, gearFrame, gearOutline, outlineDistance, profileAt, radial } from '../round';
@@ -210,8 +210,9 @@ type StickerSolid = RoundSolid['stickers'][number];
 export function buildRoundSolid(wasm: ManifoldToplevel, def: RoundDef, kind: RoundKind, look: RoundLook, body?: (solid: Manifold) => void): RoundSolid {
   return scoped((keep) => {
     const flat = look.sticker && kind.tiles.length ? stickersOf(wasm, kind, exactBody(wasm, def, kind, kind.sticker?.parts ?? kind.parts, keep), kind.sticker ? { ...look.sticker, border: 0, rim: kind.sticker.rim } : look.sticker, keep, def) : [];
-    const puffed = look.sticker ? kind.parts.flatMap((c) => (c.outer && c.region.type === 'ball' ? puffedSticker(wasm, def, kind, look.sticker!, c, keep) : [])) : [];
-    return { ...roundBody(wasm, def, kind, look, () => look.gap, keep, body), stickers: [...flat, ...puffed] };
+    const { outlines, ...solid } = roundBody(wasm, def, kind, look, keep, body);
+    const puffed = look.sticker ? outlines.flatMap(({ region, loops }) => puffedSticker(wasm, loops, region.c, region.r, look.sticker!, keep)) : [];
+    return { ...solid, stickers: [...flat, ...puffed] };
   });
 }
 
@@ -236,42 +237,135 @@ function lumpsOf(wasm: ManifoldToplevel, kind: RoundKind, solid: Manifold, keep:
   return keep(wasm.Manifold.compose(lumps));
 }
 
-/** A sticker on a puffed-up face: the piece a hair larger on that face, an even border smaller all round. */
-function puffedSticker(wasm: ManifoldToplevel, def: RoundDef, kind: RoundKind, look: NonNullable<RoundLook['sticker']>, face: Constraint, keep: Keep): StickerSolid[] {
-  // Only this face counts as outside; a thin shell below it is all that is needed.
-  const { region } = face;
-  if (region.type !== 'ball') return [];
-  const n = normalize(scale(region.c, -1));
-  const parts = [
-    ...kind.parts.map((c): Constraint => (c === face ? c : { ...c, outer: false })),
-    { region: { ...region, r: region.r - 0.12 }, inside: false },
-  ];
-  const inset = (c: Constraint): number => (c.region === region ? -look.lift : c.region.type === 'ball' && c.inside && kind.parts.some((o) => o.outer && o.region === c.region) ? look.rim : c.region.type === 'ball' && !c.inside ? 0 : look.border);
-  try {
-    const s = roundBody(wasm, def, { ...kind, parts }, { gap: 0, outer: look.lift * 0.9, rim: look.lift * 0.9, inner: look.corner, sticker: null }, inset, keep);
-    const [positions, normals]: [number[], number[]] = [[], []];
-    s.outside.forEach((out, t) => {
-      if (!out) return;
-      for (let i = 9 * t; i < 9 * t + 9; i++) {
-        positions.push(s.positions[i]);
-        normals.push(s.normals[i]);
-      }
+/** Outlines are drawn with points at most this far apart, all of them exactly on the two surfaces that meet there. */
+const OUTLINE_STEP = 0.05;
+
+/** The outlines of the part of a body that lies on one surface, as closed loops, the inside on the left seen from outside. */
+function outlinesOn(mesh: Mesh, surfaces: readonly Surface[], prims: ReadonlyMap<number, readonly number[]>, own: number): Vec3[][] {
+  const P = mesh.numProp;
+  const at = (v: number): Vec3 => [mesh.vertProperties[v * P], mesh.vertProperties[v * P + 1], mesh.vertProperties[v * P + 2]];
+  const one = Uint32Array.from({ length: mesh.vertProperties.length / P }, (_, i) => i);
+  mesh.mergeFromVert?.forEach((v, i) => (one[v] = mesh.mergeToVert[i]));
+  const origins = triangleOrigins(mesh);
+  const corners = (t: number) => [0, 1, 2].map((j) => one[mesh.triVerts[3 * t + j]]);
+  const sides = new Map<string, number>();
+  const on = Array.from(origins, (o, t) => {
+    const vs = corners(t);
+    vs.forEach((v, j) => sides.set(`${v},${vs[(j + 1) % 3]}`, t));
+    return triangleSurface(surfaces, prims.get(o)!, ...(vs.map(at) as [Vec3, Vec3, Vec3]));
+  });
+  const next = new Map<number, { to: number; beyond: number }[]>();
+  on.forEach((s, t) => {
+    if (s !== own) return;
+    const vs = corners(t);
+    vs.forEach((v, j) => {
+      const w = vs[(j + 1) % 3];
+      const beyond = on[sides.get(`${w},${v}`) ?? t];
+      if (beyond !== own) next.set(v, [...(next.get(v) ?? []), { to: w, beyond }]);
     });
-    return positions.length ? [{ n, positions: Float32Array.from(positions), normals: Float32Array.from(normals) }] : [];
-  } catch {
-    return [];
+  });
+  const loops: Vec3[][] = [];
+  for (const [start] of next) {
+    const loop: Vec3[] = [];
+    let v = start;
+    for (let side = next.get(v)?.pop(); side; side = next.get(v)?.pop()) {
+      const [a, b] = [at(v), at(side.to)];
+      const n = Math.max(1, Math.ceil(length(sub(b, a)) / OUTLINE_STEP));
+      loop.push(a);
+      for (let i = 1; i < n; i++) loop.push(projectPair(surfaces[own], surfaces[side.beyond], add(a, scale(sub(b, a), i / n)), 0, 0));
+      v = side.to;
+      if (v === start) break;
+    }
+    if (loop.length > 2) loops.push(loop);
+  }
+  return loops;
+}
+
+/**
+ * A sticker on a puffed-up face. The outline is laid out flat round its middle, keeping distances from there, drawn in
+ * by the same border all round and laid back onto the ball.
+ */
+function puffedSticker(wasm: ManifoldToplevel, loops: readonly Vec3[][], c: Vec3, r: number, look: NonNullable<RoundLook['sticker']>, keep: Keep): StickerSolid[] {
+  if (!loops.length) return [];
+  const m = normalize(loops[0].reduce((s, p) => add(s, normalize(sub(p, c))), [0, 0, 0] as Vec3));
+  const [u, w] = basis(m);
+  const flat = (p: Vec3): [number, number] => {
+    const d = normalize(sub(p, c));
+    const [x, y] = [dot(d, u), dot(d, w)];
+    const l = Math.hypot(x, y);
+    const k = l < 1e-9 ? r : (r * Math.atan2(l, dot(d, m))) / l;
+    return [x * k, y * k];
+  };
+  const ray = ([x, y]: readonly number[]): Vec3 => {
+    const a = Math.hypot(x, y) / r;
+    const k = a < 1e-9 ? 1 / r : Math.sin(a) / (a * r);
+    return add(scale(m, Math.cos(a)), add(scale(u, x * k), scale(w, y * k)));
+  };
+  const face = keep(new wasm.CrossSection(loops.map((l) => l.map(flat)), 'NonZero'));
+  let sheet: CrossSection | null = null;
+  for (const corner of [look.corner, look.corner / 2, look.corner / 5]) {
+    const inner = keep(face.offset(-look.border - corner, 'Miter', 4));
+    if (inner.isEmpty()) continue;
+    sheet = keep(inner.offset(corner, 'Round', 2, 40)).simplify(2e-4);
+    keep(sheet);
+    break;
+  }
+  if (!sheet) return [];
+  const slope = Math.min(look.lift * 0.4, 0.02);
+  const cap = keep(sheet.offset(-slope, 'Miter', 3));
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const up = (p: readonly number[], h: number): Vec3 => add(c, scale(ray(p), r + h));
+  // The flat top in small triangles, so that it follows the ball.
+  const top = keep(keep(cap.extrude(0.1)).refineToLength(0.14)).getMesh();
+  for (let t = 0; t < top.triVerts.length; t += 3) {
+    const vs = [0, 1, 2].map((j) => top.triVerts[t + j] * top.numProp);
+    if (vs.some((v) => top.vertProperties[v + 2] < 0.0999)) continue;
+    for (const v of vs) {
+      const p = [top.vertProperties[v], top.vertProperties[v + 1]];
+      positions.push(...up(p, look.lift));
+      normals.push(...ray(p));
+    }
+  }
+  slopeDown(sheet.toPolygons(), slope, (p, h) => up(p, h ? look.lift : -0.003), (p, [x, y]) => {
+    const [o, a] = [ray(p), ray([p[0] + x * 1e-3, p[1] + y * 1e-3])];
+    return normalize(add(normalize(sub(a, o)), scale(o, 0.55)));
+  }, positions, normals);
+  return [{ n: m, positions: Float32Array.from(positions), normals: Float32Array.from(normals) }];
+}
+
+/** The short slope from the edge of a sticker's top down to the plastic. */
+function slopeDown(rings: readonly (readonly [number, number])[][], slope: number, up: (p: readonly number[], h: 0 | 1) => Vec3, normal: (p: readonly number[], out: readonly [number, number]) => Vec3, positions: number[], normals: number[]): void {
+  for (const ring of rings) {
+    ring.forEach((p, i) => {
+      const q = ring[(i + 1) % ring.length];
+      const e = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      if (e < 1e-9) return;
+      const out: [number, number] = [(q[1] - p[1]) / e, (p[0] - q[0]) / e];
+      const inn = (x: readonly number[]): [number, number] => [x[0] - out[0] * slope, x[1] - out[1] * slope];
+      const n = normal(p, out);
+      const [a, b, c, d] = [up(p, 0), up(q, 0), up(inn(q), 1), up(inn(p), 1)];
+      positions.push(...a, ...b, ...c, ...a, ...c, ...d);
+      for (let j = 0; j < 6; j++) normals.push(...n);
+    });
   }
 }
 
-/** The body with rounded edges; `insetOf` tells how far each bounding surface is moved in. */
-function roundBody(wasm: ManifoldToplevel, def: RoundDef, kind: RoundKind, look: RoundLook, insetOf: (c: Constraint) => number, keep: Keep, body?: (solid: Manifold) => void): Omit<RoundSolid, 'stickers'> {
+/** What a piece shows on a puffed-up face. */
+interface PuffedFace {
+  readonly region: Extract<Region, { type: 'ball' }>;
+  readonly loops: readonly Vec3[][];
+}
+
+/** The body with rounded edges. */
+function roundBody(wasm: ManifoldToplevel, def: RoundDef, kind: RoundKind, look: RoundLook, keep: Keep, body?: (solid: Manifold) => void): Omit<RoundSolid, 'stickers'> & { readonly outlines: readonly PuffedFace[] } {
   const skins: Skin[] = [];
   const prims = new Map<number, readonly number[]>();
   let solid: Manifold | null = null;
   // Start from the outside, which bounds the piece.
   const order = [...kind.parts].sort((a, b) => Number(b.outer ?? false) - Number(a.outer ?? false) || Number(b.inside) - Number(a.inside));
   order.forEach((c, i) => {
-    const inset = c.outer && insetOf(c) > 0 ? 0 : insetOf(c);
+    const inset = c.outer ? 0 : look.gap;
     const m = keep(solidOf(wasm, c.region, c.inside ? -inset : inset, keep, def.axes).asOriginal());
     const own = skinsOf(c, inset, i, def.axes);
     prims.set(m.originalID(), own.map((_, j) => skins.length + j));
@@ -280,6 +374,11 @@ function roundBody(wasm: ManifoldToplevel, def: RoundDef, kind: RoundKind, look:
   });
   const sharp = lumpsOf(wasm, kind, solid!, keep);
   const surfaces = skins.map((s) => s.surface);
+  const outlines = !look.sticker ? [] : order.flatMap(({ region, outer }, group): PuffedFace[] => {
+    if (!outer || region.type !== 'ball') return [];
+    const loops = outlinesOn(sharp.getMesh(), surfaces, prims, surfaces.findIndex((x) => x.group === group));
+    return loops.length ? [{ region, loops }] : [];
+  });
   /** Which removers round an edge of the outside. */
   const onOutside = new Set<number>();
   const removers: Manifold[] = [];
@@ -355,6 +454,7 @@ function roundBody(wasm: ManifoldToplevel, def: RoundDef, kind: RoundKind, look:
     outside: Uint8Array.from(outside),
     pick: Float32Array.from(pick),
     volume: sharp.volume(),
+    outlines,
   };
 }
 
@@ -395,20 +495,7 @@ function stickersOf(wasm: ManifoldToplevel, kind: RoundKind, exact: Manifold, ba
       positions.push(...up(top[i], look.lift));
       normals.push(...f.n);
     }
-    // A short slope from the flat top down to the plastic.
-    for (const ring of rings) {
-      ring.forEach((p, i) => {
-        const q = ring[(i + 1) % ring.length];
-        const e = Math.hypot(q[0] - p[0], q[1] - p[1]);
-        if (e < 1e-9) return;
-        const out: [number, number] = [(q[1] - p[1]) / e, (p[0] - q[0]) / e];
-        const inn = (x: readonly number[]): [number, number] => [x[0] - out[0] * slope, x[1] - out[1] * slope];
-        const n = normalize(add(add(scale(u, out[0]), scale(w, out[1])), scale(f.n, 0.55)));
-        const [a, b, c, d] = [up(p, 0), up(q, 0), up(inn(q), look.lift), up(inn(p), look.lift)];
-        positions.push(...a, ...b, ...c, ...a, ...c, ...d);
-        for (let j = 0; j < 6; j++) normals.push(...n);
-      });
-    }
+    slopeDown(rings, slope, (p, h) => up(p, h * look.lift), (_, out) => normalize(add(add(scale(u, out[0]), scale(w, out[1])), scale(f.n, 0.55))), positions, normals);
     return [{ n: f.n, positions: Float32Array.from(positions), normals: Float32Array.from(normals) }];
   });
 }

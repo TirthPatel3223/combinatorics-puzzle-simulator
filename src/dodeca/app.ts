@@ -76,14 +76,14 @@ export async function start(ctx: AppContext, id: DodecaId): Promise<void> {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm(text) {
+    onAlgorithm: (text) => history.apply(() => {
       if (scrambling) return 'Wait until the scramble has been played.';
       if (!text.trim()) return `Type some moves first, e.g. ${spec.example}.`;
       const r = resolveAlgorithm(logical, text);
       if (r.error) return r.error;
       for (const t of r.turns) play(t, r.turns.length > 6 ? TIMING.fastMoveMs : TIMING.moveMs);
       return null;
-    },
+    }),
     onView(view) {
       stage.setView(view);
       panel.setView(view);
@@ -200,8 +200,8 @@ export async function start(ctx: AppContext, id: DodecaId): Promise<void> {
       solved: at.isSolved(),
       out: at.protruding(),
       blocked: new Set(model.grips.filter((g) => !at.canTurn(g.index)).map((g) => g.id)),
-      moves: history.moves.map((t) => t.label),
-      redoable: history.redoable.map((t) => t.label),
+      moves: history.listed.map((t) => t.label),
+      redoable: history.redoableListed.map((t) => t.label),
       canUndo: !scrambling && history.canUndo,
       canRedo: !scrambling && history.canRedo,
       scramble,

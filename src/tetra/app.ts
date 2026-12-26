@@ -9,7 +9,7 @@ import { resolveAlgorithm } from './notation';
 import { type Grip, tetraModel } from './pieces';
 import { TetraAnimator } from './render/animator';
 import { TetraLabels } from './render/labels';
-import { type Highlight, buildCore, buildVisuals, highlight, roundSolidsInSteps } from './render/meshes';
+import { type Highlight, buildCore, buildVisuals, highlight, loadRoundSolids } from './render/meshes';
 import { TetraPicker } from './render/picking';
 import { generateScramble } from './scramble';
 import type { ClickMode, TetraId } from './specs';
@@ -29,7 +29,7 @@ export async function start(ctx: AppContext, id: TetraId): Promise<void> {
   const progress = (done: number, of: number) => {
     panelEl.innerHTML = `<p class="hint" role="status">Cutting the pieces of the ${spec.name}: ${done} of ${of} kinds</p>`;
   };
-  const visuals = buildVisuals(model, spec.round ? await roundSolidsInSteps(await loadManifoldKernel(wasmUrl), model, progress) : []);
+  const visuals = buildVisuals(model, spec.round ? await loadRoundSolids(model, () => loadManifoldKernel(wasmUrl), progress) : []);
   const core = buildCore(model);
   if (core) stage.root.add(core);
   const animator = new TetraAnimator(stage.root, visuals, model);
@@ -71,14 +71,14 @@ export async function start(ctx: AppContext, id: TetraId): Promise<void> {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm(text) {
+    onAlgorithm: (text) => history.apply(() => {
       if (scrambling) return 'Wait until the scramble has been played.';
       if (!text.trim()) return `Type some moves first, e.g. ${spec.example}.`;
       const r = resolveAlgorithm(logical, text);
       if (r.error) return r.error;
       for (const t of r.turns) play(t, r.turns.length > 6 ? TIMING.fastMoveMs : TIMING.moveMs);
       return null;
-    },
+    }),
     onView(view) {
       stage.setView(view);
       panel.setView(view);
@@ -197,8 +197,8 @@ export async function start(ctx: AppContext, id: TetraId): Promise<void> {
       solved: at.isSolved(),
       out: at.protruding(),
       blocked: new Set(model.grips.filter((g) => !at.canTurn(g.index)).map((g) => g.id)),
-      moves: history.moves.map((t) => t.label),
-      redoable: history.redoable.map((t) => t.label),
+      moves: history.listed.map((t) => t.label),
+      redoable: history.redoableListed.map((t) => t.label),
       canUndo: !scrambling && history.canUndo,
       canRedo: !scrambling && history.canRedo,
       scramble,

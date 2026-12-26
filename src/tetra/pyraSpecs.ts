@@ -148,7 +148,7 @@ export const PYRA_MAKERS: Readonly<Record<PyraId, () => TetraSpec>> = {
     about: 'Timur Evbatyrov\'s five-layer Pyraminx. Its faces are puffed up, or the middle edges would be cut off when a layer turns.',
   }),
   'yuxin-5x5-pyraminx': () => layers('yuxin-5x5-pyraminx', 5, [0x25c02c, 0xf0641e, 0x1a56c8, 0xfbf000], PYRA.yuxin5, {
-    name: '5x5 Pyraminx', maker: 'YuXin', year: 2020, size: '', acrossMm: 100, look: { ...BLACK, border: 0.02, rim: 0.01, corner: 0.02, edge: 0.03, groove: 0.018 },
+    name: '5x5 Pyraminx', maker: 'YuXin', year: 2020, size: '', acrossMm: 100, look: { ...BLACK, border: 0.034, rim: 0.034, corner: 0.02, edge: 0.024, groove: 0.016 },
     about: 'YuXin\'s five-layer Pyraminx with large tiles. All five layers turn on each of the four axes.',
   }),
   'shengshou-6x6-pyraminx': () => layers('shengshou-6x6-pyraminx', 6, [0x35c81e, 0x1f62f0, 0xffd400, 0xf4313e], PYRA.shengshou6, {

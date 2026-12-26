@@ -161,14 +161,17 @@ export function coin(colours: readonly number[]): RoundDef {
 export const EDGES: ReadonlyArray<readonly [string, Vec3]> = ([['UL', 0, 1], ['UR', 0, 2], ['UB', 0, 3], ['RB', 2, 3], ['LB', 1, 3], ['LR', 1, 2]] as const)
   .map(([id, a, b]) => [id, normalize(add(V[a], V[b]))] as const);
 
-/** Clover: a 3x3x3 with round cuts, turned about the edges; the arcs run from corner to corner. */
+/** Clover: a 3x3x3 with round cuts, turned about the edges; every groove is one smooth curve from corner to corner, so the petals end in clean points. */
 export function clover(colours: readonly number[]): RoundDef {
-  const { dip, radius } = PYRA.clover;
+  const { dip, flat, steep, end } = PYRA.clover;
   // The groove of the bottom edge: from its top above the middle to the corner on the right.
-  const groove = [...Array.from({ length: 23 }, (_, i): Spot => {
-    const a = (i / 22) * Math.asin(2.1 / radius);
-    return [radius * Math.sin(a), dip - radius * (1 - Math.cos(a))];
-  }), third([0, HEIGHT], 1)];
+  const corner = third([0, HEIGHT], 1);
+  const pull: Spot[] = [[0, dip], [flat, dip], [corner[0] - steep * Math.cos(end), corner[1] + steep * Math.sin(end)], corner];
+  const groove = Array.from({ length: 33 }, (_, i): Spot => {
+    const t = i / 32;
+    const w = [(1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3];
+    return [0, 1].map((a) => pull.reduce((s, p, j) => s + w[j] * p[a], 0)) as unknown as Spot;
+  });
   const cut = swept(EDGES[5][1], groove, 0.25);
   const cuts = copies(cut);
   const core = 0.45;
@@ -350,8 +353,11 @@ const TETRA = { normals: FACE_NORMALS, group: TETRA_GROUP, across: 2 * Math.sqrt
 const beyondCut = (n: Vec3, d: number): Region => ({ type: 'half', n: scale(n, -1), d: -d });
 
 /** Tricky: a 3x3x3 whose faces lie on the six edges; its cuts are the grooves of a Pyraminx. */
-export const tricky = (colours: readonly number[]): RoundDef =>
-  free(colours, { ...TETRA, core: 0.3, layers: new Map(EDGES.map(([id, n]) => [id, beyondCut(n, PYRA.tricky.cut)])) });
+export const tricky = (colours: readonly number[]): RoundDef => ({
+  ...free(colours, { ...TETRA, core: 0.3, layers: new Map(EDGES.map(([id, n]) => [id, beyondCut(n, PYRA.tricky.cut)])) }),
+  // All cuts meet where the ball touches the faces: there a corner would stand on nothing but a point.
+  ...PYRA.tricky.support,
+});
 
 /** The two axes of the Gemini, along the edges from L to R and from B to U. */
 export function geminiAxes(): ReadonlyArray<readonly [string, Vec3]> {
@@ -494,7 +500,6 @@ export function tori(colours: readonly number[]): RoundDef {
   const cuts = [0, 1, 2, 3].map((k) => above(k, cut));
   return {
     axes: V,
-    seams: FACE_NORMALS.flatMap((a, i) => FACE_NORMALS.slice(i + 1).map((b) => sub(a, b))),
     shell: body,
     colourAt: (p) => colours[nearestFace(p)],
     layer: (grip) => cuts[LETTERS.indexOf(grip)],

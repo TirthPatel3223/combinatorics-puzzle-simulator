@@ -66,8 +66,8 @@ export function start(ctx: AppContext, id: PrismId): void {
       solved: state.isSolved(),
       inShape: state.inShape(),
       free: new Set(state.free()),
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,
@@ -143,7 +143,7 @@ export function start(ctx: AppContext, id: PrismId): void {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (loading) return 'Still building the pieces…';
       let seq: Move[];
       try {
@@ -161,7 +161,7 @@ export function start(ctx: AppContext, id: PrismId): void {
       }
       for (const t of turns) play(t.turn, t.name);
       return null;
-    },
+    }),
     onView: (v) => {
       stage.setView(v, true);
       panel.setView(v);

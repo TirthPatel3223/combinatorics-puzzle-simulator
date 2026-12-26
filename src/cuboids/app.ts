@@ -91,7 +91,7 @@ export async function start(ctx: AppContext): Promise<void> {
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (!text.trim()) return `Type some moves first, e.g. ${model.spec.exampleAlg ?? 'R2 U'}.`;
       const p = parseAlgorithm(text, catalog);
       if (!p.ok) return p.error;
@@ -102,7 +102,7 @@ export async function start(ctx: AppContext): Promise<void> {
       }
       for (const m of v.moves) enqueue(m);
       return null;
-    },
+    }),
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);
@@ -309,8 +309,8 @@ export async function start(ctx: AppContext): Promise<void> {
       model,
       catalog,
       mode,
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,

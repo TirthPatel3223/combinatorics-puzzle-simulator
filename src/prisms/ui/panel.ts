@@ -222,7 +222,7 @@ export function createPanel(host: HTMLElement, model: Model, h: PanelHandlers): 
       const n = r.moves.length;
       const turnable = r.free.size;
       const can = turnable < grips.length ? ` · ${turnable}/${grips.length} can turn` : '';
-      statusText = r.loading ? 'Building the pieces…' : r.solved ? `Solved${can}` : `${r.inShape ? `${n} ${n === 1 ? 'move' : 'moves'}` : 'Shape-shifted'}${can}`;
+      statusText = r.loading ? 'Building the pieces…' : r.solved ? `Solved${can}` : `${r.inShape ? 'Scrambled' : 'Shape-shifted'}${can}`;
       if (!statusEl.classList.contains('is-flash')) statusEl.textContent = statusText;
       gripButtons.forEach((b) => b.classList.toggle('is-blocked', !r.loading && !r.free.has(Number(b.dataset.grip))));
       undoBtn.disabled = r.loading || !r.canUndo;

@@ -19,6 +19,7 @@ import {
 } from '../mixup/catalog';
 import { PRISMS } from '../prisms/ids';
 import { CUBEMODS } from '../cubemods/ids';
+import { puzzleGroupOf } from './puzzleGroups';
 import {
   type PuzzleTabId,
   cuboidFaviconHref,
@@ -63,6 +64,8 @@ export interface LibraryEntry {
   readonly gear3Id?: string;
   /** Optional WitEden Mixup model id when `tabId === 'mixup'`. */
   readonly mixupId?: string;
+  /** The models that share this entry (puzzleGroups.ts), the one it opens first. */
+  readonly models?: readonly PuzzleTabId[];
   readonly title: string;
   readonly subtitle: string;
   readonly category: LibraryCategoryId;
@@ -407,15 +410,6 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     tabId: 'mefferts-vulcano',
     title: "Meffert's Vulcano",
     subtitle: 'Timur Evbatyrov · Trignis · four fused Pyraminxes, 4 axes with four layers, 120° turns · 36 pieces, 96 stickers',
-    category: 'corner',
-    subGroup: 'Pyraminxes',
-    badge: 'Fused',
-  },
-  {
-    id: 'z-magic-volcano',
-    tabId: 'z-magic-volcano',
-    title: 'Z Magic Volcano',
-    subtitle: 'ZCube · Vulcano · four fused Pyraminxes, 4 axes with four layers, 120° turns · 36 pieces, 96 stickers',
     category: 'corner',
     subGroup: 'Pyraminxes',
     badge: 'Fused',
@@ -1544,10 +1538,15 @@ function buildAllEntries(): readonly LibraryEntry[] {
   for (const item of NON_CUBOID_ENTRIES) {
     if (!isPuzzleTabReleased(item.tabId)) continue;
     const href = puzzleHref(item.tabId);
+    const group = puzzleGroupOf(item.id);
+    // The library opens the first model of a group; the others are found by their names.
+    if (group && group.models[0].id !== item.id) continue;
+    const others = NON_CUBOID_ENTRIES.filter((e) => e !== item && group?.models.some((m) => m.id === e.id) && isPuzzleTabReleased(e.tabId));
     entries.push({
       ...item,
+      ...(group && { title: group.title, subtitle: group.subtitle, models: [item, ...others].map((e) => e.tabId) }),
       href,
-      searchText: `${item.title} ${item.subtitle} ${categoryName(item.category)} ${item.subGroup ?? ''} ${item.badge ?? ''}`
+      searchText: `${item.title} ${item.subtitle} ${others.map((e) => `${e.title} ${e.subtitle}`).join(' ')} ${group?.title ?? ''} ${categoryName(item.category)} ${item.subGroup ?? ''} ${item.badge ?? ''}`
         .toLowerCase()
         .replace(/×/g, 'x'),
     });
@@ -1712,6 +1711,8 @@ export function activeLibraryEntry(tabId: PuzzleTabId, params: URLSearchParams):
     const spec = getMixupSpec(params.get('mixup') ?? params.get('model'));
     return PUZZLE_LIBRARY.find((e) => e.mixupId === spec.id) ?? PUZZLE_LIBRARY[0];
   }
+  const shared = PUZZLE_LIBRARY.find((e) => e.models?.includes(tabId));
+  if (shared) return { ...shared, tabId };
   return PUZZLE_LIBRARY.find((e) => e.tabId === tabId) ?? PUZZLE_LIBRARY[0];
 }
 

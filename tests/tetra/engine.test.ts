@@ -15,7 +15,6 @@ const FACTS: Record<TetraId, { pieces: number; tiles: number; grips: number; tog
   'limcube-trefoil-2': { pieces: 52, tiles: 72, grips: 14, together: 0.2 },
   'limcube-trefoil-3': { pieces: 52, tiles: 72, grips: 14, together: 0.2 },
   'mefferts-vulcano': { pieces: 36, tiles: 96, grips: 16, together: 0.15 },
-  'z-magic-volcano': { pieces: 36, tiles: 96, grips: 16, together: 0.15 },
   'qiyi-duomo-cube': { pieces: 14, tiles: 28, grips: 4, together: 0.2 },
   'diansheng-carnation-tetrahedron': { pieces: 20, tiles: 40, grips: 8, together: 0.15 },
   'shengshou-q-platypus-3': { pieces: 56, tiles: 80, grips: 8, together: 0.2 },
@@ -138,12 +137,12 @@ describe('tetrahedra', () => {
     expect(s.freeGrips().map((g) => model.grips[g]).filter((g) => dot(g.normal, [0, -1, 0]) > 0.999)).toHaveLength(1);
   });
 
-  it('DuoMo, Platypus and the Volcanoes keep their shape, the Gear Pyraminx does not', () => {
+  it('DuoMo, Platypus and the Vulcano keep their shape, the Gear Pyraminx does not', () => {
     for (const id of TETRA_IDS) {
       const s = TetraState.solved(tetraModel(id));
       const g = s.freeGrips()[0];
       s.apply(s.stepTurn(g, 1));
-      if (['qiyi-duomo-cube', 'shengshou-q-platypus-3', 'mefferts-vulcano', 'z-magic-volcano'].includes(id)) expect(s.isShape(), id).toBe(true);
+      if (['qiyi-duomo-cube', 'shengshou-q-platypus-3', 'mefferts-vulcano'].includes(id)) expect(s.isShape(), id).toBe(true);
       if (id === 'heshu-gear-pyraminx') expect(s.isShape()).toBe(false);
     }
   });

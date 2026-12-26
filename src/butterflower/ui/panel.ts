@@ -260,7 +260,7 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
       } else if (r.solved) {
         statusText = 'Solved · all 20 axes free';
       } else if (r.cube) {
-        statusText = `Cube shape · all 20 axes free · ${r.moves.length} moves`;
+        statusText = `Cube shape · all 20 axes free`;
       } else {
         statusText = `Jumbled (${r.outOfShape} pieces overhanging) · ${r.freeAxes.size}/20 axes free`;
       }

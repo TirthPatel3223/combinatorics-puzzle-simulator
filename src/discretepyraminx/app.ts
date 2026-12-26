@@ -48,7 +48,7 @@ export async function start(ctx: AppContext): Promise<void> {
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (!text.trim()) return "Type some moves first, e.g. UR- UL+ FR+ FL- *UF.";
       const p = parseAlgorithm(text);
       if (!p.ok) return p.error;
@@ -61,7 +61,7 @@ export async function start(ctx: AppContext): Promise<void> {
       }
       for (const n of p.moves) enqueue(n);
       return null;
-    },
+    }),
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);
@@ -565,8 +565,8 @@ export async function start(ctx: AppContext): Promise<void> {
 
   function refresh(status: DiscreteStatus) {
     panel.update({
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleMoves,

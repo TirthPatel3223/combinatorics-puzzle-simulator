@@ -63,7 +63,7 @@ export function start(ctx: AppContext): void {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (!animator) return 'Still building the pieces…';
       if (scrambling) return 'Wait for the scramble to finish.';
       if (!text.trim()) return "Type some moves first, e.g. A1+44.5 A4 A1'.";
@@ -74,7 +74,7 @@ export function start(ctx: AppContext): void {
       for (const t of r.turns) play(t);
       refresh();
       return null;
-    },
+    }),
     onView: (view) => {
       stage.setView(view, true);
       panel.setView(view);
@@ -244,8 +244,8 @@ export function start(ctx: AppContext): void {
   function refresh(): void {
     panel.update({
       mode,
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo && !scrambling,
       canRedo: history.canRedo && !scrambling,
       scramble: scrambleMoves,

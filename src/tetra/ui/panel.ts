@@ -1,4 +1,5 @@
 import { DISCLAIMER_HTML } from '../../ui/credits';
+import { modelSwitch } from '../../ui/puzzleGroups';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import type { TetraModel } from '../pieces';
 import type { ClickMode, GripRow } from '../specs';
@@ -78,6 +79,7 @@ function template(model: TetraModel): string {
     <h1 class="brand__title">${spec.name}</h1>
     <p class="brand__meta">${[spec.shape, spec.size, `${model.surface} pieces`].filter(Boolean).join(' · ')}</p>
   </header>
+  ${modelSwitch(spec.id)}
 
   <section class="card" aria-labelledby="h-turn">
     <div class="card__head">

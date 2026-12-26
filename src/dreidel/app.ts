@@ -60,8 +60,8 @@ export function start(ctx: AppContext): void {
       solved: state.isSolved(),
       cube: state.isCubeShape(),
       outOfShape: state.askew().length,
-      moves: history.moves.map((t) => ({ name: t.label })),
-      redoable: history.redoable.map((t) => ({ name: t.label })),
+      moves: history.listed.map((t) => ({ name: t.label })),
+      redoable: history.redoableListed.map((t) => ({ name: t.label })),
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,
@@ -128,7 +128,7 @@ export function start(ctx: AppContext): void {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (loading) return 'Still building geometry…';
       if (!text.trim()) return 'Type some moves first, e.g. ufr ufl F B.';
       const parsed = parseTurns(text);
@@ -137,7 +137,7 @@ export function start(ctx: AppContext): void {
       if (!r.ok) return r.error;
       for (const t of r.turns) enqueue(t);
       return null;
-    },
+    }),
     onView: (v) => {
       stage.setView(v, true);
       panel.setView(v);

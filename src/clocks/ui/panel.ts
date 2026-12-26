@@ -13,7 +13,10 @@ export interface PanelReport {
   /** Pins up as seen by the viewer. */
   readonly up: number;
   readonly flipped: boolean;
+  /** Moves of applied algorithms. */
   readonly moves: readonly string[];
+  readonly canUndo: boolean;
+  readonly canRedo: boolean;
   readonly redoable: readonly string[];
   readonly scramble: readonly string[] | null;
 }
@@ -211,11 +214,11 @@ export function createPanel(host: HTMLElement, spec: ClockSpec, h: PanelHandlers
     update(r) {
       const n = r.moves.length;
       const [front, back] = r.sides;
-      const state = r.solved ? 'Solved' : front || back ? `${front ? 'Front' : 'Back'} solved` : `${n} ${n === 1 ? 'move' : 'moves'}`;
+      const state = r.solved ? 'Solved' : front || back ? `${front ? 'Front' : 'Back'} solved` : 'Scrambled';
       statusText = `${state} · ${r.up} of ${spec.pins.length} pins up${r.flipped ? ' · seen from the back' : ''}`;
       if (!statusEl.classList.contains('is-flash')) statusEl.textContent = statusText;
-      button('undo').disabled = !n;
-      button('redo').disabled = !r.redoable.length;
+      button('undo').disabled = !r.canUndo;
+      button('redo').disabled = !r.canRedo;
       scrambleBox.show(r.scramble);
       ref('count').textContent = String(n);
       const spans = (names: readonly string[], extra = '') => names.map((m) => `<span class="history__move${extra}">${pretty(m)}</span>`);

@@ -246,7 +246,7 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
       } else if (r.solved) {
         statusText = 'Solved · every disc free';
       } else if (r.inShape) {
-        statusText = `Octahedron · every disc free · ${r.moves.length} ${r.moves.length === 1 ? 'move' : 'moves'}`;
+        statusText = `Octahedron · every disc free`;
       } else {
         statusText = `Shape-shifted (${r.outOfShape} pieces out) · ${r.free.size}/24 discs free`;
       }

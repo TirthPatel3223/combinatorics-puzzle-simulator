@@ -247,7 +247,7 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
       } else if (r.solved) {
         statusText = 'Solved · every corner free';
       } else if (r.inShape) {
-        statusText = `Dodecahedron · every corner free · ${r.moves.length} ${r.moves.length === 1 ? 'move' : 'moves'}`;
+        statusText = `Dodecahedron · every corner free`;
       } else {
         statusText = `Shape-shifted (${r.outOfShape} pieces out) · ${r.free.size}/20 corners free`;
       }

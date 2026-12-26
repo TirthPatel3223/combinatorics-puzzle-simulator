@@ -80,7 +80,7 @@ export async function start(ctx: AppContext, variantId: CurvyVariantId): Promise
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (!ready) return 'Still building the pieces…';
       if (!text.trim()) return 'Type some moves first, e.g. UL- FR- UF FR+ UL+.';
       const p = parseTurns(text);
@@ -89,7 +89,7 @@ export async function start(ctx: AppContext, variantId: CurvyVariantId): Promise
       if (!r.ok) return r.error;
       for (const t of r.turns) enqueue(t);
       return null;
-    },
+    }),
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);
@@ -310,8 +310,8 @@ export async function start(ctx: AppContext, variantId: CurvyVariantId): Promise
     panel.update({
       variant,
       mode,
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,

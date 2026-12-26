@@ -99,8 +99,8 @@ export async function start(ctx: AppContext, variant: PuppetVariantId = 'v1'): P
       isCube: protruding === 0,
       protruding,
       blockedAxes,
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,
@@ -249,7 +249,7 @@ export async function start(ctx: AppContext, variant: PuppetVariantId = 'v1'): P
     onReset: resetPuzzle,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: applyAlgorithmText,
+    onAlgorithm: (text) => history.apply(() => applyAlgorithmText(text)),
     onView(v) {
       stage.setView(v);
       panel.setView(v);

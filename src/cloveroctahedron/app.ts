@@ -72,8 +72,8 @@ export async function start(ctx: AppContext): Promise<void> {
       inShape: state.isOctahedron(),
       outOfShape: state.outOfShapeCount(),
       free: new Set(state.freeAxes()),
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,
@@ -151,7 +151,7 @@ export async function start(ctx: AppContext): Promise<void> {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (loading) return 'Still building geometry…';
       let seq;
       try {
@@ -169,7 +169,7 @@ export async function start(ctx: AppContext): Promise<void> {
       }
       for (const item of turns) play(item.turn, item.name);
       return null;
-    },
+    }),
     onView: (v) => {
       stage.setView(v, true);
       panel.setView(v);

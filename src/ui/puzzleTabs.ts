@@ -116,7 +116,6 @@ export type PuzzleTabId =
   | 'limcube-trefoil-2'
   | 'limcube-trefoil-3'
   | 'mefferts-vulcano'
-  | 'z-magic-volcano'
   | 'qiyi-duomo-cube'
   | 'shengshou-q-platypus-3'
   | 'diansheng-carnation-tetrahedron'
@@ -190,7 +189,7 @@ export type PuzzleTabId =
  * Puzzles whose code ships but which are hidden from the production site. Dev builds and tests still
  * see them; in a production build they drop out of the tab bar, the library and `?puzzle=` links.
  */
-export const UNRELEASED_PUZZLE_TABS: ReadonlySet<PuzzleTabId> = new Set<PuzzleTabId>([]);
+export const UNRELEASED_PUZZLE_TABS: ReadonlySet<PuzzleTabId> = new Set<PuzzleTabId>(['qiyi-volcano-pyraminx', 'fanxin-pyraminx-v2']);
 
 /** True unless the puzzle is unreleased and this is a production build (`import.meta.env.PROD`). */
 export function isPuzzleTabReleased(id: PuzzleTabId, production: boolean = import.meta.env.PROD): boolean {
@@ -288,7 +287,6 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'limcube-trefoil-2', label: 'LimCube Trefoil Tetrahedron V2' },
   { id: 'limcube-trefoil-3', label: 'LimCube Trefoil Tetrahedron V3' },
   { id: 'mefferts-vulcano', label: "Meffert's Vulcano" },
-  { id: 'z-magic-volcano', label: 'Z Magic Volcano' },
   { id: 'qiyi-duomo-cube', label: 'QiYi DuoMo Cube' },
   { id: 'shengshou-q-platypus-3', label: 'ShengShou Q-Platypus V3' },
   { id: 'diansheng-carnation-tetrahedron', label: 'DianSheng Carnation Tetrahedron' },
@@ -380,12 +378,14 @@ export function puzzleHref(id: PuzzleTabId): string {
 /**
  * Read the active tab from the page URL, or null for the landing page (the bare site URL, or a puzzle
  * this build doesn't have). Older links still work: `?puzzle=tangram` opens the Extreme, and
- * `?variant=original` the original Tangram Cube.
+ * `?variant=original` the original Tangram Cube; `z-magic-volcano` opens Meffert's Vulcano.
  */
 export function puzzleFromUrl(params: URLSearchParams): PuzzleTabId | null {
   const p = params.get('puzzle');
   const tab = PUZZLE_TABS.find((t) => t.id === p);
   if (tab) return tab.id;
+  // The same puzzle as the Vulcano, in other colours.
+  if (p === 'z-magic-volcano') return 'mefferts-vulcano';
   const variant = params.get('variant');
   if (p === 'tangram' || (p === null && variant !== null)) {
     return variant === 'original' ? 'tangram-cube' : 'tangram-cube-extreme';

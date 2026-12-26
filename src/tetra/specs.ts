@@ -54,8 +54,6 @@ export interface Look {
   readonly rim: number;
   /** Vulcano: the pieces between two tips have a border of their own. */
   readonly edgeBorder?: number;
-  /** ... and more black where a face runs into one that stands up from it. */
-  readonly valley?: number;
   readonly corner: number;
   /** Rounding of the puzzle's own edges. */
   readonly edge: number;
@@ -218,22 +216,21 @@ function trefoil(version: 1 | 2 | 3): TetraSpec {
   };
 }
 
-// ---------------------------------------------------------------- Vulcano and Magic Volcano
+// ---------------------------------------------------------------- Vulcano
 
-function volcano(id: 'mefferts-vulcano' | 'z-magic-volcano'): TetraSpec {
+function volcano(): TetraSpec {
   const r = FIT.volcano.recess;
   const depth = [2 / 3 + r, 1 / 3, -r];
-  const meffert = id === 'mefferts-vulcano';
-  const colours = meffert ? [0x2fbf3a, 0xc8f01e, 0xf4681c, 0x1450d8] : [0x1f34b4, 0xf6e81e, 0xd21f36, 0x2f9a3a];
+  const colours = [0x2fbf3a, 0xc8f01e, 0xf4681c, 0x1450d8];
   return {
-    id,
-    name: meffert ? "Meffert's Vulcano" : 'Z Magic Volcano',
-    maker: meffert ? "Meffert's" : 'ZCube',
+    id: 'mefferts-vulcano',
+    name: "Meffert's Vulcano",
+    maker: "Meffert's",
     year: 2010,
     shape: 'four fused Pyraminxes',
     size: '77 mm edge',
     acrossMm: 77,
-    look: { body: 0x111113, border: 0.12, rim: 0.112, ...(meffert ? { edgeBorder: 0.074 } : { edgeBorder: 0.055, valley: 0.12 }), corner: 0.056, edge: 0.05, stickerless: false },
+    look: { body: 0x111113, border: 0.12, rim: 0.112, edgeBorder: 0.074, corner: 0.056, edge: 0.05, stickerless: false },
     cuts: V.flatMap((v) => depth.map((d) => plane(v, d))),
     localCuts: [],
     whole: [],
@@ -252,9 +249,8 @@ function volcano(id: 'mefferts-vulcano' | 'z-magic-volcano'): TetraSpec {
     ],
     notation: '<code>U</code> = the tips at U, <code>2U</code> <code>3U</code> = the layers behind them, <code>4U</code> = the plate on the far side, <code>\'</code> = anticlockwise.',
     scrambleNote: 'random turns',
-    about: meffert
-      ? 'Timur Evbatyrov\'s design, first called Trignis. Four Pyraminxes are pushed into each other: a six-layer Pyraminx without its edges and corners, which leaves four layers on every axis.'
-      : 'ZCube\'s version of the Vulcano by Timur Evbatyrov: the same four fused Pyraminxes and the same four layers on every axis.',
+    about:
+      'Timur Evbatyrov\'s design, first called Trignis. Four Pyraminxes are pushed into each other: a six-layer Pyraminx without its edges and corners, which leaves four layers on every axis. ZCube sold the same puzzle as the Magic Volcano, in other colours.',
     example: "U 2L' 4R 3B U'",
   };
 }
@@ -374,8 +370,7 @@ const MAKERS: Readonly<Record<TetraId, () => TetraSpec>> = {
   'limcube-trefoil-1': () => trefoil(1),
   'limcube-trefoil-2': () => trefoil(2),
   'limcube-trefoil-3': () => trefoil(3),
-  'mefferts-vulcano': () => volcano('mefferts-vulcano'),
-  'z-magic-volcano': () => volcano('z-magic-volcano'),
+  'mefferts-vulcano': volcano,
   'qiyi-duomo-cube': duomoSpec,
   'diansheng-carnation-tetrahedron': carnationSpec,
   'shengshou-q-platypus-3': platypusSpec,

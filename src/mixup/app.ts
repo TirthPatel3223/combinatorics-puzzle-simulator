@@ -118,8 +118,8 @@ export async function start(ctx: AppContext): Promise<void> {
       blockedSlices: blockedSet(),
       clickMode,
       solved: logical.isSolved().solved,
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       sliceMap: logical.sliceMap,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
@@ -277,7 +277,7 @@ export async function start(ctx: AppContext): Promise<void> {
       clearTipAndHover();
       performTurn(m.slice, m.steps, false);
     },
-    onAlgorithm(text) {
+    onAlgorithm: (text) => history.apply(() => {
       try {
         const moves = parseMoves(text, logical.sliceMap);
         if (moves.length === 0) return 'Enter one or more moves';
@@ -297,7 +297,7 @@ export async function start(ctx: AppContext): Promise<void> {
       } catch (err) {
         return err instanceof Error ? err.message : String(err);
       }
-    },
+    }),
     onView(view) {
       lastView = view;
       panel.setView(view);

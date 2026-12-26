@@ -8,10 +8,12 @@ import { type Mat3, type Vec3, add, distance, dot, mat3Vec, normalize, scale, su
 import { type P2, type PlaneBasis, insetConvexBy, planeBasis, roundConvex, signedArea, to2D, to3D } from '../../render/polygon2d';
 import { buildVinylStickerGeometry } from '../../render/vinylSticker';
 import { LOOK } from '../config';
-import { FACE_NORMALS } from '../directions';
-import type { RoundKind } from '../round';
+import { FACE_NORMALS, V } from '../directions';
+import type { RoundDef, RoundKind } from '../round';
+import type { Look } from '../specs';
 import { type RoundSolid, buildRoundSolid, carried } from './csg';
 import { digitTriangles } from './digits';
+import type { SolidReply, SolidRequest } from './worker';
 import { type TetraModel, type TetraPiece as AnyPiece, type TetraTile, clipPolygon, zoneCuts } from '../pieces';
 
 export const PICK_LAYER = 1;
@@ -110,20 +112,11 @@ export function stickerOutline(model: TetraModel, piece: TetraPiece, body: Conve
   const b = planeBasis(body.vertices[f.verts[0]], f.plane.n);
   const ring = f.verts.map((v) => to2D(b, body.vertices[v]));
   const rims = rimsOf(piece, body, f);
-  const { border, rim, corner: round, edgeBorder, valley } = model.spec.look;
+  const { border, rim, corner: round, edgeBorder } = model.spec.look;
   const own = edgeBorder !== undefined && isEdgePiece(piece) ? edgeBorder : null;
-  // Sides at the foot of another outer face.
-  const foot = ring.map((_, i) => {
-    if (valley === undefined || rims[i]) return false;
-    const ends = [f.verts[i], f.verts[(i + 1) % f.verts.length]].map((v) => body.vertices[v]);
-    return model.spec.union[0].some((_, j) => {
-      const n = FACE_NORMALS[j];
-      return dot(n, f.plane.n) < 0.999 && model.spec.union.some((u) => ends.every((v) => Math.abs(dot(n, v) - u[j].d * model.k) < 0.02 * model.k));
-    });
-  });
   for (const [part, corner] of [[1, 1], [1, 0.5], [1, 0.2], [0.75, 0.2], [0.5, 0.1]]) {
     const r = round * corner * model.k;
-    const core = insetConvexBy(ring, (i) => (foot[i] ? valley! : own ?? (rims[i] ? rim : border)) * part * model.k + r);
+    const core = insetConvexBy(ring, (i) => (own ?? (rims[i] ? rim : border)) * part * model.k + r);
     if (core) return { b, outline: roundConvex(core, r, 4) };
   }
   return null;
@@ -186,32 +179,24 @@ export function pieceGeometry(model: TetraModel, piece: TetraPiece): PieceGeomet
   };
 }
 
-/** Coloured plastic: rounded edges take the colour of the tile they belong to, the cut faces stay dark. */
-function paintBody(piece: TetraPiece, geo: THREE.BufferGeometry, dark: number): void {
-  const at = geo.getAttribute('position');
-  const rgb = new Float32Array(at.count * 3);
-  const c = new THREE.Color();
-  const [a, b, d, n] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
-  for (let i = 0; i < at.count; i += 3) {
-    a.fromBufferAttribute(at, i);
-    b.fromBufferAttribute(at, i + 1);
-    d.fromBufferAttribute(at, i + 2);
-    n.copy(b).sub(a).cross(new THREE.Vector3().subVectors(d, a)).normalize();
-    let hue = dark;
-    let best = 0.25;
-    const cut = piece.atom.faces.some((f, j) => !piece.stickers.some((s) => s.side === j) && dot(f.plane.n, [n.x, n.y, n.z]) > 0.9999);
-    if (!cut) for (const s of piece.stickers) {
-      const facing = dot(s.normal, [n.x, n.y, n.z]);
-      if (facing <= best) continue;
-      best = facing;
-      const mid: Vec3 = [(a.x + b.x + d.x) / 3, (a.y + b.y + d.y) / 3, (a.z + b.z + d.z) / 3];
-      hue = s.parts.reduce((p, q) => (distance(q.centre, mid) < distance(p.centre, mid) ? q : p)).colour;
-    }
-    c.setHex(hue);
-    for (let j = 0; j < 3; j++) rgb.set([c.r, c.g, c.b], (i + j) * 3);
+/** Coloured plastic with flat cuts: every spot, inside too, takes the colour of the piece's own tile it is nearest to. */
+function paintBody(model: TetraModel, piece: TetraPiece, geo: THREE.BufferGeometry): THREE.BufferGeometry {
+  const { stickers } = piece;
+  const above = (s: TetraTile, p: Vec3) => dot(s.normal, sub(p, s.verts[0]));
+  const seams: Seam[] = stickers.flatMap((a, i) => stickers.slice(i + 1).map((b): Seam => (p) => above(a, p) - above(b, p)));
+  for (const s of stickers) {
+    if (s.parts.length > 1) for (const corner of [0, 1, 2, 3]) if (corner !== s.face) for (const n of zoneCuts(s.face, corner)) seams.push((p) => dot(n, p));
   }
-  geo.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
+  const soup = splitAt({ positions: geo.getAttribute('position').array as Float32Array, normals: geo.getAttribute('normal').array as Float32Array, outside: new Uint8Array(geo.getAttribute('position').count / 3) }, seams);
+  const out = triangles(soup.positions, soup.normals);
+  paint(out, 1, (p) => {
+    const s = stickers.reduce((a, b) => (above(b, p) > above(a, p) ? b : a));
+    return s.parts.length === 1 ? s.parts[0].colour : model.spec.colour(s.face, nearestCornerOf(s.face, p));
+  });
+  return out;
 }
+/** Of the three corners of a face the one a spot is nearest to. */
+const nearestCornerOf = (face: number, p: Vec3): number => [0, 1, 2, 3].filter((k) => k !== face).reduce((a, b) => (dot(V[b], p) > dot(V[a], p) ? b : a));
 
 export interface TetraVisual {
   readonly id: number;
@@ -237,19 +222,49 @@ export function roundSolids(wasm: ManifoldToplevel, model: TetraModel, body?: (s
   return model.spec.round!.kinds.map((kind) => solidOfKind(wasm, model, kind, body));
 }
 
-/** The same with a pause after every kind of piece, so that the page can draw how far it is. */
-export async function roundSolidsInSteps(wasm: ManifoldToplevel, model: TetraModel, progress: (done: number, of: number) => void): Promise<RoundSolid[]> {
+/** The same, a few kinds at a time in workers. Without workers it takes a pause after every kind, so that the page can draw how far it is. */
+export async function loadRoundSolids(model: TetraModel, wasm: () => Promise<ManifoldToplevel>, progress: (done: number, of: number) => void): Promise<RoundSolid[]> {
   const { kinds } = model.spec.round!;
-  const solids: RoundSolid[] = [];
-  for (const kind of kinds) {
-    progress(solids.length, kinds.length);
-    await new Promise((ok) => setTimeout(ok));
-    solids.push(solidOfKind(wasm, model, kind));
+  const solids: RoundSolid[] = Array(kinds.length);
+  let done = 0;
+  progress(0, kinds.length);
+  const workers: Worker[] = [];
+  try {
+    // The piece with most tiles first: it takes longest.
+    const queue = kinds.map((_, i) => i).sort((a, b) => kinds[b].tiles.length - kinds[a].tiles.length);
+    const count = Math.min(kinds.length, Math.max(1, Math.min(6, (navigator.hardwareConcurrency || 4) - 1)));
+    await Promise.all(Array.from({ length: count }, () => new Promise<void>((resolve, reject) => {
+      const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+      workers.push(worker);
+      const next = () => {
+        const kind = queue.shift();
+        if (kind === undefined) resolve();
+        else worker.postMessage({ id: model.spec.id, kind, mm: model.mm, k: model.k } satisfies SolidRequest);
+      };
+      worker.onerror = (e) => reject(new Error(e.message));
+      worker.onmessage = ({ data }: MessageEvent<SolidReply>) => {
+        solids[data.kind] = data.solid;
+        progress(++done, kinds.length);
+        next();
+      };
+      next();
+    })));
+    return solids;
+  } catch (e) {
+    console.warn('Building the pieces without workers:', e);
+    const kernel = await wasm();
+    for (const [i, kind] of kinds.entries()) {
+      progress(i, kinds.length);
+      await new Promise((ok) => setTimeout(ok));
+      solids[i] = solidOfKind(kernel, model, kind);
+    }
+    return solids;
+  } finally {
+    for (const w of workers) w.terminate();
   }
-  return solids;
 }
 
-function solidOfKind(wasm: ManifoldToplevel, model: TetraModel, kind: RoundKind, body?: (solid: Manifold) => void): RoundSolid {
+export function solidOfKind(wasm: ManifoldToplevel, model: Pick<TetraModel, 'spec' | 'mm' | 'k'>, kind: RoundKind, body?: (solid: Manifold) => void): RoundSolid {
   const { look, round } = model.spec;
   const lift = (LOOK.stickerLiftMm * model.mm) / model.k;
   return buildRoundSolid(wasm, round!, kind, {
@@ -288,14 +303,24 @@ function printGeometry(print: NonNullable<NonNullable<TetraModel['spec']['round'
   return triangles(at, normals);
 }
 
-/** Cuts the triangles along planes through the centre, so that each has one colour. */
-function splitAt(solid: RoundSolid, planes: readonly Vec3[]): Pick<RoundSolid, 'positions' | 'normals' | 'outside'> {
+/** Triangles, three corners of three numbers each, and what they belong to. */
+interface Soup {
+  readonly positions: Float32Array;
+  readonly normals: Float32Array;
+  readonly outside: Uint8Array;
+}
+/** Zero where two colours meet. */
+type Seam = (p: Vec3) => number;
+
+/** Cuts the triangles along the seams, so that each has one colour. */
+function splitAt(soup: Soup, seams: readonly Seam[]): Soup {
+  if (!seams.length) return soup;
   type Corner = readonly [p: Vec3, n: Vec3];
   const get = (xs: Float32Array, i: number): Vec3 => [xs[i], xs[i + 1], xs[i + 2]];
-  let tris = Array.from(solid.outside, (out, t) => ({ out, at: [0, 3, 6].map((j): Corner => [get(solid.positions, 9 * t + j), get(solid.normals, 9 * t + j)]) }));
-  for (const plane of planes) {
+  let tris = Array.from(soup.outside, (out, t) => ({ out, at: [0, 3, 6].map((j): Corner => [get(soup.positions, 9 * t + j), get(soup.normals, 9 * t + j)]) }));
+  for (const seam of seams) {
     tris = tris.flatMap((tri) => {
-      const d = tri.at.map(([p]) => dot(plane, p));
+      const d = tri.at.map(([p]) => seam(p));
       if (Math.min(...d) > -1e-5 || Math.max(...d) < 1e-5) return [tri];
       return [1, -1].flatMap((side) => {
         const ring = tri.at.flatMap((a, i): Corner[] => {
@@ -315,29 +340,56 @@ function splitAt(solid: RoundSolid, planes: readonly Vec3[]): Pick<RoundSolid, '
   };
 }
 
+/** Coloured plastic is coloured through and through, with or without tiles on it. */
+const isColoured = (look: Look): boolean => look.stickerless || look.tile !== undefined;
+
+/**
+ * The colours of a piece of coloured plastic, inside and out: every spot takes the colour of that one of the piece's own faces
+ * which it is nearest to. So a piece of two colours is parted along the plane from its edge to the middle of the puzzle.
+ * Hidden parts are `bare`.
+ */
+function plasticOf(def: RoundDef, tiles: readonly Vec3[], bare: number): { seams: Seam[]; colourAt: (p: Vec3) => number } {
+  if (def.plastic && tiles.length) return def.plastic(tiles);
+  const normals = def.faces ?? FACE_NORMALS;
+  const own: { n: Vec3; colour: number }[] = [];
+  for (const t of tiles) {
+    const n = normals.reduce((a, b) => (dot(b, t) > dot(a, t) ? b : a));
+    if (!own.some((o) => o.n === n)) own.push({ n, colour: def.colourAt(t) });
+  }
+  return {
+    seams: own.flatMap((a, i) => own.slice(i + 1).map(({ n }): Seam => (p) => dot(sub(a.n, n), p))),
+    colourAt: (p) => (own.length ? own.reduce((a, b) => (dot(b.n, p) > dot(a.n, p) ? b : a)).colour : bare),
+  };
+}
+
+/** Paints every triangle; `size` is the length of a unit of `colourAt`. */
+function paint(geo: THREE.BufferGeometry, size: number, colourAt: (p: Vec3, triangle: number) => number): void {
+  const at = geo.getAttribute('position');
+  const rgb = new Float32Array(at.count * 3);
+  const c = new THREE.Color();
+  for (let t = 0; t < at.count / 3; t++) {
+    const mid = [0, 1, 2].map((a) => (at.getComponent(3 * t, a) + at.getComponent(3 * t + 1, a) + at.getComponent(3 * t + 2, a)) / (3 * size)) as unknown as Vec3;
+    c.setHex(colourAt(mid, t));
+    for (let j = 0; j < 3; j++) rgb.set([c.r, c.g, c.b], 3 * (3 * t + j));
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
+}
+
 function roundVisuals(model: TetraModel, solids: readonly RoundSolid[]): TetraVisual[] {
   const { look, round } = model.spec;
   const def = round!;
-  const c = new THREE.Color();
-  const homes = def.kinds.flatMap((kind, i) => kind.at.map((m) => ({ solid: solids[i], m })));
+  const homes = def.kinds.flatMap((kind, i) => kind.at.map((m) => ({ solid: { ...solids[i], tiles: kind.tiles }, m })));
   return model.pieces.map((piece) => {
     const { solid, m } = homes[piece.id];
     const group = new THREE.Group();
     group.name = `tetra-piece-${piece.id}`;
-    const cut = def.seams ? splitAt(solid, def.seams.map((n) => mat3Vec([m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]], n))) : solid;
-    const geo = triangles(carried(cut.positions, m, model.k), carried(cut.normals, m, 1));
-    const painted = look.stickerless || look.cut !== undefined || look.tile !== undefined;
-    if (painted) {
-      const at = geo.getAttribute('position');
-      const rgb = new Float32Array(at.count * 3);
-      cut.outside.forEach((out, t) => {
-        const mid = [0, 1, 2].map((a) => (at.getComponent(3 * t, a) + at.getComponent(3 * t + 1, a) + at.getComponent(3 * t + 2, a)) / (3 * model.k)) as unknown as Vec3;
-        // Open pieces are of one plastic through and through, in the colour of the face they belong to.
-        c.setHex(look.stickerless || look.tile !== undefined ? (out || (look.stickerless && (def.open || Math.abs(def.shell(mid)) < 1e-3)) ? def.colourAt(mid) : look.body) : out ? look.body : look.cut!);
-        for (let j = 0; j < 3; j++) rgb.set([c.r, c.g, c.b], (3 * t + j) * 3);
-      });
-      geo.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
-    }
+    const coloured = isColoured(look);
+    const own = plasticOf(def, solid.tiles.map((t) => mat3Vec(m, t)), look.body);
+    const whole: Soup = { positions: carried(solid.positions, m, 1), normals: carried(solid.normals, m, 1), outside: solid.outside };
+    const soup = coloured ? splitAt(whole, own.seams) : whole;
+    const geo = triangles(soup.positions.map((x) => x * model.k), soup.normals);
+    const painted = coloured || look.cut !== undefined;
+    if (painted) paint(geo, model.k, (p, t) => (coloured ? own.colourAt(p) : soup.outside[t] ? look.body : look.cut!));
     const body = plastic(look.body, painted);
     if (look.opacity !== undefined) Object.assign(body, { transparent: true, opacity: look.opacity });
     group.add(new THREE.Mesh(geo, body));
@@ -353,6 +405,8 @@ function roundVisuals(model: TetraModel, solids: readonly RoundSolid[]): TetraVi
       if (!piece.stickers.some((s) => distance(scale(s.verts[0], 1 / model.k), print.at) < 0.45) || ownerOf(model, print.at) !== piece.id) continue;
       group.add(new THREE.Mesh(printGeometry(print, model, (look.stickerless ? 0 : LOOK.stickerLiftMm * model.mm) + 0.0015 * model.k), vinyl(def.colourAt(print.at))));
     }
+    const stalk = def.stalk && solid.tiles.length === def.stalk.tiles ? stalkGeometry(model, def.stalk, normalize(mat3Vec(m, solid.tiles.reduce((a, t) => add(a, t))))) : null;
+    if (stalk) group.add(new THREE.Mesh(stalk, body));
     const pick = new THREE.Mesh(triangles(carried(solid.pick, m, model.k), null), PICK);
     pick.layers.set(PICK_LAYER);
     pick.userData.pieceId = piece.id;
@@ -361,11 +415,19 @@ function roundVisuals(model: TetraModel, solids: readonly RoundSolid[]): TetraVi
   });
 }
 
+/** The foot of a piece whose cuts leave it standing on a point: a short cone from the ball in the middle up into the piece. */
+function stalkGeometry(model: TetraModel, { from, to, foot }: NonNullable<RoundDef['stalk']>, n: Vec3): THREE.BufferGeometry {
+  const geo = new THREE.CylinderGeometry(foot * model.k * 0.75, foot * model.k, (to - from) * model.k, 40);
+  geo.translate(0, ((from + to) / 2) * model.k, 0);
+  geo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...n)));
+  return geo;
+}
+
 /** What lies behind the pieces of a round-cut puzzle: a ball that never moves. */
 export function buildCore(model: TetraModel): THREE.Mesh | null {
   const { round, look } = model.spec;
   if (!round || (round.open && round.coreColour === undefined)) return null;
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry(round.core * model.k * 0.99, 64, 40), plastic(round.coreColour ?? look.body, false));
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry((round.ball ?? round.core * 0.99) * model.k, 64, 40), plastic(round.coreColour ?? look.body, false));
   mesh.name = 'tetra-core';
   return mesh;
 }
@@ -380,9 +442,9 @@ export function buildVisuals(model: TetraModel, solids: readonly RoundSolid[] = 
     const group = new THREE.Group();
     const surface = piece.id < model.surface;
     group.name = `tetra-${surface ? 'piece' : 'inside'}-${piece.id}`;
-    if (surface && look.stickerless) paintBody(piece, geo.body, look.body);
+    const solid = surface && look.stickerless ? paintBody(model, piece, geo.body) : geo.body;
     const body = surface ? plastic(look.body, look.stickerless) : inside;
-    group.add(new THREE.Mesh(geo.body, body));
+    group.add(new THREE.Mesh(solid, body));
     const stickers = geo.stickers.map((s) => {
       const m = vinyl(s.colour);
       group.add(new THREE.Mesh(s.geometry, m));

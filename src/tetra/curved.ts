@@ -135,6 +135,18 @@ export function platypus(sides: readonly number[], ends: readonly number[]): Rou
       const k = FOUR.reduce<number>((a, b) => (dot(V[b], p) > dot(V[a], p) ? b : a), 0);
       return h - dot(V[k], p) <= 1 - radial(p, V[k]) ? ends[k] : sides[nearestFace(p)];
     },
+    // A slice of a column has the colour of its end, and that of its side round the rim.
+    plastic: (tiles) => {
+      const colours = tiles.map((t) => {
+        const k = FOUR.reduce<number>((a, b) => (dot(V[b], t) > dot(V[a], t) ? b : a), 0);
+        const end = dot(V[k], t) > h - 1e-6;
+        return { k, end, colour: end ? ends[k] : sides[nearestFace(t)] };
+      });
+      const [{ k }] = colours;
+      const depth = (p: Vec3) => h - dot(V[k], p) - (1 - radial(p, V[k]));
+      const both = colours.length > 1;
+      return { seams: both ? [depth] : [], colourAt: (p) => (both ? colours.find((c) => c.end === depth(p) <= 0)! : colours[0]).colour };
+    },
     layer: (grip) => {
       const k = ['U', 'L', 'R', 'B'].indexOf(grip[0]);
       return grip.endsWith('o') ? cut(FACE_NORMALS[k]) : { type: 'cup', n: V[k], r: 3, lo: ring };

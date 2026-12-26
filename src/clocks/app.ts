@@ -42,8 +42,10 @@ export function start(ctx: AppContext, id: ClockId): void {
       sides: [clock.faceSolved(clock.front), clock.faceSolved(clock.back)],
       up: clock.up.filter((u) => u !== clock.flipped).length,
       flipped: clock.flipped,
-      moves: history.moves.map((m) => m.name),
-      redoable: history.redoable.map((m) => m.name),
+      moves: history.listed.map((m) => m.name),
+      redoable: history.redoableListed.map((m) => m.name),
+      canUndo: history.canUndo,
+      canRedo: history.canRedo,
       scramble: scrambleList,
     });
 
@@ -95,14 +97,14 @@ export function start(ctx: AppContext, id: ClockId): void {
     },
     onUndo: () => replay(history.undo()),
     onRedo: () => replay(history.redo()),
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       try {
         play(parseMoves(clock, text));
         return null;
       } catch (e) {
         return e instanceof Error ? e.message : 'Invalid moves';
       }
-    },
+    }),
     onView: (v) => {
       stage.setView(v, true);
       panel.setView(v);

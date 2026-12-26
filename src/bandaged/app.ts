@@ -58,8 +58,8 @@ export function start(ctx: AppContext, id: BandagedId): void {
       loading,
       solved: state.isSolved(),
       free: state.free(),
-      moves: named(history.moves),
-      redoable: named(history.redoable),
+      moves: named(history.listed),
+      redoable: named(history.redoableListed),
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,
@@ -139,7 +139,7 @@ export function start(ctx: AppContext, id: BandagedId): void {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (loading) return 'Still building the pieces…';
       let turns: Turn[];
       try {
@@ -155,7 +155,7 @@ export function start(ctx: AppContext, id: BandagedId): void {
       }
       report();
       return null;
-    },
+    }),
     onView: (v) => {
       stage.setView(v, true);
       panel.setView(v);

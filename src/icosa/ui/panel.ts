@@ -279,7 +279,7 @@ export function createPanel(host: HTMLElement, model: Model, h: PanelHandlers): 
         : r.solved
           ? 'Solved'
           : r.inShape
-            ? `${n} ${n === 1 ? 'move' : 'moves'}${model.spec.jumbles ? ' · in shape, everything can turn' : ''}`
+            ? `Scrambled${model.spec.jumbles ? ' · in shape, everything can turn' : ''}`
             : `Shape-shifted (${r.outOfShape} pieces out) · ${r.free.size}/${total} can turn`;
       if (!statusEl.classList.contains('is-flash')) statusEl.textContent = statusText;
       paintAxisButtons();

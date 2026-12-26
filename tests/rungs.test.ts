@@ -18,10 +18,12 @@ function move(m: readonly number[], [x, y, z]: readonly number[], shift = true):
 
 describe('solver rungs', () => {
   it('has a ladder for every puzzle of the library but the listed ones, and no other', () => {
-    expect([...new Set(PUZZLE_LIBRARY.filter(hasLadder).map(ladderId))].sort()).toEqual([...files].sort());
+    // Every model of an entry counts by itself.
+    const library = PUZZLE_LIBRARY.flatMap((e) => (e.models ? e.models.map((tabId) => ({ ...e, tabId })) : [e]));
+    expect([...new Set(library.filter(hasLadder).map(ladderId))].sort()).toEqual([...files].sort());
     // Every name on the list is a puzzle's, and none has a file after all.
-    expect(PUZZLE_LIBRARY.map(ladderId).filter((id) => WITHOUT_LADDER.has(id)).sort()).toEqual([...WITHOUT_LADDER].sort());
-    expect(new Set(PUZZLE_LIBRARY.map(ladderId)).size).toBe(PUZZLE_LIBRARY.length);
+    expect(library.map(ladderId).filter((id) => WITHOUT_LADDER.has(id)).sort()).toEqual([...WITHOUT_LADDER].sort());
+    expect(new Set(library.map(ladderId)).size).toBe(library.length);
   });
 
   it.each(files)('%s: every piece is solved once and then stays', (id) => {

@@ -53,14 +53,14 @@ export async function start(ctx: AppContext): Promise<void> {
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (!ready) return 'Still building pieces…';
       if (!text.trim()) return "Type some moves first, e.g. (R4 U R4 U')3.";
       const p = parseAlgorithm(text);
       if (!p.ok) return p.error;
       for (const m of p.moves) enqueue(m);
       return null;
-    },
+    }),
     onView: (v) => {
       stage.setView(v);
       panel.setView(v);
@@ -207,8 +207,8 @@ export async function start(ctx: AppContext): Promise<void> {
 
   function refresh(status: MixupStatus) {
     panel.update({
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,

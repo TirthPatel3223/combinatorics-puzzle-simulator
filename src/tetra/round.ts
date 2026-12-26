@@ -82,10 +82,14 @@ export interface RoundDef {
   /** Directions of the faces and the turns that carry the puzzle into itself, where it is no tetrahedron. */
   readonly faces?: readonly Vec3[];
   readonly group?: readonly Mat3[];
-  /** One can look into the puzzle: no ball in the middle, and the insides take the colour of the face above them. */
+  /** One can look into the puzzle: no ball in the middle. */
   readonly open?: boolean;
-  /** Planes through the centre where two colours meet on one piece, by their normals (stickerless puzzles). */
-  readonly seams?: readonly Vec3[];
+  /** How a piece of coloured plastic with these tiles is coloured, where the tiles do not lie on the puzzle's faces (render/meshes.ts). */
+  readonly plastic?: (tiles: readonly Vec3[]) => { seams: ((p: Vec3) => number)[]; colourAt: (p: Vec3) => number };
+  /** Radius of the ball in the middle, where it is not `core`. */
+  readonly ball?: number;
+  /** The pieces with this many tiles get a foot of this radius, from one distance from the centre to another. */
+  readonly stalk?: { readonly tiles: number; readonly from: number; readonly to: number; readonly foot: number };
   /** Openings through a flat face, by the kind of piece: straight-sided outlines on its first place, drawn in by `inset`. */
   readonly windows?: ReadonlyMap<string, ReadonlyArray<{ readonly n: Vec3; readonly d: number; readonly depth: number; readonly outline: readonly Vec3[]; readonly inset: number }>>;
   /** The tiles of the corners are only frames of this width; the plastic shows inside them. */

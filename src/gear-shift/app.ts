@@ -64,14 +64,14 @@ export async function start(ctx: AppContext): Promise<void> {
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (!ready) return 'Still building gears…';
       if (!text.trim()) return "Type some moves first, e.g. U5 R5' F8.";
       const p = parseAlgorithm(text);
       if (!p.ok) return p.error;
       for (const m of p.moves) enqueue(m);
       return null;
-    },
+    }),
     onView: (v) => {
       stage.setView(v);
       panel.setView(v);
@@ -214,8 +214,8 @@ export async function start(ctx: AppContext): Promise<void> {
       splitAxis: holdSplit,
     };
     panel.update({
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,

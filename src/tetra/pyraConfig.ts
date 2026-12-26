@@ -3,6 +3,9 @@
  * tools/tetra/rectify.py. Lengths are in units of the frame: the inscribed sphere of the flat tetrahedron has radius 1,
  * its faces have sides of 4.90, corners 2.83 and side middles 1.41 from their middle.
  */
+/** The bulge of an arc from the middle of a face to its foot on the side (share 0.226) that starts out level. */
+const LEVEL = 0.0592;
+
 export const PYRA = {
   /** Corner Twist and Boomerang: their grooves are straight. */
   twist: { bulge: 0 },
@@ -15,11 +18,15 @@ export const PYRA = {
   bead: { radius: 0.58 },
   /** Where a groove meets the puzzle's edge (share of the side, from the corner) and how far it bends. */
   maple: { foot: 0.161, bulge: 0.085 },
-  petal: { circle: 1.28, foot: 0.226, bulge: 0.092 },
-  timeWheel: { circle: 1.231, foot: 0.0525, bulge: 0.156 },
+  /** Bent so that a groove runs level through the middle of the face: the six lines there leave equal angles. */
+  petal: { circle: 1.28, foot: 0.226, bulge: LEVEL },
+  timeWheel: { circle: 1.231, foot: 0.226, bulge: LEVEL },
   coin: { circle: 1.33, dip: 0.455 },
-  /** Clover: the arcs are circles of this radius, their tops this far above the middle; close to the corners they run into them. */
-  clover: { dip: 0.245, radius: 2.34 },
+  /**
+   * Clover: a groove is a Bezier curve. Its top is `dip` above the middle, where it runs level for `flat`; it reaches the corner
+   * at the angle `end` to the side, straight for `steep`. That follows the circle of radius 2.34 that fits the photos.
+   */
+  clover: { dip: 0.245, flat: 1.2, steep: 1, end: (55 * Math.PI) / 180 },
   /**
    * Puffed-up puzzles: radius of the balls the faces are part of (tools/tetra/curved.py), and the heights of the cuts on a
    * corner's axis from the top. With many layers the cuts are cones: `slopes` is the height the first and the last one gain per
@@ -37,7 +44,7 @@ export const PYRA = {
   pyraminx: { heights: [5 / 3, 1 / 3] },
   /** DNA: thickness of the plastic, width of the bars along the sides of corners and edges, and of the slats between the openings. */
   dna: { wall: 0.16, bar: 0.19, edgeBar: 0.135, slat: 0.12 },
-  tricky: { cut: Math.sqrt(3) / 3 },
+  tricky: { cut: Math.sqrt(3) / 3, support: { ball: 0.97, stalk: { tiles: 3, from: 0.9, to: 1.3, foot: 0.2 } } },
   /** Gemini: how far the cuts of the 1x3x3 are from the middle. Its axes run along two opposite edges (tools/tetra/gemini.py). */
   gemini: { cut: 0.527 },
   mutabilis: { deg: 30 },

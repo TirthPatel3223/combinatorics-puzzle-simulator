@@ -158,7 +158,7 @@ export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Pr
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm(text) {
+    onAlgorithm: (text) => history.apply(() => {
       if (animator.busy) return 'Wait for the current turn animation to finish';
       let moves: QuantumMove[];
       try {
@@ -185,7 +185,7 @@ export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Pr
       }
       refreshReport();
       return null;
-    },
+    }),
     onView(view) {
       panel.setView(view);
       stage.setView(view);
@@ -206,8 +206,8 @@ export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Pr
       unlockedFaceCount: shown.unlockedFaces().length,
       unlockedEdgeCount: shown.unlockedEdges().length,
       blockedAxes: shown.blockedAxes(),
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: !animator.busy && history.canUndo,
       canRedo: !animator.busy && history.canRedo,
       scramble: scrambleList,

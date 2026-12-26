@@ -67,8 +67,8 @@ export async function start(ctx: AppContext): Promise<void> {
       isCube: logical.isCube(),
       thinFree: thinLayersFree(logical),
       blockedFaces,
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,
@@ -197,7 +197,7 @@ export async function start(ctx: AppContext): Promise<void> {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (!text.trim()) return "Enter moves first, e.g. 1U R U R' U' 1U'.";
       let moves: DuoMove[];
       try {
@@ -217,7 +217,7 @@ export async function start(ctx: AppContext): Promise<void> {
       }
       refreshPanel();
       return null;
-    },
+    }),
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);

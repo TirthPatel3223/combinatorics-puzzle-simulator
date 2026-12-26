@@ -81,8 +81,8 @@ function run(ctx: AppContext, model: Model): void {
       wrongStickers: state.wrongStickers(),
       inShape: state.inShape(),
       blocked,
-      moves: history.moves.map(formatMove),
-      redoable: history.redoable.map(formatMove),
+      moves: history.listed.map(formatMove),
+      redoable: history.redoableListed.map(formatMove),
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,
@@ -182,7 +182,7 @@ function run(ctx: AppContext, model: Model): void {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (loading()) return 'Still building geometry…';
       if (busyScrambling()) return 'Wait for the scramble to finish.';
       let moves: Move[];
@@ -203,7 +203,7 @@ function run(ctx: AppContext, model: Model): void {
       }
       report();
       return null;
-    },
+    }),
     onView: (v) => {
       stage.setView(v, true);
       panel.setView(v);

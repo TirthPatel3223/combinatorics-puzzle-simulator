@@ -1,4 +1,5 @@
 import { DISCLAIMER_HTML } from '../../ui/credits';
+import { modelSwitch } from '../../ui/puzzleGroups';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import { PUZZLE_INFO } from '../config';
 import { type Move, VERTEX_NAMES } from '../geometry';
@@ -79,6 +80,7 @@ function template(): string {
     <h1 class="brand__title">${PUZZLE_INFO.name}</h1>
     <p class="brand__meta">${PUZZLE_INFO.sizeMm} mm · ${PIECE_COUNT - 1} pieces · ${STICKER_COUNT} stickers · 4 corners, third turns</p>
   </header>
+  ${modelSwitch('pyraminx')}
 
   <section class="card" aria-labelledby="h-turn">
     <div class="card__head">

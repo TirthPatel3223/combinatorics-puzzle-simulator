@@ -1416,6 +1416,35 @@ kbd {
   margin-bottom: 12px;
 }
 
+/* links between the models of one puzzle, under its name: they share the width of the panel */
+.seg--models {
+  display: flex;
+}
+
+.seg--models a {
+  flex: 1 1 auto;
+  padding: 8px 10px;
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.seg--models a:not(.is-on):hover {
+  background: var(--glass-hover);
+}
+
+.seg--models a.is-on {
+  background: var(--pill);
+  color: var(--pill-ink);
+  box-shadow: var(--shadow-pill);
+}
+
 /* five depths: share the row instead of overflowing it */
 .seg--five {
   display: flex;

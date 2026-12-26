@@ -56,7 +56,7 @@ export async function start(ctx: AppContext): Promise<void> {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm(text) {
+    onAlgorithm: (text) => history.apply(() => {
       if (!animator) return 'The gears are still being cut.';
       if (scrambling) return 'Wait until the scramble has been played.';
       if (!text.trim()) return "Type some moves first, e.g. F2 D' F2.";
@@ -64,7 +64,7 @@ export async function start(ctx: AppContext): Promise<void> {
       if ('error' in moves) return moves.error;
       for (const m of moves) play(m, moves.length > 6 ? TIMING.fastMoveMs : TIMING.moveMs);
       return null;
-    },
+    }),
     onView(view) {
       stage.setView(view);
       panel.setView(view);
@@ -120,8 +120,8 @@ export async function start(ctx: AppContext): Promise<void> {
       loading: !animator,
       solved: at.isSolved(),
       askew: at.askew(),
-      moves: history.moves.map(formatMove),
-      redoable: history.redoable.map(formatMove),
+      moves: history.listed.map(formatMove),
+      redoable: history.redoableListed.map(formatMove),
       canUndo: !scrambling && history.canUndo,
       canRedo: !scrambling && history.canRedo,
       scramble,
