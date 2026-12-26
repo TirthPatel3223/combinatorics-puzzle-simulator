@@ -2,7 +2,7 @@
  * How long every puzzle takes to load and to scramble, measured in headless Chrome on the built site.
  *
  *   npm run build && npx vite preview --port 4199        (in another terminal)
- *   node tools/perf/bench.mjs [--out file.json] [--only text,text] [--no-scramble] [--parallel n] [--url http://...]
+ *   node tools/perf/bench.mjs [--out file.json] [--only text,text] [--no-scramble] [--generate-only] [--parallel n] [--url http://...]
  *
  * ready     from the start of the navigation to the first picture of the puzzle, in ms
  * generate  from the click on Scramble to the listed moves
@@ -22,6 +22,8 @@ const base = opt('url', 'http://localhost:4199/');
 const outFile = opt('out', null);
 const only = opt('only', '').split(',').filter(Boolean);
 const scramble = !args.includes('--no-scramble');
+/** Leaves a scramble as soon as it is listed. */
+const generateOnly = args.includes('--generate-only');
 const parallel = Number(opt('parallel', '1'));
 const maxPlay = Number(opt('max-play', '90')) * 1000;
 const PORT = Number(opt('port', '9391'));
@@ -76,6 +78,7 @@ const PLAY = (limit) => `new Promise((done) => {
     const n = box.childElementCount;
     if (n && gen === null) gen = now - t0;
     const ahead = n ? box.querySelectorAll('.is-ahead').length : -1;
+    if (n && ${generateOnly}) return done({ generate: gen, play: null, moves: n, worst, frames, clicked });
     if (n && !ahead) return done({ generate: gen, play: now - t0, moves: n, worst, frames, clicked });
     if (now - t0 > ${limit}) return done({ generate: gen, play: null, moves: n, ahead, worst, frames, clicked });
     requestAnimationFrame(look);

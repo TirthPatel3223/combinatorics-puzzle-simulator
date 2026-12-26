@@ -1,3 +1,4 @@
+import { pace } from '../ui/scramblePace';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { mulberry32 } from '../puzzle/moves';
@@ -144,7 +145,7 @@ export async function start(ctx: AppContext): Promise<void> {
   };
 
   requestAnimationFrame(function loop(now) {
-    animator.update(now);
+    pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);

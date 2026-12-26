@@ -1,3 +1,5 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
@@ -44,7 +46,7 @@ export async function start(ctx: AppContext): Promise<void> {
     onScramble() {
       if (!animator) return;
       clear();
-      const moves = generateScramble((Math.random() * 2 ** 32) >>> 0);
+      const moves = scrambleNow('gearocta', () => generateScramble((Math.random() * 2 ** 32) >>> 0));
       scramble = moves.map(formatMove);
       scrambling = moves.length;
       for (const m of moves) animator.enqueue(m, TIMING.scrambleMoveMs / speed);
@@ -131,7 +133,7 @@ export async function start(ctx: AppContext): Promise<void> {
 
   refresh();
   requestAnimationFrame(function loop(now) {
-    animator?.update(now);
+    if (animator) pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);

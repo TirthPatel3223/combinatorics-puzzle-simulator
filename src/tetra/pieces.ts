@@ -246,8 +246,9 @@ export function sideOf(piece: TetraPiece, m: Mat3, plane: Cut): number {
     for (const p of piece.points) {
       if (value(mat3Vec(m, p)) > 0) out = true;
       else within = true;
+      if (out && within) return ACROSS;
     }
-    return out && within ? ACROSS : out ? BEYOND : BEHIND;
+    return out ? BEYOND : BEHIND;
   }
   // n . (m v) = (m^T n) . v
   const [x, y, z] = plane.n;

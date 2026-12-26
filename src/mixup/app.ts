@@ -1,3 +1,5 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
@@ -265,7 +267,9 @@ export async function start(ctx: AppContext): Promise<void> {
         refreshPanel();
         return;
       }
-      play(scrambleMixup(logical, undefined, seed));
+      const moves = scrambleNow('mixup', () => scrambleMixup(MixupState.solved(spec), undefined, (Math.random() * 2 ** 32) >>> 0));
+      for (const m of moves) logical.turn(m.slice, m.steps);
+      play(moves);
     },
     onReset() {
       clearTipAndHover();
@@ -395,7 +399,7 @@ export async function start(ctx: AppContext): Promise<void> {
 
   let rafId = 0;
   const loop = (nowMs: number) => {
-    animator.update(nowMs);
+    pace.run(animator, nowMs);
     labels.update(stage.camera);
     stage.frame(nowMs);
     rafId = window.requestAnimationFrame(loop);

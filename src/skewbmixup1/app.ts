@@ -1,3 +1,5 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import * as THREE from 'three';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
@@ -108,7 +110,7 @@ export async function start(ctx: AppContext, variant: MixupVariant = 1): Promise
   refresh({ ...lastStatus, loading: true });
 
   requestAnimationFrame(function loop(now) {
-    if (ready) animator.update(now);
+    if (ready) pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);
@@ -220,7 +222,7 @@ export async function start(ctx: AppContext, variant: MixupVariant = 1): Promise
 
   function scramble(): void {
     if (!ready) return;
-    const s = generateScramble(model, mulberry32((Math.random() * 2 ** 32) >>> 0));
+    const s = scrambleNow('skewbmixup1', () => generateScramble(model, mulberry32((Math.random() * 2 ** 32) >>> 0)));
     restart();
     for (const t of s.turns) {
       logical.apply(t);

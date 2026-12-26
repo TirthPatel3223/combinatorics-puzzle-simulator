@@ -1,3 +1,5 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
@@ -109,7 +111,7 @@ export function start(ctx: AppContext, id: BigminxId): void {
       if (loading) return;
       hover = null;
       // From solved, so that the listed turns alone make the position.
-      const moves = scrambleMoves(cuts);
+      const moves = scrambleNow('bigminx', () => scrambleMoves(cuts));
       history.clear();
       state = BigminxState.solved(model);
       animator?.reset(state.clone());
@@ -268,7 +270,7 @@ export function start(ctx: AppContext, id: BigminxId): void {
   };
 
   const tick = (now: number) => {
-    animator?.update(now);
+    if (animator) pace.run(animator, now);
     updateHighlights();
     labels?.update(stage.camera);
     stage.frame(now);

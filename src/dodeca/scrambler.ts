@@ -1,3 +1,4 @@
+import { readyScramble } from '../render/readyScrambles';
 import { storedModel } from '../render/modelStore';
 import type { DodecaId } from './ids';
 import { type Scramble, scrambleFor } from './scramble';
@@ -24,6 +25,7 @@ export class Scrambler {
     }
   }
   request(done: (s: Scramble) => void): void {
+    this.ready ??= readyScramble('dodeca', () => scrambleFor(this.id, seed()));
     if (this.ready) {
       const s = this.ready;
       this.ready = null;

@@ -1,3 +1,5 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
@@ -56,7 +58,7 @@ export async function start(ctx: AppContext, id: TetraId): Promise<void> {
     onGrip: (g, alt) => turnGrip(model.gripById.get(g)!, alt),
     onHoverGrip: (g) => show(g ? model.gripById.get(g)! : null),
     onScramble() {
-      const s = generateScramble(model, (Math.random() * 2 ** 32) >>> 0);
+      const s = scrambleNow('tetra', () => ({ turns: generateScramble(model, (Math.random() * 2 ** 32) >>> 0).turns }));
       clear();
       scramble = s.turns.map((t) => t.label);
       scrambling = s.turns.length;
@@ -65,7 +67,7 @@ export async function start(ctx: AppContext, id: TetraId): Promise<void> {
         animator.enqueue(t, TIMING.scrambleMoveMs / speed);
         history.push(t);
       }
-      logical = s.state.clone();
+      for (const t of s.turns) logical.apply(t);
       refresh();
     },
     onReset() {
@@ -262,7 +264,7 @@ export async function start(ctx: AppContext, id: TetraId): Promise<void> {
 
   refresh();
   requestAnimationFrame(function loop(now) {
-    animator.update(now);
+    pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);

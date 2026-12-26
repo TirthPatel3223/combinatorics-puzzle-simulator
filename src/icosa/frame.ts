@@ -48,7 +48,8 @@ const RING_START = [0, 1, 2, 3].map((ring) => {
   return Math.abs(Math.abs(at[0]) - Math.abs(at[1])) < 1e-6 ? Math.max(at[0], at[1]) : at[0];
 });
 
-const byPlace = (a: Axis, b: Axis) => b.a[1] - a.a[1] || 0;
+/** Rounded: axes of the same height keep their order, whatever a browser's last digits are. */
+const byPlace = (a: Axis, b: Axis) => Math.round((b.a[1] - a.a[1]) * 1e6) || 0;
 
 /** The 20 three-fold axes: the icosahedron's faces, top ring first. */
 export const F: readonly Axis[] = RING_NAMES.flatMap((names) => names).map((_, i) => {

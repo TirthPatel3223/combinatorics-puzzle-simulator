@@ -1,3 +1,4 @@
+import { readyScramble } from '../render/readyScrambles';
 import { etoModel } from './pieces';
 import { generateScramble } from './scramble';
 import type { EtoTurn } from './state';
@@ -51,6 +52,7 @@ export class EtoScrambler {
 
   /** Calls `cb` with a scramble, at once if one is prepared. A newer request takes the place of a waiting one. */
   request(cb: (turns: readonly EtoTurn[]) => void): void {
+    this.ready ??= readyScramble('eto', () => this.build());
     if (this.ready) {
       const turns = this.ready;
       this.ready = null;

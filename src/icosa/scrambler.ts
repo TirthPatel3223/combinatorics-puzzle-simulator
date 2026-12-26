@@ -1,5 +1,6 @@
 /** Prepares scrambles in a worker, one ahead, so that the button starts one at once. */
 
+import { readyScramble } from '../render/readyScrambles';
 import { type Parts, storedModel } from '../render/modelStore';
 import type { Model } from './model';
 import { type PortableScramble, type Scramble, hydrateScramble, scramblePortable } from './scramble';
@@ -32,6 +33,7 @@ export class Scrambler {
   }
 
   request(cb: (s: Scramble) => void): void {
+    this.ready ??= readyScramble('icosa', () => scramblePortable(this.model, randomSeed()));
     if (this.ready) {
       const p = this.ready;
       this.ready = null;

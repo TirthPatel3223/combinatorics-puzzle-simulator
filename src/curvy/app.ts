@@ -1,3 +1,5 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
@@ -103,7 +105,7 @@ export async function start(ctx: AppContext, variantId: CurvyVariantId): Promise
 
   refresh({ loading: true, cube: true, solved: true, protruding: 0, blocked: [] });
   requestAnimationFrame(function loop(now) {
-    if (ready) animator.update(now);
+    if (ready) pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);
@@ -207,7 +209,7 @@ export async function start(ctx: AppContext, variantId: CurvyVariantId): Promise
 
   function scramble() {
     if (!ready) return;
-    const s = generateCurvyScramble(model, mulberry32((Math.random() * 2 ** 32) >>> 0));
+    const s = scrambleNow('curvy', () => ({ turns: generateCurvyScramble(model, mulberry32((Math.random() * 2 ** 32) >>> 0)).turns }));
     logical = CurvyState.solved(model);
     animator.reset(visuals, CurvyState.solved(model));
     picker.invalidate();

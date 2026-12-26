@@ -84,7 +84,7 @@ function homeHtml(base: string): string {
           <strong data-demo="name">${DEMOS[0].name}</strong>
           <button type="button" class="btn btn--ghost" data-press="scramble">Scramble</button>
           <button type="button" class="btn btn--ghost" data-press="reset">Reset</button>
-          <a class="lp-link" data-demo="open" href="?${DEMOS[0].query}">Open its page</a>
+          <a class="lp-link" data-demo="open" data-ahead href="?${DEMOS[0].query}">Open its page</a>
         </div>
         <div class="lp-picks" role="group" aria-label="Puzzle to try">
           ${DEMOS.map(

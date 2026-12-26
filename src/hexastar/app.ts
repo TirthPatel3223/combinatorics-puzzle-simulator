@@ -1,3 +1,5 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
@@ -90,7 +92,7 @@ export async function start(ctx: AppContext): Promise<void> {
       state = new HexState(HEX_PIECES);
       history.clear();
       animator.reset(sceneVisuals.visuals, state.clone());
-      const moves = generateHexScramble((Math.random() * 0xffffffff) >>> 0);
+      const moves = scrambleNow('hexastar', () => generateHexScramble((Math.random() * 0xffffffff) >>> 0));
       scrambleList = moves.map(formatMove);
       animatingScramble = true;
       for (const m of moves) {
@@ -256,7 +258,7 @@ export async function start(ctx: AppContext): Promise<void> {
 
   refreshReport();
   const tick = (now: number) => {
-    animator.update(now);
+    pace.run(animator, now);
     stage.frame(now);
     requestAnimationFrame(tick);
   };

@@ -120,16 +120,29 @@ export function profileAt(profile: ReadonlyArray<readonly [number, number]>, r: 
 
 /** Signed distance in the plane to a closed outline, negative inside; its side along the axis does not count. */
 export function outlineDistance(outline: ReadonlyArray<readonly [number, number]>, r: number, z: number): number {
+  // Asked for millions of times by a scramble: no arrays on the way.
   let best = Infinity;
   let within = false;
+  let a = outline[outline.length - 1];
   for (let i = 0; i < outline.length; i++) {
-    const [ax, ay] = outline[i];
-    const [bx, by] = outline[(i + 1) % outline.length];
+    const b = outline[i];
+    const ax = a[0];
+    const ay = a[1];
+    const bx = b[0];
+    const by = b[1];
+    a = b;
     if (ay > z !== by > z && r < ax + ((z - ay) / (by - ay)) * (bx - ax)) within = !within;
     if (ax < 1e-9 && bx < 1e-9) continue;
-    const [ex, ey] = [bx - ax, by - ay];
-    const t = Math.max(0, Math.min(1, ((r - ax) * ex + (z - ay) * ey) / (ex * ex + ey * ey)));
-    const d = (r - ax - t * ex) ** 2 + (z - ay - t * ey) ** 2;
+    const ex = bx - ax;
+    const ey = by - ay;
+    const px = r - ax;
+    const py = z - ay;
+    let t = (px * ex + py * ey) / (ex * ex + ey * ey);
+    if (!(t > 0)) t = 0;
+    else if (t > 1) t = 1;
+    const dx = px - t * ex;
+    const dy = py - t * ey;
+    const d = dx * dx + dy * dy;
     if (d < best) best = d;
   }
   return within ? -Math.sqrt(best) : Math.sqrt(best);

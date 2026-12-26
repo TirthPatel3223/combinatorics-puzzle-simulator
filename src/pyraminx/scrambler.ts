@@ -3,6 +3,7 @@
  * time. Where there is no worker, or it fails, they are built on the calling thread.
  */
 
+import { readyScramble } from '../render/readyScrambles';
 import type { Move } from './geometry';
 import { scrambleMoves } from './scramble';
 
@@ -34,6 +35,7 @@ export class Scrambler {
 
   /** Calls `cb` with a scramble, at once if one is prepared. Only the latest request is answered. */
   request(cb: (moves: Move[]) => void): void {
+    this.ready ??= readyScramble('pyraminx', () => scrambleMoves());
     if (this.ready) {
       const moves = this.ready;
       this.ready = null;

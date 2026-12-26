@@ -1,3 +1,5 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
@@ -147,7 +149,7 @@ export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Pr
         });
         return;
       }
-      play(generateQuantumScramble(seed, variant));
+      play(scrambleNow('quantum4', () => generateQuantumScramble((Math.random() * 2 ** 32) >>> 0, variant)));
     },
     onReset() {
       animator.clearQueue();
@@ -314,7 +316,7 @@ export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Pr
   refreshReport();
 
   const tick = (now: number) => {
-    animator.update(now);
+    pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(tick);

@@ -1,3 +1,4 @@
+import { readyScramble } from '../render/readyScrambles';
 import { type Scramble, generateScramble } from './scramble';
 
 type WorkerLike = Pick<Worker, 'postMessage' | 'terminate'> & {
@@ -43,6 +44,7 @@ export class ScrambleSource {
 
   /** Calls back with a scramble, at once when one is ready. A second request before that replaces the first. */
   request(done: (s: Scramble) => void): void {
+    this.ready ??= readyScramble('tuttstarminx', () => generateScramble(randomSeed()));
     if (this.ready) {
       const s = this.ready;
       this.ready = null;

@@ -1,3 +1,4 @@
+import { readyScramble } from '../render/readyScrambles';
 import { getMixupSpec } from './catalog';
 import { type MixupMove } from './notation';
 import { scrambleMixup } from './scramble';
@@ -28,6 +29,8 @@ function dropWorker(): void {
 
 /** The moves of a full scramble of `specId`, computed in a Web Worker (synchronously where none is available). */
 export function requestMixupScramble(specId: string, seed: number): Promise<readonly MixupMove[]> {
+  const ready = readyScramble('mixup', () => syncScramble(specId, (Math.random() * 2 ** 32) >>> 0));
+  if (ready) return Promise.resolve(ready);
   if (typeof Worker === 'undefined') return Promise.resolve(syncScramble(specId, seed));
   try {
     if (!worker) {

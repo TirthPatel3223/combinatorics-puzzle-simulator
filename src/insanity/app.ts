@@ -1,3 +1,4 @@
+import { pace } from '../ui/scramblePace';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
@@ -262,7 +263,7 @@ export async function start(ctx: AppContext): Promise<void> {
 
   let raf = 0;
   function frame(now: number): void {
-    animator.update(now);
+    pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     raf = requestAnimationFrame(frame);

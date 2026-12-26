@@ -1,3 +1,4 @@
+import { pace } from '../ui/scramblePace';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { FaceLabels } from '../megaminx/render/labels';
@@ -285,7 +286,7 @@ export function start(ctx: AppContext): void {
   };
 
   const tick = (now: number) => {
-    animator?.update(now);
+    if (animator) pace.run(animator, now);
     updateHighlights(now);
     labels?.update(stage.camera);
     stage.frame(now);

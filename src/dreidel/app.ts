@@ -1,3 +1,5 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import * as THREE from 'three';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
@@ -111,7 +113,7 @@ export function start(ctx: AppContext): void {
     },
     onScramble: () => {
       if (loading) return;
-      const s = generateScramble(model, mulberry32((Math.random() * 2 ** 32) >>> 0));
+      const s = scrambleNow('dreidel', () => generateScramble(model, mulberry32((Math.random() * 2 ** 32) >>> 0)));
       restart();
       scrambleList = s.turns.map((t) => t.label);
       for (const t of s.turns) {
@@ -216,7 +218,7 @@ export function start(ctx: AppContext): void {
   };
 
   const tick = (now: number) => {
-    animator?.update(now);
+    if (animator) pace.run(animator, now);
     updateHighlights();
     labels.update(stage.camera);
     stage.frame(now);

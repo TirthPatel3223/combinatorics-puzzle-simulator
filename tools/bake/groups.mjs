@@ -3,7 +3,7 @@
  * when it no longer matches the one in public/geometry/index.json, the group's files are left out until `npm run bake`.
  */
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 
 const csg = (group, ...more) => [`src/${group}/render/csg.ts`, ...more.map((f) => `src/${group}/${f}`)];
@@ -121,7 +121,10 @@ export function sourcesOf(root, files) {
 export function hashOf(root, group) {
   const hash = createHash('sha256');
   const text = (f) => readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
-  const all = [...sourcesOf(root, GROUPS[group]), resolve(root, 'src/render/geometryPack.ts')];
+  const engine = group.endsWith('.scrambles') ? group.slice(0, -10) : null;
+  // Scrambles come from the scramble code, and from the specs that name its algorithms.
+  const own = engine ? readdirSync(resolve(root, 'src', engine)).filter((f) => /scramble/i.test(f) && !/scrambler|scrambleWorker/i.test(f) || f === 'specs.ts').map((f) => `src/${engine}/${f}`) : GROUPS[group];
+  const all = [...sourcesOf(root, own), ...(engine ? [] : [resolve(root, 'src/render/geometryPack.ts')])];
   for (const f of all.map((f) => [relative(root, f).replaceAll('\\', '/'), f]).sort(([a], [b]) => (a < b ? -1 : 1))) hash.update(`${f[0]}\n${text(f[1])}\n`);
   return hash.digest('hex').slice(0, 12);
 }

@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import { bakedGeometry } from './tools/bake/plugin.mjs';
+import LongestFirst from './tools/test/sequencer.mjs';
 
 export default defineConfig({
   // Relative asset paths, so the site works from a GitHub Pages project URL (/<repo>/) or any sub-folder.
@@ -16,6 +17,7 @@ export default defineConfig({
     include: ['tests/**/*.test.ts'],
     // The whole suite runs on a 2-core CI runner, where heavy engine tests take longer than vitest's 5 s
     // default. Tests that need more still set their own timeout.
-    testTimeout: 60_000,
+    testTimeout: 180_000,
+    sequence: { sequencer: LongestFirst },
   },
 });

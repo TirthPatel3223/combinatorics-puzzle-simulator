@@ -1,3 +1,5 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
@@ -111,7 +113,7 @@ export async function start(ctx: AppContext, id: ShapeModId): Promise<void> {
     },
     onScramble: () => {
       if (loading) return;
-      const turns = scramble(model);
+      const turns = scrambleNow('shapemods', () => scramble(model));
       restart();
       scrambleList = named(turns).map((t) => t.name);
       for (const t of turns) {
@@ -209,7 +211,7 @@ export async function start(ctx: AppContext, id: ShapeModId): Promise<void> {
   };
 
   const tick = (now: number) => {
-    animator?.update(now);
+    if (animator) pace.run(animator, now);
     updateHighlights(now);
     labels.update(stage.camera);
     stage.frame(now);

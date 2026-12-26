@@ -9,6 +9,7 @@ import { getCuboidSpec } from './cuboids/catalog';
 import { getReleasedGear3Spec } from './gear3/catalog';
 import { getMixupSpec } from './mixup/catalog';
 import { geometryFile, geometryKey } from './render/bakedFiles';
+import { loadScrambles } from './render/readyScrambles';
 import { activeLibraryEntry } from './ui/puzzleLibrary';
 import { mountPuzzleSwitcher } from './ui/puzzleSwitcher';
 import { cuboidFaviconHref, faviconHref, gear3FaviconHref, mixupFaviconHref, puzzleFromUrl } from './ui/puzzleTabs';
@@ -118,6 +119,7 @@ if (puzzle !== null) {
   const key = geometryKey(puzzle, params);
   void geometryFile(`${key}.model`);
   if (params.get('round') !== '0') void geometryFile(key);
+  void loadScrambles(key);
 }
 const boot = puzzle === null ? startLanding() : startPuzzle(ctx, puzzle);
 boot.catch((err: unknown) => {

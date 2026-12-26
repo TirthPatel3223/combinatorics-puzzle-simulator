@@ -1,3 +1,4 @@
+import { pace } from '../ui/scramblePace';
 import * as THREE from 'three';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
@@ -166,9 +167,10 @@ export function start(ctx: AppContext, id: ClockId): void {
 
   let still = false;
   const tick = (now: number) => {
-    const moving = animator.update(now);
+    const moving = animator.busy;
+    const at = pace.run(animator, now);
     if (moving || !still || animator.seen !== drawn) {
-      const pose = animator.pose(now);
+      const pose = animator.pose(at);
       model.update(pose);
       over.rotation.y = pose.over * Math.PI;
       drawn = animator.seen;

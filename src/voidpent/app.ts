@@ -1,3 +1,4 @@
+import { pace } from '../ui/scramblePace';
 import * as THREE from 'three';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
@@ -279,7 +280,7 @@ export function start(ctx: AppContext): void {
   };
 
   const tick = (now: number) => {
-    animator?.update(now);
+    if (animator) pace.run(animator, now);
     updateHighlights();
     labels?.update(stage.camera);
     stage.frame(now);

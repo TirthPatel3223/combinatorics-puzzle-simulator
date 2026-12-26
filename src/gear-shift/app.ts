@@ -2,6 +2,7 @@
  * Entry point for the Meffert's Gear Shift 3D simulator (`?puzzle=gear-shift`).
  */
 
+import { pace } from '../ui/scramblePace';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { Gear3FaceLabels } from '../gear3/render/labels';
@@ -85,7 +86,7 @@ export async function start(ctx: AppContext): Promise<void> {
 
   refresh({ loading: true, solved: true, aligned: 8, splitAxis: null });
   requestAnimationFrame(function loop(now) {
-    if (ready) animator.update(now);
+    if (ready) pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);

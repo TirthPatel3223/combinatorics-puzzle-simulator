@@ -1,3 +1,5 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
@@ -147,7 +149,7 @@ export async function start(ctx: AppContext, variant: PuppetVariantId = 'v1'): P
   }
 
   function runScramble(): void {
-    const scramble = generatePuppetScramble(variant, (Math.random() * 2 ** 32) >>> 0);
+    const scramble = scrambleNow('puppet', () => generatePuppetScramble(variant, (Math.random() * 2 ** 32) >>> 0));
     logical = PuppetState.solved(variant);
     animator.reset(visuals, PuppetState.solved(variant));
     history.clear();
@@ -314,7 +316,7 @@ export async function start(ctx: AppContext, variant: PuppetVariantId = 'v1'): P
   let raf = 0;
   const loop = (now: number) => {
     raf = requestAnimationFrame(loop);
-    animator.update(now);
+    pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
   };

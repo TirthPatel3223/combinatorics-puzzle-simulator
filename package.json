@@ -13,6 +13,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:time": "node tools/test/time.mjs",
     "typecheck": "tsc --noEmit",
     "bake": "node tools/bake/bake.mjs"
   },

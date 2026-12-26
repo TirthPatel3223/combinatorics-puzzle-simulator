@@ -1,3 +1,5 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { mulberry32 } from '../puzzle/moves';
@@ -111,7 +113,7 @@ export async function start(ctx: AppContext): Promise<void> {
   };
 
   requestAnimationFrame(function loop(now) {
-    animator.update(now);
+    pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);
@@ -165,7 +167,7 @@ export async function start(ctx: AppContext): Promise<void> {
   }
 
   function scramble() {
-    const res = generateDetailedScramble(mulberry32((Math.random() * 2 ** 32) >>> 0));
+    const res = scrambleNow('crazybad', () => generateDetailedScramble(mulberry32((Math.random() * 2 ** 32) >>> 0)));
     logical = CrazyBadState.solved();
     animator.reset(CrazyBadState.solved());
     picker.invalidate();

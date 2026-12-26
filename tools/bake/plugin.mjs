@@ -16,7 +16,7 @@ export function readIndex(root) {
 }
 
 /** The engines whose files are out of date. */
-export const staleGroups = (root, index = readIndex(root)) => Object.keys(index.groups).filter((g) => !GROUPS[g] || hashOf(root, g) !== index.groups[g]);
+export const staleGroups = (root, index = readIndex(root)) => Object.keys(index.groups).filter((g) => (!GROUPS[g] && !g.endsWith('.scrambles')) || hashOf(root, g) !== index.groups[g]);
 
 export function bakedGeometry() {
   let root = process.cwd();
