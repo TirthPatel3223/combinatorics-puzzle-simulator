@@ -51,6 +51,9 @@ Handled differently:
 - **Clover Octahedron Fragmentation**: the walk's `accept` option ends it at the first shape that is broken up enough on every one of
   the eight sides, has 12 horns turned (the most possible) and has hardly any piece back in place. The last two steer the walk
   through its `penalty` option. Largest chunk 23 to 31 %.
+- **Dodecahedra from TheCubicle** (`src/dodeca`: Bauhinia Rex and Ball, Helicopter Dodecahedron and Ball, Petal, Clover, both
+  Andromedas, LanLan 12-Axis): the walk comes after sequences that part neighbours. They are judged by the solved neighbours that
+  are still together, for each kind of pair, and by the calmest side; [dodecahedra-27.md](dodecahedra-27.md#scrambles) has the numbers.
 - **Insanity Cube**: the walk counts all pieces inside the cube as one chunk. Pieces sticking out: 29 % before, 39 % now.
 - **Skewb Mixup II / III**: 12 shape-shifting steps, each the best of six by sectors sticking out.
 - **Polaris**: corner twists leave at least six of the eight corners out of line.

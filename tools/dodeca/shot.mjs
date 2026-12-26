@@ -1,6 +1,6 @@
 /**
  * Drives the running dev server in headless Chrome and writes screenshots.
- *   node tools/gem/shot.mjs <base url> <out dir> <job.json>
+ *   node tools/dodeca/shot.mjs <base url> <out dir> <job.json>
  * job: [{ url, w, h, steps: [{ js }, { wait }, { shot }, { size: [w, h] }, { move: [x, y] }, { click: [x, y], shift }] }]
  * Prints what each `js` step returns, and every console error.
  */
@@ -11,18 +11,29 @@ import { join } from 'node:path';
 
 const [base, out, jobFile] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
-const profile = mkdtempSync(join(tmpdir(), 'gemshot-'));
-const chrome = spawn(process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', [
-  '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--hide-scrollbars', 'about:blank',
-]);
-const wsUrl = await new Promise((ok) => {
-  let s = '';
-  chrome.stderr.on('data', (d) => {
-    s += d;
-    const m = /ws:\/\/\S+/.exec(s);
-    if (m) ok(m[0]);
+const profile = mkdtempSync(join(tmpdir(), 'dodecashot-'));
+/** Starts Chrome and waits for its address; a busy machine sometimes needs a second try. */
+const start = (dir) => new Promise((ok) => {
+  const c = spawn(process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', [
+    '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--hide-scrollbars', 'about:blank',
+  ]);
+  const late = setTimeout(() => {
+    c.kill();
+    ok(null);
+  }, 30000);
+  let text = '';
+  c.stderr.on('data', (d) => {
+    text += d;
+    const m = /ws:\/\/\S+/.exec(text);
+    if (!m) return;
+    clearTimeout(late);
+    ok([c, m[0]]);
   });
 });
+let started = null;
+for (let k = 0; k < 4 && !started; k++) started = await start(join(profile, String(k)));
+if (!started) throw new Error('Chrome did not start');
+const [chrome, wsUrl] = started;
 const ws = new WebSocket(wsUrl);
 await new Promise((ok) => (ws.onopen = ok));
 let n = 0;
@@ -56,8 +67,13 @@ try {
       if (s.size) await size(...s.size);
       if (s.wait) await sleep(s.wait);
       if (s.js) {
-        const r = (await send('Runtime.evaluate', { expression: s.js, awaitPromise: true, returnByValue: true })).result;
-        console.log(job.url, JSON.stringify(r.result?.value ?? r.exceptionDetails?.exception?.description));
+        // No answer means that the page was still being replaced by the next one.
+        let r;
+        for (let k = 0; k < 20 && !r; k++) {
+          if (k) await sleep(500);
+          r = (await send('Runtime.evaluate', { expression: s.js, awaitPromise: true, returnByValue: true })).result;
+        }
+        console.log(job.url, JSON.stringify(r?.result?.value ?? r?.exceptionDetails?.exception?.description));
       }
       const mouse = (type, [x, y], extra = {}) => send('Input.dispatchMouseEvent', { type, x, y, ...extra });
       if (s.move) await mouse('mouseMoved', s.move);

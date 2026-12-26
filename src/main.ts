@@ -11,6 +11,8 @@ import { isIcosaId } from './icosa/ids';
 import { getMixupSpec } from './mixup/catalog';
 import { activeLibraryEntry, mountPuzzleSwitcher } from './ui/puzzleLibrary';
 import { TETRA_IDS, type TetraId } from './tetra/ids';
+import { BIGMINX_IDS, type BigminxId } from './bigminx/ids';
+import { DODECA_IDS, type DodecaId } from './dodeca/ids';
 import { cuboidFaviconHref, faviconHref, gear3FaviconHref, mixupFaviconHref, puzzleFromUrl } from './ui/puzzleTabs';
 
 // Light / dark theme: the initial value (light unless the visitor chose dark) is set by the inline
@@ -121,6 +123,9 @@ if (withRungs) {
 const isGem = (id: string): id is GemId => id.startsWith('dayan-gem-');
 /** The flat-cut tetrahedra share one app. */
 const isTetra = (id: string): id is TetraId => (TETRA_IDS as readonly string[]).includes(id);
+/** The dodecahedra and their relatives of one engine share one app. */
+const isDodeca = (id: string): id is DodecaId => (DODECA_IDS as readonly string[]).includes(id);
+const isBigminx = (id: string): id is BigminxId => (BIGMINX_IDS as readonly string[]).includes(id);
 const boot =
   puzzle === null
     ? startLanding()
@@ -130,6 +135,10 @@ const boot =
     ? import('./icosa/app').then((m) => m.start(ctx, puzzle))
     : isTetra(puzzle)
     ? import('./tetra/app').then((m) => m.start(ctx, puzzle))
+    : isBigminx(puzzle)
+    ? import('./bigminx/app').then((m) => m.start(ctx, puzzle))
+    : isDodeca(puzzle)
+    ? import('./dodeca/app').then((m) => m.start(ctx, puzzle))
     : puzzle === 'square-1'
     ? import('./square1/app').then((m) => m.start(ctx))
     : puzzle === 'ji-2x2x6-sq2'

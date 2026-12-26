@@ -134,6 +134,32 @@ export type PuzzleTabId =
   | 'gigaminx'
   | 'teraminx'
   | 'petaminx'
+  | '1x1-megaminx'
+  | 'shengshou-examinx'
+  | 'shengshou-zettaminx'
+  | 'shengshou-yottaminx'
+  | 'shengshou-ronnaminx'
+  | 'hanoiminx'
+  | 'void-hanoiminx'
+  | 'mf8-constrained-megaminx'
+  | 'aj-split-megaminx'
+  | 'mf8-multi-dodecahedron'
+  | 'mf8-skewby-multi-dodecahedron'
+  | 'pyraminx-crystal'
+  | 'mf8-starminx-1'
+  | 'mf8-starminx-2'
+  | 'mf8-curvy-starminx'
+  | 'evgeniy-curvy-megaminx'
+  | 'meilong-rediminx'
+  | 'mf8-bauhinia-rex-dodecahedron'
+  | 'mf8-bauhinia-ball'
+  | 'mf8-helicopter-dodecahedron'
+  | 'mf8-helicopter-ball'
+  | 'yuxin-petal-dodecahedron'
+  | 'verypuzzle-clover-dodecahedron'
+  | 'andromeda-dodecahedron'
+  | 'andromeda-dodecahedron-plus'
+  | 'lanlan-12-axis-dodecahedron'
   | 'square-1'
   | 'ji-2x2x6-sq2'
   | 'time-machine'
@@ -280,6 +306,32 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'gigaminx', label: 'Gigaminx' },
   { id: 'teraminx', label: 'Teraminx' },
   { id: 'petaminx', label: 'Petaminx' },
+  { id: '1x1-megaminx', label: '1×1 Megaminx' },
+  { id: 'shengshou-examinx', label: 'ShengShou Examinx' },
+  { id: 'shengshou-zettaminx', label: 'ShengShou Zettaminx' },
+  { id: 'shengshou-yottaminx', label: 'ShengShou Yottaminx' },
+  { id: 'shengshou-ronnaminx', label: 'ShengShou Ronnaminx' },
+  { id: 'hanoiminx', label: 'Hanoiminx' },
+  { id: 'void-hanoiminx', label: 'Void Hanoiminx' },
+  { id: 'mf8-constrained-megaminx', label: 'MF8 Constrained Megaminx' },
+  { id: 'aj-split-megaminx', label: 'AJ Split Megaminx' },
+  { id: 'mf8-multi-dodecahedron', label: 'MF8 Multi Dodecahedron' },
+  { id: 'mf8-skewby-multi-dodecahedron', label: 'MF8 Skewby Multi Dodecahedron' },
+  { id: 'pyraminx-crystal', label: 'QJ Pyraminx Crystal' },
+  { id: 'mf8-starminx-1', label: 'MF8 Starminx I' },
+  { id: 'mf8-starminx-2', label: 'MF8 Starminx II' },
+  { id: 'mf8-curvy-starminx', label: 'MF8 Curvy Starminx' },
+  { id: 'evgeniy-curvy-megaminx', label: 'Evgeniy Curvy Megaminx' },
+  { id: 'meilong-rediminx', label: 'MFJS MeiLong Rediminx' },
+  { id: 'mf8-bauhinia-rex-dodecahedron', label: 'MF8 Bauhinia Rex Dodecahedron' },
+  { id: 'mf8-bauhinia-ball', label: 'MF8 Bauhinia Ball' },
+  { id: 'mf8-helicopter-dodecahedron', label: 'MF8 Helicopter Dodecahedron' },
+  { id: 'mf8-helicopter-ball', label: 'MF8 Helicopter Ball' },
+  { id: 'yuxin-petal-dodecahedron', label: 'YuXin Petal Dodecahedron' },
+  { id: 'verypuzzle-clover-dodecahedron', label: 'VeryPuzzle Clover Dodecahedron' },
+  { id: 'andromeda-dodecahedron', label: 'Andromeda Dodecahedron' },
+  { id: 'andromeda-dodecahedron-plus', label: 'Andromeda Dodecahedron Plus' },
+  { id: 'lanlan-12-axis-dodecahedron', label: 'LanLan 12-Axis Dodecahedron' },
   { id: 'square-1', label: 'Square-1' },
   { id: 'ji-2x2x6-sq2', label: 'Ji Camouflage 2×2×6 SQ2' },
   { id: 'time-machine', label: '2×2 Time Machine' },

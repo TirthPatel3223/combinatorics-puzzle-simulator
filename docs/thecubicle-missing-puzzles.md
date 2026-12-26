@@ -1,7 +1,6 @@
 # TheCubicle puzzles that are not in the app
 
 Collected 2026-12-24 from the product sitemap of [thecubicle.com](https://www.thecubicle.com): 4,819 products, sold-out and discontinued ones
-included, against the app's library (160 puzzles with the Elite and 8×8 Kilominx and the AJ Bauhinia Dodecahedron II). 717 entries.
 included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 708 entries.
 The 10×10×10 to 21×21×21 were on this list and have since been added to the app.
 included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 718 entries then; the ten DaYan Gem Cubes have been built since and are off the list.
@@ -11,6 +10,7 @@ included, against the app's library (168 puzzles with the LimCube Mixups and the
 included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 718 entries then; ten tetrahedra ([tetrahedra.md](tetrahedra.md)) and 29 of the Pyraminx family ([pyraminxes.md](pyraminxes.md)) have been built since and are off the list.
 included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 718 entries then; nine dodecahedra
 and relatives (the Sun family, Curvy Dinominx, Tutt-Starminx, Gear Megaminx, Pentagram and both Void Pentultimates) have been built since and are off the list.
+included, against the app's library (160 puzzles with the Elite and 8×8 Kilominx and the AJ Bauhinia Dodecahedron II). 691 entries (the 26 dodecahedra and Megaminxes of docs/dodecahedra-27.md and docs/big-minxes.md have been built since).
 
 **Left out:** the same puzzle from another maker, recoloured or printed cubes (calendar, sudoku, mosaic), size variants, pillowed and novelty-shaped cubes,
 accessories, and puzzles that do not twist (Klotski, Tower of Hanoi, Rubik's Magic, snakes, burr and Luban locks, Hanayama, mazes).
@@ -22,34 +22,8 @@ WitEden Roadblock I and II may be the same as the app's Cube4You Roadblocks. Eac
 
 
 
-### Megaminx family and dodecahedra (36)
+### Megaminx family and dodecahedra (10)
 
-- [1x1 Megaminx](https://www.thecubicle.com/products/1x1-megaminx)
-- [ShengShou Examinx](https://www.thecubicle.com/products/shengshou-examinx)
-- [ShengShou Zettaminx](https://www.thecubicle.com/products/shengshou-zettaminx)
-- [ShengShou Yottaminx](https://www.thecubicle.com/products/shengshou-yottaminx)
-- [ShengShou Ronnaminx](https://www.thecubicle.com/products/shengshou-ronnaminx)
-- [Hanoiminx](https://www.thecubicle.com/products/hanoiminx)
-- [Void Hanoiminx (Free Hanoiminx)](https://www.thecubicle.com/products/void-hanoiminx)
-- [mf8 Constrained Megaminx](https://www.thecubicle.com/products/mf8-constrained-megaminx)
-- [QJ Pyraminx Crystal](https://www.thecubicle.com/products/qj-pyraminx-crystal)
-- [mf8 Starminx I](https://www.thecubicle.com/products/mf8-starminx-i)
-- [mf8 Starminx II](https://www.thecubicle.com/products/mf8-starminx-ii)
-- [mf8 Curvy Starminx](https://www.thecubicle.com/products/mf8-curvy-starminx)
-- [Evgeniy Curvy Megaminx](https://www.thecubicle.com/products/evgeniy-curvy-megaminx)
-- [AJ Split Megaminx](https://www.thecubicle.com/products/aj-split-megaminx-1)
-- [mf8 Bauhinia Rex Dodecahedron](https://www.thecubicle.com/products/mf8-bauhinia-rex-dodecahedron-1)
-- [mf8 Bauhinia Ball](https://www.thecubicle.com/products/mf8-bauhinia-ball)
-- [mf8 Multi Dodecahedron](https://www.thecubicle.com/products/mf8-multi-dodecahedron)
-- [mf8 Skewby Multi Dodecahedron](https://www.thecubicle.com/products/mf8-skewby-multi-dodecahedron)
-- [mf8 Helicopter Dodecahedron](https://www.thecubicle.com/products/mf8-helicopter-dodecahedron)
-- [mf8 Helicopter Ball](https://www.thecubicle.com/products/mf8-helicopter-ball)
-- [LanLan 12-Axis Dodecahedron](https://www.thecubicle.com/products/lanlan-12-axis-dodecahedron)
-- [Andromeda Dodecahedron](https://www.thecubicle.com/products/andromeda-dodecahedron)
-- [Andromeda Dodecahedron Plus](https://www.thecubicle.com/products/andromeda-dodecahedron-plus)
-- [VeryPuzzle Clover Dodecahedron](https://www.thecubicle.com/products/verypuzzle-clover-dodecahedron)
-- [YuXin Petal Dodecahedron](https://www.thecubicle.com/products/yuxin-petal-dodecahedron)
-- [MFJS MeiLong Rediminx](https://www.thecubicle.com/products/mfjs-meilong-rediminx)
 - [Meffert's Flowerminx](https://www.thecubicle.com/products/mefferts-flowerminx)
 
 ### Pyraminx family and tetrahedra (1)
