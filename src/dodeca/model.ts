@@ -2,6 +2,7 @@ import { type Mat3, type Vec3, dot, length, mat3Vec, scale, sub } from '../puzzl
 import { OrientationTable } from '../quantum4/orient';
 import { forPuzzle, stored } from '../render/modelStore';
 import { type CellKind, type Solid, centreOf, faceDistance, findCells, solidDistance } from './cells';
+import { DODECA_CORNERS } from './frames';
 import type { DodecaId } from './ids';
 import { type Region, along, distanceTo } from './region';
 import { type CapSpec, DODECA_SPECS, type DodecaSpec, type GripSpec } from './specs';
@@ -40,6 +41,8 @@ export interface Grip extends GripSpec {
   readonly index: number;
   /** What it takes along, for each body; null: nothing. */
   readonly parts: ReadonlyArray<Part | null>;
+  /** The same while it holds the glued piece. */
+  readonly held?: ReadonlyArray<Part | null>;
   /** Angle of one step. */
   readonly step: number;
 }
@@ -55,6 +58,8 @@ export interface DodecaModel {
   readonly surface: number;
   readonly grips: readonly Grip[];
   readonly gripById: ReadonlyMap<string, Grip>;
+  /** The piece that is one with the middle of the puzzle inside, or -1. */
+  readonly glued: number;
   readonly table: OrientationTable;
 }
 
@@ -69,7 +74,7 @@ export function buildModel(spec: DodecaSpec): DodecaModel {
     return i;
   };
   const part = (p: { readonly within?: readonly string[]; readonly without?: readonly string[] }): Part => ({ within: (p.within ?? []).map(capIndex), without: (p.without ?? []).map(capIndex) });
-  const grips = spec.grips.map((g, index): Grip => ({ ...g, index, step: (2 * Math.PI) / g.order, parts: g.takes ? g.takes.map((p) => p && part(p)) : [part({ within: [g.id] })] }));
+  const grips = spec.grips.map((g, index): Grip => ({ ...g, index, step: (2 * Math.PI) / g.order, parts: g.takes ? g.takes.map((p) => p && part(p)) : [part({ within: [g.id] })], held: g.holding?.map((p) => p && part(p)) }));
   const solids = [spec.solid, ...(spec.inner ? [spec.inner] : [])];
   const found = stored('cells', () => solids.flatMap((solid, body) => {
     const own = caps.flatMap((c, i) => (c.body === body ? [i] : []));
@@ -89,8 +94,11 @@ export function buildModel(spec: DodecaSpec): DodecaModel {
     const turned = (ids: readonly number[], of: ReadonlyArray<{ readonly n: Vec3 }>, same = (_i: number, _j: number) => true) => ids.map((i) => of.findIndex((g, j) => same(i, j) && dot(g.n, mat3Vec(home, of[i].n)) > 1 - 1e-7));
     return { kind, home, points, centre, solid, radius: Math.max(...points.map((p) => length(sub(p, centre)))), cuts: turned(k.cuts, caps, (i, j) => shapes[i] === shapes[j]), faces: solid.ball ? [0] : turned(k.faces, solid.faces) };
   })).map((p, id): Piece => ({ id, ...p }));
+  const corner = DODECA_CORNERS.find((c) => c.id === spec.glued);
+  const glued = corner ? pieces.findIndex((p) => kinds[p.kind].body === 0 && dot(p.centre, corner.n) > length(p.centre) * (1 - 1e-4)) : -1;
+  if (spec.glued && glued < 0) throw new Error(`${spec.id}: no corner ${spec.glued}`);
   return {
-    spec, mm: spec.unit / spec.sizeMm, kinds, caps, pieces, surface: pieces.filter((p) => p.faces.length).length,
+    glued, spec, mm: spec.unit / spec.sizeMm, kinds, caps, pieces, surface: pieces.filter((p) => p.faces.length).length,
     grips, gripById: new Map(grips.map((g) => [g.id, g])), table: new OrientationTable(),
   };
 }

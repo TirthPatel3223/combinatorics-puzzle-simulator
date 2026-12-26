@@ -7,6 +7,8 @@ import type { Region } from './region';
 
 export { DODECA_IDS, type DodecaId } from './ids';
 
+/** What lies in all cuts `within` and in none of `without`; null: nothing. */
+export type Takes = { readonly within?: readonly string[]; readonly without?: readonly string[] } | null;
 /** One axis that turns. */
 export interface GripSpec {
   readonly id: string;
@@ -14,7 +16,9 @@ export interface GripSpec {
   /** Steps in a full turn; 1 = the axis has no turns of its own, it only stops where cuts line up. */
   readonly order: number;
   /** What it takes along, for the puzzle and for the one inside it, by the names of cuts; the cut of its own name if left out. */
-  readonly takes?: ReadonlyArray<{ readonly within?: readonly string[]; readonly without?: readonly string[] } | null>;
+  readonly takes?: readonly Takes[];
+  /** The same while it holds the piece of `DodecaSpec.glued`. */
+  readonly holding?: readonly Takes[];
   /** Free only when the pieces happen to line up. */
   readonly rare?: boolean;
   /** Heading of its buttons in the panel, when there are several kinds. */
@@ -68,8 +72,12 @@ export interface DodecaSpec {
   readonly limit?: number;
   /** How many times a scramble brings the pieces round a face into line, so that its half layers come free, and turns one. */
   readonly unlock?: number;
-  /** A click on the far half turns the near one against it. */
+  /** Every turn takes half of the puzzle, so turning the opposite half is the same turn seen from the other side. */
   readonly halves?: boolean;
+  /** The corner (named as in `DODECA_CORNERS`) that is one piece with the middle of the puzzle inside: whichever half holds it takes that middle along. */
+  readonly glued?: string;
+  /** Turn buttons in rings from the top of the puzzle down, each with the colour of the centre that lies on its face now. */
+  readonly tinted?: boolean;
   readonly scramble?: { readonly turns: number; readonly algorithms: number; readonly jumble: number };
   /** Colour areas: the faces, or on a ball the directions they lie round; a colour for each. */
   readonly zones: readonly Face[];
@@ -278,11 +286,11 @@ const list: DodecaSpec[] = [
   },
   {
     ...DODECA, ...FACE_TURN, id: 'mf8-skewby-multi-dodecahedron', name: 'Skewby Multi Dodecahedron', maker: 'mf8', year: 2019, size: '90 mm', sizeMm: 40.4, example: "F R2 U' BL",
-    colours: CLASSIC, solid: shell(FIT.skewby.hollow, FIT.skewby.window, FIT.skewby.slope), inner: { faces: [], ball: FIT.skewby.ball, look: { border: 0.027, rim: 0, corner: 0.02, groove: 0.01 } }, halves: true,
-    grips: DODECA_FACES.slice(0, 6).map((f) => ({ ...f, order: 5, takes: [{ within: [f.id] }, { within: [`${f.id}'`] }] })),
+    colours: CLASSIC, solid: shell(FIT.skewby.hollow, FIT.skewby.window, FIT.skewby.slope), inner: { faces: [], ball: FIT.skewby.ball, look: { border: 0.027, rim: 0, corner: 0.02, groove: 0.01 } }, halves: true, glued: 'LDBLDL', tinted: true,
+    grips: DODECA_FACES.map((f) => ({ ...f, order: 5, takes: [{ within: [f.id] }, { within: [`${f.id}'`] }], holding: [{ within: [f.id] }, { without: [`${opposite(f.n)}'`] }] })),
     cut: flat(0), caps: [...DODECA_FACES.map((f) => ({ ...f, cut: flat(0) })), ...inner(FIT.skewby.inner * FIT.skewby.ball)],
     jumbles: false, look: stickered(0.03, 0.036, { corner: 0.03, edge: 0.064, corners: FIT.skewby.corners }),
-    about: 'A Pentultimate with windows: every turn takes half of the puzzle. Inside sits a Pyraminx Crystal as a ball. There are six cuts and so six turns, and each takes one cap of the Crystal along.',
+    about: 'A Pentultimate with windows: every turn takes half of the puzzle. Inside sits a Pyraminx Crystal as a ball. The outside has two layers where the Crystal has three, so the maker glued one corner (purple, orange and light blue) to the Crystal: the half that holds it takes the Crystal’s middle layer along, any other half only the cap under its face. All twelve faces turn. Seven pieces of the Crystal next to the glued corner can never leave it, as on the real puzzle.',
   },
   {
     ...DODECA, ...FACE_TURN, id: 'pyraminx-crystal', name: 'Pyraminx Crystal', maker: 'QJ', year: 2008,

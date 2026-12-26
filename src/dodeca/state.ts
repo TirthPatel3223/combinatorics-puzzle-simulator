@@ -3,7 +3,7 @@ import { type Mat3, type Vec3, axisAngleMat3, dot, mat3Vec } from '../puzzle/vec
 import type { OrientationTable } from '../quantum4/orient';
 import { faceDistance } from './cells';
 import { distanceTo } from './region';
-import { ACROSS, type DodecaModel, type Grip, INSIDE, OUTSIDE, sideOf, standsOut, zoneAt } from './model';
+import { ACROSS, type DodecaModel, type Grip, INSIDE, OUTSIDE, type Part, sideOf, standsOut, zoneAt } from './model';
 
 /** A turn as performed: `angle` is clockwise seen from outside, `label` how it is written. */
 export interface Turn {
@@ -68,8 +68,7 @@ export class DodecaState {
   }
   /** Where a piece lies for a turn: taken along, left behind or in the way. */
   side(piece: number, grip: number, orient = this.orients[piece]): number {
-    const { pieces, kinds, grips } = this.model;
-    const part = grips[grip].parts[kinds[pieces[piece].kind].body];
+    const part = this.part(piece, grip);
     if (!part) return OUTSIDE;
     let all = INSIDE;
     let across = false;
@@ -84,6 +83,13 @@ export class DodecaState {
       else if (s === INSIDE) all = OUTSIDE;
     }
     return across ? ACROSS : all;
+  }
+  /** What a turn takes of the puzzle this piece belongs to. It is more while the turn holds the piece glued to the middle. */
+  private part(piece: number, grip: number): Part | null {
+    const { pieces, kinds, grips, glued } = this.model;
+    const g = grips[grip];
+    const { body } = kinds[pieces[piece].kind];
+    return (body && g.held && this.side(glued, grip) === INSIDE ? g.held : g.parts)[body];
   }
   private sideOfCap(piece: number, cap: number, orient: number): number {
     const { table, pieces, caps } = this.model;
@@ -141,8 +147,8 @@ export class DodecaState {
   }
   private middleInside(piece: number, grip: number): boolean {
     const at = mat3Vec(this.matrix(piece), this.model.pieces[piece].centre);
-    const { pieces, kinds, grips, caps } = this.model;
-    const part = grips[grip].parts[kinds[pieces[piece].kind].body];
+    const { caps } = this.model;
+    const part = this.part(piece, grip);
     return !!part && part.within.every((c) => distanceTo(caps[c].region, at) < 0) && part.without.every((c) => distanceTo(caps[c].region, at) >= 0);
   }
   canTurn(grip: number): boolean {
@@ -227,6 +233,16 @@ export class DodecaState {
     const { limit } = this.model.spec;
     if (!limit) return true;
     return Math.abs(this.position(turn.grip) + Math.round(turn.angle / this.model.grips[turn.grip].step)) <= limit;
+  }
+  /** Colour of the centre that now lies on each face, for puzzles whose centres travel. */
+  faceColours(): number[] {
+    const { model } = this;
+    const { spec, pieces, kinds } = model;
+    const centres = pieces.slice(0, model.surface).filter((p) => !kinds[p.kind].body && p.faces.length === 1);
+    return spec.zones.map((z) => {
+      const p = centres.find((c) => dot(mat3Vec(this.matrix(c.id), spec.zones[c.faces[0]].n), z.n) > 1 - 1e-6)!;
+      return spec.colours[p.faces[0]];
+    });
   }
   /** Makes the turn, unless a piece blocks it. */
   apply(turn: Turn): TurnCheck {

@@ -203,7 +203,7 @@ const NON_CUBOID_ENTRIES: readonly ListedEntry[] = [
     id: 'mf8-skewby-multi-dodecahedron',
     tabId: 'mf8-skewby-multi-dodecahedron',
     title: 'MF8 Skewby Multi Dodecahedron',
-    subtitle: 'MF8 · Pentultimate with windows and a Pyraminx Crystal ball inside, six cuts through the middle · 82 pieces',
+    subtitle: 'MF8 · Pentultimate with windows and a Pyraminx Crystal ball inside, twelve faces that each turn half of it · 82 pieces',
     badge: '72° turns',
   },
   {

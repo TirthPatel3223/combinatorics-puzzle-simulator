@@ -71,7 +71,9 @@ export function generateScramble(model: DodecaModel, seed: number, options = def
     const k = Math.round((last.angle + t.angle) / step);
     if (k % order) turns.push(state.stepTurn(t.grip, k));
   };
-  const apart = grips.map((g) => grips.map((h) => g !== h && Math.abs(dot(g.n, h.n)) > 1 - 1e-9));
+  const apart = grips.map((g) => grips.map((h) => g !== h && !spec.halves && Math.abs(dot(g.n, h.n)) > 1 - 1e-9));
+  /** The turn itself, and on a puzzle cut in halves the opposite one: right after it that would be the same turn once more. */
+  const same = grips.map((g) => grips.filter((h) => g === h || (spec.halves && dot(g.n, h.n) < -1 + 1e-9)).map((h) => h.index));
   /** Axes turned since the last turn that got in their way: turning one of those again would be one turn. */
   let spent = new Set<number>();
   const blocks = grips.some((g) => g.rare);
@@ -87,7 +89,7 @@ export function generateScramble(model: DodecaModel, seed: number, options = def
         turn = state.stepTurn(g, 1 + Math.floor(rng() * (grips[g].order - 1)));
       } while (spent.has(g) || !state.canTurn(g) || !state.within(turn));
       play(turn);
-      spent = new Set([...spent].filter((x) => apart[g][x]).concat(g));
+      spent = new Set([...spent].filter((x) => apart[g][x]).concat(same[g]));
     }
   };
   // Half layers turn only when all ten pieces round a face are split alongside it. Such pieces are brought in, two at a
