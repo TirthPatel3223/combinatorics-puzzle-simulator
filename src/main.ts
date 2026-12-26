@@ -102,14 +102,12 @@ if (withRungs) {
   rungs.mountRungs(ctx, puzzle);
 } else if (puzzle !== null) {
   const link = document.getElementById('rungs-link')!;
-  // Not every puzzle has a ladder. The cuboids app says so when another of its models is picked.
+  // Not every puzzle has a ladder. The apps with many models say so when another one is picked.
   const showLink = () => (link.hidden = !hasLadder(activeLibraryEntry(puzzle, new URLSearchParams(location.search))));
   showLink();
   window.addEventListener('cuboid-selected', showLink);
+  window.addEventListener('mixup-model-changed', showLink);
   // Read the address on the click: the catalogs change it when another model is picked.
-  const link = document.getElementById('rungs-link')!;
-  // Not every puzzle has a ladder.
-  link.hidden = !hasLadder(activeLibraryEntry(puzzle, new URLSearchParams(location.search)));
   link.addEventListener('click', (e) => {
     const u = new URLSearchParams(location.search);
     if (!u.has('puzzle')) u.set('puzzle', puzzle);

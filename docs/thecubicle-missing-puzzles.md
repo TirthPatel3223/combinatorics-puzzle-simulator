@@ -7,6 +7,7 @@ The 10×10×10 to 21×21×21 were on this list and have since been added to the 
 included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 718 entries then; the ten DaYan Gem Cubes have been built since and are off the list.
 included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 718 entries at first; the 22 cuboids have been built since (the Super 3×3×3 and its :00 as one model)
 ([super-cuboids.md](super-cuboids.md), [camouflage-2x2x6-sq2.md](camouflage-2x2x6-sq2.md)) and are off the list, which leaves 696.
+included, against the app's library (168 puzzles with the LimCube Mixups and the Son-Mum Hybrid). 709 entries.
 
 **Left out:** the same puzzle from another maker, recoloured or printed cubes (calendar, sudoku, mosaic), size variants, pillowed and novelty-shaped cubes,
 accessories, and puzzles that do not twist (Klotski, Tower of Hanoi, Rubik's Magic, snakes, burr and Luban locks, Hanayama, mazes).
@@ -283,18 +284,9 @@ WitEden Roadblock I and II may be the same as the app's Cube4You Roadblocks. Eac
 - [WitEden Rainbow Plus Cube](https://www.thecubicle.com/products/witeden-rainbow-plus-cube)
 - [WitEden Wormhole I](https://www.thecubicle.com/products/witeden-wormhole-i)
 
-### Mixups (10)
+### Mixups (1)
 
 - [LimCube 3x3 Mixup Ultimate](https://www.thecubicle.com/products/fangshi-limcube-3x3-mixup)
-- [LimCube 4x4 Mixup I](https://www.thecubicle.com/products/fangshi-limcube-4x4-mixup-i)
-- [LimCube 4x4 Mixup II](https://www.thecubicle.com/products/fangshi-limcube-4x4-mixup-ii)
-- [LimCube 4x4 Mixup IV](https://www.thecubicle.com/products/fangshi-limcube-4x4-mixup-iv)
-- [LimCube Master Mixup 0](https://www.thecubicle.com/products/limcube-master-mixup-0)
-- [LimCube Master Mixup I](https://www.thecubicle.com/products/limcube-master-mixup-i)
-- [LimCube Master Mixup II](https://www.thecubicle.com/products/limcube-master-mixup-ii)
-- [LimCube Master Mixup III](https://www.thecubicle.com/products/limcube-master-mixup-iii)
-- [LimCube Master Mixup VII](https://www.thecubicle.com/products/limcube-master-mixup-vii)
-- [mf8 Son-Mum Hybrid 4x4+3x3](https://www.thecubicle.com/products/mf8-son-mum-hybrid-4x4-3x3)
 
 ### Cube in a cube (6)
 

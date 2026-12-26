@@ -865,16 +865,24 @@ function buildAllEntries(): readonly LibraryEntry[] {
     const subGroup = MIXUP_FAMILY_LABEL.get(spec.family) ?? 'Mixup Cubes';
     const href = `?puzzle=mixup&mixup=${encodeURIComponent(spec.id)}`;
     const badge =
-      spec.family === '30deg'
+      spec.family === '30deg' || spec.family === 'limcube4v4' || spec.family === 'limcube-master'
         ? '30°'
         : spec.family === 'edge-split'
           ? 'Split'
           : spec.family === 'plus'
             ? 'Plus'
-            : spec.family === 'sonmum' || spec.family === 'sonmum-v1' || spec.family === 'sonmum4-v2' || spec.family === 'sonmum4-v3'
+            : spec.family.startsWith('sonmum')
               ? 'Son'
               : '45°';
     const nameAscii = spec.name.replace(/×/g, 'x');
+    const brandSearch =
+      spec.family === 'limcube4v4'
+        ? `limcube fangshi master mixup ${spec.id === 'limcube-4x4-mixup-i' ? 'i 1' : spec.id === 'limcube-4x4-mixup-ii' ? 'ii 2' : 'iv 4'}`
+        : spec.family === 'limcube-master'
+        ? `limcube fangshi guan yang master mixup ${spec.id.split('-').pop()}`
+        : spec.family.startsWith('sonmum')
+          ? `mf8 son mum son-mum${spec.credit?.includes('Armbrust') ? ' armbrust ambrust' : ''}${spec.family === 'sonmum' ? ' shallow' : ''}`
+          : 'witeden oskar';
     entries.push({
       id: `mixup:${spec.id}`,
       tabId: 'mixup',
@@ -886,7 +894,7 @@ function buildAllEntries(): readonly LibraryEntry[] {
       subGroupId: spec.family === 'sonmum4-v2' ? 'sonmum' : spec.family,
       badge,
       href,
-      searchText: `${spec.name} ${nameAscii} ${spec.shortName} ${spec.summary} ${subGroup} ${spec.family === 'sonmum' || spec.family === 'sonmum-v1' || spec.family === 'sonmum4-v2' || spec.family === 'sonmum4-v3' ? `mf8 son mum son-mum${spec.credit?.includes('Armbrust') ? ' armbrust ambrust' : ''}${spec.family === 'sonmum' ? ' shallow' : ''}` : 'witeden oskar'} mixup ${spec.layers.join('x')}`.toLowerCase(),
+      searchText: `${spec.name} ${nameAscii} ${spec.shortName} ${spec.summary} ${subGroup} ${brandSearch} mixup ${spec.layers.join('x')}`.toLowerCase(),
     });
   }
 
