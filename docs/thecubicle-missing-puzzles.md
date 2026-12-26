@@ -222,6 +222,9 @@ WitEden Roadblock I and II may be the same as the app's Cube4You Roadblocks. Eac
 - [LanLan Pitcher 4-Corner Cube](https://www.thecubicle.com/products/lanlan-pitcher-4-corner-cube)
 - [Pitcher Octo-Star Cube](https://www.thecubicle.com/products/pitcher-octo-star-cube)
 - [QiYi Pentacle Cube](https://www.thecubicle.com/products/qiyi-pentacle-cube)
+
+Built already: the twenty-six from the QiYi Clover Cube to the ShengShou Eye Cube ([cubemods.md](cubemods.md), [timur-gear-skewb.md](timur-gear-skewb.md)).
+
 - [QiYi Clover Cube](https://www.thecubicle.com/products/qiyi-clover-cube)
 - [QiYi Clover Cube Plus](https://www.thecubicle.com/products/qiyi-clover-cube-plus)
 - [Four-Leaf Clover Plus (6-Color)](https://www.thecubicle.com/products/4-leaf-clover-plus-6-color)
@@ -233,7 +236,7 @@ WitEden Roadblock I and II may be the same as the app's Cube4You Roadblocks. Eac
 - [LimCube Mixup Skewb Prism](https://www.thecubicle.com/products/limcube-mixup-skewb-prism)
 - [mf8 Skewby 2x2 Octahedron](https://www.thecubicle.com/products/mf8-skewby-2x2-octahedron)
 - [ZePuzzles Shattered Eye Cube](https://www.thecubicle.com/products/zepuzzles-shattered-eye-cube)
-- [Timur Gear Skewb](https://www.thecubicle.com/products/timur-gear-skewb) (built on the branch `worktree-timur-gear-skewb`, not merged)
+- [Timur Gear Skewb](https://www.thecubicle.com/products/timur-gear-skewb)
 - [LimCube 2x2 + Maple Leaf Cube](https://www.thecubicle.com/products/limcube-2x2-maple-leaf-cube)
 - [LimCube CakeZ (2x2 + Skewb Mech)](https://www.thecubicle.com/products/limcube-cakez-2x2x2-skewb-mech)
 - [LimCube SuperZ 2x2 + Skewb Cube](https://www.thecubicle.com/products/limcube-superz-2x2x2-skewb-cube)
