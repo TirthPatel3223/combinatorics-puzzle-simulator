@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Ladder, ladderId } from '../src/rungs/data';
+import { type Ladder, WITHOUT_LADDER, hasLadder, ladderId } from '../src/rungs/data';
 import { PIECE_TYPES, affectsText, exampleText, hiddenText, placeText, positionsText, rungNames, seriesText, sharedRungs, solvesText } from '../src/rungs/text';
 import { PUZZLE_LIBRARY } from '../src/ui/puzzleLibrary';
 
@@ -18,7 +18,9 @@ function move(m: readonly number[], [x, y, z]: readonly number[], shift = true):
 
 describe('solver rungs', () => {
   it('has a ladder for every puzzle of the library, and no other', () => {
-    expect([...new Set(PUZZLE_LIBRARY.map(ladderId))].sort()).toEqual([...files].sort());
+    expect([...new Set(PUZZLE_LIBRARY.filter(hasLadder).map(ladderId))].sort()).toEqual([...files].sort());
+    // The bandaged and constrained puzzles have none yet; the viewer says so.
+    expect(WITHOUT_LADDER.size).toBe(43);
     expect(new Set(PUZZLE_LIBRARY.map(ladderId)).size).toBe(PUZZLE_LIBRARY.length);
   });
 

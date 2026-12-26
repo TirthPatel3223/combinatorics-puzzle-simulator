@@ -1,8 +1,11 @@
+import { BANDAGED, type BandagedId } from '../bandaged/ids';
+
 /**
  * The puzzle selector, centred above the 3D view. Each tab is a plain link to `?puzzle=<id>`, so
  * tabs are shareable, open in a new browser tab with a middle-click, and switching reloads a clean app.
  */
 export type PuzzleTabId =
+  | BandagedId
   | 'tangram-cube-extreme'
   | 'tangram-cube'
   | 'curvy-copter'
@@ -144,6 +147,7 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'petaminx', label: 'Petaminx' },
   { id: 'square-1', label: 'Square-1' },
   { id: 'time-machine', label: '2×2 Time Machine' },
+  ...BANDAGED.map((p) => ({ id: p.id, label: p.title })),
   { id: 'cuboids', label: 'Cuboids' },
   { id: 'mixup', label: 'Mixup Cubes' },
 ];
