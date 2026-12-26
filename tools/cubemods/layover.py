@@ -55,7 +55,7 @@ def run(name):
     for f, c in J['cams'].items():
         path = f.split('@')[0]
         if part and not any(x in path for x in part.split('|')): continue
-        crop = (C[path]['arg'].split('@') + [''])[1] if path in C else (f.split('@') + [''])[1]; im = load(path, [float(x) for x in crop.split(',')] if crop else None); h, w = im.shape[:2]; k = 2 if max(im.shape) < 700 else 1; cam = np.array(c['cam']); G = np.array(c['M']); r = dict(photo=path.split('/')[-1]); keep = None; D = hull_of(path, im); mono = plain or 'kewbz' in path or 'speedcubeshop.com-qiyi-six' in path
+        crop = (C[path]['arg'].split('@') + [''])[1] if path in C else (f.split('@') + [''])[1]; im = load(path, [float(x) for x in crop.split(',')] if crop else None); h, w = im.shape[:2]; k = 2 if max(im.shape) < 700 else 1; cam = np.array(c['cam']); G = np.array(c['M']); r = dict(photo=path.split('/')[-1]); keep = None; D = hull_of(path, im); bare = name == 'limcube-cakez'; mono = plain or bare or 'kewbz' in path or 'speedcubeshop.com-qiyi-six' in path
         photo = cv2.medianBlur(im, 3)
         if not mono and c.get('others'):
             # several near places from place.py: the one whose stickers lie best on the photo's
@@ -73,7 +73,7 @@ def run(name):
                 if D is not None: cv2.fillPoly(body, [D.round().astype(int)], 1); cv2.fillConvexPoly(hull, cv2.convexHull(np.argwhere(solid)[:, ::-1].astype(np.int32)), 1); r['outline'] = dice(body > 0, hull > 0)
             on = cv2.erode(solid.astype(np.uint8), np.ones((3, 3))) > 0; edge = np.zeros((h, w), bool); edge[1:] |= who[1:] != who[:-1]; edge[:, 1:] |= who[:, 1:] != who[:, :-1]
             if mono:
-                if 'hawkeye' not in path:
+                if not bare and 'hawkeye' not in path:
                     fc = np.where(tag >= 0, tag % 6, -1); faces = [t for t in np.unique(fc[on]) if t >= 0 and (fc == t).sum() > 400]; S = cv2.cvtColor(photo, cv2.COLOR_BGR2LAB).astype(float) * [.35, 1, 1]; mean = np.array([np.median(S[cv2.erode(((fc == t) & on).astype(np.uint8), np.ones((9, 9))) > 0], 0) for t in faces]); near = np.array(faces)[np.argmin(((S[:, :, None] - mean) ** 2).sum(3), 2)]; fam = [dice((fc == t) & on, (near == t) & on) for t in faces]; r[kind + '_faces'] = round(float(np.mean(fam)), 3)
                 L = cv2.cvtColor(im, cv2.COLOR_BGR2LAB); n = max(9, w // 70 | 1); hat = sum(np.maximum(cv2.morphologyEx(L[..., q], cv2.MORPH_BLACKHAT, np.ones((n, n))), cv2.morphologyEx(L[..., q], cv2.MORPH_TOPHAT, np.ones((n, n)))).astype(float) for q in range(3)); share = (cv2.dilate((edge & on).astype(np.uint8), np.ones((3, 3))) > 0)[on].mean(); line = hat > max(8, np.percentile(hat[on], 100 * (1 - share)))
             else:

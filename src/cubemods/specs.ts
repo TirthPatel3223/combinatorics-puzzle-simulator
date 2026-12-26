@@ -298,10 +298,10 @@ function build(id: CubeModId): Omit<Spec, 'id' | 'name'> {
       const { high, d } = PRISM;
       return {
         body: [{ s: plane(Y, high), color: 0 }, { s: plane(neg(Y), high), color: 1 }, ...[30, 90, 150, 210, 270, 330].map((z, i) => ({ s: plane(aim(z), 1), color: 2 + i }))],
-        colors: [WHITE, '#ffe11a', '#f06cb0', '#a58ad6', '#1fa050', RED, '#2f7fd0', ORANGE],
+        colors: [WHITE, YELLOW, BLUE, '#f58cc0', '#7d45b8', ORANGE, GREEN, RED],
         group: groupOf([axisAngleMat3(Y, 120 * D), axisAngleMat3(aim(30), Math.PI)]),
         views: { corner: { dir: aim(20, 30), up: Y }, face: { dir: aim(30), up: Y }, edge: { dir: aim(0), up: Y } },
-        look: STICKERS, cuts: prismCuts(),
+        look: { ...STICKERS, border: 0.032, corner: 0.026, round: 0.018, ridge: 0.03 }, cuts: prismCuts(),
         grips: [
           ...PRISM_ENDS.map(({ name, label, n }) => grip(name, `${label} layer`, 'Outer layers', n, [[plane(n, d), 1]], 120, 1)),
           ...PRISM_ENDS.map(({ name, label, n }) => grip(`2${name}`, `second ${label} layer`, 'Second layers', n, [[plane(n, d), -1], [plane(n, 0), 1]], 60, 2)),
@@ -348,16 +348,7 @@ function build(id: CubeModId): Omit<Spec, 'id' | 'name'> {
         about: 'A 2x2x2 that also has the four curved corner cuts of a Maple Leaf Cube. After a half turn of a layer the leaves still fit; after a quarter turn the arcs no longer meet, and the corners wait until they do.',
       };
     case 'limcube-cakez':
-      return {
-        ...CUBE,
-        body: [{ s: plane(Y, CAKE), color: 0 }, { s: plane(neg(Y), CAKE), color: 1 }, { s: cylinder([0, 0, 0], Y, 1), color: 2 }],
-        colors: [YELLOW, WHITE, RED, BLUE, ORANGE, GREEN],
-        ink: [{ face: 0, color: 0, sides: [] }, { face: 1, color: 1, sides: [] }, ...[0, 90, 180, 270].map((z, i): InkCell => ({ face: 2, color: 2 + i, sides: [[plane(aim(z + 45)), 1], [plane(aim(z - 45)), 1]] }))],
-        group: groupOf([axisAngleMat3(Y, 90 * D), axisAngleMat3(X, Math.PI)]),
-        look: STICKERS, cuts: [...HALF_CUTS, ...SKEWB_CUTS], grips: [...HALVES, ...SKEWBS],
-        shifts: true, scramble: 25, kind: 'Round 2x2 + Skewb', meta: 'LimCube · FDM print', example: "(U UFR R')x2",
-        about: `The mechanism of the SuperZ in a round cake. ${Z_ABOUT} All but the level turns change its shape.`,
-      };
+      return cake();
     case 'limcube-superz':
       return {
         ...CUBE, look: STICKERS, cuts: [...HALF_CUTS, ...SKEWB_CUTS], grips: [...HALVES, ...SKEWBS],
@@ -450,10 +441,38 @@ function build(id: CubeModId): Omit<Spec, 'id' | 'name'> {
 }
 
 const HYPERV = 0.276;
-const CAKE = 0.66;
 /** The corner next to one across the front-back edge: from one set of four to the other. */
 const mirrored = (c: string): string => c.replace(/[UD]/, (x) => (x === 'U' ? 'D' : 'U'));
 const blend = (a: string, b: string, t: number): string => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('')}`;
+
+/**
+ * The CakeZ: a SuperZ standing on a corner in a round cake of radius 1. The cuts of the 2x2x2 meet on the rims of both
+ * flat faces, which makes the cake 2 * CAKE high; six corners of cuts lie round the middle.
+ */
+const CAKE = Math.SQRT1_2;
+const CAKE_SIDES = [['F', 'front'], ['FR', 'front right'], ['BR', 'back right'], ['B', 'back'], ['BL', 'back left'], ['FL', 'front left']] as const;
+function cake(): Omit<Spec, 'id' | 'name'> {
+  // The axes of the 2x2x2 point at the sides, by turns down and up; the Skewb's stand upright and, the other way about, at the sides.
+  const low = (Math.asin(1 / S3) * 180) / Math.PI;
+  const flat = (Math.asin(1 / 3) * 180) / Math.PI;
+  const sides = CAKE_SIDES.map(([name, label], i) => ({ name, label, half: aim(60 * i, i % 2 ? low : -low), skewb: aim(60 * i, i % 2 ? -flat : flat) }));
+  const wall = (i: number): readonly [Surf, Side] => [plane(sides[(i + 6) % 6].skewb), 1];
+  return {
+    body: [{ s: plane(Y, CAKE), color: 0 }, { s: plane(neg(Y), CAKE), color: 1 }, { s: cylinder([0, 0, 0], Y, 1), color: 2 }],
+    colors: [YELLOW, WHITE, RED, BLUE, GREEN, ORANGE, '#7d45b8', '#f58cc0'],
+    ink: [{ face: 0, color: 0, sides: [] }, { face: 1, color: 1, sides: [] }, ...sides.map((_, i): InkCell => ({ face: 2, color: 2 + i, sides: [wall(i - 1), wall(i + 1)] }))],
+    group: groupOf([axisAngleMat3(Y, 120 * D), axisAngleMat3(aim(30), Math.PI)]),
+    views: { corner: { dir: aim(20, 32), up: Y }, face: { dir: Z, up: Y }, edge: { dir: aim(30), up: Y } },
+    look: STICKERS, cuts: cutsOf(plane(Y), ...sides.slice(0, 3).flatMap((q) => [plane(q.half), plane(q.skewb)])),
+    grips: [
+      ...FACES.slice(0, 2).map(({ name, label, n }) => grip(name, `${label} half`, 'Level halves', n, [[plane(n), 1]], 120, 3)),
+      ...sides.map((q) => grip(q.name, `half at the ${q.label}, a quarter turn,`, 'Quarter turns', q.half, [[plane(q.half), 1]], 90, 2)),
+      ...sides.map((q) => grip(`S${q.name}`, `half at the ${q.label}, a third of a turn,`, 'Third turns', q.skewb, [[plane(q.skewb), 1]], 120, 1)),
+    ],
+    shifts: true, scramble: 25, kind: 'Round 2x2 + Skewb', meta: 'LimCube · FDM print', example: "(F U F')x2",
+    about: `The mechanism of the SuperZ standing on a corner in a round cake. ${Z_ABOUT} All but the level turns change its shape.`,
+  };
+}
 
 /**
  * The GhostZ: a SuperZ lying askew in its cube, its middle beside the cube's, one half turned by a quarter of a quarter
