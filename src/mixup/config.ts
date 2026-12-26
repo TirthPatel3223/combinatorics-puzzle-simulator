@@ -59,6 +59,19 @@ export const SON_A = 1 / (1 + 2 * SQRT2);
 export const SON_B = 2 * SON_A;
 export const SON_K = SQRT2 * SON_B;
 
+/**
+ * 30 degree Octahedral Mixup Type II: the layer planes sit a little further out than on the cube (2 * T1_30 / 2 = 0.183).
+ * Fitted on two photos, tools/octa/fit.py: 0.2013 and 0.1971; Dice 0.943/0.916 with 0.200 against 0.907/0.897 with 0.183.
+ */
+export const D_OCTA_30 = 0.2;
+
+/**
+ * How deep octahedral Mixup pieces may rub in a turn, in cube units (0.08 = 2.6 mm of a 66 mm core). The IV rubs 0.07 at
+ * the tips of its pieces on the very first turn of a side, which the real one makes; anything that really stands in the
+ * way is 0.18 deep or more on every one of these puzzles, so the exact number does not matter.
+ */
+export const OCTA_PLAY = 0.08;
+
 /** Physical cube half-edge in millimetres (~66 mm overall cube). */
 export const HALF_SIZE_MM = 33.0;
 
@@ -75,8 +88,8 @@ export const BEVEL_CUT_MM = 0.26;
 export const BEVEL_RADIUS_MM = BEVEL_OUTER_MM;
 
 /** Core sphere radius per Mixup family in normalized [-1, 1] cube units. */
-export function coreRadiusForFamily(family: 'oskar' | 'edge-split' | 'plus' | '30deg' | 'limcube4v4' | 'limcube-master' | 'sonmum' | 'sonmum-v1' | 'sonmum4-v2' | 'sonmum4-v3' | 'sonmum-hybrid'): number {
-  switch (family) {
+export function coreRadiusForFamily(family: 'oskar' | 'edge-split' | 'plus' | '30deg' | 'limcube4v4' | 'limcube-master' | 'sonmum' | 'sonmum-v1' | 'sonmum4-v2' | 'sonmum4-v3' | 'sonmum-hybrid' | 'octahedral', mech?: 'oskar' | 'plus' | '30deg'): number {
+  switch (family === 'octahedral' ? mech! : family) {
     case 'sonmum-v1':
     case 'sonmum4-v2':
     case 'sonmum4-v3':

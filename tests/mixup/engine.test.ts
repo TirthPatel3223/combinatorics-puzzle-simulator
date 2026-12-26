@@ -4,8 +4,8 @@ import { invertMoves, parseMoves } from '../../src/mixup/notation';
 import { scrambleMixup } from '../../src/mixup/scramble';
 import { MixupState } from '../../src/mixup/state';
 
-/** The 13 WitEden cubes plus the Son-Mum V1 3x3 and 4x4 (their pieces still reach near the core ball); Son-Mum V2 has its own tests in sonmum.test.ts (shell cells, not core-anchored). */
-const MIXUP_CATALOG = ALL_MIXUP.filter((s) => s.family !== 'sonmum');
+/** The 13 WitEden cubes plus the Son-Mum V1 3x3 and 4x4 (their pieces still reach near the core ball); Son-Mum V2 has its own tests in sonmum.test.ts (shell cells, not core-anchored), and so have the octahedral Mixups in octahedral.test.ts. */
+const MIXUP_CATALOG = ALL_MIXUP.filter((s) => s.family !== 'sonmum' && s.family !== 'octahedral');
 
 describe('Mixup engine catalog & invariants across all 26 puzzles', () => {
   it('constructs exact piece counts and sticker counts for every WitEden Mixup Cube', () => {

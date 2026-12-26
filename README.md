@@ -11,6 +11,8 @@ Dozens of puzzles, picked from a searchable library (`/` or `Ctrl+K`). They incl
 - **Cube variants:** Tangram Cube, Gear Cubes, Skewb variants, Mosaic, Andromeda, DeCETH, Quantum Cube, AJ Clover Mastermorphix Plus, LimCube 3x3 Dreidel, LimCube 4x4 Mixup I, II & IV, LimCube Master Mixup 0, I, II, III & VII, MF8 Son-Mum Hybrid and more
 - **Copters:** Curvy Copter, Curvy Copter Plus, Skewby Copter
 - **Shape-shifters:** Square-1, Ji Camouflage 2×2×6 SQ2, Bubbloid, Hexastar Prism
+- **Octahedral Mixups:** seven WitEden octahedra with a Mixup Cube inside: I, I Plus, II, II Plus (Mike Armbrust), III, IV and the 30° Type II ([docs/octahedral-mixups.md](docs/octahedral-mixups.md))
+- **Meffert's 4D8:** an eight-pointed star, a 2×2×2 whose eight tips also turn on their own ([docs/mefferts-4d8.md](docs/mefferts-4d8.md))
 - **Corner-turning tetrahedron:** Pyraminx (WCA notation and random-state scrambles), Master Pyraminx (four layers)
 - **MF8 Sunminx:** mf8's jumbling dodecahedron (Mr. Fok, 2018): faces turn in 36° steps on curved cuts, 302 pieces and 372 stickers, with shape shifting, blocking and a jumbling scramble ([docs/mf8-sunminx.md](docs/mf8-sunminx.md))
 - **AJ Bauhinia Dodecahedron II:** AJ's corner-turning dodecahedron (2020), a Radiolarian 3 in a dodecahedron: 20 corners on spherical cuts, 182 pieces and 252 stickers. 120° turns keep the shape; stops at 44.5° and 75.5° jumble it ([docs/aj-bauhinia-dodecahedron-ii.md](docs/aj-bauhinia-dodecahedron-ii.md))

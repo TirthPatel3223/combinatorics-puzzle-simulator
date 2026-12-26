@@ -173,6 +173,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: '36° Jumble',
   },
   {
+    id: 'mefferts-4d8',
+    tabId: 'mefferts-4d8',
+    title: "Meffert's 4D8",
+    subtitle: 'Heinz Molidor · eight-pointed star, 2×2×2 inside, 8 tips that also turn on their own, 32 stickers in 4 colours',
+    category: 'face',
+    subGroup: '2×2×2 Mods',
+    badge: '2×2×2 + tips',
+  },
+  {
     id: 'pyraminx',
     tabId: 'pyraminx',
     title: 'Pyraminx',
@@ -865,7 +874,7 @@ function buildAllEntries(): readonly LibraryEntry[] {
     const subGroup = MIXUP_FAMILY_LABEL.get(spec.family) ?? 'Mixup Cubes';
     const href = `?puzzle=mixup&mixup=${encodeURIComponent(spec.id)}`;
     const badge =
-      spec.family === '30deg' || spec.family === 'limcube4v4' || spec.family === 'limcube-master'
+      spec.middleStepDeg === 30
         ? '30°'
         : spec.family === 'edge-split'
           ? 'Split'
@@ -882,7 +891,7 @@ function buildAllEntries(): readonly LibraryEntry[] {
         ? `limcube fangshi guan yang master mixup ${spec.id.split('-').pop()}`
         : spec.family.startsWith('sonmum')
           ? `mf8 son mum son-mum${spec.credit?.includes('Armbrust') ? ' armbrust ambrust' : ''}${spec.family === 'sonmum' ? ' shallow' : ''}`
-          : 'witeden oskar';
+          : `witeden oskar${spec.octa ? ' octahedral octahedron you yuchun' : ''}`;
     entries.push({
       id: `mixup:${spec.id}`,
       tabId: 'mixup',

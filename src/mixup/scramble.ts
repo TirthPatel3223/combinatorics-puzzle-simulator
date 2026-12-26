@@ -1,8 +1,9 @@
 import { SONMUM_FINALE_MOVES, scrambleSonMum } from './sonmumScramble';
 import { CUBE_ROTATIONS } from '../curvy/pieces';
-import { ChunkMeter, type JumbleRules, jumbleWalk } from '../puzzle/jumble';
+import { ChunkMeter, type JumbleRules, jumbleWalk, largestChunk } from '../puzzle/jumble';
 import { mulberry32 } from '../puzzle/moves';
 import { type SliceId, type SliceSpec } from './geometry';
+import { octaLabels, separate } from './octaScramble';
 import { type MixupMove } from './notation';
 import { scrambleSonMumV1 } from './sonmumV1Scramble';
 import { type MixupState } from './state';
@@ -16,6 +17,9 @@ import { scrambleByParting } from './partingScramble';
 const JUMBLE_WALK = { moves: 30, minFree: 3 };
 
 const partsByAlgorithm = ({ spec }: MixupState): boolean => spec.family === 'limcube-master' || spec.family === 'sonmum-hybrid';
+
+/** An octahedral Mixup's scramble leaves no more than about this share of its pieces in one block. */
+const OCTA_CHUNK = 0.42;
 
 const meter = new ChunkMeter(CUBE_ROTATIONS);
 
@@ -68,9 +72,25 @@ export function scrambleMixup(
 ): MixupMove[] {
   const applied = mixStages(state, moveCount, seed);
   if (moveCount !== undefined) return applied;
+  if (state.spec.octa) {
+    // Mixing can end where hardly a layer turns: back out of there first.
+    while (applied.length > 12 && state.legalSlices().length < 4) {
+      const m = applied.pop()!;
+      state.turn(m.slice, -m.steps);
+    }
+    applied.push(...separate(state, mulberry32(seed ^ 0x5e9a7a7e), 24, applied[applied.length - 1]?.slice));
+  }
   // A full scramble ends with the jumbling walk, which breaks the shape into small chunks.
-  const options = partsByAlgorithm(state) ? { ...JUMBLE_WALK, walks: 5, choices: 8 } : JUMBLE_WALK;
-  const walk = jumbleWalk(state, JUMBLE_RULES, mulberry32(seed ^ 0x6a756d62), options, applied[applied.length - 1]?.slice);
+  const octa = state.spec.octa;
+  const rules = octa ? { ...JUMBLE_RULES, labels: octaLabels } : JUMBLE_RULES;
+  const last = applied[applied.length - 1]?.slice;
+  const options = octa ? { ...JUMBLE_WALK, walks: 2 } : partsByAlgorithm(state) ? { ...JUMBLE_WALK, walks: 5, choices: 8 } : JUMBLE_WALK;
+  let walk = jumbleWalk(state, rules, mulberry32(seed ^ 0x6a756d62), options, last);
+  // On the steep octahedra a walk now and then ends with half the puzzle still in one block: walk again.
+  for (let again = 1; octa && again < 5 && largestChunk(octaLabels(walk.state)) > OCTA_CHUNK; again++) {
+    const other = jumbleWalk(state, rules, mulberry32((seed + again) ^ 0x6a756d62), { ...JUMBLE_WALK, moves: 40 }, last);
+    if (largestChunk(octaLabels(other.state)) < largestChunk(octaLabels(walk.state))) walk = other;
+  }
   for (const move of walk.moves) state.turn(move.slice, move.steps);
   return [...applied, ...walk.moves];
 }

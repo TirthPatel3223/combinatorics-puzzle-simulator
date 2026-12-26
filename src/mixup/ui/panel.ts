@@ -258,7 +258,7 @@ export function createMixupPanel(host: HTMLElement, h: MixupPanelHandlers): Mixu
     metaEl.textContent = `${spec.family === 'sonmum4-v3' ? '4×4 shell · 3×3 son' : spec.family === 'sonmum-hybrid' ? '3×3 shell · 4×4 son' : `${spec.layers.join('×')} layers`} · ${spec.expectedPieces} pieces · ${spec.expectedStickers} stickers · ${spec.middleStepDeg}° mixup${spec.family === 'sonmum' ? ' · outer 90°' : ''}`;
     summaryEl.textContent = spec.summary;
 
-    algInput.placeholder = spec.layers.includes(4) ? "E Eu U' Rw" : "E R' E' F";
+    algInput.placeholder = spec.octa ? "R U' E M" : spec.layers.includes(4) ? "E Eu U' Rw" : "E R' E' F";
     algInput.value = '';
     algError.hidden = true;
     algInput.classList.remove('is-invalid');

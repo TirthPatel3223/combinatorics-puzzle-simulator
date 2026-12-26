@@ -7,6 +7,7 @@ import {
   type SliceSpec,
   sliceTurnMat3,
 } from './geometry';
+import { OctaSweeper } from './octaTurn';
 import { buildMixupPieces, type PieceDef } from './pieces';
 
 export interface PiecePose {
@@ -145,6 +146,17 @@ function polyhedraOverlap(
   return true;
 }
 
+/** Octahedral Mixups: pieces, orientations and known contacts are shared by all states of a puzzle. */
+const octaShared = new Map<string, { readonly pieces: readonly PieceDef[]; readonly orients: OrientationTable; readonly sweeper: OctaSweeper }>();
+function octaData(spec: MixupSpec) {
+  let d = octaShared.get(spec.id);
+  if (!d) {
+    const pieces = buildMixupPieces(spec);
+    octaShared.set(spec.id, (d = { pieces, orients: new OrientationTable(), sweeper: new OctaSweeper(pieces, spec.play ?? 0) }));
+  }
+  return d;
+}
+
 export class MixupState {
   readonly spec: MixupSpec;
   readonly pieces: readonly PieceDef[];
@@ -183,6 +195,7 @@ export class MixupState {
   }
 
   static solved(spec: MixupSpec): MixupState {
+    if (spec.octa) return new MixupState(spec, octaData(spec).pieces, undefined, octaData(spec).orients);
     return new MixupState(spec);
   }
 
@@ -248,6 +261,12 @@ export class MixupState {
         reason: 'unknown-slice',
         blockers: [],
       };
+    }
+
+    if (this.spec.octa) {
+      const { depth, pair, moving, still } = this.sweepOcta(slice, this.openWay(sliceId, steps));
+      if (depth > (this.spec.play ?? 0)) return { ok: false, slice, reason: 'collision', blockers: pair };
+      return { ok: true, slice, movingIndices: moving, stationaryIndices: still };
     }
 
     const movingIndices: number[] = [];
@@ -322,6 +341,27 @@ export class MixupState {
     }
 
     return { ok: true, slice, movingIndices, stationaryIndices };
+  }
+
+  /** Whether a piece of an octahedral Mixup turns with `slice` now. */
+  pieceInSlice(pieceIdx: number, slice: SliceSpec): boolean {
+    return octaData(this.spec).sweeper.split(slice, (i) => this.getPieceMatrix(i)).moving.includes(pieceIdx);
+  }
+
+  /** How deep the pieces of an octahedral Mixup rub during a turn; `full` measures on after it is known to be blocked. */
+  sweepOcta(slice: SliceSpec, steps: number, full = false) {
+    const n = ((steps % slice.stepOrder) + slice.stepOrder) % slice.stepOrder;
+    const half = slice.stepOrder / 2;
+    // A half turn keeps its direction: the two ways round pass different pieces.
+    const signed = n > half || (n === half && steps < 0) ? n - slice.stepOrder : n;
+    return octaData(this.spec).sweeper.sweep(slice, slice.cwSign * signed * slice.stepTicks15 * 15, (i) => this.poses[i].orient, (i) => this.getPieceMatrix(i), full);
+  }
+
+  /** The way round to make a turn: `steps`, or for a half turn that is blocked that way, the other way. */
+  openWay(sliceId: SliceId, steps: number): number {
+    const slice = this.sliceMap.get(sliceId);
+    if (!slice || !this.spec.octa || Math.abs(steps) * 2 !== slice.stepOrder) return steps;
+    return this.sweepOcta(slice, steps).depth > (this.spec.play ?? 0) ? -steps : steps;
   }
 
   /** Apply turn unconditionally after checking legality. Throws if blocked. */

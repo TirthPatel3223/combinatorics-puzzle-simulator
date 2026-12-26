@@ -134,6 +134,16 @@ export const WITHOUT_LADDER: ReadonlySet<string> = new Set<string>([
   'limcube-master-mixup-iii',
   'limcube-master-mixup-vii',
   'son-mum-hybrid',
+  'mefferts-4d8',
+  ...[
+    'octahedral-mixup-1',
+  'octahedral-mixup-1-plus',
+  'octahedral-mixup-2',
+  'mike-armbrust-octahedral-mixup',
+  'octahedral-mixup-3',
+  'octahedral-mixup-4',
+  'octahedral-mixup-30deg',
+  ],
 ]);
 
 export const hasLadder = (entry: Parameters<typeof ladderId>[0]): boolean => !WITHOUT_LADDER.has(ladderId(entry));

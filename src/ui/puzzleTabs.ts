@@ -70,6 +70,7 @@ export type PuzzleTabId =
   | 'master-kilominx'
   | 'elite-kilominx'
   | 'kilominx-8x8'
+  | 'mefferts-4d8'
   | 'pyraminx'
   | 'master-pyraminx'
   | 'megaminx'
@@ -161,6 +162,7 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'master-kilominx', label: 'Master Kilominx' },
   { id: 'elite-kilominx', label: 'Elite Kilominx' },
   { id: 'kilominx-8x8', label: '8×8 Kilominx' },
+  { id: 'mefferts-4d8', label: "Meffert's 4D8" },
   { id: 'pyraminx', label: 'Pyraminx' },
   { id: 'master-pyraminx', label: 'Master Pyraminx' },
   { id: 'megaminx', label: 'Megaminx' },

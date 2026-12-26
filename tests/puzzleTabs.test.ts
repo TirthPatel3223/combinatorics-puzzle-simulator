@@ -105,6 +105,7 @@ describe('puzzle selector', () => {
       'Master Kilominx',
       'Elite Kilominx',
       '8×8 Kilominx',
+      "Meffert's 4D8",
       'Pyraminx',
       'Master Pyraminx',
       'Megaminx',
@@ -231,6 +232,9 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('witeden super', 'cuboids', 'super')).toHaveLength(9);
     expect(filterPuzzleLibrary('calvin', 'cuboids', 'super')).toHaveLength(9);
     // Mixup & 45° Cubes: 27 mixups (4 oskar + 4 edge-split + 4 plus + 1 30deg + 3 limcube4v4 + 5 limcube-master + 6 son-mum) + 7 face-turning 45° cubes
+    // Mixup & 45° Cubes: 25 mixups (4 oskar + 4 edge-split + 4 plus + 1 30deg + 5 son-mum + 7 octahedral) + 7 face-turning 45° cubes
+    expect(filterPuzzleLibrary('', 'mixup', 'octahedral')).toHaveLength(7);
+    expect(filterPuzzleLibrary('octahedral mixup', 'all')).toHaveLength(7);
     expect(filterPuzzleLibrary('', 'mixup', 'oskar')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'mixup', 'edge-split')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'mixup', 'plus')).toHaveLength(4);
@@ -269,6 +273,7 @@ describe('searchable puzzle library', () => {
       'teraminx',
       'petaminx',
       'mf8-sunminx',
+      'mefferts-4d8',
     ]);
     expect(ids('corner')).toEqual([
       'pyraminx',

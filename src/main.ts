@@ -1,13 +1,13 @@
 import '@fontsource-variable/plus-jakarta-sans';
 import './styles.css';
 import './landing/landing.css';
+import { hasLadder } from './rungs/data';
 import './rungs/rungs.css';
 import type { AppContext } from './apps/context';
 import { getCuboidSpec } from './cuboids/catalog';
 import type { GemId } from './gem/specs';
 import { getReleasedGear3Spec } from './gear3/catalog';
 import { getMixupSpec } from './mixup/catalog';
-import { hasLadder } from './rungs/data';
 import { activeLibraryEntry, mountPuzzleSwitcher } from './ui/puzzleLibrary';
 import { cuboidFaviconHref, faviconHref, gear3FaviconHref, mixupFaviconHref, puzzleFromUrl } from './ui/puzzleTabs';
 
@@ -142,6 +142,8 @@ const boot =
     ? import('./teraminx/app').then((m) => m.start(ctx))
     : puzzle === 'petaminx'
     ? import('./petaminx/app').then((m) => m.start(ctx))
+    : puzzle === 'mefferts-4d8'
+    ? import('./mefferts4d8/app').then((m) => m.start(ctx))
     : puzzle === 'pyraminx'
     ? import('./pyraminx/app').then((m) => m.start(ctx))
     : puzzle === 'master-pyraminx'
