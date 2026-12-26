@@ -1,3 +1,4 @@
+import { pace } from '../ui/scramblePace';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
@@ -232,7 +233,7 @@ export function start(ctx: AppContext): void {
   };
 
   const tick = (now: number) => {
-    animator.update(now);
+    pace.run(animator, now);
     updateHighlights(now);
     labels.update(stage.camera);
     stage.frame(now);

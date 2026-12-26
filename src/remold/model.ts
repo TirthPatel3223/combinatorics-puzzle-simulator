@@ -1,5 +1,6 @@
 /** The pieces of a puzzle: the parts its cuts divide the body into, found by sampling, with the points that decide what can turn. */
 
+import { forPuzzle, stored } from '../render/modelStore';
 import { IDENTITY3, type Mat3, type Vec3, add, axisAngleMat3, dot, mat3Mul, mat3Transpose, mat3Vec, scale } from '../puzzle/vec';
 import { type Face, type Grip, type Post, type Region, type Side, type Spec } from './spec';
 import { type Surf, gap, moved } from './surface';
@@ -23,6 +24,9 @@ export interface Piece {
   readonly sites: readonly { readonly face: number; readonly at: Vec3; readonly color: number }[];
   readonly posts: readonly Post[];
 }
+
+/** A piece without what refers to the puzzle's own surfaces, and the turn that is part of the solved shape. */
+type FoundPiece = Omit<Piece, 'cuts' | 'posts'> & { readonly home: Mat3 | null };
 
 /** Points closer to a cut than this belong to no piece. */
 export const MARGIN = 2e-3;
@@ -61,13 +65,34 @@ export class Model {
   private readonly byKey = new Map<string, number>();
 
   constructor(readonly spec: Spec) {
-    const middle = spec.middle ?? ([0, 0, 0] as Vec3);
     this.faces = [...spec.body, ...(spec.notches ?? []).flat()];
     this.undo = (spec.pre ?? []).map((t) => {
       const turn = axisAngleMat3(t.axis, (t.degrees * Math.PI) / 180);
       return { turn, back: mat3Transpose(turn), region: t.region.map(([i, side]) => [spec.cuts[i], side] as const) };
     }).reverse();
 
+    const { radius, pieces } = stored('pieces', () => this.findPieces());
+    this.radius = radius;
+    this.pieces = pieces.map(({ home, ...p }): Piece => ({
+      ...p,
+      cuts: spec.cuts.flatMap((s, i) => (spec.within?.[i]?.(p.sides) === false ? [] : [{ s: home ? moved(s, home) : s, side: p.sides[i] }])),
+      posts: spec.posts?.(p.sides) ?? [],
+    }));
+    this.pieces.forEach((p, i) => this.byKey.set(p.sides.join(), i));
+
+    const ends: { axis: Vec3; grips: number[] }[] = [];
+    spec.grips.forEach((g, i) => {
+      const at = ends.find((e) => dot(e.axis, g.axis) > 0.9999);
+      if (at) at.grips.push(i);
+      else ends.push({ axis: g.axis, grips: [i] });
+    });
+    this.ends = ends;
+  }
+
+  /** Samples the body: what of it lies on which side of every cut. */
+  private findPieces(): { readonly radius: number; readonly pieces: readonly FoundPiece[] } {
+    const { spec } = this;
+    const middle = spec.middle ?? ([0, 0, 0] as Vec3);
     // On a puzzle with tunnels through it the middle is not part of the body.
     const isHollow = this.under(add(middle, [0.001, 0.002, 0.003])).h >= 0;
     const rays = directions(spec.fine ? 26000 : 9000).flatMap((d) => {
@@ -85,7 +110,7 @@ export class Model {
       }
       return [{ p: add(middle, scale(d, a)), t: a }];
     });
-    this.radius = rays.reduce((m, r) => Math.max(m, r.t), 0);
+    const radius = rays.reduce((m, r) => Math.max(m, r.t), 0);
 
     const found = new Map<string, { sides: Side[]; home: Mat3; points: Vec3[]; spots: Spot[] }>();
     const put = (p: Vec3, face: number | null) => {
@@ -100,20 +125,20 @@ export class Model {
     // A corner of the body is no clean sample of either of its faces.
     for (const { p } of rays) put(p, this.faceAt(p));
     const N = spec.fine ? 56 : 38;
-    const step = (2 * this.radius) / N;
+    const step = (2 * radius) / N;
     for (let i = 0; i < N; i++) {
       for (let j = 0; j < N; j++) {
         for (let k = 0; k < N; k++) {
-          const p: Vec3 = [middle[0] + (i + 0.5) * step - this.radius, middle[1] + (j + 0.47) * step - this.radius, middle[2] + (k + 0.53) * step - this.radius];
+          const p: Vec3 = [middle[0] + (i + 0.5) * step - radius, middle[1] + (j + 0.47) * step - radius, middle[2] + (k + 0.53) * step - radius];
           if (this.under(p).h < -MARGIN) put(p, null);
         }
       }
     }
     const dirs = directions(120);
-    this.pieces = [...found.values()]
+    const pieces = [...found.values()]
       // A single point where many cuts meet is no piece.
       .filter(({ points, spots }) => points.length > 1 || spots.length)
-      .map(({ sides, home, points, spots }): Piece => {
+      .map(({ sides, home, points, spots }): FoundPiece => {
         const hull = new Set(dirs.map((d) => points.reduce((a, b) => (dot(b, d) > dot(a, d) ? b : a))));
         const mean = (list: readonly Vec3[]) => scale(list.reduce((a, b) => add(a, b), [0, 0, 0] as Vec3), 1 / list.length);
         const faces = [...new Set(spots.map((s) => s.face))].sort((a, b) => a - b);
@@ -121,19 +146,10 @@ export class Model {
           const at = mean(spots.filter((s) => s.face === face).map((s) => s.p));
           return { face, at, color: spec.tint?.({ face, at }) ?? this.faces[face].color };
         }).filter((s) => s.color >= 0);
-        const same = home === IDENTITY3;
-        return { sides, cuts: spec.cuts.flatMap((s, i) => (spec.within?.[i]?.(sides) === false ? [] : [{ s: same ? s : moved(s, home), side: sides[i] }])), hull: [...hull], spots: thin(spots, 40), center: mean(points), sites, posts: spec.posts?.(sides) ?? [] };
+        return { sides, home: home === IDENTITY3 ? null : home, hull: [...hull], spots: thin(spots, 40), center: mean(points), sites };
       })
       .sort((a, b) => order(a.center) - order(b.center));
-    this.pieces.forEach((p, i) => this.byKey.set(p.sides.join(), i));
-
-    const ends: { axis: Vec3; grips: number[] }[] = [];
-    spec.grips.forEach((g, i) => {
-      const at = ends.find((e) => dot(e.axis, g.axis) > 0.9999);
-      if (at) at.grips.push(i);
-      else ends.push({ axis: g.axis, grips: [i] });
-    });
-    this.ends = ends;
+    return { radius, pieces };
   }
 
   /** The faces that bound the body where a point is, or null if they all do. On a cut it belongs to the larger side. */
@@ -237,6 +253,9 @@ export class Model {
     return this.spec.look.paint ? 0 : this.pieces.reduce((n, p) => n + p.sites.length, 0);
   }
 }
+
+/** The model of a puzzle as it is, with what is stored for it (render/modelStore.ts). */
+export const modelOf = (spec: Spec): Model => forPuzzle(spec.id, () => new Model(spec));
 
 /** Top to bottom, front to back, right to left: a fixed order that does not depend on the sampling. */
 const order = (c: Vec3): number => -(Math.round(c[1] * 50) * 1e6 + Math.round(c[2] * 50) * 1e3 + Math.round(c[0] * 50));

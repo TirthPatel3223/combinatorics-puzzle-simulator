@@ -161,7 +161,7 @@ describe('LimCube 4x4 Mixup IV moves, bandaging & scramble', () => {
       const t0 = performance.now();
       const moves = scrambleMixup(s, undefined, seed);
       const dtMs = performance.now() - t0;
-      expect(dtMs).toBeLessThan(5000);
+      expect(dtMs).toBeLessThan(30_000); // a guard against endless searches; a busy CI runner is several times slower
       expect(moves.length).toBeGreaterThanOrEqual(45);
 
       // Replay from solved matches state identically

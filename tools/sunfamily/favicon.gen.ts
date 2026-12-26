@@ -7,7 +7,7 @@ import { writeFileSync } from 'node:fs';
 import { it } from 'vitest';
 import { cross, dot, normalize, scale, sub } from '../../src/puzzle/vec';
 import { loadManifoldKernel } from '../../src/render/manifold';
-import { buildVisuals, orient } from '../../src/sunfamily/render/meshes';
+import { buildShapes, buildVisuals, orient } from '../../src/sunfamily/render/meshes';
 import type { ModelId } from '../../src/sunfamily/spec';
 import { loadSpec } from '../../src/sunfamily/specs';
 import { SunState, createModel } from '../../src/sunfamily/state';
@@ -16,7 +16,7 @@ import { renderCornerFaviconSvg } from '../favicons/svgRaster';
 it('writes the favicon', async () => {
   const spec = await loadSpec((process.env.MODEL ?? 'heavens-eyes') as ModelId);
   const model = createModel(spec);
-  const visuals = buildVisuals(await loadManifoldKernel(), model);
+  const visuals = buildVisuals(buildShapes(await loadManifoldKernel()), model);
   const state = SunState.solved(model);
   visuals.pieces.forEach((v, i) => orient(v.group, state.pose(i)));
   const z = normalize(spec.views.corner.toward);

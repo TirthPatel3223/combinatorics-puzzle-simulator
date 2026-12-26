@@ -1,8 +1,11 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import * as THREE from 'three';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { mulberry32 } from '../puzzle/moves';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { type ViewPreset, createStage } from '../render/scene';
 import { type MixupVariant, SCENE_SCALE, TIMING, VARIANT_INFO } from './config';
@@ -107,15 +110,14 @@ export async function start(ctx: AppContext, variant: MixupVariant = 1): Promise
   refresh({ ...lastStatus, loading: true });
 
   requestAnimationFrame(function loop(now) {
-    if (ready) animator.update(now);
+    if (ready) pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);
   });
   window.addEventListener('resize', () => stage.resize());
 
-  const manifold = await loadManifold(wasmUrl);
-  const geos = buildAllShapeGeometries(manifold, defaultCsgOptions(), variant);
+  const geos = await baked('skewbmixup1', `mfjs-meilong-skewb-mixup-${variant}`, async () => buildAllShapeGeometries(await loadManifold(wasmUrl), defaultCsgOptions(), variant));
   visuals = buildMixup1Visuals(model, geos);
   for (const v of visuals) puzzleGroup.add(v.group);
   puzzleGroup.add(buildCore());
@@ -220,7 +222,7 @@ export async function start(ctx: AppContext, variant: MixupVariant = 1): Promise
 
   function scramble(): void {
     if (!ready) return;
-    const s = generateScramble(model, mulberry32((Math.random() * 2 ** 32) >>> 0));
+    const s = scrambleNow('skewbmixup1', () => generateScramble(model, mulberry32((Math.random() * 2 ** 32) >>> 0)));
     restart();
     for (const t of s.turns) {
       logical.apply(t);

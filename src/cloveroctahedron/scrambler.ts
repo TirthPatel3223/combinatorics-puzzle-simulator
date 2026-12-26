@@ -1,3 +1,4 @@
+import { readyScramble } from '../render/readyScrambles';
 import { type NamedTurn, readScramble, scramble, seededRng } from './scramble';
 import type { CloverOctModel } from './state';
 
@@ -37,6 +38,7 @@ export class CloverOctScrambler {
   /** Calls back with the next scramble; a request still waiting is replaced. */
   request(done: (turns: NamedTurn[]) => void): void {
     this.waiting = done;
+    this.ready ??= readyScramble('cloveroctahedron', () => scramble(this.model, seededRng(randomSeed())).text);
     this.serve();
   }
 

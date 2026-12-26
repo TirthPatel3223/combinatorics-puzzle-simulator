@@ -1,6 +1,10 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
+import { baked } from '../render/baked';
+import { loadModel } from '../render/loadModel';
 import { loadManifoldKernel } from '../render/manifold';
 import { GestureControls } from '../render/controls';
 import { createStage } from '../render/scene';
@@ -21,6 +25,7 @@ import { viewsOf } from './views';
 /** One of the tetrahedra of `ids.ts`. */
 export async function start(ctx: AppContext, id: TetraId): Promise<void> {
   const { stageEl, panelEl, tipEl } = ctx;
+  await loadModel(id);
   const model = tetraModel(id);
   const { spec } = model;
   document.title = `${spec.name} · 3D simulator`;
@@ -29,7 +34,7 @@ export async function start(ctx: AppContext, id: TetraId): Promise<void> {
   const progress = (done: number, of: number) => {
     panelEl.innerHTML = `<p class="hint" role="status">Cutting the pieces of the ${spec.name}: ${done} of ${of} kinds</p>`;
   };
-  const visuals = buildVisuals(model, spec.round ? await loadRoundSolids(model, () => loadManifoldKernel(wasmUrl), progress) : []);
+  const visuals = buildVisuals(model, spec.round ? await baked('tetra', id, () => loadRoundSolids(model, () => loadManifoldKernel(wasmUrl), progress)) : []);
   const core = buildCore(model);
   if (core) stage.root.add(core);
   const animator = new TetraAnimator(stage.root, visuals, model);
@@ -53,7 +58,7 @@ export async function start(ctx: AppContext, id: TetraId): Promise<void> {
     onGrip: (g, alt) => turnGrip(model.gripById.get(g)!, alt),
     onHoverGrip: (g) => show(g ? model.gripById.get(g)! : null),
     onScramble() {
-      const s = generateScramble(model, (Math.random() * 2 ** 32) >>> 0);
+      const s = scrambleNow('tetra', () => ({ turns: generateScramble(model, (Math.random() * 2 ** 32) >>> 0).turns }));
       clear();
       scramble = s.turns.map((t) => t.label);
       scrambling = s.turns.length;
@@ -62,7 +67,7 @@ export async function start(ctx: AppContext, id: TetraId): Promise<void> {
         animator.enqueue(t, TIMING.scrambleMoveMs / speed);
         history.push(t);
       }
-      logical = s.state.clone();
+      for (const t of s.turns) logical.apply(t);
       refresh();
     },
     onReset() {
@@ -259,7 +264,7 @@ export async function start(ctx: AppContext, id: TetraId): Promise<void> {
 
   refresh();
   requestAnimationFrame(function loop(now) {
-    animator.update(now);
+    pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);

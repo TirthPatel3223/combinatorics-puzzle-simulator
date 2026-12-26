@@ -1,5 +1,6 @@
 import { type Mat3, type Vec3, dot, length, mat3Vec, scale, sub } from '../puzzle/vec';
 import { OrientationTable } from '../quantum4/orient';
+import { forPuzzle, stored } from '../render/modelStore';
 import { type CellKind, type Solid, centreOf, faceDistance, findCells, solidDistance } from './cells';
 import type { DodecaId } from './ids';
 import { type Region, along, distanceTo } from './region';
@@ -70,7 +71,7 @@ export function buildModel(spec: DodecaSpec): DodecaModel {
   const part = (p: { readonly within?: readonly string[]; readonly without?: readonly string[] }): Part => ({ within: (p.within ?? []).map(capIndex), without: (p.without ?? []).map(capIndex) });
   const grips = spec.grips.map((g, index): Grip => ({ ...g, index, step: (2 * Math.PI) / g.order, parts: g.takes ? g.takes.map((p) => p && part(p)) : [part({ within: [g.id] })] }));
   const solids = [spec.solid, ...(spec.inner ? [spec.inner] : [])];
-  const found = solids.flatMap((solid, body) => {
+  const found = stored('cells', () => solids.flatMap((solid, body) => {
     const own = caps.flatMap((c, i) => (c.body === body ? [i] : []));
     const ignore = spec.ignore && ((inside: readonly number[]) => {
       const off = spec.ignore!(new Set(inside.map((i) => caps[own[i]].id)));
@@ -78,7 +79,7 @@ export function buildModel(spec: DodecaSpec): DodecaModel {
     });
     return findCells(solid, own.map((i) => caps[i].region), spec.group, spec.grid ?? 0.03, ignore)
       .map((k): Kind => ({ ...k, inside: k.inside.map((i) => own[i]), cuts: k.cuts.map((i) => own[i]), body }));
-  }).filter((k) => !spec.omit?.(new Set(k.inside.map((i) => caps[i].id)), k.body));
+  }).filter((k) => !spec.omit?.(new Set(k.inside.map((i) => caps[i].id)), k.body)));
   const kinds = [...found.filter((k) => k.faces.length), ...found.filter((k) => !k.faces.length)];
   const shapes = caps.map((c) => JSON.stringify({ ...c.region, n: c.body }));
   const pieces = kinds.flatMap((k, kind) => k.at.map((home) => {
@@ -97,7 +98,7 @@ export function buildModel(spec: DodecaSpec): DodecaModel {
 const models = new Map<DodecaId, DodecaModel>();
 export function dodecaModel(id: DodecaId): DodecaModel {
   let m = models.get(id);
-  if (!m) models.set(id, (m = buildModel(DODECA_SPECS[id])));
+  if (!m) models.set(id, (m = forPuzzle(id, () => buildModel(DODECA_SPECS[id]))));
   return m;
 }
 

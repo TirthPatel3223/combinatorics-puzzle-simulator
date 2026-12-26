@@ -1,6 +1,9 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { loadManifoldKernel } from '../render/manifold';
 import { type ViewPreset, createStage } from '../render/scene';
@@ -169,7 +172,7 @@ export async function start(ctx: AppContext): Promise<void> {
 
   function scramble(): void {
     if (!ready) return;
-    const s = generateScramble(model);
+    const s = scrambleNow('andromeda', () => generateScramble(model));
     restart();
     // Every turn is played: several hundred that mix the puzzle in cube shape, quickly, then the jumbling.
     s.turns.forEach((t, i) => enqueue(t, i < s.mixed ? TIMING.scrambleMixMs : TIMING.scrambleStepMs));
@@ -244,16 +247,18 @@ export async function start(ctx: AppContext): Promise<void> {
 
   refresh();
   requestAnimationFrame(function loop(now) {
-    if (ready) animator.update(now);
+    if (ready) pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);
   });
 
   // Build the six piece shapes (WebAssembly mesh booleans), then instance them.
-  const wasm = await loadManifoldKernel(wasmUrl);
-  const options = defaultCsgOptions();
-  visuals = buildVisuals(SHAPES.map((s) => buildShapeGeometry(wasm, s, options)));
+  visuals = buildVisuals(await baked('andromeda', 'lanlan-andromeda-cube', async () => {
+    const wasm = await loadManifoldKernel(wasmUrl);
+    const options = defaultCsgOptions();
+    return SHAPES.map((s) => buildShapeGeometry(wasm, s, options));
+  }));
   stage.root.add(buildCore(), ...visuals.map((v) => v.group));
   animator = new AndromedaAnimator(visuals, AndromedaState.solved(model));
   ready = true;

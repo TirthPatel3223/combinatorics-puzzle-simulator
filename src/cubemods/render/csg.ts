@@ -273,9 +273,10 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
       );
       if (removers.length) solid = keep(M.difference([solid, ...removers]));
     }
-    // Specks the rounding tool leaves at sharp tips.
+    // Specks the rounding tool leaves at sharp tips. The mechanism of the Six Spot Cube has four equal parts, one in each corner.
     const parts = solid.decompose().map(keep);
-    if (parts.length > 1) solid = parts.reduce((a, b) => (b.volume() > a.volume() ? b : a));
+    const most = Math.max(...parts.map((p) => p.volume()));
+    if (parts.length > 1) solid = keep(M.compose(parts.filter((p) => p.volume() > most / 2)));
 
     const data = bodyData(solid.getMesh(), surfaces, prims);
     const { positions, normals, paint, indices } =

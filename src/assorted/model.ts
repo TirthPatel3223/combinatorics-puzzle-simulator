@@ -1,5 +1,6 @@
 /** The pieces of a puzzle: the parts its cuts divide the body into, found by sampling, with the points that decide what can turn. */
 
+import { forPuzzle, stored } from '../render/modelStore';
 import { OrientationTable, aligningTurn, rotationByAngle } from '../curvy/orient';
 import { type Mat3, type Vec3, add, dot, length, mat3Mul, mat3Transpose, mat3Vec, normalize, scale, solve3, sub } from '../puzzle/vec';
 import type { Side, Spec } from './spec';
@@ -94,6 +95,27 @@ export class Model {
   private readonly alignMemo: Map<number, readonly Align[]>[];
 
   constructor(readonly spec: Spec) {
+    ({ radius: this.radius, core: this.core, pieces: this.pieces } = stored('pieces', () => this.findPieces()));
+    this.tracks = distinct(spec.grips.flatMap((g) => g.region.flatMap(([s]) => tracksOf(s))));
+    this.tagged = (spec.bonds?.at ?? []).map((v) => this.pieces.reduce((best, p, i) => (dot(outward(p.center), outward(v)) > dot(outward(this.pieces[best].center), outward(v)) ? i : best), 0));
+    this.sideMemo = this.pieces.map(() => new Map());
+    this.besideMemo = this.pieces.map(() => new Map());
+
+    const ends: { axis: Vec3; grips: number[] }[] = [];
+    spec.grips.forEach((g, i) => {
+      const at = ends.find((e) => dot(e.axis, g.axis) > 0.9999);
+      if (at) at.grips.push(i);
+      else ends.push({ axis: g.axis, grips: [i] });
+    });
+    this.ends = ends;
+    this.alignMemo = this.pieces.map(() => new Map());
+    // Every other layer counts: corners that share no piece when solved can line up once the puzzle has jumbled.
+    this.gripInfo = spec.grips.map(({ axis }, g) => ({ axis, others: [...spec.grips.keys()].filter((h) => h !== g) }));
+  }
+
+  /** Samples the body: what of it lies on which side of every cut. */
+  private findPieces(): Pick<Model, 'radius' | 'core' | 'pieces'> {
+    const { spec } = this;
     const flat = !spec.shell && !spec.holes && !spec.hub && !spec.slots && [...spec.body, ...spec.cuts].every((f) => f.s.kind === 'plane');
     const hit = (d: Vec3, inner: boolean) => {
       let t = 0;
@@ -113,7 +135,7 @@ export class Model {
       const out = hit(d, false);
       return spec.shell && gap(spec.shell, out.p) < 0 ? hit(d, true) : out;
     });
-    this.radius = rays.reduce((m, r) => Math.max(m, r.t), 0);
+    const radius = rays.reduce((m, r) => Math.max(m, r.t), 0);
 
     const found = new Map<string, { sides: (Side | 0)[]; points: Vec3[]; spots: Spot[] }>();
     const put = (p: Vec3, spot?: Spot) => {
@@ -137,11 +159,11 @@ export class Model {
       else put(p);
     }
     const N = 38;
-    const step = (2 * this.radius) / N;
+    const step = (2 * radius) / N;
     for (let i = 0; i < N; i++) {
       for (let j = 0; j < N; j++) {
         for (let k = 0; k < N; k++) {
-          const p: Vec3 = [(i + 0.5) * step - this.radius, (j + 0.47) * step - this.radius, (k + 0.53) * step - this.radius];
+          const p: Vec3 = [(i + 0.5) * step - radius, (j + 0.47) * step - radius, (k + 0.53) * step - radius];
           if (outsideBy(spec, p, !!spec.shell && gap(spec.shell, p) < 0).d < -MARGIN && !inHole(spec, p, MARGIN)) put(p);
         }
       }
@@ -174,10 +196,10 @@ export class Model {
     });
     // A part no face shows belongs to the mechanism: the one around its centre is drawn, pockets behind the pieces stay empty.
     const inside = all.filter((p) => !p.spots.length);
-    this.core = inside.length ? inside.reduce((a, b) => (length(b.center) < length(a.center) ? b : a)) : null;
+    let core: Piece | null = inside.length ? inside.reduce((a, b) => (length(b.center) < length(a.center) ? b : a)) : null;
     const mid = this.sidesOf([0, 0, 0])?.join();
-    if (this.core?.sides.join() !== mid) this.core = null;
-    const shown = all.filter((p) => p.spots.length || (spec.hidden && p !== this.core));
+    if (core?.sides.join() !== mid) core = null;
+    const shown = all.filter((p) => p.spots.length || (spec.hidden && p !== core));
     // Measured on points, so like pieces differ a little: each gets the mean over the solid's rotations.
     const centers = shown.map((p) => p.center);
     const evened = centers.map((c) => {
@@ -187,25 +209,11 @@ export class Model {
       });
       return scale(same.reduce((a, b) => add(a, b)), 1 / same.length);
     });
-    this.pieces = shown
+    let pieces: readonly Piece[] = shown
       .map((p, i) => ({ ...p, center: evened[i], hull: spec.slots ? [outward(evened[i])] : spec.hub ? p.hull.filter(spec.hub) : p.hull }))
       .sort((a, b) => key(a.center) - key(b.center));
-    if (spec.jumbles) this.pieces = alike(this.pieces, spec.group, dirs);
-    this.tracks = distinct(spec.grips.flatMap((g) => g.region.flatMap(([s]) => tracksOf(s))));
-    this.tagged = (spec.bonds?.at ?? []).map((v) => this.pieces.reduce((best, p, i) => (dot(outward(p.center), outward(v)) > dot(outward(this.pieces[best].center), outward(v)) ? i : best), 0));
-    this.sideMemo = this.pieces.map(() => new Map());
-    this.besideMemo = this.pieces.map(() => new Map());
-
-    const ends: { axis: Vec3; grips: number[] }[] = [];
-    spec.grips.forEach((g, i) => {
-      const at = ends.find((e) => dot(e.axis, g.axis) > 0.9999);
-      if (at) at.grips.push(i);
-      else ends.push({ axis: g.axis, grips: [i] });
-    });
-    this.ends = ends;
-    this.alignMemo = this.pieces.map(() => new Map());
-    // Every other layer counts: corners that share no piece when solved can line up once the puzzle has jumbled.
-    this.gripInfo = spec.grips.map(({ axis }, g) => ({ axis, others: [...spec.grips.keys()].filter((h) => h !== g) }));
+    if (spec.jumbles) pieces = alike(pieces, spec.group, dirs);
+    return { radius, core, pieces };
   }
 
   private readonly products = new Map<number, number>();
@@ -343,6 +351,9 @@ export class Model {
     return this.pieces.filter((p) => !p.star && !p.hidden).length;
   }
 }
+
+/** The model of a puzzle as it is, with what is stored for it (render/modelStore.ts). */
+export const modelOf = (spec: Spec): Model => forPuzzle(spec.id, () => new Model(spec));
 
 /** A layer's edge is this thick when pieces are tested against it. */
 const EDGE = 1e-3;

@@ -1,5 +1,6 @@
 /** The pieces of a puzzle: the parts its cuts divide the body into, found by sampling, with the points that decide what can turn. */
 
+import { forPuzzle, stored } from '../render/modelStore';
 import { OrientationTable, aligningTurn, rotationByAngle } from '../curvy/orient';
 import { type Mat3, type Vec3, add, dot, length, mat3Mul, mat3Transpose, mat3Vec, normalize, scale, solve3, sub } from '../puzzle/vec';
 import type { Side, Spec } from './spec';
@@ -85,6 +86,25 @@ export class Model {
   private readonly alignMemo: Map<number, readonly Align[]>[];
 
   constructor(readonly spec: Spec) {
+    ({ radius: this.radius, core: this.core, pieces: this.pieces } = stored('pieces', () => this.findPieces()));
+    this.sideMemo = this.pieces.map(() => new Map());
+    this.besideMemo = this.pieces.map(() => new Map());
+
+    const ends: { axis: Vec3; grips: number[] }[] = [];
+    spec.grips.forEach((g, i) => {
+      const at = ends.find((e) => dot(e.axis, g.axis) > 0.9999);
+      if (at) at.grips.push(i);
+      else ends.push({ axis: g.axis, grips: [i] });
+    });
+    this.ends = ends;
+    this.alignMemo = this.pieces.map(() => new Map());
+    // Every other layer counts: corners that share no piece when solved can line up once the puzzle has jumbled.
+    this.gripInfo = spec.grips.map(({ axis }, g) => ({ axis, others: [...spec.grips.keys()].filter((h) => h !== g) }));
+  }
+
+  /** Samples the body: what of it lies on which side of every cut. */
+  private findPieces(): Pick<Model, 'radius' | 'core' | 'pieces'> {
+    const { spec } = this;
     const flat = [...spec.body, ...spec.cuts].every((f) => f.s.kind === 'plane');
     const rays = directions(spec.cuts.length > 7 ? 24000 : 9000).map((d) => {
       let t = Infinity;
@@ -95,7 +115,7 @@ export class Model {
       });
       return { p: scale(d, t), face, t };
     });
-    this.radius = rays.reduce((m, r) => Math.max(m, r.t), 0);
+    const radius = rays.reduce((m, r) => Math.max(m, r.t), 0);
 
     const found = new Map<string, { sides: (Side | 0)[]; points: Vec3[]; spots: Spot[] }>();
     const put = (p: Vec3, spot?: Spot) => {
@@ -114,11 +134,11 @@ export class Model {
       else put(p);
     }
     const N = 38;
-    const step = (2 * this.radius) / N;
+    const step = (2 * radius) / N;
     for (let i = 0; i < N; i++) {
       for (let j = 0; j < N; j++) {
         for (let k = 0; k < N; k++) {
-          const p: Vec3 = [(i + 0.5) * step - this.radius, (j + 0.47) * step - this.radius, (k + 0.53) * step - this.radius];
+          const p: Vec3 = [(i + 0.5) * step - radius, (j + 0.47) * step - radius, (k + 0.53) * step - radius];
           if (spec.body.every((f) => gap(f.s, p) < -MARGIN)) put(p);
         }
       }
@@ -144,7 +164,7 @@ export class Model {
     });
     // A part no face shows belongs to the mechanism: the one around its centre is drawn, pockets behind the pieces stay empty.
     const inside = all.filter((p) => !p.spots.length);
-    this.core = inside.length ? inside.reduce((a, b) => (length(b.center) < length(a.center) ? b : a)) : null;
+    const core = inside.length ? inside.reduce((a, b) => (length(b.center) < length(a.center) ? b : a)) : null;
     const shown = all.filter((p) => p.spots.length);
     // Measured on points, so like pieces differ a little: each gets the mean over the solid's rotations.
     const centers = shown.map((p) => p.center);
@@ -155,20 +175,8 @@ export class Model {
       });
       return scale(same.reduce((a, b) => add(a, b)), 1 / same.length);
     });
-    this.pieces = shown.map((p, i) => ({ ...p, center: evened[i] })).sort((a, b) => key(a.center) - key(b.center));
-    this.sideMemo = this.pieces.map(() => new Map());
-    this.besideMemo = this.pieces.map(() => new Map());
-
-    const ends: { axis: Vec3; grips: number[] }[] = [];
-    spec.grips.forEach((g, i) => {
-      const at = ends.find((e) => dot(e.axis, g.axis) > 0.9999);
-      if (at) at.grips.push(i);
-      else ends.push({ axis: g.axis, grips: [i] });
-    });
-    this.ends = ends;
-    this.alignMemo = this.pieces.map(() => new Map());
-    // Every other layer counts: corners that share no piece when solved can line up once the puzzle has jumbled.
-    this.gripInfo = spec.grips.map(({ axis }, g) => ({ axis, others: [...spec.grips.keys()].filter((h) => h !== g) }));
+    const pieces = shown.map((p, i) => ({ ...p, center: evened[i] })).sort((a, b) => key(a.center) - key(b.center));
+    return { radius, core, pieces };
   }
 
   private readonly products = new Map<number, number>();
@@ -270,6 +278,9 @@ export class Model {
     return this.pieces.filter((p) => !p.star).length;
   }
 }
+
+/** The model of a puzzle as it is, with what is stored for it (render/modelStore.ts). */
+export const modelOf = (spec: Spec): Model => forPuzzle(spec.id, () => new Model(spec));
 
 /** A layer's edge is this thick when pieces are tested against it. */
 const EDGE = 1e-3;

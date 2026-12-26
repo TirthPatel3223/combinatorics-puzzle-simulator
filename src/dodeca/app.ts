@@ -1,6 +1,9 @@
+import { pace } from '../ui/scramblePace';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
+import { baked } from '../render/baked';
+import { loadModel } from '../render/loadModel';
 import { loadManifoldKernel } from '../render/manifold';
 import { GestureControls } from '../render/controls';
 import { createStage } from '../render/scene';
@@ -21,12 +24,13 @@ import { viewsOf } from './views';
 /** One of the puzzles of `ids.ts`. */
 export async function start(ctx: AppContext, id: DodecaId): Promise<void> {
   const { stageEl, panelEl, tipEl } = ctx;
+  await loadModel(id);
   const model = dodecaModel(id);
   const { spec } = model;
   document.title = `${spec.name} · 3D simulator`;
 
   const stage = createStage(stageEl, viewsOf(spec), 'corner');
-  const visuals = buildVisuals(model, solidsOf(await loadManifoldKernel(wasmUrl), model));
+  const visuals = buildVisuals(model, await baked('dodeca', id, async () => solidsOf(await loadManifoldKernel(wasmUrl), model)));
   const animator = new DodecaAnimator(stage.root, visuals, model);
   const picker = new DodecaPicker(stageEl, stage.camera, stage.root, visuals);
   const labels = new DodecaLabels(stage.root, model);
@@ -261,7 +265,7 @@ export async function start(ctx: AppContext, id: DodecaId): Promise<void> {
 
   refresh();
   requestAnimationFrame(function loop(now) {
-    animator.update(now);
+    pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);

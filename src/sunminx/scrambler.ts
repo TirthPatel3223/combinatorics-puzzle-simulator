@@ -1,5 +1,6 @@
 /** Scrambles off the main thread, with the next one made ahead so that Scramble starts at once. */
 
+import { readyScramble } from '../render/readyScrambles';
 import { type ScrambleStep, scramble } from './scramble';
 import type { ScrambleReply } from './scrambleWorker';
 
@@ -37,6 +38,7 @@ export class Scrambler {
 
   /** Call `cb` with a new scramble; a later request before it arrives replaces the callback. */
   request(cb: (steps: ScrambleStep[]) => void): void {
+    this.ready ??= readyScramble('sunminx', () => scramble(randomSeed()));
     if (this.ready) {
       const steps = this.ready;
       this.ready = null;

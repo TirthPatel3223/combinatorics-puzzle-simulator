@@ -63,7 +63,9 @@ export interface Visuals {
   setHighlight(piece: number, h: Highlight): void;
 }
 
-export function buildVisuals(wasm: ManifoldToplevel, model: Model): Visuals {
+export const buildShapes = (wasm: ManifoldToplevel): ShapeMesh[] => SHAPES.map((_, s) => buildShape(wasm, s));
+
+export function buildVisuals(meshes: readonly ShapeMesh[], model: Model): Visuals {
   const root = new THREE.Group();
   root.name = model.spec.id;
   const PIECES = model.pieces;
@@ -72,7 +74,6 @@ export function buildVisuals(wasm: ManifoldToplevel, model: Model): Visuals {
   const body = paint(LOOK.bodyColor, 0.42, 0.35, false);
   const colours = faces.map((f) => paint(f.color, 0.45, 0.5, true));
 
-  const meshes = SHAPES.map((_, s) => buildShape(wasm, s));
   const bodies = meshes.map(bodyGeometry);
   const stickers = meshes.map((m) => m.stickers.map((k) => stickerGeometry(k.face, k.outline)));
 

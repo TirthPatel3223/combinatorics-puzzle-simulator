@@ -2,6 +2,7 @@ import { type Plane, complement, halfSpace, signedDistance } from '../puzzle/pla
 import { type ConvexPolyhedron, polygonArea, polyhedronFromPlanes } from '../puzzle/polyhedron';
 import { IDENTITY3, type Mat3, type Vec3, axisAngleMat3, dot, length, mat3Equal, mat3Mul, mat3Vec } from '../puzzle/vec';
 import { OrientationTable } from '../quantum4/orient';
+import { forPuzzle, stored } from '../render/modelStore';
 import { STRADDLE_TOL, VIEW_RADIUS } from './config';
 import { type OctaId, type OctaSpec, type GripSpec, OCTA_SPECS, type RawPlane, unit } from './specs';
 
@@ -77,16 +78,9 @@ function symmetries(faces: readonly Plane[]): Mat3[] {
   }));
 }
 
-export function buildModel(spec: OctaSpec): OctaModel {
-  const raw = (p: RawPlane, k = 1): Plane => {
-    const h = halfSpace(p.n, p.d);
-    return { n: h.n, d: h.d * k };
-  };
-  const solid0 = polyhedronFromPlanes(spec.faces.map((f) => raw(f)));
-  if (!solid0) throw new Error(`${spec.id}: no solid`);
-  const k = VIEW_RADIUS / Math.max(...solid0.vertices.map((v) => length(v)));
-  const faces = spec.faces.map((f) => raw(f, k));
-
+type Found = Omit<OctaPiece, 'id'>;
+/** Cuts the solid up: the pieces with stickers, and those that only fill the inside. */
+function findPieces(spec: OctaSpec, faces: readonly Plane[], raw: (p: RawPlane, k: number) => Plane, k: number): { readonly outside: readonly Found[]; readonly hidden: readonly Found[] } {
   let cells = [polyhedronFromPlanes(faces)!];
   for (const c of spec.cuts) cells = cells.flatMap((p) => split(p, raw(c, k)));
   for (const c of spec.localCuts) {
@@ -95,7 +89,7 @@ export function buildModel(spec: OctaSpec): OctaModel {
   }
 
   const isFace = (p: Plane) => faces.findIndex((f) => Math.abs(f.d - p.d) < 1e-6 && dot(f.n, p.n) > 1 - 1e-7);
-  const made = cells.map((atom) => {
+  const made = cells.map((atom): Found => {
     const stickers: OctaSticker[] = [];
     const cuts: Plane[] = [];
     for (const f of atom.faces) {
@@ -112,6 +106,20 @@ export function buildModel(spec: OctaSpec): OctaModel {
   };
   const outside = made.filter((p) => area(p) > 0).sort((a, b) => order(a.centroid, b.centroid));
   const hidden = made.filter((p) => area(p) === 0).sort((a, b) => order(a.centroid, b.centroid));
+  return { outside, hidden };
+}
+
+export function buildModel(spec: OctaSpec): OctaModel {
+  const raw = (p: RawPlane, k = 1): Plane => {
+    const h = halfSpace(p.n, p.d);
+    return { n: h.n, d: h.d * k };
+  };
+  const solid0 = polyhedronFromPlanes(spec.faces.map((f) => raw(f)));
+  if (!solid0) throw new Error(`${spec.id}: no solid`);
+  const k = VIEW_RADIUS / Math.max(...solid0.vertices.map((v) => length(v)));
+  const faces = spec.faces.map((f) => raw(f, k));
+
+  const { outside, hidden } = stored('pieces', () => findPieces(spec, faces, raw, k));
 
   // The planes parts turn along, each once, with d >= 0.
   const planes: Plane[] = [];
@@ -158,7 +166,7 @@ export function buildModel(spec: OctaSpec): OctaModel {
 const models = new Map<OctaId, OctaModel>();
 export function octaModel(id: OctaId): OctaModel {
   let m = models.get(id);
-  if (!m) models.set(id, (m = buildModel(OCTA_SPECS[id])));
+  if (!m) models.set(id, (m = forPuzzle(id, () => buildModel(OCTA_SPECS[id]))));
   return m;
 }
 

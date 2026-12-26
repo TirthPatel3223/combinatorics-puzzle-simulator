@@ -27,6 +27,10 @@ const PUZZLES = {
   'davids-gear-cube': 'puzzle=davids-gear-cube',
   'mixup-3x3': 'puzzle=mixup&mixup=3x3-mixup',
   'cuboid-3x5x7': 'puzzle=cuboids&cuboid=3x5x7',
+  'cube-5x5x5': 'puzzle=cuboids&cuboid=5x5x5',
+  'diansheng-galaxy-squished-4x4': 'puzzle=diansheng-galaxy-squished-4x4',
+  'qiyi-skewb': 'puzzle=qiyi-skewb',
+  'verypuzzle-classical-tuttminx': 'puzzle=verypuzzle-classical-tuttminx',
   'limcube-3x3-dreidel': 'puzzle=limcube-3x3-dreidel',
   pyraminx: 'puzzle=pyraminx',
   'evgeniy-fence-4x4': 'puzzle=evgeniy-fence-4x4',
@@ -62,6 +66,8 @@ async function openPage(width, height, scale) {
       ws.send(JSON.stringify({ id, method, params }));
     });
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: false });
+  // Tabs that are not in front would stop drawing.
+  await send('Emulation.setFocusEmulationEnabled', { enabled: true });
   return {
     send,
     run: async (expression) => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result?.value,

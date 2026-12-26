@@ -1,3 +1,5 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
@@ -115,7 +117,7 @@ export async function start(ctx: AppContext, variant: SunVariantId = 'standard')
   }
 
   function runScramble(): void {
-    const scramble = generateSunScramble(variant, (Math.random() * 2 ** 32) >>> 0);
+    const scramble = scrambleNow('sun', () => ({ moves: generateSunScramble(variant, (Math.random() * 2 ** 32) >>> 0).moves }));
     logical = SunState.solved(variant);
     animator.reset(visuals, SunState.solved(variant));
     history.clear();
@@ -275,7 +277,7 @@ export async function start(ctx: AppContext, variant: SunVariantId = 'standard')
   refreshPanel();
 
   requestAnimationFrame(function loop(now) {
-    animator.update(now);
+    pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);

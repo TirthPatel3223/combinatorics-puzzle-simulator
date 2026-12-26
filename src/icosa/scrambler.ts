@@ -1,11 +1,15 @@
 /** Prepares scrambles in a worker, one ahead, so that the button starts one at once. */
 
+import { readyScramble } from '../render/readyScrambles';
+import { type Parts, storedModel } from '../render/modelStore';
 import type { Model } from './model';
 import { type PortableScramble, type Scramble, hydrateScramble, scramblePortable } from './scramble';
 
 export interface ScrambleRequest {
   readonly puzzle: string;
   readonly seed: number;
+  /** What is stored of the puzzle's model, with the first request. */
+  readonly stored?: Parts;
 }
 
 const randomSeed = (): number => (Math.random() * 0xffffffff) >>> 0;
@@ -14,6 +18,7 @@ export class Scrambler {
   private worker: Worker | null = null;
   private ready: PortableScramble | null = null;
   private busy = false;
+  private sent = false;
   private waiting: Array<(s: Scramble) => void> = [];
 
   constructor(private readonly model: Model) {
@@ -28,6 +33,7 @@ export class Scrambler {
   }
 
   request(cb: (s: Scramble) => void): void {
+    this.ready ??= readyScramble('icosa', () => scramblePortable(this.model, randomSeed()));
     if (this.ready) {
       const p = this.ready;
       this.ready = null;
@@ -42,7 +48,9 @@ export class Scrambler {
   private prefetch(): void {
     if (!this.worker || this.busy || this.ready) return;
     this.busy = true;
-    this.worker.postMessage({ puzzle: this.model.spec.id, seed: randomSeed() } satisfies ScrambleRequest);
+    const { id } = this.model.spec;
+    this.worker.postMessage({ puzzle: id, seed: randomSeed(), stored: this.sent ? undefined : storedModel(id) } satisfies ScrambleRequest);
+    this.sent = true;
   }
 
   private reply(p: PortableScramble): void {

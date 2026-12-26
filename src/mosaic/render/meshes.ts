@@ -9,6 +9,7 @@ import type { ManifoldToplevel } from 'manifold-3d';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import * as THREE from 'three';
 import { type Mat3, mat3Mul } from '../../puzzle/vec';
+import { baked } from '../../render/baked';
 import { loadManifoldKernel } from '../../render/manifold';
 import { FACE_COLORS, LOOK } from '../config';
 import { FACE_NORMAL } from '../geometry';
@@ -25,7 +26,7 @@ export function buildShapes(wasm: ManifoldToplevel): ShapeSet {
 }
 
 export async function loadShapes(): Promise<ShapeSet> {
-  return buildShapes(await loadManifoldKernel(wasmUrl));
+  return baked('mosaic', 'lanlan-mosaic-cube', async () => buildShapes(await loadManifoldKernel(wasmUrl)));
 }
 
 export interface PieceVisual {

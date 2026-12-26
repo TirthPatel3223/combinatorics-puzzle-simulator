@@ -11,7 +11,7 @@ import {
   type PieceVisual,
   RIM_MARGIN,
   bodySolid,
-  buildVisuals,
+  buildBodies, buildVisuals,
   dotPlace,
   ringOutlines,
   tipOutline,
@@ -26,7 +26,7 @@ let visuals: readonly PieceVisual[];
 beforeAll(async () => {
   const wasm = await loadManifoldKernel();
   solids = PIECES.map((p) => bodySolid(wasm, p));
-  visuals = buildVisuals(wasm).visuals;
+  visuals = buildVisuals(buildBodies(wasm)).visuals;
 });
 
 const at = (s: ManifoldSolid, m: Mat3): ManifoldSolid =>

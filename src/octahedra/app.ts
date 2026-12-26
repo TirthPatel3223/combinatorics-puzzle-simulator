@@ -1,7 +1,10 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import * as THREE from 'three';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
+import { loadModel } from '../render/loadModel';
 import { createStage } from '../render/scene';
 import { TIMING } from './config';
 import { resolveAlgorithm } from './notation';
@@ -20,6 +23,7 @@ import { VIEWS } from './views';
 /** One of the flat-cut octahedra. */
 export async function start(ctx: AppContext, id: OctaId): Promise<void> {
   const { stageEl, panelEl, tipEl } = ctx;
+  await loadModel(id);
   const model = octaModel(id);
   const { spec } = model;
   document.title = `${spec.name} · 3D simulator`;
@@ -51,12 +55,12 @@ export async function start(ctx: AppContext, id: OctaId): Promise<void> {
     onGrip: (g, alt) => turnGrip(model.gripById.get(g)!, alt),
     onHoverGrip: (g) => show(g ? model.gripById.get(g)! : null),
     onScramble() {
-      const s = generateScramble(model, (Math.random() * 2 ** 32) >>> 0);
+      const s = scrambleNow('octahedra', () => ({ turns: generateScramble(model, (Math.random() * 2 ** 32) >>> 0).turns }));
       clear();
       scramble = s.turns.map((t) => t.label);
       scrambling = s.turns.length;
       for (const t of s.turns) animator.enqueue(t, TIMING.scrambleMoveMs / speed);
-      logical = s.state.clone();
+      for (const t of s.turns) logical.apply(t);
       refresh();
     },
     onReset() {
@@ -253,7 +257,7 @@ export async function start(ctx: AppContext, id: OctaId): Promise<void> {
 
   refresh();
   requestAnimationFrame(function loop(now) {
-    animator.update(now);
+    pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);

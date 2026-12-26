@@ -142,6 +142,7 @@ export const WITHOUT_LADDER: ReadonlySet<string> = new Set<string>([
   'limcube-master-mixup-ii',
   'limcube-master-mixup-iii',
   'limcube-master-mixup-vii',
+  'witeden-wormhole-i',
   'son-mum-hybrid',
   'mefferts-4d8',
   ...[

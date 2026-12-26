@@ -8,11 +8,11 @@ import * as THREE from 'three';
 import { it } from 'vitest';
 import { loadManifoldKernel } from '../../src/render/manifold';
 import { PUZZLE_INFO } from '../../src/voidmasterpent/config';
-import { buildVisuals } from '../../src/voidmasterpent/render/meshes';
+import { buildShapes, buildVisuals } from '../../src/voidmasterpent/render/meshes';
 import { renderCornerFaviconSvg } from '../favicons/svgRaster';
 
 it('generates the solved-corner favicon', async () => {
-  const { root, visuals } = buildVisuals(await loadManifoldKernel());
+  const { root, visuals } = buildVisuals(buildShapes(await loadManifoldKernel()));
   // The rasteriser takes one material per mesh and draws hidden groups: no caps, outer plastic only.
   for (const v of visuals) v.cap?.removeFromParent();
   root.traverse((o) => {

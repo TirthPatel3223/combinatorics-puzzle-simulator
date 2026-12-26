@@ -1,4 +1,4 @@
-import type { ManifoldToplevel } from 'manifold-3d';
+import { pace } from '../ui/scramblePace';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { FACE_AXIS, type Face, SLICE_NAME } from '../gear3/geometry';
@@ -12,6 +12,7 @@ import { Gear3State } from '../gear3/state';
 import { bindGear3Keyboard } from '../gear3/ui/keyboard';
 import { MoveHistory } from '../puzzle/history';
 import { mulberry32 } from '../puzzle/moves';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { loadManifoldKernel } from '../render/manifold';
 import { type ViewPreset, createStage } from '../render/scene';
@@ -82,14 +83,13 @@ export async function start(ctx: AppContext): Promise<void> {
   refreshStatus();
 
   requestAnimationFrame(function loop(now) {
-    if (ready) animator.update(now);
+    if (ready) pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);
   });
 
-  const wasm: ManifoldToplevel = await loadManifoldKernel(wasmUrl);
-  assets = buildGear3SceneAssets(model, buildGearMegaminxGeometry(wasm, model));
+  assets = buildGear3SceneAssets(model, await baked('gearmegaminx', 'lanlan-gear-megaminx', async () => buildGearMegaminxGeometry(await loadManifoldKernel(wasmUrl), model)));
   for (const v of assets.visuals) {
     stage.root.add(v.baseGroup);
     if (v.cogGroup) stage.root.add(v.cogGroup);

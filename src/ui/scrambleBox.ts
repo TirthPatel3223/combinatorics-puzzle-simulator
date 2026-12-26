@@ -1,3 +1,5 @@
+import { pace } from './scramblePace';
+
 /**
  * The scramble card of the side panel, the same for every puzzle: the listed moves scroll inside a
  * box of fixed height, start out dimmed and light up one by one as they are played.
@@ -40,6 +42,7 @@ export function createScrambleBox(host: HTMLElement): ScrambleBox {
       spans[i].classList.toggle('is-ahead', i >= next);
     }
     played = next;
+    pace.at(played);
     // Keep the last played move in sight, unless the list is being read or scrolled by hand.
     if (!played || list.matches(':hover')) return;
     const last = spans[played - 1];
@@ -62,6 +65,7 @@ export function createScrambleBox(host: HTMLElement): ScrambleBox {
         });
         list.replaceChildren(...spans.flatMap((s) => [s, document.createTextNode(' ')]));
         card.hidden = !moves;
+        pace.begin(spans.length);
         list.scrollTop = 0;
       }
       if (count !== undefined) setPlayed(count);

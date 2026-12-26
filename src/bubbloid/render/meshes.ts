@@ -9,6 +9,7 @@ import type { ManifoldToplevel } from 'manifold-3d';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import * as THREE from 'three';
 import { type Vec3, add, mat3Mul, mat3Vec } from '../../puzzle/vec';
+import { baked } from '../../render/baked';
 import { loadManifoldKernel } from '../../render/manifold';
 import { FACE_COLORS, LOOK } from '../config';
 import { FACE_NORMAL, type Pose } from '../geometry';
@@ -25,7 +26,7 @@ export function buildShapes(wasm: ManifoldToplevel): ShapeSet {
 }
 
 export async function loadShapes(): Promise<ShapeSet> {
-  return buildShapes(await loadManifoldKernel(wasmUrl));
+  return baked('bubbloid', 'carls-bubbloid-5x5x4', async () => buildShapes(await loadManifoldKernel(wasmUrl)));
 }
 
 export interface PieceVisual {

@@ -1,3 +1,4 @@
+import { pace } from '../ui/scramblePace';
 import { CUT_S, TIMING } from '../config';
 import { MoveHistory } from '../puzzle/history';
 import { type PuzzleModel, createModel } from '../puzzle/model';
@@ -164,7 +165,7 @@ export function start({ stageEl, panelEl, tipEl, params }: AppContext, variant: 
 
   refresh();
   requestAnimationFrame(function loop(now) {
-    animator.update(now);
+    pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);

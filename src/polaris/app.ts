@@ -1,8 +1,11 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import * as THREE from 'three';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { mulberry32 } from '../puzzle/moves';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { type ViewPreset, createStage } from '../render/scene';
 import { PUZZLE_INFO, SCENE_SCALE, TIMING } from './config';
@@ -104,7 +107,7 @@ export async function start(ctx: AppContext): Promise<void> {
   refresh({ ...lastStatus, loading: true });
 
   requestAnimationFrame(function loop(now) {
-    if (ready) animator.update(now);
+    if (ready) pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);
@@ -112,8 +115,7 @@ export async function start(ctx: AppContext): Promise<void> {
   window.addEventListener('resize', () => stage.resize());
 
   // Load Manifold WASM and build the 3 unique CSG shapes (Star Center, Corner, Edge Triangle).
-  const manifold = await loadManifold(wasmUrl);
-  const geos = buildAllShapeGeometries(manifold, defaultCsgOptions());
+  const geos = await baked('polaris', 'mfjs-meilong-polaris', async () => buildAllShapeGeometries(await loadManifold(wasmUrl), defaultCsgOptions()));
   visuals = buildPolarisVisuals(model, geos);
   for (const v of visuals) puzzleGroup.add(v.group);
   puzzleGroup.add(buildCore());
@@ -239,7 +241,7 @@ export async function start(ctx: AppContext): Promise<void> {
 
   function scramble(): void {
     if (!ready) return;
-    const s = generateScramble(model, mulberry32((Math.random() * 2 ** 32) >>> 0));
+    const s = scrambleNow('polaris', () => generateScramble(model, mulberry32((Math.random() * 2 ** 32) >>> 0)));
     restart();
     for (const t of s.turns) {
       logical.apply(t);

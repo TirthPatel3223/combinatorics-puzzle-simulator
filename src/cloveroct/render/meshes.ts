@@ -7,6 +7,7 @@
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import * as THREE from 'three';
 import type { Mat3 } from '../../puzzle/vec';
+import { baked } from '../../render/baked';
 import type { BodyData } from '../../render/fillet';
 import { loadManifoldKernel } from '../../render/manifold';
 import { CORE_RADIUS, FACE_COLORS, LOOK, SCENE_SCALE } from '../config';
@@ -44,8 +45,10 @@ function geometryOf(b: BodyData | StickerData): THREE.BufferGeometry {
 }
 
 export async function loadCloverOctShapes(): Promise<BuiltShape[]> {
-  const wasm = await loadManifoldKernel(wasmUrl);
-  return SHAPES.map((_, i) => buildShapeCsg(wasm, i));
+  return baked('cloveroct', 'clover-octahedron-fragmentation', async () => {
+    const wasm = await loadManifoldKernel(wasmUrl);
+    return SHAPES.map((_, i) => buildShapeCsg(wasm, i));
+  });
 }
 
 export function buildPieceVisuals(shapes: readonly BuiltShape[]): CloverOctSceneAssets {

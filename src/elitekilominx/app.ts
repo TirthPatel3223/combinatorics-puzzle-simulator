@@ -1,6 +1,8 @@
+import { pace } from '../ui/scramblePace';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { loadManifoldKernel } from '../render/manifold';
 import { type ViewPreset, createStage } from '../render/scene';
@@ -219,7 +221,7 @@ export function start(ctx: AppContext): void {
 
   // Built after a frame, so the panel and the stage are on screen first.
   const build = async () => {
-    const shapes = buildShapes(await loadManifoldKernel(wasmUrl));
+    const shapes = await baked('elitekilominx', 'elite-kilominx', async () => buildShapes(await loadManifoldKernel(wasmUrl)));
     const built = buildVisuals(shapes);
     visuals = built.visuals;
     built.root.scale.setScalar(SCENE_SCALE);
@@ -277,7 +279,7 @@ export function start(ctx: AppContext): void {
   };
 
   const tick = (now: number) => {
-    animator?.update(now);
+    if (animator) pace.run(animator, now);
     updateHighlights();
     labels?.update(stage.camera);
     stage.frame(now);

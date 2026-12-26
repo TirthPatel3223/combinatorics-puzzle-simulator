@@ -63,12 +63,39 @@ function nearLine(line: readonly P2[], x: number, y: number): { d: number; n: P2
   return at;
 }
 
+/** The distance of `nearLine`, without the direction: asked for millions of times by a scramble. */
+function besideLine(line: readonly P2[], x: number, y: number): number {
+  let best = Infinity;
+  let out = 0;
+  const last = line.length - 2;
+  for (let i = 0; i <= last; i++) {
+    const p = line[i];
+    const q = line[i + 1];
+    const ex = q[0] - p[0];
+    const ey = q[1] - p[1];
+    const px = x - p[0];
+    const py = y - p[1];
+    const l2 = ex * ex + ey * ey;
+    let t = (px * ex + py * ey) / l2;
+    if (!(t > 0)) t = 0;
+    else if (t > 1 && i < last) t = 1;
+    const dx = px - t * ex;
+    const dy = py - t * ey;
+    const d = dx * dx + dy * dy;
+    if (d >= best - 1e-15) continue;
+    best = d;
+    const l = Math.sqrt(l2);
+    out = dx * (-ey / l) + dy * (ex / l) >= 0 ? Math.sqrt(d) : -Math.sqrt(d);
+  }
+  return out;
+}
+
 export function gap(s: Surf, p: Vec3): number {
   if (s.kind === 'plane') return dot(s.n, p) - s.d;
   if (s.kind === 'ball') return length(sub(p, s.c)) - s.r;
   if (s.kind === 'cylinder') return length(spoke(s, p)) - s.r;
   const h = dot(p, s.a);
-  return nearLine(s.line, Math.sqrt(Math.max(0, dot(p, p) - h * h)), h).d - s.by;
+  return besideLine(s.line, Math.sqrt(Math.max(0, dot(p, p) - h * h)), h) - s.by;
 }
 
 export function normalAt(s: Surf, p: Vec3): Vec3 {

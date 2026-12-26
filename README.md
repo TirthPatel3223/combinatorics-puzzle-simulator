@@ -6,7 +6,7 @@ Interactive 3D simulators of real twisty puzzles that run in the browser. Each p
 
 ## What's in it
 
-Dozens of puzzles, picked from a searchable library (`/` or `Ctrl+K`). They include:
+More than 570 puzzles, picked from a searchable library (`/` or `Ctrl+K`). It has 17 groups, each for one kind of mechanism (`src/ui/classification.ts`). They include:
 
 - **Cube variants:** Tangram Cube, Gear Cubes, Skewb variants, Mosaic, Andromeda, DeCETH, Quantum Cube, AJ Clover Mastermorphix Plus, LimCube 3x3 Dreidel, LimCube 4x4 Mixup I, II & IV, LimCube Master Mixup 0, I, II, III & VII, MF8 Son-Mum Hybrid and more
 - **Cube mods:** twenty-five from TheCubicle on one engine: Clover Cubes, 2x2 + Skewb hybrids (SuperZ, WonderZ, GhostZ, CakeZ), Crucis Cubes, RexO, Fission Skewb, Mixup Skewb Prism, Six Spot, Eye and Hawkeye Cubes and more ([docs/cubemods.md](docs/cubemods.md))
@@ -44,12 +44,9 @@ Dozens of puzzles, picked from a searchable library (`/` or `Ctrl+K`). They incl
 - **Skewb, minx and Pyraminx mods:** thirty from TheCubicle on one engine: Skewbs as octahedron, dodecahedra, ghost, mirror, Fisher and twisted cubes; Megaminxes as icosahedron, ball, barrels, ghosts and mirror; Pyraminxes as cone, ghost, mirror, Penrose and pillow; the Dinomorphix and the three FanXin pyraminxes ([docs/remold.md](docs/remold.md))
 - **Skewb, Dino, Redi, Ivy and 4-Corner cubes:** thirty-four more from TheCubicle on the same engine: Skewbs and Master Skewbs, squashed, nested, grid and maple-leaf ones; Dino and Redi Cubes, pillowed, hollow, as cylinder and barrel; Ivy and Rex Cubes; the Unicorn, Octo-Star and Pentacle Cube; and David Pitcher's jumbling 4-Corner Cubes, scrambled with algorithms ([docs/remold-cubes.md](docs/remold-cubes.md))
 
-The bare site URL opens a landing page with a puzzle to try, the library's ten groups and the controls. `?page=about` explains the solver project behind the site and links to the Puzzle Lens scanner. Each puzzle has its own link (`?puzzle=<id>`), and adding `&embed=1` shows only the puzzle.
+The bare site URL opens a landing page with a puzzle to try, the library's 17 groups and the controls. `?page=about` explains the solver project behind the site and links to the Puzzle Lens scanner. Each puzzle has its own link (`?puzzle=<id>`), and adding `&embed=1` shows only the puzzle.
 
-**Solver rungs:** every puzzle page except the DaYan Gem Cubes' has a button that opens the stages ("rungs") of that puzzle's solver on its own 3D model (`?puzzle=<id>&rungs=1`): which pieces each rung solves, which it keeps in place, which it disturbs, and one of its moves. See [docs/solver-rungs.md](docs/solver-rungs.md).
-**Solver rungs:** every puzzle page except the ten tetrahedra and the 29 of the Pyraminx family above has a button that opens the stages ("rungs") of that puzzle's solver on its own 3D model (`?puzzle=<id>&rungs=1`): which pieces each rung solves, which it keeps in place, which it disturbs, and one of its moves. See [docs/solver-rungs.md](docs/solver-rungs.md).
-**Solver rungs:** almost every puzzle page (not yet the newest octahedra) has a button that opens the stages ("rungs") of that puzzle's solver on its own 3D model (`?puzzle=<id>&rungs=1`): which pieces each rung solves, which it keeps in place, which it disturbs, and one of its moves. See [docs/solver-rungs.md](docs/solver-rungs.md).
-**Solver rungs:** every puzzle page, except the nine dodecahedra and relatives in the three bullets after the Sunminx, has a button that opens the stages ("rungs") of that puzzle's solver on its own 3D model (`?puzzle=<id>&rungs=1`): which pieces each rung solves, which it keeps in place, which it disturbs, and one of its moves. See [docs/solver-rungs.md](docs/solver-rungs.md).
+**Solver rungs:** many puzzle pages (not yet those of the puzzles added last) have a button that opens the stages ("rungs") of that puzzle's solver on its own 3D model (`?puzzle=<id>&rungs=1`): which pieces each rung solves, which it keeps in place, which it disturbs, and one of its moves. See [docs/solver-rungs.md](docs/solver-rungs.md).
 
 Controls: drag to rotate, click a piece to turn it (shift-click or right-click turns the other way), plus algorithm input, scramble, undo/redo and light/dark themes.
 
@@ -60,6 +57,7 @@ npm install
 npm run dev     # http://localhost:5173
 npm test        # engine and notation tests
 npm run build   # type-check and production build into dist/
+npm run bake    # ready-made geometry, models and scrambles, after a change to an engine
 ```
 
 Built with TypeScript, three.js, manifold-3d and Vite. Every push to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`.
@@ -69,6 +67,7 @@ Built with TypeScript, three.js, manifold-3d and Vite. Every push to `main` depl
 - `src/` holds one folder per puzzle (engine, rendering, UI).
 - `src/rungs/` is the solver rung viewer; `tools/rungs/` exports its data and checks it in a browser.
 - `src/landing/` is the landing page; `tools/landing/capture.mjs` retakes its pictures from the running app.
+- `public/geometry/` holds what puzzle pages need ready-made, so that they open fast ([docs/ready-made-files.md](docs/ready-made-files.md)).
 - `docs/` holds per-puzzle research notes and a playbook for adding a new puzzle.
 
 ## Credits

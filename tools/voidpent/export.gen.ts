@@ -12,7 +12,7 @@ import { it } from 'vitest';
 import { loadManifoldKernel } from '../../src/render/manifold';
 import { FACES } from '../../src/voidpent/geometry';
 import { PIECES } from '../../src/voidpent/pieces';
-import { buildVisuals, dotPlace } from '../../src/voidpent/render/meshes';
+import { buildBodies, buildVisuals, dotPlace } from '../../src/voidpent/render/meshes';
 
 const SCALE = 3;
 const CLASS = { body: 1, ring: 2, tip: 3, dot: 4 } as const;
@@ -115,7 +115,7 @@ function draw(c: Camera, meshes: readonly Soup[], dots: boolean): { w: number; h
 let kernel: ReturnType<typeof buildVisuals>;
 
 it('draws the model through every fitted camera', async () => {
-  kernel = buildVisuals(await loadManifoldKernel());
+  kernel = buildVisuals(buildBodies(await loadManifoldKernel()));
   const cameras = JSON.parse(readFileSync('fit-out/voidpent/cameras.json', 'utf8')) as Record<string, Camera>;
   mkdirSync('fit-out/voidpent/labels', { recursive: true });
   const right = soups(false);

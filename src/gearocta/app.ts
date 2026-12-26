@@ -1,6 +1,9 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { loadManifoldKernel } from '../render/manifold';
 import { createStage } from '../render/scene';
@@ -43,7 +46,7 @@ export async function start(ctx: AppContext): Promise<void> {
     onScramble() {
       if (!animator) return;
       clear();
-      const moves = generateScramble((Math.random() * 2 ** 32) >>> 0);
+      const moves = scrambleNow('gearocta', () => generateScramble((Math.random() * 2 ** 32) >>> 0));
       scramble = moves.map(formatMove);
       scrambling = moves.length;
       for (const m of moves) animator.enqueue(m, TIMING.scrambleMoveMs / speed);
@@ -130,7 +133,7 @@ export async function start(ctx: AppContext): Promise<void> {
 
   refresh();
   requestAnimationFrame(function loop(now) {
-    animator?.update(now);
+    if (animator) pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);
@@ -138,9 +141,7 @@ export async function start(ctx: AppContext): Promise<void> {
   bindGearOctaKeyboard({ onCorner: (c, anti) => turn(c, anti ? -1 : 1), onUndo: undo, onRedo: redo });
 
   // Cut the gears (WebAssembly mesh booleans and rolling-ball rounding).
-  const wasm = await loadManifoldKernel(wasmUrl);
-  await new Promise((r) => setTimeout(r));
-  const visuals = buildVisuals(buildGearOctaGeometry(wasm));
+  const visuals = buildVisuals(await baked('gearocta', 'timur-gear-octahedron', async () => buildGearOctaGeometry(await loadManifoldKernel(wasmUrl))));
   const anim = new GearOctaAnimator(stage.root, visuals);
   animator = anim;
   const picker = new GearOctaPicker(stageEl, stage.camera, stage.root, visuals);

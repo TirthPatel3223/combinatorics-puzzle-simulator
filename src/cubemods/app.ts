@@ -1,8 +1,10 @@
+import { pace } from '../ui/scramblePace';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
 import { createStage } from '../render/scene';
-import { Model } from './model';
+import { loadModel } from '../render/loadModel';
+import { modelOf } from './model';
 import type { CubeModId } from './ids';
 import { type Move, formatMove, nameTurn, parseSequence, resolveMove } from './notation';
 import { TurnAnimator } from './render/animator';
@@ -29,11 +31,12 @@ interface RecordedMove {
 }
 
 /** Interactive 3D simulator of the cube mod `id` (specs.ts). */
-export function start(ctx: AppContext, id: CubeModId): void {
+export async function start(ctx: AppContext, id: CubeModId): Promise<void> {
+  await loadModel(id);
   const spec = specOf(id);
   document.title = `${spec.name} · 3D simulator`;
 
-  const model = new Model(spec);
+  const model = modelOf(spec);
   let state = State.solved(model);
   const history = new MoveHistory<RecordedMove>((m) => {
     const turn = invertTurn(model, m.turn);
@@ -235,7 +238,7 @@ export function start(ctx: AppContext, id: CubeModId): void {
   };
 
   const tick = (now: number) => {
-    animator?.update(now);
+    if (animator) pace.run(animator, now);
     updateHighlights(now);
     labels.update(stage.camera);
     stage.frame(now);

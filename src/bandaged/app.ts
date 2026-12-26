@@ -1,3 +1,5 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
@@ -122,7 +124,7 @@ export function start(ctx: AppContext, id: BandagedId): void {
     },
     onScramble: () => {
       if (loading) return;
-      const turns = scramble(model);
+      const turns = scrambleNow('bandaged', () => scramble(model));
       restart();
       scrambleList = named(turns).map((t) => t.name);
       for (const t of turns) {
@@ -227,7 +229,7 @@ export function start(ctx: AppContext, id: BandagedId): void {
   };
 
   const tick = (now: number) => {
-    animator?.update(now);
+    if (animator) pace.run(animator, now);
     updateHighlights(now);
     if (assets) recentre(assets, spec);
     labels.update(stage.camera, assets);

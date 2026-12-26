@@ -7,6 +7,7 @@
 
 import type { Manifold, ManifoldToplevel } from 'manifold-3d';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
+import { baked } from '../../render/baked';
 import type { FilletOptions } from '../../render/fillet';
 import { loadManifoldKernel } from '../../render/manifold';
 import {
@@ -52,8 +53,10 @@ export function buildShapeCsg(
 }
 
 export async function loadBiYiNiaoShapes(): Promise<readonly BuiltShape[]> {
-  const wasm = await loadManifoldKernel(wasmUrl);
-  return SHAPES.map((_, i) => buildShapeCsg(wasm, i));
+  return baked('biyiniao', 'dayan-biyiniao', async () => {
+    const wasm = await loadManifoldKernel(wasmUrl);
+    return SHAPES.map((_, i) => buildShapeCsg(wasm, i));
+  });
 }
 
 export function buildPieceVisuals(shapes: readonly BuiltShape[]): ShuangFeiYanSceneAssets {

@@ -11,6 +11,7 @@ import { OrientationTable, rotationByAngle } from '../curvy/orient';
 import { type Mat3, type Vec3, add, cross, dot, length, mat3Transpose, mat3Vec, normalize, scale, sub } from '../puzzle/vec';
 import { GROUP, V } from './frame';
 import { type Surface, cutDistance, cutNormal, depth } from './solid';
+import { forPuzzle, short, stored } from '../render/modelStore';
 import type { PuzzleSpec } from './spec';
 
 /** One cut surface. Real cuts come first; the rest are splits, which only exist inside the cut `within`. */
@@ -167,15 +168,36 @@ export class Model {
         }
       : null;
 
-    const cells = this.findCells();
-    const shapes: Shape[] = [];
-    const pieces: Piece[] = [];
-    // Where each rotation takes each wall.
-    const to = GROUP.map((g) => {
+    const { shapes, pieces } = stored('pieces', () => this.findPieces());
+    this.shapes = shapes;
+    this.pieces = pieces;
+    this.solvedIds = Int32Array.from(pieces, (p) => this.table.intern(p.orientation));
+    pieces.forEach((p) =>
+      (shapes[p.shape].bare ? [] : shapes[p.shape].middles).forEach((m, k) => {
+        const at = mat3Vec(p.orientation, m);
+        this.slots.set(slotKey(at), this.slotColor.push(p.colors[k]) - 1);
+        this.slotAt.push(at);
+      }),
+    );
+    this.neighbours = stored('neighbours', () => this.findAllNeighbours(this.carried()));
+  }
+
+  /** Where each rotation takes each wall. */
+  private carried(): number[][] {
+    const { walls } = this;
+    return GROUP.map((g) => {
       const moved = walls.map((q) => mat3Vec(g, q.a));
       const real = moved.map((a, i) => (i < this.cutCount ? this.wallAt(a, walls[i], -1, -1) : -1));
       return moved.map((a, i) => (i < this.cutCount ? real[i] : this.wallAt(a, walls[i], real[walls[i].within], walls[i].also < 0 ? -1 : real[walls[i].also])));
     });
+  }
+
+  private findPieces(): { readonly shapes: readonly Shape[]; readonly pieces: readonly Piece[] } {
+    const { spec } = this;
+    const cells = this.findCells();
+    const shapes: Shape[] = [];
+    const pieces: Piece[] = [];
+    const to = this.carried();
     const keyed = new Map<string, Cell[]>();
     for (const c of cells) keyed.set(c.key, [...(keyed.get(c.key) ?? []), c]);
     const done = new Set<Cell>();
@@ -200,17 +222,7 @@ export class Model {
       shapes.push(this.makeShape(c, keyed.get(c.key)!, mine.length, index));
       pieces.push(...mine);
     }
-    this.shapes = shapes;
-    this.pieces = pieces;
-    this.solvedIds = Int32Array.from(pieces, (p) => this.table.intern(p.orientation));
-    pieces.forEach((p) =>
-      (shapes[p.shape].bare ? [] : shapes[p.shape].middles).forEach((m, k) => {
-        const at = mat3Vec(p.orientation, m);
-        this.slots.set(slotKey(at), this.slotColor.push(p.colors[k]) - 1);
-        this.slotAt.push(at);
-      }),
-    );
-    this.neighbours = this.findAllNeighbours(to);
+    return { shapes, pieces };
   }
 
   /** Layers a player can turn at an axis: its cuts, then its flower alone. */
@@ -490,7 +502,7 @@ export class Model {
       center: c.center,
       middles: c.middles,
       count,
-      pts: new Float64Array(out),
+      pts: Float64Array.from(out, short),
       mid,
       radius,
     };
@@ -607,6 +619,9 @@ export class Model {
     return (this.slotTurned[g] ??= Int32Array.from(this.slotAt, (p) => this.slotOf(mat3Vec(GROUP[g], p))));
   }
 }
+
+/** The model of a puzzle as it is, with what is stored for it. */
+export const modelOf = (spec: PuzzleSpec): Model => forPuzzle(spec.id, () => new Model(spec));
 
 const slotKey = (p: Vec3): string => `${Math.round(p[0] * 1e5) + 0},${Math.round(p[1] * 1e5) + 0},${Math.round(p[2] * 1e5) + 0}`;
 

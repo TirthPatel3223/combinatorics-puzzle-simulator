@@ -1,3 +1,5 @@
+import { readyScramble } from '../render/readyScrambles';
+import { storedModel } from '../render/modelStore';
 import type { DodecaId } from './ids';
 import { type Scramble, scrambleFor } from './scramble';
 
@@ -8,6 +10,8 @@ export class Scrambler {
   private worker: Worker | null = null;
   private ready: Scramble | null = null;
   private asked = false;
+  /** The worker has the stored model. */
+  private sent = false;
   private waiting: ((s: Scramble) => void) | null = null;
 
   constructor(private readonly id: DodecaId) {
@@ -21,6 +25,7 @@ export class Scrambler {
     }
   }
   request(done: (s: Scramble) => void): void {
+    this.ready ??= readyScramble('dodeca', () => scrambleFor(this.id, seed()));
     if (this.ready) {
       const s = this.ready;
       this.ready = null;
@@ -35,7 +40,8 @@ export class Scrambler {
   private ask(): void {
     if (this.asked || !this.worker) return;
     this.asked = true;
-    this.worker.postMessage({ id: this.id, seed: seed() });
+    this.worker.postMessage({ id: this.id, seed: seed(), model: this.sent ? undefined : storedModel(this.id) });
+    this.sent = true;
   }
   private arrived(s: Scramble): void {
     this.asked = false;

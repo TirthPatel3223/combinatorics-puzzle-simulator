@@ -1,3 +1,4 @@
+import { readyScramble } from '../render/readyScrambles';
 import {
   type PortableScramble,
   type Scramble,
@@ -62,6 +63,7 @@ export class SunflowerScrambler {
   }
 
   request(cb: (s: Scramble) => void): void {
+    this.ready ??= readyScramble('sunflower', () => scramblePortable(randomSeed()));
     if (this.ready) {
       const p = this.ready;
       this.ready = null;

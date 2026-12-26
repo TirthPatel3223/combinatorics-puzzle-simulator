@@ -1,5 +1,6 @@
 /** The pieces of a puzzle: the parts its cuts divide the body into, found by sampling, with the points that decide what can turn. */
 
+import { forPuzzle, stored } from '../render/modelStore';
 import { type Vec3, add, dot, length, normalize, scale } from '../puzzle/vec';
 import type { Side, Spec } from './spec';
 import { gap, reach } from './surface';
@@ -44,6 +45,20 @@ export class Model {
   readonly ends: ReadonlyArray<{ readonly axis: Vec3; readonly grips: readonly number[] }>;
 
   constructor(readonly spec: Spec) {
+    ({ radius: this.radius, core: this.core, pieces: this.pieces } = stored('pieces', () => this.findPieces()));
+
+    const ends: { axis: Vec3; grips: number[] }[] = [];
+    spec.grips.forEach((g, i) => {
+      const at = ends.find((e) => dot(e.axis, g.axis) > 0.9999);
+      if (at) at.grips.push(i);
+      else ends.push({ axis: g.axis, grips: [i] });
+    });
+    this.ends = ends;
+  }
+
+  /** Samples the body: what of it lies on which side of every cut. */
+  private findPieces(): Pick<Model, 'radius' | 'core' | 'pieces'> {
+    const { spec } = this;
     const middle = spec.middle ?? ([0, 0, 0] as Vec3);
     const far = (d: Vec3) => {
       let t = Infinity;
@@ -58,7 +73,7 @@ export class Model {
       const { t, face } = far(d);
       return { p: add(middle, scale(d, t)), face, t };
     });
-    this.radius = rays.reduce((m, r) => Math.max(m, r.t), 0);
+    const radius = rays.reduce((m, r) => Math.max(m, r.t), 0);
 
     const found = new Map<string, { sides: (Side | 0)[]; points: Vec3[]; spots: Spot[] }>();
     const put = (p: Vec3, spot?: Spot) => {
@@ -77,11 +92,11 @@ export class Model {
       else put(p);
     }
     const N = 38;
-    const step = (2 * this.radius) / N;
+    const step = (2 * radius) / N;
     for (let i = 0; i < N; i++) {
       for (let j = 0; j < N; j++) {
         for (let k = 0; k < N; k++) {
-          const p: Vec3 = [middle[0] + (i + 0.5) * step - this.radius, middle[1] + (j + 0.47) * step - this.radius, middle[2] + (k + 0.53) * step - this.radius];
+          const p: Vec3 = [middle[0] + (i + 0.5) * step - radius, middle[1] + (j + 0.47) * step - radius, middle[2] + (k + 0.53) * step - radius];
           if (spec.body.every((f) => gap(f.s, p) < -MARGIN)) put(p);
         }
       }
@@ -96,16 +111,9 @@ export class Model {
     });
     // A part no face shows belongs to the mechanism: the one around its centre is drawn, pockets behind the pieces stay empty.
     const inside = all.filter((p) => !p.spots.length);
-    this.core = inside.length ? inside.reduce((a, b) => (length(b.center) < length(a.center) ? b : a)) : null;
-    this.pieces = all.filter((p) => p.spots.length).sort((a, b) => key(a.center) - key(b.center));
-
-    const ends: { axis: Vec3; grips: number[] }[] = [];
-    spec.grips.forEach((g, i) => {
-      const at = ends.find((e) => dot(e.axis, g.axis) > 0.9999);
-      if (at) at.grips.push(i);
-      else ends.push({ axis: g.axis, grips: [i] });
-    });
-    this.ends = ends;
+    const core = inside.length ? inside.reduce((a, b) => (length(b.center) < length(a.center) ? b : a)) : null;
+    const pieces = all.filter((p) => p.spots.length).sort((a, b) => key(a.center) - key(b.center));
+    return { radius, core, pieces };
   }
 
   /** The side of every cut a point is on, or null if it is on a cut. */
@@ -129,6 +137,9 @@ export class Model {
     return this.spec.look.skin ? 0 : this.pieces.reduce((n, p) => n + p.faces.length, 0);
   }
 }
+
+/** The model of a puzzle as it is, with what is stored for it (render/modelStore.ts). */
+export const modelOf = (spec: Spec): Model => forPuzzle(spec.id, () => new Model(spec));
 
 /** Front to back, right to left, top to bottom: a fixed order that does not depend on the sampling. */
 const key = (c: Vec3): number => Math.round(c[1] * 50) * 1e6 + Math.round(c[2] * 50) * 1e3 + Math.round(c[0] * 50);

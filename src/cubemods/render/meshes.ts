@@ -3,6 +3,7 @@
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import * as THREE from 'three';
 import type { Mat3 } from '../../puzzle/vec';
+import { baked } from '../../render/baked';
 import { loadManifoldKernel } from '../../render/manifold';
 import type { Model } from '../model';
 import { type BuiltPiece, INK, STAR, buildPieces } from './csg';
@@ -27,8 +28,10 @@ export function pieceQuaternion(m: Mat3, out = new THREE.Quaternion()): THREE.Qu
 }
 
 export async function loadPieces(model: Model): Promise<BuiltPiece[]> {
-  const wasm = await loadManifoldKernel(wasmUrl);
-  return buildPieces(wasm, model, model.core ? [...model.pieces, model.core] : model.pieces);
+  return baked('cubemods', model.spec.id, async () => {
+    const wasm = await loadManifoldKernel(wasmUrl);
+    return buildPieces(wasm, model, model.core ? [...model.pieces, model.core] : model.pieces);
+  });
 }
 
 export function buildVisuals(model: Model, built: readonly BuiltPiece[]): SceneAssets {
