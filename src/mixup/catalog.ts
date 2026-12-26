@@ -14,6 +14,7 @@ export type MixupId =
   | '4x4x3-mixup-edge-split'
   | '4x4-mixup-edge-split'
   | '3x3-mixup-plus'
+  | 'witeden-wormhole-i'
   | '3x3x4-mixup-plus'
   | '4x4x3-mixup-plus'
   | '4x4-mixup-plus'
@@ -90,6 +91,8 @@ export interface MixupSpec {
   readonly expectedParts?: number;
   /** Straddle clearance in cube units: a piece may cross a slab plane by up to this much (plastic slack, tapers). */
   readonly straddleTol?: number;
+  /** Inner edge caps are open shells; their colour is on the floor of the opening. */
+  readonly hollow?: boolean;
   /** Octahedral Mixups: the outer solid and the mechanism inside it. */
   readonly octa?: OctaShape;
   /** Octahedral Mixups: how deep pieces may rub during a turn before it counts as blocked, in cube units. */
@@ -237,6 +240,24 @@ export const MIXUP_CATALOG: readonly MixupSpec[] = [
     subtitle: '78 stickers: split outer wedges + inner edge caps',
     summary:
       'WitEden 3x3x3 Mixup Plus with secondary edge cut D_out = (1+sqrt(2))/(1+2*sqrt(2)), freeing two 1-color inner edge caps per outer edge.',
+    expectedPieces: 50,
+    expectedStickers: 78,
+  },
+  {
+    id: 'witeden-wormhole-i',
+    name: 'WitEden Wormhole I',
+    shortName: 'Wormhole I',
+    family: 'plus',
+    layers: [3, 3, 3],
+    tCut: D_IN_PLUS,
+    tOut: D_OUT_PLUS,
+    edgeSplit: false,
+    hollow: true,
+    middleStepDeg: 45,
+    credit: 'WitEden · Mixup Plus mechanism',
+    subtitle: 'A 3x3 with four openings on every face, coloured inside',
+    summary:
+      'The 3x3x3 Mixup Plus with its 24 inner edge caps hollowed out: four openings on every face show the colours of the pieces inside. It scrambles like a 3x3x3; turning a middle layer by 45° takes the inner pieces away from their edges.',
     expectedPieces: 50,
     expectedStickers: 78,
   },

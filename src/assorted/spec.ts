@@ -1,0 +1,164 @@
+/** What describes one puzzle: its body, its cuts, what turns, and its looks. The mechanism's centre is the origin; +y is up, +z the front. */
+
+import type { Mat3, Vec3 } from '../puzzle/vec';
+import type { AssortedId } from './ids';
+import type { Surf } from './surface';
+
+/** Beyond a cut (1, outside the surface) or before it (-1). */
+export type Side = 1 | -1;
+
+export interface Face {
+  readonly s: Surf;
+  /** Index into the spec's colours. */
+  readonly color: number;
+  /** A face of the parts inside the shell (see Spec.shell). */
+  readonly inner?: boolean;
+  /** The body is the union of its parts, each convex round the centre and bounded by the faces with its number. */
+  readonly part?: number;
+  /** Plain plastic. */
+  readonly bare?: boolean;
+  /** What else its stickers stay clear of, and how small they may be. */
+  readonly trim?: ReadonlyArray<readonly [s: Surf, side: Side]>;
+  readonly least?: number;
+}
+
+/** A cut. It exists only where every `within` holds: on that side of the cut with that index. */
+export interface Cut {
+  readonly s: Surf;
+  readonly within?: ReadonlyArray<readonly [cut: number, side: Side]>;
+  /** Or only where this holds; the edges of that region must be cuts themselves. */
+  readonly where?: (p: Vec3) => boolean;
+}
+
+/** One layer and the way it turns. */
+export interface Grip {
+  readonly name: string;
+  /** What the layer is called on buttons and in messages. */
+  readonly label: string;
+  /** The heading its button stands under. */
+  readonly group: string;
+  /** Points outwards; a plain turn is clockwise seen from its end. */
+  readonly axis: Vec3;
+  /** The part of space that turns. */
+  readonly region: ReadonlyArray<readonly [s: Surf, side: Side]>;
+  /** Near the centre, where the mechanism decides what is in the layer, if that is not the region itself. */
+  readonly hold?: ReadonlyArray<readonly [s: Surf, side: Side]>;
+  /** A plain turn; 0 where a layer only has stops. */
+  readonly degrees: number;
+  /** A click on a piece in several layers turns the one with the highest rank. */
+  readonly rank: number;
+}
+
+export interface Look {
+  readonly plastic: string;
+  /** From a groove or an edge to the sticker; on a stickerless puzzle 0. */
+  readonly border: number;
+  /** The same beside a hole, if it is not `border`. */
+  readonly brim?: number;
+  /** Radius of the stickers' corners. */
+  readonly corner: number;
+  /** Radius of the rounded edges, outside and between pieces. */
+  readonly round: number;
+  /** Radius of the ridges between two faces of the body, if it is not `round`. */
+  readonly ridge?: number;
+  /** Radius of the edges that run inwards. */
+  readonly inner?: number;
+  /** No stickers: the outsides of the pieces are plastic in the face's colour. */
+  readonly skin?: 'paint';
+}
+
+export interface LookFrom {
+  readonly dir: Vec3;
+  readonly up: Vec3;
+}
+
+/** A part of a face with a colour of its own, where lines that are no cuts part the stickers. */
+export interface InkCell {
+  readonly face: number;
+  /** Index into the spec's colours; without it the face's own colour, and then the cells must be alike under the whole group. */
+  readonly color?: number;
+  readonly sides: ReadonlyArray<readonly [s: Surf, side: Side]>;
+}
+
+/** Something printed or cut into a sticker: a round-ended bar (half its length along `dir`) or a disc. */
+export interface Mark {
+  /** On the outside of the body. */
+  readonly at: Vec3;
+  readonly dir: Vec3;
+  readonly half: number;
+  readonly r: number;
+  /** Index into the spec's colours; -1 for the plastic. */
+  readonly color: number;
+  /** Nearer the eye than the marks before it. */
+  readonly level?: number;
+  /** On the part in the middle, wherever `at` is. */
+  readonly core?: boolean;
+}
+
+/** Pieces that hinder some layers, whatever the cuts say. */
+export interface Bonds {
+  /** Where they are when solved: the direction of each. */
+  readonly at: readonly Vec3[];
+  /** Whether a layer is blocked that holds `n` of them. */
+  readonly blocks: (grip: Grip, n: number) => boolean;
+}
+
+export interface Spec {
+  readonly id: AssortedId;
+  readonly name: string;
+  readonly kind: string;
+  readonly meta: string;
+  readonly about: string;
+  readonly body: readonly Face[];
+  /** Hollows: nothing is inside these surfaces. */
+  readonly holes?: readonly Surf[];
+  readonly colors: readonly string[];
+  readonly cuts: readonly Cut[];
+  readonly grips: readonly Grip[];
+  /** Rotations that take the uncoloured solid and its cuts to themselves. */
+  readonly group: readonly Mat3[];
+  readonly look: Look;
+  readonly views: Readonly<Record<'corner' | 'face' | 'edge', LookFrom>>;
+  readonly ink?: readonly InkCell[];
+  /** Pieces of coloured plastic all through: the colour of the piece a point of the outside belongs to. */
+  readonly dye?: (p: Vec3) => number;
+  /** Cuts of which a part inside all is no piece but the mechanism, seen through the slits: `depth` below the surface, in its own colour. */
+  readonly star?: { readonly cuts: readonly number[]; readonly depth: number; readonly color: string };
+  readonly marks?: readonly Mark[];
+  /** One body inside another: outside this surface the first faces of the body bound the parts, inside it those marked `inner`. */
+  readonly shell?: Surf;
+  /** Which points of a piece decide what holds it; else all of them. */
+  readonly hub?: (p: Vec3) => boolean;
+  /** Pieces sit in places all alike to the mechanism: only the direction of a piece's middle counts. */
+  readonly slots?: boolean;
+  readonly bonds?: Bonds;
+  /** Parts no face shows move too, and show while a layer turns. */
+  readonly hidden?: boolean;
+  /** Those parts never stand in the way of a turn: the real ones are hollowed. */
+  readonly yields?: boolean;
+  /** Cells that show less than this share of the outside are left out: the real pieces end before them. */
+  readonly crumb?: number;
+  /** Where the cuts leave specks that belong to no piece: points there are not looked at. */
+  readonly specks?: (p: Vec3) => boolean;
+  /** Parts of the outside the real pieces do not reach: cells there are left out. */
+  readonly empty?: (p: Vec3) => boolean;
+  /** The middle of the body, where that is not where the layers turn about: what the layover adds to every point. */
+  readonly offset?: Vec3;
+  /** Turns every scramble starts with, where only they are possible at first. */
+  readonly opening?: string;
+  /** Some plain turns change the shape. */
+  readonly shifts?: boolean;
+  /** Not every layer is always free. */
+  readonly bandaged?: boolean;
+  /** Layers stop where cuts line up, not at fixed angles. */
+  readonly jumbles?: boolean;
+  /** Turns of a scramble; on a jumbling puzzle of its last stage. */
+  readonly scramble: number;
+  /** Sequences that keep the shape and move pieces about: the first stage of a jumbling scramble, and how many of them. */
+  readonly algorithms?: readonly string[];
+  readonly rounds?: number;
+  /** Most turns of the jumbling walk at the end. */
+  readonly walk?: number;
+  /** An example for the algorithm field. */
+  readonly example: string;
+}

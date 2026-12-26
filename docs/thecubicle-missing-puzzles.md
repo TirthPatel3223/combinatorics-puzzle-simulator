@@ -1,8 +1,8 @@
 # TheCubicle puzzles that are not in the app
 
-**291 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
+**250 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
 [thecubicle.com](https://www.thecubicle.com) (4,819 products, sold-out and discontinued ones included). It was last checked against the app on
-2026-12-26, when the library had 574 entries; everything already built was taken off.
+2026-12-26, when the library had 615 entries; everything already built was taken off.
 
 **Built, but not merged yet**, so also off the list: LanLan FTO (the DianSheng Octahedron is the same puzzle), mf8 Master FTO, DianSheng Galaxy CTO and ZePuzzles Master CTO (uncommitted files in the
 main folder), and the Timur Gear Skewb (branch `worktree-timur-gear-skewb`).
@@ -52,50 +52,6 @@ one product; other makers may sell the same puzzle.
 - [LimCube Venom Cube](https://www.thecubicle.com/products/fangshi-limcube-venom-cube)
 - [LimCube Circle Pyramorphix I](https://www.thecubicle.com/products/limcube-circle-pyramorphix-i)
 - [LimCube Circle Pyramorphix II](https://www.thecubicle.com/products/limcube-circle-pyramorphix-ii)
-
-### Hybrids and many-axis puzzles (41)
-
-- [LimCube 3x3 Dreidel V2](https://www.thecubicle.com/products/fangshi-limcube-3x3-dreidel-v2)
-- [mf8 Crystal Dreidel](https://www.thecubicle.com/products/mf8-crystal-dreidel)
-- [mf8 Grilles I](https://www.thecubicle.com/products/mf8-grilles-i)
-- [ZePuzzles Super Gem III Cube (Tetradecaminx)](https://www.thecubicle.com/products/super-gem-iii-cube-tetradecaminx)
-- [DaYan 12-Axis Hexadecagon](https://www.thecubicle.com/products/dayan-12-axis-hexadecagon)
-- [DaYan 16-Axis Hexadecagon](https://www.thecubicle.com/products/dayan-16-axis-hexadecagon)
-- [DaYan 30-Axis Hexadecagon](https://www.thecubicle.com/products/dayan-30-axis-hexadecagon)
-- [DaYan 12-Axis Puzzle Ball](https://www.thecubicle.com/products/dayan-12-axis-puzzle-ball)
-- [DaYan Wheels of Wisdom](https://www.thecubicle.com/products/dayan-wheels-of-wisdom)
-- [DaYan 30-Axis Wheels of Wisdom](https://www.thecubicle.com/products/dayan-30-axis-wheels-of-wisdom)
-- [DaYan Hydrangea](https://www.thecubicle.com/products/dayan-hydrangea)
-- [LimCube Kaleidoscope Hex Prism](https://www.thecubicle.com/products/fangshi-kaleidoscope-hex-prism)
-- [Kanyon Kaleidoscope Cuboctahedron](https://www.thecubicle.com/products/kanyon-kaleidoscope-cuboctahedron)
-- [ShengShou 7-Axis 3x3 Cube](https://www.thecubicle.com/products/shengshou-7-axis-3x3-cube)
-- [LanLan Pentagram Cube](https://www.thecubicle.com/products/lanlan-five-star)
-- [LanLan Cane Ball](https://www.thecubicle.com/products/lanlan-cane-ball)
-- [LanLan Wolf Tooth Cube](https://www.thecubicle.com/products/lanlan-wolf-tooth-cube)
-- [Tornado Wheel Cube](https://www.thecubicle.com/products/tornado-wheel-cube)
-- [Lantern Wheel Cube](https://www.thecubicle.com/products/lantern-wheel-cube)
-- [Multi-Star Wheel Cube](https://www.thecubicle.com/products/multi-star-wheel-cube)
-- [LimCube Void Star Wheel](https://www.thecubicle.com/products/fangshi-limcube-void-star-wheel)
-- [Armadillo Cube](https://www.thecubicle.com/products/armadillo-cube)
-- [Ziina Twisty 3x3](https://www.thecubicle.com/products/ziina-twisty-3x3)
-- [MoYu Wheel of Time](https://www.thecubicle.com/products/moyu-wheel-of-time)
-- [MoYu Axis Time Wheel](https://www.thecubicle.com/products/moyu-axis-time-wheel)
-- [MoYu Fisher Time Wheel](https://www.thecubicle.com/products/moyu-fisher-time-wheel)
-- [DaYan Bermuda Cube - Earth](https://www.thecubicle.com/products/dayan-bermuda-cube-earth)
-- [DaYan Bermuda Cube - Jupiter](https://www.thecubicle.com/products/dayan-bermuda-cube-jupiter)
-- [DaYan Bermuda Cube - Mars](https://www.thecubicle.com/products/dayan-bermuda-cube-mars)
-- [DaYan Bermuda Cube - Mercury](https://www.thecubicle.com/products/dayan-bermuda-cube-mercury)
-- [DaYan Bermuda Cube - Neptune](https://www.thecubicle.com/products/dayan-bermuda-cube-neptune)
-- [DaYan Bermuda Cube - Saturn](https://www.thecubicle.com/products/dayan-bermuda-cube-saturn)
-- [DaYan Bermuda Cube - Uranus](https://www.thecubicle.com/products/dayan-bermuda-cube-uranus)
-- [DaYan Bermuda Cube - Venus](https://www.thecubicle.com/products/dayan-bermuda-cube-venus)
-- [DaYan Bermuda Barrel](https://www.thecubicle.com/products/dayan-bermuda-barrel)
-- [DaYan Bermuda House I](https://www.thecubicle.com/products/dayan-bermuda-house-i)
-- [DaYan Bermuda House II](https://www.thecubicle.com/products/dayan-bermuda-house-ii)
-- [DaYan Bermuda Sunflower](https://www.thecubicle.com/products/dayan-bermuda-sunflower)
-- [WitEden Rainbow Cube](https://www.thecubicle.com/products/witeden-rainbow-cube)
-- [WitEden Rainbow Plus Cube](https://www.thecubicle.com/products/witeden-rainbow-plus-cube)
-- [WitEden Wormhole I](https://www.thecubicle.com/products/witeden-wormhole-i)
 
 ### Mixups (1)
 
