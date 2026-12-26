@@ -189,22 +189,22 @@ function rotation(a: Vec3, b: Vec3, c: Vec3, d: Vec3): Mat3 {
 }
 
 /** Another one on the open face `at` of m, with its own face `by` off; its face `mine` then lies against `yours`, edge to edge. */
-function attach(m: Minx, at: Hue, yours: Hue, title: string, by: Hue, mine: Hue): Minx {
+function attach(m: Minx, at: Hue, yours: Hue, title: string, by: Hue, mine: Hue, depth: number): Minx {
   const n = mat3Vec(m.turn, NORMALS[at]);
   const f = mat3Vec(m.turn, NORMALS[yours]);
   const mirrored = sub(f, scale(n, 2 * dot(n, f)));
-  return { title, turn: rotation(NORMALS[by], NORMALS[mine], scale(n, -1), mirrored), centre: add(m.centre, scale(n, 2 * DEPTH)), open: [by] };
+  return { title, turn: rotation(NORMALS[by], NORMALS[mine], scale(n, -1), mirrored), centre: add(m.centre, scale(n, 2 * depth)), open: [by] };
 }
 
-function minxes(list: readonly Minx[]): ReturnType<typeof join> {
+function minxes(list: readonly Minx[], depth: number): ReturnType<typeof join> {
   const still = list.map((): Poly[] => []);
   const joints: Joint[] = [];
   const plans = list.map((m, k): BodyPlan => {
     const at = (h: Hue) => mat3Vec(m.turn, NORMALS[h]);
-    const beyond = (h: Hue, p: Vec3) => dot(at(h), sub(p, m.centre)) > DEPTH;
+    const beyond = (h: Hue, p: Vec3) => dot(at(h), sub(p, m.centre)) > depth;
     const turns = HUES.filter((h) => !m.open.some((o) => o === h || beside(o, h)));
     let cells: Poly[] = [between(HUES.map((h, i) => [at(h), 1 + dot(at(h), m.centre), i]))!];
-    for (const h of HUES) cells = cells.flatMap((c) => split(c, at(h), DEPTH + dot(at(h), m.centre)).filter((x) => x !== null));
+    for (const h of HUES) cells = cells.flatMap((c) => split(c, at(h), depth + dot(at(h), m.centre)).filter((x) => x !== null));
     for (const c of cells) {
       const p = middleOf(c);
       if (m.open.some((h) => beyond(h, p))) continue;
@@ -213,7 +213,7 @@ function minxes(list: readonly Minx[]): ReturnType<typeof join> {
     }
     return {
       prefix: 'abc'[k], title: m.title, centre: m.centre, radius: 1.26,
-      grips: turns.map((h): Grip => ({ name: LETTER[h], label: `${h === 'sky' ? 'light blue' : h} face`, group: '', axis: at(h), degrees: 72, region: [[at(h), DEPTH]] })),
+      grips: turns.map((h): Grip => ({ name: LETTER[h], label: `${h === 'sky' ? 'light blue' : h} face`, group: '', axis: at(h), degrees: 72, region: [[at(h), depth]] })),
     };
   });
   return join(plans, [own(still.flat(), 'joint', list.map((_, k) => k), still.map((s) => s.flatMap(cornersOf))), ...joints]);
@@ -225,22 +225,25 @@ const MINX_LOOK = { ...STICKERS, radius: 0.03, gap: 0.004, border: 0.046, corner
 const minxColors = HUES.map((h) => HEX[h]);
 const ALONG = viewsAlong([1, 0, 0], [0, 1, 0], [0, 0, 1], [0.25, 0.3, 1]);
 
-export function doubleMegaminx(): Draft {
+export function doubleMegaminx(size?: string | null): Draft {
+  const plain = size === 'stickerless';
+  const depth = size && !plain ? Number(size) : DEPTH;
   const a: Minx = { title: 'Left megaminx', turn: [1, 0, 0, 0, 1, 0, 0, 0, 1], centre: [0, 0, 0], open: ['grey'] };
   return {
-    ...minxes([a, attach(a, 'grey', 'sky', 'Right megaminx', 'grey', 'sky')]), name: 'Double Megaminx', kind: 'Joined megaminxes', meta: 'Two Megaminxes, face to face',
+    ...minxes([a, attach(a, 'grey', 'sky', 'Right megaminx', 'grey', 'sky', depth)], depth), name: 'Double Megaminx', kind: 'Joined megaminxes', meta: 'Two Megaminxes, face to face',
     about: 'Two Megaminxes with one face layer taken off each, attached where the layers were. The five faces round the joint are stuck for good. The other six of each turn, and are named by their colours.',
-    colors: minxColors, look: MINX_LOOK, views: ALONG, example: "aR aW' bY bPu2",
+    colors: minxColors, look: plain ? { ...SOLID, plastic: '#1c1d20', radius: 0.02, gap: 0.004 } : MINX_LOOK, views: ALONG, example: "aR aW' bY bPu2",
   };
 }
 
-export function tripleMegaminx(): Draft {
+export function tripleMegaminx(size?: string | null): Draft {
+  const depth = size ? Number(size) : DEPTH;
   // The beige and the pink face of the middle one look out between the two others.
   const [be, pk] = [NORMALS.beige, NORMALS.pink];
   const turn = rotation(normalize(add(be, pk)), normalize(sub(be, pk)), [0, 0, 1], [0, 1, 0]);
   const m: Minx = { title: 'Middle megaminx', turn, centre: [0, 0, 0], open: ['grey', 'red'] };
   return {
-    ...minxes([attach(m, 'grey', 'beige', 'Left megaminx', 'white', 'purple'), m, attach(m, 'red', 'beige', 'Right megaminx', 'grey', 'sky')]), name: 'Triple Megaminx', kind: 'Joined megaminxes', meta: 'Three Megaminxes, face to face',
+    ...minxes([attach(m, 'grey', 'beige', 'Left megaminx', 'white', 'purple', depth), m, attach(m, 'red', 'beige', 'Right megaminx', 'grey', 'sky', depth)], depth), name: 'Triple Megaminx', kind: 'Joined megaminxes', meta: 'Three Megaminxes, face to face',
     about: 'Three Megaminxes. The middle one lacks two face layers, the outer ones one each, and they are attached where the layers were. Only two faces of the middle one still turn, and six of each outer one.',
     colors: minxColors, look: MINX_LOOK, views: ALONG, example: "aO bLi' cPu cG2",
   };

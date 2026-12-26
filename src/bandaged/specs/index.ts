@@ -80,10 +80,18 @@ const MAKE: Readonly<Record<BandagedId, (pattern?: string | null) => Draft>> = {
 };
 
 const PLAN: ScramblePlan = { moves: 40 };
+/** Joined puzzles turn freely, so a plain walk mixes them; it has to be longer the more pieces there are, or the more ways are blocked. */
+const JOINED: Partial<Record<BandagedId, ScramblePlan>> = {
+  '3x3-triple-cube-1': { moves: 60, walks: 4 }, '3x3-triple-cube-2': { moves: 60, walks: 4 }, 'conjoined-triple-3x3': { moves: 60, walks: 4 },
+  'siamese-cube-octagon-cube': { moves: 60, walks: 4 }, 'siamese-octagon-cube-octagon': { moves: 60, walks: 4 },
+  '4x4-double-cube': { moves: 60, walks: 3 }, '5x5-double-cube': { moves: 80, walks: 2 }, 'hybrid-siamese-4x4-3x3': { moves: 50, walks: 4 },
+  'double-megaminx': { moves: 60, walks: 3 }, 'triple-megaminx': { moves: 90, walks: 2 },
+  'siamese-mirror-cube-1': { moves: 80, walks: 1 }, 'siamese-mirror-cube-2': { moves: 80, walks: 1 }, 'double-pyraminx-v2': { moves: 40, walks: 2 },
+};
 
 /** `pattern` picks one of the ready patterns of the DIY kit. */
 export function specOf(id: BandagedId, pattern?: string | null): Spec {
   const draft = MAKE[id](pattern);
   const plan = id === 'cubetwist-bandaged-kit' && pattern && pattern !== 'block' ? undefined : PLANS[id];
-  return { id, ...draft, scramble: { ...PLAN, ...draft.scramble, ...plan } };
+  return { id, ...draft, scramble: { ...PLAN, ...JOINED[id], ...draft.scramble, ...plan } };
 }

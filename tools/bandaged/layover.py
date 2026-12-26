@@ -188,25 +188,25 @@ def cuts(m, c, im, k=2):
     size = im.shape[:2]; t = view(m, c, size, k); lab = np.where(t >= 0, m.c[np.maximum(t, 0)], -9); seam = (lab < 0) & (lab > -9); g = cv2.cvtColor(cv2.resize(im, (size[1] * k, size[0] * k), interpolation=cv2.INTER_CUBIC), cv2.COLOR_BGR2GRAY)
     inner = cv2.erode((lab > -9).astype(np.uint8), np.ones((13, 13))) > 0; dark = cv2.morphologyEx(g, cv2.MORPH_BLACKHAT, np.ones((15, 15))).astype(float); return dark[seam & inner].mean() - dark[~seam & inner].mean() if (seam & inner).any() else 0.
 def one(n):
-    name, photo, box, yaw, pitch, *more = P[n]; FAST = os.environ.get('SUFFIX'); more = more[0] if more else {}; key = f"{photo}|{name}|{int(bool(more.get('corners')))}"
+    name, photo, box, yaw, pitch, *more = P[n]; FAST = os.environ.get('SUFFIX') or os.environ.get('HOLD'); more = more[0] if more else {}; key = f"{photo}|{name}|{int(bool(more.get('corners')))}"
     if more.get('at') and 'near' not in more:  # a photo taken from close by looks different: also try with a shorter lens
-        both = [fit_one(n, dict(more, near=k)) for k in more.get('lens', (1, .45))]; return max(both, key=lambda r: r['right'])
+        both = [fit_one(n, dict(more, near=k)) for k in ((1,) if FAST else more.get('lens', (1, .45)))]; return max(both, key=lambda r: r['right'])
     return fit_one(n, more)
 def fit_one(n, more):
-    name, photo, box, yaw, pitch, *_ = P[n]; FAST = os.environ.get('SUFFIX'); key = f"{photo}|{name}|{int(bool(more.get('corners')))}"
+    name, photo, box, yaw, pitch, *_ = P[n]; FAST = os.environ.get('SUFFIX') or os.environ.get('HOLD'); key = f"{photo}|{name}|{int(bool(more.get('corners')))}"
     im, fg, ok, bx = prepare(photo, box, more); name += os.environ.get('TRY', ''); m = Mesh(name, False, more.get('swap'), more.get('loose', ())); old = OLD.get(key) if not os.environ.get('FRESH') else None; old = np.array(old['cam']) if old and old.get('v', 0) == more.get('v', 0) else None
     # The camera is not what is being judged: with a stronger and a weaker outline, whichever fits better.
     fits = [old] if FAST and old is not None else [fit(m, im, fg, ok, bx, yaw, pitch, more, old, o, photo) for o in ((1.5, .15) if more.get('at') else (1.5, .5) if fg is not None else (1.5,))]
     (d, sil, pic), c = max(((score(m, c, im, fg, ok, photo), c) for c in fits), key=lambda q: q[0][0])
     if not FAST and d > BEST.get(n, 0): BEST[n] = d; cv2.imwrite(OUT + ('d' if os.environ.get('DIAG') else '') + f'{n:02d}.png', pic)
     row = dict(n=n, name=name, photo=photo, right=round(float(d), 4), cuts=round(float(cuts(m, c, im)), 1), outline=round(float(sil), 4), wrong=0)
-    if FAST: return row
+    if FAST or os.environ.get('NOWRONG'): return dict(row, key=key, cam=[round(float(v), 4) for v in c], v=more.get('v', 0))
     w = Mesh(name, True, more.get('swap'), more.get('loose', ())); dw, cw = max(((score(w, cw, im, fg, ok, photo)[0], cw) for cw in (fit(w, im, fg, ok, bx, yaw, pitch, more, c, o, photo) for o in ((1.5, .5) if fg is not None else (1.5,)))), key=lambda q: q[0])
     return dict(row, key=key, wrong=round(float(dw), 4), cuts_wrong=round(float(cuts(w, cw, im)), 1), cam=[round(float(v), 4) for v in c], boxed=bool(more.get('boxed')), v=more.get('v', 0))
 
 if __name__ == '__main__':
     from multiprocessing import Pool
     cv2.setNumThreads(1); todo = [i for i, p in enumerate(P) if (os.environ.get('OLD') or '/' in p[1]) and (not sys.argv[1:] or any(a in p[0] + ' ' + p[1] + (' boxed' if len(p) > 5 and p[5].get('boxed') else '') for a in sys.argv[1:]))]
-    with Pool(6) as pool: rows = pool.map(one, todo, chunksize=1)
-    f = OUT + 'scores.json'; old = {r['n']: r for r in json.load(open(f))} if os.path.exists(f) else {}; old.update({r['n']: r for r in rows}); json.dump([old[k] for k in sorted(old)], open(f, 'w')) if not os.environ.get('SUFFIX') else json.dump(rows, open('fit-out/bandaged/border' + os.environ['SUFFIX'] + '.json', 'w'))
+    with Pool(min(11, max(1, len(todo)))) as pool: rows = pool.map(one, todo, chunksize=1)
+    f = OUT + 'scores.json'; old = {r['n']: r for r in json.load(open(f))} if os.path.exists(f) else {}; old.update({r['n']: r for r in rows}); json.dump([old[k] for k in sorted(old)], open(f, 'w')) if not (os.environ.get('SUFFIX') or os.environ.get('HOLD')) else None if os.environ.get('HOLD') else json.dump(rows, open('fit-out/bandaged/border' + os.environ['SUFFIX'] + '.json', 'w'))
     for r in rows: print(f"{r['n']:3d} {r['name'][:34]:34s} {r['photo'][-28:]:28s} dice {r['right']:.3f} wrong {r['wrong']:.3f} outline {r['outline']:.3f}" + (f" cuts {r['cuts']:.0f} wrong {r['cuts_wrong']:.0f}" if 'cuts_wrong' in r else ''))

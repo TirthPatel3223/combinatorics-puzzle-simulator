@@ -13,16 +13,26 @@ const file = `fit-out/bandaged/mix-${env.PART ?? 0}.txt`;
 mkdirSync('fit-out/bandaged', { recursive: true });
 rmSync(file, { force: true });
 it.each(BANDAGED.filter((p) => !only || only.includes(p.id)).map((p) => [p.id] as const))('%s', (id) => {
-  const model = new Model(specOf(id));
+  const spec = specOf(id);
+  const model = new Model(spec);
   const shape = shapeOf(model);
   const home = shape(State.solved(model)).list;
+  /** In joined puzzles a body travels with its partners, so its pieces are told from its own core (or from the joint). */
+  const mine = model.pieces.map((p) => p.body ?? p.parts?.[0]?.body ?? -1);
+  const cores = (spec.bodies ?? []).map((b) => b.core);
+  const told = (s: State): State => {
+    if (!model.bodies.length) return s;
+    const c = s.clone();
+    c.at.forEach((m, i) => { c.at[i] = model.motions.mul(model.motions.inv(s.at[cores[mine[i]] ?? i]), m); });
+    return c;
+  };
   const vis = model.pieces.flatMap((p, i) => (p.hidden ? [] : [i]));
   const measure = (states: State[]) => {
     const places = vis.map(() => new Map<string, number>());
     let away = 0;
     const byPiece = vis.map(() => 0);
     for (const s of states) {
-      const { list } = shape(s);
+      const { list } = shape(told(s));
       vis.forEach((i, k) => {
         places[k].set(list[i], (places[k].get(list[i]) ?? 0) + 1);
         if (list[i] !== home[i]) { away++; byPiece[k]++; }
@@ -32,7 +42,7 @@ it.each(BANDAGED.filter((p) => !only || only.includes(p.id)).map((p) => [p.id] a
     return { away: away / n / vis.length, rare: byPiece.filter((x) => x < n * 0.15).length, spread: vis.reduce((a, _, k) => a + places[k].size, 0) / vis.length, tog: states.reduce((a, s) => a + togetherness(s), 0) / n, solved: states.filter((s) => s.isSolved()).length };
   };
   const rng = mulberry32(5);
-  const N = 60;
+  const N = Number(env.N ?? 60);
   let ms = 0;
   let len = [999, 0, 0];
   const states: State[] = [];

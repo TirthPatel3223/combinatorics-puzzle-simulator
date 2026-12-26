@@ -155,6 +155,8 @@ export interface ScramblePlan {
   readonly algorithms?: readonly string[];
   /** How many of them are played. */
   readonly rounds?: number;
+  /** Walks tried, of which the best mixed is played. */
+  readonly walks?: number;
   /** Grips that a random walk leaves out. */
   readonly skip?: readonly string[];
 }

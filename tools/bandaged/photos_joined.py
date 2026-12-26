@@ -9,10 +9,15 @@ def view_of(d, u):
     d = np.array(d, float); d /= np.linalg.norm(d); x = np.cross(u, d); x /= np.linalg.norm(x); return Rot.from_matrix(np.stack([x, np.cross(d, x), d]))
 def along(right, up, front):
     r, u, f = (np.array(v, float) / np.linalg.norm(v) for v in (right, up, front)); return lambda a, b, c=1, roll=0: (tuple(a * r + b * u + c * f), tuple(u * np.cos(np.radians(roll)) + r * np.sin(np.radians(roll))))
-DIAG = along((1, 1, 0), (-1, 1, 0), (0, 0, 1)); PLAIN = along((1, 0, 0), (0, 1, 0), (0, 0, 1)); X, Y, Z = np.eye(3)
+DIAG = along((1, 1, 0), (-1, 1, 0), (0, 0, 1)); BACK = along((-1, -1, 0), (-1, 1, 0), (0, 0, -1)); BACK2 = along((1, 1, 0), (1, -1, 0), (0, 0, -1)); PLAIN = along((1, 0, 0), (0, 1, 0), (0, 0, 1)); X, Y, Z = np.eye(3)
 # White stickers melt into white backgrounds and coloured shadows look like stickers, so these outlines were traced by hand,
 # in pixels of the photo scaled to 1400 wide.
 OUTLINE = {
+    'double-megaminx-0.jpg': '190,300 280,262 390,190 435,150 505,110 575,155 645,172 700,122 785,120 940,112 1000,180 1060,200 1120,248 1140,325 1165,380 1190,440 1160,560 1125,690 1000,750 930,785 720,808 660,735 615,718 570,735 510,772 440,740 380,705 280,662 240,600 195,570',
+    'kewbz_calvins-double-megaminx-3.jpg': '108,500 235,415 345,350 410,310 512,255 612,318 665,350 785,270 1065,268 1150,325 1210,378 1318,445 1340,560 1370,700 1325,870 1305,960 1200,1035 1045,1115 775,1140 690,1045 640,1015 610,1035 512,1092 415,1045 360,1015 255,965 195,900 103,800 103,690',
+    'hk_475667.webp': '100,475 215,268 235,275 390,218 400,202 638,275 640,300 712,435 875,362 1025,300 1120,425 1222,575 1328,720 1210,935 1080,1005 935,1075 795,1143 775,1135 705,1000 632,850 470,940 260,870 205,720 165,640',
+    'hk_475694.webp': '45,200 165,142 290,90 380,45 445,105 520,175 535,185 630,115 800,128 885,205 960,160 1045,102 1130,155 1235,220 1348,295 1230,480 1035,695 940,615 840,530 755,620 590,610 510,520 420,580 320,645 210,520 135,410 80,290',
+    'hk_455633.webp': '200,395 260,315 370,262 525,188 675,220 680,235 747,325 755,340 780,330 835,300 890,258 1082,308 1090,328 1158,435 1168,440 1140,510 1100,600 1005,872 985,865 870,910 675,830 670,808 580,700 545,680 465,730 335,670 320,655 250,560 235,555 270,505',
     'benjy-siamese-octagon-i-0.jpg': '155,310 180,300 285,205 283,180 500,163 535,195 590,248 620,265 636,262 728,158 735,135 925,113 985,155 1060,208 1142,268 1180,310 1245,365 1225,575 1205,580 1200,590 1115,685 1100,705 900,740 790,635 765,640 745,650 650,757 650,775 435,818 410,800 300,715 285,718 235,640 157,510',
     'hk_455631.webp': '140,575 163,535 275,340 325,310 340,285 365,237 560,238 563,260 655,345 672,340 695,350 697,315 790,260 793,242 975,250 1005,285 1055,345 1112,425 1150,465 1212,538 1205,565 1160,715 1140,705 1020,805 1020,812 820,830 700,740 690,740 570,820 560,835 380,848 345,830 220,755 200,762',
     'siamese-octagon-cube-0.jpg': '268,282 360,262 520,245 665,235 668,250 685,265 783,135 970,115 1060,205 1180,312 1295,418 1180,545 1020,740 855,848 735,735 670,680 590,715 520,757 320,760 300,735 218,640 198,635 172,415 190,405 268,300',
@@ -92,3 +97,9 @@ add('siamese-mirror-cube-2', O + 'kewbz_calvins-3x3x5-siamese-mirror-cube-short-
 add('tony-overlapping-cube@chequer', P + 'tony-overlapping-cube-0.jpg', ((1, .7, 1), (0, 1, 0)), hollow=0, box=(.508, .23, .972, .983))
 add('tony-overlapping-cube', P + 'tony-overlapping-cube-0.jpg', ((-1, .6, 1), (0, 1, 0)), hollow=0, box=(.03, .195, .503, .975))
 add('double-pyraminx-v1', O + 'hk_138384.webp', (tuple(-.9 * TL - .7 * TR), tuple(TB - TU)))
+add('siamese-octagon-cube', O + 'hk_475666.webp', BACK(-.1, .5))
+add('siamese-octagon-cube', O + 'hk_475668.webp', BACK2(.1, .5))
+add('siamese-cube-octagon-cube', O + 'hk_475693.webp', BACK(-.1, .5, 1, -15))
+add('benjy-siamese-octagon', O + 'hk_455634.webp', BACK(0, .45))
+add('double-megaminx@stickerless', P + 'double-megaminx-0.jpg', PLAIN(.15, -.3), swap={9: 2})  # its yellow and orange plastic can hardly be told apart
+add('double-megaminx@stickerless', O + 'kewbz_calvins-double-megaminx-3.jpg', PLAIN(.15, -.25))
