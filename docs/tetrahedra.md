@@ -8,7 +8,7 @@ lathed surfaces, gears) with rounded edges. A part turns when no piece lies acro
 | --- | --- | --- |
 | `lee-pyraminx-2` | a Skewb inside a tetrahedron, solved with one half turned 90 degrees; jumbles | 14 / 28 |
 | `limcube-trefoil-1`, `-2`, `-3` | corners by 120 and halves by 90 degrees; shape-shifts; 12 colours, by face, by corner | 52 / 72 |
-| `mefferts-vulcano`, `z-magic-volcano` | four layers on each of four axes, 120 degrees | 36 / 96 |
+| `mefferts-vulcano` | four layers on each of four axes, 120 degrees | 36 / 96 |
 | `qiyi-duomo-cube` | four round corner cups, 120 degrees | 14 / 28 |
 | `diansheng-carnation-tetrahedron` | corners by 60 degrees; three turned corners free a hidden face layer | 20 / 40 |
 | `shengshou-q-platypus-3` | four columns by 60 and four face layers by 120 degrees | 56 / 80 |
@@ -40,7 +40,7 @@ only the groove column says anything about the cuts.
 
 ## Guesses and limits
 
-- Magic Volcano stays just under 0.85: a watermark crosses its stickers and the photographed layers are not quite aligned.
+- Z Magic Volcano was a model of its own at first. It is the Vulcano in other colours and with other borders, so it was taken out; its old link opens the Vulcano. Its layover is kept above.
 - Trefoil V3: only one solved photo was found. V1 to V3 share their geometry.
 - Colours nobody photographed: DuoMo's bottom and left faces, the Gear Pyraminx's fourth colour (blue).
 - Carnation's logos are not drawn. The Gear Pyraminx's gears follow the tutorial's numbers; its bare middle parts were not fitted.

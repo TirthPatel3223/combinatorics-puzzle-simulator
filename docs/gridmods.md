@@ -46,7 +46,7 @@
 | [SIDGMAN 2×4×6 Fisher Spiral Cube](https://www.thecubicle.com/products/sidgman-2x4x6-fisher-spiral-cube) | `sidgman-2x4x6-fisher-spiral-cube` | Its cuts form a spiral on the top · set-up turns come first | 48 |
 | [Hunter Pillowed 2×4×6 Cuboid](https://www.thecubicle.com/products/hunter-pillowed-2x4x6-cuboid) | `hunter-pillowed-2x4x6-cuboid` | A fully functional 2×4×6 with rounded sides · shape-shifts | 48 |
 | [Lefun 3×3×2 Pie](https://www.thecubicle.com/products/lefun-3x3x2-pie) | `lefun-3x3x2-pie` | A 3×3×2 as a round pie | 18 |
-| [Zoneden Octic](https://www.thecubicle.com/products/zoneden-octic) | `zoneden-octic` | A 3×3×5 Cross Cube with twenty faces · one colour at each tip | 62 |
+| [Zoneden Octic](https://www.thecubicle.com/products/zoneden-octic) | `zoneden-octic` | A 3×3×5 Cross Cube with twenty faces · one colour at each tip | 74 |
 | [QiYi Sail 4×4](https://www.thecubicle.com/products/qiyi-sail-4x4) | `qiyi-sail-4x4` | A stickered 4×4 on black plastic | 56 |
 | [QiYi Sail 5×5](https://www.thecubicle.com/products/qiyi-sail-5x5) | `qiyi-sail-5x5` | A stickered 5×5 on black plastic | 98 |
 | [QiYi Sail 7×7](https://www.thecubicle.com/products/qiyi-sail-7x7) | `qiyi-sail-7x7` | A stickered 7×7 on black plastic | 218 |
@@ -168,6 +168,7 @@ What the table does and does not show:
   the moved model's stickers could not be told from the plastic at all).
 - **Domes:** the outline says little about the cuts, so go by the seams. On the 6×6 to 10×10 the layers are so thin that a model moved by 0.08 finds other grooves to
   lie on, and the control does not tell right from wrong there. Scaling the cuts instead shows that their size is only known to within some 6%. The 5×5 to 7×7 are photographed in a pattern, so only outline and seams count.
+- **Octic:** the twelve edge pieces of the cube inside show as a narrow strip along the seams between the tips, which closes the holes there (added after the layovers).
 - **Octic:** the moved model has the higher Dice, because Dice sees only the coloured sides; its seams are three to six times further off.
 - **Galaxy Squished:** no photo of the closed cube exists. The picture on its box was straightened (`unprint.py`) and compared; the slant was fitted to the same picture, so this is no independent check.
 - **Pie:** compared with the pattern `R2 L2 U2 D2` of the photo played on the model.

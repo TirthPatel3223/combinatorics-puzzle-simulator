@@ -91,7 +91,8 @@ A shop photo shows three faces, sometimes four with the cube in its box. Whateve
 | Latch Cube II | two clockwise arrows on the blue face, on its white and yellow sides | the green face has the same two |
 | Cross-Road Cube | the signs in the left column of the yellow face | all the other signs |
 | Button Cube | three buttons | the other three, by symmetry |
-| 3×3×2 | the two big layers never turn | - |
+| 3×3×2 | the two big layers never turn (so they have no buttons); a buyer calls it "essentially a 3x3x1 that looks like a 3x3x2" | - |
+| X-Cube Master | the end layer of an arm turns alone only while the arm is whole; otherwise its pieces would stand over a gap | inferred: reviews say that it bandages, not where |
 | Slip 3×3 | every piece spins in place | the shop sells it bare, the colours are ours |
 | Tricky Cube | five faces | the picture on the bottom face |
 | Padlock Cube | colours, shackle, the locked faces | - |
@@ -161,7 +162,7 @@ Measured over 60 scrambles per puzzle (`bash tools/bandaged/mix.sh`), beside wal
 | Justin Pocket Change 5×5 | 7 | 120/128/141 | 0.91 (0.89) | 0.03 (0.06) |
 | CubeTwist Bandaged Pyraminx | 2 | 78/78/78 | 0.39 (0.33) | 0.04 (0.13) |
 | Okamoto & Greg Lattice Cube | random turns only | 45/45/45 | 0.91 (0.92) | 0.05 (0.09) |
-| Eitan's TriCube | 6 | 109/112/113 | 0.92 (0.89) | 0.01 (0.06) |
+| Eitan's TriCube (since then only the last two turns stop part-way) | 6 | 109/112/113 | 0.92 (0.89) | 0.01 (0.06) |
 | Calvin's Evil Twin 4×4 | 8 | 118/127/130 | 0.78 (0.77) | 0.01 (0.04) |
 | Devil Twin 5×5 | 12 | 145/161/173 | 0.88 (0.89) | 0.09 (0.06) |
 | Muscle Man 3×3-4×4-3×3 | 11 | 112/116/126 | 0.97 (0.97) | 0.03 (0.04) |

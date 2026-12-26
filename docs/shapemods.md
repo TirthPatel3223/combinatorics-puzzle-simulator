@@ -75,11 +75,12 @@ meshes** of the app were laid over the photos (`layover.gen.ts`, `layover.py`). 
 ## What is a guess
 
 - Everything on a side no photo shows, on the puzzles with one photo.
-- Inside the pieces: flat walls, black (coloured to a depth of 0.2 on the Container Cube). No mechanism is drawn.
+- Inside the pieces: flat walls, black; on the Container Cube they have the colours of the outsides next to them, so that nothing black shows when it changes shape. No mechanism is drawn.
 - Super Square-1: that the disc is two half cylinders through both layers. That each ring turns apart from the disc is in the shop's text.
 - Ghost Square-0 (45° and 10°), Kanyon (24°) and Golden Dodecahedron (60°, fitted 62°): the odd angles come from the fits, rounded to likely numbers.
 - Slim Pyraminx: the thickness follows the shop's size (80 × 28 mm); the photo alone says 11% thicker.
 - Corner Mastermorphix: the dome's radius is 5 (three photos say 5.5; the difference is hardly visible).
+- Ghost Square-1: the one in the shop is bare black. The model has silver stickers like the other ghost cubes, by request.
 - Container Cube: √2 is the height at which the cuts meet the edges as in the photo; the fit says 1.47.
 - Names of the turns are the app's own; the real puzzles have no notation.
 

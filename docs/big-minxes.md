@@ -13,7 +13,7 @@ ShengShou's 11-, 13-, 15- and 17-layer Megaminxes and the one-piece novelty, all
 ## Model
 
 - Cuts are planes parallel to the faces: a wider first row, then even steps (`cuts` in `specs.ts`). They never go below 1/φ = 0.618, where more pieces would appear.
-- The faces are slightly domed, which bends the rows near the edges on the photos (`bulge`; `DOME_POWER` is the profile). `rows.py` finds the depths, and `lines.py` depths, bulge and camera together.
+- The faces are slightly domed, which bends the rows near the edges on the photos (`bulge`; `DOME_POWER` is the profile: hollow nowhere and nearly straight at the edges, so that two faces meet without a gap). `rows.py` finds the depths, and `lines.py` depths, bulge and camera together.
 - Every layer turns in fifths and nothing blocks: face turns and slice turns. `3R` is the third layer of R.
 - Tiles are drawn as instances of a few shapes, so that 4332 of them turn smoothly.
 - Scrambles are 360 to 576 random turns with all layers weighed alike. Afterwards 90-91 % of the tiles are off their face and 1.5-1.9 % of neighbours are still together, which is what chance gives.

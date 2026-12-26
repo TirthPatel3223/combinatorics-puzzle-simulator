@@ -1003,7 +1003,7 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     id: 'lanlan-12-axis-dodecahedron',
     tabId: 'lanlan-12-axis-dodecahedron',
     title: 'LanLan 12-Axis Dodecahedron',
-    subtitle: 'LanLan · Oskar van Deventer\'s Crazy Comet: rhombic dodecahedron with six flat corners, 12 jumbling faces · 98 pieces',
+    subtitle: 'LanLan · Oskar van Deventer\'s Crazy Comet: rhombic dodecahedron with six flat corners, 12 jumbling faces · 68 pieces',
     category: 'curvy',
     subGroup: 'Jumbling Dodecahedra',
     badge: '12 axes',

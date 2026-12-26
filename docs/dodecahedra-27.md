@@ -22,7 +22,7 @@ Tests: `tests/dodeca/`. Fitting, layover, scramble and favicon tools: `tools/dod
 | `verypuzzle-clover-dodecahedron` | two circles on every edge | 60 circles, 61.0°, 149.5° | 182 | 312 | always |
 | `andromeda-dodecahedron` | David Pitcher's, made by GalaxyPuzzle | 60 circles, 61.9°, 112.5°, 123.7°, 174.4° | 302 | 492 * | always |
 | `andromeda-dodecahedron-plus` | the unbandaged edition | the same | 362 | 552 * | always |
-| `lanlan-12-axis-dodecahedron` | Oskar van Deventer's Crazy Comet | 12 rhombic faces, 70.5°, 109.5°, 180° | 98 | 210 | yes |
+| `lanlan-12-axis-dodecahedron` | Oskar van Deventer's Crazy Comet | 12 rhombic faces, 70.5°, 109.5°, 180° | 68 | 168 | yes |
 | `hanoiminx` | Mai Phu Son's truncated tetrahedron | 4 hexagons and 4 triangles, 120° | 38 | 80 | no |
 | `void-hanoiminx` | the same without the four small centres | the same | 34 | 76 | no |
 | `mf8-constrained-megaminx` | a Megaminx whose faces are on a leash | 12 faces, 72°, one step either side of home | 62 | 132 | no |
@@ -151,3 +151,11 @@ The Multi Dodecahedron passes on two of four. Photo 06671-01 shows an edition wi
 - **Colours** of faces that no photo shows were filled up from mf8's usual twelve.
 - **Insides** seen when a puzzle is turned or jumbled are plain plastic without the real mechanism.
 - No solver ladder (`WITHOUT_LADDER` in `src/rungs/data.ts`).
+
+## Changes of 2026-12-26
+
+- **LanLan 12-Axis:** a golden side shows only its four tiles, as in the photo. The balls just meet at the middles of the sides, so the thirty tiny
+  pieces that drew a golden plus there are gone, and the tips of the face centres are plain black.
+- **Rediminx, Petal and the other stickerless ones** have narrower gaps, and a piece has its colour all through instead of black walls.
+- **Bauhinia Ball:** black plastic. On slanted cuts the edges are rounded equally far on both sides, which is what centres the stickers.
+- The layovers above were made before these changes and were not measured again.

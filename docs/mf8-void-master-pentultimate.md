@@ -30,7 +30,7 @@ Model units: the dodecahedron's inscribed sphere has radius 1 (45 mm; the box sa
 | Hole through each centre | pentagonal funnel, inradius `0.25·t` at height `t` | read off `cubicle-3` |
 | Counterbore for a cap | inradius 0.3, 2.4 mm deep | guess |
 | Hollow | sphere of radius 0.62 | guess |
-| Grooves in the hollow | two shallow rings about each axis | guess (they stand for the real tracks) |
+| Wall of the hollow | one smooth ball, no grooves | choice (the real one has tracks) |
 | Black border | 0.75 mm sticker margin, 0.3 mm gap, 0.3 mm bevel | layover on `museum-4` |
 
 Cut depth fits (`tools/voidmasterpent/rectify.py`: one face's homography plus `c`, against its grooves;
@@ -111,7 +111,7 @@ There is no high-resolution photo of a stickered copy, so no layover was made on
 
 ## What is a guess, and known limits
 
-- The hollow's size, the grooves, the counterbore and the cap seat are guesses. The real inside shows
+- The hollow's size, its smooth wall, the counterbore and the cap seat are guesses. The real inside shows
   screws, plates and track parts that are not modelled.
 - The pieces' hidden feet and the core are not modelled.
 - With the caps in, a very faint line can show through a cap's sticker at the counterbore.

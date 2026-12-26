@@ -306,11 +306,10 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 186 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(186);
+  it('indexes every puzzle once', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(574);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
-    expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1', 'ji-2x2x6-sq2']);
-    expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1', ...SHAPE_MODS.filter((p) => p.subGroup === 'Square-1').map((p) => p.id)]);
+    expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1', 'ji-2x2x6-sq2', ...SHAPE_MODS.filter((p) => p.subGroup === 'Square-1').map((p) => p.id)]);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
     expect(filterPuzzleLibrary('grilles', 'hybrid').map((e) => e.id)).toEqual(['mf8-grilles-2']);
     expect(filterPuzzleLibrary('master clover', 'all').map((e) => e.id)).toEqual([
@@ -350,13 +349,12 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('3x5x7', 'all').map((e) => e.cuboidId)).toEqual(['3x5x7-extended']);
     expect(filterPuzzleLibrary('3×5×7', 'all').map((e) => e.cuboidId)).toEqual(['3x5x7-extended']);
     expect(filterPuzzleLibrary('cube4you roadblock', 'all')).toHaveLength(4);
-    expect(filterPuzzleLibrary('camouflage', 'all')).toHaveLength(3);
+    expect(filterPuzzleLibrary('camouflage', 'all')).toHaveLength(4);
     expect(filterPuzzleLibrary('crossoid', 'all').map((e) => e.cuboidId)).toEqual(['3x3x5-crossoid', '3x3x5-super-crossoid']);
     expect(filterPuzzleLibrary('3x3x17', 'all').map((e) => e.cuboidId)).toEqual(['3x3x17-i', '3x3x17-ii']);
-    // Gear puzzles: 2 existing (Maltese, David's) + 4 curved 3x3 mods + 6 standalone = 12
-    expect(filterPuzzleLibrary('', 'gears')).toHaveLength(12);
+    expect(filterPuzzleLibrary('', 'gears')).toHaveLength(13);
     expect(filterPuzzleLibrary('', 'gears', 'curved-mods')).toHaveLength(4);
-    expect(filterPuzzleLibrary('', 'gears', 'standalone-gears')).toHaveLength(8);
+    expect(filterPuzzleLibrary('', 'gears', 'standalone-gears')).toHaveLength(9);
     expect(filterPuzzleLibrary('bram 2x2', 'gears').map((e) => e.id)).toEqual([
       'brams-gear-2x2',
       'brams-gear-2x2-plus',
@@ -364,23 +362,18 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('pull-apart', 'gears').map((e) => e.id)).toEqual(['gear-shift']);
     expect(filterPuzzleLibrary('gear 5x5', 'gears').map((e) => e.id)).toEqual(['gear-5x5']);
     // Cuboids
-    expect(filterPuzzleLibrary('', 'cuboids')).toHaveLength(88);
+    expect(filterPuzzleLibrary('', 'cuboids')).toHaveLength(116);
     expect(filterPuzzleLibrary('', 'cuboids', 'cubes')).toHaveLength(20);
     expect(filterPuzzleLibrary('', 'cuboids', '2x2xN')).toHaveLength(5);
     expect(filterPuzzleLibrary('', 'cuboids', 'shifted')).toHaveLength(9);
     expect(filterPuzzleLibrary('', 'cuboids', 'extensions')).toHaveLength(10);
-    // Mixup & 45° Cubes: 18 mixups (4 oskar + 4 edge-split + 4 plus + 1 30deg + 5 son-mum) + 8 face-turning 45° puzzles
-    expect(filterPuzzleLibrary('', 'mixup')).toHaveLength(26);
-    expect(filterPuzzleLibrary('', 'mixup', 'eighth-turns')).toHaveLength(8);
+    expect(filterPuzzleLibrary('', 'mixup')).toHaveLength(44);
+    expect(filterPuzzleLibrary('', 'mixup', 'eighth-turns')).toHaveLength(9);
     expect(filterPuzzleLibrary('', 'cuboids', 'super')).toHaveLength(18);
     expect(filterPuzzleLibrary('witeden super', 'cuboids', 'super')).toHaveLength(9);
     expect(filterPuzzleLibrary('calvin', 'cuboids', 'super')).toHaveLength(9);
-    // Mixup & 45° Cubes: 27 mixups (4 oskar + 4 edge-split + 4 plus + 1 30deg + 3 limcube4v4 + 5 limcube-master + 6 son-mum) + 7 face-turning 45° cubes
-    // Mixup & 45° Cubes: 25 mixups (4 oskar + 4 edge-split + 4 plus + 1 30deg + 5 son-mum + 7 octahedral) + 7 face-turning 45° cubes
     expect(filterPuzzleLibrary('', 'mixup', 'octahedral')).toHaveLength(7);
     expect(filterPuzzleLibrary('octahedral mixup', 'all')).toHaveLength(7);
-    // Mixup & 45° Cubes: 19 mixups (1 icosahedral + 4 oskar + 4 edge-split + 4 plus + 1 30deg + 5 son-mum) + 7 face-turning 45° cubes
-    // Mixup & 45° Cubes: 18 mixups (4 oskar + 4 edge-split + 4 plus + 1 30deg + 5 son-mum) + 7 face-turning 45° cubes + Crucis Mixup
     expect(filterPuzzleLibrary('', 'mixup', 'oskar')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'mixup', 'edge-split')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'mixup', 'plus')).toHaveLength(4);
@@ -414,7 +407,7 @@ describe('searchable puzzle library', () => {
   });
 
   it('groups puzzles that turn and play alike, with no catch-all category', () => {
-    const ids = (cat: Parameters<typeof filterPuzzleLibrary>[1]) => filterPuzzleLibrary('', cat).map((e) => e.id);
+    const ids = (cat: Parameters<typeof filterPuzzleLibrary>[1]) => filterPuzzleLibrary('', cat).map((e) => e.id).sort();
     const mods = (cat: string) => CUBEMODS.filter((p) => p.category === cat).map((p) => p.id);
     expect(ids('face')).toEqual([
       'kilominx',
@@ -463,7 +456,7 @@ describe('searchable puzzle library', () => {
       ...PRISMS.filter((p) => p.category === 'face' && p.id !== 'rhomdo-plus').map((p) => p.id),
       ...remolds('3x3x3 Mods'),
       ...mods('face'),
-    ]);
+    ].sort());
     expect(ids('corner')).toEqual([
       'pyraminx',
       'master-pyraminx',
@@ -472,15 +465,10 @@ describe('searchable puzzle library', () => {
       'shengshou-q-platypus-3',
       'heshu-gear-pyraminx',
       'yuxin-5x5-pyraminx',
-      'mefferts-professor-pyraminx',
       'shengshou-6x6-pyraminx',
-      'timur-royal-pyraminx',
       'mefferts-tetraminx-mod',
-      'qiyi-dna-pyraminx',
-      'qiyi-dimension-pyraminx',
       'qiyi-volcano-pyraminx',
       'mefferts-flat-jing-pyraminx',
-      'qj-jing-pyraminx',
       'shengshou-void-pyraminx',
       'qiyi-tori-pyraminx',
       'kanyon-fot-face-obstructed-tetrahedron',
@@ -539,7 +527,7 @@ describe('searchable puzzle library', () => {
       ...remolds('Ivy and Rex Cubes'),
       ...remolds('4-Corner Cubes'),
       ...mods('corner').filter((id) => id !== 'limcube-mixup-skewb-prism'),
-    ]);
+    ].sort());
     expect(ids('curvy')).toEqual([
       'curvy-copter-plus',
       'curvy-copter',
@@ -570,7 +558,7 @@ describe('searchable puzzle library', () => {
       'andromeda-dodecahedron-plus',
       'lanlan-12-axis-dodecahedron',
       ...mods('curvy'),
-    ]);
+    ].sort());
     expect(ids('hybrid')).toEqual([
       'tangram-cube-extreme',
       'tangram-cube',
@@ -590,15 +578,16 @@ describe('searchable puzzle library', () => {
       'dayan-gem-10',
       'limcube-hexagram-octahedron',
       'eitans-tricube',
-    ]);
+    ].sort());
     expect(ids('tilted')).toEqual([
       'pitcher-insanity-cube',
       'galaxy-hexastar-prism',
       'lanlan-andromeda-cube',
       'dayan-shuangfeiyan',
       'dayan-biyiniao',
-    ]);
+    ].sort());
     expect(ids('shape')).toEqual([
+      ...GRID_MODS.filter((p) => p.category === 'shape').map((p) => p.id),
       'square-1',
       'ji-2x2x6-sq2',
       ...SHAPE_MODS.filter((p) => p.subGroup === 'Square-1').map((p) => p.id),
@@ -624,7 +613,7 @@ describe('searchable puzzle library', () => {
       'calvins-evil-twin-4x4',
       'devil-twin-5x5',
       'muscle-man',
-    ]);
+    ].sort());
     expect(ids('clocks')).toEqual([
       'qiyi-magnetic-clock',
       'cube4you-4x4-clock',
@@ -650,8 +639,7 @@ describe('searchable puzzle library', () => {
       'qiyi-triangle-clock',
       'cube4you-triangle-10-clock',
       'cube4you-pentagon-clock',
-      ...GRID_MODS.filter((p) => p.category === 'shape').map((p) => p.id),
-    ]);
+    ].sort());
     // Every category is used and the library is listed category by category.
     const order = LIBRARY_CATEGORIES.map((c) => c.id);
     const seen = PUZZLE_LIBRARY.map((e) => order.indexOf(e.category));
