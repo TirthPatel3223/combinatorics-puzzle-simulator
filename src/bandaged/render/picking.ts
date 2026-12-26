@@ -13,16 +13,16 @@ import type { SceneAssets } from './meshes';
 export function gripAt(state: State, piece: number, point: Vec3, own = false): number {
   const { spec } = state.model;
   const { grips } = spec;
-  const { kind } = state.model.pieces[piece];
+  const { kind, parts } = state.model.pieces[piece];
   const share = (g: number) => {
     const grip = grips[g];
     let m = state.at[piece];
     if (grip.frame !== undefined) m = state.model.motions.mul(state.model.motions.inv(state.at[grip.frame]), m);
     const motion = state.model.motions.get(m);
-    const hull = state.model.hulls[piece].map((p) => move(motion, p));
+    const hull = (parts?.find((q) => q.body === grip.body)?.hull ?? state.model.hulls[piece]).map((p) => move(motion, p));
     return hull.filter((q) => grip.region.every(([n, d]) => dot(n, q) > d - 1e-3)).length / hull.length;
   };
-  const all = [...grips.keys()];
+  const all = [...grips.keys()].filter((g) => grips[g].body === undefined || parts?.some((q) => q.body === grips[g].body));
   // A piece that only some parts turn (half a button, a cubie on a shoulder) means those.
   const mine = all.filter((g) => grips[g].only === kind);
   const ids = mine.length && (spec.spins !== 'Pieces' || own) ? mine : all.filter((g) => grips[g].only === undefined && !!grips[g].quiet === own);

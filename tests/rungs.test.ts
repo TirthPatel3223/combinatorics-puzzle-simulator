@@ -19,8 +19,8 @@ function move(m: readonly number[], [x, y, z]: readonly number[], shift = true):
 describe('solver rungs', () => {
   it('has a ladder for every puzzle of the library, and no other', () => {
     expect([...new Set(PUZZLE_LIBRARY.filter(hasLadder).map(ladderId))].sort()).toEqual([...files].sort());
-    // The bandaged and constrained puzzles have none yet; the viewer says so.
-    expect(WITHOUT_LADDER.size).toBe(43);
+    // The bandaged, constrained and joined puzzles have none yet; the viewer says so.
+    expect(WITHOUT_LADDER.size).toBe(66);
     expect(new Set(PUZZLE_LIBRARY.map(ladderId)).size).toBe(PUZZLE_LIBRARY.length);
   });
 

@@ -8,7 +8,7 @@ import { formatTurn, parseTurns } from './notation';
 import { TurnAnimator } from './render/animator';
 import { AxisLabels } from './render/labels';
 import { buildPieces } from './render/build';
-import { type SceneAssets, buildVisuals } from './render/meshes';
+import { type SceneAssets, buildVisuals, recentre } from './render/meshes';
 import { Picker } from './render/picking';
 import { scramble } from './scramble';
 import { specOf } from './specs';
@@ -27,7 +27,7 @@ export function start(ctx: AppContext, id: BandagedId): void {
   const isKit = id === 'cubetwist-bandaged-kit';
   const asked = isKit ? new URLSearchParams(location.search).get('pattern') : null;
   const pattern = asked !== null && asked in KIT ? asked : 'block';
-  const spec = specOf(id, pattern);
+  const spec = specOf(id, isKit ? pattern : null);
   document.title = `${spec.name} · 3D simulator`;
 
   const model = new Model(spec);
@@ -229,7 +229,8 @@ export function start(ctx: AppContext, id: BandagedId): void {
   const tick = (now: number) => {
     animator?.update(now);
     updateHighlights(now);
-    labels.update(stage.camera);
+    if (assets) recentre(assets, spec);
+    labels.update(stage.camera, assets);
     stage.frame(now);
     requestAnimationFrame(tick);
   };

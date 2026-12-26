@@ -91,7 +91,7 @@ export function ladderId(entry: Pick<LibraryEntry, 'tabId' | 'cuboidId' | 'gear3
   return TAB_LADDERS[entry.tabId] ?? entry.tabId;
 }
 
-/** Puzzles the solving pipeline has no ladder for yet: the 43 of src/bandaged. Take a name off when its file is exported. */
+/** Puzzles the solving pipeline has no ladder for yet: the 66 of src/bandaged. Take a name off when its file is exported. */
 export const WITHOUT_LADDER: ReadonlySet<string> = new Set(BANDAGED.map((p) => p.id));
 
 export const hasLadder = (entry: Parameters<typeof ladderId>[0]): boolean => !WITHOUT_LADDER.has(ladderId(entry));

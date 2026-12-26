@@ -42,6 +42,7 @@ export type LibraryCategoryId =
   | 'gears'
   | 'cuboids'
   | 'bandaged'
+  | 'joined'
   | 'shape';
 
 export interface LibraryEntry {
@@ -90,6 +91,7 @@ export const LIBRARY_CATEGORIES: readonly CategoryMeta[] = [
   { id: 'gears', label: 'Gear Cubes' },
   { id: 'cuboids', label: 'Cuboids' },
   { id: 'bandaged', label: 'Bandaged & Constrained' },
+  { id: 'joined', label: 'Joined & Siamese' },
   { id: 'shape', label: 'Shape-Shifters' },
 ];
 

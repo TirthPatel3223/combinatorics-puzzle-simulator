@@ -44,7 +44,7 @@ export function buildPieces(model: Model): BuiltPiece[] {
     // Half buttons and the like have tiles on coloured plastic too.
     if (!look.paint) {
       for (const t of piece.tiles) {
-        const shape = t.exact ? t.outline : insetConvex(t.outline, border);
+        const shape = t.exact ? t.outline : insetConvex(t.outline, t.border ?? border);
         if (!shape) continue;
         plate(top, t.plane, t.exact ? shape : roundCorners(shape, corner), -sink - 0.01, lift, Math.min(0.02, lift * 0.7), t.color);
       }

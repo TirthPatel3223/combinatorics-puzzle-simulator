@@ -28,8 +28,10 @@ export interface Grip {
   readonly region: readonly Half[];
   /** Only pieces of this kind count and turn (the halves of a button, one piece that spins in its place). */
   readonly only?: string;
-  /** The planes and the axis move with this piece. */
+  /** The planes and the axis move with this piece, which itself never counts for the part. */
   readonly frame?: number;
+  /** Which of several joined puzzles it turns a layer of. Whatever hangs on that layer comes along. */
+  readonly body?: number;
   /** Of two parts under the pointer the higher one turns. */
   readonly rank?: number;
   /** Not in the panel: reached by clicking it on the model or by name. */
@@ -44,6 +46,8 @@ export interface Tile {
   readonly color: number;
   /** Already the final shape: no border is taken off, no corner rounded. */
   readonly exact?: boolean;
+  /** Border of its own instead of the look's. */
+  readonly border?: number;
 }
 
 /** A flat drawing on top of a tile. */
@@ -67,12 +71,30 @@ export interface Piece {
   readonly solid?: (out: Mesher) => void;
   /** Corner points of `solid`, for the cuts and for the size of the puzzle. */
   readonly reach?: readonly Vec3[];
+  /** What the cuts go by instead of its corner points: a piece whose outside reaches under another layer. */
+  readonly hull?: readonly Vec3[];
   /** Inside the puzzle, never seen in a whole one. */
   readonly hidden?: boolean;
   /** Marks that show how the piece is turned although its colours do not. */
   readonly marks?: readonly Vec3[];
   /** Taken for one with the pieces of the same name when the puzzle is checked for being solved. */
   readonly signature?: string;
+  /** In joined puzzles: the ones it is a part of, and its corner points as each of them sees it. */
+  readonly parts?: readonly Part[];
+}
+
+export interface Part {
+  readonly body: number;
+  readonly hull: readonly Vec3[];
+}
+
+/** One of several puzzles joined into one. */
+export interface Body {
+  readonly title: string;
+  /** The hidden piece in its middle that its layers turn about. */
+  readonly core: number;
+  readonly centre: Vec3;
+  readonly radius: number;
 }
 
 export interface Look {
@@ -115,6 +137,12 @@ export interface Spec {
   readonly views: Readonly<Record<'corner' | 'face' | 'edge', LookFrom>>;
   /** The point shown in the middle of the stage. */
   readonly middle?: Vec3;
+  /** Joined puzzles: a tree, each joined to the next at pieces they share. */
+  readonly bodies?: readonly Body[];
+  /** Share of each body's centre in the point that stays in the middle of the stage. */
+  readonly balance?: readonly number[];
+  /** How far from there anything can get, when that is further than in the solved puzzle. */
+  readonly roam?: number;
   readonly scramble: ScramblePlan;
   /** The panel offers a switch between turning layers and pieces of their own. */
   readonly spins?: string;
@@ -127,6 +155,8 @@ export interface ScramblePlan {
   readonly algorithms?: readonly string[];
   /** How many of them are played. */
   readonly rounds?: number;
+  /** Walks tried, of which the best mixed is played. */
+  readonly walks?: number;
   /** Grips that a random walk leaves out. */
   readonly skip?: readonly string[];
 }

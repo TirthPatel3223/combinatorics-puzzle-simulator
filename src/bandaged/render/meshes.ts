@@ -2,6 +2,7 @@
 
 import * as THREE from 'three';
 import type { Model } from '../model';
+import type { Spec } from '../spec';
 import type { Motion } from '../state';
 import type { BuiltPiece } from './build';
 
@@ -53,4 +54,15 @@ export function buildVisuals(model: Model, built: readonly BuiltPiece[]): SceneA
     return { id, mesh };
   });
   return { root, visuals };
+}
+
+const at = new THREE.Vector3();
+/** Joined puzzles swing round each other; the stage follows them. */
+export function recentre({ root, visuals }: SceneAssets, { bodies, balance }: Spec): void {
+  if (!bodies || !balance) return;
+  root.position.set(0, 0, 0);
+  bodies.forEach((b, i) => {
+    const { mesh } = visuals[b.core];
+    root.position.addScaledVector(at.set(...b.centre).applyQuaternion(mesh.quaternion).add(mesh.position), -balance[i] * root.scale.x);
+  });
 }
