@@ -45,6 +45,9 @@ export const ASSORTED = [
   { id: 'dayan-12-axis-puzzle-ball', title: 'DaYan 12-Axis Puzzle Ball', subtitle: 'A hollow ball of six bands · twelve caps turn · jumbling', category: 'shape', subGroup: 'Shape Mods', badge: '12 axes' },
   { id: 'dayan-hydrangea', title: 'DaYan Hydrangea', subtitle: 'A hollow Dino Cube of twelve petals', category: 'shape', subGroup: 'Shape Mods', badge: 'Hollow' },
   { id: 'fangshi-limcube-void-star-wheel', title: 'LimCube Void Star Wheel', subtitle: 'A dodecahedron with rings of hearts · rings by 36°, corners by 120°', category: 'shape', subGroup: 'Shape Mods', badge: '32 axes' },
+  { id: 'mf8-grilles-i', title: 'MF8 Grilles I', subtitle: 'Faces by 90°, corners by 120° inside large balls', category: 'hybrid', subGroup: 'Face + Corner Turns', badge: 'Grilles' },
+  { id: 'super-gem-iii-cube-tetradecaminx', title: 'ZePuzzles Super Gem III', subtitle: 'Tetradecaminx · truncated octahedron, 14 sides turn', category: 'hybrid', subGroup: 'Face + Corner Turns', badge: '14 sides' },
+  { id: 'fangshi-kaleidoscope-hex-prism', title: 'LimCube Kaleidoscope Hex Prism', subtitle: '2×2 + Skewb as a hexagonal prism · changes shape', category: 'hybrid', subGroup: 'Face + Corner Turns', badge: 'Shape-shifting' },
 ] as const satisfies readonly AssortedEntry[];
 
 export type AssortedId = (typeof ASSORTED)[number]['id'];
