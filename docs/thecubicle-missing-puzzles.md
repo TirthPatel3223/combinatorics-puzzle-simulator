@@ -8,6 +8,7 @@ included, against the app's library (159 puzzles with the Elite and 8×8 Kilomin
 included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 718 entries at first; the 22 cuboids have been built since (the Super 3×3×3 and its :00 as one model)
 ([super-cuboids.md](super-cuboids.md), [camouflage-2x2x6-sq2.md](camouflage-2x2x6-sq2.md)) and are off the list, which leaves 696.
 included, against the app's library (168 puzzles with the LimCube Mixups and the Son-Mum Hybrid). 709 entries.
+included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 718 entries then; ten tetrahedra ([tetrahedra.md](tetrahedra.md)) have been built since and are off the list.
 
 **Left out:** the same puzzle from another maker, recoloured or printed cubes (calendar, sudoku, mosaic), size variants, pillowed and novelty-shaped cubes,
 accessories, and puzzles that do not twist (Klotski, Tower of Hanoi, Rubik's Magic, snakes, burr and Luban locks, Hanayama, mazes).
@@ -58,7 +59,7 @@ WitEden Roadblock I and II may be the same as the app's Cube4You Roadblocks. Eac
 - [mf8 Void Master Pentultimate](https://www.thecubicle.com/products/mf8-void-master-pentultimate)
 - [mf8 Void Megaminx Pentultimate](https://www.thecubicle.com/products/mf8-void-megaminx-pentultimate)
 
-### Pyraminx family and tetrahedra (40)
+### Pyraminx family and tetrahedra (30)
 
 - [1x1 Pyraminx](https://www.thecubicle.com/products/1x1-pyraminx)
 - [MoYu Pyraminx Duo](https://www.thecubicle.com/products/moyu-pyraminx-duo)
@@ -90,16 +91,6 @@ WitEden Roadblock I and II may be the same as the app's Cube4You Roadblocks. Eac
 - [Lefun Gemini Pyraminx](https://www.thecubicle.com/products/lefun-gemini-pyraminx)
 - [ZePuzzles Tricky Pyraminx](https://www.thecubicle.com/products/zepuzzles-tricky-pyraminx)
 - [Kanyon FOT (Face-Obstructed Tetrahedron)](https://www.thecubicle.com/products/kanyon-fot-face-obstructed-tetrahedron)
-- [Lee Pyraminx II](https://www.thecubicle.com/products/lee-pyraminx-ii)
-- [LimCube Trefoil Tetrahedron V1](https://www.thecubicle.com/products/limcube-trefoil-tetrahedron-v1)
-- [LimCube Trefoil Tetrahedron V2](https://www.thecubicle.com/products/limcube-trefoil-tetrahedron-v2)
-- [LimCube Trefoil Tetrahedron V3](https://www.thecubicle.com/products/limcube-trefoil-tetrahedron-v3)
-- [DianSheng Galaxy Carnation Tetrahedron](https://www.thecubicle.com/products/diansheng-galaxy-carnation-tetrahedron-magnetic)
-- [HeShu Gear Pyraminx](https://www.thecubicle.com/products/heshu-gear-pyraminx)
-- [Meffert's Vulcano](https://www.thecubicle.com/products/mefferts-vulcano)
-- [Z Magic Volcano](https://www.thecubicle.com/products/z-magic-volcano)
-- [ShengShou Q-Platypus V3](https://www.thecubicle.com/products/shengshou-q-platypus-v3)
-- [QiYi DuoMo Cube](https://www.thecubicle.com/products/qiyi-duomo-cube)
 
 ### Octahedra (20)
 

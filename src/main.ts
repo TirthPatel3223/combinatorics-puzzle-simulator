@@ -10,6 +10,7 @@ import { getReleasedGear3Spec } from './gear3/catalog';
 import { isIcosaId } from './icosa/ids';
 import { getMixupSpec } from './mixup/catalog';
 import { activeLibraryEntry, mountPuzzleSwitcher } from './ui/puzzleLibrary';
+import { TETRA_IDS, type TetraId } from './tetra/ids';
 import { cuboidFaviconHref, faviconHref, gear3FaviconHref, mixupFaviconHref, puzzleFromUrl } from './ui/puzzleTabs';
 
 // Light / dark theme: the initial value (light unless the visitor chose dark) is set by the inline
@@ -118,6 +119,8 @@ if (withRungs) {
 }
 // The ten DaYan Gem Cubes share one app.
 const isGem = (id: string): id is GemId => id.startsWith('dayan-gem-');
+/** The flat-cut tetrahedra share one app. */
+const isTetra = (id: string): id is TetraId => (TETRA_IDS as readonly string[]).includes(id);
 const boot =
   puzzle === null
     ? startLanding()
@@ -125,6 +128,8 @@ const boot =
     ? import('./gem/app').then((m) => m.start(ctx, puzzle))
     : isIcosaId(puzzle)
     ? import('./icosa/app').then((m) => m.start(ctx, puzzle))
+    : isTetra(puzzle)
+    ? import('./tetra/app').then((m) => m.start(ctx, puzzle))
     : puzzle === 'square-1'
     ? import('./square1/app').then((m) => m.start(ctx))
     : puzzle === 'ji-2x2x6-sq2'

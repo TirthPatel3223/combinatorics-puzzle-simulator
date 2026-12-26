@@ -14,6 +14,7 @@ Dozens of puzzles, picked from a searchable library (`/` or `Ctrl+K`). They incl
 - **Octahedral Mixups:** seven WitEden octahedra with a Mixup Cube inside: I, I Plus, II, II Plus (Mike Armbrust), III, IV and the 30° Type II ([docs/octahedral-mixups.md](docs/octahedral-mixups.md))
 - **Meffert's 4D8:** an eight-pointed star, a 2×2×2 whose eight tips also turn on their own ([docs/mefferts-4d8.md](docs/mefferts-4d8.md))
 - **Corner-turning tetrahedron:** Pyraminx (WCA notation and random-state scrambles), Master Pyraminx (four layers)
+- **More tetrahedra:** Lee Pyraminx II, LimCube Trefoil Tetrahedron V1 to V3, DianSheng Carnation Tetrahedron, HeShu Gear Pyraminx (9- and 6-tooth gears that really mesh), Meffert's Vulcano, Z Magic Volcano, ShengShou Q-Platypus V3 and QiYi DuoMo Cube ([docs/tetrahedra.md](docs/tetrahedra.md))
 - **MF8 Sunminx:** mf8's jumbling dodecahedron (Mr. Fok, 2018): faces turn in 36° steps on curved cuts, 302 pieces and 372 stickers, with shape shifting, blocking and a jumbling scramble ([docs/mf8-sunminx.md](docs/mf8-sunminx.md))
 - **AJ Bauhinia Dodecahedron II:** AJ's corner-turning dodecahedron (2020), a Radiolarian 3 in a dodecahedron: 20 corners on spherical cuts, 182 pieces and 252 stickers. 120° turns keep the shape; stops at 44.5° and 75.5° jumble it ([docs/aj-bauhinia-dodecahedron-ii.md](docs/aj-bauhinia-dodecahedron-ii.md))
 - **VeryPuzzle Clover Octahedron Fragmentation:** an edge-turning octahedron with two discs on each edge, 290 pieces and 416 stickers. Every turn changes its shape, and its extra cuts let it jumble ([docs/verypuzzle-clover-octahedron-fragmentation.md](docs/verypuzzle-clover-octahedron-fragmentation.md))
@@ -25,6 +26,7 @@ Dozens of puzzles, picked from a searchable library (`/` or `Ctrl+K`). They incl
 The bare site URL opens a landing page with a puzzle to try, the library's nine groups and the controls. `?page=about` explains the solver project behind the site and links to the Puzzle Lens scanner. Each puzzle has its own link (`?puzzle=<id>`), and adding `&embed=1` shows only the puzzle.
 
 **Solver rungs:** every puzzle page except the DaYan Gem Cubes' has a button that opens the stages ("rungs") of that puzzle's solver on its own 3D model (`?puzzle=<id>&rungs=1`): which pieces each rung solves, which it keeps in place, which it disturbs, and one of its moves. See [docs/solver-rungs.md](docs/solver-rungs.md).
+**Solver rungs:** every puzzle page except the ten tetrahedra above has a button that opens the stages ("rungs") of that puzzle's solver on its own 3D model (`?puzzle=<id>&rungs=1`): which pieces each rung solves, which it keeps in place, which it disturbs, and one of its moves. See [docs/solver-rungs.md](docs/solver-rungs.md).
 
 Controls: drag to rotate, click a piece to turn it (shift-click or right-click turns the other way), plus algorithm input, scramble, undo/redo and light/dark themes.
 
