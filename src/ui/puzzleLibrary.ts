@@ -1,3 +1,4 @@
+import { CLOCKS } from '../clocks/ids';
 import { CUBOID_CATALOG, CUBOID_FAMILIES, type CuboidFamilyId, getCuboidSpec } from '../cuboids/catalog';
 import {
   GEAR3_FAMILIES,
@@ -42,7 +43,8 @@ export type LibraryCategoryId =
   | 'tilted'
   | 'gears'
   | 'cuboids'
-  | 'shape';
+  | 'shape'
+  | 'clocks';
 
 export interface LibraryEntry {
   /** Unique entry id across the entire site (matches `?puzzle=` or `cuboid:<id>`). */
@@ -76,7 +78,7 @@ export interface CategoryMeta {
 
 /**
  * Each puzzle is filed under what turns: one kind of part (faces, corners or edges), more than one kind, layers that
- * stop part-way, or tilted axes. Three groups go by build instead, because that is what decides how they play: gears,
+ * stop part-way, or tilted axes. Clocks have no pieces that change places, only hands and gears. Three groups go by build instead, because that is what decides how they play: gears,
  * brick shapes, and puzzles whose outline changes. A puzzle that fits one of those three goes there. The order here is
  * the order of the chips, and of the landing page's tiles (src/landing/content.ts).
  */
@@ -90,6 +92,7 @@ export const LIBRARY_CATEGORIES: readonly CategoryMeta[] = [
   { id: 'gears', label: 'Gear Cubes' },
   { id: 'cuboids', label: 'Cuboids' },
   { id: 'shape', label: 'Shape-Shifters' },
+  { id: 'clocks', label: 'Clocks' },
 ];
 
 const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] = [
@@ -1509,6 +1512,7 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
   ...ICOSA_PUZZLES.map((p) => ({ ...p, tabId: p.id })),
   // Each joins the sub-group it names (buildAllEntries).
   ...PRISMS.map((p) => ({ ...p, tabId: p.id })),
+  ...CLOCKS.map((c) => ({ ...c, tabId: c.id })),
 ];
 
 const FAMILY_LABEL = new Map<CuboidFamilyId, string>(CUBOID_FAMILIES.map((f) => [f.id, f.label]));

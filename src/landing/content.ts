@@ -101,6 +101,12 @@ export const FAMILY_GROUPS: readonly FamilyGroup[] = [
         text: 'Uneven pieces or an off-centre core, so a scramble changes the outline too.',
         picture: 'square-1',
       },
+      {
+        category: 'clocks',
+        name: 'Clocks',
+        text: 'No layers at all: dials on both sides, joined by gears that you connect with pins.',
+        picture: 'cube4you-4x4-clock',
+      },
     ],
   },
 ];

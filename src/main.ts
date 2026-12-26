@@ -4,6 +4,7 @@ import './landing/landing.css';
 import { hasLadder } from './rungs/data';
 import './rungs/rungs.css';
 import type { AppContext } from './apps/context';
+import { isClockId } from './clocks/ids';
 import { getCuboidSpec } from './cuboids/catalog';
 import type { GemId } from './gem/specs';
 import { getReleasedGear3Spec } from './gear3/catalog';
@@ -142,6 +143,8 @@ const boot =
     ? import('./dodeca/app').then((m) => m.start(ctx, puzzle))
     : isPrismId(puzzle)
     ? import('./prisms/app').then((m) => m.start(ctx, puzzle))
+    : isClockId(puzzle)
+    ? import('./clocks/app').then((m) => m.start(ctx, puzzle))
     : puzzle === 'square-1'
     ? import('./square1/app').then((m) => m.start(ctx))
     : puzzle === 'ji-2x2x6-sq2'

@@ -1811,3 +1811,27 @@ input:focus-visible {
 .seg--many button:first-child {
   flex-grow: 1.5;
 }
+
+/* ---------- clocks ---------- */
+
+.clock-row {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+.clock-row .mv {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.clock-label {
+  padding: 3px 6px;
+  font-size: 11px;
+}
+.seg--wheels {
+  display: flex;
+}
+.seg--wheels button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+}
