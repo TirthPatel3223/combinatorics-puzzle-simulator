@@ -121,6 +121,8 @@ export interface Spec {
   readonly crumb?: number;
   /** Parts of the outside the real pieces do not reach: cells there are left out. */
   readonly empty?: (p: Vec3) => boolean;
+  /** The middle of the body, where that is not where the layers turn about: what the layover adds to every point. */
+  readonly offset?: Vec3;
   /** Turns every scramble starts with, where only they are possible at first. */
   readonly opening?: string;
   /** Some plain turns change the shape. */

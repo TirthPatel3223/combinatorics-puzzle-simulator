@@ -59,6 +59,8 @@ const ORANGE = '#ff7a14';
 /** Top, bottom, front, back, right, left. */
 const COLORS = [WHITE, YELLOW, GREEN, BLUE, RED, ORANGE];
 const STICKERS: Look = { plastic: BLACK, border: 0.05, corner: 0.045, round: 0.026, ridge: 0.05 };
+/** The Clover Cubes' stickers come closer to the cuts. */
+const PETALS: Look = { ...STICKERS, border: 0.047, corner: 0.036 };
 const PLAIN: Look = { plastic: BLACK, border: 0, corner: 0, round: 0.03, ridge: 0.05, inner: 0.02, skin: 'paint' };
 
 const cubeBody: readonly Face[] = FACES.map(({ n }, i) => ({ s: plane(n, 1), color: i }));
@@ -157,7 +159,8 @@ const near = (p: Vec3) => EDGES.reduce((best, e) => Math.max(best, dot(normalize
 
 // -------------------------------------------------------------------------------------------------------------- RexO
 
-const REXO = { t: 0.876, r: 1.402, window: 0.78, sink: 0.06, ball: 1.2 };
+/** The discs stand 0.02 proud of the frame; a black groove runs round each. */
+const REXO = { t: 0.88, r: 1.429, window: 0.72, sink: -0.02, ball: 1.237 };
 const rexBall = (c: string): Surf => ball(scale(at(c), REXO.t), REXO.r);
 const hollow = anyOf([ball([0, 0, 0], REXO.ball + 0.015), -1], ...FACES.map(({ n }) => [allOf([cylinder([0, 0, 0], n, REXO.window), -1], [plane(n, 0), 1]), -1] as const));
 
@@ -209,7 +212,7 @@ function build(id: CubeModId): Omit<Spec, 'id' | 'name'> {
   switch (id) {
     case 'qiyi-clover-cube':
       return {
-        ...CUBE, look: STICKERS,
+        ...CUBE, look: PETALS,
         cuts: cutsOf(...EDGES.map(cloverBall)), grips: CLOVER_EDGES,
         jumbles: true, scramble: 24, walk: 30,
         kind: 'Edge turner', meta: 'QiYi · Yukang Wu', example: 'UF UR UF UR',
@@ -226,7 +229,7 @@ function build(id: CubeModId): Omit<Spec, 'id' | 'name'> {
         ...([['FR', 0], ['FL', 1], ['BR', 2], ['BL', 3]] as const).flatMap(([e, k]) => FACES.flatMap(({ n }, face): InkCell[] => (dot(n, at(e)) > 0 && Math.abs(n[1]) < 0.5 ? [{ face, color: 2 + k, sides: [[plane(add(at(e), neg(n)), 0), 1]] }] : []))),
       ];
       return {
-        ...CUBE, look: STICKERS,
+        ...CUBE, look: PETALS,
         ...(mod ? { colors: [WHITE, YELLOW, ...quarter], ink: columns } : {}),
         cuts: [...cutsOf(...EDGES.map(cloverBall)), ...HALF_CUTS], grips: [...HALVES, ...CLOVER_EDGES],
         jumbles: true, scramble: 28, walk: 30,
@@ -238,7 +241,7 @@ function build(id: CubeModId): Omit<Spec, 'id' | 'name'> {
     }
     case 'lee-super-clover-plus':
       return {
-        ...CUBE, look: { ...STICKERS, border: 0.042, corner: 0.035 },
+        ...CUBE, look: { ...PETALS, border: 0.042, corner: 0.033 },
         cuts: [...cutsOf(...EDGES.map(cloverBall)), ...HALF_CUTS, ...cutsOf(...FACES.map(({ n }) => tips(n)))],
         grips: [...HALVES, ...CLOVER_EDGES, ...FACES.map(({ name, label, n }) => grip(`C${name}`, `petal tips of the ${label} face`, 'Petal tips', n, [[tips(n), -1]], 90, 4))],
         // Between the petals nothing reaches into the ball round the middle: the edges end before it.
@@ -287,9 +290,9 @@ function build(id: CubeModId): Omit<Spec, 'id' | 'name'> {
         body: [...cubeBody, ...FACES.map(({ n }, i) => ({ s: plane(n, 1 - REXO.sink), color: i, inner: true })), { s: ball([0, 0, 0], REXO.ball), color: 0, inner: true }],
         cuts: [{ s: hollow }, ...CORNERS.map((c) => ({ s: rexBall(c), within: [[0, -1]] as const }))],
         grips: CORNERS.map((c) => grip(c, `${word(c)} corner`, 'Corners', at(c), [[rexBall(c), -1], [hollow, -1]], 120)),
-        shell: hollow, scramble: 22,
+        shell: hollow, crumb: 0.002, scramble: 22,
         kind: 'Corner turner', meta: 'LimCube · 66 mm', example: "(UFR UFL')x3",
-        about: 'A Rex Cube inside a frame that never moves. Its eight corners turn by 120°, and only the round windows show what lies where.',
+        about: 'A Rex Cube inside a frame that never moves. Its eight corners turn by 120°, and only the round windows in its faces show what lies where.',
       };
     case 'limcube-mixup-skewb-prism': {
       const { high, d } = PRISM;
@@ -471,7 +474,7 @@ function ghostz(): Omit<Spec, 'id' | 'name'> {
     group: [IDENTITY3], views: CUBE_VIEWS, look: STICKERS,
     cuts: [{ s: plane(r) }, ...others.map((v): Cut => ({ s: plane(own(v)), within: [[0, -1]] })), ...others.map((v): Cut => ({ s: plane(twisted(v)), within: [[0, 1]] }))],
     grips: [grip('T', 'half that stands askew', 'The way in', r, [[plane(r), 1]], GHOST.twist, 4), ...HALVES.map(half), ...SKEWBS.map(half)],
-    shifts: true, bandaged: true, opening: 'T', scramble: 25,
+    offset: GHOST.middle, shifts: true, bandaged: true, opening: 'T', scramble: 25,
     kind: 'Ghost cube', meta: 'FangShi · LimCube', example: "T U R' T'",
     about: 'A SuperZ hidden askew in a cube of one colour, so only the shape tells where a piece belongs. One half stands 22.5° out of line: nothing else turns until T has brought it back, and the last move of a solution puts it askew again.',
   };
