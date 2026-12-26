@@ -37,7 +37,8 @@ cuts, and the parts that turn; `specs.ts` holds the twenty-five. The twenty-sixt
 - **Pieces** are found by sampling the body: points on the same side of every cut are one piece. Cuts are planes, balls, cylinders and turned profiles, and joins of
   these. Pieces that are turned copies of another are built once.
 - **A turn is legal** when no piece lies across the edge of the layer that turns. `clash.gen.ts` checks this on points sampled apart from the model's own: in three scrambles of
-  every puzzle no piece reaches across a turning layer.
+  every puzzle no piece reaches across a turning layer. The Crucis Mixup Cube is left out of that check: its pieces sit in slots, and an edge in a corner's slot bends
+  over the curved cut, as on other mixup cubes.
 - **Jumbling.** The clovers' edges and the Fission Skewb's also stop where a neighbour's cut comes into line: arccos 1/3 = 70.53°, 109.47°, 180° and the same the other
   way. `UF+` and `UF-` turn to the next stop.
 - **Bound corners** (Crucis V2 to V4, WonderZ) hold a layer no piece crosses. The Crucis Cubes' middle layers can then never turn, so those three have no buttons for them.
