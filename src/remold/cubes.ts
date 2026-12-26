@@ -406,8 +406,8 @@ const rediOutline = (a: number, hub: number): Profile => {
   const start = run([-hub, hub], [-a, a], 6);
   return closed(onCube([...start, ...run([-a, a], [-a, 1.8], 18).slice(1)]));
 };
-const redi = (body: Pick<Rest, 'body' | 'tint' | 'look' | 'colors' | 'views' | 'name' | 'meta' | 'about'>, a: number): Rest => ({
-  ...base, ...corners(EIGHT, (v) => spin(v, rediOutline(a, 0))),
+const redi = (body: Pick<Rest, 'body' | 'tint' | 'look' | 'colors' | 'views' | 'name' | 'meta' | 'about'> & Partial<Rest>, outline: Profile): Rest => ({
+  ...base, ...corners(EIGHT, (v) => spin(v, outline)),
   kind: 'Redi Cube',
   scramble: 30,
   example: "UFR UFL' DFR",
@@ -423,20 +423,36 @@ const moyuRedi = (): Rest => redi({
   colors: ['#f0641e', RED, '#1fa84a', BLUE, WHITE, YELLOW],
   look: { ...TILES, border: FIT.redi.border, corner: 0.03, round: 0.025 },
   views: CUBE_VIEWS,
-}, FIT.redi.cut);
+}, rediOutline(FIT.redi.cut, 0));
+
+/** The Dino Cube's plane, and from the distance `bend` on a collar that opens like a parabola. The bend is an arc a little wider than the rounding of the pieces' edges, which could not follow a sharp one. */
+const collar = (bend: number, flare: number): Profile => {
+  const small = 0.026;
+  const arc = Array.from({ length: 11 }, (_, i): [number, number] => [bend - small * (1 - Math.sin((i * Math.PI) / 20)), S3 + small * (1 - Math.cos((i * Math.PI) / 20))]);
+  const wall = Array.from({ length: 28 }, (_, i): [number, number] => {
+    const u = small + ((i + 1) / 28) * 0.9;
+    return [bend + flare * u * u, S3 + u];
+  });
+  return closed([...arc, ...wall]);
+};
 
 const barrelRedi = (): Rest => {
-  const { cut, r, half } = FIT.barrelRedi;
+  const { r, half, bend, flare, core } = FIT.barrelRedi;
   return redi({
     name: 'MFJS Barrel Redi Cube',
     meta: 'MFJS · MoYu · changes shape',
-    about: 'A Redi Cube in the shape of a barrel, in four colours. Each colour covers a column of two corners and an upright edge, an upper edge on one side of it and a lower edge on the other. A corner’s turn changes the shape.',
+    about: 'A Redi Cube in the shape of a barrel, in four colours. Eight corners and twelve edges, each of one colour all the way through: a colour covers a column of two corners and the lens-shaped edge between them, an upper edge on one side of it and a lower edge on the other. A corner’s turn changes the shape.',
     body: [{ s: cylinder(O, Y, r), color: 0 }, { s: plane(Y, half), color: 0 }, { s: plane(neg(Y), half), color: 0 }],
     tint: spiral,
-    colors: ['#e0302a', '#7fd84a', '#f5c62a', '#2f9fd8'],
-    look: { ...bare(0.022, 0.006), ridge: 0.06 },
+    colors: ['#dc1c26', '#74dc3c', '#ffe01a', '#12a0e0'],
+    look: { ...bare(0.018, 0.005), ridge: 0.06,
+      // The edges' tips round the holes are blunt; the corners' necks are too narrow for that.
+      inner: (sides) => (layersOf(sides) > 1 ? 0.04 : 0.016), segs: 288, solid: true },
+    // What no corner takes along is the core. It shows only through the small holes in the middle of the faces.
+    hollow: (sides) => !layersOf(sides),
+    core: { r: core, color: '#1c1d20', shape: 'octahedron' },
     views: { corner: { dir: look(35, 28), up: Y }, face: { dir: look(45, 0), up: Y }, edge: { dir: look(0, 0), up: Y } },
-  }, cut);
+  }, collar(bend, flare));
 };
 
 const petals = (): Rest => {

@@ -41,10 +41,10 @@ const TILE = 0.12;
 const FAR = 6;
 
 /** The inside of a surface as a solid, large enough to cut any body. */
-function solidOf(wasm: ManifoldToplevel, s: Surf, keep: Keep): Manifold {
+function solidOf(wasm: ManifoldToplevel, s: Surf, keep: Keep, round = SEGS): Manifold {
   const { Manifold: M } = wasm;
   // Facets on the true surface at their middles as much as at their corners.
-  const fair = 2 / (1 + Math.cos(Math.PI / SEGS));
+  const fair = 2 / (1 + Math.cos(Math.PI / round));
   /** Puts a solid made round the z axis at q, along a. */
   const place = (m: Manifold, a: Vec3, q: Vec3) => {
     const [u, w] = frameOf(a);
@@ -53,13 +53,13 @@ function solidOf(wasm: ManifoldToplevel, s: Surf, keep: Keep): Manifold {
   const flat = (loop: P2[]): CrossSection => keep(new wasm.CrossSection([loop], 'Positive'));
   switch (s.kind) {
     case 'ball': {
-      const segs = s.r > 8 ? 4 * SEGS : s.r > 3 ? 2 * SEGS : SEGS;
+      const segs = s.r > 8 ? 4 * round : s.r > 3 ? 2 * round : round;
       return keep(M.sphere((s.r * 2) / (1 + Math.cos(Math.PI / segs)), segs)).translate([s.c[0], s.c[1], s.c[2]]);
     }
     case 'plane':
       return place(keep(M.cube([2 * FAR, 2 * FAR, FAR])).translate([-FAR, -FAR, -FAR]), s.n, scale(s.n, s.d));
     case 'cylinder':
-      return place(keep(M.cylinder(2 * FAR, s.r * fair, s.r * fair, SEGS)).translate([0, 0, -FAR]), s.a, s.q);
+      return place(keep(M.cylinder(2 * FAR, s.r * fair, s.r * fair, round)).translate([0, 0, -FAR]), s.a, s.q);
     case 'lathe': {
       const h = (l: number) => Math.max(-FAR, Math.min(FAR, curveAt(s.curve, l)[0]));
       const top: P2[] = [];
@@ -87,7 +87,7 @@ function solidOf(wasm: ManifoldToplevel, s: Surf, keep: Keep): Manifold {
         if (bend > 0 && bend < FAR) top.splice(1, 0, [bend * fair, h(bend)]);
       }
       const loop: P2[] = [[0, -2 * FAR], [FAR * fair, -2 * FAR], ...top, [0, h(0)]];
-      return place(keep(M.revolve(flat(loop), SEGS)), s.a, s.q);
+      return place(keep(M.revolve(flat(loop), round)), s.a, s.q);
     }
     case 'column': {
       const k = Math.max(0, Math.min(s.r, s.half));
@@ -105,7 +105,7 @@ function solidOf(wasm: ManifoldToplevel, s: Surf, keep: Keep): Manifold {
       const both: P2[] = [...s.outline.map(([l, h]): P2 => [l, h]), ...[...s.outline].reverse().map(([l, h]): P2 => [-l, h])];
       const layer = keep(new wasm.CrossSection([both], 'NonZero'));
       const loop = Math.abs(s.off) > 1e-9 ? keep(layer.offset(-s.off, 'Miter', 2)) : layer;
-      const turned = place(keep(M.revolve(loop, SEGS)), s.a, [0, 0, 0]);
+      const turned = place(keep(M.revolve(loop, round)), s.a, [0, 0, 0]);
       return keep(M.cube([4 * FAR, 4 * FAR, 4 * FAR], true)).subtract(keep(turned));
     }
     case 'wedge': {
@@ -222,7 +222,7 @@ export function* pieceBuilder(wasm: ManifoldToplevel, model: Model, pieces: read
       surfaces.push(surfaceOf('body', f.s, 1, true, i));
       const isTwist = f.s.kind === 'twist' || f.s.kind === 'dome';
       if (isTwist && i !== twists[0].i) return;
-      const prim = keep(keep(f.s.kind === 'dome' ? domedTetrahedron(wasm, f.s) : f.s.kind === 'twist' ? twistedColumn(wasm, keep) : solidOf(wasm, f.s, keep)).asOriginal());
+      const prim = keep(keep(f.s.kind === 'dome' ? domedTetrahedron(wasm, f.s) : f.s.kind === 'twist' ? twistedColumn(wasm, keep) : solidOf(wasm, f.s, keep, model.spec.look.segs)).asOriginal());
       prims.set(prim.originalID(), isTwist ? twists.map((t) => t.i) : [i]);
       solids[i] = prim;
       whole = whole ? keep(whole.intersect(prim)) : prim;
@@ -248,7 +248,7 @@ export function* pieceBuilder(wasm: ManifoldToplevel, model: Model, pieces: read
       let it = made.get(key);
       if (!it) {
         const own = grown(s, side * (model.spec.look.gap ?? GAP));
-        const solid = keep(keep(solidOf(wasm, own, keep)).asOriginal());
+        const solid = keep(keep(solidOf(wasm, own, keep, model.spec.look.segs)).asOriginal());
         made.set(key, (it = { solid, id: solid.originalID(), s: own }));
       }
       return it;
@@ -361,7 +361,8 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
       solid = keep(side < 0 ? solid.intersect(prim.solid) : solid.subtract(prim.solid));
     }
     if (fillet && piece.sites.length) {
-      const opts: FilletOptions = { outerRadius: look.round, innerRadius: 0.008, step: 0.04, arcStep: Math.PI / 6, maxReach: look.paint ? 1.5 * look.round : look.border * 0.62, maxTurn: Math.PI / 12 };
+      const finer = look.segs ? 2 : 1;
+      const opts: FilletOptions = { outerRadius: look.round, innerRadius: look.inner?.(piece.sides) ?? 0.008, step: 0.04 / finer, arcStep: Math.PI / 6 / finer, maxReach: look.paint ? 1.5 * look.round : look.border * 0.62, maxTurn: Math.PI / 12 / finer };
       const ridge: FilletOptions = { ...opts, outerRadius: look.ridge ?? look.round, maxReach: look.rim ? (look.border + look.rim) * 0.7 : opts.maxReach };
       // The rounding reaches equally far on both sides of a cut, however slanting it is: else it would run under the stickers
       // on the sharp side, and they would seem to lie off centre.
@@ -384,10 +385,12 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
     const normals: number[] = [];
     const paint: number[] = [];
     const indices: number[] = [];
-    if (!look.paint) {
+    // A piece of one colour needs no borders between paint and plastic.
+    const through = look.solid && piece.sites.length && piece.sites.every((s) => s.color === piece.sites[0].color) ? piece.sites[0].color : null;
+    if (!look.paint || through !== null) {
       for (const v of data.positions) positions.push(v);
       for (const v of data.normals) normals.push(v);
-      for (let i = 0; i < data.positions.length / 3; i++) paint.push(-1);
+      for (let i = 0; i < data.positions.length / 3; i++) paint.push(through ?? -1);
       for (const i of data.indices) indices.push(i);
     } else {
       // The borders between the piece's colours: where two faces are equally near, and the planes that divide one face.

@@ -105,7 +105,7 @@ export function buildVisuals(model: Model, built: readonly BuiltPiece[]): SceneA
     root.add(mesh);
     return { id, mesh };
   });
-  if (core && look.paint) root.add(colourBall(core.r, body.filter((f) => f.color >= 0).map((f) => ({ color: colors[f.color], depth: (p) => gap(f.s, p) - Math.max(0, ...(f.only ?? []).map(([s]) => gap(s, p))) })), body.some((f) => f.s.kind !== 'plane' || f.only), bodyLook));
-  else if (core) root.add(new THREE.Mesh(new THREE.SphereGeometry(core.r, 64, 40), new THREE.MeshPhysicalMaterial({ ...bodyLook, vertexColors: false, color: core.color })));
+  if (core && look.paint && !core.shape) root.add(colourBall(core.r, body.filter((f) => f.color >= 0).map((f) => ({ color: colors[f.color], depth: (p) => gap(f.s, p) - Math.max(0, ...(f.only ?? []).map(([s]) => gap(s, p))) })), body.some((f) => f.s.kind !== 'plane' || f.only), bodyLook));
+  else if (core) root.add(new THREE.Mesh(core.shape ? new THREE.OctahedronGeometry(core.r) : new THREE.SphereGeometry(core.r, 64, 40), new THREE.MeshPhysicalMaterial({ ...bodyLook, vertexColors: false, color: core.color })));
   return { root, visuals };
 }

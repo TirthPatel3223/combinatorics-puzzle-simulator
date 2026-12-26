@@ -107,8 +107,12 @@ export const FIT = {
   dinoCylinder: { r: 1, half: 1, border: 0.062 },
   /** Where on a face the corners' squares begin, from its middle; by eye: a third makes the parts of an edge equal. */
   redi: { cut: 0.33, border: 0.034 },
-  /** The same, and the barrel's radius and half height; by eye. */
-  barrelRedi: { cut: 0.33, r: 1.05, half: 1 },
+  /**
+   * Fitted on three photos together (tools/remold/barrelfit.py). The cuts are the Dino Cube's planes, bent up into a collar round
+   * each corner at the distance `bend` from its axis; `flare` is how fast the collar opens, l = bend + flare u² at the height u over the plane.
+   * The barrel's radius and half height lie a little under 1, where four planes meet: so the corners end in narrow necks
+   * round a small hole, and no scraps are cut off between the edges. `core` is how far the core's tips reach towards the holes, by eye. */
+  barrelRedi: { r: 0.965, half: 0.977, bend: 0.9435, flare: 1, core: 0.945 },
   /** Balls round the cube's corners. The root of 2 follows: they meet in the middles of the faces. The holes there by eye. */
   petals: { r: 1.4142, hole: 0.05 },
   /** The balls' middles lie at this times the corner, their radius takes them through the three corners beside it. By eye, and fitted for the Rex Cube. */
