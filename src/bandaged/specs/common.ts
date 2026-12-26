@@ -3,7 +3,7 @@ import type { Look, ScramblePlan, Spec } from '../spec';
 /** Stickers on black plastic, as on the other puzzles of the app. Lengths in cubies. */
 export const STICKERS: Look = { plastic: '#17181b', radius: 0.07, gap: 0.008, border: 0.075, corner: 0.09, lift: 0.012 };
 /** Calvin's and Evgeniy's printed tiles: thick plates on rounded black cubies. */
-export const TILES: Look = { plastic: '#17181b', radius: 0.1, gap: 0.008, sink: 0.045, border: 0.125, corner: 0.055, lift: 0.03 };
+export const TILES: Look = { plastic: '#17181b', radius: 0.1, gap: 0.008, sink: 0.045, border: 0.145, corner: 0.055, lift: 0.03 };
 /** Coloured plastic without stickers. */
 export const SOLID: Look = { plastic: '#2b2d31', radius: 0.07, gap: 0.006, border: 0, corner: 0, lift: 0, paint: true };
 

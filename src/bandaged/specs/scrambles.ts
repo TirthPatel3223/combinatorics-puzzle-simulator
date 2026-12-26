@@ -86,11 +86,11 @@ export const PLANS: Partial<Readonly<Record<BandagedId, Partial<ScramblePlan>>>>
     moves: 35,
     rounds: 10,
     algorithms: [
-      "D F B2 R2 F L2 U'",
-      "U R2 F2 B2 L2 D'",
-      "U R2 F2 B2 L2 D'",
-      "U R2 F2 B2 L2 D'",
-      "U R2 F2 B2 L2 D'",
+      "B R' D2 R' U2' L2' F3",
+      "D R2 L2 B2 F2 U'",
+      "D L2 B2 F2 R2 U'",
+      "F L2 D2 U2 R2' B3",
+      "U R2 B2 F2 L2 D'",
     ],
   },
   'evgeniy-cross-road-cube': {

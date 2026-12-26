@@ -8,7 +8,7 @@ import type { State } from '../state';
 import { CALVIN, type Draft, SOLID, STICKERS } from './common';
 
 const s3 = even(3);
-const three = () => gridPieces({ at: [s3, s3, s3] });
+const three = (c = 0.5) => gridPieces({ at: [1, 2, 3].map(() => [-1.5, -c, c, 1.5]) as unknown as [number[], number[], number[]] });
 const DARK = -3;
 
 const arc = (r: number, from: number, to: number, n = 24): P2[] => Array.from({ length: n + 1 }, (_, i) => {
@@ -31,10 +31,10 @@ function dial(state: State, piece: number, f: FaceId): number {
 const centreOf = (pieces: readonly GridPiece[], f: FaceId) => pieces.findIndex((p) => p.own.length === 1 && p.own[0].join() === cellAt(f, 1, 1, [3, 3, 3]).join());
 
 /** Every face turns clockwise from home up to its limit, and back. */
-function limited(limits: Readonly<Record<FaceId, number>>): Pick<Spec, 'rule' | 'oneWay' | 'grips' | 'trace'> & { pieces: Piece[] } {
-  const pieces = three();
+function limited(limits: Readonly<Record<FaceId, number>>, cut = 0.5): Pick<Spec, 'rule' | 'oneWay' | 'grips' | 'trace'> & { pieces: Piece[] } {
+  const pieces = three(cut);
   const centres = Object.fromEntries(FACES.map((f) => [f, centreOf(pieces, f)])) as Record<FaceId, number>;
-  const grips = faceGrips(0.5);
+  const grips = faceGrips(cut);
   return {
     grips, oneWay: true,
     trace: (i) => FACES.filter((f) => centres[f] === i && limits[f] > 0).map((f) => UP[f]),
@@ -53,22 +53,26 @@ function limited(limits: Readonly<Record<FaceId, number>>): Pick<Spec, 'rule' | 
 }
 
 const TOMZ = ['#1a4fc0', '#c3202a', '#f3f2ee', '#1c8a45', '#f07a1c', '#f4d51c'];
+/** Half the width of their middle layers, from the photos. */
+export const TOMZ_CUT = 0.61;
+/** Degrees of the tooth, and the ring it runs in. */
 const TOOTH = 34;
+const GROOVE = [0.315, 0.4] as const;
 
 function constrained(id: string, limits: Readonly<Record<FaceId, number>>, about: string, colors: readonly string[] = TOMZ): Draft {
-  const own = limited(limits);
+  const own = limited(limits, TOMZ_CUT);
   const pieces = own.pieces.map((p): Piece => {
     const f = FACES.find((q) => p.kind === 'centre' && p.tiles[0]?.color === FACES.indexOf(q));
     if (!f) return p;
     // A groove in the centre as long as the face can turn, open at the tooth of the disc inside it.
     const [from, to] = [rad(-TOOTH / 2), rad(limits[f] + TOOTH / 2)];
-    const groove = sector(0.25, 0.345, -to, -from);
-    return { ...p, arts: [drawn(f, 1.5, [0, 0], sector(0.243, 0.257, 0, 2 * Math.PI - 1e-3), DARK, 0), ...(limits[f] ? [drawn(f, 1.5, [0, 0], groove, DARK, 1)] : [])] };
+    const groove = sector(GROOVE[0], GROOVE[1], -to, -from);
+    return { ...p, arts: [drawn(f, 1.5, [0, 0], sector(GROOVE[0] - 0.012, GROOVE[0] + 0.002, 0, 2 * Math.PI - 1e-3), DARK, 0), ...(limits[f] ? [drawn(f, 1.5, [0, 0], groove, DARK, 1)] : [])] };
   });
   // The disc with its tooth belongs to the core and never turns.
   const teeth = FACES.map((f): Piece => ({
     kind: 'tooth', cells: [], tiles: [], reach: [[0, 0, 0]], hidden: true,
-    arts: [drawn(f, 1.5, [0, 0], [...arc(0.345, rad(-TOOTH / 2), rad(TOOTH / 2), 8).reverse(), ...arc(0.2, rad(-TOOTH / 2), rad(TOOTH / 2), 8)], FACES.indexOf(f), 3), drawn(f, 1.5, [0, 0], disc(0.243), FACES.indexOf(f), 2)],
+    arts: [drawn(f, 1.5, [0, 0], [...arc(GROOVE[1], rad(-TOOTH / 2), rad(TOOTH / 2), 8).reverse(), ...arc(0.2, rad(-TOOTH / 2), rad(TOOTH / 2), 8)], FACES.indexOf(f), 3), drawn(f, 1.5, [0, 0], disc(GROOVE[0] - 0.012), FACES.indexOf(f), 2)],
   }));
   return { ...own, name: `TomZ Constrained Cube ${id}`, kind: 'Constrained 3×3×3', meta: '3×3×3', about, colors, look: SOLID, pieces: [...pieces, ...teeth], example: id === 'Ultimate' ? "R F R' F'" : "R U R' U'", views: CUBE_VIEWS };
 }
@@ -83,38 +87,57 @@ export function quarterTurn(): Draft {
   const own = limited(same(90));
   return {
     ...own, name: 'Okamoto Quarter-Turn Cube', kind: 'Constrained 3×3×3', meta: '3×3×3',
-    about: 'Katsuhiko Okamoto\'s cube, also called Latch Cube II: every face turns a quarter clockwise from home and then only back. The black centres show which way each face stands.',
-    colors: ['#f3f3f0', '#1b3fa8', '#d4232c', '#17814a', '#f0862a', '#f4d51c', '#4b4e55'], look: { ...STICKERS, border: 0.085 },
+    about: 'Katsuhiko Okamoto\'s cube, also called Latch Cube II: every face turns a quarter clockwise from home and then only back. The slit in the black dial of each centre shows which way the face stands.',
+    colors: ['#f3f3f0', '#1b3fa8', '#d4232c', '#17814a', '#f0862a', '#f4d51c'], look: { ...STICKERS, border: 0.085 },
     pieces: own.pieces.map((p): Piece => {
       const f = FACES.find((q) => p.kind === 'centre' && p.tiles[0]?.color === FACES.indexOf(q));
-      return f ? { ...p, tiles: [], arts: [drawn(f, 1.5, [0, 0], sector(0.26, 0.33, rad(-125), rad(45)), 6, 1), drawn(f, 1.5, [0, 0], [[-0.05, -0.17], [0.05, -0.17], [0.05, 0.33], [-0.05, 0.33]], 6, 1), drawn(f, 1.5, [0, 0], sector(0.12, 0.18, rad(150), rad(330)), 6, 1)] } : p;
+      if (!f) return p;
+      // Two corners of a sticker round a black dial with a slit; on the right and left faces a quarter turn round, as on the photo.
+      const on = 'RL'.includes(f) ? 1 : 0;
+      const put = ([x, y]: P2): P2 => (on ? [y, -x] : [x, y]);
+      const e = 0.4;
+      const patch: P2[] = [[-e, e], [-e, -0.08], ...arc(0.355, rad(-94), rad(4), 14), [0.08, e]];
+      const slit: P2[] = [[-0.036, -0.2], [0.036, -0.2], [0.036, 0.2], [-0.036, 0.2]];
+      const flip = ([x, y]: P2): P2 => [-x, -y];
+      return { ...p, tiles: [], arts: [patch, patch.map(flip), slit].map((q) => drawn(f, 1.5, [0, 0], q.map(put), FACES.indexOf(f), 1)) };
     }),
     example: "R U R' U'", views: CUBE_VIEWS,
   };
 }
 
+const LATCH = { ...STICKERS };
+
 /** One-way arrows: which face they start on, on which side of it, and which way they point. */
 type Arrow = readonly [face: FaceId, side: FaceId, way: 1 | -1];
 
-function latches(arrows: readonly Arrow[], ink: (f: FaceId) => number): { pieces: Piece[]; rule: NonNullable<Spec['rule']>; trace: NonNullable<Spec['trace']>; grips: Grip[]; oneWay: true } {
+function latches(arrows: readonly Arrow[], ink: (f: FaceId) => number, shade: (f: FaceId) => number): { pieces: Piece[]; rule: NonNullable<Spec['rule']>; trace: NonNullable<Spec['trace']>; grips: Grip[]; oneWay: true } {
   const pieces = three();
   const grips = faceGrips(0.5);
   const at = arrows.map(([f, side, way]) => {
     const want = [0, 1, 2].map((a) => 1 + NORMAL[f][a] + NORMAL[side][a]).join();
     return { piece: pieces.findIndex((p) => p.own[0].join() === want), n: NORMAL[f], way };
   });
-  const [r0, r1] = [0.95, 1.05];
+  // As on the photos: a thin circle through the corner stickers, and outside it a darker shade.
+  const [r0, r1, rim] = [1.05, 1.15, 1.32];
+  const half = 0.5 - LATCH.border;
   const ring = (f: FaceId, p: GridPiece): Art[] => {
     // The circle runs over the edges and corners of the face; each shows its own part.
     const tile = p.tiles.find((t) => t.color === FACES.indexOf(f));
     if (!tile || p.kind === 'centre') return [];
     const mid: P2 = [dot(to3(tile.plane, mean(tile.outline)), RIGHT[f]), dot(to3(tile.plane, mean(tile.outline)), UP[f])];
-    const within = ([x, y]: P2) => Math.abs(x - mid[0]) < 0.5 - STICKERS.border && Math.abs(y - mid[1]) < 0.5 - STICKERS.border;
-    const step = Math.PI / 60;
-    const out: Art[] = [];
+    const within = ([x, y]: P2) => Math.abs(x - mid[0]) < half && Math.abs(y - mid[1]) < half;
+    const step = Math.PI / 240;
+    // The sticker itself has the darker shade; a disc in the lighter one lies on it.
+    const c = LATCH.corner;
+    let light: P2[] = [[1, 1], [-1, 1], [-1, -1], [1, -1]].flatMap(([sx, sy], q) => Array.from({ length: 5 }, (_, i): P2 => {
+      const t = ((q + i / 4) * Math.PI) / 2;
+      return [mid[0] + sx * (half - c) + c * Math.cos(t), mid[1] + sy * (half - c) + c * Math.sin(t)];
+    }));
+    for (let i = 0; i < 72; i++) light = cutAlong(light, [Math.sin((i * Math.PI) / 36), Math.cos((i * Math.PI) / 36)], rim);
+    const out: Art[] = [drawn(f, 1.5, [0, 0], light, FACES.indexOf(f), 0)];
     let run: number | null = null;
-    for (let i = 0; i <= 120; i++) {
-      const on = i < 120 && [r0, r1].every((r) => within([r * Math.sin((i + 0.5) * step), r * Math.cos((i + 0.5) * step)]));
+    for (let i = 0; i <= 480; i++) {
+      const on = i < 480 && [r0, r1].every((r) => within([r * Math.sin((i + 0.5) * step), r * Math.cos((i + 0.5) * step)]));
       if (on && run === null) run = i;
       if (!on && run !== null) {
         out.push(drawn(f, 1.5, [0, 0], sector(r0, r1, run * step, i * step), ink(f), 1));
@@ -127,15 +150,15 @@ function latches(arrows: readonly Arrow[], ink: (f: FaceId) => number): { pieces
     const [x, y] = [dot(NORMAL[side], RIGHT[f]), dot(NORMAL[side], UP[f])];
     // Along the circle, clockwise or not.
     const [tx, ty] = [y * way, -x * way];
-    const p = (a: number, b: number): P2 => [x * (1 + a) + tx * b, y * (1 + a) + ty * b];
-    const tri = [p(0, 0.24), p(0.15, -0.16), p(0, -0.07), p(-0.15, -0.16)];
+    const p = (a: number, b: number): P2 => [x * (1.1 + a) + tx * b, y * (1.1 + a) + ty * b];
+    const tri = [p(-0.03, 0.36), p(0.14, -0.02), p(0, 0.06), p(-0.16, 0)];
     return drawn(f, 1.5, [0, 0], way > 0 ? tri : tri.reverse(), ink(f), 2);
   };
   return {
     grips, oneWay: true,
     trace: (i) => at.filter((a) => a.piece === i).map((a) => scale(a.n, a.way > 0 ? 1 : 2)),
     pieces: pieces.map((p, i): Piece => ({
-      ...p,
+      ...p, tiles: p.tiles.map((t) => (p.kind !== 'centre' && arrows.some((a) => a[0] === FACES[t.color]) ? { ...t, color: shade(FACES[t.color]) } : t)),
       arts: [...FACES.filter((f) => arrows.some((a) => a[0] === f)).flatMap((f) => ring(f, p)), ...arrows.filter((_, k) => at[k].piece === i).map(head)],
     })),
     rule: (state, grip, steps) => {
@@ -150,18 +173,18 @@ function latches(arrows: readonly Arrow[], ink: (f: FaceId) => number): { pieces
 const mean = (pts: readonly P2[]): P2 => [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
 
 export const latchCube = (): Draft => ({
-  ...latches([['U', 'F', -1], ['U', 'B', -1], ['L', 'U', -1], ['L', 'D', -1], ['B', 'L', -1], ['B', 'R', -1], ['F', 'L', 1], ['F', 'R', 1], ['R', 'U', 1], ['R', 'D', 1], ['D', 'F', 1], ['D', 'B', 1]], (f) => ('ULB'.includes(f) ? 6 : 7)),
+  ...latches([['U', 'F', -1], ['U', 'B', -1], ['L', 'U', -1], ['L', 'D', -1], ['B', 'L', -1], ['B', 'R', -1], ['F', 'L', 1], ['F', 'R', 1], ['R', 'U', 1], ['R', 'D', 1], ['D', 'F', 1], ['D', 'B', 1]], (f) => ('ULB'.includes(f) ? 6 : 7), (f) => 8 + FACES.indexOf(f)),
   name: 'Okamoto Latch Cube', kind: 'Constrained 3×3×3', meta: '3×3×3',
   about: 'Katsuhiko Okamoto\'s 3×3×3 with an arrow on one side of every edge. A face only turns the way its arrows point, turns freely without any, and is locked when they disagree. Undoing a turn means going on round.',
-  colors: ['#e9e9e6', '#1f63ae', '#d02a30', '#45484f', '#4aa03c', '#dfc43a', '#17181b', '#f6f6f4'], look: STICKERS,
+  colors: ['#e9e9e6', '#1f63ae', '#d02a30', '#45484f', '#4aa03c', '#dfc43a', '#17181b', '#f6f6f4', '#c9cacc', '#1a4f8c', '#b02026', '#202124', '#3b8632', '#c2ab30'], look: LATCH,
   example: "F3 L U'", views: CUBE_VIEWS,
 });
 
 export const latchCube2 = (): Draft => ({
-  ...latches((['F', 'B'] as const).flatMap((f) => (f === 'F' ? ['U', 'R', 'D', 'L'] as const : ['U', 'L', 'D', 'R'] as const).map((s): Arrow => [f, s, 1])), () => 6),
+  ...latches([['F', 'U', 1], ['F', 'D', 1], ['B', 'U', 1], ['B', 'D', 1]], () => 6, (f) => (f === 'F' ? 7 : 8)),
   name: 'Okamoto Latch Cube II (2 Latch Faces)', kind: 'Constrained 3×3×3', meta: '3×3×3',
-  about: 'The Latch Cube with latches on two opposite faces only: eight arrows, all clockwise. Wherever an arrow goes, its face turns clockwise only; the other faces are those of a plain 3×3×3.',
-  colors: ['#f3f3f0', '#f0862a', '#1f5c94', '#f4d51c', '#d02a30', '#2f9a4c', '#f6f6f4'], look: STICKERS,
+  about: 'The Latch Cube with latches on two opposite faces only: four arrows, all clockwise. Wherever an arrow goes, its face turns clockwise only; the other faces are those of a plain 3×3×3.',
+  colors: ['#f3f3f0', '#f0862a', '#1f5c94', '#f4d51c', '#d02a30', '#2f9a4c', '#f6f6f4', '#1a4a78', '#26803f'], look: LATCH,
   example: 'F R F3 R3', views: CUBE_VIEWS,
 });
 
@@ -243,7 +266,7 @@ export function buttonCube(): Draft {
   return {
     name: 'Tim Button Cube (1 Hole, 1/2)', kind: 'Constrained 3×3×3', meta: '3×3×3',
     about: 'Tim Selkirk\'s 3×3×3 with one button per face, each split into halves that go with the cubies they stand on. A cut is free only when every button on it is split along it. A whole button twists by itself; half a one holds its two cubies together.',
-    colors: CALVIN, look: { ...STICKERS, border: 0.06 }, pieces: [...cube, ...halves],
+    colors: CALVIN, look: { ...STICKERS, border: 0.09 }, pieces: [...cube, ...halves],
     grips: [...faceGrips(c), ...twist], example: 'fur R fur U', views: { ...CUBE_VIEWS, corner: { dir: [0.62, 0.5, 1.1], up: [0, 1, 0] } }, spins: 'Buttons',
   };
 }
@@ -347,8 +370,11 @@ export function slip(): Draft {
   };
 }
 
-function cutBy(poly: readonly P2[], k: 0 | 1, sgn: 1 | -1, lim: number): P2[] {
-  const h = (q: P2) => lim - q[k] * sgn;
+const cutBy = (poly: readonly P2[], k: 0 | 1, sgn: 1 | -1, lim: number): P2[] => cutAlong(poly, k ? [0, sgn] : [sgn, 0], lim);
+
+/** The part of an outline on the near side of a line. */
+function cutAlong(poly: readonly P2[], [nx, ny]: P2, lim: number): P2[] {
+  const h = (q: P2) => lim - q[0] * nx - q[1] * ny;
   const out: P2[] = [];
   poly.forEach((a, i) => {
     const q = poly[(i + 1) % poly.length];
@@ -358,19 +384,20 @@ function cutBy(poly: readonly P2[], k: 0 | 1, sgn: 1 | -1, lim: number): P2[] {
   return out;
 }
 
-/** Circles where four tiles meet, and the ribbons between them: colour, where, and the point a ribbon runs to. */
-const PICTURE: Readonly<Record<FaceId, { readonly dots: readonly (readonly [number, P2])[]; readonly ribbons: readonly (readonly [number, P2, P2])[] }>> = {
-  // Front, and one circle on the right, from the photo of the loose cube; the back from the one in the box. The others are made up to match.
-  F: { dots: [[8, [-0.5, 0.5]], [8, [0.5, -0.5]], [7, [-0.5, -0.5]]], ribbons: [[8, [-0.5, 0.5], [0.5, -0.5]], [7, [-0.5, -0.5], [-1.5, 0.05]], [8, [0.5, -0.5], [-0.05, -1.5]]] },
+type Side = 'up' | 'down' | 'left' | 'right';
+/** Circles where four tiles meet, and ribbons from them to the circle across the middle tile or to the middle of a side. */
+const PICTURE: Readonly<Record<FaceId, { readonly dots: readonly (readonly [color: number, at: P2])[]; readonly ribbons: readonly (readonly [color: number, from: P2, to: 'across' | Side])[] }>> = {
+  // Front, right and top from the photo of the loose cube, left and back from the one in the box. The bottom is made up to match.
+  F: { dots: [[8, [-0.5, 0.5]], [8, [0.5, -0.5]], [7, [-0.5, -0.5]]], ribbons: [[8, [-0.5, 0.5], 'across'], [8, [0.5, -0.5], 'down'], [7, [-0.5, -0.5], 'left']] },
   R: { dots: [[6, [0.5, 0.5]]], ribbons: [] },
-  B: { dots: [[6, [-0.5, 0.5]], [6, [0.5, -0.5]], [7, [-0.5, -0.5]], [7, [0.5, 0.5]]], ribbons: [[6, [0.5, -0.5], [-0.05, 1.5]], [7, [0.5, 0.5], [1.5, 0.05]]] },
-  U: { dots: [[6, [-0.5, 0.5]], [6, [0.5, 0.5]], [7, [0.5, -0.5]]], ribbons: [[6, [0.5, 0.5], [0.05, 1.5]]] },
-  L: { dots: [[7, [0.5, 0.5]], [8, [0.5, -0.5]], [7, [-0.5, 0.5]]], ribbons: [[7, [0.5, 0.5], [1.5, 0.05]], [7, [-0.5, 0.5], [-1.5, 0.05]]] },
-  D: { dots: [[8, [-0.5, 0.5]], [6, [0.5, -0.5]]], ribbons: [[8, [-0.5, 0.5], [-0.05, 1.5]]] },
+  U: { dots: [[6, [0.5, 0.5]], [6, [-0.5, -0.5]], [7, [0.5, -0.5]], [7, [-0.5, 0.5]]], ribbons: [[6, [0.5, 0.5], 'across'], [6, [-0.5, -0.5], 'left'], [7, [-0.5, 0.5], 'up']] },
+  L: { dots: [[6, [-0.5, 0.5]], [6, [0.5, -0.5]], [7, [-0.5, -0.5]]], ribbons: [[6, [-0.5, 0.5], 'across'], [6, [-0.5, 0.5], 'up']] },
+  B: { dots: [[7, [-0.5, 0.5]], [8, [0.5, 0.5]], [8, [-0.5, -0.5]]], ribbons: [[8, [0.5, 0.5], 'across'], [7, [-0.5, 0.5], 'up'], [8, [-0.5, -0.5], 'left']] },
+  D: { dots: [[8, [-0.5, 0.5]], [6, [0.5, -0.5]]], ribbons: [[8, [-0.5, 0.5], 'up']] },
 };
 
 export function tricky(): Draft {
-  const r = 0.37;
+  const r = 0.48;
   const pieces = three();
   return {
     name: 'David Tricky Cube V1', kind: 'Picture 3×3×3', meta: '3×3×3',
@@ -380,14 +407,14 @@ export function tricky(): Draft {
       const arts: Art[] = [];
       for (const t of p.tiles) {
         const f = FACES[t.color];
-        const own = insetConvex(t.outline, 0.055)!;
+        const own = insetConvex(t.outline, 0.085)!;
         const [x0, x1, y0, y1] = [Math.min(...own.map((q) => q[0])), Math.max(...own.map((q) => q[0])), Math.min(...own.map((q) => q[1])), Math.max(...own.map((q) => q[1]))];
         const show = (shape: readonly P2[], color: number, layer: number) => {
           let q = [...shape];
           for (const [k, sgn, lim] of [[0, 1, x1], [0, -1, -x0], [1, 1, y1], [1, -1, -y0]] as const) q = cutBy(q, k, sgn, lim);
           if (q.length > 2) arts.push({ plane: t.plane, outline: q, color, layer });
         };
-        for (const [color, a, b] of PICTURE[f].ribbons) for (const q of ribbon(a, b, r)) show(q, color, 1);
+        for (const [color, a, to] of PICTURE[f].ribbons) show(ribbon(a, to), color, 1);
         for (const [color, [x, y]] of PICTURE[f].dots) show(disc(r).map(([a, b]): P2 => [a + x, b + y]), color, 2);
       }
       return { ...p, arts, marks: arts.map((a) => to3(a.plane, mean(a.outline))) };
@@ -396,15 +423,22 @@ export function tricky(): Draft {
   };
 }
 
-/** A waisted band from a to b, in convex strips. */
-function ribbon(a: P2, b: P2, r: number): P2[][] {
-  const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  const [ux, uy] = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
-  const w = (t: number) => r * (0.52 + 0.46 * (2 * t - 1) ** 2);
-  const at = (t: number, s: number): P2 => [a[0] + ux * l * t - uy * s, a[1] + uy * l * t + ux * s];
-  const n = 14;
-  return Array.from({ length: n }, (_, i) => {
-    const [t0, t1] = [i / n, (i + 1) / n];
-    return [at(t0, -w(t0)), at(t1, -w(t1)), at(t1, w(t1)), at(t0, w(t0))];
+/** A ribbon from the circle at a, bounded by quarter circles about the corners of the tile it runs over. */
+function ribbon([x, y]: P2, to: 'across' | Side): P2[] {
+  const quarter = ([ox, oy]: P2, rr: number, from: P2, till: P2): P2[] => Array.from({ length: 13 }, (_, i) => {
+    const t = (i * Math.PI) / 24;
+    return [ox + rr * (from[0] * Math.cos(t) + till[0] * Math.sin(t)), oy + rr * (from[1] * Math.cos(t) + till[1] * Math.sin(t))];
   });
+  const [sx, sy] = [Math.sign(x), Math.sign(y)];
+  let shape: P2[];
+  if (to === 'across') shape = [[x, y], ...quarter([x, -y], 0.54, [0, sy], [-sx, 0]), [-x, -y], ...quarter([-x, y], 0.56, [0, -sy], [sx, 0])];
+  else {
+    const d: P2 = to === 'up' ? [0, 1] : to === 'down' ? [0, -1] : to === 'left' ? [-1, 0] : [1, 0];
+    // Towards the middle of the side.
+    const m: P2 = d[0] ? [0, -sy] : [-sx, 0];
+    const at = (a: number, b: number): P2 => [x + m[0] * a + d[0] * b, y + m[1] * a + d[1] * b];
+    shape = [[x, y], at(0.53, 0), at(0.5, 0.35), at(0.47, 1), ...quarter(at(0, 1), 0.38, m, [-d[0], -d[1]])];
+  }
+  const area = shape.reduce((sum, p, i) => sum + p[0] * shape[(i + 1) % shape.length][1] - p[1] * shape[(i + 1) % shape.length][0], 0);
+  return area < 0 ? shape.reverse() : shape;
 }

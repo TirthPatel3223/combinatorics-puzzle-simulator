@@ -70,7 +70,7 @@ export function pyraminx(): Draft {
   return {
     name: 'CubeTwist Bandaged Pyraminx', kind: 'Bandaged tetrahedron', meta: 'Pyraminx',
     about: 'A Pyraminx on which one tile holds the left axial piece and the bottom edge of the front together, so the right corner cannot turn until the edge has been carried out of its way.',
-    colors: ['#f4e01c', '#14893f', '#dc2430', '#1b62c4'], look: { ...STICKERS, radius: 0.05, sink: 0.015, border: 0.07, corner: 0.09, lift: 0.022 },
+    colors: ['#f4e01c', '#14893f', '#dc2430', '#1b62c4'], look: { ...STICKERS, radius: 0.05, sink: 0.015, border: 0.055, corner: 0.09, lift: 0.022 },
     pieces: [{ ...held, tiles: [spanning, ...held.tiles.filter((t) => t.color !== 0)] }, ...cells.filter((c) => c !== axial && c !== edge).map((c) => piece([c]))],
     grips: [
       ...names.map((n): Grip => ({ name: n, label: `${{ U: 'top', L: 'left', R: 'right', B: 'back' }[n]} corner, two layers`, group: 'Corners', axis: tops[n], degrees: 120, region: [[tops[n], r / 3]] })),
@@ -97,7 +97,10 @@ function hull(points: readonly P2[]): P2[] {
 }
 
 /** How far from the middle the tips of the truncated star are cut, as a share of the way from the middle to the tip. */
-export const STAR_CUT = 0.66;
+export const STAR_CUT = 0.63;
+
+/** Half the width of the star's middle layers, from the photos. */
+export const STAR_LAYER = 0.42;
 
 /** Colour of a big face of the star by its normal: 0 in front, 1 left, 2 right and 3 below as the photos have it. */
 const starColor = ([x, y, z]: Vec3): number => {
@@ -118,10 +121,10 @@ function star(cut: number | null, palette: readonly string[]): Pick<Draft, 'piec
     return cut === null ? t : clip(t, scale(c, 1 / S3), (cut * 3 * h) / S3, starColor(c))!;
   });
   const core = between(signs.map((s): [Vec3, number, number] => [s, h, JOIN]))!;
-  const planes: Plane[] = ([[1, 0, 0], [0, 1, 0], [0, 0, 1]] as Vec3[]).flatMap((n): Plane[] => [[n, -0.5], [n, 0.5]]);
+  const planes: Plane[] = ([[1, 0, 0], [0, 1, 0], [0, 0, 1]] as Vec3[]).flatMap((n): Plane[] => [[n, -STAR_LAYER], [n, STAR_LAYER]]);
   const groups = new Map<string, Poly[]>();
   for (const c of cutUp([core, ...tips], planes)) {
-    const key = middleOf(c).map((x) => (x > 0.5 ? 1 : x < -0.5 ? -1 : 0)).join();
+    const key = middleOf(c).map((x) => (x > STAR_LAYER ? 1 : x < -STAR_LAYER ? -1 : 0)).join();
     groups.set(key, [...(groups.get(key) ?? []), c]);
   }
   const kinds = ['inside', 'centre', 'edge', 'corner'];
@@ -129,7 +132,7 @@ function star(cut: number | null, palette: readonly string[]): Pick<Draft, 'piec
     kind: '3×3×3 shape mod', meta: '3×3×3',
     colors: palette, look: { ...STICKERS, radius: 0.035, border: 0.075, corner: 0.03, gap: 0.01 },
     pieces: [...groups].map(([key, cells]) => piece(cells, kinds[key.split(',').filter((x) => x !== '0').length])),
-    grips: faceGrips(0.5), example: "R U R' U'",
+    grips: faceGrips(STAR_LAYER), example: "R U R' U'",
     views: { corner: { dir: [1, 0.9, 1.25], up: [0, 1, 0] }, face: { dir: [0, 0, 1], up: [0, 1, 0] }, edge: { dir: [0, 1, 1], up: [0, 1, -1] } },
   };
 }
@@ -139,7 +142,7 @@ export const star3d = (): Draft => ({
   about: 'Troy Robinson\'s 3×3×3 in the shape of two tetrahedra grown through each other. The corners are the tips of the star, and every turn but a half turn changes the outline.',
 });
 export const truncatedStar = (): Draft => ({
-  ...star(STAR_CUT, ['#f6df10', '#1f9d3f', '#2ba3df', '#d5342c']), name: 'Troy Truncated 3D-Star',
+  ...star(STAR_CUT, ['#f6df10', '#1f9d3f', '#2ba3df', '#d5342c']), look: { ...STICKERS, radius: 0.035, border: 0.055, corner: 0.03, gap: 0.01 }, name: 'Troy Truncated 3D-Star',
   about: 'Troy Robinson\'s 3D-Star with its eight tips cut flat. Each cut shows the colour of the big face behind it.',
 });
 

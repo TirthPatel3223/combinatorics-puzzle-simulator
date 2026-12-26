@@ -33,7 +33,7 @@ export function evilTwin(): Draft {
   return {
     name: "Calvin's Evil Twin 4×4", kind: 'Fused cubes', meta: 'Two 3×3×3s in a 4×4×4',
     about: 'Two 3×3×3 cubes that share a 2×2×2 block, with cubies glued on until they look like a 4×4×4. Each has three layers of its own that turn about an axis half a cubie off the middle, so every quarter turn leaves a step. Only top and bottom turn at first.',
-    colors: ['#b8323e', '#0aa83c', '#eceae6', '#f5861c', '#1d62c8', '#e8ea10'], look: { ...STICKERS, radius: 0.09 },
+    colors: ['#b8323e', '#0aa83c', '#eceae6', '#f5861c', '#1d62c8', '#e8ea10'], look: { ...STICKERS, radius: 0.09, border: 0.11 },
     pieces: gridPieces({ at: [s, s, s], glue }),
     grips: [
       layer('U', 'U', 3, a, 'First cube', 'top layer', 1), layer('L', 'L', 1, a, 'First cube', 'left layer', 1), layer('F', 'F', 3, a, 'First cube', 'front layer', 1),
@@ -61,7 +61,7 @@ export function devilTwin(): Draft {
   return {
     name: 'Devil Twin 5×5', kind: 'Fused cubes', meta: '4×4×4 and 3×3×3 in a 5×5×5',
     about: 'Calvin Fan\'s 4×4×4 and 3×3×3 grown into each other at a 2×2×2 block and filled up to look like a 5×5×5. The two turn about different centres, so layers stick out and jam each other.',
-    colors: CALVIN, look: { ...STICKERS, radius: 0.09 },
+    colors: CALVIN, look: { ...STICKERS, radius: 0.09, border: 0.11 },
     pieces: gridPieces({ at: [s, s, s], glue }),
     grips: [...pair('U', 4, -1), ...pair('L', 1, 1), ...pair('F', 4, -1), layer('D', 'D', 1, b, '3×3×3', 'bottom layer', 2), layer('R', 'R', 4, b, '3×3×3', 'right layer', 2), layer('B', 'B', 1, b, '3×3×3', 'back layer', 2)],
     example: "Uw R2 Uw'", views: CUBE_VIEWS, middle: [2.5, 2.5, 2.5],

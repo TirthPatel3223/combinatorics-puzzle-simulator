@@ -64,8 +64,8 @@ export const spiral3 = () => cube({
 /** A ready pattern of the kit, by name. */
 export const KIT: Readonly<Record<string, { readonly label: string; readonly tiles: GridOptions['tiles'] }>> = {
   block: { label: '2×2×2 block', tiles: { U: '... .aa .aa', F: '.aa .aa ...', R: 'aa. aa. ...' } },
-  bar: { label: '1×1×3 bar', tiles: { U: '... ... aaa', F: 'aaa ... ...' } },
-  bars: { label: 'Three bars', tiles: { U: '... ... aaa', F: 'aaa ... ...', R: '..b ..b ..b', B: 'b.. b.. b..', D: 'c.. c.. c..', L: '... ... ccc' } },
+  bar: { label: 'One bar', tiles: { L: 'a.. a.. a..', B: '..a ..a ..a' } },
+  bars: { label: 'Two bars', tiles: { U: '... ... aaa', F: 'aaa ... ...', D: '... ... bbb', B: '... ... bbb' } },
   spiral: { label: 'Spiral', tiles: { U: '... ..b aab', F: 'aa. cdd c..', R: 'bb. .gg ff.', L: '... ..c mmc' } },
   none: { label: 'Free 3×3×3', tiles: {} },
 };
