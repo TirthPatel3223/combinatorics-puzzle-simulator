@@ -17,7 +17,7 @@ Complete engineering reference for the **22 Tier 1 Gear Cubes** implemented in t
 
 ### All 17 Models Built on `src/gear3/`
 - **Core Cubic (5):** Gear Cube, Gear Cube Extreme, Gear Cube Ultimate, Geary Cube (hidden-gear split shells), Valentine Gear Cube (hidden-gear interlocking 4-heart petals).
-- **Curved Shape-Mods (4):** Gear Ball (Meffert's 80 mm sphere, 78 photo-fitted tiles; see `gear-ball.md`), Gear Barrel (cylinder with 2 flat caps + 4 curved zones), Gear Egg (monochrome crimson asymmetric ovoid), Gear Mastermorphix (pillowed 4-color supercube tetrahedron).
+- **Curved Shape-Mods (4):** Gear Ball (Meffert's 80 mm sphere, 78 photo-fitted tiles; see `gear-ball.md`), Gear Barrel (cylinder with 2 flat caps + 4 curved zones), Gear Egg (monochrome crimson asymmetric ovoid), Gear Mastermorphix (pillowed 4-color tetrahedron, 64 photo-fitted stickers; see `gear-mastermorphix.md`).
 - **Polyhedral Shape-Mods (8):** Gear Octahedron (8 faces), Gear Rhombic Dodecahedron (12), Gear Cuboctahedron (14), Gear Truncated 4 Corners (10), Gear Hexagonal Prism (8), Gear Hexagonal Dipyramid (12), Gear Hexadecahedron (16-face gyroelongated square dipyramid $J_{17}$), Gear Icosahedron (20-face pyritohedral icosahedron).
 
 ---
