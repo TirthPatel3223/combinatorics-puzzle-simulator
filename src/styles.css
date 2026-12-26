@@ -1185,6 +1185,12 @@ kbd {
   grid-template-columns: 64px repeat(4, minmax(0, 1fr));
 }
 
+/* Bauhinia Dodecahedron II: a ring of five corners on one row. */
+.edge-row--rings {
+  grid-template-columns: 54px repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
 /* Megaminx: six face turns on one row, with names up to three letters long (DBR, DBL). */
 .edge-row--faces {
   grid-template-columns: 50px repeat(6, minmax(0, 1fr));

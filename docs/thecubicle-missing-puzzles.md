@@ -1,7 +1,7 @@
 # TheCubicle puzzles that are not in the app
 
 Collected 2026-12-24 from the product sitemap of [thecubicle.com](https://www.thecubicle.com): 4,819 products, sold-out and discontinued ones
-included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 718 entries.
+included, against the app's library (160 puzzles with the Elite and 8×8 Kilominx and the AJ Bauhinia Dodecahedron II). 717 entries.
 
 **Left out:** the same puzzle from another maker, recoloured or printed cubes (calendar, sudoku, mosaic), size variants, pillowed and novelty-shaped cubes,
 accessories, and puzzles that do not twist (Klotski, Tower of Hanoi, Rubik's Magic, snakes, burr and Luban locks, Hanayama, mazes).
@@ -49,7 +49,7 @@ WitEden Roadblock I and II may be the same as the app's Cube4You Roadblocks. Eac
 - [Calvin's 3x3x5 Super Temple Cube](https://www.thecubicle.com/products/calvins-3x3x5-super-temple-cube)
 - [WitEden Super 3x3](https://www.thecubicle.com/products/witeden-super-3x3x3)
 
-### Megaminx family and dodecahedra (37)
+### Megaminx family and dodecahedra (36)
 
 - [1x1 Megaminx](https://www.thecubicle.com/products/1x1-megaminx)
 - [ShengShou Examinx](https://www.thecubicle.com/products/shengshou-examinx)
@@ -65,7 +65,6 @@ WitEden Roadblock I and II may be the same as the app's Cube4You Roadblocks. Eac
 - [mf8 Curvy Starminx](https://www.thecubicle.com/products/mf8-curvy-starminx)
 - [Evgeniy Curvy Megaminx](https://www.thecubicle.com/products/evgeniy-curvy-megaminx)
 - [AJ Split Megaminx](https://www.thecubicle.com/products/aj-split-megaminx-1)
-- [AJ Bauhinia Dodecahedron II](https://www.thecubicle.com/products/aj-bauhinia-dodecahedron-ii-1)
 - [mf8 Bauhinia Rex Dodecahedron](https://www.thecubicle.com/products/mf8-bauhinia-rex-dodecahedron-1)
 - [mf8 Bauhinia Ball](https://www.thecubicle.com/products/mf8-bauhinia-ball)
 - [mf8 Multi Dodecahedron](https://www.thecubicle.com/products/mf8-multi-dodecahedron)
