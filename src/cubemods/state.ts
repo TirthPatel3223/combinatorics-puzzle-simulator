@@ -103,10 +103,10 @@ export class State {
       .sort((a, b) => a.along - b.along)
       .flatMap(({ along, c, s }) => {
         const rotId = model.table.intern(rotation(axis, c, s));
-        const after = moving.map((i) => model.sidesAt(i, model.mul(rotId, this.at[i])));
-        const beside = moving.map((i) => model.besideAt(i, model.mul(rotId, this.at[i]), grip));
+        const then = moving.map((i) => model.mul(rotId, this.at[i]));
+        const after = moving.map((i, k) => model.sidesAt(i, then[k]));
         // A stop frees a layer that is not free just beside it as well.
-        return others.some((h) => after.every((x) => x[h]) && !beside.every((x) => x[h])) ? [{ turn: { grip, angle: dir * along, rotId }, angle: along }] : [];
+        return others.some((h) => after.every((x) => x[h]) && moving.some((i, k) => !model.besideAt(i, then[k], grip, h))) ? [{ turn: { grip, angle: dir * along, rotId }, angle: along }] : [];
       });
   }
 
