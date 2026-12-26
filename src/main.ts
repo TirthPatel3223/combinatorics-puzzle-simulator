@@ -177,6 +177,8 @@ const boot =
             ? import('./discretepyraminx/app').then((m) => m.start(ctx))
           : puzzle === 'limcube-3x3-dreidel'
             ? import('./dreidel/app').then((m) => m.start(ctx))
+          : puzzle === 'timur-gear-skewb'
+            ? import('./timurgearskewb/app').then((m) => m.start(ctx))
           : puzzle === 'mf8-elite-skewb-cube'
             ? import('./eliteskewb/app').then((m) => m.start(ctx))
           : puzzle === 'dayan-7x7-skewb'

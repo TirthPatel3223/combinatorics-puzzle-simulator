@@ -1739,3 +1739,36 @@ input:focus-visible {
 .is-embed :is(.stage, .stage-canvas) {
   touch-action: pan-y;
 }
+
+/* ---------- Timur Gear Skewb: the geared corners and the gear read-out ---------- */
+
+.mv--geared::after {
+  content: '⚙';
+  margin-left: 3px;
+  font-size: 0.85em;
+  opacity: 0.65;
+}
+
+.gears {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.gear {
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--fill-subtle);
+  font: 600 12.5px/1.5 var(--mono);
+}
+
+.gear b {
+  font-weight: 700;
+  color: var(--title);
+}
+
+.gear.is-off {
+  border-color: var(--accent);
+  color: var(--accent);
+}

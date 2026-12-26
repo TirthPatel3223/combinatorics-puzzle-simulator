@@ -581,6 +581,16 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Pull-Apart',
   },
   {
+    id: 'timur-gear-skewb',
+    tabId: 'timur-gear-skewb',
+    title: 'Timur Gear Skewb',
+    subtitle: "Calvin's Puzzle · Timur Evbatyrov (Skewb des Soleils) · Skewb with 8-ray sun gears & 4 geared corners",
+    category: 'gears',
+    subGroup: 'Standalone Gear Engines',
+    subGroupId: 'standalone-gears',
+    badge: 'Skewb',
+  },
+  {
     id: 'brams-gear-2x2',
     tabId: 'brams-gear-2x2',
     title: 'Bram & Oskar Gear 2×2',

@@ -33,6 +33,7 @@ export type PuzzleTabId =
   | 'mf8-quantum-cube-v4'
   | 'mf8-duo-axis-cube'
   | 'mf8-deceth-cube'
+  | 'timur-gear-skewb'
   | 'mf8-elite-skewb-cube'
   | 'dayan-7x7-skewb'
   | 'mf8-twins-skewb'
@@ -96,6 +97,7 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'brams-gear-2x2-plus', label: 'Bram & Oskar Gear 2×2 Plus' },
   { id: 'gear-5x5', label: 'Gear 5×5×5' },
   { id: 'gear-3x3', label: 'Gear Cubes (3×3)' },
+  { id: 'timur-gear-skewb', label: 'Timur Gear Skewb' },
   { id: 'crazybad-4x4x5', label: 'CrazyBad 4×4×5' },
   { id: 'carls-bubbloid-5x5x4', label: "Carl's Bubbloid 5×5×4" },
   { id: 'carls-bubbloid-4x4x5', label: "Carl's Bubbloid 4×4×5" },
