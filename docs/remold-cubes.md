@@ -12,7 +12,7 @@ These puzzles run on the engine of [remold.md](remold.md), [`src/remold`](../src
 | [QiYi Dimension Ivy Cube](https://www.thecubicle.com/products/qiyi-dimension-ivy-cube) | `qiyi-dimension-ivy` | Ivy Cube | four corners 120° | cube, coloured frames | 10 |
 | [mf8 Dino Cube](https://www.thecubicle.com/products/mf8-dino-cube) | `mf8-dino-cube` | Dino Cube | corners 120° | cube | 12 |
 | [MoYu Redi Cube](https://www.thecubicle.com/products/moyu-redi-cube) | `moyu-redi-cube` | Redi Cube | corners 120° | cube | 20 |
-| [MFJS Barrel Redi Cube](https://www.thecubicle.com/products/mfjs-barrel-redi-cube) | `mfjs-barrel-redi` | Redi Cube | corners 120° | barrel in four colours; changes shape | 40 |
+| [MFJS Barrel Redi Cube](https://www.thecubicle.com/products/mfjs-barrel-redi-cube) | `mfjs-barrel-redi` | Redi Cube | corners 120° | barrel in four colours, coloured plastic; changes shape | 20 |
 | [LanLan Rex Cube](https://www.thecubicle.com/products/lanlan-rex-cube) | `lanlan-rex-cube` | Rex Cube | corners 120° | cube | 42 |
 | [mf8 Unicorn Cube](https://www.thecubicle.com/products/mf8-unicorn-cube) | `mf8-unicorn-cube` | 3×3×3 and four corners | faces 90°, four corners 120° | cube; quarter turns lock corners | 50 |
 | [AJ Red Cotton Curvy Dino Cube](https://www.thecubicle.com/products/aj-red-cotton-curvy-dino-cube) | `aj-red-cotton` | Curvy Dino, three balls per corner | corners and two shells each 120° | cube, coloured plastic | 60 |
@@ -49,6 +49,19 @@ These puzzles run on the engine of [remold.md](remold.md), [`src/remold`](../src
   `UFL+` is the first stop one way, `UFL2-` the second the other way.
 - **Coloured plastic, coloured frames, holes, two bodies in one** (`paint`, `outline`, `notches`, `parts`).
 - **Recipes** (`recipes.ts`): scrambles made of algorithms, stages and a free walk.
+
+## The Barrel Redi's cuts
+
+The barrel has eight corners and twelve edges, and nothing else. Its cuts were measured with [`tools/remold/barrelfit.py`](../tools/remold/barrelfit.py): 40 to 60 points on the grooves of each of
+three photos are sent back along their rays onto the barrel, where they have to lie on a cut.
+
+- **A corner's cut is the Dino Cube's plane, bent up into a collar** at 0.9435 from the corner's axis (in units of half the edge of the cube whose face middles the planes pass through). The collar opens like a parabola, with the
+  factor 1.0. The planes alone bound the lens-shaped edges, which is why these are smooth curves; the collars make the notched sides of the upper and lower edges.
+- **The barrel is a little smaller than that cube:** radius 0.965, half height 0.977. So every corner ends in a narrow neck between two edges, and in the middle of each face a small star-shaped hole is left.
+  An earlier version had the radius at 1.05. Beyond 1 three layers overlap round the middle of a face, and that cut off twenty scraps that the real puzzle does not have.
+- Residuals: 0.8, 1.3 and 0.9 % of the cube's half edge. Fitted on the first two photos alone, the shape explains the third to 1.0 %.
+- Every piece is of one colour all the way through (`solid`), as the photos of half-made turns show. Only what is seen through the small holes is dark. How deep they are is a guess.
+- The curves are cut with 288 facets instead of 96, and edges rounded in finer steps (`segs`).
 
 ## Scrambles of the puzzles that lock, jumble or change shape
 
@@ -93,7 +106,7 @@ Share of neighbouring pieces still together, in per cent (150 to 200 scrambles).
 | QiYi Dimension Ivy Cube | 14 | 14.4 | 11.3 | 11.8 |
 | mf8 Dino Cube | 30 | 17.9 | 10.9 | 9.7 |
 | MoYu Redi Cube | 30 | 16.5 | 9.8 | 8.4 |
-| MFJS Barrel Redi Cube | 30 | 14.8 | 9.1 | 8.4 |
+| MFJS Barrel Redi Cube | 30 | 16.3 | 9.6 | 8.5 |
 | LanLan Rex Cube | 30 | 16.6 | 10.8 | 10.5 |
 | AJ Red Cotton Curvy Dino Cube | 110 | 17.0 | 13.4 | 13.2 |
 | Evgeniy Curvy Dino | 30 | 17.5 | 10.8 | 9.6 |
@@ -141,8 +154,10 @@ the median distance of the photo's seams from the model's, in per cent of the pi
 | mf8 Dino Cube | `dn1`, TheCubicle | 0.922 | 0.725 | – | – |
 | MoYu Redi Cube | `re0`, TheCubicle | 0.962 | 0.982 | 1.09 | 3.98 |
 | MoYu Redi Cube | `re1`, TheCubicle | 0.925 | 0.853 | – | – |
-| MFJS Barrel Redi Cube | `br0`, TheCubicle | 0.968 | 0.981 | 1.12 | 1.87 |
-| MFJS Barrel Redi Cube | `br1`, TheCubicle | 0.967 | 0.984 | 0.78 | 1.11 |
+| MFJS Barrel Redi Cube | `br0`, TheCubicle | 0.992 | 0.978 | 0.47 | 2.66 |
+| MFJS Barrel Redi Cube | `br1`, TheCubicle, clear version | 0.993 | 0.978 | 0.78 | 1.47 |
+| MFJS Barrel Redi Cube | `br2`, Oskar van Deventer | 0.995 | 0.985 | 0.31 | 1.34 |
+| MFJS Barrel Redi Cube | `br3`, SpeedCubeShop (FanXin's) | 0.995 | 0.979 | 0.44 | 1.69 |
 | LanLan Rex Cube | `rx0`, TheCubicle | 0.882 | 0.707 | – | – |
 | LanLan Rex Cube | `rx2a`, TheCubicle | 0.888 | 0.714 | – | – |
 | mf8 Unicorn Cube | `uc0`, TheCubicle | 0.924 | 0.792 | – | – |
@@ -212,6 +227,7 @@ the median distance of the photo's seams from the model's, in per cent of the pi
   differently. Other shops show the same picture, none that could be laid over, or refuse downloads, as TheCubicle does by now for the magnetic 8-Petals Cube.
 - The Squished Skewb and the Flat Dino are measured on two puzzles **in one picture**, seen from different sides.
 - **The Dimension puzzles have frames instead of stickers.** Dice is about the area inside the frames. The thin lines alone match by 0.80 on `di0`, 0.79 on `dk0`, 0.79 on `dk1`.
+- **The Barrel Redi's `br3`** is FanXin's edition, which looks the same. A second wrong model with the bend at 0.99 instead of 0.9435 has seam errors of 0.78, 0.50 and 0.78 on `br0`, `br2` and `br3`.
 - **Three extra photos score under 0.85**, each beside two that pass: `ec0b` and `os0a` show puzzles in their boxes, under print and a seal, and `ec0b` has white stickers on white plastic;
   `cr1a` shows the Rhombohedron after a turn, so some stickers have another colour.
 - **On coloured plastic the wrong model often has the higher Dice**, because its seams are drawn thinner. There only the seam error tells them apart. It does so on every such puzzle, but not on every photo: on `ws0`
@@ -234,6 +250,7 @@ There is no solver ladder for these puzzles, so the "Solver rungs" link is hidde
 ## Tests
 
 `tests/remold/puzzles.test.ts`: pieces, stickers and free turns of each puzzle; layers that must never lock, and those that do; twelve scrambles each play, read back from their notation, and undo.
+`tests/remold/barrel.test.ts`: the Barrel Redi has its twenty pieces, eight round the middle of every face, and each is of one colour throughout.
 `tests/remold/bodies9` to `bodies13.test.ts`: the final meshes are whole and clear every cut in scrambled positions.
 
 ## Tools
@@ -241,6 +258,7 @@ There is no solver ladder for these puzzles, so the "Solver rungs" link is hidde
 ```
 npx vite-node tools/remold/algorithms.gen.ts <id> [seconds] [setup turns]   # algorithms that jumble a puzzle and bring it back into shape
 npx vite-node tools/remold/mixing.gen.ts [ids] [scrambles]                   # how well the scrambles mix
+python tools/remold/barrelfit.py                                             # the Barrel Redi's cuts from marked grooves
 python tools/remold/layover.py <ids|photo keys>                              # Dice, seam error and pictures in fit-out/<puzzle>
 ```
 
@@ -250,6 +268,7 @@ The other tools are listed in [remold.md](remold.md).
 
 - Shop pages and photos: [TheCubicle](https://www.thecubicle.com) (linked in the table), [ZiiCube](https://www.ziicube.com), [Cuboss: Maple Leaf](https://cuboss.com/shop/meilong-maple-leaves-skewb/),
   [Cuboss: Super Ivy](https://cuboss.com/shop/qiyi-super-ivy-cube/), [Cubezz: Double Skewb](https://cubezz.com/Buy-6197-Classroom+MeiLong+Double+Skewb+Magic+Cube+Stickerless.html), [AtoutCubes: Maple Leaf](https://www.atoutcubes.com/en/skewb/17705-meilong-maple-leaf-skewb.html).
+- Barrel Redi: [Oskar van Deventer's page on his MoYu puzzles](https://oskarvandeventer.nl/MoYu.html), with photos of two half-made turns; [SpeedCubeShop: FanXin Barrel Redi](https://speedcubeshop.com/products/fanxin-barrel-redi-cube).
 - 4-Corner Cube and Unicorn Cube: the posts "It's Easy But Very Hard!" (2 October 2022) and "Never look a gift unicorn in the mouth" on the Puzzlemad blog. The first no longer opened at its address on 25 December 2026.
 - Octo-Star: [fan2cube](https://fan2cube.fr/octostar1.php).
 - Double Skewb: [thread on SpeedSolving](https://www.speedsolving.com/threads/double-skewb.77713/), [Puzzle Master](https://www.puzzlemaster.ca/browse/cubepuzzle/14308-mfjs-meilong-double-skewb-cube-stickerless).

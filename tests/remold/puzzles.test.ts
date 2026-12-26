@@ -45,7 +45,7 @@ const FACTS: Record<RemoldId, readonly [pieces: number, outside: number, sticker
   'qiyi-dimension-ivy': [16, 10, 18, 'all'],
   'mf8-dino-cube': [21, 12, 24, 'all'],
   'moyu-redi-cube': [21, 20, 48, 'all'],
-  'mfjs-barrel-redi': [41, 40, 0, 'all'],
+  'mfjs-barrel-redi': [20, 20, 0, 'all'],
   'lanlan-rex-cube': [51, 42, 54, 'all'],
   'aj-red-cotton': [61, 60, 0, 'all'],
   'evgeniy-curvy-dino': [21, 21, 54, 'all'],

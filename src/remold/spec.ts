@@ -74,6 +74,12 @@ export interface Look {
   readonly metal?: boolean;
   /** No stickers: the outsides of the pieces are plastic in the face's colour. */
   readonly paint?: boolean;
+  /** Coloured all the way through: a piece's inner walls have the colour of its outside too. */
+  readonly solid?: boolean;
+  /** Radius of a piece's edges between two cuts, which come to the outside as tips and lie bare while a layer turns. */
+  readonly inner?: (sides: readonly Side[]) => number;
+  /** Facets round every curved surface, if more than usual: for long curved grooves without stickers. Edges are rounded finer too. */
+  readonly segs?: number;
   /** Fine drawing on the stickers (art.ts). */
   readonly art?: 'stars';
   /** How much wider the plastic is along the edges of the body, on puzzles with broad round edges. */
@@ -147,8 +153,8 @@ export interface Spec {
   readonly hollow?: (sides: readonly Side[]) => boolean;
   /** What a piece has besides its part of the body. */
   readonly posts?: (sides: readonly Side[]) => readonly Post[];
-  /** Radius and colour of a ball in the middle, seen through the holes. */
-  readonly core?: { readonly r: number; readonly color: string };
+  /** Radius and colour of a ball in the middle, seen through the holes, or of an octahedron with a tip under the middle of each face. */
+  readonly core?: { readonly r: number; readonly color: string; readonly shape?: 'octahedron' };
   readonly look: Look;
   readonly views: Readonly<Record<'corner' | 'face' | 'edge', LookFrom>>;
   /** Turns that undo the ones in the solved shape, before anything else can move freely. */
