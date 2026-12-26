@@ -1,0 +1,70 @@
+/** The puzzles of this engine as the library lists them. Kept apart from specs.ts, which only loads with a puzzle. */
+
+export interface GridModEntry {
+  readonly id: string;
+  readonly title: string;
+  readonly subtitle: string;
+  readonly category: 'shape' | 'cuboids';
+  readonly subGroup: string;
+  readonly badge: string;
+}
+
+const FISHER = { category: 'shape', subGroup: 'Fisher, Windmill & Axis Mods' } as const;
+const MIRROR = { category: 'shape', subGroup: 'Mirror & Ghost NxN' } as const;
+const MORPHIX = { category: 'shape', subGroup: 'Mastermorphix Family' } as const;
+const BUILD = { category: 'shape', subGroup: 'Combined NxN Builds' } as const;
+const CUBOID = { category: 'shape', subGroup: 'Cuboid Shape Mods' } as const;
+const SAIL = { category: 'cuboids', subGroup: 'QiYi Sail Cubes' } as const;
+
+export const GRID_MODS = [
+  { id: 'cubestyle-4x4-axis-cube', title: 'CubeStyle 4×4 Axis Cube', subtitle: 'A 4×4 turned 60° about a corner inside its cube · changes shape', ...FISHER, badge: 'Axis' },
+  { id: 'calvins-4x4-fisher-cube', title: "Calvin's 4×4 Fisher Cube", subtitle: 'A 4×4 cut at 45° to its sides · changes shape', ...FISHER, badge: 'Fisher' },
+  { id: 'lefun-4x4-windmill-cube', title: 'CubeStyle 4×4 Windmill Cube', subtitle: 'Lefun · a 4×4 cut at 30° to its sides · changes shape', ...FISHER, badge: 'Windmill' },
+  { id: 'chester-4x4-windmill-ultimate-cube', title: 'Chester 4×4 Windmill Ultimate Cube', subtitle: 'Windmill layers that lean left and right by turns · line them up first', ...FISHER, badge: 'Windmill' },
+  { id: 'calvins-4x4-windmill-cube-extreme', title: "Calvin's 4×4 Windmill Cube Extreme", subtitle: 'A 4×4 windmill cube with its two middle layers flipped · line them up first', ...FISHER, badge: 'Windmill' },
+  { id: 'chester-4x4-halfish-cube', title: 'Chester 4×4 Halfish Cube', subtitle: 'Layers of a plain 4×4 and a Fisher 4×4 by turns, Fisher on top', ...FISHER, badge: 'Halfish' },
+  { id: 'chester-4x4-halfish-cube-ii', title: 'Chester 4×4 Halfish Cube II', subtitle: 'Layers of a plain 4×4 and a Fisher 4×4 by turns, plain on top', ...FISHER, badge: 'Halfish' },
+  { id: 'lee-5x5x5-fisher-cuboid-tiled', title: 'Lee 5×5 Fisher Cuboid (Tiled)', subtitle: 'A 5×5 cut at 45° to its sides, with thick tiles · changes shape', ...FISHER, badge: 'Fisher' },
+  { id: 'diansheng-galaxy-squished-4x4', title: 'DianSheng Galaxy Squished 4×4', subtitle: 'A 4×4 whose cube was pressed along a diagonal · changes shape', ...FISHER, badge: 'Squished' },
+  { id: 'diansheng-4x4-hexagonal-dipyramid', title: 'DianSheng 4×4 Hexagonal Dipyramid', subtitle: 'A 4×4 with twelve faces: two six-sided pyramids base to base', ...FISHER, badge: '12 sides' },
+  { id: 'lee-mirror-4x4x4-cube', title: 'Lee Mirror 4×4 Cube', subtitle: 'One colour, every layer of another thickness · solved by shape', ...MIRROR, badge: 'Mirror' },
+  { id: 'lee-mirror-5x5x5-magnetic-cube', title: 'Lee Mirror 5×5 Magnetic Cube', subtitle: 'A 5×5 solved by shape alone', ...MIRROR, badge: 'Mirror' },
+  { id: 'lee-mirror-7x7-cube', title: 'Lee Mirror 7×7 Cube', subtitle: 'A 7×7 solved by shape alone', ...MIRROR, badge: 'Mirror' },
+  { id: 'lee-ghost-cube-4x4', title: 'Lee Ghost Cube 4×4', subtitle: 'A 4×4 tilted inside a cube, every layer at an odd angle', ...MIRROR, badge: 'Ghost' },
+  { id: 'lee-ghost-cube-5x5', title: 'Lee Ghost Cube 5×5', subtitle: 'A 5×5 tilted inside a cube, every layer at an odd angle', ...MIRROR, badge: 'Ghost' },
+  { id: 'lee-ghost-cube-6x6', title: 'Lee Ghost Cube 6×6', subtitle: 'A 6×6 tilted inside a cube, every layer at an odd angle', ...MIRROR, badge: 'Ghost' },
+  { id: 'lee-ghost-cube-7x7', title: 'Lee Ghost Cube 7×7', subtitle: 'A 7×7 tilted inside a cube, every layer at an odd angle', ...MIRROR, badge: 'Ghost' },
+  { id: 'lee-ghost-cube-3x3x2', title: 'Lee Ghost Cube 3×3×2', subtitle: 'A 3×3×2 tilted inside a box, its layers at odd angles', ...MIRROR, badge: 'Ghost' },
+  { id: 'lee-3x3x2-split-mirror-cube', title: 'Lee 3×3×2 Split Mirror Cube', subtitle: 'Split edges allow quarter turns, which bandage it · one colour', ...MIRROR, badge: 'Mirror' },
+  { id: 'bump-meson-cube-6x6-xu-mod', title: 'Bump Meson Cube 6×6 (Xu Mod)', subtitle: 'A bandaged 6×6 with its centre shifted · one colour, solved by shape', ...MIRROR, badge: 'Bandaged' },
+  { id: 'lefun-megamorphix', title: 'Lefun Megamorphix', subtitle: 'A 4×4 as a domed tetrahedron · changes shape', ...MORPHIX, badge: '4×4' },
+  { id: 'shengshou-gigamorphix', title: 'ShengShou Gigamorphix', subtitle: 'A 5×5 as a domed tetrahedron · changes shape', ...MORPHIX, badge: '5×5' },
+  { id: 'shengshou-6x6-mastermorphix', title: 'ShengShou 6×6 Mastermorphix', subtitle: 'A 6×6 as a domed tetrahedron · changes shape', ...MORPHIX, badge: '6×6' },
+  { id: 'shengshou-7x7-mastermorphix', title: 'ShengShou 7×7 Mastermorphix', subtitle: 'A 7×7 as a domed tetrahedron · changes shape', ...MORPHIX, badge: '7×7' },
+  { id: 'shengshou-8x8-mastermorphix', title: 'ShengShou 8×8 Mastermorphix', subtitle: 'An 8×8 as a domed tetrahedron · changes shape', ...MORPHIX, badge: '8×8' },
+  { id: 'shengshou-9x9-mastermorphix', title: 'ShengShou 9×9 Mastermorphix', subtitle: 'A 9×9 as a domed tetrahedron · changes shape', ...MORPHIX, badge: '9×9' },
+  { id: 'shengshou-10x10-mastermorphix', title: 'ShengShou 10×10 Mastermorphix', subtitle: 'A 10×10 as a domed tetrahedron · changes shape', ...MORPHIX, badge: '10×10' },
+  { id: 'chester-4x4-megamorphix-in-cube', title: 'Chester 4×4 Megamorphix in Cube', subtitle: 'A 4×4 with five centres from a Megamorphix', ...BUILD, badge: '4×4' },
+  { id: 'calvins-4x4-glassy-house-cube-i', title: "Calvin's 4×4 Glassy House Cube I", subtitle: 'A see-through 4×4 with a roof of 4×4 Fisher pieces', ...BUILD, badge: 'House' },
+  { id: 'calvins-4x4-inverted-glassy-house-cube-i', title: "Calvin's 4×4 Inverted Glassy House Cube I", subtitle: 'A see-through 4×4 on top of 4×4 Fisher pieces', ...BUILD, badge: 'House' },
+  { id: 'calvins-sydney-opera-house-4x4-i', title: "Calvin's Sydney Opera House 4×4 I", subtitle: 'Half a 4×4 axis cube on half a plain 4×4', ...BUILD, badge: 'Half axis' },
+  { id: 'tony-ufo-cube-5x5', title: 'Tony UFO Cube 5×5', subtitle: 'Parts of a 4×4, a 5×5 and a 5×5 ball · bandaged corners', ...BUILD, badge: 'Bandaged' },
+  { id: 'calvins-3x3x5-fisher-barrel-cuboid', title: "Calvin's 3×3×5 Fisher Barrel Cuboid", subtitle: 'A 3×3×5 as a tall eight-sided barrel · changes shape', ...CUBOID, badge: '3×3×5' },
+  { id: 'calvins-3x3x5-fisher-rocket-v1', title: "Calvin's 3×3×5 Fisher Rocket V1", subtitle: 'Three layers of the barrel on two layers of the Fisher cuboid', ...CUBOID, badge: '3×3×5' },
+  { id: 'calvins-3x3x5-fisher-star-cuboid', title: "Calvin's 3×3×5 Fisher Star Cuboid", subtitle: 'A 3×3×5 as a tall eight-pointed star · changes shape', ...CUBOID, badge: '3×3×5' },
+  { id: 'calvins-4x4x5-fisher-cuboid-center-shifted', title: "Calvin's 4×4×5 Fisher Cuboid (Center-Shifted)", subtitle: 'A 4×4×5 cut at 45°, its core one half layer low · shape-shifts', ...CUBOID, badge: '4×4×5' },
+  { id: 'crazybad-4x4x6-fisher-cuboid', title: 'CrazyBad 4×4×6 Fisher Cuboid', subtitle: 'A 4×4×6 cut at 45° to its sides · shape-shifts', ...CUBOID, badge: '4×4×6' },
+  { id: 'sidgman-2x4x6-fisher-cuboid', title: 'SIDGMAN 2×4×6 Fisher Cuboid', subtitle: 'A 2×4×6 cut at 45° to its sides · shape-shifts', ...CUBOID, badge: '2×4×6' },
+  { id: 'sidgman-2x4x6-fisher-brick-wall-cube', title: 'SIDGMAN 2×4×6 Fisher Brick Wall Cube', subtitle: 'Every other layer turned a quarter, like bricks · line them up first', ...CUBOID, badge: '2×4×6' },
+  { id: 'sidgman-2x4x6-fisher-spiral-cube', title: 'SIDGMAN 2×4×6 Fisher Spiral Cube', subtitle: 'Its cuts form a spiral on the top · set-up turns come first', ...CUBOID, badge: '2×4×6' },
+  { id: 'hunter-pillowed-2x4x6-cuboid', title: 'Hunter Pillowed 2×4×6 Cuboid', subtitle: 'A fully functional 2×4×6 with rounded sides · shape-shifts', ...CUBOID, badge: '2×4×6' },
+  { id: 'lefun-3x3x2-pie', title: 'Lefun 3×3×2 Pie', subtitle: 'A 3×3×2 as a round pie', ...CUBOID, badge: '3×3×2' },
+  { id: 'zoneden-octic', title: 'Zoneden Octic', subtitle: 'A 3×3×5 Cross Cube with twenty faces · one colour at each tip', ...CUBOID, badge: 'Cross Cube' },
+  { id: 'qiyi-sail-4x4', title: 'QiYi Sail 4×4', subtitle: 'A stickered 4×4 on black plastic', ...SAIL, badge: '4×4' },
+  { id: 'qiyi-sail-5x5', title: 'QiYi Sail 5×5', subtitle: 'A stickered 5×5 on black plastic', ...SAIL, badge: '5×5' },
+  { id: 'qiyi-sail-7x7', title: 'QiYi Sail 7×7', subtitle: 'A stickered 7×7 on black plastic', ...SAIL, badge: '7×7' },
+] as const satisfies readonly GridModEntry[];
+
+export type GridModId = (typeof GRID_MODS)[number]['id'];
+
+export const isGridModId = (id: string | null): id is GridModId => GRID_MODS.some((p) => p.id === id);

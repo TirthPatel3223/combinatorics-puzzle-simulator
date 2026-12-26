@@ -1,0 +1,179 @@
+/** Flat-faced pieces with rounded edges, and their stickers: exact, and quick enough for the largest puzzles. */
+
+import { type Vec3, add, cross, dot, length, normalize, scale, sub } from '../../puzzle/vec';
+import { type Solid, areaOf, clipPolygon, cornersOf } from '../convex';
+import { type Piece, type Tag, partsOf, solidOf } from '../model';
+import type { Spec } from '../spec';
+
+export interface BuiltPiece {
+  readonly positions: Float32Array;
+  readonly normals: Float32Array;
+  readonly indices: Uint32Array;
+  /** The colour of a vertex, or -1 for the plastic. */
+  readonly paint: Int8Array;
+  /** Where the stickers start in the indices. */
+  readonly stickersFrom: number;
+  /** Faces without a sticker, or with one in several parts. */
+  readonly faults: number;
+}
+
+/** Half the gap between two pieces. */
+export const GAP = 0.003;
+export const LIFT = 0.004;
+export const SUNK = -0.006;
+
+export class Mesh {
+  readonly positions: number[] = [];
+  readonly normals: number[] = [];
+  readonly paint: number[] = [];
+  readonly indices: number[] = [];
+
+  vertex(p: Vec3, n: Vec3, paint: number): number {
+    this.positions.push(...p);
+    this.normals.push(...n);
+    return this.paint.push(paint) - 1;
+  }
+
+  /** A convex polygon, counter-clockwise from outside. */
+  polygon(pts: readonly Vec3[], n: Vec3, paint: number): number[] {
+    const at = pts.map((p) => this.vertex(p, n, paint));
+    for (let i = 2; i < at.length; i++) this.indices.push(at[0], at[i - 1], at[i]);
+    return at;
+  }
+
+  done(stickersFrom: number, faults: number): BuiltPiece {
+    return { positions: new Float32Array(this.positions), normals: new Float32Array(this.normals), indices: new Uint32Array(this.indices), paint: new Int8Array(this.paint), stickersFrom, faults };
+  }
+}
+
+/** Directions from a to b, in steps of at most `step`; the same points whichever end comes first. */
+function arc(a: Vec3, b: Vec3, step: number): Vec3[] {
+  const angle = Math.atan2(length(cross(a, b)), dot(a, b));
+  const n = Math.max(1, Math.ceil(angle / step - 1e-9));
+  if (angle < 1e-9) return [a, b];
+  return Array.from({ length: n + 1 }, (_, i) => (i === 0 ? a : i === n ? b : normalize(add(scale(a, Math.sin(((n - i) * angle) / n)), scale(b, Math.sin((i * angle) / n))))));
+}
+
+const STEP = Math.PI / 8;
+
+/** The body of a piece: its flat faces moved in by the radius, and a ball rolled round what is left. */
+function roundedBody(mesh: Mesh, spec: Spec, piece: Piece, painted: boolean): void {
+  let r = spec.look.round;
+  let core: Solid<Tag> = [];
+  for (; r > 1e-4; r /= 2) {
+    core = solidOf(spec, piece.block, GAP + r, r);
+    if (core.length > 3) break;
+  }
+  if (core.length < 4) return;
+  const { body } = piece.block;
+  const colorOf = (facet: Solid<Tag>[number]): number => ('face' in facet.tag && painted ? spec.bodies[body].faces[facet.tag.face].color : -1);
+  const corners = cornersOf(core);
+  const at = (p: Vec3) => corners.findIndex((q) => length(sub(p, q)) < 1e-6);
+  const edges = new Map<string, number>();
+  const rings = core.map((f, i) => {
+    const ring = f.pts.map(at).filter((c, k, all) => c !== all[(k + 1) % all.length]);
+    ring.forEach((c, k) => edges.set(`${c},${ring[(k + 1) % ring.length]}`, i));
+    return ring;
+  });
+  const colors = core.map(colorOf);
+  core.forEach((f, i) => {
+    const out = (p: Vec3) => add(p, scale(f.n, r));
+    const parts = painted ? partsOf(spec, body, f) : [];
+    if (parts.length > 1) for (const { face, pts } of parts) mesh.polygon(pts.map(out), f.n, spec.bodies[body].faces[face].color);
+    else mesh.polygon(rings[i].map((c) => out(corners[c])), f.n, colors[i]);
+  });
+  rings.forEach((ring, i) => {
+    ring.forEach((a, k) => {
+      const b = ring[(k + 1) % ring.length];
+      const j = edges.get(`${b},${a}`);
+      if (j === undefined || j < i) return;
+      const dirs = arc(core[i].n, core[j].n, STEP);
+      for (let s = 0; s + 1 < dirs.length; s++) {
+        // An edge to a wall has the colour of the face; between two faces the line runs down its middle.
+        const mid = 2 * s + 1 - dirs.length + 1;
+        const paint = colors[i] < 0 ? colors[j] : colors[j] < 0 ? colors[i] : mid < 0 ? colors[i] : colors[j];
+        const q = ([[a, s], [a, s + 1], [b, s + 1], [b, s]] as const).map(([c, d]) => mesh.vertex(add(corners[c], scale(dirs[d], r)), dirs[d], paint));
+        mesh.indices.push(q[0], q[1], q[2], q[0], q[2], q[3]);
+      }
+    });
+  });
+  corners.forEach((c, v) => {
+    const own = core.flatMap((_, i) => (rings[i].includes(v) ? [i] : []));
+    if (own.length < 3) return;
+    const mean = normalize(own.reduce((s, i): Vec3 => add(s, core[i].n), [0, 0, 0]));
+    const u = normalize(cross(mean, Math.abs(mean[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
+    const w = cross(mean, u);
+    const turn = (i: number) => Math.atan2(dot(core[i].n, w), dot(core[i].n, u));
+    own.sort((a, b) => turn(a) - turn(b));
+    own.forEach((i, k) => {
+      const j = own[(k + 1) % own.length];
+      const paint = Math.max(colors[i], colors[j]) < 0 ? Math.max(...own.map((o) => colors[o])) : colors[i] < 0 ? colors[j] : colors[i];
+      const dirs = i < j ? arc(core[i].n, core[j].n, STEP) : arc(core[j].n, core[i].n, STEP).reverse();
+      const top = mesh.vertex(add(c, scale(mean, r)), mean, paint);
+      const rim = dirs.map((d) => mesh.vertex(add(c, scale(d, r)), d, paint));
+      for (let s = 0; s + 1 < rim.length; s++) mesh.indices.push(top, rim[s], rim[s + 1]);
+    });
+  });
+}
+
+/** A convex polygon with every side moved in, and then its corners rounded. */
+export function sticker(pts: readonly Vec3[], n: Vec3, border: number, corner: number): Vec3[] {
+  let inner = [...pts];
+  pts.forEach((a, i) => {
+    const side = sub(pts[(i + 1) % pts.length], a);
+    if (length(side) < 1e-6 || inner.length < 3) return;
+    const out = normalize(cross(side, n));
+    inner = clipPolygon(inner, { n: out, d: dot(out, a) - border - corner });
+  });
+  if (inner.length < 3) return [];
+  return inner.flatMap((p, i) => {
+    const before = inner[(i + inner.length - 1) % inner.length];
+    const after = inner[(i + 1) % inner.length];
+    return arc(normalize(cross(sub(p, before), n)), normalize(cross(sub(after, p), n)), Math.PI / 12).map((d) => add(p, scale(d, corner)));
+  });
+}
+
+/** Smaller than this a sticker would not be there. */
+const LEAST = 0.0009;
+
+/** Lays a sticker with a flat top on a face. */
+export function lay(mesh: Mesh, outline: readonly Vec3[], n: Vec3, paint: number, lift: number): void {
+  const high = lift > 2 * LIFT;
+  // The rim of a thin sticker is shaded like its top, so that its edge does not glint; a tile has real sides.
+  mesh.polygon(outline.map((p) => add(p, scale(n, lift))), n, paint);
+  outline.forEach((a, i) => {
+    const b = outline[(i + 1) % outline.length];
+    if (length(sub(a, b)) < 1e-7) return;
+    const m = high ? normalize(cross(sub(b, a), n)) : n;
+    const [p, q, r, s] = [add(a, scale(n, SUNK)), add(b, scale(n, SUNK)), add(b, scale(n, lift)), add(a, scale(n, lift))];
+    mesh.polygon([p, q, r, s], m, paint);
+  });
+}
+
+export function buildFlat(spec: Spec, piece: Piece): BuiltPiece {
+  const mesh = new Mesh();
+  const { body } = piece.block;
+  const skin = spec.bodies[body].skin ?? spec.look.skin;
+  roundedBody(mesh, spec, piece, skin === 'paint');
+  const from = mesh.indices.length;
+  let faults = 0;
+  if (skin !== 'paint') {
+    const { border, corner, lift = LIFT } = spec.look;
+    const seen = new Set<number>();
+    for (const facet of piece.solid) {
+      for (const { face, pts } of partsOf(spec, body, facet)) {
+        if (!piece.faces.includes(face)) continue;
+        // The smallest triangles have sharper corners, and at last a narrower border.
+        for (const [b, c] of [[1, 1], [1, 0.3], [0.7, 0.3], [0.45, 0.2]]) {
+          const outline = sticker(pts, facet.n, border * b, corner * c);
+          if (outline.length < 3 || areaOf(outline) < LEAST) continue;
+          lay(mesh, outline, facet.n, spec.bodies[body].faces[face].color, lift);
+          seen.add(face);
+          break;
+        }
+      }
+    }
+    faults = piece.faces.length - seen.size;
+  }
+  return mesh.done(from, faults);
+}

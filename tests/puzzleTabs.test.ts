@@ -3,6 +3,7 @@ import indexHtml from '../index.html?raw';
 import { CUBOID_CATALOG } from '../src/cuboids/catalog';
 import { GEAR3_CATALOG } from '../src/gear3/catalog';
 import { MIXUP_CATALOG } from '../src/mixup/catalog';
+import { GRID_MODS } from '../src/gridmods/ids';
 import { SHAPE_MODS } from '../src/shapemods/ids';
 import { LIBRARY_CATEGORIES, PUZZLE_LIBRARY, activeLibraryEntry, filterPuzzleLibrary } from '../src/ui/puzzleLibrary';
 import {
@@ -103,6 +104,7 @@ describe('puzzle selector', () => {
       'Square-1',
       '2×2 Time Machine',
       ...SHAPE_MODS.map((p) => p.title),
+      ...GRID_MODS.map((p) => p.title),
       'Cuboids',
       'Mixup Cubes',
     ]);
@@ -151,8 +153,8 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 174 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(174);
+  it('indexes all 220 unique puzzles with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(220);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1', ...SHAPE_MODS.filter((p) => p.subGroup === 'Square-1').map((p) => p.id)]);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
@@ -183,7 +185,7 @@ describe('searchable puzzle library', () => {
       'moyu-puppet-cube-2',
     ]);
     // CrazyBad 4×4×5 routes cleanly to its dedicated app without duplicating inside Cuboids.
-    const cbMatches = PUZZLE_LIBRARY.filter((e) => e.title.toLowerCase().includes('crazybad'));
+    const cbMatches = PUZZLE_LIBRARY.filter((e) => e.title.toLowerCase().includes('crazybad 4×4×5'));
     expect(cbMatches).toHaveLength(1);
     expect(cbMatches[0]!.href).toBe('?puzzle=crazybad-4x4x5');
     // Impossible non-EXT 3×5×7 is absent.
@@ -208,7 +210,7 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('pull-apart', 'gears').map((e) => e.id)).toEqual(['gear-shift']);
     expect(filterPuzzleLibrary('gear 5x5', 'gears').map((e) => e.id)).toEqual(['gear-5x5']);
     // Cuboids
-    expect(filterPuzzleLibrary('', 'cuboids')).toHaveLength(76);
+    expect(filterPuzzleLibrary('', 'cuboids')).toHaveLength(79);
     expect(filterPuzzleLibrary('', 'cuboids', 'cubes')).toHaveLength(8);
     expect(filterPuzzleLibrary('', 'cuboids', '2x2xN')).toHaveLength(5);
     expect(filterPuzzleLibrary('', 'cuboids', 'shifted')).toHaveLength(9);
@@ -296,6 +298,7 @@ describe('searchable puzzle library', () => {
       'mf8-duo-axis-cube',
       'moyu-puppet-cube-1',
       'moyu-puppet-cube-2',
+      ...GRID_MODS.filter((p) => p.category === 'shape').map((p) => p.id),
     ]);
     // Every category is used and the library is listed category by category.
     const order = LIBRARY_CATEGORIES.map((c) => c.id);
