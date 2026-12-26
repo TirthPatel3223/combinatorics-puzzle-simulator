@@ -265,12 +265,21 @@ export class Model {
     return Int8Array.from(this.spec.grips, ({ region: whole, hold: region = whole }) => {
       let isIn = false;
       let isOut = false;
-      for (const q of at) {
-        let least = Infinity;
-        for (const [s, side] of region) least = Math.min(least, gap(s, q) * side);
-        if (least > EDGE) isIn = true;
-        else if (least < -EDGE) isOut = true;
-        if (isIn && isOut) return 0;
+      if (region.length > 1 && region.every(([s]) => s.kind === 'plane')) {
+        // A flat piece may reach right through a slab with every corner outside it: outside is what one plane parts from it.
+        const sides = region.map(([s, side]) => at.map((q) => gap(s, q) * side));
+        isIn = sides.every((d) => d.every((x) => x > -EDGE));
+        isOut = sides.some((d) => d.every((x) => x < EDGE));
+        if (!isIn && !isOut) return 0;
+        if (isIn && isOut) isIn = isOut = false;
+      } else {
+        for (const q of at) {
+          let least = Infinity;
+          for (const [s, side] of region) least = Math.min(least, gap(s, q) * side);
+          if (least > EDGE) isIn = true;
+          else if (least < -EDGE) isOut = true;
+          if (isIn && isOut) return 0;
+        }
       }
       if (isIn || isOut) return isIn ? 1 : -1;
       // Every corner lies on the edge of a slab: the middle tells.

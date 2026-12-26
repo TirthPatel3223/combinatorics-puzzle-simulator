@@ -150,6 +150,8 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
   let played = 0;
   /** How often each kind of layer has turned. */
   const used = new Map<string, number>();
+  /** The sets of pieces that have turned as a layer: of a seldom kind others are looked for. */
+  const moved = new Set<string>();
   for (let whole = 0; whole < spec.scramble || played < rounds; ) {
     if (rounds && played * spec.scramble <= whole * rounds) {
       algorithm();
@@ -169,10 +171,11 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
       const kinds = [...new Set(own.map((i) => grips[i].group))];
       const least = Math.min(...kinds.map((k) => used.get(k) ?? 0));
       const wanted = pick(kinds.filter((k) => (used.get(k) ?? 0) === least), rng);
-      const now = able.filter((i) => grips[i].group === wanted);
+      const wants = (st: State, i: number) => grips[i].group === wanted && !moved.has(st.members(i).join());
+      const now = able.filter((i) => wants(state, i));
       if (now.length) g = pick(now, rng);
       else {
-        const way = wayTo(state, own, last, (i) => grips[i].group === wanted, rng);
+        const way = wayTo(state, own, last, wants, rng);
         // It counts as tried: a kind that cannot be reached from here does not hold up the others.
         if (!way) used.set(wanted, least + 1);
         else {
@@ -180,8 +183,8 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
             play(t);
             whole++;
           }
-          last = way.length ? [way[way.length - 1].grip] : [];
-          const freed = own.filter((i) => grips[i].group === wanted && !last.includes(i) && state.canTurn(i));
+          last = [way[way.length - 1].grip];
+          const freed = own.filter((i) => !last.includes(i) && state.canTurn(i) && wants(state, i));
           if (!freed.length) continue;
           g = pick(freed, rng);
         }
@@ -197,6 +200,7 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
       continue;
     }
     whole++;
+    if (spec.bandaged) moved.add(state.members(g).join());
     used.set(grips[g].group, (used.get(grips[g].group) ?? 0) + 1);
     const n = 360 / degrees;
     const k = 1 + Math.floor(rng() * (n - 1));
@@ -212,8 +216,8 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
   return { turns, mixed, state, home };
 }
 
-/** The turns of a short random way to a state in which a layer that `wanted` names can turn, or null if none is near. It does not start with one of `last`. */
-function wayTo(from: State, own: readonly number[], last: readonly number[], wanted: (grip: number) => boolean, rng: () => number): Turn[] | null {
+/** The turns of a short random way to a state in which a layer it wants can turn, or null if none is near. It does not start with one of `last`. */
+function wayTo(from: State, own: readonly number[], last: readonly number[], wanted: (state: State, grip: number) => boolean, rng: () => number): Turn[] | null {
   const { spec, pieces } = from.model;
   const key = (s: State) => pieces.map((_, i) => s.orientation(i)).join();
   const seen = new Set([key(from)]);
@@ -234,7 +238,7 @@ function wayTo(from: State, own: readonly number[], last: readonly number[], wan
           const name = key(to);
           if (seen.has(name)) continue;
           seen.add(name);
-          if (own.some((h) => h !== i && wanted(h) && to.canTurn(h))) return [...way, t];
+          if (own.some((h) => h !== i && to.canTurn(h) && wanted(to, h))) return [...way, t];
           next.push({ s: to, way: [...way, t] });
         }
       }
