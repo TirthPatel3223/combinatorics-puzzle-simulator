@@ -61,7 +61,7 @@ it('search', () => {
     const share = Math.min(1, most / (level.length * 30));
     for (const n of level) {
       if (Date.now() > end) break;
-      for (const g of depth ? n.st.free() : reps) {
+      for (const g of (depth ? n.st.free() : reps).filter((x) => !env.GROUP || grips[x].group === env.GROUP)) {
         if (g === n.last) continue;
         for (const dir of [1, -1] as TurnDir[]) n.st.stops(g, dir).forEach((s, i) => {
           if (s.angle > Math.PI + 1e-6 || (dir < 0 && s.angle > Math.PI - 1e-6) || rng() > share) return;
@@ -83,7 +83,7 @@ it('search', () => {
     }
     level = next; depth++;
     found.sort((x, y) => x.moves + x.moved / 2 - y.moves - y.moved / 2);
-    writeFileSync(`fit-out/assorted/algs-${id}.txt`, `depth ${depth}, states ${total}, shapes ${byShape.size}, found ${found.length}\n` + found.slice(0, 20000).map((f) => `${f.moves}\t${f.moved}\t${f.by}\t${f.text}`).join('\n'));
+    writeFileSync(`fit-out/assorted/algs-${id}${env.GROUP ? '-' + env.GROUP : ''}.txt`, `depth ${depth}, states ${total}, shapes ${byShape.size}, found ${found.length}\n` + found.slice(0, 20000).map((f) => `${f.moves}\t${f.moved}\t${f.by}\t${f.text}`).join('\n'));
   }
   // Halves of one split piece: in the same layers, on two sides of an extra cut. Then the set that parts every kind of them.
   const n = grips.length, home0 = model.pieces.map((p) => p.sides.slice(0, n).join());
@@ -95,6 +95,6 @@ it('search', () => {
     const parted = [...halves].flatMap(([k, l]) => { const c = l.filter(([a, b]) => st.orientation(a) !== st.orientation(b)).length; return c ? [`${k}:${c}`] : []; });
     lines.push(`${f.moves}\t${f.moved}\t${f.by}\t${f.text}\t${parted.join(' ')}`);
   }
-  writeFileSync(`fit-out/assorted/chosen-${id}.txt`, lines.join('\n') + '\n');
+  writeFileSync(`fit-out/assorted/chosen-${id}${env.GROUP ? '-' + env.GROUP : ''}.txt`, lines.join('\n') + '\n');
   function turnInverse(k: number) { return groupIds.findIndex((g) => model.table.mul(g, groupIds[k]) === 0); }
 });

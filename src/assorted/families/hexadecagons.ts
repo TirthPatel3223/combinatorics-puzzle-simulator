@@ -5,6 +5,7 @@
  */
 
 import { type Vec3, normalize } from '../../puzzle/vec';
+import { HEXAGON_ALGORITHMS, OCTAGON_ALGORITHMS, PENTAGON_ALGORITHMS, WHEEL_ALGORITHMS } from '../algorithms';
 import { BLUE, CUBE_GROUP, type Draft, FACES, type Family, GREEN, ORANGE, RED, STICKERS, TETRA_GROUP, WHITE, YELLOW, Y, at, grip, neg, word } from '../kit';
 import type { Cut, Face, Grip } from '../spec';
 import { type Surf, cylinder, gap, plane } from '../surface';
@@ -56,7 +57,8 @@ const tetra = (fused: boolean, d: Pick<Draft, 'name' | 'about' | 'example'>): Dr
   ];
   return {
     kind: 'Hexadecagon', meta: 'DaYan', body: tetraBody(), colors: [YELLOW, RED, GREEN, BLUE], cuts, grips, group: TETRA_GROUP, look: { ...STICKERS, border: 0.038, corner: 0.012 },
-    views: { corner: { dir: [0.35, 0.75, 1], up: Y }, face: { dir: at('UFL'), up: Y }, edge: { dir: [0, 1, 1], up: Y } }, jumbles: true, bandaged: true, scramble: 30, ...d,
+    views: { corner: { dir: [0.35, 0.75, 1], up: Y }, face: { dir: at('UFL'), up: Y }, edge: { dir: [0, 1, 1], up: Y } }, jumbles: true, scramble: 0, walk: 16,
+    algorithms: fused ? PENTAGON_ALGORITHMS : [...PENTAGON_ALGORITHMS, ...HEXAGON_ALGORITHMS], rounds: fused ? 10 : 14, ...d,
   };
 };
 
@@ -89,25 +91,25 @@ const octa = (): Draft => {
   const small = SMALL.map(({ n }) => dish(n, pent, pentRise));
   const large = LARGE.map(({ n }) => dish(n, wheel, wheelRise));
   return {
-    name: '30-Axis Hexadecagon', kind: 'Hexadecagon', meta: 'DaYan', example: 'U FRU 2U', about: 'Six octagons and 24 pentagons, and every one of them turns. The octagons turn by eighths while they hold their eight long edges; a pentagon stops only where some of its neighbours line up.',
+    name: '30-Axis Hexadecagon', kind: 'Hexadecagon', meta: 'DaYan', example: 'FLD- FRD+ DFR- FLD-', about: 'Six octagons and 24 pentagons, and every one of them turns. The octagons turn by eighths while they hold their eight long edges; a pentagon stops only where some of its neighbours line up.',
     body: [...LARGE.map(({ n, color }): Face => ({ s: plane(n, far), color })), ...SMALL.map(({ n, color }): Face => ({ s: plane(n, 1), color }))],
     colors: [WHITE, YELLOW, GREEN, BLUE, RED, ORANGE], cuts: [...large, ...small].map((s) => ({ s })), group: CUBE_GROUP, look: { ...STICKERS, border: 0.026, corner: 0.01, round: 0.018, ridge: 0.03 },
     grips: [
       ...LARGE.map(({ name, label, n }, i) => grip(name, label, 'Octagons', n, [[large[i], 1]], 45, 2)),
       ...SMALL.map(({ name, label, n }, i) => grip(name, label, 'Pentagons', n, [[small[i], 1]], 0, 1)),
     ],
-    views: { corner: { dir: [0.6, 0.5, 1], up: Y }, face: { dir: [0, 0, 1], up: Y }, edge: { dir: [1, 0, 1], up: Y } }, jumbles: true, bandaged: true, scramble: 30,
+    views: { corner: { dir: [0.6, 0.5, 1], up: Y }, face: { dir: [0, 0, 1], up: Y }, edge: { dir: [1, 0, 1], up: Y } }, jumbles: true, scramble: 0, walk: 16, algorithms: OCTAGON_ALGORITHMS, rounds: 18,
   };
 };
 
 export const HEXADECAGONS: Family = {
-  'dayan-12-axis-hexadecagon': () => tetra(true, { name: '12-Axis Hexadecagon', example: "UFR FUR'", about: 'Four hexagons and twelve pentagons in four colours. Only the pentagons turn, and each carries its two edges beside the hexagons for good.' }),
-  'dayan-16-axis-hexadecagon': () => tetra(false, { name: '16-Axis Hexadecagon', example: "UFL UFR UFL'", about: 'Four hexagons and twelve pentagons in four colours, and all of them turn. The hexagons turn by sixths; a pentagon stops only where some of its neighbours line up, and blocks the others there.' }),
+  'dayan-12-axis-hexadecagon': () => tetra(true, { name: '12-Axis Hexadecagon', example: "UFR+ RDB+ UFR-", about: 'Four hexagons and twelve pentagons in four colours. Only the pentagons turn, and each carries its two edges beside the hexagons for good.' }),
+  'dayan-16-axis-hexadecagon': () => tetra(false, { name: '16-Axis Hexadecagon', example: "UBL2+ LDF2+ UFL' LDF-", about: 'Four hexagons and twelve pentagons in four colours, and all of them turn. The hexagons turn by sixths; a pentagon stops only where some of its neighbours line up, and blocks the others there.' }),
   'dayan-30-axis-hexadecagon': octa,
   'dayan-30-axis-wheels-of-wisdom': () => {
     const base = octa();
     return {
-      ...base, name: '30-Axis Wheels of Wisdom', kind: 'Wheels', example: 'U FRU 2U', body: [...base.body, ...standing(WHEEL_SIZES.radius, WHEEL_SIZES.height, { from: WHEEL_SIZES.foot })],
+      ...base, name: '30-Axis Wheels of Wisdom', kind: 'Wheels', algorithms: WHEEL_ALGORITHMS, example: 'DRF2- BLD+ DRF+ BLD-', body: [...base.body, ...standing(WHEEL_SIZES.radius, WHEEL_SIZES.height, { from: WHEEL_SIZES.foot })],
       grips: base.grips.map((g) => (g.group === 'Octagons' ? { ...g, group: 'Wheels', label: g.label.replace('octagon', 'wheel') } : g)),
       about: 'The 30-Axis Hexadecagon with a wheel standing out of each of its six large faces. The wheels turn by eighths; the 24 pentagons between them take parts of the wheels along.',
     };

@@ -4,6 +4,7 @@
  * Wheel: Calvin's wheels on a dodecahedron, with nothing in their middles.
  */
 
+import { BALL_ALGORITHMS } from '../algorithms';
 import { type Mat3, type Vec3, axisAngleMat3, cross, dot, mat3Vec, normalize, scale } from '../../puzzle/vec';
 import { type Draft, type Family, BLACK, COLORS, CORNERS, CUBE, CUBE_GROUP, D, EDGES, FACES, at, cutsOf, grip, groupOf, word } from '../kit';
 import type { Cut, Face } from '../spec';
@@ -38,7 +39,7 @@ const puzzleBall = (): Draft => {
       return over === 1 && a - b > Math.SQRT2 * band ? face : PLASTIC;
     },
     grips: EDGES.map((e, i) => grip(e, `cap round the ${word(e)} edge`, 'Caps', axes[i], [[plane(axes[i], band), 1]], 180)),
-    look: { plastic: BLACK, border: 0, corner: 0, round: 0.012, ridge: 0.012, inner: 0.01, skin: 'paint' }, jumbles: true, scramble: 40,
+    look: { plastic: BLACK, border: 0, corner: 0, round: 0.012, ridge: 0.012, inner: 0.01, skin: 'paint' }, jumbles: true, scramble: 0, walk: 16, algorithms: BALL_ALGORITHMS, rounds: 9,
   };
 };
 
@@ -120,7 +121,7 @@ const starWheel = (): Draft => {
     }),
   }));
   return {
-    name: 'LimCube Void Star Wheel', kind: 'Dodecahedron', meta: 'LimCube', example: "U-F-R U U-F-R' 2U",
+    name: 'LimCube Void Star Wheel', kind: 'Dodecahedron', meta: 'LimCube', example: "U-F-R U U-F-R' U'",
     about: 'A dodecahedron with a ring of ten hearts on every face, round a hole one can look through. The twelve rings turn, and so do the twenty corners. A ring stops every 36 degrees, and in every one of these places the corners beside it can turn: each takes two hearts and a triangle from each of its three rings.',
     body, colors: DODECA.map((f) => f.color), group: DODECA_GROUP,
     views: { corner: { dir: normalize([0.34, 0.62, 1]), up: [0, 1, 0] }, face: { dir: DODECA[1].n, up: [0, 1, 0] }, edge: { dir: normalize([DODECA[0].n[0] + DODECA[1].n[0], DODECA[0].n[1] + DODECA[1].n[1], DODECA[0].n[2] + DODECA[1].n[2]]), up: [0, 1, 0] } },

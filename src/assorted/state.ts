@@ -1,7 +1,7 @@
 /** Where every piece is, which layers can turn, and where they can stop. */
 
 import { rotation, rotationByAngle } from '../curvy/orient';
-import { type Mat3, type Vec3, mat3Transpose, mat3Vec } from '../puzzle/vec';
+import { type Mat3, type Vec3, mat3Mul, mat3Transpose, mat3Vec } from '../puzzle/vec';
 import type { Align, Model } from './model';
 import { outsideBy } from './body';
 
@@ -121,6 +121,8 @@ export class State {
   private rests(colors: boolean): boolean {
     const { model } = this;
     const tried = new Set<number>();
+    const hollow = !!model.spec.holes && model.spec.body.every((f) => f.s.kind === 'ball');
+    const inGroup = (t: Mat3) => model.spec.group.some((g) => g.every((x, k) => Math.abs(x - t[k]) < 1e-6));
     for (const id of [0, ...this.at].slice(0, model.spec.shell ? 1 : undefined)) {
       if (tried.has(id)) continue;
       tried.add(id);
@@ -128,10 +130,12 @@ export class State {
       const fits = model.pieces.every((piece, i) => {
         if (piece.star || piece.hidden) return true;
         const m = this.matrix(i);
+        // The outsides of a hollow ball lie at several depths: there a piece fits where a rotation of the solid takes it.
+        if (hollow && !inGroup(mat3Mul(back, m))) return false;
         return piece.spots.every(({ p, color }) => {
           const q: Vec3 = mat3Vec(back, mat3Vec(m, p));
           const { d, face } = outsideBy(model.spec, q, piece.inner);
-          return Math.abs(d) < EPS && (!colors || model.colorAt(q, face) === color);
+          return (hollow || Math.abs(d) < EPS) && (!colors || model.colorAt(q, face) === color);
         });
       });
       if (fits) return true;

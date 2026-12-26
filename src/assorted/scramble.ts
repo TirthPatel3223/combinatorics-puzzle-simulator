@@ -51,7 +51,8 @@ interface Placed {
 
 /** Pairs of pieces that only an extra cut parts: they lie in the same layers. */
 export function halvesOf(model: Model): [number, number][] {
-  const own = model.pieces.map((p) => p.sides.filter((_, i) => !model.spec.cuts[i].within).join());
+  const solved = State.solved(model);
+  const own = model.pieces.map((p, k) => [...p.sides.filter((_, i) => !model.spec.cuts[i].within), '|', ...solved.sides(k)].join());
   return own.flatMap((a, i) => own.flatMap((b, j): [number, number][] => (i < j && a === b ? [[i, j]] : [])));
 }
 
@@ -332,19 +333,20 @@ export function intact(state: State): number {
   return intactness(state.model.pieces.flatMap((p, i) => (p.hidden ? [] : [meter.label(state.matrix(i))])));
 }
 
-/** The least jumbled side of the solid: share of its stickers on pieces out of shape. */
+/** The least jumbled side of the solid: share of its outside on pieces out of shape. On a ball a side is what lies nearest to an axis. */
 export function calmestSide(state: State): number {
   const { model } = state;
-  const { body, group } = model.spec;
-  const normals = body.flatMap(({ s }) => (s.kind === 'plane' ? [s.n] : []));
-  const out = normals.map(() => 0);
-  const all = normals.map(() => 0);
+  const { body, group, grips } = model.spec;
+  const flat = body.flatMap(({ s }) => (s.kind === 'plane' ? [s] : []));
+  const sides = flat.length ? flat : grips.map((g) => ({ n: g.axis, d: 0 }));
+  const out = sides.map(() => 0);
+  const all = sides.map(() => 0);
   model.pieces.forEach((p, i) => {
     const m = state.matrix(i);
     const isOut = !group.some((g) => g.every((x, k) => Math.abs(x - m[k]) < 1e-6));
-    for (const f of p.faces) {
-      const n = mat3Vec(m, normals[f]);
-      const side = normals.reduce((best, q, k) => (dot(q, n) > dot(normals[best], n) ? k : best), 0);
+    for (const spot of p.spots) {
+      const q = mat3Vec(m, spot.p);
+      const side = sides.reduce((best, f, k) => (dot(f.n, q) - f.d > dot(sides[best].n, q) - sides[best].d ? k : best), 0);
       all[side]++;
       if (isOut) out[side]++;
     }

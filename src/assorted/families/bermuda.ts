@@ -98,28 +98,28 @@ const house = (side: 1 | -1, bottom: number, top: number, right: number, left: n
 ];
 
 export const BERMUDA: Family = {
-  'dayan-bermuda-cube-mercury': () => planet('Mercury', { U: { slant: true }, D: { corner: ['B', 'R'] } }, 'One triangle, one slanted face', ABOUT, "U R U'"),
-  'dayan-bermuda-cube-venus': () => planet('Venus', { L: { corner: ['U', 'F'] }, R: { side: 'B' } }, 'Two triangles', ABOUT, "D R D'"),
-  'dayan-bermuda-cube-earth': () => planet('Earth', { L: { slant: true }, R: { side: 'F' }, F: { side: 'L' } }, 'Two triangles, one slanted face', ABOUT, "R F R'"),
-  'dayan-bermuda-cube-mars': () => planet('Mars', { U: { corner: ['R', 'B'] }, D: { corner: ['R', 'F'] }, B: { corner: ['D', 'R'] } }, 'Three triangles', ABOUT, "L U L'"),
-  'dayan-bermuda-cube-jupiter': () => planet('Jupiter', { U: { corner: ['R', 'B'] }, B: { corner: ['L', 'D'] }, R: { side: 'U' } }, 'Three triangles', ABOUT, "F U F'"),
-  'dayan-bermuda-cube-saturn': () => planet('Saturn', { L: { corner: ['U', 'B'] }, F: { side: 'R' }, D: { corner: ['B', 'L'] }, R: { side: 'F' } }, 'Four triangles', ABOUT, "F R F'"),
-  'dayan-bermuda-cube-uranus': () => planet('Uranus', { L: { corner: ['F', 'U'] }, D: { corner: ['R', 'F'] }, U: { corner: ['F', 'R'] }, B: { corner: ['R', 'U'] } }, 'Four triangles', ABOUT, "B U B'"),
-  'dayan-bermuda-cube-neptune': () => planet('Neptune', { U: { corner: ['F', 'R'] }, L: { corner: ['D', 'F'] }, B: { corner: ['D', 'R'] } }, 'Three triangles', ABOUT, "U L U'"),
+  'dayan-bermuda-cube-mercury': () => planet('Mercury', { U: { slant: true }, D: { corner: ['B', 'R'] } }, 'One triangle, one slanted face', ABOUT, "U D U2 B'"),
+  'dayan-bermuda-cube-venus': () => planet('Venus', { L: { corner: ['U', 'F'] }, R: { side: 'B' } }, 'Two triangles', ABOUT, "B R L2 R2"),
+  'dayan-bermuda-cube-earth': () => planet('Earth', { L: { slant: true }, R: { side: 'F' }, F: { side: 'L' } }, 'Two triangles, one slanted face', ABOUT, "L F R2"),
+  'dayan-bermuda-cube-mars': () => planet('Mars', { U: { corner: ['R', 'B'] }, D: { corner: ['R', 'F'] }, B: { corner: ['D', 'R'] } }, 'Three triangles', ABOUT, "L U2 L' U'"),
+  'dayan-bermuda-cube-jupiter': () => planet('Jupiter', { U: { corner: ['R', 'B'] }, B: { corner: ['L', 'D'] }, R: { side: 'U' } }, 'Three triangles', ABOUT, "U2' R F R'"),
+  'dayan-bermuda-cube-saturn': () => planet('Saturn', { L: { corner: ['U', 'B'] }, F: { side: 'R' }, D: { corner: ['B', 'L'] }, R: { side: 'F' } }, 'Four triangles', ABOUT, "F3 R3' F'"),
+  'dayan-bermuda-cube-uranus': () => planet('Uranus', { L: { corner: ['F', 'U'] }, D: { corner: ['R', 'F'] }, U: { corner: ['F', 'R'] }, B: { corner: ['R', 'U'] } }, 'Four triangles', ABOUT, "B2' L2 U2' L"),
+  'dayan-bermuda-cube-neptune': () => planet('Neptune', { U: { corner: ['F', 'R'] }, L: { corner: ['D', 'F'] }, B: { corner: ['D', 'R'] } }, 'Three triangles', ABOUT, "B2 L D' L"),
   'dayan-bermuda-barrel': () =>
     special({
-      name: 'DaYan Bermuda Barrel', meta: 'Eight-sided prism', about: ABOUT, plan: { U: { corner: ['F', 'L'] } }, example: "U R U'",
+      name: 'DaYan Bermuda Barrel', meta: 'Eight-sided prism', about: ABOUT, plan: { U: { corner: ['F', 'L'] } }, example: "R U D' U2",
       colors: [GREEN, BLUE, WHITE, YELLOW, ORANGE, RED],
       // Every colour covers a wall and the slanted one after it, clockwise from above.
       body: [face(Y, 0), face(neg(Y), 1), face(wall(0), 2), face(wall(-45), 2), face(wall(-90), 5), face(wall(-135), 5), face(wall(180), 3), face(wall(135), 3), face(wall(90), 4), face(wall(45), 4)],
     }),
   'dayan-bermuda-house-i': () =>
-    special({ name: 'DaYan Bermuda House I', meta: 'House with a chimney', about: ABOUT, plan: { F: { side: 'U' } }, example: "F U F'", colors: [WHITE, YELLOW, GREEN, BLUE, ORANGE, RED], body: house(-1, 3, 2, 4, 5) }),
+    special({ name: 'DaYan Bermuda House I', meta: 'House with a chimney', about: ABOUT, plan: { F: { side: 'U' } }, example: "B U F2 B'", colors: [WHITE, YELLOW, GREEN, BLUE, ORANGE, RED], body: house(-1, 3, 2, 4, 5) }),
   'dayan-bermuda-house-ii': () =>
-    special({ name: 'DaYan Bermuda House II', meta: 'House with a chimney', about: ABOUT, plan: { F: { corner: ['D', 'L'] } }, example: "F U F'", colors: [WHITE, YELLOW, RED, ORANGE, GREEN, BLUE], body: house(1, 3, 2, 4, 5) }),
+    special({ name: 'DaYan Bermuda House II', meta: 'House with a chimney', about: ABOUT, plan: { F: { corner: ['D', 'L'] } }, example: "F L' F R'", colors: [WHITE, YELLOW, RED, ORANGE, GREEN, BLUE], body: house(1, 3, 2, 4, 5) }),
   'dayan-bermuda-sunflower': () =>
     special({
-      name: 'DaYan Bermuda Sunflower', meta: 'Eight-pointed star prism', about: ABOUT, plan: { U: { corner: ['F', 'L'] } }, example: "U R U'",
+      name: 'DaYan Bermuda Sunflower', meta: 'Eight-pointed star prism', about: ABOUT, plan: { U: { corner: ['F', 'L'] } }, example: "R U D' U2",
       colors: [GREEN, BLUE, RED, ORANGE, WHITE, YELLOW],
       body: [
         face(Y, 0), face(neg(Y), 1), face(Z, 2), face(neg(Z), 3), face(X, 4), face(neg(X), 5),

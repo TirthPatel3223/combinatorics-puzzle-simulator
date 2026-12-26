@@ -67,7 +67,7 @@ const hexPrism = (): Draft => {
   const [f, r, l] = lean.map(cube);
   const [ub, ul, ur] = lean.map(skew);
   return {
-    name: 'LimCube Kaleidoscope Hex Prism', kind: '2x2 + Skewb', meta: 'LimCube', example: "U F U2 F'",
+    name: 'LimCube Kaleidoscope Hex Prism', kind: '2x2 + Skewb', meta: 'LimCube', example: "U B R B",
     about: 'A 2x2x2 and a Skewb in one hexagonal prism, all cuts through its middle. Its two halves are mirror images, so at first only the cut between them turns. After 60 degrees the cuts of the 2x2x2 run through from half to half and turn by 90 degrees, which changes the shape. The two yellow ends are whole corners: a Skewb half turns only while both of them lie on its axis.',
     body: [{ s: plane(Y, SIDE * Math.SQRT2), color: 0 }, { s: plane(neg(Y), SIDE * Math.SQRT2), color: 1 }, ...sides],
     colors: [YELLOW, '#e6d21c', '#0e47b0', '#e79ccf', '#8b7bd8', '#ff7f24', '#0c9a2a', '#e01e30'],
