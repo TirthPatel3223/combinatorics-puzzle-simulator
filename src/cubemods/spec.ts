@@ -119,6 +119,8 @@ export interface Spec {
   readonly hidden?: boolean;
   /** Cells that show less than this share of the outside are left out: the real pieces end before them. */
   readonly crumb?: number;
+  /** Parts of the outside the real pieces do not reach: cells there are left out. */
+  readonly empty?: (p: Vec3) => boolean;
   /** Turns every scramble starts with, where only they are possible at first. */
   readonly opening?: string;
   /** Some plain turns change the shape. */

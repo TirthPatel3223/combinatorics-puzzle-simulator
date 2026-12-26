@@ -38,6 +38,10 @@ def meilong(q):
     xs = np.linspace(1, 2 ** .5, 24); return [(lathe(n, np.r_[0, xs], np.r_[q[0], q[0] + (1 - q[0]) * (1 - np.sqrt(np.maximum(0, 2 - xs ** 2))) ** q[1]]), None) for n in FACES]
 def sheng(q): return [(pl(n, q[0]), None) for n in FACES] + [(ball(np.array(v) * q[1], np.hypot(2 ** .5 * (q[1] - q[0]), 1 - q[1])), None) for v in EIGHT]
 clover = lambda q: [(ball(np.array(e) * q[0], q[1]), None) for e in EDGES]
+SEVEN = np.array([N(*v) for v in ((1, 0, 0), (0, 1, 0), (0, 0, 1), *SK)])
+def ghost(q):
+    q = np.r_[q, np.zeros(7 - len(q))]; M = R.from_rotvec(q[:3]); c = q[4:7]; A = M.apply(SEVEN); g = A[0]; B = R.from_rotvec(q[3] * g).apply(A); f = lambda n: (lambda p: (p - c) @ n)
+    return [(f(g), None)] + [(f(n), lambda p: (p - c) @ g < 0) for n in A[1:]] + [(f(n), lambda p: (p - c) @ g > 0) for n in B[1:]]
 P = {  # name: cuts of the numbers, first guess, sort of photo
  'six': (six, [.62]), 'shattered': (lambda q: [(ball((0, 0, 0), np.hypot(1, q[0])), None)] + [(pl(v, q[1]), None) for v in FOUR], [.7, .577]),
  'ivy': (lambda q: [(ball(np.array(v) * q[0], q[1]), None) for v in FOUR], [1., 2.]), 'maple': (lambda q: [(ball(np.array(v) * q[0], q[1]), None) for v in FOUR] + [(pl(v), None) for v in AX], [1., 1.93]),
@@ -45,7 +49,8 @@ P = {  # name: cuts of the numbers, first guess, sort of photo
  'clover': (clover, [1., 1.]), 'cloverplus': (lambda q: clover(q) + [(pl(v), None) for v in AX], [1., 1.]),
  'lee': (lambda q: clover(q) + [(pl(v), None) for v in AX] + [(ball(n, q[2]), lambda p, n=n, q=q: sum((np.linalg.norm(p - np.array(e) * q[0], axis=-1) < q[1]).astype(int) for e in EDGES) > 1) for n in FACES], [1., 1., .4]),
  'crucis': (crucis, [.17, 1.5, 0.]), 'crucismix': (lambda q: crucis(q, False), [.17, 1.5, 0.]), 'meilong': (meilong, [.05, 1.]), 'diansheng': (sheng, [.34, 1.]), 'fission': (fission, [.53]),
- 'rexo': (lambda q: [(ball(np.array(v) * q[0], q[1]), lambda p, q=q: np.sort(np.abs(p), -1)[..., 1] ** 2 + np.sort(np.abs(p), -1)[..., 0] ** 2 < q[2] ** 2) for v in EIGHT], [1., 1.95, .66]),
+ 'ghost': (ghost, [-1.999, .9294, .4928, .396, .1203, .0095, .1441]),
+ 'rexo': (lambda q: [(ball(np.array(v) * q[0], q[1]), lambda p, q=q: np.sort(np.abs(p), -1)[..., 1] ** 2 + np.sort(np.abs(p), -1)[..., 0] ** 2 < q[2] ** 2) for v in EIGHT], [1.02, 1.62, .72]),
 }
 SINK = {'rexo': .06}
 G = np.linspace(-.97, .97, 98); VIS = [('z', N(0, 0, 1), N(1, 0, 0), N(0, 1, 0)), ('x', N(1, 0, 0), N(0, 0, -1), N(0, 1, 0)), ('y', N(0, 1, 0), N(1, 0, 0), N(0, 0, -1))]
@@ -74,7 +79,7 @@ def refine(name, q, M, cam, D, w, h, level, cam0, n=12):
     pts, sd = lines(name, q, M); beside = .1
     def res(c):
         a = look(D[level], project(c, pts, w, h)); b = np.maximum(look(D[level], project(c, pts + beside * sd, w, h)), look(D[level], project(c, pts - beside * sd, w, h)))
-        return np.r_[(1 - a), .35 * b, (c - cam0) * [6, 6, 6, 30, 30, 1, 3]]
+        return np.r_[(1 - a), .35 * b, (c - cam0) * [6, 6, 6, 30, 30, 1, 3] * (12 if name == 'ghost' else 1)]
     if len(pts) < 20: return cam, 9.
     r = least_squares(res, cam, max_nfev=n, x_scale=[.02, .02, .02, .01, .01, .1, .1], diff_step=1e-4) if n else None; c = r.x if n else cam; e = res(c)[:2 * len(pts)]; return c, float(np.sqrt((e ** 2).sum() / len(pts)))
 def photo(a, plain):
@@ -84,13 +89,13 @@ def solve(job):
     """All photos together."""
     name, args, plain = job; q0 = np.array(P[name][1], float); F = []
     for a in args:
-        im, cam, D = photo(a, plain); h, w = im.shape[:2]; best = min(((*refine(name, q0, M, cam, D, w, h, 0, cam, 5), M) for M in (GROUP if name in ('six', 'shattered', 'ivy', 'maple', 'hyperv') else GROUP[:1])), key=lambda x: x[1]); F.append([im, cam, D, best[0], best[2]])
+        im, cam, D = photo(a, plain); h, w = im.shape[:2]; best = min(((*refine(name, q0, M, cam, D, w, h, 0, cam, 5), M) for M in (GROUP if name in ('six', 'shattered', 'ivy', 'maple', 'hyperv', 'ghost') else GROUP[:1])), key=lambda x: x[1]); F.append([im, cam, D, best[0], best[2]])
     def total(q, level, n):
         s = 0
         for f in F: h, w = f[0].shape[:2]; c, e = refine(name, q, f[4], f[3], f[2], w, h, level, f[1], n); s += e; f[3] = c if n else f[3]
         return s / len(F)
     q = q0
-    for level, step in ((0, .06), (1, .03), (2, .015)):
+    for level, step in ((0, .03), (1, .02), (2, .01)) if name == 'ghost' else ((0, .06), (1, .03), (2, .015)):
         total(q, level, 15)
         for _ in range(2):
             if len(q): q = minimize(total, q, args=(level, 0), method='Nelder-Mead', options=dict(initial_simplex=np.vstack([q] + [q + step * np.eye(len(q))[i] * max(1, abs(q[i])) for i in range(len(q))]), maxfev=40 * len(q), xatol=2e-4, fatol=1e-5)).x

@@ -3,7 +3,7 @@
  * right; where the numbers come from is told in docs/cubemods.md, and tools/cubemods measures them on the photos.
  */
 
-import { type Mat3, type Vec3, IDENTITY3, add, axisAngleMat3, dot, mat3Equal, mat3Mul, normalize, scale } from '../puzzle/vec';
+import { type Mat3, type Vec3, IDENTITY3, add, axisAngleMat3, dot, mat3Equal, mat3Mul, mat3Vec, normalize, scale } from '../puzzle/vec';
 import { CUBEMODS, type CubeModId } from './ids';
 import type { Bonds, Cut, Face, Grip, InkCell, Look, Mark, Side, Spec } from './spec';
 import { type P2, type Surf, allOf, anyOf, ball, cone, cylinder, gap, lathe, plane } from './surface';
@@ -86,7 +86,7 @@ const CLOVER_R = 1;
 const cloverBall = (e: string): Surf => ball(at(e), CLOVER_R);
 const CLOVER_EDGES = EDGES.map((e) => grip(e, `${word(e)} edge`, 'Edges', at(e), [[cloverBall(e), -1]], 180, 3));
 /** Lee's cut round the middle of a face. */
-const TIPS_R = 0.4;
+const TIPS_R = 0.416;
 const tips = (n: Vec3): Surf => ball(n, TIPS_R);
 
 // --------------------------------------------------------------------------------------------------------- 3x3x3 mods
@@ -104,7 +104,7 @@ function layers(make: (n: Vec3) => Surf, slice = 90, hold?: (n: Vec3) => Surf): 
 const PETAL_EDGE = 0.05;
 const meilong = (n: Vec3): Surf => lathe(n, [[0, 0.04], [0.9, 0.04], ...[1, 1.03, 1.08, 1.14, 1.2, 1.26, 1.32, 1.37, 1.4, 1.4142].map((r): P2 => [r, PETAL_EDGE + (1 - PETAL_EDGE) * (1 - Math.sqrt(Math.max(0, 2 - r * r)))]), [1.5, 1.6]]);
 /** The curved layer cut of the Crucis cubes: narrowest at the middles of the edges. */
-const crucisCut = (n: Vec3): Surf => lathe(n, [[0, 0.19], [0.95, 0.19], [1.02, 0.175], [1.12, 0.14], [1.25, 0.085], [1.4142, 0.01], [1.7, -0.13]]);
+const crucisCut = (n: Vec3): Surf => lathe(n, [[0, 0.172], [0.96, 0.172], ...[1.02, 1.08, 1.15, 1.23, 1.32, 1.4142].map((r): P2 => [r, 0.172 - 0.168 * ((r - 1) / 0.4142) ** 1.28]), [1.7, -0.14]]);
 const CRUCIS = layers(crucisCut);
 const LAYER_CUTS = FACES.map(({ n }) => ({ s: crucisCut(n) }));
 
@@ -127,11 +127,10 @@ function slots(corner: string, away: number, apart: number, half: number, r: num
 // --------------------------------------------------------------------------------------------- four corners that turn
 
 /** The cut of the Ivy Cube: a ball far out on a corner's axis, through the three corners next to it. */
-const IVY_T = 1.0;
+const IVY_T = 1.133;
 const ivyBall = (c: string, t = IVY_T): Surf => ball(scale(at(c), t), Math.hypot(1 + t, 1 - t, 1 - t));
-/** The leaves of the Maple Leaf Cube do not reach the cube's corners. */
-const MAPLE = { t: 1.0, r: 1.93 };
-const mapleBall = (c: string): Surf => ball(scale(at(c), MAPLE.t), MAPLE.r);
+/** The Maple Leaf Cube has the same leaves, a little flatter. */
+const mapleBall = (c: string): Surf => ivyBall(c, 1.118);
 
 /** Outside a ball a corner is cut off by the plane through its three neighbours, inside it by the plane through the middle. */
 const eyeCut = (c: string, r: number): Surf => {
@@ -147,7 +146,7 @@ const eyeCube = (r: number) => ({
 // ------------------------------------------------------------------------------------------------------ Fission Skewb
 
 /** Half the side of the square centres. */
-const FISSION = 0.53;
+const FISSION = 0.515;
 /** An edge of the Fission Skewb: a wedge between the faces' diagonals and the square centres. */
 const rotor = (e: string): Surf => {
   const v = at(e);
@@ -158,7 +157,7 @@ const near = (p: Vec3) => EDGES.reduce((best, e) => Math.max(best, dot(normalize
 
 // -------------------------------------------------------------------------------------------------------------- RexO
 
-const REXO = { t: 1.0, r: 1.95, window: 0.72, sink: 0.06, ball: 1.2 };
+const REXO = { t: 0.876, r: 1.402, window: 0.78, sink: 0.06, ball: 1.2 };
 const rexBall = (c: string): Surf => ball(scale(at(c), REXO.t), REXO.r);
 const hollow = anyOf([ball([0, 0, 0], REXO.ball + 0.015), -1], ...FACES.map(({ n }) => [allOf([cylinder([0, 0, 0], n, REXO.window), -1], [plane(n, 0), 1]), -1] as const));
 
@@ -242,7 +241,8 @@ function build(id: CubeModId): Omit<Spec, 'id' | 'name'> {
         ...CUBE, look: { ...STICKERS, border: 0.042, corner: 0.035 },
         cuts: [...cutsOf(...EDGES.map(cloverBall)), ...HALF_CUTS, ...cutsOf(...FACES.map(({ n }) => tips(n)))],
         grips: [...HALVES, ...CLOVER_EDGES, ...FACES.map(({ name, label, n }) => grip(`C${name}`, `petal tips of the ${label} face`, 'Petal tips', n, [[tips(n), -1]], 90, 4))],
-        crumb: 0.0006,
+        // Between the petals nothing reaches into the ball round the middle: the edges end before it.
+        empty: (p) => FACES.some(({ n }) => gap(tips(n), p) < 0) && EDGES.filter((e) => gap(cloverBall(e), p) < 0).length < 2,
         jumbles: true, scramble: 34, walk: 30,
         kind: 'Edge and face turner', meta: 'Lee · modified by hand', example: 'U UF CF R UR',
         about: 'A Clover Cube Plus in which Lee cut the petals once more, round the middle of every face: the four tips there turn by themselves by quarter turns.',
@@ -452,8 +452,29 @@ const CAKE = 0.66;
 const mirrored = (c: string): string => c.replace(/[UD]/, (x) => (x === 'U' ? 'D' : 'U'));
 const blend = (a: string, b: string, t: number): string => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('')}`;
 
+/**
+ * The GhostZ: a SuperZ lying askew in its cube, its middle beside the cube's, one half turned by a quarter of a quarter
+ * turn before the cube was cut. Measured on the white and the red one (tools/cubemods/ghostfit.py).
+ */
+const GHOST = { turn: [-1.9882, 0.9263, 0.4934] as Vec3, middle: [0.135, 0.016, 0.133] as Vec3, twist: 22.5 };
 function ghostz(): Omit<Spec, 'id' | 'name'> {
-  return { ...CUBE, look: STICKERS, cuts: [...HALF_CUTS, ...SKEWB_CUTS], grips: [...HALVES, ...SKEWBS], scramble: 25, kind: 'Ghost cube', meta: 'FangShi · LimCube', example: 'U R', about: '' };
+  const lies = axisAngleMat3(normalize(GHOST.turn), Math.hypot(...GHOST.turn));
+  // Our F looks against the second axis of the fit, U along its third.
+  const own = ([x, y, z]: Vec3): Vec3 => mat3Vec(lies, [x, -z, y]);
+  const r = own(X);
+  const twisted = (v: Vec3) => mat3Vec(axisAngleMat3(r, GHOST.twist * D), own(v));
+  const others: Vec3[] = [Y, Z, ...['UFR', 'UFL', 'UBL', 'UBR'].map(at)];
+  const half = (g: Grip): Grip => ({ ...g, axis: own(g.axis), region: [[plane(own(g.axis), 0), 1]] });
+  return {
+    body: FACES.map(({ n }, i) => ({ s: plane(n, 1 - dot(n, GHOST.middle)), color: i })),
+    colors: Array.from({ length: 6 }, () => WHITE),
+    group: [IDENTITY3], views: CUBE_VIEWS, look: STICKERS,
+    cuts: [{ s: plane(r) }, ...others.map((v): Cut => ({ s: plane(own(v)), within: [[0, -1]] })), ...others.map((v): Cut => ({ s: plane(twisted(v)), within: [[0, 1]] }))],
+    grips: [grip('T', 'half that stands askew', 'The way in', r, [[plane(r), 1]], GHOST.twist, 4), ...HALVES.map(half), ...SKEWBS.map(half)],
+    shifts: true, bandaged: true, opening: 'T', scramble: 25,
+    kind: 'Ghost cube', meta: 'FangShi · LimCube', example: "T U R' T'",
+    about: 'A SuperZ hidden askew in a cube of one colour, so only the shape tells where a piece belongs. One half stands 22.5° out of line: nothing else turns until T has brought it back, and the last move of a solution puts it askew again.',
+  };
 }
 
 const known = new Map<CubeModId, Spec>();

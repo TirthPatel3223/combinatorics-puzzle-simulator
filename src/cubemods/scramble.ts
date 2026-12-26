@@ -1,9 +1,10 @@
 /**
  * Scrambles: real turns only, each listed and played.
  *
- * The puzzles that keep their shape get random turns. On the jumbling ones no random turns mix the pieces and keep the
- * shape, so algorithms do that first (algorithms.ts), anywhere on the puzzle; then the walk shared by all jumbling puzzles
- * (puzzle/jumble.ts) leaves it out of shape.
+ * Most puzzles get random turns of the layers that are free at that moment. Where some kind of turn is seldom free (the
+ * bandaged ones) that kind goes first whenever it is. On the jumbling ones plain turns do not reach every place, so
+ * algorithms do that first (algorithms.ts), anywhere on the puzzle; then the walk shared by all jumbling puzzles
+ * (puzzle/jumble.ts) leaves it out of shape. The GhostZ starts with the one turn that lets the others go.
  */
 
 import { ChunkMeter, type StopTurn, intactness, jumbleWalk, stopRules } from '../puzzle/jumble';
@@ -140,11 +141,15 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
     for (const p of best.from) reached[here(p)]++;
     for (const m of best.moves) play(resolveMove(state, m)!, m.dir);
   };
+  const opening = spec.opening ? parseSequence(model, spec.opening) : [];
+  for (const m of opening) play(resolveMove(state, m)!, m.dir);
   // Turns that keep the shape: all of them on most puzzles, on the jumbling ones those of the solid's own axes.
-  const own = grips.flatMap((g, i) => (g.degrees && (!spec.jumbles || keeps(model, i)) ? [i] : []));
+  const own = grips.flatMap((g, i) => (g.degrees && !opening.some((m) => m.grip === i) && (!spec.jumbles || keeps(model, i)) ? [i] : []));
   /** The layers turned since the last turn about another axis: turning one of them again would only add to it. */
   let last: number[] = [];
   let played = 0;
+  /** How often each kind of layer has turned: a kind that is seldom free goes first when it is. */
+  const used = new Map<string, number>();
   for (let whole = 0; whole < spec.scramble || played < rounds; ) {
     if (rounds && played * spec.scramble <= whole * rounds) {
       algorithm();
@@ -152,8 +157,14 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
       last = [];
     }
     if (whole >= spec.scramble) continue;
-    const g = pick(own, rng);
-    if (last.includes(g)) continue;
+    const able = own.filter((i) => !last.includes(i) && (!(spec.bandaged || spec.jumbles) || state.canTurn(i)));
+    if (!able.length) {
+      if (!last.length) throw new Error(`${spec.id}: no layer is free`);
+      last = [];
+      continue;
+    }
+    const seldom = Math.min(...able.map((i) => used.get(grips[i].group) ?? 0));
+    const g = pick(spec.bandaged && rng() < 0.6 ? able.filter((i) => (used.get(grips[i].group) ?? 0) === seldom) : able, rng);
     const { axis, degrees } = grips[g];
     last = [...last.filter((h) => Math.abs(dot(grips[h].axis, axis)) > 0.9999), g];
     // Not every layer of an axis, which would only turn the whole puzzle.
@@ -162,6 +173,7 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
       continue;
     }
     whole++;
+    used.set(grips[g].group, (used.get(grips[g].group) ?? 0) + 1);
     const n = 360 / degrees;
     const k = 1 + Math.floor(rng() * (n - 1));
     play(state.step(g, 2 * k > n ? k - n : k));
@@ -209,7 +221,7 @@ function pairsOf(model: Model) {
   model.pieces.forEach((p, i) => {
     for (let j = i + 1; j < model.pieces.length; j++) {
       const q = model.pieces[j];
-      if (p.star || q.star) continue;
+      if (p.star || q.star || p.hidden || q.hidden) continue;
       const d = length(sub(p.center, q.center));
       const name = [kinds[i], kinds[j]].sort((a, b) => a - b).join('-');
       const old = near.get(name);
@@ -224,14 +236,14 @@ function pairsOf(model: Model) {
 
 /** Share of the pieces in the place they have when solved. */
 export function homeShare(state: State): number {
-  const mine = state.model.pieces.flatMap((p, i) => (p.star ? [] : [length(sub(centerNow(state, i), p.center)) < 1e-3]));
+  const mine = state.model.pieces.flatMap((p, i) => (p.star || p.hidden ? [] : [length(sub(centerNow(state, i), p.center)) < 1e-3]));
   return mine.filter(Boolean).length / mine.length;
 }
 
 /** Sum of squared shares of the parts that still turn as one: 1 = the solved shape. */
 export function intact(state: State): number {
   const meter = new ChunkMeter(state.model.spec.group);
-  return intactness(state.model.pieces.map((_, i) => meter.label(state.matrix(i))));
+  return intactness(state.model.pieces.flatMap((p, i) => (p.hidden ? [] : [meter.label(state.matrix(i))])));
 }
 
 /** The least jumbled side of the solid: share of its stickers on pieces out of shape. */

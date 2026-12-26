@@ -144,7 +144,7 @@ export class Model {
     const dirs = directions(120);
     // The real pieces end before a sliver this small.
     const seen = rays.length;
-    const cells = [...found.values()].filter(({ spots }) => !spec.crumb || !spots.length || spots.length > spec.crumb * seen);
+    const cells = [...found.values()].filter(({ spots }) => !spec.crumb || !spots.length || spots.length > spec.crumb * seen).filter(({ spots }) => !spec.empty || !spots.length || spots.filter((s) => spec.empty!(s.p)).length < spots.length / 2);
     const all = cells.map(({ sides, points, spots }): Piece => {
       const bounds = spec.cuts.flatMap((c, i): [Plane, Side][] => (sides[i] && c.s.kind === 'plane' ? [[c.s, sides[i] as Side]] : []));
       const hull = flat
