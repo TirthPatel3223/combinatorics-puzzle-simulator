@@ -1,5 +1,5 @@
 /**
- * npx vite-node tools/remold/mixing.gen.ts [id,id…]  How well the scrambles mix. For pieces that touch in the solved shape: how many still
+ * npx vite-node tools/remold/mixing.gen.ts [id,id…] [scrambles]  How well the scrambles mix. For pieces that touch in the solved shape: how many still
  * sit together the same way after a scramble, and after one with ten times as many turns. The same share means nothing more is to be gained.
  */
 import { REMOLD_IDS, type RemoldId } from '../../src/remold/ids';
@@ -8,7 +8,7 @@ import { mulberry32, scramble } from '../../src/remold/scramble';
 import { specOf } from '../../src/remold/specs';
 import { State } from '../../src/remold/state';
 
-const RUNS = 400;
+const RUNS = Number(process.argv[3] ?? 400);
 for (const id of (process.argv[2]?.split(',') ?? REMOLD_IDS) as RemoldId[]) {
   const spec = specOf(id);
   const model = new Model(spec);

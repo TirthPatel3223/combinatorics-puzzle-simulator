@@ -55,7 +55,7 @@ layers stay free). So they need no jumbling algorithms. What the ghosts need is 
 
 ### Mixing
 
-Share of neighbouring pieces still together, in per cent, over 400 scrambles. If the last two columns agree, more turns would not mix it further.
+Share of neighbouring pieces still together, in per cent, over 400 scrambles (60 for the Ghost Gigaminx). If the last two columns agree, more turns would not mix it further.
 
 | Puzzle | Turns | Half the scramble | Scramble | Ten times as long |
 |---|---|---|---|---|
@@ -73,7 +73,7 @@ Share of neighbouring pieces still together, in per cent, over 400 scrambles. If
 | QJ Skewb Megaminx | 30 | 8.0 | 5.0 | 5.0 |
 | GalaxyPuzzle Icosaminx | 70 | 6.2 | 2.1 | 2.0 |
 | Ghost Megaminx | 70 | 4.8 | 1.7 | 1.6 |
-| Ghost Gigaminx | ? | | | |
+| Ghost Gigaminx | 150 | 3.7 | 1.3 | 1.2 |
 | Lee Mirror Kilominx | 40 | 3.8 | 1.9 | 1.9 |
 | Evgeniy Bubbleminx | 70 | 6.2 | 2.1 | 2.0 |
 | Calvin's Bai-Niao-Chao-Feng | 70 | 6.2 | 2.1 | 2.0 |
@@ -166,3 +166,63 @@ median distance of the photo's dark lines from the model's grooves in per cent o
 | FanXin Pyraminx Mod V3 | `fan3`, TheCubicle | 0.943 | 0.945 | 0.44 | 0.91 |
 | FanXin Pyraminx Mod V3 | `fc5`, CubeIn | 0.966 | 0.974 | 1.56 | 1.09 |
 
+**Seven puzzles miss the goal of two independent photos at 0.85 or more:**
+
+- **Only one usable photo:** MoYu Fisher Skewb, Lee Mirror Kilominx, Ghost Megaminx and Ahsoka Megaminx Ball. Other shops show the same picture, a scrambled puzzle or
+  none. Their backs are not checked, nor is anything measured that the photo hides.
+- **QJ Skewb Diamond:** 0.817 and 0.855, both from one photo of two puzzles **in their boxes**. The plastic window and glare hide so much that moved cuts score almost the
+  same, so this photo proves little. The model rests on the mechanism: a Skewb in an octahedron has only one possible set of cuts.
+- **Junior Megaminx Barrel V2:** 0.801 and 0.875. Fitting the sticker sizes again changed nothing; thin frames lose much for a few pixels.
+- **Traiphum's Dinomorphix:** 0.81 to 0.83. Its rings are thin too. The printed logo and the glare on one corner are masked. Its "moved cuts" model has other domes and
+  grooves, because its stickers follow the grooves.
+
+Other notes on the numbers:
+
+- **Most of these photos were also used for the fit.** So the numbers show that one set of sizes explains all photos of a puzzle, not that it was checked against unseen ones.
+  The exception is the Ghost Gigaminx. `din5` and `din6` are two puzzles in one picture.
+- The two QJ Skewb Dodecahedrons stand in one photo, in different positions.
+- **Groove error decides** on the Fisher Skewb, Conaminx, Ghost Gigaminx and FanXin puzzles. On `fc5`, a small picture of the V3, moved cuts do no worse; on `fan3` they do.
+- **Ghost Gigaminx:** the photos show it before its silver stickers were put on (it comes with three sets), so the mesh was laid over them without stickers. The angles were
+  fitted to `gig1` alone; the other four photos, from other sides, then matched without another fit.
+- ShengShou Mirror Pyraminx: `mir2`, taken from very low, disagrees with the other three by about 0.06 in one cut, and moved cuts fit it better. The other three agree.
+- LeFun Ghost Pyraminx: on `lef1` the comparison of the moved cuts failed (0.000), which says nothing.
+- A stickerless Twisty Skewb on white was left out: its white and red could not be told from background and plastic.
+
+## What is a guess
+
+- Everything on a side no photo shows, above all the far sides of the Ghost Megaminx. They are what the same mechanism makes of them.
+- The odd angles of the ghosts come from the fits: 27.7°, 36° and 26.5°, 52.5°, and six angles of the Gigaminx.
+- Inside the pieces: flat walls in black. No mechanism is drawn; the holes of the Kilominxes and the Windmill show a dark ball.
+- The map on the Ahsoka ball was drawn for this model. It is not the one on the real ball.
+- The borders are the same on every side of a sticker. On the real Mirror Pyraminx they are a little wider along the edges of the body.
+- Some pieces show a sliver too thin for a sticker and have none there: four on the Mirror Skewb, five on the Ghost Skewb, eighteen on the Ghost Megaminx, ten on the
+  Bai-Niao-Chao-Feng, one on the Ghost Pyraminx, about sixty on the Ghost Gigaminx.
+- Names of the turns are the app's own where the puzzle has no usual notation.
+
+## Not done
+
+There is no solver ladder for these puzzles, so the "Solver rungs" link is hidden on their pages (`WITHOUT_LADDER` in `src/rungs/data.ts`).
+
+## Tests
+
+`tests/remold`: the pieces, stickers and free turns of each puzzle; that nothing ever blocks after the line-up; whole turns come round; twelve scrambles each play, read back
+from their notation, and undo; and the final meshes are whole, stay inside the body and clear every cut in scrambled positions. A cut is a surface of revolution about the
+axis of its turn, so a layer on its own side of it cannot touch the rest at any angle. The Windmill's cones reach past the cuts and have a test of their own.
+
+## Sources
+
+Shop pages and photos of [TheCubicle](https://www.thecubicle.com), CubeIn, KewbzUK, SpeedCubeShop and [Puzzlcrate](https://puzzlcrate.com/product/22247/) (Dinomorphix), and
+[jaapsch.net](https://www.jaapsch.net/puzzles/dinocube.htm) for the Dino Cube. The photos are not in the repository (`dev-assets/` is ignored).
+
+## Tools
+
+```
+npx vite-node tools/remold/check.gen.ts [ids]                   # pieces, stickers, free turns, a scramble there and back
+npx vite-node tools/remold/mixing.gen.ts [ids] [scrambles]      # how well the scrambles mix
+npx vite-node tools/remold/export.gen.ts <ids|all> [name] [{}]  # final meshes; '{"shift":0.08}' moves the cuts
+python tools/remold/layover.py <ids|photo keys>                 # Dice and pictures in fit-out/<puzzle>
+python tools/remold/tune.py <id> <photos> <rounds> <size>=<value>:<step> …   # fits sizes of config.ts with the final meshes
+python tools/remold/find.py, faces.py, pose.py                  # finds the camera of a new photo
+ONLY=<ids> npx vitest run --config tools/remold/vitest.config.ts tools/remold/favicon.gen.ts   # public/favicons/<id>.svg
+python tools/remold/jobs.py, node tools/remold/shot.mjs         # screenshots of the running app
+```

@@ -303,7 +303,7 @@ const ghostGigaminx = (): Rest => {
     name: 'Ghost Gigaminx',
     kind: 'Gigaminx',
     meta: "Ge Zhaoliang · Calvin's Puzzle",
-    about: `A Gigaminx, the five-layer Megaminx, that was tilted, given odd turns on three faces, two layers each, and cut down to a dodecahedron again. The six odd turns (${lead.join(' ')}) line the cuts up; then all layers turn. It has one colour and is solved by shape. The angles are measured on photos of one side; the far side is what the same mechanism makes of it.`,
+    about: `A Gigaminx, the five-layer Megaminx, that was tilted, given odd turns on three faces, two layers each, and cut down to a dodecahedron again. The six odd turns (${lead.join(' ')}) line the cuts up; then all layers turn. It has one colour and is solved by shape. The angles were measured on one photo and agree with four more from other sides.`,
     body: solid(minxNormals),
     colors: [SILVER],
     pre: made,
