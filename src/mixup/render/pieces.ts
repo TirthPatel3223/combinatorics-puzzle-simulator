@@ -12,6 +12,7 @@ import {
   BEVEL_OUTER_MM,
   type FaceId,
   HALF_SIZE_MM,
+  ICOSA_INSET_MM,
   STICKER_INSET_MM,
   STICKER_LIFT_MM,
 } from '../config';
@@ -76,6 +77,7 @@ export function buildBevelledBodyGeometry(
   bevelOuterScene = BEVEL_OUTER_SCENE,
   bevelCutScene = BEVEL_CUT_SCENE,
   octa?: OctaShape,
+  outer: readonly Vec3[] = [],
 ): THREE.BufferGeometry {
   const pts: THREE.Vector3[] = [];
 
@@ -86,7 +88,9 @@ export function buildBevelledBodyGeometry(
     for (const v of vertsScene) avg = add(avg, v);
     avg = scale(avg, 1 / vertsScene.length);
 
-    const isOuter = octa ? isOctaOuter(octa.solid, face.plane) : Math.abs(face.plane.d - 1) < 1e-4;
+    const isOuter =
+      (octa ? isOctaOuter(octa.solid, face.plane) : Math.abs(face.plane.d - 1) < 1e-4) ||
+      outer.some((m) => m[0] * face.plane.n[0] + m[1] * face.plane.n[1] + m[2] * face.plane.n[2] > 1 - 1e-6);
     const b = planeBasis(avg, face.plane.n);
     const poly2: P2[] = vertsScene.map((v) => to2D(b, v));
     const inr = minCentroidEdgeDist(poly2);
@@ -119,6 +123,9 @@ export function buildBevelledBodyGeometry(
   geo.computeBoundingSphere();
   return geo;
 }
+
+/** Outer faces that are not on the cube, known by their stickers. */
+const coloredFaces = (piece: PieceDef): readonly Vec3[] => piece.stickers.flatMap((s) => (s.color === undefined ? [] : [s.normal]));
 
 function geometryToManifold(
   wasm: ManifoldToplevel,
@@ -232,7 +239,9 @@ function buildStickerSpecs(piece: PieceDef, octa?: OctaShape): StickerMeshSpec[]
         ? Math.min(WING_INSET_SCENE, inr * 0.6)
         : piece.stickerInsetMm !== undefined
           ? piece.stickerInsetMm * SCENE_MM
-          : Math.min(STICKER_INSET_SCENE, inr * 0.24);
+          : s.color !== undefined
+            ? ICOSA_INSET_MM * SCENE_MM
+            : Math.min(STICKER_INSET_SCENE, inr * 0.24);
     const cornerR = Math.min((octa ? 1.3 : 0.9) * SCENE_MM, (inr - inset) * 0.5, inr * 0.24);
     const inner = insetConvex(raw2, inset + cornerR);
     let outline: P2[];
@@ -259,7 +268,7 @@ export function buildAllPieceMeshSpecs(
   if (!wasm || !coreRadiusNorm) {
     return pieces.map((piece) => ({
       pieceId: piece.id,
-      bodyGeo: buildBevelledBodyGeometry(piece.solidPoly, undefined, undefined, octa),
+      bodyGeo: buildBevelledBodyGeometry(piece.solidPoly, undefined, undefined, octa, octa ? [] : coloredFaces(piece)),
       pickGeo: buildConvexPickGeometry(piece.solidPoly),
       stickers: buildStickerSpecs(piece, octa),
     }));
@@ -271,7 +280,7 @@ export function buildAllPieceMeshSpecs(
   return scoped((keep) => {
     const coreSphere = keep(wasm.Manifold.sphere(cutRadiusScene, 48));
     return pieces.map((piece) => {
-      let bodyGeo = buildBevelledBodyGeometry(piece.solidPoly, undefined, undefined, octa);
+      let bodyGeo = buildBevelledBodyGeometry(piece.solidPoly, undefined, undefined, octa, octa ? [] : coloredFaces(piece));
       const needsCoreCut = piece.solidPoly.vertices.some(
         (v) => Math.hypot(v[0], v[1], v[2]) < cutRadiusNorm + 0.02,
       );

@@ -108,6 +108,9 @@ export async function start(ctx: AppContext): Promise<void> {
     return out;
   }
 
+  const placeLabels = () => labels.setHeight(spec.family === 'icosahedral' ? 1.6 : 1.24);
+  placeLabels();
+
   function refreshPanel(): void {
     panel.update({
       spec,
@@ -191,6 +194,7 @@ export async function start(ctx: AppContext): Promise<void> {
 
     animator.reset(sceneVisuals.visuals, MixupState.solved(spec));
     picker.reset(sceneVisuals.visuals);
+    placeLabels();
     history.clear();
     scrambleList = null;
 

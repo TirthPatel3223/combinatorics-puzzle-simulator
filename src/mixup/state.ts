@@ -8,6 +8,7 @@ import {
   sliceTurnMat3,
 } from './geometry';
 import { OctaSweeper } from './octaTurn';
+import { countWrongColors } from './icosaShell';
 import { buildMixupPieces, type PieceDef } from './pieces';
 
 export interface PiecePose {
@@ -400,6 +401,10 @@ export class MixupState {
    * just like standard twisty-puzzle checkers).
    */
   isSolved(): SolvedCheck {
+    if (this.spec.family === 'icosahedral') {
+      const wrong = countWrongColors(this.pieces, (i) => this.getPieceMatrix(i));
+      return { solved: wrong === 0, misplacedCount: wrong };
+    }
     const first = this.poses[0]?.orient ?? 0;
     let misplaced = 0;
     for (let i = 0; i < this.poses.length; i++) {

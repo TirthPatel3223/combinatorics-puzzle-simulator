@@ -5,6 +5,7 @@ import { type MixupSpec } from './catalog';
 import { type FaceId, SQRT2, SQRT3, T1_30, T2_30 } from './config';
 import { FACES } from './geometry';
 import { buildOctaPieces } from './octaPieces';
+import { buildIcosaShellPieces } from './icosaShell';
 import { buildSonMumPieces } from './sonmumPieces';
 import { buildSonMumV1Pieces } from './sonmumV1';
 import { buildSonMum4Pieces } from './sonmum4';
@@ -39,7 +40,7 @@ export interface StickerDef {
   readonly normal: Vec3;
   /** Face plane index in piece's `poly.faces` matching `normal` (or computed dynamically from face polygon). */
   readonly planeOffset: number;
-  /** Sticker colour of the octahedral Mixups, whose faces are not the six cube faces; the face's colour otherwise. */
+  /** Sticker colour of the octahedral and icosahedral Mixups, whose faces are not the six cube faces; the face's colour otherwise. */
   readonly color?: number;
 }
 
@@ -161,6 +162,7 @@ function buildPiece(
  */
 export function buildMixupPieces(spec: MixupSpec, gapUnit = 0.12 / 33.0): readonly PieceDef[] {
   if (spec.octa) return buildOctaPieces(spec, gapUnit);
+  if (spec.family === 'icosahedral') return buildIcosaShellPieces(gapUnit);
   if (spec.family === 'sonmum') return buildSonMumPieces(spec, gapUnit);
   if (spec.family === 'sonmum4-v2') return buildSonMum4V2Pieces(spec, gapUnit);
   if (spec.family === 'limcube-master') return buildLimCubeMasterPieces(spec, gapUnit);

@@ -1,4 +1,5 @@
 import { cubeOutline, cubeShape, drawnCoord } from '../cuboids/proportions';
+import { ICOSA_PUZZLES } from '../icosa/ids';
 import type { LibraryEntry } from '../ui/puzzleLibrary';
 import type { PuzzleTabId } from '../ui/puzzleTabs';
 
@@ -144,6 +145,8 @@ export const WITHOUT_LADDER: ReadonlySet<string> = new Set<string>([
   'octahedral-mixup-4',
   'octahedral-mixup-30deg',
   ],
+  ...ICOSA_PUZZLES.map((p) => p.id),
+  'icosahedral-mixup',
 ]);
 
 export const hasLadder = (entry: Parameters<typeof ladderId>[0]): boolean => !WITHOUT_LADDER.has(ladderId(entry));

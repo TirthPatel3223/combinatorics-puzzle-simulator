@@ -36,6 +36,11 @@ export class MixupFaceLabels {
     for (const { obj, dir } of this.items.values()) obj.position.copy(dir).multiplyScalar(r * SCENE_HALF_EXTENT);
   }
 
+  /** Distance of the U and D labels from the middle, clear of a puzzle's tips. */
+  setHeight(r: number): void {
+    for (const [fid, { obj }] of this.items) if (fid === 'U' || fid === 'D') obj.position.setY((fid === 'U' ? r : -r) * SCENE_HALF_EXTENT);
+  }
+
   setVisible(on: boolean): void {
     this.visible = on;
     this.group.visible = on;

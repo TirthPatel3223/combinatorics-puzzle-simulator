@@ -7,6 +7,7 @@ import type { AppContext } from './apps/context';
 import { getCuboidSpec } from './cuboids/catalog';
 import type { GemId } from './gem/specs';
 import { getReleasedGear3Spec } from './gear3/catalog';
+import { isIcosaId } from './icosa/ids';
 import { getMixupSpec } from './mixup/catalog';
 import { activeLibraryEntry, mountPuzzleSwitcher } from './ui/puzzleLibrary';
 import { cuboidFaviconHref, faviconHref, gear3FaviconHref, mixupFaviconHref, puzzleFromUrl } from './ui/puzzleTabs';
@@ -122,6 +123,8 @@ const boot =
     ? startLanding()
     : isGem(puzzle)
     ? import('./gem/app').then((m) => m.start(ctx, puzzle))
+    : isIcosaId(puzzle)
+    ? import('./icosa/app').then((m) => m.start(ctx, puzzle))
     : puzzle === 'square-1'
     ? import('./square1/app').then((m) => m.start(ctx))
     : puzzle === 'ji-2x2x6-sq2'
