@@ -85,6 +85,7 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
     ...(model.spec.holes ?? []).map((h): [Surf, number] => [h, 1]),
     ...cuts.flatMap((c, i): [Surf, number][] => (piece.sides[i] ? [[c.s, piece.sides[i]]] : [])),
     ...cell.map(([q, side]): [Surf, number] => [q, side]),
+    ...(body[face].trim ?? []).map(([q, side]): [Surf, number] => [q, side]),
   ];
   /** The other parts of the body: a sticker ends where the face goes into them. */
   const others = partsOf(body, piece.inner).filter((p) => !p.includes(face)).map((p) => p.map((i) => body[i].s));
@@ -95,7 +96,7 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
   };
   try {
     let area: CrossSection | null = null;
-    const theirs = others.map((p) => p.map((r) => trace(chart, r)));
+    const theirs = s.kind === 'plane' ? others.map((p) => p.map((r) => trace(chart, r))) : [];
     const traces = s.kind === 'plane' ? [...round.map(([r]) => trace(chart, r)), ...(theirs.some((p) => p.includes(null)) ? [null] : [])] : [null];
     if (!traces.includes(null)) {
       area = keep(new wasm.CrossSection([[[-FAR, -FAR], [FAR, -FAR], [FAR, FAR], [-FAR, FAR]]], 'NonZero'));
@@ -138,7 +139,7 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
       area = keep(new wasm.CrossSection(loops, 'NonZero'));
     }
     const done = keep(keep(area.offset(corner, 'Round', 2, 48)).simplify(1.5e-4));
-    return { chart, loops: done.toPolygons().map((q) => q.map((p): P2 => [p[0], p[1]])).filter((q) => q.length > 2 && size(q) > LEAST) };
+    return { chart, loops: done.toPolygons().map((q) => q.map((p): P2 => [p[0], p[1]])).filter((q) => q.length > 2 && size(q) > (body[face].least ?? LEAST)) };
   } finally {
     owned.forEach((c) => c.delete());
   }

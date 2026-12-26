@@ -1,15 +1,17 @@
 /** Every puzzle's description, from its family's list. A cube is [-1, 1]^3: one unit is half an edge. */
 
 import { BERMUDA } from './families/bermuda';
+import { HEXADECAGONS } from './families/hexadecagons';
 import { SHAPES } from './families/shapes';
 import { SOLIDS } from './families/solids';
 import { TIME_WHEELS } from './families/timewheels';
 import { WHEELS } from './families/wheels';
+import { WISDOM } from './families/wisdom';
 import type { AssortedId } from './ids';
 import type { Family } from './kit';
 import type { Spec } from './spec';
 
-export const FAMILIES: readonly Family[] = [BERMUDA, WHEELS, TIME_WHEELS, SOLIDS, SHAPES];
+export const FAMILIES: readonly Family[] = [BERMUDA, WHEELS, TIME_WHEELS, SOLIDS, SHAPES, HEXADECAGONS, WISDOM];
 
 const known = new Map<AssortedId, Spec>();
 export function specOf(id: AssortedId): Spec {

@@ -17,6 +17,9 @@ export interface Face {
   readonly part?: number;
   /** Plain plastic. */
   readonly bare?: boolean;
+  /** What else its stickers stay clear of, and how small they may be. */
+  readonly trim?: ReadonlyArray<readonly [s: Surf, side: Side]>;
+  readonly least?: number;
 }
 
 /** A cut. It exists only where every `within` holds: on that side of the cut with that index. */

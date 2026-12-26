@@ -2,7 +2,7 @@
 
 photos.json lists every puzzle's photos ("file" or "file@x0,y0,x1,y1" for a crop, with "!mono" for a stickerless one and "!turn"
 for one whose colours are not to be trusted, "!pale" for coloured stickers on white plastic, "!hull=x,y;x,y" for an outline given
-by hand as shares of the picture, "!after=U R:5" for moves made or layers standing some degrees off on the photo). The camera (7 numbers) is found from nothing: many directions are tried against the
+by hand as shares of the picture, "!cam=" and seven numbers to start from a camera found by fitray.py or fitparts.py, "!after=U R:5" for moves made or layers standing some degrees off on the photo). The camera (7 numbers) is found from nothing: many directions are tried against the
 photo's outline, the best ones refined, and the one is kept whose stickers lie on the photo's. Only the camera moves, never the model.
 Writes fit-out/<id>/layover.png (photo, model, model's lines on the photo) and scores.json. Dice against the photo:
   outline   the puzzle against the background (hulls)
@@ -107,10 +107,13 @@ def lay(job):
     plain = f'{OUT}/mesh/{name}.plain.json'; M = posed(json.load(open(plain if mono and os.path.exists(plain) else f'{OUT}/mesh/{name}.json')), arg); pts, shell = points(M['right']); lab = cv2.cvtColor(cv2.medianBlur(im, 3), cv2.COLOR_BGR2LAB).astype(np.float32); u = max(h, w) / 100
     soft = cv2.GaussianBlur(lab, (0, 0), .35 * u); v = bright(im, pale); lit = np.percentile(v[v < 250], 80) if (v < 250).any() else 200; mask = np.clip((v - 60) / max(20, min(150, .6 * lit) - 60), 0, 1); L = [cv2.GaussianBlur(mask, (0, 0), s * u) for s in (1.4, .6, .3)]
     starts = [(e, c, s) for s, H in hulls(im, given) for e, c in silhouettes(shell, s, w, h, 30)]
+    if 'cam=' in flags:
+        c = np.array([float(x) for x in flags.split('cam=')[1].split('!')[0].split(',')]); own = (project(c, shell, w, h) @ U.T).max(0); from fitray import plastic; starts = [(0, c, min([s for s, _ in hulls(im, given)] + ([] if mono or pale else [plastic(im)]), key=lambda s: np.abs(s - own).mean()))]
+        starts = [(0, np.r_[(Rot.from_rotvec(c[:3]) * Rot.from_matrix(g)).as_rotvec(), c[3:]], starts[0][2]) for g in CUBE]
     if not starts: return name, arg, None, 'no outline'
     # Every way round that has the same outline, as the solid's own rotations or a cube's give them.
     more = []
-    for e, c, s in sorted(starts, key=lambda x: x[0])[:14]:
+    for e, c, s in [] if 'cam=' in flags else sorted(starts, key=lambda x: x[0])[:14]:
         for g in CUBE + [np.array(m).reshape(3, 3) for m in M.get('group', [])]:
             q = np.array(c); q[:3] = (Rot.from_rotvec(c[:3]) * Rot.from_matrix(g)).as_rotvec(); size = (s + np.roll(s, N // 2)).mean() / 2; f = np.sum(np.minimum(np.abs((project(q, shell, w, h) @ U.T).max(0) - s) / size * 100, 9)) * .6
             if f < 1.6 * N and all((Rot.from_rotvec(q[:3]) * Rot.from_rotvec(o[1][:3]).inv()).magnitude() > .04 for o in more): more.append((f / 4, q, s))

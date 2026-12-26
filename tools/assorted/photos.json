@@ -128,5 +128,28 @@
   "photos/lanlan-five-star-2.jpg",
   "photos/lanlan-five-star-7.jpg!hull=.581,.335;.66,.347;.937,.511;.943,.562;.808,.779;.762,.805;.299,.785;.197,.536;.208,.447",
   "photos/lanlan-five-star-1.jpg@.3,.2,.9,1!hull=.472,.171;.504,.172;.619,.191;.883,.414;.893,.478;.76,.854;.716,.906;.393,.946;.328,.92;.16,.473;.204,.377"
+ ],
+ "dayan-16-axis-hexadecagon": [
+  "cubein/dayan-16-axis-hexadecagon-polyhedral-puzzle-1.jpg",
+  "cubein/dayan-16-axis-hexadecagon-polyhedral-puzzle-3.jpg",
+  "cubein/dayan-16-axis-hexadecagon-polyhedral-puzzle-4.jpg",
+  "photos/dayan-16-axis-hexadecagon-2.jpg"
+ ],
+ "dayan-12-axis-hexadecagon": [
+  "cubein/12-hexadecagon-1.jpg!hull=0.475,0.052;0.715,0.098;0.75,0.15;0.8,0.25;0.905,0.54;0.935,0.65;0.8,0.87;0.61,0.95;0.5,0.955;0.35,0.945;0.2,0.845;0.105,0.785;0.07,0.54;0.07,0.3;0.155,0.22;0.3,0.1",
+  "cubein/12-hexadecagon-2.jpg!hull=0.24,0.08;0.6,0.06;0.71,0.063;0.85,0.215;0.945,0.32;0.95,0.36;0.9,0.72;0.875,0.8;0.65,0.955;0.56,0.955;0.42,0.925;0.225,0.855;0.125,0.8;0.09,0.66;0.05,0.53;0.04,0.33;0.12,0.24",
+  "photos/dayan-12-axis-hexadecagon-2.jpg"
+ ],
+ "dayan-30-axis-hexadecagon": [
+  "cubein/dayan-30-axis-hexadecagon-triacontahedron-2.jpg!hull=0.475,0.105;0.6,0.12;0.665,0.145;0.75,0.205;0.835,0.3;0.86,0.36;0.895,0.53;0.885,0.6;0.84,0.7;0.77,0.78;0.68,0.84;0.5,0.9;0.35,0.87;0.24,0.8;0.14,0.7;0.105,0.6;0.09,0.545;0.12,0.4;0.15,0.295;0.31,0.145;0.38,0.12",
+  "photos/dayan-30-axis-hexadecagon-2.jpg"
+ ],
+ "dayan-wheels-of-wisdom": [
+  "cubein/ayan-wheel-of-wisdom-circle-3x3-6.jpg!cam=0.4972,-0.7744,-0.1676,-0.0023,0.0043,2.8219,1.3695",
+  "cubein/ayan-wheel-of-wisdom-circle-3x3-7.jpg!cam=0.5036,-0.7585,-0.1799,-0.0035,0.0068,2.8171,1.3762"
+ ],
+ "dayan-30-axis-wheels-of-wisdom": [
+  "cubein/dayan-30-axis-wheel-cube-mechanical-puzzle-1.jpg!cam=0.3927,-0.7373,-0.1816,-0.0005,0.0020,3.2539,2.1487",
+  "cubein/dayan-30-axis-wheel-cube-mechanical-puzzle-5.jpg!cam=0.4117,-0.7270,-0.1419,-0.0002,-0.0012,3.1975,2.0770"
  ]
 }

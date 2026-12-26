@@ -37,6 +37,11 @@ export const ASSORTED = [
   { id: 'ziina-twisty-3x3', title: 'Ziina Twisty 3×3', subtitle: 'A 3×3 twisted by a quarter turn · changes shape', category: 'shape', subGroup: 'Shape Mods', badge: '3×3' },
   { id: 'shengshou-7-axis-3x3-cube', title: 'ShengShou 7-Axis 3×3', subtitle: 'Pillowed pentagonal prism, three layers · ends by 72°, sides by 180°', category: 'shape', subGroup: 'Shape Mods', badge: '7 axes' },
   { id: 'lanlan-five-star', title: 'LanLan Pentagram Cube', subtitle: 'A flat pentagon cut along its diagonals · five points flip over', category: 'shape', subGroup: 'Shape Mods', badge: '5 axes' },
+  { id: 'dayan-12-axis-hexadecagon', title: 'DaYan 12-Axis Hexadecagon', subtitle: '4 hexagons, 12 pentagons · the pentagons turn · edges joined to centres', category: 'shape', subGroup: 'Shape Mods', badge: '12 axes' },
+  { id: 'dayan-16-axis-hexadecagon', title: 'DaYan 16-Axis Hexadecagon', subtitle: '4 hexagons, 12 pentagons · every side turns · jumbling', category: 'shape', subGroup: 'Shape Mods', badge: '16 axes' },
+  { id: 'dayan-30-axis-hexadecagon', title: 'DaYan 30-Axis Hexadecagon', subtitle: '6 octagons, 24 pentagons · every side turns · jumbling', category: 'shape', subGroup: 'Shape Mods', badge: '30 axes' },
+  { id: 'dayan-wheels-of-wisdom', title: 'DaYan Wheels of Wisdom', subtitle: 'A 3×3 with six large wheels that also turn by themselves', category: 'face', subGroup: '3×3×3 Variants', badge: 'Wheels' },
+  { id: 'dayan-30-axis-wheels-of-wisdom', title: 'DaYan 30-Axis Wheels of Wisdom', subtitle: 'The 30-Axis Hexadecagon with six wheels · jumbling', category: 'shape', subGroup: 'Shape Mods', badge: '30 axes' },
 ] as const satisfies readonly AssortedEntry[];
 
 export type AssortedId = (typeof ASSORTED)[number]['id'];
