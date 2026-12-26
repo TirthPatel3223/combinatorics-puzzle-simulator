@@ -1,0 +1,73 @@
+{
+ "dayan-bermuda-cube-mercury": [
+  "photos/dayan-bermuda-cube-mercury-1.jpg@0,0,.505,1",
+  "cubein/dayan-bermuda-cube-3x3-planetary-series-49.jpg",
+  "photos/dayan-bermuda-cube-mercury-1.jpg@.5,0,1,1!pale!hull=.47,.067;.935,.245;.91,.74;.49,.925;.08,.7;.04,.31"
+ ],
+ "dayan-bermuda-cube-venus": [
+  "photos/dayan-bermuda-cube-venus-1.jpg@0,0,.505,1",
+  "photos/dayan-bermuda-cube-venus-1.jpg@.5,0,1,1!pale!hull=.464,.05;.94,.25;.92,.67;.5,.94;.06,.71;.03,.28"
+ ],
+ "dayan-bermuda-cube-earth": [
+  "photos/dayan-bermuda-cube-earth-1.jpg@0,0,.505,1",
+  "cubein/dayan-bermuda-cube-3x3-planetary-series-32.jpg"
+ ],
+ "dayan-bermuda-cube-mars": [
+  "photos/dayan-bermuda-cube-mars-1.jpg@0,0,.505,1",
+  "cubein/dayan-bermuda-cube-3x3-planetary-series-47.jpg",
+  "cubein/dayan-bermuda-cube-3x3-planetary-series-3.jpg"
+ ],
+ "dayan-bermuda-cube-jupiter": [
+  "photos/dayan-bermuda-cube-jupiter-1.jpg@0,0,.505,1",
+  "cubein/dayan-bermuda-cube-3x3-planetary-series-35.jpg",
+  "cubein/dayan-bermuda-cube-3x3-planetary-series-40.jpg"
+ ],
+ "dayan-bermuda-cube-saturn": [
+  "photos/dayan-bermuda-cube-saturn-1.jpg@0,0,.505,1",
+  "cubein/dayan-bermuda-cube-3x3-planetary-series-7.jpg",
+  "cubein/dayan-bermuda-cube-3x3-planetary-series-10.jpg"
+ ],
+ "dayan-bermuda-cube-uranus": [
+  "photos/dayan-bermuda-cube-uranus-1.jpg@0,0,.505,1",
+  "cubein/dayan-bermuda-cube-3x3-planetary-series-4.jpg",
+  "cubein/dayan-bermuda-cube-3x3-planetary-series-6.jpg",
+  "cubein/dayan-bermuda-cube-3x3-planetary-series-38.jpg"
+ ],
+ "dayan-bermuda-cube-neptune": [
+  "photos/dayan-bermuda-cube-neptune-1.jpg@0,0,.505,1",
+  "cubein/dayan-bermuda-cube-3x3-planetary-series-36.jpg",
+  "cubein/dayan-bermuda-cube-3x3-planetary-series-37.jpg"
+ ],
+ "dayan-bermuda-barrel": [
+  "photos/dayan-bermuda-barrel-1.jpg@0,0,.5,1",
+  "photos/dayan-bermuda-barrel-1.jpg@.5,0,1,1!pale!hull=.37,.048;.69,.068;.915,.18;.9,.81;.67,.945;.335,.94;.105,.81;.085,.33;.11,.155"
+ ],
+ "dayan-bermuda-house-i": [
+  "photos/dayan-bermuda-house-i-1.jpg@0,0,.5,1",
+  "photos/dayan-bermuda-house-i-1.jpg@.5,0,1,1!pale!hull=.495,.083;.87,.263;.912,.62;.895,.92;.15,.93;.125,.34;.15,.28"
+ ],
+ "dayan-bermuda-house-ii": [
+  "photos/dayan-bermuda-house-ii-1.jpg@0,0,.5,1",
+  "photos/dayan-bermuda-house-ii-1.jpg@.5,0,1,1!pale!hull=.515,.045;.87,.27;.92,.62;.915,.945;.135,.955;.115,.3;.12,.21"
+ ],
+ "dayan-bermuda-sunflower": [
+  "photos/dayan-bermuda-sunflower-1.jpg"
+ ],
+ "multi-star-wheel-cube": [
+  "cubein/calvins-puzzle-dual-star-wheel-cube-3.jpg!after=U:2.5 F:-5.5 L:-5",
+  "cubein/calvins-puzzle-dual-star-wheel-cube-1.jpg!turn",
+  "photos/multi-star-wheel-cube-1.jpg@.41,.12,.97,.95!hull=.079,.171;.43,.104;.94,.152;.926,.775;.6,.925;.083,.783"
+ ],
+ "tornado-wheel-cube": [
+  "cubein/calvins-tornado-wheel-dual-star-bandaged-cube-4.jpg",
+  "cubein/calvins-tornado-wheel-dual-star-bandaged-cube-1.jpg!turn",
+  "cubein/calvins-tornado-wheel-dual-star-bandaged-cube-2.jpg!turn",
+  "photos/tornado-wheel-cube-1.jpg@.45,.12,.97,.95!hull=.015,.16;.23,.135;.92,.14;.93,.74;.665,.885;.027,.8!after=F2"
+ ],
+ "lantern-wheel-cube": [
+  "cubein/cv-lantern-wheel-1.jpg",
+  "cubein/cv-lantern-wheel-2.jpg",
+  "cubein/cv-lantern-wheel-4.jpg",
+  "photos/lantern-wheel-cube-1.jpg@.45,.12,1,.95!hull=.094,.174;.36,.15;.878,.143;.909,.743;.611,.846;.1,.79"
+ ]
+}

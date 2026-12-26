@@ -23,6 +23,9 @@ export const ASSORTED = [
   { id: 'dayan-bermuda-house-i', title: 'DaYan Bermuda House I', subtitle: 'Gabled 3×3×3 with a chimney, triangle along the eaves', category: 'mixup', subGroup: '45° Face Turns', subGroupId: 'eighth-turns', badge: 'Shape-shifting' },
   { id: 'dayan-bermuda-house-ii', title: 'DaYan Bermuda House II', subtitle: 'Gabled 3×3×3 with a chimney, triangle towards a corner', category: 'mixup', subGroup: '45° Face Turns', subGroupId: 'eighth-turns', badge: 'Shape-shifting' },
   { id: 'dayan-bermuda-sunflower', title: 'DaYan Bermuda Sunflower', subtitle: 'Eight-pointed star 3×3×3 with one triangle', category: 'mixup', subGroup: '45° Face Turns', subGroupId: 'eighth-turns', badge: 'Shape-shifting' },
+  { id: 'tornado-wheel-cube', title: 'Tornado Wheel Cube', subtitle: 'Calvin’s Puzzle · wheels that hold the corners until they line up', category: 'corner', subGroup: 'Spherical-Cut Corner-Turners', badge: 'Wheels' },
+  { id: 'lantern-wheel-cube', title: 'Lantern Wheel Cube', subtitle: 'Calvin’s Puzzle · four wheels with two whole leaves', category: 'corner', subGroup: 'Spherical-Cut Corner-Turners', badge: 'Wheels' },
+  { id: 'multi-star-wheel-cube', title: 'Multi-Star Wheel Cube', subtitle: 'Calvin’s Puzzle · eight corners and a wheel on every face', category: 'corner', subGroup: 'Spherical-Cut Corner-Turners', badge: 'Wheels' },
 ] as const satisfies readonly AssortedEntry[];
 
 export type AssortedId = (typeof ASSORTED)[number]['id'];

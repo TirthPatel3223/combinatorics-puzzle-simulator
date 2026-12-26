@@ -32,9 +32,18 @@ function trace(chart: Chart, s: Surf): P2[] | 'all' | 'none' | null {
     const from = Math.min(o, 0) - 2 * FAR;
     return [at(from, -FAR), at(o, -FAR), at(o, FAR), at(from, FAR)];
   }
-  if (s.kind === 'cylinder' && Math.abs(dot(s.a, f.n)) > 1 - 1e-9) {
-    const [x, y] = chart.to(s.q);
-    return Array.from({ length: 360 }, (_, i): P2 => [x + s.r * Math.cos((i * Math.PI) / 180), y + s.r * Math.sin((i * Math.PI) / 180)]);
+  const circle = ([x, y]: readonly [number, number], r: number) => Array.from({ length: 360 }, (_, i): P2 => [x + r * Math.cos((i * Math.PI) / 180), y + r * Math.sin((i * Math.PI) / 180)]);
+  if (s.kind === 'cylinder' && Math.abs(dot(s.a, f.n)) > 1 - 1e-9) return circle(chart.to(s.q), s.r);
+  if (s.kind === 'ball') {
+    const away = dot(s.c, f.n) - f.d;
+    return Math.abs(away) < s.r ? circle(chart.to(s.c), Math.sqrt(s.r * s.r - away * away)) : 'none';
+  }
+  if (s.kind === 'lathe' && s.line.length === 2 && !s.by && s.line[0][0] === 0 && s.line[0][1] === 0) {
+    // A straight cone from the centre: across a face square to its axis it leaves a circle.
+    const along = dot(s.a, f.n);
+    const height = f.d * along;
+    const r = (height * s.line[1][0]) / s.line[1][1];
+    if (Math.abs(along) > 1 - 1e-9) return r > 0 ? circle([0, 0], r) : height < 0 === s.line[1][1] < 0 ? 'none' : 'none';
   }
   return null;
 }

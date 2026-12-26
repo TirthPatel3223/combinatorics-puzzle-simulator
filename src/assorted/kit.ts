@@ -1,9 +1,9 @@
 /** What the puzzles' descriptions share: directions, colours, looks and the usual layers. */
 
-import { type Mat3, type Vec3, IDENTITY3, add, axisAngleMat3, mat3Equal, mat3Mul, normalize } from '../puzzle/vec';
+import { type Mat3, type Vec3, IDENTITY3, add, axisAngleMat3, mat3Equal, mat3Mul, mat3Vec, normalize } from '../puzzle/vec';
 import type { AssortedId } from './ids';
 import type { Cut, Face, Grip, Look, Spec } from './spec';
-import { type Surf, plane } from './surface';
+import { type Surf, gap, plane } from './surface';
 
 /** A spec without its id, kept under it in the family's list. */
 export type Draft = Omit<Spec, 'id'>;
@@ -88,3 +88,31 @@ export function layers(make: (n: Vec3) => Surf, slice = 90, hold?: (n: Vec3) => 
 
 /** The direction halfway between two axes, each taken forwards or backwards. */
 export const diagonal = (a: Vec3, i: number, b: Vec3, j: number): Vec3 => normalize([i * a[0] + j * b[0], i * a[1] + j * b[1], i * a[2] + j * b[2]]);
+
+/** Those rotations of a group that take the parts the cuts make to parts again. */
+export function keptBy(group: readonly Mat3[], cuts: readonly Cut[], reach = 1.05): readonly Mat3[] {
+  const points: Vec3[] = [];
+  for (let i = 0; i < 2600; i++) {
+    const y = 1 - (2 * i + 1) / 2600;
+    const t = Math.PI * (3 - Math.sqrt(5)) * i;
+    const r = reach * (0.72 + 0.28 * ((i * 0.618034) % 1));
+    points.push([r * Math.cos(t) * Math.sqrt(1 - y * y), r * y, r * Math.sin(t) * Math.sqrt(1 - y * y)]);
+  }
+  /** The part a point is in, or null near a cut. */
+  const part = (p: Vec3): string | null => {
+    const g = cuts.map((c) => gap(c.s, p));
+    const there = cuts.map((c) => (c.within ?? []).every(([j, side]) => g[j] * side > 0) && (!c.where || c.where(p)));
+    return g.some((x, i) => there[i] && Math.abs(x) < 6e-3) ? null : g.map((x, i) => (there[i] ? (x > 0 ? '+' : '-') : '0')).join('');
+  };
+  const here = points.map(part);
+  return group.filter((m) => {
+    const [forth, back] = [new Map<string, string>(), new Map<string, string>()];
+    return points.every((p, i) => {
+      const [a, b] = [here[i], part(mat3Vec(m, p))];
+      if (a === null || b === null) return true;
+      if (!forth.has(a)) forth.set(a, b);
+      if (!back.has(b)) back.set(b, a);
+      return forth.get(a) === b && back.get(b) === a;
+    });
+  });
+}
