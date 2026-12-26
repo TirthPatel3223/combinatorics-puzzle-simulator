@@ -6,6 +6,7 @@ import type { AppContext } from './apps/context';
 import { getCuboidSpec } from './cuboids/catalog';
 import { getReleasedGear3Spec } from './gear3/catalog';
 import { getMixupSpec } from './mixup/catalog';
+import { isPrismId } from './prisms/ids';
 import { mountPuzzleSwitcher } from './ui/puzzleLibrary';
 import { cuboidFaviconHref, faviconHref, gear3FaviconHref, mixupFaviconHref, puzzleFromUrl } from './ui/puzzleTabs';
 
@@ -110,6 +111,8 @@ if (withRungs) {
 const boot =
   puzzle === null
     ? startLanding()
+    : isPrismId(puzzle)
+    ? import('./prisms/app').then((m) => m.start(ctx, puzzle))
     : puzzle === 'square-1'
     ? import('./square1/app').then((m) => m.start(ctx))
     : puzzle === 'kilominx'
