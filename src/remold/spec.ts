@@ -1,6 +1,7 @@
 /** What describes one puzzle: its body, its cuts, what turns, and its looks. The mechanism's centre is the origin. */
 
 import type { Mat3, Vec3 } from '../puzzle/vec';
+import type { State } from './state';
 import type { Surf } from './surface';
 
 /** Beyond a cut (1, outside the surface, on the side of the layer) or before it (-1). */
@@ -105,6 +106,8 @@ export interface Stage {
   readonly steps?: Readonly<Record<string, readonly number[]>>;
   /** Before each turn the layers of this group are turned so that nothing is in its way. */
   readonly align?: string;
+  /** Turns worked out from where the puzzle is, played before the random ones. */
+  readonly first?: (state: State, rng: () => number) => string;
 }
 
 /** Stages of a scramble, each made of real turns. */

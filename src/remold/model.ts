@@ -68,16 +68,22 @@ export class Model {
       return { turn, back: mat3Transpose(turn), region: t.region.map(([i, side]) => [spec.cuts[i], side] as const) };
     }).reverse();
 
-    const rays = directions(spec.fine ? 26000 : 9000).map((d) => {
-      // Outwards from the middle to where the body ends.
+    // On a puzzle with tunnels through it the middle is not part of the body.
+    const isHollow = this.under(add(middle, [0.001, 0.002, 0.003])).h >= 0;
+    const rays = directions(spec.fine ? 26000 : 9000).flatMap((d) => {
+      // Outwards from the middle to where the body ends, or inwards from outside.
       let [a, b] = [0, 0.1];
-      while (this.under(add(middle, scale(d, b))).h < 0) [a, b] = [b, b + 0.1];
+      if (isHollow) {
+        for (b = 3; b > 0 && this.under(add(middle, scale(d, b - 0.02))).h >= 0; ) b -= 0.02;
+        if (b <= 0) return [];
+        a = b - 0.02;
+      } else while (this.under(add(middle, scale(d, b))).h < 0) [a, b] = [b, b + 0.1];
       for (let i = 0; i < 30; i++) {
         const m = (a + b) / 2;
         if (this.under(add(middle, scale(d, m))).h < 0) a = m;
         else b = m;
       }
-      return { p: add(middle, scale(d, a)), t: a };
+      return [{ p: add(middle, scale(d, a)), t: a }];
     });
     this.radius = rays.reduce((m, r) => Math.max(m, r.t), 0);
 

@@ -80,8 +80,12 @@ def nm(f, x, st, it): n = len(x); r = minimize(lambda d: f(x + d * st), np.zeros
 def near(c, d): return np.r_[(Rn.from_rotvec(d[:3]) * Rn.from_rotvec(c[:3])).as_rotvec(), c[3] + d[3], c[4] + d[4], c[5] * np.exp(d[5]), c[6] + d[5] + d[6]]
 def hat(l): return cv2.GaussianBlur(cv2.morphologyEx(l, cv2.MORPH_CLOSE, np.ones((9, 9))) - l, (0, 0), .8)
 def pose(m, t):
-    """Turns the layer below a height by some degrees, for a photo that shows it so: [height, degrees]."""
+    """Turns the layer below a height by some degrees, for a photo that shows it so: [height, degrees]. Or discs let into faces: ["disc", x, y, z of the face, height it begins at, radius, degrees] each."""
     if not t: return
+    if t[0] == 'disc' or isinstance(t[0], list):
+        for _, x, y, z, low, r, d in t if isinstance(t[0], list) else [t]:
+            a = np.array([x, y, z], float); h = m.P @ a; l = np.linalg.norm(m.P - h[:, None] * a, axis=1); bad = np.bincount(np.repeat(m.piece, 3), (h < low) | (l > r), 1000)[m.piece] > 0; k = np.repeat(~bad, 3); m.P[k] = m.P[k] @ Rn.from_rotvec(a * np.radians(d)).as_matrix().T
+        return
     T = m.P.reshape(-1, 3, 3); y = np.bincount(m.piece, T[..., 1].mean(1), 1000) / np.maximum(1, np.bincount(m.piece, minlength=1000)); k = y[m.piece] < t[0]; T[k] = T[k] @ Rn.from_rotvec([0, np.radians(t[1]), 0]).as_matrix().T; m.P = T.reshape(-1, 3)
 def file_of(u, which):
     # "mesh": "bare" for photos without the stickers: bare.bin and barewrong.bin were exported with '{"look.paint":true,"look.gap":0.007}'.

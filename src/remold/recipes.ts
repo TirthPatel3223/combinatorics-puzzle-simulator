@@ -111,7 +111,10 @@ export function cook(model: Model, recipe: Recipe, rng: Rng): Turn[] {
       best.turns.forEach(play);
     }
   }
-  for (const s of stages) roam(state, s, rng, play);
+  for (const s of stages) {
+    if (s.first) for (const t of parseTurns(model, s.first(state, rng))) play(t);
+    roam(state, s, rng, play);
+  }
   if (walk) {
     const rules = stopRules<Turn, State>(recipe.group, model.pieces.map((_, i) => i), (s) => s.free());
     const { moves } = jumbleWalk<State, StopTurn<Turn>, number>(state, rules, rng, { moves: walk, minMoves: Math.round(walk * 0.6), minFree: 3, walks: 3, heat: 0.02 });

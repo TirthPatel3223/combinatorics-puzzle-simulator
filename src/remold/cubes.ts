@@ -153,26 +153,31 @@ const dinoSkewb = (): Rest => {
 };
 
 const masterF = (): Rest => {
-  const { tip, near, far: low, tipFar } = FIT.masterF;
+  const { tip, cut, border } = FIT.masterF;
+  const layers = multi([-tip * S3, -cut * S3, cut * S3, tip * S3], (rank, line, far) =>
+    rank === 4 ? { name: line, label: `the ${line} corner`, group: 'Corners', from: line }
+    : rank === 3 ? { name: `2${line}`, label: `the second layer under ${line}`, group: 'Layers', from: line }
+    : rank === 2 ? { name: `3${line}`, label: `the middle slice under ${line}`, group: 'Middle slices', from: line }
+    : rank === 1 ? { name: `2${far}`, label: `the layer round ${far}`, group: 'Layers', from: far }
+    : { name: far, label: `the ${far} corner`, group: 'Corners', from: far });
+  // The tips at the far ends do not turn by themselves: they go with the layer under them.
+  const ends = EIGHT.slice(4) as readonly string[];
+  const grips = layers.grips.flatMap((g) => (ends.includes(g.name) ? [] : ends.includes(g.name.slice(1)) && g.name[0] === '2' ? [{ ...g, region: g.region.filter(([, side]) => side < 0), rank: 1 }] : [g]));
   return {
     ...base,
+    cuts: layers.cuts,
+    grips,
     kind: 'Master Skewb',
-    ...multi([-tipFar * S3, -low * S3, near * S3, tip * S3], (rank, line, far) =>
-      rank === 4 ? { name: line, label: `the ${line} corner`, group: 'Corners', from: line }
-      : rank === 3 ? { name: `2${line}`, label: `the second layer under ${line}`, group: 'Layers', from: line }
-      : rank === 2 ? { name: `3${line}`, label: `the middle slice under ${line}`, group: 'Middle slices', from: line }
-      : rank === 1 ? { name: `2${far}`, label: `the second layer under ${far}`, group: 'Layers', from: far }
-      : { name: far, label: `the ${far} corner`, group: 'Corners', from: far }),
     name: 'DaYan Master F Skewb',
     meta: 'DaYan · 4-Axis 5-Rank Cube',
-    about: 'The 4-Axis 5-Rank Cube: four cuts on each of the four lines between opposite corners, not the same on both ends.',
+    about: 'The 4-Axis 5-Rank Cube: four cuts on each of the four lines between opposite corners. Four layers of each line turn. The small tips of every other corner turn by themselves, those of the four corners between them are fixed to the layer under them.',
     body: solid(CUBE, SIX),
     colors: [GREEN, BLUE, WHITE, YELLOW, '#f0662a', RED],
-    look: { ...TILES, border: FIT.masterF.border, corner: 0.03, round: 0.022 },
+    look: { ...TILES, border, corner: 0.03, round: 0.022 },
     hollow: (sides) => [0, 1, 2, 3].every((i) => sides[4 * i + 1] > 0 && sides[4 * i + 2] < 0),
     scramble: 60,
     example: "UFR 2DFL' 3UBL",
-    legend: '<code>UFR</code> turns the layer round that corner, <code>2UFR</code> the one under it, <code>3UFR</code> the slice in the middle.',
+    legend: '<code>UFR</code> turns a tip, <code>2UFR</code> the layer under it, <code>3UFR</code> the slice in the middle; <code>2UFL</code> turns the layer round the UFL corner with its tip.',
   };
 };
 
@@ -255,7 +260,7 @@ const nested = (): Rest => {
 const EDGES = ['UF', 'DB', 'DF', 'UB', 'FL', 'BR', 'FR', 'BL', 'UR', 'DL', 'DR', 'UL'];
 
 const phoenix = (): Rest => {
-  const { slope, reach, border } = FIT.phoenix;
+  const { slope, reach, lean, border, more } = FIT.phoenix;
   const all = EIGHT.map(at);
   // On each face, a triangle rises from the centre's edge to the corner's panels.
   const eyes = CUBE.flatMap((n, f) => all.flatMap((c, k) => {
@@ -263,8 +268,14 @@ const phoenix = (): Rest => {
     const flat = sub(c, n);
     return [{ f, k, s: sub(n, scale(flat, slope)) }];
   }));
+  const panelColor = [5, 3, 1, 6, 0, 7];
   const rise = eyes.map(({ f, s }): Face => ({ s: plane(s, (1 - slope) / length(s)), color: f }));
-  const panels = EDGES.map((e, i): Face => ({ s: plane(at(e), reach / Math.SQRT2), color: [5, 3, 1, 6, 0, 7][i >> 1] }));
+  // At its end every corner has three panels more, each square to the plane between two faces.
+  const ends = all.flatMap((c, k) => [0, 1, 2].map((a) => ({ k, a, c })));
+  const panels = ends.map(({ k, a, c }): Face => {
+    const n = c.map((x, i) => (i === a ? lean * x : x)) as unknown as Vec3;
+    return { s: plane(n, reach / length(n)), color: panelColor[EDGES.findIndex((e) => dot(at(e), all[k]) > 1.5 && at(e)[a] === 0) >> 1] };
+  });
   return {
     ...skewbRest, ...skewb(),
     name: 'LanLan Phoenix Eyes Skewb',
@@ -274,10 +285,10 @@ const phoenix = (): Rest => {
     parts: (sides) => {
       if (SKEWB_CENTRE(sides)) return [0, 1, 2, 3, 4, 5];
       const k = cornerIn(sides);
-      return [...eyes.flatMap((e, i) => (e.k === k ? [6 + i] : [])), ...EDGES.flatMap((e, i) => (dot(at(e), all[k]) > 1.5 ? [6 + eyes.length + i] : []))];
+      return [...eyes.flatMap((e, i) => (e.k === k ? [6 + i] : [])), ...ends.flatMap((e, i) => (e.k === k ? [6 + eyes.length + i] : []))];
     },
     colors: ['#f0641e', '#c8202c', '#1f4fd0', '#1f8a3f', '#f0e01f', WHITE, '#f0e01f', '#1f4fd0'],
-    look: { ...TILES, border, corner: 0.06, round: 0.05 },
+    look: { ...TILES, border, corner: 0.06, round: 0.05, trim: (_, site, least) => (site.face < 6 ? least - more : least) },
   };
 };
 /** The corner, as numbered in EIGHT, that a Skewb's cell holds. */

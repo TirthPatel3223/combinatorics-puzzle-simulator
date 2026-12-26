@@ -64,6 +64,16 @@ export const REMOLDS = [
   { id: 'lanlan-nested-cube', title: 'LanLan Skewb Nested Cube', subtitle: 'LanLan · Squished Skewb centres round a small Skewb · changes shape', category: 'corner', subGroup: 'Skewb Mods', badge: 'Shape shift' },
   { id: 'qiyi-dimension-skewb', title: 'QiYi Dimension Skewb', subtitle: 'QiYi · Skewb with outlines instead of stickers', category: 'corner', subGroup: 'Skewb Mods', badge: 'Third turns' },
   { id: 'yuxin-8-petals', title: 'YuXin 8-Petals Cube', subtitle: 'YuXin · Redi Cube with round cuts, eight petals on each face', category: 'corner', subGroup: 'Dino Mods', badge: 'Curved cuts' },
+  { id: 'mf8-unicorn-cube', title: 'mf8 Unicorn Cube', subtitle: 'mf8 · 3×3×3 with four corners that turn too · 90° turns lock them', category: 'face', subGroup: '3x3x3 Mods', badge: 'Bandages itself' },
+  { id: 'aj-bubble-skewb', title: 'AJ Bubble Skewb', subtitle: 'AJ · Ivy Cube with round tunnels and rings · four corners turn', category: 'corner', subGroup: 'Ivy and Rex Cubes', badge: 'Curved cuts' },
+  { id: 'mfjs-maple-leaf-skewb', title: 'MFJS MeiLong Maple Leaf Skewb', subtitle: 'MFJS · Skewb with leaves in its centres · sides flip half-way through a turn', category: 'corner', subGroup: 'Skewb Mods', badge: 'Third turns' },
+  { id: 'mfjs-double-skewb', title: 'MFJS MeiLong Double Skewb', subtitle: 'MFJS · a second set of centres inside a Skewb', category: 'corner', subGroup: 'Skewb Mods', badge: 'Third turns' },
+  { id: 'ze-domino-skewb', title: 'ZePuzzles Domino Skewb', subtitle: 'ZePuzzles · Skewb from the front, 2×2×2 from the side · halves and edges turn', category: 'corner', subGroup: 'Skewb Mods', badge: 'Half turns' },
+  { id: 'ze-circle-compy', title: 'ZePuzzles Circle Compy Cube', subtitle: 'ZePuzzles · eight corners and a round disc in every face', category: 'corner', subGroup: 'Dino Mods', badge: 'Corners and discs' },
+  { id: 'lanlan-4-corners', title: 'LanLan 4-Corners Cube', subtitle: 'LanLan · David Pitcher · twelve leaning layers and four corners · jumbles', category: 'corner', subGroup: '4-Corner Cubes', badge: 'Jumbling' },
+  { id: 'pitcher-4-corner', title: 'LanLan Pitcher 4-Corner Cube', subtitle: 'LanLan · David Pitcher · only every other corner moves · jumbles', category: 'corner', subGroup: '4-Corner Cubes', badge: 'Jumbling' },
+  { id: 'pitcher-octo-star', title: 'Pitcher Octo-Star Cube', subtitle: 'David Pitcher · faces stop every 45°, a star on each · changes shape', category: 'face', subGroup: '3x3x3 Mods', badge: 'Jumbling' },
+  { id: 'qiyi-pentacle', title: 'QiYi Pentacle Cube', subtitle: 'QiYi · 3×3×3 with a turning pentagram in every face', category: 'face', subGroup: '3x3x3 Mods', badge: 'Bandages itself' },
 ] as const satisfies readonly RemoldEntry[];
 
 export type RemoldId = (typeof REMOLDS)[number]['id'];

@@ -85,7 +85,7 @@ export function stickerOutline(wasm: ManifoldToplevel, model: Model, piece: Piec
       }
       area = keep(area.offset(-(border + corner), 'Miter', 4, 48));
     } else {
-      const at = piece.spots.filter((o) => o.face === face).map((o) => chart.to(o.p)).concat([chart.to(mean)]);
+      const at = piece.spots.filter((o) => o.face === face).map((o) => chart.to(o.p)).concat([chart.to(mean)], s.kind === 'plane' ? piece.hull.map((p) => chart.to(p)) : []);
       const span = (k: 0 | 1): P2 => [Math.min(...at.map((q) => q[k])) - 0.25, Math.max(...at.map((q) => q[k])) + 0.25];
       const loops = contour(span(0), span(1), 0.008, (x, y) => {
         const p = chart.from(x, y, 0);

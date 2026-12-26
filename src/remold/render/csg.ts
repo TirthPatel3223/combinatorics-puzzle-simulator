@@ -226,6 +226,7 @@ export function* pieceBuilder(wasm: ManifoldToplevel, model: Model, pieces: read
       solids[i] = prim;
       whole = whole ? keep(whole.intersect(prim)) : prim;
     });
+    const tools: Manifold[] = [];
     for (const notch of notches) {
       let tool: Manifold | null = null;
       for (const f of notch) {
@@ -236,6 +237,7 @@ export function* pieceBuilder(wasm: ManifoldToplevel, model: Model, pieces: read
         prims.set(prim.originalID(), [surfaces.push(surfaceOf('notch', f.s, 1, true, body.length)) - 1]);
         tool = tool ? keep(tool.intersect(prim)) : prim;
       }
+      tools.push(tool!);
       whole = keep(whole!.subtract(tool!));
     }
     // Pieces share the solids of their cuts.
@@ -257,7 +259,7 @@ export function* pieceBuilder(wasm: ManifoldToplevel, model: Model, pieces: read
       if (!parts) return whole!;
       const key = parts(p.sides).join();
       let it = wholes.get(key);
-      if (!it) wholes.set(key, (it = parts(p.sides).map((i) => solids[i]).reduce((a, b) => keep(a.intersect(b)))));
+      if (!it) wholes.set(key, (it = tools.reduce((a, b) => keep(a.subtract(b)), parts(p.sides).map((i) => solids[i]).reduce((a, b) => keep(a.intersect(b))))));
       return it;
     };
     for (const p of pieces) yield buildPiece(wasm, model, p, around(p), surfaces, prims, cutSolid, fillet);
@@ -346,7 +348,8 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
       const opts: FilletOptions = { outerRadius: look.round, innerRadius: 0.008, step: 0.04, arcStep: Math.PI / 6, maxReach: look.paint ? 1.5 * look.round : look.border * 0.62, maxTurn: Math.PI / 12 };
       const ridge: FilletOptions = { ...opts, outerRadius: look.ridge ?? look.round, maxReach: look.rim ? (look.border + look.rim) * 0.7 : opts.maxReach };
       const removers = findCreases(solid.getMesh(), surfaces, prims).flatMap((c) =>
-        creaseRemovers(wasm, surfaces[c.a], surfaces[c.b], c.points, surfaces[c.a].outer && surfaces[c.b].outer ? ridge : opts).map(keep),
+        // The edges of a window in a painted face stay sharp.
+        look.paint && surfaces[c.a].outer && surfaces[c.b].outer && (surfaces[c.a].kind === 'notch' || surfaces[c.b].kind === 'notch') ? [] : creaseRemovers(wasm, surfaces[c.a], surfaces[c.b], c.points, surfaces[c.a].outer && surfaces[c.b].outer ? ridge : opts).map(keep),
       );
       if (removers.length) solid = keep(M.difference([solid, ...removers]));
     }

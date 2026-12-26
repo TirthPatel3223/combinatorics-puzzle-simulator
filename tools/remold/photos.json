@@ -173,5 +173,16 @@
  "pt1": ["skewbs34/photos/qiyi-pentacle-cube-1.img", [192, 120, 576, 510]],
  "pt2": ["skewbs34/photos/qiyi-pentacle-cube-2.img", [120, 90, 696, 522]],
  "bg": ["skewbs34/other/blog-gemini-4-corner-cube.jpg", [0, 0, 1115, 1200]],
- "bu": ["skewbs34/other/blog-unicorn-cube.jpg", [0, 0, 1123, 1200]]
+ "bu": ["skewbs34/other/blog-unicorn-cube.jpg", [0, 0, 1123, 1200]],
+ "osf": ["skewbs34/other/fan2-octostar.jpg", [0, 0, 1000, 1000]],
+ "zx2": ["skewbs34/other/zx02.jpg", [0, 0, 900, 900]],
+ "zg2": ["skewbs34/other/zg02.jpg", [0, 0, 900, 900]],
+ "zg3": ["skewbs34/other/zg03.jpg", [0, 0, 900, 900]],
+ "zr2": ["skewbs34/other/zr2.jpg", [0, 0, 900, 900]],
+ "wsc": ["skewbs34/other/czd.jpg", [0, 0, 450, 450]],
+ "mlc": ["skewbs34/other/cuboss-maple.jpg", [0, 0, 510, 510]],
+ "sic": ["skewbs34/other/cuboss-superivy.jpg", [0, 0, 510, 510]],
+ "zd2": ["skewbs34/other/zd02.jpg", [0, 0, 900, 900]],
+ "zd3": ["skewbs34/other/zd03.jpg", [0, 0, 900, 900]],
+ "zn2": ["skewbs34/other/zn02.jpg", [0, 0, 900, 900]]
 }
