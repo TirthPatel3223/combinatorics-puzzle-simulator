@@ -1,6 +1,7 @@
 import { DISCLAIMER_HTML } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import type { Model } from '../model';
+import { groupHtml, keysHint, turnKeys, turnLayout } from './turns';
 
 export type View = 'corner' | 'face' | 'edge';
 
@@ -12,6 +13,7 @@ export interface PanelReport {
   readonly inShape: boolean;
   /** The grips that can turn. */
   readonly free: ReadonlySet<number>;
+  /** The moves of applied algorithms: neither the scramble nor single turns. */
   readonly moves: readonly { readonly name: string }[];
   readonly redoable: readonly { readonly name: string }[];
   readonly canUndo: boolean;
@@ -39,6 +41,8 @@ export interface Panel {
   /** One more move of the listed scramble has been played. */
   scrambleStep(): void;
   setView(view: View): void;
+  /** A key was pressed: turns or switches what it stands for. */
+  key(code: string, anticlockwise: boolean): boolean;
   flash(message: string): void;
 }
 
@@ -53,7 +57,11 @@ const ICON = {
 };
 
 const pretty = (move: string) => move.replace(/'/g, '′');
-const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+
+const MODE_NOTES = {
+  full: 'Full: every click makes the whole turn.',
+  jumble: 'Jumble: every click turns to the next angle where a cut lines up.',
+};
 
 function legend(model: Model): string {
   const { grips, jumbles } = model.spec;
@@ -74,16 +82,16 @@ function legend(model: Model): string {
 
 function template(model: Model): string {
   const { spec } = model;
-  const groups = [...new Set(spec.grips.map((g) => g.group))]
-    .map((group) => {
-      const own = spec.grips.flatMap((g, i) => (g.group === group ? [i] : []));
-      const rows: number[][] = [];
-      for (let i = 0; i < own.length; i += own.length > 6 ? 4 : 6) rows.push(own.slice(i, i + (own.length > 6 ? 4 : 6)));
-      return `<p class="field-label">${group}</p><div class="shape-grid">${rows
-        .map((r) => `<div class="shape-row">${r.map((i) => `<button type="button" class="mv mv--edge" data-grip="${i}" title="${cap(spec.grips[i].label)} ${spec.grips[i].name}">${spec.grips[i].name}</button>`).join('')}</div>`)
-        .join('')}</div>`;
+  const layout = turnLayout(model);
+  const groups = layout.groups
+    .map((g, k) => {
+      const head = layout.switched ? '' : `<div class="field-label">${g.name} <span class="tag" data-degrees="${g.degrees}">${g.degrees}°</span></div>`;
+      return `<div class="move-group" data-group="${k}"${layout.switched && k ? ' hidden' : ''}>${head}${groupHtml(model, g)}</div>`;
     })
     .join('');
+  const chooser = layout.switched
+    ? `<div class="seg seg--five seg--depth" role="group" aria-label="Which layers">${layout.groups.map((g, k) => `<button type="button"${k ? '' : ' class="is-on"'} data-show="${k}" title="${g.degrees}° turns">${g.name}</button>`).join('')}</div>`
+    : '';
   const tag = spec.jumbles ? (spec.algorithms ? 'Algorithms, then jumbling' : 'Random turns, then jumbling') : spec.opening ? `${spec.opening} first, then random turns` : spec.bandaged ? 'Turns that free the seldom layers' : 'Random turns';
   return /* html */ `
   <header class="panel__header">
@@ -93,12 +101,22 @@ function template(model: Model): string {
   </header>
 
   <section class="card" aria-labelledby="h-turn">
-    <h2 id="h-turn" class="eyebrow">Turn</h2>
-    ${groups}
-    ${spec.jumbles && spec.grips[0].degrees ? `<div class="seg" role="group" aria-label="How far a click turns"><button type="button" class="is-on" data-stops="1">To the next stop</button><button type="button" data-stops="0">Plain turns</button></div>` : ''}
+    ${
+      spec.jumbles
+        ? `<div class="card__head">
+      <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn</h2>
+      <div class="seg seg--sm" role="group" aria-label="Turn mode">
+        <button type="button" data-mode="full" title="Whole turns (J)">Full</button>
+        <button type="button" class="is-on" data-mode="jumble" title="Each turn goes to the next stop (J)">Jumble</button>
+      </div>
+    </div>
+    <p class="mode-note" data-ref="modeNote">${MODE_NOTES.jumble}</p>`
+        : '<h2 id="h-turn" class="eyebrow">Turn</h2>'
+    }
+    ${chooser}${groups}
     <p class="status" data-ref="status" role="status">Building the pieces…</p>
     <p class="hint">Click a piece to turn its part clockwise, Shift-click or right-click for anticlockwise.
-      Drag to rotate, pinch to zoom.</p>
+      Drag or two-finger swipe to rotate the view, pinch to zoom. ${keysHint(model, layout)}</p>
   </section>
 
   <div class="actions">
@@ -169,10 +187,11 @@ export function createPanel(host: HTMLElement, model: Model, h: PanelHandlers): 
 
   gripButtons.forEach((b) => {
     const grip = Number(b.dataset.grip);
-    b.addEventListener('click', (e) => h.onGrip(grip, e.shiftKey));
+    const back = b.hasAttribute('data-anticlockwise');
+    b.addEventListener('click', (e) => h.onGrip(grip, e.shiftKey !== back));
     b.addEventListener('contextmenu', (e) => {
       e.preventDefault();
-      h.onGrip(grip, true);
+      h.onGrip(grip, !back);
     });
     for (const type of ['pointerenter', 'focus'] as const) b.addEventListener(type, () => h.onHoverGrip(grip));
     for (const type of ['pointerleave', 'blur'] as const) b.addEventListener(type, () => h.onHoverGrip(null));
@@ -196,13 +215,25 @@ export function createPanel(host: HTMLElement, model: Model, h: PanelHandlers): 
 
   const setView = (view: View) => all('[data-view]').forEach((b) => b.classList.toggle('is-on', b.dataset.view === view));
   all('[data-view]').forEach((b) => b.addEventListener('click', () => h.onView(b.dataset.view as View)));
-  const stops = all('[data-stops]');
-  stops.forEach((b) =>
-    b.addEventListener('click', () => {
-      stops.forEach((x) => x.classList.toggle('is-on', x === b));
-      h.onStops(b.dataset.stops === '1');
-    }),
-  );
+  const layout = turnLayout(model);
+  let shown = 0;
+  const show = (group: number) => {
+    shown = group;
+    all('[data-show]').forEach((b) => b.classList.toggle('is-on', Number(b.dataset.show) === group));
+    host.querySelectorAll<HTMLElement>('[data-group]').forEach((el) => (el.hidden = Number(el.dataset.group) !== group));
+  };
+  all('[data-show]').forEach((b) => b.addEventListener('click', () => show(Number(b.dataset.show))));
+
+  let jumble = !!model.spec.jumbles;
+  const setMode = (on: boolean) => {
+    jumble = on;
+    all('[data-mode]').forEach((b) => b.classList.toggle('is-on', (b.dataset.mode === 'jumble') === on));
+    host.querySelectorAll<HTMLElement>('[data-degrees]').forEach((el) => (el.textContent = on ? 'next stop' : `${el.dataset.degrees}°`));
+    ref('modeNote').textContent = MODE_NOTES[on ? 'jumble' : 'full'];
+    h.onStops(on);
+  };
+  all('[data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode === 'jumble')));
+  if (jumble) setMode(true);
   const labels = ref<HTMLInputElement>('labels');
   labels.addEventListener('change', () => h.onLabels(labels.checked));
   const speed = ref<HTMLInputElement>('speed');
@@ -211,6 +242,16 @@ export function createPanel(host: HTMLElement, model: Model, h: PanelHandlers): 
   return {
     scrambleStep: scrambleBox.step,
     setView,
+    key(code, anticlockwise) {
+      if (code === 'KeyJ' && model.spec.jumbles) {
+        setMode(!jumble);
+        return true;
+      }
+      const grip = turnKeys(model, layout, shown).get(code);
+      if (grip === undefined) return false;
+      h.onGrip(grip, anticlockwise);
+      return true;
+    },
     flash(message) {
       window.clearTimeout(flashTimer);
       statusEl.textContent = message;
@@ -224,7 +265,7 @@ export function createPanel(host: HTMLElement, model: Model, h: PanelHandlers): 
       const n = r.moves.length;
       const turnable = r.free.size;
       const can = turnable < grips.length ? ` · ${turnable}/${grips.length} can turn` : '';
-      statusText = r.loading ? 'Building the pieces…' : r.seeking ? 'Finding a scramble…' : r.solved ? `Solved${can}` : `${r.inShape ? `${n} ${n === 1 ? 'move' : 'moves'}` : 'Shape-shifted'}${can}`;
+      statusText = r.loading ? 'Building the pieces…' : r.seeking ? 'Finding a scramble…' : r.solved ? `Solved${can}` : `${r.inShape ? 'Scrambled' : 'Shape-shifted'}${can}`;
       if (!statusEl.classList.contains('is-flash')) statusEl.textContent = statusText;
       gripButtons.forEach((b) => b.classList.toggle('is-blocked', !r.loading && !r.free.has(Number(b.dataset.grip))));
       undoBtn.disabled = r.loading || !r.canUndo;

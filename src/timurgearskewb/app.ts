@@ -28,12 +28,15 @@ const VIEWS: Readonly<Record<TimurGearSkewbView, ViewPreset>> = {
   edge: { rows: IDENTITY_ROWS, azimuth: 45, elevation: 0 },
 };
 
+/** A played move; `listed` when it came from an applied algorithm. Only those show under Moves, all can be undone. */
+type RecordedMove = Move & { readonly listed: boolean };
+
 /** Interactive 3D simulator of the Timur Gear Skewb. */
 export function start(ctx: AppContext): void {
   document.title = `${PUZZLE_INFO.name} · 3D simulator`;
 
   let state = TimurGearSkewbState.solved();
-  const history = new MoveHistory<Move>(invertMove);
+  const history = new MoveHistory<RecordedMove>((m) => ({ ...invertMove(m), listed: m.listed }));
   let scrambleList: readonly string[] | null = null;
   /** Length of the scramble being played, 0 when none is. */
   let scrambling = 0;
@@ -57,8 +60,8 @@ export function start(ctx: AppContext): void {
       solved: state.isSolved(),
       wrongStickers: state.wrongStickers(),
       gears: gearReport(state),
-      moves: history.moves.map(formatMove),
-      redoable: history.redoable.map(formatMove),
+      moves: history.moves.filter((m) => m.listed).map(formatMove),
+      redoable: history.redoable.filter((m) => m.listed).map(formatMove),
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,
@@ -76,7 +79,7 @@ export function start(ctx: AppContext): void {
   const turn = (corner: number, dir: TurnDir) => {
     if (blocked()) return;
     const move: Move = { corner, dir };
-    history.push(move);
+    history.push({ ...move, listed: false });
     play(move);
     report();
   };
@@ -112,7 +115,7 @@ export function start(ctx: AppContext): void {
       scrambleList = moves.map(formatMove);
       scrambling = moves.length;
       for (const m of moves) {
-        history.push(m);
+        history.push({ ...m, listed: false });
         state.apply(m);
         animator?.enqueue(m, TIMING.scrambleMoveMs / speedFactor, true);
       }
@@ -139,7 +142,7 @@ export function start(ctx: AppContext): void {
         return e instanceof Error ? e.message : 'Invalid algorithm';
       }
       for (const m of moves) {
-        history.push(m);
+        history.push({ ...m, listed: true });
         play(m);
       }
       report();
