@@ -1,6 +1,9 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { loadManifoldKernel } from '../render/manifold';
 import { createStage, type ViewPreset } from '../render/scene';
@@ -9,12 +12,14 @@ import {
   getMixupSpec,
   MIXUP_CATALOG,
   type MixupId,
+  type MixupSpec,
 } from './catalog';
 import { type SliceId } from './geometry';
+import { OCTA_VIEWS, octaRadius, octaScale } from './octaPieces';
 import { formatMove, invertMove, type MixupMove, parseMoves } from './notation';
 import { MixupAnimator } from './render/animator';
 import { MixupFaceLabels } from './render/labels';
-import { buildMixupVisuals, type MixupSceneVisuals, setHighlighted } from './render/meshes';
+import { buildMixupVisuals, mixupMeshSpecs, type MixupSceneVisuals, setHighlighted } from './render/meshes';
 import { type ClickLayerMode, MixupPicker } from './render/picking';
 import { scrambleMixup } from './scramble';
 import { requestMixupScramble, scrambleNeedsWorker } from './scrambler';
@@ -34,6 +39,16 @@ export const MIXUP_VIEWS: Readonly<Record<MixupView, ViewPreset>> = {
   edge: { rows: IDENTITY_ROWS, azimuth: 0, elevation: 45 },
 };
 
+/** The three views of a puzzle; the octahedral Mixups have their own angles. */
+export function viewsForSpec(spec: MixupSpec): Record<MixupView, ViewPreset> {
+  const views = { ...MIXUP_VIEWS };
+  if (spec.octa) for (const v of ['corner', 'face', 'edge'] as const) {
+    const [azimuth, elevation] = OCTA_VIEWS[spec.octa.solid][v];
+    views[v] = { rows: IDENTITY_ROWS, azimuth, elevation };
+  }
+  return views;
+}
+
 /** Interactive 3D WitEden Mixup Cubes simulator (all 13 cubic Mixup puzzles). */
 export async function start(ctx: AppContext): Promise<void> {
   const { stageEl, panelEl, tipEl } = ctx;
@@ -41,18 +56,30 @@ export async function start(ctx: AppContext): Promise<void> {
   const params = new URLSearchParams(window.location.search);
   const initialId = getMixupSpec(params.get('mixup') ?? params.get('model') ?? DEFAULT_MIXUP_ID).id;
 
-  const wasm = await loadManifoldKernel(wasmUrl);
+  const load = async (s: MixupSpec, solved: MixupState): Promise<MixupSceneVisuals> =>
+    buildMixupVisuals(s, solved.pieces, await baked('mixup', `mixup-${s.id}`, async () => mixupMeshSpecs(s, solved.pieces, await loadManifoldKernel(wasmUrl))));
 
   let spec = getMixupSpec(initialId);
   let logical = MixupState.solved(spec);
-  let sceneVisuals: MixupSceneVisuals = buildMixupVisuals(spec, logical.pieces, wasm);
+  let sceneVisuals = await load(spec, logical);
+  /** The model asked for last, while its pieces are on their way. */
+  let wanted = spec;
   const history = new MoveHistory<MixupMove>(invertMove);
   let clickMode: ClickLayerMode = 'auto';
   let speed = 1;
   let scrambleList: readonly string[] | null = null;
 
-  const stage = createStage(stageEl, MIXUP_VIEWS, 'corner');
+  const views = viewsForSpec(spec);
+  const stage = createStage(stageEl, views, 'corner');
   const labels = new MixupFaceLabels(stage.root);
+  let lastView: MixupView = 'corner';
+  /** The octahedral Mixups reach further out than a cube, so they are drawn a little smaller. */
+  function fitShape(): void {
+    stage.root.scale.setScalar(spec.octa ? octaScale(spec.octa.solid) : 1);
+    labels.setReach(spec.octa ? Math.max(1.24, octaRadius(spec.octa.solid) + 0.1) : 1.24);
+    Object.assign(views, viewsForSpec(spec));
+  }
+  fitShape();
   stage.root.add(sceneVisuals.core);
   for (const v of sceneVisuals.visuals) stage.root.add(v.group);
 
@@ -82,10 +109,13 @@ export async function start(ctx: AppContext): Promise<void> {
   function blockedSet(): Set<SliceId> {
     const out = new Set<SliceId>();
     for (const s of logical.slices) {
-      if (!logical.checkTurn(s.id, 1).ok) out.add(s.id);
+      if (!logical.checkTurn(s.id, 1).ok && !(spec.octa && logical.checkTurn(s.id, -1).ok)) out.add(s.id);
     }
     return out;
   }
+
+  const placeLabels = () => labels.setHeight(spec.family === 'icosahedral' ? 1.6 : 1.24);
+  placeLabels();
 
   function refreshPanel(): void {
     panel.update({
@@ -94,8 +124,8 @@ export async function start(ctx: AppContext): Promise<void> {
       blockedSlices: blockedSet(),
       clickMode,
       solved: logical.isSolved().solved,
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       sliceMap: logical.sliceMap,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
@@ -148,9 +178,16 @@ export async function start(ctx: AppContext): Promise<void> {
     return true;
   }
 
-  function selectModel(nextId: MixupId): void {
+  async function selectModel(nextId: MixupId): Promise<void> {
     const nextSpec = getMixupSpec(nextId);
-    if (nextSpec.id === spec.id) return;
+    if (nextSpec.id === wanted.id) return;
+    wanted = nextSpec;
+    const solved = MixupState.solved(nextSpec);
+    const visuals = await load(nextSpec, solved);
+    if (wanted !== nextSpec) {
+      visuals.dispose();
+      return;
+    }
 
     clearTipAndHover();
     animator.clearQueue();
@@ -159,14 +196,18 @@ export async function start(ctx: AppContext): Promise<void> {
     sceneVisuals.core.removeFromParent();
     sceneVisuals.dispose();
 
+    const reshaped = spec.octa?.solid !== nextSpec.octa?.solid;
     spec = nextSpec;
-    logical = MixupState.solved(spec);
-    sceneVisuals = buildMixupVisuals(spec, logical.pieces, wasm);
+    fitShape();
+    if (reshaped) stage.setView(lastView, true);
+    logical = solved;
+    sceneVisuals = visuals;
     stage.root.add(sceneVisuals.core);
     for (const v of sceneVisuals.visuals) stage.root.add(v.group);
 
     animator.reset(sceneVisuals.visuals, MixupState.solved(spec));
     picker.reset(sceneVisuals.visuals);
+    placeLabels();
     history.clear();
     scrambleList = null;
 
@@ -178,7 +219,7 @@ export async function start(ctx: AppContext): Promise<void> {
   function stepModel(delta: -1 | 1): void {
     const idx = MIXUP_CATALOG.findIndex((s) => s.id === spec.id);
     const next = MIXUP_CATALOG[(idx + delta + MIXUP_CATALOG.length) % MIXUP_CATALOG.length];
-    selectModel(next.id);
+    void selectModel(next.id);
   }
 
   const panel = createMixupPanel(panelEl, {
@@ -226,7 +267,9 @@ export async function start(ctx: AppContext): Promise<void> {
         refreshPanel();
         return;
       }
-      play(scrambleMixup(logical, undefined, seed));
+      const moves = scrambleNow('mixup', () => scrambleMixup(MixupState.solved(spec), undefined, (Math.random() * 2 ** 32) >>> 0));
+      for (const m of moves) logical.turn(m.slice, m.steps);
+      play(moves);
     },
     onReset() {
       clearTipAndHover();
@@ -249,7 +292,7 @@ export async function start(ctx: AppContext): Promise<void> {
       clearTipAndHover();
       performTurn(m.slice, m.steps, false);
     },
-    onAlgorithm(text) {
+    onAlgorithm: (text) => history.apply(() => {
       try {
         const moves = parseMoves(text, logical.sliceMap);
         if (moves.length === 0) return 'Enter one or more moves';
@@ -269,8 +312,9 @@ export async function start(ctx: AppContext): Promise<void> {
       } catch (err) {
         return err instanceof Error ? err.message : String(err);
       }
-    },
+    }),
     onView(view) {
+      lastView = view;
       panel.setView(view);
       stage.setView(view, true);
     },
@@ -291,7 +335,7 @@ export async function start(ctx: AppContext): Promise<void> {
 
   const onMixupSelected = (e: Event) => {
     const detail = (e as CustomEvent<{ id?: MixupId }>).detail;
-    if (detail?.id) selectModel(detail.id);
+    if (detail?.id) void selectModel(detail.id);
   };
   window.addEventListener('mixup-selected', onMixupSelected);
 
@@ -355,7 +399,7 @@ export async function start(ctx: AppContext): Promise<void> {
 
   let rafId = 0;
   const loop = (nowMs: number) => {
-    animator.update(nowMs);
+    pace.run(animator, nowMs);
     labels.update(stage.camera);
     stage.frame(nowMs);
     rafId = window.requestAnimationFrame(loop);

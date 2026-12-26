@@ -3,6 +3,7 @@
  */
 
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
+import { baked } from '../../render/baked';
 import { loadManifoldKernel } from '../../render/manifold';
 import {
   type PieceVisual,
@@ -20,8 +21,10 @@ export type SunflowerSceneAssets = ShuangFeiYanSceneAssets;
 export { pieceQuaternion };
 
 export async function loadSunflowerShapes(): Promise<readonly BuiltShape[]> {
-  const wasm = await loadManifoldKernel(wasmUrl);
-  return SHAPES.map((_, i) => buildShapeCsg(wasm, i));
+  return baked('sunflower', 'lanlan-sunflower-cube', async () => {
+    const wasm = await loadManifoldKernel(wasmUrl);
+    return SHAPES.map((_, i) => buildShapeCsg(wasm, i));
+  });
 }
 
 export function buildPieceVisuals(shapes: readonly BuiltShape[]): SunflowerSceneAssets {

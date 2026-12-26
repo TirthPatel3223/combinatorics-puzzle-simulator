@@ -1,7 +1,10 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { mulberry32 } from '../puzzle/moves';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { type ViewPreset, createStage } from '../render/scene';
 import { TIMING } from './config';
@@ -71,7 +74,7 @@ export async function start(ctx: AppContext): Promise<void> {
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (!ready) return 'Still building the pieces…';
       if (!text.trim()) return "Type some moves first, e.g. UF+71 UBR UL UBR' UF-71.";
       const p = parseTurns(text);
@@ -80,7 +83,7 @@ export async function start(ctx: AppContext): Promise<void> {
       if (!r.ok) return r.error;
       for (const t of r.turns) enqueue(t);
       return null;
-    },
+    }),
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);
@@ -94,18 +97,20 @@ export async function start(ctx: AppContext): Promise<void> {
   let lastStatus: SkewbyStatus = { cube: true, solved: true, displaced: 0, blocked: [] };
   refresh({ ...lastStatus, loading: true });
   requestAnimationFrame(function loop(now) {
-    if (ready) animator.update(now);
+    if (ready) pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);
   });
 
   // Build the pieces (WebAssembly mesh booleans).
-  const wasm = await loadManifold(wasmUrl);
   // `?round=0` builds the knife-edged pieces (handy for comparing the fillets).
   const csg = defaultCsgOptions();
   const opts = ctx.params.get('round') === '0' ? { ...csg, fillet: null } : csg;
-  const geos = model.shapes.map((s) => buildShapeGeometry(wasm, s, opts));
+  const geos = await baked('skewbycopter', ctx.params.get('round') === '0' ? null : 'mf8-skewby-copter-plus', async () => {
+    const wasm = await loadManifold(wasmUrl);
+    return model.shapes.map((s) => buildShapeGeometry(wasm, s, opts));
+  });
   visuals = buildSkewbyVisuals(model, geos);
   stage.root.add(buildCore());
   animator = new SkewbyAnimator(stage.root, visuals, SkewbyState.solved(model));
@@ -195,7 +200,7 @@ export async function start(ctx: AppContext): Promise<void> {
 
   function scramble() {
     if (!ready) return;
-    const s = generateScramble(model, mulberry32((Math.random() * 2 ** 32) >>> 0));
+    const s = scrambleNow('skewbycopter', () => generateScramble(model, mulberry32((Math.random() * 2 ** 32) >>> 0)));
     restart();
     // Every scramble turn is played and listed; the state never jumps.
     for (const t of s.turns) {
@@ -279,8 +284,8 @@ export async function start(ctx: AppContext): Promise<void> {
   function refresh(status: SkewbyStatus) {
     panel.update({
       mode,
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleMoves,

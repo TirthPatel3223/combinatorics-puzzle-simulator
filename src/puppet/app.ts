@@ -1,6 +1,9 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { loadManifoldKernel } from '../render/manifold';
 import { type ViewPreset, createStage } from '../render/scene';
@@ -78,8 +81,7 @@ export async function start(ctx: AppContext, variant: PuppetVariantId = 'v1'): P
   const stage = createStage(stageEl, viewsForVariant(variant), 'corner');
   const labels = new FaceLabels(stage.root, def.coreCenter);
 
-  const wasm = await loadManifoldKernel(wasmUrl);
-  const geom = buildPuppetGeometry(wasm, variant, true);
+  const geom = await baked('puppet', variant === 'v2' ? 'moyu-puppet-cube-2' : 'moyu-puppet-cube-1', async () => buildPuppetGeometry(await loadManifoldKernel(wasmUrl), variant, true));
   const { visuals, core } = buildPuppetVisuals(variant, geom);
   stage.root.add(core);
   for (const v of visuals) stage.root.add(v.group);
@@ -99,8 +101,8 @@ export async function start(ctx: AppContext, variant: PuppetVariantId = 'v1'): P
       isCube: protruding === 0,
       protruding,
       blockedAxes,
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,
@@ -147,7 +149,7 @@ export async function start(ctx: AppContext, variant: PuppetVariantId = 'v1'): P
   }
 
   function runScramble(): void {
-    const scramble = generatePuppetScramble(variant, (Math.random() * 2 ** 32) >>> 0);
+    const scramble = scrambleNow('puppet', () => generatePuppetScramble(variant, (Math.random() * 2 ** 32) >>> 0));
     logical = PuppetState.solved(variant);
     animator.reset(visuals, PuppetState.solved(variant));
     history.clear();
@@ -249,7 +251,7 @@ export async function start(ctx: AppContext, variant: PuppetVariantId = 'v1'): P
     onReset: resetPuzzle,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: applyAlgorithmText,
+    onAlgorithm: (text) => history.apply(() => applyAlgorithmText(text)),
     onView(v) {
       stage.setView(v);
       panel.setView(v);
@@ -314,7 +316,7 @@ export async function start(ctx: AppContext, variant: PuppetVariantId = 'v1'): P
   let raf = 0;
   const loop = (now: number) => {
     raf = requestAnimationFrame(loop);
-    animator.update(now);
+    pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
   };

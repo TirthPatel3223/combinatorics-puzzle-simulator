@@ -6,12 +6,12 @@
 import { writeFileSync } from 'node:fs';
 import { it } from 'vitest';
 import { loadManifoldKernel } from '../../src/render/manifold';
-import { buildVisuals, orient } from '../../src/sunminx/render/meshes';
+import { buildShapes, buildVisuals, orient } from '../../src/sunminx/render/meshes';
 import { SunminxState } from '../../src/sunminx/state';
 import { renderCornerFaviconSvg } from '../favicons/svgRaster';
 
 it('generates the solved-corner favicon', async () => {
-  const visuals = buildVisuals(await loadManifoldKernel());
+  const visuals = buildVisuals(buildShapes(await loadManifoldKernel()));
   const state = SunminxState.solved();
   visuals.pieces.forEach((v, i) => orient(v.group, state.orientation(i)));
   const deg = (r: number) => (r * 180) / Math.PI;

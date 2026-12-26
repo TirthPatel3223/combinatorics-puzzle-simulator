@@ -1,0 +1,233 @@
+{
+ "lee1": {
+  "puzzle": "lee",
+  "file": "photos/lee-pyraminx-ii_7.png",
+  "free": [
+   "top",
+   "low",
+   "h"
+  ],
+  "try": {
+   "top": [
+    60,
+    120,
+    15
+   ],
+   "low": [
+    -15,
+    30,
+    15
+   ]
+  },
+  "sat": 110
+ },
+ "lee2": {
+  "puzzle": "lee",
+  "file": "photos/lee-pyraminx-ii_6.jpg",
+  "free": [
+   "top",
+   "low",
+   "h"
+  ],
+  "try": {
+   "top": [
+    60,
+    120,
+    15
+   ],
+   "low": [
+    -15,
+    30,
+    15
+   ]
+  },
+  "sat": 120,
+  "nothue": [
+   122,
+   168
+  ]
+ },
+ "lee3": {
+  "puzzle": "lee",
+  "file": "photos/lee-pyraminx-ii_0.png",
+  "crop": [
+   0.54,
+   0.27,
+   0.95,
+   0.98
+  ],
+  "free": [
+   "top",
+   "low",
+   "h"
+  ],
+  "try": {
+   "top": [
+    60,
+    120,
+    15
+   ],
+   "low": [
+    -15,
+    30,
+    15
+   ]
+  },
+  "sat": 110
+ },
+ "vul1": {
+  "puzzle": "volcano",
+  "file": "museum/01724-01.jpg",
+  "free": [
+   "i",
+   "eb"
+  ],
+  "try": {
+   "i": [
+    0.47,
+    0.51,
+    0.05
+   ]
+  },
+  "sat": 80,
+  "val": 55,
+  "hole": 0.0003,
+  "min": 0.0002,
+  "keep": 1
+ },
+ "vul2": {
+  "puzzle": "volcano",
+  "file": "photos/mefferts-vulcano_2.jpg",
+  "crop": [
+   0.14,
+   0.1,
+   0.84,
+   0.9
+  ],
+  "free": [
+   "i",
+   "eb"
+  ],
+  "try": {
+   "i": [
+    0.47,
+    0.51,
+    0.05
+   ]
+  },
+  "sat": 80,
+  "val": 60,
+  "hole": 0.0003,
+  "min": 0.0002,
+  "white": 110,
+  "keep": 1
+ },
+ "zv1": {
+  "puzzle": "volcano",
+  "file": "photos/z-magic-volcano_0.jpg",
+  "free": [
+   "i",
+   "eb"
+  ],
+  "try": {
+   "i": [
+    0.47,
+    0.51,
+    0.05
+   ]
+  },
+  "sat": 100,
+  "val": 60,
+  "hole": 0.0003,
+  "min": 0.0002,
+  "white": 100,
+  "keep": 1
+ },
+ "tre1": {
+  "puzzle": "trefoil",
+  "free": [
+   "cap"
+  ],
+  "groove": 14,
+  "look": [
+   0.012,
+   0.04,
+   0.05
+  ],
+  "edge": 0.05,
+  "keep": 2,
+  "try": {
+   "cap": [
+    0.2,
+    0.46,
+    0.0445
+   ]
+  },
+  "file": "photos/limcube-trefoil-tetrahedron-v1_3.jpg"
+ },
+ "tre2": {
+  "puzzle": "trefoil",
+  "free": [
+   "cap"
+  ],
+  "groove": 14,
+  "look": [
+   0.012,
+   0.04,
+   0.05
+  ],
+  "edge": 0.05,
+  "keep": 2,
+  "try": {
+   "cap": [
+    0.2,
+    0.46,
+    0.0445
+   ]
+  },
+  "file": "photos/limcube-trefoil-tetrahedron-v2_0.png",
+  "crop": [
+   0.49,
+   0.2,
+   1,
+   1
+  ],
+  "front": 3
+ },
+ "tre3": {
+  "puzzle": "trefoil",
+  "free": [
+   "cap"
+  ],
+  "groove": 14,
+  "look": [
+   0.012,
+   0.04,
+   0.05
+  ],
+  "edge": 0.05,
+  "keep": 2,
+  "try": {
+   "cap": [
+    0.2,
+    0.46,
+    0.0445
+   ]
+  },
+  "file": "photos/limcube-trefoil-tetrahedron-v3_0.png",
+  "crop": [
+   0,
+   0,
+   1,
+   1
+  ]
+ },
+ "duo": {
+  "puzzle": "trefoil",
+  "file": "photos/qiyi-duomo-cube_1.jpg",
+  "sat": 120,
+  "val": 60,
+  "hole": 0.002,
+  "edge": 0.06
+ }
+}

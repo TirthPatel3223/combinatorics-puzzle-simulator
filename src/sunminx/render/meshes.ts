@@ -128,14 +128,15 @@ export interface Visuals {
   setHighlight(piece: number, h: Highlight): void;
 }
 
-export function buildVisuals(wasm: ManifoldToplevel): Visuals {
+export const buildShapes = (wasm: ManifoldToplevel): ShapeMesh[] => SHAPES.map((_, s) => buildShape(wasm, s));
+
+export function buildVisuals(meshes: readonly ShapeMesh[]): Visuals {
   const root = new THREE.Group();
   root.name = 'sunminx';
   // Matte vinyl and black ABS, as on the other puzzles in the app.
   const body = paint(LOOK.bodyColor, 0.42, 0.35, false);
   const colours = FACE_COLORS.map((c) => paint(c, 0.45, 0.5, true));
 
-  const meshes = SHAPES.map((_, s) => buildShape(wasm, s));
   const bodies = meshes.map(bodyGeometry);
   const stickers = meshes.map((m) => m.stickers.map((k) => stickerGeometry(k.face, k.outline)));
 

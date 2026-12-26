@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { Mat3 } from '../../puzzle/vec';
+import { baked } from '../../render/baked';
 import type { BodyData } from '../../render/fillet';
 import { loadManifoldKernel } from '../../render/manifold';
 import { FACE_COLORS, LOOK } from '../config';
@@ -53,8 +54,10 @@ function stickerGeometry(s: StickerData): THREE.BufferGeometry {
 }
 
 export async function loadDreidelShapes(model: DreidelModel): Promise<readonly BuiltShape[]> {
-  const wasm = await loadManifoldKernel(wasmUrl);
-  return model.shapes.map((s) => buildShape(wasm, s));
+  return baked('dreidel', 'limcube-3x3-dreidel', async () => {
+    const wasm = await loadManifoldKernel(wasmUrl);
+    return model.shapes.map((s) => buildShape(wasm, s));
+  });
 }
 
 export function buildPieceVisuals(model: DreidelModel, built: readonly BuiltShape[]): DreidelAssets {

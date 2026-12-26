@@ -1,5 +1,5 @@
 /**
- * Generates crisp solved-corner 64×64 vector SVG favicons for all 13 WitEden Mixup Cubes
+ * Generates crisp solved-corner 64×64 vector SVG favicons for all Mixup Cubes
  * (`public/favicons/mixup/<id>.svg` and `public/favicons/mixup.svg`) using each model's real
  * 3D Three.js meshes and the app's corner view preset.
  *
@@ -11,9 +11,10 @@ import { join } from 'node:path';
 import * as THREE from 'three';
 import { it } from 'vitest';
 import { getMixupSpec, MIXUP_CATALOG, type MixupSpec } from '../../src/mixup/catalog';
-import { buildMixupVisuals } from '../../src/mixup/render/meshes';
+import { buildMixupVisuals, mixupMeshSpecs } from '../../src/mixup/render/meshes';
 import { MixupState } from '../../src/mixup/state';
 import { loadManifoldKernel } from '../../src/render/manifold';
+import { OCTA_VIEWS } from '../../src/mixup/octaPieces';
 import { type ViewPreset } from '../../src/render/scene';
 import { renderCornerFaviconSvg } from './svgRaster';
 
@@ -37,7 +38,7 @@ function generateSpecIcon(
   titleOverride?: string,
 ): string {
   const st = MixupState.solved(spec);
-  const visuals = buildMixupVisuals(spec, st.pieces, wasm);
+  const visuals = buildMixupVisuals(spec, st.pieces, mixupMeshSpecs(spec, st.pieces, wasm));
   const root = new THREE.Group();
   root.add(visuals.core);
   for (const v of visuals.visuals) root.add(v.group);
@@ -45,7 +46,7 @@ function generateSpecIcon(
   const svg = renderCornerFaviconSvg(
     root,
     titleOverride ?? spec.name,
-    MIXUP_CORNER_PRESET,
+    spec.octa ? { ...MIXUP_CORNER_PRESET, azimuth: OCTA_VIEWS[spec.octa.solid].corner[0], elevation: OCTA_VIEWS[spec.octa.solid].corner[1] } : MIXUP_CORNER_PRESET,
     `mixup/${spec.id} solved corner`,
   );
   visuals.dispose();
@@ -56,10 +57,10 @@ it('generates solved-corner SVG favicons for all Mixup Cubes', async () => {
   mkdirSync(MIXUP_FAV, { recursive: true });
   const wasm = await loadManifoldKernel();
 
-  // MIXUP_ONLY=<id> regenerates a single model (leaves the other icons untouched)
-  const only = process.env.MIXUP_ONLY;
+  // MIXUP_ONLY=<id>,<id> regenerates only those models (leaves the other icons untouched)
+  const only = process.env.MIXUP_ONLY?.split(',');
   for (const spec of MIXUP_CATALOG) {
-    if (only && spec.id !== only) continue;
+    if (only && !only.includes(spec.id)) continue;
     const svg = generateSpecIcon(spec, wasm);
     writeFileSync(join(MIXUP_FAV, `${spec.id}.svg`), svg, 'utf-8');
   }

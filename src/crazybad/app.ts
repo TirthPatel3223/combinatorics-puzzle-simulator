@@ -1,3 +1,5 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { mulberry32 } from '../puzzle/moves';
@@ -65,7 +67,7 @@ export async function start(ctx: AppContext): Promise<void> {
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (!text.trim()) return 'Type some moves first, e.g. R2 or R2 D R2 D2 F2 D R2 U.';
       const p = parseAlgorithm(text);
       if (!p.ok) return p.error;
@@ -76,7 +78,7 @@ export async function start(ctx: AppContext): Promise<void> {
       }
       for (const m of v.moves) enqueue(m);
       return null;
-    },
+    }),
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);
@@ -111,7 +113,7 @@ export async function start(ctx: AppContext): Promise<void> {
   };
 
   requestAnimationFrame(function loop(now) {
-    animator.update(now);
+    pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);
@@ -165,7 +167,7 @@ export async function start(ctx: AppContext): Promise<void> {
   }
 
   function scramble() {
-    const res = generateDetailedScramble(mulberry32((Math.random() * 2 ** 32) >>> 0));
+    const res = scrambleNow('crazybad', () => generateDetailedScramble(mulberry32((Math.random() * 2 ** 32) >>> 0)));
     logical = CrazyBadState.solved();
     animator.reset(CrazyBadState.solved());
     picker.invalidate();
@@ -239,8 +241,8 @@ export async function start(ctx: AppContext): Promise<void> {
   function refresh() {
     panel.update({
       mode,
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,

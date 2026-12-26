@@ -1,3 +1,4 @@
+import { pace } from '../ui/scramblePace';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
@@ -73,8 +74,8 @@ export async function start(ctx: AppContext): Promise<void> {
       // panel asks for an axis's counts when that button is hovered rather than on every move.
       stopCounts: (ax) =>
         blockedAxes.has(ax) ? [0, 0] : [logical.stops(ax, 1).length, logical.stops(ax, -1).length],
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,
@@ -197,7 +198,7 @@ export async function start(ctx: AppContext): Promise<void> {
       animator.enqueue(m, TIMING.undoStepMs / speed);
       refreshPanel();
     },
-    onAlgorithm(text) {
+    onAlgorithm: (text) => history.apply(() => {
       const parsed = parseTurns(text);
       if (!parsed.ok) return parsed.error;
       if (parsed.turns.length === 0) return null;
@@ -217,7 +218,7 @@ export async function start(ctx: AppContext): Promise<void> {
       }
       refreshPanel();
       return null;
-    },
+    }),
     onView(v) {
       panel.setView(v);
       stage.setView(v, true);
@@ -262,7 +263,7 @@ export async function start(ctx: AppContext): Promise<void> {
 
   let raf = 0;
   function frame(now: number): void {
-    animator.update(now);
+    pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     raf = requestAnimationFrame(frame);

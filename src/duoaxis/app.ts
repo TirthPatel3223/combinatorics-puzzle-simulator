@@ -1,3 +1,5 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
@@ -67,8 +69,8 @@ export async function start(ctx: AppContext): Promise<void> {
       isCube: logical.isCube(),
       thinFree: thinLayersFree(logical),
       blockedFaces,
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,
@@ -150,7 +152,7 @@ export async function start(ctx: AppContext): Promise<void> {
   }
 
   function runScramble(): void {
-    const scramble = generateDuoScramble((Math.random() * 2 ** 32) >>> 0);
+    const scramble = scrambleNow('duoaxis', () => ({ moves: generateDuoScramble((Math.random() * 2 ** 32) >>> 0).moves }));
     restart();
     for (const move of scramble.moves) perform(move, TIMING.scrambleStepMs);
     scrambleList = scramble.moves.map(formatMove);
@@ -197,7 +199,7 @@ export async function start(ctx: AppContext): Promise<void> {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (!text.trim()) return "Enter moves first, e.g. 1U R U R' U' 1U'.";
       let moves: DuoMove[];
       try {
@@ -217,7 +219,7 @@ export async function start(ctx: AppContext): Promise<void> {
       }
       refreshPanel();
       return null;
-    },
+    }),
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);
@@ -272,7 +274,7 @@ export async function start(ctx: AppContext): Promise<void> {
   refreshPanel();
 
   requestAnimationFrame(function loop(now) {
-    animator.update(now);
+    pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);

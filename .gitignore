@@ -27,3 +27,5 @@ tools/export/domain/
 tools/rungs/out/
 # Claude Code settings and worktrees
 .claude/
+# what the tests of a deploy remember (tools/test/run.mjs)
+.test-ledger/

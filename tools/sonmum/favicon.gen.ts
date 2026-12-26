@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import * as THREE from 'three';
 import { it } from 'vitest';
 import { getMixupSpec } from '../../src/mixup/catalog';
-import { buildMixupVisuals } from '../../src/mixup/render/meshes';
+import { buildMixupVisuals, mixupMeshSpecs } from '../../src/mixup/render/meshes';
 import { MixupState } from '../../src/mixup/state';
 import { loadManifoldKernel } from '../../src/render/manifold';
 import { type ViewPreset } from '../../src/render/scene';
@@ -32,7 +32,7 @@ it('generates the solved-corner favicon for the Son-Mum 3x3 V2', async () => {
   const wasm = await loadManifoldKernel();
   const spec = getMixupSpec('son-mum-v2');
   const st = MixupState.solved(spec);
-  const visuals = buildMixupVisuals(spec, st.pieces, wasm);
+  const visuals = buildMixupVisuals(spec, st.pieces, mixupMeshSpecs(spec, st.pieces, wasm));
   const root = new THREE.Group();
   root.add(visuals.core);
   for (const v of visuals.visuals) root.add(v.group);

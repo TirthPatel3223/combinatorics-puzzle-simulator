@@ -12,6 +12,7 @@ import { it } from 'vitest';
 import { QUANTUM_VARIANTS, type QuantumVariant } from '../../src/quantum4/config';
 import { getPieceSet } from '../../src/quantum4/pieces';
 import { buildQuantumVisuals, setPieceTransform } from '../../src/quantum4/render/meshes';
+import { buildAllPieceMeshSpecs } from '../../src/quantum4/render/pieces';
 import { QuantumState } from '../../src/quantum4/state';
 import { loadManifoldKernel } from '../../src/render/manifold';
 import { type ViewPreset } from '../../src/render/scene';
@@ -29,7 +30,7 @@ for (const variant of ['v1', 'v2', 'v3'] as const satisfies readonly QuantumVari
   it(`generates the solved-corner SVG favicon for ${QUANTUM_VARIANTS[variant].title}`, async () => {
     const wasm = await loadManifoldKernel();
     const pieces = getPieceSet(variant).pieces;
-    const { visuals, core } = buildQuantumVisuals(pieces, wasm);
+    const { visuals, core } = buildQuantumVisuals(pieces, buildAllPieceMeshSpecs(pieces, wasm));
     const st = new QuantumState(pieces);
     const root = new THREE.Group();
     for (const v of visuals) {

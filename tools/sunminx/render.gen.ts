@@ -13,7 +13,7 @@ import { it, vi } from 'vitest';
 import { loadManifoldKernel } from '../../src/render/manifold';
 import { FACE_APOTHEM } from '../../src/sunminx/geometry';
 import { PIECES, SHAPES } from '../../src/sunminx/pieces';
-import { buildVisuals, orient } from '../../src/sunminx/render/meshes';
+import { buildShapes, buildVisuals, orient } from '../../src/sunminx/render/meshes';
 import { SunminxState } from '../../src/sunminx/state';
 
 vi.mock('../../src/sunminx/config', async (original) => {
@@ -27,7 +27,7 @@ const FAMILY = { centre: 1, sliver: 2, kite: 3, edge: 4, corner: 5, hidden: 0 } 
 
 it('renders the U face', async () => {
   mkdirSync('fit-out/sunminx', { recursive: true });
-  const visuals = buildVisuals(await loadManifoldKernel());
+  const visuals = buildVisuals(buildShapes(await loadManifoldKernel()));
   const state = SunminxState.solved();
   const image = new Uint8Array(S * S);
   const v = new THREE.Vector3();

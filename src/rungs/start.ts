@@ -3,7 +3,7 @@ import type { Stage } from '../render/scene';
 import { stageHook } from '../render/stageHook';
 import { type LibraryEntry, activeLibraryEntry } from '../ui/puzzleLibrary';
 import type { PuzzleTabId } from '../ui/puzzleTabs';
-import { type Ladder, ladderId, loadLadder } from './data';
+import { type Ladder, hasLadder, ladderId, loadLadder } from './data';
 import { matchPieces } from './match';
 import { PIECE_TYPES, affectsText, exampleText, hiddenText, placeText, positionsText, rungNames, seriesText, sharedRungs, solvesText } from './text';
 import { type Moment, RungView } from './view';
@@ -108,6 +108,12 @@ export function mountRungs(ctx: AppContext, tab: PuzzleTabId): void {
     ctx.stageEl.classList.add('is-ready');
     Object.assign(window, { rungs: { error: String(err) } });
   };
+  if (!hasLadder(entry)) {
+    const wait = panel.querySelector('.rungs__wait')!;
+    wait.textContent = 'The solver has no rungs for this puzzle yet.';
+    void stageReady.then(() => ctx.stageEl.classList.add('is-ready'));
+    return;
+  }
   Promise.all([loadLadder(ladderId(entry), base), stageReady])
     .then(async ([ladder, stage]) => {
       const match = await findPieces(stage, ladder);
