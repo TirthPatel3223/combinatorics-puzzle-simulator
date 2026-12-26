@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import indexHtml from '../index.html?raw';
+import { BANDAGED } from '../src/bandaged/ids';
 import { CUBOID_CATALOG } from '../src/cuboids/catalog';
 import { GEAR3_CATALOG } from '../src/gear3/catalog';
 import { MIXUP_CATALOG } from '../src/mixup/catalog';
@@ -246,6 +247,7 @@ describe('puzzle selector', () => {
       'QiYi Triangle Clock',
       'Cube4You Triangle-10 Clock',
       'Cube4You Pentagon Clock',
+      ...BANDAGED.map((p) => p.title),
       'Cuboids',
       'Mixup Cubes',
     ]);
@@ -502,6 +504,7 @@ describe('searchable puzzle library', () => {
       'aj-4x4-curvy-dinominx',
       'jumble-prism-1',
       'jumble-prism-2',
+      'okamoto-lattice-cube',
     ]);
     expect(ids('curvy')).toEqual([
       'curvy-copter-plus',
@@ -549,6 +552,7 @@ describe('searchable puzzle library', () => {
       'dayan-gem-7',
       'dayan-gem-10',
       'limcube-hexagram-octahedron',
+      'eitans-tricube',
     ]);
     expect(ids('tilted')).toEqual([
       'pitcher-insanity-cube',
@@ -573,8 +577,13 @@ describe('searchable puzzle library', () => {
       'lanlan-star-pyraminx',
       'mf8-oskar-more-madness-pyraminx',
       'mf8-duo-axis-cube',
+      'troy-3d-star',
+      'troy-truncated-3d-star',
       'moyu-puppet-cube-1',
       'moyu-puppet-cube-2',
+      'calvins-evil-twin-4x4',
+      'devil-twin-5x5',
+      'muscle-man',
     ]);
     expect(ids('clocks')).toEqual([
       'qiyi-magnetic-clock',

@@ -114,16 +114,6 @@ export function mountRungs(ctx: AppContext, tab: PuzzleTabId): void {
     void stageReady.then(() => ctx.stageEl.classList.add('is-ready'));
     return;
   }
-  if (!hasLadder(entry)) {
-    panel.querySelector('.rungs__wait')!.textContent = 'The solver has no rungs for this puzzle yet.';
-    void stageReady.then(() => ctx.stageEl.classList.add('is-ready'));
-    return;
-  }
-  if (!hasLadder(entry)) {
-    panel.querySelector('.rungs__wait')!.textContent = 'The solver has no rungs for this puzzle yet.';
-    void stageReady.then(() => ctx.stageEl.classList.add('is-ready'));
-    return;
-  }
   Promise.all([loadLadder(ladderId(entry), base), stageReady])
     .then(async ([ladder, stage]) => {
       const match = await findPieces(stage, ladder);

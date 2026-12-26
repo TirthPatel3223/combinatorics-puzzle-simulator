@@ -96,6 +96,12 @@ export const FAMILY_GROUPS: readonly FamilyGroup[] = [
         picture: 'cuboid-3x5x7',
       },
       {
+        category: 'bandaged',
+        name: 'Bandaged and constrained',
+        text: 'Cubies glued together, latches, stops and buttons: half of the work is getting a face free.',
+        picture: 'evgeniy-fence-4x4',
+      },
+      {
         category: 'shape',
         name: 'Shape-shifters',
         text: 'Uneven pieces or an off-centre core, so a scramble changes the outline too.',

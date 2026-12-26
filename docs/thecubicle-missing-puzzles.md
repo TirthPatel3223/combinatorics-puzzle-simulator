@@ -13,6 +13,8 @@ and relatives (the Sun family, Curvy Dinominx, Tutt-Starminx, Gear Megaminx, Pen
 included, against the app's library (160 puzzles with the Elite and 8×8 Kilominx and the AJ Bauhinia Dodecahedron II). 691 entries (the 26 dodecahedra and Megaminxes of docs/dodecahedra-27.md and docs/big-minxes.md have been built since).
 included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 718 entries, of which the 24 clocks have since been built ([clocks.md](clocks.md)) and are no longer listed.
 
+**Built since:** the 43 bandaged, constrained and fused cubes listed in [bandaged.md](bandaged.md), WitEden Roadblock I and II among them. They are still in the lists below.
+
 **Left out:** the same puzzle from another maker, recoloured or printed cubes (calendar, sudoku, mosaic), size variants, pillowed and novelty-shaped cubes,
 accessories, and puzzles that do not twist (Klotski, Tower of Hanoi, Rubik's Magic, snakes, burr and Luban locks, Hanayama, mazes).
 

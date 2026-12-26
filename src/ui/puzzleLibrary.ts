@@ -1,4 +1,5 @@
 import { CLOCKS } from '../clocks/ids';
+import { BANDAGED } from '../bandaged/ids';
 import { CUBOID_CATALOG, CUBOID_FAMILIES, type CuboidFamilyId, getCuboidSpec } from '../cuboids/catalog';
 import {
   GEAR3_FAMILIES,
@@ -43,6 +44,7 @@ export type LibraryCategoryId =
   | 'tilted'
   | 'gears'
   | 'cuboids'
+  | 'bandaged'
   | 'shape'
   | 'clocks';
 
@@ -91,6 +93,7 @@ export const LIBRARY_CATEGORIES: readonly CategoryMeta[] = [
   { id: 'tilted', label: 'Tilted Axes' },
   { id: 'gears', label: 'Gear Cubes' },
   { id: 'cuboids', label: 'Cuboids' },
+  { id: 'bandaged', label: 'Bandaged & Constrained' },
   { id: 'shape', label: 'Shape-Shifters' },
   { id: 'clocks', label: 'Clocks' },
 ];
@@ -1513,6 +1516,7 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
   // Each joins the sub-group it names (buildAllEntries).
   ...PRISMS.map((p) => ({ ...p, tabId: p.id })),
   ...CLOCKS.map((c) => ({ ...c, tabId: c.id })),
+  ...BANDAGED.map((p) => ({ ...p, tabId: p.id })),
 ];
 
 const FAMILY_LABEL = new Map<CuboidFamilyId, string>(CUBOID_FAMILIES.map((f) => [f.id, f.label]));
@@ -1640,7 +1644,7 @@ function buildAllEntries(): readonly LibraryEntry[] {
 
   // Category chips in their own order; inside a category the order above (sub-group by sub-group) stays.
   const rank = (e: LibraryEntry) => LIBRARY_CATEGORIES.findIndex((c) => c.id === e.category);
-  // Puzzles listed later (`...PRISMS`) join the sub-group they belong to.
+  // Puzzles listed later (`...PRISMS`, `...BANDAGED` and so on) join the sub-group they belong to.
   const groupOf = (e: LibraryEntry) => `${e.category} ${e.subGroupId ?? e.subGroup}`;
   const place = new Map([...new Set(entries.map(groupOf))].map((g, i) => [g, i]));
   return entries.sort((a, b) => rank(a) - rank(b) || place.get(groupOf(a))! - place.get(groupOf(b))!);

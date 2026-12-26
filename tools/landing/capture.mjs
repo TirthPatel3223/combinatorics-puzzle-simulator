@@ -28,6 +28,7 @@ const PUZZLES = {
   'cuboid-3x5x7': 'puzzle=cuboids&cuboid=3x5x7',
   'limcube-3x3-dreidel': 'puzzle=limcube-3x3-dreidel',
   pyraminx: 'puzzle=pyraminx',
+  'evgeniy-fence-4x4': 'puzzle=evgeniy-fence-4x4',
   'geared-mixup': 'puzzle=geared-mixup',
   'cube4you-4x4-clock': 'puzzle=cube4you-4x4-clock',
 };

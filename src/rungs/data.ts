@@ -2,6 +2,7 @@ import { cubeOutline, cubeShape, drawnCoord } from '../cuboids/proportions';
 import { ICOSA_PUZZLES } from '../icosa/ids';
 import { PRISMS } from '../prisms/ids';
 import { CLOCKS } from '../clocks/ids';
+import { BANDAGED } from '../bandaged/ids';
 import type { LibraryEntry } from '../ui/puzzleLibrary';
 import type { PuzzleTabId } from '../ui/puzzleTabs';
 
@@ -231,6 +232,7 @@ export const WITHOUT_LADDER: ReadonlySet<string> = new Set<string>([
   'lanlan-12-axis-dodecahedron',
   ...PRISMS.map((p) => p.id),
   ...CLOCKS.map((c) => c.id),
+  ...BANDAGED.map((p) => p.id),
 ]);
 
 export const hasLadder = (entry: Parameters<typeof ladderId>[0]): boolean => !WITHOUT_LADDER.has(ladderId(entry));
