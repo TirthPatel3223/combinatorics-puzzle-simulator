@@ -44,7 +44,7 @@ const MIXUP_FAVICONS = import.meta.glob<string>('../public/favicons/mixup/*.svg'
 const from = (query: string) => puzzleFromUrl(new URLSearchParams(query));
 
 describe('puzzle selector', () => {
-  it('lists all 79 puzzle tabs, the Extreme first', () => {
+  it('lists all 80 puzzle tabs, the Extreme first', () => {
     expect(PUZZLE_TABS.map((t) => t.label)).toEqual([
       'Tangram Cube Extreme',
       'Tangram Cube',
@@ -58,6 +58,7 @@ describe('puzzle selector', () => {
       'Bram & Oskar Gear 2×2 Plus',
       'Gear 5×5×5',
       'Gear Cubes (3×3)',
+      'Timur Gear Skewb',
       'CrazyBad 4×4×5',
       "Carl's Bubbloid 5×5×4",
       "Carl's Bubbloid 4×4×5",
@@ -314,7 +315,7 @@ describe('searchable puzzle library', () => {
   const found = (query: string, category?: Parameters<typeof filterPuzzleLibrary>[1], section?: string) => filterPuzzleLibrary(query, category, section).map((e) => e.mixupId ?? e.cuboidId ?? e.gear3Id ?? e.id);
 
   it('indexes every puzzle once', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(619);
+    expect(PUZZLE_LIBRARY.length).toBe(620);
     expect(new Set(PUZZLE_LIBRARY.map((e) => e.id)).size).toBe(PUZZLE_LIBRARY.length);
     for (const { id } of [...ASSORTED, ...CUBEMODS, ...BANDAGED, ...PRISMS, ...GRID_MODS, ...SHAPE_MODS, ...REMOLDS]) expect(PUZZLE_LIBRARY.some((e) => e.id === id), id).toBe(true);
     // Shown in the top bar under the puzzle's name.

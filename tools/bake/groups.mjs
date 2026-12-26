@@ -85,6 +85,7 @@ export const GROUPS = {
   sunfamily: ['src/sunminx/render/csg.ts'],
   sunflower: csg('sunflower'),
   sunminx: csg('sunminx'),
+  timurgearskewb: ['src/timurgearskewb/render/solids.ts'],
   tetra: csg('tetra', 'specs.ts', 'render/meshes.ts'),
   twinsskewb: csg('twinsskewb'),
   voidmasterpent: ['src/voidmasterpent/render/solids.ts', 'src/voidmasterpent/render/meshes.ts'],

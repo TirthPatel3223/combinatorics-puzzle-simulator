@@ -4,7 +4,7 @@
 [thecubicle.com](https://www.thecubicle.com) (4,819 products, sold-out and discontinued ones included). It was last checked against the app on
 2026-12-26, when the library had 619 entries; everything already built was taken off.
 
-**Built, but not merged yet**, so also off the list: the Timur Gear Skewb (branch `worktree-timur-gear-skewb`). LanLan's FTO is off it too: the app's Face-Turning Octahedron is the same puzzle.
+The Timur Gear Skewb is built too, and off the list. LanLan's FTO is off it as well: the app's Face-Turning Octahedron is the same puzzle.
 
 **Left out:** the same puzzle from another maker, recoloured or printed cubes (calendar, sudoku, mosaic), size variants, pillowed and novelty-shaped cubes,
 accessories, and puzzles that do not twist (Klotski, Tower of Hanoi, Rubik's Magic, snakes, burr and Luban locks, Hanayama, mazes).

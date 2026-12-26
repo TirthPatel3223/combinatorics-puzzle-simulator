@@ -68,9 +68,9 @@ export const INSIDE = {
   arm: 0.062,
 } as const;
 
-export const LOOK = { bodyColor: 0x121214, roundMm: 0.55, roundInnerMm: 0.3, stickerLiftMm: 0.08 } as const;
+export const LOOK = { bodyColor: 0x121214, roundMm: 1, roundInnerMm: 0.6, roundPostMm: { tall: 1.7, tab: 1.1, block: 0.9 }, stickerLiftMm: 0.08 } as const;
 /** Red top, green left, yellow right, as on the photos of the black one. */
-export const COLORS = { U: 0xe5342b, D: 0xff7a1c, F: 0x12a150, B: 0x2d9fe0, R: 0xffe01a, L: 0xf4f5f2 } as const;
+export const COLORS = { U: 0xe5342b, D: 0xff8008, F: 0x12a150, B: 0x35a3ee, R: 0xffe01a, L: 0xf4f5f2 } as const;
 /** Size on screen: a [-1, 1] cube is drawn as it is. */
 export const SCENE_SCALE = 1;
 

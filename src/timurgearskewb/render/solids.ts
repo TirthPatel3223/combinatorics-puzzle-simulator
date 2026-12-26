@@ -74,8 +74,8 @@ export function gearOutline(wasm: ManifoldToplevel, keep: Keep, g: GearShape): C
   const parts = [keep(CrossSection.circle(g.root, 3 * ROUND))];
   for (let k = 0; k < g.teeth; k++) parts.push(keep(tooth.rotate(g.phase + (360 * k) / g.teeth)));
   const all = keep(CrossSection.union(parts));
-  // A tip closes to a point on paper; the mould rounds it.
-  const tip = 0.012;
+  // The plastic runs around the sticker in an even band, so its tips are as round as the band is wide.
+  const tip = MARGIN.gear - 0.004;
   const filled = keep(keep(all.offset(g.fillet, 'Round', 2, ROUND)).offset(-(g.fillet + tip + GEAR_PLAY), 'Round', 2, ROUND));
   return keep(keep(filled.offset(tip, 'Round', 2, ROUND)).simplify(0.004 * MM));
 }
@@ -86,6 +86,8 @@ const polys = (cs: CrossSection): P2[][] => cs.toPolygons().map((p) => p.map((v)
 class Shape {
   readonly surfaces: Surface[] = [];
   readonly prims = new Map<number, readonly number[]>();
+  /** Radius of the rim around the stickers on a post, by the post's wall, mm. */
+  readonly rims = new Map<Surface, number>();
   constructor(readonly wasm: ManifoldToplevel, readonly keep: Keep) {}
 
   mark(m: Manifold, s: Surface): Manifold {
@@ -133,19 +135,25 @@ class Shape {
     const o = { kind: 'ball', outer: false, group: 0 };
     return this.mark(this.keep(this.wasm.Manifold.sphere(r, BALL)), inside ? insideSphere(r, o) : outsideSphere(r, o));
   }
-  /** Pyramid from the centre through the corner points (a convex ring), up to the given faces. */
-  post(corners: readonly Vec3[], faces: readonly Vec3[]): Manifold {
-    let g = 0;
-    let m: Manifold | null = null;
-    const middle = corners.reduce((a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]] as const);
-    corners.forEach((a, i) => {
-      const out = normalize(cross(corners[(i + 1) % corners.length], a));
-      const n: Vec3 = dot(out, middle) < 0 ? out : [-out[0], -out[1], -out[2]];
-      const h = this.halfSpace(n, 0, ++g);
-      m = m ? this.keep(m.intersect(h)) : h;
+  /** Pyramid from the centre through the corner points (a convex ring), its long edges rounded, up to the given faces. */
+  post(corners: readonly Vec3[], faces: readonly Vec3[], roundMm: number, rimMm = 0.65 * roundMm): Manifold {
+    const { keep, wasm } = this;
+    const axis = normalize(corners.reduce((a, b): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]]));
+    const f = frameAt(axis, Math.abs(axis[2]) < 0.9 ? N.z : N.x);
+    const inv = mat3Transpose(f);
+    let depth = 0;
+    const ring = corners.map((c): Vec2 => {
+      const q = mat3Vec(inv, c);
+      depth += q[2] / corners.length;
+      return [q[0] / q[2], q[1] / q[2]];
     });
-    for (const n of faces) m = this.keep(m!.intersect(this.halfSpace(n, 1, ++g)));
-    return m!;
+    // The radius shrinks towards the centre with the post itself; it is `roundMm` at the surface.
+    const r = (roundMm * MM) / depth;
+    const outline = keep(keep(keep(new wasm.CrossSection([ring], 'NonZero')).offset(-r, 'Miter', 8)).offset(r, 'Round', 2, ROUND));
+    let m = this.cone(f, outline, 0.3, 1.8);
+    this.rims.set(this.surfaces[this.surfaces.length - 1], rimMm);
+    faces.forEach((n, i) => (m = keep(m.intersect(this.halfSpace(n, 1, i + 1)))));
+    return m;
   }
 }
 
@@ -259,7 +267,7 @@ function prongedCarrier(wasm: ManifoldToplevel, keep: Keep): Part {
     posts.push(sh.post([
       put(left[0], 1, 1), put(lowLeft[0], 1, lowLeft[1]), put(lowRight[0], 1, lowRight[1]),
       put(right[0], 1, 1), put(lowRight[0], lowRight[1], 1), put(lowLeft[0], lowLeft[1], 1),
-    ], units));
+    ], units, LOOK.roundPostMm.tab));
     for (const n of units) {
       const other = n === units[0] ? units[1] : units[0];
       const along = put(1, 0, 0);
@@ -279,7 +287,7 @@ function tallCorner(wasm: ManifoldToplevel, keep: Keep): Part {
   const base = plate(sh, PROTOTYPE.tall);
   const c = 1 - CAP_LEG;
   const faces: Vec3[] = [[-1, 0, 0], N.y, N.z];
-  const post = sh.post([[-c, 1, 1], [-1, 1, c], [-1, c, 1]], faces);
+  const post = sh.post([[-c, 1, 1], [-1, 1, c], [-1, c, 1]], faces, LOOK.roundPostMm.tall);
   const [e, m, r] = [1, MARGIN.cap, STICKER_RADIUS.cap];
   const stickers = faces.map((n) => {
     // x and y towards the two other faces of the corner
@@ -313,8 +321,8 @@ function centreCarrier(wasm: ManifoldToplevel, keep: Keep): Part {
     const on = (d: number, w: number): P2 => [s * R * (-d + w), s * R * (d + w)];
     const rect = (d0: number, d1: number, w: number): P2[] => [on(d0, w), on(d1, w), on(d1, -w), on(d0, -w)];
     const lift = (p: P2): Vec3 => [p[0], p[1], 1];
-    posts.push(sh.post(rect(at - half, at + half, width).map(lift), [N.z]));
-    posts.push(keep(sh.post(rect(0.3, at, INSIDE.arm).map(lift), [N.z]).intersect(seat)));
+    posts.push(sh.post(rect(at - half, at + half, width).map(lift), [N.z], LOOK.roundPostMm.block));
+    posts.push(keep(sh.post(rect(0.3, at, INSIDE.arm).map(lift), [N.z], 0.3).intersect(seat)));
     const [m, r] = [MARGIN.block, STICKER_RADIUS.block];
     stickers.push(flat(wasm, keep, keep(keep(polygon(wasm, keep, rect(at - half, at + half, width)).offset(-(m + r), 'Miter', 8)).offset(r, 'Round', 2, 24)), IDENTITY3));
   }
@@ -336,7 +344,7 @@ export function buildParts(wasm: ManifoldToplevel, keepEach: Keep): Record<PartK
 }
 
 export const defaultFillet = (): FilletOptions => ({
-  outerRadius: LOOK.roundMm * MM, innerRadius: LOOK.roundInnerMm * MM, step: 0.7 * MM, arcStep: 24 * RAD, maxReach: 0.034, maxTurn: 14 * RAD,
+  outerRadius: LOOK.roundMm * MM, innerRadius: LOOK.roundInnerMm * MM, step: 0.7 * MM, arcStep: 18 * RAD, maxReach: 0.041, maxTurn: 14 * RAD,
 });
 
 export function roundedSolid(p: Part, fillet: FilletOptions | null): Manifold {
@@ -344,7 +352,10 @@ export function roundedSolid(p: Part, fillet: FilletOptions | null): Manifold {
   const { surfaces, prims, wasm, keep } = p.shape;
   const removers = findCreases(p.solid.getMesh(), surfaces, prims)
     .filter((c) => surfaces[c.a].outer || surfaces[c.b].outer)
-    .flatMap((c) => creaseRemovers(wasm, surfaces[c.a], surfaces[c.b], c.points, fillet).map(keep));
+    .flatMap((c) => {
+      const rim = p.shape.rims.get(surfaces[c.a]) ?? p.shape.rims.get(surfaces[c.b]);
+      return creaseRemovers(wasm, surfaces[c.a], surfaces[c.b], c.points, rim ? { ...fillet, outerRadius: Math.min(fillet.outerRadius, rim * MM) } : fillet).map(keep);
+    });
   if (!removers.length) return p.solid;
   const body = keep(wasm.Manifold.difference([p.solid, ...removers]));
   const parts = body.decompose().map(keep);

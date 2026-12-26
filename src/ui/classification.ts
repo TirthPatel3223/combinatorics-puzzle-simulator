@@ -221,7 +221,7 @@ export const CLASSIFICATION = [
     turns: 'Toothed pieces roll on each other, so one turn drives others.',
     sections: [
       { name: '3×3×3 Gear Mods', puzzles: ['gear3:gear-ball', 'gear3:gear-barrel', 'gear3:gear-egg', 'gear3:gear-mastermorphix'] },
-      { name: 'Gear Cubes', puzzles: ['maltese-gear-cube', 'davids-gear-cube', 'gear-shift', 'gear-5x5', 'geared-mixup', 'brams-gear-2x2', 'brams-gear-2x2-plus'] },
+      { name: 'Gear Cubes', puzzles: ['maltese-gear-cube', 'davids-gear-cube', 'gear-shift', 'gear-5x5', 'geared-mixup', 'brams-gear-2x2', 'brams-gear-2x2-plus', 'timur-gear-skewb'] },
       { name: 'Gears on Other Bodies', puzzles: ['heshu-gear-pyraminx', 'timur-gear-octahedron', 'lanlan-gear-megaminx'] },
     ],
   },
