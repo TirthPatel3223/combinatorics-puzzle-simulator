@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { ASSORTED } from '../src/assorted/ids';
+import { specOf as assortedSpec } from '../src/assorted/specs';
 import { BANDAGED } from '../src/bandaged/ids';
 import { specOf as bandagedSpec } from '../src/bandaged/specs';
 import { CLOCKS } from '../src/clocks/ids';
@@ -94,6 +96,7 @@ describe('a puzzle belongs where its mechanism does', () => {
     ...REMOLDS.map(({ id }) => byGrips(id, remoldSpec(id).grips)),
     ...SHAPE_MODS.map(({ id }) => byGrips(id, shapemodSpec(id).grips)),
     ...CUBEMODS.map(({ id }) => byGrips(id, cubemodSpec(id).grips)),
+    ...ASSORTED.map(({ id }) => byGrips(id, assortedSpec(id).grips)),
     ...PRISMS.map(({ id }) => byGrips(id, prismSpec(id).grips)),
     ...GRID_MODS.map(({ id }) => byGrips(id, gridmodSpec(id).grips)),
     ...BANDAGED.map(({ id }) => byGrips(id, bandagedSpec(id, null).grips)),
@@ -109,7 +112,7 @@ describe('a puzzle belongs where its mechanism does', () => {
     // The slip cube also slides along its corners and edges.
     cubes: { fits: (l) => l.length === 3, but: ['verypuzzle-slip-3x3'] },
     // Three lines as in a cube, or a prism's own one and three across it.
-    cuboids: { fits: (l) => l.length === 3 || (l.length === 4 && l.includes(3) && l.filter((o) => o === 2).length === 3) },
+    cuboids: { fits: (l) => l.length === 3 || l.filter((o) => o === 2).length === l.length - 1 || l.every((o) => o === 2) },
     shapemods: { fits: (l) => l.length <= 3 },
     bandaged: { fits: (l) => l.length <= 3 },
     // The leaves of the Maple Leaf Skewb turn as well; the Domino Skewb is a Skewb inside a flat box.
@@ -121,7 +124,8 @@ describe('a puzzle belongs where its mechanism does', () => {
     icosahedra: { fits: (l) => l.length >= 10 && l.filter((o) => o === 3).length === 10 },
     edges: { fits: (l) => l.filter((o) => o <= 2).length >= 6 },
     hybrids: { fits: (l) => l.length >= 7 && new Set(l).size > 1 },
-    mixups: { fits: (l) => l.every((o) => o === 8) },
+    // Of the Bermuda Cubes some layers only stop at 90°.
+    mixups: { fits: (l) => l.includes(8) && l.every((o) => o === 8 || o === 4) },
     tilted: { fits: (l) => l.length >= 6 },
   };
   it.each(Object.entries(RULES))('%s', (category, { fits, but = [] }) => {

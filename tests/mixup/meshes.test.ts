@@ -136,7 +136,7 @@ describe('Mixup 3D watertightness & manifold zero-overlap verification', () => {
       const spec = MIXUP_CATALOG[idx];
       const state = MixupState.solved(spec);
       const coreNorm = coreRadiusForFamily(spec.family);
-      const meshSpecs = buildAllPieceMeshSpecs(state.pieces, coreNorm, wasm);
+      const meshSpecs = buildAllPieceMeshSpecs(state.pieces, coreNorm, wasm, undefined, spec.hollow);
 
       scoped((t) => {
         const coreBall = t(wasm.Manifold.sphere(coreNorm * SCENE_HALF_EXTENT, 36));

@@ -1,0 +1,155 @@
+/** What every one of the assorted puzzles must do; the test files share the puzzles out so that they run side by side. */
+import Module from 'manifold-3d';
+import { describe, expect, it } from 'vitest';
+import { ASSORTED, type AssortedId } from '../../src/assorted/ids';
+import { Model } from '../../src/assorted/model';
+import { formatMove, nameTurn, parseSequence, resolveMove } from '../../src/assorted/notation';
+import { buildPieces } from '../../src/assorted/render/csg';
+import { specOf } from '../../src/assorted/specs';
+import { State, invertTurn } from '../../src/assorted/state';
+import { dot, mat3Vec } from '../../src/puzzle/vec';
+
+const models = new Map<AssortedId, Model>();
+export const modelOf = (id: AssortedId) => {
+  if (!models.has(id)) models.set(id, new Model(specOf(id)));
+  return models.get(id)!;
+};
+
+/** The parts of every puzzle that show, middles and all. */
+const PIECES: Record<AssortedId, number> = {
+  'dayan-bermuda-cube-mercury': 26,
+  'dayan-bermuda-cube-venus': 26,
+  'dayan-bermuda-cube-earth': 26,
+  'dayan-bermuda-cube-mars': 26,
+  'dayan-bermuda-cube-jupiter': 26,
+  'dayan-bermuda-cube-saturn': 26,
+  'dayan-bermuda-cube-uranus': 26,
+  'dayan-bermuda-cube-neptune': 26,
+  'dayan-bermuda-barrel': 26,
+  'dayan-bermuda-house-i': 26,
+  'dayan-bermuda-house-ii': 26,
+  'dayan-bermuda-sunflower': 26,
+  'tornado-wheel-cube': 98,
+  'lantern-wheel-cube': 94,
+  'multi-star-wheel-cube': 110,
+  'moyu-wheel-of-time': 74,
+  'moyu-axis-time-wheel': 74,
+  'moyu-fisher-time-wheel': 74,
+  'lanlan-cane-ball': 56,
+  'lanlan-wolf-tooth-cube': 8,
+  'witeden-rainbow-cube': 20,
+  'witeden-rainbow-plus-cube': 32,
+  'armadillo-cube': 26,
+  'ziina-twisty-3x3': 26,
+  'shengshou-7-axis-3x3-cube': 32,
+  'lanlan-five-star': 11,
+  'dayan-12-axis-hexadecagon': 59,
+  'dayan-16-axis-hexadecagon': 86,
+  'dayan-30-axis-hexadecagon': 170,
+  'dayan-wheels-of-wisdom': 170,
+  'dayan-30-axis-wheels-of-wisdom': 170,
+  'dayan-12-axis-puzzle-ball': 122,
+  'dayan-hydrangea': 12,
+  'fangshi-limcube-void-star-wheel': 260,
+  'mf8-grilles-i': 74,
+  'super-gem-iii-cube-tetradecaminx': 74,
+  'fangshi-kaleidoscope-hex-prism': 26,
+  'kanyon-kaleidoscope-cuboctahedron': 74,
+  'fangshi-limcube-3x3-dreidel-v2': 50,
+  'mf8-crystal-dreidel': 142,
+};
+
+/** Puzzles with a layer that only carries one colour round, as a wheel of one colour: its turn shows no change. */
+const UNSEEN: readonly AssortedId[] = ['tornado-wheel-cube', 'lantern-wheel-cube', 'multi-star-wheel-cube', 'moyu-wheel-of-time', 'moyu-fisher-time-wheel', 'dayan-wheels-of-wisdom', 'fangshi-limcube-void-star-wheel'];
+/** Pieces that are bare black on the real puzzle: the edges between the wheels. */
+const BARE: Partial<Record<AssortedId, number>> = { 'dayan-wheels-of-wisdom': 12 };
+
+export function checkPuzzles(share: number, of: number): void {
+  const ids = ASSORTED.map((p) => p.id).filter((_, i) => i % of === share);
+  describe.each(ids.map((id) => [id] as const))('%s', (id) => {
+    it('has the pieces of the real puzzle, alike under the rotations of its shape', () => {
+      const model = modelOf(id);
+      const shown = model.pieces.filter((p) => !p.hidden);
+      expect(model.count).toBe(PIECES[id]);
+      for (const g of model.spec.group) {
+        for (const p of shown) {
+          const q = mat3Vec(g, p.center);
+          expect(shown.some((o) => Math.hypot(o.center[0] - q[0], o.center[1] - q[1], o.center[2] - q[2]) < 1e-6)).toBe(true);
+        }
+      }
+    });
+
+    it('turns every layer that is free when solved, and back', () => {
+      const model = modelOf(id);
+      const solved = State.solved(model);
+      if (!model.spec.bandaged) expect(solved.free()).toHaveLength(model.spec.grips.length);
+      model.spec.grips.forEach(({ degrees }, g) => {
+        if (!solved.canTurn(g)) return;
+        const turns = degrees ? [solved.step(g, 1)] : solved.stops(g, 1).map((s) => s.turn);
+        expect(turns.length).toBeGreaterThan(0);
+        for (const t of turns) {
+          const st = solved.clone();
+          expect(st.apply(t)).toBe(true);
+          if (!UNSEEN.includes(id)) expect(st.isSolved()).toBe(false);
+          st.apply(invertTurn(model, t));
+          expect(st.isSolved()).toBe(true);
+        }
+        if (!degrees) return;
+        const st = solved.clone();
+        for (let k = 0; k < 360 / degrees; k++) st.apply(st.step(g, 1), false);
+        expect(st.isSolved()).toBe(true);
+      });
+    });
+
+    it('writes and reads its moves', () => {
+      const model = modelOf(id);
+      for (const g of State.solved(model).free()) {
+        const st = State.solved(model);
+        for (const turn of model.spec.grips[g].degrees ? [st.step(g, 1), st.step(g, -1)] : st.stops(g, 1).map((s) => s.turn)) {
+          const [move] = parseSequence(model, formatMove(model, nameTurn(st, turn)));
+          const again = resolveMove(st, move)!;
+          const [a, b] = [st.clone(), st.clone()];
+          a.apply(turn);
+          b.apply(again);
+          expect(model.pieces.map((_, i) => b.orientation(i))).toEqual(model.pieces.map((_, i) => a.orientation(i)));
+        }
+      }
+      expect(parseSequence(model, model.spec.example).length).toBeGreaterThan(1);
+      const st = State.solved(model);
+      for (const m of parseSequence(model, model.spec.example)) expect(st.apply(resolveMove(st, m)!)).toBe(true);
+      expect(() => parseSequence(model, 'Q')).toThrow();
+    });
+
+    it('fills the whole body with its pieces', async () => {
+      const wasm = await Module();
+      wasm.setup();
+      const model = modelOf(id);
+      const built = buildPieces(wasm, model, model.pieces);
+      // One face of a Wolf Tooth piece is three stickers, round the tooth that stands on it.
+      expect(built.filter((b) => (id !== 'lanlan-wolf-tooth-cube' && b.faults) || !b.indices.length)).toEqual([]);
+      if (!model.spec.look.skin) expect(model.pieces.filter((p, i) => !p.hidden && built[i].stickersFrom >= built[i].indices.length)).toHaveLength(BARE[id] ?? 0);
+      // Each point of a piece's mesh lies on that piece's side of every cut, but for the thickness of a sticker.
+      model.pieces.forEach((p, i) => {
+        if (p.hidden) return;
+        for (let k = 0; k < built[i].positions.length; k += 3 * 37) {
+          const q = [built[i].positions[k], built[i].positions[k + 1], built[i].positions[k + 2]] as const;
+          model.spec.cuts.forEach((c, j) => {
+            if (c.s.kind === 'plane' && p.sides[j]) expect((dot(c.s.n, q) - c.s.d) * p.sides[j]).toBeGreaterThan(-5e-3);
+          });
+        }
+      });
+    });
+
+    it('never blocks a layer, unless it jumbles or is bandaged', () => {
+      const model = modelOf(id);
+      if (model.spec.jumbles || model.spec.bandaged) return;
+      const st = State.solved(model);
+      let seed = 5;
+      for (let k = 0; k < 60; k++) {
+        seed = (seed * 48271) % 2147483647;
+        st.apply(st.step(seed % model.spec.grips.length, 1));
+        expect(st.free()).toHaveLength(model.spec.grips.length);
+      }
+    });
+  });
+}

@@ -76,7 +76,7 @@ export function setHighlighted(
 
 /** The cut and rounded pieces; without the kernel nothing is cut away round the core. */
 export const mixupMeshSpecs = (spec: MixupSpec, pieces: readonly PieceDef[], wasm?: ManifoldToplevel): PieceMeshSpec[] =>
-  buildAllPieceMeshSpecs(pieces, coreRadiusForFamily(spec.family, spec.octa?.mech), wasm, spec.octa);
+  buildAllPieceMeshSpecs(pieces, coreRadiusForFamily(spec.family, spec.octa?.mech), wasm, spec.octa, spec.hollow);
 
 export function buildMixupVisuals(
   spec: MixupSpec,

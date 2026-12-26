@@ -259,11 +259,46 @@ function buildStickerSpecs(piece: PieceDef, octa?: OctaShape): StickerMeshSpec[]
   return out;
 }
 
+/** Wall left round an opening of the Wormhole, and how far down its slanted floor the colour reaches (cube units and share). */
+const SHELL = 0.036;
+const PATCH = 0.62;
+
+/** Opens an inner edge cap from outside: what is left are its walls and its slanted floor, which carries the colour. */
+function hollowCap(wasm: ManifoldToplevel, piece: PieceDef, body: THREE.BufferGeometry, keep: <M extends { delete(): void }>(m: M) => M): { body: THREE.BufferGeometry; stickers: StickerMeshSpec[] } {
+  const [sticker] = piece.stickers;
+  const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const top = piece.solidPoly.faces.find((f) => dot(f.plane.n, sticker.normal) > 0.99)!;
+  const floor = piece.solidPoly.faces.find((f) => dot(f.plane.n, sticker.normal) < -0.1 && dot(f.plane.n, sticker.normal) > -0.95)!;
+  const verts = top.verts.map((i) => piece.solidPoly.vertices[i]);
+  const b = planeBasis(scale(verts.reduce((s, v) => add(s, v), [0, 0, 0] as Vec3), 1 / verts.length), top.plane.n);
+  const rim = insetConvex(verts.map((v) => to2D(b, v)), SHELL)!;
+  const far = scale(top.plane.n, -1);
+  const down = (p: Vec3, by: number) => add(p, scale(far, by));
+  const shaft = geometryToManifold(wasm, new ConvexGeometry(rim.flatMap((q) => { const p = to3D(b, q, 0); return [down(p, -0.05), down(p, 0.6)].map((v) => new THREE.Vector3(...v)); })), keep);
+  const n = scale(floor.plane.n, -1);
+  const pit = keep(shaft.trimByPlane([n[0], n[1], n[2]], -(floor.plane.d - SHELL)));
+  const shell = keep(geometryToManifold(wasm, body, keep).subtract(pit));
+  // The lower part of the floor, seen through the opening.
+  const onFloor = rim.map((q) => { const p = to3D(b, q, 0); const t = (floor.plane.d - SHELL - dot(floor.plane.n, p)) / dot(floor.plane.n, far); return down(p, t); });
+  const depth = onFloor.map((p) => -dot(p, top.plane.n));
+  const [lo, hi] = [Math.min(...depth), Math.max(...depth)];
+  const middle = (i: number) => onFloor.reduce((best, p, j) => (depth[j] > (lo + hi) / 2 && dot(sub3(p, onFloor[i]), sub3(p, onFloor[i])) < dot(sub3(best, onFloor[i]), sub3(best, onFloor[i])) ? p : best), scale([1, 1, 1], 9) as Vec3);
+  const patch = onFloor.map((p, i) => (depth[i] > (lo + hi) / 2 ? p : add(middle(i), scale(sub3(p, middle(i)), PATCH))));
+  const f = planeBasis(scale(patch.reduce((s, v) => add(s, v), [0, 0, 0] as Vec3), 1 / patch.length), n);
+  let outline = patch.map((p) => to2D(f, p));
+  if (signedArea(outline) < 0) outline = outline.reverse();
+  const inner = insetConvex(outline, 0.02) ?? outline;
+  body.dispose();
+  return { body: manifoldToBufferGeometry(shell), stickers: [{ face: sticker.face, color: sticker.color, geometry: buildVinylStickerGeometry(f, inner, STICKER_LIFT_SCENE) }] };
+}
+const sub3 = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+
 export function buildAllPieceMeshSpecs(
   pieces: readonly PieceDef[],
   coreRadiusNorm?: number,
   wasm?: ManifoldToplevel,
   octa?: OctaShape,
+  hollow = false,
 ): PieceMeshSpec[] {
   if (!wasm || !coreRadiusNorm) {
     return pieces.map((piece) => ({
@@ -292,11 +327,12 @@ export function buildAllPieceMeshSpecs(
           bodyGeo = manifoldToBufferGeometry(carved);
         }
       }
+      const opened = hollow && piece.kind === 'plus-inner-edge' ? hollowCap(wasm, piece, bodyGeo, keep) : null;
       return {
         pieceId: piece.id,
-        bodyGeo,
+        bodyGeo: opened?.body ?? bodyGeo,
         pickGeo: buildConvexPickGeometry(piece.solidPoly),
-        stickers: buildStickerSpecs(piece, octa),
+        stickers: opened?.stickers ?? buildStickerSpecs(piece, octa),
       };
     });
   });

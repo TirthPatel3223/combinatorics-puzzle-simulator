@@ -24,6 +24,7 @@ const models = (list) => ({
  */
 export const MODELS = {
   dodeca: { file: 'model.ts', make: async (load) => [(await load('ids.ts')).DODECA_IDS, (await load('model.ts')).dodecaModel] },
+  assorted: models('ASSORTED'),
   cubemods: models('CUBEMODS'),
   icosa: models('ICOSA_PUZZLES'),
   octahedra: { file: 'pieces.ts', make: async (load) => [(await load('spec.ts')).OCTA_IDS, (await load('pieces.ts')).octaModel] },
@@ -37,6 +38,7 @@ export const MODELS = {
 export const GROUPS = {
   ajmorphix: csg('ajmorphix'),
   andromeda: csg('andromeda'),
+  assorted: csg('assorted', 'specs.ts'),
   bauhinia2: csg('bauhinia2'),
   biyiniao: ['src/biyiniao/render/meshes.ts'],
   'bram-gear2': ['src/bram-gear2/render/pieces.ts'],
