@@ -15,15 +15,15 @@ export const JUMBLE_PRISM_ALGORITHMS: readonly string[] = [
 
 export const RHOMDO_ALGORITHMS: readonly string[] = [
   // nine pieces each
-  'UF- DR BL3- DR BL3+ UF+',
-  'FL- BL3+ UR BL3- UR FL+',
-  'FL3+ BR3- UL FL3- UL BR3+',
+  'DR BL2- DR BL2+',
+  'BL2+ UR BL2- UR',
+  'FL2+ BR2- UL FL2- UL BR2+',
   // these part the halves of the split pieces: between two trapezoids,
-  'FL3+ UF UL UF UL UF FL3-',
-  'UF2- FR2+ UF3- L3- UL L3+ UF3+ FR2- UF2+',
+  'FL2+ UF UL UF UL UF FL2-',
+  'UF- FR+ UF2- L2- UL L2+ UF2+ FR- UF+',
   // between a rhombus and a trapezoid,
-  'FL2- FR3- R FR FL2+ FR2- FL2- FR3- R FR3+ FL2+',
-  'UF2- UL2+ UF3- FR2+ UF FR2- UF3+ UL2- UF2+',
+  'FL- FR2- R FR FL+ FR- FL- FR2- R FR2+ FL+',
+  'UF- UL+ UF2- FR+ UF FR- UF2+ UL- UF+',
   // and between two rhombi
-  'UF2- UL2+ UF UL2- BL2- UL BL2+ UL2+ UF UL2- UF2+',
+  'UF- UL+ UF UL- BL- UL BL+ UL+ UF UL- UF+',
 ];

@@ -3,6 +3,7 @@ import indexHtml from '../index.html?raw';
 import { CUBOID_CATALOG } from '../src/cuboids/catalog';
 import { GEAR3_CATALOG } from '../src/gear3/catalog';
 import { MIXUP_CATALOG } from '../src/mixup/catalog';
+import { PRISMS } from '../src/prisms/ids';
 import { LIBRARY_CATEGORIES, PUZZLE_LIBRARY, activeLibraryEntry, filterPuzzleLibrary } from '../src/ui/puzzleLibrary';
 import {
   PUZZLE_TABS,
@@ -36,7 +37,7 @@ const MIXUP_FAVICONS = import.meta.glob<string>('../public/favicons/mixup/*.svg'
 const from = (query: string) => puzzleFromUrl(new URLSearchParams(query));
 
 describe('puzzle selector', () => {
-  it('lists all 65 puzzle tabs, the Extreme first', () => {
+  it('lists all 78 puzzle tabs, the Extreme first', () => {
     expect(PUZZLE_TABS.map((t) => t.label)).toEqual([
       'Tangram Cube Extreme',
       'Tangram Cube',
@@ -101,6 +102,7 @@ describe('puzzle selector', () => {
       'Petaminx',
       'Square-1',
       '2×2 Time Machine',
+      ...PRISMS.map((p) => p.title),
       'Cuboids',
       'Mixup Cubes',
     ]);
@@ -149,8 +151,8 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 159 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(159);
+  it('indexes all 172 unique puzzles with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(172);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
@@ -238,6 +240,8 @@ describe('searchable puzzle library', () => {
       'teraminx',
       'petaminx',
       'mf8-sunminx',
+      'rhomdo-plus',
+      ...PRISMS.filter((p) => p.category === 'face' && p.id !== 'rhomdo-plus').map((p) => p.id),
     ]);
     expect(ids('corner')).toEqual([
       'pyraminx',
@@ -252,6 +256,8 @@ describe('searchable puzzle library', () => {
       'lanlan-mosaic-cube',
       'carls-bubbloid-5x5x4',
       'carls-bubbloid-4x4x5',
+      'jumble-prism-1',
+      'jumble-prism-2',
     ]);
     expect(ids('curvy')).toEqual([
       'curvy-copter-plus',

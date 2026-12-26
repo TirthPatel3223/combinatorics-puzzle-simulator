@@ -303,13 +303,13 @@ function build(id: PrismId): Omit<Spec, 'id' | 'name'> {
     case 'jumble-prism-1':
       return {
         ...jumblePrism(['#ffee00', '#0a5fa8', '#ff2a24']),
-        kind: 'Jumbling prism', meta: 'Oskar van Deventer & Bram Cohen · mf8 · 66 mm', example: 'UF+ UR+ UF-',
+        kind: 'Jumbling prism', meta: 'Oskar van Deventer & Bram Cohen · mf8 · 66 mm', example: 'UF2- UR- DR2+',
         about: 'Six corners turn, each cut off by the plane through its three neighbours. No corner has a turn that brings the shape back at once: it stops where its cuts line up with a neighbour, and those stops lie at odd angles. Eleven pieces show: two ends, three large triangles and six small ones.',
       };
     case 'jumble-prism-2':
       return {
         ...jumblePrism(['#f4f4f2', '#ff7a14', '#12c41c']),
-        kind: 'Jumbling prism', meta: 'Oskar van Deventer & Bram Cohen · mf8 · 66 mm', example: 'UF+ UR+ UF-',
+        kind: 'Jumbling prism', meta: 'Oskar van Deventer & Bram Cohen · mf8 · 66 mm', example: 'UF2- UR- DR2+',
         about: 'The Jumble Prism I in other colours, with the same eleven pieces and the same mechanism. Six corners turn, and only by jumbling: they stop where their cuts line up with a neighbour, at odd angles.',
       };
     case 'shengshou-4-layer-pyramid-tower':
@@ -346,8 +346,8 @@ function build(id: PrismId): Omit<Spec, 'id' | 'name'> {
         group: PRISM_GROUP,
         look: { plastic: BLACK, border: 0.025, corner: 0.026, round: 0.016, ridge: 0.026 },
         views: { corner: { dir: aim(20, 24), up: Y }, face: { dir: aim(0, TILT), up: Y }, edge: { dir: aim(0), up: Y } },
-        jumbles: true, algorithms: RHOMDO_ALGORITHMS, rounds: 10, scramble: 20, walk: 36,
-        kind: 'Jumbling dodecahedron', meta: 'Eric Vergo · mf8 · 9 cm', example: 'UF UR+ UF-',
+        jumbles: true, algorithms: RHOMDO_ALGORITHMS, rounds: 11, scramble: 12, walk: 32,
+        kind: 'Jumbling dodecahedron', meta: 'Eric Vergo · mf8 · 9 cm', example: 'DR BL2- DR BL2+',
         about: "A dodecahedron of six rhombi and six trapezoids, Eric Vergo's Rhomdo, whose twelve faces all turn. Only the rhombi keep the shape, by a half turn; every other turn jumbles. The Plus splits most edge pieces once more, just where a neighbour's cut comes to lie after a turn of 70.5° or 109.5°.",
       };
     }

@@ -1,7 +1,7 @@
 /** The pieces of a puzzle: the parts its cuts divide the body into, found by sampling, with the points that decide what can turn. */
 
-import { OrientationTable, aligningTurn } from '../curvy/orient';
-import { type Vec3, add, dot, length, mat3Transpose, mat3Vec, normalize, scale, solve3, sub } from '../puzzle/vec';
+import { OrientationTable, aligningTurn, rotationByAngle } from '../curvy/orient';
+import { type Mat3, type Vec3, add, dot, length, mat3Mul, mat3Transpose, mat3Vec, normalize, scale, solve3, sub } from '../puzzle/vec';
 import type { Side, Spec } from './spec';
 import { type Surf, gap, reach } from './surface';
 
@@ -81,6 +81,7 @@ export class Model {
   /** Per grip: its axis and all other grips. */
   readonly gripInfo: readonly { readonly axis: Vec3; readonly others: readonly number[] }[];
   private readonly sideMemo: Map<number, Int8Array>[];
+  private readonly besideMemo: Map<number, Int8Array>[];
   private readonly alignMemo: Map<number, readonly Align[]>[];
 
   constructor(readonly spec: Spec) {
@@ -156,6 +157,7 @@ export class Model {
     });
     this.pieces = shown.map((p, i) => ({ ...p, center: evened[i] })).sort((a, b) => key(a.center) - key(b.center));
     this.sideMemo = this.pieces.map(() => new Map());
+    this.besideMemo = this.pieces.map(() => new Map());
 
     const ends: { axis: Vec3; grips: number[] }[] = [];
     spec.grips.forEach((g, i) => {
@@ -208,10 +210,26 @@ export class Model {
   sidesAt(piece: number, orientation: number): Int8Array {
     const memo = this.sideMemo[piece];
     let out = memo.get(orientation);
-    if (out) return out;
-    const m = this.table.get(orientation);
+    if (!out) memo.set(orientation, (out = this.layersOf(piece, this.table.get(orientation))));
+    return out;
+  }
+
+  /** Per grip: 1 if the piece stays off its edge while a layer turns a little either way, so that this is no place to stop for it. */
+  besideAt(piece: number, orientation: number, grip: number): Int8Array {
+    const memo = this.besideMemo[piece];
+    const id = orientation * this.spec.grips.length + grip;
+    let out = memo.get(id);
+    if (!out) {
+      const m = this.table.get(orientation);
+      const [a, b] = [BESIDE, -BESIDE].map((x) => this.layersOf(piece, mat3Mul(rotationByAngle(this.spec.grips[grip].axis, x), m)));
+      memo.set(id, (out = a.map((x, h) => (x && b[h] ? 1 : 0))));
+    }
+    return out;
+  }
+
+  private layersOf(piece: number, m: Mat3): Int8Array {
     const at = this.pieces[piece].hull.map((p) => mat3Vec(m, p));
-    out = Int8Array.from(this.spec.grips, ({ region }) => {
+    return Int8Array.from(this.spec.grips, ({ region }) => {
       let isIn = false;
       let isOut = false;
       for (const q of at) {
@@ -223,8 +241,6 @@ export class Model {
       }
       return isIn ? 1 : -1;
     });
-    memo.set(orientation, out);
-    return out;
   }
 
   colorAt(p: Vec3, face: number): number {
@@ -257,6 +273,8 @@ export class Model {
 
 /** A layer's edge is this thick when pieces are tested against it. */
 const EDGE = 1e-3;
+/** How far beside a stop, in radians, is looked at. */
+const BESIDE = 4e-3;
 
 /** Front to back, right to left, top to bottom: a fixed order that does not depend on the sampling. */
 const key = (c: Vec3): number => Math.round(c[1] * 50) * 1e6 + Math.round(c[2] * 50) * 1e3 + Math.round(c[0] * 50);

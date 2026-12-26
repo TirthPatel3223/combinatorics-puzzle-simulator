@@ -44,6 +44,14 @@ const centerNow = (state: State, i: number): Vec3 => mat3Vec(state.matrix(i), st
 interface Placed {
   readonly moves: readonly Move[];
   readonly from: readonly number[];
+  /** The places of the split pieces whose halves it parts. */
+  readonly parted: ReadonlyArray<readonly [number, number]>;
+}
+
+/** Pairs of pieces that only an extra cut parts: they lie in the same layers. */
+export function halvesOf(model: Model): [number, number][] {
+  const own = model.pieces.map((p) => p.sides.filter((_, i) => !model.spec.cuts[i].within).join());
+  return own.flatMap((a, i) => own.flatMap((b, j): [number, number][] => (i < j && a === b ? [[i, j]] : [])));
 }
 
 const placedMemo = new WeakMap<Model, Placed[]>();
@@ -54,6 +62,7 @@ export function algorithmsOf(model: Model): Placed[] {
   known = [];
   const { spec } = model;
   const at = new Map(model.pieces.map((p, i) => [placeKey(p.center), i]));
+  const halves = halvesOf(model);
   for (const text of spec.algorithms ?? []) {
     const forth = parseSequence(model, text);
     const st = State.solved(model);
@@ -65,12 +74,17 @@ export function algorithmsOf(model: Model): Placed[] {
       back.unshift(nameTurn(st, invertTurn(model, turn), m.dir > 0 ? -1 : 1));
     }
     if (!st.inShape()) throw new Error(`${spec.id}: "${text}" does not end in shape`);
-    const still = stillest(st);
-    const moved = model.pieces.flatMap((_, i) => (st.orientation(i) !== still ? [i] : []));
-    for (const g of spec.group) {
-      const grip = spec.grips.map((x) => spec.grips.findIndex((y) => dot(mat3Vec(g, x.axis), y.axis) > 0.9999));
-      const from = moved.map((i) => at.get(placeKey(mat3Vec(g, model.pieces[i].center)))!);
-      for (const seq of [forth, back]) known.push({ moves: seq.map((m) => ({ ...m, grip: grip[m.grip] })), from });
+    for (const seq of [forth, back]) {
+      const end = State.solved(model);
+      for (const m of seq) end.apply(resolveMove(end, m)!, false);
+      const still = stillest(end);
+      const moved = model.pieces.flatMap((_, i) => (end.orientation(i) !== still ? [i] : []));
+      const pairs = halves.filter(([i, j]) => end.orientation(i) !== end.orientation(j));
+      for (const g of spec.group) {
+        const grip = spec.grips.map((x) => spec.grips.findIndex((y) => dot(mat3Vec(g, x.axis), y.axis) > 0.9999));
+        const place = (i: number) => at.get(placeKey(mat3Vec(g, model.pieces[i].center)))!;
+        known.push({ moves: seq.map((m) => ({ ...m, grip: grip[m.grip] })), from: moved.map(place), parted: pairs.map(([i, j]) => [place(i), place(j)] as const) });
+      }
     }
   }
   placedMemo.set(model, known);
@@ -89,15 +103,16 @@ export function scramble(model: Model, rng: () => number = Math.random): Scrambl
   let best: Scramble | null = null;
   let most = -Infinity;
   for (let k = 0; k < (model.spec.jumbles ? 4 : 1); k++) {
-    const { state, ...s } = once(model, rng);
+    const { state, home, ...s } = once(model, rng);
     if (!model.spec.jumbles) return s;
-    const worth = Math.min(calmestSide(state), 0.35) - intact(state);
+    // Neither may the first stage have put the pieces back.
+    const worth = Math.min(calmestSide(state), 0.35) - intact(state) - home / 2;
     if (worth > most) [best, most] = [s, worth];
   }
   return best!;
 }
 
-function once(model: Model, rng: () => number): Scramble & { readonly state: State } {
+function once(model: Model, rng: () => number): Scramble & { readonly state: State; readonly home: number } {
   const { spec } = model;
   const { grips } = spec;
   const state = State.solved(model);
@@ -115,9 +130,11 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
     const here = (p: number) => at.get(placeKey(model.pieces[p].center))!;
     let best = algorithms[0];
     let least = Infinity;
-    for (let t = 0; t < 24; t++) {
+    for (let t = 0; t < 60; t++) {
       const a = pick(algorithms, rng);
-      const cost = a.from.reduce((sum, p) => sum + 3 ** Math.min(6, reached[here(p)]), 0) / a.from.length + rng() * 0.5;
+      // First those that part most of the halves still together.
+      const whole = a.parted.filter(([p, q]) => state.orientation(here(p)) === state.orientation(here(q))).length;
+      const cost = -1e4 * whole + a.from.reduce((sum, p) => sum + 3 ** Math.min(6, reached[here(p)]), 0) / a.from.length + rng() * 0.5;
       if (cost < least) [best, least] = [a, cost];
     }
     for (const p of best.from) reached[here(p)]++;
@@ -150,12 +167,13 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
     play(state.step(g, 2 * k > n ? k - n : k));
   }
   const mixed = turns.length;
+  const home = homeShare(state);
   if (spec.walk) {
     const rules = stopRules<Turn, State>(spec.group, model.pieces.map((_, i) => i), (s) => s.free());
     const walk = jumbleWalk<State, StopTurn<Turn>, number>(state, rules, rng, { moves: spec.walk, minMoves: Math.round(spec.walk * 0.6), minFree: 2, walks: 3, heat: 0.02 });
     walk.moves.forEach((m) => play(m.turn, m.dir));
   }
-  return { turns, mixed, state };
+  return { turns, mixed, state, home };
 }
 
 /** Whether one plain turn of a layer leaves the solved puzzle in shape. */
