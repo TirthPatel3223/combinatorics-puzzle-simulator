@@ -1,3 +1,4 @@
+import { GRID_MODS, type GridModId } from '../gridmods/ids';
 import { SHAPE_MODS, type ShapeModId } from '../shapemods/ids';
 
 /**
@@ -5,6 +6,7 @@ import { SHAPE_MODS, type ShapeModId } from '../shapemods/ids';
  * tabs are shareable, open in a new browser tab with a middle-click, and switching reloads a clean app.
  */
 export type PuzzleTabId =
+  | GridModId
   | ShapeModId
   | 'tangram-cube-extreme'
   | 'tangram-cube'
@@ -148,6 +150,7 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'square-1', label: 'Square-1' },
   { id: 'time-machine', label: '2×2 Time Machine' },
   ...SHAPE_MODS.map((p) => ({ id: p.id, label: p.title })),
+  ...GRID_MODS.map((p) => ({ id: p.id, label: p.title })),
   { id: 'cuboids', label: 'Cuboids' },
   { id: 'mixup', label: 'Mixup Cubes' },
 ];

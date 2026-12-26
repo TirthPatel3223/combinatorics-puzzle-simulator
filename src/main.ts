@@ -7,6 +7,7 @@ import { getCuboidSpec } from './cuboids/catalog';
 import { getReleasedGear3Spec } from './gear3/catalog';
 import { getMixupSpec } from './mixup/catalog';
 import { hasLadder } from './rungs/data';
+import { isGridModId } from './gridmods/ids';
 import { isShapeModId } from './shapemods/ids';
 import { activeLibraryEntry, mountPuzzleSwitcher } from './ui/puzzleLibrary';
 import { cuboidFaviconHref, faviconHref, gear3FaviconHref, mixupFaviconHref, puzzleFromUrl } from './ui/puzzleTabs';
@@ -115,6 +116,8 @@ if (withRungs) {
 const boot =
   puzzle === null
     ? startLanding()
+    : isGridModId(puzzle)
+    ? import('./gridmods/app').then((m) => m.start(ctx, puzzle))
     : isShapeModId(puzzle)
     ? import('./shapemods/app').then((m) => m.start(ctx, puzzle))
     : puzzle === 'square-1'

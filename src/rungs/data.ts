@@ -1,3 +1,4 @@
+import { GRID_MODS } from '../gridmods/ids';
 import { SHAPE_MODS } from '../shapemods/ids';
 import { drawnCoord, outerLayer } from '../cuboids/proportions';
 import type { LibraryEntry } from '../ui/puzzleLibrary';
@@ -91,8 +92,8 @@ export function ladderId(entry: Pick<LibraryEntry, 'tabId' | 'cuboidId' | 'gear3
   return TAB_LADDERS[entry.tabId] ?? entry.tabId;
 }
 
-/** Puzzles the solving pipeline has no ladder for yet: the 15 shape mods. Take a name off when its file is exported. */
-export const WITHOUT_LADDER: ReadonlySet<string> = new Set(SHAPE_MODS.map((p) => p.id));
+/** Puzzles the solving pipeline has no ladder for yet: the shape mods and the NxN mods. Take a name off when its file is exported. */
+export const WITHOUT_LADDER: ReadonlySet<string> = new Set([...SHAPE_MODS, ...GRID_MODS].map((p) => p.id));
 
 export const hasLadder = (entry: Parameters<typeof ladderId>[0]): boolean => !WITHOUT_LADDER.has(ladderId(entry));
 

@@ -1,0 +1,19 @@
+import type { GridModId } from './ids';
+import type { Recipe } from './spec';
+
+const R = (algorithms: readonly string[], rounds: number, runs: number, deep?: number): Recipe => ({ algorithms, rounds, runs, deep });
+const RECIPES: Partial<Record<GridModId, Recipe>> = {
+  'lee-3x3x2-split-mirror-cube': R(["[F' D2, R2]", "[U' D', F2]", '[R L, F2]', "[L2, B']", '[U2, F]'], 5, 20),
+  'bump-meson-cube-6x6-xu-mod': R([], 0, 10, 6),
+  'tony-ufo-cube-5x5': R([], 0, 40),
+  'calvins-3x3x5-fisher-barrel-cuboid': R([], 0, 40),
+  'calvins-3x3x5-fisher-rocket-v1': R([], 0, 40),
+  'calvins-3x3x5-fisher-star-cuboid': R(['[2U, 2Bw2]', '[U D, M2]', "[F2, 2U']", '[E, M2]', '[2U2, M2]'], 6, 20),
+  'calvins-4x4x5-fisher-cuboid-center-shifted': R(['[2D, 2F2]', "[2D', 2R2]", '[F B, 2U2]', '[2Fw 2Bw, 2D2]', '[R L, E2]', '[2F2 2B2, 2U2]'], 8, 20),
+  'crazybad-4x4x6-fisher-cuboid': R(['[R2, F2]', '[U, 2B2]', "[2U 3U', 2L2]", "[B2, 2D']", '[3U, 2F2]', "[U', 2Rw2]", '[3U2, B2]', '[2L2, 2Dw]'], 8, 20),
+  'sidgman-2x4x6-fisher-cuboid': R(['[2U2, R2]', '[R L, 2B2]', '[D2, F2]', '[U2, L2]', '[F B, U2]'], 8, 20),
+  'sidgman-2x4x6-fisher-brick-wall-cube': R([], 0, 40),
+  'sidgman-2x4x6-fisher-spiral-cube': R(['[3D2, 2Rw 2Lw]', '[2Rw2 2Lw2, 2D]', '[3D2, 2Fw 2Bw]'], 6, 25),
+};
+
+export const recipeFor = (id: GridModId): Recipe | undefined => RECIPES[id];
