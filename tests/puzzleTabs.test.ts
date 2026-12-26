@@ -5,6 +5,7 @@ import { CUBOID_CATALOG } from '../src/cuboids/catalog';
 import { GEAR3_CATALOG } from '../src/gear3/catalog';
 import { MIXUP_CATALOG } from '../src/mixup/catalog';
 import { PRISMS } from '../src/prisms/ids';
+import { SHAPE_MODS } from '../src/shapemods/ids';
 import { LIBRARY_CATEGORIES, PUZZLE_LIBRARY, activeLibraryEntry, filterPuzzleLibrary } from '../src/ui/puzzleLibrary';
 import {
   PUZZLE_TABS,
@@ -248,6 +249,7 @@ describe('puzzle selector', () => {
       'Cube4You Triangle-10 Clock',
       'Cube4You Pentagon Clock',
       ...BANDAGED.map((p) => p.title),
+      ...SHAPE_MODS.map((p) => p.title),
       'Cuboids',
       'Mixup Cubes',
     ]);
@@ -300,6 +302,7 @@ describe('searchable puzzle library', () => {
     expect(PUZZLE_LIBRARY.length).toBe(186);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1', 'ji-2x2x6-sq2']);
+    expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1', ...SHAPE_MODS.filter((p) => p.subGroup === 'Square-1').map((p) => p.id)]);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
     expect(filterPuzzleLibrary('grilles', 'hybrid').map((e) => e.id)).toEqual(['mf8-grilles-2']);
     expect(filterPuzzleLibrary('master clover', 'all').map((e) => e.id)).toEqual([
@@ -423,6 +426,7 @@ describe('searchable puzzle library', () => {
       'mf8-starminx-2',
       'mf8-curvy-starminx',
       'evgeniy-curvy-megaminx',
+      'pillowed-hexaminx',
       'mf8-sunminx',
       'mefferts-4d8',
       'yuxin-20-axis-soccer-cube',
@@ -478,6 +482,8 @@ describe('searchable puzzle library', () => {
       'meilong-rediminx',
       'mf8-bauhinia-rex-dodecahedron',
       'mf8-bauhinia-ball',
+      'slim-pyraminx',
+      'pyramonx',
       'mf8-elite-skewb-cube',
       'dayan-7x7-skewb',
       'yuxin-multi-skewb-cube',
@@ -485,6 +491,9 @@ describe('searchable puzzle library', () => {
       'mfjs-meilong-skewb-mixup-1',
       'mfjs-meilong-skewb-mixup-2',
       'mfjs-meilong-skewb-mixup-3',
+      'qiyi-corner-mastermorphix',
+      'mfjs-container-cube',
+      'golden-dodecahedron',
       'lanlan-mosaic-cube',
       'carls-bubbloid-5x5x4',
       'carls-bubbloid-4x4x5',
@@ -505,6 +514,7 @@ describe('searchable puzzle library', () => {
       'jumble-prism-1',
       'jumble-prism-2',
       'okamoto-lattice-cube',
+      'qiyi-ivy-mastermorphix',
     ]);
     expect(ids('curvy')).toEqual([
       'curvy-copter-plus',
@@ -564,6 +574,7 @@ describe('searchable puzzle library', () => {
     expect(ids('shape')).toEqual([
       'square-1',
       'ji-2x2x6-sq2',
+      ...SHAPE_MODS.filter((p) => p.subGroup === 'Square-1').map((p) => p.id),
       'limcube-discrete-pyraminx',
       'lee-pyraminx-2',
       'limcube-trefoil-1',

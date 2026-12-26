@@ -8,6 +8,7 @@ import {
   getReleasedGear3Spec,
 } from '../gear3/catalog';
 import { ICOSA_PUZZLES } from '../icosa/ids';
+import { SHAPE_MODS } from '../shapemods/ids';
 import {
   getMixupSpec,
   MIXUP_CATALOG,
@@ -1519,6 +1520,7 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
   ...PRISMS.map((p) => ({ ...p, tabId: p.id })),
   ...CLOCKS.map((c) => ({ ...c, tabId: c.id })),
   ...BANDAGED.map((p) => ({ ...p, tabId: p.id })),
+  ...SHAPE_MODS.map((p) => ({ ...p, tabId: p.id })),
 ];
 
 const FAMILY_LABEL = new Map<CuboidFamilyId, string>(CUBOID_FAMILIES.map((f) => [f.id, f.label]));

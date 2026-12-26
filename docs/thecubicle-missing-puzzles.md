@@ -620,6 +620,8 @@ These turn like a simpler puzzle but look different and usually change shape.
 
 ### Skewb, minx, Pyraminx and Square-1 shape mods (45)
 
+Built already: the fifteen from the ZePuzzles Slim Pyraminx to the ZePuzzles Pyramonx ([shapemods.md](shapemods.md)).
+
 - [QJ Skewb Diamond](https://www.thecubicle.com/products/qj-skewb-diamond)
 - [QJ Skewb Ultimate](https://www.thecubicle.com/products/qj-skewb-ultimate)
 - [Meffert's Skewb Xtreme](https://www.thecubicle.com/products/mefferts-skewb-xtreme)
