@@ -36,7 +36,7 @@ const MIXUP_FAVICONS = import.meta.glob<string>('../public/favicons/mixup/*.svg'
 const from = (query: string) => puzzleFromUrl(new URLSearchParams(query));
 
 describe('puzzle selector', () => {
-  it('lists all 65 puzzle tabs, the Extreme first', () => {
+  it('lists all 89 puzzle tabs, the Extreme first', () => {
     expect(PUZZLE_TABS.map((t) => t.label)).toEqual([
       'Tangram Cube Extreme',
       'Tangram Cube',
@@ -101,6 +101,30 @@ describe('puzzle selector', () => {
       'Petaminx',
       'Square-1',
       '2×2 Time Machine',
+      'QiYi Magnetic Clock',
+      'Cube4You 4×4 Clock',
+      'Cube4You 5×5 Clock',
+      'Cube4You 6×6 Clock',
+      'Cube4You 7×7 Clock',
+      'Cube4You 8×8 Clock',
+      'Cube4You Clock-21',
+      'Cube4You 3×3 Clock Plus',
+      'Cube4You 5×5 Clock Plus',
+      'Cube4You 7×7 Clock Plus',
+      'Cube4You Maze 4×4 Clock',
+      'Cube4You 8×8 Maze Clock',
+      'Cube4You 4×4 Uni-Wheel Clock',
+      'Cube4You 5×5 Uni-Wheel Clock',
+      'Cube4You 6×6 Uni-Wheel Clock',
+      'Cube4You Hexagram-19 Uni-Wheel Clock',
+      'Cube4You Hexagram-13 Clock',
+      'Cube4You Hexagram-19 Clock',
+      'Cube4You Hexagram-22 Clock',
+      'Cube4You Hexagram-37 Clock',
+      'QiYi Pentagram Clock',
+      'QiYi Triangle Clock',
+      'Cube4You Triangle-10 Clock',
+      'Cube4You Pentagon Clock',
       'Cuboids',
       'Mixup Cubes',
     ]);
@@ -149,8 +173,8 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 159 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(159);
+  it('indexes all 183 unique puzzles with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(183);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
@@ -286,6 +310,32 @@ describe('searchable puzzle library', () => {
       'mf8-duo-axis-cube',
       'moyu-puppet-cube-1',
       'moyu-puppet-cube-2',
+    ]);
+    expect(ids('clocks')).toEqual([
+      'qiyi-magnetic-clock',
+      'cube4you-4x4-clock',
+      'cube4you-5x5-clock',
+      'cube4you-6x6-clock',
+      'cube4you-7x7-clock',
+      'cube4you-8x8-clock',
+      'cube4you-clock-21',
+      'cube4you-3x3-clock-plus',
+      'cube4you-5x5-clock-plus',
+      'cube4you-7x7-plus-clock',
+      'cube4you-maze-4x4-clock',
+      'cube4you-8x8-maze-clock',
+      'cube4you-4x4-uni-wheel-clock',
+      'cube4you-5x5-uni-wheel-clock',
+      'cube4you-6x6-uni-wheel-clock',
+      'cube4you-hexagram-19-uni-wheel-clock',
+      'cube4you-hexagram-13-clock',
+      'cube4you-hexagram-19-clock',
+      'cube4you-hexagram-22-clock',
+      'cube4you-hexagram-37-clock',
+      'qiyi-pentagram-clock',
+      'qiyi-triangle-clock',
+      'cube4you-triangle-10-clock',
+      'cube4you-pentagon-clock',
     ]);
     // Every category is used and the library is listed category by category.
     const order = LIBRARY_CATEGORIES.map((c) => c.id);
