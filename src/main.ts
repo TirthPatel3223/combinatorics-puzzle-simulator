@@ -19,6 +19,7 @@ import { DODECA_IDS, type DodecaId } from './dodeca/ids';
 import { isPrismId } from './prisms/ids';
 import { isShapeModId } from './shapemods/ids';
 import { isRemoldId } from './remold/ids';
+import { isCubeModId } from './cubemods/ids';
 import { cuboidFaviconHref, faviconHref, gear3FaviconHref, mixupFaviconHref, puzzleFromUrl } from './ui/puzzleTabs';
 
 // Light / dark theme: the initial value (light unless the visitor chose dark) is set by the inline
@@ -157,6 +158,8 @@ const boot =
     ? import('./shapemods/app').then((m) => m.start(ctx, puzzle))
     : isRemoldId(puzzle)
     ? import('./remold/app').then((m) => m.start(ctx, puzzle))
+    : isCubeModId(puzzle)
+    ? import('./cubemods/app').then((m) => m.start(ctx, puzzle))
     : puzzle === 'square-1'
     ? import('./square1/app').then((m) => m.start(ctx))
     : puzzle === 'ji-2x2x6-sq2'

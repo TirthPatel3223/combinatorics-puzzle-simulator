@@ -8,6 +8,7 @@ import { PRISMS } from '../src/prisms/ids';
 import { GRID_MODS } from '../src/gridmods/ids';
 import { SHAPE_MODS } from '../src/shapemods/ids';
 import { REMOLDS } from '../src/remold/ids';
+import { CUBEMODS } from '../src/cubemods/ids';
 import { LIBRARY_CATEGORIES, PUZZLE_LIBRARY, activeLibraryEntry, filterPuzzleLibrary } from '../src/ui/puzzleLibrary';
 import {
   PUZZLE_TABS,
@@ -257,6 +258,7 @@ describe('puzzle selector', () => {
       ...SHAPE_MODS.map((p) => p.title),
       ...GRID_MODS.map((p) => p.title),
       ...REMOLDS.map((p) => p.title),
+      ...CUBEMODS.map((p) => p.title),
       'Cuboids',
       'Mixup Cubes',
     ]);
@@ -379,6 +381,7 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('', 'mixup', 'octahedral')).toHaveLength(7);
     expect(filterPuzzleLibrary('octahedral mixup', 'all')).toHaveLength(7);
     // Mixup & 45° Cubes: 19 mixups (1 icosahedral + 4 oskar + 4 edge-split + 4 plus + 1 30deg + 5 son-mum) + 7 face-turning 45° cubes
+    // Mixup & 45° Cubes: 18 mixups (4 oskar + 4 edge-split + 4 plus + 1 30deg + 5 son-mum) + 7 face-turning 45° cubes + Crucis Mixup
     expect(filterPuzzleLibrary('', 'mixup', 'oskar')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'mixup', 'edge-split')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'mixup', 'plus')).toHaveLength(4);
@@ -407,8 +410,13 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('witeden edge-split', 'mixup')).toHaveLength(4);
   });
 
+  it('lists every cube mod', () => {
+    for (const { id } of CUBEMODS) expect(PUZZLE_LIBRARY.some((e) => e.id === id), id).toBe(true);
+  });
+
   it('groups puzzles that turn and play alike, with no catch-all category', () => {
     const ids = (cat: Parameters<typeof filterPuzzleLibrary>[1]) => filterPuzzleLibrary('', cat).map((e) => e.id);
+    const mods = (cat: string) => CUBEMODS.filter((p) => p.category === cat).map((p) => p.id);
     expect(ids('face')).toEqual([
       'kilominx',
       'master-kilominx',
@@ -455,6 +463,7 @@ describe('searchable puzzle library', () => {
       'rhomdo-plus',
       ...PRISMS.filter((p) => p.category === 'face' && p.id !== 'rhomdo-plus').map((p) => p.id),
       ...remolds('3x3x3 Mods'),
+      ...mods('face'),
     ]);
     expect(ids('corner')).toEqual([
       'pyraminx',
@@ -505,6 +514,8 @@ describe('searchable puzzle library', () => {
       'mfjs-container-cube',
       'golden-dodecahedron',
       ...remolds('Skewb Mods'),
+      // Beside the other Skewb mods.
+      'limcube-mixup-skewb-prism',
       'lanlan-mosaic-cube',
       'carls-bubbloid-5x5x4',
       'carls-bubbloid-4x4x5',
@@ -529,6 +540,7 @@ describe('searchable puzzle library', () => {
       ...remolds('Dino Mods'),
       ...remolds('Ivy and Rex Cubes'),
       ...remolds('4-Corner Cubes'),
+      ...mods('corner').filter((id) => id !== 'limcube-mixup-skewb-prism'),
     ]);
     expect(ids('curvy')).toEqual([
       'curvy-copter-plus',
@@ -559,6 +571,7 @@ describe('searchable puzzle library', () => {
       'andromeda-dodecahedron',
       'andromeda-dodecahedron-plus',
       'lanlan-12-axis-dodecahedron',
+      ...mods('curvy'),
     ]);
     expect(ids('hybrid')).toEqual([
       'tangram-cube-extreme',
@@ -568,8 +581,10 @@ describe('searchable puzzle library', () => {
       'mf8-twins-skewb',
       'mf8-skewby-copter-plus',
       'limcube-skewby-copter-extreme',
+      'limcube-fission-skewb',
       'limcube-3x3-dreidel',
       'mf8-grilles-2',
+      ...mods('hybrid').filter((id) => id !== 'limcube-fission-skewb'),
       'time-machine',
       'dayan-gem-2',
       'dayan-gem-3',
@@ -605,6 +620,7 @@ describe('searchable puzzle library', () => {
       'troy-3d-star',
       'troy-truncated-3d-star',
       ...remolds('Shape Mods'),
+      ...mods('shape'),
       'moyu-puppet-cube-1',
       'moyu-puppet-cube-2',
       'calvins-evil-twin-4x4',

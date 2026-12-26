@@ -124,6 +124,9 @@ All 26 are built: [icosahedra.md](icosahedra.md) and [witeden-icosahedral-mixup.
 - [LanLan Pitcher 4-Corner Cube](https://www.thecubicle.com/products/lanlan-pitcher-4-corner-cube)
 - [Pitcher Octo-Star Cube](https://www.thecubicle.com/products/pitcher-octo-star-cube)
 - [QiYi Pentacle Cube](https://www.thecubicle.com/products/qiyi-pentacle-cube)
+
+Built already: the ones from the QiYi Clover Cube to the ShengShou Eye Cube ([cubemods.md](cubemods.md)), but for the Timur Gear Skewb.
+
 - [QiYi Clover Cube](https://www.thecubicle.com/products/qiyi-clover-cube)
 - [QiYi Clover Cube Plus](https://www.thecubicle.com/products/qiyi-clover-cube-plus)
 - [Four-Leaf Clover Plus (6-Color)](https://www.thecubicle.com/products/4-leaf-clover-plus-6-color)

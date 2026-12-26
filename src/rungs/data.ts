@@ -6,6 +6,7 @@ import { BANDAGED } from '../bandaged/ids';
 import { GRID_MODS } from '../gridmods/ids';
 import { SHAPE_MODS } from '../shapemods/ids';
 import { REMOLD_IDS } from '../remold/ids';
+import { CUBEMODS } from '../cubemods/ids';
 import type { LibraryEntry } from '../ui/puzzleLibrary';
 import type { PuzzleTabId } from '../ui/puzzleTabs';
 
@@ -239,6 +240,7 @@ export const WITHOUT_LADDER: ReadonlySet<string> = new Set<string>([
   ...SHAPE_MODS.map((p) => p.id),
   ...GRID_MODS.map((p) => p.id),
   ...REMOLD_IDS,
+  ...CUBEMODS.map((p) => p.id),
 ]);
 
 export const hasLadder = (entry: Parameters<typeof ladderId>[0]): boolean => !WITHOUT_LADDER.has(ladderId(entry));
