@@ -1,8 +1,8 @@
 # Twenty-five cube mods from TheCubicle
 
 Clover Cubes, 2x2 + Skewb hybrids, Crucis Cubes and other cubes with odd cuts. One engine draws them all: [`src/cubemods`](../src/cubemods). A puzzle is a body,
-cuts, and the parts that turn; `specs.ts` holds the twenty-five. The twenty-sixth of the same list, the Timur Gear Skewb, has its own engine
-([timur-gear-skewb.md](timur-gear-skewb.md)).
+cuts, and the parts that turn; `specs.ts` holds the twenty-five. The twenty-sixth of the same list, the Timur Gear Skewb,
+is on its own branch (`worktree-timur-gear-skewb`) and is not in the app.
 
 | Puzzle | `?puzzle=` | Turns | Pieces |
 |---|---|---|---|
@@ -47,7 +47,8 @@ cuts, and the parts that turn; `specs.ts` holds the twenty-five. The twenty-sixt
 
 ## Scrambles
 
-Every turn is a real one, listed and played from solved, and undo takes it all back.
+Every turn is a real one, listed in the Scramble card and played from solved, and undo takes it all back. The Moves card lists only the moves of applied
+algorithms, neither the scramble nor single turns.
 
 - **Clover Cube.** Half turns of the edges leave each petal among 6 of the 24 places. Four algorithms that jumble on the way and end in shape carry petals across
   (`algorithms.ts`, found by `search.gen.ts`); six of them, 18 half turns between and then a jumbling walk of up to 24 turns make a scramble. No sequence was found that takes an edge

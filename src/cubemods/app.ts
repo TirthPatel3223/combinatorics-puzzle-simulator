@@ -24,6 +24,8 @@ const BLOCK_MS = 450;
 interface RecordedMove {
   readonly turn: Turn;
   readonly name: string;
+  /** Part of an applied algorithm: only those are listed under Moves, all can be undone. */
+  readonly listed: boolean;
 }
 
 /** Interactive 3D simulator of the cube mod `id` (specs.ts). */
@@ -35,7 +37,7 @@ export function start(ctx: AppContext, id: CubeModId): void {
   let state = State.solved(model);
   const history = new MoveHistory<RecordedMove>((m) => {
     const turn = invertTurn(model, m.turn);
-    return { turn, name: formatMove(model, nameTurn(state, turn)) };
+    return { turn, name: formatMove(model, nameTurn(state, turn)), listed: m.listed };
   });
 
   let scrambleList: readonly string[] | null = null;
@@ -69,16 +71,16 @@ export function start(ctx: AppContext, id: CubeModId): void {
       solved: state.isSolved(),
       inShape: state.inShape(),
       free: new Set(state.free()),
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.moves.filter((m) => m.listed),
+      redoable: history.redoable.filter((m) => m.listed),
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,
     });
   };
 
-  const play = (turn: Turn, name: string) => {
-    history.push({ turn, name });
+  const play = (turn: Turn, name: string, listed: boolean) => {
+    history.push({ turn, name, listed });
     state.apply(turn, false);
     animator?.enqueue(turn, TURN_MS / speed);
     report();
@@ -96,7 +98,7 @@ export function start(ctx: AppContext, id: CubeModId): void {
     const dir: TurnDir = anticlockwise ? 1 : -1;
     const move: Move = { grip: g, steps: toStops || !spec.grips[g].degrees ? 0 : 1, stop: 1, dir };
     const turn = resolveMove(state, move);
-    if (turn) play(turn, formatMove(model, move));
+    if (turn) play(turn, formatMove(model, move), false);
     else panel.flash(`${nameOf(g)} has nowhere to stop`);
   };
 
@@ -127,7 +129,7 @@ export function start(ctx: AppContext, id: CubeModId): void {
         animator?.reset(state.clone());
         scrambleList = s.turns.map((t) => t.name);
         for (const t of s.turns) {
-          history.push({ turn: t, name: t.name });
+          history.push({ turn: t, name: t.name, listed: false });
           state.apply(t, false);
           animator?.enqueue(t, SCRAMBLE_MS / speed);
         }
@@ -162,10 +164,10 @@ export function start(ctx: AppContext, id: CubeModId): void {
       for (const move of seq) {
         const turn = resolveMove(test, move);
         if (!turn) return `Blocked at "${formatMove(model, move)}"`;
-        turns.push({ turn, name: formatMove(model, move) });
+        turns.push({ turn, name: formatMove(model, move), listed: true });
         test.apply(turn, false);
       }
-      for (const t of turns) play(t.turn, t.name);
+      for (const t of turns) play(t.turn, t.name, true);
       return null;
     },
     onView: (v) => {
@@ -182,7 +184,7 @@ export function start(ctx: AppContext, id: CubeModId): void {
   });
 
   report();
-  bindKeyboard({ onUndo: undo, onRedo: redo });
+  bindKeyboard({ onUndo: undo, onRedo: redo, onKey: (code, anticlockwise) => panel.key(code, anticlockwise) });
 
   const under = (x: number, y: number) => (animator && picker ? picker.gripUnder(x, y, animator.visualState) : null);
   new GestureControls(stage.renderer.domElement, stage, {
