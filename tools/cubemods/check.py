@@ -12,7 +12,7 @@ JS = """(async () => {
   c.dispatchEvent(new PointerEvent('pointermove', { ...at, buttons: 0 })); c.dispatchEvent(new PointerEvent('pointerdown', at)); c.dispatchEvent(new PointerEvent('pointerup', { ...at, buttons: 0 })); await nap(150);
   out.click = q('[data-ref=count]').textContent + ' ' + status(); await nap(700); q('[data-action=reset]').click(); await nap(100);
   const r = q('[data-ref=speed]'); r.value = r.max; r.dispatchEvent(new Event('input')); q('[data-action=scramble]').click();
-  out.played = await till(() => !document.querySelector('[data-ref=scrambleText] .is-ahead')); out.listed = document.querySelectorAll('[data-ref=scrambleText] span').length; out.moves = +q('[data-ref=count]').textContent; out.scrambled = status(); out.fits2 = wide();
+  const t0 = performance.now(); out.found = await till(() => document.querySelector('[data-ref=scrambleText] span') && !q('[data-ref=scrambleBox]').hidden); out.wait = Math.round(performance.now() - t0); out.played = await till(() => !document.querySelector('[data-ref=scrambleText] .is-ahead'), 30000); out.listed = document.querySelectorAll('[data-ref=scrambleText] span').length; out.moves = +q('[data-ref=count]').textContent; out.scrambled = status(); out.fits2 = wide();
   for (let i = 0; i < 200 && !q('[data-action=undo]').disabled; i++) q('[data-action=undo]').click(); await nap(200); out.undone = status(); return out; })()"""
 for k in range(parts):
     json.dump([dict(url=f'/?puzzle={i}', w=w, h=h, load=600, steps=[dict(js=JS)]) for i in every[k::parts] for w, h in ((1280, 820), (390, 844))], open(f'{pre}{k}.json', 'w'))

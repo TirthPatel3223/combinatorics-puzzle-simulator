@@ -75,8 +75,14 @@ function nearLine(line: readonly P2[], x: number, y: number): { d: number; n: P2
 }
 
 export function gap(s: Surf, p: Vec3): number {
-  if (s.kind === 'plane') return dot(s.n, p) - s.d;
-  if (s.kind === 'ball') return length(sub(p, s.c)) - s.r;
+  // Asked for millions of times by a scramble: written out for the commonest kinds.
+  if (s.kind === 'plane') return s.n[0] * p[0] + s.n[1] * p[1] + s.n[2] * p[2] - s.d;
+  if (s.kind === 'ball') {
+    const x = p[0] - s.c[0];
+    const y = p[1] - s.c[1];
+    const z = p[2] - s.c[2];
+    return Math.sqrt(x * x + y * y + z * z) - s.r;
+  }
   if (s.kind === 'cylinder') return length(spoke(s, p)) - s.r;
   if (s.kind === 'join') {
     let out = s.all ? -Infinity : Infinity;

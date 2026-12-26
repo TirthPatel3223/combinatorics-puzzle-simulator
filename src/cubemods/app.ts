@@ -49,6 +49,8 @@ export function start(ctx: AppContext, id: CubeModId): void {
   let generation = 0;
   let dirtyLight = true;
   let loading = true;
+  /** A scramble was asked for and is still being found. */
+  let seeking = false;
 
   const stage = createStage(ctx.stageEl, viewsOf(spec), 'corner');
   const labels = new AxisLabels(stage.root, model);
@@ -63,6 +65,7 @@ export function start(ctx: AppContext, id: CubeModId): void {
     dirtyLight = true;
     panel.update({
       loading,
+      seeking,
       solved: state.isSolved(),
       inShape: state.inShape(),
       free: new Set(state.free()),
@@ -118,6 +121,7 @@ export function start(ctx: AppContext, id: CubeModId): void {
       const wanted = ++generation;
       const show = (s: Scramble) => {
         if (wanted !== generation) return;
+        seeking = false;
         history.clear();
         state = State.solved(model);
         animator?.reset(state.clone());
@@ -129,11 +133,14 @@ export function start(ctx: AppContext, id: CubeModId): void {
         }
         report();
       };
+      seeking = true;
       scrambler.request(show);
+      if (seeking) report();
     },
     onReset: () => {
       if (loading) return;
       generation++;
+      seeking = false;
       history.clear();
       scrambleList = null;
       state = State.solved(model);

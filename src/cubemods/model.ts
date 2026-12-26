@@ -89,7 +89,7 @@ export class Model {
   /** The pieces of Spec.bonds. */
   readonly tagged: readonly number[];
   private readonly sideMemo: Map<number, Int8Array>[];
-  private readonly besideMemo: Map<number, Int8Array>[];
+  private readonly besideMemo: Map<number, boolean>[];
   private readonly alignMemo: Map<number, readonly Align[]>[];
 
   constructor(readonly spec: Spec) {
@@ -245,47 +245,68 @@ export class Model {
     return out;
   }
 
-  /** Per grip: 1 if the piece stays off its edge while a layer turns a little either way, so that this is no place to stop for it. */
-  besideAt(piece: number, orientation: number, grip: number): Int8Array {
+  /** Whether the piece stays off the edge of layer `other` while layer `grip` turns a little either way, so that this is no place to stop for it. */
+  besideAt(piece: number, orientation: number, grip: number, other: number): boolean {
     const memo = this.besideMemo[piece];
-    const id = orientation * this.spec.grips.length + grip;
+    const n = this.spec.grips.length;
+    const id = (orientation * n + grip) * n + other;
     let out = memo.get(id);
-    if (!out) {
+    if (out === undefined) {
       const m = this.table.get(orientation);
-      const [a, b] = [BESIDE, -BESIDE].map((x) => this.layersOf(piece, mat3Mul(rotationByAngle(this.spec.grips[grip].axis, x), m)));
-      memo.set(id, (out = a.map((x, h) => (x && b[h] ? 1 : 0))));
+      const { axis } = this.spec.grips[grip];
+      memo.set(id, (out = [BESIDE, -BESIDE].every((x) => this.layerOf(other, this.cornersAt(piece, mat3Mul(rotationByAngle(axis, x), m))) !== 0)));
     }
     return out;
   }
 
-  private layersOf(piece: number, m: Mat3): Int8Array {
+  /** The middle of a piece and its corners, turned by m. */
+  private cornersAt(piece: number, m: Mat3): readonly Vec3[] {
     const { hull, center, hidden } = this.pieces[piece];
+    const mid = mat3Vec(m, center);
     // Parts inside that give way go where their middle goes.
-    const at = (hidden && this.spec.yields ? [center] : hull).map((p) => mat3Vec(m, p));
-    return Int8Array.from(this.spec.grips, ({ region: whole, hold: region = whole }) => {
-      let isIn = false;
-      let isOut = false;
-      if (region.length > 1 && region.every(([s]) => s.kind === 'plane')) {
-        // A flat piece may reach right through a slab with every corner outside it: outside is what one plane parts from it.
-        const sides = region.map(([s, side]) => at.map((q) => gap(s, q) * side));
-        isIn = sides.every((d) => d.every((x) => x > -EDGE));
-        isOut = sides.some((d) => d.every((x) => x < EDGE));
-        if (!isIn && !isOut) return 0;
-        if (isIn && isOut) isIn = isOut = false;
-      } else {
-        for (const q of at) {
-          let least = Infinity;
-          for (const [s, side] of region) least = Math.min(least, gap(s, q) * side);
-          if (least > EDGE) isIn = true;
-          else if (least < -EDGE) isOut = true;
-          if (isIn && isOut) return 0;
+    return hidden && this.spec.yields ? [mid, mid] : [mid, ...hull.map((p) => mat3Vec(m, p))];
+  }
+
+  private layersOf(piece: number, m: Mat3): Int8Array {
+    const at = this.cornersAt(piece, m);
+    return Int8Array.from(this.spec.grips, (_, h) => this.layerOf(h, at));
+  }
+
+  /** `at` = the middle of a piece, then its corners. */
+  private layerOf(grip: number, at: readonly Vec3[]): number {
+    const { region: whole, hold: region = whole } = this.spec.grips[grip];
+    let isIn = false;
+    let isOut = false;
+    if (region.length > 1 && region.every(([s]) => s.kind === 'plane')) {
+      // A flat piece may reach right through a slab with every corner outside it: outside is what one plane parts from it.
+      isIn = true;
+      for (const [s, side] of region) {
+        let [least, most] = [Infinity, -Infinity];
+        for (let i = 1; i < at.length; i++) {
+          const x = gap(s, at[i]) * side;
+          if (x < least) least = x;
+          if (x > most) most = x;
         }
+        if (least <= -EDGE) isIn = false;
+        if (most < EDGE) isOut = true;
       }
-      if (isIn || isOut) return isIn ? 1 : -1;
-      // Every corner lies on the edge of a slab: the middle tells.
-      const mid = mat3Vec(m, center);
-      return region.every(([s, side]) => gap(s, mid) * side > 0) ? 1 : -1;
-    });
+      if (!isIn && !isOut) return 0;
+      if (isIn && isOut) isIn = isOut = false;
+    } else {
+      for (let i = 1; i < at.length; i++) {
+        let least = Infinity;
+        for (let k = 0; k < region.length; k++) {
+          const x = gap(region[k][0], at[i]) * region[k][1];
+          if (x < least) least = x;
+        }
+        if (least > EDGE) isIn = true;
+        else if (least < -EDGE) isOut = true;
+        if (isIn && isOut) return 0;
+      }
+    }
+    if (isIn || isOut) return isIn ? 1 : -1;
+    // Every corner lies on the edge of a slab: the middle tells.
+    return region.every(([s, side]) => gap(s, at[0]) * side > 0) ? 1 : -1;
   }
 
   colorAt(p: Vec3, face: number): number {

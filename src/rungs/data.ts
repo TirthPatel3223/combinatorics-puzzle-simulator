@@ -91,8 +91,8 @@ export function ladderId(entry: Pick<LibraryEntry, 'tabId' | 'cuboidId' | 'gear3
   return TAB_LADDERS[entry.tabId] ?? entry.tabId;
 }
 
-/** Puzzles the solving pipeline has no ladder for yet: the cube mods. Take a name off when its file is exported. */
-export const WITHOUT_LADDER: ReadonlySet<string> = new Set(CUBEMODS.map((p) => p.id));
+/** Puzzles the solving pipeline has no ladder for yet: the cube mods and the Timur Gear Skewb. Take a name off when its file is exported. */
+export const WITHOUT_LADDER: ReadonlySet<string> = new Set([...CUBEMODS.map((p) => p.id), 'timur-gear-skewb']);
 
 export const hasLadder = (entry: Parameters<typeof ladderId>[0]): boolean => !WITHOUT_LADDER.has(ladderId(entry));
 
