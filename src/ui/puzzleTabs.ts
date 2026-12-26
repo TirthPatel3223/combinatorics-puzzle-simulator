@@ -4,6 +4,7 @@ import { CLOCKS, type ClockId } from '../clocks/ids';
 
 import { BANDAGED, type BandagedId } from '../bandaged/ids';
 
+import { GRID_MODS, type GridModId } from '../gridmods/ids';
 import { SHAPE_MODS, type ShapeModId } from '../shapemods/ids';
 
 /**
@@ -17,6 +18,7 @@ export type PuzzleTabId =
   | PrismId
   | ClockId
   | BandagedId
+  | GridModId
   | ShapeModId
   | 'tangram-cube-extreme'
   | 'tangram-cube'
@@ -352,6 +354,7 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   ...CLOCKS.map((c) => ({ id: c.id, label: c.title })),
   ...BANDAGED.map((p) => ({ id: p.id, label: p.title })),
   ...SHAPE_MODS.map((p) => ({ id: p.id, label: p.title })),
+  ...GRID_MODS.map((p) => ({ id: p.id, label: p.title })),
   { id: 'cuboids', label: 'Cuboids' },
   { id: 'mixup', label: 'Mixup Cubes' },
 ];

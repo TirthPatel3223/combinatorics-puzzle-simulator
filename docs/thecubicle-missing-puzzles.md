@@ -571,6 +571,8 @@ These turn like a simpler puzzle but look different and usually change shape.
 
 ### 4x4 and up, and cuboid shape mods (46)
 
+Built already: all 46 ([gridmods.md](gridmods.md)).
+
 - [CubeStyle 4x4 Axis Cube](https://www.thecubicle.com/products/cubestyle-4x4-axis-cube)
 - [Calvin's 4x4 Fisher Cube](https://www.thecubicle.com/products/calvins-4x4-fisher-cube)
 - [CubeStyle 4x4 Windmill Cube](https://www.thecubicle.com/products/lefun-4x4-windmill-cube)

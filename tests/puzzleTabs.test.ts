@@ -5,6 +5,7 @@ import { CUBOID_CATALOG } from '../src/cuboids/catalog';
 import { GEAR3_CATALOG } from '../src/gear3/catalog';
 import { MIXUP_CATALOG } from '../src/mixup/catalog';
 import { PRISMS } from '../src/prisms/ids';
+import { GRID_MODS } from '../src/gridmods/ids';
 import { SHAPE_MODS } from '../src/shapemods/ids';
 import { LIBRARY_CATEGORIES, PUZZLE_LIBRARY, activeLibraryEntry, filterPuzzleLibrary } from '../src/ui/puzzleLibrary';
 import {
@@ -250,6 +251,7 @@ describe('puzzle selector', () => {
       'Cube4You Pentagon Clock',
       ...BANDAGED.map((p) => p.title),
       ...SHAPE_MODS.map((p) => p.title),
+      ...GRID_MODS.map((p) => p.title),
       'Cuboids',
       'Mixup Cubes',
     ]);
@@ -331,7 +333,7 @@ describe('searchable puzzle library', () => {
       'moyu-puppet-cube-2',
     ]);
     // CrazyBad 4×4×5 routes cleanly to its dedicated app without duplicating inside Cuboids.
-    const cbMatches = PUZZLE_LIBRARY.filter((e) => e.title.toLowerCase().includes('crazybad'));
+    const cbMatches = PUZZLE_LIBRARY.filter((e) => e.title.toLowerCase().includes('crazybad 4×4×5'));
     expect(cbMatches).toHaveLength(1);
     expect(cbMatches[0]!.href).toBe('?puzzle=crazybad-4x4x5');
     // Impossible non-EXT 3×5×7 is absent.
@@ -621,6 +623,7 @@ describe('searchable puzzle library', () => {
       'qiyi-triangle-clock',
       'cube4you-triangle-10-clock',
       'cube4you-pentagon-clock',
+      ...GRID_MODS.filter((p) => p.category === 'shape').map((p) => p.id),
     ]);
     // Every category is used and the library is listed category by category.
     const order = LIBRARY_CATEGORIES.map((c) => c.id);

@@ -11,6 +11,7 @@ import type { GemId } from './gem/specs';
 import { getReleasedGear3Spec } from './gear3/catalog';
 import { isIcosaId } from './icosa/ids';
 import { getMixupSpec } from './mixup/catalog';
+import { isGridModId } from './gridmods/ids';
 import { activeLibraryEntry, mountPuzzleSwitcher } from './ui/puzzleLibrary';
 import { TETRA_IDS, type TetraId } from './tetra/ids';
 import { BIGMINX_IDS, type BigminxId } from './bigminx/ids';
@@ -149,6 +150,8 @@ const boot =
     ? import('./clocks/app').then((m) => m.start(ctx, puzzle))
     : isBandagedId(puzzle)
     ? import('./bandaged/app').then((m) => m.start(ctx, puzzle))
+    : isGridModId(puzzle)
+    ? import('./gridmods/app').then((m) => m.start(ctx, puzzle))
     : isShapeModId(puzzle)
     ? import('./shapemods/app').then((m) => m.start(ctx, puzzle))
     : puzzle === 'square-1'
