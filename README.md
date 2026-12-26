@@ -8,7 +8,12 @@ Interactive 3D simulators of real twisty puzzles that run in the browser. Each p
 
 Dozens of puzzles, picked from a searchable library (`/` or `Ctrl+K`). They include:
 
+<<<<<<< HEAD
 - **Cube variants:** Tangram Cube, Gear Cubes, Skewb variants, Mosaic, Andromeda, DeCETH, Quantum Cube, AJ Clover Mastermorphix Plus, LimCube 3x3 Dreidel and more
+=======
+- **Cube variants:** Tangram Cube, Gear Cubes, Timur Gear Skewb, Skewb variants, Mosaic, Andromeda, DeCETH, Quantum Cube, AJ Clover Mastermorphix Plus, LimCube 3x3 Dreidel and more
+- **Cube mods:** twenty-five from TheCubicle on one engine: Clover Cubes, 2x2 + Skewb hybrids (SuperZ, WonderZ, GhostZ, CakeZ), Crucis Cubes, RexO, Fission Skewb, Mixup Skewb Prism, Six Spot, Eye and Hawkeye Cubes and more ([docs/cubemods.md](docs/cubemods.md))
+>>>>>>> b6de403 (Cube mods: docs, README, layover table)
 - **Copters:** Curvy Copter, Curvy Copter Plus, Skewby Copter
 - **Shape-shifters:** Square-1, Bubbloid, Hexastar Prism
 - **Corner-turning tetrahedron:** Pyraminx (WCA notation and random-state scrambles), Master Pyraminx (four layers)
