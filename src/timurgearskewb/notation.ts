@@ -1,70 +1,78 @@
+import { CORNERS } from './geometry';
+
 /**
- * A move is a corner named by its faces, clockwise as seen from that corner, with ′ for
- * counter-clockwise. Any of the eight corners may be named: turning a diagonal's geared corner or its
- * plain one the same way is the same turn of the puzzle (a turn has order 3, so UFR2 is UFR′).
- * Brackets group: (UFR UFL)3, (...)' undoes a group, and [X, Y] is the commutator X Y X' Y'.
+ * A move turns the half of the cube around a corner by a third (clockwise seen from the corner for dir 1), or, without a
+ * corner, runs all gears by one tooth while no half turns.
  */
+export interface Move {
+  /** Index of the corner, or SPIN. */
+  readonly corner: number;
+  readonly dir: 1 | -1;
+}
+export const SPIN = -1;
+export const invertMove = (m: Move): Move => ({ corner: m.corner, dir: m.dir === 1 ? -1 : 1 });
+export const formatMove = (m: Move): string => (m.corner === SPIN ? 'G' : CORNERS[m.corner].name) + (m.dir < 0 ? "'" : '');
 
-import { CORNERS, type Move, invertMove } from './geometry';
-
-export const formatMove = (m: Move): string => CORNERS[m.corner].name + (m.dir < 0 ? "'" : '');
-
-export const invertSequence = (moves: readonly Move[]): Move[] => [...moves].reverse().map(invertMove);
-
-const TOKEN =
-  /\s*(?:([UDFBRLudfbrl]{3})(\d*)\s*('?)|([([])|(\))\s*('?)\s*(?:[Xx×]\s*)?(\d*)\s*('?)|(\])\s*(\d*)\s*('?)|(,))/y;
-
-/** The corner named by three face letters in any order, or -1. */
-function cornerOf(name: string): number {
+const cornerNamed = (name: string): number => {
   const key = [...name.toUpperCase()].sort().join('');
   return CORNERS.findIndex((c) => [...c.name].sort().join('') === key);
-}
+};
 
-function power(moves: Move[], times: number, undo: boolean): Move[] {
-  const group = undo ? invertSequence(moves) : moves;
-  return Array.from({ length: times }, () => group).flat();
-}
-
-interface Frame {
-  readonly kind: '(' | '[' | '';
-  parts: Move[][];
-}
-
-/** Parse a sequence. Throws on anything it does not understand. */
-export function parseSequence(text: string): Move[] {
-  const src = text.replace(/[’′]/g, "'").trim();
-  const stack: Frame[] = [{ kind: '', parts: [[]] }];
-  const top = () => stack[stack.length - 1];
-  const push = (moves: Move[]) => top().parts[top().parts.length - 1].push(...moves);
-  TOKEN.lastIndex = 0;
-  while (TOKEN.lastIndex < src.length) {
-    const at = TOKEN.lastIndex;
-    const t = TOKEN.exec(src);
-    if (!t) throw new Error(`cannot read move at "${src.slice(at)}"`);
-    const [, name, count, prime, open, close, undoFirst, times, undo, end, endTimes, endUndo, comma] = t;
-    if (name !== undefined) {
-      const corner = cornerOf(name);
-      if (corner < 0) throw new Error(`unknown corner "${name}"`);
-      if (name !== name.toUpperCase()) throw new Error(`write "${name}" in capitals`);
-      const n = (count ? Number(count) : 1) % 3;
-      if (n) push([{ corner, dir: (n === 2) !== !!prime ? -1 : 1 }]);
-    } else if (open !== undefined) {
-      stack.push({ kind: open as '(' | '[', parts: [[]] });
-    } else if (comma !== undefined) {
-      if (top().kind !== '[' || top().parts.length > 1) throw new Error('unexpected ","');
-      top().parts.push([]);
-    } else if (close !== undefined) {
-      const frame = stack.pop()!;
-      if (frame.kind !== '(') throw new Error('unmatched ")"');
-      push(power(frame.parts[0], times ? Number(times) : 1, !!(undoFirst || undo)));
-    } else if (end !== undefined) {
-      const frame = stack.pop()!;
-      if (frame.kind !== '[') throw new Error('unmatched "]"');
-      const [x, y] = frame.parts;
-      const body = y ? [...x, ...y, ...invertSequence(x), ...invertSequence(y)] : x;
-      push(power(body, endTimes ? Number(endTimes) : 1, !!endUndo));
+/** Reads "UFR UFL' G2 (UFL UBR')3 [UFL, UBR]". */
+export function parseAlgorithm(text: string): Move[] | { error: string } {
+  const src = text.replace(/[’‘`′]/g, "'");
+  let i = 0;
+  const skip = () => {
+    while (i < src.length && /[\s.]/.test(src[i])) i++;
+  };
+  const suffix = (): number => {
+    const m = /^(?:(\d+)('?)|('?)(\d*))/.exec(src.slice(i))!;
+    i += m[0].length;
+    const n = Number(m[1] || m[4] || 1);
+    return m[2] || m[3] ? -n : n;
+  };
+  const repeat = (ms: Move[], n: number): Move[] => {
+    const once = n < 0 ? ms.map(invertMove).reverse() : ms;
+    return Array.from({ length: Math.min(Math.abs(n), 200) }, () => once).flat();
+  };
+  const sequence = (until: string): Move[] => {
+    const out: Move[] = [];
+    for (;;) {
+      skip();
+      if (i >= src.length) {
+        if (until) throw new Error(`Missing "${until[0]}".`);
+        return out;
+      }
+      if (until.includes(src[i])) return out;
+      if (src[i] === '(') {
+        i++;
+        const inner = sequence(')');
+        i++;
+        out.push(...repeat(inner, suffix()));
+        continue;
+      }
+      if (src[i] === '[') {
+        i++;
+        const a = sequence(',');
+        i++;
+        const b = sequence(']');
+        i++;
+        out.push(...repeat([...a, ...b, ...repeat(a, -1), ...repeat(b, -1)], suffix()));
+        continue;
+      }
+      const word = /^[A-Za-z]+/.exec(src.slice(i))?.[0] ?? '';
+      const corner = word.toUpperCase() === 'G' ? SPIN : word.length === 3 ? cornerNamed(word) : -2;
+      if (corner === -2 || (corner === -1 && word.length === 3)) throw new Error(`"${/^\S+/.exec(src.slice(i))![0]}" is not a move of this puzzle.`);
+      i += word.length;
+      // Every move is played as written: six thirds turn the gear home, three do not.
+      const n = suffix() % 6;
+      const k = n > 3 ? n - 6 : n < -3 ? n + 6 : n;
+      for (let t = 0; t < Math.abs(k); t++) out.push({ corner, dir: k > 0 ? 1 : -1 });
     }
+  };
+  try {
+    return sequence('');
+  } catch (e) {
+    return { error: (e as Error).message };
   }
-  if (stack.length !== 1) throw new Error('unmatched bracket');
-  return stack[0].parts[0];
 }

@@ -1,185 +1,220 @@
 import { describe, expect, it } from 'vitest';
-import { CORNERS, GEARED_CORNER, type Move, type TurnDir, inHalf, invertMove } from '../../src/timurgearskewb/geometry';
-import { formatMove, invertSequence, parseSequence } from '../../src/timurgearskewb/notation';
-import { cornerAt } from '../../src/timurgearskewb/pick';
-import { PIECES, PIECE_COUNT, STICKER_COUNT, cornerPiece } from '../../src/timurgearskewb/pieces';
-import { scrambleMoves } from '../../src/timurgearskewb/scramble';
-import { CUBE_ROTATIONS, TimurGearSkewbState } from '../../src/timurgearskewb/state';
-import { FACE_IDS } from '../../src/puzzle/pieces';
-import { dot, mat3Vec } from '../../src/puzzle/vec';
+import { type Vec3, axisAngleMat3, dot, mat3Vec } from '../../src/puzzle/vec';
+import { CORNERS, FACES, carry, faceOf, opposite, unit } from '../../src/timurgearskewb/geometry';
+import { type Move, SPIN, formatMove, invertMove, parseAlgorithm } from '../../src/timurgearskewb/notation';
+import { CENTRE0, PIECES, PRONGED_IDS, STICKER_COUNT } from '../../src/timurgearskewb/pieces';
+import { generateScramble } from '../../src/timurgearskewb/scramble';
+import { TimurGearSkewbState } from '../../src/timurgearskewb/state';
 
-const ALL_MOVES: Move[] = CORNERS.flatMap((_, corner) => ([1, -1] as TurnDir[]).map((dir) => ({ corner, dir })));
-
-const rng = (seed: number) => () => {
-  seed = (seed * 1103515245 + 12345) % 2147483648;
-  return seed / 2147483648;
+const alg = (text: string): Move[] => {
+  const m = parseAlgorithm(text);
+  if ('error' in m) throw new Error(m.error);
+  return m;
 };
+const after = (text: string) => TimurGearSkewbState.solved().applyAll(alg(text));
+const id = (name: string) => PIECES.find((p) => p.name === name)!.id;
+const ALL: Move[] = [...CORNERS.map((_, corner) => corner), SPIN].flatMap((corner) => [{ corner, dir: 1 }, { corner, dir: -1 }] as Move[]);
 
-const run = (moves: readonly Move[], from = TimurGearSkewbState.solved()) => {
-  const s = from.clone();
-  moves.forEach((m) => s.apply(m));
-  return s;
-};
-
-const mv = (name: string, dir: TurnDir = 1): Move => ({ corner: CORNERS.findIndex((c) => c.name === name), dir });
-
-/** Every sticker's world normal, in a fixed order. */
-const normals = (s: TimurGearSkewbState) =>
-  PIECES.flatMap((p, i) => p.stickers.map((_, k) => s.stickerNormal(i, k)));
-
-/** Are the two states the same puzzle, held differently? */
-function sameUpToHolding(a: TimurGearSkewbState, b: TimurGearSkewbState): boolean {
-  const na = normals(a);
-  const nb = normals(b);
-  return CUBE_ROTATIONS.some((r) => na.every((n, i) => dot(mat3Vec(r, n), nb[i]) > 0.999));
-}
-
-describe('pieces', () => {
-  it('has 14 pieces: 6 sun centres and 8 corners, four of them geared', () => {
-    expect(PIECE_COUNT).toBe(14);
-    expect(PIECES.filter((p) => p.kind === 'centre')).toHaveLength(6);
-    expect(PIECES.filter((p) => p.kind === 'corner')).toHaveLength(8);
-    expect(PIECES.filter((p) => p.gear >= 0)).toHaveLength(4);
+describe('Timur Gear Skewb: pieces', () => {
+  it('has 14 pieces and 66 stickers; UFR, UBL, DFL and DBR are the pronged corners', () => {
+    expect(PIECES).toHaveLength(14);
+    expect(STICKER_COUNT).toBe(66);
+    expect(CORNERS.filter((c) => c.pronged).map((c) => c.name).sort()).toEqual(['DBR', 'DFL', 'UBL', 'UFR']);
+    for (let c = 0; c < 8; c++) expect(CORNERS[opposite(c)].pronged).toBe(!CORNERS[c].pronged);
   });
-
-  it('fills the cube exactly', () => {
-    expect(PIECES.reduce((v, p) => v + p.poly.volume, 0)).toBeCloseTo(8, 9);
-  });
-
-  it('counts the stickers: 1 per sun, 3 per plain corner, 12 per geared one, 11 on every face', () => {
-    expect(STICKER_COUNT).toBe(6 * 1 + 4 * 3 + 4 * 12);
-    expect(STICKER_COUNT).toBe(6 * 11);
-  });
-
-  it('puts the geared corners on one tetrad, one per diagonal', () => {
-    expect(GEARED_CORNER.map((c) => CORNERS[c].name).sort()).toEqual(['DBL', 'DFR', 'UBR', 'UFL']);
-    expect(new Set(GEARED_CORNER.map((c) => CORNERS[c].diagonal)).size).toBe(4);
+  it('turns half of the pieces at a time: a corner, three of the other kind and three centres', () => {
+    for (let c = 0; c < 8; c++) {
+      const kinds = after("UFL DFR' UBL").half(c).map((i) => PIECES[i].kind);
+      expect(kinds.filter((k) => k === 'centre')).toHaveLength(3);
+      expect(kinds.filter((k) => k === (CORNERS[c].pronged ? 'tall' : 'pronged'))).toHaveLength(3);
+      expect(kinds).toHaveLength(7);
+    }
   });
 });
 
-describe('turns', () => {
-  it('carry a half: 3 centres and 4 corners', () => {
-    const s = TimurGearSkewbState.solved();
-    for (let c = 0; c < 8; c++) {
-      const m = s.members({ corner: c });
-      expect(m).toHaveLength(7);
-      expect(m.filter((i) => PIECES[i].kind === 'centre')).toHaveLength(3);
-      expect(m).toContain(cornerPiece(c));
-    }
+describe('Timur Gear Skewb: gears', () => {
+  it('a third of a turn drives one pronged gear and three suns, five teeth each', () => {
+    const s = after('UFR');
+    expect(s.teeth[id('UFR')]).toBe(1); // five of six teeth clockwise
+    for (const f of ['U', 'F', 'R']) expect(s.teeth[id(f)]).toBe(5);
+    for (const n of ['UBL', 'DFL', 'DBR', 'D', 'B', 'L']) expect(s.teeth[id(n)]).toBe(0);
   });
-
-  it('are undone by their inverse, gears included', () => {
-    for (const m of ALL_MOVES) {
-      const s = run([m, invertMove(m)]);
-      expect(s.isSolved(), formatMove(m)).toBe(true);
-    }
-    const walk = scrambleMoves(rng(7), 60);
-    const s = run([...walk, ...invertSequence(walk)]);
-    expect(s.isSolved()).toBe(true);
-    for (let g = 0; g < 4; g++) expect(s.gearSteps(g)).toBe(0);
+  it('the same turn from the tall end drives the same gears', () => {
+    const [a, b] = [after('UFR'), after('DBL')];
+    expect([...b.teeth]).toEqual([...a.teeth]);
+    expect(b.key()).toBe(a.key());
+    expect([...b.turn]).not.toEqual([...a.turn]);
   });
-
-  it('turn the geared corner by one step a turn: three turns bring the pieces home with the gear flipped, six solve', () => {
-    for (const corner of ['UFL', 'UBR', 'DFR', 'DBL', 'UFR', 'UBL', 'DBR', 'DFL']) {
-      const m = mv(corner);
-      const three = run([m, m, m]);
-      // every cell is back where it started, but the gear is half a turn out
-      PIECES.forEach((_, i) => expect(three.point(i)[0]).toBeCloseTo(TimurGearSkewbState.solved().point(i)[0], 9));
-      expect(three.isSolved(), corner).toBe(false);
-      expect(run([m, m, m, m, m, m]).isSolved(), corner).toBe(true);
-      expect(run([m, m, m, m, m, m]).wrongStickers()).toBe(0);
-    }
-  });
-
-  it('give the same puzzle whichever end of a diagonal is turned, gears included', () => {
+  it('three turns of a corner turn its gear over and leave the rest alone, six bring all home', () => {
+    const s = after('(UFR)3');
+    expect(s.isSolved()).toBe(false);
+    expect(s.raised()).toBe(1);
+    expect([...s.turn]).toEqual([...TimurGearSkewbState.solved().turn]);
+    expect(s.teeth[id('UFR')]).toBe(3);
     for (const c of CORNERS) {
-      const opposite = CORNERS.findIndex((o) => o.vertex.every((v, k) => v === -c.vertex[k]));
-      for (const dir of [1, -1] as TurnDir[]) {
-        expect(sameUpToHolding(run([{ corner: CORNERS.indexOf(c), dir }]), run([{ corner: opposite, dir }]))).toBe(true);
+      expect(after(`(${c.name})3`).isSolved(), c.name).toBe(false);
+      expect(after(`(${c.name})6`).isSolved(), c.name).toBe(true);
+    }
+  });
+  it('the sun beside the gear sees the edge between two stickers after one turn, as on RedKB\'s video (17 to 18.5 s)', () => {
+    // Stickers of a gear lie at 0, 120, 240 degrees; after an odd number of teeth an edge between two of them points at each sun.
+    for (const [text, teeth] of [['UFR', 1], ["UFR'", 5], ['UFR UFR', 2]] as const) expect(after(text).teeth[0]).toBe(teeth);
+  });
+  it('all gears run together by one tooth without a turn, and are home after six', () => {
+    const s = after('G');
+    expect(PRONGED_IDS.every((i) => s.teeth[i] === 5)).toBe(true);
+    expect(PIECES.slice(CENTRE0).every((p) => s.teeth[p.id] === 1)).toBe(true);
+    expect(s.raised()).toBe(4);
+    expect(after('G3').isSolved()).toBe(false);
+    expect(after('G6').isSolved()).toBe(true);
+    expect(after("G UFL G' UFL'").isSolved()).toBe(true);
+  });
+  it('meshing gears always run against each other: teeth of a pronged gear and its suns pass one for one', () => {
+    for (const m of ALL) {
+      const s = after("UFL' DFR UBL");
+      const driven = s.driven(m);
+      const before = s.clone();
+      s.apply(m);
+      for (const i of driven) {
+        const n = i < CENTRE0 ? 6 : 8;
+        const ran = (s.teeth[i] - before.teeth[i] + n) % n;
+        const want = (m.corner === SPIN ? 1 : 5) * m.dir * (i < CENTRE0 ? -1 : 1);
+        expect(ran).toBe(((want % n) + n) % n);
       }
     }
   });
-
-  it('turn only the gear on the diagonal that is turned', () => {
-    const s = run([mv('UFL')]);
-    expect(s.gearSteps(PIECES[cornerPiece(CORNERS.findIndex((c) => c.name === 'UFL'))].gear)).toBe(1);
-    expect([0, 1, 2, 3].filter((g) => s.gearSteps(g) !== 0)).toHaveLength(1);
-  });
-
-  it('a gear keeps its count when its piece is carried to another corner', () => {
-    const s = run([mv('DBL'), mv('UFR'), mv('UBR')]);
-    const total = [0, 1, 2, 3].reduce((n, g) => n + s.gearSteps(g), 0);
-    expect(total).toBe(3);
-  });
-
-  it('keep the two tetrads apart: geared pieces only move among geared corners', () => {
-    const s = run(scrambleMoves(rng(3), 80));
-    for (let c = 0; c < 8; c++) {
-      const p = cornerPiece(c);
-      const at = s.point(p);
-      const where = CORNERS.reduce((best, k, i) => (dot(k.vertex, at) > dot(CORNERS[best].vertex, at) ? i : best), 0);
-      expect(CORNERS[where].geared).toBe(CORNERS[c].geared);
+  it('part of the way through a move, the last pose is the next state', () => {
+    for (const m of ALL) {
+      const s = after("UFL' DFR G UBL");
+      const next = s.clone();
+      next.apply(m);
+      for (const p of PIECES) {
+        next.carrier(p.id).forEach((v, i) => expect(s.carrier(p.id, m, 1)[i]).toBeCloseTo(v, 9));
+        next.gear(p.id).forEach((v, i) => expect(s.gear(p.id, m, 1)[i]).toBeCloseTo(v, 9));
+      }
     }
-  });
-
-  it('mix the puzzle: a scramble leaves most stickers off', () => {
-    expect(run(scrambleMoves(rng(11))).wrongStickers()).toBeGreaterThan(20);
   });
 });
 
-describe('the suns', () => {
-  it('turn one tooth on their own axes when their corner is turned: the three suns round the turned corner', () => {
-    for (let c = 0; c < CORNERS.length; c++) {
-      const s = run([{ corner: c, dir: 1 }]);
-      const turned = [0, 1, 2, 3, 4, 5].filter((i) => s.sunSteps(i) !== 0);
-      expect(turned).toHaveLength(3);
-      for (const i of turned) expect(s.sunSteps(i)).toBe(7);
+describe('Timur Gear Skewb: whole cube, notation, scramble', () => {
+  it('a whole-cube turn is still solved', () => {
+    expect(after("UFR DBL'").isSolved()).toBe(true);
+    expect(after("UFR DBL").isSolved()).toBe(false);
+  });
+  it('every move is undone by its inverse', () => {
+    const start = after("UFL G DBR' UBR");
+    for (const m of ALL) {
+      const s = start.clone().applyAll([m, invertMove(m)]);
+      expect([...s.turn, ...s.teeth]).toEqual([...start.turn, ...start.teeth]);
     }
   });
-  it('turn back with the turn and all the way round after eight turns of one corner', () => {
-    const s = run([mv('UFL'), mv('UFL', -1)]);
-    for (let i = 0; i < 6; i++) expect(s.sunSteps(i)).toBe(0);
+  it('reads and writes moves', () => {
+    expect(alg("UFR frd' G2 (UFL DBL')2 [UBR, G]").map(formatMove).join(' ')).toBe("UFR DFR' G G UFL DBL' UFL DBL' UBR G UBR' G'");
+    expect(alg('UFR5').map(formatMove)).toEqual(["UFR'"]);
+    for (const bad of ['UFX', '(UFR', 'UF', 'UFR)', 'UDF']) expect(parseAlgorithm(bad)).toHaveProperty('error');
+  });
+  it('scrambles with moves that can be listed, and never ends solved', () => {
+    for (let seed = 0; seed < 200; seed++) {
+      const ms = generateScramble(seed);
+      expect(ms.filter((m) => m.corner !== SPIN)).toHaveLength(24);
+      expect(TimurGearSkewbState.solved().applyAll(ms).isSolved()).toBe(false);
+      expect(alg(ms.map(formatMove).join(' '))).toEqual(ms);
+    }
+  });
+  it('blocks and suns of a centre never part, and every colour of a solved cube sits on one face', () => {
+    for (const p of PIECES) expect(mat3Vec(carry(p.kind === 'centre' ? [0, 0, 1] : p.kind === 'pronged' ? [1, 1, 1] : [-1, 1, 1], p.home), p.kind === 'centre' ? [0, 0, 1] : p.kind === 'pronged' ? [1, 1, 1] : [-1, 1, 1])).toEqual(p.home);
+    expect(new Set(FACES.map((f) => faceOf(PIECES.find((p) => p.name === f)!.home))).size).toBe(6);
   });
 });
 
-describe('picking', () => {
-  it('names a corner whose turn carries the piece', () => {
+/** Order of the permutation group, by Schreier and Sims. */
+function groupOrder(gens: number[][]): bigint {
+  const n = gens[0].length;
+  const mul = (a: number[], b: number[]) => a.map((x) => b[x]); // a, then b
+  const inv = (a: number[]) => {
+    const r = new Array<number>(n);
+    a.forEach((x, i) => (r[x] = i));
+    return r;
+  };
+  const levels: { base: number; gens: number[][]; reps: Map<number, number[]> }[] = [];
+  const one = Array.from({ length: n }, (_, i) => i);
+  const sift = (g: number[], from: number): [number[], number] => {
+    for (let i = from; i < levels.length; i++) {
+      const rep = levels[i].reps.get(g[levels[i].base]);
+      if (!rep) return [g, i];
+      g = mul(g, inv(rep));
+    }
+    return [g, levels.length];
+  };
+  const insert = (g: number[], at: number): void => {
+    if (g.every((x, i) => x === i)) return;
+    if (at === levels.length) levels.push({ base: g.findIndex((x, i) => x !== i), gens: [], reps: new Map() });
+    const l = levels[at];
+    if (!l.reps.size) l.reps.set(l.base, one);
+    l.gens.push(g);
+    const queue = [...l.reps.keys()];
+    const checked = new Set<string>();
+    for (let q = 0; q < queue.length; q++)
+      for (const s of l.gens) {
+        const y = s[queue[q]];
+        if (!l.reps.has(y)) l.reps.set(y, mul(l.reps.get(queue[q])!, s)), queue.push(y);
+      }
+    for (const x of queue)
+      for (let k = 0; k < l.gens.length; k++) {
+        if (checked.has(`${x}:${k}`)) continue;
+        const s = l.gens[k];
+        const h = mul(mul(l.reps.get(x)!, s), inv(l.reps.get(s[x])!));
+        const [rest, level] = sift(h, at + 1);
+        if (rest.some((v, i) => v !== i)) for (let j = at + 1; j <= level; j++) insertAt(rest, j, level);
+      }
+  };
+  const insertAt = (g: number[], j: number, level: number) => {
+    if (j === level) insert(g, j);
+  };
+  for (const g of gens) {
+    const [rest, level] = sift(g, 0);
+    if (rest.some((v, i) => v !== i)) insert(rest, Math.min(level, 0));
+  }
+  return levels.reduce((a, l) => a * BigInt(l.reps.size), 1n);
+}
+
+describe('Timur Gear Skewb: number of positions', () => {
+  /** Marks on every part whose turning can be seen, as points in space; a move permutes them. */
+  const marks: { id: number; gear: boolean; at: Vec3 }[] = [];
+  for (const p of PIECES) {
+    if (p.kind === 'centre') {
+      marks.push({ id: p.id, gear: false, at: p.home });
+      continue;
+    }
+    const axis = unit(p.home);
+    const side = unit([2 * p.home[0], -p.home[1], -p.home[2]]);
+    for (let k = 0; k < 3; k++) marks.push({ id: p.id, gear: false, at: add(axis, mat3Vec(axisAngleMat3(axis, (k * 2 * Math.PI) / 3), side), 0.1) });
+    if (p.kind === 'pronged') for (let k = 0; k < 6; k++) marks.push({ id: p.id, gear: true, at: add(axis, mat3Vec(axisAngleMat3(axis, (k * Math.PI) / 3), side), 0.2) });
+  }
+  function add(a: Vec3, b: Vec3, k: number): Vec3 {
+    return [a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2]];
+  }
+  const perm = (m: Move): number[] => {
     const s = TimurGearSkewbState.solved();
-    for (let i = 0; i < PIECE_COUNT; i++) {
-      const c = cornerAt(s, i, s.point(i));
-      expect(c).not.toBeNull();
-      expect(inHalf(s.point(i), c!)).toBe(true);
-    }
-  });
-});
-
-describe('notation', () => {
-  it('round-trips and reads brackets', () => {
-    const text = "UFR UFL' DBL";
-    expect(parseSequence(text).map(formatMove).join(' ')).toBe(text);
-    expect(parseSequence('(UFR)3')).toHaveLength(3);
-    expect(parseSequence('UFR2')).toEqual([mv('UFR', -1)]);
-    expect(parseSequence('[UFR, UFL]')).toHaveLength(4);
-    expect(() => parseSequence('XYZ')).toThrow();
-    expect(() => parseSequence('ufr')).toThrow();
-  });
-});
-
-describe('scramble', () => {
-  it('is deterministic, replays from its own text and undoes to solved', () => {
-    const a = scrambleMoves(rng(5));
-    const b = scrambleMoves(rng(5));
-    expect(a).toEqual(b);
-    const text = a.map(formatMove).join(' ');
-    const s = run(parseSequence(text));
-    expect(normals(s)).toEqual(normals(run(a)));
-    expect(run([...a, ...invertSequence(a)]).isSolved()).toBe(true);
-  });
-  it('never turns one diagonal twice running', () => {
-    const a = scrambleMoves(rng(9), 200);
-    for (let i = 1; i < a.length; i++) expect(CORNERS[a[i].corner].diagonal).not.toBe(CORNERS[a[i - 1].corner].diagonal);
-  });
-  it('uses every face colour spot', () => {
-    expect(FACE_IDS).toHaveLength(6);
+    s.apply(m);
+    return marks.map((x) => {
+      const q = mat3Vec(x.gear ? s.gear(x.id) : s.carrier(x.id), x.at);
+      const to = marks.findIndex((y) => y.gear === x.gear && Math.hypot(q[0] - y.at[0], q[1] - y.at[1], q[2] - y.at[2]) < 1e-6);
+      expect(to).toBeGreaterThanOrEqual(0);
+      return to;
+    });
+  };
+  // Hold the cube by its corner UFR: every turn is one of the four that leave that corner in place.
+  const free = CORNERS.map((_, i) => i).filter((c) => dot(CORNERS[c].vertex, [1, 1, 1]) < 0);
+  it('is the Skewb\'s 3,149,280 times 48 for the gears', () => {
+    expect(free).toHaveLength(4);
+    // The Skewb alone: leave the gears out.
+    const few = marks.map((x, i) => (x.gear ? -1 : i)).filter((i) => i >= 0);
+    const skewb = groupOrder(free.map((corner) => { const p = perm({ corner, dir: 1 }); return few.map((i) => few.indexOf(p[i])); }));
+    expect(skewb).toBe(3149280n);
+    const turns = groupOrder(free.map((corner) => perm({ corner, dir: 1 })));
+    const all = groupOrder([...free, SPIN].map((corner) => perm({ corner, dir: 1 })));
+    console.log('positions by turns alone', turns, 'with the gears run by hand', all);
+    expect(all).toBe(3149280n * 48n);
   });
 });

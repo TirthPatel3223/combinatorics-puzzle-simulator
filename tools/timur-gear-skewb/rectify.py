@@ -1,94 +1,62 @@
-"""
-Rectifies every visible face of the solved photos onto the canonical face (u, v in [-1.25, 1.25], plain
-corners at (1, 1)) through the fitted cameras (fit.gen.ts), at one or more heights above the cube face, and
-averages their sticker masks. Writes fit-out/timur-gear-skewb/face_h<height>.png (the consensus, symmetrised
-over the face's four symmetries) for viewing, and face_h<height>.npy.
+"""Rectify the solved-face frames onto the canonical face and cut out their stickers.
 
-  python tools/timur-gear-skewb/rectify.py 1.0 1.15
+Face frame: x right, y down, [-1, 1] over the cube's own edge, PX pixels wide. The pronged corners go to
+(1,-1) and (-1,1) (top right, bottom left), the tall ones to (-1,-1) and (1,1).
+Usage: python rectify.py <frames dir> <out dir>
 """
-import json, math, sys
+import sys
+import cv2
 import numpy as np
-from PIL import Image
-from scipy import ndimage as ndi
 
-O = 'fit-out/timur-gear-skewb/'
-N = 500
-EXT = 1.25
-cams = json.load(open(O + 'cameras.json'))
-args = sys.argv[1:]
-USE = [a[4:].split(',') for a in args if a.startswith('use=')]
-USE = USE[0] if USE else None
-heights = [float(a) for a in args if not a.startswith('use=')] or [1.0]
-
-
-def camera(p, up):
-    az, el, roll, D, f, cx, cy = p
-    d = np.array([math.sin(az) * math.cos(el), math.sin(el), math.cos(az) * math.cos(el)])
-    z = -d
-    x = np.cross(z, [0, up, 0]); x /= np.linalg.norm(x)
-    y = np.cross(z, x)
-    c, s = math.cos(roll), math.sin(roll)
-    x, y = c * x + s * y, -s * x + c * y
-    R = np.array([x, y, z])
-    return R, np.array([0, 0, D]), f, cx, cy, d * D
+PX, PAD = 640, 40
+# corner picks on the outer plastic: top-left (tall), top-right (pronged), bottom-right (tall), bottom-left (pronged)
+PHOTOS = {
+    'mw1499': [(203, 68), (918, 136), (891, 862), (150, 812)],
+    'mw1398': [(207, 632), (672, 43), (1215, 580), (778, 1079)],
+    'mw1397': [(130, 495), (560, -62), (1155, 440), (663, 1020)],
+    'rk219': [(828, 281), (771, 965), (85, 971), (106, 226)],
+    'rk217': [(467, 156), (967, 513), (598, 981), (110, 542)],
+    'rk221': [(640, 110), (913, 648), (418, 1027), (50, 490)],
+}
 
 
-units = [np.array(v, float) for v in [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]]
+def dst():
+    a, b = PAD, PAD + PX
+    return np.float32([(a, a), (b, a), (b, b), (a, b)])
 
 
-def frame(n):
-    for e1 in units:
-        for e2 in units:
-            if abs(e1 @ n) > 0 or abs(e2 @ n) > 0 or abs(e1 @ e2) > 0:
-                continue
-            if np.cross(e1, e2) @ n < 0.5:
-                continue
-            c = n + e1 + e2
-            if c[0] * c[1] * c[2] > 0:
-                return e1, e2
-    raise SystemExit('no frame')
+def mask_of(name, img):
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    if name.startswith('mw'):  # white stickers on black plastic
+        m = (hsv[..., 2] > 140).astype(np.uint8)
+    else:  # coloured stickers on white plastic
+        m = ((hsv[..., 1] > 120) & (hsv[..., 2] > 90)).astype(np.uint8)
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    # the maker's print leaves holes in two stickers
+    inv = cv2.connectedComponentsWithStats(1 - m, connectivity=4)
+    for i in range(1, inv[0]):
+        if inv[2][i, cv2.CC_STAT_AREA] < 1500:
+            m[inv[1] == i] = 1
+    return m
 
 
-us = np.linspace(-EXT, EXT, N)
-U, V = np.meshgrid(us, us)  # V down the rows: row index = v
-photos = {}
-for name in cams:
-    photos[name] = {
-        'stk': np.asarray(Image.open(O + f'{name}.stk.pgm')) > 127,
-        'sil': np.asarray(Image.open(O + f'{name}.sil.pgm')) > 127,
-    }
-
-for h in heights:
-    acc = np.zeros((N, N)); wsum = np.zeros((N, N))
-    for name, c in cams.items():
-        if USE and name not in USE:
-            continue
-        R, t, f, cx, cy, camPos = camera(c['params'], c['up'])
-        stk = photos[name]['stk'].astype(float)
-        sil = photos[name]['sil']
-        H, W = stk.shape
-        for n in units:
-            e1, e2 = frame(n)
-            toCam = camPos - n * h
-            view = toCam / np.linalg.norm(toCam)
-            facing = float(view @ n)
-            if facing < 0.4:
-                continue
-            P = n[None, None, :] * h + U[..., None] * e1 + V[..., None] * e2
-            Pc = P @ R.T + t
-            px = f * Pc[..., 0] / Pc[..., 2] + cx
-            py = f * Pc[..., 1] / Pc[..., 2] + cy
-            ok = (px >= 0) & (px < W - 1) & (py >= 0) & (py < H - 1)
-            val = ndi.map_coordinates(stk, [py, px], order=1, mode='nearest')
-            s = ndi.map_coordinates(sil.astype(float), [py, px], order=1, mode='nearest') > 0.5
-            ok &= s
-            w = ok * facing
-            acc += w * val
-            wsum += w
-    m = np.where(wsum > 0, acc / np.maximum(wsum, 1e-9), 0)
-    # the four symmetries: 180 degree turn, and the two diagonal mirrors (u<->v and u<->-v)
-    sym = (m + m[::-1, ::-1] + m.T + m.T[::-1, ::-1]) / 4
-    np.save(O + f'face_h{h}.npy', sym)
-    img = (np.clip(sym, 0, 1) * 255).astype(np.uint8)
-    Image.fromarray(img).save(O + f'face_h{h}.png')
-    print('h', h, 'coverage', float((wsum > 0).mean()))
+if __name__ == '__main__':
+    src, out = sys.argv[1:3]
+    tiles = []
+    for name, pts in PHOTOS.items():
+        img = cv2.imread(f'{src}/{name}.png')
+        H = cv2.getPerspectiveTransform(np.float32(pts), dst())
+        S = PX + 2 * PAD
+        flat = cv2.warpPerspective(img, H, (S, S), flags=cv2.INTER_CUBIC)
+        cover = cv2.warpPerspective(np.full(img.shape[:2], 255, np.uint8), H, (S, S))
+        m = mask_of(name, flat)
+        cv2.imwrite(f'{out}/{name}_flat.png', flat)
+        cv2.imwrite(f'{out}/{name}_mask.png', m * 255)
+        cv2.imwrite(f'{out}/{name}_cover.png', cover)
+        o = flat.copy()
+        cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        cv2.drawContours(o, cs, -1, (255, 0, 255), 1)
+        cv2.rectangle(o, (PAD, PAD), (PAD + PX, PAD + PX), (0, 255, 255), 1)
+        cv2.putText(o, name, (5, 25), 0, 0.8, (0, 0, 255), 2)
+        tiles.append(o)
+    cv2.imwrite(f'{out}/rectified.png', np.vstack([np.hstack(tiles[:3]), np.hstack(tiles[3:])]))

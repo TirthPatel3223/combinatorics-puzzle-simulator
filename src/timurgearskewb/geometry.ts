@@ -1,72 +1,54 @@
 /**
- * The cube and its eight turning corners.
- *
- * Axes: x to the right (R), y up (U), z to the front (F). It is a Skewb: four planes through the centre,
- * each square to a body diagonal, cut it into 8 corners and 6 centres. A corner turns the half of the
- * cube that holds it by a third of a revolution about the diagonal through it.
- *
- * The corners come in two tetrads (the signs of a vertex multiply to +1 or -1). The four whose product is
- * -1 are the GEARED corners: each carries a six-tooth gear that spins as its diagonal is turned.
- * A turn about a diagonal is the same relative motion whichever of its two halves is held, so turning
- * either end clockwise makes the geared corner on that diagonal turn the same way.
+ * Axes: x to the right (R), y up (U), z to the front (F). A Skewb: a corner turns the half of the cube around it by a third
+ * of a revolution about its diagonal. The corners come in two tetrads: four PRONGED ones, which hold a gear, and four TALL
+ * ones. A diagonal has one of each at its ends.
  */
+import { type Mat3, type Vec3, IDENTITY3, axisAngleMat3, dot, mat3Mul, mat3Vec, scale } from '../puzzle/vec';
 
-import { type Mat3, type Vec3, axisAngleMat3, dot, mat3Vec } from '../puzzle/vec';
+export const FACES = ['U', 'D', 'F', 'B', 'R', 'L'] as const;
+export type FaceId = (typeof FACES)[number];
+export const FACE_NORMAL: Readonly<Record<FaceId, Vec3>> = { U: [0, 1, 0], D: [0, -1, 0], F: [0, 0, 1], B: [0, 0, -1], R: [1, 0, 0], L: [-1, 0, 0] };
+export const faceOf = (n: Vec3): FaceId => FACES.reduce((a, b) => (dot(FACE_NORMAL[b], n) > dot(FACE_NORMAL[a], n) ? b : a));
 
 export interface Corner {
-  /** Named by its three faces, e.g. UFR. */
   readonly name: string;
-  /** Signs of the cube vertex. */
   readonly vertex: Vec3;
-  /** The geared corner of a diagonal: the tetrad whose signs multiply to -1. */
-  readonly geared: boolean;
-  /** 0-3: the body diagonal (opposite corners share it). */
+  readonly pronged: boolean;
+  /** Opposite corners share it, 0 to 3. */
   readonly diagonal: number;
 }
+export const CORNERS: readonly Corner[] = ['UFR', 'UFL', 'UBL', 'UBR', 'DFR', 'DFL', 'DBL', 'DBR'].map((name) => {
+  const v: Vec3 = [name[2] === 'R' ? 1 : -1, name[0] === 'U' ? 1 : -1, name[1] === 'F' ? 1 : -1];
+  return { name, vertex: v, pronged: v[0] * v[1] * v[2] > 0, diagonal: (v[1] * v[0] > 0 ? 0 : 2) + (v[2] * v[0] > 0 ? 0 : 1) };
+});
+export const opposite = (corner: number): number => CORNERS.findIndex((c) => dot(c.vertex, CORNERS[corner].vertex) === -3);
+export const unit = (v: Vec3): Vec3 => scale(v, 1 / Math.hypot(...v));
 
-function corner(name: string): Corner {
-  const vertex: Vec3 = [name[2] === 'R' ? 1 : -1, name[0] === 'U' ? 1 : -1, name[1] === 'F' ? 1 : -1];
-  const s = Math.sign(vertex[0]);
-  return {
-    name,
-    vertex,
-    geared: vertex[0] * vertex[1] * vertex[2] < 0,
-    diagonal: (vertex[1] * s > 0 ? 0 : 2) + (vertex[2] * s > 0 ? 0 : 1),
-  };
-}
+const whole = (m: Mat3): Mat3 => m.map((v) => Math.round(v) + 0) as unknown as Mat3;
+/** A third of a revolution about a corner, clockwise as seen from it. */
+export const THIRD: readonly Mat3[] = CORNERS.map((c) => whole(axisAngleMat3(c.vertex, (-2 * Math.PI) / 3)));
 
-export const CORNERS: readonly Corner[] = ['UFR', 'UFL', 'UBL', 'UBR', 'DFR', 'DFL', 'DBL', 'DBR'].map(corner);
+/** The 12 rotations that keep the tetrads: all that turns can do to a piece. */
+export const ROTATIONS: readonly Mat3[] = (() => {
+  const out: Mat3[] = [IDENTITY3];
+  const seen = new Set([IDENTITY3.join()]);
+  for (let i = 0; i < out.length; i++)
+    for (const g of THIRD) {
+      const m = whole(mat3Mul(g, out[i]));
+      if (!seen.has(m.join())) seen.add(m.join()), out.push(m);
+    }
+  return out;
+})();
+const INDEX = new Map(ROTATIONS.map((m, i) => [m.join(), i]));
+/** PRODUCT[a][b]: rotation b, then a. */
+export const PRODUCT: readonly (readonly number[])[] = ROTATIONS.map((a) => ROTATIONS.map((b) => INDEX.get(whole(mat3Mul(a, b)).join())!));
+export const INVERSE: readonly number[] = PRODUCT.map((row) => row.indexOf(0));
+/** Index of a third of a turn about a corner: [clockwise, anticlockwise]. */
+export const THIRD_INDEX: readonly (readonly [number, number])[] = THIRD.map((m) => {
+  const i = INDEX.get(m.join())!;
+  return [i, INVERSE[i]];
+});
 
-/** The geared corner on each diagonal. */
-export const GEARED_CORNER: readonly number[] = [0, 1, 2, 3].map((d) =>
-  CORNERS.findIndex((c) => c.geared && c.diagonal === d),
-);
-
-/** +1 clockwise, -1 counter-clockwise, both seen from outside the turning corner. */
-export type TurnDir = 1 | -1;
-
-export interface Move {
-  readonly corner: number;
-  readonly dir: TurnDir;
-}
-
-export const invertMove = (m: Move): Move => ({ ...m, dir: m.dir > 0 ? -1 : 1 });
-
-/** Right-handed angle of a move about the outward vertex of its corner (clockwise is negative). */
-export const moveAngle = (m: Move): number => (-m.dir * 2 * Math.PI) / 3;
-
-const round = (m: Mat3): Mat3 => m.map((v) => Math.round(v) + 0) as unknown as Mat3;
-
-/** [clockwise, counter-clockwise] rotation matrix of every corner: all are signed permutations. */
-const ROTATIONS: readonly (readonly [Mat3, Mat3])[] = CORNERS.map((c) => [
-  round(axisAngleMat3(c.vertex, (-2 * Math.PI) / 3)),
-  round(axisAngleMat3(c.vertex, (2 * Math.PI) / 3)),
-]);
-
-export const moveRotation = (m: Move): Mat3 => ROTATIONS[m.corner][m.dir > 0 ? 0 : 1];
-
-/** Is the point on the turning corner's side of the cut through the centre? */
-export const inHalf = (p: Vec3, corner: number): boolean => dot(CORNERS[corner].vertex, p) > 0;
-
-/** Where a turn takes the point p (which must be in the turning half). */
-export const turnPoint = (p: Vec3, move: Move): Vec3 => mat3Vec(moveRotation(move), p);
+export const same = (a: Vec3, b: Vec3): boolean => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 1e-6;
+/** A rotation of the twelve that takes direction `a` to `b`. */
+export const carry = (a: Vec3, b: Vec3): Mat3 => ROTATIONS.find((m) => same(mat3Vec(m, a), b))!;

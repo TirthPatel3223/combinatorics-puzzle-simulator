@@ -1,94 +1,78 @@
 /**
- * Constants of the Timur Gear Skewb (Timur Evbatyrov's "Skewb des Soleils", made by Calvin's Puzzle).
- * Change them here only. docs/timur-gear-skewb.md says where each number comes from and which are guesses.
- *
- * Model units: the cube is [-1, 1]^3, so one unit is half an edge.
+ * Timur Gear Skewb ("Skewb des Soleils"): every number of the model. Unit of length: half an edge of the cube
+ * (25.5 mm on the real puzzle, whose edges are 51 mm long). Sources and fits: docs/timur-gear-skewb.md.
  */
-
-import type { FaceId } from '../puzzle/pieces';
-
-export const PUZZLE_INFO = {
-  name: 'Timur Gear Skewb',
-  sizeMm: '51 × 51 × 51',
-} as const;
-
-/** Museum entry 3918: 51 mm. */
 export const EDGE_MM = 51;
 export const MM = 2 / EDGE_MM;
-/** Model units to scene units (the camera frames a puzzle about 2.2 wide). */
-export const SCENE_SCALE = 1.1;
+export const PUZZLE_NAME = 'Timur Gear Skewb';
 
 /**
- * How far the corner gear turns relative to the half that carries it, per 120° turn, as a fraction of
- * that turn, with the opposite sign: the designer says a clockwise turn makes the corner turn "one
- * tooth" anticlockwise, and that six repeats restore the puzzle with the gear flipped after three.
- * A 6-tooth gear moving 60° per 120° turn fits both. GUESS: 60° could also be 180° or 300°.
+ * A gear is the cone from the puzzle's centre over an outline: a disc with equal teeth and a fillet where they meet. A
+ * tooth starts `neck` wide, swells to `belly` and closes to a rounded tip: half width belly * (1 - s²)^blunt.
+ * Fitted (tools/timur-gear-skewb/fit_face.py) to the stickers of solved faces from two videos at once.
  */
-export const GEAR_STEP = Math.PI / 3;
-/** Positions of the corner gear: it has 6 teeth. */
-export const GEAR_STATES = 6;
-/** Teeth of a sun gear (the star has eight rays). */
-export const SUN_TEETH = 8;
-/**
- * The cap (6 teeth) drives the three suns around its corner (8 teeth each): one cap step turns each of them
- * 6/8 of a step the other way, that is one sun tooth. DERIVED from the tooth counts and from the reports that
- * the suns of the turning half spin as well as the cap; not measured.
- */
-export const SUN_STEP = (2 * Math.PI) / SUN_TEETH;
+export interface GearShape {
+  readonly teeth: number;
+  /** Radius of the disc. */
+  readonly root: number;
+  readonly fillet: number;
+  /** [distance from the axis, half width] where the tooth is narrowest and widest. */
+  readonly neck: readonly [number, number];
+  readonly belly: readonly [number, number];
+  readonly tip: number;
+  readonly blunt: number;
+  /** Direction of the first tooth, degrees. */
+  readonly phase: number;
+}
+/** The sun, in the plane of its face; one ray points along the x axis. */
+export const SUN: GearShape = { teeth: 8, root: 0.4396, fillet: 0.0566, neck: [0.4665, 0.0986], belly: [0.5654, 0.1247], tip: 0.8267, blunt: 0.6835, phase: 0 };
+/** The gear of a pronged corner, in the plane at distance 1 along the cube's diagonal; the x axis leans towards a face. */
+export const PRONGED: GearShape = { teeth: 6, root: 0.2716, fillet: 0.0438, neck: [0.2939, 0.0642], belly: [0.3785, 0.0921], tip: 0.5775, blunt: 0.5452, phase: 30 };
 
-/**
- * Face colours. U red, D orange, F green, B blue, R yellow, L white: the museum photo's front corner
- * reads red (top), green (left), yellow (right), and its opposite faces are orange, blue, white.
- */
-export const FACE_COLORS: Readonly<Record<FaceId, string>> = {
-  '+y': '#e8402f', // U red
-  '-y': '#ff8a1c', // D orange
-  '+z': '#19b34a', // F green
-  '-z': '#1f86e0', // B blue
-  '+x': '#f7e21a', // R yellow
-  '-x': '#f4f4f1', // L white
-};
+/** Taken off the outlines above on every side, so that no tooth touches another anywhere in a turn. */
+export const GEAR_PLAY = 0.005;
 
-export const LOOK = {
-  bodyColor: '#141416',
-  /** Space between neighbouring pieces. */
-  gapMm: 0.3,
-  /** Rounding of the cube's own edges (a flat chamfer). */
-  edgeChamferMm: 1.2,
-  /** Black from a piece's edge to its sticker, on every side alike. */
-  stickerMarginMm: 1.1,
-  stickerRadiusMm: 1.1,
-  stickerLiftMm: 0.06,
+/** Steps of the pronged gears are 60°, of the suns 45°. */
+export const PRONGED_STEP = (2 * Math.PI) / PRONGED.teeth;
+export const SUN_STEP = (2 * Math.PI) / SUN.teeth;
+/** Teeth that roll past in a third of a turn. */
+export const TEETH_PER_TURN = 5;
+
+/** Plastic border around the stickers of the gears, of the tall corners, of the edge tabs and of the blocks. */
+export const MARGIN = { gear: 0.0484, cap: 0.045, tab: 0.037, block: 0.037 } as const;
+/** Radius of a sticker's corners. */
+export const STICKER_RADIUS = { gear: 0.012, cap: 0.024, tab: 0.02, block: 0.01 } as const;
+
+/** Tall corner: its three sides meet a face in the line |x| + |y| = 2 - leg. */
+export const CAP_LEG = 0.437;
+/** Sticker of an edge tab on a face whose tall corner is top left: corner points (x, y up), before rounding. */
+export const TAB_STICKER = [[-0.242, 0.963], [-0.209, 0.834], [-0.08, 0.963]] as const;
+/** Block on a face's diagonal: distance of its middle from the face's centre, half length along the diagonal, half width. */
+export const BLOCK = { at: 0.917, half: 0.0755, width: 0.079 } as const;
+
+/** What lies under the gears, judged from the photos of the parts. Radii of balls about the centre. */
+export const INSIDE = {
+  core: 0.69,
+  shell: [0.705, 0.82],
+  /** The posts of tabs and blocks lean over the shells of other pieces from here up. */
+  over: 0.845,
+  /** Underside of the pronged gears. */
+  prongedFloor: 0.855,
+  /** Underside of the suns and top of their carriers: heights over the centre. */
+  sunFloor: 0.75,
+  sunSeat: 0.733,
+  /** Half angle of the four cones about the pronged corners that divide the shells. */
+  layerAngle: 86.5,
+  gapMm: 0.35,
+  /** Half width of the arm that carries a block. */
+  arm: 0.062,
 } as const;
 
-/**
- * The pattern on a face, in the face's own frame: u, v in [-1, 1] across it, the plain (flush) corners at
- * (1, 1) and (-1, -1), the geared ones at (-1, 1) and (1, -1). Lengths are in half edges.
- *
- * The sun star and the plain corner's sticker are traced from the photos (outlines.ts). Every sticker sits on
- * a plateau flush with the cube's face, standing on a floor `floorDepth` lower: that is the deep black outline
- * the photos show round every sticker. The rest is read off the photos by eye and tuned in fit_shape.gen.ts.
- */
-export const LAYOUT = {
-  /** How far the floor between the plateaus lies below the cube face. */
-  floorDepth: 0.14,
-  /** Black plastic round a sticker on its plateau, before the plateau's own wall. */
-  plateauMargin: 0.055,
-  /** The geared corner: its vertex cap (legs), how far its carrier is sunk, and the tab on each edge. */
-  capLeg: 0.45,
-  carrierSink: 0.14,
-  /** The small block between a geared corner's cap and the sun: its place down the face diagonal, from the corner (0-1), and its half diagonal. */
-  blockAt: 0.352,
-  blockHalf: 0.12,
-  edgeTabFrom: 0.69,
-  edgeTabTo: 0.95,
-  edgeTabInto: 0.268,
-  edgeTabDepth: 0.2,
-};
+export const LOOK = { bodyColor: 0x121214, roundMm: 0.55, roundInnerMm: 0.3, stickerLiftMm: 0.08 } as const;
+/** Red top, green left, yellow right, as on the photos of the black one. */
+export const COLORS = { U: 0xe5342b, D: 0xff7a1c, F: 0x12a150, B: 0x2d9fe0, R: 0xffe01a, L: 0xf4f5f2 } as const;
+/** Size on screen: a [-1, 1] cube is drawn as it is. */
+export const SCENE_SCALE = 1;
 
-export const TIMING = {
-  turnMs: 420,
-  /** Length of a scramble, and how fast each of its turns plays. */
-  scrambleTurns: 24,
-  scrambleMoveMs: 60,
-} as const;
+export const TIMING = { moveMs: 900, fastMoveMs: 480, spinMs: 420, scrambleMoveMs: 260 } as const;
+export const SCRAMBLE_LENGTH = 24;

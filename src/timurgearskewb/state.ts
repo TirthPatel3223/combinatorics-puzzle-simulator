@@ -1,175 +1,102 @@
+import { type Mat3, type Vec3, axisAngleMat3, dot, mat3Mul, mat3Vec } from '../puzzle/vec';
+import { PRONGED, PRONGED_STEP, SUN, SUN_STEP, TEETH_PER_TURN } from './config';
+import { CORNERS, PRODUCT, ROTATIONS, THIRD_INDEX, opposite, same, unit } from './geometry';
+import { type Move, SPIN } from './notation';
+import { CENTRE0, PIECES, PRONGED_IDS } from './pieces';
+
+const mod = (a: number, n: number): number => ((a % n) + n) % n;
+
+/** How a move drives the gears, per whole move clockwise: teeth, counterclockwise seen from outside. */
+export const PRONGED_PER_TURN = -TEETH_PER_TURN;
+export const SUN_PER_TURN = TEETH_PER_TURN;
+
 /**
- * The puzzle's position: how every piece has been rotated from its solved place, and how far each geared
- * corner's gear has turned in its carrier. The puzzle keeps its shape and no turn is ever blocked, so any
- * move applies to any state.
+ * Where every piece is and how far every gear has run on its carrier.
  *
- * There is no fixed core: turning one half of the cube is the same as turning the other half the same way
- * seen from its own corner, and then the whole cube. So "solved" and the sticker count ignore how the cube
- * is held.
- *
- * Gear: a turn about a diagonal also turns the gear of the geared corner now on that diagonal by one step
- * (60°), counter-clockwise seen from that corner when the turn is clockwise. The gear belongs to its
- * piece, so it keeps its own count when the piece is carried to another corner.
+ * The gear train: a pronged gear meshes with the three suns around it, and all suns and pronged gears are in one train. Turn
+ * a half, and at the cut its suns roll on the ring of teeth of the other half (prongs, tabs and blocks: 15 in all), five
+ * teeth in a third of a turn. They drive the pronged gear on the turning axis by five of its six teeth. The other half's
+ * gears stay still on their carriers. Turning the opposite corner is the same motion seen from the other side, so
+ * then the driven gears are those of the half that stays.
  */
-
-import { FACE_IDS, FACE_NORMALS } from '../puzzle/pieces';
-import { type Mat3, type Vec3, IDENTITY3, axisAngleMat3, dot, mat3Mul, mat3Vec } from '../puzzle/vec';
-import { GEAR_STATES, GEAR_STEP, SUN_STEP, SUN_TEETH } from './config';
-import { CORNERS, GEARED_CORNER, type Move, inHalf, moveRotation, turnPoint } from './geometry';
-import { PIECES, PIECE_COUNT, cornerPiece } from './pieces';
-
-const faceIndex = (n: Vec3): number => FACE_IDS.findIndex((f) => dot(FACE_NORMALS[f], n) > 0.5);
-
-const matFromColumns = (a: Vec3, b: Vec3, c: Vec3): Mat3 => [
-  a[0], b[0], c[0],
-  a[1], b[1], c[1],
-  a[2], b[2], c[2],
-];
-
-/** The 24 rotations of the cube. */
-export const CUBE_ROTATIONS: readonly Mat3[] = (() => {
-  const units: Vec3[] = FACE_IDS.map((f) => FACE_NORMALS[f]);
-  const out: Mat3[] = [];
-  for (const x of units) {
-    for (const y of units) {
-      if (dot(x, y) !== 0) continue;
-      const z: Vec3 = [x[1] * y[2] - x[2] * y[1] + 0, x[2] * y[0] - x[0] * y[2] + 0, x[0] * y[1] - x[1] * y[0] + 0];
-      out.push(matFromColumns(x, y, z));
-    }
-  }
-  return out;
-})();
-
-/** Rotation of a sun that has turned `teeth` teeth about its own outward axis. */
-export const sunRotation = (face: Vec3, teeth: number): Mat3 => axisAngleMat3(face, teeth * SUN_STEP);
-
-/** Rotation of a gear that has turned `steps` steps about the outward vertex of its home corner. */
-export const gearRotation = (corner: number, steps: number): Mat3 =>
-  axisAngleMat3(CORNERS[corner].vertex, steps * GEAR_STEP);
-
 export class TimurGearSkewbState {
   private constructor(
-    private readonly poses: Mat3[],
-    private readonly points: Vec3[],
-    /** Gear steps (0-5) of each geared corner's piece, by gear index. */
-    private readonly steps: number[],
-    /** Teeth (0-7) each sun has turned on its own axis, by piece index (0-5). */
-    private readonly sunTeeth: number[],
+    /** Rotation of each piece from its home, an index into ROTATIONS. */
+    readonly turn: Uint8Array,
+    /** Teeth each gear has run on its carrier: pronged gears 0 to 5 (by piece), suns 0 to 7. */
+    readonly teeth: Uint8Array,
   ) {}
-
   static solved(): TimurGearSkewbState {
-    return new TimurGearSkewbState(
-      PIECES.map(() => IDENTITY3),
-      PIECES.map((p) => p.rep),
-      [0, 0, 0, 0],
-      [0, 0, 0, 0, 0, 0],
-    );
+    return new TimurGearSkewbState(new Uint8Array(PIECES.length), new Uint8Array(PIECES.length));
   }
-
   clone(): TimurGearSkewbState {
-    return new TimurGearSkewbState([...this.poses], [...this.points], [...this.steps], [...this.sunTeeth]);
+    return new TimurGearSkewbState(this.turn.slice(), this.teeth.slice());
   }
 
-  /** Rotation of the piece's cell from its solved place. */
-  pose(piece: number): Mat3 {
-    return this.poses[piece];
+  /** Where a piece is now: the vertex or face normal it stands at. */
+  at(id: number): Vec3 {
+    return mat3Vec(ROTATIONS[this.turn[id]], PIECES[id].home);
+  }
+  /** Pieces in the half around a corner. */
+  half(corner: number): number[] {
+    return PIECES.filter((p) => dot(this.at(p.id), CORNERS[corner].vertex) > 0).map((p) => p.id);
+  }
+  /** Gears that run during a move: the pronged one on the axis and the suns around it, or all of them. */
+  driven(m: Pick<Move, 'corner'>): number[] {
+    if (m.corner === SPIN) return [...PRONGED_IDS, ...PIECES.slice(CENTRE0).map((p) => p.id)];
+    const c = CORNERS[m.corner].pronged ? m.corner : opposite(m.corner);
+    const v = CORNERS[c].vertex;
+    return [...PRONGED_IDS.filter((id) => same(this.at(id), v)), ...PIECES.slice(CENTRE0).filter((p) => dot(this.at(p.id), v) > 0).map((p) => p.id)];
   }
 
-  point(piece: number): Vec3 {
-    return this.points[piece];
-  }
-
-  /** Steps the gear of the geared piece with this gear index has turned in its carrier. */
-  gearSteps(gear: number): number {
-    return this.steps[gear];
-  }
-
-  /** Teeth a sun (piece 0-5) has turned on its own axis, counter-clockwise seen from outside. */
-  sunSteps(piece: number): number {
-    return this.sunTeeth[piece];
-  }
-
-  /** The three suns around the corner being turned: the suns of the turning half. */
-  gearSuns(move: Pick<Move, 'corner'>): number[] {
-    const v = CORNERS[move.corner].vertex;
-    const out: number[] = [];
-    for (let i = 0; i < 6; i++) if (dot(this.points[i], v) > 0.5) out.push(i);
-    return out;
-  }
-
-  /** The pieces a move carries. */
-  members(move: Pick<Move, 'corner'>): number[] {
-    const out: number[] = [];
-    for (let i = 0; i < PIECE_COUNT; i++) if (inHalf(this.points[i], move.corner)) out.push(i);
-    return out;
-  }
-
-  /** The piece whose gear a move turns: the geared one now at the geared corner of its diagonal. */
-  gearPiece(move: Pick<Move, 'corner'>): number {
-    const v = CORNERS[GEARED_CORNER[CORNERS[move.corner].diagonal]].vertex;
-    let best = -1;
-    let bestDot = -Infinity;
-    for (let i = 0; i < PIECE_COUNT; i++) {
-      if (PIECES[i].gear < 0) continue;
-      const d = dot(this.points[i], v);
-      if (d > bestDot) {
-        bestDot = d;
-        best = i;
-      }
+  apply(m: Move): void {
+    const n = m.corner === SPIN ? 1 : TEETH_PER_TURN;
+    for (const id of this.driven(m)) {
+      const pronged = id < CENTRE0;
+      this.teeth[id] = mod(this.teeth[id] + (pronged ? -n : n) * m.dir, pronged ? PRONGED.teeth : SUN.teeth);
     }
-    if (best >= 0) return best;
-    throw new Error('no geared piece at the geared corner');
+    if (m.corner === SPIN) return;
+    const g = THIRD_INDEX[m.corner][m.dir === 1 ? 0 : 1];
+    for (const id of this.half(m.corner)) this.turn[id] = PRODUCT[g][this.turn[id]];
+  }
+  applyAll(ms: readonly Move[]): this {
+    for (const m of ms) this.apply(m);
+    return this;
   }
 
-  apply(move: Move): void {
-    const gearPiece = this.gearPiece(move);
-    for (const i of this.gearSuns(move)) this.sunTeeth[i] = (((this.sunTeeth[i] - move.dir) % SUN_TEETH) + SUN_TEETH) % SUN_TEETH;
-    const r = moveRotation(move);
-    for (const i of this.members(move)) {
-      this.poses[i] = mat3Mul(r, this.poses[i]);
-      this.points[i] = turnPoint(this.points[i], move);
-    }
-    const g = PIECES[gearPiece].gear;
-    this.steps[g] = (((this.steps[g] + move.dir) % GEAR_STATES) + GEAR_STATES) % GEAR_STATES;
-  }
-
-  /** World normal of a sticker of the piece, in the current position. */
-  stickerNormal(piece: number, sticker: number): Vec3 {
-    const p = PIECES[piece];
-    const s = p.stickers[sticker];
-    const home = s.onGear ? mat3Vec(gearRotation(p.corner, this.steps[p.gear]), s.normal) : s.normal;
-    return mat3Vec(this.poses[piece], home);
-  }
-
-  /** Is every face a single colour, every gear in line? */
+  /** Every colour together on some face, with every pronged gear home in its carrier. The suns look the same at every tooth. */
   isSolved(): boolean {
-    return this.wrongStickers() === 0;
+    const g = this.turn[0];
+    return PIECES.every((p) =>
+      p.kind === 'centre' ? same(this.at(p.id), mat3Vec(ROTATIONS[g], p.home)) : this.turn[p.id] === g && this.teeth[p.id] === 0);
+  }
+  /** Pronged gears that stand out of the cube: those an odd number of teeth from home. */
+  raised(): number {
+    return PRONGED_IDS.filter((id) => this.teeth[id] % 2).length;
+  }
+  /** Same key, same look: how the whole cube is held does not count, nor how far a sun has turned. */
+  key(): string {
+    const inv = PRODUCT[this.turn[0]].indexOf(0);
+    return PIECES.map((p) => {
+      const r = PRODUCT[inv][this.turn[p.id]];
+      return p.kind === 'centre' ? mat3Vec(ROTATIONS[r], p.home).join('') : p.kind === 'tall' ? r : `${r}:${this.teeth[p.id]}`;
+    }).join();
   }
 
   /**
-   * Stickers off their face, with the cube held whichever of its 24 ways makes that fewest. A sticker
-   * on a gear that is a step out of line faces no face at all and always counts.
+   * Rotation of a piece's carrier from its home, `t` of the way through `m`.
+   * Any real `t` works; 0 is the state itself.
    */
-  wrongStickers(): number {
-    // seen[at][home]: stickers now facing `at` that belong on `home`
-    const seen = FACE_IDS.map(() => new Array<number>(6).fill(0));
-    let total = 0;
-    for (let i = 0; i < PIECE_COUNT; i++) {
-      PIECES[i].stickers.forEach((s, k) => {
-        total++;
-        const n = this.stickerNormal(i, k);
-        const at = FACE_IDS.findIndex((f) => dot(FACE_NORMALS[f], n) > 0.99);
-        if (at >= 0) seen[at][faceIndex(s.normal)]++;
-      });
-    }
-    let best = 0;
-    for (const r of CUBE_ROTATIONS) {
-      let right = 0;
-      for (let home = 0; home < 6; home++) right += seen[faceIndex(mat3Vec(r, FACE_NORMALS[FACE_IDS[home]]))][home];
-      best = Math.max(best, right);
-    }
-    return total - best;
+  carrier(id: number, m: Move | null = null, t = 0): Mat3 {
+    const r = ROTATIONS[this.turn[id]];
+    if (!m || m.corner === SPIN || !t || dot(this.at(id), CORNERS[m.corner].vertex) <= 0) return r;
+    return mat3Mul(axisAngleMat3(CORNERS[m.corner].vertex, (-m.dir * t * 2 * Math.PI) / 3), r);
+  }
+  /** Rotation of a piece's gear (pronged gear or sun) from its home. */
+  gear(id: number, m: Move | null = null, t = 0): Mat3 {
+    const pronged = id < CENTRE0;
+    let teeth: number = this.teeth[id];
+    if (m && t && this.driven(m).includes(id)) teeth += (pronged ? -1 : 1) * m.dir * t * (m.corner === SPIN ? 1 : TEETH_PER_TURN);
+    return mat3Mul(this.carrier(id, m, t), axisAngleMat3(unit(PIECES[id].home), teeth * (pronged ? PRONGED_STEP : SUN_STEP)));
   }
 }
-
-export { cornerPiece };

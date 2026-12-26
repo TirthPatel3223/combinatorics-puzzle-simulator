@@ -1,329 +1,364 @@
 /**
- * Meshes of the 14 pieces, built with manifold-3d (mesh booleans in WebAssembly), in their solved places.
+ * The bodies and stickers, built once with manifold-3d for one piece of each kind and shown as rotated copies.
  *
- * Every cut passes through the cube's centre, so a piece is a cone from the centre over its region and the
- * pieces turn past one another without touching. Every sticker lies on a plateau flush with the cube's face
- * and the rest of the cell's top is a floor sunk below it (LAYOUT.floorDepth): the deep black outlines the
- * photos show.
+ * Every axis passes through the centre of the cube, so gears, posts and tall corners are cones from the centre over an
+ * outline (config.ts) and keep their distances at every depth.
  *
- *  - sun: the traced eight-ray star (one sticker);
- *  - plain corner: the traced big sticker on each of its three faces;
- *  - geared corner: the carrier (the cell, sunk, with an edge tab on each of its three edges, each tab with a
- *    sticker on both faces) and the gear: the little cube-corner cap that sits flush at the vertex with its
- *    three triangles, and spins on the carrier in steps of 60°.
+ *  - pronged gear: a cone over the six-tooth outline, cut by the three faces and hollowed by a ball;
+ *  - pronged carrier: a curved triangle with three posts, the two-coloured edge tabs;
+ *  - tall corner: a three-sided post on a curved triangle;
+ *  - sun: a flat plate with eight rays;
+ *  - centre carrier: a curved square with a flat seat and two arms, each with a block at its end.
+ *
+ * The curved plates share one ball, divided by a cone about each pronged corner. The posts of tabs, blocks and the teeth lean
+ * over the plates next to them; together they make the ring of fifteen teeth that the suns of the other half roll on.
  */
-
 import type { CrossSection, Manifold, ManifoldToplevel, Mat4, Vec2 } from 'manifold-3d';
-import { FACE_NORMALS, FACE_IDS, type FaceId, cubeFaceOf } from '../../puzzle/pieces';
-import { halfSpace, insetPlane } from '../../puzzle/planes';
-import { polyhedronFromPlanes } from '../../puzzle/polyhedron';
-import { type Vec3, add, cross, dot, length, normalize, scale, sub } from '../../puzzle/vec';
+import { Outline, insideSphere, outsideSphere, planeSurface, radialWall } from '../../maltese/render/surfaces';
+import { type Mat3, type Vec3, IDENTITY3, cross, dot, mat3Transpose, mat3Vec, normalize } from '../../puzzle/vec';
+import { type BodyData, type FilletOptions, type MeshData, type Surface, bodyData, creaseRemovers, findCreases, meshData } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
-import { LAYOUT, LOOK, MM } from '../config';
-import { CORNERS } from '../geometry';
-import { CORNER_STICKER, SUN_STAR } from '../outlines';
-import { PIECES } from '../pieces';
-
-export interface MeshData {
-  readonly positions: Float32Array;
-  readonly indices: Uint32Array;
-}
-
-export type StickerKind = 'star' | 'corner' | 'cap' | 'edgeTab' | 'block';
-
-export interface StickerMesh extends MeshData {
-  /** Which family of stickers it belongs to (the layover reports each). */
-  readonly kind: StickerKind;
-  /** Outward normal of the face the sticker lies on in the solved puzzle: decides its colour. */
-  readonly face: FaceId;
-}
-
-export interface PieceMesh {
-  readonly body: MeshData;
-  readonly stickers: readonly StickerMesh[];
-  /** Geared corners only: the gear, built in the solved place. */
-  readonly gear?: { readonly body: MeshData; readonly stickers: readonly StickerMesh[] };
-  /** Volume of the body (and of the gear), for the tests. */
-  readonly volume: number;
-}
+import { BLOCK, CAP_LEG, GEAR_PLAY, type GearShape, INSIDE, LOOK, MARGIN, MM, PRONGED, STICKER_RADIUS, SUN, TAB_STICKER } from '../config';
+import { CORNERS, unit } from '../geometry';
 
 type Keep = <M extends { delete(): void }>(m: M) => M;
-type P2 = [number, number];
+type P2 = readonly [number, number];
 
-const GAP = LOOK.gapMm * MM;
-const MARGIN = LOOK.stickerMarginMm * MM;
-const RADIUS = LOOK.stickerRadiusMm * MM;
-const LIFT = LOOK.stickerLiftMm * MM;
-const CHAMFER = LOOK.edgeChamferMm * MM;
-const STICKER_THICK = 0.012;
-const SEG = 12;
+export interface StickerMesh extends MeshData {
+  readonly normal: Vec3;
+}
+export interface PartGeometry {
+  readonly body: BodyData;
+  /** The body with sharp edges, for picking. */
+  readonly pick: MeshData;
+  readonly stickers: readonly StickerMesh[];
+}
+export const PART_KINDS = ['prongedGear', 'prongedCarrier', 'tall', 'sun', 'centreCarrier'] as const;
+export type PartKind = (typeof PART_KINDS)[number];
+export type SkewbGeometry = Readonly<Record<PartKind, PartGeometry>>;
 
-/** The frame of a face: normal n and in-face axes e1, e2 with e1 x e2 = n, plain corners at (1,1). */
-export interface FaceFrame {
-  readonly face: FaceId;
-  readonly n: Vec3;
-  readonly e1: Vec3;
-  readonly e2: Vec3;
+/** The parts are drawn where they stand on the solved puzzle at these places. */
+export const PROTOTYPE = { pronged: [1, 1, 1], tall: [-1, 1, 1], centre: [0, 0, 1] } as const satisfies Record<string, Vec3>;
+
+const RAD = Math.PI / 180;
+const ROUND = 48;
+const BALL = 128;
+const N: Readonly<Record<'x' | 'y' | 'z', Vec3>> = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
+
+/** Frame with z along `z` and x leaning towards `towards` (columns are the axes). */
+export function frameAt(z: Vec3, towards: Vec3): Mat3 {
+  const t = dot(towards, z);
+  const x = normalize([towards[0] - t * z[0], towards[1] - t * z[1], towards[2] - t * z[2]]);
+  const y = cross(z, x);
+  return [x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]];
+}
+/** x towards the front face. */
+export const PRONGED_FRAME = frameAt(unit(PROTOTYPE.pronged), N.z);
+
+/** Row-major rotation to manifold's column-major 4x4. */
+const mat4 = (m: Mat3): Mat4 => [m[0], m[3], m[6], 0, m[1], m[4], m[7], 0, m[2], m[5], m[8], 0, 0, 0, 0, 1];
+
+/** Disc and teeth, with a fillet where they meet. */
+export function gearOutline(wasm: ManifoldToplevel, keep: Keep, g: GearShape): CrossSection {
+  const { CrossSection } = wasm;
+  const [[rn, wn], [rb, wb]] = [g.neck, g.belly];
+  const side: P2[] = [[0, wn]];
+  const steps = 14;
+  for (let i = 0; i <= steps; i++) side.push([rn + ((rb - rn) * i) / steps, wn + (wb - wn) * (0.5 - 0.5 * Math.cos((Math.PI * i) / steps))]);
+  for (let i = 1; i <= 2 * steps; i++) {
+    const s = Math.sin((Math.PI * i) / (4 * steps));
+    side.push([rb + (g.tip - rb) * s, wb * Math.max(1 - s * s, 0) ** g.blunt]);
+  }
+  const ring: Vec2[] = [...side.map(([x, y]): Vec2 => [x, -y]), ...side.slice(0, -1).reverse().map(([x, y]): Vec2 => [x, y])];
+  const tooth = keep(new CrossSection([ring], 'NonZero'));
+  const parts = [keep(CrossSection.circle(g.root, 3 * ROUND))];
+  for (let k = 0; k < g.teeth; k++) parts.push(keep(tooth.rotate(g.phase + (360 * k) / g.teeth)));
+  const all = keep(CrossSection.union(parts));
+  // A tip closes to a point on paper; the mould rounds it.
+  const tip = 0.012;
+  const filled = keep(keep(all.offset(g.fillet, 'Round', 2, ROUND)).offset(-(g.fillet + tip + GEAR_PLAY), 'Round', 2, ROUND));
+  return keep(keep(filled.offset(tip, 'Round', 2, ROUND)).simplify(0.004 * MM));
 }
 
-export function faceFrame(face: FaceId): FaceFrame {
-  const n = FACE_NORMALS[face];
-  const units: Vec3[] = FACE_IDS.map((f) => FACE_NORMALS[f]);
-  for (const e1 of units) {
-    for (const e2 of units) {
-      if (dot(e1, n) !== 0 || dot(e2, n) !== 0 || dot(e1, e2) !== 0) continue;
-      const c = cross(e1, e2);
-      if (dot(c, n) < 0.5) continue;
-      const corner = add(add(n, e1), e2);
-      if (corner[0] * corner[1] * corner[2] > 0) return { face, n, e1, e2 };
-    }
+const polys = (cs: CrossSection): P2[][] => cs.toPolygons().map((p) => p.map((v): P2 => [v[0], v[1]]));
+
+/** A solid under construction, with the surfaces the rolling ball needs. */
+class Shape {
+  readonly surfaces: Surface[] = [];
+  readonly prims = new Map<number, readonly number[]>();
+  constructor(readonly wasm: ManifoldToplevel, readonly keep: Keep) {}
+
+  mark(m: Manifold, s: Surface): Manifold {
+    const o = this.keep(m.asOriginal());
+    this.prims.set(o.originalID(), [this.surfaces.push(s) - 1]);
+    return o;
   }
-  throw new Error(`no frame for ${face}`);
-}
-
-const FRAMES: Readonly<Record<FaceId, FaceFrame>> = Object.fromEntries(
-  FACE_IDS.map((f) => [f, faceFrame(f)]),
-) as Record<FaceId, FaceFrame>;
-
-const faceOf = (n: Vec3): FaceId => FACE_IDS.find((f) => dot(FACE_NORMALS[f], n) > 0.5)!;
-
-/** Column-major 4x4 taking (u, v, w) to u e1 + v e2 + (level + w) n. */
-function placement(f: FaceFrame, level: number): Mat4 {
-  const { e1, e2, n } = f;
-  return [e1[0], e1[1], e1[2], 0, e2[0], e2[1], e2[2], 0, n[0], n[1], n[2], 0, n[0] * level, n[1] * level, n[2] * level, 1];
-}
-
-const toFace = (f: FaceFrame, p: Vec3): P2 => [dot(p, f.e1), dot(p, f.e2)];
-
-export function meshOf(m: Manifold): MeshData {
-  const mesh = m.getMesh();
-  const n = mesh.vertProperties.length / mesh.numProp;
-  const positions = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) positions[3 * i + k] = mesh.vertProperties[i * mesh.numProp + k];
-  return { positions, indices: Uint32Array.from(mesh.triVerts) };
-}
-
-class Builder {
-  constructor(
-    readonly wasm: ManifoldToplevel,
-    readonly keep: Keep,
-  ) {}
-
-  hull(points: readonly Vec3[]): Manifold {
-    return this.keep(this.wasm.Manifold.hull(points.map((p) => [p[0], p[1], p[2]] as [number, number, number])));
-  }
-
-  /** The convex solid of the planes (a cell with its cuts half a gap in, and the cube as given). */
-  solid(piece: number, reach: number): Manifold {
-    const poly = PIECES[piece].poly;
-    const cuts = poly.faces
-      .map((f) => f.plane)
-      .filter((p) => !cubeFaceOf(p))
-      .map((p) => insetPlane(p, GAP / 2));
-    const box = FACE_IDS.map((f) => halfSpace(FACE_NORMALS[f], reach));
-    const cell = polyhedronFromPlanes([...box, ...cuts], 1e-12);
-    if (!cell) throw new Error(`empty cell ${piece}`);
-    return this.hull(cell.vertices);
-  }
-
-  /** The cube with its twelve edges chamfered. */
-  chamfered(): Manifold {
-    const planes = FACE_IDS.map((f) => halfSpace(FACE_NORMALS[f], 1));
-    for (const [i, j] of [[0, 1], [0, 2], [1, 2]]) {
-      for (const si of [1, -1]) {
-        for (const sj of [1, -1]) {
-          const n: [number, number, number] = [0, 0, 0];
-          n[i] = si;
-          n[j] = sj;
-          planes.push(halfSpace(normalize(n), (2 - CHAMFER) / Math.SQRT2));
-        }
-      }
-    }
-    return this.hull(polyhedronFromPlanes(planes, 1e-12)!.vertices);
-  }
-
-  poly(points: readonly P2[]): CrossSection {
-    return this.keep(this.wasm.CrossSection.ofPolygons([points as unknown as Vec2[]], 'Positive'));
-  }
-
-  /** A flat sticker: the outline pulled in by the margin, rounded, on the face's plane at `level`. */
-  sticker(f: FaceFrame, outline: CrossSection, level: number, kind: StickerKind, small = false, exact = false): StickerMesh | null {
+  /** Cone from the centre over an outline in the plane z = 1 of `frame`, between the heights z0 and z1. */
+  cone(frame: Mat3, region: CrossSection, z0: number, z1: number): Manifold {
     const { keep } = this;
-    const margin = small ? MARGIN * 0.75 : MARGIN;
-    const radius = small ? RADIUS * 0.55 : RADIUS;
-    // a traced outline is already the sticker; a cell's face is pulled in by the margin
-    const inner = exact
-      ? outline
-      : keep(keep(outline.offset(-(margin + radius), 'Round', 2, SEG)).offset(radius, 'Round', 2, SEG));
-    if (inner.isEmpty()) return null;
-    const slab = keep(inner.extrude(STICKER_THICK));
-    const placed = keep(slab.transform(placement(f, level + LIFT)));
-    return { ...meshOf(placed), face: f.face, kind };
+    const k = z1 / z0;
+    const c = keep(keep(keep(region.scale([z0, z0])).extrude(z1 - z0, 0, 0, [k, k])).translate([0, 0, z0]));
+    return this.mark(keep(c.transform(mat4(frame))), radialWall(frame, new Outline(polys(region)), { kind: 'wall', outer: false, group: 0 }));
   }
-
-  /** The plateau under a sticker: its outline grown by the margin, up from the floor to the face's plane. */
-  plateau(f: FaceFrame, outline: CrossSection): Manifold {
-    const { keep } = this;
-    const grown = keep(outline.offset(LAYOUT.plateauMargin, 'Round', 2, SEG));
-    const e = keep(grown.extrude(LAYOUT.floorDepth + 0.05));
-    return keep(e.transform(placement(f, 1 - LAYOUT.floorDepth - 0.05 + 1 - 1)));
-  }
-}
-
-// ------------------------------------------------------------------------------------------------
-// The sun
-
-function sunMeshes(b: Builder, piece: number, chamfer: Manifold): PieceMesh {
-  const { keep } = b;
-  const f = FRAMES[FACE_IDS[piece]];
-  const cell = keep(b.solid(piece, 1).intersect(chamfer));
-  const floor = keep(cell.intersect(b.solid(piece, 1 - LAYOUT.floorDepth)));
-  let body = floor;
-  const stickers: StickerMesh[] = [];
-  const star = b.poly(SUN_STAR as unknown as P2[]);
-  body = keep(body.add(keep(b.plateau(f, star).intersect(cell))));
-  const st = b.sticker(f, star, 1, 'star', false, true);
-  if (st) stickers.push(st);
-  return { body: meshOf(body), stickers, volume: body.volume() };
-}
-
-// ------------------------------------------------------------------------------------------------
-// Corners
-
-/** The triangle of a corner on one face: its legs run along the two edges to the edge middles. */
-function cornerTriangle(f: FaceFrame, v: Vec3): P2[] {
-  const [cu, cv] = toFace(f, v);
-  return [[cu, cv], [0, cv], [cu, 0]];
-}
-
-function plainCornerMeshes(b: Builder, piece: number, chamfer: Manifold): PieceMesh {
-  const { keep } = b;
-  const v = CORNERS[PIECES[piece].corner].vertex;
-  const cell = keep(b.solid(piece, 1).intersect(chamfer));
-  let body = keep(cell.intersect(b.solid(piece, 1 - LAYOUT.floorDepth)));
-  const stickers: StickerMesh[] = [];
-  for (const n of [[v[0], 0, 0], [0, v[1], 0], [0, 0, v[2]]] as Vec3[]) {
-    const f = FRAMES[faceOf(n)];
-    // the traced sticker is for the corner at (1, 1); this face's corner is at (cu, cv)
-    const [cu, cv] = toFace(f, v);
-    const pts = (CORNER_STICKER as unknown as P2[]).map(([u, w]): P2 => [u * cu, w * cv]);
-    const outline = b.poly(orderCcw(pts));
-    body = keep(body.add(keep(b.plateau(f, outline).intersect(cell))));
-    const s = b.sticker(f, outline, 1, 'corner', false, true);
-    if (s) stickers.push(s);
-  }
-  return { body: meshOf(body), stickers, volume: body.volume() };
-}
-
-function orderCcw(pts: P2[]): P2[] {
-  const area = pts.reduce((a, p, i) => {
-    const q = pts[(i + 1) % pts.length];
-    return a + (p[0] * q[1] - q[0] * p[1]);
-  }, 0);
-  return area < 0 ? [...pts].reverse() : pts;
-}
-
-function gearedCornerMeshes(b: Builder, piece: number, chamfer: Manifold): PieceMesh {
-  const { keep } = b;
-  const v = CORNERS[PIECES[piece].corner].vertex;
-  const { capLeg, carrierSink, edgeTabFrom, edgeTabTo, edgeTabInto, edgeTabDepth } = LAYOUT;
-  const axes: Vec3[] = [[v[0], 0, 0], [0, v[1], 0], [0, 0, v[2]]];
-
-  // carrier: the cell sunk below the faces, with the cap's seat cut flat and square to the diagonal
-  let carrier = keep(b.solid(piece, 1 - carrierSink).intersect(chamfer));
-  const seat = 3 - capLeg;
-  carrier = keep(carrier.subtract(b.hull(slabBeyond(v, seat - 0.02))));
-
-  // edge tabs on the carrier
-  const stickers: StickerMesh[] = [];
-  const cell = b.solid(piece, 1.0);
-  for (let k = 0; k < 3; k++) {
-    const e = axes[k]; // the edge leaves the vertex along -e's axis... the two faces are the other two
-    const faces = axes.filter((_, i) => i !== k);
-    const dir: Vec3 = scale(e, -1); // along the edge, away from the vertex
-    const at = (t: number): Vec3 => add(v, scale(dir, t));
-    const into = (face: Vec3, t: number): Vec3 => {
-      // from the edge point towards the middle of the face, within the face
-      const p = at(t);
-      const toward = sub(face, p);
-      const inPlane = sub(toward, add(scale(face, dot(toward, face)), scale(dir, dot(toward, dir))));
-      return add(p, scale(normalize(inPlane), edgeTabInto));
+  /** Round cone from the centre about `axis`; `inside` says which side of it stays in the body. */
+  round(axis: Vec3, angle: number, inside: boolean): Manifold {
+    const { keep, wasm } = this;
+    const f = frameAt(axis, Math.abs(axis[2]) < 0.9 ? N.z : N.x);
+    const [h0, h1] = [1e-4, 1.4 * Math.cos(angle)];
+    // facets as far outside the true cone at their corners as inside it at their middles
+    const t = Math.tan(angle) * (2 / (1 + Math.cos(Math.PI / (2 * BALL))));
+    const c = keep(keep(wasm.Manifold.cylinder(h1 - h0, h0 * t, h1 * t, 2 * BALL)).translate([0, 0, h0]));
+    // the space over the cone's mouth belongs to it too
+    const lid = keep(keep(wasm.Manifold.cylinder(2, h1 * t, h1 * t, 2 * BALL)).translate([0, 0, h1 - 1e-6]));
+    const [s, k, sign] = [Math.sin(angle), Math.cos(angle), inside ? 1 : -1];
+    const out = (p: Vec3): [number, number, Vec3] => {
+      const z = dot(p, axis);
+      const r: Vec3 = [p[0] - axis[0] * z, p[1] - axis[1] * z, p[2] - axis[2] * z];
+      return [z, Math.hypot(...r) || 1e-12, r];
     };
-    const tm = (edgeTabFrom + edgeTabTo) / 2;
-    const [fa, fb] = faces;
-    const pts: Vec3[] = [at(edgeTabFrom), at(edgeTabTo), into(fa, tm), into(fb, tm)];
-    const inward = (p: Vec3): Vec3 => sub(p, scale(add(fa, fb), edgeTabDepth));
-    const chunk = keep(b.hull([...pts, ...pts.map(inward)]).intersect(cell));
-    carrier = keep(carrier.add(chunk));
-    for (const [face, apex] of [[fa, pts[2]], [fb, pts[3]]] as [Vec3, Vec3][]) {
-      const f = FRAMES[faceOf(face)];
-      const tri = b.poly(orderCcw([toFace(f, pts[0]), toFace(f, pts[1]), toFace(f, apex)]));
-      const s = b.sticker(f, tri, 1, 'edgeTab', true);
-      if (s) stickers.push(s);
+    return this.mark(keep(keep(c.add(lid)).transform(mat4(f))), {
+      kind: 'cone', outer: false, group: 0,
+      g: (p) => { const [z, l] = out(p); return sign * (l * k - z * s); },
+      n: (p) => { const [, l, r] = out(p); return [0, 1, 2].map((i) => sign * ((r[i] / l) * k - axis[i] * s)) as unknown as Vec3; },
+    });
+  }
+  halfSpace(n: Vec3, d: number, group: number, outer = true): Manifold {
+    const { keep } = this;
+    const u = normalize(cross(Math.abs(n[0]) < 0.9 ? N.x : N.y, n));
+    const w = cross(n, u);
+    const box = keep(keep(this.wasm.Manifold.cube([6, 6, 6])).translate([-3, -3, -6]));
+    return this.mark(keep(box.transform([...u, 0, ...w, 0, ...n, 0, n[0] * d, n[1] * d, n[2] * d, 1])), planeSurface(n, d, { kind: 'face', outer, group }));
+  }
+  ball(r: number, inside: boolean): Manifold {
+    const o = { kind: 'ball', outer: false, group: 0 };
+    return this.mark(this.keep(this.wasm.Manifold.sphere(r, BALL)), inside ? insideSphere(r, o) : outsideSphere(r, o));
+  }
+  /** Pyramid from the centre through the corner points (a convex ring), up to the given faces. */
+  post(corners: readonly Vec3[], faces: readonly Vec3[]): Manifold {
+    let g = 0;
+    let m: Manifold | null = null;
+    const middle = corners.reduce((a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]] as const);
+    corners.forEach((a, i) => {
+      const out = normalize(cross(corners[(i + 1) % corners.length], a));
+      const n: Vec3 = dot(out, middle) < 0 ? out : [-out[0], -out[1], -out[2]];
+      const h = this.halfSpace(n, 0, ++g);
+      m = m ? this.keep(m.intersect(h)) : h;
+    });
+    for (const n of faces) m = this.keep(m!.intersect(this.halfSpace(n, 1, ++g)));
+    return m!;
+  }
+}
+
+export interface Part {
+  readonly solid: Manifold;
+  readonly shape: Shape;
+  readonly stickers: readonly StickerMesh[];
+}
+
+/** Frame of a face: x and y in the face, z its normal. */
+const FACE_FRAME = { x: frameAt(N.x, N.y), y: frameAt(N.y, N.z), z: IDENTITY3 } as const;
+
+/** A sticker over a region of a face (the plane at distance 1 along the frame's z). */
+function flat(wasm: ManifoldToplevel, keep: Keep, region: CrossSection, frame: Mat3): StickerMesh {
+  const ps = keep(region.simplify(0.004 * MM)).toPolygons();
+  const pts = ps.flat();
+  const positions = new Float32Array(pts.length * 3);
+  pts.forEach((p, i) => positions.set(mat3Vec(frame, [p[0], p[1], 1 + LOOK.stickerLiftMm * MM]), 3 * i));
+  return { positions, indices: Uint32Array.from(wasm.triangulate(ps, 1e-9).flat()), normal: [frame[2], frame[5], frame[8]] };
+}
+/** The plastic's outline, pulled in by the border and rounded. */
+const inset = (keep: Keep, cs: CrossSection, m: number, r: number): CrossSection =>
+  keep(keep(cs.offset(-(m + r), 'Miter', 4, 24)).offset(r, 'Round', 2, 32));
+
+/** The curved plate under a piece: its share of the ball that the cones about the pronged corners divide. */
+function plate(sh: Shape, at: Vec3): { solid: Manifold; clip: (m: Manifold) => Manifold } {
+  const { keep } = sh;
+  const [inner, outer] = INSIDE.shell;
+  const gap = (INSIDE.gapMm * MM) / 2 / outer;
+  const clip = (m0: Manifold): Manifold => {
+    let m = m0;
+    for (const c of CORNERS) {
+      const axis = unit(c.vertex);
+      if (!c.pronged || dot(axis, unit(at)) > 0.99) continue;
+      const own = dot(axis, unit(at)) > 0;
+      const cone = sh.round(axis, INSIDE.layerAngle * RAD + (own ? -gap : gap), own);
+      m = keep(own ? m.intersect(cone) : m.subtract(cone));
+    }
+    return m;
+  };
+  return { solid: clip(keep(sh.ball(outer, true).subtract(sh.ball(inner, false)))), clip };
+}
+/** Sets a post on a plate: its foot reaches into the plate over the piece's own ground and stays above the plates of others. */
+function onPlate(sh: Shape, base: ReturnType<typeof plate>, solid: Manifold, posts: readonly Manifold[]): Manifold {
+  const { keep } = sh;
+  const over = sh.ball(INSIDE.over, false);
+  const deep = sh.ball(INSIDE.shell[0] + 0.03, false);
+  return keep(sh.wasm.Manifold.union([solid, ...posts.flatMap((p) => [keep(p.subtract(over)), base.clip(keep(p.subtract(deep)))])]));
+}
+
+function prongedGear(wasm: ManifoldToplevel, keep: Keep): Part {
+  const sh = new Shape(wasm, keep);
+  const outline = gearOutline(wasm, keep, PRONGED);
+  let solid = sh.cone(PRONGED_FRAME, outline, 0.4, 1.9);
+  (['x', 'y', 'z'] as const).forEach((k, i) => (solid = keep(solid.intersect(sh.halfSpace(N[k], 1, i + 1)))));
+  solid = keep(solid.subtract(sh.ball(INSIDE.prongedFloor, false)));
+  const stickers = (['z', 'x', 'y'] as const).map((k) => {
+    const f = FACE_FRAME[k];
+    const [inv, square] = [mat3Transpose(f), keep(new wasm.CrossSection([[[-1, -1], [1, -1], [1, 1], [-1, 1]]], 'NonZero'))];
+    // The outline as seen from the centre on this face; what points away from the face is far outside the square.
+    const seen = outline.toPolygons().map((ring) =>
+      ring.flatMap((p, i) => {
+        const next = ring[(i + 1) % ring.length];
+        return [0, 0.5].map((t): Vec2 => {
+          const q = mat3Vec(inv, mat3Vec(PRONGED_FRAME, [p[0] + t * (next[0] - p[0]), p[1] + t * (next[1] - p[1]), 1]));
+          const z = Math.max(q[2], 0.2);
+          return [q[0] / z, q[1] / z];
+        });
+      }));
+    const top = keep(keep(new wasm.CrossSection(seen, 'NonZero')).intersect(square));
+    return flat(wasm, keep, inset(keep, top, MARGIN.gear, STICKER_RADIUS.gear), f);
+  });
+  return { solid, shape: sh, stickers };
+}
+
+function polygon(wasm: ManifoldToplevel, keep: Keep, pts: readonly P2[]): CrossSection {
+  return keep(new wasm.CrossSection([pts.map((p): Vec2 => [p[0], p[1]])], 'NonZero'));
+}
+
+/**
+ * The plastic around an edge tab's sticker on the front face, with the edge at the top and the tall corner to the left: the
+ * sticker's triangle and its border, blunt at the bottom where the sticker is round. Left, bottom left, bottom right, right.
+ */
+function tabOutline(wasm: ManifoldToplevel, keep: Keep): readonly P2[] {
+  const round = keep(keep(polygon(wasm, keep, TAB_STICKER).offset(-STICKER_RADIUS.tab, 'Miter', 8)).offset(STICKER_RADIUS.tab, 'Round', 2, 32));
+  const floor = round.bounds().min[1] - MARGIN.tab;
+  const pts = keep(polygon(wasm, keep, TAB_STICKER).offset(MARGIN.tab, 'Miter', 8)).toPolygons()[0].map((p): P2 => [p[0], p[1]]);
+  const by = (f: (p: P2) => number) => pts.reduce((a, b) => (f(b) > f(a) ? b : a));
+  const [left, right, low] = [by((p) => p[1] - p[0]), by((p) => p[1] + p[0]), by((p) => -p[1])];
+  const cut = (a: P2): P2 => [low[0] + ((a[0] - low[0]) * (floor - low[1])) / (a[1] - low[1]), floor];
+  return [left, cut(left), cut(right), right];
+}
+
+function prongedCarrier(wasm: ManifoldToplevel, keep: Keep): Part {
+  const sh = new Shape(wasm, keep);
+  const base = plate(sh, PROTOTYPE.pronged);
+  const tab = tabOutline(wasm, keep);
+  const posts: Manifold[] = [];
+  const stickers: StickerMesh[] = [];
+  // The three edges at this corner, along x, y and z.
+  for (let k = 0; k < 3; k++) {
+    const put = (along: number, a: number, b: number): Vec3 => {
+      const v = [0, 0, 0];
+      v[k] = along;
+      v[(k + 1) % 3] = a;
+      v[(k + 2) % 3] = b;
+      return v as unknown as Vec3;
+    };
+    const units: Vec3[] = [put(0, 1, 0), put(0, 0, 1)];
+    const [left, lowLeft, lowRight, right] = tab;
+    posts.push(sh.post([
+      put(left[0], 1, 1), put(lowLeft[0], 1, lowLeft[1]), put(lowRight[0], 1, lowRight[1]),
+      put(right[0], 1, 1), put(lowRight[0], lowRight[1], 1), put(lowLeft[0], lowLeft[1], 1),
+    ], units));
+    for (const n of units) {
+      const other = n === units[0] ? units[1] : units[0];
+      const along = put(1, 0, 0);
+      // frame with y towards the edge; x along it, one way or the other
+      const f = frameAt(n, cross(other, n));
+      const s = dot([f[0], f[3], f[6]], along);
+      const ring = polygon(wasm, keep, s > 0 ? TAB_STICKER : TAB_STICKER.map(([x, y]): P2 => [-x, y]));
+      const r = STICKER_RADIUS.tab;
+      stickers.push(flat(wasm, keep, keep(keep(ring.offset(-r, 'Miter', 8)).offset(r, 'Round', 2, 32)), f));
     }
   }
+  return { solid: onPlate(sh, base, base.solid, posts), shape: sh, stickers };
+}
 
-  // a small diamond block on each face, on the face diagonal between the cap and the sun (single sticker)
-  for (const a of axes) {
-    const f = FRAMES[faceOf(a)];
-    const [cu, cv] = toFace(f, v);
-    const c: P2 = [cu * (1 - LAYOUT.blockAt), cv * (1 - LAYOUT.blockAt)];
-    const h = LAYOUT.blockHalf;
-    const diamond = b.poly(orderCcw([[c[0] + h, c[1]], [c[0], c[1] + h], [c[0] - h, c[1]], [c[0], c[1] - h]]));
-    carrier = keep(carrier.add(keep(b.plateau(f, diamond).intersect(cell))));
-    const s = b.sticker(f, diamond, 1, 'block', true);
-    if (s) stickers.push(s);
-  }
+function tallCorner(wasm: ManifoldToplevel, keep: Keep): Part {
+  const sh = new Shape(wasm, keep);
+  const base = plate(sh, PROTOTYPE.tall);
+  const c = 1 - CAP_LEG;
+  const faces: Vec3[] = [[-1, 0, 0], N.y, N.z];
+  const post = sh.post([[-c, 1, 1], [-1, 1, c], [-1, c, 1]], faces);
+  const [e, m, r] = [1, MARGIN.cap, STICKER_RADIUS.cap];
+  const stickers = faces.map((n) => {
+    // x and y towards the two other faces of the corner
+    const [a, b] = faces.filter((x) => x !== n);
+    const f = frameAt(n, a);
+    const s = dot([f[1], f[4], f[7]], b);
+    const cap = polygon(wasm, keep, s > 0 ? [[e, e], [c, e], [e, c]] : [[e, -e], [e, -c], [c, -e]]);
+    return flat(wasm, keep, keep(keep(cap.offset(-(m + r), 'Miter', 8)).offset(r, 'Round', 2, 32)), f);
+  });
+  return { solid: onPlate(sh, base, base.solid, [post]), shape: sh, stickers };
+}
 
-  // gear: the cap, a cube corner cut square to the diagonal, flush with the faces
-  const capPts: Vec3[] = [v, ...axes.map((a) => sub(v, scale(a, capLeg)))];
-  const cap = keep(b.hull(capPts).intersect(chamfer));
-  const capStickers: StickerMesh[] = [];
-  for (const a of axes) {
-    const f = FRAMES[faceOf(a)];
-    const tri = b.poly(orderCcw(cornerTriangle(f, v).map(([cu, cv]) => {
-      const [u0, v0] = toFace(f, v);
-      return [u0 + (cu - u0) * capLeg, v0 + (cv - v0) * capLeg] as P2;
-    })));
-    const s = b.sticker(f, tri, 1, 'cap', true);
-    if (s) capStickers.push(s);
+function sun(wasm: ManifoldToplevel, keep: Keep): Part {
+  const sh = new Shape(wasm, keep);
+  const outline = gearOutline(wasm, keep, SUN);
+  let solid = keep(sh.cone(IDENTITY3, outline, 0.5, 1.2).intersect(sh.halfSpace(N.z, 1, 1)));
+  solid = keep(solid.intersect(sh.halfSpace([0, 0, -1], -INSIDE.sunFloor, 2, false)));
+  return { solid, shape: sh, stickers: [flat(wasm, keep, inset(keep, outline, MARGIN.gear, STICKER_RADIUS.gear), IDENTITY3)] };
+}
+
+function centreCarrier(wasm: ManifoldToplevel, keep: Keep): Part {
+  const sh = new Shape(wasm, keep);
+  const base = plate(sh, PROTOTYPE.centre);
+  const seat = sh.halfSpace(N.z, INSIDE.sunSeat, 40, false);
+  const R = Math.SQRT1_2;
+  const posts: Manifold[] = [];
+  const stickers: StickerMesh[] = [];
+  const { at, half, width } = BLOCK;
+  for (const s of [1, -1]) {
+    // d runs to the tall corner at the top left, or to the one opposite
+    const on = (d: number, w: number): P2 => [s * R * (-d + w), s * R * (d + w)];
+    const rect = (d0: number, d1: number, w: number): P2[] => [on(d0, w), on(d1, w), on(d1, -w), on(d0, -w)];
+    const lift = (p: P2): Vec3 => [p[0], p[1], 1];
+    posts.push(sh.post(rect(at - half, at + half, width).map(lift), [N.z]));
+    posts.push(keep(sh.post(rect(0.3, at, INSIDE.arm).map(lift), [N.z]).intersect(seat)));
+    const [m, r] = [MARGIN.block, STICKER_RADIUS.block];
+    stickers.push(flat(wasm, keep, keep(keep(polygon(wasm, keep, rect(at - half, at + half, width)).offset(-(m + r), 'Miter', 8)).offset(r, 'Round', 2, 24)), IDENTITY3));
   }
+  return { solid: onPlate(sh, base, keep(base.solid.intersect(seat)), posts), shape: sh, stickers };
+}
+
+/** The exact bodies, owned by the caller's scope (tests intersect them). */
+export function buildParts(wasm: ManifoldToplevel, keepEach: Keep): Record<PartKind, Part> {
+  // some operations hand back the object they were given; it may only be released once
+  const seen = new Set<unknown>();
+  const keep: Keep = (m) => (seen.has(m) ? m : (seen.add(m), keepEach(m)));
   return {
-    body: meshOf(carrier),
-    stickers,
-    gear: { body: meshOf(cap), stickers: capStickers },
-    volume: carrier.volume(),
+    prongedGear: prongedGear(wasm, keep),
+    prongedCarrier: prongedCarrier(wasm, keep),
+    tall: tallCorner(wasm, keep),
+    sun: sun(wasm, keep),
+    centreCarrier: centreCarrier(wasm, keep),
   };
 }
 
-/** Points of a big convex block on the vertex's side of the plane v . x = d (for the cap's seat). */
-function slabBeyond(v: Vec3, d: number): Vec3[] {
-  const n = normalize(v);
-  const [u, w] = perp(n);
-  const base = scale(n, d / length(v));
-  const far = scale(n, 4);
-  const pts: Vec3[] = [];
-  for (const [a, c] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-    const o = add(scale(u, 4 * a), scale(w, 4 * c));
-    pts.push(add(base, o), add(far, o));
-  }
-  return pts;
+export const defaultFillet = (): FilletOptions => ({
+  outerRadius: LOOK.roundMm * MM, innerRadius: LOOK.roundInnerMm * MM, step: 0.7 * MM, arcStep: 24 * RAD, maxReach: 0.034, maxTurn: 14 * RAD,
+});
+
+export function roundedSolid(p: Part, fillet: FilletOptions | null): Manifold {
+  if (!fillet) return p.solid;
+  const { surfaces, prims, wasm, keep } = p.shape;
+  const removers = findCreases(p.solid.getMesh(), surfaces, prims)
+    .filter((c) => surfaces[c.a].outer || surfaces[c.b].outer)
+    .flatMap((c) => creaseRemovers(wasm, surfaces[c.a], surfaces[c.b], c.points, fillet).map(keep));
+  if (!removers.length) return p.solid;
+  const body = keep(wasm.Manifold.difference([p.solid, ...removers]));
+  const parts = body.decompose().map(keep);
+  return parts.length > 1 ? parts.reduce((a, b) => (b.volume() > a.volume() ? b : a)) : body;
 }
 
-function perp(n: Vec3): [Vec3, Vec3] {
-  const ref: Vec3 = Math.abs(n[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0];
-  const u = normalize(cross(ref, n));
-  return [u, cross(n, u)];
-}
-
-/** Build the meshes of all 14 pieces, indexed like PIECES. */
-export function buildPieceMeshes(wasm: ManifoldToplevel): PieceMesh[] {
+export function buildSkewbGeometry(wasm: ManifoldToplevel, fillet: FilletOptions | null = defaultFillet()): SkewbGeometry {
   return scoped((keep) => {
-    const b = new Builder(wasm, keep);
-    const chamfer = b.chamfered();
-    return PIECES.map((p, i) => {
-      if (p.kind === 'centre') return sunMeshes(b, i, chamfer);
-      return CORNERS[p.corner].geared ? gearedCornerMeshes(b, i, chamfer) : plainCornerMeshes(b, i, chamfer);
+    const parts = buildParts(wasm, keep);
+    const geo = (p: Part): PartGeometry => ({
+      body: bodyData(roundedSolid(p, fillet).getMesh(), p.shape.surfaces, p.shape.prims),
+      pick: meshData(p.solid.getMesh()),
+      stickers: p.stickers,
     });
+    return Object.fromEntries(PART_KINDS.map((k) => [k, geo(parts[k])])) as Record<PartKind, PartGeometry>;
   });
 }
