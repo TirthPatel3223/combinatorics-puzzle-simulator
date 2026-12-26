@@ -1,4 +1,4 @@
-# Twisty Cuboid Family (68 cuboids and 8 cubes)
+# Twisty Cuboid Family (68 cuboids and 20 cubes)
 
 Research notes, taxonomy, exact geometry, algorithmic scrambling, and mechanical rules for the **Cuboids** gallery (`?puzzle=cuboids&cuboid=<id>`).
 
@@ -10,7 +10,7 @@ Every cuboid in the simulator is parameterized in exact doubled integer coordina
 
 | Family | Included Models | Mechanics |
 |---|---|---|
-| **N×N×N Cubes** | 2×2×2 to 9×9×9 | All three axes are alike, so the `domino` rule lets every slice turn 90°; nothing bandages. Scrambles are random turns of random slices. They are in the gallery for the solver rungs, which are the same at every size ([solver-rungs.md](solver-rungs.md)) |
+| **N×N×N Cubes** | 2×2×2 to 21×21×21 | All three axes are alike, so the `domino` rule lets every slice turn 90°; nothing bandages. Scrambles are random turns of random slices. They are in the gallery for the solver rungs, which are the same at every size ([solver-rungs.md](solver-rungs.md)) |
 | **Bricks & 3×5×7** | **3×5×7 Extended (Cube Corners)**, 2×3×4, **Maass 2×3×5**, 3×4×5, 4×5×6, **Calvin's Flat 2×4×6** | Extended `3×5×7` uses `[3,1,3] × [3,1,1,1,3] × [3,1,1,1,1,1,3]` (`7×9×11`, exact `3×3×3` cube corners) built on a `7×7×7` base (a proportional `1×1×1` `3×5×7` cannot mechanically exist) with exact AABB straddle bandaging; **Calvin's Flat `2×4×6`** uses `[1,1,1,1] × [1⁶] × [2,2]` (`4×6×4` proportions on TomZ's `4×4×6` core) combining straddle bandaging and outer cap bandaging; bricks enforce parity (90° same-parity, 180° mixed-parity) + axis-center support & connectivity |
 | **2×2×N Towers** | 2×2×3, 2×2×4 (Rubik's Tower), 2×2×5, 2×2×6, 2×2×7 | Odd heights (`2×2×3, 5, 7`) are non-shapeshifting (`domino`); even heights (`2×2×4, 6`) shape-shift on a `2×2×2` core with cap bandaging |
 | **3×3×N Towers** | 3×3×4, 3×3×5 (Prop & Cubic), 3×3×6, 3×3×7 (Prop & Cubic), 3×3×8, 3×3×9 (Prop, Cubic I, **WitEden II Split Centers**), **WitEden 3×3×10 / 11 / 13 / 15 / 17 Type I & Type II** | Even heights (`3×3×4, 6, 8`) are `domino`; proportional odd heights (`3×3×5, 7, 9`) shape-shift on a `3×3×3` core; cubic variants (`[2,1,2]`, `[3,1,3]`, `[3,3,3]`) preserve a cube silhouette with straddle bandaging; **WitEden `3×3×9 II`** splits `U`/`D` centers at `x = ±1` (unlocking `2R`/`2L` after `F B'`); **WitEden `3×3×10–17 I`** pair a `9×9×9` core with stacked thin caps (`shiftY: 1` on `10 I`), while **Type II** replaces the middle equatorial band with solid `3×3` centers and `Z`-split equatorial edges |
@@ -62,6 +62,69 @@ From the 5×5×5 on, the outer layers of the cubes are drawn thicker than the in
 
 Only the drawing changes. The engine keeps equal whole-number layers, and `drawnBox` in `src/cuboids/model.ts` stretches them when a piece is placed, picked or meshed. The stretch is odd and the same on every axis, so it goes with every turn. The solver's rung files also have equal layers; `asDrawn` in `src/rungs/data.ts` stretches their stickers in the same way.
 
+### 10×10×10 to 21×21×21
+
+Every slice turns and nothing blocks; a 21×21×21 has 60 slices. `10R` is the tenth layer from the right.
+
+| Cube | Modelled on | Shape |
+|---|---|---|
+| 10, 11 | MoYu MeiLong, QiYi | flat, sharp edges |
+| 12 | MoYu MeiLong | flat, sharp edges |
+| 13, 14, 15, 16 | YuXin HuangLong | flat, sharp edges (the real ones are rounded) |
+| 17 | YuXin HuangLong | pillowed |
+| 19 | SengSo | pillowed |
+| 21 | MoYu | pillowed |
+| 18, 20 | **a guess**: no maker was found for an 18×18×18, and the only 20×20×20 found is Matt Bahner's own (2022) | drawn like the 17, 19 and 21 |
+
+Cubes of the same size from other makers can look different: MoYu's 13×13×13 and 15×15×15 are pillowed.
+
+**Shape** (`src/cuboids/proportions.ts`), in thicknesses of an inner layer, for a cube with n layers and c = n/2 − 1:
+
+- Outer layer, up to 16: (√2 − 1)·c + 0.5, the rule of the smaller cubes. Photographs (`tools/bigcubes/fit.py`) give 2.22 for the 10 (rule 2.16), 2.88 for the
+  13 (2.78) and 2.86 for the 14 (2.99), so it is within 5%. A review of the YuXin 13×13×13 measures 16.5 mm corners and 5.9 mm centres, which is 2.80.
+- Outer layer, from 17: 0.65·c. Pillow, the corner's coordinate over half the width at the middle of a face: 0.806. Every face is a piece of a sphere.
+  Single photographs give 5.23 and 0.784 (17), 5.84 and 0.766 (19), 5.56 and 0.865 (21). On one photograph the two numbers and the camera can make up for
+  each other, so the means of the three are used for all.
+- Edges: 13 to 16 have the edges of the 11×11×11, by choice. The YuXin cubes have rounded edges and corners, about 0.9 to 1.6 in radius.
+
+The bent outline leaves every cut where it was and looks the same from all 24 directions, so each piece stays in its own cell and no turn can make two touch.
+
+**Layover.** `tools/bigcubes/mesh.gen.ts` writes the meshes the app draws and `tools/bigcubes/layover.py` lays them over product photographs with the shape held
+fixed; only the camera is found. Dice of the front face, and how many of its tiles have the right colour in the middle:
+
+| Photograph | App | Tiles | Outer layer 20% thinner | Outer layer 1.2 | Flat |
+|---|---|---|---|---|---|
+| MeiLong 10 | 0.853 | 100% | 0.823 | 0.704 | |
+| QiYi 10 \* | 0.875 | 100% | 0.827 | 0.682 | |
+| YuXin 10 \* | 0.893 | 100% | 0.803 | 0.602 | |
+| MeiLong 11 \* | 0.824 | 100% | 0.790 | 0.691 | |
+| QiYi 11 \* (solved) | 0.996 | | 0.967 | 0.906 | |
+| YuXin 11 \* | 0.850 | 100% | 0.792 | 0.548 | |
+| MeiLong 12 \* | 0.826 | 100% | 0.783 | 0.617 | |
+| YuXin 12 \* | 0.878 | 100% | 0.859 | 0.755 | |
+| YuXin 13 | 0.822 | 100% | 0.809 | 0.737 | |
+| YuXin 14 | 0.903 | 100% | 0.929 | 0.888 | |
+| YuXin 15 \* (solved) | 0.966 | | 0.981 | 0.885 | |
+| YuXin 16 \* (solved) | 0.947 | | 0.982 | 0.937 | |
+| YuXin 17 | 0.809 | 100% | 0.636 | 0.530 | 0.603 |
+| SengSo 19 | 0.846 | 99.7% | 0.747 | 0.620 | 0.588 |
+| MoYu 21 | 0.826 | 100% | 0.812 | 0.514 | 0.650 |
+| MoYu 15, pillowed \* (not in the app) | 0.838 | 99.6% | 0.837 | 0.570 | 0.579 |
+
+\* not used in the fit. What this does and does not show:
+
+- Seven of the sixteen are below 0.85, the target of the playbook. The photographs are only 900 to 1200 pixels wide and the checkers fine: the model against
+  itself, one pixel off, already loses 0.03 to 0.09. The tiles are in the right places, but their borders can be a pixel or two off.
+- On the 14, 15 and 16 a 20% thinner outer layer scores higher. It makes up for the rounded edges that the real cubes have and the app's do not. The MoYu 15 does
+  not tell the two apart.
+- The right and top faces are seen at a slant. They fit on some photographs (YuXin 12: 0.85 and 0.83, YuXin 16: 0.92, QiYi 10: 0.86). On others the camera was not
+  found well enough for them to say anything (14, 19, 21, MeiLong 12, MoYu 15).
+- 13 to 17, 19 and 21 have one photograph each of the cube modelled, not the two of the playbook, and 18 and 20 have none.
+
+**Drawing.** Pieces that are copies of one another under a rotation of the cube share one geometry (`src/cuboids/render/bigCube.ts`), so the 2,402 pieces of a
+21×21×21 take 217 draw calls. **Scramble:** 20·(n − 2) random slice turns, all listed and played. From about 100 turns on, a sixth of the centres are on their own
+face, which is what chance gives.
+
 ---
 
 ## 4. Authentic Algorithmic Cuboid Scrambling (`src/cuboids/scramble.ts`)
@@ -90,5 +153,6 @@ Just like Curvy Copter Plus, naive random moves fail to properly scramble cuboid
 
 ## 5. Sources & References
 
+- Big cubes: product pages and photographs of thecubicle.com, speedcubeshop.com, and the speedsolving.com wiki page on huge cubes (through search results).
 - TheCubicle Cuboids Catalog (120 real production cuboids: WitEden `2×2×4`–`2×2×7`, `3×3×4`–`3×3×9 I/II`, `3×3×5 II`, `2×2×3 Asymmetric`, MF8 `2×3×4`, `3×4×5`, `4×5×6`, Calvin's `2×4×6`, `3×3×4 i-Cube`, `CrazyBad 4×4×5`, Ayi `4×4×5` & `5×5×4`, TomZ `4×4×6`, Kanyon `5×5×3`, QiYi `1×3×3 Super Floppy`, ZePuzzles `1×4×4` & `1×5×5`, `3×5×7 Cuboid (Ji Mod)`).
 - Kevin Sadler (*PuzzleMad*), review & solved/scrambled photography of **TwistyTex's Extended 3×5×7 Cuboid** and the extended ultimate shapeshifter family (SAV `3×5×7`, Jeremy `4×6×8`, Traiphum `5×7×9`).

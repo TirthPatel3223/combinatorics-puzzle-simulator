@@ -1,6 +1,6 @@
 import type { PaletteId } from './config';
 import type { FaceId } from './geometry';
-import { outerLayer } from './proportions';
+import { type CubeShape, cubeShape } from './proportions';
 
 export type CuboidFamilyId =
   | 'cubes'
@@ -40,6 +40,8 @@ export interface CuboidSpec {
   };
   /** Cubes only: how thick the outer layers are drawn, where an inner layer is 1. The engine's layers stay equal. */
   readonly outerLayer?: number;
+  /** Cubes from 10×10×10 on: their real outline. They have so many pieces that render/bigCube.ts draws them. */
+  readonly shape?: CubeShape;
   /** Origin shift along Y in doubled cubie units (+1 = +0.5 cubie upward shift). */
   readonly shiftY?: number;
   /** For `tower` cuboids: half-span of the central M×M×M core in doubled units (M). */
@@ -87,6 +89,18 @@ const CUBES: readonly CuboidSpec[] = (
     [7, 'V-Cube 7', 'Panagiotis Verdes', 'The smallest cube with every type of piece: corners, edges, wings, x-centres, t-centres and oblique centres. Larger cubes only have more of them.', "3R U 2R' U2 3F"],
     [8, '8×8×8 Cube', 'Panagiotis Verdes / ShengShou', 'Three inner layers behind every face, with the same types of piece as the 6×6×6.', "4R U 3R' U2 2F"],
     [9, '9×9×9 Cube', 'Panagiotis Verdes / ShengShou', 'Three inner layers behind every face and a middle one, with the same types of piece as the 7×7×7.', "4R U 3R' U2 2F"],
+    [10, '10×10×10 Cube', 'MoYu MeiLong / QiYi', 'Four inner layers behind every face. MoYu makes it 84 mm wide.', "5R U 4R' U2 3F"],
+    [11, '11×11×11 Cube', 'MoYu MeiLong / QiYi', 'Four inner layers behind every face and a middle one, in 89 mm.', "5R U 4R' U2 3F"],
+    [12, '12×12×12 Cube', 'MoYu MeiLong', 'Five inner layers behind every face. The first 12×12×12 with flat faces: larger cubes used to be pillowed.', "6R U 5R' U2 3F"],
+    [13, '13×13×13 Cube', 'YuXin HuangLong', 'Five inner layers behind every face and a middle one, in 98 mm. The faces are flat.', "6R U 5R' U2 3F"],
+    [14, '14×14×14 Cube', 'YuXin HuangLong', 'Six inner layers behind every face, in 103 mm.', "7R U 6R' U2 4F"],
+    [15, '15×15×15 Cube', 'YuXin HuangLong', 'Six inner layers behind every face and a middle one, in 106 mm.', "7R U 6R' U2 4F"],
+    [16, '16×16×16 Cube', 'YuXin HuangLong', 'Seven inner layers behind every face, in 115 mm. The largest cube of the series with flat faces.', "8R U 7R' U2 5F"],
+    [17, '17×17×17 Cube', 'YuXin HuangLong', 'Seven inner layers behind every face and a middle one. Its faces bulge like a pillow, which keeps the corners on when a face turns.', "8R U 7R' U2 5F"],
+    [18, '18×18×18 Cube', 'No maker known', 'No shop sells this size. The shape is a guess, from the pillowed 17×17×17, 19×19×19 and 21×21×21.', "9R U 8R' U2 6F"],
+    [19, '19×19×19 Cube', 'SengSo', 'Eight inner layers behind every face and a middle one, pillowed, about 130 mm wide. It came out in 2020, then the largest cube on sale.', "9R U 8R' U2 6F"],
+    [20, '20×20×20 Cube', 'Matt Bahner', 'Built once, in 2022, and not sold. The shape is a guess, from the pillowed 17×17×17, 19×19×19 and 21×21×21.', "10R U 9R' U2 7F"],
+    [21, '21×21×21 Cube', 'MoYu', 'Nine inner layers behind every face and a middle one, pillowed, about 150 mm wide: the largest cube on sale, with 2,402 pieces you can see.', "10R U 9R' U2 7F"],
   ] as const
 ).map(([n, name, designer, summary, exampleAlg]) => ({
   id: `${n}x${n}x${n}`,
@@ -96,14 +110,15 @@ const CUBES: readonly CuboidSpec[] = (
   family: 'cubes',
   rule: 'domino',
   widths: { X: ones(n), Y: ones(n), Z: ones(n) },
-  outerLayer: outerLayer(n),
+  outerLayer: cubeShape(n).outer,
+  ...(n >= 10 && { shape: cubeShape(n) }),
   designer,
   summary,
   exampleAlg,
 }));
 
 /**
- * Curated catalog of 76 real-world puzzles: 8 cubes and 68 cuboids of 8 families.
+ * Curated catalog of 88 puzzles: the 20 cubes from 2×2×2 to 21×21×21 and 68 cuboids of 8 families.
  * Every puzzle's layer widths, center shift, parity restrictions, multi-cap extensions,
  * split-center/roadblock geometry, and bandaging behavior match the real physical mechanism.
  */

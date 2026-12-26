@@ -2,11 +2,13 @@ import * as THREE from 'three';
 import { LOOK, STICKER_PALETTES } from '../config';
 import { type Box6, CUBE_GROUP, type FaceId, boxCenter } from '../geometry';
 import { type CuboidModel, drawnBox } from '../model';
+import { buildBigCubeAssets } from './bigCube';
 import {
   type BodyMeshData,
   type CuboidGeometry,
   type PickMeshData,
   type StickerMeshData,
+  buildCuboidGeometry,
   drawnSize,
   sizeKey,
 } from './pieces';
@@ -21,11 +23,17 @@ export interface CuboidVisual {
   readonly group: THREE.Group;
   readonly bodyMat: THREE.MeshPhysicalMaterial;
   readonly stickerMats: THREE.MeshPhysicalMaterial[];
+  /** Big cubes only (bigCube.ts), where `group` is not on the stage: draws the piece where `group` is. */
+  place?(): void;
+  /** Big cubes only: the highlight, as the materials are shared. */
+  light?(mode: HighlightMode): void;
 }
 
 export interface CuboidSceneAssets {
   readonly visuals: CuboidVisual[];
   readonly coreMesh: THREE.Mesh | null;
+  /** Big cubes only: what goes on the stage in place of the visuals' groups. */
+  readonly root?: THREE.Group;
   dispose(): void;
 }
 
@@ -165,10 +173,25 @@ export function setPieceTransform(
   vis.group.position.set(cx * s, cy * s, cz * s);
   const [qx, qy, qz, qw] = CUBE_GROUP.quats[oriIdx];
   vis.group.quaternion.set(qx, qy, qz, qw);
+  vis.place?.();
+}
+
+/** Builds whatever stands on the stage for a model: single meshes, or copies of a few for the big cubes. */
+export function buildAssets(model: CuboidModel, rounded = true): CuboidSceneAssets {
+  return model.spec.shape ? buildBigCubeAssets(model, rounded) : buildCuboidSceneAssets(model, buildCuboidGeometry(model, rounded));
+}
+
+/** The objects to put on the stage. */
+export function stageObjects(assets: CuboidSceneAssets): THREE.Object3D[] {
+  return [...(assets.root ? [assets.root] : assets.visuals.map((v) => v.group)), ...(assets.coreMesh ? [assets.coreMesh] : [])];
 }
 
 /** Set hover / bandaged highlight state on a piece's body and stickers. */
 export function setHighlight(vis: CuboidVisual, mode: HighlightMode): void {
+  if (vis.light) {
+    vis.light(mode);
+    return;
+  }
   if (mode === 'none') {
     vis.bodyMat.emissive.setHex(0x000000);
     vis.bodyMat.emissiveIntensity = 0;

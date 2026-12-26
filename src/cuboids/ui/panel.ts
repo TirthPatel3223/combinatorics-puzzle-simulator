@@ -243,7 +243,14 @@ export function createCuboidPanel(host: HTMLElement, h: CuboidPanelHandlers): Cu
     alg.value = '';
     algError.hidden = true;
     alg.classList.remove('is-invalid');
-    const tokensPreview = catalog.primary.map((s) => (s.quarterAllowed ? s.token : `${s.token}2`)).join(' ');
+    // The big cubes have up to 60 slices: name the first and last of each side.
+    const tokensPreview = spec.shape
+      ? (['Y', 'X', 'Z'] as const)
+          .flatMap((axis) => [1, -1].map((side) => catalog.byAxis[axis].filter((s) => s.side === side)))
+          .map((list) => list.slice().sort((a, b) => a.depth - b.depth))
+          .map((list) => `${list[0].token} ${list[1].token} … ${list[list.length - 1].token}`)
+          .join(', ')
+      : catalog.primary.map((s) => (s.quarterAllowed ? s.token : `${s.token}2`)).join(' ');
     algHint.innerHTML = `Valid slices: <code>${esc(tokensPreview)}</code>. Supports <code>'</code>, <code>2</code>, and <code>( ... )n</code>.`;
 
     // Rebuild axis slice buttons cleanly for this cuboid.
@@ -273,14 +280,16 @@ export function createCuboidPanel(host: HTMLElement, h: CuboidPanelHandlers): Cu
             <span class="edge-row__label">${AXIS_LABEL[axis]} (${nLayers} layers)</span>
             <span class="tag${q ? '' : ' tag--muted'}">${q ? '90° / 180°' : '180° only'}</span>
           </div>
-          <div class="face-grid cuboid-slice-grid" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr))">
-            ${list
+          ${(list.length > 12 ? [1, -1].map((side) => list.filter((s) => s.side === side)) : [list])
+            .map((part) => `<div class="face-grid cuboid-slice-grid" style="grid-template-columns: repeat(${list.length > 12 ? Math.ceil(part.length / 2) : cols}, minmax(0, 1fr))">
+            ${part
               .map(
                 (sl) =>
                   `<button type="button" class="mv mv--slice" data-token="${sl.token}" data-quarter="${sl.quarterAllowed ? '1' : '0'}">${sl.quarterAllowed ? sl.token : `${sl.token}2`}</button>`,
               )
               .join('')}
-          </div>
+          </div>`)
+            .join('')}
         </div>
       `);
     }

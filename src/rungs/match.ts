@@ -146,6 +146,12 @@ interface Facet {
 function facetsAt(targets: readonly Target[], at: THREE.Vector3, n: THREE.Vector3, u: THREE.Vector3, v: THREE.Vector3, wide: number, low: number, high: number, facing: number): Facet[] {
   const out: Facet[] = [];
   for (const target of targets) {
+    // Nothing of a target is near the line if the ball round its box is not.
+    const { min, max } = target.box;
+    const [bx, by, bz] = [(min.x + max.x) / 2 - at.x, (min.y + max.y) / 2 - at.y, (min.z + max.z) / 2 - at.z];
+    const along = bx * n.x + by * n.y + bz * n.z;
+    const ball = Math.hypot(max.x - min.x, max.y - min.y, max.z - min.z) / 2 + 1.42 * wide;
+    if (bx * bx + by * by + bz * bz - along * along > ball * ball) continue;
     const { corners: t, balls } = trianglesOf(target);
     for (let i = 0, j = 0; i < t.length; i += 9, j += 4) {
       const dx = balls[j] - at.x;
@@ -213,10 +219,12 @@ function hitsAt(targets: readonly Target[], s: StickerSpot, { frame, round }: Fi
   const v = n.clone().cross(u);
   const low = round ? -at.length() : -reach;
   const near = round ? targets : targets.filter((t) => t.box.distanceToPoint(at) < reach);
-  const facets = facetsAt(near, at, n, u, v, RADII[RADII.length - 1] * size, low, reach, round ? 0.1 : 0.8);
+  const around = (wide: number) => facetsAt(near, at, n, u, v, wide * size, low, reach, round ? 0.1 : 0.8);
+  let facets = around(0);
   const out: Hit[] = [];
   // The middle first; a gear or a hollow sticker may have nothing there, so then a little around it.
   for (const r of RADII) {
+    if (r === RADII[1]) facets = around(RADII[RADII.length - 1]);
     for (let k = 0; k < (r ? 8 : 1); k++) {
       const a = (k * Math.PI) / 4;
       const start = out.length;
@@ -336,13 +344,18 @@ export function matchPieces(ladder: Ladder, root: THREE.Object3D, camera: THREE.
   };
   const low = ([0, 1, 2] as const).map((a) => side(a, -1));
   const high = ([0, 1, 2] as const).map((a) => side(a, 1));
+  let sized: THREE.Matrix4 | null = null;
   if (![...low, ...high].some(Number.isNaN)) {
     const min = whole.min.toArray();
     const max = whole.max.toArray();
     const k = min.map((_, a) => (max[a] - min[a]) / (high[a] - low[a]));
-    add(new THREE.Matrix4().makeScale(k[0], k[1], k[2]).setPosition(min[0] - low[0] * k[0], min[1] - low[1] * k[1], min[2] - low[2] * k[2]));
+    sized = new THREE.Matrix4().makeScale(k[0], k[1], k[2]).setPosition(min[0] - low[0] * k[0], min[1] - low[1] * k[1], min[2] - low[2] * k[2]);
+    add(sized);
   }
   for (const f of fits.slice(0, 1)) add(f.frame, true);
+  // A cube is as wide as its solver's cube, so the last scale is the right one. Another can look right: next to a sticker of a big
+  // cube there is one of the same colour.
+  if (ladder.series?.shape === 'cube' && sized) fits.sort((a, b) => Number(b.frame === sized) - Number(a.frame === sized));
 
   const tries: string[] = [];
   const sample = spots.filter((_, i) => i % Math.ceil(spots.length / 90) === 0);

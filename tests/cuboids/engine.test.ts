@@ -8,9 +8,9 @@ import { CuboidState } from '../../src/cuboids/state';
 import { mulberry32 } from '../../src/puzzle/moves';
 
 describe('cuboids catalog & universal engine invariants', () => {
-  it('defines 76 physically real puzzles, 8 cubes and 68 cuboids of 8 families (no impossible non-EXT 3×5×7)', () => {
-    expect(CUBOID_CATALOG.length).toBe(76);
-    expect(CUBOID_CATALOG.filter((c) => c.family === 'cubes').length).toBe(8);
+  it('defines 88 puzzles, the 20 cubes from 2×2×2 to 21×21×21 and 68 cuboids of 8 families (no impossible non-EXT 3×5×7)', () => {
+    expect(CUBOID_CATALOG.length).toBe(88);
+    expect(CUBOID_CATALOG.filter((c) => c.family === 'cubes').length).toBe(20);
     expect(new Set(CUBOID_CATALOG.map((c) => c.id)).size).toBe(CUBOID_CATALOG.length);
     expect(CUBOID_CATALOG.find((c) => c.id === '3x5x7')).toBeUndefined();
     expect(DEFAULT_CUBOID_ID).toBe('3x5x7-extended');
@@ -20,8 +20,8 @@ describe('cuboids catalog & universal engine invariants', () => {
     expect(CUBE_GROUP.mats.length).toBe(24);
   });
 
-  it('satisfies exact geometry, move orders, zero overlaps, example algs, and invertible algorithmic scrambles across ALL 76 puzzles', () => {
-    for (const spec of CUBOID_CATALOG) {
+  it('satisfies exact geometry, move orders, zero overlaps, example algs, and invertible algorithmic scrambles across ALL puzzles up to 9×9×9 (bigCubes.test.ts has the larger cubes)', () => {
+    for (const spec of CUBOID_CATALOG.filter((c) => !c.shape)) {
       const model = buildCuboidModel(spec);
       const st = CuboidState.solved(model);
 

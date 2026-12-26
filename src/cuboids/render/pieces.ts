@@ -91,18 +91,24 @@ function axisExtent(dir: readonly [number, number, number], hx: number, hy: numb
 
 /**
  * Exact rounded rectangular prism centred at the origin with half-extents `(hx, hy, hz)` and
- * edge/corner fillet `radius`. `seg` is the number of angular steps across each 45° half-fillet.
+ * edge/corner fillet `radius`. `seg` is the number of angular steps across each 45° half-fillet, and `lines` how many extra grid
+ * lines cross the flat middle of every face, for boxes that are bent afterwards.
  */
-export function buildRoundedBox(hx: number, hy: number, hz: number, radius: number, seg = 5): BodyMeshData {
+export function buildRoundedBox(hx: number, hy: number, hz: number, radius: number, seg = 5, lines = 0): BodyMeshData {
   const minHalf = Math.min(hx, hy, hz);
   const r = Math.min(radius, minHalf * 0.44);
-  const count1D = 2 * seg + 2;
+  const count1D = 2 * seg + 2 + lines;
 
   const offs = new Float64Array(count1D);
+  /** Where each grid line starts on the flat middle of a face: -1 and 1 are its two ends. */
+  const base = new Float64Array(count1D);
   for (let k = 0; k <= seg; k++) {
     offs[k] = -Math.tan(((seg - k) / seg) * (Math.PI / 4));
-    offs[seg + 1 + k] = Math.tan((k / seg) * (Math.PI / 4));
+    offs[seg + 1 + lines + k] = Math.tan((k / seg) * (Math.PI / 4));
+    base[k] = -1;
+    base[seg + 1 + lines + k] = 1;
   }
+  for (let k = 1; k <= lines; k++) base[seg + k] = (2 * k) / (lines + 1) - 1;
 
   const vertsPerFace = count1D * count1D;
   const quadsPerFace = (count1D - 1) * (count1D - 1);
@@ -121,10 +127,10 @@ export function buildRoundedBox(hx: number, hy: number, hz: number, radius: numb
     const baseVertex = vOffset;
 
     for (let j = 0; j < count1D; j++) {
-      const bv = j <= seg ? -iv : iv;
+      const bv = base[j] * iv;
       const ov = offs[j];
       for (let i = 0; i < count1D; i++) {
-        const bu = i <= seg ? -iu : iu;
+        const bu = base[i] * iu;
         const ou = offs[i];
 
         const dx = ou * u[0] + ov * v[0] + n[0];
@@ -303,6 +309,76 @@ export function buildRoundedSticker(
     normals: new Float32Array(nrm),
     indices: new Uint32Array(idx),
   };
+}
+
+/**
+ * The same sticker as `buildRoundedSticker`, as a grid instead of a fan, so that it can be bent: `lines` extra grid lines run
+ * across it each way. The outline is a rounded rectangle; the grid's rim follows it. The skirt below the rim reaches into the body.
+ */
+export function buildRoundedStickerSheet(
+  face: FaceId,
+  [hx, hy, hz]: Vec3,
+  [px, py, pz]: Vec3,
+  { margin, radius, lift, cornerSegs, lines }: { margin: number; radius: number; lift: number; cornerSegs: number; lines: number },
+): BodyMeshData {
+  const { u, v, n } = FACE_BASIS[face];
+  const su = axisExtent(u, px, py, pz) - margin;
+  const sv = axisExtent(v, px, py, pz) - margin;
+  const r = Math.min(radius, Math.min(su, sv) * 0.48);
+  const hn = axisExtent(n, hx, hy, hz);
+
+  // Outline: every corner's arc, then points along the straight side to the next corner.
+  const rim: { p: readonly [number, number]; d: readonly [number, number] }[] = [];
+  const corners = [
+    [su - r, sv - r],
+    [r - su, sv - r],
+    [r - su, r - sv],
+    [su - r, r - sv],
+  ] as const;
+  corners.forEach(([cu, cv], c) => {
+    for (let k = 0; k <= cornerSegs; k++) {
+      const a = (c + k / cornerSegs) * (Math.PI / 2);
+      const d = [Math.cos(a), Math.sin(a)] as const;
+      rim.push({ p: [cu + r * d[0], cv + r * d[1]], d });
+    }
+    const [from, d] = [rim[rim.length - 1].p, rim[rim.length - 1].d];
+    const [nu, nv] = corners[(c + 1) % 4];
+    const to = [nu + r * d[0], nv + r * d[1]];
+    for (let k = 1; k <= lines; k++) {
+      const t = k / (lines + 1);
+      rim.push({ p: [from[0] + t * (to[0] - from[0]), from[1] + t * (to[1] - from[1])], d });
+    }
+  });
+
+  const m = rim.length;
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const indices: number[] = [];
+  const push = (a: number, b: number, h: number, nu: number, nv: number, nn: number) => {
+    const l = Math.hypot(nu, nv, nn);
+    for (let i = 0; i < 3; i++) positions.push(a * u[i] + b * v[i] + h * n[i]);
+    for (let i = 0; i < 3; i++) normals.push((nu * u[i] + nv * v[i] + nn * n[i]) / l);
+  };
+  // Top: rings from the rim to the middle.
+  const rings = lines + 1;
+  push(0, 0, hn + lift, 0, 0, 1);
+  for (let k = 1; k <= rings; k++) for (const { p } of rim) push((p[0] * k) / rings, (p[1] * k) / rings, hn + lift, 0, 0, 1);
+  const at = (k: number, i: number) => 1 + (k - 1) * m + (i % m);
+  for (let i = 0; i < m; i++) {
+    indices.push(0, at(1, i), at(1, i + 1));
+    for (let k = 1; k < rings; k++) indices.push(at(k, i), at(k + 1, i), at(k + 1, i + 1), at(k, i), at(k + 1, i + 1), at(k, i + 1));
+  }
+  // Skirt.
+  const skirt = 1 + rings * m;
+  for (const { p, d } of rim) {
+    push(p[0], p[1], hn + lift, d[0], d[1], 0.55);
+    push(p[0] + d[0] * lift * 0.35, p[1] + d[1] * lift * 0.35, hn - lift * 0.12, d[0], d[1], 0.55);
+  }
+  for (let i = 0; i < m; i++) {
+    const [a, b] = [skirt + 2 * i, skirt + 2 * ((i + 1) % m)];
+    indices.push(a, a + 1, b + 1, a, b + 1, b);
+  }
+  return { positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices) };
 }
 
 export function buildCuboidGeometry(model: CuboidModel, rounded = true): CuboidGeometry {

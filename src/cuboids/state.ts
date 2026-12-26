@@ -438,9 +438,10 @@ export class CuboidState {
 
   /** Verify zero pairwise strict interior overlap across all pieces (used in tests). */
   hasOverlaps(): boolean {
-    for (let i = 0; i < this.boxes.length; i++) {
-      for (let j = i + 1; j < this.boxes.length; j++) {
-        if (boxesOverlapStrict(this.boxes[i], this.boxes[j])) return true;
+    const sorted = this.boxes.slice().sort((a, b) => a[0] - b[0]);
+    for (let i = 0; i < sorted.length; i++) {
+      for (let j = i + 1; j < sorted.length && sorted[j][0] < sorted[i][1]; j++) {
+        if (boxesOverlapStrict(sorted[i], sorted[j])) return true;
       }
     }
     return false;

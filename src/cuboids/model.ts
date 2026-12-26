@@ -104,13 +104,14 @@ function computeQuarterAllowed(spec: CuboidSpec): Readonly<Record<AxisId, boolea
   };
 }
 
-function computeScale(bounds: Box6): number {
+function computeScale(bounds: Box6, pillow = 1): number {
   // Auto-scale so every cuboid — from a tiny 2×2×1 floppy to a towering 3×3×17 or 3×5×7 Extended
   // (7×9×11) — fills the 3D stage at a comfortable, consistent apparent radius (~1.15–1.35 units).
   const spanX = (bounds[1] - bounds[0]) / 2;
   const spanY = (bounds[3] - bounds[2]) / 2;
   const spanZ = (bounds[5] - bounds[4]) / 2;
-  const diag = Math.hypot(spanX, spanY, spanZ);
+  // The corners of a pillowed cube are not out at the corners of its box.
+  const diag = Math.hypot(spanX, spanY, spanZ) * pillow;
   const maxSpan = Math.max(spanX, spanY, spanZ);
   // Balance diagonal and maximum extent so tall thin towers (3×3×17, 2×2×7) don't clip vertically
   // while flat floppies (1×3×3) still feel substantial.
@@ -440,7 +441,7 @@ export function buildCuboidModel(spec: CuboidSpec): CuboidModel {
     quarterAllowed,
     pieces,
     totalStickers,
-    halfUnitScale: computeScale(drawnBox({ spec, bounds }, bounds)),
+    halfUnitScale: computeScale(drawnBox({ spec, bounds }, bounds), spec.shape?.pillow),
     coreBox,
     homeBoxKeys,
     exteriorFacesByBoxKey,

@@ -2,6 +2,8 @@
 
 Collected 2026-12-24 from the product sitemap of [thecubicle.com](https://www.thecubicle.com): 4,819 products, sold-out and discontinued ones
 included, against the app's library (160 puzzles with the Elite and 8×8 Kilominx and the AJ Bauhinia Dodecahedron II). 717 entries.
+included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 708 entries.
+The 10×10×10 to 21×21×21 were on this list and have since been added to the app.
 
 **Left out:** the same puzzle from another maker, recoloured or printed cubes (calendar, sudoku, mosaic), size variants, pillowed and novelty-shaped cubes,
 accessories, and puzzles that do not twist (Klotski, Tower of Hanoi, Rubik's Magic, snakes, burr and Luban locks, Hanayama, mazes).
@@ -10,19 +12,6 @@ accessories, and puzzles that do not twist (Klotski, Tower of Hanoi, Rubik's Mag
 WitEden Roadblock I and II may be the same as the app's Cube4You Roadblocks. Each link is one product; other makers may sell the same puzzle.
 
 ## Part 1: different mechanisms
-
-### Big cubes (10)
-
-- [10x10](https://www.thecubicle.com/products/qiyi-10x10)
-- [11x11](https://www.thecubicle.com/products/qiyi-11x11)
-- [12x12](https://www.thecubicle.com/products/mfjs-meilong-12x12)
-- [13x13](https://www.thecubicle.com/products/moyu-13x13)
-- [14x14](https://www.thecubicle.com/products/yuxin-huanglong-14x14)
-- [15x15](https://www.thecubicle.com/products/moyu-15x15)
-- [16x16](https://www.thecubicle.com/products/yuxin-huanglong-16x16)
-- [17x17](https://www.thecubicle.com/products/yuxin-huanglong-17x17)
-- [19x19](https://www.thecubicle.com/products/sengso-19x19)
-- [21x21](https://www.thecubicle.com/products/moyu-21x21)
 
 ### Cuboids (22)
 

@@ -207,8 +207,8 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('pull-apart', 'gears').map((e) => e.id)).toEqual(['gear-shift']);
     expect(filterPuzzleLibrary('gear 5x5', 'gears').map((e) => e.id)).toEqual(['gear-5x5']);
     // Cuboids
-    expect(filterPuzzleLibrary('', 'cuboids')).toHaveLength(76);
-    expect(filterPuzzleLibrary('', 'cuboids', 'cubes')).toHaveLength(8);
+    expect(filterPuzzleLibrary('', 'cuboids')).toHaveLength(88);
+    expect(filterPuzzleLibrary('', 'cuboids', 'cubes')).toHaveLength(20);
     expect(filterPuzzleLibrary('', 'cuboids', '2x2xN')).toHaveLength(5);
     expect(filterPuzzleLibrary('', 'cuboids', 'shifted')).toHaveLength(9);
     expect(filterPuzzleLibrary('', 'cuboids', 'extensions')).toHaveLength(10);

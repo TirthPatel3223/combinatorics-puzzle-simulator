@@ -11,8 +11,7 @@ import { type CuboidMoveCatalog, buildMoveCatalog } from './moves';
 import { formatMove, invertMove, parseAlgorithm, validateAlgorithm } from './notation';
 import { CuboidAnimator } from './render/animator';
 import { CuboidFaceLabels } from './render/labels';
-import { type CuboidSceneAssets, buildCuboidSceneAssets, setHighlight } from './render/meshes';
-import { buildCuboidGeometry } from './render/pieces';
+import { type CuboidSceneAssets, buildAssets, setHighlight, stageObjects } from './render/meshes';
 import { CuboidPicker } from './render/picking';
 import { generateDetailedScramble } from './scramble';
 import { type CuboidMove, CuboidState, type TurnAmount } from './state';
@@ -33,7 +32,7 @@ export const CUBOID_VIEWS: Readonly<Record<CuboidView, ViewPreset>> = {
 
 /**
  * Interactive 3D Cuboids Gallery app (`?puzzle=cuboids&cuboid=<id>`).
- * Supports seamless instant switching across all 38 cuboid models with proper GPU asset disposal.
+ * Supports seamless instant switching across all models with proper GPU asset disposal.
  */
 export async function start(ctx: AppContext): Promise<void> {
   const { stageEl, panelEl, tipEl } = ctx;
@@ -58,16 +57,13 @@ export async function start(ctx: AppContext): Promise<void> {
   const animator = new CuboidAnimator(assets.visuals, logical);
 
   function mountAssets(m: CuboidModel): CuboidSceneAssets {
-    const geo = buildCuboidGeometry(m, rounded);
-    const built = buildCuboidSceneAssets(m, geo);
-    for (const v of built.visuals) stage.root.add(v.group);
-    if (built.coreMesh) stage.root.add(built.coreMesh);
+    const built = buildAssets(m, rounded);
+    stage.root.add(...stageObjects(built));
     return built;
   }
 
   function unmountAssets(old: CuboidSceneAssets): void {
-    for (const v of old.visuals) stage.root.remove(v.group);
-    if (old.coreMesh) stage.root.remove(old.coreMesh);
+    stage.root.remove(...stageObjects(old));
     old.dispose();
   }
 

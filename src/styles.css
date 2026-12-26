@@ -940,6 +940,11 @@ svg {
   gap: 6px;
 }
 
+/* The big cubes: the slices of the two sides of an axis apart. */
+.cuboid-slice-grid + .cuboid-slice-grid {
+  margin-top: 14px;
+}
+
 /* ---------- Curvy Copter: 12 edge buttons in three rows ---------- */
 
 .eyebrow--flush {

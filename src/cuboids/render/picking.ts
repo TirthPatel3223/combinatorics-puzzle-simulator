@@ -3,6 +3,7 @@ import type { Stage } from '../../render/scene';
 import { AXIS_INDEX, FACE_AXIS, type FaceId, boxCenter, boxSize, normalToFace } from '../geometry';
 import { drawnBox } from '../model';
 import type { CuboidState } from '../state';
+import { faceOnRay } from './bigCube';
 import { type CuboidVisual, PICK_LAYER } from './meshes';
 
 export interface CuboidPickHandlers {
@@ -62,6 +63,12 @@ export class CuboidPicker {
     const r = el.getBoundingClientRect();
     this.ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
     this.raycaster.setFromCamera(this.ndc, this.stage.camera);
+    const { model } = this.getState();
+    if (model.spec.shape) {
+      // A big cube never changes shape, so the face alone says which layer a click turns.
+      const ray = this.raycaster.ray.clone().applyMatrix4(this.stage.root.matrixWorld.clone().invert());
+      return faceOnRay(model, ray.origin, ray.direction.normalize());
+    }
     const hit = this.raycaster
       .intersectObjects(this.targets, true)
       .find((h) => typeof h.object.userData.pieceId === 'number');
