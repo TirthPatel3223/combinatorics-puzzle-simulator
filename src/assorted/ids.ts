@@ -1,0 +1,30 @@
+/** The puzzles of this engine as the library lists them. Kept apart from specs.ts, which only loads with a puzzle. */
+
+export interface AssortedEntry {
+  readonly id: string;
+  readonly title: string;
+  readonly subtitle: string;
+  readonly category: 'face' | 'corner' | 'curvy' | 'hybrid' | 'shape' | 'mixup';
+  readonly subGroup: string;
+  readonly subGroupId?: 'eighth-turns';
+  readonly badge: string;
+}
+
+export const ASSORTED = [
+  { id: 'dayan-bermuda-cube-mercury', title: 'DaYan Bermuda Cube - Mercury', subtitle: 'One triangle opposite a Fisher face · layers lock at 45°', category: 'mixup', subGroup: '45° Face Turns', subGroupId: 'eighth-turns', badge: 'Shape-shifting' },
+  { id: 'dayan-bermuda-cube-venus', title: 'DaYan Bermuda Cube - Venus', subtitle: 'Two triangles on opposite faces · layers lock at 45°', category: 'mixup', subGroup: '45° Face Turns', subGroupId: 'eighth-turns', badge: 'Shape-shifting' },
+  { id: 'dayan-bermuda-cube-earth', title: 'DaYan Bermuda Cube - Earth', subtitle: 'Two triangles and a Fisher face · layers lock at 45°', category: 'mixup', subGroup: '45° Face Turns', subGroupId: 'eighth-turns', badge: 'Shape-shifting' },
+  { id: 'dayan-bermuda-cube-mars', title: 'DaYan Bermuda Cube - Mars', subtitle: 'Three triangles · layers lock at 45°', category: 'mixup', subGroup: '45° Face Turns', subGroupId: 'eighth-turns', badge: 'Shape-shifting' },
+  { id: 'dayan-bermuda-cube-jupiter', title: 'DaYan Bermuda Cube - Jupiter', subtitle: 'Three triangles, one along an edge · layers lock at 45°', category: 'mixup', subGroup: '45° Face Turns', subGroupId: 'eighth-turns', badge: 'Shape-shifting' },
+  { id: 'dayan-bermuda-cube-saturn', title: 'DaYan Bermuda Cube - Saturn', subtitle: 'Four triangles, two along edges · layers lock at 45°', category: 'mixup', subGroup: '45° Face Turns', subGroupId: 'eighth-turns', badge: 'Shape-shifting' },
+  { id: 'dayan-bermuda-cube-uranus', title: 'DaYan Bermuda Cube - Uranus', subtitle: 'Four triangles · layers lock at 45°', category: 'mixup', subGroup: '45° Face Turns', subGroupId: 'eighth-turns', badge: 'Shape-shifting' },
+  { id: 'dayan-bermuda-cube-neptune', title: 'DaYan Bermuda Cube - Neptune', subtitle: 'Three triangles · layers lock at 45°', category: 'mixup', subGroup: '45° Face Turns', subGroupId: 'eighth-turns', badge: 'Shape-shifting' },
+  { id: 'dayan-bermuda-barrel', title: 'DaYan Bermuda Barrel', subtitle: 'Eight-sided 3×3×3 with one triangle', category: 'mixup', subGroup: '45° Face Turns', subGroupId: 'eighth-turns', badge: 'Shape-shifting' },
+  { id: 'dayan-bermuda-house-i', title: 'DaYan Bermuda House I', subtitle: 'Gabled 3×3×3 with a chimney, triangle along the eaves', category: 'mixup', subGroup: '45° Face Turns', subGroupId: 'eighth-turns', badge: 'Shape-shifting' },
+  { id: 'dayan-bermuda-house-ii', title: 'DaYan Bermuda House II', subtitle: 'Gabled 3×3×3 with a chimney, triangle towards a corner', category: 'mixup', subGroup: '45° Face Turns', subGroupId: 'eighth-turns', badge: 'Shape-shifting' },
+  { id: 'dayan-bermuda-sunflower', title: 'DaYan Bermuda Sunflower', subtitle: 'Eight-pointed star 3×3×3 with one triangle', category: 'mixup', subGroup: '45° Face Turns', subGroupId: 'eighth-turns', badge: 'Shape-shifting' },
+] as const satisfies readonly AssortedEntry[];
+
+export type AssortedId = (typeof ASSORTED)[number]['id'];
+
+export const isAssortedId = (id: string | null): id is AssortedId => ASSORTED.some((p) => p.id === id);

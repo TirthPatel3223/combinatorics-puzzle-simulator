@@ -1,0 +1,193 @@
+/** The surfaces that bound a puzzle and cut it: signed distance (negative inside) and outward normal. */
+
+import { type Vec3, add, cross, dot, length, normalize, scale, sub } from '../puzzle/vec';
+
+export type P2 = readonly [number, number];
+
+export type Surf =
+  /** The half-space n·p < d. */
+  | { readonly kind: 'plane'; readonly n: Vec3; readonly d: number }
+  | { readonly kind: 'ball'; readonly c: Vec3; readonly r: number }
+  /** The inside of a cylinder round the line q + s·a. */
+  | { readonly kind: 'cylinder'; readonly q: Vec3; readonly a: Vec3; readonly r: number }
+  /** Below a profile turned round the axis `a` through the centre: points (distance from the axis, height), from the axis outwards. `by` moves it outwards. */
+  | { readonly kind: 'lathe'; readonly a: Vec3; readonly line: readonly P2[]; readonly by: number }
+  /** Where all of its parts hold, or any of them: a part holds beyond its surface (1) or before it (-1). */
+  | { readonly kind: 'join'; readonly all: boolean; readonly parts: readonly Part[] };
+export type Part = readonly [s: Surf, side: 1 | -1];
+
+export const plane = (n: Vec3, d = 0): Surf => ({ kind: 'plane', n: normalize(n), d });
+export const ball = (c: Vec3, r: number): Surf => ({ kind: 'ball', c, r });
+export const cylinder = (q: Vec3, a: Vec3, r: number): Surf => ({ kind: 'cylinder', q, a: normalize(a), r });
+
+export const allOf = (...parts: Part[]): Surf => ({ kind: 'join', all: true, parts });
+export const anyOf = (...parts: Part[]): Surf => ({ kind: 'join', all: false, parts });
+/** Straight cone round an axis through the centre: inside is nearer the axis than `half` degrees. */
+export const cone = (a: Vec3, half: number): Surf => ({ kind: 'lathe', a: normalize(scale(a, -1)), line: [[0, 0], [1, -1 / Math.tan((half * Math.PI) / 180)]], by: 0 });
+
+/** The parts of a surface that are no joins themselves. */
+export const leavesOf = (s: Surf): Surf[] => (s.kind === 'join' ? s.parts.flatMap(([p]) => leavesOf(p)) : [s]);
+
+/** A profile through the given points, its corners cut twice so that it runs smoothly. */
+export function lathe(a: Vec3, through: readonly P2[]): Surf {
+  let line: P2[] = [...through];
+  for (let k = 0; k < 3; k++) {
+    const next: P2[] = [line[0]];
+    for (let i = 0; i + 1 < line.length; i++) {
+      const [p, q] = [line[i], line[i + 1]];
+      const at = (t: number): P2 => [p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])];
+      if (i > 0) next.push(at(0.25));
+      if (i + 2 < line.length) next.push(at(0.75));
+    }
+    next.push(line[line.length - 1]);
+    line = next;
+  }
+  return { kind: 'lathe', a: normalize(a), line, by: 0 };
+}
+
+const spoke = (s: Extract<Surf, { kind: 'cylinder' }>, p: Vec3): Vec3 => {
+  const v = sub(p, s.q);
+  return sub(v, scale(s.a, dot(v, s.a)));
+};
+
+/** Signed distance to a profile in its own half-plane, and the direction it grows in. */
+function nearLine(line: readonly P2[], x: number, y: number): { d: number; n: P2 } {
+  let best = Infinity;
+  let at = { d: 0, n: [0, 1] as P2 };
+  for (let i = 0; i + 1 < line.length; i++) {
+    const [p, q] = [line[i], line[i + 1]];
+    const [ex, ey] = [q[0] - p[0], q[1] - p[1]];
+    const l2 = ex * ex + ey * ey;
+    const raw = ((x - p[0]) * ex + (y - p[1]) * ey) / l2;
+    // The last stretch runs on for ever.
+    const t = i + 2 === line.length ? Math.max(0, raw) : Math.min(1, Math.max(0, raw));
+    const [dx, dy] = [x - p[0] - t * ex, y - p[1] - t * ey];
+    const d = dx * dx + dy * dy;
+    if (d >= best - 1e-15) continue;
+    best = d;
+    const l = Math.sqrt(l2);
+    const [nx, ny] = [-ey / l, ex / l];
+    const off = Math.sqrt(d);
+    const side = dx * nx + dy * ny >= 0 ? 1 : -1;
+    at = { d: side * off, n: off > 1e-6 ? [(side * dx) / off, (side * dy) / off] : [nx, ny] };
+  }
+  return at;
+}
+
+export function gap(s: Surf, p: Vec3): number {
+  // Asked for millions of times by a scramble: written out for the commonest kinds.
+  if (s.kind === 'plane') return s.n[0] * p[0] + s.n[1] * p[1] + s.n[2] * p[2] - s.d;
+  if (s.kind === 'ball') {
+    const x = p[0] - s.c[0];
+    const y = p[1] - s.c[1];
+    const z = p[2] - s.c[2];
+    return Math.sqrt(x * x + y * y + z * z) - s.r;
+  }
+  if (s.kind === 'cylinder') return length(spoke(s, p)) - s.r;
+  if (s.kind === 'join') {
+    let out = s.all ? -Infinity : Infinity;
+    for (const [q, side] of s.parts) out = s.all ? Math.max(out, -side * gap(q, p)) : Math.min(out, -side * gap(q, p));
+    return out;
+  }
+  const h = dot(p, s.a);
+  return nearLine(s.line, Math.sqrt(Math.max(0, dot(p, p) - h * h)), h).d - s.by;
+}
+
+export function normalAt(s: Surf, p: Vec3): Vec3 {
+  if (s.kind === 'plane') return s.n;
+  if (s.kind === 'ball') return normalize(sub(p, s.c));
+  if (s.kind === 'cylinder') return normalize(spoke(s, p));
+  if (s.kind === 'join') {
+    const [q, side] = s.parts.reduce((a, b) => ((s.all ? 1 : -1) * (-b[1] * gap(b[0], p) + a[1] * gap(a[0], p)) > 0 ? b : a));
+    return scale(normalAt(q, p), -side);
+  }
+  const h = dot(p, s.a);
+  const out = sub(p, scale(s.a, h));
+  const rho = length(out);
+  const { n } = nearLine(s.line, rho, h);
+  return rho < 1e-9 ? s.a : normalize(add(scale(out, n[0] / rho), scale(s.a, n[1])));
+}
+
+/** Moved outwards. */
+export function grown(s: Surf, by: number): Surf {
+  if (s.kind === 'plane') return { ...s, d: s.d + by };
+  if (s.kind === 'join') return { ...s, parts: s.parts.map(([q, side]) => [grown(q, -side * by), side] as const) };
+  return s.kind === 'lathe' ? { ...s, by: s.by + by } : { ...s, r: s.r + by };
+}
+
+/** Two unit vectors square to a and to each other, with u × w = a. */
+export function frameOf(a: Vec3): readonly [Vec3, Vec3] {
+  const u = normalize(cross(Math.abs(a[1]) < 0.9 ? [0, 1, 0] : [0, 0, -1], a));
+  return [u, cross(a, u)];
+}
+
+/** How far a ray from p along the unit vector d runs inside a surface of a body (infinite if it never leaves). */
+export function reach(s: Surf, p: Vec3, d: Vec3): number {
+  if (s.kind === 'plane') {
+    const k = dot(s.n, d);
+    return k > 1e-12 ? (s.d - dot(s.n, p)) / k : Infinity;
+  }
+  if (s.kind === 'lathe' || s.kind === 'join') throw new Error('A body has no turned faces');
+  const [v, e] = s.kind === 'ball' ? [sub(p, s.c), d] : [spoke(s, p), sub(d, scale(s.a, dot(d, s.a)))];
+  const a = dot(e, e);
+  if (a < 1e-12) return Infinity;
+  const b = dot(e, v);
+  return (Math.sqrt(Math.max(0, b * b - a * (dot(v, v) - s.r * s.r))) - b) / a;
+}
+
+/** A flat map of a face: plane, unrolled cylinder, or a ball seen square to its middle. */
+export interface Chart {
+  readonly s: Surf;
+  to(p: Vec3): readonly [number, number];
+  /** The point over (x, y), raised by `lift` along the normal. */
+  from(x: number, y: number, lift: number): Vec3;
+}
+
+export function chartOf(s: Surf, middle: Vec3): Chart {
+  if (s.kind === 'plane') {
+    const [u, w] = frameOf(s.n);
+    const o = scale(s.n, s.d);
+    return { s, to: (p) => [dot(p, u), dot(p, w)], from: (x, y, lift) => add(add(o, scale(s.n, lift)), add(scale(u, x), scale(w, y))) };
+  }
+  if (s.kind === 'cylinder') {
+    const [u, w] = frameOf(s.a);
+    const at = (p: Vec3) => Math.atan2(dot(sub(p, s.q), w), dot(sub(p, s.q), u));
+    const zero = at(middle);
+    return {
+      s,
+      to: (p) => {
+        const t = at(p) - zero;
+        return [s.r * (t - 2 * Math.PI * Math.round(t / (2 * Math.PI))), dot(sub(p, s.q), s.a)];
+      },
+      from: (x, y, lift) => {
+        const t = zero + x / s.r;
+        return add(s.q, add(scale(s.a, y), scale(add(scale(u, Math.cos(t)), scale(w, Math.sin(t))), s.r + lift)));
+      },
+    };
+  }
+  if (s.kind !== 'ball') throw new Error('Stickers lie on planes, cylinders and balls');
+  const n = normalize(sub(middle, s.c));
+  const [u, w] = frameOf(n);
+  return {
+    s,
+    to: (p) => [dot(sub(p, s.c), u), dot(sub(p, s.c), w)],
+    from: (x, y, lift) => {
+      const h = Math.sqrt(Math.max(0, s.r * s.r - x * x - y * y));
+      return add(s.c, scale(add(scale(n, h), add(scale(u, x), scale(w, y))), (s.r + lift) / s.r));
+    },
+  };
+}
+
+/** What two surfaces of revolution must share to fall together: how far along its own axis, and the rest of its shape. */
+export interface Track {
+  readonly a: Vec3;
+  readonly shape: string;
+}
+/** The axes about which a cut could be laid on another one; a plane has both of its directions. */
+export function tracksOf(s: Surf): Track[] {
+  const n = (x: number) => String(Math.round(x * 1e5) || 0);
+  if (s.kind === 'plane') return [{ a: s.n, shape: `p${n(s.d)}` }, { a: scale(s.n, -1), shape: `p${n(-s.d)}` }];
+  if (s.kind === 'ball') return length(s.c) < 1e-6 ? [] : [{ a: normalize(s.c), shape: `b${n(length(s.c))},${n(s.r)}` }];
+  if (s.kind === 'lathe') return [{ a: s.a, shape: `l${s.line.map((p) => p.map(n).join()).join(';')}` }];
+  return s.kind === 'join' ? leavesOf(s).flatMap(tracksOf) : [];
+}

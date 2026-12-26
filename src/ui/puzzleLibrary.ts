@@ -18,6 +18,7 @@ import {
   type MixupFamily,
 } from '../mixup/catalog';
 import { PRISMS } from '../prisms/ids';
+import { ASSORTED } from '../assorted/ids';
 import { CUBEMODS } from '../cubemods/ids';
 import { puzzleGroupOf } from './puzzleGroups';
 import {
@@ -1521,6 +1522,7 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
   ...GRID_MODS.map((p) => ({ ...p, tabId: p.id })),
   ...REMOLDS.map((p) => ({ ...p, tabId: p.id })),
   ...CUBEMODS.map((p) => ({ ...p, tabId: p.id })),
+  ...ASSORTED.map((p) => ({ ...p, tabId: p.id })),
 ];
 
 const FAMILY_LABEL = new Map<CuboidFamilyId, string>(CUBOID_FAMILIES.map((f) => [f.id, f.label]));

@@ -19,6 +19,7 @@ import { DODECA_IDS, type DodecaId } from './dodeca/ids';
 import { isPrismId } from './prisms/ids';
 import { isShapeModId } from './shapemods/ids';
 import { isRemoldId } from './remold/ids';
+import { isAssortedId } from './assorted/ids';
 import { isCubeModId } from './cubemods/ids';
 import { cuboidFaviconHref, faviconHref, gear3FaviconHref, mixupFaviconHref, puzzleFromUrl } from './ui/puzzleTabs';
 
@@ -158,6 +159,8 @@ const boot =
     ? import('./shapemods/app').then((m) => m.start(ctx, puzzle))
     : isRemoldId(puzzle)
     ? import('./remold/app').then((m) => m.start(ctx, puzzle))
+    : isAssortedId(puzzle)
+    ? import('./assorted/app').then((m) => m.start(ctx, puzzle))
     : isCubeModId(puzzle)
     ? import('./cubemods/app').then((m) => m.start(ctx, puzzle))
     : puzzle === 'square-1'
