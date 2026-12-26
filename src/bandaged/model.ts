@@ -35,9 +35,11 @@ export class Model {
   readonly stickerCount: number;
   readonly visible: number;
   /** The ends of the axes, for the labels. */
-  readonly ends: readonly { readonly axis: Vec3; readonly grips: readonly number[] }[];
+  readonly ends: readonly { readonly axis: Vec3; readonly grips: readonly number[]; readonly frame?: number; readonly at?: Vec3 }[];
 
   readonly pieces: Spec['pieces'];
+  /** Of each joined puzzle: its pieces with their corner points as it sees them, and what hangs on a shared one. */
+  readonly bodies: readonly { readonly own: readonly number[]; readonly hulls: ReadonlyMap<number, readonly Vec3[]>; readonly beyond: ReadonlyMap<number, readonly number[]> }[];
 
   constructor(readonly spec: Spec) {
     this.pieces = spec.pieces;
@@ -56,16 +58,25 @@ export class Model {
     });
     const zero = this.motions.get(0);
     this.solvedLook = new Set(this.features.flatMap((own) => own.map((f) => f.back(zero))));
+    this.bodies = (spec.bodies ?? []).map((_, k) => {
+      const own = pieces.flatMap((p, i) => (p.parts?.some((q) => q.body === k) ? [i] : []));
+      const hulls = new Map(own.map((i) => [i, pieces[i].parts!.find((q) => q.body === k)!.hull]));
+      return { own, hulls, beyond: new Map(own.filter((i) => pieces[i].parts!.length > 1).map((i) => [i, behind(spec, k, i)])) };
+    });
     const c = spec.middle ?? [0, 0, 0];
-    this.radius = Math.max(...this.hulls.flat().map((p) => Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2])));
+    this.radius = Math.max(spec.roam ?? 0, ...this.hulls.flat().map((p) => Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2])));
     this.stickerCount = spec.look.paint ? 0 : pieces.reduce((n, p) => n + p.tiles.length, 0);
     this.visible = pieces.filter((p) => !p.hidden).length;
-    const ends: { axis: Vec3; grips: number[] }[] = [];
+    const ends: { axis: Vec3; grips: number[]; frame?: number; at?: Vec3 }[] = [];
     grips.forEach((g, i) => {
-      if (g.frame !== undefined || g.quiet) return;
-      const end = ends.find((e) => dot(e.axis, g.axis) / Math.hypot(...e.axis) / Math.hypot(...g.axis) > 0.9999);
+      if ((g.frame !== undefined && g.body === undefined) || g.quiet) return;
+      const end = ends.find((e) => e.frame === g.frame && dot(e.axis, g.axis) / Math.hypot(...e.axis) / Math.hypot(...g.axis) > 0.9999);
       if (end) end.grips.push(i);
-      else ends.push({ axis: scale(g.axis, 1 / Math.hypot(...g.axis)), grips: [i] });
+      else {
+        const axis = scale(g.axis, 1 / Math.hypot(...g.axis));
+        const body = g.body === undefined ? null : spec.bodies![g.body];
+        ends.push({ axis, grips: [i], ...(body && { frame: g.frame, at: add(body.centre, scale(axis, 0.85 * body.radius)) }) });
+      }
     });
     this.ends = ends;
   }
@@ -75,6 +86,25 @@ export class Model {
     if (i < 0) throw new Error(`No part ${name}`);
     return i;
   }
+}
+
+/** Everything joined to a body by one shared piece. */
+function behind(spec: Spec, body: number, piece: number): number[] {
+  const seen = new Set([body]);
+  const out = new Set<number>();
+  const open = spec.pieces[piece].parts!.map((q) => q.body).filter((b) => b !== body);
+  while (open.length) {
+    const b = open.pop()!;
+    if (seen.has(b)) continue;
+    seen.add(b);
+    out.add(spec.bodies![b].core);
+    spec.pieces.forEach((p, i) => {
+      if (i === piece || !p.parts?.some((q) => q.body === b)) return;
+      out.add(i);
+      open.push(...p.parts.map((q) => q.body));
+    });
+  }
+  return [...out];
 }
 
 const size = (o: readonly (readonly [number, number])[]) => {

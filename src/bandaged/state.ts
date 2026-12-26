@@ -125,7 +125,7 @@ export class State {
   private side(piece: number, grip: number): number {
     const { model } = this;
     const g = model.spec.grips[grip];
-    if (g.only !== undefined && model.pieces[piece].kind !== g.only) return 2;
+    if (piece === g.frame || (g.only !== undefined && model.pieces[piece].kind !== g.only)) return 2;
     const id = g.frame === undefined ? this.at[piece] : model.motions.mul(model.motions.inv(this.at[g.frame]), this.at[piece]);
     const memo = model.sides[grip];
     const k = piece * 1e6 + id;
@@ -139,7 +139,8 @@ export class State {
 
   private look(piece: number, id: number, g: Grip): number {
     const m = this.model.motions.get(id);
-    const pts = this.model.hulls[piece].map((p) => move(m, p));
+    const hull = g.body === undefined ? this.model.hulls[piece] : this.model.bodies[g.body].hulls.get(piece)!;
+    const pts = hull.map((p) => move(m, p));
     let inside = true;
     for (const [n, d] of g.region) {
       let lo = Infinity;
@@ -158,6 +159,16 @@ export class State {
   /** The pieces of a part, or null when one lies across its cut. */
   members(grip: number): number[] | null {
     const out: number[] = [];
+    const { body } = this.model.spec.grips[grip];
+    if (body !== undefined) {
+      const { own, beyond } = this.model.bodies[body];
+      for (const i of own) {
+        const s = this.side(i, grip);
+        if (s === 0) return null;
+        if (s === 1) out.push(i, ...(beyond.get(i) ?? []));
+      }
+      return out;
+    }
     for (let i = 0; i < this.at.length; i++) {
       const s = this.side(i, grip);
       if (s === 0) return null;
@@ -169,7 +180,8 @@ export class State {
   /** The pieces across the cut of a part. */
   blockers(grip: number): number[] {
     const out: number[] = [];
-    for (let i = 0; i < this.at.length; i++) if (this.side(i, grip) === 0) out.push(i);
+    const { body } = this.model.spec.grips[grip];
+    for (const i of body === undefined ? this.at.keys() : this.model.bodies[body].own) if (this.side(i, grip) === 0) out.push(i);
     return out;
   }
 

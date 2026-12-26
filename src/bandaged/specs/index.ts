@@ -3,6 +3,8 @@ import type { ScramblePlan, Spec } from '../spec';
 import * as boxes from './boxes';
 import type { Draft } from './common';
 import * as fused from './fused';
+import * as joined from './joined';
+import * as joinedShapes from './joinedShapes';
 import * as rules from './rules';
 import { PLANS } from './scrambles';
 import * as shapes from './shapes';
@@ -52,6 +54,26 @@ const MAKE: Readonly<Record<BandagedId, (pattern?: string | null) => Draft>> = {
   'witeden-roadblock-2': boxes.roadblock2,
   'troy-3d-star': shapes.star3d,
   'troy-truncated-3d-star': shapes.truncatedStar,
+  '3x3-double-cube-1': joined.doubleCube1,
+  '3x3-double-cube-2': joined.doubleCube2,
+  '3x3-double-cube-3': joined.doubleCube3,
+  '3x3-triple-cube-1': joined.tripleCube1,
+  '3x3-triple-cube-2': joined.tripleCube2,
+  'conjoined-triple-3x3': joined.conjoinedTriple,
+  '4x4-double-cube': joined.doubleCube4,
+  '5x5-double-cube': joined.doubleCube5,
+  'glubicle-double-2x2': joined.glubicle2,
+  'glubicle-double-3x3': joined.glubicle3,
+  'hybrid-siamese-3x3-2x2': joined.hybrid32,
+  'hybrid-siamese-4x4-3x3': joined.hybrid43,
+  'double-megaminx': joinedShapes.doubleMegaminx,
+  'triple-megaminx': joinedShapes.tripleMegaminx,
+  'double-pyraminx-v1': joinedShapes.doublePyraminx1,
+  'double-pyraminx-v2': joinedShapes.doublePyraminx2,
+  'benjy-siamese-octagon': joinedShapes.benjyOctagon,
+  'siamese-octagon-cube': joinedShapes.octagonCube,
+  'siamese-cube-octagon-cube': joinedShapes.cubeOctagonCube,
+  'siamese-octagon-cube-octagon': joinedShapes.octagonCubeOctagon,
 };
 
 const PLAN: ScramblePlan = { moves: 40 };

@@ -8,7 +8,7 @@ import { formatTurn, parseTurns } from './notation';
 import { TurnAnimator } from './render/animator';
 import { AxisLabels } from './render/labels';
 import { buildPieces } from './render/build';
-import { type SceneAssets, buildVisuals } from './render/meshes';
+import { type SceneAssets, buildVisuals, recentre } from './render/meshes';
 import { Picker } from './render/picking';
 import { scramble } from './scramble';
 import { specOf } from './specs';
@@ -229,7 +229,8 @@ export function start(ctx: AppContext, id: BandagedId): void {
   const tick = (now: number) => {
     animator?.update(now);
     updateHighlights(now);
-    labels.update(stage.camera);
+    if (assets) recentre(assets, spec);
+    labels.update(stage.camera, assets);
     stage.frame(now);
     requestAnimationFrame(tick);
   };

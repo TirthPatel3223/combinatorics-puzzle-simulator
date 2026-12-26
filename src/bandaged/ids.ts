@@ -4,7 +4,7 @@ export interface BandagedEntry {
   readonly id: string;
   readonly title: string;
   readonly subtitle: string;
-  readonly category: 'bandaged' | 'corner' | 'hybrid' | 'cuboids' | 'shape';
+  readonly category: 'bandaged' | 'corner' | 'hybrid' | 'cuboids' | 'shape' | 'joined' | 'face';
   readonly subGroup: string;
   readonly badge: string;
 }
@@ -12,6 +12,9 @@ export interface BandagedEntry {
 const RULES = 'Constrained 3×3s';
 const TILED = 'Bandaged Cubes';
 const FUSED = 'Fused Cubes';
+const DOUBLE = 'Two of a Kind';
+const TRIPLE = 'Three of a Kind';
+const MIXED = 'Mixed Pairs and Rows';
 
 export const BANDAGED = [
   { id: 'tomz-constrained-cube-90', title: 'TomZ Constrained Cube 90', subtitle: 'TomZ · every face turns a quarter turn and back, no further', category: 'bandaged', subGroup: RULES, badge: '90° limit' },
@@ -57,6 +60,26 @@ export const BANDAGED = [
   { id: 'witeden-roadblock-2', title: 'WitEden Roadblock II', subtitle: 'WitEden · six thin layers under a thick one with upright strips', category: 'cuboids', subGroup: 'Roadblock', badge: '7 layers' },
   { id: 'troy-3d-star', title: 'Troy 3D-Star', subtitle: 'Troy Robinson · 3×3×3 as a star of two tetrahedra', category: 'shape', subGroup: 'Shape Mods', badge: 'Star' },
   { id: 'troy-truncated-3d-star', title: 'Troy Truncated 3D-Star', subtitle: 'Troy Robinson · the star with its eight tips cut off', category: 'shape', subGroup: 'Shape Mods', badge: 'Star' },
+  { id: '3x3-double-cube-1', title: '3×3 Double Cube I', subtitle: 'CubeTwist · two 3×3×3s that share a column of three cubies', category: 'joined', subGroup: DOUBLE, badge: '2 × 3×3' },
+  { id: '3x3-double-cube-2', title: '3×3 Double Cube II', subtitle: 'CubeTwist · two 3×3×3s that share a 1×2×3 block', category: 'joined', subGroup: DOUBLE, badge: '2 × 3×3' },
+  { id: '3x3-double-cube-3', title: '3×3 Double Cube III (Fused)', subtitle: "Calvin's · two 3×3×3s that share a 2×2×2 block", category: 'joined', subGroup: DOUBLE, badge: '2 × 3×3' },
+  { id: '3x3-triple-cube-1', title: '3×3 Triple Cube I', subtitle: 'CubeTwist · three 3×3×3s in a row, a shared column between them', category: 'joined', subGroup: TRIPLE, badge: '3 × 3×3' },
+  { id: '3x3-triple-cube-2', title: '3×3 Triple Cube II', subtitle: 'CubeTwist · three 3×3×3s in a row, a shared 1×2×3 between them', category: 'joined', subGroup: TRIPLE, badge: '3 × 3×3' },
+  { id: 'conjoined-triple-3x3', title: 'Conjoined Triple 3×3', subtitle: 'CubeTwist · one 3×3×3 standing on two others', category: 'joined', subGroup: TRIPLE, badge: '3 × 3×3' },
+  { id: '4x4-double-cube', title: '4×4 Double Cube', subtitle: "Calvin's · two 4×4×4s joined along a shared edge", category: 'joined', subGroup: DOUBLE, badge: '2 × 4×4' },
+  { id: '5x5-double-cube', title: '5×5 Double Cube', subtitle: "Calvin's · two 5×5×5s joined along a shared edge", category: 'joined', subGroup: DOUBLE, badge: '2 × 5×5' },
+  { id: 'glubicle-double-2x2', title: 'Glubicle Double 2×2', subtitle: 'TheCubicle · two MeiLong 2×2×2s glued together at one corner', category: 'joined', subGroup: DOUBLE, badge: '2 × 2×2' },
+  { id: 'glubicle-double-3x3', title: 'Glubicle Double 3×3', subtitle: 'TheCubicle · two MeiLong 3×3×3s glued together at one corner', category: 'joined', subGroup: DOUBLE, badge: '2 × 3×3' },
+  { id: 'hybrid-siamese-3x3-2x2', title: 'Hybrid Siamese 3×3-2×2', subtitle: "Calvin's · a 3×3×3 and a 2×2×2 that share a corner", category: 'joined', subGroup: MIXED, badge: '3×3 + 2×2' },
+  { id: 'hybrid-siamese-4x4-3x3', title: 'Hybrid Siamese 4×4 + 3×3', subtitle: "Calvin's · a 4×4×4 and a 3×3×3 that share a 2×2×2 block", category: 'joined', subGroup: MIXED, badge: '4×4 + 3×3' },
+  { id: 'double-megaminx', title: 'Double Megaminx', subtitle: "Calvin's · two Megaminxes attached where a face layer was taken off", category: 'joined', subGroup: DOUBLE, badge: '2 × Megaminx' },
+  { id: 'triple-megaminx', title: 'Triple Megaminx', subtitle: "Calvin's · three Megaminxes, two faces of the middle one still turn", category: 'joined', subGroup: TRIPLE, badge: '3 × Megaminx' },
+  { id: 'double-pyraminx-v1', title: 'Double Pyraminx V1', subtitle: "Calvin's · two Pyraminxes that share a tip", category: 'joined', subGroup: DOUBLE, badge: '2 × Pyraminx' },
+  { id: 'double-pyraminx-v2', title: 'Double Pyraminx V2', subtitle: "Calvin's · a tip of one Pyraminx is an edge of the other", category: 'joined', subGroup: DOUBLE, badge: '2 × Pyraminx' },
+  { id: 'benjy-siamese-octagon', title: 'Benjy Siamese Octagon I', subtitle: 'Benjy · two octagonal 3×3×3 barrels side by side', category: 'joined', subGroup: DOUBLE, badge: '2 × Octagon' },
+  { id: 'siamese-octagon-cube', title: 'Siamese Octagon-Cube', subtitle: "Calvin's · an octagonal 3×3×3 joined to a 3×3×3", category: 'joined', subGroup: MIXED, badge: 'Octagon + 3×3' },
+  { id: 'siamese-cube-octagon-cube', title: 'Siamese Cube-Octagon-Cube', subtitle: "Calvin's · an octagonal 3×3×3 between two 3×3×3s", category: 'joined', subGroup: MIXED, badge: '3 in a row' },
+  { id: 'siamese-octagon-cube-octagon', title: 'Siamese Octagon-Cube-Octagon', subtitle: "Calvin's · a 3×3×3 between two octagonal ones", category: 'joined', subGroup: MIXED, badge: '3 in a row' },
 ] as const satisfies readonly BandagedEntry[];
 
 export type BandagedId = (typeof BANDAGED)[number]['id'];
