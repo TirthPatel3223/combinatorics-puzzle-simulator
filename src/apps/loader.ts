@@ -76,6 +76,7 @@ const APPS: Record<Exclude<PuzzleTabId, FamilyId>, Load> = {
   'limcube-hexagram-octahedron': (ctx) => import('../octahedra/app').then((m) => m.start(ctx, 'limcube-hexagram-octahedron')),
   'verypuzzle-clover-octahedron': (ctx) => import('../cloveroctahedron/app').then((m) => m.start(ctx)),
   'lanlan-edge-turning-octahedron': (ctx) => import('../eto/app').then((m) => m.start(ctx)),
+  'timur-gear-skewb': (ctx) => import('../timurgearskewb/app').then((m) => m.start(ctx)),
   'timur-gear-octahedron': (ctx) => import('../gearocta/app').then((m) => m.start(ctx)),
   'mf8-heavens-eyes': (ctx) => import('../sunfamily/app').then((m) => m.start(ctx, 'heavens-eyes')),
   'mf8-big-dipper': (ctx) => import('../sunfamily/app').then((m) => m.start(ctx, 'big-dipper')),

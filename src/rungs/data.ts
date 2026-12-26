@@ -200,6 +200,7 @@ export const WITHOUT_LADDER: ReadonlySet<string> = new Set<string>([
   'lanlan-edge-turning-octahedron',
   'limcube-hexagram-octahedron',
   'timur-gear-octahedron',
+  'timur-gear-skewb',
   'mf8-heavens-eyes',
   'mf8-big-dipper',
   'mf8-cullinan-cube',
