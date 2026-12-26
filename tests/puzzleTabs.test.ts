@@ -77,6 +77,15 @@ describe('puzzle selector', () => {
       'Eitan & LanLan Edge Turning Octahedron',
       'LimCube Hexagram Octahedron',
       'Timur Corner-Turning Gear Octahedron',
+      "MF8 Heaven's Eyes",
+      'MF8 Big Dipper',
+      'MF8 Cullinan Cube',
+      'XJ Tutt-Starminx',
+      'MF8 Void Megaminx Pentultimate',
+      'MF8 Void Master Pentultimate',
+      'MF8 & Vergo Pentagram',
+      'AJ 4x4 Curvy Dinominx',
+      'LanLan Gear Megaminx',
       'MF8 Quantum Cube V1',
       'MF8 Quantum Cube V2',
       'MF8 Quantum Cube V3',
@@ -356,6 +365,12 @@ describe('searchable puzzle library', () => {
       'verypuzzle-wandering-tuttminx',
       'verypuzzle-lovebird',
       'verypuzzle-void-tuttminx',
+      'mf8-heavens-eyes',
+      'mf8-big-dipper',
+      'mf8-cullinan-cube',
+      'xj-tutt-starminx',
+      'mf8-void-megaminx-pentultimate',
+      'mf8-void-master-pentultimate',
     ]);
     expect(ids('corner')).toEqual([
       'pyraminx',
@@ -410,6 +425,8 @@ describe('searchable puzzle library', () => {
       'evgeniy-icosahedron-carousel',
       'diansheng-dual-octahedron',
       'lanlan-4x4-octahedron',
+      'mf8-vergo-pentagram',
+      'aj-4x4-curvy-dinominx',
     ]);
     expect(ids('curvy')).toEqual([
       'curvy-copter-plus',

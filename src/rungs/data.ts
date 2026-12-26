@@ -192,6 +192,15 @@ export const WITHOUT_LADDER: ReadonlySet<string> = new Set<string>([
   'lanlan-edge-turning-octahedron',
   'limcube-hexagram-octahedron',
   'timur-gear-octahedron',
+  'mf8-heavens-eyes',
+  'mf8-big-dipper',
+  'mf8-cullinan-cube',
+  'xj-tutt-starminx',
+  'mf8-void-megaminx-pentultimate',
+  'mf8-void-master-pentultimate',
+  'mf8-vergo-pentagram',
+  'aj-4x4-curvy-dinominx',
+  'lanlan-gear-megaminx',
 ]);
 
 export const hasLadder = (entry: Parameters<typeof ladderId>[0]): boolean => !WITHOUT_LADDER.has(ladderId(entry));

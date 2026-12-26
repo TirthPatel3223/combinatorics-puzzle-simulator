@@ -268,7 +268,11 @@ svg {
 }
 
 .switcher__cat {
-  flex: none;
+  /* Gives way before the puzzle's name does. */
+  flex: 0 1000 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 12px;
   font-weight: 600;
   color: var(--ink-muted);

@@ -222,6 +222,24 @@ const boot =
             ? import('./eto/app').then((m) => m.start(ctx))
           : puzzle === 'timur-gear-octahedron'
             ? import('./gearocta/app').then((m) => m.start(ctx))
+          : puzzle === 'mf8-heavens-eyes'
+            ? import('./sunfamily/app').then((m) => m.start(ctx, 'heavens-eyes'))
+          : puzzle === 'mf8-big-dipper'
+            ? import('./sunfamily/app').then((m) => m.start(ctx, 'big-dipper'))
+          : puzzle === 'mf8-cullinan-cube'
+            ? import('./sunfamily/app').then((m) => m.start(ctx, 'cullinan'))
+          : puzzle === 'xj-tutt-starminx'
+            ? import('./tuttstarminx/app').then((m) => m.start(ctx))
+          : puzzle === 'mf8-void-megaminx-pentultimate'
+            ? import('./voidpent/app').then((m) => m.start(ctx))
+          : puzzle === 'mf8-void-master-pentultimate'
+            ? import('./voidmasterpent/app').then((m) => m.start(ctx))
+          : puzzle === 'mf8-vergo-pentagram'
+            ? import('./pentagram/app').then((m) => m.start(ctx))
+          : puzzle === 'aj-4x4-curvy-dinominx'
+            ? import('./curvydino4/app').then((m) => m.start(ctx))
+          : puzzle === 'lanlan-gear-megaminx'
+            ? import('./gearmegaminx/app').then((m) => m.start(ctx))
           : puzzle === 'mf8-grilles-2'
             ? import('./grilles2/app').then((m) => m.start(ctx))
           : puzzle === 'crazybad-4x4x5'

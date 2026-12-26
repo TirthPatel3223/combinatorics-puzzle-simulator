@@ -1,0 +1,23 @@
+{
+  "dir": "dev-assets/dodeca9/mf8-cullinan-cube/photos/",
+  "photos": [
+    { "name": "cubein-blue", "file": "ci0.jpg", "crop": [0, 20, 800, 740],
+      "points": { "BR": [420, 320], "DBR": [155, 465], "BL": [607, 545], "R": [392, 92], "BR U BL": [655, 378] } },
+    { "name": "cubein-white", "file": "ci1.jpg", "crop": [0, 20, 800, 770],
+      "points": { "U": [425, 378], "BL": [245, 185], "BR": [558, 175], "F": [420, 648], "L": [160, 482] } },
+    { "name": "cubein-green-purple", "file": "ci2.jpg", "crop": [0, 20, 800, 780],
+      "points": { "DBL": [235, 350], "DBR": [557, 342], "D": [393, 110], "BL": [250, 625], "BR": [560, 615] } },
+    { "name": "cubein-grey", "file": "ci3.jpg", "crop": [0, 20, 800, 780],
+      "points": { "DR": [430, 430], "DF": [152, 377], "R": [540, 182], "D": [282, 650], "DBR": [580, 600] } },
+    { "name": "cubein-yellow", "file": "ci4.jpg", "crop": [0, 20, 800, 780],
+      "points": { "D": [395, 380], "DBL": [546, 185], "DF": [400, 652], "DR": [152, 475] } },
+    { "name": "cubicle", "file": "cubicle-1.jpg", "crop": [490, 180, 880, 570],
+      "points": { "U": [650, 388], "F": [598, 268], "L": [765, 268], "BR": [645, 520] } },
+    { "name": "museum1", "file": "m1.jpg", "crop": [0, 0, 350, 350],
+      "points": { "U": [98, 142], "BR": [245, 227], "BL": [258, 57], "U BR BL": [208, 116] } },
+    { "name": "museum2", "file": "m2.jpg", "crop": [0, 0, 350, 350],
+      "points": { "F": [118, 166], "L": [284, 107], "U": [236, 276], "F U L": [217, 187] } },
+    { "name": "museum3", "file": "m3.jpg", "crop": [0, 0, 350, 350],
+      "points": { "L": [219, 157], "DL": [48, 206], "BL": [206, 26] } }
+  ]
+}

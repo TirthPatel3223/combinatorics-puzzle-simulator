@@ -9,6 +9,8 @@ included, against the app's library (159 puzzles with the Elite and 8×8 Kilomin
 ([super-cuboids.md](super-cuboids.md), [camouflage-2x2x6-sq2.md](camouflage-2x2x6-sq2.md)) and are off the list, which leaves 696.
 included, against the app's library (168 puzzles with the LimCube Mixups and the Son-Mum Hybrid). 709 entries.
 included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 718 entries then; ten tetrahedra ([tetrahedra.md](tetrahedra.md)) and 29 of the Pyraminx family ([pyraminxes.md](pyraminxes.md)) have been built since and are off the list.
+included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 718 entries then; nine dodecahedra
+and relatives (the Sun family, Curvy Dinominx, Tutt-Starminx, Gear Megaminx, Pentagram and both Void Pentultimates) have been built since and are off the list.
 
 **Left out:** the same puzzle from another maker, recoloured or printed cubes (calendar, sudoku, mosaic), size variants, pillowed and novelty-shaped cubes,
 accessories, and puzzles that do not twist (Klotski, Tower of Hanoi, Rubik's Magic, snakes, burr and Luban locks, Hanayama, mazes).
@@ -49,15 +51,6 @@ WitEden Roadblock I and II may be the same as the app's Cube4You Roadblocks. Eac
 - [YuXin Petal Dodecahedron](https://www.thecubicle.com/products/yuxin-petal-dodecahedron)
 - [MFJS MeiLong Rediminx](https://www.thecubicle.com/products/mfjs-meilong-rediminx)
 - [Meffert's Flowerminx](https://www.thecubicle.com/products/mefferts-flowerminx)
-- [AJ 4x4 Curvy Dinominx](https://www.thecubicle.com/products/aj-4x4-curvy-dinominx-1)
-- [mf8 Big Dipper](https://www.thecubicle.com/products/mf8-big-dipper)
-- [mf8 Heaven's Eyes](https://www.thecubicle.com/products/mf8-heavens-eyes)
-- [mf8 Cullinan Cube](https://www.thecubicle.com/products/mf8-cullinan-cube)
-- [XJ Tutt-Starminx](https://www.thecubicle.com/products/xj-tutt-starminx)
-- [LanLan Gear Megaminx](https://www.thecubicle.com/products/lanlan-gear-megaminx)
-- [mf8 & Vergo Pentagram](https://www.thecubicle.com/products/mf8-vergo-pentagram)
-- [mf8 Void Master Pentultimate](https://www.thecubicle.com/products/mf8-void-master-pentultimate)
-- [mf8 Void Megaminx Pentultimate](https://www.thecubicle.com/products/mf8-void-megaminx-pentultimate)
 
 ### Pyraminx family and tetrahedra (1)
 
