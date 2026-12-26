@@ -99,21 +99,22 @@ export function stillest(state: State): number {
   return [...n].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
 }
 
-/** A scramble; of a jumbling puzzle the best of a few: the one that leaves no side of the solid in shape. */
+/** A scramble; of a jumbling puzzle the best of a few, the one that leaves no side of the solid in shape, and of one with split pieces the one that leaves the fewest whole. */
 export function scramble(model: Model, rng: () => number = Math.random): Scramble {
   let best: Scramble | null = null;
   let most = -Infinity;
-  for (let k = 0; k < (model.spec.jumbles ? 4 : 1); k++) {
+  const split = !!model.spec.bandaged && halvesOf(model).length > 0;
+  for (let k = 0; k < 4; k++) {
     const { state, home, ...s } = once(model, rng);
-    if (!model.spec.jumbles) return s;
+    if (!model.spec.jumbles && !split) return s;
     // Neither may the first stage have put the pieces back.
-    const worth = Math.min(calmestSide(state), 0.35) - intact(state) - home / 2;
+    const worth = split ? -s.joined : Math.min(calmestSide(state), 0.35) - intact(state) - home / 2;
     if (worth > most) [best, most] = [s, worth];
   }
   return best!;
 }
 
-function once(model: Model, rng: () => number): Scramble & { readonly state: State; readonly home: number } {
+function once(model: Model, rng: () => number): Scramble & { readonly state: State; readonly home: number; readonly joined: number } {
   const { spec } = model;
   const { grips } = spec;
   const state = State.solved(model);
@@ -124,6 +125,7 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
   };
   const algorithms = algorithmsOf(model);
   const rounds = algorithms.length ? (spec.rounds ?? 0) : 0;
+  const halves = halvesOf(model);
   // How often an algorithm has moved each piece: the next one goes where that was least.
   const reached = model.pieces.map(() => 0);
   const algorithm = () => {
@@ -152,6 +154,7 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
   const used = new Map<string, number>();
   /** The sets of pieces that have turned as a layer: of a seldom kind others are looked for. */
   const moved = new Set<string>();
+  const joined = (st: State) => halves.filter(([a, b]) => st.orientation(a) === st.orientation(b)).length;
   for (let whole = 0; whole < spec.scramble || played < rounds; ) {
     if (rounds && played * spec.scramble <= whole * rounds) {
       algorithm();
@@ -166,7 +169,22 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
       continue;
     }
     let g = pick(able, rng);
-    if (spec.bandaged && rng() < 0.75) {
+    let steps = 0;
+    const plan = rng();
+    if (spec.bandaged && halves.length && plan > 0.75) {
+      // Split pieces come back together as easily as they part: the turn that leaves the fewest whole.
+      let least = Infinity;
+      for (const i of able) {
+        const n = 360 / grips[i].degrees;
+        for (let k = 1; k < n; k++) {
+          const by = 2 * k > n ? k - n : k;
+          const to = state.clone();
+          to.apply(state.step(i, by), false);
+          const left = joined(to) + rng();
+          if (left < least) [least, g, steps] = [left, i, by];
+        }
+      }
+    } else if (spec.bandaged && plan < 0.75) {
       // The kind of layer turned least so far; if none of it is free, a short way to free one comes first.
       const kinds = [...new Set(own.map((i) => grips[i].group))];
       const least = Math.min(...kinds.map((k) => used.get(k) ?? 0));
@@ -203,8 +221,9 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
     if (spec.bandaged) moved.add(state.members(g).join());
     used.set(grips[g].group, (used.get(grips[g].group) ?? 0) + 1);
     const n = 360 / degrees;
-    const k = 1 + Math.floor(rng() * (n - 1));
-    play(state.step(g, 2 * k > n ? k - n : k));
+    // Halfway between two places of its axis a layer brings other cuts into line, which part the split pieces.
+    const k = halves.length && n === 6 ? 1 + 2 * Math.floor(rng() * 3) : 1 + Math.floor(rng() * (n - 1));
+    play(state.step(g, steps || (2 * k > n ? k - n : k)));
   }
   const mixed = turns.length;
   const home = homeShare(state);
@@ -213,7 +232,7 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
     const walk = jumbleWalk<State, StopTurn<Turn>, number>(state, rules, rng, { moves: spec.walk, minMoves: Math.round(spec.walk * 0.6), minFree: 2, walks: 3, heat: 0.02 });
     walk.moves.forEach((m) => play(m.turn, m.dir));
   }
-  return { turns, mixed, state, home };
+  return { turns, mixed, state, home, joined: joined(state) };
 }
 
 /** The turns of a short random way to a state in which a layer it wants can turn, or null if none is near. It does not start with one of `last`. */
