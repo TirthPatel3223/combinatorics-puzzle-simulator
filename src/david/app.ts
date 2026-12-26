@@ -59,14 +59,14 @@ export async function start(ctx: AppContext): Promise<void> {
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (!ready) return 'Still building the pieces…';
       if (!text.trim()) return "Type some moves first, e.g. (G' F' G F L2) (F' G' F G L2).";
       const p = parseAlgorithm(text);
       if (!p.ok) return p.error;
       for (const m of p.moves) enqueue(m);
       return null;
-    },
+    }),
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);
@@ -199,8 +199,8 @@ export async function start(ctx: AppContext): Promise<void> {
 
   function refresh(status: DavidStatus) {
     panel.update({
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,

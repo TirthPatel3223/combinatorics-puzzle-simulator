@@ -65,8 +65,8 @@ export async function start(ctx: AppContext): Promise<void> {
       solved: logical.isSolved(),
       isCube: logical.isCube(),
       blockedFaces,
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,
@@ -183,7 +183,7 @@ export async function start(ctx: AppContext): Promise<void> {
     onReset: resetPuzzle,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (!text.trim()) return 'Enter moves first, e.g. U+ R2 U- F\' U+ L.';
       let moves: BaguaMove[];
       try {
@@ -211,7 +211,7 @@ export async function start(ctx: AppContext): Promise<void> {
       }
       refreshPanel();
       return null;
-    },
+    }),
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);

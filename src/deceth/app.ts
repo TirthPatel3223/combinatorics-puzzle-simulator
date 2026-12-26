@@ -79,7 +79,7 @@ export async function start(ctx: AppContext): Promise<void> {
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (!text.trim()) return 'Type some moves first, e.g. UF UR UF UR.';
       const p = parseTurns(text);
       if (!p.ok) return p.error;
@@ -87,7 +87,7 @@ export async function start(ctx: AppContext): Promise<void> {
       if (!r.ok) return r.error;
       for (const t of r.turns) enqueue(t);
       return null;
-    },
+    }),
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);
@@ -286,8 +286,8 @@ export async function start(ctx: AppContext): Promise<void> {
       panel.update({
         mode,
         layer,
-        moves: history.moves,
-        redoable: history.redoable,
+        moves: history.listed,
+        redoable: history.redoableListed,
         canUndo: history.canUndo,
         canRedo: history.canRedo,
         scramble: scrambleView,

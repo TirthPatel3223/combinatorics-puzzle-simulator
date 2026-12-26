@@ -255,10 +255,10 @@ export function createMixupPanel(host: HTMLElement, h: MixupPanelHandlers): Mixu
     titleEl.textContent = spec.name;
     if (spec.credit) creditEl.textContent = spec.credit;
     else creditEl.innerHTML = `WitEden · ${OSKAR}`;
-    metaEl.textContent = `${spec.family === 'sonmum4-v3' ? '4×4 shell · 3×3 son' : `${spec.layers.join('×')} layers`} · ${spec.expectedPieces} pieces · ${spec.expectedStickers} stickers · ${spec.middleStepDeg}° mixup${spec.family === 'sonmum' ? ' · outer 90°' : ''}`;
+    metaEl.textContent = `${spec.family === 'sonmum4-v3' ? '4×4 shell · 3×3 son' : spec.family === 'sonmum-hybrid' ? '3×3 shell · 4×4 son' : `${spec.layers.join('×')} layers`} · ${spec.expectedPieces} pieces · ${spec.expectedStickers} stickers · ${spec.middleStepDeg}° mixup${spec.family === 'sonmum' ? ' · outer 90°' : ''}`;
     summaryEl.textContent = spec.summary;
 
-    algInput.placeholder = spec.layers.includes(4) ? "E Eu U' Rw" : "E R' E' F";
+    algInput.placeholder = spec.octa ? "R U' E M" : spec.layers.includes(4) ? "E Eu U' Rw" : "E R' E' F";
     algInput.value = '';
     algError.hidden = true;
     algInput.classList.remove('is-invalid');
@@ -359,11 +359,8 @@ export function createMixupPanel(host: HTMLElement, h: MixupPanelHandlers): Mixu
         : `${SLICE_LABELS[id]} (${deg}° CW · Shift/right-click = ′)`;
     }
 
-    const msg = v.solved
-      ? 'Solved ✓ · all slices free'
-      : v.blockedSlices.size > 0
-        ? `Scrambled · ${v.blockedSlices.size} bandaged`
-        : 'Scrambled · all slices free';
+    const locked = v.blockedSlices.size;
+    const msg = `${v.solved ? 'Solved ✓' : 'Scrambled'} · ${locked > 0 ? `${locked} bandaged` : 'all slices free'}`;
     lastStatus = msg;
     statusEl.classList.toggle('is-good', v.solved);
     if (!statusEl.classList.contains('is-alert')) {

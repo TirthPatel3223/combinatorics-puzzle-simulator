@@ -19,6 +19,7 @@ import sharp from 'sharp';
 /** Picture name -> page query. The names are used in src/landing/content.ts. */
 const PUZZLES = {
   'square-1': 'puzzle=square-1',
+  '3x3-double-cube-1': 'puzzle=3x3-double-cube-1',
   'curvy-copter-plus': 'puzzle=curvy-copter-plus',
   'lanlan-mosaic-cube': 'puzzle=lanlan-mosaic-cube',
   megaminx: 'puzzle=megaminx',
@@ -28,7 +29,9 @@ const PUZZLES = {
   'cuboid-3x5x7': 'puzzle=cuboids&cuboid=3x5x7',
   'limcube-3x3-dreidel': 'puzzle=limcube-3x3-dreidel',
   pyraminx: 'puzzle=pyraminx',
+  'evgeniy-fence-4x4': 'puzzle=evgeniy-fence-4x4',
   'geared-mixup': 'puzzle=geared-mixup',
+  'cube4you-4x4-clock': 'puzzle=cube4you-4x4-clock',
 };
 const SCREENS = { 'screen-light': 'light', 'screen-dark': 'dark' };
 const SIZE = 440;

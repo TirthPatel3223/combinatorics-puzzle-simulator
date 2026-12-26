@@ -1,4 +1,12 @@
-import { drawnCoord, outerLayer } from '../cuboids/proportions';
+import { cubeOutline, cubeShape, drawnCoord } from '../cuboids/proportions';
+import { ICOSA_PUZZLES } from '../icosa/ids';
+import { PRISMS } from '../prisms/ids';
+import { CLOCKS } from '../clocks/ids';
+import { BANDAGED } from '../bandaged/ids';
+import { GRID_MODS } from '../gridmods/ids';
+import { SHAPE_MODS } from '../shapemods/ids';
+import { REMOLD_IDS } from '../remold/ids';
+import { CUBEMODS } from '../cubemods/ids';
 import type { LibraryEntry } from '../ui/puzzleLibrary';
 import type { PuzzleTabId } from '../ui/puzzleTabs';
 
@@ -90,15 +98,165 @@ export function ladderId(entry: Pick<LibraryEntry, 'tabId' | 'cuboidId' | 'gear3
   return TAB_LADDERS[entry.tabId] ?? entry.tabId;
 }
 
+/** Puzzles the solving pipeline has no ladder for yet, the models that share an entry of the library among them. Take a name off when its file is exported. */
+export const WITHOUT_LADDER: ReadonlySet<string> = new Set<string>([
+  'clover-octahedron-fragmentation',
+  'dayan-gem-1',
+  'dayan-gem-2',
+  'dayan-gem-3',
+  'dayan-gem-4',
+  'dayan-gem-5',
+  'dayan-gem-6',
+  'dayan-gem-7',
+  'dayan-gem-8',
+  'dayan-gem-9',
+  'dayan-gem-10',
+  'ji-2x2x6-sq2',
+  ...[
+    '1x1x4',
+    '3x3x4-cubic',
+    '4x4x6-super',
+    '2x2x4-super',
+    '3x3x3-super',
+    '3x3x4-super',
+    '3x3x4-super-01',
+    '3x3x5-super-i',
+    '3x3x5-super-ii',
+    '3x3x5-super-00',
+    '3x3x5-super-01',
+    '3x3x6-super',
+    '3x3x5-super-cuboid',
+    '3x3x4-super-icube',
+    '3x3x5-super-semi',
+    '3x3x5-super-l-cube',
+    '3x3x5-super-t-cube',
+    '3x3x5-super-trio',
+    '3x3x5-super-crossoid',
+    '3x3x5-super-temple',
+  ].map((id) => `cuboid-${id}`),
+  'limcube-4x4-mixup-i',
+  'limcube-4x4-mixup-ii',
+  'limcube-master-mixup-0',
+  'limcube-master-mixup-i',
+  'limcube-master-mixup-ii',
+  'limcube-master-mixup-iii',
+  'limcube-master-mixup-vii',
+  'son-mum-hybrid',
+  'mefferts-4d8',
+  ...[
+    'octahedral-mixup-1',
+    'octahedral-mixup-1-plus',
+    'octahedral-mixup-2',
+    'mike-armbrust-octahedral-mixup',
+    'octahedral-mixup-3',
+    'octahedral-mixup-4',
+    'octahedral-mixup-30deg',
+  ],
+  ...ICOSA_PUZZLES.map((p) => p.id),
+  'icosahedral-mixup',
+  'lee-pyraminx-2',
+  'limcube-trefoil-1',
+  'limcube-trefoil-2',
+  'limcube-trefoil-3',
+  'mefferts-vulcano',
+  'qiyi-duomo-cube',
+  'shengshou-q-platypus-3',
+  'diansheng-carnation-tetrahedron',
+  'heshu-gear-pyraminx',
+  'yuxin-5x5-pyraminx',
+  'mefferts-professor-pyraminx',
+  'shengshou-6x6-pyraminx',
+  'timur-royal-pyraminx',
+  'mefferts-tetraminx-mod',
+  'qiyi-dna-pyraminx',
+  'qiyi-dimension-pyraminx',
+  'qiyi-volcano-pyraminx',
+  'mefferts-flat-jing-pyraminx',
+  'qj-jing-pyraminx',
+  'shengshou-void-pyraminx',
+  'qiyi-tori-pyraminx',
+  'kanyon-fot-face-obstructed-tetrahedron',
+  'moyu-pyraminx-duo',
+  'moyu-corner-twist-pyraminx',
+  'moyu-bead-pyraminx',
+  'moyu-boomerang-pyraminx',
+  'moyu-windmill-pyraminx',
+  'moyu-triangle-pyraminx',
+  'moyu-maple-leaf-pyraminx',
+  'qiyi-coin-pyraminx',
+  'yj-petal-pyraminx',
+  'calvins-time-wheel-pyraminx',
+  'qiyi-clover-pyraminx',
+  'zepuzzles-tricky-pyraminx',
+  'lefun-gemini-pyraminx',
+  'lee-3-axis-mutabilis-pyraminx',
+  'lanlan-star-pyraminx',
+  'mf8-oskar-more-madness-pyraminx',
+  'diansheng-dual-octahedron',
+  'lanlan-4x4-octahedron',
+  'verypuzzle-clover-octahedron',
+  'lanlan-edge-turning-octahedron',
+  'limcube-hexagram-octahedron',
+  'timur-gear-octahedron',
+  'mf8-heavens-eyes',
+  'mf8-big-dipper',
+  'mf8-cullinan-cube',
+  'xj-tutt-starminx',
+  'mf8-void-megaminx-pentultimate',
+  'mf8-void-master-pentultimate',
+  'mf8-vergo-pentagram',
+  'aj-4x4-curvy-dinominx',
+  'lanlan-gear-megaminx',
+  '1x1-megaminx',
+  'shengshou-examinx',
+  'shengshou-zettaminx',
+  'shengshou-yottaminx',
+  'shengshou-ronnaminx',
+  'hanoiminx',
+  'void-hanoiminx',
+  'mf8-constrained-megaminx',
+  'aj-split-megaminx',
+  'mf8-multi-dodecahedron',
+  'mf8-skewby-multi-dodecahedron',
+  'pyraminx-crystal',
+  'mf8-starminx-1',
+  'mf8-starminx-2',
+  'mf8-curvy-starminx',
+  'evgeniy-curvy-megaminx',
+  'meilong-rediminx',
+  'mf8-bauhinia-rex-dodecahedron',
+  'mf8-bauhinia-ball',
+  'mf8-helicopter-dodecahedron',
+  'mf8-helicopter-ball',
+  'yuxin-petal-dodecahedron',
+  'verypuzzle-clover-dodecahedron',
+  'andromeda-dodecahedron',
+  'andromeda-dodecahedron-plus',
+  'lanlan-12-axis-dodecahedron',
+  ...PRISMS.map((p) => p.id),
+  ...CLOCKS.map((c) => c.id),
+  ...BANDAGED.map((p) => p.id),
+  ...SHAPE_MODS.map((p) => p.id),
+  ...GRID_MODS.map((p) => p.id),
+  ...REMOLD_IDS,
+  ...CUBEMODS.map((p) => p.id),
+]);
+
+export const hasLadder = (entry: Parameters<typeof ladderId>[0]): boolean => !WITHOUT_LADDER.has(ladderId(entry));
+
 /** The solver has the layers of a cube equally thick, and the model does not: puts the solver's stickers where they are drawn. */
 export function asDrawn(ladder: Ladder): Ladder {
   if (ladder.series?.shape !== 'cube') return ladder;
   const n = ladder.series.order;
-  const outer = outerLayer(n);
+  const { outer, pillow } = cubeShape(n);
   if (outer === 1) return ladder;
   // The solver's cube goes from -1 to 1.
   const at = (c: number) => drawnCoord(c * n, n, outer) / drawnCoord(n, n, outer);
-  const place = ([x, y, z, ...rest]: StickerSpot): StickerSpot => [at(x), at(y), at(z), ...rest];
+  const outline = cubeOutline(1, (n - 2) / drawnCoord(n, n, outer), pillow);
+  const place = ([x, y, z, nx, ny, nz, colour]: StickerSpot): StickerSpot => {
+    const flat = [at(x), at(y), at(z)] as const;
+    return [...outline.at(flat), ...outline.normal(flat, [nx, ny, nz]), colour];
+  };
   return { ...ladder, stickers: ladder.stickers.map((s) => s.map(place)), fixed: ladder.fixed.map(place) };
 }
 

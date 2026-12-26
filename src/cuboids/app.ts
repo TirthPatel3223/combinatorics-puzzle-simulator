@@ -11,8 +11,7 @@ import { type CuboidMoveCatalog, buildMoveCatalog } from './moves';
 import { formatMove, invertMove, parseAlgorithm, validateAlgorithm } from './notation';
 import { CuboidAnimator } from './render/animator';
 import { CuboidFaceLabels } from './render/labels';
-import { type CuboidSceneAssets, buildCuboidSceneAssets, setHighlight } from './render/meshes';
-import { buildCuboidGeometry } from './render/pieces';
+import { type CuboidSceneAssets, buildAssets, setHighlight, stageObjects } from './render/meshes';
 import { CuboidPicker } from './render/picking';
 import { generateDetailedScramble } from './scramble';
 import { type CuboidMove, CuboidState, type TurnAmount } from './state';
@@ -33,7 +32,7 @@ export const CUBOID_VIEWS: Readonly<Record<CuboidView, ViewPreset>> = {
 
 /**
  * Interactive 3D Cuboids Gallery app (`?puzzle=cuboids&cuboid=<id>`).
- * Supports seamless instant switching across all 38 cuboid models with proper GPU asset disposal.
+ * Supports seamless instant switching across all models with proper GPU asset disposal.
  */
 export async function start(ctx: AppContext): Promise<void> {
   const { stageEl, panelEl, tipEl } = ctx;
@@ -58,16 +57,13 @@ export async function start(ctx: AppContext): Promise<void> {
   const animator = new CuboidAnimator(assets.visuals, logical);
 
   function mountAssets(m: CuboidModel): CuboidSceneAssets {
-    const geo = buildCuboidGeometry(m, rounded);
-    const built = buildCuboidSceneAssets(m, geo);
-    for (const v of built.visuals) stage.root.add(v.group);
-    if (built.coreMesh) stage.root.add(built.coreMesh);
+    const built = buildAssets(m, rounded);
+    stage.root.add(...stageObjects(built));
     return built;
   }
 
   function unmountAssets(old: CuboidSceneAssets): void {
-    for (const v of old.visuals) stage.root.remove(v.group);
-    if (old.coreMesh) stage.root.remove(old.coreMesh);
+    stage.root.remove(...stageObjects(old));
     old.dispose();
   }
 
@@ -95,7 +91,7 @@ export async function start(ctx: AppContext): Promise<void> {
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (!text.trim()) return `Type some moves first, e.g. ${model.spec.exampleAlg ?? 'R2 U'}.`;
       const p = parseAlgorithm(text, catalog);
       if (!p.ok) return p.error;
@@ -106,7 +102,7 @@ export async function start(ctx: AppContext): Promise<void> {
       }
       for (const m of v.moves) enqueue(m);
       return null;
-    },
+    }),
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);
@@ -242,10 +238,10 @@ export async function start(ctx: AppContext): Promise<void> {
     history.clear();
     // Scale per-move speed slightly on long algorithmic scrambles so full scrambles animate briskly (~2–3s).
     const stepMs = Math.max(24, Math.min(TIMING.fastMoveMs, 2600 / Math.max(1, res.moves.length))) / speed;
-    for (const m of res.moves) {
+    res.moves.forEach((m, i) => {
       logical.apply(m, true);
-      animator.enqueue(m, stepMs);
-    }
+      animator.enqueue(m, i >= (res.lastStage ?? Infinity) ? TIMING.jumbleMs / speed : stepMs);
+    });
     scrambleList = res.moves.map(formatMove);
     scrambleTag = res.tag;
     refresh();
@@ -313,8 +309,8 @@ export async function start(ctx: AppContext): Promise<void> {
       model,
       catalog,
       mode,
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,

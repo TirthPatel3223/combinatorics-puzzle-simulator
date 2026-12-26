@@ -1,12 +1,25 @@
 import '@fontsource-variable/plus-jakarta-sans';
 import './styles.css';
 import './landing/landing.css';
+import { hasLadder } from './rungs/data';
 import './rungs/rungs.css';
 import type { AppContext } from './apps/context';
+import { isClockId } from './clocks/ids';
+import { isBandagedId } from './bandaged/ids';
 import { getCuboidSpec } from './cuboids/catalog';
+import type { GemId } from './gem/specs';
 import { getReleasedGear3Spec } from './gear3/catalog';
+import { isIcosaId } from './icosa/ids';
 import { getMixupSpec } from './mixup/catalog';
-import { mountPuzzleSwitcher } from './ui/puzzleLibrary';
+import { isGridModId } from './gridmods/ids';
+import { activeLibraryEntry, mountPuzzleSwitcher } from './ui/puzzleLibrary';
+import { TETRA_IDS, type TetraId } from './tetra/ids';
+import { BIGMINX_IDS, type BigminxId } from './bigminx/ids';
+import { DODECA_IDS, type DodecaId } from './dodeca/ids';
+import { isPrismId } from './prisms/ids';
+import { isShapeModId } from './shapemods/ids';
+import { isRemoldId } from './remold/ids';
+import { isCubeModId } from './cubemods/ids';
 import { cuboidFaviconHref, faviconHref, gear3FaviconHref, mixupFaviconHref, puzzleFromUrl } from './ui/puzzleTabs';
 
 // Light / dark theme: the initial value (light unless the visitor chose dark) is set by the inline
@@ -99,19 +112,58 @@ if (withRungs) {
   const rungs = await import('./rungs/start');
   rungs.mountRungs(ctx, puzzle);
 } else if (puzzle !== null) {
+  const link = document.getElementById('rungs-link')!;
+  // Not every puzzle has a ladder. The apps with many models say so when another one is picked.
+  const showLink = () => (link.hidden = !hasLadder(activeLibraryEntry(puzzle, new URLSearchParams(location.search))));
+  showLink();
+  window.addEventListener('cuboid-selected', showLink);
+  window.addEventListener('mixup-model-changed', showLink);
   // Read the address on the click: the catalogs change it when another model is picked.
-  document.getElementById('rungs-link')!.addEventListener('click', (e) => {
+  link.addEventListener('click', (e) => {
     const u = new URLSearchParams(location.search);
     if (!u.has('puzzle')) u.set('puzzle', puzzle);
     u.set('rungs', '1');
     (e.currentTarget as HTMLAnchorElement).href = `?${u}`;
   });
 }
+// The ten DaYan Gem Cubes share one app.
+const isGem = (id: string): id is GemId => id.startsWith('dayan-gem-');
+/** The flat-cut tetrahedra share one app. */
+const isTetra = (id: string): id is TetraId => (TETRA_IDS as readonly string[]).includes(id);
+/** The dodecahedra and their relatives of one engine share one app. */
+const isDodeca = (id: string): id is DodecaId => (DODECA_IDS as readonly string[]).includes(id);
+const isBigminx = (id: string): id is BigminxId => (BIGMINX_IDS as readonly string[]).includes(id);
 const boot =
   puzzle === null
     ? startLanding()
+    : isGem(puzzle)
+    ? import('./gem/app').then((m) => m.start(ctx, puzzle))
+    : isIcosaId(puzzle)
+    ? import('./icosa/app').then((m) => m.start(ctx, puzzle))
+    : isTetra(puzzle)
+    ? import('./tetra/app').then((m) => m.start(ctx, puzzle))
+    : isBigminx(puzzle)
+    ? import('./bigminx/app').then((m) => m.start(ctx, puzzle))
+    : isDodeca(puzzle)
+    ? import('./dodeca/app').then((m) => m.start(ctx, puzzle))
+    : isPrismId(puzzle)
+    ? import('./prisms/app').then((m) => m.start(ctx, puzzle))
+    : isClockId(puzzle)
+    ? import('./clocks/app').then((m) => m.start(ctx, puzzle))
+    : isBandagedId(puzzle)
+    ? import('./bandaged/app').then((m) => m.start(ctx, puzzle))
+    : isGridModId(puzzle)
+    ? import('./gridmods/app').then((m) => m.start(ctx, puzzle))
+    : isShapeModId(puzzle)
+    ? import('./shapemods/app').then((m) => m.start(ctx, puzzle))
+    : isRemoldId(puzzle)
+    ? import('./remold/app').then((m) => m.start(ctx, puzzle))
+    : isCubeModId(puzzle)
+    ? import('./cubemods/app').then((m) => m.start(ctx, puzzle))
     : puzzle === 'square-1'
     ? import('./square1/app').then((m) => m.start(ctx))
+    : puzzle === 'ji-2x2x6-sq2'
+    ? import('./camosq2/app').then((m) => m.start(ctx))
     : puzzle === 'kilominx'
     ? import('./kilominx/app').then((m) => m.start(ctx))
     : puzzle === 'master-kilominx'
@@ -128,6 +180,8 @@ const boot =
     ? import('./teraminx/app').then((m) => m.start(ctx))
     : puzzle === 'petaminx'
     ? import('./petaminx/app').then((m) => m.start(ctx))
+    : puzzle === 'mefferts-4d8'
+    ? import('./mefferts4d8/app').then((m) => m.start(ctx))
     : puzzle === 'pyraminx'
     ? import('./pyraminx/app').then((m) => m.start(ctx))
     : puzzle === 'master-pyraminx'
@@ -186,6 +240,36 @@ const boot =
               )
           : puzzle === 'mf8-sunminx'
             ? import('./sunminx/app').then((m) => m.start(ctx))
+          : puzzle === 'aj-bauhinia-dodecahedron-ii'
+            ? import('./bauhinia2/app').then((m) => m.start(ctx))
+          : puzzle === 'clover-octahedron-fragmentation'
+            ? import('./cloveroct/app').then((m) => m.start(ctx))
+          : puzzle === 'diansheng-dual-octahedron' || puzzle === 'lanlan-4x4-octahedron' || puzzle === 'limcube-hexagram-octahedron'
+            ? import('./octahedra/app').then((m) => m.start(ctx, puzzle))
+          : puzzle === 'verypuzzle-clover-octahedron'
+            ? import('./cloveroctahedron/app').then((m) => m.start(ctx))
+          : puzzle === 'lanlan-edge-turning-octahedron'
+            ? import('./eto/app').then((m) => m.start(ctx))
+          : puzzle === 'timur-gear-octahedron'
+            ? import('./gearocta/app').then((m) => m.start(ctx))
+          : puzzle === 'mf8-heavens-eyes'
+            ? import('./sunfamily/app').then((m) => m.start(ctx, 'heavens-eyes'))
+          : puzzle === 'mf8-big-dipper'
+            ? import('./sunfamily/app').then((m) => m.start(ctx, 'big-dipper'))
+          : puzzle === 'mf8-cullinan-cube'
+            ? import('./sunfamily/app').then((m) => m.start(ctx, 'cullinan'))
+          : puzzle === 'xj-tutt-starminx'
+            ? import('./tuttstarminx/app').then((m) => m.start(ctx))
+          : puzzle === 'mf8-void-megaminx-pentultimate'
+            ? import('./voidpent/app').then((m) => m.start(ctx))
+          : puzzle === 'mf8-void-master-pentultimate'
+            ? import('./voidmasterpent/app').then((m) => m.start(ctx))
+          : puzzle === 'mf8-vergo-pentagram'
+            ? import('./pentagram/app').then((m) => m.start(ctx))
+          : puzzle === 'aj-4x4-curvy-dinominx'
+            ? import('./curvydino4/app').then((m) => m.start(ctx))
+          : puzzle === 'lanlan-gear-megaminx'
+            ? import('./gearmegaminx/app').then((m) => m.start(ctx))
           : puzzle === 'mf8-grilles-2'
             ? import('./grilles2/app').then((m) => m.start(ctx))
           : puzzle === 'crazybad-4x4x5'

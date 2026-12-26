@@ -1,0 +1,152 @@
+/** Where every piece is, which layers can turn, and where they can stop. */
+
+import { rotation, rotationByAngle } from '../curvy/orient';
+import { type Mat3, type Vec3, mat3Transpose, mat3Vec } from '../puzzle/vec';
+import type { Align, Model } from './model';
+import { gap } from './surface';
+
+/** 1 anticlockwise seen from outside, -1 clockwise. */
+export type TurnDir = 1 | -1;
+
+export interface Turn {
+  readonly grip: number;
+  /** Signed; positive is anticlockwise seen from outside. */
+  readonly angle: number;
+  readonly rotId: number;
+}
+
+export interface Stop {
+  readonly turn: Turn;
+  /** Angle in (0, 2π) along the direction asked for. */
+  readonly angle: number;
+}
+
+const TAU = 2 * Math.PI;
+const EPS = 1e-3;
+const SAME = 1e-4;
+
+export class State {
+  private constructor(
+    readonly model: Model,
+    private readonly at: Int32Array,
+  ) {}
+
+  static solved(model: Model): State {
+    return new State(model, new Int32Array(model.pieces.length));
+  }
+
+  clone(): State {
+    return new State(this.model, this.at.slice());
+  }
+
+  orientation(piece: number): number {
+    return this.at[piece];
+  }
+
+  matrix(piece: number): Mat3 {
+    return this.model.table.get(this.at[piece]);
+  }
+
+  /** Per grip: 1 in its layer, -1 outside it, 0 across its edge. */
+  sides(piece: number): Int8Array {
+    return this.model.sidesAt(piece, this.at[piece]);
+  }
+
+  canTurn(grip: number): boolean {
+    for (let i = 0; i < this.at.length; i++) if (!this.sides(i)[grip]) return false;
+    return true;
+  }
+
+  /** The pieces wholly in a layer. */
+  members(grip: number): number[] {
+    const out: number[] = [];
+    for (let i = 0; i < this.at.length; i++) if (this.sides(i)[grip] === 1) out.push(i);
+    return out;
+  }
+
+  /** The pieces that lie across a layer's edge. */
+  blockers(grip: number): number[] {
+    return [...this.at.keys()].filter((i) => this.sides(i)[grip] === 0);
+  }
+
+  free(): number[] {
+    return [...this.model.spec.grips.keys()].filter((g) => this.canTurn(g));
+  }
+
+  /** A turn by some plain turns of the layer, clockwise if positive. */
+  step(grip: number, steps: number): Turn {
+    const { axis, degrees } = this.model.spec.grips[grip];
+    const angle = (-steps * degrees * Math.PI) / 180;
+    return { grip, angle, rotId: this.model.table.intern(rotationByAngle(axis, angle)) };
+  }
+
+  /** Where a layer can stop when turned one way, nearest first: every angle at which some neighbour's cut comes clear of the turned pieces. */
+  stops(grip: number, dir: TurnDir = 1): Stop[] {
+    const { model } = this;
+    if (!this.canTurn(grip)) return [];
+    const moving = this.members(grip);
+    const found: Align[] = [];
+    for (const i of moving) {
+      for (const by of model.alignsAt(i, this.at[i], grip)) {
+        if (!found.some((f) => Math.abs(f.angle - by.angle) < SAME)) found.push(by);
+      }
+    }
+    const { axis, others } = model.gripInfo[grip];
+    return found
+      .map((by) => ({ ...by, along: dir > 0 ? by.angle : TAU - by.angle }))
+      .sort((a, b) => a.along - b.along)
+      .flatMap(({ along, c, s }) => {
+        const rotId = model.table.intern(rotation(axis, c, s));
+        const after = moving.map((i) => model.sidesAt(i, model.mul(rotId, this.at[i])));
+        const beside = moving.map((i) => model.besideAt(i, model.mul(rotId, this.at[i]), grip));
+        // A stop frees a layer that is not free just beside it as well.
+        return others.some((h) => after.every((x) => x[h]) && !beside.every((x) => x[h])) ? [{ turn: { grip, angle: dir * along, rotId }, angle: along }] : [];
+      });
+  }
+
+  /** Makes a turn. False, and nothing changed, if it is blocked. */
+  apply(t: Turn, check = true): boolean {
+    if (check && !this.canTurn(t.grip)) return false;
+    for (const i of this.members(t.grip)) this.at[i] = this.model.mul(t.rotId, this.at[i]);
+    return true;
+  }
+
+  /** Whether some rotation of the whole puzzle lays every piece's outside on the body, with the right colours if asked. */
+  private rests(colors: boolean): boolean {
+    const { model } = this;
+    const { body } = model.spec;
+    const tried = new Set<number>();
+    for (const id of [0, ...this.at]) {
+      if (tried.has(id)) continue;
+      tried.add(id);
+      const back = mat3Transpose(model.table.get(id));
+      const fits = model.pieces.every((piece, i) => {
+        if (piece.star) return true;
+        const m = this.matrix(i);
+        return piece.spots.every(({ p, color }) => {
+          const q: Vec3 = mat3Vec(back, mat3Vec(m, p));
+          let top = -Infinity;
+          let on = 0;
+          for (let f = 0; f < body.length; f++) {
+            const h = gap(body[f].s, q);
+            if (h > top) [top, on] = [h, f];
+          }
+          return Math.abs(top) < EPS && (!colors || model.colorAt(q, on) === color);
+        });
+      });
+      if (fits) return true;
+    }
+    return false;
+  }
+
+  isSolved(): boolean {
+    return this.at.every((x) => x === this.at[0]) || this.rests(true);
+  }
+
+  /** In the shape of the solved puzzle, whatever the colours. */
+  inShape(): boolean {
+    return !this.model.spec.jumbles || this.rests(false);
+  }
+}
+
+export const invertTurn = (model: Model, t: Turn): Turn => ({ grip: t.grip, angle: -t.angle, rotId: model.table.intern(mat3Transpose(model.table.get(t.rotId))) });

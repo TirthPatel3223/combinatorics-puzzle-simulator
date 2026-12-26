@@ -1,6 +1,8 @@
-import { LOOK } from '../config';
-import { FACE_NORMAL, FACES, type FaceId, type Vec3, boxSize } from '../geometry';
+import { CIRCLE_LOOK, CIRCLE_STICKER_RADIUS, LOOK } from '../config';
+import { type PrismPart, sideAxes } from '../circles';
+import { FACE_AXIS, FACE_NORMAL, FACES, type FaceId, type Vec3, boxCenter, boxSize } from '../geometry';
 import { type CuboidModel, type CuboidPieceDef, drawnBox } from '../model';
+import { buildCircleSticker, buildPickPrisms, buildPrisms } from './circlePieces';
 
 /**
  * Procedural high-polish geometry for arbitrary rectangular-prism cuboids:
@@ -62,6 +64,13 @@ export function drawnSize(model: CuboidModel, piece: CuboidPieceDef): Vec3 {
   return [round(x), round(y), round(z)];
 }
 
+/** Which of the shapes in `CuboidGeometry` a piece has. Pieces next to a circle each have their own. */
+export function shapeKey(model: CuboidModel, piece: CuboidPieceDef): string {
+  return piece.circle && (piece.circle.parts.length > 0 || piece.circle.stickerDisc.some(Boolean))
+    ? `piece-${piece.id}`
+    : sizeKey(drawnSize(model, piece));
+}
+
 export function sizeKey(s: Vec3): string {
   return `${s[0]}x${s[1]}x${s[2]}`;
 }
@@ -91,18 +100,24 @@ function axisExtent(dir: readonly [number, number, number], hx: number, hy: numb
 
 /**
  * Exact rounded rectangular prism centred at the origin with half-extents `(hx, hy, hz)` and
- * edge/corner fillet `radius`. `seg` is the number of angular steps across each 45° half-fillet.
+ * edge/corner fillet `radius`. `seg` is the number of angular steps across each 45° half-fillet, and `lines` how many extra grid
+ * lines cross the flat middle of every face, for boxes that are bent afterwards.
  */
-export function buildRoundedBox(hx: number, hy: number, hz: number, radius: number, seg = 5): BodyMeshData {
+export function buildRoundedBox(hx: number, hy: number, hz: number, radius: number, seg = 5, lines = 0): BodyMeshData {
   const minHalf = Math.min(hx, hy, hz);
   const r = Math.min(radius, minHalf * 0.44);
-  const count1D = 2 * seg + 2;
+  const count1D = 2 * seg + 2 + lines;
 
   const offs = new Float64Array(count1D);
+  /** Where each grid line starts on the flat middle of a face: -1 and 1 are its two ends. */
+  const base = new Float64Array(count1D);
   for (let k = 0; k <= seg; k++) {
     offs[k] = -Math.tan(((seg - k) / seg) * (Math.PI / 4));
-    offs[seg + 1 + k] = Math.tan((k / seg) * (Math.PI / 4));
+    offs[seg + 1 + lines + k] = Math.tan((k / seg) * (Math.PI / 4));
+    base[k] = -1;
+    base[seg + 1 + lines + k] = 1;
   }
+  for (let k = 1; k <= lines; k++) base[seg + k] = (2 * k) / (lines + 1) - 1;
 
   const vertsPerFace = count1D * count1D;
   const quadsPerFace = (count1D - 1) * (count1D - 1);
@@ -121,10 +136,10 @@ export function buildRoundedBox(hx: number, hy: number, hz: number, radius: numb
     const baseVertex = vOffset;
 
     for (let j = 0; j < count1D; j++) {
-      const bv = j <= seg ? -iv : iv;
+      const bv = base[j] * iv;
       const ov = offs[j];
       for (let i = 0; i < count1D; i++) {
-        const bu = i <= seg ? -iu : iu;
+        const bu = base[i] * iu;
         const ou = offs[i];
 
         const dx = ou * u[0] + ov * v[0] + n[0];
@@ -305,13 +320,84 @@ export function buildRoundedSticker(
   };
 }
 
+/**
+ * The same sticker as `buildRoundedSticker`, as a grid instead of a fan, so that it can be bent: `lines` extra grid lines run
+ * across it each way. The outline is a rounded rectangle; the grid's rim follows it. The skirt below the rim reaches into the body.
+ */
+export function buildRoundedStickerSheet(
+  face: FaceId,
+  [hx, hy, hz]: Vec3,
+  [px, py, pz]: Vec3,
+  { margin, radius, lift, cornerSegs, lines }: { margin: number; radius: number; lift: number; cornerSegs: number; lines: number },
+): BodyMeshData {
+  const { u, v, n } = FACE_BASIS[face];
+  const su = axisExtent(u, px, py, pz) - margin;
+  const sv = axisExtent(v, px, py, pz) - margin;
+  const r = Math.min(radius, Math.min(su, sv) * 0.48);
+  const hn = axisExtent(n, hx, hy, hz);
+
+  // Outline: every corner's arc, then points along the straight side to the next corner.
+  const rim: { p: readonly [number, number]; d: readonly [number, number] }[] = [];
+  const corners = [
+    [su - r, sv - r],
+    [r - su, sv - r],
+    [r - su, r - sv],
+    [su - r, r - sv],
+  ] as const;
+  corners.forEach(([cu, cv], c) => {
+    for (let k = 0; k <= cornerSegs; k++) {
+      const a = (c + k / cornerSegs) * (Math.PI / 2);
+      const d = [Math.cos(a), Math.sin(a)] as const;
+      rim.push({ p: [cu + r * d[0], cv + r * d[1]], d });
+    }
+    const [from, d] = [rim[rim.length - 1].p, rim[rim.length - 1].d];
+    const [nu, nv] = corners[(c + 1) % 4];
+    const to = [nu + r * d[0], nv + r * d[1]];
+    for (let k = 1; k <= lines; k++) {
+      const t = k / (lines + 1);
+      rim.push({ p: [from[0] + t * (to[0] - from[0]), from[1] + t * (to[1] - from[1])], d });
+    }
+  });
+
+  const m = rim.length;
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const indices: number[] = [];
+  const push = (a: number, b: number, h: number, nu: number, nv: number, nn: number) => {
+    const l = Math.hypot(nu, nv, nn);
+    for (let i = 0; i < 3; i++) positions.push(a * u[i] + b * v[i] + h * n[i]);
+    for (let i = 0; i < 3; i++) normals.push((nu * u[i] + nv * v[i] + nn * n[i]) / l);
+  };
+  // Top: rings from the rim to the middle.
+  const rings = lines + 1;
+  push(0, 0, hn + lift, 0, 0, 1);
+  for (let k = 1; k <= rings; k++) for (const { p } of rim) push((p[0] * k) / rings, (p[1] * k) / rings, hn + lift, 0, 0, 1);
+  const at = (k: number, i: number) => 1 + (k - 1) * m + (i % m);
+  for (let i = 0; i < m; i++) {
+    indices.push(0, at(1, i), at(1, i + 1));
+    for (let k = 1; k < rings; k++) indices.push(at(k, i), at(k + 1, i), at(k + 1, i + 1), at(k, i), at(k + 1, i + 1), at(k, i + 1));
+  }
+  // Skirt.
+  const skirt = 1 + rings * m;
+  for (const { p, d } of rim) {
+    push(p[0], p[1], hn + lift, d[0], d[1], 0.55);
+    push(p[0] + d[0] * lift * 0.35, p[1] + d[1] * lift * 0.35, hn - lift * 0.12, d[0], d[1], 0.55);
+  }
+  for (let i = 0; i < m; i++) {
+    const [a, b] = [skirt + 2 * i, skirt + 2 * ((i + 1) % m)];
+    indices.push(a, a + 1, b + 1, a, b + 1, b);
+  }
+  return { positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices) };
+}
+
 export function buildCuboidGeometry(model: CuboidModel, rounded = true): CuboidGeometry {
   const halfUnit = model.halfUnitScale;
   const cubiePitch = halfUnit * 2;
   const gap = LOOK.cubieGap * cubiePitch;
-  const cornerRadius = (rounded ? LOOK.cornerRadius : 0.015) * cubiePitch;
-  const stickerMargin = LOOK.stickerMargin * cubiePitch;
-  const stickerRadius = LOOK.stickerRadius * cubiePitch;
+  const look = { ...LOOK, ...(model.spec.circles ? CIRCLE_LOOK : {}), ...model.spec.look };
+  const cornerRadius = (rounded ? look.cornerRadius : 0.015) * cubiePitch;
+  const stickerMargin = look.stickerMargin * cubiePitch;
+  const stickerRadius = look.stickerRadius * cubiePitch;
   const stickerLift = LOOK.stickerLift * cubiePitch;
 
   // Use slightly lighter tessellation on large piece counts so tall 3×3×15/17 towers stay 60fps on mobile.
@@ -321,7 +407,7 @@ export function buildCuboidGeometry(model: CuboidModel, rounded = true): CuboidG
   const shapes = new Map<string, PieceShapeGeometry>();
   for (const p of model.pieces) {
     const size = drawnSize(model, p);
-    const key = sizeKey(size);
+    const key = shapeKey(model, p);
     if (shapes.has(key)) continue;
 
     const px = size[0] * halfUnit * 0.5;
@@ -331,8 +417,17 @@ export function buildCuboidGeometry(model: CuboidModel, rounded = true): CuboidG
     const hy = py - gap * 0.5;
     const hz = pz - gap * 0.5;
 
-    const body = buildRoundedBox(hx, hy, hz, cornerRadius, seg);
-    const pick = buildPickBox(px, py, pz);
+    const c = p.circle;
+    const home = drawnBox(model, p.homeBox);
+    const at = boxCenter(home);
+    const middle: Vec3 = [at[0] * halfUnit, at[1] * halfUnit, at[2] * halfUnit];
+    // The parts of a piece beside a circle, with the layers as thick as they are drawn.
+    const high = (q: PrismPart): number => (FACE_AXIS[q.face].axis === 'Y' ? (model.spec.layerHeight ?? 1) : 1);
+    const parts = c?.parts.map((q) => ({ ...q, from: q.from * high(q), to: q.to * high(q) })) ?? [];
+    const rho = (model.spec.circles?.rho ?? 0) * cubiePitch;
+    const prisms = { unit: halfUnit, rho, gap, cornerRadius, seg };
+    const body = parts.length ? buildPrisms(parts, prisms, middle) : buildRoundedBox(hx, hy, hz, cornerRadius, seg);
+    const pick = parts.length ? buildPickPrisms(parts, prisms, middle) : buildPickBox(px, py, pz);
     const stickers = {} as Record<FaceId, StickerMeshData>;
     for (const f of FACES) {
       stickers[f] = buildRoundedSticker(
@@ -349,6 +444,21 @@ export function buildCuboidGeometry(model: CuboidModel, rounded = true): CuboidG
         stickerSegs,
       );
     }
+    c?.stickerDisc.forEach((disc, i) => {
+      if (!disc) return;
+      const { face } = p.stickers[i];
+      // The surface the sticker lies on: the end of the part that points there.
+      const reach = Math.max(...parts.filter((q) => q.face === face).map((q) => q.to));
+      const [u, v] = sideAxes(face);
+      stickers[face] = buildCircleSticker(
+        face,
+        [home[2 * u], home[2 * u + 1], home[2 * v], home[2 * v + 1]],
+        disc,
+        reach * halfUnit - gap / 2,
+        { unit: halfUnit, rho, margin: stickerMargin, radius: Math.min(stickerRadius, CIRCLE_STICKER_RADIUS * cubiePitch), lift: stickerLift, seg: stickerSegs },
+        middle,
+      );
+    });
     shapes.set(key, {
       key,
       size,

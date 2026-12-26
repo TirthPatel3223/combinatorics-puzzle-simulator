@@ -72,8 +72,8 @@ export async function start(ctx: AppContext, variant: SunVariantId = 'standard')
       solved: logical.isSolved(),
       isCube: logical.isCube(),
       blockedFaces,
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,
@@ -190,7 +190,7 @@ export async function start(ctx: AppContext, variant: SunVariantId = 'standard')
     onReset: resetPuzzle,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (!text.trim()) {
         return variant === 'bandaged'
           ? 'Enter moves first, e.g. F+ B+ U2 D2 F- B- U2 D2.'
@@ -222,7 +222,7 @@ export async function start(ctx: AppContext, variant: SunVariantId = 'standard')
       }
       refreshPanel();
       return null;
-    },
+    }),
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);

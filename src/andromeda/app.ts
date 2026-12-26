@@ -65,7 +65,7 @@ export async function start(ctx: AppContext): Promise<void> {
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: algorithm,
+    onAlgorithm: (text) => history.apply(() => algorithm(text)),
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);
@@ -234,8 +234,8 @@ export async function start(ctx: AppContext): Promise<void> {
       cube: logical.isCubeShape(),
       outOfShape: logical.pose.filter((p) => p >= CUBE_ROTATIONS.length).length,
       freeAxes: new Set(free),
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,

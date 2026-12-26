@@ -61,8 +61,8 @@ export function start(ctx: AppContext): void {
       cube: state.isCubeShape(),
       outOfShape: state.outOfShapeCount(),
       freeAxes: state.freeAxes(),
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,
@@ -151,7 +151,7 @@ export function start(ctx: AppContext): void {
       animator?.enqueue(m.turn, duration());
       report();
     },
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (loading) return 'Still building geometry…';
       let seq;
       try {
@@ -171,7 +171,7 @@ export function start(ctx: AppContext): void {
       }
       for (const item of turns) enqueue(item.turn, item.name);
       return null;
-    },
+    }),
     onView: (v) => {
       stage.setView(v, true);
       panel.setView(v);

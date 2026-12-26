@@ -7,6 +7,8 @@ import {
   type SliceSpec,
   sliceTurnMat3,
 } from './geometry';
+import { OctaSweeper } from './octaTurn';
+import { countWrongColors } from './icosaShell';
 import { buildMixupPieces, type PieceDef } from './pieces';
 
 export interface PiecePose {
@@ -145,6 +147,17 @@ function polyhedraOverlap(
   return true;
 }
 
+/** Octahedral Mixups: pieces, orientations and known contacts are shared by all states of a puzzle. */
+const octaShared = new Map<string, { readonly pieces: readonly PieceDef[]; readonly orients: OrientationTable; readonly sweeper: OctaSweeper }>();
+function octaData(spec: MixupSpec) {
+  let d = octaShared.get(spec.id);
+  if (!d) {
+    const pieces = buildMixupPieces(spec);
+    octaShared.set(spec.id, (d = { pieces, orients: new OrientationTable(), sweeper: new OctaSweeper(pieces, spec.play ?? 0) }));
+  }
+  return d;
+}
+
 export class MixupState {
   readonly spec: MixupSpec;
   readonly pieces: readonly PieceDef[];
@@ -152,6 +165,8 @@ export class MixupState {
   readonly sliceMap: ReadonlyMap<SliceId, SliceSpec>;
   readonly orients: OrientationTable;
   private poses: PiecePose[];
+  /** For `extents`, by piece and then orientation. */
+  private readonly reach: (readonly [Vec3, Vec3])[][];
   /** For every piece, the indices of all convex parts of its rigid group (just itself when ungrouped). */
   private readonly members: readonly (readonly number[])[];
 
@@ -161,6 +176,7 @@ export class MixupState {
     slices?: readonly SliceSpec[],
     orients?: OrientationTable,
     poses?: PiecePose[],
+    reach?: (readonly [Vec3, Vec3])[][],
   ) {
     this.spec = spec;
     this.pieces = pieces ?? buildMixupPieces(spec);
@@ -168,6 +184,7 @@ export class MixupState {
     this.sliceMap = new Map(this.slices.map((s) => [s.id, s]));
     this.orients = orients ?? new OrientationTable();
     this.poses = poses ?? this.pieces.map(() => ({ orient: 0 }));
+    this.reach = reach ?? [];
     const byGroup = new Map<number, number[]>();
     this.pieces.forEach((p, i) => {
       if (p.group === undefined) return;
@@ -179,6 +196,7 @@ export class MixupState {
   }
 
   static solved(spec: MixupSpec): MixupState {
+    if (spec.octa) return new MixupState(spec, octaData(spec).pieces, undefined, octaData(spec).orients);
     return new MixupState(spec);
   }
 
@@ -189,6 +207,7 @@ export class MixupState {
       this.slices,
       this.orients,
       this.poses.map((p) => ({ orient: p.orient })),
+      this.reach,
     );
   }
 
@@ -203,6 +222,27 @@ export class MixupState {
   worldVertices(pieceIdx: number): Vec3[] {
     const m = this.getPieceMatrix(pieceIdx);
     return this.pieces[pieceIdx].poly.vertices.map((v) => rotateVec3(m, v));
+  }
+
+  /** Lowest and highest x, y, z the piece reaches; remembered per orientation. */
+  private extents(pieceIdx: number): readonly [Vec3, Vec3] {
+    const orient = this.poses[pieceIdx].orient;
+    const known = (this.reach[pieceIdx] ??= []);
+    let r = known[orient];
+    if (!r) {
+      const m = this.orients.get(orient);
+      const min: [number, number, number] = [Infinity, Infinity, Infinity];
+      const max: [number, number, number] = [-Infinity, -Infinity, -Infinity];
+      for (const v of (this.pieces[pieceIdx].mech ?? this.pieces[pieceIdx].poly).vertices) {
+        const w = rotateVec3(m, v);
+        for (let a = 0; a < 3; a++) {
+          if (w[a] < min[a]) min[a] = w[a];
+          if (w[a] > max[a]) max[a] = w[a];
+        }
+      }
+      known[orient] = r = [min, max];
+    }
+    return r;
   }
 
   worldCentroid(pieceIdx: number): Vec3 {
@@ -224,6 +264,12 @@ export class MixupState {
       };
     }
 
+    if (this.spec.octa) {
+      const { depth, pair, moving, still } = this.sweepOcta(slice, this.openWay(sliceId, steps));
+      if (depth > (this.spec.play ?? 0)) return { ok: false, slice, reason: 'collision', blockers: pair };
+      return { ok: true, slice, movingIndices: moving, stationaryIndices: still };
+    }
+
     const movingIndices: number[] = [];
     const stationaryIndices: number[] = [];
     const blockers: number[] = [];
@@ -232,16 +278,9 @@ export class MixupState {
     const lo: number[] = [];
     const hi: number[] = [];
     for (let i = 0; i < this.pieces.length; i++) {
-      let minC = Infinity;
-      let maxC = -Infinity;
-      const m = this.getPieceMatrix(i);
-      for (const v of (this.pieces[i].mech ?? this.pieces[i].poly).vertices) {
-        const c = rotateVec3(m, v)[ax];
-        if (c < minC) minC = c;
-        if (c > maxC) maxC = c;
-      }
-      lo.push(minC);
-      hi.push(maxC);
+      const [min, max] = this.extents(i);
+      lo.push(min[ax]);
+      hi.push(max[ax]);
     }
 
     for (let i = 0; i < this.pieces.length; i++) {
@@ -281,8 +320,8 @@ export class MixupState {
 
     // Swept SAT check across intermediate fractional steps + final angle
     const normSteps = ((steps % slice.stepOrder) + slice.stepOrder) % slice.stepOrder;
-    // Son-Mum pieces are cells of one grid: a piece wholly inside the slab cannot meet one wholly outside it.
-    if (normSteps !== 0 && this.spec.family !== 'sonmum') {
+    // On these the slabs are the only cuts that turn: a piece wholly inside one cannot meet a piece wholly outside it.
+    if (normSteps !== 0 && this.spec.family !== 'sonmum' && this.spec.family !== 'limcube-master' && this.spec.family !== 'sonmum-hybrid') {
       const rot = sliceTurnMat3(slice, steps);
       // stationary pieces are tested against every moving piece: build their world vertices once
       const stationaryVerts = stationaryIndices.map((si) => this.worldVertices(si));
@@ -303,6 +342,27 @@ export class MixupState {
     }
 
     return { ok: true, slice, movingIndices, stationaryIndices };
+  }
+
+  /** Whether a piece of an octahedral Mixup turns with `slice` now. */
+  pieceInSlice(pieceIdx: number, slice: SliceSpec): boolean {
+    return octaData(this.spec).sweeper.split(slice, (i) => this.getPieceMatrix(i)).moving.includes(pieceIdx);
+  }
+
+  /** How deep the pieces of an octahedral Mixup rub during a turn; `full` measures on after it is known to be blocked. */
+  sweepOcta(slice: SliceSpec, steps: number, full = false) {
+    const n = ((steps % slice.stepOrder) + slice.stepOrder) % slice.stepOrder;
+    const half = slice.stepOrder / 2;
+    // A half turn keeps its direction: the two ways round pass different pieces.
+    const signed = n > half || (n === half && steps < 0) ? n - slice.stepOrder : n;
+    return octaData(this.spec).sweeper.sweep(slice, slice.cwSign * signed * slice.stepTicks15 * 15, (i) => this.poses[i].orient, (i) => this.getPieceMatrix(i), full);
+  }
+
+  /** The way round to make a turn: `steps`, or for a half turn that is blocked that way, the other way. */
+  openWay(sliceId: SliceId, steps: number): number {
+    const slice = this.sliceMap.get(sliceId);
+    if (!slice || !this.spec.octa || Math.abs(steps) * 2 !== slice.stepOrder) return steps;
+    return this.sweepOcta(slice, steps).depth > (this.spec.play ?? 0) ? -steps : steps;
   }
 
   /** Apply turn unconditionally after checking legality. Throws if blocked. */
@@ -341,6 +401,10 @@ export class MixupState {
    * just like standard twisty-puzzle checkers).
    */
   isSolved(): SolvedCheck {
+    if (this.spec.family === 'icosahedral') {
+      const wrong = countWrongColors(this.pieces, (i) => this.getPieceMatrix(i));
+      return { solved: wrong === 0, misplacedCount: wrong };
+    }
     const first = this.poses[0]?.orient ?? 0;
     let misplaced = 0;
     for (let i = 0; i < this.poses.length; i++) {

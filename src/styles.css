@@ -268,7 +268,11 @@ svg {
 }
 
 .switcher__cat {
-  flex: none;
+  /* Gives way before the puzzle's name does. */
+  flex: 0 1000 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 12px;
   font-weight: 600;
   color: var(--ink-muted);
@@ -890,6 +894,23 @@ svg {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
+/* Dodecahedra with 20 to 60 axes: small buttons in a box that scrolls. */
+.dodeca-grid {
+  gap: 6px;
+  max-height: 208px;
+  overflow-y: auto;
+}
+
+.dodeca-grid .mv {
+  height: 34px;
+  padding: 0 2px;
+  font-size: 11.5px;
+}
+
+.dodeca-grid--5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
 .mv--face {
   min-width: 0;
   height: 46px;
@@ -938,6 +959,11 @@ svg {
 
 .cuboid-slice-grid {
   gap: 6px;
+}
+
+/* The big cubes: the slices of the two sides of an axis apart. */
+.cuboid-slice-grid + .cuboid-slice-grid {
+  margin-top: 14px;
 }
 
 /* ---------- Curvy Copter: 12 edge buttons in three rows ---------- */
@@ -994,6 +1020,28 @@ svg {
   font-size: 17px;
 }
 
+/* A turn that has nothing to turn at the moment. */
+.mv.is-idle {
+  opacity: 0.45;
+}
+
+.shape-grid {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.shape-row {
+  display: flex;
+  gap: 6px;
+}
+.shape-row .mv {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.shape-row .mv.is-on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
 .mv.is-blocked {
   border-color: var(--danger);
   color: var(--danger);
@@ -1185,6 +1233,30 @@ kbd {
   grid-template-columns: 64px repeat(4, minmax(0, 1fr));
 }
 
+/* Bauhinia Dodecahedron II: a ring of five corners on one row. */
+.edge-row--rings {
+  grid-template-columns: 54px repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+/* Icosahedral puzzles: rings of five, with names up to six letters long (sBRDBR). */
+.edge-grid--axes .edge-row__label {
+  font-size: 11px;
+  letter-spacing: 0.03em;
+}
+
+.edge-grid--axes .edge-row--faces.edge-row--five {
+  grid-template-columns: 50px repeat(5, minmax(0, 1fr));
+}
+
+.edge-grid--axes .edge-row--faces .mv {
+  letter-spacing: -0.03em;
+}
+
+.edge-grid--axes .edge-row--faces .mv--long {
+  font-size: 11.5px;
+}
+
 /* Megaminx: six face turns on one row, with names up to three letters long (DBR, DBL). */
 .edge-row--faces {
   grid-template-columns: 50px repeat(6, minmax(0, 1fr));
@@ -1342,6 +1414,35 @@ kbd {
 
 .seg--depth {
   margin-bottom: 12px;
+}
+
+/* links between the models of one puzzle, under its name: they share the width of the panel */
+.seg--models {
+  display: flex;
+}
+
+.seg--models a {
+  flex: 1 1 auto;
+  padding: 8px 10px;
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.seg--models a:not(.is-on):hover {
+  background: var(--glass-hover);
+}
+
+.seg--models a.is-on {
+  background: var(--pill);
+  color: var(--pill-ink);
+  box-shadow: var(--shadow-pill);
 }
 
 /* five depths: share the row instead of overflowing it */
@@ -1738,4 +1839,45 @@ input:focus-visible {
 /* A finger moving up or down scrolls the page around the puzzle; sideways turns the puzzle. */
 .is-embed :is(.stage, .stage-canvas) {
   touch-action: pan-y;
+}
+
+/* Many-layered Megaminxes: one button per layer, sharing the row. */
+.seg--many {
+  display: flex;
+  gap: 1px;
+}
+
+.seg--many button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+  font-size: 13.5px;
+}
+
+.seg--many button:first-child {
+  flex-grow: 1.5;
+}
+
+/* ---------- clocks ---------- */
+
+.clock-row {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+.clock-row .mv {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.clock-label {
+  padding: 3px 6px;
+  font-size: 11px;
+}
+.seg--wheels {
+  display: flex;
+}
+.seg--wheels button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
 }

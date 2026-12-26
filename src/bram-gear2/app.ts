@@ -59,14 +59,14 @@ export async function start(ctx: AppContext, variant: BramVariant): Promise<void
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (!ready) return 'Still building gears…';
       if (!text.trim()) return 'Type some moves first, e.g. (R2 U2)3.';
       const p = parseAlgorithm(text);
       if (!p.ok) return p.error;
       for (const m of p.moves) enqueue(m);
       return null;
-    },
+    }),
     onView: (v) => {
       stage.setView(v);
       panel.setView(v);
@@ -226,8 +226,8 @@ export async function start(ctx: AppContext, variant: BramVariant): Promise<void
       alignedGears: logical.alignedGears(),
     };
     panel.update({
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,

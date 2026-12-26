@@ -26,6 +26,10 @@ export interface SliceSpec {
   readonly depth: number;
   /** Whether this axis permits 90° turns (false => 180° only). */
   readonly quarterAllowed: boolean;
+  /** Turns only what lies in the circle of this face (or its cap): cuboids with free circles. */
+  readonly slot?: FaceId;
+  /** Turns what sticks out past the solved puzzle's end. Empty until a slab has been flipped. */
+  readonly beyond?: boolean;
   /** Human-readable description for tooltips and aria labels. */
   readonly label: string;
 }
@@ -57,8 +61,37 @@ function makeSlice(
   return { token, axis, face, side, cut, depth, quarterAllowed, label };
 }
 
+/**
+ * Calvin's Super cuboids. A face with a circle has two turns: `F` the layer with whatever lies in the circle, `Fo` the circle alone.
+ * A capped face has the names of the plain cuboids: `U` the cap, `2U` the cap and the layer below it.
+ */
+function buildFreeCatalog(model: CuboidModel): CuboidMoveCatalog {
+  const { circles, capFaces = [] } = model.spec;
+  const byAxis: Record<AxisId, SliceSpec[]> = { X: [], Y: [], Z: [] };
+  const byToken = new Map<string, SliceSpec>();
+  for (const axis of ['Y', 'X', 'Z'] as const) {
+    for (const side of [1, -1] as const) {
+      const face = side === 1 ? AXIS_FACES[axis].pos : AXIS_FACES[axis].neg;
+      const base = { axis, face, side, quarterAllowed: true } as const;
+      const capped = capFaces.includes(face);
+      const list: SliceSpec[] = [];
+      if (capped) list.push({ ...base, token: face, cut: 3 * side, depth: 1, slot: face, label: `${face} cap` });
+      else if (circles!.faces[face] !== undefined) list.push({ ...base, token: `${face}o`, cut: 3 * side, depth: 1, slot: face, label: `${face} circle only` });
+      const layer: SliceSpec = capped
+        ? { ...base, token: `2${face}`, cut: side, depth: 2, label: `2 ${face} layers` }
+        : { ...base, token: face, cut: side, depth: 1, label: `${face} layer` };
+      list.push(layer);
+      if (capped) for (const alias of [`${face}w`, face.toLowerCase(), `2${face}w`]) byToken.set(alias, layer);
+      for (const s of list) byToken.set(s.token, s);
+      byAxis[axis].push(...(side === 1 ? list : list.slice().reverse()));
+    }
+  }
+  return { byAxis, primary: [...byAxis.Y, ...byAxis.X, ...byAxis.Z], byToken };
+}
+
 /** Build the complete slice catalog for a cuboid model. */
 export function buildMoveCatalog(model: CuboidModel): CuboidMoveCatalog {
+  if (model.spec.circles?.style === 'free') return buildFreeCatalog(model);
   const byAxis: Record<AxisId, SliceSpec[]> = { X: [], Y: [], Z: [] };
   const byToken = new Map<string, SliceSpec>();
 
@@ -124,6 +157,18 @@ export function buildMoveCatalog(model: CuboidModel): CuboidMoveCatalog {
       if (s.depth >= 2) {
         byToken.set(`${s.depth}${s.face}w`, s);
       }
+    }
+
+    // WitEden's circles hold a ring that a half turn has put on top of the short end, so it can turn there.
+    const ends = model.spec.circles?.style === 'locked' ? model.spec.circles.faces : null;
+    if (ends && axis === 'Y' && ends.U !== undefined && ends.D !== undefined && model.bounds[3] !== -model.bounds[2]) {
+      const side = model.bounds[3] < -model.bounds[2] ? 1 : -1;
+      const face = side === 1 ? posFace : negFace;
+      const cut = side === 1 ? model.bounds[3] : model.bounds[2];
+      const s: SliceSpec = { token: `${face}+`, axis, face, side, cut, depth: 0, quarterAllowed: q, beyond: true, label: `what sticks out past ${face}` };
+      if (side === 1) byAxis[axis].unshift(s);
+      else byAxis[axis].push(s);
+      byToken.set(s.token, s);
     }
 
     // Ensure bare `posFace` / `negFace` always resolve if only 1 cut exists on one side.

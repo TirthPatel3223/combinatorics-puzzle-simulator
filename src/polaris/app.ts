@@ -81,7 +81,7 @@ export async function start(ctx: AppContext): Promise<void> {
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => applyAlg(text),
+    onAlgorithm: (text) => history.apply(() => applyAlg(text)),
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);
@@ -332,8 +332,8 @@ export async function start(ctx: AppContext): Promise<void> {
   function refresh(status: PolarisStatus): void {
     panel.update({
       mode,
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleMoves,

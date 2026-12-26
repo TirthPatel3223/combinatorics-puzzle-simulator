@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Ladder, ladderId } from '../src/rungs/data';
+import { type Ladder, WITHOUT_LADDER, hasLadder, ladderId } from '../src/rungs/data';
 import { PIECE_TYPES, affectsText, exampleText, hiddenText, placeText, positionsText, rungNames, seriesText, sharedRungs, solvesText } from '../src/rungs/text';
 import { PUZZLE_LIBRARY } from '../src/ui/puzzleLibrary';
 
@@ -17,9 +17,13 @@ function move(m: readonly number[], [x, y, z]: readonly number[], shift = true):
 }
 
 describe('solver rungs', () => {
-  it('has a ladder for every puzzle of the library, and no other', () => {
-    expect([...new Set(PUZZLE_LIBRARY.map(ladderId))].sort()).toEqual([...files].sort());
-    expect(new Set(PUZZLE_LIBRARY.map(ladderId)).size).toBe(PUZZLE_LIBRARY.length);
+  it('has a ladder for every puzzle of the library but the listed ones, and no other', () => {
+    // Every model of an entry counts by itself.
+    const library = PUZZLE_LIBRARY.flatMap((e) => (e.models ? e.models.map((tabId) => ({ ...e, tabId })) : [e]));
+    expect([...new Set(library.filter(hasLadder).map(ladderId))].sort()).toEqual([...files].sort());
+    // Every name on the list is a puzzle's, and none has a file after all.
+    expect(library.map(ladderId).filter((id) => WITHOUT_LADDER.has(id)).sort()).toEqual([...WITHOUT_LADDER].sort());
+    expect(new Set(library.map(ladderId)).size).toBe(library.length);
   });
 
   it.each(files)('%s: every piece is solved once and then stays', (id) => {
@@ -37,6 +41,7 @@ describe('solver rungs', () => {
     // A solved piece may have changed places with one that looks the same, so only the colours are compared.
     const looks = new Map<string, V[]>();
     for (const s of [...l.stickers.flat(), ...l.fixed]) looks.set(String(s[6]), [...(looks.get(String(s[6])) ?? []), [s[0], s[1], s[2]]]);
+    const checked = new Set<string>();
     l.rungs.forEach((r, i) => {
       expect(r.before.length).toBe(n);
       expect(r.example.at.length).toBe(n);
@@ -44,8 +49,13 @@ describe('solver rungs', () => {
       expect(Math.max(...r.before, ...r.example.at)).toBeLessThan(l.motions.length);
       // Everything earlier rungs solved shows its colours in the right places.
       const earlier = l.rungs.slice(0, i).flatMap((x) => x.pieces);
+      const touched = new Set(r.touched);
+      expect(earlier.filter((p) => touched.has(p))).toEqual([]);
       for (const p of earlier) {
-        expect(r.touched).not.toContain(p);
+        // Most pieces stay where the rung before had them, and were looked at there.
+        const at = `${p} ${r.before[p]}`;
+        if (checked.has(at)) continue;
+        checked.add(at);
         for (const s of l.stickers[p]) {
           const at = move(l.motions[r.before[p]], s);
           const near = Math.min(...looks.get(String(s[6]))!.map((x) => Math.hypot(x[0] - at[0], x[1] - at[1], x[2] - at[2])));
@@ -58,11 +68,11 @@ describe('solver rungs', () => {
 
   const series = files.filter((id) => read(id).series);
   it('has the same few rungs at every size of the cubes and the minxes', () => {
-    expect(series.length).toBe(16);
+    expect(series.length).toBe(28);
     for (const id of series) {
       const l = read(id);
       const { shape, order, rungs } = l.series!;
-      const all = read(shape === 'cube' ? 'cuboid-9x9x9' : 'petaminx');
+      const all = read(shape === 'cube' ? 'cuboid-21x21x21' : 'petaminx');
       // Rungs of one type: the same moves, the same number of positions and of pieces, on other layers.
       const facts = (x: Ladder['rungs'][number]) => [x.log10, x.moves, x.actions, x.pieces.length];
       for (const r of l.rungs) expect(facts(r), `${id} ${r.type}`).toEqual(facts(all.rungs.find((x) => x.type === r.type)!));

@@ -96,10 +96,28 @@ export const FAMILY_GROUPS: readonly FamilyGroup[] = [
         picture: 'cuboid-3x5x7',
       },
       {
+        category: 'bandaged',
+        name: 'Bandaged and constrained',
+        text: 'Cubies glued together, latches, stops and buttons: half of the work is getting a face free.',
+        picture: 'evgeniy-fence-4x4',
+      },
+      {
+        category: 'joined',
+        name: 'Joined and Siamese',
+        text: 'Two or three puzzles that share a few pieces, so turning one swings the other round.',
+        picture: '3x3-double-cube-1',
+      },
+      {
         category: 'shape',
         name: 'Shape-shifters',
         text: 'Uneven pieces or an off-centre core, so a scramble changes the outline too.',
         picture: 'square-1',
+      },
+      {
+        category: 'clocks',
+        name: 'Clocks',
+        text: 'No layers at all: dials on both sides, joined by gears that you connect with pins.',
+        picture: 'cube4you-4x4-clock',
       },
     ],
   },
