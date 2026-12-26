@@ -18,6 +18,7 @@ import {
   type MixupFamily,
 } from '../mixup/catalog';
 import { PRISMS } from '../prisms/ids';
+import { ASSORTED } from '../assorted/ids';
 import { CUBEMODS } from '../cubemods/ids';
 import { CLASSIFICATION, type LibraryCategoryId, PLACEMENTS } from './classification';
 import { puzzleGroupOf } from './puzzleGroups';
@@ -203,7 +204,7 @@ const NON_CUBOID_ENTRIES: readonly ListedEntry[] = [
     id: 'mf8-skewby-multi-dodecahedron',
     tabId: 'mf8-skewby-multi-dodecahedron',
     title: 'MF8 Skewby Multi Dodecahedron',
-    subtitle: 'MF8 · Pentultimate with windows and a Pyraminx Crystal ball inside, six cuts through the middle · 82 pieces',
+    subtitle: 'MF8 · Pentultimate with windows and a Pyraminx Crystal ball inside, twelve faces that each turn half of it · 82 pieces',
     badge: '72° turns',
   },
   {
@@ -289,6 +290,34 @@ const NON_CUBOID_ENTRIES: readonly ListedEntry[] = [
     title: 'MF8 Void Master Pentultimate',
     subtitle: 'mf8 · Mr. Fok · hollow Master Pentultimate, two deep cuts per axis',
     badge: 'Void',
+  },
+  {
+    id: 'fto',
+    tabId: 'fto',
+    title: 'Face-Turning Octahedron',
+    subtitle: 'David Pitcher · 8 triangular faces turning in thirds, 42 moving pieces, 72 stickers · two centre orbits',
+    badge: 'Third turns',
+  },
+  {
+    id: 'master-fto',
+    tabId: 'master-fto',
+    title: 'Master FTO',
+    subtitle: 'Tom van der Zanden · mf8 · 4-layer FTO, 8 faces turning in thirds, 86 moving pieces, 128 stickers · face, wide & slice turns',
+    badge: '4 layers',
+  },
+  {
+    id: 'cto',
+    tabId: 'cto',
+    title: 'Corner-Turning Octahedron',
+    subtitle: 'DianSheng Galaxy CTO · 6 corners turning in quarters, tips + 2nd ring, 24 pieces, 72 stickers',
+    badge: '5 layers',
+  },
+  {
+    id: 'master-cto',
+    tabId: 'master-cto',
+    title: 'Master CTO',
+    subtitle: 'ZePuzzles Master CTO · 7-layer corner-turning octahedron, tips + 2-layer + wide, 56 pieces, 128 stickers',
+    badge: '7 layers',
   },
   {
     id: 'pyraminx',
@@ -1170,6 +1199,7 @@ const NON_CUBOID_ENTRIES: readonly ListedEntry[] = [
   ...GRID_MODS.map((p) => ({ ...p, tabId: p.id })),
   ...REMOLDS.map((p) => ({ ...p, tabId: p.id })),
   ...CUBEMODS.map((p) => ({ ...p, tabId: p.id })),
+  ...ASSORTED.map((p) => ({ ...p, tabId: p.id })),
 ];
 
 const FAMILY_LABEL = new Map<CuboidFamilyId, string>(CUBOID_FAMILIES.map((f) => [f.id, f.label]));

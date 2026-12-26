@@ -1021,6 +1021,18 @@ svg {
   font-size: 17px;
 }
 
+/* A face button with the colour of the centre that lies on the face now. The hairline keeps white apart from the button. */
+.mv--tint,
+.mv--tint:hover {
+  box-shadow:
+    inset 0 -5px 0 var(--tint, transparent),
+    inset 0 -6px 0 color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+.mv--tint:hover {
+  border-color: var(--accent);
+}
+
 /* A turn that has nothing to turn at the moment. */
 .mv.is-idle {
   opacity: 0.45;
@@ -1238,6 +1250,11 @@ kbd {
 .edge-row--rings {
   grid-template-columns: 54px repeat(5, minmax(0, 1fr));
   gap: 6px;
+}
+
+/* The one face on top of the rings or under them. */
+.edge-row--cap .mv {
+  grid-column: 2 / -1;
 }
 
 /* Icosahedral puzzles: rings of five, with names up to six letters long (sBRDBR). */

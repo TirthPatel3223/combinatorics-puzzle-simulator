@@ -28,7 +28,7 @@ Tests: `tests/dodeca/`. Fitting, layover, scramble and favicon tools: `tools/dod
 | `mf8-constrained-megaminx` | a Megaminx whose faces are on a leash | 12 faces, 72°, one step either side of home | 62 | 132 | no |
 | `aj-split-megaminx` | Megaminx with every corner and edge split in two | 12 faces, and their two half layers when these line up | 112 | 202 | no |
 | `mf8-multi-dodecahedron` | Carl Hoff's idea, Tom van der Zanden's design | 12 faces and 6 middle layers, 72° | 184 | 324 | no |
-| `mf8-skewby-multi-dodecahedron` | windowed Pentultimate with a Pyraminx Crystal inside | 6 halves, 72° | 82 | 192 | no |
+| `mf8-skewby-multi-dodecahedron` | windowed Pentultimate with a Pyraminx Crystal inside | 12 faces, each turns half, 72° | 82 | 192 | no |
 
 \* counting the twelve little stars in the middles of the faces, which are too small for a sticker and stay plain plastic, as on the real one.
 
@@ -60,7 +60,8 @@ Two checks on photos that had no part in the fit: a store photo of the black Han
 - **Constrained Megaminx.** `limit: 1`: a face stands in three of its five positions. A blocked turn says that the face is at its stop.
 - **AJ Split Megaminx.** Which half of each corner and edge lies on top (`SPLIT_BY`) was read off three photos. A layer comes apart in halves only when all ten pieces round a face are split along it, so on the solved puzzle no half layer can turn. A scramble brings pieces round a face into line on purpose, fourteen times, and turns a half each time.
 - **Multi Dodecahedron.** The rings are sunken and hollow, and the ball inside is a real second puzzle: every turn moves both, and undo and "solved" count both.
-- **Skewby Multi.** Six cuts through the middle, so opposite halves turn against each other. The corner pieces lie a little under the window rings and have a broad bevel along the edges, as a close photo shows.
+- **Skewby Multi.** All twelve faces turn, each with half of the outside. The ball inside has three layers per axis where the outside has two, so on the real puzzle one corner of the outside is glued to the ball (`glued` in `specs.ts`): the half that holds it takes the ball's middle layer along (35 of its 50 pieces), any other half only the cap under its face (15). Which faces do so changes as the corner travels. The glued corner is purple, light blue and orange, and in the solved state the faces L, DL, DBL, F, BL and D carry the middle.
+  Source: [SuperAntonioVivaldi's solve, part 1](https://www.youtube.com/watch?v=tfTrEXK2nXc), 1:20 to 5:00, who names that corner on his copy ("might be different for yours") and the green, purple, orange and silver faces as ones that hold the middle; the [museum entry](https://twistypuzzles.com/cgi-bin/puzzle.cgi?pkey=9043) also says that the inside had to be bandaged because the outside has one turn per axis. Four corners and three edges of the ball can never leave the glued corner; he shows such pieces that "will never scramble" too. The corner pieces lie a little under the window rings and have a broad bevel along the edges, as a close photo shows.
 - **Clover, Andromeda, Andromeda Plus.** No turn keeps the shape. Every move is a jumbling one.
 - **Andromeda Plus.** The extra cuts are cones too: a turn by one step carries a neighbour into the gap beside the five, and the maker cut the petals there.
 - **Evgeniy Curvy Megaminx.** The cut is a turned profile (flat, then a ridge), one shape for all twelve faces.
@@ -69,7 +70,7 @@ Two checks on photos that had no part in the fit: a store photo of the black Han
 
 A scramble starts from solved, is listed in full and every move of it is played. Where random turns alone leave neighbours together, sequences that part them are mixed in (`algorithms.ts`, found by `deep.gen.ts` and checked by a test), and jumbling puzzles end with the jumbling walk of [jumbling-scrambles.md](jumbling-scrambles.md). They are made in a Web Worker, one ahead.
 
-Share of solved neighbours still together afterwards (`mix.gen.ts`, 6 or more scrambles each, no illegal turn in any): Lanlan 4-6 %, Split 3-5 %, Helicopter Ball 3-6 %, Bauhinia Rex and Ball 5-9 %, Andromeda 7-10 %, Andromeda Plus 7-8 %, Petal 10-13 %, Clover 11-15 %, Skewby Multi 18-19 %, Helicopter Dodecahedron 18-27 %, Starminx I and Rediminx 10-23 %; the rest 14 % or less. On the last two the corners never leave their places, which sets a floor.
+Share of solved neighbours still together afterwards (`mix.gen.ts`, 6 or more scrambles each, no illegal turn in any): Lanlan 4-6 %, Split 3-5 %, Helicopter Ball 3-6 %, Bauhinia Rex and Ball 5-9 %, Andromeda 7-10 %, Andromeda Plus 7-8 %, Petal 10-13 %, Clover 11-15 %, Skewby Multi 14-15 %, Helicopter Dodecahedron 18-27 %, Starminx I and Rediminx 10-23 %; the rest 14 % or less. On the last two the corners never leave their places, which sets a floor.
 
 ## Layover of the final meshes
 
@@ -146,7 +147,7 @@ The Multi Dodecahedron passes on two of four. Photo 06671-01 shows an edition wi
 
 ## Guesses and limits
 
-- **Skewby Multi:** which six of the twelve cuts turn is not visible on any photo. The model turns U F R BR BL L, so a part of the ball on the far side never moves.
+- **Skewby Multi:** that four corners and three edges of the ball stay with the glued corner follows from the cuts; no source gives the number.
 - **Constrained Megaminx:** that home is the middle one of the three positions is a guess, and the notched groove on the centres is not modelled. The puzzle came with looser and tighter rings; the model has the standard ones.
 - **Colours** of faces that no photo shows were filled up from mf8's usual twelve.
 - **Insides** seen when a puzzle is turned or jumbled are plain plastic without the real mechanism.
@@ -154,6 +155,7 @@ The Multi Dodecahedron passes on two of four. Photo 06671-01 shows an edition wi
 
 ## Changes of 2026-12-26
 
+- **Skewby Multi:** all twelve faces turn. Before, only U F R BR BL L did, and ten pieces of the ball round D never moved. Its turn buttons stand in rings (Top, Up, Low, Bot), each with a stripe in the colour of the centre that lies on that face now (`tinted`).
 - **LanLan 12-Axis:** a golden side shows only its four tiles, as in the photo. The balls just meet at the middles of the sides, so the thirty tiny
   pieces that drew a golden plus there are gone, and the tips of the face centres are plain black.
 - **Rediminx, Petal and the other stickerless ones** have narrower gaps, and a piece has its colours all through instead of black walls, those hidden inside too.

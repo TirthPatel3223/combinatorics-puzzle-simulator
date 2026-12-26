@@ -8,6 +8,7 @@ import { PRISMS } from '../src/prisms/ids';
 import { GRID_MODS } from '../src/gridmods/ids';
 import { SHAPE_MODS } from '../src/shapemods/ids';
 import { REMOLDS } from '../src/remold/ids';
+import { ASSORTED } from '../src/assorted/ids';
 import { CUBEMODS } from '../src/cubemods/ids';
 import { CLASSIFICATION, PLACEMENTS } from '../src/ui/classification';
 import { PUZZLE_LIBRARY, activeLibraryEntry, filterPuzzleLibrary } from '../src/ui/puzzleLibrary';
@@ -43,7 +44,7 @@ const MIXUP_FAVICONS = import.meta.glob<string>('../public/favicons/mixup/*.svg'
 const from = (query: string) => puzzleFromUrl(new URLSearchParams(query));
 
 describe('puzzle selector', () => {
-  it('lists all 75 puzzle tabs, the Extreme first', () => {
+  it('lists all 79 puzzle tabs, the Extreme first', () => {
     expect(PUZZLE_TABS.map((t) => t.label)).toEqual([
       'Tangram Cube Extreme',
       'Tangram Cube',
@@ -172,6 +173,10 @@ describe('puzzle selector', () => {
       'Gigaminx',
       'Teraminx',
       'Petaminx',
+      'Face-Turning Octahedron',
+      'Master FTO',
+      'Corner-Turning Octahedron',
+      'Master CTO',
       '1×1 Megaminx',
       'ShengShou Examinx',
       'ShengShou Zettaminx',
@@ -256,6 +261,7 @@ describe('puzzle selector', () => {
       ...GRID_MODS.map((p) => p.title),
       ...REMOLDS.map((p) => p.title),
       ...CUBEMODS.map((p) => p.title),
+      ...ASSORTED.map((p) => p.title),
       'Cuboids',
       'Mixup Cubes',
     ]);
@@ -308,9 +314,9 @@ describe('searchable puzzle library', () => {
   const found = (query: string, category?: Parameters<typeof filterPuzzleLibrary>[1], section?: string) => filterPuzzleLibrary(query, category, section).map((e) => e.mixupId ?? e.cuboidId ?? e.gear3Id ?? e.id);
 
   it('indexes every puzzle once', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(574);
+    expect(PUZZLE_LIBRARY.length).toBe(619);
     expect(new Set(PUZZLE_LIBRARY.map((e) => e.id)).size).toBe(PUZZLE_LIBRARY.length);
-    for (const { id } of [...CUBEMODS, ...BANDAGED, ...PRISMS, ...GRID_MODS, ...SHAPE_MODS, ...REMOLDS]) expect(PUZZLE_LIBRARY.some((e) => e.id === id), id).toBe(true);
+    for (const { id } of [...ASSORTED, ...CUBEMODS, ...BANDAGED, ...PRISMS, ...GRID_MODS, ...SHAPE_MODS, ...REMOLDS]) expect(PUZZLE_LIBRARY.some((e) => e.id === id), id).toBe(true);
     // Shown in the top bar under the puzzle's name.
     expect(PUZZLE_LIBRARY.find((e) => e.id === 'mf8-deceth-cube')?.subGroup).toBe(PLACEMENTS.get('mf8-deceth-cube')?.subGroup);
   });
@@ -318,7 +324,7 @@ describe('searchable puzzle library', () => {
   it('finds puzzles by name, maker, size and mechanism', () => {
     expect(found('time machine')).toEqual(['time-machine']);
     expect(found('multi-skewb', 'skewbs')).toEqual(['yuxin-multi-skewb-cube']);
-    expect(found('grilles')).toEqual(['mf8-grilles-2']);
+    expect(found('grilles')).toEqual(['mf8-grilles-2', 'mf8-grilles-i']);
     expect(found('master clover').sort()).toEqual(['aj-clover-mastermorphix-plus', 'lanlan-master-clover-cube']);
     expect(found('aj clover')).toContain('aj-clover-mastermorphix-plus');
     expect(found('mosaic')).toEqual(['lanlan-mosaic-cube']);

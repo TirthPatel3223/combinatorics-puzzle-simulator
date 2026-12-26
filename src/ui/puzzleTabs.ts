@@ -15,6 +15,7 @@ import { REMOLDS, type RemoldId } from '../remold/ids';
  */
 import { PRISMS, type PrismId } from '../prisms/ids';
 
+import { ASSORTED, type AssortedId } from '../assorted/ids';
 import { CUBEMODS, type CubeModId } from '../cubemods/ids';
 
 export type PuzzleTabId =
@@ -26,6 +27,7 @@ export type PuzzleTabId =
   | ShapeModId
   | RemoldId
   | CubeModId
+  | AssortedId
   | 'tangram-cube-extreme'
   | 'tangram-cube'
   | 'curvy-copter'
@@ -154,6 +156,10 @@ export type PuzzleTabId =
   | 'gigaminx'
   | 'teraminx'
   | 'petaminx'
+  | 'fto'
+  | 'master-fto'
+  | 'cto'
+  | 'master-cto'
   | '1x1-megaminx'
   | 'shengshou-examinx'
   | 'shengshou-zettaminx'
@@ -326,6 +332,10 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'gigaminx', label: 'Gigaminx' },
   { id: 'teraminx', label: 'Teraminx' },
   { id: 'petaminx', label: 'Petaminx' },
+  { id: 'fto', label: 'Face-Turning Octahedron' },
+  { id: 'master-fto', label: 'Master FTO' },
+  { id: 'cto', label: 'Corner-Turning Octahedron' },
+  { id: 'master-cto', label: 'Master CTO' },
   { id: '1x1-megaminx', label: '1×1 Megaminx' },
   { id: 'shengshou-examinx', label: 'ShengShou Examinx' },
   { id: 'shengshou-zettaminx', label: 'ShengShou Zettaminx' },
@@ -363,6 +373,7 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   ...GRID_MODS.map((p) => ({ id: p.id, label: p.title })),
   ...REMOLDS.map((p) => ({ id: p.id, label: p.title })),
   ...CUBEMODS.map((p) => ({ id: p.id, label: p.title })),
+  ...ASSORTED.map((p) => ({ id: p.id, label: p.title })),
   { id: 'cuboids', label: 'Cuboids' },
   { id: 'mixup', label: 'Mixup Cubes' },
 ];

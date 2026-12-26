@@ -1,0 +1,95 @@
+/**
+ * Plays turns one after another on its own copy of the state, which lags behind the app's.
+ * Carried pieces swing about the face's outward axis and then snap to their exact placements.
+ */
+
+import * as THREE from 'three';
+import { FACES, type Move, moveAngle } from '../geometry';
+import type { FtoState } from '../state';
+import { type PieceVisual, groupPlacement } from './meshes';
+
+interface Queued {
+  readonly move: Move;
+  readonly durationMs: number;
+  readonly steady: boolean;
+}
+
+interface Active extends Queued {
+  readonly start: number;
+  readonly axis: THREE.Vector3;
+  readonly pieces: readonly { readonly id: number; readonly q: THREE.Quaternion }[];
+}
+
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+export class FtoAnimator {
+  private queue: Queued[] = [];
+  private active: Active | null = null;
+  private readonly spin = new THREE.Quaternion();
+  onApplied: () => void = () => {};
+
+  constructor(
+    private readonly visuals: readonly PieceVisual[],
+    private state: FtoState,
+  ) {
+    this.syncAll();
+  }
+
+  get busy(): boolean {
+    return this.active !== null || this.queue.length > 0;
+  }
+
+  get visualState(): FtoState {
+    return this.state;
+  }
+
+  reset(state: FtoState): void {
+    this.queue = [];
+    this.active = null;
+    this.state = state;
+    this.syncAll();
+  }
+
+  get remaining(): number {
+    return this.queue.length + (this.active ? 1 : 0);
+  }
+
+  enqueue(move: Move, durationMs: number, steady = false): void {
+    this.queue.push({ move, durationMs, steady });
+  }
+
+  syncAll(): void {
+    this.visuals.forEach((v, i) => groupPlacement(this.state.pose(i), v.group.quaternion));
+  }
+
+  private begin(next: Queued, start: number): Active {
+    return {
+      ...next,
+      durationMs: next.steady ? next.durationMs : next.durationMs / (1 + Math.min(this.queue.length, 8) * 0.25),
+      start,
+      axis: new THREE.Vector3(...FACES[next.move.face].n),
+      pieces: this.state.members(next.move).map((id) => ({ id, q: this.visuals[id].group.quaternion.clone() })),
+    };
+  }
+
+  update(now: number): void {
+    let start = now;
+    for (;;) {
+      if (!this.active) {
+        const next = this.queue.shift();
+        if (!next) return;
+        this.active = this.begin(next, start);
+      }
+      const a = this.active;
+      const t = a.durationMs <= 0 ? 1 : Math.min(1, Math.max(0, (now - a.start) / a.durationMs));
+      this.spin.setFromAxisAngle(a.axis, moveAngle(a.move) * ease(t));
+      for (const p of a.pieces) this.visuals[p.id].group.quaternion.multiplyQuaternions(this.spin, p.q);
+      if (t < 1) return;
+      this.state.apply(a.move);
+      this.active = null;
+      this.syncAll();
+      this.onApplied();
+      start = a.start + a.durationMs;
+    }
+  }
+}

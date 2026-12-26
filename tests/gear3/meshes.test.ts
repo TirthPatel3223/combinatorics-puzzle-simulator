@@ -54,11 +54,10 @@ function checkAllPairwiseZeroOverlap(solids: readonly Manifold[], label: string)
   expect(worstVol, `${label} worst overlap (${worstPair})`).toBeLessThan(1e-5);
 }
 
-describe('Curved 3×3 Gear Shape-Mods (#7–#9: Barrel, Egg, Mastermorphix; the Ball has tests/gear3/ball.test.ts)', () => {
+describe('Curved 3×3 Gear Shape-Mods (Barrel, Egg; the Ball and the Mastermorphix have their own tests)', () => {
   const curvedSpecs = [
     { id: 'gear-barrel', minTiles: 40 },
     { id: 'gear-egg', minTiles: 26 },
-    { id: 'gear-mastermorphix', minTiles: 36 },
   ] as const;
 
   for (const { id, minTiles } of curvedSpecs) {

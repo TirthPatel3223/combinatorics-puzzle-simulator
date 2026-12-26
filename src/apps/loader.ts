@@ -1,3 +1,4 @@
+import { type AssortedId, isAssortedId } from '../assorted/ids';
 import { type BandagedId, isBandagedId } from '../bandaged/ids';
 import { BIGMINX_IDS, type BigminxId } from '../bigminx/ids';
 import { type ClockId, isClockId } from '../clocks/ids';
@@ -15,7 +16,7 @@ import type { AppContext } from './context';
 
 type Load = (ctx: AppContext) => Promise<void>;
 /** Puzzles whose app runs a whole family of them. */
-type FamilyId = GemId | IcosaId | TetraId | BigminxId | DodecaId | PrismId | ClockId | BandagedId | GridModId | ShapeModId | RemoldId | CubeModId;
+type FamilyId = GemId | IcosaId | TetraId | BigminxId | DodecaId | PrismId | ClockId | BandagedId | GridModId | ShapeModId | RemoldId | CubeModId | AssortedId;
 
 /**
  * Each app is its own lazily loaded file, so a page only downloads what it needs. Every import stands in a function of
@@ -33,6 +34,10 @@ const APPS: Record<Exclude<PuzzleTabId, FamilyId>, Load> = {
   gigaminx: (ctx) => import('../gigaminx/app').then((m) => m.start(ctx)),
   teraminx: (ctx) => import('../teraminx/app').then((m) => m.start(ctx)),
   petaminx: (ctx) => import('../petaminx/app').then((m) => m.start(ctx)),
+  fto: (ctx) => import('../fto/app').then((m) => m.start(ctx)),
+  'master-fto': (ctx) => import('../masterfto/app').then((m) => m.start(ctx)),
+  cto: (ctx) => import('../cto/app').then((m) => m.start(ctx)),
+  'master-cto': (ctx) => import('../mastercto/app').then((m) => m.start(ctx)),
   'mefferts-4d8': (ctx) => import('../mefferts4d8/app').then((m) => m.start(ctx)),
   pyraminx: (ctx) => import('../pyraminx/app').then((m) => m.start(ctx)),
   'master-pyraminx': (ctx) => import('../masterpyraminx/app').then((m) => m.start(ctx)),
@@ -128,5 +133,6 @@ export async function startPuzzle(ctx: AppContext, puzzle: PuzzleTabId): Promise
   if (isShapeModId(puzzle)) return (await import('../shapemods/app')).start(ctx, puzzle);
   if (isRemoldId(puzzle)) return (await import('../remold/app')).start(ctx, puzzle);
   if (isCubeModId(puzzle)) return (await import('../cubemods/app')).start(ctx, puzzle);
+  if (isAssortedId(puzzle)) return (await import('../assorted/app')).start(ctx, puzzle);
   return APPS[puzzle](ctx);
 }
