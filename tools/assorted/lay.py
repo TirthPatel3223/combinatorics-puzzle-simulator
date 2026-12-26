@@ -2,7 +2,7 @@
 
 photos.json lists every puzzle's photos ("file" or "file@x0,y0,x1,y1" for a crop, with "!mono" for a stickerless one and "!turn"
 for one whose colours are not to be trusted, "!pale" for coloured stickers on white plastic, "!hull=x,y;x,y" for an outline given
-by hand as shares of the picture, "!cam=" and seven numbers to start from a camera found by fitray.py or fitparts.py, "!after=U R:5" for moves made or layers standing some degrees off on the photo). The camera (7 numbers) is found from nothing: many directions are tried against the
+by hand as shares of the picture, "!round" for a ball, "!cam=" and seven numbers to start from a camera found by fitray.py or fitparts.py, "!after=U R:5" for moves made or layers standing some degrees off on the photo). The camera (7 numbers) is found from nothing: many directions are tried against the
 photo's outline, the best ones refined, and the one is kept whose stickers lie on the photo's. Only the camera moves, never the model.
 Writes fit-out/<id>/layover.png (photo, model, model's lines on the photo) and scores.json. Dice against the photo:
   outline   the puzzle against the background (hulls)
@@ -32,7 +32,7 @@ def points(mesh, n=5000):
     hull = np.unique(T3.reshape(-1, 3).round(3), axis=0); far = np.unique(np.concatenate([(hull @ Rot.random(150, random_state=k).apply([0, 0, 1]).T).argmax(0) for k in range(8)]))
     out = {}
     for on in (True, False):
-        w = a * ((C >= 0) == on); i = rng.choice(len(T3), n, p=w / w.sum()); u = np.sort(rng.random((n, 2)), 1); out[on] = (T3[i, 0] * u[:, :1] + T3[i, 1] * (u[:, 1:] - u[:, :1]) + T3[i, 2] * (1 - u[:, 1:]), X[i], C[i])
+        w = a * ((C >= 0) == on); w = w if w.sum() else a; i = rng.choice(len(T3), n, p=w / w.sum()); u = np.sort(rng.random((n, 2)), 1); out[on] = (T3[i, 0] * u[:, :1] + T3[i, 1] * (u[:, 1:] - u[:, :1]) + T3[i, 2] * (1 - u[:, 1:]), X[i], C[i])
     return out, hull[far]
 
 def seams(mesh, n=60000):
@@ -86,6 +86,10 @@ def bright(im, pale):
     """High on stickers, low on the plastic between them; on white plastic it is the colour that tells."""
     p = cv2.medianBlur(im, 3)
     if not pale: return p.max(2).astype(np.float32)
+    if not isinstance(pale, bool):
+        # Plastic of a known colour: how far each spot is from it, shade counting less than hue.
+        d = cv2.cvtColor(p, cv2.COLOR_BGR2LAB).astype(np.float32) - cv2.cvtColor(np.array([[[int(pale[i:i + 2], 16) for i in (4, 2, 0)]]], np.uint8), cv2.COLOR_BGR2LAB).astype(np.float32)[0, 0]
+        return np.minimum(4 * np.sqrt((.29 * d[:, :, 0]) ** 2 + d[:, :, 1] ** 2 + d[:, :, 2] ** 2), 249)
     return np.minimum(3.2 * (p.max(2).astype(np.float32) - p.min(2)), 249)
 def look(A, xy): return cv2.remap(A, xy[:, 0].astype(np.float32).reshape(-1, 1), xy[:, 1].astype(np.float32).reshape(-1, 1), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE).reshape(len(xy), -1)
 
@@ -103,7 +107,7 @@ def one(job):
     except Exception as e: return *job, None, f'{type(e).__name__}: {e}'
 
 def lay(job):
-    name, arg = job; cv2.setNumThreads(1); f, _, flags = arg.partition('!'); f, _, b = f.partition('@'); im = load(B + f, [float(x) for x in b.split(',')] if b else None); h, w = im.shape[:2]; mono = 'mono' in flags; pale = 'pale' in flags; turned = 'turn' in flags; given = flags.split('hull=')[1].split('!')[0] if 'hull=' in flags else None
+    name, arg = job; cv2.setNumThreads(1); f, _, flags = arg.partition('!'); f, _, b = f.partition('@'); im = load(B + f, [float(x) for x in b.split(',')] if b else None); h, w = im.shape[:2]; mono = 'mono' in flags; pale = flags.split('like=')[1].split('!')[0] if 'like=' in flags else 'pale' in flags; turned = 'turn' in flags; given = flags.split('hull=')[1].split('!')[0] if 'hull=' in flags else None
     plain = f'{OUT}/mesh/{name}.plain.json'; M = posed(json.load(open(plain if mono and os.path.exists(plain) else f'{OUT}/mesh/{name}.json')), arg); pts, shell = points(M['right']); lab = cv2.cvtColor(cv2.medianBlur(im, 3), cv2.COLOR_BGR2LAB).astype(np.float32); u = max(h, w) / 100
     soft = cv2.GaussianBlur(lab, (0, 0), .35 * u); v = bright(im, pale); lit = np.percentile(v[v < 250], 80) if (v < 250).any() else 200; mask = np.clip((v - 60) / max(20, min(150, .6 * lit) - 60), 0, 1); L = [cv2.GaussianBlur(mask, (0, 0), s * u) for s in (1.4, .6, .3)]
     starts = [(e, c, s) for s, H in hulls(im, given) for e, c in silhouettes(shell, s, w, h, 30)]
@@ -130,6 +134,11 @@ def lay(job):
     if mono: SQ = seams(M['right']); H0 = grooves(im, w); HL = [(lambda b: np.clip(b / np.percentile(b, 97), 0, 1).astype(np.float32))(cv2.GaussianBlur(H0, (0, 0), q * u)) for q in (1.6, .7, .3)]
     def sharp(cam):
         a, k = seen(cam, pts[True][0], pts[True][1]), seen(cam, pts[False][0], pts[False][1]); return 1 - look(L[2], project(cam, pts[True][0][a], w, h)).mean() + look(L[2], project(cam, pts[False][0][k], w, h)).mean()
+    if 'round' in flags:
+        # A ball's outline says nothing about how it is turned: try every way round, then more closely where it looks right.
+        s, c = min(((s, c) for e, c, s in starts), key=lambda t: np.abs((project(t[1], shell, w, h) @ U.T).max(0) - t[0]).mean()); turnto = lambda R: np.r_[R.as_rotvec(), c[3:]]
+        tried = sorted(((looks(turnto(R)), k, R) for k, R in enumerate(Rot.random(2500, random_state=3))), key=lambda t: t[:2])[:30]
+        tried = sorted(((looks(turnto(q)), k, q) for k, q in enumerate(Rot.from_rotvec(d) * R for _, _, R in tried for d in np.vstack([np.zeros(3), np.random.default_rng(5).normal(0, .07, (45, 3))]))), key=lambda t: t[:2])[:60]; starts = [(0, turnto(q), s) for _, _, q in tried]
     ranked = sorted(starts, key=lambda s: looks(s[1]) + .004 * s[0])[:16]; ends = []
     for _, cam, s in ranked:
         cam = np.array(cam)

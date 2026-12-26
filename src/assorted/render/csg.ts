@@ -107,13 +107,21 @@ export function buildPieces(wasm: ManifoldToplevel, model: Model, pieces: readon
       return prim;
     });
     const joined = (isInner: boolean): Manifold | null => partsOf(body, isInner).map((part) => part.map((i) => blocks[i]).reduce((a, b) => keep(a.intersect(b)))).reduce<Manifold | null>((a, b) => (a ? keep(a.add(b)) : b), null);
+    /** The space before a surface (-1) or beyond it (1), to be taken away. */
+    const hollow = (s: Surf, side: number): Manifold => {
+      if (s.kind === 'join') {
+        if (side > 0) throw new Error('A hollow is what its parts leave');
+        return s.parts.map(([q, own]) => hollow(q, own)).reduce((a, b) => keep(s.all ? a.intersect(b) : a.add(b)));
+      }
+      const prim = keep(keep(solidOf(M, s, keep)).asOriginal());
+      surfaces.push(surfaceOf(s, side, false, 1000 + surfaces.length));
+      prims.set(prim.originalID(), [surfaces.length - 1]);
+      return side < 0 ? prim : keep(keep(M.cube([9, 9, 9], true)).subtract(prim));
+    };
     let whole = joined(false);
     const inner = joined(true);
     for (const h of model.spec.holes ?? []) {
-      const prim = keep(keep(solidOf(M, h, keep)).asOriginal());
-      surfaces.push(surfaceOf(h, -1, false, 1000 + surfaces.length));
-      prims.set(prim.originalID(), [surfaces.length - 1]);
-      whole = keep(whole!.subtract(prim));
+      whole = keep(whole!.subtract(hollow(h, -1)));
     }
     // A piece that is another one turned round is not built again.
     const same = symmetries(model);
@@ -190,12 +198,14 @@ function turned(b: BuiltPiece, { m, faces }: Symmetry): BuiltPiece {
 }
 
 /** A piece with the bars and discs printed on it. They lie on flat faces, each on the piece whose outside it is on. */
-function marked(model: Model, piece: Piece, built: BuiltPiece): BuiltPiece {
-  const { body, marks } = model.spec;
-  const own = piece === model.core ? [] : (marks ?? []).filter((k) => model.sidesOf(scale(k.at, 0.9995))?.every((x, i) => x === piece.sides[i]));
-  if (!own.length) return built;
+function marked(model: Model, piece: Piece, plain: BuiltPiece): BuiltPiece {
+  const { body, marks, dye, colors, look } = model.spec;
+  const own = dye && piece.spots.length ? dye(piece.spots[0].p) : -1;
+  const built = own < 0 ? plain : { ...plain, paint: plain.paint.map(() => (colors[own] === look.plastic ? -1 : INK + own)) };
+  const printed = piece === model.core ? [] : (marks ?? []).filter((k) => model.sidesOf(scale(k.at, 0.9995))?.every((x, i) => x === piece.sides[i]));
+  if (!printed.length) return built;
   const [positions, normals, paint, indices] = [[...built.positions], [...built.normals], [...built.paint], [...built.indices]];
-  for (const mark of own) {
+  for (const mark of printed) {
     const face = body.reduce((best, f, i) => (gap(f.s, mark.at) > gap(body[best].s, mark.at) ? i : best), 0);
     const n = normalAt(body[face].s, mark.at);
     const u = normalize(sub(mark.dir, scale(n, dot(mark.dir, n))));

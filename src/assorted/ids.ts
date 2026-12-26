@@ -42,6 +42,9 @@ export const ASSORTED = [
   { id: 'dayan-30-axis-hexadecagon', title: 'DaYan 30-Axis Hexadecagon', subtitle: '6 octagons, 24 pentagons · every side turns · jumbling', category: 'shape', subGroup: 'Shape Mods', badge: '30 axes' },
   { id: 'dayan-wheels-of-wisdom', title: 'DaYan Wheels of Wisdom', subtitle: 'A 3×3 with six large wheels that also turn by themselves', category: 'face', subGroup: '3×3×3 Variants', badge: 'Wheels' },
   { id: 'dayan-30-axis-wheels-of-wisdom', title: 'DaYan 30-Axis Wheels of Wisdom', subtitle: 'The 30-Axis Hexadecagon with six wheels · jumbling', category: 'shape', subGroup: 'Shape Mods', badge: '30 axes' },
+  { id: 'dayan-12-axis-puzzle-ball', title: 'DaYan 12-Axis Puzzle Ball', subtitle: 'A hollow ball of six bands · twelve caps turn · jumbling', category: 'shape', subGroup: 'Shape Mods', badge: '12 axes' },
+  { id: 'dayan-hydrangea', title: 'DaYan Hydrangea', subtitle: 'A hollow Dino Cube of twelve petals', category: 'shape', subGroup: 'Shape Mods', badge: 'Hollow' },
+  { id: 'fangshi-limcube-void-star-wheel', title: 'LimCube Void Star Wheel', subtitle: 'A dodecahedron with rings of hearts · rings by 36°, corners by 120°', category: 'shape', subGroup: 'Shape Mods', badge: '32 axes' },
 ] as const satisfies readonly AssortedEntry[];
 
 export type AssortedId = (typeof ASSORTED)[number]['id'];

@@ -125,10 +125,13 @@ export class Model {
       it.points.push(p);
       if (spot) it.spots.push(spot);
     };
-    for (const { p, face } of rays) {
+    for (const { p: end, face } of rays) {
+      let p = end;
+      // What lies recessed in an opening is seen too.
+      if (spec.dye) for (let k = 0.98; k > 0.6 && inHole(spec, p, MARGIN); k -= 0.02) p = scale(end, k);
       // A corner of the body is no clean sample of either of its faces, nor is a line between two stickers.
       if (inHole(spec, p, MARGIN)) continue;
-      const clean = !spec.body[face].bare && spec.body.every((f, i) => i === face || !!f.inner !== !!spec.body[face].inner || (f.part ?? 0) !== (spec.body[face].part ?? 0) || gap(f.s, p) < -MARGIN) && !spec.ink?.some((c) => c.face === face && c.sides.some(([s]) => Math.abs(gap(s, p)) < 0.01));
+      const clean = !spec.body[face].bare && spec.body.every((f, i) => i === face || !!f.inner !== !!spec.body[face].inner || (f.part ?? 0) !== (spec.body[face].part ?? 0) || gap(f.s, end) < -MARGIN) && !spec.ink?.some((c) => c.face === face && c.sides.some(([s]) => Math.abs(gap(s, p)) < 0.01));
       if (clean) put(p, { p, face, color: this.colorAt(p, face) });
       else put(p);
     }
@@ -311,7 +314,8 @@ export class Model {
   }
 
   colorAt(p: Vec3, face: number): number {
-    const { ink, body } = this.spec;
+    const { ink, body, dye } = this.spec;
+    if (dye) return dye(p);
     return ink?.find((c) => c.face === face && c.sides.every(([s, side]) => gap(s, p) * side > 0))?.color ?? body[face].color;
   }
 

@@ -53,6 +53,8 @@ export interface Look {
   readonly plastic: string;
   /** From a groove or an edge to the sticker; on a stickerless puzzle 0. */
   readonly border: number;
+  /** The same beside a hole, if it is not `border`. */
+  readonly brim?: number;
   /** Radius of the stickers' corners. */
   readonly corner: number;
   /** Radius of the rounded edges, outside and between pieces. */
@@ -116,6 +118,8 @@ export interface Spec {
   readonly look: Look;
   readonly views: Readonly<Record<'corner' | 'face' | 'edge', LookFrom>>;
   readonly ink?: readonly InkCell[];
+  /** Pieces of coloured plastic all through: the colour of the piece a point of the outside belongs to. */
+  readonly dye?: (p: Vec3) => number;
   /** Cuts of which a part inside all is no piece but the mechanism, seen through the slits: `depth` below the surface, in its own colour. */
   readonly star?: { readonly cuts: readonly number[]; readonly depth: number; readonly color: string };
   readonly marks?: readonly Mark[];

@@ -5,7 +5,7 @@ import { type Vec3, dot, scale, sub } from '../../puzzle/vec';
 import { partsOf } from '../body';
 import type { Model, Piece } from '../model';
 import { INK } from './csg';
-import { type Chart, type Surf, chartOf, gap, normalAt } from '../surface';
+import { type Chart, type Surf, chartOf, gap, grown, normalAt } from '../surface';
 
 export type P2 = [number, number];
 const FAR = 8;
@@ -74,15 +74,15 @@ function stickerOutline(wasm: ManifoldToplevel, model: Model, piece: Piece, face
 }
 
 function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: number, border: number, corner: number, cell: Sides): Bare {
-  const { body, cuts } = model.spec;
-  const own = piece.spots.filter((s) => s.face === face);
+  const { body, cuts, look } = model.spec;
+  const own = piece.spots.filter((s) => s.face === face && cell.every(([q, side]) => gap(q, s.p) * side > 0));
   const mean = scale(own.reduce((a, s): Vec3 => [a[0] + s.p[0], a[1] + s.p[1], a[2] + s.p[2]], [0, 0, 0]), 1 / own.length);
   const { s } = body[face];
-  const chart = chartOf(s, s.kind === 'ball' ? [0, 0, 0] : mean);
+  const chart = chartOf(s, s.kind === 'ball' && dot(s.c, s.c) > 1e-6 ? [0, 0, 0] : mean);
   /** Every surface round the sticker, with the side it is on. */
   const round: [Surf, number][] = [
     ...body.flatMap((f, i): [Surf, number][] => (i === face || !!f.inner !== piece.inner || (f.part ?? 0) !== (body[face].part ?? 0) ? [] : [[f.s, -1]])),
-    ...(model.spec.holes ?? []).map((h): [Surf, number] => [h, 1]),
+    ...(model.spec.holes ?? []).map((h): [Surf, number] => [look.brim === undefined ? h : grown(h, look.brim - border), 1]),
     ...cuts.flatMap((c, i): [Surf, number][] => (piece.sides[i] ? [[c.s, piece.sides[i]]] : [])),
     ...cell.map(([q, side]): [Surf, number] => [q, side]),
     ...(body[face].trim ?? []).map(([q, side]): [Surf, number] => [q, side]),

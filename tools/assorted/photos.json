@@ -151,5 +151,18 @@
  "dayan-30-axis-wheels-of-wisdom": [
   "cubein/dayan-30-axis-wheel-cube-mechanical-puzzle-1.jpg!cam=0.3927,-0.7373,-0.1816,-0.0005,0.0020,3.2539,2.1487",
   "cubein/dayan-30-axis-wheel-cube-mechanical-puzzle-5.jpg!cam=0.4117,-0.7270,-0.1419,-0.0002,-0.0012,3.1975,2.0770"
+ ],
+ "dayan-12-axis-puzzle-ball": [
+  "ziicube/ball-8.jpg!cam=-1.2160,-1.1982,-1.2386,0.0000,-0.0001,4.8228,3.9791",
+  "ziicube/ball-7.jpg!cam=-1.2137,-0.8205,-0.0914,0.0026,0.0026,1.7818,0.8743",
+  "ziicube/ball-9.jpg!cam=-1.0429,-1.5873,-2.0605,0.0006,0.0047,1.9657,1.0368"
+ ],
+ "dayan-hydrangea": [
+  "ziicube/hydrangea-5.jpg!cam=0.4849,-1.3148,2.0300,0.0003,0.0000,3.8942,3.0584",
+  "ziicube/hydrangea-9.jpg!cam=1.3993,0.6621,-0.0255,0.0004,0.0000,4.3312,3.4861"
+ ],
+ "fangshi-limcube-void-star-wheel": [
+  "photos/fangshi-limcube-void-star-wheel-1.jpg@.62,.38,1,.98!like=ece9e0!hull=0.479,0.055;0.730,0.118;0.888,0.332;0.875,0.573;0.673,0.747;0.390,0.788;0.156,0.671;-0.001,0.481;0.034,0.319;0.207,0.085",
+  "photos/fangshi-limcube-void-star-wheel-2.jpg@.62,.38,1,.98!like=dfe08e!hull=0.541,0.069;0.740,0.145;0.888,0.367;0.791,0.627;0.622,0.763;0.301,0.772;0.150,0.649;-0.005,0.443;0.227,0.080"
  ]
 }
