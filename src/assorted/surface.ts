@@ -59,6 +59,14 @@ const spoke = (s: Extract<Surf, { kind: 'cylinder' }>, p: Vec3): Vec3 => {
   return sub(v, scale(s.a, dot(v, s.a)));
 };
 
+/** How high a profile is at a distance from the axis; it never runs back inwards. */
+function heightAt(line: readonly P2[], x: number): number {
+  let i = 0;
+  while (i + 2 < line.length && line[i + 1][0] <= x) i++;
+  const [p, q] = [line[i], line[i + 1]];
+  return p[1] + ((x - p[0]) * (q[1] - p[1])) / Math.max(1e-12, q[0] - p[0]);
+}
+
 /** Signed distance to a profile in its own half-plane, and the direction it grows in. */
 function nearLine(line: readonly P2[], x: number, y: number): { d: number; n: P2 } {
   let best = Infinity;
@@ -77,7 +85,9 @@ function nearLine(line: readonly P2[], x: number, y: number): { d: number; n: P2
     const l = Math.sqrt(l2);
     const [nx, ny] = [-ey / l, ex / l];
     const off = Math.sqrt(d);
-    const side = dx * nx + dy * ny >= 0 ? 1 : -1;
+    // Nearest to a corner of the profile, only the height there tells the side.
+    const isCorner = off > 1e-9 && ((t === 0 && i > 0) || (t === 1 && i + 2 < line.length));
+    const side = isCorner ? (y > heightAt(line, x) ? 1 : -1) : dx * nx + dy * ny >= 0 ? 1 : -1;
     at = { d: side * off, n: off > 1e-6 ? [(side * dx) / off, (side * dy) / off] : [nx, ny] };
   }
   return at;

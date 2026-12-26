@@ -23,16 +23,21 @@ CUBE = [g.as_matrix() for g in Rot.create_group('O')]
 N = 72; T = np.arange(N) * 2 * np.pi / N; U = np.c_[np.cos(T), np.sin(T)]
 OUT = 'fit-out/assorted'
 
-def points(mesh, n=5000):
+def points(mesh, n=5000, out=False):
     """Points of the outside with normals and paint, and the vertices that can lie on the outline."""
     rng = np.random.default_rng(1); T3, C = [], []
     for b in mesh:
         if b['i']: p = np.array(b['p']).reshape(-1, 3); t = np.array(b['i']).reshape(-1, 3); T3.append(p[t]); C.append(np.array(b['c'])[t[:, 0]])
     T3, C = np.concatenate(T3), np.concatenate(C); X = np.cross(T3[:, 1] - T3[:, 0], T3[:, 2] - T3[:, 0]); a = np.linalg.norm(X, axis=1); X = X / np.maximum(a, 1e-12)[:, None]
     hull = np.unique(T3.reshape(-1, 3).round(3), axis=0); far = np.unique(np.concatenate([(hull @ Rot.random(150, random_state=k).apply([0, 0, 1]).T).argmax(0) for k in range(8)]))
+    use = np.ones(len(T3), bool)
+    if out:
+        # What lies deep inside may be hidden from the camera: only what is near the hull tells where the thing is.
+        from scipy.spatial import ConvexHull
+        E = np.unique(ConvexHull(hull[far]).equations.round(4), axis=0); m = T3.mean(1); use = (m @ E[:, :3].T + E[:, 3]).max(1) > -.04 * np.linalg.norm(hull, axis=1).max()
     out = {}
     for on in (True, False):
-        w = a * ((C >= 0) == on); w = w if w.sum() else a; i = rng.choice(len(T3), n, p=w / w.sum()); u = np.sort(rng.random((n, 2)), 1); out[on] = (T3[i, 0] * u[:, :1] + T3[i, 1] * (u[:, 1:] - u[:, :1]) + T3[i, 2] * (1 - u[:, 1:]), X[i], C[i])
+        w = a * ((C >= 0) == on) * use; w = w if w.sum() else a; i = rng.choice(len(T3), n, p=w / w.sum()); u = np.sort(rng.random((n, 2)), 1); out[on] = (T3[i, 0] * u[:, :1] + T3[i, 1] * (u[:, 1:] - u[:, :1]) + T3[i, 2] * (1 - u[:, 1:]), X[i], C[i])
     return out, hull[far]
 
 def seams(mesh, n=60000):
@@ -108,7 +113,7 @@ def one(job):
 
 def lay(job):
     name, arg = job; cv2.setNumThreads(1); f, _, flags = arg.partition('!'); f, _, b = f.partition('@'); im = load(B + f, [float(x) for x in b.split(',')] if b else None); h, w = im.shape[:2]; mono = 'mono' in flags; pale = flags.split('like=')[1].split('!')[0] if 'like=' in flags else 'pale' in flags; turned = 'turn' in flags; given = flags.split('hull=')[1].split('!')[0] if 'hull=' in flags else None
-    plain = f'{OUT}/mesh/{name}.plain.json'; M = posed(json.load(open(plain if mono and os.path.exists(plain) else f'{OUT}/mesh/{name}.json')), arg); pts, shell = points(M['right']); lab = cv2.cvtColor(cv2.medianBlur(im, 3), cv2.COLOR_BGR2LAB).astype(np.float32); u = max(h, w) / 100
+    plain = f'{OUT}/mesh/{name}.plain.json'; M = posed(json.load(open(plain if mono and os.path.exists(plain) else f'{OUT}/mesh/{name}.json')), arg); pts, shell = points(M['right'], out='outside' in flags); lab = cv2.cvtColor(cv2.medianBlur(im, 3), cv2.COLOR_BGR2LAB).astype(np.float32); u = max(h, w) / 100
     soft = cv2.GaussianBlur(lab, (0, 0), .35 * u); v = bright(im, pale); lit = np.percentile(v[v < 250], 80) if (v < 250).any() else 200; mask = np.clip((v - 60) / max(20, min(150, .6 * lit) - 60), 0, 1); L = [cv2.GaussianBlur(mask, (0, 0), s * u) for s in (1.4, .6, .3)]
     starts = [(e, c, s) for s, H in hulls(im, given) for e, c in silhouettes(shell, s, w, h, 30)]
     if 'cam=' in flags:

@@ -2,15 +2,17 @@
  * Puzzles whose cuts go deep. MF8's Grilles I: the Grilles II of src/grilles2 with only the larger of the two balls round every
  * corner. ZePuzzles' Super Gem III: DaYan's Gem III with shallower cuts. LimCube's Kaleidoscope Hex Prism: a SuperZ
  * (2x2x2 + Skewb) cut to a hexagonal prism, one half of it turned by 60 degrees. Kanyon's Kaleidoscope Cuboctahedron: two cones
- * round each of eight triangles. LimCube's second Dreidel.
+ * round each of eight triangles. LimCube's second Dreidel. MF8's
+ * Crystal Dreidel.
  */
 
-import { type Vec3, axisAngleMat3, dot, normalize } from '../../puzzle/vec';
+import { type Vec3, axisAngleMat3, dot, normalize, scale, sub } from '../../puzzle/vec';
 import { DEEP_RADIUS, FACE_PLANE, SPHERE_CENTRE } from '../../grilles2/config';
 import { S as V1 } from '../../dreidel/config';
-import { type Draft, type Family, BLUE, CORNERS, CUBE, D, FACES, GREEN, ORANGE, PLAIN, RED, STICKERS, WHITE, Y, YELLOW, Z, aim, at, cutsOf, grip, groupOf, layers, neg, word } from '../kit';
-import type { Cut, Face, Grip } from '../spec';
-import { type Surf, ball, cone, gap, plane } from '../surface';
+import { type Draft, type Family, BLACK, BLUE, CORNERS, CUBE, D, FACES, GREEN, ORANGE, PLAIN, RED, STICKERS, WHITE, Y, YELLOW, Z, aim, at, cutsOf, grip, groupOf, layers, neg, word } from '../kit';
+import { DODECA, DODECA_GROUP } from './hollow';
+import type { Cut, Face, Grip, InkCell } from '../spec';
+import { type Surf, allOf, anyOf, ball, cone, cylinder, gap, plane } from '../surface';
 
 const grilles = (): Draft => {
   const round = (c: string) => ball(at(c).map((x) => x * SPHERE_CENTRE) as unknown as Vec3, DEEP_RADIUS);
@@ -37,7 +39,7 @@ const superGem = (): Draft => {
     ...CUBE, name: 'ZePuzzles Super Gem III', kind: 'Truncated octahedron', meta: 'ZePuzzles', example: "U UFR R' UFL2",
     about: 'Also called Tetradecaminx: a truncated octahedron whose fourteen sides all turn, the squares by 90 degrees and the hexagons by 120 degrees. It has the axes of the DaYan Gem III, but the cuts lie nearer the outside, so that every square shows nine parts and every hexagon thirteen. Nothing jumbles, and the shape never changes. Designed by Jacob Keener.',
     body: [...FACES.map(({ n }, i) => ({ s: plane(n, 1), color: i })), ...CORNERS.map((c, i) => ({ s: corner(c, 1.5), color: 6 + i }))],
-    colors: [WHITE, RED, GREEN, BLUE, ORANGE, YELLOW, ...CORNERS.map((c) => hex[c])],
+    colors: [WHITE, YELLOW, RED, ORANGE, BLUE, GREEN, ...CORNERS.map((c) => hex[c])],
     cuts: cutsOf(...FACES.map(({ n }) => plane(n, square)), ...CORNERS.map((c) => corner(c, hexagon))),
     grips: [
       ...FACES.map(({ name, label, n }) => grip(name, `${label} square`, 'Squares', n, [[plane(n, square), 1]], 90, 2)),
@@ -140,7 +142,65 @@ const dreidel = (): Draft => {
   };
 };
 
+/**
+ * MF8's Crystal Dreidel, its faces 1 from the middle. Halfway round every axis lie ten middles of edges, and just under them, at
+ * `meet` from the axis, run the cones of both its caps into each other: `apex` is how high the cones reach. The openings: from their middle to their corners, outside and at the
+ * bottom. `inside` is how far the faces of the Pyraminx Crystal in there are from the middle, `well` the radius of the hole in each.
+ */
+export const CRYSTAL_SIZES = { apex: 1.25, meet: 1.165, hole: 0.405, bottom: 0.3, inside: 0.58, well: 0.09 };
+
+const crystalDreidel = (): Draft => {
+  const { apex, meet, hole, bottom, inside, well } = CRYSTAL_SIZES;
+  const color: Record<string, string> = { U: '#f3f3f0', F: '#0b8a3c', R: '#d0232f', BR: '#1550b0', BL: '#ffc400', L: '#63219a', D: '#7b8286', DR: '#f5dc98', DBR: '#f398cb', B: '#86bd2a', DBL: '#ff7a1a', DL: '#4aa8ea' };
+  const axes = DODECA.map((f) => f.n);
+  const near = Math.cos(Math.atan(2)); // between two neighbouring axes
+  const cut = near * inside;
+  // Where the cone comes out in the middle of a side of a face, and a little further in.
+  const out = (near - apex + (2 * near * apex) / meet) / (2 * near - (near * apex) / meet);
+  const lip = near * (2 + out) - 0.02;
+  // Flat inside the crystal, where five cuts meet in the middle of every face; almost flat under the shell, whose openings have
+  // unbroken walls; a cone only near the outside. Nothing within the wells.
+  const cap = (n: Vec3): Surf => ({ kind: 'lathe', a: n, line: [[0, 2], [well, 2], [well, cut], [1.2 * inside, cut], [1.2 * inside, 0.02], [lip, apex * (1 - lip / meet)], [meet, 0], [2, 0]], by: 0 });
+  const isWell = (p: Vec3) => axes.some((n) => dot(n, p) > cut && gap(cylinder([0, 0, 0], n, well), p) < 0);
+  const opening = (n: Vec3): Surf => {
+    const walls = axes.filter((m) => Math.abs(dot(m, n) - near) < 1e-6).map((m) => {
+      // The openings point their corners at the middles of the edges, their sides at the corners of the face.
+      const out = normalize([near * n[0] - m[0], near * n[1] - m[1], near * n[2] - m[2]]);
+      const [top, low] = [hole, bottom].map((x) => x * Math.cos(36 * D));
+      const lean = (top - low) / (1 - inside);
+      return [plane([out[0] - lean * n[0], out[1] - lean * n[1], out[2] - lean * n[2]], (top - lean) / Math.hypot(1, lean)), -1] as const;
+    });
+    return allOf(...walls, [plane(n, inside - 0.05), 1]);
+  };
+  const shell = anyOf([allOf(...axes.map((n) => [plane(n, inside + 0.015), -1] as const)), -1], ...axes.map((n) => [opening(n), -1] as const));
+  // The frame round an opening carries five stickers, a narrow gap between them where the opening's sides have their middles.
+  const ink = axes.flatMap((n, face): InkCell[] => {
+    const round = axes.filter((m) => Math.abs(dot(m, n) - near) < 1e-6);
+    const frame = allOf(...round.map((m) => [cap(m), 1] as const));
+    return [
+      { face, sides: [[frame, 1]] },
+      ...round.map((m): InkCell => ({
+        face,
+        sides: [[frame, -1], ...round.filter((o) => Math.abs(dot(o, m) - near) < 1e-6).map((o) => [plane(normalize(sub(m, o)), -0.011), 1] as const)],
+      })),
+      { face: face + axes.length, sides: [] },
+    ];
+  });
+  return {
+    name: 'mf8 Crystal Dreidel', kind: 'Dodecahedron', meta: 'MF8', example: "U F U' R",
+    about: 'A dodecahedron whose twelve sides turn almost by halves: the cones on both sides of its middle meet in ten points, the middles of ten edges, and leave ten slivers between them. Through the opening in every face one sees a second puzzle, a Pyraminx Crystal, that turns along inside. Designed by Dalimo.',
+    body: [...DODECA.map(({ n }, i) => ({ s: plane(n, 1), color: i })), ...DODECA.map(({ n }, i) => ({ s: plane(n, inside), color: i, inner: true }))],
+    colors: DODECA.map((f) => color[f.name]), group: DODECA_GROUP, shell, specks: isWell, ink,
+    views: { corner: { dir: normalize([0.34, 0.62, 1]), up: [0, 1, 0] }, face: { dir: DODECA[1].n, up: [0, 1, 0] }, edge: { dir: normalize([DODECA[0].n[0] + DODECA[1].n[0], DODECA[0].n[1] + DODECA[1].n[1], DODECA[0].n[2] + DODECA[1].n[2]]), up: [0, 1, 0] } },
+    cuts: [{ s: shell }, ...cutsOf(...axes.map(cap))],
+    marks: axes.map((n, i) => ({ at: scale(n, inside), dir: Math.abs(n[1]) > 0.9 ? Z : Y, half: 0, r: well - 0.02, color: i, core: true })),
+    grips: DODECA.map(({ name, n }) => grip(name, `${name} side`, 'Sides', n, [[cap(n), 1]], 72)),
+    look: { plastic: BLACK, border: 0.026, brim: 0.008, corner: 0.005, round: 0.014, ridge: 0.06 }, scramble: 70,
+  };
+};
+
 export const DEEP: Family = {
+  'mf8-crystal-dreidel': crystalDreidel,
   'fangshi-limcube-3x3-dreidel-v2': dreidel,
   'kanyon-kaleidoscope-cuboctahedron': kaleido,
   'mf8-grilles-i': grilles,

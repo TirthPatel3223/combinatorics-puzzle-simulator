@@ -50,6 +50,7 @@ export const ASSORTED = [
   { id: 'fangshi-kaleidoscope-hex-prism', title: 'LimCube Kaleidoscope Hex Prism', subtitle: '2×2 + Skewb as a hexagonal prism · changes shape', category: 'hybrid', subGroup: 'Face + Corner Turns', badge: 'Shape-shifting' },
   { id: 'kanyon-kaleidoscope-cuboctahedron', title: 'Kanyon Kaleidoscope Cuboctahedron', subtitle: '14 colours · eight triangles turn in two curved layers', category: 'corner', subGroup: 'Dino Cubes', badge: '14 sides' },
   { id: 'fangshi-limcube-3x3-dreidel-v2', title: 'LimCube 3×3 Dreidel V2', subtitle: '3×3 with corners in cones, by 60° · whole corners', category: 'hybrid', subGroup: 'Face + Corner Turns', badge: 'Shape-shifting' },
+  { id: 'mf8-crystal-dreidel', title: 'mf8 Crystal Dreidel', subtitle: 'Deep-cut dodecahedron with a Pyraminx Crystal inside', category: 'face', subGroup: 'Deep-Cut Dodecahedra', badge: 'Puzzle in puzzle' },
 ] as const satisfies readonly AssortedEntry[];
 
 export type AssortedId = (typeof ASSORTED)[number]['id'];

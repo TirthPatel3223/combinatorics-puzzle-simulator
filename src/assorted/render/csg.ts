@@ -133,7 +133,7 @@ export function buildPieces(wasm: ManifoldToplevel, model: Model, pieces: readon
           const probes = d.piece.spots.length ? d.piece.spots.slice(0, 12).map(({ p }) => p) : [d.piece.center];
           const isAt = (m: Mat3, to: Piece) => probes.every((p) => model.sidesOf(mat3Vec(m, p))?.every((x, i) => x === to.sides[i]));
           const by = d.piece.faces.length === piece.faces.length && isAt(UNTURNED, d.piece) ? same.find(({ m }) => isAt(m, piece)) : undefined;
-          if (by) return marked(model, piece, model.spec.ink && !model.spec.look.skin ? stickered(wasm, model, piece, turned(bodyOnly(d.built), by)) : turned(d.built, by));
+          if (by) return marked(model, piece, model.spec.ink?.some((c) => c.color !== undefined) && !model.spec.look.skin ? stickered(wasm, model, piece, turned(bodyOnly(d.built), by)) : turned(d.built, by));
         }
       }
       const built = buildPiece(wasm, model, piece, piece.star ? sunk() : piece.inner ? inner! : whole!, surfaces, prims, fillet);
@@ -202,7 +202,7 @@ function marked(model: Model, piece: Piece, plain: BuiltPiece): BuiltPiece {
   const { body, marks, dye, colors, look } = model.spec;
   const own = dye && piece.spots.length ? dye(piece.spots[0].p) : -1;
   const built = own < 0 ? plain : { ...plain, paint: plain.paint.map(() => (colors[own] === look.plastic ? -1 : INK + own)) };
-  const printed = piece === model.core ? [] : (marks ?? []).filter((k) => model.sidesOf(scale(k.at, 0.9995))?.every((x, i) => x === piece.sides[i]));
+  const printed = (marks ?? []).filter((k) => (piece === model.core || k.core ? piece === model.core && k.core : model.sidesOf(scale(k.at, 0.9995))?.every((x, i) => x === piece.sides[i])));
   if (!printed.length) return built;
   const [positions, normals, paint, indices] = [[...built.positions], [...built.normals], [...built.paint], [...built.indices]];
   for (const mark of printed) {

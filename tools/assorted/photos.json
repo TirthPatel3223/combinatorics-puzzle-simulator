@@ -188,5 +188,10 @@
  "fangshi-limcube-3x3-dreidel-v2": [
   "cubein/limcube-simplified-dreidel-cube-7.jpg",
   "photos/fangshi-limcube-3x3-dreidel-v2-1.jpg@.52,0,1,1"
+ ],
+ "mf8-crystal-dreidel": [
+  "cubein/mf8-crystal-dreidel-megaminx-cube-3.jpg!outside",
+  "cubein/mf8-crystal-dreidel-megaminx-cube-6.jpg!outside",
+  "cubein/mf8-crystal-dreidel-megaminx-cube-7.jpg!outside"
  ]
 }

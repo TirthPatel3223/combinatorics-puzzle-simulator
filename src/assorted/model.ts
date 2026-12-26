@@ -117,6 +117,7 @@ export class Model {
 
     const found = new Map<string, { sides: (Side | 0)[]; points: Vec3[]; spots: Spot[] }>();
     const put = (p: Vec3, spot?: Spot) => {
+      if (spec.specks?.(p)) return;
       const sides = this.sidesOf(p);
       if (!sides) return;
       const key = sides.join();

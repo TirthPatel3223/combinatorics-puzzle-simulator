@@ -19,7 +19,7 @@ import type { Spec } from '../../src/assorted/spec';
 import { specOf } from '../../src/assorted/specs';
 import { RAINBOW_PLAIN } from '../../src/assorted/families/solids';
 import { BALL_SIZES, HEART_SIZES, PETAL_SIZES } from '../../src/assorted/families/hollow';
-import { GEM_SIZES, KALEIDO_SIZES } from '../../src/assorted/families/deep';
+import { CRYSTAL_SIZES, GEM_SIZES, KALEIDO_SIZES } from '../../src/assorted/families/deep';
 import { SIZES as SHAPE_SIZES } from '../../src/assorted/families/shapes';
 import { type Draft, PLAIN } from '../../src/assorted/kit';
 import { FAMILIES } from '../../src/assorted/specs';
@@ -62,7 +62,7 @@ it.each(ASSORTED.filter((p) => !env.ONLY || env.ONLY.split(',').includes(p.id)).
     poses: Object.fromEntries((PHOTOS[id] ?? []).flatMap((a) => { const after = /!after=([^!]*)/.exec(a)?.[1]; return after ? [[a, posed(new Model(s), after)]] : []; })),
     group: s.group, colors: [...s.body.map((f) => s.colors[f.color]), ...s.colors], kinds: kindsOf(new Model(s)), right: await dump(s), wrong: moved ? await dump(wrong(s)).catch(() => null) : null,
   }));
-  const SIZES: Record<string, object> = { ...SHAPE_SIZES, 'dayan-12-axis-puzzle-ball': BALL_SIZES, 'dayan-hydrangea': PETAL_SIZES, 'fangshi-limcube-void-star-wheel': HEART_SIZES, 'super-gem-iii-cube-tetradecaminx': GEM_SIZES, 'kanyon-kaleidoscope-cuboctahedron': KALEIDO_SIZES };
+  const SIZES: Record<string, object> = { ...SHAPE_SIZES, 'dayan-12-axis-puzzle-ball': BALL_SIZES, 'dayan-hydrangea': PETAL_SIZES, 'fangshi-limcube-void-star-wheel': HEART_SIZES, 'super-gem-iii-cube-tetradecaminx': GEM_SIZES, 'kanyon-kaleidoscope-cuboctahedron': KALEIDO_SIZES, 'mf8-crystal-dreidel': CRYSTAL_SIZES };
   // TUNE tries other proportions, a list of {name: value}, saved as <id>~<number>.
   if (env.TUNE) {
     const sizes = SIZES[id] ?? {};

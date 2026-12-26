@@ -75,8 +75,8 @@ export interface LookFrom {
 /** A part of a face with a colour of its own, where lines that are no cuts part the stickers. */
 export interface InkCell {
   readonly face: number;
-  /** Index into the spec's colours. */
-  readonly color: number;
+  /** Index into the spec's colours; without it the face's own colour, and then the cells must be alike under the whole group. */
+  readonly color?: number;
   readonly sides: ReadonlyArray<readonly [s: Surf, side: Side]>;
 }
 
@@ -91,6 +91,8 @@ export interface Mark {
   readonly color: number;
   /** Nearer the eye than the marks before it. */
   readonly level?: number;
+  /** On the part in the middle, wherever `at` is. */
+  readonly core?: boolean;
 }
 
 /** Pieces that hinder some layers, whatever the cuts say. */
@@ -123,7 +125,7 @@ export interface Spec {
   /** Cuts of which a part inside all is no piece but the mechanism, seen through the slits: `depth` below the surface, in its own colour. */
   readonly star?: { readonly cuts: readonly number[]; readonly depth: number; readonly color: string };
   readonly marks?: readonly Mark[];
-  /** A fixed shell: outside this surface the first faces of the body bound the parts, inside it those marked `inner`. */
+  /** One body inside another: outside this surface the first faces of the body bound the parts, inside it those marked `inner`. */
   readonly shell?: Surf;
   /** Which points of a piece decide what holds it; else all of them. */
   readonly hub?: (p: Vec3) => boolean;
@@ -136,6 +138,8 @@ export interface Spec {
   readonly yields?: boolean;
   /** Cells that show less than this share of the outside are left out: the real pieces end before them. */
   readonly crumb?: number;
+  /** Where the cuts leave specks that belong to no piece: points there are not looked at. */
+  readonly specks?: (p: Vec3) => boolean;
   /** Parts of the outside the real pieces do not reach: cells there are left out. */
   readonly empty?: (p: Vec3) => boolean;
   /** The middle of the body, where that is not where the layers turn about: what the layover adds to every point. */

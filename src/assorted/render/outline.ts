@@ -57,7 +57,7 @@ export function stickerOutlines(wasm: ManifoldToplevel, model: Model, piece: Pie
   if (!ink) return [{ ...stickerOutline(wasm, model, piece, face, []), tag: face }];
   return ink
     .filter((c) => c.face === face && piece.spots.some((s) => s.face === face && c.sides.every(([q, side]) => gap(q, s.p) * side > 0)))
-    .map((c) => ({ ...stickerOutline(wasm, model, piece, face, c.sides), tag: INK + c.color }));
+    .map((c) => ({ ...stickerOutline(wasm, model, piece, face, c.sides), tag: c.color === undefined ? face : INK + c.color }));
 }
 
 type Sides = ReadonlyArray<readonly [s: Surf, side: number]>;
@@ -83,7 +83,8 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
   const round: [Surf, number][] = [
     ...body.flatMap((f, i): [Surf, number][] => (i === face || !!f.inner !== piece.inner || (f.part ?? 0) !== (body[face].part ?? 0) ? [] : [[f.s, -1]])),
     ...(model.spec.holes ?? []).map((h): [Surf, number] => [look.brim === undefined ? h : grown(h, look.brim - border), 1]),
-    ...cuts.flatMap((c, i): [Surf, number][] => (piece.sides[i] ? [[c.s, piece.sides[i]]] : [])),
+    // The stickers of what is in a shell run on under it.
+    ...cuts.flatMap((c, i): [Surf, number][] => (piece.sides[i] && !(piece.inner && c.s === model.spec.shell) ? [[c.s === model.spec.shell && look.brim !== undefined ? grown(c.s, look.brim - border) : c.s, piece.sides[i]]] : [])),
     ...cell.map(([q, side]): [Surf, number] => [q, side]),
     ...(body[face].trim ?? []).map(([q, side]): [Surf, number] => [q, side]),
   ];
@@ -119,11 +120,15 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
       area = keep(area.offset(-(border + corner), 'Miter', 4, 48));
     } else {
       const at = own.map((o) => chart.to(o.p));
-      const span = (k: 0 | 1): P2 => [Math.min(...at.map((q) => q[k])) - 0.4, Math.max(...at.map((q) => q[k])) + 0.4];
-      const loops = contour(span(0), span(1), 0.01, (x, y) => {
+      const reach = model.spec.shell ? 0.12 : 0.4;
+      const span = (k: 0 | 1): P2 => [Math.min(...at.map((q) => q[k])) - reach, Math.max(...at.map((q) => q[k])) + reach];
+      // Under a shell the cuts run on close below a face: only their traces on the face count, and the border is taken off afterwards.
+      const isTraced = !!model.spec.shell && s.kind === 'plane';
+      const loops = contour(span(0), span(1), isTraced ? 0.006 : 0.01, (x, y) => {
         const p = chart.from(x, y, 0);
         const gaps = round.map(([r, side]) => gap(r, p) * side);
         const deepest = Math.min(...gaps);
+        if (isTraced) return deepest;
         // Well outside only the sign matters.
         if (deepest < -0.05) return deepest;
         const n = normalAt(s, p);
@@ -137,6 +142,7 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
       });
       if (!loops.length) return { chart, loops: [] };
       area = keep(new wasm.CrossSection(loops, 'NonZero'));
+      if (isTraced) area = keep(area.offset(-(border + corner), 'Miter', 4, 48));
     }
     const done = keep(keep(area.offset(corner, 'Round', 2, 48)).simplify(1.5e-4));
     return { chart, loops: done.toPolygons().map((q) => q.map((p): P2 => [p[0], p[1]])).filter((q) => q.length > 2 && size(q) > (body[face].least ?? LEAST)) };
