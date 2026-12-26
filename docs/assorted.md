@@ -155,7 +155,7 @@ model with that of the photo, 1 being a perfect match. "Moved" is the same model
 | LimCube 3×3 Dreidel V2 | 0.985, 0.972 | 0.868, 0.865 | 0.788, 0.783 | 0.902, 0.918 | 0.793, 0.810 |
 | mf8 Crystal Dreidel | 0.992, 0.988, 0.994 | 0.722, 0.752, 0.746 | 0.593, 0.594, 0.608 | 0.914, 0.932, 0.923 | 0.803, 0.816, 0.810 |
 
-Twenty-five of the forty-one (with the Wormhole I) have two views at 0.85 or more. Of the Venus, the Barrel, the Houses and the Mercury those two views are the two halves of one product picture: the black and
+Twenty-five of the forty-one (with the Wormhole I) have two views at 0.85 or more. Of the Venus, the Barrel and the Houses those two views are the two halves of one product picture: the black and
 the white version from different sides. **Sixteen fall short:**
 
 - **16-Axis (one view at 0.856), 30-Axis Hexadecagon, Wheels of Wisdom (0.850 and 0.833), 30-Axis Wheels, Puzzle Ball (0.857, 0.839), Hydrangea, Void Star Wheel.** Their lines match at 0.77 to 0.95, those of the
