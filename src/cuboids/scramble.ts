@@ -2,6 +2,8 @@ import type { AxisId } from './geometry';
 import type { CuboidModel } from './model';
 import type { SliceSpec } from './moves';
 import { formatSequence } from './notation';
+import { recipeFor } from './algorithms';
+import { recipeScramble } from './recipeScramble';
 import { type CuboidMove, CuboidState, type TurnAmount } from './state';
 
 export interface CuboidScrambleResult {
@@ -10,6 +12,8 @@ export interface CuboidScrambleResult {
   readonly text: string;
   /** Short badge describing the scrambling method used for this cuboid class. */
   readonly tag: string;
+  /** Index of the first move of the last stage, which is played slowly enough to follow. */
+  readonly lastStage?: number;
 }
 
 const QUARTER_OR_HALF: readonly TurnAmount[] = [1, -1, 2];
@@ -56,6 +60,9 @@ function symmetricPairs(st: CuboidState): OppositePair[] {
  * are physically legal, collision-free, and exactly invertible.
  */
 export function generateDetailedScramble(model: CuboidModel, rng: () => number): CuboidScrambleResult {
+  const recipe = recipeFor(model.spec.id);
+  if (recipe) return recipeScramble(model, recipe, rng);
+
   const st = CuboidState.solved(model);
   const slices = st.catalog.primary;
   if (slices.length === 0) return { moves: [], text: '', tag: 'empty' };

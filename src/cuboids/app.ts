@@ -238,10 +238,10 @@ export async function start(ctx: AppContext): Promise<void> {
     history.clear();
     // Scale per-move speed slightly on long algorithmic scrambles so full scrambles animate briskly (~2–3s).
     const stepMs = Math.max(24, Math.min(TIMING.fastMoveMs, 2600 / Math.max(1, res.moves.length))) / speed;
-    for (const m of res.moves) {
+    res.moves.forEach((m, i) => {
       logical.apply(m, true);
-      animator.enqueue(m, stepMs);
-    }
+      animator.enqueue(m, i >= (res.lastStage ?? Infinity) ? TIMING.jumbleMs / speed : stepMs);
+    });
     scrambleList = res.moves.map(formatMove);
     scrambleTag = res.tag;
     refresh();

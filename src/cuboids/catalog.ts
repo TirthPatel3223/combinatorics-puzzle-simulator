@@ -1,4 +1,5 @@
-import type { PaletteId } from './config';
+import type { CircleSpec } from './circles';
+import type { CuboidLook, PaletteId } from './config';
 import type { FaceId } from './geometry';
 import { type CubeShape, cubeShape } from './proportions';
 
@@ -11,7 +12,8 @@ export type CuboidFamilyId =
   | 'floppies'
   | 'dominoes'
   | 'shifted'
-  | 'extensions';
+  | 'extensions'
+  | 'super';
 
 export type CuboidSplitStyle = 'split-centers-9' | 'rotated-mid-3' | 'roadblock-v1' | 'roadblock-v2';
 
@@ -42,6 +44,8 @@ export interface CuboidSpec {
   readonly outerLayer?: number;
   /** Cubes from 10×10×10 on: their real outline. They have so many pieces that render/bigCube.ts draws them. */
   readonly shape?: CubeShape;
+  /** How thick every layer between top and bottom is drawn, in cubies. Only where the sides turn 180° and nothing else. */
+  readonly layerHeight?: number;
   /** Origin shift along Y in doubled cubie units (+1 = +0.5 cubie upward shift). */
   readonly shiftY?: number;
   /** For `tower` cuboids: half-span of the central M×M×M core in doubled units (M). */
@@ -50,6 +54,12 @@ export interface CuboidSpec {
   readonly capFaces?: readonly FaceId[];
   /** Optional internal piece-splitting/fusion geometry (WitEden Type II, Cube4You Roadblock V1/V2). */
   readonly splitStyle?: CuboidSplitStyle;
+  /** Round cuts in some of the faces: the "Super" cuboids. */
+  readonly circles?: CircleSpec;
+  /** Every sticker carries strips in the colours of the neighbouring faces, so that turned and swapped centres show (TomZ). */
+  readonly framed?: boolean;
+  /** Sticker margins and rounding of this model where they differ from `LOOK`, in cubie units. */
+  readonly look?: Partial<CuboidLook>;
   readonly designer: string;
   readonly summary: string;
   readonly palette?: PaletteId;
@@ -72,11 +82,17 @@ export const CUBOID_FAMILIES: readonly CuboidFamilyMeta[] = [
   { id: 'dominoes', label: 'Dominoes & Flats', shortLabel: 'Dominoes' },
   { id: 'shifted', label: 'Center-Shifted (iCubes)', shortLabel: 'Shifted' },
   { id: 'extensions', label: '3×3×5 Mods & Roadblock', shortLabel: 'Mods' },
+  { id: 'super', label: 'Super Cuboids', shortLabel: 'Super' },
 ];
 
 function ones(n: number): readonly number[] {
   return Array.from({ length: n }, () => 1);
 }
+
+/** Radius of the round cuts in cubies, fitted to photographs (docs/super-cuboids.md): 1.17 to 1.19 on four WitEdens, 1.20 on two Calvin's, 0.58 to 0.62 on two photos of the 2×2×4. */
+const WITEDEN_RHO = 1.18;
+const CALVIN_RHO = 1.2;
+const STEM_RHO = 0.6;
 
 /** The plain cubes. All three axes are alike, so every slice turns 90°. */
 const CUBES: readonly CuboidSpec[] = (
@@ -118,7 +134,7 @@ const CUBES: readonly CuboidSpec[] = (
 }));
 
 /**
- * Curated catalog of 88 puzzles: the 20 cubes from 2×2×2 to 21×21×21 and 68 cuboids of 8 families.
+ * Curated catalog of 108 puzzles: the 20 cubes from 2×2×2 to 21×21×21 and 88 cuboids of 9 families.
  * Every puzzle's layer widths, center shift, parity restrictions, multi-cap extensions,
  * split-center/roadblock geometry, and bandaging behavior match the real physical mechanism.
  */
@@ -298,6 +314,21 @@ export const CUBOID_CATALOG: readonly CuboidSpec[] = [
     summary:
       'Classic non-shapeshifting 3×3×4 cuboid. All four horizontal layers turn 90° and 180°, while R, L, F, and B are 180°-only.',
     exampleAlg: "R2 U 2U' R2 U'",
+  },
+  {
+    id: '3x3x4-cubic',
+    name: 'Cubic 3×3×4',
+    shortName: '3×3×4 Cubic',
+    dimsLabel: '3×3×4 · cubic',
+    family: '3x3xN',
+    rule: 'domino',
+    widths: { X: [2, 2, 2], Y: [1, 2, 2, 1], Z: [2, 2, 2] },
+    // A cubie is two units wide here.
+    look: { stickerMargin: 0.2, cornerRadius: 0.13, stickerRadius: 0.16 },
+    designer: 'Cube4You',
+    summary:
+      'A 3×3×4 in the shape of a cube: the top and bottom layers are half as thick as the two in the middle. The sides turn 180° only, so the shape never changes.',
+    exampleAlg: "R2 U F2 2U' R2",
   },
   {
     id: '3x3x5',
@@ -627,6 +658,21 @@ export const CUBOID_CATALOG: readonly CuboidSpec[] = [
     summary:
       'Three-layer cube-proportioned Ideal 1×1×3 stack: top (U) and bottom (D) slabs rotate independently 90°/180° around the middle slab.',
     exampleAlg: "U D' U2",
+  },
+  {
+    id: '1x1x4',
+    name: 'ZiinA 1×1×4',
+    shortName: '1×1×4',
+    dimsLabel: '1×1×4',
+    family: 'floppies',
+    rule: 'domino',
+    widths: { X: [1], Y: ones(4), Z: [1] },
+    look: { cornerRadius: 0.022, stickerMargin: 0.035, stickerRadius: 0.06 },
+    palette: 'ziina',
+    designer: 'ZiinA',
+    summary:
+      'Four cubes of 25 mm in a row. Each one turns on its own, so the four sides are solved as soon as every cube faces the same way: 64 positions in all.',
+    exampleAlg: "U 2U' D2",
   },
   {
     id: '1x2x3',
@@ -1096,6 +1142,297 @@ export const CUBOID_CATALOG: readonly CuboidSpec[] = [
     summary:
       'Full 6-arm 3D Cross Cube: a 3×3×3 core extended with 3×3×1 caps on all six faces (80 pieces, 126 stickers). Core turns exchange cap strips smoothly across all six arms while every outer cap remains free to spin!',
     exampleAlg: "2R U 2F' R 2U' F",
+  },
+  // ===========================================================================
+  // SUPER CUBOIDS: circles in the faces (WitEden, Calvin's) and framed stickers (TomZ). See docs/super-cuboids.md.
+  // ===========================================================================
+  {
+    id: '2x2x4-super',
+    name: 'WitEden Super 2×2×4',
+    shortName: 'Super 2×2×4',
+    dimsLabel: '2×2×4 · circles',
+    family: 'super',
+    rule: 'tower',
+    widths: { X: ones(2), Y: ones(4), Z: ones(2) },
+    coreHalf: 2,
+    circles: { style: 'stem', rho: STEM_RHO, faces: { U: 0, D: 0 } },
+    designer: 'WitEden',
+    summary:
+      'A shape-shifting 2×2×4 with a circle in both ends. A quarter of the circle is the top of the inner cubie below it, so the caps turn round the circle and the circle shows where the 2×2×2 core is.',
+    exampleAlg: "U R2 D' R 2U'",
+  },
+  {
+    id: '3x3x3-super',
+    name: 'WitEden Super 3×3×3',
+    shortName: 'Super 3×3×3',
+    dimsLabel: '3×3×3 · circles',
+    family: 'super',
+    rule: 'domino',
+    widths: { X: ones(3), Y: ones(3), Z: ones(3) },
+    circles: { style: 'locked', rho: WITEDEN_RHO, faces: { U: 0, D: 0 } },
+    designer: 'WitEden (2011)',
+    summary:
+      'A 3×3×3 with a circle in the white and the yellow face. The circles are held by the core: the top layer turns round its circle, and only the middle layer takes the circles along. Whole pieces that come up from the sides jam it.',
+    exampleAlg: "U R2 U' R2 D",
+  },
+  {
+    id: '3x3x4-super',
+    name: 'WitEden Super 3×3×4',
+    shortName: 'Super 3×3×4',
+    dimsLabel: '3×3×4 · circles',
+    family: 'super',
+    rule: 'domino',
+    widths: { X: ones(3), Y: ones(4), Z: ones(3) },
+    circles: { style: 'locked', rho: WITEDEN_RHO, faces: { U: 0, D: 0 } },
+    // 0.75 fits both shop photographs best, so four layers are as high as three cubies are wide.
+    layerHeight: 0.75,
+    designer: 'WitEden (2011)',
+    summary:
+      'A 3×3×4 with a circle in both square ends. Both circles stay with the core when the end layer turns round them, and the half turns of the sides mix the pieces of both. Its layers are three quarters of a cubie thick, so the whole puzzle is a cube.',
+    exampleAlg: "U R2 D' F2 2U",
+  },
+  {
+    id: '3x3x4-super-01',
+    name: 'WitEden Super 3×3×4 :01',
+    shortName: 'Super 3×3×4 :01',
+    dimsLabel: '3×3×4 · circles :01',
+    family: 'super',
+    rule: 'domino',
+    widths: { X: ones(3), Y: ones(4), Z: ones(3) },
+    circles: { style: 'locked', rho: WITEDEN_RHO, faces: { U: 1, D: 0 } },
+    designer: 'WitEden',
+    summary:
+      'The white circle is of type 1 and turns with its layer. The yellow one is of type 0 and stays with the core. The type belongs to the centre piece, so a flipped middle slab carries it to the other end.',
+    exampleAlg: "U R2 D' F2 2U",
+  },
+  {
+    id: '3x3x5-super-i',
+    name: 'WitEden Super 3×3×5 I',
+    shortName: 'Super 3×3×5 I',
+    dimsLabel: '3×3×5 · circle, +½',
+    family: 'super',
+    rule: 'domino',
+    widths: { X: ones(3), Y: ones(5), Z: ones(3) },
+    shiftY: -1,
+    circles: { style: 'locked', rho: WITEDEN_RHO, faces: { U: 0 } },
+    designer: 'WitEden',
+    summary:
+      'A Super 3×3×6 with the end layer on one side left out: a white circle of type 0, a plain yellow end, and an axis half a cubie off the middle. A half turn of a side slab makes it stick out by one cubie.',
+    exampleAlg: "U F2 D R2 D'",
+  },
+  {
+    id: '3x3x5-super-ii',
+    name: 'WitEden Super 3×3×5 II',
+    shortName: 'Super 3×3×5 II',
+    dimsLabel: '3×3×5 · circle, +½',
+    family: 'super',
+    rule: 'domino',
+    widths: { X: ones(3), Y: ones(5), Z: ones(3) },
+    shiftY: -1,
+    circles: { style: 'locked', rho: WITEDEN_RHO, faces: { U: 1 } },
+    designer: 'WitEden',
+    summary:
+      'The Super 3×3×5 I with a circle of type 1: it turns with the ring, so whole pieces under it do not jam the white layer.',
+    exampleAlg: "U R2 U F2 D'",
+  },
+  {
+    id: '3x3x5-super-00',
+    name: 'WitEden Super 3×3×5 :00',
+    shortName: 'Super 3×3×5 :00',
+    dimsLabel: '3×3×5 · circles :00, +½',
+    family: 'super',
+    rule: 'domino',
+    widths: { X: ones(3), Y: ones(5), Z: ones(3) },
+    shiftY: 1,
+    circles: { style: 'locked', rho: WITEDEN_RHO, faces: { U: 0, D: 0 } },
+    designer: 'WitEden',
+    summary:
+      'Circles in both ends, both of type 0, and an axis half a cubie off the middle. A half turn puts a white column on top of the yellow end, where its pieces stand on the same round track as the yellow ones.',
+    exampleAlg: "U R2 D+ F2 D'",
+  },
+  {
+    id: '3x3x5-super-01',
+    name: 'WitEden Super 3×3×5 :01',
+    shortName: 'Super 3×3×5 :01',
+    dimsLabel: '3×3×5 · circles :01, +½',
+    family: 'super',
+    rule: 'domino',
+    widths: { X: ones(3), Y: ones(5), Z: ones(3) },
+    shiftY: 1,
+    circles: { style: 'locked', rho: WITEDEN_RHO, faces: { U: 0, D: 1 } },
+    designer: 'WitEden',
+    summary:
+      'As the :00, but the yellow circle is of type 1. Turning a white column that stands on the yellow end takes the whole yellow circle along and leaves the yellow ring behind.',
+    exampleAlg: "U R2 D+ F2 D'",
+  },
+  {
+    id: '3x3x6-super',
+    name: 'WitEden Super 3×3×6',
+    shortName: 'Super 3×3×6',
+    dimsLabel: '3×3×6 · circles, +½',
+    family: 'super',
+    rule: 'tower',
+    widths: { X: ones(3), Y: ones(6), Z: ones(3) },
+    shiftY: 1,
+    coreHalf: 3,
+    circles: { style: 'locked', rho: WITEDEN_RHO, faces: { U: 0, D: 0 } },
+    designer: 'WitEden',
+    summary:
+      'A centre-shifted 3×3×7 with one end layer left out and a circle in both ends. The sides turn 90° too, so it changes shape: its box shows it as a bar with two arms.',
+    exampleAlg: "U 2U' R2 D+ F2",
+  },
+  {
+    id: '3x3x5-super-cuboid',
+    name: "Calvin's Super 3×3×5 Cuboid",
+    shortName: 'Super 3×3×5',
+    dimsLabel: '3×3×5 · 4 circles',
+    family: 'super',
+    rule: 'tower',
+    widths: { X: ones(3), Y: ones(5), Z: ones(3) },
+    coreHalf: 3,
+    capFaces: ['U', 'D'],
+    circles: { style: 'free', rho: CALVIN_RHO, faces: { R: 1, L: 1, F: 1, B: 1 }, innerStickers: true },
+    palette: 'crazybad',
+    designer: "Calvin's Puzzle",
+    summary:
+      'A 3×3×3 with a cap on two faces and a circle on the other four. A circle is a cap whose height has been cut off: it turns by itself, and a cap that lands on it turns with it, so nothing ever locks up.',
+    exampleAlg: "R U Fo R' F2",
+  },
+  {
+    id: '3x3x4-super-icube',
+    name: "Calvin's Super 3×3×4 i-Cube",
+    shortName: 'Super i-Cube',
+    dimsLabel: '3×3×4 · 5 circles',
+    family: 'super',
+    rule: 'tower',
+    widths: { X: ones(3), Y: ones(4), Z: ones(3) },
+    coreHalf: 3,
+    capFaces: ['U'],
+    circles: { style: 'free', rho: CALVIN_RHO, faces: { D: 1, R: 1, L: 1, F: 1, B: 1 }, innerStickers: true },
+    palette: 'crazybad',
+    designer: "Calvin's Puzzle",
+    summary:
+      'One cap and five circles round a 3×3×3. The cap has nine pieces like every circle, and they change places freely.',
+    exampleAlg: "R U Do F' Ro",
+  },
+  {
+    id: '3x3x5-super-semi',
+    name: "Calvin's Semi-Super 3×3×5",
+    shortName: 'Semi-Super 3×3×5',
+    dimsLabel: '3×3×5 · 2 circles',
+    family: 'super',
+    rule: 'tower',
+    widths: { X: ones(3), Y: ones(5), Z: ones(3) },
+    coreHalf: 3,
+    capFaces: ['U', 'D'],
+    circles: { style: 'free', rho: CALVIN_RHO, faces: { F: 1, R: 1 } },
+    palette: 'crazybad',
+    designer: "Calvin's Puzzle",
+    summary:
+      'Circles on two adjacent faces only. The other two sides have whole pieces, and where one of those comes to lie in a circle or under a cap, that layer is locked.',
+    exampleAlg: 'Fo U2 F Ro\'',
+  },
+  {
+    id: '3x3x5-super-l-cube',
+    name: "Calvin's Super 3×3×5 L-Cube",
+    shortName: 'Super L-Cube',
+    dimsLabel: '3×3×5 · 4 circles, L',
+    family: 'super',
+    rule: 'tower',
+    widths: { X: ones(4), Y: ones(4), Z: ones(3) },
+    coreHalf: 3,
+    capFaces: ['U', 'R'],
+    circles: { style: 'free', rho: CALVIN_RHO, faces: { D: 1, L: 1, F: 1, B: 1 }, innerStickers: true },
+    palette: 'l-cube',
+    designer: "Calvin's Puzzle",
+    summary:
+      'The L-Cube, two caps on adjacent faces, with a circle on each of the four faces without a cap.',
+    exampleAlg: "F U Do L' Bo",
+  },
+  {
+    id: '3x3x5-super-t-cube',
+    name: "Calvin's Super 3×3×5 T-Cube",
+    shortName: 'Super T-Cube',
+    dimsLabel: '3×3×5 · 3 circles, T',
+    family: 'super',
+    rule: 'tower',
+    widths: { X: ones(5), Y: ones(4), Z: ones(3) },
+    coreHalf: 3,
+    capFaces: ['R', 'L', 'D'],
+    circles: { style: 'free', rho: CALVIN_RHO, faces: { U: 1, F: 1, B: 1 }, innerStickers: true },
+    palette: 't-cube',
+    designer: "Calvin's Puzzle",
+    summary:
+      'The T-Cube, three caps in a T, with a circle on each of the three other faces.',
+    exampleAlg: "F R Uo B' L",
+  },
+  {
+    id: '3x3x5-super-trio',
+    name: "Calvin's Super 3×3×5 Trio-Cube",
+    shortName: 'Super Trio',
+    dimsLabel: '3×3×5 · 3 circles, trio',
+    family: 'super',
+    rule: 'tower',
+    widths: { X: ones(4), Y: ones(4), Z: ones(4) },
+    coreHalf: 3,
+    // The three caps are at the back so that one of the circles faces the viewer.
+    capFaces: ['U', 'R', 'B'],
+    circles: { style: 'free', rho: CALVIN_RHO, faces: { D: 1, L: 1, F: 1 }, innerStickers: true },
+    palette: 'trio',
+    designer: "Calvin's Puzzle",
+    summary:
+      'Three caps round one corner and three circles round the opposite one.',
+    exampleAlg: "F U Do L' Fo",
+  },
+  {
+    id: '3x3x5-super-crossoid',
+    name: "Calvin's Super 3×3×5 Crossoid",
+    shortName: 'Super Crossoid',
+    dimsLabel: '3×3×5 · 2 circles, cross',
+    family: 'super',
+    rule: 'tower',
+    widths: { X: ones(5), Y: ones(5), Z: ones(3) },
+    coreHalf: 3,
+    capFaces: ['U', 'D', 'R', 'L'],
+    circles: { style: 'free', rho: CALVIN_RHO, faces: { F: 1, B: 1 }, innerStickers: true },
+    palette: 'crossoid',
+    designer: "Calvin's Puzzle",
+    summary:
+      'Four caps in a flat cross, with a circle in front and one behind.',
+    exampleAlg: "F U Fo B' R",
+  },
+  {
+    id: '3x3x5-super-temple',
+    name: "Calvin's Super 3×3×5 Temple Cube",
+    shortName: 'Super Temple',
+    dimsLabel: '3×3×5 · 1 circle, temple',
+    family: 'super',
+    rule: 'tower',
+    widths: { X: ones(5), Y: ones(5), Z: ones(4) },
+    coreHalf: 3,
+    capFaces: ['U', 'D', 'R', 'L', 'B'],
+    circles: { style: 'free', rho: CALVIN_RHO, faces: { F: 1 }, innerStickers: true },
+    palette: 'crossoid',
+    designer: "Calvin's Puzzle",
+    summary:
+      'Five caps and a single circle, on the face that has no cap.',
+    exampleAlg: "F U Fo 2B' R",
+  },
+  {
+    id: '4x4x6-super',
+    name: 'TomZ Super 4×4×6',
+    shortName: 'Super 4×4×6',
+    dimsLabel: '4×4×6 · framed',
+    family: 'super',
+    rule: 'tower',
+    widths: { X: ones(4), Y: ones(6), Z: ones(4) },
+    coreHalf: 4,
+    framed: true,
+    palette: 'tomz',
+    designer: "Tom van der Zanden / Calvin's",
+    summary:
+      'The 4×4×6 with strips in the colours of the neighbouring faces on every sticker. They show which way every centre is turned and which part of the face it belongs to.',
+    exampleAlg: "U R2 D' R 2U'",
   },
 ];
 

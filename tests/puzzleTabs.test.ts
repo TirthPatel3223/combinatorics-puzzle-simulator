@@ -112,6 +112,7 @@ describe('puzzle selector', () => {
       'Teraminx',
       'Petaminx',
       'Square-1',
+      'Ji Camouflage 2×2×6 SQ2',
       '2×2 Time Machine',
       'Cuboids',
       'Mixup Cubes',
@@ -164,7 +165,7 @@ describe('searchable puzzle library', () => {
   it('indexes all 160 unique puzzles with zero duplicates', () => {
     expect(PUZZLE_LIBRARY.length).toBe(160);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
-    expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
+    expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1', 'ji-2x2x6-sq2']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
     expect(filterPuzzleLibrary('grilles', 'hybrid').map((e) => e.id)).toEqual(['mf8-grilles-2']);
     expect(filterPuzzleLibrary('master clover', 'all').map((e) => e.id)).toEqual([
@@ -204,8 +205,8 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('3x5x7', 'all').map((e) => e.cuboidId)).toEqual(['3x5x7-extended']);
     expect(filterPuzzleLibrary('3×5×7', 'all').map((e) => e.cuboidId)).toEqual(['3x5x7-extended']);
     expect(filterPuzzleLibrary('cube4you roadblock', 'all')).toHaveLength(4);
-    expect(filterPuzzleLibrary('camouflage', 'all')).toHaveLength(2);
-    expect(filterPuzzleLibrary('crossoid', 'all').map((e) => e.cuboidId)).toEqual(['3x3x5-crossoid']);
+    expect(filterPuzzleLibrary('camouflage', 'all')).toHaveLength(3);
+    expect(filterPuzzleLibrary('crossoid', 'all').map((e) => e.cuboidId)).toEqual(['3x3x5-crossoid', '3x3x5-super-crossoid']);
     expect(filterPuzzleLibrary('3x3x17', 'all').map((e) => e.cuboidId)).toEqual(['3x3x17-i', '3x3x17-ii']);
     // Gear puzzles: 2 existing (Maltese, David's) + 4 curved 3x3 mods + 5 standalone = 11
     expect(filterPuzzleLibrary('', 'gears')).toHaveLength(11);
@@ -226,6 +227,9 @@ describe('searchable puzzle library', () => {
     // Mixup & 45° Cubes: 18 mixups (4 oskar + 4 edge-split + 4 plus + 1 30deg + 5 son-mum) + 8 face-turning 45° puzzles
     expect(filterPuzzleLibrary('', 'mixup')).toHaveLength(26);
     expect(filterPuzzleLibrary('', 'mixup', 'eighth-turns')).toHaveLength(8);
+    expect(filterPuzzleLibrary('', 'cuboids', 'super')).toHaveLength(18);
+    expect(filterPuzzleLibrary('witeden super', 'cuboids', 'super')).toHaveLength(9);
+    expect(filterPuzzleLibrary('calvin', 'cuboids', 'super')).toHaveLength(9);
     expect(filterPuzzleLibrary('', 'mixup', 'oskar')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'mixup', 'edge-split')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'mixup', 'plus')).toHaveLength(4);
@@ -305,6 +309,7 @@ describe('searchable puzzle library', () => {
     ]);
     expect(ids('shape')).toEqual([
       'square-1',
+      'ji-2x2x6-sq2',
       'limcube-discrete-pyraminx',
       'mf8-duo-axis-cube',
       'moyu-puppet-cube-1',

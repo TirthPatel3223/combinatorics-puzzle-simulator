@@ -10,14 +10,14 @@ Dozens of puzzles, picked from a searchable library (`/` or `Ctrl+K`). They incl
 
 - **Cube variants:** Tangram Cube, Gear Cubes, Skewb variants, Mosaic, Andromeda, DeCETH, Quantum Cube, AJ Clover Mastermorphix Plus, LimCube 3x3 Dreidel and more
 - **Copters:** Curvy Copter, Curvy Copter Plus, Skewby Copter
-- **Shape-shifters:** Square-1, Bubbloid, Hexastar Prism
+- **Shape-shifters:** Square-1, Ji Camouflage 2×2×6 SQ2, Bubbloid, Hexastar Prism
 - **Corner-turning tetrahedron:** Pyraminx (WCA notation and random-state scrambles), Master Pyraminx (four layers)
 - **MF8 Sunminx:** mf8's jumbling dodecahedron (Mr. Fok, 2018): faces turn in 36° steps on curved cuts, 302 pieces and 372 stickers, with shape shifting, blocking and a jumbling scramble ([docs/mf8-sunminx.md](docs/mf8-sunminx.md))
 - **AJ Bauhinia Dodecahedron II:** AJ's corner-turning dodecahedron (2020), a Radiolarian 3 in a dodecahedron: 20 corners on spherical cuts, 182 pieces and 252 stickers. 120° turns keep the shape; stops at 44.5° and 75.5° jumble it ([docs/aj-bauhinia-dodecahedron-ii.md](docs/aj-bauhinia-dodecahedron-ii.md))
 - **VeryPuzzle Clover Octahedron Fragmentation:** an edge-turning octahedron with two discs on each edge, 290 pieces and 416 stickers. Every turn changes its shape, and its extra cuts let it jumble ([docs/verypuzzle-clover-octahedron-fragmentation.md](docs/verypuzzle-clover-octahedron-fragmentation.md))
 - **DaYan Gem Cubes:** all ten (Gem Cube I to VIII, Gem 9, Gem 10): truncated octahedra, a chamfered cube, a truncated tetrahedron and Gem VI's 30-sided solid, turning by edges, corners, faces or 45° wheels; I, II, VII and 10 jumble ([docs/dayan-gem-cubes.md](docs/dayan-gem-cubes.md))
 - **Face-turning:** Kilominx (corners-only Megaminx), Master Kilominx (4-layer Kilominx, face and slice turns), Elite Kilominx (6-layer Kilominx, face and slice turns), 8×8 Kilominx (8-layer Kilominx, face and slice turns), Megaminx (12 faces, face turns only), Gigaminx (5 layers, face and slice turns), Teraminx (7 layers, face and slice turns), Petaminx (9 layers, face and slice turns)
-- **Cuboids:** a gallery of 68 cuboid models, and the cubes from 2×2×2 to 21×21×21
+- **Cuboids:** a gallery of 88 cuboid models (among them the "Super" cuboids with circles in their faces), and the cubes from 2×2×2 to 21×21×21
 
 The bare site URL opens a landing page with a puzzle to try, the library's nine groups and the controls. `?page=about` explains the solver project behind the site and links to the Puzzle Lens scanner. Each puzzle has its own link (`?puzzle=<id>`), and adding `&embed=1` shows only the puzzle.
 

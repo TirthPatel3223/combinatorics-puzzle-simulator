@@ -5,6 +5,8 @@ included, against the app's library (160 puzzles with the Elite and 8×8 Kilomin
 included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 708 entries.
 The 10×10×10 to 21×21×21 were on this list and have since been added to the app.
 included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 718 entries then; the ten DaYan Gem Cubes have been built since and are off the list.
+included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 718 entries at first; the 22 cuboids have been built since (the Super 3×3×3 and its :00 as one model)
+([super-cuboids.md](super-cuboids.md), [camouflage-2x2x6-sq2.md](camouflage-2x2x6-sq2.md)) and are off the list, which leaves 696.
 
 **Left out:** the same puzzle from another maker, recoloured or printed cubes (calendar, sudoku, mosaic), size variants, pillowed and novelty-shaped cubes,
 accessories, and puzzles that do not twist (Klotski, Tower of Hanoi, Rubik's Magic, snakes, burr and Luban locks, Hanayama, mazes).
@@ -14,30 +16,7 @@ WitEden Roadblock I and II may be the same as the app's Cube4You Roadblocks. Eac
 
 ## Part 1: different mechanisms
 
-### Cuboids (22)
 
-- [Cube4You Cubic 3x3x4](https://www.thecubicle.com/products/cube4you-cubic-3x3x4)
-- [Ziina 1x1x4](https://www.thecubicle.com/products/ziina-1x1x4)
-- [Ji Camouflage 2x2x6 SQ2](https://www.thecubicle.com/products/ji-camouflage-2x2x6-sq2)
-- [WitEden Super 2x2x4 Cuboid](https://www.thecubicle.com/products/witeden-super-2x2x4-cuboid)
-- [WitEden Super 3x3x4](https://www.thecubicle.com/products/witeden-super-3x3x4)
-- [WitEden Super 3x3x4:01 Cuboid](https://www.thecubicle.com/products/witeden-super-3x3x4-01-cuboid)
-- [WitEden Super 3x3:00 Cuboid](https://www.thecubicle.com/products/witeden-super-3x3x3-00-cuboid)
-- [WitEden Super 3x3x5 I Cuboid](https://www.thecubicle.com/products/witeden-super-3x3x5-i-cuboid)
-- [WitEden Super 3x3x5 II Cuboid](https://www.thecubicle.com/products/witeden-super-3x3x5-ii-cuboid)
-- [WitEden Super 3x3x5:00 Cuboid](https://www.thecubicle.com/products/witeden-super-3x3x5-00-cuboid)
-- [WitEden Super 3x3x5:01 Cuboid](https://www.thecubicle.com/products/witeden-super-3x3x5-01-cuboid)
-- [WitEden Super 3x3x6 Cuboid](https://www.thecubicle.com/products/witeden-super-3x3x6-cuboid)
-- [TomZ Super 4x4x6 Cuboid](https://www.thecubicle.com/products/tomz-super-4x4x6-cuboid-1)
-- [Calvin's 3x3x5 Super Cuboid](https://www.thecubicle.com/products/calvins-3x3x5-super-cuboid)
-- [Calvin's 3x3x5 Semi-Super Cuboid (Adjacent Circles)](https://www.thecubicle.com/products/calvins-3x3x5-semi-super-cuboid-adjacent-circles)
-- [Calvin's 3x3x5 Super i-Cube](https://www.thecubicle.com/products/calvins-3x3x5-super-i-cube)
-- [Calvin's 3x3x5 Super L-Cube](https://www.thecubicle.com/products/calvins-3x3x5-super-l-cube)
-- [Calvin's 3x3x5 Super T-Cube](https://www.thecubicle.com/products/calvins-3x3x5-super-t-cube)
-- [Calvin's 3x3x5 Super Trio Cube](https://www.thecubicle.com/products/calvins-3x3x5-super-trio-cube)
-- [Calvin's 3x3x5 Super Crossoid](https://www.thecubicle.com/products/calvins-3x3x5-super-crossoid)
-- [Calvin's 3x3x5 Super Temple Cube](https://www.thecubicle.com/products/calvins-3x3x5-super-temple-cube)
-- [WitEden Super 3x3](https://www.thecubicle.com/products/witeden-super-3x3x3)
 
 ### Megaminx family and dodecahedra (36)
 

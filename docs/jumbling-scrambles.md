@@ -59,3 +59,7 @@ Handled differently:
 Left as they were: Hexastar Prism (18 %) and Andromeda (31 %) already end well broken up. Dreidel never blocks, and even a
 long guided walk leaves half its pieces in the cube frame. The Cuboids and the Puppet Cubes turn in 90° steps, and their
 scrambles already end about as far out of shape as a long random walk gets.
+
+**The super cuboids and the SQ2** (2026-12-24) have the walk too. The SQ2 uses it as it is. Chunks say nothing about cuboids, where
+everything turns by 90°, so their rules bring a `score` of their own: how much of the solved outline is left
+([shape.ts](../src/cuboids/shape.ts), numbers in [super-cuboids.md](super-cuboids.md)).

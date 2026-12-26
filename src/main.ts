@@ -101,6 +101,11 @@ if (withRungs) {
   const rungs = await import('./rungs/start');
   rungs.mountRungs(ctx, puzzle);
 } else if (puzzle !== null) {
+  const link = document.getElementById('rungs-link')!;
+  // Not every puzzle has a ladder. The cuboids app says so when another of its models is picked.
+  const showLink = () => (link.hidden = !hasLadder(activeLibraryEntry(puzzle, new URLSearchParams(location.search))));
+  showLink();
+  window.addEventListener('cuboid-selected', showLink);
   // Read the address on the click: the catalogs change it when another model is picked.
   const link = document.getElementById('rungs-link')!;
   // Not every puzzle has a ladder.
@@ -121,6 +126,8 @@ const boot =
     ? import('./gem/app').then((m) => m.start(ctx, puzzle))
     : puzzle === 'square-1'
     ? import('./square1/app').then((m) => m.start(ctx))
+    : puzzle === 'ji-2x2x6-sq2'
+    ? import('./camosq2/app').then((m) => m.start(ctx))
     : puzzle === 'kilominx'
     ? import('./kilominx/app').then((m) => m.start(ctx))
     : puzzle === 'master-kilominx'

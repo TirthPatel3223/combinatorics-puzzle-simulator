@@ -68,6 +68,8 @@ export interface JumbleRules<S, M, A> {
   moves(state: S, axis: A, rng: () => number): readonly M[];
   /** The chunk label of every piece that counts (see ChunkMeter). */
   labels(state: S): readonly number[];
+  /** Where chunks say nothing (everything turns by 90°): another measure of how whole the puzzle is, 1 = unjumbled. */
+  score?(state: S): number;
   /** True when turning one right after the other is really one turn (same axis; default ===). */
   sameAxis?(a: A, b: A): boolean;
 }
@@ -99,7 +101,7 @@ export interface JumbleOptions<S = unknown> {
 export interface JumbleResult<S, M> {
   readonly moves: M[];
   readonly state: S;
-  /** `intactness` at the end. */
+  /** `intactness` (or the rules' own score) at the end. */
   readonly score: number;
 }
 
@@ -113,7 +115,8 @@ export function jumbleWalk<S, M, A>(start: S, rules: JumbleRules<S, M, A>, rng: 
   const { choices = 5, heat = 0.02, walks = 1, minMoves = 12, patience = 12, accept, penalty } = options;
   const same = rules.sameAxis ?? ((a: A, b: A) => a === b);
   const extra = (s: S) => penalty?.(s) ?? 0;
-  const startScore = intactness(rules.labels(start));
+  const measure = (s: S) => rules.score?.(s) ?? intactness(rules.labels(s));
+  const startScore = measure(start);
   let best: JumbleResult<S, M> = { moves: [], state: start, score: startScore };
   // Any walk of the wanted length beats any shorter one.
   const short = (moves: number) => (moves < Math.min(minMoves, options.moves) ? 1 : 0);
@@ -142,7 +145,7 @@ export function jumbleWalk<S, M, A>(start: S, rules: JumbleRules<S, M, A>, rng: 
         const nextFree = rules.free(next);
         if (nextFree.length < options.minFree) continue;
         seen++;
-        const score = intactness(rules.labels(next));
+        const score = measure(next);
         // Gumbel noise makes this a softmin choice at temperature `heat`.
         const total = score + extra(next);
         const rank = total + heat * Math.log(-Math.log(1 - rng() * 0.999999));

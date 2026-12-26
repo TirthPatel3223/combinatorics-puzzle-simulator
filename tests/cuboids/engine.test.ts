@@ -8,8 +8,8 @@ import { CuboidState } from '../../src/cuboids/state';
 import { mulberry32 } from '../../src/puzzle/moves';
 
 describe('cuboids catalog & universal engine invariants', () => {
-  it('defines 88 puzzles, the 20 cubes from 2×2×2 to 21×21×21 and 68 cuboids of 8 families (no impossible non-EXT 3×5×7)', () => {
-    expect(CUBOID_CATALOG.length).toBe(88);
+  it('defines 108 puzzles, the 20 cubes from 2×2×2 to 21×21×21 and 88 cuboids of 9 families (no impossible non-EXT 3×5×7)', () => {
+    expect(CUBOID_CATALOG.length).toBe(108);
     expect(CUBOID_CATALOG.filter((c) => c.family === 'cubes').length).toBe(20);
     expect(new Set(CUBOID_CATALOG.map((c) => c.id)).size).toBe(CUBOID_CATALOG.length);
     expect(CUBOID_CATALOG.find((c) => c.id === '3x5x7')).toBeUndefined();
@@ -41,6 +41,9 @@ describe('cuboids catalog & universal engine invariants', () => {
         else if (spec.splitStyle === 'roadblock-v2') expectedStickers = base + 4 * (midM - 1);
         else expectedStickers = base;
       }
+      // Cells the circles cut in two: the four edges and four corners of the nine a circle goes through (2×2×4: all four).
+      const circles = Object.keys(spec.circles?.faces ?? {}).length;
+      expectedStickers += circles * (spec.circles?.style === 'stem' ? 4 : 8);
       expect(model.totalStickers, `${spec.id} stickers`).toBe(expectedStickers);
       expect(st.isSolved(), `${spec.id} solved`).toBe(true);
       expect(st.hasOverlaps(), `${spec.id} solved overlaps`).toBe(false);
@@ -97,6 +100,8 @@ describe('cuboids catalog & universal engine invariants', () => {
       const isShapeInvariant =
         spec.rule === 'domino' ||
         spec.id.endsWith('-cubic') ||
+        // Three equal layers, or a round cut in a puzzle as wide as its core: no turn changes the outline.
+        ['3x3x3-super', '3x3x4-super', '3x3x4-super-01'].includes(spec.id) ||
         spec.id === '3x3x9-ii' ||
         spec.id.includes('-roadblock-') ||
         spec.capFaces?.length === 6;
