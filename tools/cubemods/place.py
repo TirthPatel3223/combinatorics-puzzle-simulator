@@ -61,7 +61,7 @@ def main(names):
     jobs = []
     for name in names:
         fit, part, plain = P[name]
-        if plain or name in ('qiyi-six-spot-cube',): continue
+        if plain: continue
         J = json.load(open(f'fit-out/cubemods/fit-{fit}.json'))['cams'] if os.path.exists(f'fit-out/cubemods/fit-{fit}.json') else {}; C = json.load(open('fit-out/cubemods/cams.json')); H = json.load(open('fit-out/cubemods/marked.json')) if os.path.exists('fit-out/cubemods/marked.json') else {}
         paths = [f.split('@')[0] for f in J]; paths = [p for p in paths if not part or any(x in p for x in part.split('|'))] + [p for p in C if any(x in p for x in MORE.get(name, []))] + list(H.get(name, {}))
         for p in dict.fromkeys(paths):

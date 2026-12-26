@@ -259,7 +259,9 @@ export class Model {
   }
 
   private layersOf(piece: number, m: Mat3): Int8Array {
-    const at = this.pieces[piece].hull.map((p) => mat3Vec(m, p));
+    const { hull, center, hidden } = this.pieces[piece];
+    // Parts inside that give way go where their middle goes.
+    const at = (hidden && this.spec.yields ? [center] : hull).map((p) => mat3Vec(m, p));
     return Int8Array.from(this.spec.grips, ({ region: whole, hold: region = whole }) => {
       let isIn = false;
       let isOut = false;
@@ -270,7 +272,10 @@ export class Model {
         else if (least < -EDGE) isOut = true;
         if (isIn && isOut) return 0;
       }
-      return isIn ? 1 : -1;
+      if (isIn || isOut) return isIn ? 1 : -1;
+      // Every corner lies on the edge of a slab: the middle tells.
+      const mid = mat3Vec(m, center);
+      return region.every(([s, side]) => gap(s, mid) * side > 0) ? 1 : -1;
     });
   }
 
@@ -304,8 +309,8 @@ export class Model {
 
 /** A layer's edge is this thick when pieces are tested against it. */
 const EDGE = 1e-3;
-/** How far beside a stop, in radians, is looked at. */
-const BESIDE = 4e-3;
+/** How far beside a stop, in radians, is looked at: wide enough to notice for points sampled this coarsely on curved cuts. */
+const BESIDE = 7e-2;
 
 const distinct = (list: readonly Track[]): Track[] => list.filter((t, i) => !list.slice(0, i).some((q) => q.shape === t.shape && dot(q.a, t.a) > 1 - 1e-9));
 

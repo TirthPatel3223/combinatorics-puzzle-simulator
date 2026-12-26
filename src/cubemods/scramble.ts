@@ -2,7 +2,7 @@
  * Scrambles: real turns only, each listed and played.
  *
  * Most puzzles get random turns of the layers that are free at that moment. Where some kind of turn is seldom free (the
- * bandaged ones) that kind goes first whenever it is. On the jumbling ones plain turns do not reach every place, so
+ * bandaged ones) a short search first finds the turns that free it. On the jumbling ones plain turns do not reach every place, so
  * algorithms do that first (algorithms.ts), anywhere on the puzzle; then the walk shared by all jumbling puzzles
  * (puzzle/jumble.ts) leaves it out of shape. The GhostZ starts with the one turn that lets the others go.
  */
@@ -148,7 +148,7 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
   /** The layers turned since the last turn about another axis: turning one of them again would only add to it. */
   let last: number[] = [];
   let played = 0;
-  /** How often each kind of layer has turned: a kind that is seldom free goes first when it is. */
+  /** How often each kind of layer has turned. */
   const used = new Map<string, number>();
   for (let whole = 0; whole < spec.scramble || played < rounds; ) {
     if (rounds && played * spec.scramble <= whole * rounds) {
@@ -163,13 +163,37 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
       last = [];
       continue;
     }
-    const seldom = Math.min(...able.map((i) => used.get(grips[i].group) ?? 0));
-    const g = pick(spec.bandaged && rng() < 0.6 ? able.filter((i) => (used.get(grips[i].group) ?? 0) === seldom) : able, rng);
+    let g = pick(able, rng);
+    if (spec.bandaged && rng() < 0.75) {
+      // The kind of layer turned least so far; if none of it is free, a short way to free one comes first.
+      const kinds = [...new Set(own.map((i) => grips[i].group))];
+      const least = Math.min(...kinds.map((k) => used.get(k) ?? 0));
+      const wanted = pick(kinds.filter((k) => (used.get(k) ?? 0) === least), rng);
+      const now = able.filter((i) => grips[i].group === wanted);
+      if (now.length) g = pick(now, rng);
+      else {
+        const way = wayTo(state, own, last, (i) => grips[i].group === wanted, rng);
+        // It counts as tried: a kind that cannot be reached from here does not hold up the others.
+        if (!way) used.set(wanted, least + 1);
+        else {
+          for (const t of way) {
+            play(t);
+            whole++;
+          }
+          last = way.length ? [way[way.length - 1].grip] : [];
+          const freed = own.filter((i) => grips[i].group === wanted && !last.includes(i) && state.canTurn(i));
+          if (!freed.length) continue;
+          g = pick(freed, rng);
+        }
+      }
+    }
     const { axis, degrees } = grips[g];
     last = [...last.filter((h) => Math.abs(dot(grips[h].axis, axis)) > 0.9999), g];
     // Not every layer of an axis, which would only turn the whole puzzle.
     if (last.length === grips.filter((h) => Math.abs(dot(h.axis, axis)) > 0.9999).length && last.length > 1) {
       last.pop();
+      // Where nothing else is free, the axis starts afresh.
+      if (able.length < 2) last = [];
       continue;
     }
     whole++;
@@ -186,6 +210,43 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
     walk.moves.forEach((m) => play(m.turn, m.dir));
   }
   return { turns, mixed, state, home };
+}
+
+/** The turns of a short random way to a state in which a layer that `wanted` names can turn, or null if none is near. It does not start with one of `last`. */
+function wayTo(from: State, own: readonly number[], last: readonly number[], wanted: (grip: number) => boolean, rng: () => number): Turn[] | null {
+  const { spec, pieces } = from.model;
+  const key = (s: State) => pieces.map((_, i) => s.orientation(i)).join();
+  const seen = new Set([key(from)]);
+  let level: { s: State; way: Turn[] }[] = [{ s: from, way: [] }];
+  for (let depth = 0; depth < 6; depth++) {
+    const next: typeof level = [];
+    const from0 = Math.floor(rng() * own.length);
+    const order = own.map((_, i) => own[(i + from0) % own.length]);
+    for (const { s, way } of level) {
+      for (const i of order) {
+        if (way.length ? way[way.length - 1].grip === i : last.includes(i)) continue;
+        if (!s.canTurn(i)) continue;
+        const n = 360 / spec.grips[i].degrees;
+        for (let k = 1; k < n; k++) {
+          const t = s.step(i, 2 * k > n ? k - n : k);
+          const to = s.clone();
+          to.apply(t, false);
+          const name = key(to);
+          if (seen.has(name)) continue;
+          seen.add(name);
+          if (own.some((h) => h !== i && wanted(h) && to.canTurn(h))) return [...way, t];
+          next.push({ s: to, way: [...way, t] });
+        }
+      }
+    }
+    // Not every way is followed: a random few of each length.
+    for (let i = next.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [next[i], next[j]] = [next[j], next[i]];
+    }
+    level = next.slice(0, 60);
+  }
+  return null;
 }
 
 /** Whether one plain turn of a layer leaves the solved puzzle in shape. */

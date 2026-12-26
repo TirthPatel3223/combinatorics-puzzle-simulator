@@ -117,6 +117,8 @@ export interface Spec {
   readonly bonds?: Bonds;
   /** Parts no face shows move too, and show while a layer turns. */
   readonly hidden?: boolean;
+  /** Those parts never stand in the way of a turn: the real ones are hollowed. */
+  readonly yields?: boolean;
   /** Cells that show less than this share of the outside are left out: the real pieces end before them. */
   readonly crumb?: number;
   /** Parts of the outside the real pieces do not reach: cells there are left out. */

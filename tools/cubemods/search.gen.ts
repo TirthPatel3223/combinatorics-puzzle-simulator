@@ -1,11 +1,11 @@
 /**
  * Looks for algorithms on the jumbling puzzles: two ways to one shape, the first there and the second back, end in the
- * solved shape with some pieces moved. ID=rhomdo-plus STATES=60000 npx vitest run --config tools/cubemods/vitest.config.ts tools/cubemods/search.gen.ts
+ * solved shape with some pieces moved. ID=qiyi-clover-cube STATES=60000 npx vitest run --config tools/cubemods/vitest.config.ts tools/cubemods/search.gen.ts
  */
 import { writeFileSync } from 'node:fs';
 import { env } from 'node:process';
 import { it } from 'vitest';
-import { dot, mat3Vec } from '../../src/puzzle/vec';
+import { dot, length, mat3Mul, mat3Vec, sub } from '../../src/puzzle/vec';
 import { Model } from '../../src/cubemods/model';
 import { type Move, formatMove, nameTurn, parseSequence, resolveMove } from '../../src/cubemods/notation';
 import type { CubeModId } from '../../src/cubemods/ids';
@@ -13,15 +13,17 @@ import { kindsOf, pairShares, seededRng, stillest } from '../../src/cubemods/scr
 import { specOf } from '../../src/cubemods/specs';
 import { State, type TurnDir, invertTurn } from '../../src/cubemods/state';
 it('search', () => {
-  const id = (env.ID ?? 'jumble-prism-1') as CubeModId, most = Number(env.STATES ?? 60000), long = Number(env.LONG ?? 99), end = Date.now() + 1000 * Number(env.SECONDS ?? 60);
+  const id = (env.ID ?? 'qiyi-clover-cube') as CubeModId, most = Number(env.STATES ?? 60000), long = Number(env.LONG ?? 99), end = Date.now() + 1000 * Number(env.SECONDS ?? 60);
   const model = new Model(specOf(id)), { group, grips } = model.spec, kinds = kindsOf(model), rng = seededRng(Number(env.SEED ?? 7));
   const groupIds = group.map((m) => model.table.intern(m));
   const gripBy = group.map((m) => grips.map((g) => grips.findIndex((h) => dot(mat3Vec(m, g.axis), h.axis) > 0.9999)));
   const prints = model.pieces.map(() => new Map<number, number>()), shapes = new Map<string, number>();
+  // A piece's shape in space: every way its kind's first piece lies like it.
+  const frames = model.pieces.map((p, i) => { const q = model.pieces[kinds.indexOf(kinds[i])]; return group.filter((g) => length(sub(mat3Vec(g, q.center), p.center)) < 1e-4); });
   const print = (i: number, o: number) => {
     let r = prints[i].get(o);
     if (r === undefined) {
-      const m = model.table.get(o), t = model.pieces[i].hull.map((p) => mat3Vec(m, p).map((x) => Math.round(x * 1e3 + 0.1371) || 0).join()).sort().join(';');
+      const m = model.table.get(o), t = `${kinds[i]}:` + frames[i].map((g) => mat3Mul(m, g).map((x) => Math.round(x * 1e3 + 0.1371) || 0).join()).sort()[0];
       if (!shapes.has(t)) shapes.set(t, Math.floor(rng() * 2 ** 46));
       prints[i].set(o, (r = shapes.get(t)!));
     }
@@ -81,7 +83,7 @@ it('search', () => {
     }
     level = next; depth++;
     found.sort((x, y) => x.moves + x.moved / 2 - y.moves - y.moved / 2);
-    writeFileSync(`fit-out/cubemods/algs-${id}.txt`, `depth ${depth}, states ${total}, shapes ${byShape.size}, found ${found.length}\n` + found.slice(0, 400).map((f) => `${f.moves}\t${f.moved}\t${f.by}\t${f.text}`).join('\n'));
+    writeFileSync(`fit-out/cubemods/algs-${id}.txt`, `depth ${depth}, states ${total}, shapes ${byShape.size}, found ${found.length}\n` + found.slice(0, 20000).map((f) => `${f.moves}\t${f.moved}\t${f.by}\t${f.text}`).join('\n'));
   }
   // Halves of one split piece: in the same layers, on two sides of an extra cut. Then the set that parts every kind of them.
   const n = grips.length, home0 = model.pieces.map((p) => p.sides.slice(0, n).join());

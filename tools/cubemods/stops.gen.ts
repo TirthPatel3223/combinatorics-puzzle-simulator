@@ -1,41 +1,23 @@
-/** For stops of random states: which other layers are clear there, and were they clear just beside the stop too? */
-import { writeFileSync } from 'node:fs';
+/** Where layers can stop, from the solved state: ONLY=id,id ... -> fit-out/cubemods/stops.txt. For each candidate angle, the other layers clear there. */
+import { appendFileSync } from 'node:fs';
+import { env } from 'node:process';
 import { it } from 'vitest';
-import { rotationByAngle } from '../../src/curvy/orient';
-import { dot } from '../../src/puzzle/vec';
+import type { CubeModId } from '../../src/cubemods/ids';
 import { Model } from '../../src/cubemods/model';
-import { seededRng } from '../../src/cubemods/scramble';
 import { specOf } from '../../src/cubemods/specs';
 import { State } from '../../src/cubemods/state';
-it('stops', () => {
-  const out: string[] = [];
-  for (const id of ['jumble-prism-1', 'rhomdo-plus'] as const) {
-    const model = new Model(specOf(id)), rng = seededRng(3), t0 = performance.now();
-    const clear = (st: State, g: number, a: number) => {
-      const r = model.table.intern(rotationByAngle(model.spec.grips[g].axis, a)), after = st.members(g).map((i) => model.sidesAt(i, model.mul(r, st.orientation(i))));
-      return new Set(model.gripInfo[g].others.filter((h) => after.every((x) => x[h])));
-    };
-    const tally: Record<string, number> = {}, eg: Record<string, string> = {};
-    const look = (st: State, g: number) => {
-      for (const { turn } of st.stops(g, 1)) {
-        const [at, lo, hi] = [0, -0.004, 0.004].map((e) => clear(st, g, turn.angle + e));
-        const fresh = [...at].filter((h) => !(lo.has(h) && hi.has(h))), always = [...at].filter((h) => lo.has(h) && hi.has(h));
-        const par = always.filter((h) => Math.abs(dot(model.spec.grips[h].axis, model.spec.grips[g].axis)) > 0.9999);
-        const k = `fresh ${fresh.length ? 'yes' : 'NO'} always ${always.length ? (par.length === always.length ? 'parallel only' : 'others too') : 'none'}`;
-        tally[k] = (tally[k] ?? 0) + 1;
-        eg[k] ??= `${model.spec.grips[g].name} at ${((turn.angle * 180) / Math.PI).toFixed(2)} always ${always.map((h) => model.spec.grips[h].name)}`;
-      }
-    };
-    for (const g of model.spec.grips.keys()) out.push(`${id} solved ${model.spec.grips[g].name}: ${State.solved(model).stops(g, 1).map(({ turn }) => { const a = clear(State.solved(model), g, turn.angle), b = clear(State.solved(model), g, turn.angle + 0.004); return `${((turn.angle * 180) / Math.PI).toFixed(2)}[${[...a].filter((h) => !b.has(h)).map((h) => model.spec.grips[h].name)}]`; }).join(' ')}`);
-    while (performance.now() - t0 < 12000) {
-      const st = State.solved(model);
-      for (let k = 0; k < 25; k++) {
-        const free = st.free(), g = free[Math.floor(rng() * free.length)], s = st.stops(g, 1);
-        look(st, g);
-        if (s.length) st.apply(s[Math.floor(rng() * s.length)].turn);
-      }
-    }
-    for (const k in tally) out.push(`${id} ${k}: ${tally[k]}, e.g. ${eg[k]}`);
-  }
-  writeFileSync('fit-out/cubemods/stops.txt', out.join('\n') + '\n');
-}, 60000);
+it.each(env.ONLY!.split(',').map((x) => [x] as const))('%s', (id) => {
+  const model = new Model(specOf(id as CubeModId)), st = State.solved(model), { grips } = model.spec, seen = new Set<string>(), out: string[] = [];
+  grips.forEach((g, i) => {
+    if (seen.has(g.group)) return; seen.add(g.group);
+    const all = st.members(i).flatMap((p) => [...model.alignsAt(p, st.orientation(p), i)]).filter((a, k, l) => l.findIndex((b) => Math.abs(a.angle - b.angle) < 1e-4) === k).sort((a, b) => a.angle - b.angle);
+    const legal = st.stops(i, 1).map((s) => s.angle);
+    out.push(`${id} ${g.name} walls ${model.pieces.map((p) => p.walls.length).slice(0, 4)}: ` + all.map((a) => {
+      const s = st.clone(), rot = model.table.intern(rotM(g.axis, a.c, a.s)); s.apply({ grip: i, angle: a.angle, rotId: rot }, false);
+      return `${((a.angle * 180) / Math.PI).toFixed(2)}${legal.some((x) => Math.abs(x - a.angle) < 1e-3) ? '*' : ''}[${s.free().map((h) => grips[h].name)}]`;
+    }).join(' '));
+  });
+  appendFileSync('fit-out/cubemods/stops.txt', out.join('\n') + '\n');
+});
+import { rotation } from '../../src/curvy/orient';
+function rotM(axis: Parameters<typeof rotation>[0], c: number, s: number) { return rotation(axis, c, s); }

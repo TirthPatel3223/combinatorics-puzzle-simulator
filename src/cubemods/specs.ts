@@ -4,6 +4,7 @@
  */
 
 import { type Mat3, type Vec3, IDENTITY3, add, axisAngleMat3, dot, mat3Equal, mat3Mul, mat3Vec, normalize, scale } from '../puzzle/vec';
+import { CLOVER_ALGORITHMS } from './algorithms';
 import { CUBEMODS, type CubeModId } from './ids';
 import type { Bonds, Cut, Face, Grip, InkCell, Look, Mark, Side, Spec } from './spec';
 import { type P2, type Surf, allOf, anyOf, ball, cone, cylinder, gap, lathe, plane } from './surface';
@@ -110,10 +111,10 @@ const crucisCut = (n: Vec3): Surf => lathe(n, [[0, 0.172], [0.96, 0.172], ...[1.
 const CRUCIS = layers(crucisCut);
 const LAYER_CUTS = FACES.map(({ n }) => ({ s: crucisCut(n) }));
 
-/** A corner bound to the middle layers: a layer that holds it cannot turn, nor can a middle layer. */
+/** A corner bound to the middle layers: a layer that holds it cannot turn, nor could a middle layer. */
 const boundBy = (...corners: string[]): Bonds => ({
   at: corners.map(at),
-  blocks: ({ group }, n) => (group === 'Faces' ? n > 0 : group === 'Middle layers'),
+  blocks: ({ group }, n) => group === 'Faces' && n > 0,
 });
 /** The short slots beside a marked corner, across each of its three stickers. */
 function slots(corner: string, away: number, apart: number, half: number, r: number, along = false): Mark[] {
@@ -214,7 +215,7 @@ function build(id: CubeModId): Omit<Spec, 'id' | 'name'> {
       return {
         ...CUBE, look: PETALS,
         cuts: cutsOf(...EDGES.map(cloverBall)), grips: CLOVER_EDGES,
-        jumbles: true, scramble: 24, walk: 30,
+        jumbles: true, scramble: 18, algorithms: CLOVER_ALGORITHMS, rounds: 6, walk: 24,
         kind: 'Edge turner', meta: 'QiYi · Yukang Wu', example: 'UF UR UF UR',
         about: 'Twelve edges turn, as on a Curvy Copter. The curved cuts run from corner to corner and meet in the middle of each face, which leaves four petals and four edge halves there and no corners.',
       };
@@ -307,7 +308,7 @@ function build(id: CubeModId): Omit<Spec, 'id' | 'name'> {
           ...PRISM_ENDS.map(({ name, label, n }) => grip(`2${name}`, `second ${label} layer`, 'Second layers', n, [[plane(n, d), -1], [plane(n, 0), 1]], 60, 2)),
           ...PRISM_ENDS.map(({ name, label, n }) => grip(`H${name}`, `${label} half`, 'Halves', n, [[plane(n, 0), 1]], 120, 0)),
         ],
-        shifts: true, bandaged: true, hidden: true, scramble: 40,
+        shifts: true, bandaged: true, hidden: true, yields: true, scramble: 72,
         kind: 'Corner turner', meta: 'LimCube · 98 × 85 × 70 mm', example: '2U HF U HR',
         about: 'A hexagonal prism that turns like a Skewb about four axes. Two more level cuts part each half, and the middle layers also stop at 60°, where other slanted cuts take the place of the first ones.',
       };
@@ -360,7 +361,7 @@ function build(id: CubeModId): Omit<Spec, 'id' | 'name'> {
         ...CUBE, look: STICKERS, cuts: [...HALF_CUTS, ...SKEWB_CUTS], grips: [...HALVES, ...SKEWBS],
         marks: FOUR.flatMap((c) => slots(mirrored(c), 0.7, 0, 0.13, 0.036)),
         bonds: { at: FOUR.map((c) => at(mirrored(c))), blocks: ({ group }, n) => group === 'Skewb halves' && n !== 0 && n !== 4 },
-        bandaged: true, scramble: 34, kind: '2x2 + Skewb', meta: 'LimCube', example: "(R U R' U')x3",
+        bandaged: true, scramble: 42, kind: '2x2 + Skewb', meta: 'LimCube', example: "(R U R' U')x3",
         about: 'A SuperZ in which only the four corners with a slot let the cut of a Skewb pass. Such a turn is free only while all four sit in the same Skewb half, and at the start no such half exists: the turns of the 2x2x2 have to bring them there first.',
       };
     case 'limcube-ghostz-cube':
@@ -381,10 +382,10 @@ function build(id: CubeModId): Omit<Spec, 'id' | 'name'> {
     case 'limcube-crucis-cube-v4': {
       const version = Number(id.slice(-1));
       const bound = [[], ['DBL'], ['UFL', 'DBR'], ['UFL', 'UBL', 'DFL', 'DBL']][version - 1];
-      const rule = 'A bound corner is tied to the middle layers: no layer that holds one can turn, and no middle layer by itself. The Skewb halves are always free, and they carry the bound corners about.';
+      const rule = 'A bound corner is tied to the middle layers: no layer that holds one can turn, and a middle layer never turns by itself. The Skewb halves are always free, and they carry the bound corners about.';
       return {
         ...CUBE, look: { ...STICKERS, border: 0.042, corner: 0.04 },
-        cuts: [...LAYER_CUTS, ...SKEWB_CUTS], grips: [...CRUCIS, ...SKEWBS],
+        cuts: [...LAYER_CUTS, ...SKEWB_CUTS], grips: [...CRUCIS.filter((g) => version === 1 || g.group !== 'Middle layers'), ...SKEWBS],
         ...(version > 1 ? { bonds: boundBy(...bound), bandaged: true } : {}),
         ...(version > 2 ? { marks: bound.flatMap((c) => slots(c, 0.72, 0.16, 0.035, 0.026)) } : {}),
         scramble: version > 1 ? 40 : 30, kind: '3x3 + Skewb', meta: `LimCube · version ${version}`, example: version === 1 ? "(R UFR U' M)x2" : "(UFR DFL')x3",
@@ -406,11 +407,11 @@ function build(id: CubeModId): Omit<Spec, 'id' | 'name'> {
       };
     }
     case 'z-hawkeye-cube': {
-      const iris = ['#8fb7d9', '#e8b13a', '#5fae4c', '#4a7fe0', '#d3413a', '#8a4fc0'];
-      const dark = '#101015';
+      const iris = ['#d3413a', '#e8b13a', '#a04fc4', '#4a7fe0', '#6cb544', '#e07a35'];
+      const dark = '#24262c';
       return {
-        ...TETRA, look: { ...STICKERS, border: 0.02, corner: 0.03, plastic: '#0c0c0f' },
-        colors: [...Array.from({ length: 6 }, () => dark), ...iris, ...iris.map((c) => blend(c, '#000000', 0.62)), '#050507', '#f4f6ff'],
+        ...TETRA, look: { ...STICKERS, border: 0.026, corner: 0.03, plastic: '#050507' },
+        colors: [...Array.from({ length: 6 }, () => dark), ...iris, ...iris.map((c) => blend(c, '#000000', 0.5)), '#050507', '#f4f6ff', ...iris.map((c) => blend(c, dark, 0.8))],
         cuts: cutsOf(...FOUR.map((c) => ivyBall(c))),
         grips: FOUR.map((c) => grip(c, `${word(c)} corner`, 'Corners', at(c), [[ivyBall(c), -1]], 120)),
         marks: FACES.flatMap(({ n }, i): Mark[] => {
@@ -419,7 +420,7 @@ function build(id: CubeModId): Omit<Spec, 'id' | 'name'> {
           const across = normalize(lens);
           const along: Vec3 = [n[1] * across[2] - n[2] * across[1], n[2] * across[0] - n[0] * across[2], n[0] * across[1] - n[1] * across[0]];
           const mark = (r: number, half: number, color: number, level: number, off: Vec3 = [0, 0, 0]): Mark => ({ at: add(n, off), dir: along, half, r, color, level });
-          return [mark(0.36, 0.3, 12 + i, 0), mark(0.33, 0, 6 + i, 1), mark(0.25, 0, 12 + i, 2), mark(0.2, 0, 6 + i, 3), mark(0.12, 0, 18, 4), mark(0.035, 0, 19, 5, scale(add(along, across), 0.075))];
+          return [mark(0.45, 0, 20 + i, 0), mark(0.34, 0, 12 + i, 1), mark(0.29, 0, 6 + i, 2), mark(0.17, 0, 12 + i, 3), mark(0.07, 0.07, 18, 4), mark(0.03, 0, 19, 5, scale(add(along, across), 0.07))];
         }),
         scramble: 14, kind: 'Corner turner', meta: 'Z · printed Ivy Cube', example: "(UFL UBR')x2",
         about: 'An Ivy Cube with an eye printed on each of its six leaves. Four corners turn by 120°, and each carries the three leaves round it.',
@@ -433,7 +434,7 @@ function build(id: CubeModId): Omit<Spec, 'id' | 'name'> {
       };
     case 'shengshou-eye-cube':
       return {
-        ...TETRA, look: { ...PLAIN, round: 0.022 }, ...eyeCube(0.6),
+        ...TETRA, look: { ...PLAIN, round: 0.022 }, ...eyeCube(0.594),
         scramble: 14, kind: 'Corner turner', meta: 'ShengShou', example: "(UFL UBR')x2",
         about: 'The puzzle of the Six Spot Cube without stickers. Four corners turn by 120°, and each takes along the round centres of the three faces beside it. On the real one the circles are hollowed like small bowls; here they are flat.',
       };
