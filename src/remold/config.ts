@@ -68,44 +68,75 @@ export const FIT = {
   coin: { circle: 1.34, dip: 0.45 },
   windmill: { circle: 1.34, arm: 0.17, tail: 0.05, post: [0.13, 0.04], sunk: 0.03 },
 
-  // ------------------------------------------------------------------ the 34 Skewb and Dino cubes (cubes.ts, docs/remold-cubes.md)
+  // ------------------------------------------------------------------ the 34 Skewb and Dino cubes (cubes.ts, cubes2.ts)
+  // Three ways to a number, named in the notes:
+  // fitted   tools/remold/tune.py laid the final meshes over photos and moved one size at a time while the camera was fitted again;
+  // by eye   set from the photos and only checked with the layover of docs/remold-cubes.md;
+  // follows  the mechanism allows no other value.
+  // `border` is the distance from a sticker's edge to the edge of its piece, the same on every side. Fitted unless a note says otherwise.
+  // Cuts square to a line between corners are given as x + y + z on them: 0 runs through the middle, 1 through three corners of the cube.
   qiyiSkewb: { border: 0.069 },
+  /** The coloured frames: `line` is their width, `more` how much less the centres keep from the cuts. All three measured on faces straightened from two photos: tune.py wanders on lines this thin. */
   dimensionSkewb: { border: 0.087, line: 0.094, more: 0.034 },
-  /** Where the cuts cross a face's diagonal, times the square root of 2, from its middle: 0.5 divides the diagonal evenly. */
+  /** Fitted (0.529). */
   masterSkewb: { cut: 0.53, border: 0.046 },
+  /** The deep cuts, fitted (0.346), and the shallow ones: the fit gave 1.04, but 1 follows, as the photos show them running through three corners. */
   dinoSkewb: { cut: 0.35, dino: 1, border: 0.038 },
+  /** Fitted for each half by itself: tips 1.444 and 1.497, inner cuts 0.462 and 0.503. The two are taken as alike, at the mean. */
   masterF: { tip: 1.47, cut: 0.48, border: 0.038 },
-  /** The cuts miss the middle by `off`: 0.414 leads them through the corners of the cube. */
+  /** How far the cuts miss the middle. The fit gave 0.397; the square root of 2 less 1 leads them through the corners of the cube, as the X on the photos asks. */
   xSkewb: { off: 0.4142, border: 0.06 },
+  /** Half sizes of the box: x and y are the unit, z by eye. */
   gridSkewb: { x: 1, y: 1, z: 0.47, border: 0.063 },
+  /** How much the cube is squashed along its diagonal (its height there is divided by 1 + 3 `squash`), by eye. */
   squished: { squash: 0.5, border: 0.057 },
+  /** The same outer body, and half the side of the small cube inside, fitted. */
   nested: { squash: 0.5, inner: 0.58, border: 0.052 },
+  /**
+   * The grown corners: the `slope` of their triangles, how far out their end panels lie and how these `lean`, all fitted. `more` is how much
+   * less the centres keep from the cut, `rise` how much more the slopes keep: with less, their stickers came past the cut. */
   phoenix: { slope: 0.92, reach: 2.11, lean: -0.41, border: 0.092, more: 0.048, rise: 0.02 },
+  /** Radius of the balls that the faces are part of, fitted; also for the two pillowed Dinos. */
   rhombohedron: { r: 3.35, border: 0.062 },
+  /** By eye. */
   mf8Dino: { border: 0.05 },
   pillowDino: { r: 2.9, border: 0.058 },
+  /** Radius (the fit gave 3.2, the other pillowed Dino 2.9), half the width of the holes by eye, and where the stickers begin round them, fitted. */
   voidDino: { r: 3, hole: 0.12, ring: 0.21, border: 0.05 },
+  /** Radius and half height by eye. */
   dinoCylinder: { r: 1, half: 1, border: 0.062 },
+  /** Where on a face the corners' squares begin, from its middle; by eye: a third makes the parts of an edge equal. */
   redi: { cut: 0.33, border: 0.034 },
+  /** The same, and the barrel's radius and half height; by eye. */
   barrelRedi: { cut: 0.33, r: 1.05, half: 1 },
+  /** Balls round the cube's corners. The root of 2 follows: they meet in the middles of the faces. The holes there by eye. */
   petals: { r: 1.4142, hole: 0.05 },
+  /** The balls' middles lie at this times the corner, their radius takes them through the three corners beside it. By eye, and fitted for the Rex Cube. */
   superIvy: { center: 1.18 },
   rex: { center: 2.69, border: 0.042 },
+  /** Radius of the balls round the four corners, and the frames as on the Dimension Skewb; measured on faces straightened from the one photo there is. */
   dimensionIvy: { r: 1.95, border: 0.1, line: 0.105, more: 0.04 },
+  /** Three balls round every corner, read off the photos: 2 less the root of 2, 1, and the root of 2. */
   redCotton: { radii: [0.586, 1, 1.4142] },
+  /** The wavy cut where it crosses a face: points read off faces straightened from photos. */
   evgeniyCurvy: { points: [[0.135, 0.135], [-0.03, 0.31], [-0.12, 0.46], [-0.16, 0.57], [-0.37, 0.63], [-0.46, 0.82], [-0.47, 0.95], [-0.47, 1.02]], border: 0.045 },
+  /** Radius of the ring's groove and of the tunnel, fitted. */
   bubbleSkewb: { ring: 0.643, hole: 0.495, border: 0.035 },
   domino: { border: 0.049 },
-  /** The window's half diagonal, how deep the inner centres lie, and the radius of the ball they turn in. */
+  /** The window's half diagonal and how deep the inner centres lie, by eye; the ball that the inner Skewb turns in shows on no photo and is a guess. */
   doubleSkewb: { hole: 0.33, depth: 0.7, reach: 0.85 },
-  /** `leaf` 1: the leaves' circles run from corner to corner of the centre, as the photos show. */
+  /** The hole in the middle by eye. `leaf` 1: the leaves' circles run from corner to corner of the centre, as the photos show. */
   maple: { hole: 0.08, leaf: 1 },
+  /** Fitted: x + y + z on the corners' cuts less 1, the radius of the discs, and how much is cut off the cube's edges. */
   compy: { off: 0.352, r: 0.77, chamfer: 0.067, border: 0.041 },
+  /** Fitted: the height of the 3x3x3's cuts, and the four corners' as on the Circle Compy Cube. */
   unicorn: { cut: 0.47, off: 0.565, border: 0.039 },
+  /** The root of 2 less 1 follows: only a regular star lets a layer stop after 45°. */
   octoStar: { cut: 0.4142, border: 0.034 },
+  /** Radius of the discs, fitted. The layers' cuts follow: they lie on the lines of the star. */
   pentacle: { r: 0.982, border: 0.042 },
-  /** The balls' middles lie at c(1, 1, 3), their radius is r. */
+  /** Fitted: the balls' middles lie at c(1, 1, 3) and the like, their radius is r. */
   fourCorner: { c: 0.68, r: 1.592, border: 0.051 },
-  /** The same, and for the four plain corners c2(1, 1, 1) and r2. */
+  /** c and r as above (its own fit gave 0.675 and 1.594); for the four plain corners c2(1, 1, 1) and r2, fitted. */
   fourCorners: { c: 0.68, r: 1.592, c2: 0.666, r2: 0.821, border: 0.05 },
 } as const;

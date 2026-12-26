@@ -114,13 +114,14 @@ const double = (): Rest => {
     kind: 'Double Skewb',
     meta: 'MFJS · MeiLong · coloured plastic',
     about: 'A Skewb inside a Skewb. Every centre has a square window through which the centre of an inner Skewb shows. All corners turn both, but not alike: the turn of one corner takes all six inner centres along, that of the corner across from it none, and the other six take the three next to them. So the inner colours come out of step with the outer ones.',
-    body: [...solid(CUBE, SIX), ...solid(CUBE, SIX, O, depth)],
+    body: [...solid(CUBE, SIX), ...solid(CUBE, [6, 7, 8, 9, 10, 11], O, depth)],
     parts: (sides) => (isIn(sides) ? [6, 7, 8, 9, 10, 11] : [0, 1, 2, 3, 4, 5]),
     notches: CUBE.map((_, i) => windowIn(i, hole, depth)),
     within: { 5: isIn },
     // The corners of the inner Skewb never show.
     hollow: (sides) => isIn(sides) && !CUBE.some((n) => plain.cuts.every((c, i) => c.kind === 'plane' && dot(n, c.n) * sides[i || 5] > 0)),
-    colors: ['#d8202c', '#f07c1f', '#2fb84a', '#2358c8', '#f5c51c', white],
+    // The inner centres have the same colours, drawn as they look in the shade of their windows.
+    colors: ['#d8202c', '#f07c1f', '#2fb84a', '#2358c8', '#f5c51c', white, '#a01520', '#b85a12', '#208434', '#173f92', '#bd9412', '#c3c6ca'],
     look: { ...bare(0.04, 0.012) },
     scramble: 22,
     example: "UFR DBL' UBL",
