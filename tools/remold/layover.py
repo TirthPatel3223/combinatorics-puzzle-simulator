@@ -83,8 +83,11 @@ def pose(m, t):
     """Turns the layer below a height by some degrees, for a photo that shows it so: [height, degrees]."""
     if not t: return
     T = m.P.reshape(-1, 3, 3); y = np.bincount(m.piece, T[..., 1].mean(1), 1000) / np.maximum(1, np.bincount(m.piece, minlength=1000)); k = y[m.piece] < t[0]; T[k] = T[k] @ Rn.from_rotvec([0, np.radians(t[1]), 0]).as_matrix().T; m.P = T.reshape(-1, 3)
+def file_of(u, which):
+    # "mesh": "bare" for photos without the stickers: bare.bin and barewrong.bin were exported with '{"look.paint":true,"look.gap":0.007}'.
+    return which if 'mesh' not in u or which not in ('right', 'wrong') else u['mesh'] + ('wrong' if which == 'wrong' else '')
 def run(a):
-    key, which, quick = a; u = USE[key]; m = Mesh(u['puzzle'], which); im, box = raw(u.get('photo', key)); 
+    key, which, quick = a; u = USE[key]; m = Mesh(u['puzzle'], file_of(u, which)); im, box = raw(u.get('photo', key)); 
     if u.get('box'): b = u['box']; o = u.get('of', [0, 0]); im = im[b[1]:b[3], b[0]:b[2]]
     bare = m.info['paint']; light = None if bare else u.get('light', False); t0 = time.time(); pose(m, u.get('turned')); v = View(m, u.get('frame', ''), im.shape[:2]); c = np.array(u['cam'], float); st = np.array([.012, .012, .012, .01, .01, .05, .012]); mask = np.ones(im.shape[:2], np.uint8)
     for q in u.get('blank', []): cv2.fillPoly(mask, [np.array(q, np.int32)], 0)
@@ -108,7 +111,7 @@ def run(a):
     if bare: e = (seams(own) | e) & (r > 0); H = hat(L[..., 0]); inner = er(r > 0, 9) & ok; g = (H > np.percentile(H[inner], 95)) & inner; far = cv2.distanceTransform((~(seams(own) | (own < 0))).astype(np.uint8), cv2.DIST_L2, 5)[g]; res['seam'] = round(float(np.median(far)) / S * 100, 2)
     clear = [f for f in col if f > 1 and (1 not in col or np.linalg.norm(col[f] - col[1]) > 14)]; A = np.isin(q, clear) & ok; B = np.isin(r, clear) & ok; same = A & B & (q == r); res['dice'] = round(float(2 * same.sum() / max(1, A.sum() + B.sum())), 3); res['faces'] = len(clear); ov = p.copy(); ov[e] = (255, 0, 255); ov[~ok] //= 2; diff = np.zeros_like(p); diff[same] = 200; diff[A & ~B] = (0, 0, 255); diff[B & ~A] = (255, 120, 0); diff[A & B & (q != r)] = (0, 200, 255); res['s'] = round(time.time() - t0, 1); return key, which, res, np.hstack([p, ov, diff]) if which != 'wrong' else np.hstack([ov, diff])
 if __name__ == '__main__':
-    args = sys.argv[1:]; save = '--save' in args; names = args[args.index('--vary') + 1].split(',') if '--vary' in args else ['right', 'wrong']; keys = [k for k in USE if any(a in (k, USE[k]['puzzle'], 'all') for a in args)]; raster(np.zeros((3, 3)), np.zeros(1, np.int64), 4, 4); quick = '--quick' in args; jobs = [(k, w, quick) for k in keys for w in names if os.path.exists(f"fit-out/remold/mesh/{USE[k]['puzzle']}.{w}.bin")]; got = {}
+    args = sys.argv[1:]; save = '--save' in args; names = args[args.index('--vary') + 1].split(',') if '--vary' in args else ['right', 'wrong']; keys = [k for k in USE if any(a in (k, USE[k]['puzzle'], 'all') for a in args)]; raster(np.zeros((3, 3)), np.zeros(1, np.int64), 4, 4); quick = '--quick' in args; jobs = [(k, w, quick) for k in keys for w in names if os.path.exists(f"fit-out/remold/mesh/{USE[k]['puzzle']}.{file_of(USE[k], w)}.bin")]; got = {}
     with ProcessPoolExecutor(4) as ex:
         for k, w, res, pic in ex.map(run, jobs):
             id = USE[k]['puzzle']; os.makedirs(f'fit-out/{id}', exist_ok=True); cv2.imwrite(f'fit-out/{id}/{k}.{w}.png', pic); got.setdefault(k, {})[w] = res; print(f"{k:9} {id:26} {w:8}", ' '.join(f'{a} {res[a]}' for a in ('dice', 'seam', 'loss', 'faces', 's') if a in res), flush=True)

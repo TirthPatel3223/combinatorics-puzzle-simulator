@@ -293,9 +293,9 @@ describe('searchable puzzle library', () => {
       'square-1',
       'limcube-discrete-pyraminx',
       'mf8-duo-axis-cube',
+      ...remolds('Shape Mods'),
       'moyu-puppet-cube-1',
       'moyu-puppet-cube-2',
-      ...remolds('Shape Mods'),
     ]);
     // Every category is used and the library is listed category by category.
     const order = LIBRARY_CATEGORIES.map((c) => c.id);

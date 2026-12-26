@@ -45,8 +45,15 @@ export const FIT = {
   },
   /** Heights of the cuts, and the radius of the round point. */
   conaminx: { layer: 1 / 3, tip: 5 / 3, nose: 0.13 },
-  /** How high the domes rise, the slope of the corners' grooves, and the stickers: `arc` widens all rings along the grooves. */
-  dinomorphix: { rise: 0.48, slope: 0.146, border: 0.145, arc: 1, ring: 0.167, line: 0.179, round: [0.16, 0.16, 0.1] },
+  /**
+   * How high the domes rise, the slope of the corners' grooves, the border and the rounding of the stickers, and on the corners the inner
+   * edge of the ring and the edge of the panel in it: their distances from the groove and the ridges, how much they spread from
+   * these a unit of length, and their rounding. */
+  dinomorphix: {
+    rise: 0.488, slope: 0.185, border: 0.133, corner: 0.21,
+    ring: { groove: 0.337, ridge: 0.235, spread: 0.09, round: 0.2 },
+    panel: { groove: 0.506, ridge: 0.255, spread: 0.2, round: 0.22 },
+  },
   ghostPyraminx: { turn: [0.156, -0.851, 1.623], cuts: [-0.0177, -0.2324, 0.0711, 0.118], pre: 52.5 },
   /** Heights of the four cuts on the axes to the top, back, right and left corner. */
   mirrorPyraminx: { cuts: [-0.157, -0.377, -0.05, -0.21] },

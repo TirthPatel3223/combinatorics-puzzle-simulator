@@ -469,7 +469,7 @@ const conaminx = (): Rest => {
 };
 
 const dinomorphix = (): Rest => {
-  const { rise, slope, border, arc, ring, line, round } = FIT.dinomorphix;
+  const { rise, slope, border, corner, ring, panel } = FIT.dinomorphix;
   const corners = TETRA.map((t) => scale(t.v, 3));
   const body = TETRA.map((_, i): Face => ({ s: dome(corners, i, rise), color: i }));
   // A corner's groove is a cone through the middles of its three edges, a face's groove the plane through its edges.
@@ -483,17 +483,18 @@ const dinomorphix = (): Rest => {
     const k = TETRA.findIndex((_, j) => j !== face && gap(sharp[j], at) > 0);
     return k < 0 ? null : k;
   };
-  /** The distance to the edge of a sticker's part of its face, so that its curve at `level` has corners of radius `r`. */
-  const inside = (p: Vec3, face: number, at: Vec3, level: number, r: number): number => {
+  /**
+   * How far a point is inside one of the curves on a corner's face: so far from the groove, so far from the two ridges, which it leaves by
+   * `spread` a unit of length from the corner on, with corners of radius `round`.
+   */
+  const inside = (p: Vec3, face: number, c: number, { groove, ridge, spread, round }: Readonly<Record<'groove' | 'ridge' | 'spread' | 'round', number>>): number => {
     const n = normalAt(body[face].s, p);
-    const c = cornerOf(face, at);
-    const others = TETRA.map((_, j) => j).filter((j) => j !== face);
-    if (c === null) return Math.min(...others.flatMap((j) => [-along(sharp[j], p, n) / arc, edgeGap(p, n, face, j)]));
-    const d = [along(sharp[c], p, n) / arc, ...others.filter((j) => j !== c).map((j) => edgeGap(p, n, face, j))];
-    const R = level + r;
-    const under = d.map((x) => Math.max(0, R - x));
-    return under.some((x) => x > 0) ? R - Math.hypot(...under) : Math.min(...d);
+    const far = ridge + spread * length(sub(p, corners[c]));
+    const d = [along(sharp[c], p, n) - groove, ...TETRA.flatMap((_, j) => (j === face || j === c ? [] : [edgeGap(p, n, face, j) - far]))];
+    const under = d.map((x) => Math.max(0, round - x));
+    return under.some((x) => x > 0) ? round - Math.hypot(...under) : Math.min(...d);
   };
+  const outer = { groove: border, ridge: border, spread: 0, round: corner };
   return {
     ...pyraRest,
     name: "Traiphum's Dinomorphix",
@@ -512,9 +513,16 @@ const dinomorphix = (): Rest => {
     },
     look: {
       ...TILES, border, corner: 0.012, round: 0.02, gap: 0.002,
-      room: (p, { face, at }) => inside(p, face, at, border, round[0]),
-      trim: (p, { face, at }) => cornerOf(face, at) === null ? Infinity
-        : Math.max(2 * border + ring - inside(p, face, at, border + ring, round[1]), inside(p, face, at, border + ring + line, round[2]) - ring - line),
+      room: (p, { face, at }) => {
+        const c = cornerOf(face, at);
+        if (c !== null) return inside(p, face, c, outer) + border;
+        const n = normalAt(body[face].s, p);
+        return Math.min(...TETRA.flatMap((_, j) => (j === face ? [] : [-along(sharp[j], p, n), edgeGap(p, n, face, j)])));
+      },
+      trim: (p, { face, at }) => {
+        const c = cornerOf(face, at);
+        return c === null ? Infinity : border + Math.max(-inside(p, face, c, ring), inside(p, face, c, panel));
+      },
     },
     core: { r: 0.95, color: '#0c0d0f' },
     scramble: 40,

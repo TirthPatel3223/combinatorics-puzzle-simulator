@@ -20,7 +20,9 @@ it.each(REMOLD_IDS.filter((id) => !only || only.includes(id)).map((id) => [id] a
   wasm.setup();
   const own = specOf(id);
   // Grooves without borders are too thin for an icon.
-  const spec = own.look.paint ? { ...own, look: { ...own.look, gap: 0.016 } } : own;
+  const spec = own.look.paint ? { ...own, look: { ...own.look, gap: 0.016 } }
+    // White on pale plastic would vanish on a white tab.
+    : own.look.art ? { ...own, look: { ...own.look, plastic: '#5d58ad', border: 0.034 } } : own;
   const model = new Model(spec);
   const { root, visuals } = buildVisuals(model, buildPieces(wasm, model, model.pieces));
   // The drawing tool knows one material a mesh; the colours are in the vertices.

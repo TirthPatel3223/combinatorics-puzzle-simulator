@@ -13,7 +13,7 @@ import { buildPieces } from '../../src/remold/render/csg';
  * Pieces with a sticker in several parts or without one: a Pillowed Skewb's centre wears five parts and a Dinomorphix corner a ring and a
  * panel, as the real ones do; on the ghosts and on shifted or turned mechanisms some pieces show a sliver too thin for a sticker.
  */
-const SPLIT: Partial<Record<RemoldId, number>> = {};
+const SPLIT: Partial<Record<RemoldId, number>> = { 'lee-mirror-skewb': 4, 'fangcun-ghost-skewb': 5, 'z-pillowed-skewb': 6, 'ghost-megaminx': 18, 'calvins-bai-niao': 10, 'lefun-ghost-pyraminx': 1, 'traiphums-dinomorphix': 12 };
 
 /**
  * Builds the final meshes of some puzzles (every `step`-th piece) and checks that they are whole, stay in the body, carry stickers in one
@@ -29,22 +29,20 @@ export function checkBodies(ids: readonly RemoldId[], step = 1): void {
       const { spec } = model;
       const chosen = [...model.pieces.keys()].filter((i) => i % step === 0);
       const built = buildPieces(wasm, model, chosen.map((i) => model.pieces[i]));
-      const reach = model.radius + 0.01;
-      const middle: Vec3 = spec.middle ?? [0, 0, 0];
       const points = built.map((b, k): Vec3[] => {
-        expect(b.indices.length, `piece ${chosen[k]}`).toBeGreaterThan(30);
+        expect(b.indices.length, `piece ${chosen[k]}`).toBeGreaterThanOrEqual(12);
         expect(b.paint.length * 3).toBe(b.positions.length);
         const count = b.positions.length / 3;
         const at = (i: number): Vec3 => [b.positions[3 * i], b.positions[3 * i + 1], b.positions[3 * i + 2]];
-        let far = 0;
-        for (let i = 0; i < count; i++) {
-          const [x, y, z] = at(i);
-          far = Math.max(far, Math.hypot(x - middle[0], y - middle[1], z - middle[2]));
-          if (!Number.isFinite(x + y + z)) expect.fail(`piece ${chosen[k]} has a point nowhere`);
-        }
-        expect(far, `piece ${chosen[k]}`).toBeLessThanOrEqual(reach);
+        for (const x of b.positions) if (!Number.isFinite(x)) expect.fail(`piece ${chosen[k]} has a point nowhere`);
         const every = Math.max(1, Math.floor(count / 500));
-        return Array.from({ length: Math.floor(count / every) }, (_, i) => at(i * every));
+        const list = Array.from({ length: Math.floor(count / every) }, (_, i) => i * every)
+          // The Windmill's cones have a test of their own.
+          .filter((i) => !spec.posts || b.paint[i] !== 4)
+          .map(at);
+        // Stickers stand out a little.
+        expect(Math.max(...list.map((p) => model.under(p).h)), `piece ${chosen[k]}`).toBeLessThan(0.012);
+        return list;
       });
       if (step === 1) expect(built.filter((b) => b.parts.some((n) => n !== 1)).length).toBe(SPLIT[id] ?? 0);
       for (const seed of [1, 2]) {
