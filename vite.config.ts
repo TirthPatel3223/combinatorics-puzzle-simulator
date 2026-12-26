@@ -1,8 +1,10 @@
 import { defineConfig } from 'vitest/config';
+import { bakedGeometry } from './tools/bake/plugin.mjs';
 
 export default defineConfig({
   // Relative asset paths, so the site works from a GitHub Pages project URL (/<repo>/) or any sub-folder.
   base: './',
+  plugins: [bakedGeometry()],
   build: {
     target: 'es2022',
     sourcemap: true,

@@ -1,4 +1,5 @@
 import { type Mat3, type Vec3, add, dot, length, mat3Vec, normalize, scale, sub } from '../puzzle/vec';
+import { stored } from '../render/modelStore';
 import { FACE_NORMALS, TETRA_GROUP } from './directions';
 import { type Constraint, type Region, type RoundKind, distanceTo } from './round';
 
@@ -81,7 +82,21 @@ export function onSurface(shell: (p: Vec3) => number, p: Vec3): Vec3 {
   return scale(u, lo);
 }
 
-export function arrange(def: Arrangement): RoundKind[] {
+export const arrange = (def: Arrangement): RoundKind[] =>
+  stored('kinds', () => findKinds(def)).map(({ bounds, ...kind }): RoundKind => ({
+    ...kind,
+    parts: [
+      ...def.outer.map((region): Constraint => ({ region, inside: true, outer: true })),
+      ...bounds.map(([cut, inside]): Constraint => ({ region: def.cuts[cut], inside })),
+      ...(def.also ?? []),
+      ...(def.core > 0 ? [{ region: { type: 'ball', c: [0, 0, 0], r: def.core } as const, inside: false }] : []),
+    ],
+  }));
+
+/** A kind of piece with the numbers of the cuts that bound it, and whether it lies inside them. */
+type FoundKind = Omit<RoundKind, 'parts'> & { readonly bounds: ReadonlyArray<readonly [cut: number, inside: boolean]> };
+
+function findKinds(def: Arrangement): FoundKind[] {
   const { outer, cuts, shell, core, reach } = def;
   const carries = (qs: readonly Region[], m: Mat3) => qs.every((q) => {
     const r = moved(q, m);
@@ -157,7 +172,7 @@ export function arrange(def: Arrangement): RoundKind[] {
     return to;
   }));
   const least = def.least ?? 0.004;
-  const kinds: RoundKind[] = [];
+  const kinds: FoundKind[] = [];
   const done = new Set<string>();
   const sorted = [...cells.values()].filter((c) => (c.volume > least || [...c.tiles.values()].some((t) => t.seen > 12)) && c.spots.length)
     .sort((a, b) => Number(b.tiles.size > 0) - Number(a.tiles.size > 0) || b.tiles.size - a.tiles.size || b.volume - a.volume);
@@ -178,12 +193,6 @@ export function arrange(def: Arrangement): RoundKind[] {
       const between = cuts.map((_, i) => i).filter((i) => o.bits[i] !== cell.bits[i]);
       cell.near.add(between.reduce((a, b) => (cell.gap[b] < cell.gap[a] ? b : a)));
     }
-    const parts: Constraint[] = [
-      ...outer.map((region): Constraint => ({ region, inside: true, outer: true })),
-      ...cuts.flatMap((region, i): Constraint[] => (cell.near.has(i) ? [{ region, inside: cell.bits[i] }] : [])),
-      ...(def.also ?? []),
-      ...(core > 0 ? [{ region: { type: 'ball', c: [0, 0, 0], r: core } as const, inside: false }] : []),
-    ];
     const tiles = [...cell.tiles.values()].filter((t) => t.seen > 12 && t.room > 0.03).map((t) => t.p);
     if (def.hollow && !tiles.length) continue;
     const roomy = cell.spots.filter((s) => s.room > 0.028);
@@ -192,7 +201,7 @@ export function arrange(def: Arrangement): RoundKind[] {
     const depth = cell.bits.filter(Boolean).length;
     kinds.push({
       name: def.name?.(tiles.length, depth) ?? (tiles.length ? `${['', 'centre', 'edge', 'corner'][tiles.length] ?? 'piece'}${kinds.length}` : `inside${kinds.length}`),
-      parts,
+      bounds: cuts.flatMap((_, i) => (cell.near.has(i) ? [[i, cell.bits[i]] as const] : [])),
       at: places,
       tiles,
       ...(tiles.length ? {} : { hidden: true }),

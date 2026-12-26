@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import * as THREE from 'three';
 import { it } from 'vitest';
 import { getMixupSpec, MIXUP_CATALOG, type MixupSpec } from '../../src/mixup/catalog';
-import { buildMixupVisuals } from '../../src/mixup/render/meshes';
+import { buildMixupVisuals, mixupMeshSpecs } from '../../src/mixup/render/meshes';
 import { MixupState } from '../../src/mixup/state';
 import { loadManifoldKernel } from '../../src/render/manifold';
 import { OCTA_VIEWS } from '../../src/mixup/octaPieces';
@@ -38,7 +38,7 @@ function generateSpecIcon(
   titleOverride?: string,
 ): string {
   const st = MixupState.solved(spec);
-  const visuals = buildMixupVisuals(spec, st.pieces, wasm);
+  const visuals = buildMixupVisuals(spec, st.pieces, mixupMeshSpecs(spec, st.pieces, wasm));
   const root = new THREE.Group();
   root.add(visuals.core);
   for (const v of visuals.visuals) root.add(v.group);

@@ -3,6 +3,7 @@ import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { mulberry32 } from '../puzzle/moves';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { type ViewPreset, createStage } from '../render/scene';
 import { type MixupVariant, SCENE_SCALE, TIMING, VARIANT_INFO } from './config';
@@ -114,8 +115,7 @@ export async function start(ctx: AppContext, variant: MixupVariant = 1): Promise
   });
   window.addEventListener('resize', () => stage.resize());
 
-  const manifold = await loadManifold(wasmUrl);
-  const geos = buildAllShapeGeometries(manifold, defaultCsgOptions(), variant);
+  const geos = await baked('skewbmixup1', `mfjs-meilong-skewb-mixup-${variant}`, async () => buildAllShapeGeometries(await loadManifold(wasmUrl), defaultCsgOptions(), variant));
   visuals = buildMixup1Visuals(model, geos);
   for (const v of visuals) puzzleGroup.add(v.group);
   puzzleGroup.add(buildCore());

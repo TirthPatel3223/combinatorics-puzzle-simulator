@@ -9,6 +9,7 @@ import type { ManifoldToplevel } from 'manifold-3d';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import * as THREE from 'three';
 import { type Mat3, mat3Mul } from '../../puzzle/vec';
+import { baked } from '../../render/baked';
 import { loadManifoldKernel } from '../../render/manifold';
 import { FACE_COLORS, LOOK } from '../config';
 import { CORE_PIECE, PIECES, PIECE_KINDS, type PieceKind } from '../pieces';
@@ -19,7 +20,7 @@ export type ShapeSet = Readonly<Record<PieceKind, ShapeGeometry>>;
 export const buildShapes = (wasm: ManifoldToplevel): ShapeSet => buildAllShapes(wasm);
 
 export async function loadShapes(): Promise<ShapeSet> {
-  return buildShapes(await loadManifoldKernel(wasmUrl));
+  return baked('multiskewb', 'yuxin-multi-skewb-cube', async () => buildShapes(await loadManifoldKernel(wasmUrl)));
 }
 
 export interface PieceVisual {

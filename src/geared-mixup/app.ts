@@ -3,6 +3,7 @@ import type { AppContext } from '../apps/context';
 import { Gear3FaceLabels } from '../gear3/render/labels';
 import { MoveHistory } from '../puzzle/history';
 import { mulberry32 } from '../puzzle/moves';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { loadManifoldKernel } from '../render/manifold';
 import { type ViewPreset, createStage } from '../render/scene';
@@ -79,9 +80,8 @@ export async function start(ctx: AppContext): Promise<void> {
     requestAnimationFrame(loop);
   });
 
-  const wasm = await loadManifoldKernel(wasmUrl);
   const round = new URLSearchParams(location.search).get('round') !== '0';
-  const geo = buildGearedMixupGeometry(wasm, round ? defaultFillet() : null);
+  const geo = await baked('geared-mixup', round ? 'geared-mixup' : null, async () => buildGearedMixupGeometry(await loadManifoldKernel(wasmUrl), round ? defaultFillet() : null));
   visuals = buildMixupVisuals(geo);
   for (const v of visuals) stage.root.add(v.group);
   stage.root.add(buildCoreMesh(geo));

@@ -4,17 +4,17 @@ export interface GridModEntry {
   readonly id: string;
   readonly title: string;
   readonly subtitle: string;
-  readonly category: 'shape' | 'cuboids';
-  readonly subGroup: string;
+  /** The puzzle's kind, for the panel. */
+  readonly kind: string;
   readonly badge: string;
 }
 
-const FISHER = { category: 'shape', subGroup: 'Fisher, Windmill & Axis Mods' } as const;
-const MIRROR = { category: 'shape', subGroup: 'Mirror & Ghost NxN' } as const;
-const MORPHIX = { category: 'shape', subGroup: 'Mastermorphix Family' } as const;
-const BUILD = { category: 'shape', subGroup: 'Combined NxN Builds' } as const;
-const CUBOID = { category: 'shape', subGroup: 'Cuboid Shape Mods' } as const;
-const SAIL = { category: 'cuboids', subGroup: 'QiYi Sail Cubes' } as const;
+const FISHER = { kind: 'Shape mod' } as const;
+const MIRROR = { kind: 'Solved by shape' } as const;
+const MORPHIX = { kind: 'Domed tetrahedron' } as const;
+const BUILD = { kind: 'Two puzzles in one' } as const;
+const CUBOID = { kind: 'Shape-shifting cuboid' } as const;
+const SAIL = { kind: 'Speedcube' } as const;
 
 export const GRID_MODS = [
   { id: 'cubestyle-4x4-axis-cube', title: 'CubeStyle 4×4 Axis Cube', subtitle: 'A 4×4 turned 60° about a corner inside its cube · changes shape', ...FISHER, badge: 'Axis' },

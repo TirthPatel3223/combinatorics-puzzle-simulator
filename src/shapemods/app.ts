@@ -3,7 +3,8 @@ import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
 import { createStage } from '../render/scene';
 import type { ShapeModId } from './ids';
-import { Model } from './model';
+import { loadModel } from '../render/loadModel';
+import { modelOf } from './model';
 import { formatTurn, parseTurns } from './notation';
 import { TurnAnimator } from './render/animator';
 import { AxisLabels } from './render/labels';
@@ -21,11 +22,12 @@ const SCRAMBLE_MS = 300;
 const BLOCK_MS = 450;
 
 /** Interactive 3D simulator of the shape mod `id` (specs.ts). */
-export function start(ctx: AppContext, id: ShapeModId): void {
+export async function start(ctx: AppContext, id: ShapeModId): Promise<void> {
+  await loadModel(id);
   const spec = specOf(id);
   document.title = `${spec.name} · 3D simulator`;
 
-  const model = new Model(spec);
+  const model = modelOf(spec);
   let state = State.solved(model);
   const history = new MoveHistory<Turn>(invertTurn);
 

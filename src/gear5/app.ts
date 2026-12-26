@@ -7,6 +7,7 @@ import type { AppContext } from '../apps/context';
 import { Gear3FaceLabels } from '../gear3/render/labels';
 import { MoveHistory } from '../puzzle/history';
 import { mulberry32 } from '../puzzle/moves';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { loadManifoldKernel } from '../render/manifold';
 import { type ViewPreset, createStage } from '../render/scene';
@@ -83,8 +84,7 @@ export async function start(ctx: AppContext): Promise<void> {
     requestAnimationFrame(loop);
   });
 
-  const wasm = await loadManifoldKernel(wasmUrl);
-  const geo = buildGear5Geometry(wasm);
+  const geo = await baked('gear5', 'gear-5x5', async () => buildGear5Geometry(await loadManifoldKernel(wasmUrl)));
   visuals = buildGear5Visuals(geo);
   for (const p of visuals.pieces) {
     stage.root.add(p.group);

@@ -344,16 +344,23 @@ const vinyl = (color: string) =>
     polygonOffsetUnits: -1,
   });
 
-export function buildVisuals(wasm: ManifoldToplevel): { root: THREE.Group; visuals: PieceVisual[] } {
+const refOf = (kind: Piece['kind']): Piece => PIECES.find((p) => p.kind === kind)!;
+
+/** The body of the first piece of each kind. */
+export function buildBodies(wasm: ManifoldToplevel): Bodies {
+  const body = (kind: Piece['kind']) => {
+    const solid = bodySolid(wasm, refOf(kind));
+    const geometry = toGeometry(solid);
+    solid.delete();
+    return geometry;
+  };
+  return { centre: body('centre'), corner: body('corner') };
+}
+export type Bodies = Readonly<Record<Piece['kind'], THREE.BufferGeometry>>;
+
+export function buildVisuals(bodies: Bodies): { root: THREE.Group; visuals: PieceVisual[] } {
   const root = new THREE.Group();
   root.name = 'voidpent';
-  const refs = new Map<string, { piece: Piece; geometry: THREE.BufferGeometry }>();
-  for (const kind of ['centre', 'corner'] as const) {
-    const piece = PIECES.find((p) => p.kind === kind)!;
-    const solid = bodySolid(wasm, piece);
-    refs.set(kind, { piece, geometry: toGeometry(solid) });
-    solid.delete();
-  }
   const visuals = PIECES.map((piece, id): PieceVisual => {
     const group = new THREE.Group();
     group.name = `piece-${id}-${piece.kind}`;
@@ -367,10 +374,9 @@ export function buildVisuals(wasm: ManifoldToplevel): { root: THREE.Group; visua
       clearcoatRoughness: 0.25,
       envMapIntensity: 0.7,
     });
-    const ref = refs.get(piece.kind)!;
-    const m = placement(piece, ref.piece);
+    const m = placement(piece, refOf(piece.kind));
     const turn = new THREE.Matrix4().set(m[0], m[1], m[2], 0, m[3], m[4], m[5], 0, m[6], m[7], m[8], 0, 0, 0, 0, 1);
-    group.add(new THREE.Mesh(ref.geometry.clone().applyMatrix4(turn), bodyMaterial));
+    group.add(new THREE.Mesh(bodies[piece.kind].clone().applyMatrix4(turn), bodyMaterial));
     const stickerMaterials: THREE.MeshPhysicalMaterial[] = [];
     const dots: THREE.Mesh[] = [];
     for (const s of piece.stickers) {

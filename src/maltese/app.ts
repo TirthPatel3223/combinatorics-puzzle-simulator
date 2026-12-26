@@ -2,6 +2,7 @@ import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { mulberry32 } from '../puzzle/moves';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { loadManifoldKernel } from '../render/manifold';
 import { type ViewPreset, createStage } from '../render/scene';
@@ -87,8 +88,7 @@ export async function start(ctx: AppContext): Promise<void> {
 
   // Build the pieces (WebAssembly mesh booleans plus rolling-ball rounding; about a second).
   // `?round=0` shows the sharp-edged bodies instead.
-  const wasm = await loadManifoldKernel(wasmUrl);
-  const geo = buildMalteseGeometry(wasm, ctx.params.get('round') === '0' ? null : defaultFillet());
+  const geo = await baked('maltese', ctx.params.get('round') === '0' ? null : 'maltese-gear-cube', async () => buildMalteseGeometry(await loadManifoldKernel(wasmUrl), ctx.params.get('round') === '0' ? null : defaultFillet()));
   visuals = buildMalteseVisuals(geo);
   for (const v of visuals) stage.root.add(v.group);
   stage.root.add(buildCoreMesh(geo));

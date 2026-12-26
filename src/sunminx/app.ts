@@ -3,6 +3,7 @@ import type { AppContext } from '../apps/context';
 import { FaceLabels } from '../megaminx/render/labels';
 import { MegaminxPicker as FacePicker } from '../megaminx/render/picking';
 import { MoveHistory } from '../puzzle/history';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { loadManifoldKernel } from '../render/manifold';
 import { type ViewPreset, createStage } from '../render/scene';
@@ -10,7 +11,7 @@ import { PUZZLE_INFO, SCENE_SCALE, TIMING } from './config';
 import { FACE_NAMES } from './geometry';
 import { formatMove, parseSequence } from './notation';
 import { SunminxAnimator } from './render/animator';
-import { type Highlight, type Visuals, buildVisuals } from './render/meshes';
+import { type Highlight, type Visuals, buildShapes, buildVisuals } from './render/meshes';
 import { Scrambler } from './scrambler';
 import { type Move, SunminxState, invertMove } from './state';
 import { type Step, type SunminxView, createPanel } from './ui/panel';
@@ -292,8 +293,8 @@ export function start(ctx: AppContext): void {
   };
   requestAnimationFrame(tick);
 
-  void loadManifoldKernel(wasmUrl).then((wasm) => {
-    const built = buildVisuals(wasm);
+  void baked('sunminx', 'mf8-sunminx', async () => buildShapes(await loadManifoldKernel(wasmUrl))).then((shapes) => {
+    const built = buildVisuals(shapes);
     built.root.scale.setScalar(SCENE_SCALE);
     stage.root.add(built.root);
     visuals = built;

@@ -8,7 +8,7 @@ import { type Vec3, cross, dot, normalize } from '../../src/puzzle/vec';
 import { HOLLOW } from '../../src/voidmasterpent/config';
 import { FACES, FACE_COUNT, GROUP, type Move, moveAngle, opposite } from '../../src/voidmasterpent/geometry';
 import { PIECES, PIECE_COUNT, PIECE_KINDS } from '../../src/voidmasterpent/pieces';
-import { buildVisuals, placing, stickerOutline } from '../../src/voidmasterpent/render/meshes';
+import { buildShapes, buildVisuals, placing, stickerOutline } from '../../src/voidmasterpent/render/meshes';
 import { DIMS, FLAT_BORDER, pieceSolids } from '../../src/voidmasterpent/render/solids';
 import { scrambleMoves, seeded } from '../../src/voidmasterpent/scramble';
 import { VoidMasterPentState } from '../../src/voidmasterpent/state';
@@ -186,7 +186,7 @@ describe('stickers', () => {
   });
 
   it('are built into the scene: 122 groups, 12 caps hidden, 192 stickers', () => {
-    const { visuals } = buildVisuals(wasm);
+    const { visuals } = buildVisuals(buildShapes(wasm));
     expect(visuals).toHaveLength(PIECE_COUNT);
     expect(visuals.filter((v) => v.cap && !v.cap.visible)).toHaveLength(FACE_COUNT);
     expect(visuals.reduce((n, v) => n + v.stickerMaterials.length, 0)).toBe(192);

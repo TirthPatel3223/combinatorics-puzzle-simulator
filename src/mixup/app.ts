@@ -1,6 +1,7 @@
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { loadManifoldKernel } from '../render/manifold';
 import { createStage, type ViewPreset } from '../render/scene';
@@ -16,7 +17,7 @@ import { OCTA_VIEWS, octaRadius, octaScale } from './octaPieces';
 import { formatMove, invertMove, type MixupMove, parseMoves } from './notation';
 import { MixupAnimator } from './render/animator';
 import { MixupFaceLabels } from './render/labels';
-import { buildMixupVisuals, type MixupSceneVisuals, setHighlighted } from './render/meshes';
+import { buildMixupVisuals, mixupMeshSpecs, type MixupSceneVisuals, setHighlighted } from './render/meshes';
 import { type ClickLayerMode, MixupPicker } from './render/picking';
 import { scrambleMixup } from './scramble';
 import { requestMixupScramble, scrambleNeedsWorker } from './scrambler';
@@ -53,11 +54,14 @@ export async function start(ctx: AppContext): Promise<void> {
   const params = new URLSearchParams(window.location.search);
   const initialId = getMixupSpec(params.get('mixup') ?? params.get('model') ?? DEFAULT_MIXUP_ID).id;
 
-  const wasm = await loadManifoldKernel(wasmUrl);
+  const load = async (s: MixupSpec, solved: MixupState): Promise<MixupSceneVisuals> =>
+    buildMixupVisuals(s, solved.pieces, await baked('mixup', `mixup-${s.id}`, async () => mixupMeshSpecs(s, solved.pieces, await loadManifoldKernel(wasmUrl))));
 
   let spec = getMixupSpec(initialId);
   let logical = MixupState.solved(spec);
-  let sceneVisuals: MixupSceneVisuals = buildMixupVisuals(spec, logical.pieces, wasm);
+  let sceneVisuals = await load(spec, logical);
+  /** The model asked for last, while its pieces are on their way. */
+  let wanted = spec;
   const history = new MoveHistory<MixupMove>(invertMove);
   let clickMode: ClickLayerMode = 'auto';
   let speed = 1;
@@ -172,9 +176,16 @@ export async function start(ctx: AppContext): Promise<void> {
     return true;
   }
 
-  function selectModel(nextId: MixupId): void {
+  async function selectModel(nextId: MixupId): Promise<void> {
     const nextSpec = getMixupSpec(nextId);
-    if (nextSpec.id === spec.id) return;
+    if (nextSpec.id === wanted.id) return;
+    wanted = nextSpec;
+    const solved = MixupState.solved(nextSpec);
+    const visuals = await load(nextSpec, solved);
+    if (wanted !== nextSpec) {
+      visuals.dispose();
+      return;
+    }
 
     clearTipAndHover();
     animator.clearQueue();
@@ -187,8 +198,8 @@ export async function start(ctx: AppContext): Promise<void> {
     spec = nextSpec;
     fitShape();
     if (reshaped) stage.setView(lastView, true);
-    logical = MixupState.solved(spec);
-    sceneVisuals = buildMixupVisuals(spec, logical.pieces, wasm);
+    logical = solved;
+    sceneVisuals = visuals;
     stage.root.add(sceneVisuals.core);
     for (const v of sceneVisuals.visuals) stage.root.add(v.group);
 
@@ -206,7 +217,7 @@ export async function start(ctx: AppContext): Promise<void> {
   function stepModel(delta: -1 | 1): void {
     const idx = MIXUP_CATALOG.findIndex((s) => s.id === spec.id);
     const next = MIXUP_CATALOG[(idx + delta + MIXUP_CATALOG.length) % MIXUP_CATALOG.length];
-    selectModel(next.id);
+    void selectModel(next.id);
   }
 
   const panel = createMixupPanel(panelEl, {
@@ -320,7 +331,7 @@ export async function start(ctx: AppContext): Promise<void> {
 
   const onMixupSelected = (e: Event) => {
     const detail = (e as CustomEvent<{ id?: MixupId }>).detail;
-    if (detail?.id) selectModel(detail.id);
+    if (detail?.id) void selectModel(detail.id);
   };
   window.addEventListener('mixup-selected', onMixupSelected);
 

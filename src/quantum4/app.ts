@@ -1,6 +1,7 @@
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { loadManifoldKernel } from '../render/manifold';
 import { createStage, type ViewPreset } from '../render/scene';
@@ -11,6 +12,7 @@ import { getPieceSet } from './pieces';
 import { QuantumAnimator } from './render/animator';
 import { FaceLabels } from './render/labels';
 import { buildQuantumVisuals, type QuantumSceneVisuals } from './render/meshes';
+import { buildAllPieceMeshSpecs } from './render/pieces';
 import { QuantumPicker } from './render/picking';
 import { generateQuantumScramble } from './scramble';
 import { requestQuantumScramble, scrambleNeedsWorker } from './scrambler';
@@ -42,11 +44,11 @@ export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Pr
   const pieces = getPieceSet(variant).pieces;
   const { stageEl, panelEl, tipEl } = ctx;
   const stage = createStage(stageEl, VIEWS, 'corner');
-  const mod = await loadManifoldKernel(wasmUrl);
+  const specs = await baked('quantum4', `mf8-quantum-cube-${variant}`, async () => buildAllPieceMeshSpecs(pieces, await loadManifoldKernel(wasmUrl)));
 
   let state = new QuantumState(pieces);
   const history = new MoveHistory<QuantumMove>(invertMove);
-  const sceneVisuals: QuantumSceneVisuals = buildQuantumVisuals(pieces, mod);
+  const sceneVisuals: QuantumSceneVisuals = buildQuantumVisuals(pieces, specs);
 
   for (const v of sceneVisuals.visuals) stage.root.add(v.group);
   stage.root.add(sceneVisuals.core);

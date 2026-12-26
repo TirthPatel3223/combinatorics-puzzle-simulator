@@ -1,6 +1,7 @@
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { loadManifoldKernel } from '../render/manifold';
 import { type ViewPreset, createStage } from '../render/scene';
@@ -219,7 +220,7 @@ export function start(ctx: AppContext): void {
 
   // Built after a frame, so the panel and the stage are on screen first.
   const build = async () => {
-    visuals = new Kilominx8Visuals(buildShapes(await loadManifoldKernel(wasmUrl)));
+    visuals = new Kilominx8Visuals(await baked('kilominx8', 'kilominx-8x8', async () => buildShapes(await loadManifoldKernel(wasmUrl))));
     visuals.root.scale.setScalar(SCENE_SCALE);
     stage.root.add(visuals.root);
     animator = new Kilominx8Animator(visuals, state.clone());

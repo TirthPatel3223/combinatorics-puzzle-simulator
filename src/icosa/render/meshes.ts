@@ -4,6 +4,7 @@ import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import * as THREE from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Mat3 } from '../../puzzle/vec';
+import { baked } from '../../render/baked';
 import { loadManifoldKernel } from '../../render/manifold';
 import type { Model } from '../model';
 import { flowerGeometry } from './flower';
@@ -41,8 +42,10 @@ export interface Built {
 }
 
 export async function loadBodies(model: Model): Promise<Built> {
-  const wasm = await loadManifoldKernel(wasmUrl);
-  return { shapes: buildShapes(wasm, model), core: buildCore(wasm, model) };
+  return baked('icosa', model.spec.id, async () => {
+    const wasm = await loadManifoldKernel(wasmUrl);
+    return { shapes: buildShapes(wasm, model), core: buildCore(wasm, model) };
+  });
 }
 
 const plasticMaterial = (extra: THREE.MeshPhysicalMaterialParameters) =>

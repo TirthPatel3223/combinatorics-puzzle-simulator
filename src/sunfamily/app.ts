@@ -1,6 +1,7 @@
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { loadManifoldKernel } from '../render/manifold';
 import { type ViewPreset, createStage } from '../render/scene';
@@ -9,7 +10,7 @@ import { SCENE_SCALE, TIMING } from './config';
 import { createNotation } from './notation';
 import { SunAnimator } from './render/animator';
 import { FaceLabels } from './render/labels';
-import { type Highlight, type Visuals, buildVisuals } from './render/meshes';
+import { type Highlight, type Visuals, buildShapes, buildVisuals } from './render/meshes';
 import { FacePicker } from './render/picking';
 import { Scrambler } from './scrambler';
 import type { ModelId, ViewSpec } from './spec';
@@ -303,8 +304,8 @@ function run(ctx: AppContext, model: Model): void {
   };
   requestAnimationFrame(tick);
 
-  void loadManifoldKernel(wasmUrl).then((wasm) => {
-    const built = buildVisuals(wasm, model);
+  void baked('sunfamily', model.spec.id, async () => buildShapes(await loadManifoldKernel(wasmUrl))).then((shapes) => {
+    const built = buildVisuals(shapes, model);
     const mean = geometry.faces.reduce((s, f) => s + f.distance, 0) / geometry.faces.length;
     built.root.scale.setScalar(SCENE_SCALE / mean);
     stage.root.add(built.root);

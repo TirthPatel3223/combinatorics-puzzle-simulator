@@ -2,6 +2,7 @@ import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { FaceLabels } from '../gigaminx/render/labels';
 import { MoveHistory } from '../puzzle/history';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { loadManifoldKernel } from '../render/manifold';
 import { type ViewPreset, createStage } from '../render/scene';
@@ -9,7 +10,7 @@ import { PUZZLE_INFO, SCENE_SCALE, TIMING } from './config';
 import { FACES, FACE_NAMES, type Move, invertMove, moveAngle } from './geometry';
 import { formatMove, parseSequence } from './notation';
 import { VoidMasterPentAnimator } from './render/animator';
-import { type PieceVisual, buildVisuals, setCaps, setHighlight } from './render/meshes';
+import { type PieceVisual, buildShapes, buildVisuals, setCaps, setHighlight } from './render/meshes';
 import { VoidMasterPentPicker } from './render/picking';
 import type { Part } from './pick';
 import { scrambleMoves } from './scramble';
@@ -224,8 +225,8 @@ export function start(ctx: AppContext): void {
   });
 
   // The mesh kernel is WebAssembly: the panel and the stage are on screen while it loads.
-  void loadManifoldKernel(wasmUrl).then((wasm) => {
-    const built = buildVisuals(wasm);
+  void baked('voidmasterpent', 'mf8-void-master-pentultimate', async () => buildShapes(await loadManifoldKernel(wasmUrl))).then((shapes) => {
+    const built = buildVisuals(shapes);
     visuals = built.visuals;
     setCaps(visuals, caps);
     built.root.scale.setScalar(SCENE_SCALE);

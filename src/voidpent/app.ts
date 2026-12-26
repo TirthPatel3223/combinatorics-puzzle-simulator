@@ -3,6 +3,7 @@ import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { FaceLabels } from '../megaminx/render/labels';
 import { MoveHistory } from '../puzzle/history';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { loadManifoldKernel } from '../render/manifold';
 import { type ViewPreset, createStage } from '../render/scene';
@@ -11,7 +12,7 @@ import { FACE_NAMES, type Move, invertMove } from './geometry';
 import { formatMove, parseSequence } from './notation';
 import { type Part, faceOnRay } from './pick';
 import { VoidAnimator } from './render/animator';
-import { type PieceVisual, buildVisuals, setHighlight } from './render/meshes';
+import { type PieceVisual, buildBodies, buildVisuals, setHighlight } from './render/meshes';
 import { scrambleMoves } from './scramble';
 import { VoidState } from './state';
 import { type VoidView, createPanel } from './ui/panel';
@@ -223,7 +224,7 @@ export function start(ctx: AppContext): void {
 
   // Built after a frame, so the panel and the stage are on screen first.
   requestAnimationFrame(async () => {
-    const built = buildVisuals(await loadManifoldKernel(wasmUrl));
+    const built = buildVisuals(await baked('voidpent', 'mf8-void-megaminx-pentultimate', async () => buildBodies(await loadManifoldKernel(wasmUrl))));
     visuals = built.visuals;
     built.root.scale.setScalar(SCENE_SCALE);
     stage.root.add(built.root);

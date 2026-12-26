@@ -60,6 +60,7 @@ import { buildShapeCsg as buildMasterCloverShapeCsg } from '../../src/masterclov
 import { buildPieceVisuals as buildMasterCloverVisuals, pieceQuaternion as masterCloverQuat } from '../../src/masterclover/render/meshes';
 import { MasterCloverState } from '../../src/masterclover/state';
 import { createModel as createTangramModel } from '../../src/puzzle/model';
+import { buildAllPieceMeshSpecs } from '../../src/quantum4/render/pieces';
 import { buildPieceVisuals as buildTangramVisuals } from '../../src/render/meshes';
 import { TANGRAM_VIEWS, type ViewPreset } from '../../src/render/scene';
 import { SUN_PIECES_BY_VARIANT } from '../../src/sun/pieces';
@@ -367,7 +368,7 @@ it('generates solved-corner SVG favicon for LanLan Master Clover Cube', async ()
 
 it('generates solved-corner SVG favicon for MF8 Quantum Cube V4', async () => {
   const wasm = await loadManifold();
-  const { visuals, core } = buildQuantumVisuals(QUANTUM_PIECES, wasm);
+  const { visuals, core } = buildQuantumVisuals(QUANTUM_PIECES, buildAllPieceMeshSpecs(QUANTUM_PIECES, wasm));
   const st = new QuantumState(QUANTUM_PIECES);
   const root = new THREE.Group();
   for (const v of visuals) {

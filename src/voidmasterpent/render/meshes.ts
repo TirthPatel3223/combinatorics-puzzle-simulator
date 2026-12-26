@@ -117,16 +117,27 @@ const plastic = (color: string, roughness: number, clearcoat: number, envMapInte
     envMapIntensity,
   });
 
-export function buildVisuals(wasm: ManifoldToplevel): { root: THREE.Group; visuals: PieceVisual[] } {
-  const root = new THREE.Group();
-  root.name = 'voidmasterpent';
-  const templates = PIECE_KINDS.map((kind) => PIECES.find((p) => p.kind === kind)!);
+const templates = PIECE_KINDS.map((kind) => PIECES.find((p) => p.kind === kind)!);
+
+export interface ShapeGeometry {
+  readonly body: THREE.BufferGeometry;
+  readonly cap: THREE.BufferGeometry | null;
+}
+
+/** The first piece of each kind. */
+export function buildShapes(wasm: ManifoldToplevel): ShapeGeometry[] {
   const solids = pieceSolids(wasm, templates);
   const shapes = solids.map((s) => ({ body: solidGeometry(s.body), cap: s.cap ? solidGeometry(s.cap) : null }));
   for (const s of solids) {
     s.body.delete();
     s.cap?.delete();
   }
+  return shapes;
+}
+
+export function buildVisuals(shapes: readonly ShapeGeometry[]): { root: THREE.Group; visuals: PieceVisual[] } {
+  const root = new THREE.Group();
+  root.name = 'voidmasterpent';
 
   const visuals = PIECES.map((piece, id): PieceVisual => {
     const group = new THREE.Group();

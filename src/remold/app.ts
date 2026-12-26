@@ -1,9 +1,11 @@
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { createStage } from '../render/scene';
 import type { RemoldId } from './ids';
-import { Model } from './model';
+import { loadModel } from '../render/loadModel';
+import { modelOf } from './model';
 import { formatTurn, parseTurns } from './notation';
 import { TurnAnimator } from './render/animator';
 import { AxisLabels } from './render/labels';
@@ -21,11 +23,12 @@ const SCRAMBLE_MS = 300;
 const BLOCK_MS = 450;
 
 /** Interactive 3D simulator of the puzzle `id` (specs.ts). */
-export function start(ctx: AppContext, id: RemoldId): void {
+export async function start(ctx: AppContext, id: RemoldId): Promise<void> {
+  await loadModel(id);
   const spec = specOf(id);
   document.title = `${spec.name} · 3D simulator`;
 
-  const model = new Model(spec);
+  const model = modelOf(spec);
   let state = State.solved(model);
   const history = new MoveHistory<Turn>(invertTurn);
 
@@ -185,7 +188,7 @@ export function start(ctx: AppContext, id: RemoldId): void {
     hover = null;
   });
 
-  void loadPieces(model, (share) => panel.progress(share)).then((built) => {
+  void baked('remold', id, () => loadPieces(model, (share) => panel.progress(share))).then((built) => {
     assets = buildVisuals(model, built);
     stage.root.add(assets.root);
     animator = new TurnAnimator(assets.visuals, state.clone());

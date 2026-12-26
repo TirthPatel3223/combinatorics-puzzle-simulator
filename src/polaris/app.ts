@@ -3,6 +3,7 @@ import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { mulberry32 } from '../puzzle/moves';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { type ViewPreset, createStage } from '../render/scene';
 import { PUZZLE_INFO, SCENE_SCALE, TIMING } from './config';
@@ -112,8 +113,7 @@ export async function start(ctx: AppContext): Promise<void> {
   window.addEventListener('resize', () => stage.resize());
 
   // Load Manifold WASM and build the 3 unique CSG shapes (Star Center, Corner, Edge Triangle).
-  const manifold = await loadManifold(wasmUrl);
-  const geos = buildAllShapeGeometries(manifold, defaultCsgOptions());
+  const geos = await baked('polaris', 'mfjs-meilong-polaris', async () => buildAllShapeGeometries(await loadManifold(wasmUrl), defaultCsgOptions()));
   visuals = buildPolarisVisuals(model, geos);
   for (const v of visuals) puzzleGroup.add(v.group);
   puzzleGroup.add(buildCore());

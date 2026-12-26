@@ -2,6 +2,7 @@ import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { mulberry32 } from '../puzzle/moves';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { loadManifoldKernel } from '../render/manifold';
 import { type ViewPreset, createStage } from '../render/scene';
@@ -85,8 +86,7 @@ export async function start(ctx: AppContext): Promise<void> {
     requestAnimationFrame(loop);
   });
 
-  const wasm = await loadManifoldKernel(wasmUrl);
-  const geo = buildDavidGeometry(wasm, ctx.params.get('round') === '0' ? null : defaultFillet());
+  const geo = await baked('david', ctx.params.get('round') === '0' ? null : 'davids-gear-cube', async () => buildDavidGeometry(await loadManifoldKernel(wasmUrl), ctx.params.get('round') === '0' ? null : defaultFillet()));
   visuals = buildDavidVisuals(geo);
   for (const v of visuals) stage.root.add(v.group);
   stage.root.add(buildCoreMesh(geo));

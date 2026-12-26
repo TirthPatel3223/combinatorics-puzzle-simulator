@@ -74,13 +74,15 @@ export function setHighlighted(
   }
 }
 
+/** The cut and rounded pieces; without the kernel nothing is cut away round the core. */
+export const mixupMeshSpecs = (spec: MixupSpec, pieces: readonly PieceDef[], wasm?: ManifoldToplevel): PieceMeshSpec[] =>
+  buildAllPieceMeshSpecs(pieces, coreRadiusForFamily(spec.family, spec.octa?.mech), wasm, spec.octa);
+
 export function buildMixupVisuals(
   spec: MixupSpec,
   pieces: readonly PieceDef[],
-  wasm?: ManifoldToplevel,
+  meshSpecs: readonly PieceMeshSpec[] = mixupMeshSpecs(spec, pieces),
 ): MixupSceneVisuals {
-  const coreNorm = coreRadiusForFamily(spec.family, spec.octa?.mech);
-  const meshSpecs = buildAllPieceMeshSpecs(pieces, coreNorm, wasm, spec.octa);
   const visuals: MixupPieceVisual[] = pieces.map((piece, i) => {
     const ms = meshSpecs[i];
     const group = new THREE.Group();
@@ -119,7 +121,7 @@ export function buildMixupVisuals(
   });
 
   // Spherical internal ball-core matching physical WitEden center mechanism
-  const coreRadius = coreNorm * SCENE_HALF_EXTENT;
+  const coreRadius = coreRadiusForFamily(spec.family, spec.octa?.mech) * SCENE_HALF_EXTENT;
   const coreGeo = new THREE.SphereGeometry(coreRadius, 36, 24);
   const coreMat = new THREE.MeshStandardMaterial({
     color: 0x101114,

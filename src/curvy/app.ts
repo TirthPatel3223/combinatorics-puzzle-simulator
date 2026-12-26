@@ -2,6 +2,7 @@ import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { mulberry32 } from '../puzzle/moves';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { type ViewPreset, createStage } from '../render/scene';
 import { TIMING } from './config';
@@ -109,11 +110,13 @@ export async function start(ctx: AppContext, variantId: CurvyVariantId): Promise
   });
 
   // Build the curved pieces (WebAssembly mesh booleans; a few hundred milliseconds).
-  const wasm = await loadManifold(wasmUrl);
   // `?round=0` builds the old knife-edged pieces (handy for comparing the fillets).
   const csg = defaultCsgOptions();
   const opts = ctx.params.get('round') === '0' ? { ...csg, fillet: null } : csg;
-  const geos = model.shapes.map((s) => buildShapeGeometry(wasm, s, opts));
+  const geos = await baked('curvy', ctx.params.get('round') === '0' ? null : variantId === 'cc' ? 'curvy-copter' : 'curvy-copter-plus', async () => {
+    const wasm = await loadManifold(wasmUrl);
+    return model.shapes.map((s) => buildShapeGeometry(wasm, s, opts));
+  });
   visuals = buildCurvyVisuals(model, geos);
   stage.root.add(buildCore());
   animator = new CurvyAnimator(stage.root, visuals, CurvyState.solved(model));

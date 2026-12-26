@@ -6,6 +6,7 @@
  */
 
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
+import { baked } from '../../render/baked';
 import { loadManifoldKernel } from '../../render/manifold';
 import {
   type PieceVisual,
@@ -22,8 +23,10 @@ export type { ButterflowerSceneAssets, PieceVisual };
 export { pieceQuaternion };
 
 export async function loadButterflowerShapes(): Promise<readonly BuiltShape[]> {
-  const wasm = await loadManifoldKernel(wasmUrl);
-  return SHAPES.map((_, i) => buildShapeCsg(wasm, i));
+  return baked('butterflower', 'lanlan-butterflower-cube', async () => {
+    const wasm = await loadManifoldKernel(wasmUrl);
+    return SHAPES.map((_, i) => buildShapeCsg(wasm, i));
+  });
 }
 
 export function buildPieceVisuals(shapes: readonly BuiltShape[]): ButterflowerSceneAssets {

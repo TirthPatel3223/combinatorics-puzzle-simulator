@@ -1,6 +1,8 @@
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
+import { baked } from '../render/baked';
+import { loadModel } from '../render/loadModel';
 import { loadManifoldKernel } from '../render/manifold';
 import { GestureControls } from '../render/controls';
 import { createStage } from '../render/scene';
@@ -21,6 +23,7 @@ import { viewsOf } from './views';
 /** One of the tetrahedra of `ids.ts`. */
 export async function start(ctx: AppContext, id: TetraId): Promise<void> {
   const { stageEl, panelEl, tipEl } = ctx;
+  await loadModel(id);
   const model = tetraModel(id);
   const { spec } = model;
   document.title = `${spec.name} · 3D simulator`;
@@ -29,7 +32,7 @@ export async function start(ctx: AppContext, id: TetraId): Promise<void> {
   const progress = (done: number, of: number) => {
     panelEl.innerHTML = `<p class="hint" role="status">Cutting the pieces of the ${spec.name}: ${done} of ${of} kinds</p>`;
   };
-  const visuals = buildVisuals(model, spec.round ? await loadRoundSolids(model, () => loadManifoldKernel(wasmUrl), progress) : []);
+  const visuals = buildVisuals(model, spec.round ? await baked('tetra', id, () => loadRoundSolids(model, () => loadManifoldKernel(wasmUrl), progress)) : []);
   const core = buildCore(model);
   if (core) stage.root.add(core);
   const animator = new TetraAnimator(stage.root, visuals, model);

@@ -2,6 +2,7 @@ import { type Plane, complement, halfSpace, signedDistance } from '../puzzle/pla
 import { type ConvexPolyhedron, polyhedronFromPlanes } from '../puzzle/polyhedron';
 import { type Mat3, type Vec3, add, distance, dot, length, mat3Vec, normalize, scale, sub } from '../puzzle/vec';
 import { OrientationTable } from '../quantum4/orient';
+import { forPuzzle } from '../render/modelStore';
 import { STRADDLE_TOL, VIEW_RADIUS } from './config';
 import { buildRoundModel } from './round';
 import { TETRA_GROUP } from './directions';
@@ -230,7 +231,7 @@ export function buildModel(spec: TetraSpec): TetraModel {
 const models = new Map<TetraId, TetraModel>();
 export function tetraModel(id: TetraId): TetraModel {
   let m = models.get(id);
-  if (!m) models.set(id, (m = buildModel(TETRA_SPECS[id])));
+  if (!m) models.set(id, (m = forPuzzle(id, () => buildModel(TETRA_SPECS[id]))));
   return m;
 }
 

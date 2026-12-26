@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
+import { loadModel } from '../render/loadModel';
 import { createStage } from '../render/scene';
 import { TIMING } from './config';
 import { resolveAlgorithm } from './notation';
@@ -20,6 +21,7 @@ import { VIEWS } from './views';
 /** One of the flat-cut octahedra. */
 export async function start(ctx: AppContext, id: OctaId): Promise<void> {
   const { stageEl, panelEl, tipEl } = ctx;
+  await loadModel(id);
   const model = octaModel(id);
   const { spec } = model;
   document.title = `${spec.name} · 3D simulator`;

@@ -6,11 +6,11 @@
 import { writeFileSync } from 'node:fs';
 import { it } from 'vitest';
 import { loadManifoldKernel } from '../../src/render/manifold';
-import { buildVisuals } from '../../src/voidpent/render/meshes';
+import { buildBodies, buildVisuals } from '../../src/voidpent/render/meshes';
 import { renderCornerFaviconSvg } from '../favicons/svgRaster';
 
 it('generates the solved-corner favicon', async () => {
-  const { root } = buildVisuals(await loadManifoldKernel());
+  const { root } = buildVisuals(buildBodies(await loadManifoldKernel()));
   const deg = (r: number) => (r * 180) / Math.PI;
   const svg = renderCornerFaviconSvg(
     root,

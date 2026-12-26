@@ -1,4 +1,5 @@
 import { type Mat3, type Vec3, add, dot, length, mat3Vec, scale, sub } from '../puzzle/vec';
+import { short } from '../render/modelStore';
 import { type Region, distanceTo } from './region';
 
 /**
@@ -210,7 +211,7 @@ export function findCells(solid: Solid, caps: readonly Region[], group: readonly
     if (!n) continue;
     const points = own.filter((_, i) => !inner[i]);
     const thin = Math.max(1, Math.floor(points.length / 900));
-    kinds.push({ inside: cell.inside, cuts: [...cuts].sort((a, b) => a - b), faces: [...faces].sort((a, b) => a - b), points: points.filter((_, i) => i % thin === 0), volume: n * step ** 3, at, ...(middle >= 0 && { wedge: middle }), lumps: lumpsOf(own, step) });
+    kinds.push({ inside: cell.inside, cuts: [...cuts].sort((a, b) => a - b), faces: [...faces].sort((a, b) => a - b), points: points.filter((_, i) => i % thin === 0).map((p): Vec3 => [short(p[0]), short(p[1]), short(p[2])]), volume: n * step ** 3, at, ...(middle >= 0 && { wedge: middle }), lumps: lumpsOf(own, step) });
   }
   return kinds;
 }

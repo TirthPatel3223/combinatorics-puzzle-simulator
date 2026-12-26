@@ -1,3 +1,4 @@
+import { stored } from '../render/modelStore';
 import { type Vec3, add, cross, dot, length, mat3Mul, mat3Vec, normalize, scale, sub } from '../puzzle/vec';
 import { OrientationTable } from '../quantum4/orient';
 import type { Mat3 } from '../puzzle/vec';
@@ -230,8 +231,19 @@ function toSurface(shell: (p: Vec3) => number, p: Vec3): Vec3 {
   return scale(u, lo);
 }
 
-export function buildRoundModel(spec: TetraSpec, def: RoundDef): TetraModel {
-  if (def.axes.length) COLUMN_AXES = def.axes;
+/** What takes a walk through the whole puzzle to find out. */
+interface Measured {
+  /** Distance of the farthest point. */
+  readonly reach: number;
+  /** Per kind of piece without `stands`: points inside it. */
+  readonly points: ReadonlyArray<readonly Vec3[] | null>;
+  /** Per piece and tile: the spot on the surface, and the direction the surface faces there. */
+  readonly spots: ReadonlyArray<ReadonlyArray<readonly [at: Vec3, normal: Vec3]>>;
+  /** Per piece: the pieces beside it. */
+  readonly touch: readonly (readonly number[])[];
+}
+
+function measure(spec: TetraSpec, def: RoundDef): Measured {
   let reach = 0;
   for (let i = 0; i < 4000; i++) {
     // Directions spread evenly over the sphere, to find how far the puzzle reaches.
@@ -239,6 +251,50 @@ export function buildRoundModel(spec: TetraSpec, def: RoundDef): TetraModel {
     const a = i * 2.399963;
     reach = Math.max(reach, length(toSurface(def.shell, [Math.sqrt(1 - y * y) * Math.cos(a), y, Math.sqrt(1 - y * y) * Math.sin(a)])));
   }
+  const points = def.kinds.map((kind) => {
+    if (kind.stands?.length) return null;
+    const own = kind.stands ?? samplePoints(kind.parts, def.shell, def.core, reach);
+    if (!own.length) throw new Error(`${spec.id}: ${kind.name} is empty`);
+    return own;
+  });
+  const home = def.kinds.flatMap((kind) => kind.at.map((m) => [kind, m] as const));
+  const spots = home.map(([kind, m]) => kind.tiles.map((t) => {
+    const at = toSurface(def.shell, mat3Vec(m, t));
+    const e = 1e-4;
+    return [at, normalize([0, 1, 2].map((i) => def.shell(at.map((x, j) => x + (i === j ? e : 0)) as unknown as Vec3) - def.shell(at)) as unknown as Vec3)] as const;
+  }));
+  const touch = home.map(() => new Set<number>());
+  // Neighbours: walk over the surface and see which pieces lie side by side.
+  const at = (p: Vec3): number => {
+    let best = -1;
+    let d = Infinity;
+    for (let i = 0; i < home.length; i++) {
+      const [kind, m] = home[i];
+      const e = pieceDistance(kind.parts, mat3Vec(transpose(m), p));
+      if (e < d) [d, best] = [e, i];
+    }
+    return best;
+  };
+  for (let i = 0; i < 1500; i++) {
+    const y = 1 - (2 * (i + 0.5)) / 1500;
+    const a = i * 2.399963;
+    const p = scale(toSurface(def.shell, [Math.sqrt(1 - y * y) * Math.cos(a), y, Math.sqrt(1 - y * y) * Math.sin(a)]), 0.985);
+    const here = at(p);
+    const u = normalize(cross(p, Math.abs(p[0]) < 0.8 * length(p) ? [1, 0, 0] : [0, 1, 0]));
+    for (const dir of [u, normalize(cross(p, u))]) {
+      const next = at(add(p, scale(dir, 0.12)));
+      if (next !== here) {
+        touch[here].add(next);
+        touch[next].add(here);
+      }
+    }
+  }
+  return { reach, points, spots, touch: touch.map((t) => [...t]) };
+}
+
+export function buildRoundModel(spec: TetraSpec, def: RoundDef): TetraModel {
+  if (def.axes.length) COLUMN_AXES = def.axes;
+  const { reach, points: sampled, spots, touch } = stored('round', () => measure(spec, def));
   const k = VIEW_RADIUS / reach;
   const grown = (f: (p: Vec3) => number) => (p: Vec3) => k * f(scale(p, 1 / k));
 
@@ -261,49 +317,18 @@ export function buildRoundModel(spec: TetraSpec, def: RoundDef): TetraModel {
   });
 
   const pieces: TetraPiece[] = [];
-  for (const kind of def.kinds) {
-    const own = kind.stands ?? samplePoints(kind.parts, def.shell, def.core, reach);
-    if (!own.length) throw new Error(`${spec.id}: ${kind.name} is empty`);
+  for (const [i, kind] of def.kinds.entries()) {
+    const own = kind.stands ?? sampled[i]!;
     for (const m of kind.at) {
       const points = own.map((p) => scale(mat3Vec(m, p), k));
-      const stickers = kind.tiles.map((t, side): TetraTile => {
-        const at = toSurface(def.shell, mat3Vec(m, t));
-        const e = 1e-4;
-        const grad = normalize([0, 1, 2].map((i) => def.shell(at.map((x, j) => x + (i === j ? e : 0)) as unknown as Vec3) - def.shell(at)) as unknown as Vec3);
+      const stickers = kind.tiles.map((_, side): TetraTile => {
+        const [at, grad] = spots[pieces.length][side];
         const spot = scale(at, k);
         return { face: 0, normal: grad, verts: [spot], parts: [{ colour: def.colourAt(at), verts: [spot], centre: spot }], side };
       });
-      pieces.push({ id: pieces.length, kind: kind.name, atom: null, points, centroid: mean(points), stickers, cuts: (kind.turns ?? []).map((n) => ({ n: mat3Vec(m, n), d: 0 })), touch: new Set(), gear: kind.gear && { ...kind.gear, axis: mat3Vec(m, kind.gear.axis) } });
+      pieces.push({ id: pieces.length, kind: kind.name, atom: null, points, centroid: mean(points), stickers, cuts: (kind.turns ?? []).map((n) => ({ n: mat3Vec(m, n), d: 0 })), touch: new Set(touch[pieces.length]), gear: kind.gear && { ...kind.gear, axis: mat3Vec(m, kind.gear.axis) } });
     }
   }
-  // Neighbours: walk over the surface and see which pieces lie side by side.
-  const parts = pieces.map((_, i) => i);
-  const at = (p: Vec3): number => {
-    let best = -1;
-    let d = Infinity;
-    for (const i of parts) {
-      const [kind, m] = home[i];
-      const e = pieceDistance(kind.parts, mat3Vec(transpose(m), p));
-      if (e < d) [d, best] = [e, i];
-    }
-    return best;
-  };
-  const home = def.kinds.flatMap((kind) => kind.at.map((m) => [kind, m] as const));
-  for (let i = 0; i < 1500; i++) {
-    const y = 1 - (2 * (i + 0.5)) / 1500;
-    const a = i * 2.399963;
-    const p = scale(toSurface(def.shell, [Math.sqrt(1 - y * y) * Math.cos(a), y, Math.sqrt(1 - y * y) * Math.sin(a)]), 0.985);
-    const here = at(p);
-    const u = normalize(cross(p, Math.abs(p[0]) < 0.8 * length(p) ? [1, 0, 0] : [0, 1, 0]));
-    for (const dir of [u, normalize(cross(p, u))]) {
-      const next = at(add(p, scale(dir, 0.12)));
-      if (next !== here) {
-        (pieces[here].touch as Set<number>).add(next);
-        (pieces[next].touch as Set<number>).add(here);
-      }
-    }
-  }
-
   return {
     spec,
     k,

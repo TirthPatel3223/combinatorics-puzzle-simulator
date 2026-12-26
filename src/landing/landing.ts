@@ -1,5 +1,6 @@
 import { DISCLAIMER_HTML } from '../ui/credits';
-import { LIBRARY_CATEGORIES, PUZZLE_LIBRARY, type PuzzleSwitcherHandle, mountPuzzleSwitcher } from '../ui/puzzleLibrary';
+import { LIBRARY_CATEGORIES, PUZZLE_LIBRARY } from '../ui/puzzleLibrary';
+import { type PuzzleSwitcherHandle, mountPuzzleSwitcher } from '../ui/puzzleSwitcher';
 import { aboutHtml } from './about';
 import { CONTROLS, DEMOS, FAMILY_GROUPS, NEW_PUZZLE_URL, PAGE_NOTES, PLAYBOOK_URL, REPO_URL } from './content';
 import { type DemoStep, mountDemo } from './demo';

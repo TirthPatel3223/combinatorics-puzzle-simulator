@@ -738,8 +738,6 @@ function slantedRoof(half: number): Surf[] {
   return ([[1, 1, 0], [-1, 1, 0], [-1, -1, 0], [1, -1, 0]] as Vec3[]).map((n) => plane(normalize(n), half));
 }
 
-const KIND: Record<string, string> = { 'QiYi Sail Cubes': 'Speedcube', 'Mirror & Ghost NxN': 'Solved by shape', 'Mastermorphix Family': 'Domed tetrahedron', 'Combined NxN Builds': 'Two puzzles in one', 'Cuboid Shape Mods': 'Shape-shifting cuboid' };
-
 const built = new Map<GridModId, Spec>();
 
 export function specOf(id: GridModId): Spec {
@@ -763,7 +761,7 @@ export function finish(id: GridModId, d: Draft): Spec {
     ...d,
     id,
     name: entry.title,
-    kind: KIND[entry.subGroup] ?? 'Shape mod',
+    kind: entry.kind,
     about: `${d.about} ${SHOP(id)}`,
     recipe: recipeFor(id),
   };

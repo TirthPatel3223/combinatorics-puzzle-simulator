@@ -1,5 +1,6 @@
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { createStage } from '../render/scene';
 import type { GridModId } from './ids';
@@ -175,7 +176,7 @@ export function start(ctx: AppContext, id: GridModId): void {
     hover = null;
   });
 
-  void loadPieces(model, (share) => panel.progress(share)).then((built) => {
+  void baked('gridmods', id, () => loadPieces(model, (share) => panel.progress(share))).then((built) => {
     assets = buildVisuals(model, built);
     stage.root.add(assets.root);
     animator = new TurnAnimator(assets.visuals, state.clone());

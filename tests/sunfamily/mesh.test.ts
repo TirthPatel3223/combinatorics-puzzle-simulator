@@ -6,7 +6,7 @@ import { MM } from '../../src/sunfamily/config';
 import { createNotation } from '../../src/sunfamily/notation';
 import { shapeSamples } from '../../src/sunfamily/pieces';
 import { SunAnimator } from '../../src/sunfamily/render/animator';
-import { buildVisuals } from '../../src/sunfamily/render/meshes';
+import { buildShapes, buildVisuals } from '../../src/sunfamily/render/meshes';
 import type { ModelId } from '../../src/sunfamily/spec';
 import { loadSpec } from '../../src/sunfamily/specs';
 import { SunState, createModel } from '../../src/sunfamily/state';
@@ -17,7 +17,7 @@ it.each<ModelId>(['heavens-eyes', 'big-dipper', 'cullinan'])(
   async (id) => {
     const wasm = await loadManifoldKernel();
     const model = createModel(await loadSpec(id));
-    const visuals = buildVisuals(wasm, model);
+    const visuals = buildVisuals(buildShapes(wasm), model);
     expect(visuals.pieces).toHaveLength(model.pieces.length);
 
     const [a, b] = [model.spec.faces[1].name, model.spec.faces[model.geometry.faces[1].neighbours[0].face].name];

@@ -2,6 +2,7 @@ import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { mulberry32 } from '../puzzle/moves';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { type ViewPreset, createStage } from '../render/scene';
 import { TIMING } from './config';
@@ -102,11 +103,13 @@ export async function start(ctx: AppContext): Promise<void> {
   });
 
   // Build the pieces (WebAssembly mesh booleans).
-  const wasm = await loadManifold(wasmUrl);
   // `?round=0` builds the knife-edged pieces (handy for comparing the fillets).
   const csg = defaultCsgOptions();
   const opts = ctx.params.get('round') === '0' ? { ...csg, fillet: null } : csg;
-  const geos = model.shapes.map((s) => buildShapeGeometry(wasm, s, opts));
+  const geos = await baked('twinsskewb', ctx.params.get('round') === '0' ? null : 'mf8-twins-skewb', async () => {
+    const wasm = await loadManifold(wasmUrl);
+    return model.shapes.map((s) => buildShapeGeometry(wasm, s, opts));
+  });
   visuals = buildTwinsVisuals(model, geos);
   stage.root.add(buildCore());
   animator = new TwinsAnimator(stage.root, visuals, TwinsState.solved(model));

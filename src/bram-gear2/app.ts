@@ -8,6 +8,7 @@ import type { AppContext } from '../apps/context';
 import { Gear3FaceLabels } from '../gear3/render/labels';
 import { MoveHistory } from '../puzzle/history';
 import { mulberry32 } from '../puzzle/moves';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { loadManifoldKernel } from '../render/manifold';
 import { type ViewPreset, createStage } from '../render/scene';
@@ -85,8 +86,7 @@ export async function start(ctx: AppContext, variant: BramVariant): Promise<void
     requestAnimationFrame(loop);
   });
 
-  const wasm = await loadManifoldKernel(wasmUrl);
-  const geo = buildBramGear2Geometry(wasm, variant);
+  const geo = await baked('bram-gear2', variant === 'plus' ? 'brams-gear-2x2-plus' : 'brams-gear-2x2', async () => buildBramGear2Geometry(await loadManifoldKernel(wasmUrl), variant));
   visuals = buildBramGear2Visuals(geo);
   for (const c of visuals.corners) stage.root.add(c.group);
   for (const g of visuals.gears) stage.root.add(g.carrierGroup);
