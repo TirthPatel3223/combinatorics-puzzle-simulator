@@ -102,6 +102,12 @@ export const FAMILY_GROUPS: readonly FamilyGroup[] = [
         picture: 'evgeniy-fence-4x4',
       },
       {
+        category: 'joined',
+        name: 'Joined and Siamese',
+        text: 'Two or three puzzles that share a few pieces, so turning one swings the other round.',
+        picture: '3x3-double-cube-1',
+      },
+      {
         category: 'shape',
         name: 'Shape-shifters',
         text: 'Uneven pieces or an off-centre core, so a scramble changes the outline too.',

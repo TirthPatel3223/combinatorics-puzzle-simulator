@@ -1,6 +1,6 @@
 /** Where every piece is: one interned rigid motion from home per piece. */
 
-import { IDENTITY3, type Mat3, type Vec3, add, axisAngleMat3, dot, mat3Mul, mat3Transpose, mat3Vec, scale, sub } from '../puzzle/vec';
+import { IDENTITY3, type Mat3, type Vec3, add, axisAngleMat3, cross, dot, mat3Mul, mat3Transpose, mat3Vec, scale, sub } from '../puzzle/vec';
 import type { Model } from './model';
 import type { Grip } from './spec';
 
@@ -32,6 +32,22 @@ const snap = (x: number) => {
 };
 export const turnMatrix = (axis: Vec3, angle: number): Mat3 => axisAngleMat3(axis, angle).map(snap) as unknown as Mat3;
 
+/**
+ * A rotation with its rows made square to each other and of length one again. Joined puzzles never run out of new motions, each
+ * made from the last, and turning about a layer that has moved itself takes a transpose for an inverse. Without this the
+ * rounding errors double every few turns, and after some 400 turns nothing fits.
+ */
+function squared(r: Mat3): Mat3 {
+  const unit = (v: Vec3): Vec3 => {
+    const l = Math.hypot(...v);
+    return l === 1 ? v : scale(v, 1 / l);
+  };
+  const a = unit([r[0], r[1], r[2]]);
+  const b: Vec3 = [r[3], r[4], r[5]];
+  const c = unit(sub(b, scale(a, dot(a, b))));
+  return [...a, ...c, ...cross(a, c)] as unknown as Mat3;
+}
+
 /** Interned motions, so that states are lists of numbers and never drift. */
 export class Motions {
   private readonly list: Motion[] = [{ r: IDENTITY3, t: [0, 0, 0] }];
@@ -58,9 +74,10 @@ export class Motions {
     const k = this.key(m);
     let id = this.keys.get(k);
     if (id === undefined) {
-      // Next to a rounding step the same motion can have two keys.
-      id = this.list.findIndex((o) => o.r.every((x, i) => Math.abs(x - m.r[i]) < 1e-6) && o.t.every((x, i) => Math.abs(x - m.t[i]) < 1e-6));
-      if (id < 0) id = this.list.push(m) - 1;
+      // Next to a rounding step the same motion can have two keys. Only then all of them are looked through: joined puzzles make many.
+      const edge = (x: number) => Math.abs(Math.abs((x * 1e4) % 1) - 0.5) < 0.03;
+      id = !m.r.some(edge) && !m.t.some(edge) ? -1 : this.list.findIndex((o) => o.r.every((x, i) => Math.abs(x - m.r[i]) < 1e-6) && o.t.every((x, i) => Math.abs(x - m.t[i]) < 1e-6));
+      if (id < 0) id = this.list.push({ r: squared(m.r), t: m.t }) - 1;
       this.keys.set(k, id);
     }
     return id;
@@ -125,7 +142,7 @@ export class State {
   private side(piece: number, grip: number): number {
     const { model } = this;
     const g = model.spec.grips[grip];
-    if (g.only !== undefined && model.pieces[piece].kind !== g.only) return 2;
+    if (piece === g.frame || (g.only !== undefined && model.pieces[piece].kind !== g.only)) return 2;
     const id = g.frame === undefined ? this.at[piece] : model.motions.mul(model.motions.inv(this.at[g.frame]), this.at[piece]);
     const memo = model.sides[grip];
     const k = piece * 1e6 + id;
@@ -139,7 +156,8 @@ export class State {
 
   private look(piece: number, id: number, g: Grip): number {
     const m = this.model.motions.get(id);
-    const pts = this.model.hulls[piece].map((p) => move(m, p));
+    const hull = g.body === undefined ? this.model.hulls[piece] : this.model.bodies[g.body].hulls.get(piece)!;
+    const pts = hull.map((p) => move(m, p));
     let inside = true;
     for (const [n, d] of g.region) {
       let lo = Infinity;
@@ -158,6 +176,16 @@ export class State {
   /** The pieces of a part, or null when one lies across its cut. */
   members(grip: number): number[] | null {
     const out: number[] = [];
+    const { body } = this.model.spec.grips[grip];
+    if (body !== undefined) {
+      const { own, beyond } = this.model.bodies[body];
+      for (const i of own) {
+        const s = this.side(i, grip);
+        if (s === 0) return null;
+        if (s === 1) out.push(i, ...(beyond.get(i) ?? []));
+      }
+      return out;
+    }
     for (let i = 0; i < this.at.length; i++) {
       const s = this.side(i, grip);
       if (s === 0) return null;
@@ -169,7 +197,8 @@ export class State {
   /** The pieces across the cut of a part. */
   blockers(grip: number): number[] {
     const out: number[] = [];
-    for (let i = 0; i < this.at.length; i++) if (this.side(i, grip) === 0) out.push(i);
+    const { body } = this.model.spec.grips[grip];
+    for (const i of body === undefined ? this.at.keys() : this.model.bodies[body].own) if (this.side(i, grip) === 0) out.push(i);
     return out;
   }
 

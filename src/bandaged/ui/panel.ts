@@ -76,7 +76,7 @@ function legend(model: Model): string {
       ? `${names} go to the next stop: ${[1, 2, half].map((k) => `${code(`${g.name}${k > 1 ? k : ''}`)} ${Math.round(degreesOf(g, k))}°`).join(', ')}.`
       : `${names} = ${g.degrees}°${g.degrees < 180 ? ' clockwise' : ''}${g.quiet ? ', one by itself' : ''}.`);
   }
-  if (oneWay) parts.push(`${code(`${grips[0].name}2`)} and ${code(`${grips[0].name}3`)} go on the same way round.`);
+  if (oneWay) parts.push(stepsOf(grips[0]) > 3 ? `${code(`${grips[0].name}2`)} and ${code(`${grips[0].name}3`)} go on the same way round.` : `${code(`${grips[0].name}2`)} goes on the same way round.`);
   parts.push(`${code("'")} = anticlockwise. ${code('(…)3')} repeats.`);
   return parts.join(' ');
 }

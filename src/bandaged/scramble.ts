@@ -68,7 +68,7 @@ export function neighbours(model: Model): readonly (readonly [number, number])[]
 
 export function scramble(model: Model, rng: Rng = Math.random): Turn[] {
   const { spec } = model;
-  const { moves, algorithms = [], rounds = 0, skip = [] } = spec.scramble;
+  const { moves, algorithms = [], rounds = 0, skip = [], walks = model.visible > 60 ? 4 : 8 } = spec.scramble;
   const pick = <T>(list: readonly T[]): T => list[Math.floor(rng() * list.length)];
   const state = State.solved(model);
   const out: Turn[] = [];
@@ -136,7 +136,7 @@ export function scramble(model: Model, rng: Rng = Math.random): Turn[] {
   // Of a few walks the one that leaves the fewest neighbours together.
   let best = walk();
   let score = togetherness(best.end);
-  for (let i = 1; i < (model.visible > 60 ? 4 : 8); i++) {
+  for (let i = 1; i < walks; i++) {
     const next = walk();
     const now = togetherness(next.end);
     if (now < score) [best, score] = [next, now];
