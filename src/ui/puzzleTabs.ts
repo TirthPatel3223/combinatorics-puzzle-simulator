@@ -21,6 +21,16 @@ export type PuzzleTabId =
   | 'dayan-bagua-cube'
   | 'dayan-shuangfeiyan'
   | 'dayan-biyiniao'
+  | 'dayan-gem-1'
+  | 'dayan-gem-2'
+  | 'dayan-gem-3'
+  | 'dayan-gem-4'
+  | 'dayan-gem-5'
+  | 'dayan-gem-6'
+  | 'dayan-gem-7'
+  | 'dayan-gem-8'
+  | 'dayan-gem-9'
+  | 'dayan-gem-10'
   | 'mf8-sun-cube'
   | 'mf8-sun-cube-bandaged'
   | 'mf8-sunminx'
@@ -101,6 +111,16 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'dayan-bagua-cube', label: 'DaYan Bagua Cube' },
   { id: 'dayan-shuangfeiyan', label: 'DaYan ShuangFeiYan' },
   { id: 'dayan-biyiniao', label: 'DaYan BiYiNiao' },
+  { id: 'dayan-gem-1', label: 'DaYan Gem Cube I' },
+  { id: 'dayan-gem-2', label: 'DaYan Gem Cube II' },
+  { id: 'dayan-gem-3', label: 'DaYan Gem Cube III' },
+  { id: 'dayan-gem-4', label: 'DaYan Gem Cube IV' },
+  { id: 'dayan-gem-5', label: 'DaYan Gem Cube V' },
+  { id: 'dayan-gem-6', label: 'DaYan Gem Cube VI' },
+  { id: 'dayan-gem-7', label: 'DaYan Gem Cube VII' },
+  { id: 'dayan-gem-8', label: 'DaYan Gem Cube VIII' },
+  { id: 'dayan-gem-9', label: 'DaYan Gem 9 Cube' },
+  { id: 'dayan-gem-10', label: 'DaYan Gem 10 Cube' },
   { id: 'mf8-sun-cube', label: 'MF8 Sun Cube' },
   { id: 'mf8-sun-cube-bandaged', label: 'MF8 Bandaged Sun Cube' },
   { id: 'mf8-sunminx', label: 'MF8 Sunminx' },

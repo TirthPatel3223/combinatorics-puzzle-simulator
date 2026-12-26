@@ -1,0 +1,233 @@
+{
+ "1a": {
+  "gem": 1,
+  "file": "museum/01842-01.jpg"
+ },
+ "1b": {
+  "gem": 1,
+  "file": "photos/cube-i_0.jpg",
+  "crop": [
+   0.55,
+   0.14,
+   1,
+   0.96
+  ]
+ },
+ "2a": {
+  "gem": 2,
+  "file": "museum/01843-01.jpg"
+ },
+ "2b": {
+  "gem": 2,
+  "file": "pm/b-P1020152.JPG",
+  "hull": true
+ },
+ "3a": {
+  "gem": 3,
+  "file": "museum/01817-02.jpg"
+ },
+ "3b": {
+  "gem": 3,
+  "file": "museum/01817-03.jpg"
+ },
+ "4a": {
+  "gem": 4,
+  "file": "museum/02811-01.jpg"
+ },
+ "4b": {
+  "gem": 4,
+  "file": "photos/cube-iv_0.jpg",
+  "crop": [
+   0.56,
+   0.15,
+   0.98,
+   0.96
+  ]
+ },
+ "5a": {
+  "gem": 5,
+  "file": "museum/04369-02.jpg"
+ },
+ "5b": {
+  "gem": 5,
+  "file": "photos/cube-v_1.jpg",
+  "crop": [
+   0.52,
+   0.06,
+   1,
+   0.94
+  ]
+ },
+ "6a": {
+  "gem": 6,
+  "file": "museum/04961-01.jpg"
+ },
+ "6b": {
+  "gem": 6,
+  "file": "museum/04961-02.jpg"
+ },
+ "7a": {
+  "gem": 7,
+  "file": "photos/cube-vii_0.jpg",
+  "crop": [
+   0.52,
+   0.1,
+   1,
+   0.88
+  ],
+  "hull": true
+ },
+ "8a": {
+  "gem": 8,
+  "file": "museum/04962-06.jpg"
+ },
+ "8b": {
+  "gem": 8,
+  "file": "photos/cube-viii_0.jpg",
+  "crop": [
+   0.52,
+   0.2,
+   1,
+   1
+  ]
+ },
+ "9a": {
+  "gem": 9,
+  "file": "museum/11519-01.jpg"
+ },
+ "9b": {
+  "gem": 9,
+  "file": "museum/11519-02.jpg"
+ },
+ "9c": {
+  "gem": 9,
+  "file": "photos/9-cube_0.jpg",
+  "crop": [
+   0.17,
+   0.05,
+   0.83,
+   0.97
+  ],
+  "hull": true
+ },
+ "10a": {
+  "gem": 10,
+  "file": "museum/10529-01.jpg"
+ },
+ "10b": {
+  "gem": 10,
+  "file": "photos/10-cube_1.jpg",
+  "crop": [
+   0.2,
+   0.07,
+   0.82,
+   0.98
+  ],
+  "hull": true
+ },
+ "6c": {
+  "gem": 6,
+  "file": "photos/cube-vi_0.jpg",
+  "crop": [
+   0.52,
+   0.1,
+   1,
+   0.8
+  ],
+  "hull": true,
+  "search": 1
+ },
+ "1c": {
+  "gem": 1,
+  "file": "photos/cube-i_3.jpg",
+  "hull": true,
+  "crop": [
+   0.5,
+   0.05,
+   1,
+   1
+  ]
+ },
+ "3c": {
+  "gem": 3,
+  "file": "museum/01817-01.jpg"
+ },
+ "3d": {
+  "gem": 3,
+  "file": "pm/b-P1030472.JPG",
+  "hull": true
+ },
+ "4c": {
+  "gem": 4,
+  "file": "pm/b-P1000376.JPG",
+  "hull": true
+ },
+ "4d": {
+  "gem": 4,
+  "file": "pm/b-P1020904.JPG",
+  "hull": true
+ },
+ "4e": {
+  "gem": 4,
+  "file": "photos/cube-iv_1.jpg",
+  "hull": true,
+  "crop": [
+   0,
+   0.02,
+   0.5,
+   1
+  ]
+ },
+ "5c": {
+  "gem": 5,
+  "file": "museum/04369-01.jpg"
+ },
+ "5d": {
+  "gem": 5,
+  "file": "museum/04369-04.jpg"
+ },
+ "5e": {
+  "gem": 5,
+  "file": "photos/cube-v_0.jpg",
+  "hull": true,
+  "crop": [
+   0.57,
+   0.1,
+   1,
+   0.95
+  ]
+ },
+ "6d": {
+  "gem": 6,
+  "file": "photos/cube-vi_1.jpg",
+  "hull": true,
+  "crop": [
+   0,
+   0.05,
+   0.36,
+   1
+  ]
+ },
+ "8c": {
+  "gem": 8,
+  "file": "photos/cube-viii_1.jpg",
+  "hull": true,
+  "crop": [
+   0,
+   0,
+   0.5,
+   0.55
+  ]
+ },
+ "7b": {
+  "gem": 7,
+  "file": "photos/cube-vii_1.jpg",
+  "crop": [
+   0.5,
+   0.08,
+   1,
+   0.8
+  ],
+  "sat": 85
+ }
+}

@@ -91,7 +91,19 @@ export function ladderId(entry: Pick<LibraryEntry, 'tabId' | 'cuboidId' | 'gear3
 }
 
 /** Puzzles the solving pipeline has no ladder for yet. Take a name off when its file is exported. */
-export const WITHOUT_LADDER: ReadonlySet<string> = new Set(['clover-octahedron-fragmentation']);
+export const WITHOUT_LADDER: ReadonlySet<string> = new Set<string>([
+  'clover-octahedron-fragmentation',
+  'dayan-gem-1',
+  'dayan-gem-2',
+  'dayan-gem-3',
+  'dayan-gem-4',
+  'dayan-gem-5',
+  'dayan-gem-6',
+  'dayan-gem-7',
+  'dayan-gem-8',
+  'dayan-gem-9',
+  'dayan-gem-10',
+]);
 
 export const hasLadder = (entry: Parameters<typeof ladderId>[0]): boolean => !WITHOUT_LADDER.has(ladderId(entry));
 

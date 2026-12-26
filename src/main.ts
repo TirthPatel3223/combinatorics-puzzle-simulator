@@ -4,6 +4,7 @@ import './landing/landing.css';
 import './rungs/rungs.css';
 import type { AppContext } from './apps/context';
 import { getCuboidSpec } from './cuboids/catalog';
+import type { GemId } from './gem/specs';
 import { getReleasedGear3Spec } from './gear3/catalog';
 import { getMixupSpec } from './mixup/catalog';
 import { hasLadder } from './rungs/data';
@@ -111,9 +112,13 @@ if (withRungs) {
     (e.currentTarget as HTMLAnchorElement).href = `?${u}`;
   });
 }
+// The ten DaYan Gem Cubes share one app.
+const isGem = (id: string): id is GemId => id.startsWith('dayan-gem-');
 const boot =
   puzzle === null
     ? startLanding()
+    : isGem(puzzle)
+    ? import('./gem/app').then((m) => m.start(ctx, puzzle))
     : puzzle === 'square-1'
     ? import('./square1/app').then((m) => m.start(ctx))
     : puzzle === 'kilominx'
