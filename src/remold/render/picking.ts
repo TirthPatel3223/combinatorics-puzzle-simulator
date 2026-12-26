@@ -3,8 +3,8 @@
 import * as THREE from 'three';
 import { type Vec3, dot, mat3Vec } from '../../puzzle/vec';
 import type { Stage } from '../../render/scene';
+import { depthIn } from '../model';
 import type { State } from '../state';
-import { gap } from '../surface';
 import type { SceneAssets } from './meshes';
 
 /**
@@ -15,7 +15,7 @@ export function gripAt(state: State, piece: number, point: Vec3): number {
   const { grips } = state.model.spec;
   const m = state.matrix(piece);
   const hull = state.model.pieces[piece].hull.map((p) => mat3Vec(m, p));
-  const share = (g: number) => hull.filter((q) => grips[g].region.every(([s, side]) => gap(s, q) * side > 0)).length / hull.length;
+  const share = (g: number) => hull.filter((q) => depthIn(grips[g], q) > 0).length / hull.length;
   const ids = [...grips.keys()];
   const free = new Set(ids.filter((g) => state.canTurn(g)));
   const held = ids.filter((g) => share(g) > 0.4);

@@ -80,7 +80,11 @@ export function start(ctx: AppContext, id: RemoldId): void {
       blocked(grip);
       return;
     }
-    const turn: Turn = { grip, steps: anticlockwise ? -1 : 1 };
+    const turn = state.settled(spec.grips[grip].degrees ? { grip, steps: anticlockwise ? -1 : 1 } : { grip, steps: anticlockwise ? -1 : 1, angle: NaN });
+    if (!turn) {
+      blocked(grip);
+      return;
+    }
     history.push(turn);
     run(turn, TURN_MS);
     report();
@@ -135,8 +139,14 @@ export function start(ctx: AppContext, id: RemoldId): void {
         return e instanceof Error ? e.message : 'Invalid algorithm';
       }
       const test = state.clone();
-      for (const t of turns) if (!test.apply(t)) return `Blocked at "${formatTurn(model, t)}"`;
+      const real: Turn[] = [];
       for (const t of turns) {
+        const turn = test.settled(t);
+        if (!turn) return `Blocked at "${formatTurn(model, t)}"`;
+        test.apply(turn);
+        real.push(turn);
+      }
+      for (const t of real) {
         history.push(t);
         run(t, TURN_MS);
       }

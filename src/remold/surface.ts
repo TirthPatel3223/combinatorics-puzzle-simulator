@@ -25,6 +25,8 @@ export type Surf =
    * stands over the middle of its corner, at distance 1 from it. `corners` are the tetrahedron's, `face` the one across.
    */
   | { readonly kind: 'dome'; readonly corners: readonly Vec3[]; readonly face: number; readonly rise: number }
+  /** The inside of a square column along a through the centre: `half` its side, u square to a side, r the radius of its corners. */
+  | { readonly kind: 'column'; readonly a: Vec3; readonly u: Vec3; readonly half: number; readonly r: number }
   /** What lies below two planes at once, the edge between them rounded to radius r. */
   | { readonly kind: 'wedge'; readonly n: Vec3; readonly m: Vec3; readonly d: number; readonly r: number };
 
@@ -43,6 +45,7 @@ export const lathe = (a: Vec3, curve: Profile, q: Vec3 = O): Surf => ({ kind: 'l
 export const cone = (a: Vec3, w: number, q: Vec3 = O): Surf => lathe(a, [[0, 0], [1, 1 / Math.tan(w)]], q);
 export const spin = (a: Vec3, outline: Profile): Surf => ({ kind: 'spin', a: normalize(a), outline, off: 0 });
 export const dome = (corners: readonly Vec3[], face: number, rise: number): Surf => ({ kind: 'dome', corners, face, rise });
+export const column = (a: Vec3, u: Vec3, half: number, r: number): Surf => ({ kind: 'column', a: normalize(a), u: normalize(u), half, r });
 export const wedge = (n: Vec3, m: Vec3, d: number, r: number): Surf => ({ kind: 'wedge', n: normalize(n), m: normalize(m), d, r });
 
 /** The curve's height and slope at l. */
@@ -78,24 +81,61 @@ export function polar(q: Vec3, a: Vec3, p: Vec3): { h: number; l: number; e: Vec
  * the axis outwards and back to it above, so the layer lies on its left; its last stretch, along the axis, is no border.
  */
 function into({ outline: o }: Spin, l: number, h: number): readonly [number, number, number] {
+  let grid = grids.get(o);
+  if (!grid) grids.set(o, (grid = gridOf(o)));
+  const [i, j] = [Math.floor(l / CELL), Math.floor((h + REACH) / CELL)];
+  const inGrid = i >= 0 && i < COLS && j >= 0 && j < ROWS;
   let best = Infinity;
-  let isIn = false;
   let g: readonly [number, number] = [0, 1];
-  for (let i = 0; i < o.length; i++) {
-    const [a, b] = [o[i], o[(i + 1) % o.length]];
+  for (const k of inGrid ? (grid.near[j * COLS + i] ??= nearest(o, (i + 0.5) * CELL, (j + 0.5) * CELL - REACH)) : grid.all) {
+    if (k === o.length - 1) continue;
+    const [a, b] = [o[k], o[k + 1]];
     const [dl, dh] = [b[0] - a[0], b[1] - a[1]];
-    if (a[1] > h !== b[1] > h && l < a[0] + ((h - a[1]) * dl) / dh) isIn = !isIn;
-    if (i === o.length - 1) break;
     const t = Math.max(0, Math.min(1, ((l - a[0]) * dl + (h - a[1]) * dh) / (dl * dl + dh * dh)));
     const [x, y] = [l - a[0] - t * dl, h - a[1] - t * dh];
-    const d = Math.hypot(x, y);
+    const d = x * x + y * y;
     if (d >= best) continue;
     best = d;
     const side = Math.hypot(dl, dh);
-    g = d > 1e-6 ? [x / d, y / d] : [-dh / side, dl / side];
+    g = d > 1e-12 ? [x / Math.sqrt(d), y / Math.sqrt(d)] : [-dh / side, dl / side];
+  }
+  best = Math.sqrt(best);
+  let isIn = false;
+  for (const k of inGrid ? grid.across[j] : grid.all) {
+    const [a, b] = [o[k], o[(k + 1) % o.length]];
+    if (a[1] > h !== b[1] > h && l < a[0] + ((h - a[1]) * (b[0] - a[0])) / (b[1] - a[1])) isIn = !isIn;
   }
   const sign = isIn || best <= 1e-6 ? 1 : -1;
   return [isIn ? best : -best, g[0] * sign, g[1] * sign];
+}
+
+/** For each cell of a grid over the half section, the stretches of the outline that can be nearest to a point in it, and for each row those it may cross. */
+interface OutlineGrid {
+  readonly near: (readonly number[] | undefined)[];
+  readonly across: readonly (readonly number[])[];
+  readonly all: readonly number[];
+}
+const [CELL, REACH] = [0.05, 2.5];
+const [COLS, ROWS] = [Math.round(REACH / CELL), Math.round((2 * REACH) / CELL)];
+const grids = new WeakMap<object, OutlineGrid>();
+function gridOf(o: Spin['outline']): OutlineGrid {
+  const all = o.map((_, k) => k);
+  const across = Array.from({ length: ROWS }, (_, j) => {
+    const [low, high] = [j * CELL - REACH - 1e-9, (j + 1) * CELL - REACH + 1e-9];
+    return all.filter((k) => Math.min(o[k][1], o[(k + 1) % o.length][1]) <= high && Math.max(o[k][1], o[(k + 1) % o.length][1]) >= low);
+  });
+  return { near: new Array(COLS * ROWS), across, all };
+}
+function nearest(o: Spin['outline'], l: number, h: number): readonly number[] {
+  const far = o.slice(0, -1).map((a, k) => {
+    const b = o[k + 1];
+    const [dl, dh] = [b[0] - a[0], b[1] - a[1]];
+    const t = Math.max(0, Math.min(1, ((l - a[0]) * dl + (h - a[1]) * dh) / (dl * dl + dh * dh)));
+    return Math.hypot(l - a[0] - t * dl, h - a[1] - t * dh);
+  });
+  // No point of the cell is further from its middle than half a diagonal.
+  const most = Math.min(...far) + CELL * Math.SQRT2 + 1e-9;
+  return far.flatMap((d, k) => (d <= most ? [k] : []));
 }
 
 /**
@@ -170,8 +210,23 @@ function ridge(s: Wedge, p: Vec3): { c: Vec3; v: Vec3; on: boolean } {
   return { c, v, on: a - k * b > 0 && b - k * a > 0 };
 }
 
+/** Seen along a square column: how far p is from its rounded sides, and the direction away from them. */
+function beside({ a, u, half, r }: Extract<Surf, { kind: 'column' }>, p: Vec3): { d: number; n: Vec3 } {
+  const w = cross(a, u);
+  const [x, y] = [dot(p, u), dot(p, w)];
+  const [dx, dy] = [Math.abs(x) - half + r, Math.abs(y) - half + r];
+  const [sx, sy] = [x < 0 ? -1 : 1, y < 0 ? -1 : 1];
+  if (dx > 0 && dy > 0) {
+    const l = Math.hypot(dx, dy);
+    return { d: l - r, n: add(scale(u, (sx * dx) / l), scale(w, (sy * dy) / l)) };
+  }
+  return dx > dy ? { d: dx - r, n: scale(u, sx) } : { d: dy - r, n: scale(w, sy) };
+}
+
 export function gap(s: Surf, p: Vec3): number {
   switch (s.kind) {
+    case 'column':
+      return beside(s, p).d;
     case 'plane':
       return dot(s.n, p) - s.d;
     case 'ball':
@@ -214,6 +269,8 @@ export function openGap(s: Surf, p: Vec3): number {
 
 export function normalAt(s: Surf, p: Vec3): Vec3 {
   switch (s.kind) {
+    case 'column':
+      return beside(s, p).n;
     case 'plane':
       return s.n;
     case 'ball':
@@ -254,6 +311,8 @@ export function grown(s: Surf, by: number): Surf {
       return { ...s, d: s.d + by };
     case 'wedge':
       return { ...s, d: s.d + by, r: s.r + by };
+    case 'column':
+      return { ...s, half: s.half + by, r: Math.max(0, s.r + by) };
     case 'dome':
       throw new Error('A dome only bounds bodies');
     case 'spin':
@@ -282,6 +341,8 @@ export function moved(s: Surf, m: Mat3): Surf {
       return { ...s, q: f(s.q), a: f(s.a) };
     case 'spin':
       return { ...s, a: f(s.a) };
+    case 'column':
+      return { ...s, a: f(s.a), u: f(s.u) };
     case 'wedge':
       return { ...s, n: f(s.n), m: f(s.m) };
     case 'twist':
@@ -371,7 +432,8 @@ export function chartOf(s: Surf, middle: Vec3): Chart {
       };
     }
     case 'spin':
-      throw new Error('A spin only cuts');
+    case 'column':
+      throw new Error('This surface only cuts');
     case 'dome': {
       // Seen from in front of the face.
       const n = scale(normalize(s.corners[s.face]), -1);

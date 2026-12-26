@@ -62,7 +62,7 @@ function legend(model: Model): string {
   for (const group of [...new Set(plain.map((g) => g.group))]) {
     const own = plain.filter((g) => g.group === group);
     const names = own.length > 4 ? `${code(own[0].name)}, ${code(own[1].name)} …` : own.map((g) => code(g.name)).join(' ');
-    parts.push(`${names} = ${group.toLowerCase()}, ${own[0].degrees}° clockwise.`);
+    parts.push(own[0].degrees ? `${names} = ${group.toLowerCase()}, ${own[0].degrees}° clockwise.` : `${code(`${own[0].name}+`)}, ${code(`${own[1].name}+`)} … = ${group.toLowerCase()}, clockwise to where the next cuts line up, ${code(`${own[0].name}2+`)} to the second place, ${code(`${own[0].name}-`)} anticlockwise.`);
   }
   const odd = grips.filter((g) => g.odd);
   if (odd.length) parts.push(`${odd.map((g) => code(g.name)).join(' ')} = the angle${odd.length > 1 ? 's' : ''} at which the solved shape hides ${odd.length > 1 ? 'these layers' : 'this layer'} (${odd.map((g) => `${Math.round(g.degrees * 10) / 10}°`).join(', ')}).`);
@@ -84,7 +84,8 @@ function template(model: Model): string {
     })
     .join('');
   const stickers = model.stickerCount ? ` · ${model.stickerCount} stickers` : '';
-  const tag = spec.lead.length ? 'Lines up, then turns' : 'Random turns';
+  const { recipe } = spec;
+  const tag = spec.lead.length ? 'Lines up, then turns' : recipe?.algorithms ? 'Algorithms, then jumbling' : recipe?.stages?.some((s) => s.align) ? 'Lines up, then turns' : recipe ? 'In stages' : 'Random turns';
   return /* html */ `
   <header class="panel__header">
     <p class="eyebrow eyebrow--brand">${ICON.solid}<span>${spec.kind}</span></p>
