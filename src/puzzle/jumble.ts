@@ -87,6 +87,8 @@ export interface JumbleOptions<S = unknown> {
   readonly minMoves?: number;
   /** Past that, a walk gives up after this many steps without a new best. */
   readonly patience?: number;
+  /** Added to `intactness` when moves and walks are compared: what else a good end needs, 0 when it has it. */
+  readonly penalty?: (state: S) => number;
   /**
    * Good enough: past `minMoves`, stop at the first state this accepts (`score` is its `intactness`) instead of
    * looking for the most broken up one. Without it, a puzzle nearly always ends in the same one or two shapes.
@@ -108,12 +110,14 @@ export interface JumbleResult<S, M> {
  * now and then to get out of dead ends. The walk is cut off where, past `minMoves`, the puzzle was most broken up.
  */
 export function jumbleWalk<S, M, A>(start: S, rules: JumbleRules<S, M, A>, rng: () => number, options: JumbleOptions<S>, lastAxis?: A): JumbleResult<S, M> {
-  const { choices = 5, heat = 0.02, walks = 1, minMoves = 12, patience = 12, accept } = options;
+  const { choices = 5, heat = 0.02, walks = 1, minMoves = 12, patience = 12, accept, penalty } = options;
   const same = rules.sameAxis ?? ((a: A, b: A) => a === b);
+  const extra = (s: S) => penalty?.(s) ?? 0;
   const startScore = intactness(rules.labels(start));
   let best: JumbleResult<S, M> = { moves: [], state: start, score: startScore };
   // Any walk of the wanted length beats any shorter one.
-  const worth = (r: { readonly moves: readonly M[]; readonly score: number }) => r.score + (r.moves.length < Math.min(minMoves, options.moves) ? 1 : 0);
+  const short = (moves: number) => (moves < Math.min(minMoves, options.moves) ? 1 : 0);
+  let bestValue = startScore + extra(start) + short(0);
   const startFree = rules.free(start);
   // Rules may remember things per state object, so never hand them the one the caller goes on to change.
   const origin = rules.clone(start);
@@ -126,7 +130,7 @@ export function jumbleWalk<S, M, A>(start: S, rules: JumbleRules<S, M, A>, rng: 
     const played: M[] = [];
     for (let step = 0; step < options.moves && (step < minMoves || stale < patience); step++) {
       const axes = free.filter((a) => last === undefined || !same(a, last));
-      let pick: { move: M; axis: A; state: S; free: readonly A[]; rank: number; score: number } | null = null;
+      let pick: { move: M; axis: A; state: S; free: readonly A[]; rank: number; score: number; total: number } | null = null;
       let seen = 0;
       for (let tries = 0; axes.length && seen < choices && tries < choices * 4; tries++) {
         const axis = axes[Math.floor(rng() * axes.length)];
@@ -140,17 +144,21 @@ export function jumbleWalk<S, M, A>(start: S, rules: JumbleRules<S, M, A>, rng: 
         seen++;
         const score = intactness(rules.labels(next));
         // Gumbel noise makes this a softmin choice at temperature `heat`.
-        const rank = score + heat * Math.log(-Math.log(1 - rng() * 0.999999));
-        if (!pick || rank < pick.rank) pick = { move, axis, state: next, free: nextFree, rank, score };
+        const total = score + extra(next);
+        const rank = total + heat * Math.log(-Math.log(1 - rng() * 0.999999));
+        if (!pick || rank < pick.rank) pick = { move, axis, state: next, free: nextFree, rank, score, total };
       }
       if (!pick) break;
       ({ state, free } = pick);
       last = pick.axis;
       played.push(pick.move);
-      const value = worth({ moves: played, score: pick.score });
+      const value = pick.total + short(played.length);
       stale = value < walkBest ? 0 : stale + 1;
       walkBest = Math.min(walkBest, value);
-      if (value < worth(best)) best = { moves: played.slice(), state, score: pick.score };
+      if (value < bestValue) {
+        best = { moves: played.slice(), state, score: pick.score };
+        bestValue = value;
+      }
       if (played.length >= minMoves && accept?.(state, pick.score)) return { moves: played, state, score: pick.score };
     }
   }

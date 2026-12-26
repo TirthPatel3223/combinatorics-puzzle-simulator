@@ -25,6 +25,7 @@ export type PuzzleTabId =
   | 'mf8-sun-cube-bandaged'
   | 'mf8-sunminx'
   | 'aj-bauhinia-dodecahedron-ii'
+  | 'clover-octahedron-fragmentation'
   | 'mf8-quantum-cube-v1'
   | 'mf8-quantum-cube-v2'
   | 'mf8-quantum-cube-v3'
@@ -104,6 +105,7 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'mf8-sun-cube-bandaged', label: 'MF8 Bandaged Sun Cube' },
   { id: 'mf8-sunminx', label: 'MF8 Sunminx' },
   { id: 'aj-bauhinia-dodecahedron-ii', label: 'AJ Bauhinia Dodecahedron II' },
+  { id: 'clover-octahedron-fragmentation', label: 'VeryPuzzle Clover Octahedron Fragmentation' },
   { id: 'mf8-quantum-cube-v1', label: 'MF8 Quantum Cube V1' },
   { id: 'mf8-quantum-cube-v2', label: 'MF8 Quantum Cube V2' },
   { id: 'mf8-quantum-cube-v3', label: 'MF8 Quantum Cube V3' },

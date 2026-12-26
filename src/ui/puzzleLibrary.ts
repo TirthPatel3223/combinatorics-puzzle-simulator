@@ -344,6 +344,15 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: '24-Axis Jumbler',
   },
   {
+    id: 'clover-octahedron-fragmentation',
+    tabId: 'clover-octahedron-fragmentation',
+    title: 'VeryPuzzle Clover Octahedron Fragmentation',
+    subtitle: 'VeryPuzzle · edge-turning octahedron, 24 conical cuts, 290 pieces, 416 stickers · shape-shifting & jumbling',
+    category: 'curvy',
+    subGroup: 'Edge-Turning Octahedra',
+    badge: '24-Axis Jumbler',
+  },
+  {
     id: 'tangram-cube-extreme',
     tabId: 'tangram-cube-extreme',
     title: 'Tangram Cube Extreme',

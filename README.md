@@ -14,6 +14,7 @@ Dozens of puzzles, picked from a searchable library (`/` or `Ctrl+K`). They incl
 - **Corner-turning tetrahedron:** Pyraminx (WCA notation and random-state scrambles), Master Pyraminx (four layers)
 - **MF8 Sunminx:** mf8's jumbling dodecahedron (Mr. Fok, 2018): faces turn in 36° steps on curved cuts, 302 pieces and 372 stickers, with shape shifting, blocking and a jumbling scramble ([docs/mf8-sunminx.md](docs/mf8-sunminx.md))
 - **AJ Bauhinia Dodecahedron II:** AJ's corner-turning dodecahedron (2020), a Radiolarian 3 in a dodecahedron: 20 corners on spherical cuts, 182 pieces and 252 stickers. 120° turns keep the shape; stops at 44.5° and 75.5° jumble it ([docs/aj-bauhinia-dodecahedron-ii.md](docs/aj-bauhinia-dodecahedron-ii.md))
+- **VeryPuzzle Clover Octahedron Fragmentation:** an edge-turning octahedron with two discs on each edge, 290 pieces and 416 stickers. Every turn changes its shape, and its extra cuts let it jumble ([docs/verypuzzle-clover-octahedron-fragmentation.md](docs/verypuzzle-clover-octahedron-fragmentation.md))
 - **Face-turning:** Kilominx (corners-only Megaminx), Master Kilominx (4-layer Kilominx, face and slice turns), Elite Kilominx (6-layer Kilominx, face and slice turns), 8×8 Kilominx (8-layer Kilominx, face and slice turns), Megaminx (12 faces, face turns only), Gigaminx (5 layers, face and slice turns), Teraminx (7 layers, face and slice turns), Petaminx (9 layers, face and slice turns)
 - **Cuboids:** a gallery of 68 cuboid models, and the cubes from 2×2×2 to 21×21×21
 

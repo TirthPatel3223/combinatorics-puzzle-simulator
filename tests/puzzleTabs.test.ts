@@ -60,6 +60,7 @@ describe('puzzle selector', () => {
       'MF8 Bandaged Sun Cube',
       'MF8 Sunminx',
       'AJ Bauhinia Dodecahedron II',
+      'VeryPuzzle Clover Octahedron Fragmentation',
       'MF8 Quantum Cube V1',
       'MF8 Quantum Cube V2',
       'MF8 Quantum Cube V3',
@@ -262,6 +263,7 @@ describe('searchable puzzle library', () => {
       'aj-clover-mastermorphix-plus',
       'mf8-deceth-cube',
       'lanlan-sunflower-cube',
+      'clover-octahedron-fragmentation',
     ]);
     expect(ids('hybrid')).toEqual([
       'tangram-cube-extreme',
