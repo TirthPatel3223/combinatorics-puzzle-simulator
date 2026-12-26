@@ -13,6 +13,12 @@ Dozens of puzzles, picked from a searchable library (`/` or `Ctrl+K`). They incl
 - **Shape-shifters:** Square-1, Ji Camouflage 2×2×6 SQ2, Bubbloid, Hexastar Prism
 - **Octahedral Mixups:** seven WitEden octahedra with a Mixup Cube inside: I, I Plus, II, II Plus (Mike Armbrust), III, IV and the 30° Type II ([docs/octahedral-mixups.md](docs/octahedral-mixups.md))
 - **Meffert's 4D8:** an eight-pointed star, a 2×2×2 whose eight tips also turn on their own ([docs/mefferts-4d8.md](docs/mefferts-4d8.md))
+- **DianSheng Galaxy Dual Octahedron:** stickerless octahedral 3×3×3 (Trajber's Octahedron, 2026): six corner layers and three middle layers ([docs/diansheng-dual-octahedron.md](docs/diansheng-dual-octahedron.md))
+- **LanLan 4×4 Octahedron:** a 4×4×4 in the shape of an octahedron (Trajber's 4×4×4): six corners turn 90° in two layers each, 56 one-sticker pieces including eight tiny triangles ([docs/lanlan-4x4-octahedron.md](docs/lanlan-4x4-octahedron.md))
+- **LimCube Hexagram Octahedron:** an octahedron whose six corners turn like a 3×3×3 and whose halves turn like a skewb, with a six-pointed star on every face ([docs/limcube-hexagram-octahedron.md](docs/limcube-hexagram-octahedron.md))
+- **VeryPuzzle Clover Octahedron:** Leslie Le's jumbling octahedron (2017): 24 discs, two on every edge, 98 pieces and 176 stickers, with stops at 94.5° and 180° ([docs/verypuzzle-clover-octahedron.md](docs/verypuzzle-clover-octahedron.md))
+- **Eitan & LanLan Edge Turning Octahedron:** Eitan Cher's ETO (2010, LanLan 2022): twelve edges on flat cuts, 180° turns and jumbling stops at 70.5° and 109.5°, 62 pieces and 104 stickers ([docs/lanlan-edge-turning-octahedron.md](docs/lanlan-edge-turning-octahedron.md))
+- **Timur Corner-Turning Gear Octahedron:** Timur Evbatyrov's geared octahedron (2013): six corners turn by 90°, eighteen 8-tooth gears roll on each other, 26 pieces and 56 stickers ([docs/timur-gear-octahedron.md](docs/timur-gear-octahedron.md))
 - **Corner-turning tetrahedron:** Pyraminx (WCA notation and random-state scrambles), Master Pyraminx (four layers)
 - **More tetrahedra:** Lee Pyraminx II, LimCube Trefoil Tetrahedron V1 to V3, DianSheng Carnation Tetrahedron, HeShu Gear Pyraminx (9- and 6-tooth gears that really mesh), Meffert's Vulcano, Z Magic Volcano, ShengShou Q-Platypus V3 and QiYi DuoMo Cube ([docs/tetrahedra.md](docs/tetrahedra.md))
 - **The Pyraminx family:** 29 puzzles from Meffert's, MoYu, QiYi, YuXin, ShengShou, Timur, QJ, YJ, LanLan, Lefun, ZePuzzles, Kanyon, Calvin's, Lee and MF8: Pyraminx Duo, Professor, 5x5, 6x6, Royal, Jing, Clover, Petal, Coin, Tori, Star, Gemini, Mutabilis, More Madness and others ([docs/pyraminxes.md](docs/pyraminxes.md))
@@ -28,6 +34,7 @@ The bare site URL opens a landing page with a puzzle to try, the library's nine 
 
 **Solver rungs:** every puzzle page except the DaYan Gem Cubes' has a button that opens the stages ("rungs") of that puzzle's solver on its own 3D model (`?puzzle=<id>&rungs=1`): which pieces each rung solves, which it keeps in place, which it disturbs, and one of its moves. See [docs/solver-rungs.md](docs/solver-rungs.md).
 **Solver rungs:** every puzzle page except the ten tetrahedra and the 29 of the Pyraminx family above has a button that opens the stages ("rungs") of that puzzle's solver on its own 3D model (`?puzzle=<id>&rungs=1`): which pieces each rung solves, which it keeps in place, which it disturbs, and one of its moves. See [docs/solver-rungs.md](docs/solver-rungs.md).
+**Solver rungs:** almost every puzzle page (not yet the newest octahedra) has a button that opens the stages ("rungs") of that puzzle's solver on its own 3D model (`?puzzle=<id>&rungs=1`): which pieces each rung solves, which it keeps in place, which it disturbs, and one of its moves. See [docs/solver-rungs.md](docs/solver-rungs.md).
 
 Controls: drag to rotate, click a piece to turn it (shift-click or right-click turns the other way), plus algorithm input, scramble, undo/redo and light/dark themes.
 

@@ -186,6 +186,12 @@ export const WITHOUT_LADDER: ReadonlySet<string> = new Set<string>([
   'lee-3-axis-mutabilis-pyraminx',
   'lanlan-star-pyraminx',
   'mf8-oskar-more-madness-pyraminx',
+  'diansheng-dual-octahedron',
+  'lanlan-4x4-octahedron',
+  'verypuzzle-clover-octahedron',
+  'lanlan-edge-turning-octahedron',
+  'limcube-hexagram-octahedron',
+  'timur-gear-octahedron',
 ]);
 
 export const hasLadder = (entry: Parameters<typeof ladderId>[0]): boolean => !WITHOUT_LADDER.has(ladderId(entry));

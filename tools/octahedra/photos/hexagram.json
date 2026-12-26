@@ -1,0 +1,8 @@
+{
+  "hx-shop": { "gem": "hexagram", "file": "hexagram/photos/shop1.jpg", "crop": [0.455, 0.27, 0.985, 0.95], "dark": 100 },
+  "hx-z02": { "gem": "hexagram", "file": "hexagram/photos/zii/02.jpg", "crop": [0.11, 0.0, 0.89, 0.98], "dark": 100 },
+  "hx-z03": { "gem": "hexagram", "file": "hexagram/photos/zii/03.jpg", "crop": [0.03, 0.0, 0.97, 0.98], "dark": 100 },
+  "hx-z04": { "gem": "hexagram", "file": "hexagram/photos/zii/04.jpg", "crop": [0.03, 0.17, 0.97, 0.98], "dark": 100 },
+  "hx-z06": { "gem": "hexagram", "file": "hexagram/photos/zii/06.jpg", "crop": [0.04, 0.0, 0.96, 0.98], "dark": 100 },
+  "hx-z09": { "gem": "hexagram", "file": "hexagram/photos/zii/09.jpg", "crop": [0.04, 0.0, 0.97, 0.98], "dark": 100 }
+}

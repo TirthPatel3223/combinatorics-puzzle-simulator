@@ -214,6 +214,14 @@ const boot =
             ? import('./bauhinia2/app').then((m) => m.start(ctx))
           : puzzle === 'clover-octahedron-fragmentation'
             ? import('./cloveroct/app').then((m) => m.start(ctx))
+          : puzzle === 'diansheng-dual-octahedron' || puzzle === 'lanlan-4x4-octahedron' || puzzle === 'limcube-hexagram-octahedron'
+            ? import('./octahedra/app').then((m) => m.start(ctx, puzzle))
+          : puzzle === 'verypuzzle-clover-octahedron'
+            ? import('./cloveroctahedron/app').then((m) => m.start(ctx))
+          : puzzle === 'lanlan-edge-turning-octahedron'
+            ? import('./eto/app').then((m) => m.start(ctx))
+          : puzzle === 'timur-gear-octahedron'
+            ? import('./gearocta/app').then((m) => m.start(ctx))
           : puzzle === 'mf8-grilles-2'
             ? import('./grilles2/app').then((m) => m.start(ctx))
           : puzzle === 'crazybad-4x4x5'

@@ -71,6 +71,12 @@ describe('puzzle selector', () => {
       'MF8 Sunminx',
       'AJ Bauhinia Dodecahedron II',
       'VeryPuzzle Clover Octahedron Fragmentation',
+      'DianSheng Galaxy Dual Octahedron',
+      'LanLan 4×4 Octahedron',
+      'VeryPuzzle Clover Octahedron',
+      'Eitan & LanLan Edge Turning Octahedron',
+      'LimCube Hexagram Octahedron',
+      'Timur Corner-Turning Gear Octahedron',
       'MF8 Quantum Cube V1',
       'MF8 Quantum Cube V2',
       'MF8 Quantum Cube V3',
@@ -273,10 +279,10 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('camouflage', 'all')).toHaveLength(3);
     expect(filterPuzzleLibrary('crossoid', 'all').map((e) => e.cuboidId)).toEqual(['3x3x5-crossoid', '3x3x5-super-crossoid']);
     expect(filterPuzzleLibrary('3x3x17', 'all').map((e) => e.cuboidId)).toEqual(['3x3x17-i', '3x3x17-ii']);
-    // Gear puzzles: 2 existing (Maltese, David's) + 4 curved 3x3 mods + 5 standalone = 11
-    expect(filterPuzzleLibrary('', 'gears')).toHaveLength(11);
+    // Gear puzzles: 2 existing (Maltese, David's) + 4 curved 3x3 mods + 6 standalone = 12
+    expect(filterPuzzleLibrary('', 'gears')).toHaveLength(12);
     expect(filterPuzzleLibrary('', 'gears', 'curved-mods')).toHaveLength(4);
-    expect(filterPuzzleLibrary('', 'gears', 'standalone-gears')).toHaveLength(7);
+    expect(filterPuzzleLibrary('', 'gears', 'standalone-gears')).toHaveLength(8);
     expect(filterPuzzleLibrary('bram 2x2', 'gears').map((e) => e.id)).toEqual([
       'brams-gear-2x2',
       'brams-gear-2x2-plus',
@@ -402,6 +408,8 @@ describe('searchable puzzle library', () => {
       'evgeniy-icosahedron-standard',
       'evgeniy-icosahedron-dogix',
       'evgeniy-icosahedron-carousel',
+      'diansheng-dual-octahedron',
+      'lanlan-4x4-octahedron',
     ]);
     expect(ids('curvy')).toEqual([
       'curvy-copter-plus',
@@ -423,6 +431,8 @@ describe('searchable puzzle library', () => {
       'verypuzzle-truncated-icosidodecahedron',
       'verypuzzle-void-truncated-icosidodecahedron',
       'zepuzzles-hexecontaminx',
+      'verypuzzle-clover-octahedron',
+      'lanlan-edge-turning-octahedron',
     ]);
     expect(ids('hybrid')).toEqual([
       'tangram-cube-extreme',
@@ -439,6 +449,7 @@ describe('searchable puzzle library', () => {
       'dayan-gem-3',
       'dayan-gem-7',
       'dayan-gem-10',
+      'limcube-hexagram-octahedron',
     ]);
     expect(ids('tilted')).toEqual([
       'pitcher-insanity-cube',

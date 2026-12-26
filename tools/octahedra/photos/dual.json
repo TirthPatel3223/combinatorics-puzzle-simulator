@@ -1,0 +1,21 @@
+{
+  "dual-shop1": {
+    "gem": "dual", "use": false, "file": "galaxy/photos/shop1.png", "crop": [0.525, 0.14, 0.99, 0.9],
+    "note": "product picture, solved, white / red / purple",
+    "ignore": [[575, 240, 48]],
+    "picks": { "F": [528, 107], "D": [771, 265], "L": [467, 374], "B": [657, 501], "U": [434, 338] }
+  },
+  "dual-render": {
+    "gem": "dual", "use": false, "file": "galaxy/photos/shop3.jpg", "crop": [0.232, 0.794, 0.546, 0.95],
+    "note": "maker's render, solved, orange / purple / white / blue",
+    "ignore": [[391, 1696, 20]],
+    "picks": { "F": [400, 1603.7], "U": [240, 1523.4], "R": [464.3, 1494.3], "L": [273.7, 1751.4], "D": [498.6, 1717] }
+  },
+  "dual-turned": {
+    "gem": "dual", "use": false, "file": "galaxy/photos/shop3.jpg", "crop": [0.232, 0.0, 0.79, 0.275],
+    "note": "maker's render down the F corner, F cap turned 45 degrees anticlockwise",
+    "turn": { "axis": "F", "degrees": 45 },
+    "ignore": [[482, 405, 28]],
+    "picks": { "U": [482, 0], "L": [230, 250], "R": [734, 250], "D": [482, 503] }
+  }
+}
