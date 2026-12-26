@@ -1,0 +1,284 @@
+/** The pieces of a puzzle: the parts its cuts divide the body into, found by sampling, with the points that decide what can turn. */
+
+import { OrientationTable, aligningTurn, rotationByAngle } from '../curvy/orient';
+import { type Mat3, type Vec3, add, dot, length, mat3Mul, mat3Transpose, mat3Vec, normalize, scale, solve3, sub } from '../puzzle/vec';
+import type { Side, Spec } from './spec';
+import { type Surf, gap, reach } from './surface';
+
+const TAU = 2 * Math.PI;
+
+/** An anticlockwise turn, with its cosine and sine kept exact. */
+export interface Align {
+  readonly angle: number;
+  readonly c: number;
+  readonly s: number;
+}
+
+export interface Spot {
+  readonly p: Vec3;
+  readonly face: number;
+  readonly color: number;
+}
+
+export interface Piece {
+  /** For every cut the side the piece is on, 0 where the cut does not exist. */
+  readonly sides: readonly (Side | 0)[];
+  /** Its corners where all is flat, else points at its extremes, a little inside. */
+  readonly hull: readonly Vec3[];
+  /** Points on the outside of the puzzle. */
+  readonly spots: readonly Spot[];
+  readonly center: Vec3;
+  /** Body faces it shows. */
+  readonly faces: readonly number[];
+  /** Part of the mechanism that shows through the slits. */
+  readonly star: boolean;
+  /** The flat cuts that bound it. */
+  readonly walls: ReadonlyArray<{ readonly n: Vec3; readonly d: number }>;
+}
+
+/** Points closer to a cut than this belong to no piece. */
+export const MARGIN = 2e-3;
+const SAME = 1e-6;
+
+/** `count` directions spread evenly. */
+export function directions(count: number): Vec3[] {
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  return Array.from({ length: count }, (_, i): Vec3 => {
+    const y = 1 - (2 * i + 1) / count;
+    const r = Math.sqrt(1 - y * y);
+    return [Math.cos(golden * i) * r, y, Math.sin(golden * i) * r];
+  });
+}
+
+type Plane = Extract<Surf, { kind: 'plane' }>;
+/** The corners of a flat-sided solid given by half-spaces (surface, side). */
+function cornersOf(walls: ReadonlyArray<readonly [Plane, Side]>): Vec3[] {
+  const out: Vec3[] = [];
+  for (let i = 0; i < walls.length; i++) {
+    for (let j = i + 1; j < walls.length; j++) {
+      for (let k = j + 1; k < walls.length; k++) {
+        const [a, b, c] = [walls[i][0], walls[j][0], walls[k][0]];
+        if (Math.abs(dot(a.n, [b.n[1] * c.n[2] - b.n[2] * c.n[1], b.n[2] * c.n[0] - b.n[0] * c.n[2], b.n[0] * c.n[1] - b.n[1] * c.n[0]])) < 1e-6) continue;
+        const p = solve3(a.n, b.n, c.n, [a.d, b.d, c.d]);
+        if (!p || walls.some(([s, side]) => gap(s, p) * side < -SAME)) continue;
+        if (!out.some((q) => length(sub(p, q)) < 1e-5)) out.push(p);
+      }
+    }
+  }
+  return out;
+}
+
+export class Model {
+  readonly table = new OrientationTable();
+  readonly pieces: readonly Piece[];
+  /** The part in the middle, if there is one. */
+  readonly core: Piece | null;
+  /** The body lies within this of the centre. */
+  readonly radius: number;
+  /** The distinct axes, for the names on the stage. */
+  readonly ends: ReadonlyArray<{ readonly axis: Vec3; readonly grips: readonly number[] }>;
+  /** Per grip: those whose layers share pieces with its own in the solved puzzle. */
+  /** Per grip: its axis and all other grips. */
+  readonly gripInfo: readonly { readonly axis: Vec3; readonly others: readonly number[] }[];
+  private readonly sideMemo: Map<number, Int8Array>[];
+  private readonly besideMemo: Map<number, Int8Array>[];
+  private readonly alignMemo: Map<number, readonly Align[]>[];
+
+  constructor(readonly spec: Spec) {
+    const flat = [...spec.body, ...spec.cuts].every((f) => f.s.kind === 'plane');
+    const rays = directions(spec.cuts.length > 7 ? 24000 : 9000).map((d) => {
+      let t = Infinity;
+      let face = 0;
+      spec.body.forEach((f, i) => {
+        const r = reach(f.s, [0, 0, 0], d);
+        if (r < t) [t, face] = [r, i];
+      });
+      return { p: scale(d, t), face, t };
+    });
+    this.radius = rays.reduce((m, r) => Math.max(m, r.t), 0);
+
+    const found = new Map<string, { sides: (Side | 0)[]; points: Vec3[]; spots: Spot[] }>();
+    const put = (p: Vec3, spot?: Spot) => {
+      const sides = this.sidesOf(p);
+      if (!sides) return;
+      const key = sides.join();
+      let it = found.get(key);
+      if (!it) found.set(key, (it = { sides, points: [], spots: [] }));
+      it.points.push(p);
+      if (spot) it.spots.push(spot);
+    };
+    for (const { p, face } of rays) {
+      // A corner of the body is no clean sample of either of its faces, nor is a line between two stickers.
+      const clean = spec.body.every((f, i) => i === face || gap(f.s, p) < -MARGIN) && !spec.ink?.some((c) => c.face === face && c.sides.some(([s]) => Math.abs(gap(s, p)) < 0.01));
+      if (clean) put(p, { p, face, color: this.colorAt(p, face) });
+      else put(p);
+    }
+    const N = 38;
+    const step = (2 * this.radius) / N;
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
+        for (let k = 0; k < N; k++) {
+          const p: Vec3 = [(i + 0.5) * step - this.radius, (j + 0.47) * step - this.radius, (k + 0.53) * step - this.radius];
+          if (spec.body.every((f) => gap(f.s, p) < -MARGIN)) put(p);
+        }
+      }
+    }
+    const dirs = directions(120);
+    const all = [...found.values()].map(({ sides, points, spots }): Piece => {
+      const bounds = spec.cuts.flatMap((c, i): [Plane, Side][] => (sides[i] && c.s.kind === 'plane' ? [[c.s, sides[i] as Side]] : []));
+      const hull = flat
+        ? cornersOf([...bounds, ...spec.body.map((f): [Plane, Side] => [f.s as Plane, -1])])
+        : [...new Set(dirs.map((d) => points.reduce((a, b) => (dot(b, d) > dot(a, d) ? b : a))))];
+      const c = (flat ? hull : points).reduce((a, b) => add(a, b), [0, 0, 0] as Vec3);
+      const count = new Map<number, number>();
+      for (const s of spots) count.set(s.face, (count.get(s.face) ?? 0) + 1);
+      return {
+        sides,
+        hull,
+        spots: thin(spots, 60),
+        center: scale(c, 1 / (flat ? hull : points).length),
+        faces: [...count.keys()].sort((a, b) => a - b),
+        star: !!spec.star?.cuts.every((i) => sides[i] === 1),
+        walls: flat ? bounds.flatMap(([s]) => (hull.filter((p) => Math.abs(gap(s, p)) < 1e-5).length > 2 ? [{ n: s.n, d: s.d }] : [])) : [],
+      };
+    });
+    // A part no face shows belongs to the mechanism: the one around its centre is drawn, pockets behind the pieces stay empty.
+    const inside = all.filter((p) => !p.spots.length);
+    this.core = inside.length ? inside.reduce((a, b) => (length(b.center) < length(a.center) ? b : a)) : null;
+    const shown = all.filter((p) => p.spots.length);
+    // Measured on points, so like pieces differ a little: each gets the mean over the solid's rotations.
+    const centers = shown.map((p) => p.center);
+    const evened = centers.map((c) => {
+      const same = spec.group.map((g) => {
+        const there = mat3Vec(g, c);
+        return mat3Vec(mat3Transpose(g), centers.reduce((a, b) => (length(sub(b, there)) < length(sub(a, there)) ? b : a)));
+      });
+      return scale(same.reduce((a, b) => add(a, b)), 1 / same.length);
+    });
+    this.pieces = shown.map((p, i) => ({ ...p, center: evened[i] })).sort((a, b) => key(a.center) - key(b.center));
+    this.sideMemo = this.pieces.map(() => new Map());
+    this.besideMemo = this.pieces.map(() => new Map());
+
+    const ends: { axis: Vec3; grips: number[] }[] = [];
+    spec.grips.forEach((g, i) => {
+      const at = ends.find((e) => dot(e.axis, g.axis) > 0.9999);
+      if (at) at.grips.push(i);
+      else ends.push({ axis: g.axis, grips: [i] });
+    });
+    this.ends = ends;
+    this.alignMemo = this.pieces.map(() => new Map());
+    // Every other layer counts: corners that share no piece when solved can line up once the puzzle has jumbled.
+    this.gripInfo = spec.grips.map(({ axis }, g) => ({ axis, others: [...spec.grips.keys()].filter((h) => h !== g) }));
+  }
+
+  private readonly products = new Map<number, number>();
+  /** Id of the orientation `b`, turned by `a`: as the table's own, but quicker to find again. */
+  mul(a: number, b: number): number {
+    const k = a * 0x100000 + b;
+    let out = this.products.get(k);
+    if (out === undefined) this.products.set(k, (out = this.table.mul(a, b)));
+    return out;
+  }
+
+  /** The turns of a layer that bring a cut side of a piece, turned so, onto another layer's cut. */
+  alignsAt(piece: number, orientation: number, grip: number): readonly Align[] {
+    const memo = this.alignMemo[piece];
+    const id = orientation * this.spec.grips.length + grip;
+    let out = memo.get(id);
+    if (out) return out;
+    const m = this.table.get(orientation);
+    const { axis, others } = this.gripInfo[grip];
+    const all: Align[] = [];
+    for (const { n, d } of this.pieces[piece].walls) {
+      const w = mat3Vec(m, n);
+      const along = dot(w, axis);
+      for (const h of others) {
+        const [cut] = this.spec.grips[h].region[0];
+        if (cut.kind !== 'plane' || Math.abs(cut.d - d) > 1e-6 || Math.abs(dot(cut.n, axis) - along) > 1e-5) continue;
+        const by = aligningTurn(axis, w, cut.n);
+        if (!by) continue;
+        const angle = ((by.angle % TAU) + TAU) % TAU;
+        if (angle > 1e-4 && angle < TAU - 1e-4) all.push({ angle, c: by.c, s: by.s });
+      }
+    }
+    out = all;
+    memo.set(id, out);
+    return out;
+  }
+
+  /** Per grip: 1 if the piece, turned so, is in its layer, -1 outside it, 0 across its edge. */
+  sidesAt(piece: number, orientation: number): Int8Array {
+    const memo = this.sideMemo[piece];
+    let out = memo.get(orientation);
+    if (!out) memo.set(orientation, (out = this.layersOf(piece, this.table.get(orientation))));
+    return out;
+  }
+
+  /** Per grip: 1 if the piece stays off its edge while a layer turns a little either way, so that this is no place to stop for it. */
+  besideAt(piece: number, orientation: number, grip: number): Int8Array {
+    const memo = this.besideMemo[piece];
+    const id = orientation * this.spec.grips.length + grip;
+    let out = memo.get(id);
+    if (!out) {
+      const m = this.table.get(orientation);
+      const [a, b] = [BESIDE, -BESIDE].map((x) => this.layersOf(piece, mat3Mul(rotationByAngle(this.spec.grips[grip].axis, x), m)));
+      memo.set(id, (out = a.map((x, h) => (x && b[h] ? 1 : 0))));
+    }
+    return out;
+  }
+
+  private layersOf(piece: number, m: Mat3): Int8Array {
+    const at = this.pieces[piece].hull.map((p) => mat3Vec(m, p));
+    return Int8Array.from(this.spec.grips, ({ region }) => {
+      let isIn = false;
+      let isOut = false;
+      for (const q of at) {
+        let least = Infinity;
+        for (const [s, side] of region) least = Math.min(least, gap(s, q) * side);
+        if (least > EDGE) isIn = true;
+        else if (least < -EDGE) isOut = true;
+        if (isIn && isOut) return 0;
+      }
+      return isIn ? 1 : -1;
+    });
+  }
+
+  colorAt(p: Vec3, face: number): number {
+    const { ink, body } = this.spec;
+    return ink?.find((c) => c.face === face && c.sides.every(([s, side]) => gap(s, p) * side > 0))?.color ?? body[face].color;
+  }
+
+  /** The side of every cut a point is on, or null if it is on a cut. */
+  sidesOf(p: Vec3): (Side | 0)[] | null {
+    const g = this.spec.cuts.map((c) => gap(c.s, p));
+    const sides: (Side | 0)[] = [];
+    for (let i = 0; i < g.length; i++) {
+      const { within } = this.spec.cuts[i];
+      if (within && !within.every(([j, side]) => g[j] * side > 0)) sides.push(0);
+      else if (Math.abs(g[i]) < MARGIN) return null;
+      else sides.push(g[i] > 0 ? 1 : -1);
+    }
+    return sides;
+  }
+
+  gripNamed(name: string): number {
+    return this.spec.grips.findIndex((g) => g.name === name);
+  }
+
+  /** Pieces a hand can hold. */
+  get count(): number {
+    return this.pieces.filter((p) => !p.star).length;
+  }
+}
+
+/** A layer's edge is this thick when pieces are tested against it. */
+const EDGE = 1e-3;
+/** How far beside a stop, in radians, is looked at. */
+const BESIDE = 4e-3;
+
+/** Front to back, right to left, top to bottom: a fixed order that does not depend on the sampling. */
+const key = (c: Vec3): number => Math.round(c[1] * 50) * 1e6 + Math.round(c[2] * 50) * 1e3 + Math.round(c[0] * 50);
+
+const thin = <T>(list: readonly T[], most: number): T[] => (list.length <= most ? [...list] : Array.from({ length: most }, (_, i) => list[Math.floor((i * list.length) / most)]));
+
+export const outward = (v: Vec3): Vec3 => (length(v) > 1e-9 ? normalize(v) : [0, 1, 0]);
