@@ -20,7 +20,7 @@ export const BANDAGED = [
   { id: 'tomz-constrained-cube-ultimate', title: 'TomZ Constrained Cube Ultimate', subtitle: 'TomZ · faces that stop at 0°, 90° or 180°', category: 'bandaged', subGroup: RULES, badge: 'Mixed limits' },
   { id: 'okamoto-quarter-turn-cube', title: 'Okamoto Quarter-Turn Cube', subtitle: 'Katsuhiko Okamoto · each face goes a quarter clockwise, then only back', category: 'bandaged', subGroup: RULES, badge: '90° limit' },
   { id: 'okamoto-latch-cube', title: 'Okamoto Latch Cube', subtitle: 'Katsuhiko Okamoto · the arrows on a face say which way it may turn', category: 'bandaged', subGroup: RULES, badge: 'Latches' },
-  { id: 'okamoto-latch-cube-2', title: 'Okamoto Latch Cube II (2 Latch Faces)', subtitle: 'Katsuhiko Okamoto · eight one-way arrows, on two opposite faces', category: 'bandaged', subGroup: RULES, badge: 'Latches' },
+  { id: 'okamoto-latch-cube-2', title: 'Okamoto Latch Cube II (2 Latch Faces)', subtitle: 'Katsuhiko Okamoto · four one-way arrows, on two opposite faces', category: 'bandaged', subGroup: RULES, badge: 'Latches' },
   { id: 'evgeniy-cross-road-cube', title: 'Evgeniy Cross-Road Bandage Cube', subtitle: 'Evgeniy Grigoriev · a face that shows a no-entry sign cannot turn', category: 'bandaged', subGroup: RULES, badge: 'Stop signs' },
   { id: 'tim-button-cube', title: 'Tim Button Cube (1 Hole, 1/2)', subtitle: 'Tim Selkirk · split buttons lie across the cuts and turn by themselves', category: 'bandaged', subGroup: RULES, badge: 'Buttons' },
   { id: 'cubestyle-constrained-3x3x2', title: 'CubeStyle Constrained 3×3×2', subtitle: 'CubeStyle · its two big layers never turn', category: 'cuboids', subGroup: 'Constrained', badge: 'Half turns' },

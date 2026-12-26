@@ -142,10 +142,10 @@ describe('the rules of the constrained cubes', () => {
     expect(s.inverse({ grip: F, steps: 1 })).toEqual({ grip: F, steps: 3 });
     expect(State.solved(m).canStep(m.gripNamed('U'), 1)).toBe(false);
     const two = modelOf('okamoto-latch-cube-2');
-    expect(State.solved(two).canStep(two.gripNamed('R'), -1)).toBe(true);
-    // R brings an arrow of the front face up to the top.
-    const up = after('okamoto-latch-cube-2', 'R');
-    expect([up.canStep(two.gripNamed('U'), 1), up.canStep(two.gripNamed('U'), -1)]).toEqual([true, false]);
+    expect(State.solved(two).canStep(two.gripNamed('L'), -1)).toBe(true);
+    // U brings the upper arrow of the front face round to the left.
+    const up = after('okamoto-latch-cube-2', 'U');
+    expect([up.canStep(two.gripNamed('L'), 1), up.canStep(two.gripNamed('L'), -1)]).toEqual([true, false]);
   });
 
   it('locks a face that shows a no-entry sign, wherever the sign goes', () => {
