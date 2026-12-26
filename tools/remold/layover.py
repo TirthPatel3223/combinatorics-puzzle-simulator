@@ -56,7 +56,7 @@ class View:
     def see(s, c, S): t = s.ids(c, S); return np.where(t < 0, 0, s.L[t]), np.where(t < 0, -1, s.O[t])
 def seams(own, H=None):
     e = np.zeros(own.shape, bool); a = (own[:, 1:] != own[:, :-1]) & (own[:, 1:] >= 0) & (own[:, :-1] >= 0); b = (own[1:] != own[:-1]) & (own[1:] >= 0) & (own[:-1] >= 0); e[:, 1:] |= a; e[1:] |= b; return e
-def colours(L, r, light=False):
+def colours(L, r, light=False, lines=False):
     out = {}
     for f in np.unique(r):
         m = r == f if f == 1 else er(r == f)
@@ -64,6 +64,9 @@ def colours(L, r, light=False):
         px = L[m]
         if f == 1: q = np.percentile(px[:, 0], 60 if light else 40); px = px[px[:, 0] >= q] if light else px[px[:, 0] <= q]
         out[int(f)] = np.median(px, 0)
+    if lines and 1 in out:   # thin frames: the colour of the pixels that differ most from the plastic
+        for f in list(out):
+            if f > 1: px = L[r == f]; far = np.linalg.norm(px - out[1], axis=1); out[f] = np.median(px[far >= np.percentile(far, 70)], 0)
     return out
 def back(L): b = np.concatenate([L[:3].reshape(-1, 3), L[-3:].reshape(-1, 3), L[:, :3].reshape(-1, 3), L[:, -3:].reshape(-1, 3)]); return np.median(b, 0)
 def classify(L, r, col, bg, bare):
@@ -80,8 +83,12 @@ def nm(f, x, st, it): n = len(x); r = minimize(lambda d: f(x + d * st), np.zeros
 def near(c, d): return np.r_[(Rn.from_rotvec(d[:3]) * Rn.from_rotvec(c[:3])).as_rotvec(), c[3] + d[3], c[4] + d[4], c[5] * np.exp(d[5]), c[6] + d[5] + d[6]]
 def hat(l): return cv2.GaussianBlur(cv2.morphologyEx(l, cv2.MORPH_CLOSE, np.ones((9, 9))) - l, (0, 0), .8)
 def pose(m, t):
-    """Turns the layer below a height by some degrees, for a photo that shows it so: [height, degrees]."""
+    """Turns the layer below a height by some degrees, for a photo that shows it so: [height, degrees]. Or discs let into faces: ["disc", x, y, z of the face, height it begins at, radius, degrees] each."""
     if not t: return
+    if t[0] == 'disc' or isinstance(t[0], list):
+        for _, x, y, z, low, r, d in t if isinstance(t[0], list) else [t]:
+            a = np.array([x, y, z], float); h = m.P @ a; l = np.linalg.norm(m.P - h[:, None] * a, axis=1); bad = np.bincount(np.repeat(m.piece, 3), (h < low) | (l > r), 1000)[m.piece] > 0; k = np.repeat(~bad, 3); m.P[k] = m.P[k] @ Rn.from_rotvec(a * np.radians(d)).as_matrix().T
+        return
     T = m.P.reshape(-1, 3, 3); y = np.bincount(m.piece, T[..., 1].mean(1), 1000) / np.maximum(1, np.bincount(m.piece, minlength=1000)); k = y[m.piece] < t[0]; T[k] = T[k] @ Rn.from_rotvec([0, np.radians(t[1]), 0]).as_matrix().T; m.P = T.reshape(-1, 3)
 def file_of(u, which):
     # "mesh": "bare" for photos without the stickers: bare.bin and barewrong.bin were exported with '{"look.paint":true,"look.gap":0.007}'.
@@ -93,13 +100,13 @@ def run(a):
     for q in u.get('blank', []): cv2.fillPoly(mask, [np.array(q, np.int32)], 0)
     pic = lambda S: cv2.resize(im, None, fx=S / max(im.shape[:2]), fy=S / max(im.shape[:2]), interpolation=cv2.INTER_AREA if S < max(im.shape[:2]) else cv2.INTER_LINEAR)
     def scene(S):
-        p = pic(S); L = cv2.cvtColor(p.astype(np.float32) / 255, cv2.COLOR_BGR2LAB); r, own = v.see(c, S); h, w = L.shape[:2]; hh, ww = min(h, r.shape[0]), min(w, r.shape[1]); return p[:hh, :ww], L[:hh, :ww], cv2.resize(mask, (w, h), interpolation=cv2.INTER_NEAREST)[:hh, :ww] > 0
+        p = pic(S); L = cv2.cvtColor(p.astype(np.float32) / 255, cv2.COLOR_BGR2LAB); L = L if 'mixed' not in u else np.stack([(np.linalg.norm(L, axis=-1) > u['mixed']) * 80, L[..., 1] * 0, L[..., 2] * 0], -1).astype(np.float32); r, own = v.see(c, S); h, w = L.shape[:2]; hh, ww = min(h, r.shape[0]), min(w, r.shape[1]); return p[:hh, :ww], L[:hh, :ww], cv2.resize(mask, (w, h), interpolation=cv2.INTER_NEAREST)[:hh, :ww] > 0
     if u.get('starts') and not quick:   # a doubtful camera: also from views beside it
         v.aim(c); p, L, ok = scene(160); hh, ww = ok.shape; bg = np.array(back(L)); far = (np.linalg.norm(L - np.median(L[:3].reshape(-1, 3), 0), axis=-1) > 14).astype(np.float32); sil = lambda d: float(((G(v.see(near(c, d), 160)[0][:hh, :ww] > 0, 1.5) - G(far, 1.5)) ** 2)[ok].mean()); rng = np.random.default_rng(0); v.keep = np.arange(len(v.lab)); v.Q, v.L, v.O = v.P, v.lab, v.m.piece
         c = near(c, min((nm(sil, rng.normal(size=7) * [.12, .12, .12, .05, .05, .3, .05] * (i > 0), st * 3, 60) for i in range(u['starts'])), key=lambda t: t[0])[1])
     for S, sig, z, it in () if RAW else (((300, 1.3, .7, 60),) if quick else ((160, 2, 2.0, 120), (300, 1.3, .7, 110))):
         for _ in range(2 if S == 160 else 1):
-            v.aim(c); p, L, ok = scene(S); hh, ww = ok.shape; r, own = v.see(c, S); r = r[:hh, :ww]; col = colours(L, r, light); bg = np.array(back(L)); GL = G(L, sig); H = hat(L[..., 0]); H = np.minimum(H / max(4, np.percentile(H[r > 0], 96)), 1.5) if bare else None; zone = di(r > 0, 31) & ok
+            v.aim(c); p, L, ok = scene(S); hh, ww = ok.shape; r, own = v.see(c, S); r = r[:hh, :ww]; col = (colours(L, r, light, u.get('lines', False)) if 'mixed' not in u else {int(f): np.array([0. if f == 1 else 80., 0, 0]) for f in np.unique(r) if f}); bg = np.array(back(L)); GL = G(L, sig); H = hat(L[..., 0]); H = np.minimum(H / max(4, np.percentile(H[r > 0], 96)), 1.5) if bare else None; zone = di(r > 0, 31) & ok
             lut = np.zeros((4000, 3), np.float32); lut[:] = np.median(np.array([k for f, k in col.items() if f > 1]), 0); lut[0] = bg
             for f, k in col.items(): lut[f] = k
             def loss(d):
@@ -107,14 +114,23 @@ def run(a):
                 if bare: s = G(seams(own), sig) * sig * 2.5; x -= 45 * float((s * H)[ok].sum() / np.sqrt((s * s).sum() * (H * H)[(r > 0) & ok].sum() + 1))
                 return x + 20 * max(0, abs(d[5]) - .5)
             fun, d = nm(loss, np.zeros(7), st * z, it); c = near(c, d)
-    S = 640; v.aim(c); p, L, ok = scene(S); hh, ww = ok.shape; r, own = v.see(c, S); r, own = r[:hh, :ww], own[:hh, :ww]; col = colours(L, r, light); bg = back(L); q = classify(L, r, col, bg, bare); res = dict(cam=[round(float(x), 5) for x in c], loss=0 if RAW else round(fun, 3)); e = cv2.morphologyEx((r > 1).astype(np.uint8), cv2.MORPH_GRADIENT, np.ones((2, 2), np.uint8)) > 0
+    S = 640; v.aim(c); p, L, ok = scene(S); hh, ww = ok.shape; r, own = v.see(c, S); r, own = r[:hh, :ww], own[:hh, :ww]; col = (colours(L, r, light, u.get('lines', False)) if 'mixed' not in u else {int(f): np.array([0. if f == 1 else 80., 0, 0]) for f in np.unique(r) if f}); bg = back(L); q = classify(L, r, col, bg, bare); res = dict(cam=[round(float(x), 5) for x in c], loss=0 if RAW else round(fun, 3)); e = cv2.morphologyEx((r > 1).astype(np.uint8), cv2.MORPH_GRADIENT, np.ones((2, 2), np.uint8)) > 0
     if bare: e = (seams(own) | e) & (r > 0); H = hat(L[..., 0]); inner = er(r > 0, 9) & ok; g = (H > np.percentile(H[inner], 95)) & inner; far = cv2.distanceTransform((~(seams(own) | (own < 0))).astype(np.uint8), cv2.DIST_L2, 5)[g]; res['seam'] = round(float(np.median(far)) / S * 100, 2)
-    clear = [f for f in col if f > 1 and (1 not in col or np.linalg.norm(col[f] - col[1]) > 14)]; A = np.isin(q, clear) & ok; B = np.isin(r, clear) & ok; same = A & B & (q == r); res['dice'] = round(float(2 * same.sum() / max(1, A.sum() + B.sum())), 3); res['faces'] = len(clear); ov = p.copy(); ov[e] = (255, 0, 255); ov[~ok] //= 2; diff = np.zeros_like(p); diff[same] = 200; diff[A & ~B] = (0, 0, 255); diff[B & ~A] = (255, 120, 0); diff[A & B & (q != r)] = (0, 200, 255); res['s'] = round(time.time() - t0, 1); return key, which, res, np.hstack([p, ov, diff]) if which != 'wrong' else np.hstack([ov, diff])
+    clear = [f for f in col if f > 1 and (1 not in col or np.linalg.norm(col[f] - col[1]) > 14)]; A = np.isin(q, clear) & ok; B = np.isin(r, clear) & ok; same = A & B & (q == r); res['dice'] = round(float(2 * same.sum() / max(1, A.sum() + B.sum())), 3)
+    if u.get('lines'):   # frames instead of stickers: 'line' compares the thin lines, 'dice' all that lies within them
+        def full(k):
+            out = np.zeros_like(k)
+            for f in clear:
+                for q in cv2.findContours(((k == f) & ok).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0]:
+                    if cv2.contourArea(q) > 60: cv2.drawContours(out, [q], -1, int(f), -1)
+            return out
+        q, r = full(q), full(r); A, B = q > 1, r > 1; same = A & B & (q == r); res['line'] = res['dice']; res['dice'] = round(float(2 * same.sum() / max(1, A.sum() + B.sum())), 3)
+    res['faces'] = len(clear); ov = p.copy(); ov[e] = (255, 0, 255); ov[~ok] //= 2; diff = np.zeros_like(p); diff[same] = 200; diff[A & ~B] = (0, 0, 255); diff[B & ~A] = (255, 120, 0); diff[A & B & (q != r)] = (0, 200, 255); res['s'] = round(time.time() - t0, 1); return key, which, res, np.hstack([p, ov, diff]) if which != 'wrong' else np.hstack([ov, diff])
 if __name__ == '__main__':
     args = sys.argv[1:]; save = '--save' in args; names = args[args.index('--vary') + 1].split(',') if '--vary' in args else ['right', 'wrong']; keys = [k for k in USE if any(a in (k, USE[k]['puzzle'], 'all') for a in args)]; raster(np.zeros((3, 3)), np.zeros(1, np.int64), 4, 4); quick = '--quick' in args; jobs = [(k, w, quick) for k in keys for w in names if os.path.exists(f"fit-out/remold/mesh/{USE[k]['puzzle']}.{file_of(USE[k], w)}.bin")]; got = {}
     with ProcessPoolExecutor(4) as ex:
         for k, w, res, pic in ex.map(run, jobs):
-            id = USE[k]['puzzle']; os.makedirs(f'fit-out/{id}', exist_ok=True); cv2.imwrite(f'fit-out/{id}/{k}.{w}.png', pic); got.setdefault(k, {})[w] = res; print(f"{k:9} {id:26} {w:8}", ' '.join(f'{a} {res[a]}' for a in ('dice', 'seam', 'loss', 'faces', 's') if a in res), flush=True)
+            id = USE[k]['puzzle']; os.makedirs(f'fit-out/{id}', exist_ok=True); cv2.imwrite(f'fit-out/{id}/{k}.{w}.png', pic); got.setdefault(k, {})[w] = res; print(f"{k:9} {id:26} {w:8}", ' '.join(f'{a} {res[a]}' for a in ('dice', 'line', 'seam', 'loss', 'faces', 's') if a in res), flush=True)
     for k, r in got.items():
         if '--vary' not in args: json.dump(r, open(f"fit-out/{USE[k]['puzzle']}/{k}.json", 'w'), indent=1)
         if save and 'right' in r: USE[k]['cam'] = r['right']['cam']

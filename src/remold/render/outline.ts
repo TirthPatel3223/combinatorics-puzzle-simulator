@@ -3,7 +3,7 @@
 import type { CrossSection, ManifoldToplevel } from 'manifold-3d';
 import { dot, sub } from '../../puzzle/vec';
 import type { Model, Piece } from '../model';
-import { type Chart, type Surf, along, chartOf, normalAt } from '../surface';
+import { type Chart, type Surf, along, chartOf, gap, normalAt } from '../surface';
 
 export type P2 = [number, number];
 const FAR = 8;
@@ -47,9 +47,10 @@ export function stickerOutline(wasm: ManifoldToplevel, model: Model, piece: Piec
   const { face, at: mean } = site;
   const { s } = faces[face];
   const chart = chartOf(s, mean);
+  const own = spec.parts?.(piece.sides);
   /** Every surface round the sticker, with the side it is on. */
   const round: (readonly [Surf, number])[] = [
-    ...body.flatMap((f, i): [Surf, number][] => (i === face || f.s === s ? [] : [[f.s, -1]])),
+    ...body.flatMap((f, i): [Surf, number][] => (i === face || f.s === s || (own && !own.includes(i)) ? [] : [[f.s, -1]])),
     ...(faces[face].only ?? []),
     ...piece.cuts.map((c): [Surf, number] => [c.s, c.side]),
   ];
@@ -84,7 +85,7 @@ export function stickerOutline(wasm: ManifoldToplevel, model: Model, piece: Piec
       }
       area = keep(area.offset(-(border + corner), 'Miter', 4, 48));
     } else {
-      const at = piece.spots.filter((o) => o.face === face).map((o) => chart.to(o.p)).concat([chart.to(mean)]);
+      const at = piece.spots.filter((o) => o.face === face).map((o) => chart.to(o.p)).concat([chart.to(mean)], s.kind === 'plane' ? piece.hull.filter((p) => gap(s, p) > -0.02).map((p) => chart.to(p)) : []);
       const span = (k: 0 | 1): P2 => [Math.min(...at.map((q) => q[k])) - 0.25, Math.max(...at.map((q) => q[k])) + 0.25];
       const loops = contour(span(0), span(1), 0.008, (x, y) => {
         const p = chart.from(x, y, 0);
@@ -100,7 +101,9 @@ export function stickerOutline(wasm: ManifoldToplevel, model: Model, piece: Piec
       if (!loops.length) return { chart, loops: [], parts: 0 };
       area = keep(new wasm.CrossSection(loops, 'NonZero'));
     }
-    const done = keep(keep(area.offset(corner, 'Round', 2, 48)).simplify(chart.s.kind === 'plane' ? 4e-5 : 2e-4));
+    const full = keep(keep(area.offset(corner, 'Round', 2, 48)).simplify(chart.s.kind === 'plane' ? 4e-5 : 2e-4));
+    const { outline } = spec.look;
+    const done = outline ? keep(full.subtract(keep(full.offset(-outline, 'Round', 2, 48)))) : full;
     const loops = done.toPolygons().map((q) => q.map((p): P2 => [p[0], p[1]])).filter((q) => q.length > 2);
     return { chart, loops, parts: loops.filter((l) => area2(l) > 0).length };
   } finally {

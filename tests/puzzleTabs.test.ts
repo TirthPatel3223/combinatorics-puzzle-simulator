@@ -454,6 +454,7 @@ describe('searchable puzzle library', () => {
       'mf8-void-master-pentultimate',
       'rhomdo-plus',
       ...PRISMS.filter((p) => p.category === 'face' && p.id !== 'rhomdo-plus').map((p) => p.id),
+      ...remolds('3x3x3 Mods'),
     ]);
     expect(ids('corner')).toEqual([
       'pyraminx',
@@ -526,6 +527,8 @@ describe('searchable puzzle library', () => {
       'okamoto-lattice-cube',
       'qiyi-ivy-mastermorphix',
       ...remolds('Dino Mods'),
+      ...remolds('Ivy and Rex Cubes'),
+      ...remolds('4-Corner Cubes'),
     ]);
     expect(ids('curvy')).toEqual([
       'curvy-copter-plus',

@@ -4,6 +4,8 @@ Puzzles that turn like a Skewb, Megaminx, Kilominx, Gigaminx, Pyraminx, Dino Cub
 [`src/remold`](../src/remold). A puzzle is a body (planes, balls, cylinders, cones, domes, twisted sides), cuts, and the layers that turn; `specs.ts` holds
 the thirty, and every measured size is in `config.ts` with a note.
 
+Thirty-four more puzzles run on it: Skewbs, Dino, Redi, Ivy and Rex Cubes and the jumbling 4-Corner Cubes. They have their own page, [remold-cubes.md](remold-cubes.md).
+
 | Puzzle | `?puzzle=` | Mechanism | Turns | Pieces seen |
 |---|---|---|---|---|
 | [QJ Skewb Diamond](https://www.thecubicle.com/products/qj-skewb-diamond) | `qj-skewb-diamond` | Skewb in an octahedron | halves 120° | 14 |
@@ -221,6 +223,7 @@ npx vite-node tools/remold/check.gen.ts [ids]                   # pieces, sticke
 npx vite-node tools/remold/mixing.gen.ts [ids] [scrambles]      # how well the scrambles mix
 npx vite-node tools/remold/export.gen.ts <ids|all> [name] [{}]  # final meshes; '{"shift":0.08}' moves the cuts
 python tools/remold/layover.py <ids|photo keys>                 # Dice and pictures in fit-out/<puzzle>
+npx vite-node tools/remold/algorithms.gen.ts <id> [seconds] [n]  # algorithms that jumble a puzzle and bring it back into shape
 python tools/remold/tune.py <id> <photos> <rounds> <size>=<value>:<step> …   # fits sizes of config.ts with the final meshes
 python tools/remold/find.py, faces.py, pose.py                  # finds the camera of a new photo
 ONLY=<ids> npx vitest run --config tools/remold/vitest.config.ts tools/remold/favicon.gen.ts   # public/favicons/<id>.svg

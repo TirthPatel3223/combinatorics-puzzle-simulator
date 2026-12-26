@@ -88,6 +88,17 @@ function solidOf(wasm: ManifoldToplevel, s: Surf, keep: Keep): Manifold {
       const loop: P2[] = [[0, -2 * FAR], [FAR * fair, -2 * FAR], ...top, [0, h(0)]];
       return place(keep(M.revolve(flat(loop), SEGS)), s.a, s.q);
     }
+    case 'column': {
+      const k = Math.max(0, Math.min(s.r, s.half));
+      const loop: P2[] = [[1, 1], [-1, 1], [-1, -1], [1, -1]].flatMap(([x, y], i) =>
+        Array.from({ length: 9 }, (_, j): P2 => {
+          const t = ((i + j / 8) * Math.PI) / 2;
+          return [x * (s.half - k) + k * Math.cos(t), y * (s.half - k) + k * Math.sin(t)];
+        }),
+      );
+      const bar = keep(keep(flat(loop).extrude(2 * FAR)).translate([0, 0, -FAR]));
+      return bar.transform([...s.u, 0, ...cross(s.a, s.u), 0, ...s.a, 0, 0, 0, 0, 1]);
+    }
     case 'spin': {
       // The outline on both sides of the axis, so that thinning it leaves the axis alone.
       const both: P2[] = [...s.outline.map(([l, h]): P2 => [l, h]), ...[...s.outline].reverse().map(([l, h]): P2 => [-l, h])];
@@ -203,6 +214,7 @@ export function* pieceBuilder(wasm: ManifoldToplevel, model: Model, pieces: read
     const { body, notches = [] } = model.spec;
     const surfaces: Surface[] = [];
     const prims = new Map<number, readonly number[]>();
+    const solids: Manifold[] = [];
     let whole: Manifold | null = null;
     const twists = body.flatMap((f, i) => (f.s.kind === 'twist' || f.s.kind === 'dome' ? [{ s: f.s, i }] : []));
     body.forEach((f, i) => {
@@ -211,8 +223,10 @@ export function* pieceBuilder(wasm: ManifoldToplevel, model: Model, pieces: read
       if (isTwist && i !== twists[0].i) return;
       const prim = keep(keep(f.s.kind === 'dome' ? domedTetrahedron(wasm, f.s) : f.s.kind === 'twist' ? twistedColumn(wasm, keep) : solidOf(wasm, f.s, keep)).asOriginal());
       prims.set(prim.originalID(), isTwist ? twists.map((t) => t.i) : [i]);
+      solids[i] = prim;
       whole = whole ? keep(whole.intersect(prim)) : prim;
     });
+    const tools: Manifold[] = [];
     for (const notch of notches) {
       let tool: Manifold | null = null;
       for (const f of notch) {
@@ -223,6 +237,7 @@ export function* pieceBuilder(wasm: ManifoldToplevel, model: Model, pieces: read
         prims.set(prim.originalID(), [surfaces.push(surfaceOf('notch', f.s, 1, true, body.length)) - 1]);
         tool = tool ? keep(tool.intersect(prim)) : prim;
       }
+      tools.push(tool!);
       whole = keep(whole!.subtract(tool!));
     }
     // Pieces share the solids of their cuts.
@@ -237,7 +252,17 @@ export function* pieceBuilder(wasm: ManifoldToplevel, model: Model, pieces: read
       }
       return it;
     };
-    for (const p of pieces) yield buildPiece(wasm, model, p, whole!, surfaces, prims, cutSolid, fillet);
+    const { parts } = model.spec;
+    const wholes = new Map<string, Manifold>();
+    /** The body as far as a piece's own faces bound it. */
+    const around = (p: Piece): Manifold => {
+      if (!parts) return whole!;
+      const key = parts(p.sides).join();
+      let it = wholes.get(key);
+      if (!it) wholes.set(key, (it = tools.reduce((a, b) => keep(a.subtract(b)), parts(p.sides).map((i) => solids[i]).reduce((a, b) => keep(a.intersect(b))))));
+      return it;
+    };
+    for (const p of pieces) yield buildPiece(wasm, model, p, around(p), surfaces, prims, cutSolid, fillet);
   } finally {
     owned.forEach((m) => m.delete());
   }
@@ -253,10 +278,25 @@ const densified = (loop: readonly P2[], tile: number): P2[] =>
     return Array.from({ length: n }, (_, k): P2 => [p[0] + ((q[0] - p[0]) * k) / n, p[1] + ((q[1] - p[1]) * k) / n]);
   });
 
-/** Whether a solid lies well outside the layer beyond a cut. The solids here are cut from the body, so a layer that reaches one reaches its edges. */
+/** Whether a solid lies well outside the layer beyond a cut. The solids here are cut from the body, so a layer that reaches one reaches its surface. */
 function clears(solid: Manifold, cut: Surf): boolean {
-  const { vertProperties: v, numProp } = solid.getMesh();
+  const { vertProperties: v, triVerts, numProp } = solid.getMesh();
   for (let i = 0; i < v.length; i += numProp) if (gap(cut, [v[i], v[i + 1], v[i + 2]]) > -0.04) return false;
+  if (cut.kind === 'plane') return true;
+  // A curved layer may pass between the corners. A distance tells how large a part of a triangle it clears at once.
+  const at = (i: number): Vec3 => [v[i * numProp], v[i * numProp + 1], v[i * numProp + 2]];
+  const free = (a: Vec3, b: Vec3, c: Vec3): boolean => {
+    const mid = scale(add(add(a, b), c), 1 / 3);
+    const reach = Math.max(length(sub(a, mid)), length(sub(b, mid)), length(sub(c, mid)));
+    const g = gap(cut, mid);
+    if (g > -0.04) return false;
+    if (g < -0.04 - reach || reach < 0.02) return true;
+    const [x, y, z] = [length(sub(a, b)), length(sub(b, c)), length(sub(c, a))];
+    const [p, q, r] = x >= y && x >= z ? [a, b, c] : y >= z ? [b, c, a] : [c, a, b];
+    const half = scale(add(p, q), 0.5);
+    return free(p, half, r) && free(half, q, r);
+  };
+  for (let t = 0; t < triVerts.length; t += 3) if (!free(at(triVerts[t]), at(triVerts[t + 1]), at(triVerts[t + 2]))) return false;
   return true;
 }
 
@@ -323,7 +363,8 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
       const opts: FilletOptions = { outerRadius: look.round, innerRadius: 0.008, step: 0.04, arcStep: Math.PI / 6, maxReach: look.paint ? 1.5 * look.round : look.border * 0.62, maxTurn: Math.PI / 12 };
       const ridge: FilletOptions = { ...opts, outerRadius: look.ridge ?? look.round, maxReach: look.rim ? (look.border + look.rim) * 0.7 : opts.maxReach };
       const removers = findCreases(solid.getMesh(), surfaces, prims).flatMap((c) =>
-        creaseRemovers(wasm, surfaces[c.a], surfaces[c.b], c.points, surfaces[c.a].outer && surfaces[c.b].outer ? ridge : opts).map(keep),
+        // The edges of a window in a painted face stay sharp.
+        look.paint && surfaces[c.a].outer && surfaces[c.b].outer && (surfaces[c.a].kind === 'notch' || surfaces[c.b].kind === 'notch') ? [] : creaseRemovers(wasm, surfaces[c.a], surfaces[c.b], c.points, surfaces[c.a].outer && surfaces[c.b].outer ? ridge : opts).map(keep),
       );
       if (removers.length) solid = keep(M.difference([solid, ...removers]));
     }

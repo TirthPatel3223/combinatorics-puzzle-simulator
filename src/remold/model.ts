@@ -1,7 +1,7 @@
 /** The pieces of a puzzle: the parts its cuts divide the body into, found by sampling, with the points that decide what can turn. */
 
 import { IDENTITY3, type Mat3, type Vec3, add, axisAngleMat3, dot, mat3Mul, mat3Transpose, mat3Vec, scale } from '../puzzle/vec';
-import type { Face, Post, Side, Spec } from './spec';
+import { type Face, type Grip, type Post, type Region, type Side, type Spec } from './spec';
 import { type Surf, gap, moved } from './surface';
 
 export interface Spot {
@@ -43,6 +43,12 @@ export interface Under {
   readonly face: number;
 }
 
+/** How deep a point is in a layer (negative outside it). */
+export function depthIn(g: Pick<Grip, 'region' | 'also'>, p: Vec3): number {
+  const inside = (r: Region) => r.reduce((least, [s, side]) => Math.min(least, gap(s, p) * side), Infinity);
+  return g.also ? Math.max(inside(g.region), ...g.also.map(inside)) : inside(g.region);
+}
+
 export class Model {
   /** The faces of the body, then those of the notches. */
   readonly faces: readonly Face[];
@@ -62,16 +68,22 @@ export class Model {
       return { turn, back: mat3Transpose(turn), region: t.region.map(([i, side]) => [spec.cuts[i], side] as const) };
     }).reverse();
 
-    const rays = directions(spec.fine ? 26000 : 9000).map((d) => {
-      // Outwards from the middle to where the body ends.
+    // On a puzzle with tunnels through it the middle is not part of the body.
+    const isHollow = this.under(add(middle, [0.001, 0.002, 0.003])).h >= 0;
+    const rays = directions(spec.fine ? 26000 : 9000).flatMap((d) => {
+      // Outwards from the middle to where the body ends, or inwards from outside.
       let [a, b] = [0, 0.1];
-      while (this.under(add(middle, scale(d, b))).h < 0) [a, b] = [b, b + 0.1];
+      if (isHollow) {
+        for (b = 3; b > 0 && this.under(add(middle, scale(d, b - 0.02))).h >= 0; ) b -= 0.02;
+        if (b <= 0) return [];
+        a = b - 0.02;
+      } else while (this.under(add(middle, scale(d, b))).h < 0) [a, b] = [b, b + 0.1];
       for (let i = 0; i < 30; i++) {
         const m = (a + b) / 2;
         if (this.under(add(middle, scale(d, m))).h < 0) a = m;
         else b = m;
       }
-      return { p: add(middle, scale(d, a)), t: a };
+      return [{ p: add(middle, scale(d, a)), t: a }];
     });
     this.radius = rays.reduce((m, r) => Math.max(m, r.t), 0);
 
@@ -99,16 +111,18 @@ export class Model {
     }
     const dirs = directions(120);
     this.pieces = [...found.values()]
+      // A single point where many cuts meet is no piece.
+      .filter(({ points, spots }) => points.length > 1 || spots.length)
       .map(({ sides, home, points, spots }): Piece => {
         const hull = new Set(dirs.map((d) => points.reduce((a, b) => (dot(b, d) > dot(a, d) ? b : a))));
         const mean = (list: readonly Vec3[]) => scale(list.reduce((a, b) => add(a, b), [0, 0, 0] as Vec3), 1 / list.length);
         const faces = [...new Set(spots.map((s) => s.face))].sort((a, b) => a - b);
-        const sites = faces.map((face) => {
+        const sites = faces.filter((f) => this.faces[f].color >= 0).map((face) => {
           const at = mean(spots.filter((s) => s.face === face).map((s) => s.p));
           return { face, at, color: spec.tint?.({ face, at }) ?? this.faces[face].color };
-        });
+        }).filter((s) => s.color >= 0);
         const same = home === IDENTITY3;
-        return { sides, cuts: spec.cuts.map((s, i) => ({ s: same ? s : moved(s, home), side: sides[i] })), hull: [...hull], spots: thin(spots, 40), center: mean(points), sites, posts: spec.posts?.(sides) ?? [] };
+        return { sides, cuts: spec.cuts.flatMap((s, i) => (spec.within?.[i]?.(sides) === false ? [] : [{ s: same ? s : moved(s, home), side: sides[i] }])), hull: [...hull], spots: thin(spots, 40), center: mean(points), sites, posts: spec.posts?.(sides) ?? [] };
       })
       .sort((a, b) => order(a.center) - order(b.center));
     this.pieces.forEach((p, i) => this.byKey.set(p.sides.join(), i));
@@ -122,12 +136,23 @@ export class Model {
     this.ends = ends;
   }
 
+  /** The faces that bound the body where a point is, or null if they all do. On a cut it belongs to the larger side. */
+  private bounds(p: Vec3): readonly number[] | null {
+    const { parts, cuts, within } = this.spec;
+    if (!parts) return null;
+    const sides: Side[] = [];
+    cuts.forEach((s, i) => sides.push(within?.[i]?.(sides) === false || gap(s, p) > 0 ? 1 : -1));
+    return parts(sides);
+  }
+
   /** How far a point is outside the body, and the face it is nearest to. */
   under(p: Vec3): Under {
     let h = -Infinity;
     let face = 0;
     const { body, notches = [] } = this.spec;
+    const own = this.bounds(p);
     body.forEach((f, i) => {
+      if (own && !own.includes(i)) return;
       const g = gap(f.s, p);
       // Of several faces on one surface the point is on the one whose part it is in.
       if (g > h || (g === h && f.only?.every(([s, side]) => gap(s, p) * side > 0))) [h, face] = [g, i];
@@ -135,12 +160,12 @@ export class Model {
     let first = body.length;
     for (const notch of notches) {
       let least = Infinity;
-      let own = first;
+      let mine = first;
       notch.forEach((f, i) => {
         const g = gap(f.s, p);
-        if (g < least) [least, own] = [g, first + i];
+        if (g < least) [least, mine] = [g, first + i];
       });
-      if (least > h) [h, face] = [least, own];
+      if (least > h) [h, face] = [least, mine];
       first += notch.length;
     }
     return { h, face };
@@ -150,7 +175,8 @@ export class Model {
   faceAt(p: Vec3): number | null {
     const { face } = this.under(p);
     const { body, notches = [] } = this.spec;
-    if (body.some((f, i) => i !== face && f.s !== body[face]?.s && gap(f.s, p) > -MARGIN)) return null;
+    const bounds = this.bounds(p);
+    if (body.some((f, i) => i !== face && (!bounds || bounds.includes(i)) && f.s !== body[face]?.s && gap(f.s, p) > -MARGIN)) return null;
     if (body[face]?.only?.some(([s]) => Math.abs(gap(s, p)) < MARGIN)) return null;
     let first = body.length;
     for (const notch of notches) {
@@ -177,8 +203,13 @@ export class Model {
       home = home === IDENTITY3 ? turn : mat3Mul(home, turn);
     }
     const sides: Side[] = [];
-    for (const s of this.spec.cuts) {
-      const g = gap(s, p);
+    const { cuts, within } = this.spec;
+    for (let i = 0; i < cuts.length; i++) {
+      if (within?.[i]?.(sides) === false) {
+        sides.push(1);
+        continue;
+      }
+      const g = gap(cuts[i], p);
       if (Math.abs(g) < MARGIN) return null;
       sides.push(g > 0 ? 1 : -1);
     }
