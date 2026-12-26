@@ -70,6 +70,34 @@ describe('packing geometry', () => {
     const p = back.parts[0].body.getAttribute('position');
     for (let k = 0; k < p.count; k++) expect(Math.abs(Math.hypot(p.getX(k), p.getY(k), p.getZ(k)) - 1)).toBeLessThan(0.002);
   });
+
+  it('counts the vertices of body and stickers anew, and refuses numbers it does not know', async () => {
+    // A body of two triangles and two stickers on it, one of them in one place with the body.
+    const square = (z: number, x = 0) => [x, 0, z, x + 1, 0, z, x + 1, 1, z, x, 0, z, x + 1, 1, z, x, 1, z];
+    const positions = new Float32Array([...square(0), ...square(0), ...square(0.1, 2)]);
+    const mesh = { positions, normals: new Float32Array(positions.length).map((_, i) => (i % 3 === 2 ? 1 : 0)), indices: Uint32Array.from({ length: 18 }, (_, i) => i), bodyVerts: 6, stickers: [[6, 12], [12, 18]] };
+    const back = unpackGeometry(await packGeometry(mesh)) as typeof mesh;
+    expect(back.bodyVerts).toBe(4);
+    expect(back.stickers).toEqual([[4, 8], [8, 12]]);
+    for (let v = 8; v < 12; v++) expect(back.positions[3 * v]).toBeGreaterThan(1.99);
+    await expect(packGeometry({ ...mesh, lastOfBody: 5 })).rejects.toThrow('lastOfBody');
+    // The same for a number of triangles that stands beside the mesh.
+    const body = { positions, normals: mesh.normals, indices: mesh.indices };
+    const twice = { ...body, indices: Uint32Array.from([0, 0, 1, ...body.indices.slice(0, 6), ...body.indices]) };
+    const thin = unpackGeometry(await packGeometry({ body: twice, dullIndices: 9, volume: 1 })) as { body: typeof body; dullIndices: number };
+    expect(thin.dullIndices).toBe(6);
+    expect(thin.body.indices.length).toBe(24);
+    await expect(packGeometry({ body, firstPart: 6 })).rejects.toThrow('firstPart');
+  });
+
+  it('leaves every vertex of the stored icosahedra to the body or a sticker', () => {
+    const files = Object.entries(index.files as Record<string, readonly [string, string]>).filter(([k, [g]]) => g === 'icosa' && !/\.(model|scrambles)$/.test(k));
+    expect(files.length).toBeGreaterThan(20);
+    for (const [k, [, hash]] of files) {
+      const { shapes } = unpackGeometry(new Uint8Array(gunzipSync(readFileSync(`public/geometry/${k}-${hash}.geo`)))) as { shapes: { positions: Float32Array; bodyVerts: number; stickers: [number, number][] }[] };
+      for (const s of shapes) expect([[0, s.bodyVerts], ...s.stickers].at(-1)![1], k).toBe(s.positions.length / 3);
+    }
+  });
 });
 
 describe('stored models', () => {

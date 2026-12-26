@@ -12,9 +12,15 @@ import { type ArrayNote, type Header, KINDS, type KindName, MAGIC, type Packing,
 /** How far a surface may move, as a share of the puzzle's reach: a tenth of a pixel at the usual size. */
 const TOLERANCE = 2.5e-4;
 /** What a change of a normal counts for, against a distance as a share of the reach. */
-const NORMAL_WEIGHT = 0.004;
+const NORMAL_WEIGHT = 0.05;
 /** Steps of the grid from the centre to the farthest point. */
 const GRID = 30000;
+
+/**
+ * Numbers beside a mesh that say nothing about the places of its vertices or triangles. Those change here, so any other number has
+ * to be brought up to date like `stickersFrom` and `bodyVerts`.
+ */
+const PLACELESS = new Set(['face', 'contours', 'area', 'polygons', 'faults', 'zone', 'volume', 'layer', 'normal', 'n', 'parts', 'screws']);
 
 const isTyped = (v: unknown): v is Typed => ArrayBuffer.isView(v) && !(v instanceof DataView);
 const isFloat = (a: Typed) => a instanceof Float32Array || a instanceof Float64Array;
@@ -180,6 +186,41 @@ export async function packGeometry(value: unknown, stats: PackStats = { before: 
     const rest = typed.filter((e) => e !== at && e !== index && !(e[0] === 'pick'));
     const nameOf = (k: string) => (k.startsWith('position') ? 'position' : k.startsWith('normal') ? 'normal' : k);
     const others = Object.fromEntries(Object.entries(o).filter(([k, v]) => !typed.some(([n]) => n === k && n !== 'pick') && v !== undefined).map(([k, v]) => [k, k === 'pick' && isTyped(v) ? loose(v) : plain(v)]));
+    const placed = ['stickersFrom', 'dullIndices', 'bodyVerts'];
+    const isNumbers = (v: unknown): boolean => typeof v === 'number' || (Array.isArray(v) && v.length > 0 && isNumbers(v[0]));
+    for (const [k, v] of Object.entries(o)) {
+      if (isNumbers(v) && !PLACELESS.has(k) && !(index && (placed.includes(k) || (k === 'stickers' && 'bodyVerts' in o)))) throw new Error(`${k}: does it count vertices? See PLACELESS`);
+    }
+    if (index && typeof o.bodyVerts === 'number') {
+      // Body first, then the stickers, each told by its vertices: they stay apart and are counted anew.
+      const own: [number, number][] = [[0, o.bodyVerts], ...(o.stickers as [number, number][])];
+      if (own.some(([from], i) => from !== (i ? own[i - 1][1] : 0)) || own.at(-1)![1] !== count) throw new Error('The vertices of the stickers do not follow each other');
+      const part = new Uint16Array(count);
+      own.forEach(([from, to], i) => part.fill(i, from, to));
+      const ranges = own.map((_, i): [number, number] => [index[1].findIndex((v) => part[v] === i), Array.from(index[1]).filter((v) => part[v] === i).length]);
+      if (ranges.some(([start, n], i) => n && index[1].subarray(start, start + n).some((v) => part[v] !== i))) throw new Error('The triangles of a sticker do not follow each other');
+      const m = run({
+        channels: new Map([...[at, ...rest].map(([k, a]) => [nameOf(k), { data: a, width: a.length / count }] as const), ['$part', { data: part, width: 1 }]]),
+        corners: Uint32Array.from(index[1]),
+        ranges: ranges.map(([start, n]) => [Math.max(0, start), n] as const),
+      });
+      const now = Array.from(m.channels.get('$part')!.data);
+      let from = 0;
+      const fresh = own.map((_, i): [number, number] => {
+        const to = from + now.filter((p) => p === i).length;
+        const out: [number, number] = [from, to];
+        from = to;
+        return out;
+      });
+      others.bodyVerts = fresh[0][1];
+      others.stickers = fresh.slice(1);
+      for (const [k] of [at, ...rest]) {
+        const { data, width } = m.channels.get(nameOf(k))!;
+        others[k] = { $a: put(data, width) };
+      }
+      others[index[0]] = { $a: put(like(index[1], m.corners.length).map((_, i) => m.corners[i]) as Typed) };
+      return others;
+    }
     if (index) {
       if (rest.some(([, a]) => ![1, 2, 3, 4].includes(a.length / count))) throw new Error(`An array that is not one entry per vertex: ${rest.map(([k, a]) => `${k} ${a.length / count}`)}`);
       const split = Object.entries(o).filter((e): e is [string, number] => typeof e[1] === 'number' && (e[0] === 'stickersFrom' || e[0] === 'dullIndices'));
@@ -224,6 +265,18 @@ export async function packGeometry(value: unknown, stats: PackStats = { before: 
     return { $a: put(m.channels.get('position')!.data, 3, [put(m.corners), 1]) };
   };
 
+  /** An object that holds a mesh, and the number of triangles that its first part ends at (the Gear Ball's matte plastic). */
+  const besideMesh = (o: Record<string, unknown>): Record<string, unknown> | null => {
+    const holds = Object.values(o).some((x) => x !== null && typeof x === 'object' && 'positions' in x);
+    if (!holds) return null;
+    const unknown = Object.keys(o).find((k) => typeof o[k] === 'number' && k !== 'dullIndices' && !/volume|component|^(pieceId|color)$/i.test(k));
+    if (unknown) throw new Error(`${unknown}: does it count triangles? See besideMesh`);
+    if (typeof o.dullIndices !== 'number') return null;
+    const { dullIndices, body, ...rest } = o;
+    const { dullIndices: now, ...mesh } = meshOf({ ...(body as object), dullIndices })!;
+    return { ...(plain(rest) as object), body: mesh, dullIndices: now };
+  };
+
   const done = new Map<object, unknown>();
   function plain(v: unknown): unknown {
     if (v === undefined || v === null || typeof v === 'boolean' || typeof v === 'string') return v ?? null;
@@ -243,7 +296,7 @@ export async function packGeometry(value: unknown, stats: PackStats = { before: 
     else {
       const proto = Object.getPrototypeOf(v);
       if (proto !== Object.prototype && proto !== null) throw new Error(`Cannot store a ${proto.constructor?.name}`);
-      out = meshOf(v as Record<string, unknown>) ?? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => [k, plain(x)]));
+      out = meshOf(v as Record<string, unknown>) ?? besideMesh(v as Record<string, unknown>) ?? Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => [k, plain(x)]));
     }
     done.set(v, out);
     return out;

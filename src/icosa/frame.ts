@@ -61,10 +61,13 @@ export const F: readonly Axis[] = RING_NAMES.flatMap((names) => names).map((_, i
   return { name: RING_NAMES[ring][i % 5], a: n };
 });
 
+/** The order of the edges at each height, which gives the thirty edge faces and squares their colours (as in the puzzles' icons). */
+const EDGE_ORDER = [2, 3, 4, 0, 1, 6, 7, 8, 5, 9, 14, 15, 16, 17, 18, 10, 12, 13, 19, 11, 20, 22, 23, 21, 24, 25, 26, 27, 28, 29];
 /** The 30 two-fold axes: the icosahedron's edges, each named by its two corners. */
-export const E: readonly Axis[] = V.flatMap((a, i) =>
+const EDGES: readonly Axis[] = V.flatMap((a, i) =>
   V.flatMap((b, j) => (j > i && joined(a.a, b.a) ? [{ name: a.name + b.name, a: normalize(add(a.a, b.a)) }] : [])),
 ).sort(byPlace);
+export const E: readonly Axis[] = EDGE_ORDER.map((i) => EDGES[i]);
 
 /** The 60 discs of the Clover Icosahedron, two on every edge, each named by its edge with the corner it is near first. */
 export const discs = (tilt: number): readonly Axis[] =>

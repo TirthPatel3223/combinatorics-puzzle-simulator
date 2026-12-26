@@ -30,6 +30,10 @@ Nothing breaks without it: files of changed code are left out of the build, and 
 - Resting on a tile in the library lets the browser prepare that page (speculation rules in `index.html`, for links with `data-ahead`), so the click shows it at once. Chrome and Edge do this; others load the page as usual.
 - `tools/perf/bench.mjs` measures loading and scrambling of all puzzles in headless Chrome, `tools/perf/profile.mjs` looks into one.
 
+## Numbers that count vertices or triangles
+
+Packing joins and thins out triangles, so a number such as "the stickers start at vertex 1700" would point to the wrong place afterwards. `geometryPack.ts` brings `stickersFrom`, `bodyVerts` with `stickers`, and `dullIndices` up to date. Any number it does not know, on a mesh or beside one, stops the bake. Look at the puzzle after baking a new engine: a mistake here shows only in the picture.
+
 ## Tests in the deploy
 
 `npm test` runs all tests. The deploy (`.github/workflows/deploy.yml`) does this:
