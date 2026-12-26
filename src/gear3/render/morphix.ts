@@ -19,7 +19,7 @@ import { type Gear3Geometry, type Gear3SolidSet, type PiecePartGeometry, type St
  * block across an edge of the tetrahedron.
  *
  * The pillow surface and all outlines were fitted together to six photographs (`tools/gear-mastermorphix/`), then the
- * tip and the gear were moved by 0.5 mm at most so that the whole train turns with about 0.3 mm to spare
+ * tip and the gear were moved by up to about 1 mm so that the whole train turns with about 0.3 mm to spare
  * (`clearance.py`). See docs/gear-mastermorphix.md. Every part is a radial prism about the centre and every turn is
  * about an axis through the centre, so two parts can only touch if their outlines on the sphere do.
  */
