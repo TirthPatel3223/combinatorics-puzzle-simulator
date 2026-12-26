@@ -33,6 +33,8 @@ export interface StickerMesh {
 
 export interface PiecePartGeometry {
   readonly body: BodyData;
+  /** The first so many indices of `body` are inner plastic: drawn dull, so the gaps between the pieces stay dark. */
+  readonly dullIndices?: number;
   readonly pick: MeshData;
   readonly stickers: readonly StickerMesh[];
   readonly volume: number;
@@ -69,7 +71,7 @@ export function radialCone(region: CrossSection, keep: Keep, z0: number, z1: num
  *  - Teeth centered at `phaseRad + k * (2π / nTeeth)`.
  *  - Smooth trapezoidal-cosine flanks with rounded tips & root fillets for crisp realistic teeth.
  */
-export function gearProfilePolygon(
+function gearProfilePolygon(
   nTeeth: number,
   rRoot: number,
   rTip: number,
@@ -421,7 +423,7 @@ export function buildCreasedBodyData(mesh: Mesh, creaseDeg = 34): BodyData {
   };
 }
 
-export function rawPickData(mesh: Mesh): MeshData {
+function rawPickData(mesh: Mesh): MeshData {
   const P = mesh.numProp;
   const n = mesh.vertProperties.length / P;
   const positions = new Float32Array(n * 3);

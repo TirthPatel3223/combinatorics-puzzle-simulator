@@ -64,7 +64,19 @@ function makePlasticMaterial(): THREE.MeshPhysicalMaterial {
   });
 }
 
-function makeStickerMaterial(color: string): THREE.MeshPhysicalMaterial {
+/** Moulded inner plastic: hardly any reflections. */
+function makeDullPlasticMaterial(): THREE.MeshPhysicalMaterial {
+  return new THREE.MeshPhysicalMaterial({
+    color: LOOK.bodyColor,
+    roughness: 0.78,
+    metalness: 0,
+    specularIntensity: 0.16,
+    envMapIntensity: 0.3,
+  });
+}
+
+/** `flush`: a thin plate lying on a face, nudged forward so it never flickers against the plastic below. */
+function makeStickerMaterial(color: string, flush: boolean): THREE.MeshPhysicalMaterial {
   return new THREE.MeshPhysicalMaterial({
     color,
     roughness: LOOK.stickerRoughness,
@@ -72,7 +84,7 @@ function makeStickerMaterial(color: string): THREE.MeshPhysicalMaterial {
     specularIntensity: 0.45,
     clearcoat: LOOK.stickerClearcoat,
     clearcoatRoughness: LOOK.stickerClearcoatRoughness,
-    polygonOffset: true,
+    polygonOffset: flush,
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -1,
   });
@@ -92,15 +104,22 @@ export function buildGear3SceneAssets(model: Gear3Model, geo: Gear3Geometry): Ge
     const group = new THREE.Group();
     group.name = name;
 
-    const bg = bodyBufferGeo(part.body);
-    const bm = makePlasticMaterial();
-    disposableGeos.push(bg);
-    disposableMats.push(bm);
-    bodyMats.push(bm);
-
-    const bodyMesh = new THREE.Mesh(bg, bm);
-    bodyMesh.userData.pieceId = pieceId;
-    group.add(bodyMesh);
+    const addBody = (indices: Uint32Array, material: THREE.MeshPhysicalMaterial): void => {
+      if (indices.length === 0) {
+        material.dispose();
+        return;
+      }
+      const bg = bodyBufferGeo({ ...part.body, indices });
+      disposableGeos.push(bg);
+      disposableMats.push(material);
+      bodyMats.push(material);
+      const bodyMesh = new THREE.Mesh(bg, material);
+      bodyMesh.userData.pieceId = pieceId;
+      group.add(bodyMesh);
+    };
+    const dull = part.dullIndices ?? 0;
+    addBody(part.body.indices.subarray(dull), makePlasticMaterial());
+    addBody(part.body.indices.subarray(0, dull), makeDullPlasticMaterial());
 
     const pg = pickBufferGeo(part.pick);
     disposableGeos.push(pg);
@@ -111,7 +130,7 @@ export function buildGear3SceneAssets(model: Gear3Model, geo: Gear3Geometry): Ge
 
     for (const s of part.stickers) {
       const sg = stickerBufferGeo(s);
-      const sm = makeStickerMaterial(s.color);
+      const sm = makeStickerMaterial(s.color, !part.dullIndices);
       disposableGeos.push(sg);
       disposableMats.push(sm);
       stickerMats.push(sm);
