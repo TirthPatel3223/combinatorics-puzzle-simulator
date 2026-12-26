@@ -1,0 +1,64 @@
+import type { BandagedId } from '../ids';
+import type { ScramblePlan, Spec } from '../spec';
+import * as boxes from './boxes';
+import type { Draft } from './common';
+import * as fused from './fused';
+import * as rules from './rules';
+import { PLANS } from './scrambles';
+import * as shapes from './shapes';
+import * as tiled from './tiled';
+
+const MAKE: Readonly<Record<BandagedId, (pattern?: string | null) => Draft>> = {
+  'tomz-constrained-cube-90': rules.constrained90,
+  'tomz-constrained-cube-180': rules.constrained180,
+  'tomz-constrained-cube-270': rules.constrained270,
+  'tomz-constrained-cube-ultimate': rules.constrainedUltimate,
+  'okamoto-quarter-turn-cube': rules.quarterTurn,
+  'okamoto-latch-cube': rules.latchCube,
+  'okamoto-latch-cube-2': rules.latchCube2,
+  'evgeniy-cross-road-cube': rules.crossRoad,
+  'tim-button-cube': rules.buttonCube,
+  'cubestyle-constrained-3x3x2': rules.constrained332,
+  'verypuzzle-slip-3x3': rules.slip,
+  'david-tricky-cube': rules.tricky,
+  'calvins-padlock-cube': boxes.padlock,
+  'calvins-bandaged-2x2-asymmetric': tiled.asymmetric2,
+  'calvins-bandaged-2x2-latch': tiled.latch2,
+  'calvins-bandaged-2x2-symmetric': tiled.symmetric2,
+  'calvins-maze-300-cube': tiled.maze300,
+  'evgeniy-spiral-3x3': tiled.spiral3,
+  'cubetwist-bandaged-kit': tiled.kit,
+  'z-bandaged-cube-a': tiled.zA,
+  'z-bandaged-cube-b': tiled.zB,
+  'z-bandaged-cube-c': tiled.zC,
+  'calvins-4x4-challenger': tiled.challenger,
+  'evgeniy-bricks-4x4': tiled.bricks4,
+  'evgeniy-fence-4x4': tiled.fence4,
+  'evgeniy-spiral-4x4': tiled.spiral4,
+  'witeden-ai-bandaged-cube': tiled.aiCube,
+  'evgeniy-spiral-5x5': tiled.spiral5,
+  'chimera-5x5-asymmetric': tiled.chimera5,
+  'harley-jammed-512': tiled.harley512,
+  'justin-pocket-change': tiled.pocketChange,
+  'cubetwist-bandaged-pyraminx': shapes.pyraminx,
+  'okamoto-lattice-cube': shapes.lattice,
+  'eitans-tricube': shapes.triCube,
+  'calvins-evil-twin-4x4': fused.evilTwin,
+  'devil-twin-5x5': fused.devilTwin,
+  'muscle-man': fused.muscleMan,
+  'x-cube-master': boxes.xCube,
+  'witeden-camouflage-3x3x3': boxes.camouflage,
+  'witeden-roadblock-1': boxes.roadblock1,
+  'witeden-roadblock-2': boxes.roadblock2,
+  'troy-3d-star': shapes.star3d,
+  'troy-truncated-3d-star': shapes.truncatedStar,
+};
+
+const PLAN: ScramblePlan = { moves: 40 };
+
+/** `pattern` picks one of the ready patterns of the DIY kit. */
+export function specOf(id: BandagedId, pattern?: string | null): Spec {
+  const draft = MAKE[id](pattern);
+  const plan = id === 'cubetwist-bandaged-kit' && pattern && pattern !== 'block' ? undefined : PLANS[id];
+  return { id, ...draft, scramble: { ...PLAN, ...draft.scramble, ...plan } };
+}
