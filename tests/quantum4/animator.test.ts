@@ -4,6 +4,7 @@ import { formatAlgorithm, parseAlgorithm } from '../../src/quantum4/notation';
 import { QUANTUM_PIECES } from '../../src/quantum4/pieces';
 import { QuantumAnimator } from '../../src/quantum4/render/animator';
 import { buildQuantumVisuals } from '../../src/quantum4/render/meshes';
+import { buildAllPieceMeshSpecs } from '../../src/quantum4/render/pieces';
 import { generateQuantumScramble } from '../../src/quantum4/scramble';
 import { QuantumState } from '../../src/quantum4/state';
 import { loadManifoldKernel } from '../../src/render/manifold';
@@ -17,7 +18,7 @@ beforeAll(async () => {
 describe('QuantumAnimator sequential queue and visual synchronization', () => {
   it('plays every move in an algorithmic scramble in sequence instead of skipping', () => {
     const root = new THREE.Group();
-    const visuals = buildQuantumVisuals(QUANTUM_PIECES, wasm);
+    const visuals = buildQuantumVisuals(QUANTUM_PIECES, buildAllPieceMeshSpecs(QUANTUM_PIECES, wasm));
     for (const v of visuals.visuals) root.add(v.group);
 
     const logical = new QuantumState(QUANTUM_PIECES);
@@ -73,7 +74,7 @@ describe('QuantumAnimator sequential queue and visual synchronization', () => {
 
   it('rejects blocked moves queued against stale state', () => {
     const root = new THREE.Group();
-    const visuals = buildQuantumVisuals(QUANTUM_PIECES, wasm);
+    const visuals = buildQuantumVisuals(QUANTUM_PIECES, buildAllPieceMeshSpecs(QUANTUM_PIECES, wasm));
     for (const v of visuals.visuals) root.add(v.group);
 
     const state = new QuantumState(QUANTUM_PIECES);

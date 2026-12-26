@@ -51,6 +51,8 @@ export class GearShiftAnimator {
   private readonly visuals: readonly CornerVisual[];
   private state: GearShiftState;
   private queue: { move: Move; speed: number }[] = [];
+  /** Called after each move has been applied. */
+  onApplied: () => void = () => {};
   private activeMove: ActiveMove | null = null;
   private activeSplit: ActiveSplit | null = null;
   private holdSplitAxis: SplitAxis | null = null;
@@ -144,6 +146,7 @@ export class GearShiftAnimator {
         this.curSplitFrac = m.keepSplitAfter && m.splitAxis ? 1 : 0;
         this.activeMove = null;
         this.applyPose(this.state, null, 0, this.curSplitAxis, this.curSplitFrac);
+        this.onApplied();
       } else {
         let splitAxis: SplitAxis | null = m.splitAxis;
         let splitFrac = 0;

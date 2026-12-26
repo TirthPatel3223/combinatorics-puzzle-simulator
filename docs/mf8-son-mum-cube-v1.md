@@ -60,7 +60,7 @@ Plus one is: find algorithms, then chain them.
 - **Recipe** (`src/mixup/sonmumScramble.ts`): 8 plain face turns; 10 rounds of a face turn plus the candidate
   algorithm that splits the most still-fused pairs (each must return to cube form); then 3 shape-shifting
   rounds (an unfinished 45° slab turn and outer turns) that leave the cube out of shape and bandaged, as
-  fan2cube's first solving step ("return to cube form") implies. About 65 moves, ~0.27 s, every move listed
+  fan2cube's first solving step ("return to cube form") implies, and a [jumbling walk](jumbling-scrambles.md). About 65 moves, ~0.27 s, every move listed
   and played. Over 40 seeds: 4.7% of same-block pairs still fused on average (worst 9.7%), 72 of 74 pieces
   moved, ~41 pieces off cube shape.
 

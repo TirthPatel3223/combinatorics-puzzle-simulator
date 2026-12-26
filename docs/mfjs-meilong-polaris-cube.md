@@ -45,7 +45,7 @@ Because pure random moves quickly re-lock Skewb cuts (preventing star-center and
 
 1. **Stage 1 — Unlock (`8` moves):** Apply a random odd multiple of `60°` (`+60°`, `-60°`, or `180°`) to all 8 corners so every corner sits at `60° mod 120°` and all 8 Skewb turns are unlocked.
 2. **Stage 2 — Skewb + Edge Orbit Mixing (`28` Skewb turns + interleaved `±120°` corner twists):** Perform random `±120°` Skewb turns (avoiding consecutive turns on the same body diagonal), interleaved every 1–2 turns with `±120°` corner twists (`ufr2` / `ufr2'`). Because `60° ± 120° ≡ 60° (mod 120°)`, all Skewb axes remain unlocked while edge triangles swap between corner seats and cross between opposite chiral orbits.
-3. **Stage 3 — Final Shape-Shift:** Apply random `60°`-multiple twists to the 8 corners to randomize final cap orientation and partial Skewb lock state.
+3. **Stage 3 — Final Shape-Shift:** Apply random `60°`-multiple twists to the 8 corners at random, with at least six of the eight corners left out of line.
 
 ## Reference Solving Algorithms (Included in UI Presets)
 

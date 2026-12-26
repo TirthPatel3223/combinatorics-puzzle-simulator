@@ -1,3 +1,5 @@
+import { CUBE_ROTATIONS } from '../curvy/pieces';
+import { ChunkMeter, type JumbleRules, jumbleWalk } from '../puzzle/jumble';
 import { mulberry32 } from '../puzzle/moves';
 import { cross, dot } from '../puzzle/vec';
 import { type AxisId, EDGE_ORDER, type EdgeId, FACE_ORDER, type FaceId, QUANTUM_VARIANTS, type QuantumVariant } from './config';
@@ -338,6 +340,20 @@ const CHAIN_MOVES_BY_AXIS = new Map<AxisId, readonly QuantumMove[]>(
 );
 const CHAIN_AXES: readonly AxisId[] = [...FACE_ORDER, ...EDGE_ORDER];
 
+/** The jumbling walk at the end of every scramble. */
+const JUMBLE_WALK = { moves: 40, minFree: 2, walks: 3 };
+
+const meter = new ChunkMeter(CUBE_ROTATIONS);
+
+const JUMBLE_RULES: JumbleRules<QuantumState, QuantumMove, AxisId> = {
+  clone: (s) => s.clone(),
+  apply: (s, m) => void s.applyMut(m),
+  // At least two faces must stay turnable: a position with fewer counts as locked.
+  free: (s) => (s.unlockedFaces().length < 2 ? [] : CHAIN_AXES.filter((a) => s.canTurn(a))),
+  moves: (_, axis) => CHAIN_MOVES_BY_AXIS.get(axis)!,
+  labels: (s) => s.pieces.flatMap((p) => (p.surface ? [meter.label(s.orientation(p.id))] : [])),
+};
+
 type PlannedMove = (st: QuantumState, prev: AxisId | undefined) => QuantumMove | null;
 
 const OPPOSITE_FACE_PAIRS: readonly (readonly [FaceId, FaceId])[] = [
@@ -654,10 +670,18 @@ export function generateQuantumScramble(
   const st = new QuantumState(ctx.set.pieces);
   const moves: QuantumMove[] = [];
   mix(ctx, st, rng, moves);
+  // Where the jumbling walk may start: after the variant's own finish, or before it if that finish got stuck.
+  const mixed = { st: st.clone(), moves: [...moves] };
   if (ctx.chiralCenters) {
     splitRounds(ctx, st, rng, moves);
     if (centerCover(ctx, st) < 12) splitCenters(ctx, st, rng, moves);
   }
   else shapeShift(ctx, st, rng, moves);
-  return moves;
+  // Last, the jumbling walk, which breaks the cube into small chunks (see puzzle/jumble.ts).
+  const finished = { st, moves };
+  const ends = (ctx.chiralCenters ? [finished] : [finished, mixed]).map((from) => {
+    const walk = jumbleWalk(from.st, JUMBLE_RULES, rng, JUMBLE_WALK, from.moves[from.moves.length - 1]?.axis);
+    return { score: walk.score, moves: [...from.moves, ...walk.moves] };
+  });
+  return ends.reduce((a, b) => (b.score < a.score ? b : a)).moves;
 }

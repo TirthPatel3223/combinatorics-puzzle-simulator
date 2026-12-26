@@ -1,8 +1,10 @@
+import { CUBE_ROTATIONS } from '../curvy/pieces';
+import { ChunkMeter, type JumbleRules, jumbleWalk } from '../puzzle/jumble';
 import { mulberry32 } from '../puzzle/moves';
 import { dot } from '../puzzle/vec';
 import { FACE_ORDER, type FaceId, type SunVariantId } from './config';
 import { formatAlgorithm, parseAlgorithm } from './notation';
-import { type SunMove, SunState, invertMove } from './state';
+import { type SunMove, SunState } from './state';
 
 /**
  * Verified mf8 Sun Cube (122-piece) algorithms from Dan Avi's / community guides:
@@ -55,6 +57,19 @@ export const BANDAGED_ORBIT_MIX: readonly SunMove[] = parseAlgorithm(
 
 export const BANDAGED_SHIFT_U: readonly SunMove[] = parseAlgorithm('F+ U2 F-');
 export const BANDAGED_SHIFT_R: readonly SunMove[] = parseAlgorithm('F- R2 F+');
+
+const meter = new ChunkMeter(CUBE_ROTATIONS);
+
+const legalTurns = (s: SunState, face: FaceId): SunMove[] =>
+  [1, -1, 2, -2, 4].flatMap((steps) => (s.checkTurn(face, steps).ok ? [{ face, steps }] : []));
+
+const JUMBLE_RULES: JumbleRules<SunState, SunMove, FaceId> = {
+  clone: (s) => s.clone(),
+  apply: (s, m) => void s.apply(m),
+  free: (s) => FACE_ORDER.filter((face) => [1, -1, 2, -2, 4].some((steps) => s.checkTurn(face, steps).ok)),
+  moves: legalTurns,
+  labels: (s) => s.pieces.map((p) => meter.label(s.orientation(p.id))),
+};
 
 type FaceMap = Readonly<Record<FaceId, FaceId>>;
 
@@ -135,7 +150,7 @@ export const DEFAULT_SUN_SCRAMBLE: SunScrambleOptions = {
   centerTriRounds: 4,
   kitePairs: 2,
   shapeShifts: 2,
-  freeJumbles: 8,
+  freeJumbles: 24,
 };
 
 export const CUBE_SUN_SCRAMBLE: SunScrambleOptions = {
@@ -271,35 +286,11 @@ export function generateSunScramble(
     }
   }
 
-  // Phase 4: Free 45°/90°/180° jumble moves, preferring turns that leave >= 2 faces free.
-  const freeSeq: SunMove[] = [];
-  let prevFreeFace: FaceId | null = moves.length > 0 ? moves[moves.length - 1].face : null;
-  for (let i = 0; i < opts.freeJumbles; i++) {
-    const nonSame: SunMove[] = [];
-    for (const face of FACE_ORDER) {
-      if (face === prevFreeFace) continue;
-      for (const steps of [1, -1, 2, -2, 4]) {
-        if (moves.length > 0) {
-          const inv = invertMove(moves[moves.length - 1]);
-          if (inv.face === face && inv.steps === steps) continue;
-        }
-        if (state.checkTurn(face, steps).ok) nonSame.push({ face, steps });
-      }
-    }
-    if (nonSame.length === 0) break;
-
-    const openMoves = nonSame.filter((mv) => {
-      const trial = state.clone();
-      trial.apply(mv);
-      return FACE_ORDER.filter((f) => trial.legalStepsForFace(f).length > 0).length >= 2;
-    });
-    const pool = openMoves.length > 0 ? openMoves : nonSame;
-    const mv = pick(pool);
-    state.apply(mv);
-    moves.push(mv);
-    freeSeq.push(mv);
-    prevFreeFace = mv.face;
-  }
+  // Phase 4: the jumbling walk of 45°/90°/180° turns, which breaks the cube into small chunks.
+  const walk = jumbleWalk(state, JUMBLE_RULES, rng, { moves: opts.freeJumbles, minFree: 2, walks: 3 }, moves[moves.length - 1]?.face);
+  state = walk.state;
+  moves.push(...walk.moves);
+  const freeSeq: SunMove[] = [...walk.moves];
 
   if ((opts.shapeShifts > 0 || opts.freeJumbles > 0) && state.isCube()) {
     const quarter45 = shuffle(

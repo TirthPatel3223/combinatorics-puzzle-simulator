@@ -96,15 +96,14 @@ export function generateScramble(
       push(r < 0.4 ? turnFor(c.twistName, 1, 60) : r < 0.8 ? turnFor(c.twistName, -1, 60) : turnFor(c.twistName, 1, 180));
     }
   } else {
-    // Randomly twist corners by ±60°, ±120°, or 180° for full shape-shifted scramble
+    // Every corner now sits half way between two cube positions. Turn each by a random amount, but let
+    // at most two of the eight fall back into line, so the shape stays thoroughly shifted.
+    const loose = new Set([Math.floor(rng() * 8), Math.floor(rng() * 8)]);
     for (const c of CORNERS) {
-      const choice = Math.floor(rng() * 6);
-      if (choice === 0) continue;
-      if (choice === 1) push(turnFor(c.twistName, 1, 60));
-      else if (choice === 2) push(turnFor(c.twistName, -1, 60));
-      else if (choice === 3) push(turnFor(c.twistName, 1, 120));
-      else if (choice === 4) push(turnFor(c.twistName, -1, 120));
-      else push(turnFor(c.twistName, 1, 180));
+      const r = rng();
+      const dir: 1 | -1 = rng() < 0.5 ? 1 : -1;
+      if (loose.has(c.id) && r < 0.5) push(turnFor(c.twistName, dir, r < 0.17 ? 180 : 60));
+      else if (r < 0.67) push(turnFor(c.twistName, dir, 120));
     }
   }
 

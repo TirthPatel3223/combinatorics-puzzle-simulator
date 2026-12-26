@@ -12,9 +12,11 @@ import {
   BEVEL_OUTER_MM,
   type FaceId,
   HALF_SIZE_MM,
+  ICOSA_INSET_MM,
   STICKER_INSET_MM,
   STICKER_LIFT_MM,
 } from '../config';
+import { type OctaShape, isOctaOuter } from '../octaPieces';
 import { type PieceDef } from '../pieces';
 
 /** Half-cube radius in Three.js world units (matches Stage camera distance 9.4 @ FOV 30° and the [-1, 1]³ scale of the other cubes). */
@@ -30,6 +32,7 @@ const WING_INSET_SCENE = 1.9 * SCENE_MM;
 
 export interface StickerMeshSpec {
   readonly face: FaceId;
+  readonly color?: number;
   readonly geometry: THREE.BufferGeometry;
 }
 
@@ -73,6 +76,8 @@ export function buildBevelledBodyGeometry(
   poly: ConvexPolyhedron,
   bevelOuterScene = BEVEL_OUTER_SCENE,
   bevelCutScene = BEVEL_CUT_SCENE,
+  octa?: OctaShape,
+  outer: readonly Vec3[] = [],
 ): THREE.BufferGeometry {
   const pts: THREE.Vector3[] = [];
 
@@ -83,7 +88,9 @@ export function buildBevelledBodyGeometry(
     for (const v of vertsScene) avg = add(avg, v);
     avg = scale(avg, 1 / vertsScene.length);
 
-    const isOuter = Math.abs(face.plane.d - 1) < 1e-4;
+    const isOuter =
+      (octa ? isOctaOuter(octa.solid, face.plane) : Math.abs(face.plane.d - 1) < 1e-4) ||
+      outer.some((m) => m[0] * face.plane.n[0] + m[1] * face.plane.n[1] + m[2] * face.plane.n[2] > 1 - 1e-6);
     const b = planeBasis(avg, face.plane.n);
     const poly2: P2[] = vertsScene.map((v) => to2D(b, v));
     const inr = minCentroidEdgeDist(poly2);
@@ -116,6 +123,9 @@ export function buildBevelledBodyGeometry(
   geo.computeBoundingSphere();
   return geo;
 }
+
+/** Outer faces that are not on the cube, known by their stickers. */
+const coloredFaces = (piece: PieceDef): readonly Vec3[] => piece.stickers.flatMap((s) => (s.color === undefined ? [] : [s.normal]));
 
 function geometryToManifold(
   wasm: ManifoldToplevel,
@@ -190,7 +200,7 @@ export function buildConvexPickGeometry(poly: ConvexPolyhedron): THREE.BufferGeo
   return new ConvexGeometry(pts);
 }
 
-function buildStickerSpecs(piece: PieceDef): StickerMeshSpec[] {
+function buildStickerSpecs(piece: PieceDef, octa?: OctaShape): StickerMeshSpec[] {
   const poly = piece.solidPoly;
   const out: StickerMeshSpec[] = [];
 
@@ -199,6 +209,7 @@ function buildStickerSpecs(piece: PieceDef): StickerMeshSpec[] {
     let bestFace = poly.faces[0];
     let bestDot = -Infinity;
     for (const f of poly.faces) {
+      if (octa && Math.abs(f.plane.d - s.planeOffset) > 1e-5) continue;
       const d =
         f.plane.n[0] * s.normal[0] +
         f.plane.n[1] * s.normal[1] +
@@ -222,10 +233,16 @@ function buildStickerSpecs(piece: PieceDef): StickerMeshSpec[] {
     // Clamp inset + corner rounding proportionally so ultra-narrow 30° Mixup strips keep crisp rounded stickers.
     // The Son-Mum V2 wing triangles carry about 1.9 mm of plastic round them in the photos (measured on the rectified face).
     const inset =
-      piece.kind === 'sm-wing'
+      octa
+        ? Math.min((octa.borderMm - 0.12) * SCENE_MM, inr * 0.5)
+        : piece.kind === 'sm-wing'
         ? Math.min(WING_INSET_SCENE, inr * 0.6)
-        : Math.min(STICKER_INSET_SCENE, inr * 0.24);
-    const cornerR = Math.min(0.9 * SCENE_MM, inr * 0.24);
+        : piece.stickerInsetMm !== undefined
+          ? piece.stickerInsetMm * SCENE_MM
+          : s.color !== undefined
+            ? ICOSA_INSET_MM * SCENE_MM
+            : Math.min(STICKER_INSET_SCENE, inr * 0.24);
+    const cornerR = Math.min((octa ? 1.3 : 0.9) * SCENE_MM, (inr - inset) * 0.5, inr * 0.24);
     const inner = insetConvex(raw2, inset + cornerR);
     let outline: P2[];
     if (inner && signedArea(inner) > 1e-8) {
@@ -236,7 +253,7 @@ function buildStickerSpecs(piece: PieceDef): StickerMeshSpec[] {
     }
 
     const geometry = buildVinylStickerGeometry(b, outline, STICKER_LIFT_SCENE);
-    out.push({ face: s.face, geometry });
+    out.push({ face: s.face, color: s.color, geometry });
   }
 
   return out;
@@ -246,13 +263,14 @@ export function buildAllPieceMeshSpecs(
   pieces: readonly PieceDef[],
   coreRadiusNorm?: number,
   wasm?: ManifoldToplevel,
+  octa?: OctaShape,
 ): PieceMeshSpec[] {
   if (!wasm || !coreRadiusNorm) {
     return pieces.map((piece) => ({
       pieceId: piece.id,
-      bodyGeo: buildBevelledBodyGeometry(piece.solidPoly),
+      bodyGeo: buildBevelledBodyGeometry(piece.solidPoly, undefined, undefined, octa, octa ? [] : coloredFaces(piece)),
       pickGeo: buildConvexPickGeometry(piece.solidPoly),
-      stickers: buildStickerSpecs(piece),
+      stickers: buildStickerSpecs(piece, octa),
     }));
   }
 
@@ -262,7 +280,7 @@ export function buildAllPieceMeshSpecs(
   return scoped((keep) => {
     const coreSphere = keep(wasm.Manifold.sphere(cutRadiusScene, 48));
     return pieces.map((piece) => {
-      let bodyGeo = buildBevelledBodyGeometry(piece.solidPoly);
+      let bodyGeo = buildBevelledBodyGeometry(piece.solidPoly, undefined, undefined, octa, octa ? [] : coloredFaces(piece));
       const needsCoreCut = piece.solidPoly.vertices.some(
         (v) => Math.hypot(v[0], v[1], v[2]) < cutRadiusNorm + 0.02,
       );
@@ -278,7 +296,7 @@ export function buildAllPieceMeshSpecs(
         pieceId: piece.id,
         bodyGeo,
         pickGeo: buildConvexPickGeometry(piece.solidPoly),
-        stickers: buildStickerSpecs(piece),
+        stickers: buildStickerSpecs(piece, octa),
       };
     });
   });

@@ -15,9 +15,11 @@
  *   4. Controlled free jumbling turns while preserving `freeAxes >= MIN_FREE_AXES`.
  */
 
+import { jumbleWalk, stopRules } from '../puzzle/jumble';
 import { type Mat3, mat3Mul, mat3Transpose, mat3Vec } from '../puzzle/vec';
 import { AXES, CUBE_ROTATIONS, axisKind, exactAxis } from './geometry';
 import { formatMove, nameTurn, parseSequence, resolveMove } from './notation';
+import { PIECES, SHAPES } from './pieces';
 import { ButterflowerModel, ButterflowerState, type Turn, type TurnDir, invertTurn } from './state';
 
 export interface NamedTurn extends Turn {
@@ -67,8 +69,17 @@ export const JUMBLE_ALGORITHMS: readonly string[] = [
 
 export const MIX_ALGORITHMS: readonly string[] = [...CUBE_ALGORITHMS, ...JUMBLE_ALGORITHMS];
 
-/** Keep at least this many of the 20 axes mobile during a jumbling scramble. */
-export const MIN_FREE_AXES = 10;
+/** Most turns of the jumbling walk at the end of a scramble. */
+export const JUMBLE_MOVES = 40;
+
+/** The jumbling walk never leaves fewer than this many axes able to turn. */
+export const MIN_FREE_AXES = 4;
+
+const JUMBLE_RULES = stopRules<Turn, ButterflowerState>(
+  CUBE_ROTATIONS,
+  PIECES.flatMap((p, i) => (SHAPES[p.shape].faces.length ? [i] : [])),
+  (s) => s.freeAxes(),
+);
 
 interface PreparedStep {
   readonly axis: number;
@@ -145,7 +156,7 @@ export function scramble(
   rng: () => number = Math.random,
   cubicRounds = 14,
   algRounds = 4,
-  jumbleMoves = 8,
+  jumbleMoves = JUMBLE_MOVES,
 ): Scramble {
   const state = ButterflowerState.solved(model);
   const turns: NamedTurn[] = [];
@@ -200,30 +211,12 @@ export function scramble(
     }
   }
 
-  // Phase 4: Controlled free jumbling keeping freeAxes >= MIN_FREE_AXES.
-  for (let step = 0; step < jumbleMoves; step++) {
-    const free = [...state.freeAxes()].filter((a) => a !== lastAx);
-    if (free.length === 0) break;
-    const candidates = [...free].sort(() => rng() - 0.5).slice(0, 4);
-    let chosen: NamedTurn | null = null;
-    for (const ax of candidates) {
-      const dir: TurnDir = rng() < 0.5 ? 1 : -1;
-      const stops = state.stops(ax, dir);
-      if (stops.length === 0) continue;
-      // Prefer fractional jumble stops on edges when available so shape shifts genuinely.
-      const jumbles = stops.filter((s) => !s.isFull);
-      const stop = jumbles.length > 0 && rng() < 0.75 ? jumbles[0] : pick(stops);
-      const next = state.clone();
-      next.apply(stop.turn, false);
-      if (next.freeAxes().size >= MIN_FREE_AXES) {
-        chosen = { ...stop.turn, name: formatMove(nameTurn(state, stop.turn, dir)) };
-        break;
-      }
-    }
-    if (!chosen) break;
-    state.apply(chosen, false);
-    turns.push(chosen);
-    lastAx = chosen.axis;
+  // Last phase: the jumbling walk, which breaks the shape into small chunks (see puzzle/jumble.ts).
+  const jumbled = jumbleWalk(state, JUMBLE_RULES, rng, { moves: jumbleMoves, minFree: MIN_FREE_AXES }, turns[turns.length - 1]?.axis);
+  for (const { turn, dir } of jumbled.moves) {
+    const name = formatMove(nameTurn(state, turn, dir));
+    state.apply(turn, false);
+    turns.push({ ...turn, name });
   }
 
   return {

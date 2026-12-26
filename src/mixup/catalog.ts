@@ -1,7 +1,8 @@
-import { D1_OSKAR, D_IN_PLUS, D_OUT_PLUS, SON_B, T1_30, T2_30, T3_30 } from './config';
+import { C1_LIM4, C3_LIM4, D1_OSKAR, D_IN_PLUS, D_OCTA_30, D_OUT_PLUS, OCTA_PLAY, SON_B, SQRT2, T1_30, T2_30, T3_30, T_LIM4 } from './config';
+import { type OctaShape } from './octaPieces';
 import { SM_D, SM_OUT } from './sonmumPieces';
 
-export type MixupFamily = 'oskar' | 'edge-split' | 'plus' | '30deg' | 'sonmum' | 'sonmum-v1' | 'sonmum4-v2' | 'sonmum4-v3';
+export type MixupFamily = 'oskar' | 'edge-split' | 'plus' | '30deg' | 'limcube4v4' | 'limcube-master' | 'sonmum' | 'sonmum-v1' | 'sonmum4-v2' | 'sonmum4-v3' | 'sonmum-hybrid' | 'octahedral' | 'icosahedral';
 
 export type MixupId =
   | '3x3-mixup'
@@ -17,12 +18,29 @@ export type MixupId =
   | '4x4x3-mixup-plus'
   | '4x4-mixup-plus'
   | '3x3-mixup-30deg'
+  | 'limcube-4x4-mixup-i'
+  | 'limcube-4x4-mixup-ii'
+  | 'limcube-4x4-mixup-iv'
+  | 'limcube-master-mixup-0'
+  | 'limcube-master-mixup-i'
+  | 'limcube-master-mixup-ii'
+  | 'limcube-master-mixup-iii'
+  | 'limcube-master-mixup-vii'
   | '3x3-son-mum-v1'
   | 'son-mum-v2'
   | '4x4-son-mum-v1'
   | '4x4-son-mum-v2'
 
-  | '4x4-son-mum-v3';
+  | '4x4-son-mum-v3'
+  | 'son-mum-hybrid'
+  | 'octahedral-mixup-1'
+  | 'octahedral-mixup-1-plus'
+  | 'octahedral-mixup-2'
+  | 'mike-armbrust-octahedral-mixup'
+  | 'octahedral-mixup-3'
+  | 'octahedral-mixup-4'
+  | 'octahedral-mixup-30deg'
+  | 'icosahedral-mixup';
 
 export const DEFAULT_MIXUP_ID: MixupId = '3x3-mixup';
 
@@ -36,10 +54,15 @@ export const MIXUP_FAMILIES: readonly MixupFamilyInfo[] = [
   { id: 'edge-split', label: 'Edge-Split' },
   { id: 'plus', label: 'Mixup Plus' },
   { id: '30deg', label: '30° Mixup' },
+  { id: 'limcube4v4', label: 'LimCube Mixup' },
+  { id: 'limcube-master', label: 'LimCube Master Mixup' },
   { id: 'sonmum-v1', label: 'Son-Mum V1' },
   { id: 'sonmum', label: 'Son-Mum V2' },
   { id: 'sonmum4-v2', label: 'Son-Mum V2' },
   { id: 'sonmum4-v3', label: 'Son-Mum V3' },
+  { id: 'sonmum-hybrid', label: 'Son-Mum Hybrid' },
+  { id: 'octahedral', label: 'Octahedral Mixup' },
+  { id: 'icosahedral', label: 'Icosahedral Mixup' },
 ];
 
 export interface MixupSpec {
@@ -67,6 +90,10 @@ export interface MixupSpec {
   readonly expectedParts?: number;
   /** Straddle clearance in cube units: a piece may cross a slab plane by up to this much (plastic slack, tapers). */
   readonly straddleTol?: number;
+  /** Octahedral Mixups: the outer solid and the mechanism inside it. */
+  readonly octa?: OctaShape;
+  /** Octahedral Mixups: how deep pieces may rub during a turn before it counts as blocked, in cube units. */
+  readonly play?: number;
   /** Maker line for the library card and panel (defaults to WitEden · Oskar). */
   readonly credit?: string;
 }
@@ -280,6 +307,145 @@ export const MIXUP_CATALOG: readonly MixupSpec[] = [
     expectedStickers: 102,
   },
 
+  // 4b. LimCube 4x4 Mixup I, II & IV (30° 4-layer Mixups)
+  {
+    id: 'limcube-4x4-mixup-i',
+    name: 'LimCube 4x4 Mixup I',
+    shortName: '4x4 Mixup I',
+    family: 'limcube4v4',
+    layers: [4, 4, 4],
+    tCut: T_LIM4,
+    tMid30: [C1_LIM4, C3_LIM4],
+    edgeSplit: false,
+    middleStepDeg: 30,
+    subtitle: '4-layer 30° mixup, 200 pieces & 240 stickers',
+    summary:
+      'FangShi LimCube 4x4 Mixup I (Master Mixup Type 1, designer Guan Yang, 2015): 4-layer 30° mixup with cuts at T=3*sqrt(3)-5 (~0.196). All 21 slices start free: every face carries a 2x2 center, four 2x4 X-center arms, and 24 two-colored outer edges (200 pieces, 240 stickers, 36 per ring).',
+    expectedPieces: 200,
+    expectedStickers: 240,
+    credit: 'LimCube · FangShi',
+  },
+  {
+    id: 'limcube-4x4-mixup-iv',
+    name: 'LimCube 4x4 Mixup IV',
+    shortName: '4x4 Mixup IV',
+    family: 'limcube4v4',
+    layers: [4, 4, 4],
+    tCut: T_LIM4,
+    tMid30: [C1_LIM4, C3_LIM4],
+    edgeSplit: true,
+    middleStepDeg: 30,
+    subtitle: '4-layer 30° mixup, partially bandaged centres & arms',
+    summary:
+      'FangShi LimCube 4x4 Mixup IV (Master Mixup IV): 4-layer 30° mixup with cuts at T=3*sqrt(3)-5 (~0.196). U and D carry 2x2 centers while F/B/R/L centers split at y=0, and every face pairs two 1x4 (2x1 bar) arms with two 2x4 (1x1) arms (162 pieces, 178 stickers).',
+    expectedPieces: 162,
+    expectedStickers: 178,
+    credit: 'LimCube · FangShi',
+  },
+  {
+    id: 'limcube-4x4-mixup-ii',
+    name: 'LimCube 4x4 Mixup II',
+    shortName: '4x4 Mixup II',
+    family: 'limcube4v4',
+    layers: [4, 4, 4],
+    tCut: T_LIM4,
+    tMid30: [C1_LIM4, C3_LIM4],
+    edgeSplit: true,
+    middleStepDeg: 30,
+    subtitle: '4-layer 30° mixup, fully bandaged 2x2 centers',
+    summary:
+      'FangShi LimCube 4x4 Mixup II (Master Mixup II): 4-layer 30° mixup with cuts at T=3*sqrt(3)-5 (~0.196). All 6 centers are fused 2x2 blocks that bandage the 0-planes until shifted off-axis, while every face carries four 2x4 (1x1) cross arms (206 pieces, 222 stickers).',
+    expectedPieces: 206,
+    expectedStickers: 222,
+    credit: 'LimCube · FangShi',
+  },
+  // LimCube Master Mixup 0, I, II, III and VII (docs/limcube-master-mixup.md)
+  {
+    id: 'limcube-master-mixup-0',
+    name: 'LimCube Master Mixup 0',
+    shortName: 'Master Mixup 0',
+    family: 'limcube-master',
+    layers: [3, 3, 3],
+    tCut: T_LIM4,
+    tMid30: [C1_LIM4, C3_LIM4],
+    edgeSplit: false,
+    middleStepDeg: 30,
+    subtitle: '3-layer 30° mixup with one-piece centres and arms',
+    summary:
+      'The 3-layer Master Mixup: every centre, wing, inner edge and outer edge is one piece. A 30° turn of a middle layer drops an inner edge into each centre slot, so centres and edges trade places.',
+    expectedPieces: 74,
+    expectedStickers: 102,
+    credit: 'LimCube · Guan Yang',
+  },
+  {
+    id: 'limcube-master-mixup-i',
+    name: 'LimCube Master Mixup I',
+    shortName: 'Master Mixup I',
+    family: 'limcube-master',
+    layers: [4, 4, 4],
+    tCut: T_LIM4,
+    tMid30: [C1_LIM4, C3_LIM4],
+    edgeSplit: false,
+    middleStepDeg: 30,
+    subtitle: '4-layer 30° mixup, cut into the most pieces',
+    summary:
+      'The Master Mixup with nothing glued together: each face has four centre pieces and four arms of six small pieces. On the solved cube every layer can turn.',
+    expectedPieces: 200,
+    expectedStickers: 240,
+    credit: 'LimCube · Guan Yang',
+  },
+  {
+    id: 'limcube-master-mixup-ii',
+    name: 'LimCube Master Mixup II',
+    shortName: 'Master Mixup II',
+    family: 'limcube-master',
+    layers: [4, 4, 4],
+    tCut: T_LIM4,
+    tMid30: [C1_LIM4, C3_LIM4],
+    edgeSplit: false,
+    middleStepDeg: 30,
+    subtitle: '4-layer 30° mixup with solid centres',
+    summary:
+      'Master Mixup I with each centre in one piece. A centre lies across two middle planes, so the layers next to it stay locked until 30° turns move it out of the way.',
+    expectedPieces: 182,
+    expectedStickers: 222,
+    credit: 'LimCube · Guan Yang',
+  },
+  {
+    id: 'limcube-master-mixup-iii',
+    name: 'LimCube Master Mixup III',
+    shortName: 'Master Mixup III',
+    family: 'limcube-master',
+    layers: [4, 4, 4],
+    tCut: T_LIM4,
+    tMid30: [C1_LIM4, C3_LIM4],
+    edgeSplit: false,
+    middleStepDeg: 30,
+    subtitle: '4-layer 30° mixup with inner-edge bars',
+    summary:
+      'Master Mixup I with each pair of inner-edge pieces joined into a bar. A bar turned across a centre slot locks a middle plane until it is turned back.',
+    expectedPieces: 152,
+    expectedStickers: 192,
+    credit: 'LimCube · Guan Yang',
+  },
+  {
+    id: 'limcube-master-mixup-vii',
+    name: 'LimCube Master Mixup VII',
+    shortName: 'Master Mixup VII',
+    family: 'limcube-master',
+    layers: [4, 4, 4],
+    tCut: T_LIM4,
+    tMid30: [C1_LIM4, C3_LIM4],
+    edgeSplit: false,
+    middleStepDeg: 30,
+    subtitle: '4-layer 30° mixup with solid centres and inner-edge bars',
+    summary:
+      'Solid centres as on Master Mixup II and inner-edge bars as on III: the most glued of the 4-layer Master Mixups here, and the one that locks most often.',
+    expectedPieces: 134,
+    expectedStickers: 174,
+    credit: 'LimCube · Guan Yang',
+  },
+
   // 5. MF8 Son-Mum V1 (Mike Armbrust, 2017)
   {
     id: '3x3-son-mum-v1',
@@ -372,6 +538,168 @@ export const MIXUP_CATALOG: readonly MixupSpec[] = [
     expectedPieces: 86,
     expectedStickers: 126,
     credit: 'MF8',
+  },
+  {
+    id: 'son-mum-hybrid',
+    name: 'MF8 Son-Mum Hybrid 4x4+3x3',
+    shortName: 'Son-Mum Hybrid',
+    family: 'sonmum-hybrid',
+    // The seams through the middle of the son never line up with a layer that can turn: only the 3x3 layers do.
+    layers: [3, 3, 3],
+    tCut: SON_B,
+    edgeSplit: false,
+    middleStepDeg: 45,
+    subtitle: 'A 4x4 "son" in every centre of a 3x3 "mum"',
+    summary:
+      'A 3x3 with a 4x4 set into each centre. Turn a middle layer 45° and the outer layers cut through the small pieces, which then trade places with the pieces of other faces.',
+    expectedPieces: 116,
+    expectedStickers: 144,
+    credit: 'MF8',
+  },
+
+  // WitEden Octahedral Mixups: the 3x3 Mixup mechanisms in octahedral shells (docs/octahedral-mixups.md)
+  {
+    id: 'octahedral-mixup-1',
+    name: 'WitEden Octahedral Mixup I',
+    shortName: 'Octahedral Mixup I',
+    family: 'octahedral',
+    layers: [3, 3, 3],
+    tCut: D1_OSKAR,
+    edgeSplit: false,
+    middleStepDeg: 45,
+    octa: { solid: 'greenhill', mech: 'oskar', borderMm: 2.5 },
+    play: OCTA_PLAY,
+    credit: 'WitEden · You YuChun',
+    subtitle: 'Flat octahedron, 45° middle slices swap centers & edges',
+    summary:
+      'WitEden Octahedral Mixup I (You YuChun, 2017): the 3x3 Mixup in a flat octahedron whose belt is a square. Middle slices turn in 45° steps, so centers and edges trade places.',
+    expectedPieces: 26,
+    expectedStickers: 56,
+  },
+  {
+    id: 'octahedral-mixup-1-plus',
+    name: 'WitEden Octahedral Mixup I Plus',
+    shortName: 'Octahedral Mixup I Plus',
+    family: 'octahedral',
+    layers: [3, 3, 3],
+    tCut: D_IN_PLUS,
+    edgeSplit: false,
+    middleStepDeg: 45,
+    octa: { solid: 'greenhill', mech: 'plus', strip: SQRT2 * D_IN_PLUS, boxFrom: D_OUT_PLUS, borderMm: 1.8 },
+    play: OCTA_PLAY,
+    credit: 'WitEden · You YuChun',
+    subtitle: 'Mixup Plus cuts: every edge has two loose caps',
+    summary:
+      'WitEden Octahedral Mixup I Plus (2017, 92 mm): the I with the cuts of the 3x3 Mixup Plus. Each edge is a thin strip with a cap on either side, and the caps change partners after a 45° slice turn.',
+    expectedPieces: 50,
+    expectedStickers: 88,
+    expectedParts: 54,
+  },
+  {
+    id: 'octahedral-mixup-2',
+    name: 'WitEden Octahedral Mixup II',
+    shortName: 'Octahedral Mixup II',
+    family: 'octahedral',
+    layers: [3, 3, 3],
+    tCut: D1_OSKAR,
+    edgeSplit: false,
+    middleStepDeg: 45,
+    octa: { solid: 'trajber', mech: 'oskar', borderMm: 2.0 },
+    play: OCTA_PLAY,
+    credit: 'WitEden · You YuChun',
+    subtitle: 'Regular octahedron that jams after 45° turns',
+    summary:
+      'WitEden Octahedral Mixup II (2017): the 3x3 Mixup in a regular octahedron. An edge standing in a center slot leans over the next layers, so crossing slices go 45° and then hit, and most other turns lock.',
+    expectedPieces: 26,
+    expectedStickers: 56,
+  },
+  {
+    id: 'mike-armbrust-octahedral-mixup',
+    name: 'Mike Armbrust Octahedral Mixup (II Plus)',
+    shortName: 'Octahedral Mixup II Plus',
+    family: 'octahedral',
+    layers: [3, 3, 3],
+    tCut: D_IN_PLUS,
+    edgeSplit: false,
+    middleStepDeg: 45,
+    octa: { solid: 'trajber', mech: 'plus', strip: SQRT2 * D_IN_PLUS, borderMm: 1.3 },
+    play: OCTA_PLAY,
+    credit: 'Mike Armbrust · WitEden',
+    subtitle: 'Regular octahedron with Mixup Plus cuts',
+    summary:
+      'Octahedral Mixup II Plus: designed by Mike Armbrust (2011), made by WitEden (2017). The corners stay a 2x2x2 while the equators move in 45° steps, and the wings mix with the edges.',
+    expectedPieces: 50,
+    expectedStickers: 104,
+  },
+  {
+    id: 'octahedral-mixup-3',
+    name: 'WitEden Octahedral Mixup III (Pyramid Pillow)',
+    shortName: 'Octahedral Mixup III',
+    family: 'octahedral',
+    layers: [3, 3, 3],
+    tCut: D1_OSKAR,
+    edgeSplit: false,
+    middleStepDeg: 45,
+    octa: { solid: 'capped', mech: 'oskar', borderMm: 2.0 },
+    play: OCTA_PLAY,
+    credit: 'WitEden · You YuChun',
+    subtitle: 'Cube belt with a pyramid on top and below',
+    summary:
+      'WitEden Octahedral Mixup III, the Pyramid Pillow (2017): the flat octahedron of the I cut off by the sides of a cube, 12 faces in 8 colors, with the 3x3 Mixup inside.',
+    expectedPieces: 26,
+    expectedStickers: 44,
+  },
+  {
+    id: 'octahedral-mixup-4',
+    name: 'WitEden Octahedral Mixup IV',
+    shortName: 'Octahedral Mixup IV',
+    family: 'octahedral',
+    layers: [3, 3, 3],
+    tCut: D1_OSKAR,
+    edgeSplit: false,
+    middleStepDeg: 45,
+    octa: { solid: 'steep', mech: 'oskar', belt45: true, borderMm: 2.4 },
+    play: OCTA_PLAY,
+    credit: 'WitEden · You YuChun',
+    subtitle: 'The I with its belt moulded 45° round',
+    summary:
+      'WitEden Octahedral Mixup IV (2017): like the I, a touch steeper, with the middle layer set 45° round, so its edges sit on the sides and its centers at the four belt corners.',
+    expectedPieces: 26,
+    expectedStickers: 56,
+  },
+  {
+    id: 'octahedral-mixup-30deg',
+    name: 'WitEden 30° Octahedral Mixup Type II',
+    shortName: '30° Octahedral Mixup II',
+    family: 'octahedral',
+    layers: [3, 3, 3],
+    tCut: D_OCTA_30,
+    edgeSplit: false,
+    middleStepDeg: 30,
+    octa: { solid: 'trajber', mech: '30deg', strip: T2_30, borderMm: 1.2 },
+    play: OCTA_PLAY,
+    credit: 'WitEden · Guan Yang',
+    subtitle: 'Middle slices turn in 30° steps',
+    summary:
+      'WitEden 30° Octahedral Mixup Type II (Guan Yang, 2021, 85 mm edge): a regular octahedron whose middle slices turn in 30° steps. Every edge is five strips that part and regroup.',
+    expectedPieces: 74,
+    expectedStickers: 152,
+  },
+  {
+    id: 'icosahedral-mixup',
+    name: 'WitEden Icosahedral Mixup',
+    shortName: 'Icosahedral Mixup',
+    family: 'icosahedral',
+    layers: [3, 3, 3],
+    tCut: D1_OSKAR,
+    edgeSplit: false,
+    middleStepDeg: 45,
+    subtitle: '3x3 Mixup in a shell with six tips',
+    summary:
+      'The 3x3 Mixup mechanism with eight flat triangles, twelve flat squares and six pointed pieces. Every square piece fits every square slot, so 45° turns of E, M and S carry the tips all over the puzzle and nothing ever blocks.',
+    expectedPieces: 26,
+    expectedStickers: 44,
+    credit: 'WitEden',
   },
 ];
 

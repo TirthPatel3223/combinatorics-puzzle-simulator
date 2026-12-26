@@ -1,4 +1,5 @@
 import { CALVINS, CRAZYBAD, DISCLAIMER_HTML, TOM } from '../../ui/credits';
+import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import { CAP_TOKEN_FOR_FACE, MOVE_SPECS, type MoveToken } from '../moves';
 import { formatMove } from '../notation';
 import type { CrazyBadReport, Move } from '../state';
@@ -28,12 +29,14 @@ export interface CrazyBadPanelView {
   readonly redoable: readonly Move[];
   readonly canUndo: boolean;
   readonly canRedo: boolean;
-  readonly scramble: string | null;
+  readonly scramble: readonly string[] | null;
   readonly report: CrazyBadReport;
 }
 
 export interface CrazyBadPanel {
   update(view: CrazyBadPanelView): void;
+  /** One more move of the listed scramble has been played. */
+  scrambleStep(): void;
   setView(view: CrazyBadView): void;
   flash(message: string): void;
 }
@@ -105,10 +108,7 @@ function template(): string {
     <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
   </div>
 
-  <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble <span class="tag">cap-swap algs · 4×4×4 shape-shift</span></div>
-    <code class="scramble__text" data-ref="scrambleText"></code>
-  </section>
+  ${scrambleCard('cap-swap algs · 4×4×4 shape-shift')}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -162,8 +162,7 @@ export function createCrazyBadPanel(host: HTMLElement, h: CrazyBadPanelHandlers)
   const capTag = ref('capTag');
   const altCapRow = ref('altCapRow');
   const altCapBtn = ref<HTMLButtonElement>('altCapBtn');
-  const scrambleBox = ref('scrambleBox');
-  const scrambleText = ref('scrambleText');
+  const scrambleBox = createScrambleBox(host);
   const algForm = ref<HTMLFormElement>('algForm');
   const alg = ref<HTMLInputElement>('alg');
   const algError = ref('algError');
@@ -256,6 +255,7 @@ export function createCrazyBadPanel(host: HTMLElement, h: CrazyBadPanelHandlers)
   };
 
   return {
+    scrambleStep: scrambleBox.step,
     setView,
     flash(message: string) {
       window.clearTimeout(flashTimer);
@@ -306,8 +306,7 @@ export function createCrazyBadPanel(host: HTMLElement, h: CrazyBadPanelHandlers)
 
       undoBtn.disabled = !v.canUndo;
       redoBtn.disabled = !v.canRedo;
-      scrambleBox.hidden = !v.scramble;
-      scrambleText.textContent = v.scramble ?? '';
+      scrambleBox.show(v.scramble);
       count.textContent = String(v.moves.length);
       history.replaceChildren(
         ...v.moves.map((m) => chip(formatMove(m), false)),

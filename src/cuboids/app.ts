@@ -1,3 +1,4 @@
+import { pace } from '../ui/scramblePace';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { mulberry32 } from '../puzzle/moves';
@@ -11,8 +12,7 @@ import { type CuboidMoveCatalog, buildMoveCatalog } from './moves';
 import { formatMove, invertMove, parseAlgorithm, validateAlgorithm } from './notation';
 import { CuboidAnimator } from './render/animator';
 import { CuboidFaceLabels } from './render/labels';
-import { type CuboidSceneAssets, buildCuboidSceneAssets, setHighlight } from './render/meshes';
-import { buildCuboidGeometry } from './render/pieces';
+import { type CuboidSceneAssets, buildAssets, setHighlight, stageObjects } from './render/meshes';
 import { CuboidPicker } from './render/picking';
 import { generateDetailedScramble } from './scramble';
 import { type CuboidMove, CuboidState, type TurnAmount } from './state';
@@ -33,7 +33,7 @@ export const CUBOID_VIEWS: Readonly<Record<CuboidView, ViewPreset>> = {
 
 /**
  * Interactive 3D Cuboids Gallery app (`?puzzle=cuboids&cuboid=<id>`).
- * Supports seamless instant switching across all 38 cuboid models with proper GPU asset disposal.
+ * Supports seamless instant switching across all models with proper GPU asset disposal.
  */
 export async function start(ctx: AppContext): Promise<void> {
   const { stageEl, panelEl, tipEl } = ctx;
@@ -42,7 +42,7 @@ export async function start(ctx: AppContext): Promise<void> {
   const history = new MoveHistory<CuboidMove>(invertMove);
   let mode: TurnStepMode = 'quarter';
   let speed = 1;
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let scrambleTag = 'algorithmic';
   let hovered: string | null = null;
   let flashUntil = 0;
@@ -58,16 +58,13 @@ export async function start(ctx: AppContext): Promise<void> {
   const animator = new CuboidAnimator(assets.visuals, logical);
 
   function mountAssets(m: CuboidModel): CuboidSceneAssets {
-    const geo = buildCuboidGeometry(m, rounded);
-    const built = buildCuboidSceneAssets(m, geo);
-    for (const v of built.visuals) stage.root.add(v.group);
-    if (built.coreMesh) stage.root.add(built.coreMesh);
+    const built = buildAssets(m, rounded);
+    stage.root.add(...stageObjects(built));
     return built;
   }
 
   function unmountAssets(old: CuboidSceneAssets): void {
-    for (const v of old.visuals) stage.root.remove(v.group);
-    if (old.coreMesh) stage.root.remove(old.coreMesh);
+    stage.root.remove(...stageObjects(old));
     old.dispose();
   }
 
@@ -95,7 +92,7 @@ export async function start(ctx: AppContext): Promise<void> {
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (!text.trim()) return `Type some moves first, e.g. ${model.spec.exampleAlg ?? 'R2 U'}.`;
       const p = parseAlgorithm(text, catalog);
       if (!p.ok) return p.error;
@@ -106,7 +103,7 @@ export async function start(ctx: AppContext): Promise<void> {
       }
       for (const m of v.moves) enqueue(m);
       return null;
-    },
+    }),
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);
@@ -142,12 +139,13 @@ export async function start(ctx: AppContext): Promise<void> {
   });
 
   animator.onApplied = () => {
+    panel.scrambleStep();
     picker.invalidate();
     if (hovered) hover(hovered, null);
   };
 
   requestAnimationFrame(function loop(now) {
-    animator.update(now);
+    pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);
@@ -172,7 +170,7 @@ export async function start(ctx: AppContext): Promise<void> {
     animator.rebind(assets.visuals, logical);
     picker.setVisuals(assets.visuals);
     history.clear();
-    scrambleText = null;
+    scrambleList = null;
     hovered = null;
     flashUntil = 0;
     tipEl.hidden = true;
@@ -228,7 +226,7 @@ export async function start(ctx: AppContext): Promise<void> {
     animator.reset(logical);
     picker.invalidate();
     history.clear();
-    scrambleText = null;
+    scrambleList = null;
     hover(hovered, null);
     refresh();
   }
@@ -241,11 +239,11 @@ export async function start(ctx: AppContext): Promise<void> {
     history.clear();
     // Scale per-move speed slightly on long algorithmic scrambles so full scrambles animate briskly (~2–3s).
     const stepMs = Math.max(24, Math.min(TIMING.fastMoveMs, 2600 / Math.max(1, res.moves.length))) / speed;
-    for (const m of res.moves) {
+    res.moves.forEach((m, i) => {
       logical.apply(m, true);
-      animator.enqueue(m, stepMs);
-    }
-    scrambleText = res.text;
+      animator.enqueue(m, i >= (res.lastStage ?? Infinity) ? TIMING.jumbleMs / speed : stepMs);
+    });
+    scrambleList = res.moves.map(formatMove);
     scrambleTag = res.tag;
     refresh();
   }
@@ -312,11 +310,11 @@ export async function start(ctx: AppContext): Promise<void> {
       model,
       catalog,
       mode,
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
       scrambleTag,
       report: logical.report(),
     });
@@ -380,9 +378,10 @@ export async function start(ctx: AppContext): Promise<void> {
         history.clear();
         for (const m of res.moves) logical.apply(m, true);
         animator.reset(logical);
-        scrambleText = res.text;
+        scrambleList = res.moves.map(formatMove);
         scrambleTag = res.tag;
         refresh();
+        res.moves.forEach(() => panel.scrambleStep());
         return res.text;
       },
     },

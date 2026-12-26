@@ -1,3 +1,4 @@
+import { pace } from '../ui/scramblePace';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
@@ -39,7 +40,7 @@ export function start(ctx: AppContext): void {
 
   let mode: TurnMode = 'half';
   let layer: LayerMode = 'outer';
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let speedFactor = 1;
   let hoverCut: number | null = null;
   let flashCut: number | null = null;
@@ -68,11 +69,11 @@ export function start(ctx: AppContext): void {
       cube: state.isCubeShape(),
       outOfShape: state.outOfShapeCount(),
       freeCuts: new Set(state.freeCuts()),
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
     });
   };
 
@@ -135,7 +136,7 @@ export function start(ctx: AppContext): void {
         history.clear();
         state = MasterCloverState.solved(model);
         animator?.reset(state.clone());
-        scrambleText = scram.text;
+        scrambleList = scram.turns.map((t) => t.name);
         for (const t of scram.turns) {
           history.push({ turn: t, name: t.name });
           state.apply(t, false);
@@ -148,14 +149,14 @@ export function start(ctx: AppContext): void {
       if (loading) return;
       generation++;
       history.clear();
-      scrambleText = null;
+      scrambleList = null;
       state = MasterCloverState.solved(model);
       animator?.reset(state.clone());
       report();
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (loading) return 'Still building geometry…';
       let seq;
       try {
@@ -174,7 +175,7 @@ export function start(ctx: AppContext): void {
       }
       for (const item of turns) enqueue(item.turn, item.name);
       return null;
-    },
+    }),
     onView: (v) => {
       stage.setView(v, true);
       panel.setView(v);
@@ -229,6 +230,7 @@ export function start(ctx: AppContext): void {
     assets = buildPieceVisuals(shapes);
     stage.root.add(assets.root);
     animator = new MasterCloverAnimator(assets.visuals, state.clone());
+    animator.onApplied = () => panel.scrambleStep();
     loading = false;
     report();
   });
@@ -262,7 +264,7 @@ export function start(ctx: AppContext): void {
   };
 
   const tick = (now: number) => {
-    animator?.update(now);
+    if (animator) pace.run(animator, now);
     updateHighlights(now);
     labels.update(stage.camera);
     stage.frame(now);

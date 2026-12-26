@@ -1,4 +1,5 @@
 import { DISCLAIMER_HTML, creditLink } from '../../ui/credits';
+import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import { CORNERS, EDGES, type TurnName, isEdge } from '../geometry';
 import type { AppliedTurn } from '../notation';
 
@@ -103,10 +104,7 @@ const template = /* html */ `
     <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
   </div>
 
-  <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble <span class="tag">flush turns · algorithms · shape shift</span></div>
-    <code class="scramble__text scramble__text--long" data-ref="scrambleText"></code>
-  </section>
+  ${scrambleCard('flush turns · algorithms · shape shift')}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -163,8 +161,7 @@ export function createExtremePanel(host: HTMLElement, h: ExtremePanelHandlers): 
   const ref = <T extends HTMLElement>(name: string) => host.querySelector<T>(`[data-ref="${name}"]`)!;
   const status = ref('status');
   const modeNote = ref('modeNote');
-  const scrambleBox = ref('scrambleBox');
-  const scrambleText = ref('scrambleText');
+  const scrambleBox = createScrambleBox(host);
   const algForm = ref<HTMLFormElement>('algForm');
   const alg = ref<HTMLInputElement>('alg');
   const algError = ref('algError');
@@ -174,9 +171,6 @@ export function createExtremePanel(host: HTMLElement, h: ExtremePanelHandlers): 
   const redoBtn = host.querySelector<HTMLButtonElement>('[data-action="redo"]')!;
   let flashTimer = 0;
   let lastStatus = '';
-  let shownScramble: readonly string[] | null = null;
-  let spans: HTMLElement[] = [];
-  let played = 0;
 
   host.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) =>
     b.addEventListener('click', () => h.onMode(b.dataset.mode as TurnMode)),
@@ -234,15 +228,9 @@ export function createExtremePanel(host: HTMLElement, h: ExtremePanelHandlers): 
     return parts.join(' · ');
   };
 
-  /** Played scramble moves are shaded. */
-  const paint = () => spans.forEach((s, i) => (s.style.opacity = i < played ? '1' : '0.35'));
-
   return {
     setView,
-    setPlayed(n: number) {
-      played = n;
-      paint();
-    },
+    setPlayed: scrambleBox.setPlayed,
     flash(message: string) {
       window.clearTimeout(flashTimer);
       status.textContent = message;
@@ -271,17 +259,7 @@ export function createExtremePanel(host: HTMLElement, h: ExtremePanelHandlers): 
       status.classList.toggle('is-good', !v.status.loading && (v.status.solved || v.status.cube));
       undoBtn.disabled = !v.canUndo;
       redoBtn.disabled = !v.canRedo;
-      scrambleBox.hidden = !v.scramble;
-      if (v.scramble !== shownScramble) {
-        shownScramble = v.scramble;
-        spans = (v.scramble ?? []).map((m) => {
-          const el = document.createElement('span');
-          el.textContent = m;
-          return el;
-        });
-        scrambleText.replaceChildren(...spans.flatMap((s) => [s, document.createTextNode(' ')]));
-        paint();
-      }
+      scrambleBox.show(v.scramble);
       count.textContent = String(v.moves.length);
       history.replaceChildren(
         ...v.moves.map((m) => chip(m.label, false)),

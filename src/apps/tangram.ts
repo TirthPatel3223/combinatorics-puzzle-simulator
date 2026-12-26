@@ -1,10 +1,11 @@
+import { pace } from '../ui/scramblePace';
 import { CUT_S, TIMING } from '../config';
 import { MoveHistory } from '../puzzle/history';
 import { type PuzzleModel, createModel } from '../puzzle/model';
 import {
   type Axis,
   type Move,
-  formatSequence,
+  formatMove,
   generateScramble,
   invertMove,
   mulberry32,
@@ -33,7 +34,7 @@ export function start({ stageEl, panelEl, tipEl, params }: AppContext, variant: 
 
   const model: PuzzleModel = createModel(variant, cutS);
   const visuals: PieceVisual[] = buildPieceVisuals(model);
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let speed = 1;
   let hovered: Axis | null = null;
 
@@ -63,13 +64,13 @@ export function start({ stageEl, panelEl, tipEl, params }: AppContext, variant: 
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (!text.trim()) return 'Type some moves first, e.g. U F U\' R.';
       const r = parseAlgorithm(text, model.variant);
       if (!r.ok) return r.error;
       r.moves.forEach((m) => turn(m));
       return null;
-    },
+    }),
     onView: (view: ViewName) => {
       stage.setView(view);
       panel.setView(view);
@@ -83,6 +84,7 @@ export function start({ stageEl, panelEl, tipEl, params }: AppContext, variant: 
   bindKeyboard({ onTurn: (axis, dir) => turnAxis(axis, dir), onUndo: undo, onRedo: redo });
 
   animator.onMoveApplied = () => {
+    panel.scrambleStep();
     if (hovered) highlight(hovered); // the highlighted part may now contain different pieces
   };
 
@@ -90,11 +92,11 @@ export function start({ stageEl, panelEl, tipEl, params }: AppContext, variant: 
     document.title = `${model.variant.name} · 3D simulator`;
     panel.update({
       variant: model.variant,
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
     });
   }
 
@@ -146,7 +148,7 @@ export function start({ stageEl, panelEl, tipEl, params }: AppContext, variant: 
   function reset() {
     animator.reset(visuals, PuzzleState.solved(model));
     history.clear();
-    scrambleText = null;
+    scrambleList = null;
     highlight(hovered);
     refresh();
   }
@@ -157,13 +159,13 @@ export function start({ stageEl, panelEl, tipEl, params }: AppContext, variant: 
     const seed = (Math.random() * 2 ** 32) >>> 0;
     const moves = generateScramble(model.variant, mulberry32(seed));
     for (const m of moves) animator.enqueue(m, TIMING.fastMoveMs / speed);
-    scrambleText = formatSequence(moves);
+    scrambleList = moves.map(formatMove);
     refresh();
   }
 
   refresh();
   requestAnimationFrame(function loop(now) {
-    animator.update(now);
+    pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);

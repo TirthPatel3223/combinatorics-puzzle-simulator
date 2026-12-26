@@ -1,4 +1,5 @@
 import { DISCLAIMER_HTML, OSKAR } from '../../ui/credits';
+import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import { type MixupSpec } from '../catalog';
 import { type SliceId, type SliceSpec } from '../geometry';
 import { formatMove, type MixupMove } from '../notation';
@@ -31,12 +32,14 @@ export interface MixupPanelView {
   readonly sliceMap: ReadonlyMap<SliceId, SliceSpec>;
   readonly canUndo: boolean;
   readonly canRedo: boolean;
-  readonly scramble: string | null;
+  readonly scramble: readonly string[] | null;
 }
 
 export interface MixupPanel {
   setModel(spec: MixupSpec, slices: readonly SliceSpec[]): void;
   update(view: MixupPanelView): void;
+  /** One more move of the listed scramble has been played. */
+  scrambleStep(): void;
   setView(view: MixupView): void;
   flash(message: string): void;
 }
@@ -139,10 +142,7 @@ function template(): string {
     <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
   </div>
 
-  <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble <span class="tag">legal</span></div>
-    <code class="scramble__text" data-ref="scrambleText"></code>
-  </section>
+  ${scrambleCard('legal')}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="mixup-alg-input">Algorithm</label>
@@ -191,9 +191,8 @@ export function createMixupPanel(host: HTMLElement, h: MixupPanelHandlers): Mixu
   const modeNoteEl = ref('modeNote');
   const sliceHost = ref('sliceHost');
   const statusEl = ref('status');
-  const scrambleBox = ref('scrambleBox');
+  const scrambleBox = createScrambleBox(host);
   const creditEl = ref('credit');
-  const scrambleText = ref('scrambleText');
   const algForm = ref<HTMLFormElement>('algForm');
   const algInput = ref<HTMLInputElement>('alg');
   const algError = ref('algError');
@@ -256,10 +255,10 @@ export function createMixupPanel(host: HTMLElement, h: MixupPanelHandlers): Mixu
     titleEl.textContent = spec.name;
     if (spec.credit) creditEl.textContent = spec.credit;
     else creditEl.innerHTML = `WitEden · ${OSKAR}`;
-    metaEl.textContent = `${spec.family === 'sonmum4-v3' ? '4×4 shell · 3×3 son' : `${spec.layers.join('×')} layers`} · ${spec.expectedPieces} pieces · ${spec.expectedStickers} stickers · ${spec.middleStepDeg}° mixup${spec.family === 'sonmum' ? ' · outer 90°' : ''}`;
+    metaEl.textContent = `${spec.family === 'sonmum4-v3' ? '4×4 shell · 3×3 son' : spec.family === 'sonmum-hybrid' ? '3×3 shell · 4×4 son' : `${spec.layers.join('×')} layers`} · ${spec.expectedPieces} pieces · ${spec.expectedStickers} stickers · ${spec.middleStepDeg}° mixup${spec.family === 'sonmum' ? ' · outer 90°' : ''}`;
     summaryEl.textContent = spec.summary;
 
-    algInput.placeholder = spec.layers.includes(4) ? "E Eu U' Rw" : "E R' E' F";
+    algInput.placeholder = spec.octa ? "R U' E M" : spec.layers.includes(4) ? "E Eu U' Rw" : "E R' E' F";
     algInput.value = '';
     algError.hidden = true;
     algInput.classList.remove('is-invalid');
@@ -360,11 +359,8 @@ export function createMixupPanel(host: HTMLElement, h: MixupPanelHandlers): Mixu
         : `${SLICE_LABELS[id]} (${deg}° CW · Shift/right-click = ′)`;
     }
 
-    const msg = v.solved
-      ? 'Solved ✓ · all slices free'
-      : v.blockedSlices.size > 0
-        ? `Scrambled · ${v.blockedSlices.size} bandaged`
-        : 'Scrambled · all slices free';
+    const locked = v.blockedSlices.size;
+    const msg = `${v.solved ? 'Solved ✓' : 'Scrambled'} · ${locked > 0 ? `${locked} bandaged` : 'all slices free'}`;
     lastStatus = msg;
     statusEl.classList.toggle('is-good', v.solved);
     if (!statusEl.classList.contains('is-alert')) {
@@ -386,9 +382,8 @@ export function createMixupPanel(host: HTMLElement, h: MixupPanelHandlers): Mixu
     }
     historyEl.scrollTop = historyEl.scrollHeight;
 
-    scrambleBox.hidden = !v.scramble;
-    if (v.scramble) scrambleText.textContent = v.scramble;
+    scrambleBox.show(v.scramble);
   }
 
-  return { setModel, update, setView, flash };
+  return { setModel, update, setView, flash, scrambleStep: scrambleBox.step };
 }

@@ -50,8 +50,8 @@ Exact orientations are interned in `OrientationTable` within `1e-9` tolerance so
    - Pure 3-cycle & 2-edge flip: `(UF UR) X 2`, `(UF UR) X 3`
    - Pure 3-corner twist: `(UF UR UB UL) X 6`
    - Mixed corner-edge commutator: `UFR UF UFR' UF'`
-3. **Shape-shifting jumbling blocks** (both Curvy-Copter edge blocks `UF+ UL UF-`, `UF- UR UF+`, `UF+ UL FR UF-`, `UF- UR FL UF+` and vertex-midway corner blocks `UFR- DF UFR+`, `UFR+ DF UFR-`, `UFR- DF UFR+ DF`, `UFR- DF UL UFR+`) while preserving `freeAxes().size >= MIN_FREE_AXES` (`10`).
-4. **Controlled free jumbling:** prefers fractional `±70.53°` edge and `±60°` corner jumble stops while maintaining at least `10` free axes.
+3. **Shape-shifting jumbling blocks** (both Curvy-Copter edge blocks `UF+ UL UF-`, `UF- UR UF+`, `UF+ UL FR UF-`, `UF- UR FL UF+` and vertex-midway corner blocks `UFR- DF UFR+`, `UFR+ DF UFR-`, `UFR- DF UFR+ DF`, `UFR- DF UL UFR+`).
+4. **Controlled free jumbling:** a [jumbling walk](jumbling-scrambles.md) that keeps at least `4` free axes.
 
 ## 4. Photo & Perspective Verification
 

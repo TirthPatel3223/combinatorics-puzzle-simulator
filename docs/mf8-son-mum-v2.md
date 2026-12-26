@@ -116,7 +116,7 @@ choices). The scramble (`src/mixup/sonmumScramble.ts`) uses 8 of them in all 4 t
 outer turns so it reaches every edge, on alternate rounds with the son-block conjugates, until at least 16 of the 24 wings are off
 their original bar. It then ends with an 18-move **shape-shifting finale**: mostly odd 45° middle turns with outer turns between
 them, each the best of 10 legal candidates for pieces out of line and pieces sitting in another orbit's place (an edge in a centre,
-a son cell in an edge slot...; `sonMumOrbitMix`). Typical Scramble button result: about 300-350 moves, about 190 ms to compute,
+a son cell in an edge slot...; `sonMumOrbitMix`) and a [jumbling walk](jumbling-scrambles.md). Typical Scramble button result: about 300-350 moves, about 190 ms to compute,
 16 wings apart, all 6 son blocks split, about 46 son cells out of their block, and in the final shape 40-80 of the 98 pieces out
 of line with 30-45 in other orbits. Scrambles with a fixed move count (`scrambleMixup(state, n)`) skip the wing swaps and the
 finale and stay cube-shaped.

@@ -1,4 +1,5 @@
 import { DISCLAIMER_HTML } from '../../ui/credits';
+import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import {
   EDGE_MM,
   FACE_ORDER,
@@ -42,7 +43,7 @@ export interface PuppetReport {
   readonly redoable: readonly PuppetMove[];
   readonly canUndo: boolean;
   readonly canRedo: boolean;
-  readonly scramble: string | null;
+  readonly scramble: readonly string[] | null;
 }
 
 export interface PuppetPanelHandlers {
@@ -62,6 +63,8 @@ export interface PuppetPanelHandlers {
 
 export interface PuppetPanel {
   update(report: PuppetReport): void;
+  /** One more move of the listed scramble has been played. */
+  scrambleStep(): void;
   setLayerMode(mode: LayerMode): void;
   setStepMode(step: PuppetStepMode): void;
   setView(view: PuppetView): void;
@@ -152,10 +155,7 @@ function template(variant: PuppetVariantId): string {
     <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
   </div>
 
-  <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble <span class="tag">offset-core bandaged</span></div>
-    <code class="scramble__text" data-ref="scrambleText"></code>
-  </section>
+  ${scrambleCard('offset-core bandaged')}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -205,8 +205,7 @@ export function createPuppetPanel(
 
   const statusEl = ref('status');
   const modeNote = ref('modeNote');
-  const scrambleBox = ref('scrambleBox');
-  const scrambleText = ref('scrambleText');
+  const scrambleBox = createScrambleBox(host);
   const algForm = ref<HTMLFormElement>('algForm');
   const alg = ref<HTMLInputElement>('alg');
   const algError = ref('algError');
@@ -323,6 +322,7 @@ export function createPuppetPanel(
   };
 
   return {
+    scrambleStep: scrambleBox.step,
     setLayerMode,
     setStepMode,
     setView,
@@ -360,8 +360,7 @@ export function createPuppetPanel(
       history.scrollTop = history.scrollHeight;
       undoBtn.disabled = !r.canUndo;
       redoBtn.disabled = !r.canRedo;
-      scrambleBox.hidden = !r.scramble;
-      if (r.scramble) scrambleText.textContent = r.scramble;
+      scrambleBox.show(r.scramble);
     },
   };
 }

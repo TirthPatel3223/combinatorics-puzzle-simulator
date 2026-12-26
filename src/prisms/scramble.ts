@@ -1,0 +1,266 @@
+/**
+ * Scrambles: real turns only, each listed and played.
+ *
+ * The puzzles that keep their shape get random turns. On the jumbling ones no random turns mix the pieces and keep the
+ * shape, so algorithms do that first (algorithms.ts), anywhere on the puzzle; then the walk shared by all jumbling puzzles
+ * (puzzle/jumble.ts) leaves it out of shape.
+ */
+
+import { ChunkMeter, type StopTurn, intactness, jumbleWalk, stopRules } from '../puzzle/jumble';
+import { type Mat3, type Vec3, dot, length, mat3Vec, sub } from '../puzzle/vec';
+import type { Model } from './model';
+import { type Move, formatMove, nameTurn, parseSequence, resolveMove } from './notation';
+import { State, type Turn, type TurnDir, invertTurn } from './state';
+
+export interface NamedTurn extends Turn {
+  readonly name: string;
+}
+export interface Scramble {
+  readonly turns: readonly NamedTurn[];
+  /** Turns before the jumbling walk. */
+  readonly mixed: number;
+}
+export interface PortableScramble {
+  readonly turns: ReadonlyArray<Omit<NamedTurn, 'rotId'> & { readonly rot: Mat3 }>;
+  readonly mixed: number;
+}
+
+/** A small seeded random number generator (mulberry32). */
+export function seededRng(seed: number): () => number {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const pick = <T>(list: readonly T[], rng: () => number): T => list[Math.floor(rng() * list.length)];
+const placeKey = (v: Vec3): string => v.map((x) => Math.round(x * 1e4 + 0.137) || 0).join(',');
+const centerNow = (state: State, i: number): Vec3 => mat3Vec(state.matrix(i), state.model.pieces[i].center);
+
+/** An algorithm somewhere on the puzzle, and the places it moves pieces from. */
+interface Placed {
+  readonly moves: readonly Move[];
+  readonly from: readonly number[];
+  /** The places of the split pieces whose halves it parts. */
+  readonly parted: ReadonlyArray<readonly [number, number]>;
+}
+
+/** Pairs of pieces that only an extra cut parts: they lie in the same layers. */
+export function halvesOf(model: Model): [number, number][] {
+  const own = model.pieces.map((p) => p.sides.filter((_, i) => !model.spec.cuts[i].within).join());
+  return own.flatMap((a, i) => own.flatMap((b, j): [number, number][] => (i < j && a === b ? [[i, j]] : [])));
+}
+
+const placedMemo = new WeakMap<Model, Placed[]>();
+/** Every algorithm at each of the solid's places, forwards and backwards. */
+export function algorithmsOf(model: Model): Placed[] {
+  let known = placedMemo.get(model);
+  if (known) return known;
+  known = [];
+  const { spec } = model;
+  const at = new Map(model.pieces.map((p, i) => [placeKey(p.center), i]));
+  const halves = halvesOf(model);
+  for (const text of spec.algorithms ?? []) {
+    const forth = parseSequence(model, text);
+    const st = State.solved(model);
+    const back: Move[] = [];
+    for (const m of forth) {
+      const turn = resolveMove(st, m);
+      if (!turn) throw new Error(`${spec.id}: "${text}" is blocked`);
+      st.apply(turn, false);
+      back.unshift(nameTurn(st, invertTurn(model, turn), m.dir > 0 ? -1 : 1));
+    }
+    if (!st.inShape()) throw new Error(`${spec.id}: "${text}" does not end in shape`);
+    for (const seq of [forth, back]) {
+      const end = State.solved(model);
+      for (const m of seq) end.apply(resolveMove(end, m)!, false);
+      const still = stillest(end);
+      const moved = model.pieces.flatMap((_, i) => (end.orientation(i) !== still ? [i] : []));
+      const pairs = halves.filter(([i, j]) => end.orientation(i) !== end.orientation(j));
+      for (const g of spec.group) {
+        const grip = spec.grips.map((x) => spec.grips.findIndex((y) => dot(mat3Vec(g, x.axis), y.axis) > 0.9999));
+        const place = (i: number) => at.get(placeKey(mat3Vec(g, model.pieces[i].center)))!;
+        known.push({ moves: seq.map((m) => ({ ...m, grip: grip[m.grip] })), from: moved.map(place), parted: pairs.map(([i, j]) => [place(i), place(j)] as const) });
+      }
+    }
+  }
+  placedMemo.set(model, known);
+  return known;
+}
+
+/** The way round most pieces are. */
+export function stillest(state: State): number {
+  const n = new Map<number, number>();
+  state.model.pieces.forEach((_, i) => n.set(state.orientation(i), (n.get(state.orientation(i)) ?? 0) + 1));
+  return [...n].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
+}
+
+/** A scramble; of a jumbling puzzle the best of a few: the one that leaves no side of the solid in shape. */
+export function scramble(model: Model, rng: () => number = Math.random): Scramble {
+  let best: Scramble | null = null;
+  let most = -Infinity;
+  for (let k = 0; k < (model.spec.jumbles ? 4 : 1); k++) {
+    const { state, home, ...s } = once(model, rng);
+    if (!model.spec.jumbles) return s;
+    // Neither may the first stage have put the pieces back.
+    const worth = Math.min(calmestSide(state), 0.35) - intact(state) - home / 2;
+    if (worth > most) [best, most] = [s, worth];
+  }
+  return best!;
+}
+
+function once(model: Model, rng: () => number): Scramble & { readonly state: State; readonly home: number } {
+  const { spec } = model;
+  const { grips } = spec;
+  const state = State.solved(model);
+  const turns: NamedTurn[] = [];
+  const play = (turn: Turn, dir?: TurnDir) => {
+    turns.push({ ...turn, name: formatMove(model, nameTurn(state, turn, dir)) });
+    state.apply(turn, false);
+  };
+  const algorithms = algorithmsOf(model);
+  const rounds = algorithms.length ? (spec.rounds ?? 0) : 0;
+  // How often an algorithm has moved each piece: the next one goes where that was least.
+  const reached = model.pieces.map(() => 0);
+  const algorithm = () => {
+    const at = new Map(model.pieces.map((_, i) => [placeKey(centerNow(state, i)), i]));
+    const here = (p: number) => at.get(placeKey(model.pieces[p].center))!;
+    let best = algorithms[0];
+    let least = Infinity;
+    for (let t = 0; t < 60; t++) {
+      const a = pick(algorithms, rng);
+      // First those that part most of the halves still together.
+      const whole = a.parted.filter(([p, q]) => state.orientation(here(p)) === state.orientation(here(q))).length;
+      const cost = -1e4 * whole + a.from.reduce((sum, p) => sum + 3 ** Math.min(6, reached[here(p)]), 0) / a.from.length + rng() * 0.5;
+      if (cost < least) [best, least] = [a, cost];
+    }
+    for (const p of best.from) reached[here(p)]++;
+    for (const m of best.moves) play(resolveMove(state, m)!, m.dir);
+  };
+  // Turns that keep the shape: all of them on most puzzles, on the jumbling ones those of the solid's own axes.
+  const own = grips.flatMap((g, i) => (g.degrees && (!spec.jumbles || keeps(model, i)) ? [i] : []));
+  /** The layers turned since the last turn about another axis: turning one of them again would only add to it. */
+  let last: number[] = [];
+  let played = 0;
+  for (let whole = 0; whole < spec.scramble || played < rounds; ) {
+    if (rounds && played * spec.scramble <= whole * rounds) {
+      algorithm();
+      played++;
+      last = [];
+    }
+    if (whole >= spec.scramble) continue;
+    const g = pick(own, rng);
+    if (last.includes(g)) continue;
+    const { axis, degrees } = grips[g];
+    last = [...last.filter((h) => Math.abs(dot(grips[h].axis, axis)) > 0.9999), g];
+    // Not every layer of an axis, which would only turn the whole puzzle.
+    if (last.length === grips.filter((h) => Math.abs(dot(h.axis, axis)) > 0.9999).length && last.length > 1) {
+      last.pop();
+      continue;
+    }
+    whole++;
+    const n = 360 / degrees;
+    const k = 1 + Math.floor(rng() * (n - 1));
+    play(state.step(g, 2 * k > n ? k - n : k));
+  }
+  const mixed = turns.length;
+  const home = homeShare(state);
+  if (spec.walk) {
+    const rules = stopRules<Turn, State>(spec.group, model.pieces.map((_, i) => i), (s) => s.free());
+    const walk = jumbleWalk<State, StopTurn<Turn>, number>(state, rules, rng, { moves: spec.walk, minMoves: Math.round(spec.walk * 0.6), minFree: 2, walks: 3, heat: 0.02 });
+    walk.moves.forEach((m) => play(m.turn, m.dir));
+  }
+  return { turns, mixed, state, home };
+}
+
+/** Whether one plain turn of a layer leaves the solved puzzle in shape. */
+function keeps(model: Model, grip: number): boolean {
+  const st = State.solved(model);
+  st.apply(st.step(grip, 1));
+  return st.inShape();
+}
+
+// ---------------------------------------------------------------- how mixed a puzzle is
+
+/** The kind of every piece: pieces some rotation of the solid lays on each other are alike. */
+export function kindsOf(model: Model): number[] {
+  const kinds: number[] = [];
+  model.pieces.forEach((p, i) => {
+    const like = model.pieces.findIndex((q, j) => j < i && model.spec.group.some((g) => length(sub(mat3Vec(g, q.center), p.center)) < 1e-4));
+    kinds.push(like >= 0 ? kinds[like] : Math.max(-1, ...kinds) + 1);
+  });
+  return kinds;
+}
+
+/** Per kind of pieces that touch when solved, the share still together. */
+export function pairShares(state: State): { readonly name: string; readonly count: number; readonly share: number }[] {
+  return pairsOf(state.model).map(({ name, list }) => ({ name, count: list.length, share: list.filter(([a, b]) => state.orientation(a) === state.orientation(b)).length / list.length }));
+}
+
+const pairMemo = new WeakMap<Model, { name: string; list: [number, number][] }[]>();
+function pairsOf(model: Model) {
+  let known = pairMemo.get(model);
+  if (known) return known;
+  const kinds = kindsOf(model);
+  const near = new Map<string, { d: number; list: [number, number][] }>();
+  model.pieces.forEach((p, i) => {
+    for (let j = i + 1; j < model.pieces.length; j++) {
+      const q = model.pieces[j];
+      if (p.star || q.star) continue;
+      const d = length(sub(p.center, q.center));
+      const name = [kinds[i], kinds[j]].sort((a, b) => a - b).join('-');
+      const old = near.get(name);
+      if (!old || d < old.d - 1e-3) near.set(name, { d, list: [[i, j]] });
+      else if (d < old.d + 1e-3) old.list.push([i, j]);
+    }
+  });
+  known = [...near].filter(([, { d }]) => d < 0.6 * model.radius).map(([name, { list }]) => ({ name, list }));
+  pairMemo.set(model, known);
+  return known;
+}
+
+/** Share of the pieces in the place they have when solved. */
+export function homeShare(state: State): number {
+  const mine = state.model.pieces.flatMap((p, i) => (p.star ? [] : [length(sub(centerNow(state, i), p.center)) < 1e-3]));
+  return mine.filter(Boolean).length / mine.length;
+}
+
+/** Sum of squared shares of the parts that still turn as one: 1 = the solved shape. */
+export function intact(state: State): number {
+  const meter = new ChunkMeter(state.model.spec.group);
+  return intactness(state.model.pieces.map((_, i) => meter.label(state.matrix(i))));
+}
+
+/** The least jumbled side of the solid: share of its stickers on pieces out of shape. */
+export function calmestSide(state: State): number {
+  const { model } = state;
+  const { body, group } = model.spec;
+  const normals = body.flatMap(({ s }) => (s.kind === 'plane' ? [s.n] : []));
+  const out = normals.map(() => 0);
+  const all = normals.map(() => 0);
+  model.pieces.forEach((p, i) => {
+    const m = state.matrix(i);
+    const isOut = !group.some((g) => g.every((x, k) => Math.abs(x - m[k]) < 1e-6));
+    for (const f of p.faces) {
+      const n = mat3Vec(m, normals[f]);
+      const side = normals.reduce((best, q, k) => (dot(q, n) > dot(normals[best], n) ? k : best), 0);
+      all[side]++;
+      if (isOut) out[side]++;
+    }
+  });
+  return Math.min(...out.map((n, f) => (all[f] ? n / all[f] : 1)));
+}
+
+// ---------------------------------------------------------------- to and from the worker
+
+export function scramblePortable(model: Model, seed: number): PortableScramble {
+  const s = scramble(model, seededRng(seed));
+  return { turns: s.turns.map(({ rotId, ...t }) => ({ ...t, rot: model.table.get(rotId) })), mixed: s.mixed };
+}
+
+export function hydrateScramble(model: Model, p: PortableScramble): Scramble {
+  return { turns: p.turns.map(({ rot, ...t }) => ({ ...t, rotId: model.table.intern(rot) })), mixed: p.mixed };
+}

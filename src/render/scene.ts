@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
+import { stageHook } from './stageHook';
 
 /** Camera presets, the same three for every puzzle. Each app supplies its own `ViewPreset`s. */
 export type ViewName = 'corner' | 'face' | 'edge';
@@ -103,6 +104,8 @@ export function createStage(
   // Neutral tone mapping keeps sticker colours true (ACES washes saturated plastics out).
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;
+  // Asking for a shader's error log makes the page wait until the graphics driver has compiled it.
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
   renderer.domElement.classList.add('stage-canvas');
   container.appendChild(renderer.domElement);
 
@@ -232,5 +235,17 @@ export function createStage(
   resize();
   setView(initialView, false);
 
-  return { renderer, labelRenderer, scene, camera, root, setView, rotateBy, fling, stopMotion, zoomBy, frame, resize };
+  // A page opened ahead of a click (index.html) gets no animation frames. A few drawn by timer have its shaders ready.
+  if ((document as { prerendering?: boolean }).prerendering) {
+    let left = 12;
+    const timer = setInterval(() => {
+      frame(performance.now());
+      if (!--left) clearInterval(timer);
+    }, 120);
+    document.addEventListener('prerenderingchange', () => clearInterval(timer), { once: true });
+  }
+
+  const stage = { renderer, labelRenderer, scene, camera, root, setView, rotateBy, fling, stopMotion, zoomBy, frame, resize };
+  stageHook.onStage?.(stage);
+  return stage;
 }

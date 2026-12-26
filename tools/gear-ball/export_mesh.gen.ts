@@ -1,29 +1,23 @@
 /**
- * Export the Gear Ball's real 3D meshes (world space, one pose) for the Python render-over-photo layover.
+ * Export the Gear Ball's real app meshes for the photo layover (layover.py).
  *
- *   BALL_ALG="R2 U2" BALL_OUT=mesh_solved.json \
- *     npx vitest run --config tools/gear-ball/vitest.config.ts tools/gear-ball/export_mesh.gen.ts
+ *   npx vitest run --config tools/gear-ball/vitest.config.ts tools/gear-ball/export_mesh.gen.ts
  *
- * Writes fit-out/gear-ball/<BALL_OUT>: [{ family, color, black, positions[], indices[] }] where `family` is one of
- * centre | bracket | cross | crown | body | core and `black` marks the unpainted plastic.
+ * Writes fit-out/gear-ball/<BALL_OUT or mesh.json>: the distinct meshes, and one entry per piece or gear that places
+ * them in the solved ball. BALL_SET='{"cross":{"bx":0.2}}' overrides constants (to score a deliberately wrong model).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { it } from 'vitest';
 import { getGear3Spec } from '../../src/gear3/catalog';
+import { CUBE_GROUP } from '../../src/gear3/geometry';
 import { buildGear3Model } from '../../src/gear3/model';
-import { parseAlgorithm } from '../../src/gear3/notation';
 import { BALL } from '../../src/gear3/render/ball';
-import { buildGear3Geometry } from '../../src/gear3/render/pieces';
-import { Gear3State } from '../../src/gear3/state';
-import { type Mat3, mat3Vec } from '../../src/puzzle/vec';
+import { type PiecePartGeometry, buildGear3Geometry } from '../../src/gear3/render/pieces';
 import { loadManifoldKernel } from '../../src/render/manifold';
 
-const OUT = join(__dirname, '../../fit-out/gear-ball');
+const OUT = 'fit-out/gear-ball';
 
 it('exports the Gear Ball meshes', async () => {
-  const wasm = await loadManifoldKernel();
-  // Optional tuning overrides, e.g. BALL_SET='{"centrePlate":0.1,"arm":{"dist":1.2}}'
   const set = JSON.parse(process.env.BALL_SET ?? '{}') as Record<string, unknown>;
   for (const [k, v] of Object.entries(set)) {
     const target = BALL as unknown as Record<string, unknown>;
@@ -31,41 +25,36 @@ it('exports the Gear Ball meshes', async () => {
     else target[k] = v;
   }
   const model = buildGear3Model(getGear3Spec('gear-ball'));
-  const geo = buildGear3Geometry(wasm, model);
-  const st = Gear3State.solved(model);
-  const alg = process.env.BALL_ALG ?? '';
-  if (alg.trim()) {
-    const parsed = parseAlgorithm(alg, model);
-    if (!parsed.ok) throw new Error(parsed.error);
-    st.applyAll(parsed.moves);
-  }
-  const out: { family: string; color: string; black: boolean; positions: number[]; indices: number[] }[] = [];
-  const push = (family: string, color: string, black: boolean, positions: Float32Array, indices: Uint32Array, m: Mat3) => {
-    const pos: number[] = [];
-    for (let i = 0; i < positions.length; i += 3) {
-      const p = mat3Vec(m, [positions[i], positions[i + 1], positions[i + 2]]);
-      pos.push(Math.round(p[0] * 1e5) / 1e5, Math.round(p[1] * 1e5) / 1e5, Math.round(p[2] * 1e5) / 1e5);
+  const geo = buildGear3Geometry(await loadManifoldKernel(), model);
+  const round = (a: Float32Array): number[] => Array.from(a, (x) => Math.round(x * 1e5) / 1e5);
+  const meshes: { family: string; V: number[]; F: number[] }[] = [];
+  const ids = new Map<Float32Array, number>();
+  const meshId = (family: string, positions: Float32Array, indices: Uint32Array): number => {
+    let id = ids.get(positions);
+    if (id === undefined) {
+      id = meshes.push({ family, V: round(positions), F: Array.from(indices) }) - 1;
+      ids.set(positions, id);
     }
-    out.push({ family, color, black, positions: pos, indices: Array.from(indices) });
+    return id;
   };
-  const famOf = { corner: 'cross', centre: 'centre', edge: 'bracket' } as const;
+  const placed: { mesh: number; color: string | null; dir: number[]; gear: boolean; m: readonly number[] }[] = [];
+  const add = (part: PiecePartGeometry, family: string, ori: number, dir: number[], gear: boolean): void => {
+    const m = CUBE_GROUP.elements[ori];
+    placed.push({ mesh: meshId('body', part.body.positions, part.body.indices), color: null, dir, gear, m });
+    for (const s of part.stickers) placed.push({ mesh: meshId(family, s.positions, s.indices), color: s.color, dir, gear, m });
+  };
+  const home = { corner: [1, 1, 1], centre: [0, 0, 1], edge: [0, 1, 1] };
+  const family = { corner: 'cross', centre: 'centre', edge: 'bracket' };
   for (const p of model.pieces) {
-    const part = geo.parts[p.id];
-    const m = st.baseMatrix(p.id);
-    push('body', '#141416', true, part.body.positions, part.body.indices, m);
-    for (const s of part.stickers) push(famOf[p.kind], s.color, false, s.positions, s.indices, m);
-    if (p.kind === 'edge') {
-      const cog = geo.cogs[p.edgeIndex];
-      if (cog) {
-        const cm = st.cogMatrix(p.edgeIndex);
-        push('body', '#141416', true, cog.body.positions, cog.body.indices, cm);
-        for (const s of cog.stickers) push('crown', s.color, false, s.positions, s.indices, cm);
-      }
-    }
+    const m = CUBE_GROUP.elements[p.homeOri];
+    const h = home[p.kind];
+    const dir = [0, 1, 2].map((i) => Math.round(m[3 * i] * h[0] + m[3 * i + 1] * h[1] + m[3 * i + 2] * h[2]));
+    add(geo.parts[p.id], family[p.kind], p.homeOri, dir, false);
+    if (p.kind === 'edge') add(geo.cogs[p.edgeIndex]!, 'crown', p.homeOri, dir, true);
   }
-  push('core', '#0b0c0f', true, geo.core.positions, geo.core.indices, [1, 0, 0, 0, 1, 0, 0, 0, 1]);
+  placed.push({ mesh: meshId('body', geo.core.positions, geo.core.indices), color: null, dir: [0, 0, 0], gear: false, m: CUBE_GROUP.elements[0] });
   mkdirSync(OUT, { recursive: true });
-  const name = process.env.BALL_OUT ?? 'mesh_solved.json';
-  writeFileSync(join(OUT, name), JSON.stringify(out));
-  console.log('wrote', name, out.length, 'meshes');
+  writeFileSync(`${OUT}/${process.env.BALL_OUT ?? 'mesh.json'}`, JSON.stringify({ meshes, placed }));
+  const tris = (id: number): number => meshes[id].F.length / 3;
+  console.log('distinct meshes', meshes.length, 'triangles in the scene', placed.reduce((n, p) => n + tris(p.mesh), 0));
 });

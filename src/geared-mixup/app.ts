@@ -1,14 +1,16 @@
+import { pace } from '../ui/scramblePace';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { Gear3FaceLabels } from '../gear3/render/labels';
 import { MoveHistory } from '../puzzle/history';
 import { mulberry32 } from '../puzzle/moves';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { loadManifoldKernel } from '../render/manifold';
 import { type ViewPreset, createStage } from '../render/scene';
 import { TIMING } from './config';
 import { FACE_AXIS, FACES, type Face, RING_NAME } from './geometry';
-import { type Move, formatMove, formatSequence, invertMove, parseAlgorithm } from './notation';
+import { type Move, formatMove, invertMove, parseAlgorithm } from './notation';
 import { GearedMixupAnimator } from './render/animator';
 import { type MixupVisual, buildCoreMesh, buildMixupVisuals, setHighlight } from './render/meshes';
 import { GearedMixupPicker } from './render/picking';
@@ -35,7 +37,7 @@ export async function start(ctx: AppContext): Promise<void> {
 
   const history = new MoveHistory<Move>(invertMove);
   let speed = 1;
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let hovered: Face | null = null;
   let logical = GearedMixupState.solved();
   let ready = false;
@@ -53,14 +55,14 @@ export async function start(ctx: AppContext): Promise<void> {
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (!ready) return 'Still building pieces…';
       if (!text.trim()) return "Type some moves first, e.g. (R4 U R4 U')3.";
       const p = parseAlgorithm(text);
       if (!p.ok) return p.error;
       for (const m of p.moves) enqueue(m);
       return null;
-    },
+    }),
     onView: (v) => {
       stage.setView(v);
       panel.setView(v);
@@ -73,15 +75,14 @@ export async function start(ctx: AppContext): Promise<void> {
 
   refresh({ loading: true, solved: true, cube: true, shape: logical.shapeReport() });
   requestAnimationFrame(function loop(now) {
-    if (ready) animator.update(now);
+    if (ready) pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);
   });
 
-  const wasm = await loadManifoldKernel(wasmUrl);
   const round = new URLSearchParams(location.search).get('round') !== '0';
-  const geo = buildGearedMixupGeometry(wasm, round ? defaultFillet() : null);
+  const geo = await baked('geared-mixup', round ? 'geared-mixup' : null, async () => buildGearedMixupGeometry(await loadManifoldKernel(wasmUrl), round ? defaultFillet() : null));
   visuals = buildMixupVisuals(geo);
   for (const v of visuals) stage.root.add(v.group);
   stage.root.add(buildCoreMesh(geo));
@@ -121,6 +122,7 @@ export async function start(ctx: AppContext): Promise<void> {
   });
 
   animator.onApplied = () => {
+    panel.scrambleStep();
     picker.invalidate();
     if (hovered) hover(hovered, null);
   };
@@ -157,7 +159,7 @@ export async function start(ctx: AppContext): Promise<void> {
     animator.reset(GearedMixupState.solved());
     picker.invalidate();
     history.clear();
-    scrambleText = null;
+    scrambleList = null;
     hover(hovered, null);
     refreshStatus();
   }
@@ -173,7 +175,7 @@ export async function start(ctx: AppContext): Promise<void> {
       logical.apply(m);
       animator.enqueue(m, TIMING.fastMoveMs / speed);
     }
-    scrambleText = formatSequence(moves);
+    scrambleList = moves.map(formatMove);
     refreshStatus();
   }
 
@@ -206,11 +208,11 @@ export async function start(ctx: AppContext): Promise<void> {
 
   function refresh(status: MixupStatus) {
     panel.update({
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
       status,
     });
   }

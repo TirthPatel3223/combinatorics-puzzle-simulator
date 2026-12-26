@@ -4,13 +4,8 @@ import { GEAR3_CATALOG, gear3CatalogFor, getReleasedGear3Spec } from '../../src/
 describe('unreleased Gear 3×3 puzzles stay off the production site', () => {
   const hiddenIds = GEAR3_CATALOG.filter((s) => s.unreleased).map((s) => s.id);
 
-  it('marks exactly the Geary, Valentine, Extreme and Ultimate Gear Cubes as unreleased', () => {
-    expect([...hiddenIds].sort()).toEqual([
-      'gear-cube-extreme',
-      'gear-cube-ultimate',
-      'geary-cube',
-      'valentine-gear-cube',
-    ]);
+  it('currently marks no puzzle as unreleased', () => {
+    expect([...hiddenIds].sort()).toEqual([]);
   });
 
   it('removes unreleased puzzles from the production catalog', () => {

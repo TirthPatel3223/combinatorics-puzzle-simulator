@@ -46,7 +46,7 @@ On V1 and V3 a 90° edge turn leaves only two faces turnable (four on V2 and V4)
 
 ## 3. Scramble
 
-`generateQuantumScramble(seed, variant)` is the V4 method (cube-shaped mixing of about 240 face and edge moves chosen to split joined neighbours, then a 16-36 move shape-shifting finish), applied per variant; the V3 replaces the finish with the centre-splitting phase below. It starts from solved, plays and lists every move, and replays and undoes exactly. Share of the 180 (V1, V2) or 228 (V3, V4) side-by-side surface pairs still sitting together as when solved, 12 seeds:
+`generateQuantumScramble(seed, variant)` is the V4 method (cube-shaped mixing of about 240 face and edge moves chosen to split joined neighbours, then a 16-36 move shape-shifting finish), applied per variant; the V3 replaces the finish with the centre-splitting phase below. All end with a [jumbling walk](jumbling-scrambles.md). It starts from solved, plays and lists every move, and replays and undoes exactly. Share of the 180 (V1, V2) or 228 (V3, V4) side-by-side surface pairs still sitting together as when solved, 12 seeds:
 
 | | pairs joined | outer pieces moved | pieces sticking out of the cube |
 |---|---|---|---|

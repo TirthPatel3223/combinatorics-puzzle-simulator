@@ -67,7 +67,6 @@ export const PATTERN = {
 } as const;
 
 export const LOOK = {
-  coreColor: '#121316',
   /** Physical gap between adjacent pieces (mm). */
   gapMm: 0.48,
   /** Outer cube edge rounding radius (mm). */

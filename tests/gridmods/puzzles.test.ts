@@ -1,0 +1,144 @@
+import { describe, expect, it } from 'vitest';
+import { GRID_MODS, type GridModId } from '../../src/gridmods/ids';
+import { Model } from '../../src/gridmods/model';
+import { formatTurn, parseTurns } from '../../src/gridmods/notation';
+import { mulberry32, partners, scramble } from '../../src/gridmods/scramble';
+import { specOf } from '../../src/gridmods/specs';
+import { State, type Turn, invertTurn, stepsOf } from '../../src/gridmods/state';
+import { length, sub } from '../../src/puzzle/vec';
+
+/** Pieces, and how many layers are free in the solved puzzle. */
+const FACTS: Record<GridModId, readonly [pieces: number, free: number]> = {
+  'cubestyle-4x4-axis-cube': [56, 12],
+  'calvins-4x4-fisher-cube': [56, 12],
+  'lefun-4x4-windmill-cube': [56, 12],
+  'chester-4x4-windmill-ultimate-cube': [56, 6],
+  'calvins-4x4-windmill-cube-extreme': [56, 6],
+  'chester-4x4-halfish-cube': [56, 6],
+  'chester-4x4-halfish-cube-ii': [56, 6],
+  'lee-5x5x5-fisher-cuboid-tiled': [98, 15],
+  'diansheng-galaxy-squished-4x4': [56, 12],
+  'diansheng-4x4-hexagonal-dipyramid': [56, 12],
+  'lee-mirror-4x4x4-cube': [56, 12],
+  'lee-mirror-5x5x5-magnetic-cube': [98, 15],
+  'lee-mirror-7x7-cube': [218, 21],
+  'lee-ghost-cube-4x4': [56, 7],
+  'lee-ghost-cube-5x5': [98, 9],
+  'lee-ghost-cube-6x6': [152, 11],
+  'lee-ghost-cube-7x7': [218, 13],
+  'lee-ghost-cube-3x3x2': [18, 3],
+  'lee-3x3x2-split-mirror-cube': [26, 6],
+  'bump-meson-cube-6x6-xu-mod': [56, 15],
+  'lefun-megamorphix': [56, 12],
+  'shengshou-gigamorphix': [98, 15],
+  'shengshou-6x6-mastermorphix': [152, 18],
+  'shengshou-7x7-mastermorphix': [218, 21],
+  'shengshou-8x8-mastermorphix': [296, 24],
+  'shengshou-9x9-mastermorphix': [386, 27],
+  'shengshou-10x10-mastermorphix': [488, 30],
+  'chester-4x4-megamorphix-in-cube': [56, 12],
+  'calvins-4x4-glassy-house-cube-i': [56, 12],
+  'calvins-4x4-inverted-glassy-house-cube-i': [56, 12],
+  'calvins-sydney-opera-house-4x4-i': [56, 12],
+  'tony-ufo-cube-5x5': [94, 20],
+  'calvins-3x3x5-fisher-barrel-cuboid': [42, 19],
+  'calvins-3x3x5-fisher-rocket-v1': [42, 19],
+  'calvins-3x3x5-fisher-star-cuboid': [42, 19],
+  'calvins-4x4x5-fisher-cuboid-center-shifted': [68, 21],
+  'crazybad-4x4x6-fisher-cuboid': [80, 22],
+  'sidgman-2x4x6-fisher-cuboid': [48, 18],
+  'sidgman-2x4x6-fisher-brick-wall-cube': [48, 14],
+  'sidgman-2x4x6-fisher-spiral-cube': [48, 14],
+  'hunter-pillowed-2x4x6-cuboid': [48, 18],
+  'lefun-3x3x2-pie': [18, 6],
+  'zoneden-octic': [74, 15],
+  'qiyi-sail-4x4': [56, 12],
+  'qiyi-sail-5x5': [98, 15],
+  'qiyi-sail-7x7': [218, 21],
+};
+/** The share of neighbouring pieces that a scramble may leave together: the Meson Cube is mostly joints. */
+const JOINED: Partial<Record<GridModId, number>> = { 'bump-meson-cube-6x6-xu-mod': 0.36 };
+
+const run = (model: Model, state: State, turns: readonly Turn[]) => turns.forEach((t) => expect(state.apply(t), formatTurn(model, t)).toBe(true));
+
+/** Pairs of pieces that lie beside each other in the solved puzzle. */
+function pairs(model: Model): [number, number][] {
+  const at = model.pieces.map((p) => p.center);
+  return at.flatMap((c, i) => at.map((d, j): [number, number] => [length(sub(c, d)), j]).filter(([, j]) => j !== i).sort((a, b) => a[0] - b[0]).slice(0, 3).map(([, j]): [number, number] => [i, j]));
+}
+
+describe.each(GRID_MODS.map((p) => [p.id] as const))('%s', (id) => {
+  const model = new Model(specOf(id));
+  const { grips, lead, example } = model.spec;
+  const lined = () => {
+    const state = State.solved(model);
+    run(model, state, lead.flatMap((n) => parseTurns(model, n)));
+    return state;
+  };
+
+  it('has its pieces and starts with the right turns free', () => {
+    const [pieces, free] = FACTS[id];
+    expect(model.pieces.length).toBe(pieces);
+    const state = State.solved(model);
+    expect(state.free().size).toBe(free);
+    expect(state.isSolved()).toBe(true);
+    if (lead.length) expect(lined().free().size).toBe(grips.length);
+  });
+
+  it('comes round after whole turns, and refuses a blocked one without moving anything', () => {
+    const start = lined();
+    grips.forEach((g, grip) => {
+      if (g.odd) return;
+      const s = start.clone();
+      if (!start.canTurn(grip)) {
+        expect(s.apply({ grip, steps: 1 })).toBe(false);
+        expect(s.key()).toBe(start.key());
+        return;
+      }
+      for (let i = 0; i < stepsOf(g); i++) expect(s.apply({ grip, steps: 1 })).toBe(true);
+      expect(s.key()).toBe(start.key());
+    });
+  });
+
+  it('plays its example', () => {
+    const s = State.solved(model);
+    run(model, s, parseTurns(model, example));
+    expect(s.key()).not.toBe(State.solved(model).key());
+  });
+
+  it('scrambles by legal turns that mix it, reads them back and undoes them', () => {
+    const near = pairs(model);
+    let joined = 0;
+    const seeds = 6;
+    for (let seed = 1; seed <= seeds; seed++) {
+      const turns = scramble(model, mulberry32(seed));
+      const s = State.solved(model);
+      run(model, s, turns);
+      expect(s.isSolved()).toBe(false);
+      joined += near.filter(([a, b]) => s.turnOf(a) === s.turnOf(b)).length / near.length / seeds;
+      const again = State.solved(model);
+      run(model, again, parseTurns(model, turns.map((t) => formatTurn(model, t)).join(' ')));
+      expect(again.key()).toBe(s.key());
+      run(model, s, [...turns].reverse().map(invertTurn));
+      expect(s.key()).toBe(State.solved(model).key());
+    }
+    expect(joined).toBeLessThan(JOINED[id] ?? 0.16);
+  });
+
+  it('writes the same algorithms the scramble was given', () => {
+    // Every algorithm of the recipe is legal in the solved puzzle, or after the turns that line it up.
+    const { recipe } = model.spec;
+    recipe?.algorithms.forEach((a) => run(model, lined(), parseTurns(model, a)));
+  });
+});
+
+it('the Fisher Spiral scramble parts the triangles from the pieces beside them', () => {
+  const model = new Model(specOf('sidgman-2x4x6-fisher-spiral-cube'));
+  const all = partners(model);
+  expect(all).toHaveLength(24);
+  for (let seed = 1; seed <= 20; seed++) {
+    const s = State.solved(model);
+    run(model, s, scramble(model, mulberry32(seed)));
+    expect(all.filter(([a, b]) => s.turnOf(a) === s.turnOf(b)).length).toBeLessThan(3);
+  }
+});

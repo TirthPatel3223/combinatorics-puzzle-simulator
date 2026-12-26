@@ -1,0 +1,21 @@
+{
+  "dir": "dev-assets/dodeca9/mf8-heavens-eyes/photos/",
+  "photos": [
+    {
+      "name": "fig2", "file": "pdf-fig2.png", "crop": [15, 480, 462, 846],
+      "points": { "UF": [240, 620], "UL": [225, 768], "FL": [385, 675], "UF UL FL": [310, 720] }
+    },
+    {
+      "name": "cubicle", "file": "cubicle-1.jpg", "crop": [530, 140, 895, 520],
+      "points": { "UF": [662, 288], "FR": [650, 432], "UR": [790, 373], "UF UR FR": [708, 378] }
+    },
+    {
+      "name": "museum1", "file": "museum/01.jpg", "crop": [0, 0, 350, 350],
+      "points": { "UF": [215, 85], "FR": [70, 158], "UR": [220, 235], "UF UR FR": [142, 162] }
+    },
+    {
+      "name": "museum2-turned", "file": "museum/02.jpg", "crop": [0, 0, 350, 350], "moves": "UL- DL+",
+      "points": { "FL": [107, 160], "UF": [285, 144], "UL": [172, 28], "DF": [95, 310] }
+    }
+  ]
+}

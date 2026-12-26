@@ -66,8 +66,8 @@ every position of every piece type. Jumbling scrambles are much harder and physi
 - **Scramble**: 80 or 81 random 180° turns. No edge twice running, and no `X Y X` with `X`, `Y` opposite.
   A measurement on this model showed every piece type evenly spread after about 40 turns; twice that is used. The two
   lengths give both permutation parities.
-- **Jumble scramble**: the same, then 14 or more legal jumble stops and 180° turns, never leaving fewer than 3 edges
-  free, so the result is shape-shifted but workable.
+- **Jumble scramble**: the same, then a [jumbling walk](jumbling-scrambles.md) of up to 40 jumble stops and 180° turns, never leaving fewer than
+  2 edges free.
 
 Every turn is listed in the panel and animated, at 100 ms or less per turn, so a scramble plays in about 9 seconds.
 

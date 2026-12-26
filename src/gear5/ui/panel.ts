@@ -3,6 +3,7 @@
  */
 
 import { DISCLAIMER_HTML, OSKAR } from '../../ui/credits';
+import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import { FACES, type Face } from '../geometry';
 import { type Move, formatMove } from '../notation';
 
@@ -32,12 +33,14 @@ export interface Gear5PanelView {
   readonly redoable: readonly Move[];
   readonly canUndo: boolean;
   readonly canRedo: boolean;
-  readonly scramble: string | null;
+  readonly scramble: readonly string[] | null;
   readonly status: Gear5Status;
 }
 
 export interface Gear5Panel {
   update(view: Gear5PanelView): void;
+  /** One more move of the listed scramble has been played. */
+  scrambleStep(): void;
   setView(view: Gear5View): void;
 }
 
@@ -92,10 +95,7 @@ function template(): string {
     <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
   </div>
 
-  <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble <span class="tag">random 180° geared turns</span></div>
-    <code class="scramble__text" data-ref="scrambleText"></code>
-  </section>
+  ${scrambleCard('random 180° geared turns')}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="g5-alg">Algorithm</label>
@@ -145,8 +145,7 @@ export function createGear5Panel(root: HTMLElement, handlers: Gear5PanelHandlers
   const byRef = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-ref="${name}"]`)!;
 
   const statusEl = byRef<HTMLParagraphElement>('status');
-  const scrambleBox = byRef<HTMLElement>('scrambleBox');
-  const scrambleText = byRef<HTMLElement>('scrambleText');
+  const scrambleBox = createScrambleBox(root);
   const algForm = byRef<HTMLFormElement>('algForm');
   const algInput = byRef<HTMLInputElement>('alg');
   const algError = byRef<HTMLParagraphElement>('algError');
@@ -210,8 +209,7 @@ export function createGear5Panel(root: HTMLElement, handlers: Gear5PanelHandlers
     undoBtn.disabled = !view.canUndo;
     redoBtn.disabled = !view.canRedo;
     countEl.textContent = String(view.moves.length);
-    scrambleBox.hidden = !view.scramble;
-    scrambleText.textContent = view.scramble ?? '';
+    scrambleBox.show(view.scramble);
 
     if (view.status.loading) {
       statusEl.textContent = 'Building 98 base pieces, 24 wing carriers & 24 spinning pinions…';
@@ -237,7 +235,7 @@ export function createGear5Panel(root: HTMLElement, handlers: Gear5PanelHandlers
     }
   };
 
-  return { update, setView };
+  return { update, setView, scrambleStep: scrambleBox.step };
 }
 
 function chip(text: string, redo: boolean): HTMLElement {

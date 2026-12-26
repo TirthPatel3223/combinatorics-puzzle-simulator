@@ -11,9 +11,11 @@
  * Every turn is a real, legal turn from the state it is played in, and is listed by name.
  */
 
+import { jumbleWalk, stopRules } from '../puzzle/jumble';
 import { type Mat3, mat3Vec } from '../puzzle/vec';
 import { AXES, CUBE_ROTATIONS, CUT_COUNT, cutAxis, cutIndex, cutLayer, findAxis } from './geometry';
 import { formatMove, nameTurn, parseSequence, resolveMove } from './notation';
+import { PIECES, SHAPES } from './pieces';
 import { MasterCloverModel, MasterCloverState, type Turn, type TurnDir, conjugateTurn } from './state';
 
 export interface NamedTurn extends Turn {
@@ -56,9 +58,15 @@ export const JUMBLE_BLOCKS: readonly string[] = [
 
 export const MIX_HALF_TURNS = 48;
 export const MIX_BLOCKS = 16;
-export const SHIFT_TURNS = 10;
-/** The shape shift never leaves fewer than this many of the 24 cuts turnable. */
-export const MIN_FREE_CUTS = 12;
+/** Most turns of the jumbling walk at the end of a scramble. */
+export const JUMBLE_MOVES = 40;
+/** The jumbling walk never leaves fewer than this many of the 24 cuts turnable. */
+export const MIN_FREE_CUTS = 4;
+const JUMBLE_RULES = stopRules<Turn, MasterCloverState>(
+  CUBE_ROTATIONS,
+  PIECES.flatMap((p, i) => (SHAPES[p.shape].faces.length ? [i] : [])),
+  (s) => s.freeCuts(),
+);
 
 /** Where each cut goes under the cube rotation `g`. */
 export function cutMap(g: Mat3): number[] {
@@ -137,26 +145,9 @@ export function scramble(model: MasterCloverModel, rng: () => number = Math.rand
   }
   const mixed = turns.length;
 
-  // Phase 3.
-  for (let step = 0; step < SHIFT_TURNS; step++) {
-    const options: Array<{ turn: Turn; dir: TurnDir }> = [];
-    for (const cut of state.freeCuts()) {
-      if (cut === last) continue;
-      for (const dir of [1, -1] as const) {
-        for (const stop of state.stops(cut, dir)) {
-          if (!stop.isHalf && stop.angle < Math.PI) options.push({ turn: stop.turn, dir });
-        }
-      }
-    }
-    let chosen: { turn: Turn; dir: TurnDir } | null = null;
-    while (options.length > 0 && !chosen) {
-      const [o] = options.splice(Math.floor(rng() * options.length), 1);
-      const next = state.clone();
-      next.apply(o.turn, false);
-      if (next.freeCuts().length >= MIN_FREE_CUTS) chosen = o;
-    }
-    if (chosen) play(chosen.turn, chosen.dir);
-    else halfTurn();
+  // Phase 3: the jumbling walk, which breaks the cube into small chunks (see puzzle/jumble.ts).
+  for (const { turn, dir } of jumbleWalk(state, JUMBLE_RULES, rng, { moves: JUMBLE_MOVES, minFree: MIN_FREE_CUTS }, last).moves) {
+    play(turn, dir);
   }
 
   return { turns, text: turns.map((t) => t.name).join(' '), mixed };

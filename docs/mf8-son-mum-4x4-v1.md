@@ -34,7 +34,7 @@ A son cell is the intersection of half-spaces: `z <= 1`, `z >= b`, and on each i
 
 ## Scramble
 
-See the header of `src/mixup/sonmumScramble.ts`. The generic Mixup scramble left about 45% of neighbouring son cells still moving together; the dedicated scrambler plays separating algorithms and checks a separation report (centre blocks, 2x2 quarters, neighbouring cells, wing pairs, pieces at home) before it stops.
+See the header of `src/mixup/sonmumScramble.ts`. The generic Mixup scramble left about 45% of neighbouring son cells still moving together; the dedicated scrambler plays separating algorithms and checks a separation report (centre blocks, 2x2 quarters, neighbouring cells, wing pairs, pieces at home) before it stops. The shape-shifting finale ends with a [jumbling walk](jumbling-scrambles.md).
 
 ## Files
 

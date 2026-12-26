@@ -1,3 +1,4 @@
+import { pace } from '../ui/scramblePace';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { mulberry32 } from '../puzzle/moves';
@@ -79,7 +80,7 @@ export async function start(ctx: AppContext): Promise<void> {
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (!text.trim()) return 'Type some moves first, e.g. UF UR UF UR.';
       const p = parseTurns(text);
       if (!p.ok) return p.error;
@@ -87,7 +88,7 @@ export async function start(ctx: AppContext): Promise<void> {
       if (!r.ok) return r.error;
       for (const t of r.turns) enqueue(t);
       return null;
-    },
+    }),
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);
@@ -121,14 +122,14 @@ export async function start(ctx: AppContext): Promise<void> {
     picker.invalidate();
     if (playing > 0 && scrambleView) {
       playing = Math.max(0, playing - 1);
-      panel.progress(playing ? scrambleView.turns - playing : null, scrambleView.turns);
+      panel.progress(playing ? scrambleView.moves.length - playing : null, scrambleView.moves.length);
       if (!playing) refresh();
     }
     if (hovered) hover(hovered, null);
   };
 
   requestAnimationFrame(function loop(now) {
-    animator.update(now);
+    pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);
@@ -198,11 +199,11 @@ export async function start(ctx: AppContext): Promise<void> {
       logical.apply(t, false);
       animator.enqueue(t, perMove, true);
     }
-    scrambleView = { kind, turns: s.turns.length, text: s.text };
+    scrambleView = { kind, moves: s.turns.map(formatTurn) };
     playing = s.turns.length;
-    panel.progress(0, playing);
     hover(null, null);
     refresh();
+    panel.progress(0, playing);
   }
 
   function setMode(m: TurnMode) {
@@ -286,8 +287,8 @@ export async function start(ctx: AppContext): Promise<void> {
       panel.update({
         mode,
         layer,
-        moves: history.moves,
-        redoable: history.redoable,
+        moves: history.listed,
+        redoable: history.redoableListed,
         canUndo: history.canUndo,
         canRedo: history.canRedo,
         scramble: scrambleView,

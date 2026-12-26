@@ -1,3 +1,5 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
@@ -38,7 +40,7 @@ export async function start(ctx: AppContext): Promise<void> {
   const history = new MoveHistory<BaguaMove>(invertMove);
   let mode: BaguaStepMode = 1;
   let speed = 1;
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let logical = BaguaState.solved();
 
   const stage = createStage(stageEl, BAGUA_VIEWS, 'corner');
@@ -65,11 +67,11 @@ export async function start(ctx: AppContext): Promise<void> {
       solved: logical.isSolved(),
       isCube: logical.isCube(),
       blockedFaces,
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
     });
   }
 
@@ -108,7 +110,7 @@ export async function start(ctx: AppContext): Promise<void> {
   }
 
   function runScramble(): void {
-    const scramble = generateBaguaScramble((Math.random() * 2 ** 32) >>> 0);
+    const scramble = scrambleNow('bagua', () => ({ moves: generateBaguaScramble((Math.random() * 2 ** 32) >>> 0).moves }));
     logical = BaguaState.solved();
     animator.reset(visuals, BaguaState.solved());
     history.clear();
@@ -118,7 +120,7 @@ export async function start(ctx: AppContext): Promise<void> {
       logical.apply(mv);
       animator.enqueue(mv, check.moving, TIMING.scrambleStepMs / speed);
     }
-    scrambleText = scramble.text;
+    scrambleList = scramble.moves.map(formatMove);
     refreshPanel();
   }
 
@@ -126,7 +128,7 @@ export async function start(ctx: AppContext): Promise<void> {
     logical = BaguaState.solved();
     animator.reset(visuals, BaguaState.solved());
     history.clear();
-    scrambleText = null;
+    scrambleList = null;
     clearTipAndHover();
     refreshPanel();
   }
@@ -183,7 +185,7 @@ export async function start(ctx: AppContext): Promise<void> {
     onReset: resetPuzzle,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (!text.trim()) return 'Enter moves first, e.g. U+ R2 U- F\' U+ L.';
       let moves: BaguaMove[];
       try {
@@ -211,7 +213,7 @@ export async function start(ctx: AppContext): Promise<void> {
       }
       refreshPanel();
       return null;
-    },
+    }),
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);
@@ -257,13 +259,14 @@ export async function start(ctx: AppContext): Promise<void> {
   stageEl.addEventListener('pointerleave', clearTipAndHover);
 
   animator.onApplied = () => {
+    panel.scrambleStep();
     if (!animator.busy) refreshPanel();
   };
 
   refreshPanel();
 
   requestAnimationFrame(function loop(now) {
-    animator.update(now);
+    pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);

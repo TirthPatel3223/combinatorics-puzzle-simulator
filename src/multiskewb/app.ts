@@ -1,3 +1,5 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
@@ -27,7 +29,7 @@ export function start(ctx: AppContext): void {
 
   let state = MultiSkewbState.solved();
   const history = new MoveHistory<Move>(invertMove);
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   /** Length of the scramble being played, 0 when none is. */
   let scrambling = 0;
   let speedFactor = 1;
@@ -49,11 +51,11 @@ export function start(ctx: AppContext): void {
       loading,
       solved: state.isSolved(),
       wrongStickers: state.wrongStickers(),
-      moves: history.moves.map(formatMove),
-      redoable: history.redoable.map(formatMove),
+      moves: history.listed.map(formatMove),
+      redoable: history.redoableListed.map(formatMove),
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
       scrambling: scrambling ? { done: scrambling - (animator?.remaining ?? 0), total: scrambling } : null,
     });
 
@@ -97,11 +99,11 @@ export function start(ctx: AppContext): void {
       if (loading) return;
       hover = null;
       // From solved, so that the listed turns alone make the position.
-      const moves = scrambleMoves();
+      const moves = scrambleNow('multiskewb', () => scrambleMoves());
       history.clear();
       state = MultiSkewbState.solved();
       animator?.reset(state.clone());
-      scrambleText = moves.map(formatMove).join(' ');
+      scrambleList = moves.map(formatMove);
       scrambling = moves.length;
       for (const m of moves) {
         state.apply(m);
@@ -112,7 +114,7 @@ export function start(ctx: AppContext): void {
     onReset: () => {
       if (loading) return;
       history.clear();
-      scrambleText = null;
+      scrambleList = null;
       scrambling = 0;
       state = MultiSkewbState.solved();
       animator?.reset(state.clone());
@@ -120,7 +122,7 @@ export function start(ctx: AppContext): void {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (loading) return 'Still building geometry…';
       if (scrambling) return 'Wait for the scramble to finish.';
       let moves: Move[];
@@ -135,7 +137,7 @@ export function start(ctx: AppContext): void {
       }
       report();
       return null;
-    },
+    }),
     onView: (v) => {
       stage.setView(v, true);
       panel.setView(v);
@@ -244,7 +246,7 @@ export function start(ctx: AppContext): void {
   };
 
   const tick = (now: number) => {
-    animator?.update(now);
+    if (animator) pace.run(animator, now);
     updateHighlights();
     labels?.update(stage.camera);
     stage.frame(now);

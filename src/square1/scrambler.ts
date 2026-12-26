@@ -3,6 +3,7 @@
  * which needs lookup tables and a search, so a background worker keeps the next one ready.
  */
 
+import { readyScramble } from '../render/readyScrambles';
 import { type Scramble, generateScramble } from './scramble';
 
 export interface ScrambleWorkerLike {
@@ -50,6 +51,7 @@ export class Scrambler {
 
   /** Calls `use` with a fresh scramble, at once if one is ready. A later request replaces an earlier one. */
   request(use: (s: Scramble) => void): void {
+    this.ready ??= readyScramble('square1', () => generateScramble());
     if (this.ready) {
       const s = this.ready;
       this.ready = null;

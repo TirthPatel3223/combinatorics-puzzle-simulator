@@ -1,3 +1,4 @@
+import { readyScramble } from '../render/readyScrambles';
 import { type QuantumVariant } from './config';
 import { generateQuantumScramble } from './scramble';
 import { type QuantumScrambleRequest, type QuantumScrambleResponse } from './scrambleWorker';
@@ -25,6 +26,8 @@ function dropWorker(): void {
 
 /** The moves of a full scramble, computed in a Web Worker (synchronously where none is available). */
 export function requestQuantumScramble(variant: QuantumVariant, seed: number): Promise<readonly QuantumMove[]> {
+  const ready = readyScramble('quantum4', () => generateQuantumScramble((Math.random() * 2 ** 32) >>> 0, variant));
+  if (ready) return Promise.resolve(ready);
   if (typeof Worker === 'undefined') return Promise.resolve(generateQuantumScramble(seed, variant));
   try {
     if (!worker) {

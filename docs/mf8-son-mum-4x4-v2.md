@@ -55,7 +55,7 @@ which slices are legal.
 ## 4. Scramble (`src/mixup/sonmum4v2Scramble.ts`)
 
 Phase 1: two-edge wedge swaps (after 0-2 loose outer turns so they reach other edges), best of 6 per round, until 16 of 24 wedges are off their wing.
-Phase 2: the 4x4 V1 scramble (52 separating algorithms, then a 6-move shape-shifting finale). Every move is a real legal turn, listed and animated.
+Phase 2: the 4x4 V1 scramble (52 separating algorithms, then a 6-move shape-shifting finale) and a [jumbling walk](jumbling-scrambles.md). Every move is a real legal turn, listed and animated.
 Over 6 seeds: 277-395 moves, 16-17 wedges apart, no centre block or 2x2 quarter or wing pair left together, at most 12 of 144 neighbouring cells together,
 86-128 of 152 pieces off the cube at the end, 1.4-2.1 s to compute, so it runs in a Web Worker (`src/mixup/scrambler.ts`, `scrambleWorker.ts`) with a
 synchronous fallback. An explicit move count (`scrambleMixup(state, n)`) is the plain V1-style cube-shaped scramble.

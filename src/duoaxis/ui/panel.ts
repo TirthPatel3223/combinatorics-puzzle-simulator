@@ -1,4 +1,5 @@
 import { DISCLAIMER_HTML } from '../../ui/credits';
+import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import { EDGE_MM } from '../config';
 import { MECH_FACES, MECH_FACE_ORDER, type MechFace } from '../geometry';
 import { formatMove } from '../notation';
@@ -18,7 +19,7 @@ export interface DuoReport {
   readonly redoable: readonly DuoMove[];
   readonly canUndo: boolean;
   readonly canRedo: boolean;
-  readonly scramble: string | null;
+  readonly scramble: readonly string[] | null;
 }
 
 export interface DuoPanelHandlers {
@@ -38,6 +39,8 @@ export interface DuoPanelHandlers {
 
 export interface DuoPanel {
   update(report: DuoReport): void;
+  /** One more move of the listed scramble has been played. */
+  scrambleStep(): void;
   setLayer(depth: Depth): void;
   setHalf(half: boolean): void;
   setView(view: DuoView): void;
@@ -103,10 +106,7 @@ function template(): string {
     <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
   </div>
 
-  <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble <span class="tag">halves mixed · then 3×3 turns</span></div>
-    <code class="scramble__text" data-ref="scrambleText"></code>
-  </section>
+  ${scrambleCard('halves mixed · then 3×3 turns')}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -156,8 +156,7 @@ export function createDuoPanel(host: HTMLElement, h: DuoPanelHandlers): DuoPanel
 
   const statusEl = ref('status');
   const modeNote = ref('modeNote');
-  const scrambleBox = ref('scrambleBox');
-  const scrambleText = ref('scrambleText');
+  const scrambleBox = createScrambleBox(host);
   const algForm = ref<HTMLFormElement>('algForm');
   const alg = ref<HTMLInputElement>('alg');
   const algError = ref('algError');
@@ -267,6 +266,7 @@ export function createDuoPanel(host: HTMLElement, h: DuoPanelHandlers): DuoPanel
   };
 
   return {
+    scrambleStep: scrambleBox.step,
     setLayer,
     setHalf,
     setView,
@@ -304,8 +304,7 @@ export function createDuoPanel(host: HTMLElement, h: DuoPanelHandlers): DuoPanel
       history.scrollTop = history.scrollHeight;
       undoBtn.disabled = !r.canUndo;
       redoBtn.disabled = !r.canRedo;
-      scrambleBox.hidden = !r.scramble;
-      if (r.scramble) scrambleText.textContent = r.scramble;
+      scrambleBox.show(r.scramble);
     },
   };
 }

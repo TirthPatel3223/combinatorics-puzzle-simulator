@@ -1,5 +1,5 @@
 /**
- * Generates crisp solved-corner 64×64 vector SVG favicons for all 68 cuboids in `CUBOID_CATALOG`
+ * Generates crisp solved-corner 64×64 vector SVG favicons for all models in `CUBOID_CATALOG`
  * (`public/favicons/cuboids/<id>.svg`) plus `public/favicons/cuboids.svg` directly from each
  * cuboid's real 3D rounded Three.js meshes in the app's corner view preset.
  *
@@ -12,8 +12,7 @@ import * as THREE from 'three';
 import { it } from 'vitest';
 import { CUBOID_CATALOG } from '../../src/cuboids/catalog';
 import { buildCuboidModel } from '../../src/cuboids/model';
-import { buildCuboidSceneAssets, setPieceTransform as setCuboidTransform } from '../../src/cuboids/render/meshes';
-import { buildCuboidGeometry } from '../../src/cuboids/render/pieces';
+import { buildAssets, setPieceTransform as setCuboidTransform, stageObjects } from '../../src/cuboids/render/meshes';
 import { CuboidState } from '../../src/cuboids/state';
 import { type ViewPreset } from '../../src/render/scene';
 import { renderCornerFaviconSvg } from './svgRaster';
@@ -32,21 +31,38 @@ const CUBOID_CORNER_PRESET: ViewPreset = {
   elevation: 26,
 };
 
-it('generates solved-corner SVG favicons for all 68 cuboids', () => {
+/** The rasterizer knows single meshes only, so every copy of an instanced mesh becomes one, in its own colour. */
+function singly(o: THREE.Object3D): THREE.Object3D[] {
+  const meshes = o.children.filter((c): c is THREE.InstancedMesh => c instanceof THREE.InstancedMesh);
+  if (!meshes.length) return [o];
+  return meshes.flatMap((mesh) =>
+    Array.from({ length: mesh.count }, (_, i) => {
+      const color = new THREE.Color();
+      mesh.getColorAt(i, color);
+      const copy = new THREE.Mesh(mesh.geometry, new THREE.MeshStandardMaterial({ color }));
+      mesh.getMatrixAt(i, copy.matrix);
+      copy.matrixAutoUpdate = false;
+      return copy;
+    }),
+  );
+}
+
+/** ONLY=10x10x10,11x11x11 writes just those. */
+const ONLY = process.env.ONLY?.split(',');
+
+it('generates solved-corner SVG favicons for all cuboids', () => {
   mkdirSync(OUT_DIR, { recursive: true });
 
-  for (const spec of CUBOID_CATALOG) {
+  for (const spec of CUBOID_CATALOG.filter((c) => !ONLY || ONLY.includes(c.id))) {
     const model = buildCuboidModel(spec);
-    const geo = buildCuboidGeometry(model, true);
-    const assets = buildCuboidSceneAssets(model, geo);
+    const assets = buildAssets(model);
     const st = CuboidState.solved(model);
 
     const root = new THREE.Group();
     for (const vis of assets.visuals) {
       setCuboidTransform(vis, model, st.boxes[vis.pieceId], st.ori[vis.pieceId]);
-      root.add(vis.group);
     }
-    if (assets.coreMesh) root.add(assets.coreMesh);
+    root.add(...stageObjects(assets).flatMap(singly));
 
     const svg = renderCornerFaviconSvg(
       root,

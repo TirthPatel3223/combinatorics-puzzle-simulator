@@ -1,6 +1,7 @@
 import { MOVE_TOKENS, type Move, type MoveToken, formatMove } from '../notation';
 import type { DavidReport } from '../state';
 import { DISCLAIMER_HTML, MEFFERTS, OSKAR } from '../../ui/credits';
+import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 
 export type DavidView = 'corner' | 'face' | 'edge';
 
@@ -31,12 +32,14 @@ export interface DavidPanelView {
   readonly redoable: readonly Move[];
   readonly canUndo: boolean;
   readonly canRedo: boolean;
-  readonly scramble: string | null;
+  readonly scramble: readonly string[] | null;
   readonly status: DavidStatus;
 }
 
 export interface DavidPanel {
   update(view: DavidPanelView): void;
+  /** One more move of the listed scramble has been played. */
+  scrambleStep(): void;
   setView(view: DavidView): void;
 }
 
@@ -89,10 +92,7 @@ function template(): string {
     <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
   </div>
 
-  <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble <span class="tag">U · F · L · G</span></div>
-    <code class="scramble__text" data-ref="scrambleText"></code>
-  </section>
+  ${scrambleCard('U · F · L · G')}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -140,8 +140,7 @@ export function createDavidPanel(host: HTMLElement, h: DavidPanelHandlers): Davi
   host.innerHTML = template();
   const ref = <T extends HTMLElement>(name: string) => host.querySelector<T>(`[data-ref="${name}"]`)!;
   const status = ref('status');
-  const scrambleBox = ref('scrambleBox');
-  const scrambleText = ref('scrambleText');
+  const scrambleBox = createScrambleBox(host);
   const algForm = ref<HTMLFormElement>('algForm');
   const alg = ref<HTMLInputElement>('alg');
   const algError = ref('algError');
@@ -203,14 +202,14 @@ export function createDavidPanel(host: HTMLElement, h: DavidPanelHandlers): Davi
   };
 
   return {
+    scrambleStep: scrambleBox.step,
     setView,
     update(v: DavidPanelView) {
       status.textContent = statusText(v.status);
       status.classList.toggle('is-good', !v.status.loading && (v.status.solved || v.status.frameSolved));
       undoBtn.disabled = !v.canUndo;
       redoBtn.disabled = !v.canRedo;
-      scrambleBox.hidden = !v.scramble;
-      scrambleText.textContent = v.scramble ?? '';
+      scrambleBox.show(v.scramble);
       count.textContent = String(v.moves.length);
       history.replaceChildren(...v.moves.map((m) => chip(formatMove(m), false)), ...v.redoable.map((m) => chip(formatMove(m), true)));
       if (v.moves.length + v.redoable.length === 0) {

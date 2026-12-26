@@ -62,8 +62,8 @@ to jumble. [scramble.ts](../src/masterclover/scramble.ts) plays, and lists, abou
    a random orientation with two 180° turns after it. The cube shape returns, with pieces moved across
    orbits. The blocks come from `tools/masterclover/search.gen.ts`; in their 24 orientations they
    connect all four orbits of each petal type and of the centres (tested).
-3. 10 unpaired jumbling turns that leave pieces sticking out, never leaving fewer than 12 of the 24
-   layers turnable.
+3. A [jumbling walk](jumbling-scrambles.md) of up to 40 unpaired turns, never leaving fewer than 4 of the
+   24 layers turnable.
 
 ## 5. Verification
 

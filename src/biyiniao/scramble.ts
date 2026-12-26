@@ -10,14 +10,14 @@
  *   2. Jumble orbit-swap algorithms (`JUMBLE_ALGORITHMS`) conjugated over `TD_ROTATIONS`, breaking
  *      cube symmetry and exchanging `pp-diamond` / `pp-tri` / `ppp-corner` orbits while keeping
  *      >= 10/12 axes mobile.
- *   3. Controlled free jumbling turns keeping `freeAxes >= MIN_FREE_AXES` (7/12), prioritizing
- *      axes whose `pent-center` is still at home so all four moving piece types get mixed cleanly.
+ *   3. The jumbling walk (puzzle/jumble.ts), keeping `freeAxes >= MIN_FREE_AXES`.
  */
 
+import { jumbleWalk, stopRules } from '../puzzle/jumble';
 import { type Mat3, mat3Mul, mat3Transpose, mat3Vec } from '../puzzle/vec';
 import { AXES, TD_ROTATIONS, exactAxis } from './geometry';
 import { formatMove, nameTurn, parseSequence, resolveMove } from './notation';
-import { PIECES } from './pieces';
+import { PIECES, SHAPES } from './pieces';
 import { BiYiNiaoModel, BiYiNiaoState, type Turn, type TurnDir, invertTurn } from './state';
 
 export interface NamedTurn extends Turn {
@@ -68,8 +68,17 @@ export const JUMBLE_ALGORITHMS: readonly string[] = [
 /** Combined verified algorithm pool for tests and replay. */
 export const MIX_ALGORITHMS: readonly string[] = [...CUBE_ALGORITHMS, ...JUMBLE_ALGORITHMS];
 
-/** Keep at least this many of the 12 P axes mobile during a jumbling scramble. */
-export const MIN_FREE_AXES = 7;
+/** Most turns of the jumbling walk at the end of a scramble. */
+export const JUMBLE_MOVES = 40;
+
+/** The jumbling walk never leaves fewer than this many axes able to turn. */
+export const MIN_FREE_AXES = 4;
+
+const JUMBLE_RULES = stopRules<Turn, BiYiNiaoState>(
+  TD_ROTATIONS,
+  PIECES.flatMap((p, i) => (SHAPES[p.shape].faces.length ? [i] : [])),
+  (s) => s.freeAxes(),
+);
 
 interface PreparedStep {
   readonly axis: number;
@@ -150,16 +159,12 @@ export function seededRng(seed: number): () => number {
   };
 }
 
-function hasHomePentCenter(state: BiYiNiaoState, axis: number): boolean {
-  return state.members(axis).some((pid) => PIECES[pid].shape === 3 && state.isAtHome(pid));
-}
-
 export function scramble(
   model: BiYiNiaoModel,
   rng: () => number = Math.random,
   algRounds = 5,
   jumbleRounds = 3,
-  jumbleMoves = 10,
+  jumbleMoves = JUMBLE_MOVES,
 ): Scramble {
   const state = BiYiNiaoState.solved(model);
   const turns: NamedTurn[] = [];
@@ -181,38 +186,12 @@ export function scramble(
     if (played) turns.push(...played);
   }
 
-  // Phase 3: Controlled free jumbling turns keeping freeAxes >= MIN_FREE_AXES and mixing pent-centers.
-  let lastAx = turns.length > 0 ? turns[turns.length - 1].axis : -1;
-  for (let step = 0; step < jumbleMoves; step++) {
-    const free = [...state.freeAxes()].filter((a) => a !== lastAx);
-    if (free.length === 0) break;
-
-    const freshPent = free.filter((a) => hasHomePentCenter(state, a)).sort(() => rng() - 0.5);
-    const rest = free.filter((a) => !hasHomePentCenter(state, a)).sort(() => rng() - 0.5);
-    const candidates = [...freshPent, ...rest].slice(0, 5);
-
-    let chosen: NamedTurn | null = null;
-    for (const ax of candidates) {
-      const dir: TurnDir = rng() < 0.5 ? 1 : -1;
-      const stops = state.stops(ax, dir);
-      if (stops.length === 0) continue;
-      const maxIdx = Math.min(stops.length, 2);
-      const stopIdxs = maxIdx === 2 ? (rng() < 0.5 ? [0, 1] : [1, 0]) : [0];
-      for (const si of stopIdxs) {
-        const stop = stops[si];
-        const next = state.clone();
-        next.apply(stop.turn, false);
-        if (next.freeAxes().size >= MIN_FREE_AXES) {
-          chosen = { ...stop.turn, name: formatMove(nameTurn(state, stop.turn, dir)) };
-          break;
-        }
-      }
-      if (chosen) break;
-    }
-    if (!chosen) break;
-    state.apply(chosen, false);
-    turns.push(chosen);
-    lastAx = chosen.axis;
+  // Last phase: the jumbling walk, which breaks the shape into small chunks (see puzzle/jumble.ts).
+  const jumbled = jumbleWalk(state, JUMBLE_RULES, rng, { moves: jumbleMoves, minFree: MIN_FREE_AXES }, turns[turns.length - 1]?.axis);
+  for (const { turn, dir } of jumbled.moves) {
+    const name = formatMove(nameTurn(state, turn, dir));
+    state.apply(turn, false);
+    turns.push({ ...turn, name });
   }
 
   return {

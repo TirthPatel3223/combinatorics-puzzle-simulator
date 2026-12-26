@@ -1,3 +1,4 @@
+import { pace } from '../ui/scramblePace';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
@@ -37,7 +38,7 @@ export function start(ctx: AppContext): void {
   }));
 
   let stopChoice: StopChoice = '2';
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let speedFactor = 1;
   let hoverAxis: number | null = null;
   let flashAxis: number | null = null;
@@ -61,11 +62,11 @@ export function start(ctx: AppContext): void {
       cube: state.isCubeShape(),
       outOfShape: state.outOfShapeCount(),
       freeAxes: state.freeAxes(),
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
     });
 
   const enqueue = (t: Turn, recordName?: string) => {
@@ -110,7 +111,7 @@ export function start(ctx: AppContext): void {
         history.clear();
         state = SunflowerState.solved(model);
         animator?.reset(state.clone());
-        scrambleText = scram.text;
+        scrambleList = scram.turns.map((t) => t.name);
         for (const t of scram.turns) {
           history.push({ turn: t, name: t.name });
           state.apply(t, false);
@@ -122,7 +123,7 @@ export function start(ctx: AppContext): void {
     onReset: () => {
       if (loading) return;
       history.clear();
-      scrambleText = null;
+      scrambleList = null;
       state = SunflowerState.solved(model);
       animator?.reset(state.clone());
       report();
@@ -143,7 +144,7 @@ export function start(ctx: AppContext): void {
       animator?.enqueue(m.turn, duration());
       report();
     },
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (loading) return 'Still building geometry…';
       let seq;
       try {
@@ -162,7 +163,7 @@ export function start(ctx: AppContext): void {
       }
       for (const item of turns) enqueue(item.turn, item.name);
       return null;
-    },
+    }),
     onView: (v) => {
       stage.setView(v, true);
       panel.setView(v);
@@ -226,6 +227,7 @@ export function start(ctx: AppContext): void {
     assets = buildPieceVisuals(shapes);
     stage.root.add(assets.root);
     animator = new SunflowerAnimator(assets.visuals, state.clone());
+    animator.onApplied = () => panel.scrambleStep();
     loading = false;
     report();
   });
@@ -270,7 +272,7 @@ export function start(ctx: AppContext): void {
 
   let raf = 0;
   const tick = (now: number) => {
-    animator?.update(now);
+    if (animator) pace.run(animator, now);
     updateHighlights(now);
     labels.update(stage.camera);
     stage.frame(now);

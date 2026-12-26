@@ -1,4 +1,5 @@
 import { DISCLAIMER_HTML } from '../../ui/credits';
+import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import { PUZZLE_INFO } from '../config';
 import { FACE_LETTERS, type Face } from '../geometry';
 import { type Move, dial, turn } from '../state';
@@ -110,12 +111,8 @@ function template(): string {
     <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
   </div>
 
-  <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble <span class="tag">every move is played</span></div>
-    <code class="scramble__text scramble__text--long" data-ref="scrambleText" tabindex="0"></code>
-    <p class="hint hint--tight"><code>R</code> turns the right layer a quarter clockwise, <code>R′</code> back,
-      <code>R2</code> a half; <code>*R3</code> turns the right dial three sectors clockwise, <code>*R3′</code> the other way.</p>
-  </section>
+  ${scrambleCard('every move is played', `<code>R</code> turns the right layer a quarter clockwise, <code>R′</code> back,
+      <code>R2</code> a half; <code>*R3</code> turns the right dial three sectors clockwise, <code>*R3′</code> the other way.`)}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -161,8 +158,7 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
   const ref = <T extends HTMLElement>(name: string) => host.querySelector<T>(`[data-ref="${name}"]`)!;
 
   const statusEl = ref('status');
-  const scrambleBox = ref('scrambleBox');
-  const scrambleText = ref('scrambleText');
+  const scrambleBox = createScrambleBox(host);
   const alg = ref<HTMLInputElement>('alg');
   const algError = ref('algError');
   const count = ref('count');
@@ -227,13 +223,9 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
   const speed = ref<HTMLInputElement>('speed');
   speed.addEventListener('input', () => h.onSpeed(parseFloat(speed.value)));
 
-  /** The scramble's moves, marking how many have been played. */
-  const markScramble = (done: number) => {
-    scrambleText.querySelectorAll('span').forEach((s, i) => s.classList.toggle('is-ahead', i >= done));
-  };
   const progress = (done: number, total: number) => {
     statusEl.textContent = `Scrambling… move ${done} of ${total}`;
-    markScramble(done);
+    scrambleBox.setPlayed(done);
   };
 
   return {
@@ -256,12 +248,7 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
       undoBtn.disabled = r.loading || !r.canUndo || !!r.scrambling;
       redoBtn.disabled = r.loading || !r.canRedo || !!r.scrambling;
 
-      scrambleBox.hidden = !r.scramble;
-      if (r.scramble) {
-        const text = r.scramble.map((m) => `<span>${pretty(m)}</span>`).join(' ');
-        if (scrambleText.innerHTML !== text) scrambleText.innerHTML = text;
-        markScramble(r.scrambling ? r.scrambling.done : r.scramble.length);
-      }
+      scrambleBox.show(r.scramble, r.scrambling ? r.scrambling.done : r.scramble?.length);
       if (r.scrambling) progress(r.scrambling.done, r.scrambling.total);
 
       count.textContent = String(r.moves.length);

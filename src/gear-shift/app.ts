@@ -2,11 +2,13 @@
  * Entry point for the Meffert's Gear Shift 3D simulator (`?puzzle=gear-shift`).
  */
 
+import { pace } from '../ui/scramblePace';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { Gear3FaceLabels } from '../gear3/render/labels';
 import { MoveHistory } from '../puzzle/history';
 import { mulberry32 } from '../puzzle/moves';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { loadManifoldKernel } from '../render/manifold';
 import { type ViewPreset, createStage } from '../render/scene';
@@ -40,7 +42,7 @@ export async function start(ctx: AppContext): Promise<void> {
 
   const history = new MoveHistory<Move>(invertMove);
   let speed = 1;
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let hovered: MoveTarget | null = null;
   let logical = GearShiftState.solved();
   let holdSplit: SplitAxis | null = null;
@@ -64,14 +66,14 @@ export async function start(ctx: AppContext): Promise<void> {
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (!ready) return 'Still building gears…';
       if (!text.trim()) return "Type some moves first, e.g. U5 R5' F8.";
       const p = parseAlgorithm(text);
       if (!p.ok) return p.error;
       for (const m of p.moves) enqueue(m);
       return null;
-    },
+    }),
     onView: (v) => {
       stage.setView(v);
       panel.setView(v);
@@ -84,18 +86,18 @@ export async function start(ctx: AppContext): Promise<void> {
 
   refresh({ loading: true, solved: true, aligned: 8, splitAxis: null });
   requestAnimationFrame(function loop(now) {
-    if (ready) animator.update(now);
+    if (ready) pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);
   });
 
-  const wasm = await loadManifoldKernel(wasmUrl);
-  const geo = buildGearShiftGeometry(wasm, ctx.params.get('round') === '0' ? null : defaultFillet());
+  const geo = await baked('gear-shift', ctx.params.get('round') === '0' ? null : 'gear-shift', async () => buildGearShiftGeometry(await loadManifoldKernel(wasmUrl), ctx.params.get('round') === '0' ? null : defaultFillet()));
   visuals = buildCornerVisuals(geo);
   for (const v of visuals) stage.root.add(v.group);
   stage.root.add(buildCoreGroup(geo));
   animator = new GearShiftAnimator(visuals, GearShiftState.solved());
+  animator.onApplied = () => panel.scrambleStep();
   ready = true;
 
   picker = new GearShiftPicker(stage, visuals, {
@@ -174,7 +176,7 @@ export async function start(ctx: AppContext): Promise<void> {
       logical = logical.apply(m);
       animator.enqueue(m, scrambleSpeed);
     }
-    scrambleText = formatSequence(seq);
+    scrambleList = seq.map(formatMove);
     refresh();
   }
 
@@ -182,7 +184,7 @@ export async function start(ctx: AppContext): Promise<void> {
     if (!ready) return;
     logical = GearShiftState.solved();
     history.clear();
-    scrambleText = null;
+    scrambleList = null;
     holdSplit = null;
     animator.jumpTo(logical, null);
     refresh();
@@ -213,11 +215,11 @@ export async function start(ctx: AppContext): Promise<void> {
       splitAxis: holdSplit,
     };
     panel.update({
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
       status,
     });
     if (ready && hovered) setHighlight(visuals, new Set<number>(moveCornerIndices(hovered)));

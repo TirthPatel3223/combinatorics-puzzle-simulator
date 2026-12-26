@@ -13,9 +13,11 @@
  *   4. Controlled free jumbling turns while preserving `freeAxes >= MIN_FREE_AXES`.
  */
 
+import { jumbleWalk, stopRules } from '../puzzle/jumble';
 import { type Mat3, mat3Mul, mat3Transpose, mat3Vec } from '../puzzle/vec';
-import { AXES, TD_ROTATIONS, axisKind, exactAxis } from './geometry';
+import { AXES, TD_ROTATIONS, exactAxis } from './geometry';
 import { formatMove, nameTurn, parseSequence, resolveMove } from './notation';
+import { PIECES, SHAPES } from './pieces';
 import { ShuangFeiYanModel, ShuangFeiYanState, type Turn, type TurnDir, invertTurn } from './state';
 
 export interface NamedTurn extends Turn {
@@ -70,8 +72,24 @@ export const JUMBLE_ALGORITHMS: readonly string[] = [
 /** Combined verified algorithm pool for tests and replay. */
 export const MIX_ALGORITHMS: readonly string[] = [...CUBE_ALGORITHMS, ...JUMBLE_ALGORITHMS];
 
-/** Keep at least this many axes mobile during a jumbling scramble. */
-export const MIN_FREE_AXES = 9;
+/** Most turns of the jumbling walk at the end of a scramble. */
+export const JUMBLE_MOVES = 40;
+
+/** The jumbling walk never leaves fewer than this many axes able to turn. */
+export const MIN_FREE_AXES = 4;
+
+/** Does the turn's name lead back to it? Out of cube shape there are stops the notation has no name for. */
+function isNamed(s: ShuangFeiYanState, turn: Turn, dir: TurnDir): boolean {
+  const named = resolveMove(s, nameTurn(s, turn, dir));
+  return !!named && Math.abs(Math.sin((named.angle - turn.angle) / 2)) < 1e-6;
+}
+
+const JUMBLE_RULES = stopRules<Turn, ShuangFeiYanState>(
+  TD_ROTATIONS,
+  PIECES.flatMap((p, i) => (SHAPES[p.shape].faces.length ? [i] : [])),
+  (s) => s.freeAxes(),
+  isNamed,
+);
 
 interface PreparedStep {
   readonly axis: number;
@@ -134,11 +152,9 @@ function playConjugatedAlg(
     const rot = mat3Mul(g, mat3Mul(model.table.get(s.rotId), gT));
     const rotId = model.table.intern(rot);
     const turn: Turn = { axis, angle: s.angle, rotId };
-    const name = formatMove({
-      axis,
-      stop: s.stopKind === 'star' ? { kind: 'star' } : { kind: 'index', index: s.stopIndex },
-      dir: s.dir,
-    });
+    // Named from the position it is played in: out of cube shape the stops are numbered differently.
+    if (!isNamed(trial, turn, s.dir)) return null;
+    const name = formatMove(nameTurn(trial, turn, s.dir));
     trial.apply(turn, false);
     out.push({ ...turn, name });
   }
@@ -159,7 +175,7 @@ export function scramble(
   rng: () => number = Math.random,
   cubicRounds = 10,
   algRounds = 5,
-  jumbleMoves = 8,
+  jumbleMoves = JUMBLE_MOVES,
 ): Scramble {
   const state = ShuangFeiYanState.solved(model);
   const turns: NamedTurn[] = [];
@@ -209,31 +225,12 @@ export function scramble(
     }
   }
 
-  // Phase 4: Controlled free jumbling turns keeping freeAxes >= MIN_FREE_AXES.
-  let lastAx = -1;
-  for (let step = 0; step < jumbleMoves; step++) {
-    const free = [...state.freeAxes()].filter((a) => a !== lastAx);
-    if (free.length === 0) break;
-    // Try up to 3 candidate axes; prefer P turns and keep >= MIN_FREE_AXES free.
-    const candidates = [...free].sort(() => rng() - 0.5).slice(0, 3);
-    let chosen: NamedTurn | null = null;
-    for (const ax of candidates) {
-      const dir: TurnDir = rng() < 0.5 ? 1 : -1;
-      const stops = state.stops(ax, dir);
-      if (stops.length === 0) continue;
-      const maxIdx = Math.min(stops.length, axisKind(ax) === 'H' ? 2 : 2);
-      const stop = stops[Math.floor(rng() * maxIdx)];
-      const next = state.clone();
-      next.apply(stop.turn, false);
-      if (next.freeAxes().size >= MIN_FREE_AXES) {
-        chosen = { ...stop.turn, name: formatMove(nameTurn(state, stop.turn, dir)) };
-        break;
-      }
-    }
-    if (!chosen) break;
-    state.apply(chosen, false);
-    turns.push(chosen);
-    lastAx = chosen.axis;
+  // Last phase: the jumbling walk, which breaks the shape into small chunks (see puzzle/jumble.ts).
+  const jumbled = jumbleWalk(state, JUMBLE_RULES, rng, { moves: jumbleMoves, minFree: MIN_FREE_AXES }, turns[turns.length - 1]?.axis);
+  for (const { turn, dir } of jumbled.moves) {
+    const name = formatMove(nameTurn(state, turn, dir));
+    state.apply(turn, false);
+    turns.push({ ...turn, name });
   }
 
   return {

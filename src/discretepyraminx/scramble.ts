@@ -1,4 +1,4 @@
-import { layoutOf, linedUp, planLayout, planMoves, pyramid } from './bars';
+import { layoutOf, linedUp, outOfShape, planLayout, planMoves, pyramid } from './bars';
 import { EDGE_OF_FACE, faceAxis } from './geometry';
 import { type Notated, coreMove, edgeMove } from './notation';
 import { DiscreteState } from './state';
@@ -13,7 +13,7 @@ import { DiscreteState } from './state';
  *   2. turn one half of the core (the half edges on that half trade faces),
  *   3. maybe turn a bar on one of the two end faces,
  *
- * and at the end the bars are turned back into the pyramid shape. Every move is listed and played.
+ * and at the end bars are turned until at most one still lies along a pyramid edge. Every move is listed and played.
  * (No published scramble algorithm exists for this puzzle; this is the method the video reviews describe.)
  */
 
@@ -83,10 +83,10 @@ export function generateScramble(rng: () => number, rounds = 9): Scramble {
       }
     }
     if (!ok) continue;
-    // Back to the pyramid: every bar to its tetrahedron edge.
-    const back = pyramidMoves(st, rng);
-    if (!back || !back.every((n) => play(n))) continue;
-    if (st.isPyramid() && !st.isSolved()) return { moves, state: st };
+    // End out of shape: bars turned off their tetrahedron edges.
+    const layout = layoutOf(st);
+    const plan = layout && planLayout(layout, outOfShape, rng);
+    if (plan && planMoves(plan).every((n) => play(n))) return { moves, state: st };
   }
   throw new Error('could not build a scramble');
 }

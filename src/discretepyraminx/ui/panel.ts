@@ -1,4 +1,5 @@
 import { DISCLAIMER_HTML, creditLink } from '../../ui/credits';
+import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import { EDGE_NAMES } from '../geometry';
 import type { Notated } from '../notation';
 
@@ -132,10 +133,7 @@ const template = /* html */ `
     <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
   </div>
 
-  <section class="card card--compact" data-ref="scrambleBox" aria-label="Scramble" hidden>
-    <div class="field-label">Scramble <span class="tag">line up · core turn · back to the pyramid</span></div>
-    <code class="scramble__text scramble__text--long" data-ref="scrambleText"></code>
-  </section>
+  ${scrambleCard('line up · core turn · out of shape')}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -212,7 +210,8 @@ const template = /* html */ `
     <h2 id="h-weird" class="eyebrow">How it scrambles</h2>
     <p class="hint hint--tight">The pyramid is locked until you free an axis: turn the four bars around it to point along the
       axis (45° each, in directions that keep the blades clear of each other), then a core half turn swaps half edges between
-      faces. Turn the bars back to the pyramid shape and the colours are mixed. Tip: <code>UR- UL+ FR+ FL- *UF</code> is such
+      faces. The scramble does this nine times and ends with
+      the bars turned off the pyramid. Tip: <code>UR- UL+ FR+ FL- *UF</code> is such
       a round.</p>
   </section>
 
@@ -225,8 +224,7 @@ export function createDiscretePanel(host: HTMLElement, h: DiscretePanelHandlers)
   host.innerHTML = template;
   const ref = <T extends HTMLElement>(name: string) => host.querySelector<T>(`[data-ref="${name}"]`)!;
   const status = ref('status');
-  const scrambleBox = ref('scrambleBox');
-  const scrambleText = ref('scrambleText');
+  const scrambleBox = createScrambleBox(host);
   const algForm = ref<HTMLFormElement>('algForm');
   const alg = ref<HTMLInputElement>('alg');
   const algError = ref('algError');
@@ -236,9 +234,6 @@ export function createDiscretePanel(host: HTMLElement, h: DiscretePanelHandlers)
   const redoBtn = host.querySelector<HTMLButtonElement>('[data-action="redo"]')!;
   let flashTimer = 0;
   let lastStatus = '';
-  let shownScramble: readonly string[] | null = null;
-  let spans: HTMLElement[] = [];
-  let played = 0;
 
   host.querySelectorAll<HTMLButtonElement>('[data-move]').forEach((b) => {
     const label = b.dataset.move!;
@@ -312,9 +307,6 @@ export function createDiscretePanel(host: HTMLElement, h: DiscretePanelHandlers)
     return parts.join(' · ');
   };
 
-  /** Played scramble moves are shaded. */
-  const paint = () => spans.forEach((s, i) => (s.style.opacity = i < played ? '1' : '0.35'));
-
   return {
     setView,
     setPickReport(lines) {
@@ -329,10 +321,7 @@ export function createDiscretePanel(host: HTMLElement, h: DiscretePanelHandlers)
       planeReport.hidden = !lines;
       planeReport.textContent = lines ? lines.join('\n') : '';
     },
-    setPlayed(n: number) {
-      played = n;
-      paint();
-    },
+    setPlayed: scrambleBox.setPlayed,
     flash(message: string) {
       window.clearTimeout(flashTimer);
       status.textContent = message;
@@ -357,17 +346,7 @@ export function createDiscretePanel(host: HTMLElement, h: DiscretePanelHandlers)
       status.classList.toggle('is-good', !v.status.loading && (v.status.solved || v.status.pyramid));
       undoBtn.disabled = !v.canUndo;
       redoBtn.disabled = !v.canRedo;
-      scrambleBox.hidden = !v.scramble;
-      if (v.scramble !== shownScramble) {
-        shownScramble = v.scramble;
-        spans = (v.scramble ?? []).map((m) => {
-          const el = document.createElement('span');
-          el.textContent = m;
-          return el;
-        });
-        scrambleText.replaceChildren(...spans.flatMap((s) => [s, document.createTextNode(' ')]));
-        paint();
-      }
+      scrambleBox.show(v.scramble);
       count.textContent = String(v.moves.length);
       history.replaceChildren(
         ...v.moves.map((m) => chip(m.label, false)),

@@ -1,12 +1,19 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import indexHtml from '../index.html?raw';
+import { BANDAGED } from '../src/bandaged/ids';
 import { CUBOID_CATALOG } from '../src/cuboids/catalog';
 import { GEAR3_CATALOG } from '../src/gear3/catalog';
 import { MIXUP_CATALOG } from '../src/mixup/catalog';
-import { LIBRARY_CATEGORIES, PUZZLE_LIBRARY, activeLibraryEntry, filterPuzzleLibrary } from '../src/ui/puzzleLibrary';
+import { PRISMS } from '../src/prisms/ids';
+import { GRID_MODS } from '../src/gridmods/ids';
+import { SHAPE_MODS } from '../src/shapemods/ids';
+import { REMOLDS } from '../src/remold/ids';
+import { CUBEMODS } from '../src/cubemods/ids';
+import { CLASSIFICATION, PLACEMENTS } from '../src/ui/classification';
+import { PUZZLE_LIBRARY, activeLibraryEntry, filterPuzzleLibrary } from '../src/ui/puzzleLibrary';
 import {
-  DEFAULT_PUZZLE,
   PUZZLE_TABS,
+  isPuzzleTabReleased,
   cuboidFaviconHref,
   faviconHref,
   gear3FaviconHref,
@@ -36,7 +43,7 @@ const MIXUP_FAVICONS = import.meta.glob<string>('../public/favicons/mixup/*.svg'
 const from = (query: string) => puzzleFromUrl(new URLSearchParams(query));
 
 describe('puzzle selector', () => {
-  it('lists all 51 puzzle tabs, the Extreme first', () => {
+  it('lists all 75 puzzle tabs, the Extreme first', () => {
     expect(PUZZLE_TABS.map((t) => t.label)).toEqual([
       'Tangram Cube Extreme',
       'Tangram Cube',
@@ -50,15 +57,42 @@ describe('puzzle selector', () => {
       'Bram & Oskar Gear 2×2 Plus',
       'Gear 5×5×5',
       'Gear Cubes (3×3)',
-      'Timur Gear Skewb',
       'CrazyBad 4×4×5',
       "Carl's Bubbloid 5×5×4",
       "Carl's Bubbloid 4×4×5",
       'DaYan Bagua Cube',
       'DaYan ShuangFeiYan',
       'DaYan BiYiNiao',
+      'DaYan Gem Cube I',
+      'DaYan Gem Cube II',
+      'DaYan Gem Cube III',
+      'DaYan Gem Cube IV',
+      'DaYan Gem Cube V',
+      'DaYan Gem Cube VI',
+      'DaYan Gem Cube VII',
+      'DaYan Gem Cube VIII',
+      'DaYan Gem 9 Cube',
+      'DaYan Gem 10 Cube',
       'MF8 Sun Cube',
       'MF8 Bandaged Sun Cube',
+      'MF8 Sunminx',
+      'AJ Bauhinia Dodecahedron II',
+      'VeryPuzzle Clover Octahedron Fragmentation',
+      'DianSheng Galaxy Dual Octahedron',
+      'LanLan 4×4 Octahedron',
+      'VeryPuzzle Clover Octahedron',
+      'Eitan & LanLan Edge Turning Octahedron',
+      'LimCube Hexagram Octahedron',
+      'Timur Corner-Turning Gear Octahedron',
+      "MF8 Heaven's Eyes",
+      'MF8 Big Dipper',
+      'MF8 Cullinan Cube',
+      'XJ Tutt-Starminx',
+      'MF8 Void Megaminx Pentultimate',
+      'MF8 Void Master Pentultimate',
+      'MF8 & Vergo Pentagram',
+      'AJ 4x4 Curvy Dinominx',
+      'LanLan Gear Megaminx',
       'MF8 Quantum Cube V1',
       'MF8 Quantum Cube V2',
       'MF8 Quantum Cube V3',
@@ -66,10 +100,12 @@ describe('puzzle selector', () => {
       'MF8 Duo Axis Cube',
       'MF8 DeCETH Cube',
       'MF8 Elite Skewb Cube',
+      'DaYan 7x7 Skewb',
       'MF8 Twins Skewb',
       'MF8 Skewby Copter Plus',
       'LimCube Skewby Copter Extreme',
       'LimCube Discrete Pyraminx',
+      'LimCube 3x3 Dreidel',
       'MF8 Grilles II',
       'Pitcher Insanity Cube',
       'Galaxy Hexastar Prism',
@@ -77,6 +113,7 @@ describe('puzzle selector', () => {
       'LanLan Butterflower Cube',
       'LanLan Flower Copter',
       'LanLan Master Clover Cube',
+      'AJ Clover Mastermorphix Plus',
       'LanLan Mosaic Cube',
       'LanLan Sunflower Cube',
       'YuXin Multi-Skewb Cube',
@@ -86,22 +123,153 @@ describe('puzzle selector', () => {
       'MFJS MeiLong Skewb Mixup III',
       'MoYu Puppet Cube I',
       'MoYu Puppet Cube II',
+      'Kilominx',
+      'Master Kilominx',
+      'Elite Kilominx',
+      '8×8 Kilominx',
+      "Meffert's 4D8",
+      'Pyraminx',
+      'Master Pyraminx',
+      'Lee Pyraminx II',
+      'LimCube Trefoil Tetrahedron V1',
+      'LimCube Trefoil Tetrahedron V2',
+      'LimCube Trefoil Tetrahedron V3',
+      "Meffert's Vulcano",
+      'QiYi DuoMo Cube',
+      'ShengShou Q-Platypus V3',
+      'DianSheng Carnation Tetrahedron',
+      'HeShu Gear Pyraminx',
+      'YuXin 5x5 Pyraminx',
+      'Professor Pyraminx',
+      'ShengShou 6x6 Pyraminx',
+      'Royal Pyraminx',
+      'Tetraminx (Mod)',
+      'QiYi DNA Pyraminx',
+      'QiYi Dimension Pyraminx',
+      'QiYi Volcano Pyraminx',
+      "Flat Jing's Pyraminx",
+      "Jing's Pyraminx",
+      'ShengShou Void Pyraminx',
+      'QiYi Tori Pyraminx',
+      'Face Obstructed Tetrahedron',
+      'Pyraminx Duo',
+      'MoYu Corner Twist Pyraminx',
+      'MoYu Bead Pyraminx',
+      'MoYu Boomerang Pyraminx',
+      'MoYu Windmill Pyraminx',
+      'MoYu Triangle Pyraminx',
+      'MoYu Maple Leaf Pyraminx',
+      'QiYi Coin Pyraminx',
+      'YJ Petal Pyraminx',
+      'Time Wheel Pyraminx',
+      'QiYi Clover Pyraminx',
+      'ZePuzzles Tricky Pyraminx',
+      'LeFun Gemini Pyraminx',
+      'Lee 3-Axis Mutabilis Pyraminx',
+      'LanLan Star Pyraminx',
+      'More Madness Pyraminx',
+      'Megaminx',
+      'Gigaminx',
+      'Teraminx',
+      'Petaminx',
+      '1×1 Megaminx',
+      'ShengShou Examinx',
+      'ShengShou Zettaminx',
+      'ShengShou Yottaminx',
+      'ShengShou Ronnaminx',
+      'Hanoiminx',
+      'Void Hanoiminx',
+      'MF8 Constrained Megaminx',
+      'AJ Split Megaminx',
+      'MF8 Multi Dodecahedron',
+      'MF8 Skewby Multi Dodecahedron',
+      'QJ Pyraminx Crystal',
+      'MF8 Starminx I',
+      'MF8 Starminx II',
+      'MF8 Curvy Starminx',
+      'Evgeniy Curvy Megaminx',
+      'MFJS MeiLong Rediminx',
+      'MF8 Bauhinia Rex Dodecahedron',
+      'MF8 Bauhinia Ball',
+      'MF8 Helicopter Dodecahedron',
+      'MF8 Helicopter Ball',
+      'YuXin Petal Dodecahedron',
+      'VeryPuzzle Clover Dodecahedron',
+      'Andromeda Dodecahedron',
+      'Andromeda Dodecahedron Plus',
+      'LanLan 12-Axis Dodecahedron',
       'Square-1',
+      'Ji Camouflage 2×2×6 SQ2',
       '2×2 Time Machine',
+      'MF8 Icosaminx',
+      'MF8 Icosamate',
+      'MF8 Regular Astrominx',
+      'Evgeniy Icosahedron Standard',
+      'Evgeniy Icosahedron Dogix',
+      'Evgeniy Icosahedron Carousel',
+      'YuXin 20-Axis Soccer Cube',
+      "MF8 Eitan's Star",
+      'MF8 Radiolarian',
+      "MF8 Oskar's Icosaix",
+      'YuXin Petal Icosahedron',
+      'YuXin Petal Icosahedron Ultimate',
+      'ShengShou 3-Layer Helicopter Icosahedron',
+      'ShengShou 5-Layer Helicopter Icosahedron',
+      'AJ Clover Icosahedron',
+      'VeryPuzzle Clover Icosahedron D1',
+      'XJ Curvy Rhombic Triacontahedron Plus',
+      'VeryPuzzle Classical Tuttminx',
+      'VeryPuzzle Speed Tuttminx',
+      'VeryPuzzle Wandering Tuttminx',
+      'VeryPuzzle Lovebird',
+      'VeryPuzzle Void Tuttminx',
+      'VeryPuzzle Truncated Icosidodecahedron',
+      'VeryPuzzle Void Truncated Icosidodecahedron',
+      'ZePuzzles Hexecontaminx',
+      ...PRISMS.map((p) => p.title),
+      'QiYi Magnetic Clock',
+      'Cube4You 4×4 Clock',
+      'Cube4You 5×5 Clock',
+      'Cube4You 6×6 Clock',
+      'Cube4You 7×7 Clock',
+      'Cube4You 8×8 Clock',
+      'Cube4You Clock-21',
+      'Cube4You 3×3 Clock Plus',
+      'Cube4You 5×5 Clock Plus',
+      'Cube4You 7×7 Clock Plus',
+      'Cube4You Maze 4×4 Clock',
+      'Cube4You 8×8 Maze Clock',
+      'Cube4You 4×4 Uni-Wheel Clock',
+      'Cube4You 5×5 Uni-Wheel Clock',
+      'Cube4You 6×6 Uni-Wheel Clock',
+      'Cube4You Hexagram-19 Uni-Wheel Clock',
+      'Cube4You Hexagram-13 Clock',
+      'Cube4You Hexagram-19 Clock',
+      'Cube4You Hexagram-22 Clock',
+      'Cube4You Hexagram-37 Clock',
+      'QiYi Pentagram Clock',
+      'QiYi Triangle Clock',
+      'Cube4You Triangle-10 Clock',
+      'Cube4You Pentagon Clock',
+      ...BANDAGED.map((p) => p.title),
+      ...SHAPE_MODS.map((p) => p.title),
+      ...GRID_MODS.map((p) => p.title),
+      ...REMOLDS.map((p) => p.title),
+      ...CUBEMODS.map((p) => p.title),
       'Cuboids',
       'Mixup Cubes',
     ]);
-    expect(DEFAULT_PUZZLE).toBe('tangram-cube-extreme');
   });
 
   it('round-trips every tab through its link', () => {
     for (const t of PUZZLE_TABS) expect(from(puzzleHref(t.id).slice(1))).toBe(t.id);
-    expect(puzzleHref('tangram-cube-extreme')).toBe('?');
+    expect(puzzleHref('tangram-cube-extreme')).toBe('?puzzle=tangram-cube-extreme');
   });
 
-  it('opens the Extreme for a bare or unknown URL', () => {
-    expect(from('')).toBe('tangram-cube-extreme');
-    expect(from('puzzle=nonsense')).toBe('tangram-cube-extreme');
+  it('opens the landing page for a bare or unknown URL', () => {
+    expect(from('')).toBeNull();
+    expect(from('theme=dark')).toBeNull();
+    expect(from('puzzle=nonsense')).toBeNull();
   });
 
   it('keeps old links working', () => {
@@ -130,132 +298,56 @@ describe('puzzle selector', () => {
     });
     expect(new Set(svgs).size).toBe(PUZZLE_TABS.length);
     expect(faviconHref('maltese-gear-cube', '/')).toBe('/favicons/maltese-gear-cube.svg');
-    // index.html links the default tab's icon, so the right one shows before the app script runs.
-    expect(indexHtml).toContain(`href="/favicons/${DEFAULT_PUZZLE}.svg"`);
+    // index.html links the landing page's icon.
+    expect(indexHtml).toContain('href="/favicons/home.svg"');
   });
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 151 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(151);
-    expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
-    expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
-    expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
-    expect(filterPuzzleLibrary('grilles', 'corner').map((e) => e.id)).toEqual(['mf8-grilles-2']);
-    expect(filterPuzzleLibrary('master clover', 'all').map((e) => e.id)).toEqual(['lanlan-master-clover-cube']);
-    expect(filterPuzzleLibrary('mosaic', 'corner').map((e) => e.id)).toEqual(['lanlan-mosaic-cube']);
-    expect(filterPuzzleLibrary('bubbloid', 'corner').map((e) => e.id)).toEqual([
-      'carls-bubbloid-5x5x4',
-      'carls-bubbloid-4x4x5',
-    ]);
-    expect(filterPuzzleLibrary('deceth', 'all').map((e) => e.id)).toEqual(['mf8-deceth-cube']);
-    // Shown in the top bar under the puzzle's name.
-    expect(PUZZLE_LIBRARY.find((e) => e.id === 'mf8-deceth-cube')?.subGroup).toBe('Edge-Turning Cubes');
+  /** What a search finds, as the names in the page address. */
+  const found = (query: string, category?: Parameters<typeof filterPuzzleLibrary>[1], section?: string) => filterPuzzleLibrary(query, category, section).map((e) => e.mixupId ?? e.cuboidId ?? e.gear3Id ?? e.id);
+
+  it('indexes every puzzle once', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(574);
     expect(new Set(PUZZLE_LIBRARY.map((e) => e.id)).size).toBe(PUZZLE_LIBRARY.length);
-    expect(filterPuzzleLibrary('butterflower', 'all').map((e) => e.id)).toEqual(['lanlan-butterflower-cube']);
-    expect(filterPuzzleLibrary('flower copter', 'all').map((e) => e.id)).toContain('lanlan-flower-copter');
-    expect(filterPuzzleLibrary('minh sanghsu', 'all').map((e) => e.id)).toEqual(['lanlan-flower-copter']);
-    expect(filterPuzzleLibrary('shuangfeiyan', 'all').map((e) => e.id)).toEqual(['dayan-shuangfeiyan']);
-    expect(filterPuzzleLibrary('biyiniao', 'all').map((e) => e.id)).toEqual(['dayan-biyiniao']);
-    expect(filterPuzzleLibrary('bi yi niao', 'all').map((e) => e.id)).toEqual(['dayan-biyiniao']);
-    // MoYu Puppet Cube I & II appear in search and library
-    expect(filterPuzzleLibrary('puppet', 'all').map((e) => e.id)).toEqual([
-      'moyu-puppet-cube-1',
-      'moyu-puppet-cube-2',
-    ]);
-    // CrazyBad 4×4×5 routes cleanly to its dedicated app without duplicating inside Cuboids.
-    const cbMatches = PUZZLE_LIBRARY.filter((e) => e.title.toLowerCase().includes('crazybad'));
-    expect(cbMatches).toHaveLength(1);
-    expect(cbMatches[0]!.href).toBe('?puzzle=crazybad-4x4x5');
-    // Impossible non-EXT 3×5×7 is absent.
-    expect(PUZZLE_LIBRARY.find((e) => e.cuboidId === '3x5x7')).toBeUndefined();
+    for (const { id } of [...CUBEMODS, ...BANDAGED, ...PRISMS, ...GRID_MODS, ...SHAPE_MODS, ...REMOLDS]) expect(PUZZLE_LIBRARY.some((e) => e.id === id), id).toBe(true);
+    // Shown in the top bar under the puzzle's name.
+    expect(PUZZLE_LIBRARY.find((e) => e.id === 'mf8-deceth-cube')?.subGroup).toBe(PLACEMENTS.get('mf8-deceth-cube')?.subGroup);
   });
 
-  it('filters by search query (ASCII x or ×, designer, mechanic), category, and cuboid/gear sub-family', () => {
-    expect(filterPuzzleLibrary('3x5x7', 'all').map((e) => e.cuboidId)).toEqual(['3x5x7-extended']);
-    expect(filterPuzzleLibrary('3×5×7', 'all').map((e) => e.cuboidId)).toEqual(['3x5x7-extended']);
-    expect(filterPuzzleLibrary('cube4you roadblock', 'all')).toHaveLength(4);
-    expect(filterPuzzleLibrary('camouflage', 'all')).toHaveLength(2);
-    expect(filterPuzzleLibrary('crossoid', 'all').map((e) => e.cuboidId)).toEqual(['3x3x5-crossoid']);
-    expect(filterPuzzleLibrary('3x3x17', 'all').map((e) => e.cuboidId)).toEqual(['3x3x17-i', '3x3x17-ii']);
-    // Gear puzzles: 2 existing (Maltese, David's) + 22 Tier 1 (17 unified 3x3 + 5 standalone) = 24
-    expect(filterPuzzleLibrary('', 'gears')).toHaveLength(25);
-    expect(filterPuzzleLibrary('', 'gears', 'core-cubic')).toHaveLength(5);
-    expect(filterPuzzleLibrary('', 'gears', 'curved-mods')).toHaveLength(4);
-    expect(filterPuzzleLibrary('', 'gears', 'polyhedral-mods')).toHaveLength(8);
-    expect(filterPuzzleLibrary('', 'gears', 'standalone-gears')).toHaveLength(8);
-    expect(filterPuzzleLibrary('bram 2x2', 'gears').map((e) => e.id)).toEqual([
-      'brams-gear-2x2',
-      'brams-gear-2x2-plus',
-    ]);
-    expect(filterPuzzleLibrary('pull-apart', 'gears').map((e) => e.id)).toEqual(['gear-shift']);
-    expect(filterPuzzleLibrary('gear 5x5', 'gears').map((e) => e.id)).toEqual(['gear-5x5']);
-    // Cuboids
-    expect(filterPuzzleLibrary('', 'cuboids')).toHaveLength(68);
-    expect(filterPuzzleLibrary('', 'cuboids', '2x2xN')).toHaveLength(5);
-    expect(filterPuzzleLibrary('', 'cuboids', 'shifted')).toHaveLength(9);
-    expect(filterPuzzleLibrary('', 'cuboids', 'extensions')).toHaveLength(10);
-    // Mixup Cubes (4 oskar + 4 edge-split + 4 plus + 1 30deg + 2 son-mum V1 + 1 son-mum V2)
-    expect(filterPuzzleLibrary('', 'mixup')).toHaveLength(18);
-    expect(filterPuzzleLibrary('', 'mixup', 'oskar')).toHaveLength(4);
-    expect(filterPuzzleLibrary('', 'mixup', 'edge-split')).toHaveLength(4);
-    expect(filterPuzzleLibrary('', 'mixup', 'plus')).toHaveLength(4);
-    expect(filterPuzzleLibrary('', 'mixup', '30deg')).toHaveLength(1);
-    expect(filterPuzzleLibrary('', 'mixup', 'sonmum-v1').map((e) => e.mixupId)).toEqual(['3x3-son-mum-v1', '4x4-son-mum-v1']);
-    expect(filterPuzzleLibrary('', 'mixup', 'sonmum').map((e) => e.mixupId)).toEqual(['son-mum-v2', '4x4-son-mum-v2']);
-    expect(filterPuzzleLibrary('', 'mixup', 'sonmum4-v3').map((e) => e.mixupId)).toEqual(['4x4-son-mum-v3']);
-    expect(filterPuzzleLibrary('son-mum armbrust', 'mixup').map((e) => e.mixupId)).toEqual(['3x3-son-mum-v1', 'son-mum-v2']);
-    expect(filterPuzzleLibrary('son-mum 4x4', 'mixup').map((e) => e.mixupId)).toEqual(['4x4-son-mum-v1', '4x4-son-mum-v2', '4x4-son-mum-v3']);
-    expect(filterPuzzleLibrary('witeden edge-split', 'mixup')).toHaveLength(4);
+  it('finds puzzles by name, maker, size and mechanism', () => {
+    expect(found('time machine')).toEqual(['time-machine']);
+    expect(found('multi-skewb', 'skewbs')).toEqual(['yuxin-multi-skewb-cube']);
+    expect(found('grilles')).toEqual(['mf8-grilles-2']);
+    expect(found('master clover').sort()).toEqual(['aj-clover-mastermorphix-plus', 'lanlan-master-clover-cube']);
+    expect(found('aj clover')).toContain('aj-clover-mastermorphix-plus');
+    expect(found('mosaic')).toEqual(['lanlan-mosaic-cube']);
+    expect(found('bubbloid').sort()).toEqual(['carls-bubbloid-4x4x5', 'carls-bubbloid-5x5x4']);
+    expect(found('deceth')).toEqual(['mf8-deceth-cube']);
+    expect(found('butterflower')).toEqual(['lanlan-butterflower-cube']);
+    expect(found('flower copter')).toContain('lanlan-flower-copter');
+    expect(found('bram 2x2', 'gears')).toEqual(['brams-gear-2x2', 'brams-gear-2x2-plus']);
+    expect(found('pull-apart', 'gears')).toEqual(['gear-shift']);
+    expect(found('gear 5x5', 'gears')).toEqual(['gear-5x5']);
+    expect(found('witeden super', 'cuboids')).toHaveLength(9);
+    expect(found('calvin super', 'cuboids', 'Super Cuboids (Turning Circles)')).toHaveLength(9);
+    expect(found('octahedral mixup')).toEqual(expect.arrayContaining(['octahedral-mixup-1', 'mike-armbrust-octahedral-mixup', 'octahedral-mixup-30deg']));
+    expect(found('master mixup vii')).toEqual(['limcube-master-mixup-vii']);
+    expect(found('tuttminx')).toEqual(expect.arrayContaining(['verypuzzle-classical-tuttminx', 'verypuzzle-lovebird']));
+    expect(found('son-mum armbrust').sort()).toEqual(['3x3-son-mum-v1', 'son-mum-v2']);
+    expect(found('son-mum 4x4').sort()).toEqual(['4x4-son-mum-v1', '4x4-son-mum-v2', '4x4-son-mum-v3', 'son-mum-hybrid']);
+    expect(found('witeden edge-split')).toHaveLength(4);
+    expect(found('square-1', 'square1')).toEqual(expect.arrayContaining(['square-1', 'kanyon-ghost-square-1']));
+    expect(found('no such puzzle')).toEqual([]);
   });
 
-  it('groups puzzles that turn and play alike, with no catch-all category', () => {
-    const ids = (cat: Parameters<typeof filterPuzzleLibrary>[1]) => filterPuzzleLibrary('', cat).map((e) => e.id);
-    expect(ids('shape')).toEqual(['tangram-cube-extreme', 'tangram-cube', 'square-1', 'limcube-discrete-pyraminx']);
-    expect(ids('curvy')).toEqual([
-      'curvy-copter-plus',
-      'curvy-copter',
-      'lanlan-master-clover-cube',
-      'mf8-deceth-cube',
-      'lanlan-sunflower-cube',
-      'lanlan-flower-copter',
-      'lanlan-butterflower-cube',
-    ]);
-    expect(ids('corner')).toEqual([
-      'mf8-elite-skewb-cube',
-      'yuxin-multi-skewb-cube',
-      'mfjs-meilong-polaris',
-      'mfjs-meilong-skewb-mixup-1',
-      'mfjs-meilong-skewb-mixup-2',
-      'mfjs-meilong-skewb-mixup-3',
-      'mf8-twins-skewb',
-      'mf8-skewby-copter-plus',
-      'limcube-skewby-copter-extreme',
-      'lanlan-mosaic-cube',
-      'mf8-grilles-2',
-      'carls-bubbloid-5x5x4',
-      'carls-bubbloid-4x4x5',
-    ]);
-    expect(ids('jumble')).toEqual([
-      'mf8-sun-cube',
-      'mf8-sun-cube-bandaged',
-      'dayan-bagua-cube',
-      'mf8-quantum-cube-v1',
-      'mf8-quantum-cube-v2',
-      'mf8-quantum-cube-v3',
-      'mf8-quantum-cube-v4',
-      'pitcher-insanity-cube',
-      'galaxy-hexastar-prism',
-      'lanlan-andromeda-cube',
-      'dayan-shuangfeiyan',
-      'dayan-biyiniao',
-    ]);
-    expect(ids('special')).toEqual(['moyu-puppet-cube-1', 'moyu-puppet-cube-2', 'mf8-duo-axis-cube', 'time-machine']);
-    // Every category is used and the library is listed category by category.
-    const order = LIBRARY_CATEGORIES.map((c) => c.id);
-    const seen = PUZZLE_LIBRARY.map((e) => order.indexOf(e.category));
-    expect(seen).toEqual([...seen].sort((a, b) => a - b));
-    for (const c of LIBRARY_CATEGORIES) expect(ids(c.id).length, c.id).toBeGreaterThan(0);
+  it('filters by category and by section', () => {
+    // How many of what stands where is in tests/classification.test.ts.
+    for (const c of CLASSIFICATION) {
+      expect(found('', c.id)).toHaveLength(c.sections.reduce((n, s) => n + s.puzzles.length, 0));
+      for (const s of c.sections) expect(found('', c.id, s.name), s.name).toHaveLength(s.puzzles.length);
+    }
+    expect(found('', 'cubes', '2×2×2 to 7×7×7')).toEqual(['2x2x2', '3x3x3', '4x4x4', '5x5x5', '6x6x6', '7x7x7']);
   });
 
   it('resolves the active library entry from URL tab and cuboid/gear param', () => {
@@ -263,8 +355,8 @@ describe('searchable puzzle library', () => {
     expect(activeLibraryEntry('crazybad-4x4x5', new URLSearchParams()).id).toBe('crazybad-4x4x5');
     expect(activeLibraryEntry('cuboids', new URLSearchParams('cuboid=2x2x7')).cuboidId).toBe('2x2x7');
     expect(activeLibraryEntry('cuboids', new URLSearchParams()).cuboidId).toBe('3x5x7-extended');
-    expect(activeLibraryEntry('gear-3x3', new URLSearchParams('gear=gear-icosahedron')).gear3Id).toBe('gear-icosahedron');
-    expect(activeLibraryEntry('gear-3x3', new URLSearchParams()).gear3Id).toBe('gear-cube');
+    expect(activeLibraryEntry('gear-3x3', new URLSearchParams('gear=gear-ball')).gear3Id).toBe('gear-ball');
+    expect(activeLibraryEntry('gear-3x3', new URLSearchParams()).gear3Id).toBe('gear-ball');
     expect(activeLibraryEntry('gear-shift', new URLSearchParams()).id).toBe('gear-shift');
     expect(activeLibraryEntry('gear-5x5', new URLSearchParams()).id).toBe('gear-5x5');
     expect(activeLibraryEntry('mixup', new URLSearchParams('mixup=4x4-mixup-edge-split')).mixupId).toBe(
@@ -336,5 +428,27 @@ describe('searchable puzzle library', () => {
       return svg;
     });
     expect(new Set(svgs).size).toBe(MIXUP_CATALOG.length);
+  });
+});
+
+describe('unreleased puzzles stay off the production site', () => {
+  const AJ = 'aj-clover-mastermorphix-plus';
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  it('shows AJ Clover on the production site (released)', () => {
+    expect(isPuzzleTabReleased(AJ, false)).toBe(true);
+    expect(isPuzzleTabReleased(AJ, true)).toBe(true);
+  });
+
+  it('keeps AJ Clover in the tab bar and the library in a production build', async () => {
+    vi.stubEnv('PROD', true);
+    vi.resetModules();
+    const tabs = await import('../src/ui/puzzleTabs');
+    const library = await import('../src/ui/puzzleLibrary');
+    expect(tabs.PUZZLE_TABS.some((t) => t.id === AJ)).toBe(true);
+    expect(library.PUZZLE_LIBRARY.some((e) => e.tabId === AJ)).toBe(true);
   });
 });

@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import type { Plane } from '../../puzzle/planes';
 import { polyhedronFromPlanes } from '../../puzzle/polyhedron';
 import { type Mat3, type Vec3, add, cross, dot, normalize, scale, sub } from '../../puzzle/vec';
+import { colourBall } from '../../render/colourBall';
+import { flatFace } from '../../render/through';
 import { BALL_R, CELL_GAP, COLORS, LOOK, WING_DEPTH } from '../config';
 import {
   CELL_HOME,
@@ -212,14 +214,15 @@ export function halfGeometry(id: number, part: 'all' | 'blade' | 'wings' | 'wing
 }
 
 /**
- * A core cell in its home octant: an octant of the dark ball of radius BALL_R (a cube-sphere patch with three flat
+ * A core cell in its home octant: an octant of the ball of radius BALL_R (a cube-sphere patch with three flat
  * seam faces), pushed out along its diagonal by CELL_GAP. The four cells that face the tetrahedron's faces carry a
  * short post up to a coloured, flush cap.
  */
 export function cellGeometry(cell: number): THREE.BufferGeometry {
   const homeOctant = CELL_HOME.findIndex((c) => c === cell);
   const sg = octantSigns(homeOctant);
-  const dark = new THREE.Color(LOOK.coreColor);
+  /** Coloured all through like the other pieces: a spot has the colour of the face it is nearest to. */
+  const inside = (p: Vec3) => new THREE.Color(COLORS[FACE_COLOR[TIPS.reduce((a, b) => (dot(FACE_NORMAL[b], p) > dot(FACE_NORMAL[a], p) ? b : a))]]);
   const b: Builder = { positions: [], normals: [], colors: [] };
   const R = BALL_R;
   const NU = 10;
@@ -230,7 +233,7 @@ export function cellGeometry(cell: number): THREE.BufferGeometry {
     const flip = dot(g, want(c)) < 0;
     const pp = flip ? [p[0], p[2], p[1]] : p;
     const nn = flip ? [n[0], n[2], n[1]] : n;
-    pushTri(b, pp.map((v) => add(v, shift) as Vec3), nn, [dark, dark, dark]);
+    pushTri(b, pp.map((v) => add(v, shift) as Vec3), nn, Array<THREE.Color>(3).fill(darken(inside(c), LOOK.inner)));
   };
   const sign = (v: Vec3): Vec3 => [v[0] * sg[0], v[1] * sg[1], v[2] * sg[2]];
   // spherical patches: the three cube faces u = 1 of the positive octant, mapped onto the sphere
@@ -262,7 +265,7 @@ export function cellGeometry(cell: number): THREE.BufferGeometry {
     });
     for (let k = 0; k < 2 * NU; k++) tri([[0, 0, 0], rim[k], rim[k + 1]], [toward, toward, toward], () => toward);
   }
-  // post and cap: a coloured cap as thick as a wing, on a dark post rooted in the ball
+  // post and cap: a cap as thick as a wing, on a post of the same colour rooted in the ball
   if (cell < 4) {
     const tipName = TIPS[cell];
     const outline = capOutline(tipName);
@@ -271,8 +274,9 @@ export function cellGeometry(cell: number): THREE.BufferGeometry {
     addSmoothPrism(b, outline, n, WING_DEPTH, LOOK.rim * 0.6, colour, darken(colour, LOOK.inner), darken(colour, LOOK.innerLow));
     const centre = scale(outline.reduce((acc, p) => add(acc, p), [0, 0, 0] as Vec3), 1 / outline.length);
     const postTop = outline.map((p) => sub(add(centre, scale(sub(p, centre), 0.7)), scale(n, WING_DEPTH)) as Vec3);
+    const low = darken(colour, LOOK.innerLow);
     const root = 0.8 * R; // the post is rooted inside the ball
-    addSmoothPrism(b, postTop, n, 1 / Math.sqrt(3) - WING_DEPTH - root, 0.004, dark, dark, dark, dark, 0.004);
+    addSmoothPrism(b, postTop, n, 1 / Math.sqrt(3) - WING_DEPTH - root, 0.004, low, low, low, low, 0.004);
   }
   return toGeometry(b);
 }
@@ -316,10 +320,9 @@ export function buildVisuals(): { halves: PieceVisual[]; wings: PieceVisual[]; c
   const halves = HALVES.map((h) => make('half', h.id, [halfGeometry(h.id, 'blade')]));
   const wings = WINGS.map((w) => make('wing', w.id, [halfGeometry(w.half, w.index === 0 ? 'wing0' : 'wing1')]));
   const cells = Array.from({ length: 8 }, (_, id) => make('cell', id, [cellGeometry(id)]));
-  const coreMat = new THREE.MeshStandardMaterial({ color: LOOK.coreColor, roughness: 0.6 });
   const core = new THREE.Group();
-  // A dark filler inside the cells so the seams between them show black, never the background.
-  core.add(new THREE.Mesh(new THREE.SphereGeometry(BALL_R * 0.8, 40, 28), coreMat));
+  // A filler inside the cells, so that the seams between them never show the background.
+  core.add(colourBall(BALL_R * 0.8, TIPS.map((t) => ({ ...flatFace(FACE_NORMAL[t], 0, 0), color: COLORS[FACE_COLOR[t]] }))));
   return { halves, wings, cells, core };
 }
 

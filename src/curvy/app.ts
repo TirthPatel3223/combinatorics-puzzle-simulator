@@ -1,7 +1,10 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { mulberry32 } from '../puzzle/moves';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { type ViewPreset, createStage } from '../render/scene';
 import { TIMING } from './config';
@@ -59,7 +62,7 @@ export async function start(ctx: AppContext, variantId: CurvyVariantId): Promise
   const history = new MoveHistory<AppliedTurn>(invertTurn);
   let mode: TurnMode = 'jumble';
   let speed = 1;
-  let scrambleText: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let hovered: EdgeName | null = null;
   /** The state after every queued turn: new turns are resolved against it. */
   let logical = CurvyState.solved(model);
@@ -80,7 +83,7 @@ export async function start(ctx: AppContext, variantId: CurvyVariantId): Promise
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (!ready) return 'Still building the pieces…';
       if (!text.trim()) return 'Type some moves first, e.g. UL- FR- UF FR+ UL+.';
       const p = parseTurns(text);
@@ -89,7 +92,7 @@ export async function start(ctx: AppContext, variantId: CurvyVariantId): Promise
       if (!r.ok) return r.error;
       for (const t of r.turns) enqueue(t);
       return null;
-    },
+    }),
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);
@@ -102,18 +105,20 @@ export async function start(ctx: AppContext, variantId: CurvyVariantId): Promise
 
   refresh({ loading: true, cube: true, solved: true, protruding: 0, blocked: [] });
   requestAnimationFrame(function loop(now) {
-    if (ready) animator.update(now);
+    if (ready) pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);
   });
 
   // Build the curved pieces (WebAssembly mesh booleans; a few hundred milliseconds).
-  const wasm = await loadManifold(wasmUrl);
   // `?round=0` builds the old knife-edged pieces (handy for comparing the fillets).
   const csg = defaultCsgOptions();
   const opts = ctx.params.get('round') === '0' ? { ...csg, fillet: null } : csg;
-  const geos = model.shapes.map((s) => buildShapeGeometry(wasm, s, opts));
+  const geos = await baked('curvy', ctx.params.get('round') === '0' ? null : variantId === 'cc' ? 'curvy-copter' : 'curvy-copter-plus', async () => {
+    const wasm = await loadManifold(wasmUrl);
+    return model.shapes.map((s) => buildShapeGeometry(wasm, s, opts));
+  });
   visuals = buildCurvyVisuals(model, geos);
   stage.root.add(buildCore());
   animator = new CurvyAnimator(stage.root, visuals, CurvyState.solved(model));
@@ -135,6 +140,7 @@ export async function start(ctx: AppContext, variantId: CurvyVariantId): Promise
   });
 
   animator.onApplied = () => {
+    panel.scrambleStep();
     picker.invalidate();
     if (hovered) hover(hovered, null);
   };
@@ -196,14 +202,14 @@ export async function start(ctx: AppContext, variantId: CurvyVariantId): Promise
     animator.reset(visuals, CurvyState.solved(model));
     picker.invalidate();
     history.clear();
-    scrambleText = null;
+    scrambleList = null;
     hover(hovered, null);
     scheduleStatus();
   }
 
   function scramble() {
     if (!ready) return;
-    const s = generateCurvyScramble(model, mulberry32((Math.random() * 2 ** 32) >>> 0));
+    const s = scrambleNow('curvy', () => ({ turns: generateCurvyScramble(model, mulberry32((Math.random() * 2 ** 32) >>> 0)).turns }));
     logical = CurvyState.solved(model);
     animator.reset(visuals, CurvyState.solved(model));
     picker.invalidate();
@@ -212,7 +218,7 @@ export async function start(ctx: AppContext, variantId: CurvyVariantId): Promise
       logical.apply(t, false);
       animator.enqueue(t, TIMING.fastMoveMs / speed);
     }
-    scrambleText = s.text;
+    scrambleList = s.turns.map(formatTurn);
     scheduleStatus();
   }
 
@@ -309,11 +315,11 @@ export async function start(ctx: AppContext, variantId: CurvyVariantId): Promise
     panel.update({
       variant,
       mode,
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scrambleText,
+      scramble: scrambleList,
       status,
     });
   }

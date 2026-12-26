@@ -1,6 +1,9 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { loadManifoldKernel } from '../render/manifold';
 import { createStage, type ViewPreset } from '../render/scene';
@@ -11,6 +14,7 @@ import { getPieceSet } from './pieces';
 import { QuantumAnimator } from './render/animator';
 import { FaceLabels } from './render/labels';
 import { buildQuantumVisuals, type QuantumSceneVisuals } from './render/meshes';
+import { buildAllPieceMeshSpecs } from './render/pieces';
 import { QuantumPicker } from './render/picking';
 import { generateQuantumScramble } from './scramble';
 import { requestQuantumScramble, scrambleNeedsWorker } from './scrambler';
@@ -42,11 +46,11 @@ export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Pr
   const pieces = getPieceSet(variant).pieces;
   const { stageEl, panelEl, tipEl } = ctx;
   const stage = createStage(stageEl, VIEWS, 'corner');
-  const mod = await loadManifoldKernel(wasmUrl);
+  const specs = await baked('quantum4', `mf8-quantum-cube-${variant}`, async () => buildAllPieceMeshSpecs(pieces, await loadManifoldKernel(wasmUrl)));
 
   let state = new QuantumState(pieces);
   const history = new MoveHistory<QuantumMove>(invertMove);
-  const sceneVisuals: QuantumSceneVisuals = buildQuantumVisuals(pieces, mod);
+  const sceneVisuals: QuantumSceneVisuals = buildQuantumVisuals(pieces, specs);
 
   for (const v of sceneVisuals.visuals) stage.root.add(v.group);
   stage.root.add(sceneVisuals.core);
@@ -57,7 +61,7 @@ export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Pr
 
   let stepMode: QuantumStepMode = 'quarter';
   let speed = 1;
-  let activeScramble: string | null = null;
+  let scrambleList: readonly string[] | null = null;
   let lastPointer = { x: -1, y: -1, shift: false };
   let animatingScramble = false;
   let flashUntil = 0;
@@ -123,7 +127,7 @@ export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Pr
 
       const seed = (Math.random() * 0xffffffff) >>> 0;
       const play = (moves: readonly QuantumMove[]): void => {
-        activeScramble = formatAlgorithm(moves);
+        scrambleList = moves.map(formatMove);
         animatingScramble = true;
         for (const m of moves) {
           const chk = state.applyMut(m);
@@ -136,6 +140,8 @@ export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Pr
       if (scrambleNeedsWorker(variant)) {
         // built in a Web Worker; played only if the puzzle is still the untouched solved one
         const forState = state;
+        scrambleList = null;
+        refreshReport();
         panel.flashNote('Building scramble\u2026');
         void requestQuantumScramble(variant, seed).then((moves) => {
           if (state !== forState || history.moves.length > 0 || !state.isSolved()) return;
@@ -143,20 +149,20 @@ export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Pr
         });
         return;
       }
-      play(generateQuantumScramble(seed, variant));
+      play(scrambleNow('quantum4', () => generateQuantumScramble((Math.random() * 2 ** 32) >>> 0, variant)));
     },
     onReset() {
       animator.clearQueue();
       animatingScramble = false;
       state = new QuantumState(pieces);
       history.clear();
-      activeScramble = null;
+      scrambleList = null;
       animator.reset(sceneVisuals.visuals, state.clone());
       refreshReport();
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm(text) {
+    onAlgorithm: (text) => history.apply(() => {
       if (animator.busy) return 'Wait for the current turn animation to finish';
       let moves: QuantumMove[];
       try {
@@ -175,7 +181,7 @@ export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Pr
         }
         plans.push({ move: moves[i], moving: chk.moving });
       }
-      activeScramble = null;
+      scrambleList = null;
       for (const p of plans) {
         state.applyMut(p.move);
         history.push(p.move);
@@ -183,7 +189,7 @@ export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Pr
       }
       refreshReport();
       return null;
-    },
+    }),
     onView(view) {
       panel.setView(view);
       stage.setView(view);
@@ -204,11 +210,11 @@ export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Pr
       unlockedFaceCount: shown.unlockedFaces().length,
       unlockedEdgeCount: shown.unlockedEdges().length,
       blockedAxes: shown.blockedAxes(),
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: !animator.busy && history.canUndo,
       canRedo: !animator.busy && history.canRedo,
-      scramble: activeScramble,
+      scramble: scrambleList,
     });
   }
 
@@ -257,6 +263,7 @@ export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Pr
   }
 
   animator.onApplied = () => {
+    panel.scrambleStep();
     if (!animator.busy) {
       animatingScramble = false;
       refreshReport();
@@ -309,7 +316,7 @@ export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Pr
   refreshReport();
 
   const tick = (now: number) => {
-    animator.update(now);
+    pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(tick);

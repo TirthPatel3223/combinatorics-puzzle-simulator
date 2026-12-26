@@ -1,3 +1,4 @@
+import { pace } from '../ui/scramblePace';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
@@ -8,7 +9,6 @@ import { checkSequence, formatMove, mergeMoves, parseSequence } from './notation
 import { Square1Animator, movingPieces } from './render/animator';
 import { type PieceVisual, buildVisuals, setHighlight } from './render/meshes';
 import { Square1Picker } from './render/picking';
-import type { Scramble } from './scramble';
 import { Scrambler } from './scrambler';
 import { BOTTOM, type Layer, type Move, SLASH, Square1State, TOP, invertMove, turn } from './state';
 import { type Square1View, createPanel } from './ui/panel';
@@ -27,7 +27,7 @@ export function start(ctx: AppContext): void {
 
   let state = Square1State.solved();
   const history = new MoveHistory<Move>(invertMove);
-  let scramble: Scramble | null = null;
+  let scramble: readonly string[] | null = null;
   /** Length of the scramble being played, 0 when none is. */
   let scrambling = 0;
   /** Counts scramble requests, so that Reset can drop one still being made. */
@@ -53,11 +53,11 @@ export function start(ctx: AppContext): void {
       outOfPlace: state.piecesOutOfPlace(),
       middleFlipped: state.flipped,
       canSlash: state.canSlash(),
-      moves: mergeMoves(history.moves).map(formatMove),
-      redoable: history.redoable.map(formatMove),
+      moves: mergeMoves(history.listed).map(formatMove),
+      redoable: history.redoableListed.map(formatMove),
       canUndo: history.canUndo,
       canRedo: history.canRedo,
-      scramble: scramble ? scramble.moves.map(formatMove) : null,
+      scramble,
       scrambling: scrambling ? { done: scrambling - (animator?.remaining ?? 0), total: scrambling } : null,
       preparing,
     });
@@ -137,7 +137,7 @@ export function start(ctx: AppContext): void {
       scrambler.request((made) => {
         if (mine !== request) return;
         preparing = false;
-        scramble = made;
+        scramble = made.moves.map(formatMove);
         scrambling = made.moves.length;
         for (const m of made.moves) {
           state.apply(m);
@@ -154,7 +154,7 @@ export function start(ctx: AppContext): void {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (loading) return 'Still building geometry…';
       if (blocked()) return 'Wait for the scramble to finish.';
       let moves: Move[];
@@ -170,7 +170,7 @@ export function start(ctx: AppContext): void {
       }
       report();
       return null;
-    },
+    }),
     onView: (v) => {
       stage.setView(v, true);
       panel.setView(v);
@@ -296,7 +296,7 @@ export function start(ctx: AppContext): void {
   };
 
   const tick = (now: number) => {
-    animator?.update(now);
+    if (animator) pace.run(animator, now);
     updateHighlights();
     stage.frame(now);
     requestAnimationFrame(tick);

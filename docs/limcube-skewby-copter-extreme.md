@@ -85,7 +85,7 @@ maker's. Every turn is played and listed (about 120 to 160 moves, 1 to 3 s):
    still work here) and three found by `tools/skewby-extreme/search.gen.ts` as commutators and conjugates
    (`UF UR UF UR` changes 9 pieces; `UF+55 UB BR UB BR UF-55`; `UF+55 DF UF-55`).
 3. Fourteen rounds of the twin-cut and middle-turn manoeuvres, each in the legal orientation that parts the most
-   twin pairs, then random stops that keep at least 6 turns free.
+   twin pairs, then a [jumbling walk](jumbling-scrambles.md) that keeps at least 3 turns free.
 
 What was searched for a cube-keeping sequence that parts a twin pair, and found none: (1) 2,274 distinct conjugates and
 commutators (`A B A'`, `A B A' B'`, `A B C B' A'`, `A B C B' C' A'`) with A from the edge and corner classes, up to six

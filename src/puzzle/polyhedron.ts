@@ -1,5 +1,5 @@
 import { type Plane, samePlane, signedDistance } from './planes';
-import { type Vec3, add, cross, dot, length, normalize, scale, solve3, sub } from './vec';
+import { type Vec3, add, cross, dot, length, normalize, scale, sub } from './vec';
 
 export interface PolyFace {
   /** The bounding half-space this face lies on (outward normal = plane.n). */
@@ -22,6 +22,56 @@ const ON_PLANE = 1e-7;
 const INSIDE = 1e-9;
 
 /**
+ * The points where three planes meet that lie outside none of them. The engines ask for thousands of solids, so this is
+ * `solve3` written out over plain numbers, and the plane that ruled out the last point is asked first about the next one.
+ */
+function cornersOf(planes: readonly Plane[]): Vec3[] {
+  const n = planes.length;
+  const X = new Float64Array(n);
+  const Y = new Float64Array(n);
+  const Z = new Float64Array(n);
+  const D = new Float64Array(n);
+  planes.forEach(({ n: [x, y, z], d }, i) => {
+    X[i] = x;
+    Y[i] = y;
+    Z[i] = z;
+    D[i] = d;
+  });
+  const vertices: Vec3[] = [];
+  let last = 0;
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      const cx = Y[i] * Z[j] - Z[i] * Y[j];
+      const cy = Z[i] * X[j] - X[i] * Z[j];
+      const cz = X[i] * Y[j] - Y[i] * X[j];
+      // Parallel planes meet in no line.
+      if (cx * cx + cy * cy + cz * cz < 1e-26) continue;
+      next: for (let k = j + 1; k < n; k++) {
+        const ax = Y[j] * Z[k] - Z[j] * Y[k];
+        const ay = Z[j] * X[k] - X[j] * Z[k];
+        const az = X[j] * Y[k] - Y[j] * X[k];
+        const det = X[i] * ax + Y[i] * ay + Z[i] * az;
+        if (Math.abs(det) < 1e-12) continue;
+        const f = 1 / det;
+        const x = (ax * D[i] + (Y[k] * Z[i] - Z[k] * Y[i]) * D[j] + cx * D[k]) * f;
+        const y = (ay * D[i] + (Z[k] * X[i] - X[k] * Z[i]) * D[j] + cy * D[k]) * f;
+        const z = (az * D[i] + (X[k] * Y[i] - Y[k] * X[i]) * D[j] + cz * D[k]) * f;
+        if (X[last] * x + Y[last] * y + Z[last] * z - D[last] > INSIDE) continue;
+        for (let p = 0; p < n; p++) {
+          if (X[p] * x + Y[p] * y + Z[p] * z - D[p] > INSIDE) {
+            last = p;
+            continue next;
+          }
+        }
+        for (const v of vertices) if (Math.hypot(v[0] - x, v[1] - y, v[2] - z) < ON_PLANE) continue next;
+        vertices.push([x, y, z]);
+      }
+    }
+  }
+  return vertices;
+}
+
+/**
  * Convex polyhedron from a list of half-spaces (H-representation) by vertex enumeration:
  * every triple of planes is intersected and points satisfying all half-spaces are kept.
  * Returns null when the intersection has no volume.
@@ -30,20 +80,7 @@ export function polyhedronFromPlanes(input: readonly Plane[], minVolume = 1e-10)
   const planes: Plane[] = [];
   for (const p of input) if (!planes.some((q) => samePlane(p, q))) planes.push(p);
 
-  const vertices: Vec3[] = [];
-  const n = planes.length;
-  for (let i = 0; i < n; i++) {
-    for (let j = i + 1; j < n; j++) {
-      for (let k = j + 1; k < n; k++) {
-        const pi = planes[i], pj = planes[j], pk = planes[k];
-        const x = solve3(pi.n, pj.n, pk.n, [pi.d, pj.d, pk.d]);
-        if (!x) continue;
-        if (planes.some((p) => signedDistance(p, x) > INSIDE)) continue;
-        if (vertices.some((v) => length(sub(v, x)) < ON_PLANE)) continue;
-        vertices.push(x);
-      }
-    }
-  }
+  const vertices = cornersOf(planes);
   if (vertices.length < 4) return null;
 
   const faces: PolyFace[] = [];

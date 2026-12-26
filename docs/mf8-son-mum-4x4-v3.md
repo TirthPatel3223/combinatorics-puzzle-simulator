@@ -35,7 +35,7 @@ Consequences: the two wings of an edge always move together (tested, `tests/mixu
 
 ## 4. Scramble
 
-The 3x3 V1 scramble (`src/mixup/sonmumV1Scramble.ts`): face turns, ten rounds of face turn + best-of-14 separating conjugate, three shape-shifting rounds. Every move is legal, listed and
+The 3x3 V1 scramble (`src/mixup/sonmumV1Scramble.ts`): face turns, ten rounds of face turn + best-of-14 separating conjugate, three shape-shifting rounds, a [jumbling walk](jumbling-scrambles.md). Every move is legal, listed and
 animated. Over 6 seeds: 63-65 moves, 134-218 ms, 2.8-8.3 % of same-block son pairs still fused, 83-86 of 86 pieces moved, every face holds pieces from 4.8-5.3 of the 6 home blocks,
 ends shape-shifted; undo returns to solved. The wing pairs are only moved as pairs (see section 3).
 

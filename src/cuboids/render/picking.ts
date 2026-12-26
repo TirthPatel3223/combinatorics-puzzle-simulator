@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import type { Stage } from '../../render/scene';
-import { AXIS_INDEX, FACE_AXIS, type FaceId, boxCenter, normalToFace } from '../geometry';
+import { AXIS_INDEX, FACE_AXIS, type FaceId, boxCenter, boxSize, normalToFace } from '../geometry';
+import { discFace } from '../circles';
+import { drawnBox } from '../model';
 import type { CuboidState } from '../state';
+import { faceOnRay } from './bigCube';
 import { type CuboidVisual, PICK_LAYER } from './meshes';
 
 export interface CuboidPickHandlers {
@@ -61,6 +64,12 @@ export class CuboidPicker {
     const r = el.getBoundingClientRect();
     this.ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
     this.raycaster.setFromCamera(this.ndc, this.stage.camera);
+    const { model } = this.getState();
+    if (model.spec.shape) {
+      // A big cube never changes shape, so the face alone says which layer a click turns.
+      const ray = this.raycaster.ray.clone().applyMatrix4(this.stage.root.matrixWorld.clone().invert());
+      return faceOnRay(model, ray.origin, ray.direction.normalize());
+    }
     const hit = this.raycaster
       .intersectObjects(this.targets, true)
       .find((h) => typeof h.object.userData.pieceId === 'number');
@@ -70,10 +79,9 @@ export class CuboidPicker {
     const st = this.getState();
     const box = st.boxes[pieceId];
     const s = st.model.halfUnitScale;
-    const [cx, cy, cz] = boxCenter(box);
-    const hx = Math.max(1e-6, ((box[1] - box[0]) * s) * 0.5);
-    const hy = Math.max(1e-6, ((box[3] - box[2]) * s) * 0.5);
-    const hz = Math.max(1e-6, ((box[5] - box[4]) * s) * 0.5);
+    const drawn = drawnBox(st.model, box);
+    const [cx, cy, cz] = boxCenter(drawn);
+    const [hx, hy, hz] = boxSize(drawn).map((d) => Math.max(1e-6, d * s * 0.5));
 
     const local = this.stage.root.worldToLocal(hit.point.clone());
     const nx = (local.x - cx * s) / hx;
@@ -94,7 +102,13 @@ export class CuboidPicker {
     // 1. Prefer the outermost slice on `(axis, sign)` that contains `box`.
     const axisSlices = st.catalog.byAxis[axis].filter((sl) => sl.side === sign);
     axisSlices.sort((a, b) => a.depth - b.depth);
+    const inCircle = discFace(st, pieceId);
     for (const sl of axisSlices) {
+      // A click on a circle turns the circle, a click beside it the layer.
+      if (sl.slot) {
+        if (sl.slot === inCircle) return sl.token;
+        continue;
+      }
       if (sign === 1 ? box[ai * 2] >= sl.cut : box[ai * 2 + 1] <= sl.cut) {
         return sl.token;
       }
@@ -106,6 +120,7 @@ export class CuboidPicker {
     let bestToken: string | null = null;
     let bestScore = -Infinity;
     for (const sl of st.catalog.primary) {
+      if (sl.slot) continue;
       const sai = AXIS_INDEX[sl.axis];
       const inside = sl.side === 1 ? box[sai * 2] >= sl.cut : box[sai * 2 + 1] <= sl.cut;
       if (!inside) continue;

@@ -155,7 +155,7 @@ describe('LanLan Butterflower Cube engine', () => {
       }
       expect(st.isSolved()).toBe(true);
     }
-  }, 15_000);
+  });
 
   it('picks stickered pieces and resolves nearest axis cleanly', () => {
     const model = new ButterflowerModel();
