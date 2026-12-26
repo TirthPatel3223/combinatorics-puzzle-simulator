@@ -15,7 +15,7 @@ import type { DirLoop } from './ballSketch';
  * Every mesh is closed and outward-oriented, so `toManifold` turns it into a solid for the overlap tests.
  */
 
-class Builder {
+export class Builder {
   readonly pos: number[] = [];
   readonly nor: number[] = [];
   readonly idx: number[] = [];
@@ -52,7 +52,7 @@ export interface PrismSpec {
  * How far the rounding may reach in at every outline point: `round`, less where a convex corner is tighter than that,
  * blended along the outline so the highlight along the edge stays smooth.
  */
-function insets({ dirs, convexRadius }: DirLoop, r: number, round: number): number[] {
+export function insets({ dirs, convexRadius }: DirLoop, r: number, round: number): number[] {
   const n = dirs.length;
   const cap = convexRadius.map((c) => Math.min(round, 0.8 * c * r));
   const at: number[] = [0];
@@ -70,7 +70,7 @@ function insets({ dirs, convexRadius }: DirLoop, r: number, round: number): numb
 }
 
 /** Outward tangents (pointing out of the loop, along the sphere) of a counter-clockwise loop. */
-function outwards(dirs: readonly Vec3[]): Vec3[] {
+export function outwards(dirs: readonly Vec3[]): Vec3[] {
   const n = dirs.length;
   return dirs.map((d, i) => {
     // Average of the two edge normals weighted by the opposite edge length: exact for unevenly sampled arcs.
@@ -116,7 +116,7 @@ function delaunay(tris: number[][], flat: readonly Vector2[]): void {
 }
 
 /** Triangulate the inside of a loop of directions, refined so that the triangles follow the sphere. */
-function capTriangles(ring: readonly Vec3[], maxEdge: number): { extra: Vec3[]; tris: number[][] } {
+export function capTriangles(ring: readonly Vec3[], maxEdge: number): { extra: Vec3[]; tris: number[][] } {
   // Seen straight down (orthographically) the great circles of straight edges bow a little, so the ear clipper keeps
   // every point along them; the small tilt makes that true for edges that point at the middle as well.
   const n = normalize(add(normalize(ring.reduce<Vec3>((s, d) => add(s, d), [0, 0, 0])), [0.021, 0.013, -0.017]));

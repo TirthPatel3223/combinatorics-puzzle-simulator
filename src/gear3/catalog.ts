@@ -137,18 +137,18 @@ export const GEAR3_CATALOG: readonly Gear3Spec[] = [
     family: 'curved-mods',
     designer: 'Oskar van Deventer',
     producer: "Meffert's / LanLan",
-    year: 2014,
+    year: 2012,
     badge: '4-Color',
     shape: 'mastermorphix',
     allGeared: true,
-    stickeredEdgeBases: false,
+    stickeredEdgeBases: true,
     supercubeCentres: true,
     hiddenGears: false,
     faceCount: 4,
-    dimsLabel: 'Pillowed tetrahedron · 4 colours · 2-colour supercube centres',
+    dimsLabel: 'Pillowed tetrahedron · 82.5 mm high · 64 stickers in 4 colours',
     exampleAlg: "R4 U2 R4' U2'",
     summary:
-      'Pillowed 4-color tetrahedral shape-mod of the 3×3 Gear Cube. Four cube corners become sharp 3-color tips while the opposite four form flat 1-color face centers, and all six cube centers sit on the tetrahedral edges with two colors each — creating a dramatic spiky shape-shifting supercube.',
+      "Oskar van Deventer's Gear Cube mechanism inside a pillowed tetrahedron, made by Meffert's in 2012. Four cube corners are the big rounded tips, the other four are the nine-tooth plates in the middle of the faces; the six cube centres sit across the edges with two colours each, and every gear lies whole on one face. The centres and the edge bases show how they stand, so there are 1,327,104 states.",
   },
 ];
 

@@ -14,7 +14,7 @@ export interface EnvelopeFace {
   readonly color: string;
 }
 
-/** One curved color zone on a rounded shape-mod envelope (Gear Ball, Barrel, Egg, Mastermorphix). */
+/** One curved color zone on a rounded shape-mod envelope (Gear Ball, Barrel, Egg). */
 export interface CurvedZone {
   readonly color: string;
   /** Optional bounding solid restricting this color zone (with black seam margins already inset!). */
@@ -279,65 +279,6 @@ function buildGearEggEnvelope(wasm: ManifoldToplevel, keep: Keep): ShapeEnvelope
     curvedZones,
     coreRadius: 0.78,
     outerRadius: 1.32,
-  };
-}
-
-/** #9 Gear Mastermorphix: pillowed 4-color tetrahedron (intersection of 4 spheres centered on opposite vertices). */
-function buildGearMastermorphixEnvelope(wasm: ManifoldToplevel, keep: Keep): ShapeEnvelope {
-  // 4 tetrahedral face normals pointing at UFL, DFR, UBR, DBL:
-  const tetFaces: readonly { normal: Vec3; color: string }[] = [
-    { normal: normalize([-1, 1, 1]), color: SIX_COLORS.F },  // Green
-    { normal: normalize([1, -1, 1]), color: SIX_COLORS.R },  // Red
-    { normal: normalize([1, 1, -1]), color: SIX_COLORS.B },  // Blue
-    { normal: normalize([-1, -1, -1]), color: SIX_COLORS.D }, // Yellow
-  ];
-  const Rs = 2.65;
-  const offset = 1.66; // face center radius = Rs - offset = 0.99 (tips at 1.57, edges at 1.31)
-  const sphere = keep(wasm.Manifold.sphere(Rs, 72));
-  const caps = tetFaces.map((f) =>
-    keep(sphere.translate([-f.normal[0] * offset, -f.normal[1] * offset, -f.normal[2] * offset])),
-  );
-  let solid = caps[0];
-  for (let i = 1; i < caps.length; i++) solid = keep(solid.intersect(caps[i]));
-
-  // Each of the 4 tetrahedral faces gets its curved zone bounded away from the other 3 faces by `seam`!
-  const seam = 0.036;
-  const curvedZones: CurvedZone[] = tetFaces.map((f, idx) => {
-    const nf = f.normal;
-    const planes: { normal: Vec3; dist: number }[] = [];
-    for (let j = 0; j < tetFaces.length; j++) {
-      if (j === idx) continue;
-      const no = tetFaces[j].normal;
-      // Keep points where (no - nf) · x <= -seam
-      planes.push({
-        normal: normalize([no[0] - nf[0], no[1] - nf[1], no[2] - nf[2]]),
-        dist: -seam,
-      });
-    }
-    const clip = polyhedronFromPlanes(wasm, keep, planes);
-    const cx = -nf[0] * offset;
-    const cy = -nf[1] * offset;
-    const cz = -nf[2] * offset;
-    return {
-      color: f.color,
-      clip,
-      onShell: (pos, normal) => {
-        const dx = pos[0] - cx;
-        const dy = pos[1] - cy;
-        const dz = pos[2] - cz;
-        const d = Math.hypot(dx, dy, dz);
-        if (Math.abs(d - Rs) > 0.03) return false;
-        return (dx * normal[0] + dy * normal[1] + dz * normal[2]) / d > 0.85;
-      },
-    };
-  });
-
-  return {
-    solid,
-    faces: [],
-    curvedZones,
-    coreRadius: 0.76,
-    outerRadius: 1.56,
   };
 }
 
@@ -683,7 +624,7 @@ export function buildShapeEnvelope(wasm: ManifoldToplevel, keep: Keep, shape: Ge
     case 'egg':
       return buildGearEggEnvelope(wasm, keep);
     case 'mastermorphix':
-      return buildGearMastermorphixEnvelope(wasm, keep);
+      throw new Error('the Gear Mastermorphix has its own builder (morphix.ts)');
     case 'octahedron':
       return buildGearOctahedronEnvelope(wasm, keep);
     case 'rhombic-dodecahedron':
