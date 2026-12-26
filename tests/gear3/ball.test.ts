@@ -9,7 +9,7 @@ import { buildGear3Geometry, buildGear3Solids } from '../../src/gear3/render/pie
 import { generateGear3Scramble } from '../../src/gear3/scramble';
 import { Gear3State } from '../../src/gear3/state';
 import { mulberry32 } from '../../src/puzzle/moves';
-import { type Mat3, mat3Mul, mat3Vec } from '../../src/puzzle/vec';
+import { type Mat3, type Vec3, mat3Mul, mat3Vec, normalize, scale } from '../../src/puzzle/vec';
 import { loadManifoldKernel, scoped } from '../../src/render/manifold';
 
 let wasm: Awaited<ReturnType<typeof loadManifoldKernel>>;
@@ -25,7 +25,7 @@ type Box = { min: [number, number, number]; max: [number, number, number] };
 const disjoint = (a: Box, b: Box): boolean =>
   a.max[0] < b.min[0] || b.max[0] < a.min[0] || a.max[1] < b.min[1] || b.max[1] < a.min[1] || a.max[2] < b.min[2] || b.max[2] < a.min[2];
 
-/** Worst pairwise overlap volume in model units³ (1 unit = 30 mm, so 1e-5 units³ = 0.27 mm³). */
+/** Worst pairwise overlap volume in model units³ (1 unit = 30 mm). */
 function worstOverlap(solids: readonly Manifold[]): { vol: number; pair: string } {
   const bbs = solids.map((s) => s.boundingBox());
   let vol = 0;
@@ -45,6 +45,9 @@ function worstOverlap(solids: readonly Manifold[]): { vol: number; pair: string 
   return { vol, pair };
 }
 
+/** Largest overlap allowed between two pieces, in model units³: 0.0003 mm³, i.e. nothing but rounding noise. */
+const LIMIT = 1e-8;
+
 describe("Meffert's Gear Ball (Oskar van Deventer, 2012) — photo-fitted geometry", () => {
   const model = buildGear3Model(getGear3Spec('gear-ball'));
 
@@ -54,7 +57,8 @@ describe("Meffert's Gear Ball (Oskar van Deventer, 2012) — photo-fitted geomet
     expect(model.spec.producer).not.toMatch(/qiyi/i);
     expect(model.spec.year).toBe(2012);
     // 80 mm sphere = radius 40 mm = 1.333 model units (1 unit = 30 mm): the tallest black parts reach it.
-    expect(BALL.hubDist + BALL.hubRadius).toBeCloseTo(40 / 30, 1);
+    expect(BALL.hub.dist + BALL.hub.radius).toBeCloseTo(40 / 30, 1);
+    expect(BALL.apex.dist + BALL.apex.radius).toBeCloseTo(40 / 30, 1);
   });
 
   it('has 26 bodies, 12 cogs and exactly 78 coloured tiles (13 per face) in the real colour scheme', () => {
@@ -92,7 +96,7 @@ describe("Meffert's Gear Ball (Oskar van Deventer, 2012) — photo-fitted geomet
       const solids = buildGear3Solids(wasm, keep, model);
       const solvedList: Manifold[] = [...solids.parts, ...solids.cogs.filter((c): c is Manifold => c !== null), solids.core];
       const solved = worstOverlap(solvedList);
-      expect(solved.vol, `solved ${solved.pair}`).toBeLessThan(1e-5);
+      expect(solved.vol, `solved ${solved.pair}`).toBeLessThan(LIMIT);
 
       const poseList = (st: Gear3State, extra?: (id: number, isCog: boolean) => Mat3 | null): Manifold[] => {
         const out: Manifold[] = [solids.core];
@@ -114,12 +118,12 @@ describe("Meffert's Gear Ball (Oskar van Deventer, 2012) — photo-fitted geomet
       const oneMove = Gear3State.solved(model);
       oneMove.apply({ face: 'R', amount: 2 });
       const o = worstOverlap(poseList(oneMove));
-      expect(o.vol, `after R2 ${o.pair}`).toBeLessThan(1e-5);
+      expect(o.vol, `after R2 ${o.pair}`).toBeLessThan(LIMIT);
 
       const scr = Gear3State.solved(model).applyAll(generateGear3Scramble(model, mulberry32(123)));
       expect(scr.isFlatShape()).toBe(false);
       const s = worstOverlap(poseList(scr));
-      expect(s.vol, `scrambled ${s.pair}`).toBeLessThan(1e-5);
+      expect(s.vol, `scrambled ${s.pair}`).toBeLessThan(LIMIT);
 
       // Mid-turn R2 with the conjugate 20:6 bevel sweep.
       const face = 'R' as const;
@@ -154,84 +158,61 @@ describe("Meffert's Gear Ball (Oskar van Deventer, 2012) — photo-fitted geomet
           }
         }
         const m = worstOverlap(mid);
-        expect(m.vol, `mid-turn R2 t=${t} ${m.pair}`).toBeLessThan(1e-5);
+        expect(m.vol, `mid-turn R2 t=${t} ${m.pair}`).toBeLessThan(LIMIT);
       }
     });
   }, 120_000);
 
-  it('edge gears carry a bar that ends with the gear; corner arms run on to the end of the corner', () => {
+  it('every piece is one solid; gear bars end with the gear and corner arms run on to the end of the corner', () => {
     scoped((keep) => {
       const solids = buildGear3Solids(wasm, keep, model);
-      const probeVolume = 4 / 3 * Math.PI * 0.01 ** 3;
-      /** Point on the ridge, `g` gnomonic units from the hub axis towards `tangent`, at radius `dist`, in the UF (edge) frame. */
-      const onRidge = (g: number, tangent: [number, number, number], hub: [number, number, number], dist: number): [number, number, number] => {
-        const v: [number, number, number] = [hub[0] + g * tangent[0], hub[1] + g * tangent[1], hub[2] + g * tangent[2]];
-        const l = Math.hypot(...v);
-        return [(v[0] / l) * dist, (v[1] / l) * dist, (v[2] / l) * dist];
-      };
-      const filled = (solid: Manifold, home: number, p: [number, number, number]): number => {
-        const probe = keep(keep(wasm.Manifold.sphere(0.01, 16)).translate(mat3Vec(CUBE_GROUP.elements[home], p)));
-        return keep(solid.intersect(probe)).volume() / probeVolume;
+      for (const solid of [...solids.parts, ...solids.cogs]) {
+        const pieces = solid!.decompose();
+        expect(pieces).toHaveLength(1);
+        pieces.forEach((m) => m.delete());
+      }
+
+      /** Point on the ridge, `g` (tangent) from the hub axis towards `tangent`, at radius `dist`. */
+      const onRidge = (g: number, tangent: Vec3, hub: Vec3, dist: number): Vec3 =>
+        scale(normalize([hub[0] + g * tangent[0], hub[1] + g * tangent[1], hub[2] + g * tangent[2]]), dist);
+      const filled = (solid: Manifold, home: number, p: Vec3): number => {
+        const [x, y, z] = mat3Vec(CUBE_GROUP.elements[home], p);
+        const probe = keep(keep(wasm.Manifold.sphere(0.01, 16)).translate([x, y, z]));
+        return keep(solid.intersect(probe)).volume() / probe.volume();
       };
 
-      // Edge gears: the bar fills the ridge line out to the end of the gear body (root radius) and stops there.
-      const hubUF: [number, number, number] = [0, Math.SQRT1_2, Math.SQRT1_2];
-      let edges = 0;
-      for (const p of model.pieces) {
-        if (p.kind !== 'edge') continue;
+      const hubUF: Vec3 = [0, Math.SQRT1_2, Math.SQRT1_2];
+      for (const p of model.edges) {
         const cog = solids.cogs[p.edgeIndex]!;
         for (const sign of [1, -1]) {
-          const t: [number, number, number] = [sign, 0, 0];
-          const inside = filled(cog, p.homeOri, onRidge(BALL.cog.root * 0.55, t, hubUF, BALL.hubDist));
-          expect(inside, `${p.name} cog bar ${sign > 0 ? '+' : '-'}`).toBeGreaterThan(0.5);
-          const beyond = filled(cog, p.homeOri, onRidge(BALL.cog.root + 0.04, t, hubUF, BALL.hubDist));
-          expect(beyond, `${p.name} cog bar overruns the gear ${sign > 0 ? '+' : '-'}`).toBeLessThan(0.05);
+          const t: Vec3 = [sign, 0, 0];
+          expect(filled(cog, p.homeOri, onRidge(BALL.bar.tip - 0.02, t, hubUF, 1.24)), `${p.name} bar`).toBeGreaterThan(0.99);
+          expect(filled(cog, p.homeOri, onRidge(BALL.bar.tip + 0.012, t, hubUF, 1.24)), `${p.name} bar overruns`).toBe(0);
         }
-        edges++;
       }
-      expect(edges).toBe(12);
 
-      // Corners: each of the three arms runs along the ridge to the end of the corner piece (just past the gear's end).
-      const arms: { hub: [number, number, number]; tangent: [number, number, number] }[] = [
-        { hub: [0, Math.SQRT1_2, Math.SQRT1_2], tangent: [1, 0, 0] },
+      const arms: { hub: Vec3; tangent: Vec3 }[] = [
+        { hub: hubUF, tangent: [1, 0, 0] },
         { hub: [Math.SQRT1_2, 0, Math.SQRT1_2], tangent: [0, 1, 0] },
         { hub: [Math.SQRT1_2, Math.SQRT1_2, 0], tangent: [0, 0, 1] },
       ];
-      let corners = 0;
+      // Where the arm ends, as a tangent from the hub axis.
+      const end = Math.tan(Math.acos(Math.sqrt(2 / 3)) - Math.atan(BALL.arm.tip) - BALL.rim);
+      expect(end).toBeGreaterThan(BALL.bar.tip + 0.01);
       for (const p of model.pieces) {
         if (p.kind !== 'corner') continue;
         for (const [k, a] of arms.entries()) {
-          const near = filled(solids.parts[p.id], p.homeOri, onRidge(BALL.arm.tipTan + 0.03, a.tangent, a.hub, BALL.arm.dist));
-          expect(near, `${p.name} arm ${k} reaches the end of the corner`).toBeGreaterThan(0.5);
-          const beyond = filled(solids.parts[p.id], p.homeOri, onRidge(BALL.arm.tipTan - 0.03, a.tangent, a.hub, BALL.arm.dist));
-          expect(beyond, `${p.name} arm ${k} overextends towards the gear`).toBeLessThan(0.05);
-        }
-        corners++;
-      }
-      expect(corners).toBe(8);
-
-      // Attached, not floating: every corner is ONE connected solid, and along the whole arm the material runs
-      // continuously from the body surface up to the rod (no air gap under it).
-      for (const p of model.pieces) {
-        if (p.kind !== 'corner') continue;
-        const parts = solids.parts[p.id].decompose();
-        expect(parts.length, `${p.name} corner is one solid`).toBe(1);
-        parts.forEach((m) => m.delete());
-        for (const [k, a] of arms.entries()) {
-          for (const g of [BALL.arm.tipTan + 0.03, BALL.arm.tipTan + 0.12, BALL.arm.tipTan + 0.2]) {
-            for (const d of [BALL.rBody + 0.012, BALL.arm.dist]) {
-              const v = filled(solids.parts[p.id], p.homeOri, onRidge(g, a.tangent, a.hub, d));
-              expect(v, `${p.name} arm ${k} at ${g.toFixed(2)} is solid at radius ${d.toFixed(3)}`).toBeGreaterThan(0.5);
+          for (const g of [end + 0.025, end + 0.12, end + 0.25]) {
+            // Solid from the body up into the arm: nothing hovers.
+            for (const d of [1.1, BALL.body, 1.2, 1.24]) {
+              expect(filled(solids.parts[p.id], p.homeOri, onRidge(g, a.tangent, a.hub, d)), `${p.name} arm ${k}`).toBeGreaterThan(0.99);
             }
           }
+          expect(filled(solids.parts[p.id], p.homeOri, onRidge(end - 0.012, a.tangent, a.hub, 1.24)), `${p.name} arm ${k} overruns`).toBe(0);
         }
       }
-      // The arm stops beyond the end of the gear bar, lies on the corner (its underside is buried in the body) and stays inside the 80 mm sphere.
-      expect(BALL.arm.tipTan).toBeGreaterThan(BALL.cog.root);
-      expect(BALL.arm.dist - BALL.arm.radius).toBeLessThan(BALL.rBody);
-      expect(BALL.arm.dist + BALL.arm.radius).toBeLessThanOrEqual(40 / 30 + 1e-3);
     });
-  });
+  }, 60_000);
 
   it('plates and black parts never pass through another piece (solved, one move, scrambled, mid-turn)', () => {
     scoped((keep) => {
@@ -274,7 +255,7 @@ describe("Meffert's Gear Ball (Oskar van Deventer, 2012) — photo-fitted geomet
         return out;
       };
 
-      const limit = 1e-5; // 0.27 mm³
+      const limit = LIMIT;
       const solved = worst(fromState(Gear3State.solved(model)));
       expect(solved.vol, `solved ${solved.pair}`).toBeLessThan(limit);
       const oneMove = Gear3State.solved(model);
