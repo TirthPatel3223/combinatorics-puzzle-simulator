@@ -28,6 +28,8 @@ export interface DodecaReport {
   /** Pieces standing out of the solved shape. */
   readonly out: number;
   readonly blocked: ReadonlySet<string>;
+  /** Colour of the centre on each face now, for `DodecaSpec.tinted`. */
+  readonly tints: readonly number[] | null;
   readonly moves: readonly string[];
   readonly redoable: readonly string[];
   readonly canUndo: boolean;
@@ -57,6 +59,13 @@ const ICON = {
 /** Axes in rows under one heading: circles are grouped by their face or edge. */
 function rowsHtml(model: DodecaModel): string {
   const { spec, grips } = model;
+  if (spec.tinted) {
+    const face = (id: string) => `<button type="button" class="mv mv--edge mv--tint" data-grip="${id}" title="${id}: turns clockwise (Shift-click or right-click: anticlockwise)">${id}</button>`;
+    const rings = [['Top', 0, 1], ['Up', 1, 6], ['Low', 7, 12], ['Bot', 6, 7]] as const;
+    return /* html */ `
+    <p class="mode-note">The stripe is the colour of the centre on that face now. It moves along when you turn the puzzle’s halves.</p>
+    <div class="edge-grid">${rings.map(([label, from, to]) => `<div class="edge-row edge-row--rings${to - from === 1 ? ' edge-row--cap' : ''}"><span class="edge-row__label">${label}</span>${DODECA_FACES.slice(from, to).map((f) => face(f.id)).join('')}</div>`).join('')}</div>`;
+  }
   const button = (id: string) => `<button type="button" class="mv mv--slice" data-grip="${id}" title="${id}: turns clockwise (Shift-click or right-click: anticlockwise)">${id}</button>`;
   const long = grips.some((g) => g.id.length > 4);
   // The faces in the order they are met going down the puzzle.
@@ -230,6 +239,7 @@ export function createDodecaPanel(host: HTMLElement, model: DodecaModel, h: Dode
       if (!status.classList.contains('is-alert')) status.textContent = line;
       all('mode').forEach((b) => b.classList.toggle('is-on', b.dataset.mode === r.mode));
       all('grip').forEach((b) => b.classList.toggle('is-blocked', r.blocked.has(b.dataset.grip!)));
+      r.tints?.forEach((c, i) => host.querySelector<HTMLElement>(`[data-grip="${DODECA_FACES[i].id}"]`)!.style.setProperty('--tint', `#${c.toString(16).padStart(6, '0')}`));
       undo.disabled = !r.canUndo;
       redo.disabled = !r.canRedo;
       scrambleBox.show(r.scramble);

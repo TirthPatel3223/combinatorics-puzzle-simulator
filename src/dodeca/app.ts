@@ -204,6 +204,7 @@ export async function start(ctx: AppContext, id: DodecaId): Promise<void> {
       solved: at.isSolved(),
       out: at.protruding(),
       blocked: new Set(model.grips.filter((g) => !at.canTurn(g.index)).map((g) => g.id)),
+      tints: spec.tinted ? at.faceColours() : null,
       moves: history.listed.map((t) => t.label),
       redoable: history.redoableListed.map((t) => t.label),
       canUndo: !scrambling && history.canUndo,
