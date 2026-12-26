@@ -30,10 +30,10 @@ export const BOX_VIEWS: Spec['views'] = {
   edge: { dir: look(0, 45), up: Y },
 };
 
-/** Four planes and the eight halves on their sides, turned by `r` in the body, with their common point at the origin. */
-export function skewb(r: Mat3 | null = null): { cuts: Surf[]; grips: Grip[]; halves: true } {
+/** Four planes and the eight halves on their sides, turned by `r` in the body, `off` from the origin towards the four ends in LINES. */
+export function skewb(r: Mat3 | null = null, off = 0): { cuts: Surf[]; grips: Grip[]; halves: true } {
   const at = (name: string) => (r ? mat3Vec(r, corner(name)) : corner(name));
-  const cuts = LINES.map((n) => plane(at(n)));
+  const cuts = LINES.map((n) => plane(at(n), off));
   const grips = [0, 1].flatMap((end) =>
     LINES.map((n, i): Grip => {
       const name = end ? FAR_END[n] : n;

@@ -61,6 +61,8 @@ export interface Look {
   readonly border: number;
   /** Radius of the stickers' corners. */
   readonly corner: number;
+  /** Stickers are only outlines this wide. */
+  readonly outline?: number;
   /** Radius of the rounded edges, outside and between pieces. */
   readonly round: number;
   /** Radius of the ridges between two faces of the body, if it is not `round`. */

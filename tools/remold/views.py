@@ -3,7 +3,7 @@ Each key names a photo in photos.json: its file and the box that holds the puzzl
 import sys, os, json, cv2, numpy as np
 ROOT = 'dev-assets/mods30/'; HERE = os.path.dirname(os.path.abspath(__file__)); PHOTOS = json.load(open(HERE + '/photos.json'))
 def raw(k):
-    f, box = PHOTOS[k]; im = cv2.imdecode(np.fromfile(ROOT + f, np.uint8), cv2.IMREAD_UNCHANGED)
+    f, box = PHOTOS[k]; im = cv2.imdecode(np.fromfile((ROOT if f[:9] != 'skewbs34/' else 'dev-assets/') + f, np.uint8), cv2.IMREAD_UNCHANGED)
     if im.ndim == 3 and im.shape[2] == 4: a = im[..., 3:] / 255.; im = (im[..., :3] * a + 255 * (1 - a)).astype(np.uint8)
     box = box or (0, 0, im.shape[1], im.shape[0]); return im[box[1]:box[3], box[0]:box[2]], box
 def scale(k, tile=600): im, b = raw(k); return tile / max(im.shape[:2]), b

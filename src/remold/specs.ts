@@ -2,6 +2,7 @@
 
 import { type Vec3, add, cross, dot, length, mat3Vec, normalize, scale, sub } from '../puzzle/vec';
 import { FIT } from './config';
+import { CUBES } from './cubes';
 import {
   BOX_VIEWS, CUBE, D, FROM_FIT, MINX, MINX_VIEWS, O, TETRA, TETRA_FACES, TETRA_VIEWS, X, Y, Z, hidden, look, minx, minxOf, neg, pre, rotvec, seen, skewb, solid, tetra, turnFromFit,
 } from './frames';
@@ -736,6 +737,7 @@ const SPECS: Readonly<Record<RemoldId, () => Rest>> = {
   'fanxin-pyraminx-v1': pagoda,
   'fanxin-pyraminx-v2': windmill,
   'fanxin-pyraminx-v3': coin,
+  ...CUBES,
 };
 
 export const specOf = (id: RemoldId): Spec => ({ id, ...SPECS[id]() });

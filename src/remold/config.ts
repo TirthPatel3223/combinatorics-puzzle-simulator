@@ -67,4 +67,31 @@ export const FIT = {
    * the leaves of the windmill at the middle and at the circle, the radii of the white cones in them, and how deep these lie. */
   coin: { circle: 1.34, dip: 0.45 },
   windmill: { circle: 1.34, arm: 0.17, tail: 0.05, post: [0.13, 0.04], sunk: 0.03 },
+
+  // ------------------------------------------------------------------ the 34 Skewb and Dino cubes (cubes.ts, docs/remold-cubes.md)
+  qiyiSkewb: { border: 0.05 },
+  dimensionSkewb: { border: 0.085, line: 0.07 },
+  /** Where the cuts cross a face's diagonal, times the square root of 2, from its middle: 0.5 divides the diagonal evenly. */
+  masterSkewb: { cut: 0.5, border: 0.045 },
+  dinoSkewb: { cut: 0.5, dino: 1, border: 0.035 },
+  masterF: { tip: 1.5, near: 0.5, far: 0.5, tipFar: 1.5, border: 0.035 },
+  /** The cuts miss the middle by `off`: 0.414 leads them through the corners of the cube. */
+  xSkewb: { off: 0.414, border: 0.05 },
+  gridSkewb: { x: 1, y: 1, z: 0.47, border: 0.05 },
+  squished: { squash: 0.5, border: 0.05 },
+  nested: { squash: 0.5, inner: 0.6, border: 0.05 },
+  phoenix: { slope: 0.65, reach: 2, border: 0.06 },
+  rhombohedron: { r: 3.4, border: 0.05 },
+  mf8Dino: { border: 0.05 },
+  pillowDino: { r: 2.5, border: 0.05 },
+  voidDino: { r: 2.5, hole: 0.12, ring: 0.14, border: 0.04 },
+  dinoCylinder: { r: 1, half: 1, border: 0.045 },
+  redi: { cut: 0.33, border: 0.045 },
+  barrelRedi: { cut: 0.33, r: 1.05, half: 1 },
+  petals: { r: 1.4142, hole: 0.05 },
+  superIvy: { center: 1.18 },
+  rex: { center: 2.44, border: 0.035 },
+  dimensionIvy: { r: 2, border: 0.1, line: 0.08 },
+  redCotton: { radii: [0.586, 1, 1.4142] },
+  evgeniyCurvy: { points: [[0.155, 0.155], [0, 0.31], [-0.085, 0.48], [-0.16, 0.65], [-0.3, 0.7], [-0.45, 0.795], [-0.5, 0.96], [-0.505, 1.02]], border: 0.045 },
 } as const;

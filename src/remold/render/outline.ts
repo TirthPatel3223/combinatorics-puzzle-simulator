@@ -101,7 +101,9 @@ export function stickerOutline(wasm: ManifoldToplevel, model: Model, piece: Piec
       if (!loops.length) return { chart, loops: [], parts: 0 };
       area = keep(new wasm.CrossSection(loops, 'NonZero'));
     }
-    const done = keep(keep(area.offset(corner, 'Round', 2, 48)).simplify(chart.s.kind === 'plane' ? 4e-5 : 2e-4));
+    const full = keep(keep(area.offset(corner, 'Round', 2, 48)).simplify(chart.s.kind === 'plane' ? 4e-5 : 2e-4));
+    const { outline } = spec.look;
+    const done = outline ? keep(full.subtract(keep(full.offset(-outline, 'Round', 2, 48)))) : full;
     const loops = done.toPolygons().map((q) => q.map((p): P2 => [p[0], p[1]])).filter((q) => q.length > 2);
     return { chart, loops, parts: loops.filter((l) => area2(l) > 0).length };
   } finally {

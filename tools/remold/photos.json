@@ -1,686 +1,177 @@
 {
-"fisher1": [
-"photos/moyu-fisher-skewb-1.jpg",
-[
-470,
-195,
-880,
-580
-]
-],
-"skew1": [
-"photos/mf8-skewskewb-cube-1.jpg",
-[
-450,
-190,
-862,
-600
-]
-],
-"skew2": [
-"photos/mf8-skewskewb-cube-2.jpg",
-[
-455,
-120,
-865,
-578
-]
-],
-"skew3": [
-"photos/mf8-skewskewb-cube-3.jpg",
-[
-455,
-165,
-888,
-605
-]
-],
-"ghost1": [
-"photos/fangcun-ghost-skewb-1.jpg",
-[
-465,
-110,
-845,
-510
-]
-],
-"ghost2": [
-"photos/fangcun-ghost-skewb-2.jpg",
-[
-70,
-110,
-455,
-515
-]
-],
-"mirror1": [
-"photos/lee-mirror-skewb-1.jpg",
-[
-455,
-115,
-840,
-500
-]
-],
-"mirror2": [
-"photos/lee-mirror-skewb-2.jpg",
-[
-460,
-120,
-845,
-505
-]
-],
-"sail1": [
-"photos/qiyi-sail-skewb-1.png",
-[
-30,
-130,
-390,
-490
-]
-],
-"sail2": [
-"other/speedc-sail-skewb-1.jpg",
-[
-150,
-140,
-860,
-880
-]
-],
-"pil1": [
-"photos/z-pillowed-skewb-1.jpg",
-[
-80,
-25,
-420,
-360
-]
-],
-"pil2": [
-"photos/z-pillowed-skewb-2.jpg",
-[
-70,
-25,
-435,
-390
-]
-],
-"dia1": [
-"photos/qj-skewb-diamond-1.jpg",
-[
-30,
-95,
-280,
-300
-]
-],
-"dia2": [
-"photos/qj-skewb-diamond-1.jpg",
-[
-330,
-95,
-590,
-310
-]
-],
-"ult1": [
-"photos/qj-skewb-ultimate-1.jpg",
-[
-10,
-35,
-270,
-305
-]
-],
-"ult2": [
-"photos/qj-skewb-ultimate-2.jpg",
-[
-80,
-20,
-410,
-350
-]
-],
-"ult3": [
-"other/cubein-qiji-extreme-skewb-cube-1.jpg",
-null
-],
-"ult4": [
-"other/cubein-qiji-extreme-skewb-cube-7.jpg",
-null
-],
-"xt1": [
-"other/cubein-mefferts-tony-fisher-skewb-xtreme--2.jpg",
-null
-],
-"xt2": [
-"other/cubein-mefferts-tony-fisher-skewb-xtreme--3.jpg",
-null
-],
-"xt3": [
-"photos/mefferts-skewb-xtreme-1.jpg",
-[
-20,
-75,
-280,
-340
-]
-],
-"qd1": [
-"photos/qj-skewb-dodecahedron-1.jpg",
-[
-30,
-85,
-270,
-300
-]
-],
-"qd2": [
-"photos/qj-skewb-dodecahedron-1.jpg",
-[
-340,
-85,
-580,
-320
-]
-],
-"qm1": [
-"photos/qj-skewb-megaminx-1.jpg",
-[
-180,
-130,
-460,
-430
-]
-],
-"qm2": [
-"photos/qj-skewb-megaminx-2.jpg",
-[
-250,
-115,
-660,
-520
-]
-],
-"ico1": [
-"photos/galaxypuzzle-icosaminx-4.jpg",
-[
-248,
-53,
-1600,
-1333
-]
-],
-"ico2": [
-"photos/galaxypuzzle-icosaminx-5.jpg",
-[
-35,
-71,
-1564,
-1528
-]
-],
-"gmm": [
-"photos/ghost-megaminx-1.jpg",
-[
-176,
-72,
-700,
-544
-]
-],
-"cur": [
-"other/x-evgeniy-curvy-megaminx-1.jpg",
-[
-240,
-64,
-700,
-544
-]
-],
-"bub1": [
-"photos/evgeniy-bubbleminx-1.jpg",
-[
-40,
-164,
-316,
-452
-]
-],
-"bub2": [
-"photos/evgeniy-bubbleminx-2.jpg",
-[
-510,
-176,
-780,
-464
-]
-],
-"bai1": [
-"other/speedc-bai-niao-chao-feng-twist-minx-cube-1.jpg",
-[
-193,
-4,
-819,
-618
-]
-],
-"bai2": [
-"other/speedc-bai-niao-chao-feng-twist-minx-cube-2.jpg",
-[
-200,
-4,
-819,
-618
-]
-],
-"bai3": [
-"photos/calvins-bai-niao-chao-feng-twist-minx-1.jpg",
-[
-436,
-144,
-860,
-536
-]
-],
-"kil": [
-"photos/lee-mirror-kilominx-cube-1.jpg",
-[
-416,
-128,
-872,
-540
-]
-],
-"aho": [
-"photos/ahsoka-megaminx-ball-clear-1.jpg",
-[
-400,
-72,
-872,
-552
-]
-],
-"bar1": [
-"photos/junior-megaminx-barrel-blue-red-yellow-1.jpg",
-[
-472,
-140,
-852,
-580
-]
-],
-"bar2": [
-"photos/junior-megaminx-barrel-v2-1.jpg",
-[
-480,
-148,
-840,
-564
-]
-],
-"bar3": [
-"other/speedc-junior-megaminx-barrel-blue-red-ye-2.jpg",
-[
-150,
-0,
-860,
-625
-]
-],
-"bar4": [
-"other/speedc-junior-megaminx-barrel-gold-green--2.jpg",
-[
-172,
-0,
-887,
-625
-]
-],
-"gig1": [
-"other/cubein-gecube-ghost-gigaminx-5x5-megaminx-2.jpg",
-[
-35,
-44,
-746,
-755
-]
-],
-"gig2": [
-"other/cubein-gecube-ghost-gigaminx-5x5-megaminx-4.jpg",
-[
-71,
-71,
-728,
-728
-]
-],
-"bub3": [
-"photos/evgeniy-bubbleminx-2.jpg",
-[
-100,
-165,
-380,
-460
-]
-],
-"con": [
-"photos/conaminx-1.jpg",
-null
-],
-"con2": [
-"other/x-conaminx-concave-1.jpg",
-null
-],
-"con3": [
-"other/x-ice-cream-conaminx-1-1.png",
-null
-],
-"lef1": [
-"photos/lefun-ghost-pyraminx-1.jpg",
-null
-],
-"lef2": [
-"photos/lefun-ghost-pyraminx-2.jpg",
-null
-],
-"mir1": [
-"photos/shengshou-mirror-pyramix-1.jpg",
-null
-],
-"mir2": [
-"other/kewbz.-shengshou-mirror-pyraminx-2.jpg",
-null
-],
-"mir3": [
-"other/kewbz.-shengshou-mirror-pyraminx-1.jpg",
-null
-],
-"mir4": [
-"other/kewbz.-shengshou-mirror-pyraminx-3.jpg",
-null
-],
-"pen1": [
-"photos/yuxin-black-penrose-pyraminx-1.jpg",
-null
-],
-"pen2": [
-"other/x-yuxin-black-kylin-rounded-penr-1.jpg",
-null
-],
-"pen3": [
-"other/x-yuxin-black-kylin-rounded-penr-3.jpg",
-null
-],
-"pen4": [
-"other/x-yuxin-black-kylin-rounded-penr-5.jpg",
-null
-],
-"ppy1": [
-"photos/mefferts-pillowed-pyraminx-1.jpg",
-null
-],
-"ppy2": [
-"photos/mefferts-pillowed-pyraminx-2.jpg",
-null
-],
-"ppy3": [
-"other/cubein-mefferts-pillow-pyraminx-1.jpg",
-null
-],
-"ppy4": [
-"other/cubein-mefferts-pillow-pyraminx-3.jpg",
-null
-],
-"fan1": [
-"photos/fanxin-pyraminx-mod-v1-1.jpg",
-[
-430,
-0,
-900,
-500
-]
-],
-"fan2": [
-"photos/fanxin-pyraminx-mod-v2-1.jpg",
-null
-],
-"fan3": [
-"photos/fanxin-pyraminx-mod-v3-1.jpg",
-null
-],
-"fc1": [
-"other/cubein-fanxin-pyraminx-coin-windmill-pago-1.webp",
-null
-],
-"fc2": [
-"other/cubein-fanxin-pyraminx-coin-windmill-pago-2.webp",
-null
-],
-"fc3": [
-"other/cubein-fanxin-pyraminx-coin-windmill-pago-3.webp",
-null
-],
-"fc4": [
-"other/cubein-fanxin-pyraminx-coin-windmill-pago-4.webp",
-null
-],
-"fc5": [
-"other/cubein-fanxin-pyraminx-coin-windmill-pago-5.webp",
-null
-],
-"lef1_": [
-"photos/lefun-ghost-pyraminx-1.jpg",
-[
-455,
-177,
-869,
-665
-]
-],
-"lef2_": [
-"photos/lefun-ghost-pyraminx-2.jpg",
-[
-435,
-163,
-862,
-654
-]
-],
-"mir4_": [
-"other/kewbz.-shengshou-mirror-pyraminx-3.jpg",
-[
-121,
-37,
-1923,
-2009
-]
-],
-"mir3_": [
-"other/kewbz.-shengshou-mirror-pyraminx-1.jpg",
-[
-0,
-220,
-2390,
-2778
-]
-],
-"mir2_": [
-"other/kewbz.-shengshou-mirror-pyraminx-2.jpg",
-[
-0,
-0,
-4000,
-4000
-]
-],
-"mir1_": [
-"photos/shengshou-mirror-pyramix-1.jpg",
-[
-453,
-103,
-820,
-534
-]
-],
-"pen1_": [
-"photos/yuxin-black-penrose-pyraminx-1.jpg",
-[
-513,
-161,
-878,
-562
-]
-],
-"pen2_": [
-"other/x-yuxin-black-kylin-rounded-penr-1.jpg",
-[
-37,
-287,
-337,
-606
-]
-],
-"con_": [
-"photos/conaminx-1.jpg",
-[
-50,
-12,
-431,
-587
-]
-],
-"tw1": [
-"other/kewbz.-qiyi-twisty-skewb-6.jpg",
-null
-],
-"tw2": [
-"other/kewbz.-qiyi-twisty-skewb-7.jpg",
-null
-],
-"tw3": [
-"other/kewbz.-qiyi-twisty-skewb-4.jpg",
-null
-],
-"gig3": [
-"other/cubein-gecube-ghost-gigaminx-5x5-megaminx-4.jpg",
-null
-],
-"gig5": [
-"other/cubein-gecube-ghost-gigaminx-5x5-megaminx-5.jpg",
-null
-],
-"gig0": [
-"photos/ghost-gigaminx-ge-mod-1.jpg",
-null
-],
-"gig6": [
-"other/cubein-gecube-ghost-gigaminx-5x5-megaminx-6.jpg",
-null
-],
-"gig9": [
-"other/cubein-gecube-ghost-gigaminx-5x5-megaminx-9.jpg",
-null
-],
-"fan2_": [
-"photos/fanxin-pyraminx-mod-v2-1.jpg",
-[
-365,
-70,
-860,
-513
-]
-],
-"fan3_": [
-"photos/fanxin-pyraminx-mod-v3-1.jpg",
-[
-368,
-70,
-860,
-523
-]
-],
-"fan1_": [
-"photos/fanxin-pyraminx-mod-v1-1.jpg",
-[
-430,
-62,
-879,
-500
-]
-],
-"fc1_": [
-"other/cubein-fanxin-pyraminx-coin-windmill-pago-1.webp",
-[
-6,
-350,
-437,
-800
-]
-],
-"fc2_": [
-"other/cubein-fanxin-pyraminx-coin-windmill-pago-2.webp",
-[
-6,
-350,
-425,
-800
-]
-],
-"fc5_": [
-"other/cubein-fanxin-pyraminx-coin-windmill-pago-5.webp",
-[
-6,
-350,
-431,
-800
-]
-],
-"con2_": [
-"other/x-conaminx-concave-1.jpg",
-[
-18,
-6,
-387,
-587
-]
-],
-"din4": [
-"dino/pc2.jpg",
-[
-350,
-840,
-1550,
-1960
-]
-],
-"din5": [
-"dino/pc1.jpg",
-[
-0,
-580,
-860,
-1460
-]
-],
-"din6": [
-"dino/pc1.jpg",
-[
-1660,
-580,
-2520,
-1460
-]
-],
-"din7": [
-"dino/pc1.jpg",
-[
-860,
-580,
-1680,
-1460
-]
-]
+ "fisher1": ["photos/moyu-fisher-skewb-1.jpg", [470, 195, 880, 580]],
+ "skew1": ["photos/mf8-skewskewb-cube-1.jpg", [450, 190, 862, 600]],
+ "skew2": ["photos/mf8-skewskewb-cube-2.jpg", [455, 120, 865, 578]],
+ "skew3": ["photos/mf8-skewskewb-cube-3.jpg", [455, 165, 888, 605]],
+ "ghost1": ["photos/fangcun-ghost-skewb-1.jpg", [465, 110, 845, 510]],
+ "ghost2": ["photos/fangcun-ghost-skewb-2.jpg", [70, 110, 455, 515]],
+ "mirror1": ["photos/lee-mirror-skewb-1.jpg", [455, 115, 840, 500]],
+ "mirror2": ["photos/lee-mirror-skewb-2.jpg", [460, 120, 845, 505]],
+ "sail1": ["photos/qiyi-sail-skewb-1.png", [30, 130, 390, 490]],
+ "sail2": ["other/speedc-sail-skewb-1.jpg", [150, 140, 860, 880]],
+ "pil1": ["photos/z-pillowed-skewb-1.jpg", [80, 25, 420, 360]],
+ "pil2": ["photos/z-pillowed-skewb-2.jpg", [70, 25, 435, 390]],
+ "dia1": ["photos/qj-skewb-diamond-1.jpg", [30, 95, 280, 300]],
+ "dia2": ["photos/qj-skewb-diamond-1.jpg", [330, 95, 590, 310]],
+ "ult1": ["photos/qj-skewb-ultimate-1.jpg", [10, 35, 270, 305]],
+ "ult2": ["photos/qj-skewb-ultimate-2.jpg", [80, 20, 410, 350]],
+ "ult3": ["other/cubein-qiji-extreme-skewb-cube-1.jpg", null],
+ "ult4": ["other/cubein-qiji-extreme-skewb-cube-7.jpg", null],
+ "xt1": ["other/cubein-mefferts-tony-fisher-skewb-xtreme--2.jpg", null],
+ "xt2": ["other/cubein-mefferts-tony-fisher-skewb-xtreme--3.jpg", null],
+ "xt3": ["photos/mefferts-skewb-xtreme-1.jpg", [20, 75, 280, 340]],
+ "qd1": ["photos/qj-skewb-dodecahedron-1.jpg", [30, 85, 270, 300]],
+ "qd2": ["photos/qj-skewb-dodecahedron-1.jpg", [340, 85, 580, 320]],
+ "qm1": ["photos/qj-skewb-megaminx-1.jpg", [180, 130, 460, 430]],
+ "qm2": ["photos/qj-skewb-megaminx-2.jpg", [250, 115, 660, 520]],
+ "ico1": ["photos/galaxypuzzle-icosaminx-4.jpg", [248, 53, 1600, 1333]],
+ "ico2": ["photos/galaxypuzzle-icosaminx-5.jpg", [35, 71, 1564, 1528]],
+ "gmm": ["photos/ghost-megaminx-1.jpg", [176, 72, 700, 544]],
+ "cur": ["other/x-evgeniy-curvy-megaminx-1.jpg", [240, 64, 700, 544]],
+ "bub1": ["photos/evgeniy-bubbleminx-1.jpg", [40, 164, 316, 452]],
+ "bub2": ["photos/evgeniy-bubbleminx-2.jpg", [510, 176, 780, 464]],
+ "bai1": ["other/speedc-bai-niao-chao-feng-twist-minx-cube-1.jpg", [193, 4, 819, 618]],
+ "bai2": ["other/speedc-bai-niao-chao-feng-twist-minx-cube-2.jpg", [200, 4, 819, 618]],
+ "bai3": ["photos/calvins-bai-niao-chao-feng-twist-minx-1.jpg", [436, 144, 860, 536]],
+ "kil": ["photos/lee-mirror-kilominx-cube-1.jpg", [416, 128, 872, 540]],
+ "aho": ["photos/ahsoka-megaminx-ball-clear-1.jpg", [400, 72, 872, 552]],
+ "bar1": ["photos/junior-megaminx-barrel-blue-red-yellow-1.jpg", [472, 140, 852, 580]],
+ "bar2": ["photos/junior-megaminx-barrel-v2-1.jpg", [480, 148, 840, 564]],
+ "bar3": ["other/speedc-junior-megaminx-barrel-blue-red-ye-2.jpg", [150, 0, 860, 625]],
+ "bar4": ["other/speedc-junior-megaminx-barrel-gold-green--2.jpg", [172, 0, 887, 625]],
+ "gig1": ["other/cubein-gecube-ghost-gigaminx-5x5-megaminx-2.jpg", [35, 44, 746, 755]],
+ "gig2": ["other/cubein-gecube-ghost-gigaminx-5x5-megaminx-4.jpg", [71, 71, 728, 728]],
+ "bub3": ["photos/evgeniy-bubbleminx-2.jpg", [100, 165, 380, 460]],
+ "con": ["photos/conaminx-1.jpg", null],
+ "con2": ["other/x-conaminx-concave-1.jpg", null],
+ "con3": ["other/x-ice-cream-conaminx-1-1.png", null],
+ "lef1": ["photos/lefun-ghost-pyraminx-1.jpg", null],
+ "lef2": ["photos/lefun-ghost-pyraminx-2.jpg", null],
+ "mir1": ["photos/shengshou-mirror-pyramix-1.jpg", null],
+ "mir2": ["other/kewbz.-shengshou-mirror-pyraminx-2.jpg", null],
+ "mir3": ["other/kewbz.-shengshou-mirror-pyraminx-1.jpg", null],
+ "mir4": ["other/kewbz.-shengshou-mirror-pyraminx-3.jpg", null],
+ "pen1": ["photos/yuxin-black-penrose-pyraminx-1.jpg", null],
+ "pen2": ["other/x-yuxin-black-kylin-rounded-penr-1.jpg", null],
+ "pen3": ["other/x-yuxin-black-kylin-rounded-penr-3.jpg", null],
+ "pen4": ["other/x-yuxin-black-kylin-rounded-penr-5.jpg", null],
+ "ppy1": ["photos/mefferts-pillowed-pyraminx-1.jpg", null],
+ "ppy2": ["photos/mefferts-pillowed-pyraminx-2.jpg", null],
+ "ppy3": ["other/cubein-mefferts-pillow-pyraminx-1.jpg", null],
+ "ppy4": ["other/cubein-mefferts-pillow-pyraminx-3.jpg", null],
+ "fan1": ["photos/fanxin-pyraminx-mod-v1-1.jpg", [430, 0, 900, 500]],
+ "fan2": ["photos/fanxin-pyraminx-mod-v2-1.jpg", null],
+ "fan3": ["photos/fanxin-pyraminx-mod-v3-1.jpg", null],
+ "fc1": ["other/cubein-fanxin-pyraminx-coin-windmill-pago-1.webp", null],
+ "fc2": ["other/cubein-fanxin-pyraminx-coin-windmill-pago-2.webp", null],
+ "fc3": ["other/cubein-fanxin-pyraminx-coin-windmill-pago-3.webp", null],
+ "fc4": ["other/cubein-fanxin-pyraminx-coin-windmill-pago-4.webp", null],
+ "fc5": ["other/cubein-fanxin-pyraminx-coin-windmill-pago-5.webp", null],
+ "lef1_": ["photos/lefun-ghost-pyraminx-1.jpg", [455, 177, 869, 665]],
+ "lef2_": ["photos/lefun-ghost-pyraminx-2.jpg", [435, 163, 862, 654]],
+ "mir4_": ["other/kewbz.-shengshou-mirror-pyraminx-3.jpg", [121, 37, 1923, 2009]],
+ "mir3_": ["other/kewbz.-shengshou-mirror-pyraminx-1.jpg", [0, 220, 2390, 2778]],
+ "mir2_": ["other/kewbz.-shengshou-mirror-pyraminx-2.jpg", [0, 0, 4000, 4000]],
+ "mir1_": ["photos/shengshou-mirror-pyramix-1.jpg", [453, 103, 820, 534]],
+ "pen1_": ["photos/yuxin-black-penrose-pyraminx-1.jpg", [513, 161, 878, 562]],
+ "pen2_": ["other/x-yuxin-black-kylin-rounded-penr-1.jpg", [37, 287, 337, 606]],
+ "con_": ["photos/conaminx-1.jpg", [50, 12, 431, 587]],
+ "tw1": ["other/kewbz.-qiyi-twisty-skewb-6.jpg", null],
+ "tw2": ["other/kewbz.-qiyi-twisty-skewb-7.jpg", null],
+ "tw3": ["other/kewbz.-qiyi-twisty-skewb-4.jpg", null],
+ "gig3": ["other/cubein-gecube-ghost-gigaminx-5x5-megaminx-4.jpg", null],
+ "gig5": ["other/cubein-gecube-ghost-gigaminx-5x5-megaminx-5.jpg", null],
+ "gig0": ["photos/ghost-gigaminx-ge-mod-1.jpg", null],
+ "gig6": ["other/cubein-gecube-ghost-gigaminx-5x5-megaminx-6.jpg", null],
+ "gig9": ["other/cubein-gecube-ghost-gigaminx-5x5-megaminx-9.jpg", null],
+ "fan2_": ["photos/fanxin-pyraminx-mod-v2-1.jpg", [365, 70, 860, 513]],
+ "fan3_": ["photos/fanxin-pyraminx-mod-v3-1.jpg", [368, 70, 860, 523]],
+ "fan1_": ["photos/fanxin-pyraminx-mod-v1-1.jpg", [430, 62, 879, 500]],
+ "fc1_": ["other/cubein-fanxin-pyraminx-coin-windmill-pago-1.webp", [6, 350, 437, 800]],
+ "fc2_": ["other/cubein-fanxin-pyraminx-coin-windmill-pago-2.webp", [6, 350, 425, 800]],
+ "fc5_": ["other/cubein-fanxin-pyraminx-coin-windmill-pago-5.webp", [6, 350, 431, 800]],
+ "con2_": ["other/x-conaminx-concave-1.jpg", [18, 6, 387, 587]],
+ "din4": ["dino/pc2.jpg", [350, 840, 1550, 1960]],
+ "din5": ["dino/pc1.jpg", [0, 580, 860, 1460]],
+ "din6": ["dino/pc1.jpg", [1660, 580, 2520, 1460]],
+ "din7": ["dino/pc1.jpg", [860, 580, 1680, 1460]],
+ "sk0": ["skewbs34/photos/qiyi-skewb-0.img", [342, 107, 582, 367]],
+ "sk1": ["skewbs34/photos/qiyi-skewb-1.img", [0, 0, 600, 361]],
+ "sk2": ["skewbs34/photos/qiyi-skewb-2.img", [0, 0, 864, 373]],
+ "ms0": ["skewbs34/photos/lanlan-master-skewb-0.img", [466, 16, 887, 496]],
+ "ms2a": ["skewbs34/photos/lanlan-master-skewb-2.img", [17, 10, 434, 469]],
+ "ms2b": ["skewbs34/photos/lanlan-master-skewb-2.img", [439, 10, 860, 469]],
+ "cr0a": ["skewbs34/photos/lanlan-skewb-curvy-rhombohedron-0.img", [0, 20, 466, 486]],
+ "cr0b": ["skewbs34/photos/lanlan-skewb-curvy-rhombohedron-0.img", [387, 15, 870, 486]],
+ "cr1a": ["skewbs34/photos/lanlan-skewb-curvy-rhombohedron-1.img", [8, 34, 410, 554]],
+ "cr1b": ["skewbs34/photos/lanlan-skewb-curvy-rhombohedron-1.img", [410, 17, 803, 531]],
+ "si0": ["skewbs34/photos/qiyi-super-ivy-cube-0.img", [459, 174, 855, 570]],
+ "di0": ["skewbs34/photos/qiyi-dimension-ivy-cube-0.img", [459, 174, 855, 570]],
+ "dn0": ["skewbs34/photos/mf8-dino-cube-0.img", [0, 0, 411, 411]],
+ "re0": ["skewbs34/photos/moyu-redi-cube-0.img", [392, 198, 768, 600]],
+ "re1": ["skewbs34/photos/moyu-redi-cube-1.img", [459, 150, 855, 571]],
+ "br0": ["skewbs34/photos/mfjs-barrel-redi-cube-0.img", [504, 180, 792, 571]],
+ "br1": ["skewbs34/photos/mfjs-barrel-redi-cube-1.img", [495, 180, 792, 583]],
+ "rx0": ["skewbs34/photos/lanlan-rex-cube-0.img", [477, 39, 891, 520]],
+ "rx2a": ["skewbs34/photos/lanlan-rex-cube-2.img", [9, 35, 459, 548]],
+ "rx2b": ["skewbs34/photos/lanlan-rex-cube-2.img", [450, 35, 900, 548]],
+ "uc0": ["skewbs34/photos/mf8-unicorn-cube-0.img", [459, 114, 846, 541]],
+ "uc1": ["skewbs34/photos/mf8-unicorn-cube-1.img", [450, 90, 864, 553]],
+ "rc0": ["skewbs34/photos/aj-red-cotton-curvy-dino-cube-0.img", [450, 236, 882, 675]],
+ "ec0a": ["skewbs34/photos/evgeniy-curvy-dino-0.img", [18, 31, 414, 591]],
+ "ec0b": ["skewbs34/photos/evgeniy-curvy-dino-0.img", [477, 31, 891, 591]],
+ "ec1a": ["skewbs34/photos/evgeniy-curvy-dino-1.img", [16, 19, 416, 449]],
+ "pd0a": ["skewbs34/photos/evgeniy-pillow-dino-i-0.img", [40, 30, 317, 409]],
+ "pd0b": ["skewbs34/photos/evgeniy-pillow-dino-i-0.img", [344, 30, 628, 409]],
+ "pd1a": ["skewbs34/photos/evgeniy-pillow-dino-i-1.img", [18, 40, 300, 337]],
+ "pd1b": ["skewbs34/photos/evgeniy-pillow-dino-i-1.img", [324, 71, 588, 326]],
+ "pd2": ["skewbs34/photos/evgeniy-pillow-dino-i-2.img", [0, 0, 350, 260]],
+ "vd0a": ["skewbs34/photos/evgeniy-void-pillowed-dino-ii-0.img", [18, 43, 300, 366]],
+ "vd0b": ["skewbs34/photos/evgeniy-void-pillowed-dino-ii-0.img", [336, 95, 600, 353]],
+ "dc0": ["skewbs34/photos/mf8-smaz-dino-cylinder-0.img", [504, 108, 855, 541]],
+ "dc1": ["skewbs34/photos/mf8-smaz-dino-cylinder-1.img", [225, 18, 675, 583]],
+ "fd0": ["skewbs34/photos/calvins-flat-dino-cube-0.img", [468, 90, 900, 540]],
+ "fd0a": ["skewbs34/photos/calvins-flat-dino-cube-0.img", [18, 48, 486, 552]],
+ "zs0": ["skewbs34/photos/dayan-dino-skewb-0.img", [520, 17, 1000, 552]],
+ "zs1": ["skewbs34/photos/dayan-dino-skewb-1.img", [500, 18, 1000, 566]],
+ "zs2": ["skewbs34/photos/dayan-dino-skewb-2.img", [500, 11, 1000, 546]],
+ "zs3": ["skewbs34/photos/dayan-dino-skewb-3.img", [0, 17, 490, 538]],
+ "mf0": ["skewbs34/photos/dayan-master-skewb-0.img", [318, 81, 570, 347]],
+ "mf1a": ["skewbs34/photos/dayan-master-skewb-1.img", [12, 68, 288, 342]],
+ "mf1b": ["skewbs34/photos/dayan-master-skewb-1.img", [306, 68, 582, 342]],
+ "mf5": ["skewbs34/photos/dayan-master-skewb-5.img", [180, 18, 702, 583]],
+ "sq0a": ["skewbs34/photos/lanlan-squished-skewb-0.img", [0, 14, 650, 679]],
+ "sq0b": ["skewbs34/photos/lanlan-squished-skewb-0.img", [637, 14, 1300, 679]],
+ "sq1a": ["skewbs34/photos/lanlan-squished-skewb-1.img", [0, 31, 550, 622]],
+ "xs0": ["skewbs34/photos/lanlan-x-skewb-0.img", [432, 108, 900, 552]],
+ "gs0": ["skewbs34/photos/lanlan-grid-skewb-0.img", [360, 132, 792, 552]],
+ "pe1": ["skewbs34/photos/lanlan-skewb-pe-1.img", [40, 40, 760, 760]],
+ "pe2": ["skewbs34/photos/lanlan-skewb-pe-2.img", [112, 176, 664, 752]],
+ "pe11": ["skewbs34/photos/lanlan-skewb-pe-11.img", [0, 0, 800, 800]],
+ "nc0": ["skewbs34/photos/lanlan-skewb-nested-cube-0.img", [416, 90, 768, 510]],
+ "bs0a": ["skewbs34/photos/aj-bubble-skewb-1-0.img", [8, 12, 416, 420]],
+ "bs0b": ["skewbs34/photos/aj-bubble-skewb-1-0.img", [416, 204, 800, 600]],
+ "bs1a": ["skewbs34/photos/aj-bubble-skewb-1-1.img", [16, 12, 392, 396]],
+ "bs1b": ["skewbs34/photos/aj-bubble-skewb-1-1.img", [416, 204, 800, 600]],
+ "ml0": ["skewbs34/photos/mfjs-meilong-maple-leaf-skewb-0.img", [450, 169, 873, 662]],
+ "ws0": ["skewbs34/photos/mfjs-meilong-double-skewb-0.img", [432, 202, 882, 675]],
+ "dm0": ["skewbs34/photos/zepuzzles-domino-skewb-0.img", [432, 120, 900, 540]],
+ "dm1": ["skewbs34/photos/zepuzzles-domino-skewb-1.img", [432, 120, 900, 540]],
+ "dk0": ["skewbs34/photos/qiyi-dimension-skewb-0.img", [450, 162, 837, 576]],
+ "dk1": ["skewbs34/photos/qiyi-dimension-skewb-1.img", [450, 162, 855, 576]],
+ "cc3": ["skewbs34/photos/zepuzzles-circle-compy-cube-tiled-3.img", [0, 0, 754, 768]],
+ "cc0": ["skewbs34/photos/zepuzzles-circle-compy-cube-tiled-0.img", [0, 0, 400, 312]],
+ "cc5": ["skewbs34/photos/zepuzzles-circle-compy-cube-tiled-5.img", [230, 256, 1088, 1152]],
+ "cc4": ["skewbs34/photos/zepuzzles-circle-compy-cube-tiled-4.img", [98, 82, 587, 618]],
+ "yp0": ["skewbs34/photos/yuxin-8-petals-cube-0.img", [423, 90, 891, 570]],
+ "fc0": ["skewbs34/photos/lanlan-4-corners-cube-0.img", [351, 72, 855, 582]],
+ "pc0": ["skewbs34/photos/lanlan-pitcher-4-corner-cube-0.img", [153, 68, 747, 655]],
+ "os0a": ["skewbs34/photos/pitcher-octo-star-cube-0.img", [34, 21, 310, 389]],
+ "os0b": ["skewbs34/photos/pitcher-octo-star-cube-0.img", [364, 21, 655, 389]],
+ "os1": ["skewbs34/photos/pitcher-octo-star-cube-1.img", [78, 19, 891, 963]],
+ "pt0": ["skewbs34/photos/qiyi-pentacle-cube-0.img", [486, 180, 855, 577]],
+ "pt1": ["skewbs34/photos/qiyi-pentacle-cube-1.img", [192, 120, 576, 510]],
+ "pt2": ["skewbs34/photos/qiyi-pentacle-cube-2.img", [120, 90, 696, 522]],
+ "bg": ["skewbs34/other/blog-gemini-4-corner-cube.jpg", [0, 0, 1115, 1200]],
+ "bu": ["skewbs34/other/blog-unicorn-cube.jpg", [0, 0, 1123, 1200]]
 }
