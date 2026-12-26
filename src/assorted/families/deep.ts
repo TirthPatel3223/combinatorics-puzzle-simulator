@@ -1,14 +1,15 @@
 /**
  * Puzzles whose cuts go deep. MF8's Grilles I: the Grilles II of src/grilles2 with only the larger of the two balls round every
  * corner. ZePuzzles' Super Gem III: DaYan's Gem III with shallower cuts. LimCube's Kaleidoscope Hex Prism: a SuperZ
- * (2x2x2 + Skewb) cut to a hexagonal prism, one half of it turned by 60 degrees.
+ * (2x2x2 + Skewb) cut to a hexagonal prism, one half of it turned by 60 degrees. Kanyon's Kaleidoscope Cuboctahedron: two cones
+ * round each of eight triangles.
  */
 
 import { type Vec3, axisAngleMat3, dot } from '../../puzzle/vec';
 import { DEEP_RADIUS, FACE_PLANE, SPHERE_CENTRE } from '../../grilles2/config';
-import { type Draft, type Family, BLUE, CORNERS, CUBE, D, FACES, GREEN, ORANGE, RED, STICKERS, WHITE, Y, YELLOW, Z, aim, at, cutsOf, grip, groupOf, neg, word } from '../kit';
+import { type Draft, type Family, BLUE, CORNERS, CUBE, D, FACES, GREEN, ORANGE, PLAIN, RED, STICKERS, WHITE, Y, YELLOW, Z, aim, at, cutsOf, grip, groupOf, neg, word } from '../kit';
 import type { Cut, Face, Grip } from '../spec';
-import { ball, plane } from '../surface';
+import { ball, cone, gap, plane } from '../surface';
 
 const grilles = (): Draft => {
   const round = (c: string) => ball(at(c).map((x) => x * SPHERE_CENTRE) as unknown as Vec3, DEEP_RADIUS);
@@ -83,7 +84,38 @@ const hexPrism = (): Draft => {
   };
 };
 
+/** Kanyon's cuboctahedron, its squares 1 from the middle: the two cones round every triangle, in degrees. */
+export const KALEIDO_SIZES = { tip: 29.4, deep: 50.8 };
+
+const kaleido = (): Draft => {
+  const { tip, deep } = KALEIDO_SIZES;
+  const isMiddle = (p: Vec3) => CORNERS.every((c) => gap(cone(at(c), tip), p) > 0) && CORNERS.filter((c) => gap(cone(at(c), deep), p) < 0).length < 2;
+  const tri: Record<(typeof CORNERS)[number], string> = { UFR: '#7a5fd0', UFL: '#5fa08c', UBL: '#6b4a32', UBR: '#e81f9c', DFR: '#94897f', DFL: '#4b1f6e', DBL: '#fb5a6c', DBR: '#0f36b5' };
+  return {
+    ...CUBE, name: 'Kanyon Kaleidoscope Cuboctahedron', kind: 'Cuboctahedron', meta: 'Kanyon', example: "UFR ufl UFR' ufl'",
+    about: 'A cuboctahedron in fourteen colours. The eight triangles turn by 120 degrees, each in two layers that end in cones: a small one that takes the points of the neighbouring triangles along, and a large one that reaches almost to the middles of the squares. Every turn is possible at any time.',
+    body: [...FACES.map(({ n }, i) => ({ s: plane(n, 1), color: i })), ...CORNERS.map((c, i) => ({ s: plane(at(c), 2 / Math.sqrt(3)), color: 6 + i }))],
+    colors: ['#eef3f4', '#f7e51c', '#ff7d12', '#e8262d', '#12cf66', '#3aa3e8', ...CORNERS.map((c) => tri[c])],
+    // The parts in no more than one large cone lie in the middles of the squares and touch each other only at the centre: planes tell them apart.
+    cuts: [
+      ...cutsOf(...CORNERS.map((c) => cone(at(c), tip)), ...CORNERS.map((c) => cone(at(c), deep))),
+      ...[0, 1, 2].flatMap((k) => [1, -1].map((side): Cut => {
+        const [i, j] = [(k + 1) % 3, (k + 2) % 3];
+        const n: [number, number, number] = [0, 0, 0];
+        [n[i], n[j]] = [1, side];
+        return { s: plane(n, 0), where: (p) => Math.abs(p[k]) < Math.max(Math.abs(p[i]), Math.abs(p[j])) && isMiddle(p) };
+      })),
+    ],
+    grips: [
+      ...CORNERS.map((c) => grip(c, `${word(c)} triangle, both layers`, 'Triangles', at(c), [[cone(at(c), deep), -1]], 120, 1)),
+      ...CORNERS.map((c) => grip(c.toLowerCase(), `${word(c)} triangle, outer layer`, 'Outer layers', at(c), [[cone(at(c), tip), -1]], 120, 2)),
+    ],
+    look: { ...PLAIN, round: 0.022, ridge: 0.03, inner: 0.015 }, scramble: 50,
+  };
+};
+
 export const DEEP: Family = {
+  'kanyon-kaleidoscope-cuboctahedron': kaleido,
   'mf8-grilles-i': grilles,
   'super-gem-iii-cube-tetradecaminx': superGem,
   'fangshi-kaleidoscope-hex-prism': hexPrism,

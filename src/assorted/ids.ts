@@ -48,6 +48,7 @@ export const ASSORTED = [
   { id: 'mf8-grilles-i', title: 'MF8 Grilles I', subtitle: 'Faces by 90°, corners by 120° inside large balls', category: 'hybrid', subGroup: 'Face + Corner Turns', badge: 'Grilles' },
   { id: 'super-gem-iii-cube-tetradecaminx', title: 'ZePuzzles Super Gem III', subtitle: 'Tetradecaminx · truncated octahedron, 14 sides turn', category: 'hybrid', subGroup: 'Face + Corner Turns', badge: '14 sides' },
   { id: 'fangshi-kaleidoscope-hex-prism', title: 'LimCube Kaleidoscope Hex Prism', subtitle: '2×2 + Skewb as a hexagonal prism · changes shape', category: 'hybrid', subGroup: 'Face + Corner Turns', badge: 'Shape-shifting' },
+  { id: 'kanyon-kaleidoscope-cuboctahedron', title: 'Kanyon Kaleidoscope Cuboctahedron', subtitle: '14 colours · eight triangles turn in two curved layers', category: 'corner', subGroup: 'Dino Cubes', badge: '14 sides' },
 ] as const satisfies readonly AssortedEntry[];
 
 export type AssortedId = (typeof ASSORTED)[number]['id'];

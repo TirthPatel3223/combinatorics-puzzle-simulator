@@ -180,5 +180,9 @@
  "fangshi-kaleidoscope-hex-prism": [
   "cubein/kaleidoscope-hex-prism-2.jpg",
   "cubein/kaleidoscope-hex-prism-1.jpg!after=U F2"
+ ],
+ "kanyon-kaleidoscope-cuboctahedron": [
+  "photos/kanyon-kaleidoscope-cuboctahedron-1.jpg@0,0,.515,.68!mono",
+  "photos/kanyon-kaleidoscope-cuboctahedron-1.jpg@.51,.4,1,.97!mono"
  ]
 }
