@@ -93,18 +93,6 @@ export const CLASSIFICATION = [
     ],
   },
   {
-    id: 'joined',
-    label: 'Siamese & Fused',
-    turns: 'Two or three whole puzzles that share some of their pieces.',
-    sections: [
-      { name: 'Double Cubes', puzzles: ['3x3-double-cube-1', '3x3-double-cube-2', '3x3-double-cube-3', '4x4-double-cube', '5x5-double-cube', 'glubicle-double-2x2', 'glubicle-double-3x3', 'hybrid-siamese-3x3-2x2', 'hybrid-siamese-4x4-3x3', 'siamese-mirror-cube-1', 'siamese-mirror-cube-2'] },
-      { name: 'Triple Cubes', puzzles: ['3x3-triple-cube-1', '3x3-triple-cube-2', 'conjoined-triple-3x3', 'muscle-man'] },
-      { name: 'With Octagon Barrels', puzzles: ['benjy-siamese-octagon', 'siamese-octagon-cube', 'siamese-cube-octagon-cube', 'siamese-octagon-cube-octagon'] },
-      { name: 'Cubes Grown Into Each Other', puzzles: ['calvins-evil-twin-4x4', 'devil-twin-5x5', 'tony-overlapping-cube', 'eitans-tricube'] },
-      { name: 'Joined Megaminxes & Pyraminxes', puzzles: ['double-megaminx', 'triple-megaminx', 'double-pyraminx-v1', 'double-pyraminx-v2'] },
-    ],
-  },
-  {
     id: 'skewbs',
     label: 'Skewbs',
     turns: 'Four axes through the corners. Halves of the puzzle turn by a third.',
@@ -253,6 +241,18 @@ export const CLASSIFICATION = [
       { name: 'Uni-Wheel Clocks', puzzles: ['cube4you-4x4-uni-wheel-clock', 'cube4you-5x5-uni-wheel-clock', 'cube4you-6x6-uni-wheel-clock', 'cube4you-hexagram-19-uni-wheel-clock'] },
       { name: 'Hexagon & Star Clocks', puzzles: ['cube4you-hexagram-13-clock', 'cube4you-hexagram-19-clock', 'cube4you-hexagram-22-clock', 'cube4you-hexagram-37-clock', 'qiyi-pentagram-clock'] },
       { name: 'Triangle & Pentagon Clocks', puzzles: ['qiyi-triangle-clock', 'cube4you-triangle-10-clock', 'cube4you-pentagon-clock'] },
+    ],
+  },
+  {
+    id: 'joined',
+    label: 'Siamese & Fused',
+    turns: 'Two or three whole puzzles that share some of their pieces.',
+    sections: [
+      { name: 'Double Cubes', puzzles: ['3x3-double-cube-1', '3x3-double-cube-2', '3x3-double-cube-3', '4x4-double-cube', '5x5-double-cube', 'glubicle-double-2x2', 'glubicle-double-3x3', 'hybrid-siamese-3x3-2x2', 'hybrid-siamese-4x4-3x3', 'siamese-mirror-cube-1', 'siamese-mirror-cube-2'] },
+      { name: 'Triple Cubes', puzzles: ['3x3-triple-cube-1', '3x3-triple-cube-2', 'conjoined-triple-3x3', 'muscle-man'] },
+      { name: 'With Octagon Barrels', puzzles: ['benjy-siamese-octagon', 'siamese-octagon-cube', 'siamese-cube-octagon-cube', 'siamese-octagon-cube-octagon'] },
+      { name: 'Cubes Grown Into Each Other', puzzles: ['calvins-evil-twin-4x4', 'devil-twin-5x5', 'tony-overlapping-cube', 'eitans-tricube'] },
+      { name: 'Joined Megaminxes & Pyraminxes', puzzles: ['double-megaminx', 'triple-megaminx', 'double-pyraminx-v1', 'double-pyraminx-v2'] },
     ],
   },
 ] as const satisfies readonly PuzzleCategory[];

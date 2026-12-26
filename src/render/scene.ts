@@ -235,6 +235,16 @@ export function createStage(
   resize();
   setView(initialView, false);
 
+  // A page opened ahead of a click (index.html) gets no animation frames. A few drawn by timer have its shaders ready.
+  if ((document as { prerendering?: boolean }).prerendering) {
+    let left = 12;
+    const timer = setInterval(() => {
+      frame(performance.now());
+      if (!--left) clearInterval(timer);
+    }, 120);
+    document.addEventListener('prerenderingchange', () => clearInterval(timer), { once: true });
+  }
+
   const stage = { renderer, labelRenderer, scene, camera, root, setView, rotateBy, fling, stopMotion, zoomBy, frame, resize };
   stageHook.onStage?.(stage);
   return stage;

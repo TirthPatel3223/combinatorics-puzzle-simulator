@@ -530,7 +530,8 @@ svg {
 .plib__sections {
   display: grid;
   grid-template-columns: repeat(var(--columns, 1), minmax(0, 1fr));
-  gap: 16px 8px;
+  gap: 22px 8px;
+  padding-top: 12px;
 }
 
 .plib__section {
@@ -542,9 +543,11 @@ svg {
   display: flex;
   align-items: baseline;
   gap: 7px;
-  margin: 0 2px 7px;
-  color: var(--ink-soft);
-  font-size: 13px;
+  margin: 0 0 9px;
+  padding: 0 2px 6px;
+  border-bottom: 2px solid color-mix(in srgb, var(--accent) 34%, transparent);
+  color: var(--ink);
+  font-size: 13.5px;
   font-weight: 700;
   line-height: 1.3;
 }

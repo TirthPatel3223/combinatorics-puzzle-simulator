@@ -1,3 +1,4 @@
+import { PLACEMENTS } from '../../src/ui/classification';
 import { describe, expect, it } from 'vitest';
 import { BANDAGED, type BandagedId } from '../../src/bandaged/ids';
 import { Collider } from '../../src/bandaged/collide';
@@ -53,10 +54,14 @@ const FREE: Partial<Record<BandagedId, string>> = {
   'witeden-roadblock-2': 'R L F B 3u 4u 1d 2d 3d 4d',
 };
 
+/** Fused cubes that turn as one puzzle, with blocked layers: in the library among the joined ones, here among the bandaged. */
+const GROWN: readonly BandagedId[] = ['calvins-evil-twin-4x4', 'devil-twin-5x5', 'eitans-tricube', 'muscle-man'];
+const JOINED = BANDAGED.map((p) => p.id).filter((id) => PLACEMENTS.get(id)?.category === 'joined' && !GROWN.includes(id));
+
 describe('bandaged puzzles', () => {
   it('has 43 bandaged and 23 joined ones, each with its own id', () => {
     expect(new Set(IDS).size).toBe(66);
-    expect(BANDAGED.filter((p) => p.category === 'joined')).toHaveLength(23);
+    expect(JOINED).toHaveLength(23);
   });
 
   it.each(Object.entries(FREE) as [BandagedId, string][])('%s starts with the right parts free', (id, names) => {
@@ -199,7 +204,6 @@ describe('fused cubes and odd stops', () => {
 });
 
 describe('joined puzzles', () => {
-  const JOINED = BANDAGED.filter((p) => p.category === 'joined').map((p) => p.id);
   /** The Overlapping Cube is one puzzle; it has no bodies of its own. */
   const bodiesOf = (m: Model) => (m.spec.bodies ?? []).length;
 
