@@ -29,6 +29,7 @@ const PUZZLES = {
   'limcube-3x3-dreidel': 'puzzle=limcube-3x3-dreidel',
   pyraminx: 'puzzle=pyraminx',
   'geared-mixup': 'puzzle=geared-mixup',
+  'cube4you-4x4-clock': 'puzzle=cube4you-4x4-clock',
 };
 const SCREENS = { 'screen-light': 'light', 'screen-dark': 'dark' };
 const SIZE = 440;

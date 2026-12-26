@@ -15,8 +15,9 @@ Dozens of puzzles, picked from a searchable library (`/` or `Ctrl+K`). They incl
 - **MF8 Sunminx:** mf8's jumbling dodecahedron (Mr. Fok, 2018): faces turn in 36° steps on curved cuts, 302 pieces and 372 stickers, with shape shifting, blocking and a jumbling scramble ([docs/mf8-sunminx.md](docs/mf8-sunminx.md))
 - **Face-turning:** Kilominx (corners-only Megaminx), Master Kilominx (4-layer Kilominx, face and slice turns), Elite Kilominx (6-layer Kilominx, face and slice turns), 8×8 Kilominx (8-layer Kilominx, face and slice turns), Megaminx (12 faces, face turns only), Gigaminx (5 layers, face and slice turns), Teraminx (7 layers, face and slice turns), Petaminx (9 layers, face and slice turns)
 - **Cuboids:** a gallery of 68 cuboid models, and the cubes from 2×2×2 to 9×9×9
+- **Clocks:** 24 clock puzzles from QiYi and Cube4You, from the 3×3 to the 8×8 and in maze, uni-wheel, hexagram, triangle and pentagon shapes. They run on their own gear-train engine ([docs/clocks.md](docs/clocks.md))
 
-The bare site URL opens a landing page with a puzzle to try, the library's nine groups and the controls. `?page=about` explains the solver project behind the site and links to the Puzzle Lens scanner. Each puzzle has its own link (`?puzzle=<id>`), and adding `&embed=1` shows only the puzzle.
+The bare site URL opens a landing page with a puzzle to try, the library's ten groups and the controls. `?page=about` explains the solver project behind the site and links to the Puzzle Lens scanner. Each puzzle has its own link (`?puzzle=<id>`), and adding `&embed=1` shows only the puzzle.
 
 **Solver rungs:** every puzzle page has a button that opens the stages ("rungs") of that puzzle's solver on its own 3D model (`?puzzle=<id>&rungs=1`): which pieces each rung solves, which it keeps in place, which it disturbs, and one of its moves. See [docs/solver-rungs.md](docs/solver-rungs.md).
 

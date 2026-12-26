@@ -310,6 +310,13 @@
   gap: 18px;
 }
 
+/* A group of four stays on one line. */
+@media (min-width: 721px) {
+  .lp-tiles:has(> :nth-child(4)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 .lp-tile {
   display: flex;
   flex-direction: column;

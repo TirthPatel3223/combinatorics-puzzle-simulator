@@ -1,7 +1,7 @@
 # TheCubicle puzzles that are not in the app
 
 Collected 2026-12-24 from the product sitemap of [thecubicle.com](https://www.thecubicle.com): 4,819 products, sold-out and discontinued ones
-included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 718 entries.
+included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 718 entries, of which the 24 clocks have since been built ([clocks.md](clocks.md)) and are no longer listed.
 
 **Left out:** the same puzzle from another maker, recoloured or printed cubes (calendar, sudoku, mosaic), size variants, pillowed and novelty-shaped cubes,
 accessories, and puzzles that do not twist (Klotski, Tower of Hanoi, Rubik's Magic, snakes, burr and Luban locks, Hanayama, mazes).
@@ -561,33 +561,6 @@ WitEden Roadblock I and II may be the same as the app's Cube4You Roadblocks. Eac
 - [VeryPuzzle Eliac Puzzle](https://www.thecubicle.com/products/verypuzzle-eliac-puzzle)
 - [VeryPuzzle Snow Mystery](https://www.thecubicle.com/products/verypuzzle-snow-mystery)
 - [VeryPuzzle Super Star](https://www.thecubicle.com/products/verypuzzle-super-star)
-
-### Clocks (24)
-
-- [QiYi Magnetic Clock](https://www.thecubicle.com/products/qiyi-magnetic-clock-blue)
-- [Cube4You 3x3 Clock Plus](https://www.thecubicle.com/products/cube4you-3x3-clock-plus)
-- [Cube4You 4x4 Clock](https://www.thecubicle.com/products/cube4you-4x4-clock)
-- [Cube4You 5x5 Clock](https://www.thecubicle.com/products/cube4you-5x5-clock)
-- [Cube4You 5x5 Clock Plus](https://www.thecubicle.com/products/cube4you-5x5-clock-plus)
-- [Cube4You 6x6 Clock](https://www.thecubicle.com/products/cube4you-6x6-clock)
-- [Cube4You 7x7 Clock](https://www.thecubicle.com/products/cube4you-clock-7x7)
-- [Cube4You 7x7 Plus Clock](https://www.thecubicle.com/products/cube4you-7x7-plus-clock)
-- [Cube4You 8x8 Clock](https://www.thecubicle.com/products/cube4you-8x8-clock)
-- [Cube4You 8x8 Maze Clock](https://www.thecubicle.com/products/cube4you-8x8-maze-clock)
-- [Cube4You Maze 4x4 Clock](https://www.thecubicle.com/products/cube4you-maze-4x4-clock)
-- [Cube4You 4x4 Uni-Wheel Clock](https://www.thecubicle.com/products/cube4you-4x4-uni-wheel-clock)
-- [Cube4You 5x5 Uni-Wheel Clock](https://www.thecubicle.com/products/cube4you-5x5-uni-wheel-clock)
-- [Cube4You 6x6 Uni-Wheel Clock](https://www.thecubicle.com/products/cube4you-6x6-uni-wheel-clock)
-- [Cube4You Clock-21](https://www.thecubicle.com/products/cube4you-clock-21)
-- [Cube4You Hexagram-13 Clock](https://www.thecubicle.com/products/cube4you-hexagram-13-clock)
-- [Cube4You Hexagram-19 Clock](https://www.thecubicle.com/products/cube4you-hexagram-19-clock)
-- [Cube4You Hexagram-19 Uni-Wheel Clock](https://www.thecubicle.com/products/cube4you-hexagram-19-uni-wheel-clock)
-- [Cube4You Hexagram-22 Clock](https://www.thecubicle.com/products/cube4you-hexagram-22-clock)
-- [Cube4You Hexagram-37 Clock](https://www.thecubicle.com/products/cube4you-hexagram-37-clock)
-- [Cube4You Triangle-10 Clock](https://www.thecubicle.com/products/cube4you-triangle-10-clock)
-- [QiYi Triangle Clock](https://www.thecubicle.com/products/qiyi-triangle-clock-magnetic)
-- [Cube4You Pentagon Clock](https://www.thecubicle.com/products/cube4you-pentagon-clock)
-- [QiYi Pentagram Clock](https://www.thecubicle.com/products/qiyi-pentagram-clock-magnetic)
 
 ### Other movers (6)
 

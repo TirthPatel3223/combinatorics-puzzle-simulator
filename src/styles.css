@@ -1739,3 +1739,27 @@ input:focus-visible {
 .is-embed :is(.stage, .stage-canvas) {
   touch-action: pan-y;
 }
+
+/* ---------- clocks ---------- */
+
+.clock-row {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+.clock-row .mv {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.clock-label {
+  padding: 3px 6px;
+  font-size: 11px;
+}
+.seg--wheels {
+  display: flex;
+}
+.seg--wheels button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+}
