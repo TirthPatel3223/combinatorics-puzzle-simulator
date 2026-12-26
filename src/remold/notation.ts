@@ -55,13 +55,13 @@ export function parseTurns(model: Model, input: string): Turn[] {
     const name = names.find((n) => text.startsWith(n, pos)) ?? fail();
     pos += name.length;
     const at = grips.findIndex((g) => g.name === name);
-    if (!grips[at].degrees) {
-      const stop = /^(\d{1,2})?([+-])/.exec(text.slice(pos));
+    const stop = /^(\d{1,2})?([+-])/.exec(text.slice(pos));
+    if (stop || !grips[at].degrees) {
       if (!stop) throw new Error(`Write ${name}+ or ${name}-: this part turns to where the cuts line up`);
       pos += stop[0].length;
       return [{ grip: at, steps: Number(stop[1] ?? 1) * (stop[2] === '+' ? 1 : -1), angle: NaN }];
     }
-    const tail = /^(\d)?(')?/.exec(text.slice(pos))!;
+    const tail = (stepsOf(grips[at]) > 9 ? /^(\d{1,2})?(')?/ : /^(\d)?(')?/).exec(text.slice(pos))!;
     pos += tail[0].length;
     if (/[A-Za-z0-9]/.test(text[pos] ?? '') && !names.some((n) => text.startsWith(n, pos))) fail();
     const steps = reduce(grips[at], Number(tail[1] ?? 1) * (tail[2] ? -1 : 1));

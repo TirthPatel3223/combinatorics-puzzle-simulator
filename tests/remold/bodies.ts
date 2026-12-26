@@ -11,9 +11,11 @@ import { buildPieces } from '../../src/remold/render/csg';
 
 /**
  * Pieces with a sticker in several parts or without one: a Pillowed Skewb's centre wears five parts and a Dinomorphix corner a ring and a
- * panel, as the real ones do; on the ghosts and on shifted or turned mechanisms some pieces show a sliver too thin for a sticker.
+ * panel, as the real ones do, and the core of the Pitcher 4-Corner Cube two on each face; between the uneven cuts of the Master F Skewb, round the
+ * discs of the Pentacle Cube, on the ghosts and on shifted or turned mechanisms some pieces show a sliver too thin for a sticker.
  */
-const SPLIT: Partial<Record<RemoldId, number>> = { 'lee-mirror-skewb': 4, 'fangcun-ghost-skewb': 5, 'z-pillowed-skewb': 6, 'ghost-megaminx': 18, 'calvins-bai-niao': 10, 'lefun-ghost-pyraminx': 1, 'traiphums-dinomorphix': 12 };
+const SPLIT: Partial<Record<RemoldId, number>> = { 'lee-mirror-skewb': 4, 'fangcun-ghost-skewb': 5, 'z-pillowed-skewb': 6, 'ghost-megaminx': 19, 'calvins-bai-niao': 10, 'lefun-ghost-pyraminx': 1, 'traiphums-dinomorphix': 12,
+  'lanlan-squished-skewb': 2, 'dayan-master-f-skewb': 83, 'qiyi-pentacle': 12, 'pitcher-4-corner': 1 };
 
 /**
  * Builds the final meshes of some puzzles (every `step`-th piece) and checks that they are whole, stay in the body, carry stickers in one

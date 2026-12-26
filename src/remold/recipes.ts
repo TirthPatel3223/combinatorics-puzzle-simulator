@@ -10,8 +10,8 @@ import { type StopTurn, jumbleWalk, stopRules } from '../puzzle/jumble';
 import { type Mat3, type Vec3, dot, mat3Vec } from '../puzzle/vec';
 import type { Model } from './model';
 import { parseTurns } from './notation';
-import type { Recipe, Stage } from './spec';
-import { State, type Turn, invertTurn, reduce, stepsOf } from './state';
+import type { Grip, Recipe, Stage } from './spec';
+import { State, type Turn, angleOf, invertTurn, reduce, stepsOf } from './state';
 
 type Rng = () => number;
 
@@ -76,18 +76,50 @@ export function algorithmsOf(model: Model, recipe: Recipe): readonly Placed[] {
   return known;
 }
 
+/** Two turns of one layer in a row are one turn, or none. */
+function joined(model: Model, turns: readonly Turn[]): Turn[] {
+  const out: Turn[] = [];
+  for (const t of turns) {
+    const last = out[out.length - 1];
+    if (!last || last.grip !== t.grip || last.angle !== undefined || t.angle !== undefined) {
+      out.push(t);
+      continue;
+    }
+    out.pop();
+    const steps = reduce(model.spec.grips[t.grip], last.steps + t.steps);
+    if (steps) out.push({ grip: t.grip, steps });
+  }
+  return out;
+}
+
 export function cook(model: Model, recipe: Recipe, rng: Rng): Turn[] {
   const { grips } = model.spec;
   const state = State.solved(model);
   const out: Turn[] = [];
-  /** Plays a turn. One written with a stop is named by where the stop is now. */
+  /** How a turn of a layer by some angle is written from here: in plain steps if a grip of that layer has such, else by its stop. */
+  const written = (grip: number, angle: number): Turn | null => {
+    const layer = grips[grip];
+    const steps = (g: Grip) => (-angle * 180) / Math.PI / g.degrees;
+    const plain = grips.findIndex((g) => g.degrees > 0 && dot(g.axis, layer.axis) > 0.9999 && g.region.length === layer.region.length && g.region.every(([c, side], i) => c === layer.region[i][0] && side === layer.region[i][1]) && Math.abs(steps(g) - Math.round(steps(g))) < 1e-4);
+    if (plain >= 0) return { grip: plain, steps: reduce(grips[plain], Math.round(steps(grips[plain]))) };
+    return state.stops(grip, angle > 0 ? 1 : -1).find((s) => Math.abs(s.angle - Math.abs(angle)) < 1e-4)?.turn ?? null;
+  };
+  /** Plays a turn. Two of one layer in a row become one, or none. */
   const play = (t: Turn) => {
-    let turn = t;
-    if (t.angle !== undefined) {
-      const dir = t.angle > 0 ? 1 : -1;
-      const k = state.stops(t.grip, dir).findIndex((s) => Math.abs(s.angle - Math.abs(t.angle!)) < 1e-4);
-      if (k >= 0) turn = { ...t, steps: -dir * (k + 1) };
+    const last = out[out.length - 1];
+    if (last && last.grip === t.grip && (last.angle ?? t.angle) !== undefined) {
+      const both = angleOf(grips[t.grip], last) + angleOf(grips[t.grip], t);
+      const sum = Math.atan2(Math.sin(both), Math.cos(both));
+      state.apply(invertTurn(last));
+      const one = Math.abs(sum) < 1e-4 ? null : written(t.grip, sum);
+      if (one || Math.abs(sum) < 1e-4) {
+        out.pop();
+        if (one) play(one);
+        return;
+      }
+      state.apply(last);
     }
+    const turn = t.angle === undefined ? t : (written(t.grip, t.angle) ?? t);
     if (!state.apply(turn)) throw new Error('A scramble turn was blocked');
     out.push(turn);
   };
@@ -120,7 +152,7 @@ export function cook(model: Model, recipe: Recipe, rng: Rng): Turn[] {
     const { moves } = jumbleWalk<State, StopTurn<Turn>, number>(state, rules, rng, { moves: walk, minMoves: Math.round(walk * 0.6), minFree: 3, walks: 3, heat: 0.02 });
     for (const m of moves) play(m.turn);
   }
-  return out;
+  return joined(model, out);
 
   function roam(st: State, stage: Stage, random: Rng, make: (t: Turn) => void) {
     const own = grips.flatMap((g, i) => (stage.groups.includes(g.group) ? [i] : []));
@@ -128,7 +160,7 @@ export function cook(model: Model, recipe: Recipe, rng: Rng): Turn[] {
       const n = stepsOf(grips[g]);
       return stage.steps?.[grips[g].group] ?? Array.from({ length: n - 1 }, (_, i) => reduce(grips[g], i + 1));
     };
-    let last = -1;
+    let last = out.length ? out[out.length - 1].grip : -1;
     for (let n = 0, guard = 0; n < stage.turns && guard < 60 * stage.turns; guard++) {
       const g = pick(own, random);
       if (last >= 0 && Math.abs(dot(grips[g].axis, grips[last].axis)) > 0.9999) continue;

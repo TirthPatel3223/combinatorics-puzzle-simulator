@@ -111,6 +111,8 @@ export class Model {
     }
     const dirs = directions(120);
     this.pieces = [...found.values()]
+      // A single point where many cuts meet is no piece.
+      .filter(({ points, spots }) => points.length > 1 || spots.length)
       .map(({ sides, home, points, spots }): Piece => {
         const hull = new Set(dirs.map((d) => points.reduce((a, b) => (dot(b, d) > dot(a, d) ? b : a))));
         const mean = (list: readonly Vec3[]) => scale(list.reduce((a, b) => add(a, b), [0, 0, 0] as Vec3), 1 / list.length);
@@ -118,7 +120,7 @@ export class Model {
         const sites = faces.filter((f) => this.faces[f].color >= 0).map((face) => {
           const at = mean(spots.filter((s) => s.face === face).map((s) => s.p));
           return { face, at, color: spec.tint?.({ face, at }) ?? this.faces[face].color };
-        });
+        }).filter((s) => s.color >= 0);
         const same = home === IDENTITY3;
         return { sides, cuts: spec.cuts.flatMap((s, i) => (spec.within?.[i]?.(sides) === false ? [] : [{ s: same ? s : moved(s, home), side: sides[i] }])), hull: [...hull], spots: thin(spots, 40), center: mean(points), sites, posts: spec.posts?.(sides) ?? [] };
       })

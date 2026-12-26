@@ -81,24 +81,61 @@ export function polar(q: Vec3, a: Vec3, p: Vec3): { h: number; l: number; e: Vec
  * the axis outwards and back to it above, so the layer lies on its left; its last stretch, along the axis, is no border.
  */
 function into({ outline: o }: Spin, l: number, h: number): readonly [number, number, number] {
+  let grid = grids.get(o);
+  if (!grid) grids.set(o, (grid = gridOf(o)));
+  const [i, j] = [Math.floor(l / CELL), Math.floor((h + REACH) / CELL)];
+  const inGrid = i >= 0 && i < COLS && j >= 0 && j < ROWS;
   let best = Infinity;
-  let isIn = false;
   let g: readonly [number, number] = [0, 1];
-  for (let i = 0; i < o.length; i++) {
-    const [a, b] = [o[i], o[(i + 1) % o.length]];
+  for (const k of inGrid ? (grid.near[j * COLS + i] ??= nearest(o, (i + 0.5) * CELL, (j + 0.5) * CELL - REACH)) : grid.all) {
+    if (k === o.length - 1) continue;
+    const [a, b] = [o[k], o[k + 1]];
     const [dl, dh] = [b[0] - a[0], b[1] - a[1]];
-    if (a[1] > h !== b[1] > h && l < a[0] + ((h - a[1]) * dl) / dh) isIn = !isIn;
-    if (i === o.length - 1) break;
     const t = Math.max(0, Math.min(1, ((l - a[0]) * dl + (h - a[1]) * dh) / (dl * dl + dh * dh)));
     const [x, y] = [l - a[0] - t * dl, h - a[1] - t * dh];
-    const d = Math.hypot(x, y);
+    const d = x * x + y * y;
     if (d >= best) continue;
     best = d;
     const side = Math.hypot(dl, dh);
-    g = d > 1e-6 ? [x / d, y / d] : [-dh / side, dl / side];
+    g = d > 1e-12 ? [x / Math.sqrt(d), y / Math.sqrt(d)] : [-dh / side, dl / side];
+  }
+  best = Math.sqrt(best);
+  let isIn = false;
+  for (const k of inGrid ? grid.across[j] : grid.all) {
+    const [a, b] = [o[k], o[(k + 1) % o.length]];
+    if (a[1] > h !== b[1] > h && l < a[0] + ((h - a[1]) * (b[0] - a[0])) / (b[1] - a[1])) isIn = !isIn;
   }
   const sign = isIn || best <= 1e-6 ? 1 : -1;
   return [isIn ? best : -best, g[0] * sign, g[1] * sign];
+}
+
+/** For each cell of a grid over the half section, the stretches of the outline that can be nearest to a point in it, and for each row those it may cross. */
+interface OutlineGrid {
+  readonly near: (readonly number[] | undefined)[];
+  readonly across: readonly (readonly number[])[];
+  readonly all: readonly number[];
+}
+const [CELL, REACH] = [0.05, 2.5];
+const [COLS, ROWS] = [Math.round(REACH / CELL), Math.round((2 * REACH) / CELL)];
+const grids = new WeakMap<object, OutlineGrid>();
+function gridOf(o: Spin['outline']): OutlineGrid {
+  const all = o.map((_, k) => k);
+  const across = Array.from({ length: ROWS }, (_, j) => {
+    const [low, high] = [j * CELL - REACH - 1e-9, (j + 1) * CELL - REACH + 1e-9];
+    return all.filter((k) => Math.min(o[k][1], o[(k + 1) % o.length][1]) <= high && Math.max(o[k][1], o[(k + 1) % o.length][1]) >= low);
+  });
+  return { near: new Array(COLS * ROWS), across, all };
+}
+function nearest(o: Spin['outline'], l: number, h: number): readonly number[] {
+  const far = o.slice(0, -1).map((a, k) => {
+    const b = o[k + 1];
+    const [dl, dh] = [b[0] - a[0], b[1] - a[1]];
+    const t = Math.max(0, Math.min(1, ((l - a[0]) * dl + (h - a[1]) * dh) / (dl * dl + dh * dh)));
+    return Math.hypot(l - a[0] - t * dl, h - a[1] - t * dh);
+  });
+  // No point of the cell is further from its middle than half a diagonal.
+  const most = Math.min(...far) + CELL * Math.SQRT2 + 1e-9;
+  return far.flatMap((d, k) => (d <= most ? [k] : []));
 }
 
 /**

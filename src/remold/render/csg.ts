@@ -278,10 +278,25 @@ const densified = (loop: readonly P2[], tile: number): P2[] =>
     return Array.from({ length: n }, (_, k): P2 => [p[0] + ((q[0] - p[0]) * k) / n, p[1] + ((q[1] - p[1]) * k) / n]);
   });
 
-/** Whether a solid lies well outside the layer beyond a cut. The solids here are cut from the body, so a layer that reaches one reaches its edges. */
+/** Whether a solid lies well outside the layer beyond a cut. The solids here are cut from the body, so a layer that reaches one reaches its surface. */
 function clears(solid: Manifold, cut: Surf): boolean {
-  const { vertProperties: v, numProp } = solid.getMesh();
+  const { vertProperties: v, triVerts, numProp } = solid.getMesh();
   for (let i = 0; i < v.length; i += numProp) if (gap(cut, [v[i], v[i + 1], v[i + 2]]) > -0.04) return false;
+  if (cut.kind === 'plane') return true;
+  // A curved layer may pass between the corners. A distance tells how large a part of a triangle it clears at once.
+  const at = (i: number): Vec3 => [v[i * numProp], v[i * numProp + 1], v[i * numProp + 2]];
+  const free = (a: Vec3, b: Vec3, c: Vec3): boolean => {
+    const mid = scale(add(add(a, b), c), 1 / 3);
+    const reach = Math.max(length(sub(a, mid)), length(sub(b, mid)), length(sub(c, mid)));
+    const g = gap(cut, mid);
+    if (g > -0.04) return false;
+    if (g < -0.04 - reach || reach < 0.02) return true;
+    const [x, y, z] = [length(sub(a, b)), length(sub(b, c)), length(sub(c, a))];
+    const [p, q, r] = x >= y && x >= z ? [a, b, c] : y >= z ? [b, c, a] : [c, a, b];
+    const half = scale(add(p, q), 0.5);
+    return free(p, half, r) && free(half, q, r);
+  };
+  for (let t = 0; t < triVerts.length; t += 3) if (!free(at(triVerts[t]), at(triVerts[t + 1]), at(triVerts[t + 2]))) return false;
   return true;
 }
 

@@ -184,5 +184,8 @@
  "sic": ["skewbs34/other/cuboss-superivy.jpg", [0, 0, 510, 510]],
  "zd2": ["skewbs34/other/zd02.jpg", [0, 0, 900, 900]],
  "zd3": ["skewbs34/other/zd03.jpg", [0, 0, 900, 900]],
- "zn2": ["skewbs34/other/zn02.jpg", [0, 0, 900, 900]]
+ "zn2": ["skewbs34/other/zn02.jpg", [0, 0, 900, 900]],
+ "sk1a": ["skewbs34/photos/qiyi-skewb-1.img", [0, 0, 300, 361]],
+ "sk1b": ["skewbs34/photos/qiyi-skewb-1.img", [300, 0, 600, 361]],
+ "dn1": ["skewbs34/photos/mf8-dino-cube-1.img", [0, 0, 385, 415]]
 }

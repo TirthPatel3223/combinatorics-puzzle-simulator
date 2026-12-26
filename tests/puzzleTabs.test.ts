@@ -154,8 +154,8 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 189 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(189);
+  it('indexes all 223 unique puzzles with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(223);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
@@ -244,6 +244,7 @@ describe('searchable puzzle library', () => {
       'petaminx',
       ...remolds('Dodecahedra'),
       'mf8-sunminx',
+      ...remolds('3x3x3 Mods'),
     ]);
     expect(ids('corner')).toEqual([
       'pyraminx',
@@ -261,6 +262,8 @@ describe('searchable puzzle library', () => {
       'carls-bubbloid-5x5x4',
       'carls-bubbloid-4x4x5',
       ...remolds('Dino Mods'),
+      ...remolds('Ivy and Rex Cubes'),
+      ...remolds('4-Corner Cubes'),
     ]);
     expect(ids('curvy')).toEqual([
       'curvy-copter-plus',

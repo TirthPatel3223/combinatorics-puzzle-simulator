@@ -102,7 +102,8 @@ const double = (): Rest => {
   const plain = skewb();
   const outer = spin(axisOf('UFR'), [...arcOf(reach, -reach * 0.99999, 0, 24).map(([l, h], i): [number, number] => (i ? [l, h] : [0, -reach])), [6, 0], [6, 9], [0, 9]]);
   const inner = ball(O, reach);
-  const cuts: Surf[] = [outer, ...plain.cuts.slice(1), inner];
+  // The inner Skewb has all four cuts. The first of them ends inside: there the outer one bulges round the ball.
+  const cuts: Surf[] = [outer, ...plain.cuts.slice(1), inner, plain.cuts[0]];
   const isIn = (sides: readonly Side[]) => sides[4] < 0;
   return {
     ...base,
@@ -116,11 +117,12 @@ const double = (): Rest => {
     body: [...solid(CUBE, SIX), ...solid(CUBE, SIX, O, depth)],
     parts: (sides) => (isIn(sides) ? [6, 7, 8, 9, 10, 11] : [0, 1, 2, 3, 4, 5]),
     notches: CUBE.map((_, i) => windowIn(i, hole, depth)),
-    // Two of the eight parts of the inner ball never show.
-    hollow: (sides) => isIn(sides) && sides[1] === sides[2] && sides[2] === sides[3],
+    within: { 5: isIn },
+    // The corners of the inner Skewb never show.
+    hollow: (sides) => isIn(sides) && !CUBE.some((n) => plain.cuts.every((c, i) => c.kind === 'plane' && dot(n, c.n) * sides[i || 5] > 0)),
     colors: ['#d8202c', '#f07c1f', '#2fb84a', '#2358c8', '#f5c51c', white],
     look: { ...bare(0.04, 0.012) },
-    scramble: 14,
+    scramble: 22,
     example: "UFR DBL' UBL",
     legend: 'A corner’s name turns the half of the puzzle round it. <code>UFR</code> takes all inner centres along, <code>DBL</code> none.',
   };
@@ -147,13 +149,13 @@ const mapleFlips = (_: State, rng: () => number): string => {
 };
 
 const maple = (): Rest => {
-  const { hole } = FIT.maple;
+  const { hole, leaf } = FIT.maple;
   const plain = skewb();
   // Round the middle of a side, a circle on the face runs through the face's middle and the side's ends. This is what it sweeps.
   const outline: Profile = [[0, 0.55], [0.5, 0.72], ...Array.from({ length: 11 }, (_, i): [number, number] => {
     const t = Math.sin(((10 - i) * Math.PI) / 20);
-    return [Math.sqrt((1 - (t * t) / 3) / 2), Math.sqrt(1.5) - t / Math.sqrt(6)];
-  }), [S2, 3], [0, 3]];
+    return [leaf * Math.sqrt((1 - (t * t) / 3) / 2), Math.sqrt(1.5) - t / Math.sqrt(6)];
+  }), [leaf * S2, 3], [0, 3]];
   const flips = CENTRE_SIDES.map((c) => ({ ...c, s: spin(c.axis, outline) }));
   const inCentre = (sides: readonly Side[]) => sides.slice(0, 4).filter((x) => x > 0).length === 2;
   const centre = (sides: readonly Side[]) => CUBE.findIndex((n) => FOUR.every((c, i) => dot(n, at(c)) * sides[i] > 0));
@@ -202,7 +204,7 @@ const compy = (): Rest => {
     body: [...solid(CUBE, SIX), ...EDGES.map((e): Face => ({ s: plane(at(e), (2 - chamfer) * S2), color: BARE }))],
     colors: ['#c83a40', '#e8862a', '#5fb4e0', '#2f9f4a', '#d8c71f', white],
     look: { ...TILES, border, corner: 0.03, round: 0.022 },
-    scramble: 60,
+    scramble: 80,
     example: "UFR U DFL' F2",
     legend: 'A corner’s name turns the layer round it, a face’s letter its disc.',
   };
@@ -411,8 +413,13 @@ const fourCorner = (): Rest => {
     body: solid(CUBE, SIX),
     colors: ['#e8623a', orange, '#6a9fe0', green, yellow, white],
     look: { ...TILES, border, corner: 0.03, round: 0.025 },
-    scramble: 30,
-    recipe: { group: rotations(false), walk: 40 },
+    scramble: 110,
+    recipe: {
+      group: rotations(false),
+      // Two turns make room, four cycle three pieces, two lead back: once three middles, once three edges with three corners.
+      algorithms: { list: ['UFL2- DBL2- LUF- LDB- LUF+ LDB+ DBL2+ UFL2+', 'UFL2- RDF2+ UBR2- RUB+ UBR+ RUB2- RDF2- UFL2+'], rounds: 12 },
+      walk: 30,
+    },
     example: 'UFL+ FUL+ UFL- FUL-',
     legend: '<code>UFL</code>, <code>FUL</code> and <code>LUF</code> are the three layers of the UFL corner: the first letter is the face that a layer leans towards.',
     fine: true,
@@ -434,8 +441,14 @@ const fourCorners = (): Rest => {
     body: solid(CUBE, SIX),
     colors: ['#2f9f57', blue, '#f0935a', red, '#f0e01f', white],
     look: { ...TILES, border, corner: 0.025, round: 0.022 },
-    scramble: 40,
-    recipe: { group: rotations(false), stages: [{ groups: ['Corners'], turns: 6 }], walk: 40 },
+    scramble: 120,
+    recipe: {
+      group: rotations(false),
+      // As on the 4-Corner Cube, and two more in which a plain corner turns while a layer stands open.
+      algorithms: { list: ['UFL2- DBL2- LUF- LDB- LUF+ LDB+ DBL2+ UFL2+', 'UFL2- RDF2+ UBR2- RUB+ UBR+ RUB2- RDF2- UFL2+', "UFL2- UBL' UBL' UFL2+ UBL UFL2- UBL UFL2+", "UFL2- UBL LDB2+ DFL LDB2- DFL' UBL' UFL2+"], rounds: 14 },
+      stages: [{ groups: ['Corners'], turns: 6 }],
+      walk: 30,
+    },
     example: "UFR UFL+ FUL+ UFL- FUL- UFR'",
     legend: '<code>UFR</code> <code>UBL</code> <code>DFL</code> <code>DBR</code> turn corners by thirds; <code>UFL</code>, <code>FUL</code> and <code>LUF</code> are the three layers of the UFL corner: the first letter is the face that a layer leans towards.',
     fine: true,

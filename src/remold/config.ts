@@ -70,7 +70,7 @@ export const FIT = {
 
   // ------------------------------------------------------------------ the 34 Skewb and Dino cubes (cubes.ts, docs/remold-cubes.md)
   qiyiSkewb: { border: 0.069 },
-  dimensionSkewb: { border: 0.085, line: 0.07 },
+  dimensionSkewb: { border: 0.087, line: 0.094, more: 0.034 },
   /** Where the cuts cross a face's diagonal, times the square root of 2, from its middle: 0.5 divides the diagonal evenly. */
   masterSkewb: { cut: 0.53, border: 0.046 },
   dinoSkewb: { cut: 0.35, dino: 1, border: 0.038 },
@@ -80,7 +80,7 @@ export const FIT = {
   gridSkewb: { x: 1, y: 1, z: 0.47, border: 0.063 },
   squished: { squash: 0.5, border: 0.057 },
   nested: { squash: 0.5, inner: 0.58, border: 0.052 },
-  phoenix: { slope: 0.92, reach: 2.11, lean: -0.41, border: 0.092, more: 0.048 },
+  phoenix: { slope: 0.92, reach: 2.11, lean: -0.41, border: 0.092, more: 0.048, rise: 0.02 },
   rhombohedron: { r: 3.35, border: 0.062 },
   mf8Dino: { border: 0.05 },
   pillowDino: { r: 2.9, border: 0.058 },
@@ -91,14 +91,15 @@ export const FIT = {
   petals: { r: 1.4142, hole: 0.05 },
   superIvy: { center: 1.18 },
   rex: { center: 2.69, border: 0.042 },
-  dimensionIvy: { r: 2, border: 0.1, line: 0.08 },
+  dimensionIvy: { r: 1.95, border: 0.1, line: 0.105, more: 0.04 },
   redCotton: { radii: [0.586, 1, 1.4142] },
-  evgeniyCurvy: { points: [[0.155, 0.155], [0, 0.31], [-0.085, 0.48], [-0.16, 0.65], [-0.3, 0.7], [-0.45, 0.795], [-0.5, 0.96], [-0.505, 1.02]], border: 0.045 },
+  evgeniyCurvy: { points: [[0.135, 0.135], [-0.03, 0.31], [-0.12, 0.46], [-0.16, 0.57], [-0.37, 0.63], [-0.46, 0.82], [-0.47, 0.95], [-0.47, 1.02]], border: 0.045 },
   bubbleSkewb: { ring: 0.643, hole: 0.495, border: 0.035 },
   domino: { border: 0.049 },
   /** The window's half diagonal, how deep the inner centres lie, and the radius of the ball they turn in. */
   doubleSkewb: { hole: 0.33, depth: 0.7, reach: 0.85 },
-  maple: { hole: 0.08 },
+  /** `leaf` 1: the leaves' circles run from corner to corner of the centre, as the photos show. */
+  maple: { hole: 0.08, leaf: 1 },
   compy: { off: 0.352, r: 0.77, chamfer: 0.067, border: 0.041 },
   unicorn: { cut: 0.47, off: 0.565, border: 0.039 },
   octoStar: { cut: 0.4142, border: 0.034 },

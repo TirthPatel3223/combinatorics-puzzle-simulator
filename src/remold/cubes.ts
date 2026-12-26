@@ -87,7 +87,9 @@ const dimensionSkewb = (): Rest => ({
   about: 'A Skewb of clear black plastic with coloured outlines let into its faces instead of stickers. It turns and is solved like any Skewb.',
   body: solid(CUBE, SIX),
   colors: ['#27b5d8', '#8fc31f', '#f39a1e', '#e9e23a', '#eceae4', '#d8344a'],
-  look: { ...TILES, plastic: OUTLINE, border: FIT.dimensionSkewb.border, corner: 0.03, round: 0.04, outline: FIT.dimensionSkewb.line },
+  look: { ...TILES, plastic: OUTLINE, border: FIT.dimensionSkewb.border, corner: 0.03, round: 0.04, outline: FIT.dimensionSkewb.line,
+    // The frames in the centres lie further in than those in the corners.
+    trim: (p, _, least) => (Math.abs(p[0]) + Math.abs(p[1]) + Math.abs(p[2]) < 2 ? least - FIT.dimensionSkewb.more : least) },
 });
 
 /** The four lines of a Skewb with several cuts on each: heights along the line from its far to its near end, all turned as layers. */
@@ -260,7 +262,7 @@ const nested = (): Rest => {
 const EDGES = ['UF', 'DB', 'DF', 'UB', 'FL', 'BR', 'FR', 'BL', 'UR', 'DL', 'DR', 'UL'];
 
 const phoenix = (): Rest => {
-  const { slope, reach, lean, border, more } = FIT.phoenix;
+  const { slope, reach, lean, border, more, rise } = FIT.phoenix;
   const all = EIGHT.map(at);
   // On each face, a triangle rises from the centre's edge to the corner's panels.
   const eyes = CUBE.flatMap((n, f) => all.flatMap((c, k) => {
@@ -269,7 +271,7 @@ const phoenix = (): Rest => {
     return [{ f, k, s: sub(n, scale(flat, slope)) }];
   }));
   const panelColor = [5, 3, 1, 6, 0, 7];
-  const rise = eyes.map(({ f, s }): Face => ({ s: plane(s, (1 - slope) / length(s)), color: f }));
+  const slopes = eyes.map(({ f, s }): Face => ({ s: plane(s, (1 - slope) / length(s)), color: f }));
   // At its end every corner has three panels more, each square to the plane between two faces.
   const ends = all.flatMap((c, k) => [0, 1, 2].map((a) => ({ k, a, c })));
   const panels = ends.map(({ k, a, c }): Face => {
@@ -281,14 +283,21 @@ const phoenix = (): Rest => {
     name: 'LanLan Phoenix Eyes Skewb',
     meta: 'LanLan · Skewb PE',
     about: 'A Skewb whose corners grow far out of the cube. Each corner carries a sloping triangle on each of its faces and three more panels at its end, coloured by the edge of the cube they look over. It keeps its shape and is solved like a Skewb whose corners show more.',
-    body: [...solid(CUBE, SIX), ...rise, ...panels],
+    body: [...solid(CUBE, SIX), ...slopes, ...panels],
     parts: (sides) => {
       if (SKEWB_CENTRE(sides)) return [0, 1, 2, 3, 4, 5];
       const k = cornerIn(sides);
       return [...eyes.flatMap((e, i) => (e.k === k ? [6 + i] : [])), ...ends.flatMap((e, i) => (e.k === k ? [6 + eyes.length + i] : []))];
     },
     colors: ['#f0641e', '#c8202c', '#1f4fd0', '#1f8a3f', '#f0e01f', WHITE, '#f0e01f', '#1f4fd0'],
-    look: { ...TILES, border, corner: 0.06, round: 0.05, trim: (_, site, least) => (site.face < 6 ? least - more : least) },
+    look: { ...TILES, border, corner: 0.06, round: 0.05, trim: (p, site, least) => {
+      if (site.face < 6) return least - more;
+      if (site.face >= 6 + eyes.length) return least;
+      // The slopes leave the cut at a small angle: here the distance along the slope counts.
+      const { f } = eyes[site.face - 6];
+      const run = Math.abs(p[0]) + Math.abs(p[1]) + Math.abs(p[2]) - Math.abs(dot(p, CUBE[f])) - 1;
+      return Math.min(least, run * Math.sqrt(0.5 + slope * slope)) - rise;
+    } },
   };
 };
 /** The corner, as numbered in EIGHT, that a Skewb's cell holds. */
@@ -317,7 +326,7 @@ const curvyRhombohedron = (): Rest => {
 
 // ------------------------------------------------------------------------------------------------- Dino, Redi and Ivy
 
-const dinoRest = { ...base, kind: 'Dino Cube', scramble: 24, example: "UFR UFL' DFR", legend: CORNER_LEGEND };
+const dinoRest = { ...base, kind: 'Dino Cube', scramble: 30, example: "UFR UFL' DFR", legend: CORNER_LEGEND };
 const dinoCuts = () => corners(EIGHT, (a) => plane(a, S3));
 /** On a Dino Cube a piece lies in two neighbouring corners' layers. What lies in one alone, or in none, is inside. */
 const layersOf = (sides: readonly Side[], inside: Side = 1) => sides.slice(0, 8).filter((s) => s === inside).length;
@@ -394,13 +403,13 @@ const dinoCylinder = (): Rest => {
 
 const rediOutline = (a: number, hub: number): Profile => {
   // From near the middle of the face along the diagonal, then along the corner's square.
-  const start = run([-hub, hub], [-a, a], 10);
-  return closed(onCube([...start, ...run([-a, a], [-a, 1.8], 32).slice(1)]));
+  const start = run([-hub, hub], [-a, a], 6);
+  return closed(onCube([...start, ...run([-a, a], [-a, 1.8], 18).slice(1)]));
 };
 const redi = (body: Pick<Rest, 'body' | 'tint' | 'look' | 'colors' | 'views' | 'name' | 'meta' | 'about'>, a: number): Rest => ({
   ...base, ...corners(EIGHT, (v) => spin(v, rediOutline(a, 0))),
   kind: 'Redi Cube',
-  scramble: 24,
+  scramble: 30,
   example: "UFR UFL' DFR",
   legend: CORNER_LEGEND,
   ...body,
@@ -443,7 +452,7 @@ const petals = (): Rest => {
     colors: ['#f0461e', '#f58a1e', '#1f7fd0', '#1fa84a', WHITE, '#f2dc1f'],
     look: bare(0.02, 0.005),
     core: { r: 0.6, color: '#7a5a3a' },
-    scramble: 24,
+    scramble: 30,
     example: "UFR UFL' DFR",
     legend: CORNER_LEGEND,
   };
@@ -462,7 +471,7 @@ const superIvy = (): Rest => ({
   about: 'An Ivy Cube in which all eight corners turn instead of four. The four circles on each face run from corner to corner and leave a curved square, four leaves and four pieces along the edges. No piece sits at the corners themselves.',
   body: solid(CUBE, SIX),
   colors: ['#f59a1e', RED, '#8fd82a', BLUE, WHITE, YELLOW],
-  look: bare(0.03, 0.009),
+  look: bare(0.03, 0.02),
   hollow: (sides) => layersOf(sides, -1) > 6,
   scramble: 30,
   example: "UFR DFL' UBL",
@@ -487,17 +496,22 @@ const rex = (): Rest => {
   };
 };
 
+const IVY: readonly Vec3[] = [[1, 1, 1], [-1, 1, -1], [-1, -1, 1], [1, -1, -1]];
 const dimensionIvy = (): Rest => {
-  const { r, border, line } = FIT.dimensionIvy;
+  const { r, border, line, more } = FIT.dimensionIvy;
   return {
     ...base, ...ivyLike(['UFR', 'UBL', 'DFL', 'DBR'], 1, r),
+    // The frame shows at its four corners, without a sticker.
+    tint: ({ face, at }) => (IVY.some((v) => length(sub(at, v)) < r) ? face : -1),
     name: 'QiYi Dimension Ivy Cube',
     kind: 'Ivy Cube',
     meta: 'QiYi · Eitan Cher · outlines instead of stickers',
     about: 'An Ivy Cube of clear dark plastic with coloured outlines let into its faces. Only every other corner turns: it carries three of the leaf-shaped centres round. The other four corners belong to the frame, so there are just ten pieces that move.',
     body: solid(CUBE, SIX),
     colors: ['#e8303a', '#f28a1e', '#f0f0ee', '#f2e01f', '#5ad02a', '#2f7fd8'],
-    look: { ...TILES, plastic: '#3a2a1c', border, corner: 0.03, round: 0.03, outline: line },
+    look: { ...TILES, plastic: '#3a2a1c', border, corner: 0.03, round: 0.03, outline: line,
+      // The frames in the leaves lie further in than those in the corners.
+      trim: (p, _, least) => (IVY.filter((v) => length(sub(p, v)) < r).length > 1 ? least - more : least) },
     scramble: 14,
     example: "UFR DFL' UBL",
     legend: CORNER_LEGEND,
@@ -527,7 +541,7 @@ const redCotton = (): Rest => {
     body: solid(CUBE, SIX),
     colors: ['#2fae2f', '#2f7fd8', '#e8323a', '#f29ac0', WHITE, YELLOW],
     look: bare(0.014, 0.0045),
-    scramble: 60,
+    scramble: 110,
     example: "UFR 2UFL' 3DFR",
     legend: '<code>UFR</code> turns the corner, <code>2UFR</code> the shell under it, <code>3UFR</code> the shell under that.',
     fine: true,
@@ -537,7 +551,7 @@ const redCotton = (): Rest => {
 const evgeniyCurvy = (): Rest => {
   const { points, border } = FIT.evgeniyCurvy;
   const way = points as unknown as [number, number][];
-  const outline = closed(onCube([...smooth(way, 8), [way[way.length - 1][0], 1.8]]));
+  const outline = closed(onCube([...smooth(way, 4), [way[way.length - 1][0], 1.8]]));
   return {
     ...base, ...corners(EIGHT, (a) => spin(a, outline)),
     name: 'Evgeniy Curvy Dino',
@@ -547,7 +561,7 @@ const evgeniyCurvy = (): Rest => {
     body: solid(CUBE, SIX),
     colors: ['#1f8a3f', '#2f8fd8', '#e8501e', RED, WHITE, YELLOW],
     look: { ...TILES, border, corner: 0.03, round: 0.025 },
-    scramble: 24,
+    scramble: 30,
     example: "UFR UFL' DFR",
     legend: CORNER_LEGEND,
   };
