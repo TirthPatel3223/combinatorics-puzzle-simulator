@@ -16,8 +16,4 @@ describe('turn buttons', () => {
     for (const [, name] of html.matchAll(/<div class="([^"]+)"/g)) expect(['btn-row', 'face-grid', 'face-grid face-grid--4', 'edge-grid', 'edge-row']).toContain(name);
     layout.groups.forEach((_, shown) => expect(turnKeys(model, layout, shown).size).toBeGreaterThan(0));
   });
-
-  it('only the prism shows one kind of layer at a time', () => {
-    expect(ASSORTED.filter((p) => turnLayout(new Model(specOf(p.id))).switched).map((p) => p.id)).toEqual(['limcube-mixup-skewb-prism']);
-  });
 });

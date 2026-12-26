@@ -5,7 +5,7 @@
  */
 
 import { type Vec3, normalize } from '../../puzzle/vec';
-import { HEXAGON_ALGORITHMS, OCTAGON_ALGORITHMS, PENTAGON_ALGORITHMS, WHEEL_ALGORITHMS } from '../algorithms';
+import { HEXAGON_ALGORITHMS, OCTAGON_ALGORITHMS, PENTAGON_ALGORITHMS } from '../algorithms';
 import { BLUE, CUBE_GROUP, type Draft, FACES, type Family, GREEN, ORANGE, RED, STICKERS, TETRA_GROUP, WHITE, YELLOW, Y, at, grip, neg, word } from '../kit';
 import type { Cut, Face, Grip } from '../spec';
 import { type Surf, cylinder, gap, plane } from '../surface';
@@ -109,7 +109,7 @@ export const HEXADECAGONS: Family = {
   'dayan-30-axis-wheels-of-wisdom': () => {
     const base = octa();
     return {
-      ...base, name: '30-Axis Wheels of Wisdom', kind: 'Wheels', algorithms: WHEEL_ALGORITHMS, example: 'DRF2- BLD+ DRF+ BLD-', body: [...base.body, ...standing(WHEEL_SIZES.radius, WHEEL_SIZES.height, { from: WHEEL_SIZES.foot })],
+      ...base, name: '30-Axis Wheels of Wisdom', kind: 'Wheels', example: 'DRF2- BLD+ DRF+ BLD-', body: [...base.body, ...standing(WHEEL_SIZES.radius, WHEEL_SIZES.height, { from: WHEEL_SIZES.foot })],
       grips: base.grips.map((g) => (g.group === 'Octagons' ? { ...g, group: 'Wheels', label: g.label.replace('octagon', 'wheel') } : g)),
       about: 'The 30-Axis Hexadecagon with a wheel standing out of each of its six large faces. The wheels turn by eighths; the 24 pentagons between them take parts of the wheels along.',
     };

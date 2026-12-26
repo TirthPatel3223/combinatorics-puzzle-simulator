@@ -190,6 +190,7 @@ export class Model {
     this.pieces = shown
       .map((p, i) => ({ ...p, center: evened[i], hull: spec.slots ? [outward(evened[i])] : spec.hub ? p.hull.filter(spec.hub) : p.hull }))
       .sort((a, b) => key(a.center) - key(b.center));
+    if (spec.jumbles) this.pieces = alike(this.pieces, spec.group, dirs);
     this.tracks = distinct(spec.grips.flatMap((g) => g.region.flatMap(([s]) => tracksOf(s))));
     this.tagged = (spec.bonds?.at ?? []).map((v) => this.pieces.reduce((best, p, i) => (dot(outward(p.center), outward(v)) > dot(outward(this.pieces[best].center), outward(v)) ? i : best), 0));
     this.sideMemo = this.pieces.map(() => new Map());
@@ -354,5 +355,32 @@ const distinct = (list: readonly Track[]): Track[] => list.filter((t, i) => !lis
 const key = (c: Vec3): number => Math.round(c[1] * 50) * 1e6 + Math.round(c[2] * 50) * 1e3 + Math.round(c[0] * 50);
 
 const thin = <T>(list: readonly T[], most: number): T[] => (list.length <= most ? [...list] : Array.from({ length: most }, (_, i) => list[Math.floor((i * list.length) / most)]));
+
+/** Gives pieces that are turned copies of each other the same points and walls, the farthest found on any of them: their stops must agree. */
+function alike(pieces: readonly Piece[], group: readonly Mat3[], dirs: readonly Vec3[]): Piece[] {
+  const out = [...pieces];
+  const done = new Set<number>();
+  pieces.forEach((first, i) => {
+    if (done.has(i)) return;
+    const copies = group.flatMap((g) => {
+      const there = mat3Vec(g, first.center);
+      const to = pieces.findIndex((p) => length(sub(p.center, there)) < 1e-6);
+      return to < 0 ? [] : [{ g, to }];
+    });
+    const points = copies.flatMap(({ g, to }) => pieces[to].hull.map((p) => mat3Vec(mat3Transpose(g), p)));
+    const hull = [...new Set([...dirs.map((d) => points.reduce((a, b) => (dot(b, d) > dot(a, d) ? b : a))), ...thin(points, 160)])];
+    const walls = distinct(copies.flatMap(({ g, to }) => pieces[to].walls.map((w) => ({ ...w, a: mat3Vec(mat3Transpose(g), w.a) }))));
+    for (const to of new Set(copies.map((c) => c.to))) {
+      done.add(to);
+      const own = copies.filter((c) => c.to === to);
+      out[to] = {
+        ...pieces[to],
+        hull: own.flatMap(({ g }) => hull.map((p) => mat3Vec(g, p))),
+        walls: distinct(own.flatMap(({ g }) => walls.map((w) => ({ ...w, a: mat3Vec(g, w.a) })))),
+      };
+    }
+  });
+  return out;
+}
 
 export const outward = (v: Vec3): Vec3 => (length(v) > 1e-9 ? normalize(v) : [0, 1, 0]);

@@ -13,10 +13,5 @@ export const OCTAGON_ALGORITHMS: readonly string[] = [
   "U' UFR2- F2' UFR2+ U3", "U' UFL2+ F2' UFL2- U3", "UFR- B2' D2 UFR+",
   'UFR- URF2- UFR2- URF2+ UFL2- UFR2- UFL2+', 'UFR2+ URF+ URB2+ URF+ UFR2+ URF2+ URB2- UFR+',
 ];
-/** The same on the 30-Axis Wheels of Wisdom, whose pentagons have more stops. */
-export const WHEEL_ALGORITHMS: readonly string[] = [
-  "U' UFR2- F2' UFR2+ U3", "U' UFL2+ F2' UFL2- U3", "UFR- B2' D2 UFR+",
-  'UFR- URF2- UFR2- UFL2- URF2+ UFR2- UFL2+', 'UFR2+ UFL2- UFR2- ULF2+ UFL2- ULF2- UFL-',
-];
 /** The 12-Axis Puzzle Ball. */
 export const BALL_ALGORITHMS: readonly string[] = ['UF- BR DB BR UF2-', 'UF2- BL DB BL UF-', 'UF- DB UF+'];
