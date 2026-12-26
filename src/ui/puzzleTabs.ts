@@ -2,7 +2,10 @@
  * The puzzle selector, centred above the 3D view. Each tab is a plain link to `?puzzle=<id>`, so
  * tabs are shareable, open in a new browser tab with a middle-click, and switching reloads a clean app.
  */
+import { CUBEMODS, type CubeModId } from '../cubemods/ids';
+
 export type PuzzleTabId =
+  | CubeModId
   | 'tangram-cube-extreme'
   | 'tangram-cube'
   | 'curvy-copter'
@@ -30,6 +33,7 @@ export type PuzzleTabId =
   | 'mf8-quantum-cube-v4'
   | 'mf8-duo-axis-cube'
   | 'mf8-deceth-cube'
+  | 'timur-gear-skewb'
   | 'mf8-elite-skewb-cube'
   | 'dayan-7x7-skewb'
   | 'mf8-twins-skewb'
@@ -93,6 +97,7 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'brams-gear-2x2-plus', label: 'Bram & Oskar Gear 2×2 Plus' },
   { id: 'gear-5x5', label: 'Gear 5×5×5' },
   { id: 'gear-3x3', label: 'Gear Cubes (3×3)' },
+  { id: 'timur-gear-skewb', label: 'Timur Gear Skewb' },
   { id: 'crazybad-4x4x5', label: 'CrazyBad 4×4×5' },
   { id: 'carls-bubbloid-5x5x4', label: "Carl's Bubbloid 5×5×4" },
   { id: 'carls-bubbloid-4x4x5', label: "Carl's Bubbloid 4×4×5" },
@@ -144,6 +149,7 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'petaminx', label: 'Petaminx' },
   { id: 'square-1', label: 'Square-1' },
   { id: 'time-machine', label: '2×2 Time Machine' },
+  ...CUBEMODS.map((p) => ({ id: p.id, label: p.title })),
   { id: 'cuboids', label: 'Cuboids' },
   { id: 'mixup', label: 'Mixup Cubes' },
 ];

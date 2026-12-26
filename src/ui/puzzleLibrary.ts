@@ -11,6 +11,7 @@ import {
   MIXUP_FAMILIES,
   type MixupFamily,
 } from '../mixup/catalog';
+import { CUBEMODS } from '../cubemods/ids';
 import {
   type PuzzleTabId,
   cuboidFaviconHref,
@@ -580,6 +581,16 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: 'Pull-Apart',
   },
   {
+    id: 'timur-gear-skewb',
+    tabId: 'timur-gear-skewb',
+    title: 'Timur Gear Skewb',
+    subtitle: "Calvin's Puzzle · Timur Evbatyrov (Skewb des Soleils) · Skewb with 8-ray sun gears & 4 geared corners",
+    category: 'gears',
+    subGroup: 'Standalone Gear Engines',
+    subGroupId: 'standalone-gears',
+    badge: 'Skewb',
+  },
+  {
     id: 'brams-gear-2x2',
     tabId: 'brams-gear-2x2',
     title: 'Bram & Oskar Gear 2×2',
@@ -655,6 +666,8 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     subGroup: 'Off-Centre Cores',
     badge: '2×2 / 3×3',
   },
+  // Each joins the sub-group it names (buildAllEntries).
+  ...CUBEMODS.map((p) => ({ ...p, tabId: p.id })),
 ];
 
 const FAMILY_LABEL = new Map<CuboidFamilyId, string>(CUBOID_FAMILIES.map((f) => [f.id, f.label]));
@@ -774,7 +787,10 @@ function buildAllEntries(): readonly LibraryEntry[] {
 
   // Category chips in their own order; inside a category the order above (sub-group by sub-group) stays.
   const rank = (e: LibraryEntry) => LIBRARY_CATEGORIES.findIndex((c) => c.id === e.category);
-  return entries.sort((a, b) => rank(a) - rank(b));
+  // Puzzles listed later (`...CUBEMODS`) join the sub-group they belong to.
+  const groupOf = (e: LibraryEntry) => `${e.category} ${e.subGroupId ?? e.subGroup}`;
+  const place = new Map([...new Set(entries.map(groupOf))].map((g, i) => [g, i]));
+  return entries.sort((a, b) => rank(a) - rank(b) || place.get(groupOf(a))! - place.get(groupOf(b))!);
 }
 
 export const PUZZLE_LIBRARY: readonly LibraryEntry[] = buildAllEntries();
