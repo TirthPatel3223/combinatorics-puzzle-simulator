@@ -3,7 +3,9 @@
 import { ShapeUtils, Vector2 } from 'three';
 import { cross } from '../../puzzle/vec';
 import { type P2, type Plane2, Mesher, insetConvex, plate, roundCorners, roundedPoly, to3 } from '../geom';
+import { type OwnFace, colourThrough, flatFace } from '../../render/through';
 import type { Model } from '../model';
+import type { Piece } from '../spec';
 
 export interface BuiltPiece {
   readonly positions: Float32Array;
@@ -32,14 +34,26 @@ function flat(out: Mesher, plane: Plane2, outline: readonly P2[], holes: readonl
   for (const [a, b, c] of ShapeUtils.triangulateShape(outer, inner)) out.indices.push(at[a], at[b], at[c]);
 }
 
+/** The outer faces of some pieces, each plane once. */
+function facesOf(pieces: readonly Pick<Piece, 'cells'>[]): OwnFace[] {
+  const own = new Map<string, OwnFace>();
+  for (const { cells } of pieces) for (const cell of cells) for (const { n, d, tag } of cell) if (tag >= 0) own.set([...n, d].map((x) => Math.round(x * 1e4) + 0).join() + `/${tag}`, flatFace(n, d, tag));
+  return [...own.values()];
+}
+
 export function buildPieces(model: Model): BuiltPiece[] {
   const { look } = model.spec;
   const { gap, radius, border, corner, lift } = look;
   const sink = look.sink ?? 0;
+  /** Pieces that show no face have the colours of the faces over them. */
+  const all = look.paint ? facesOf(model.pieces) : [];
   return model.pieces.map((piece): BuiltPiece => {
-    const body = new Mesher();
-    if (!piece.ghost) for (const c of piece.cells) roundedPoly(body, c, { gap, radius, sink }, (f) => (look.paint && f.tag >= 0 ? f.tag : -1));
-    piece.solid?.(body);
+    const shape = new Mesher();
+    if (!piece.ghost) for (const c of piece.cells) roundedPoly(shape, c, { gap, radius, sink }, (f) => (look.paint && f.tag >= 0 ? f.tag : -1));
+    piece.solid?.(shape);
+    const { colors: paint, ...rest } = shape;
+    const own = look.paint ? facesOf([piece]) : [];
+    const body = look.paint ? colourThrough({ ...rest, paint }, own.length ? own : all) : { ...rest, paint };
     const top = new Mesher();
     // Half buttons and the like have tiles on coloured plastic too.
     if (!look.paint) {
@@ -50,12 +64,12 @@ export function buildPieces(model: Model): BuiltPiece[] {
       }
     }
     for (const a of piece.arts ?? []) flat(top, a.plane, a.outline, a.holes ?? [], lift + PRINT * (1 + (a.layer ?? 0)), a.color);
-    const shift = body.colors.length;
+    const shift = body.paint.length;
     return {
       positions: Float32Array.from([...body.positions, ...top.positions]),
       normals: Float32Array.from([...body.normals, ...top.normals]),
       indices: Uint32Array.from([...body.indices, ...top.indices.map((i) => i + shift)]),
-      paint: Int8Array.from([...body.colors, ...top.colors]),
+      paint: Int8Array.from([...body.paint, ...top.colors]),
       stickersFrom: body.indices.length,
     };
   });

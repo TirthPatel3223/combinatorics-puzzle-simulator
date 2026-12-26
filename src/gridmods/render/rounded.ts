@@ -4,6 +4,8 @@ import { type Vec3, add, cross, dot, length, normalize, scale, sub } from '../..
 import { type Solid, areaOf, clipPolygon, cornersOf } from '../convex';
 import { type Piece, type Tag, partsOf, solidOf } from '../model';
 import type { Spec } from '../spec';
+import { colourThrough } from '../../render/through';
+import { gap } from '../surface';
 
 export interface BuiltPiece {
   readonly positions: Float32Array;
@@ -155,25 +157,27 @@ export function buildFlat(spec: Spec, piece: Piece): BuiltPiece {
   const { body } = piece.block;
   const skin = spec.bodies[body].skin ?? spec.look.skin;
   roundedBody(mesh, spec, piece, skin === 'paint');
+  if (skin === 'paint') {
+    const { faces } = spec.bodies[body];
+    const own = (piece.faces.length ? piece.faces : faces.map((_, i) => i)).map((i) => ({ color: faces[i].color, depth: (p: Vec3) => gap(faces[i].s, p) }));
+    const { positions, normals, indices, paint } = colourThrough(mesh, own);
+    return { positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices), paint: new Int8Array(paint), stickersFrom: indices.length, faults: 0 };
+  }
   const from = mesh.indices.length;
-  let faults = 0;
-  if (skin !== 'paint') {
-    const { border, corner, lift = LIFT } = spec.look;
-    const seen = new Set<number>();
-    for (const facet of piece.solid) {
-      for (const { face, pts } of partsOf(spec, body, facet)) {
-        if (!piece.faces.includes(face)) continue;
-        // The smallest triangles have sharper corners, and at last a narrower border.
-        for (const [b, c] of [[1, 1], [1, 0.3], [0.7, 0.3], [0.45, 0.2]]) {
-          const outline = sticker(pts, facet.n, border * b, corner * c);
-          if (outline.length < 3 || areaOf(outline) < LEAST) continue;
-          lay(mesh, outline, facet.n, spec.bodies[body].faces[face].color, lift);
-          seen.add(face);
-          break;
-        }
+  const { border, corner, lift = LIFT } = spec.look;
+  const seen = new Set<number>();
+  for (const facet of piece.solid) {
+    for (const { face, pts } of partsOf(spec, body, facet)) {
+      if (!piece.faces.includes(face)) continue;
+      // The smallest triangles have sharper corners, and at last a narrower border.
+      for (const [b, c] of [[1, 1], [1, 0.3], [0.7, 0.3], [0.45, 0.2]]) {
+        const outline = sticker(pts, facet.n, border * b, corner * c);
+        if (outline.length < 3 || areaOf(outline) < LEAST) continue;
+        lay(mesh, outline, facet.n, spec.bodies[body].faces[face].color, lift);
+        seen.add(face);
+        break;
       }
     }
-    faults = piece.faces.length - seen.size;
   }
-  return mesh.done(from, faults);
+  return mesh.done(from, piece.faces.length - seen.size);
 }

@@ -50,7 +50,7 @@ One free number: how far the cuts are from the centre, with a corner at 1. `tool
 
 ## Look
 
-Stickerless (`src/octahedra/render/stickerless.ts`, spec field `stickerless`): a pale core, and on every outer face a coloured cap with a rounded top edge and rounded corners, mitred where two colours meet at an edge of the octahedron. No border. Cap walls and a thin floor under each cap are a darker shade of the colour, so seams and the small holes where they cross read dark, as on the puzzle. The maker's logo is left off.
+Stickerless (`src/octahedra/render/stickerless.ts`, spec field `stickerless`): a body in the colours of its outer faces all the way through (`src/render/through.ts`), and on every outer face a coloured cap with a rounded top edge and rounded corners, mitred where two colours meet at an edge of the octahedron. No border. Cap walls and the thin floor under each cap have the same colour; the real puzzle's pale core is not shown. The maker's logo is left off.
 
 ## Scramble
 

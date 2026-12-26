@@ -26,7 +26,7 @@ function dump(model: OctaModel) {
         family: p.stickers.length === 4 ? 'corner' : p.stickers.length === 2 ? 'edge' : 'triangle',
         centre: p.centroid.map((x) => x / model.k),
         core: positions(g.body, model.k),
-        caps: g.stickers.filter((s) => s.shade === 1).map((s) => ({ face: s.face, at: positions(s.geometry, model.k) })),
+        caps: g.stickers.filter((s) => s.part === 'top').map((s) => ({ face: s.face, at: positions(s.geometry, model.k) })),
       };
     }),
   };

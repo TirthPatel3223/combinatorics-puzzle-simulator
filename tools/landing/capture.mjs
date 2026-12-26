@@ -114,7 +114,7 @@ async function puzzlePicture(name) {
   await openPuzzle(page, PUZZLES[name]);
   await page.run(`(() => {
     const s = document.createElement('style');
-    s.textContent = 'html,body{background:transparent!important}.stage::before,.stage-labels,.puzzles,.theme-toggle,.home-link,.panel,.stage__tip{display:none!important}#app{display:block!important}.stage-wrap,.stage{height:100vh!important}';
+    s.textContent = 'html,body{background:transparent!important}.stage::before,.stage-labels,.puzzles,.theme-toggle,.home-link,.rungs-link,.panel,.stage__tip{display:none!important}#app{display:block!important}.stage-wrap,.stage{height:100vh!important}';
     document.head.append(s);
   })()`);
   await page.send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });

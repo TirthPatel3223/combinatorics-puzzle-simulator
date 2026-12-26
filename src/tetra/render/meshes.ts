@@ -6,7 +6,9 @@ import { type Plane, insetPlane, samePlane } from '../../puzzle/planes';
 import { type ConvexPolyhedron, type PolyFace, polyhedronFromPlanes } from '../../puzzle/polyhedron';
 import { type Mat3, type Vec3, add, distance, dot, mat3Vec, normalize, scale, sub } from '../../puzzle/vec';
 import { type P2, type PlaneBasis, insetConvexBy, planeBasis, roundConvex, signedArea, to2D, to3D } from '../../render/polygon2d';
+import { colourBall } from '../../render/colourBall';
 import { type Seam, type Soup, splitAt } from '../../render/split';
+import { flatFace } from '../../render/through';
 import { buildVinylStickerGeometry } from '../../render/vinylSticker';
 import { LOOK } from '../config';
 import { FACE_NORMALS, V } from '../directions';
@@ -180,9 +182,17 @@ export function pieceGeometry(model: TetraModel, piece: TetraPiece): PieceGeomet
   };
 }
 
+/** The faces of the puzzle, as tiles: they colour a piece that has none of its own. */
+const wholeFaces = (model: TetraModel): TetraTile[] =>
+  FACE_NORMALS.map((normal, face): TetraTile => {
+    const corners = [0, 1, 2, 3].filter((c) => c !== face);
+    const verts = corners.map((c) => V[c]);
+    return { face, normal, verts, side: -1, parts: (model.spec.zones ? corners : corners.slice(0, 1)).map((c) => ({ colour: model.spec.colour(face, c), verts, centre: V[c] })) };
+  });
+
 /** Coloured plastic with flat cuts: every spot, inside too, takes the colour of the piece's own tile it is nearest to. */
 function paintBody(model: TetraModel, piece: TetraPiece, geo: THREE.BufferGeometry): THREE.BufferGeometry {
-  const { stickers } = piece;
+  const stickers = piece.stickers.length ? piece.stickers : wholeFaces(model);
   const above = (s: TetraTile, p: Vec3) => dot(s.normal, sub(p, s.verts[0]));
   const seams: Seam[] = stickers.flatMap((a, i) => stickers.slice(i + 1).map((b): Seam => (p) => above(a, p) - above(b, p)));
   for (const s of stickers) {
@@ -310,9 +320,9 @@ const isColoured = (look: Look): boolean => look.stickerless || look.tile !== un
 /**
  * The colours of a piece of coloured plastic, inside and out: every spot takes the colour of that one of the piece's own faces
  * which it is nearest to. So a piece of two colours is parted along the plane from its edge to the middle of the puzzle.
- * Hidden parts are `bare`.
+ * Hidden parts are `bare`, or have the colours of the faces over them if that is null.
  */
-function plasticOf(def: RoundDef, tiles: readonly Vec3[], bare: number): { seams: Seam[]; colourAt: (p: Vec3) => number } {
+function plasticOf(def: RoundDef, tiles: readonly Vec3[], bare: number | null): { seams: Seam[]; colourAt: (p: Vec3) => number } {
   if (def.plastic && tiles.length) return def.plastic(tiles);
   const normals = def.faces ?? FACE_NORMALS;
   const own: { n: Vec3; colour: number }[] = [];
@@ -320,9 +330,10 @@ function plasticOf(def: RoundDef, tiles: readonly Vec3[], bare: number): { seams
     const n = normals.reduce((a, b) => (dot(b, t) > dot(a, t) ? b : a));
     if (!own.some((o) => o.n === n)) own.push({ n, colour: def.colourAt(t) });
   }
+  if (!own.length && bare === null) own.push(...normals.map((n) => ({ n, colour: def.colourAt(n) })));
   return {
     seams: own.flatMap((a, i) => own.slice(i + 1).map(({ n }): Seam => (p) => dot(sub(a.n, n), p))),
-    colourAt: (p) => (own.length ? own.reduce((a, b) => (dot(b.n, p) > dot(a.n, p) ? b : a)).colour : bare),
+    colourAt: (p) => (own.length ? own.reduce((a, b) => (dot(b.n, p) > dot(a.n, p) ? b : a)).colour : bare ?? 0),
   };
 }
 
@@ -348,7 +359,7 @@ function roundVisuals(model: TetraModel, solids: readonly RoundSolid[]): TetraVi
     const group = new THREE.Group();
     group.name = `tetra-piece-${piece.id}`;
     const coloured = isColoured(look);
-    const own = plasticOf(def, solid.tiles.map((t) => mat3Vec(m, t)), look.body);
+    const own = plasticOf(def, solid.tiles.map((t) => mat3Vec(m, t)), look.stickerless ? null : look.body);
     const whole: Soup = { positions: carried(solid.positions, m, 1), normals: carried(solid.normals, m, 1), outside: solid.outside };
     const soup = coloured ? splitAt(whole, own.seams) : whole;
     const geo = triangles(soup.positions.map((x) => x * model.k), soup.normals);
@@ -391,7 +402,10 @@ function stalkGeometry(model: TetraModel, { from, to, foot }: NonNullable<RoundD
 export function buildCore(model: TetraModel): THREE.Mesh | null {
   const { round, look } = model.spec;
   if (!round || (round.open && round.coreColour === undefined)) return null;
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry((round.ball ?? round.core * 0.99) * model.k, 64, 40), plastic(round.coreColour ?? look.body, false));
+  const radius = (round.ball ?? round.core * 0.99) * model.k;
+  const mesh = look.stickerless && round.coreColour === undefined
+    ? colourBall(radius, (round.faces ?? FACE_NORMALS).map((n) => ({ ...flatFace(n, 0, 0), color: round.colourAt(n) })))
+    : new THREE.Mesh(new THREE.SphereGeometry(radius, 64, 40), plastic(round.coreColour ?? look.body, false));
   mesh.name = 'tetra-core';
   return mesh;
 }
@@ -400,13 +414,13 @@ export function buildCore(model: TetraModel): THREE.Mesh | null {
 export function buildVisuals(model: TetraModel, solids: readonly RoundSolid[] = []): TetraVisual[] {
   const { look } = model.spec;
   if (model.spec.round) return roundVisuals(model, solids);
-  const inside = plastic(look.body, false);
+  const inside = plastic(look.body, look.stickerless);
   return model.pieces.filter(isFlat).map((piece) => {
     const geo = pieceGeometry(model, piece);
     const group = new THREE.Group();
     const surface = piece.id < model.surface;
     group.name = `tetra-${surface ? 'piece' : 'inside'}-${piece.id}`;
-    const solid = surface && look.stickerless ? paintBody(model, piece, geo.body) : geo.body;
+    const solid = look.stickerless ? paintBody(model, piece, geo.body) : geo.body;
     const body = surface ? plastic(look.body, look.stickerless) : inside;
     group.add(new THREE.Mesh(solid, body));
     const stickers = geo.stickers.map((s) => {

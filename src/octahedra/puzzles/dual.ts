@@ -20,7 +20,7 @@ export const DUAL: OctaSpec = {
   id: 'diansheng-dual-octahedron', name: 'DianSheng Galaxy Dual Octahedron', maker: 'DianSheng', year: 2026, shape: 'Octahedral 3×3×3',
   // The maker prints 85 × 78 × 60 mm, which shops give as the box. The edge of about 68 mm is an estimate.
   size: 'edge about 68 mm', unitMm: 48, borderMm: 0, cornerMm: 1.4,
-  stickerless: { depthMm: 2, bevelMm: 0.35, coreColor: 0xd9d3c1 },
+  stickerless: { depthMm: 2, bevelMm: 0.35 },
   faces: octahedron(COLOURS), cuts: planes(FACES, CUT), localCuts: [],
   rows: [
     { label: 'Corners', what: 'corner layer', grips: caps(FACES, CUT, 4) },

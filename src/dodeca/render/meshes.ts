@@ -69,7 +69,11 @@ export function bareSoup(model: DodecaModel, kind: number, solid: PieceSolid): S
   const normals = nearestFaces(model, kind);
   return splitAt(solid, normals.flatMap((a, i) => normals.slice(i + 1).map((b): Seam => (p) => dot(sub(a, b), p))));
 }
-const nearestFaces = ({ kinds, spec }: DodecaModel, kind: number): Vec3[] => kinds[kind].faces.map((f) => scale(spec.solid.faces[f].n, 1 / spec.solid.faces[f].d));
+/** A piece that shows no face has the colours of the faces over it. */
+const nearestFaces = ({ kinds, spec }: DodecaModel, kind: number): Vec3[] => {
+  const { faces } = kinds[kind];
+  return (faces.length ? faces : spec.solid.faces.map((_, i) => i)).map((f) => scale(spec.solid.faces[f].n, 1 / spec.solid.faces[f].d));
+};
 /** Colour of every corner of that plastic. */
 export function paint(model: DodecaModel, kind: number, soup: Soup, home: Mat3): Float32Array {
   const { spec } = model;
@@ -96,7 +100,7 @@ export function buildVisuals(model: DodecaModel, solids: readonly PieceSolid[]):
   // One geometry per kind and one group per piece: the home rotation sits between them.
   const bodies = solids.map((s) => triangles(carried(s.positions, [1, 0, 0, 0, 1, 0, 0, 0, 1], VIEW_SCALE), s.normals));
   const tiles = solids.map((s) => s.stickers.map((q) => triangles(carried(q.positions, [1, 0, 0, 0, 1, 0, 0, 0, 1], VIEW_SCALE), q.normals)));
-  const soups = solids.map((s, kind) => (spec.look.bare && model.kinds[kind].faces.length ? bareSoup(model, kind, s) : null));
+  const soups = solids.map((s, kind) => (spec.look.bare ? bareSoup(model, kind, s) : null));
   const bares = soups.map((s) => s && triangles(carried(s.positions, [1, 0, 0, 0, 1, 0, 0, 0, 1], VIEW_SCALE), s.normals));
   const picks = solids.map((s) => triangles(carried(s.pick, [1, 0, 0, 0, 1, 0, 0, 0, 1], VIEW_SCALE), null));
   const hidden = plastic(spec.look.body, false);
@@ -114,7 +118,7 @@ export function buildVisuals(model: DodecaModel, solids: readonly PieceSolid[]):
       geo = bares[piece.kind]!.clone();
       geo.setAttribute('color', new THREE.BufferAttribute(paint(model, piece.kind, soup, piece.home), 3));
     }
-    const body = shown ? plastic(spec.look.body, soup !== null) : hidden;
+    const body = shown || soup ? plastic(spec.look.body, soup !== null) : hidden;
     home.add(new THREE.Mesh(geo, body));
     const stickers = solid.stickers.map((s, i) => {
       const at = mat3Vec(piece.home, [0, 1, 2].map((a) => (s.positions[a] + s.positions[3 + a] + s.positions[6 + a]) / 3) as unknown as Vec3);

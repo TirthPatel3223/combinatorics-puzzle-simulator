@@ -22,19 +22,20 @@ export interface Painted {
 
 /** Fine enough for a smooth line: an edge longer than this is divided where a line passes. */
 const FINE = 0.04;
-/** Without borders only the line between two colours is seen; where a colour ends deep in a groove is not. */
-const BARE = { ridge: 0.08, end: 0.3 };
-/** Walls of a groove in the face's own colour go this deep. */
+/** Without borders there is only the line between two colours. */
+const BARE = { ridge: 0.08, end: Infinity };
+/** Beside a border, the walls of a groove in the face's own colour go this deep. */
 const DEEP = 0.06;
-const DEEP_COLORED = 0.2;
 
 export function paintOutside(model: Model, piece: Piece, mesh: { readonly positions: ArrayLike<number>; readonly normals: ArrayLike<number>; readonly indices: ArrayLike<number> }): Painted {
   const { look } = model.spec;
   const body = model.spec.bodies[piece.block.body].faces;
   const near = wallsOf(model.spec, piece.block).map((w): Surf => ({ kind: 'plane', ...w }));
-  const { corner, deep = DEEP_COLORED } = look;
+  const { corner } = look;
   // A stickerless body in a puzzle with stickers has no borders.
   const border = model.spec.bodies[piece.block.body].skin === 'paint' ? 0 : look.border;
+  const through = border === 0;
+  const own = through && piece.faces.length ? new Set(piece.faces) : null;
 
   /** How far inside a face; a part of a surface is left through its own bounds. */
   const inside = (p: Vec3): number[] => body.map((b) => gap(b.s, p) - Math.max(0, ...(b.only ?? []).map((o) => gap(o, p))));
@@ -51,9 +52,10 @@ export function paintOutside(model: Model, piece: Piece, mesh: { readonly positi
     return sum > 0 ? corner - Math.sqrt(sum) : least - border;
   };
   const cornerAt = (p: Vec3, n: Vec3): Corner => {
-    const g = inside(p);
+    // Without borders the plastic is coloured all through: a spot inside takes the nearest of the piece's own colours.
+    const g = own ? inside(p).map((x, i) => (own.has(i) ? x : -9)) : inside(p);
     const face = g.indexOf(Math.max(...g));
-    return { p, n, g, f: border > 0 ? Math.min(tile(p, face), g[face] + DEEP) : g[face] + deep };
+    return { p, n, g, f: through ? 1 : Math.min(tile(p, face), g[face] + DEEP) };
   };
   const between = (a: Corner, b: Corner, t: number): Corner => {
     const mix = (x: Vec3, y: Vec3): Vec3 => [x[0] + t * (y[0] - x[0]), x[1] + t * (y[1] - x[1]), x[2] + t * (y[2] - x[2])];
@@ -92,7 +94,8 @@ export function paintOutside(model: Model, piece: Piece, mesh: { readonly positi
     });
   const color = (poly: readonly Corner[]) => {
     if (poly.length < 3) return;
-    const faces = [...new Set(poly.map((c) => c.g.indexOf(Math.max(...c.g))))];
+    // On a large flat wall a colour may reach in between corners that all belong to others.
+    const faces = own && own.size > 2 && fine.ridge === Infinity ? [...own] : [...new Set(poly.map((c) => c.g.indexOf(Math.max(...c.g))))];
     if (faces.length === 1) {
       emit(poly, faces[0]);
       return;

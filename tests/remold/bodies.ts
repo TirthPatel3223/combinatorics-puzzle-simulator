@@ -34,6 +34,8 @@ export function checkBodies(ids: readonly RemoldId[], step = 1): void {
       const points = built.map((b, k): Vec3[] => {
         expect(b.indices.length, `piece ${chosen[k]}`).toBeGreaterThanOrEqual(12);
         expect(b.paint.length * 3).toBe(b.positions.length);
+        // Stickerless: coloured all the way through.
+        if (spec.look.paint) expect(b.paint.some((p) => p < 0), `piece ${chosen[k]}`).toBe(false);
         const count = b.positions.length / 3;
         const at = (i: number): Vec3 => [b.positions[3 * i], b.positions[3 * i + 1], b.positions[3 * i + 2]];
         for (const x of b.positions) if (!Number.isFinite(x)) expect.fail(`piece ${chosen[k]} has a point nowhere`);

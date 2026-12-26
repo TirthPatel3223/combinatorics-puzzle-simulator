@@ -48,10 +48,8 @@ export interface Look {
   readonly ridge?: number;
   /** Stickers of brushed metal foil. */
   readonly metal?: boolean;
-  /** No stickers: the outsides of the pieces are plastic in the face's colour ('paint', black only `border` wide along the grooves), or in the body's own ('none'). */
+  /** No stickers: the pieces are plastic in the colours of their outsides, all the way through ('paint'; with a `border`, only outside and black that wide along the grooves), or in the body's own ('none'). */
   readonly skin?: 'paint' | 'none';
-  /** With `skin: 'paint'`: the walls between the pieces have the colours of the outsides next to them too, so nothing black shows when it changes shape. */
-  readonly through?: boolean;
 }
 
 export interface LookFrom {

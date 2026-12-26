@@ -248,4 +248,5 @@ How far the scores can be trusted:
 
 - There is no solver ladder for these puzzles.
 - Logos and the maker's print on the tiles are left out.
+- Stickerless pieces have their outside colours all the way through (`src/render/through.ts`), which is not taken from photos of the insides.
 - Hidden faces marked as guesses above may differ from the real puzzle.

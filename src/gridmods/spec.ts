@@ -69,9 +69,8 @@ export interface Look {
   /** Height of a sticker; tiles are higher. */
   readonly lift?: number;
   readonly metal?: boolean;
+  /** 'paint': no stickers. Without a border the pieces have the colours of their outsides all the way through. */
   readonly skin?: Skin;
-  /** How far down its walls a stickerless piece keeps the colour of its outside. */
-  readonly deep?: number;
 }
 
 export interface LookFrom {

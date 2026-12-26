@@ -495,7 +495,7 @@ const DRAFTS: Record<GridModId, () => Draft> = {
       about: 'A plain 4×4 in which five of the six centres come from a Megamorphix. Those pieces must also point the right way, as on a supercube. One colour of the inner tetrahedron is out of sight in the photo and is a guess.',
       bodies: [{ faces: boxBody([1, 1, 1], SIX) }, { faces: morphix(LEFUN.h * k, LEFUN.m, LEFUN.ball * k, [4, 6, 7, 2]) }],
       colors: ['#f98a35', '#e0318c', '#f6d21c', '#f2f2ee', '#a6d80f', '#4aa3dc', '#63b7e0', '#e77fc4'],
-      look: { ...bare(0.05), deep: 4 },
+      look: bare(0.05),
       example: '[R, 2U]',
     };
   },
@@ -556,7 +556,7 @@ const DRAFTS: Record<GridModId, () => Draft> = {
         { faces: tilted.flatMap((n, i): Face[] => [{ s: plane(n, 1.015), color: 6 + 2 * i }, { s: plane(neg(n), 1.015), color: 7 + 2 * i }]), plastic: '#ece9dd' },
       ],
       colors: ['#a4d60c', '#58b8e6', '#f3dc2a', '#f0f0ec', '#fb3f9d', '#f58a1f', '#1b86c0', '#2f9e48', '#ef4047', '#f0852a', '#f6f020', '#cfcfca'],
-      look: { ...sticker(0.036, 0.02, 0.026), deep: 4 },
+      look: sticker(0.036, 0.02, 0.026),
       example: '[R, U]',
     };
   },
@@ -580,7 +580,7 @@ const DRAFTS: Record<GridModId, () => Draft> = {
       about: `A 5×5 whose top and bottom layers are a square cap in a ring from a 5×5 ball, while the corner columns of the three middle layers are two pieces instead of three, each half a layer longer. Those overhang the middle layer and block the turns between the inner layers until side turns carry them away. ${BLOCKS}`,
       bodies: [{ faces: boxBody([1, 1, 1], SIX) }, { faces: shared(ball([0, 0, 0], 2.92 * u), SIDES, SIX) }],
       colors: ['#f2cf16', '#f0efea', '#c9152a', '#f07518', '#3fbf37', '#1565b3'],
-      look: { ...bare(0.034), deep: 4 },
+      look: bare(0.034),
       example: '[R, U]',
     };
   },
