@@ -8,7 +8,7 @@ sticker in the photo comes from its colours alone: every pixel near a face goes 
 plastic's and the background's. Dice compares those pixels with the model's stickers, face by face; it counts pixels outside
 the model too. Stickerless puzzles are compared by the colours of their faces, and `seam` says how far (in % of the picture)
 the photo's dark lines are from the model's grooves. --vary compares other meshes written by export.gen.ts under those names.
-Photos marked "plain" show a pattern: there Dice compares the outlines alone.
+Photos marked "plain" show a pattern: there Dice compares the outlines alone ("vivid": the puzzle is what is colourful, not its shadow).
 --save writes the cameras back to layover.json,
 --quick only touches the camera up, --raw leaves it as it is. Pictures and numbers go to fit-out/gridmods/layover/<id>/."""
 import os, sys, json, time
@@ -80,7 +80,7 @@ def pose(m, t):
     if not t: return
     T = m.P.reshape(-1, 3, 3); y = np.bincount(m.piece, T[..., 1].mean(1), 1000) / np.maximum(1, np.bincount(m.piece, minlength=1000)); k = y[m.piece] < t[0]; T[k] = T[k] @ Rn.from_rotvec([0, np.radians(t[1]), 0]).as_matrix().T; m.P = T.reshape(-1, 3)
 def file_of(u, which):
-    # "mesh": "bare" for photos without the stickers: bare.bin and barewrong.bin were exported with '{"look.paint":true,"look.gap":0.007}'.
+    # "mesh": "bare" for photos without the stickers: bare.bin and barewrong.bin were exported with '{"look.paint":true,"look.gap":0.007}'; "pattern" with the moves of the pattern played.
     return which if 'mesh' not in u or which not in ('right', 'wrong') else u['mesh'] + ('wrong' if which == 'wrong' else '')
 def run(a):
     key, which, quick = a; u = USE[key]; m = Mesh(u['puzzle'], file_of(u, which)); im, box = raw(u.get('photo', key)); 
@@ -88,7 +88,7 @@ def run(a):
     bare = m.info['paint']; light = None if bare else u.get('light', False); t0 = time.time(); pose(m, u.get('turned')); v = View(m, u.get('frame', ''), im.shape[:2]); c = np.array(u['cam'], float); st = np.array([.012, .012, .012, .01, .01, .05, .012]); mask = np.ones(im.shape[:2], np.uint8)
     for q in u.get('blank', []): cv2.fillPoly(mask, [np.array(q, np.int32)], 0)
     pic = lambda S: cv2.resize(im, None, fx=S / max(im.shape[:2]), fy=S / max(im.shape[:2]), interpolation=cv2.INTER_AREA if S < max(im.shape[:2]) else cv2.INTER_LINEAR)
-    plain = u.get('plain'); solid = lambda L: (np.linalg.norm(L - np.median(L[:4].reshape(-1, 3), 0), axis=-1) > 13)
+    plain = u.get('plain'); solid = lambda L: np.linalg.norm(L[..., 1:], axis=-1) > 22 if u.get('vivid') else (np.linalg.norm(L - np.median(L[:4].reshape(-1, 3), 0), axis=-1) > 13)
     def scene(S):
         p = pic(S); L = cv2.cvtColor(p.astype(np.float32) / 255, cv2.COLOR_BGR2LAB); r, own = v.see(c, S); h, w = L.shape[:2]; hh, ww = min(h, r.shape[0]), min(w, r.shape[1]); return p[:hh, :ww], L[:hh, :ww], cv2.resize(mask, (w, h), interpolation=cv2.INTER_NEAREST)[:hh, :ww] > 0
     if u.get('starts') and not quick:   # a doubtful camera: also from views beside it

@@ -202,7 +202,7 @@ const plain = (axes: Frame, cuts: Cuts, turning?: Turning): Pick<Draft, 'axes' |
 // ---------------------------------------------------------------------------------------------------- puzzle by puzzle
 
 /** Lee's ghosts: the fitted tilt, centre and cuts, and the angle of every layer (tools/gridmods/ghost2.py). */
-function ghost(n: string, rotation: Triple, c: Triple, cuts: Cuts, turns: readonly number[], half: Triple, border: number, colors?: readonly string[], turning?: (main: number) => Turning): Draft {
+export function ghost(n: string, rotation: Triple, c: Triple, cuts: Cuts, turns: readonly number[], half: Triple, border: number, colors?: readonly string[], turning?: (main: number) => Turning): Draft {
   // The fit counts turns about its second axis clockwise.
   const s = settled(rotation, cuts, 1, turns.map((t) => -t / D));
   const own = askew(s.axes, s.cuts, s.main, s.turns, turning ? 180 : 90, turning?.(s.main));
@@ -218,7 +218,29 @@ function ghost(n: string, rotation: Triple, c: Triple, cuts: Cuts, turns: readon
   };
 }
 
+/** Hunter's 2×4×6: its two wide layers are twice as thick as the others. The half sizes and the roundness are fitted. */
+export function pillowed(half: Triple, m: number, border: number, corner = 0.04): Draft {
+  const u = 0.5;
+  const cuts: Cuts = [[0], times(u, -2, -1, 0, 1, 2), times(u, -1, 0, 1)];
+  const s = puffed(SIDES.map((n, i) => scale(n, 1 / half[i >> 1])), m);
+  // Each side has the part of the surface that lies nearest to it, counted in halves of the box.
+  const faces = SIDES.map((to, i): Face => ({ s, color: i, to, only: SIDES.flatMap((o, j) => (j >> 1 === i >> 1 ? [] : [plane(sub(scale(o, 1 / half[j >> 1]), scale(to, 1 / half[i >> 1])))])) }));
+  return {
+    ...plain(STRAIGHT, cuts, { wide: true }),
+    meta: "Hunter Palshook · Calvin's Puzzle",
+    about: `The first fully functional 2×4×6 made in numbers, with pillowed sides. ${SIX_SHIFT}`,
+    bodies: [{ faces }],
+    colors: [COLOR.white, COLOR.yellow, '#e4552a', COLOR.red, '#0f8f35', COLOR.blue],
+    look: { ...sticker(border, corner, 0.024), skin: 'paint' },
+    views: { ...BOX_VIEWS, corner: { dir: look(45, 22), up: Y } },
+    example: '[R2, U]',
+  };
+}
+
 const SHENGSHOU = { h: 1.69, m: 2.18, ball: 2.8 };
+/** The 5×5 has thicker inner layers than the others, and a slightly different dome (tools/gridmods/giga.py). */
+const GIGA = { h: 1.804, m: 1.936, ball: 2.845 };
+const GIGA_CUTS = [-0.8018, -0.2645, 0.2645, 0.8018] as const;
 const LEFUN = { h: 1.128, m: 1.8, ball: 4.48 };
 /** Looks at the edge between two faces, as the shops do. */
 const MORPHIX_VIEWS: Views = {
@@ -226,11 +248,11 @@ const MORPHIX_VIEWS: Views = {
   face: { dir: TETRA[0], up: normalize([1, 1, -2]) },
   edge: { dir: X, up: normalize([0, 1, -1]) },
 };
-function dome(n: number, maker: string, shape: typeof LEFUN, colors: readonly string[], round = 0.024): Draft {
+function dome(n: number, maker: string, shape: typeof LEFUN, colors: readonly string[], round = 0.024, cuts = cube(n, 2 / n)): Draft {
   return {
-    ...plain(STRAIGHT, cube(n, 2 / n)),
+    ...plain(STRAIGHT, cuts),
     meta: maker,
-    about: `A ${n}×${n} whose three axes run through the middles of a tetrahedron's edges. Corners, edges and centres of the cube become tips, sides and faces of four domed sides, so every turn changes the shape, and a face's middle pieces must also point the right way. The dome is one formula fitted to photos of the 4×4, 8×8 and 10×10.`,
+    about: `A ${n}×${n} whose three axes run through the middles of a tetrahedron's edges. Corners, edges and centres of the cube become tips, sides and faces of four domed sides, so every turn changes the shape, and a face's middle pieces must also point the right way. The dome is one formula fitted to photos of the 4×4, 5×5, 8×8 and 10×10.`,
     bodies: [{ faces: morphix(shape.h, shape.m, shape.ball, [0, 1, 2, 3]) }],
     colors,
     look: bare(round),
@@ -379,21 +401,21 @@ const DRAFTS: Record<GridModId, () => Draft> = {
     const dirs: Vec3[] = [X, neg(X), Y, neg(Y), Z, neg(Z), ...others.flatMap((v) => [v, neg(v)])];
     const top = normalize([1, 1, 1]);
     return {
-      ...plain(STRAIGHT, cube(4, 0.5)),
+      ...plain(STRAIGHT, cube(4, 0.5056)),
       meta: 'DianSheng',
-      about: 'The part that a cube shares with the same cube turned half round about its long diagonal: two six-sided pyramids, base to base. Inside turns an ordinary 4×4. Six of the twelve colours are seen in the photo; the other six are a guess.',
-      bodies: [{ faces: dirs.map((n, i) => ({ s: plane(n, 1), color: i })) }],
+      about: 'The part that a cube shares with the same cube turned half round about its long diagonal: two six-sided pyramids, base to base. The second cube is a few hundredths bigger, as the photos show. Inside turns an ordinary 4×4. Six of the twelve colours are seen in the photo; the other six are a guess.',
+      bodies: [{ faces: dirs.map((n, i) => ({ s: plane(n, i < 6 ? 1 : 1.035), color: i })) }],
       //        +x         -x         +y         -y         +z         -z         -122       opposite   2-12       opposite   22-1       opposite
-      colors: ['#f2e021', '#f2f2ee', '#d3262d', '#f08fb4', '#2160c4', '#74c043', '#8a5a33', '#ee7d26', '#7d4ea3', '#6fc6e8', '#137a3b', '#8f1f2b'],
-      look: sticker(0.042, 0.02, 0.022),
-      views: { corner: { dir: normalize([0.75, 0.2, -0.45]), up: top }, face: { dir: X, up: top }, edge: { dir: normalize([1, 0, -1]), up: top } },
+      colors: ['#f2e021', '#f2f2ee', '#2160c4', '#74c043', '#8f1f2b', '#d63a8c', '#6fc6e8', '#ee7d26', '#137a3b', '#d3262d', '#7d4ea3', '#8a5a33'],
+      look: sticker(0.0454, 0.02, 0.022),
+      views: { corner: { dir: normalize([0.89, -0.42, -0.17]), up: top }, face: { dir: X, up: top }, edge: { dir: normalize([1, 0, -1]), up: top } },
       example: '[R, U]',
     };
   },
   'lee-mirror-4x4x4-cube': () => mirror(4, 0.366, [-0.054, 0.122, 0.184], 0.044),
   'lee-mirror-5x5x5-magnetic-cube': () => mirror(5, 0.3035, [0.073, 0.148, -0.005], 0.036),
   'lee-mirror-7x7-cube': () => mirror(7, 0.2127, [-0.044, 0.093, 0.13], 0.024),
-  'lee-ghost-cube-4x4': () => ghost('4×4', [-2.41981, -0.9346, 0.57079], [-0.0795, -0.0166, -0.0468], cube(4, 0.3479), [0.46659, -0.73923, -0.41341, -0.04889], [1, 1, 1], 0.052, [COLOR.blue, COLOR.green, '#f0692f', COLOR.red, COLOR.white, COLOR.yellow]),
+  'lee-ghost-cube-4x4': () => ghost('4×4', [-2.42804, -0.9393, 0.58724], [-0.0387, 0.0096, -0.0317], cube(4, 0.3376), [0.4725, -0.73417, -0.3976, -0.04764], [1, 1, 1], 0.0474, [COLOR.blue, COLOR.green, '#f0692f', COLOR.red, COLOR.white, COLOR.yellow]),
   'lee-ghost-cube-5x5': () => {
     const c = [-0.376, -0.1248, 0.1248, 0.376];
     return ghost('5×5', [0.59584, 0.47698, 0.68531], [-0.0747, -0.0672, -0.0406], [c, c, c], [0.10074, -0.25445, -0.04752, 0.11234, -0.40622], [1, 1, 1], 0.04);
@@ -448,7 +470,7 @@ const DRAFTS: Record<GridModId, () => Draft> = {
     };
   },
   'lefun-megamorphix': () => dome(4, 'Lefun', LEFUN, ['#cf1c2b', '#1d7fc4', '#f3e01d', '#3cae49'], 0.03),
-  'shengshou-gigamorphix': () => dome(5, 'ShengShou', SHENGSHOU, ['#c81f27', '#1b76bd', '#f3e01d', '#79c443'], 0.03),
+  'shengshou-gigamorphix': () => dome(5, 'ShengShou', GIGA, ['#c81f27', '#1b76bd', '#f3e01d', '#79c443'], 0.03, [GIGA_CUTS, GIGA_CUTS, GIGA_CUTS]),
   'shengshou-6x6-mastermorphix': () => dome(6, 'ShengShou', SHENGSHOU, ['#d4252e', '#2f8fd0', '#f3e01d', '#a7dc4a']),
   'shengshou-7x7-mastermorphix': () => dome(7, 'ShengShou', SHENGSHOU, ['#cf2230', '#2a86c8', '#f3dc2a', '#43c03f']),
   'shengshou-8x8-mastermorphix': () => dome(8, 'ShengShou', SHENGSHOU, ['#2fe01e', '#d4252e', '#2a94d6', '#f3dc2a'], 0.018),
@@ -476,9 +498,9 @@ const DRAFTS: Record<GridModId, () => Draft> = {
     };
   },
   'calvins-4x4-glassy-house-cube-i': () => {
-    const cuts = cube(4, 0.5);
+    const cuts = cube(4, 0.5138);
     const outer = (i: number) => i === 0 || i === 3;
-    const [a, b] = slantedRoof(1);
+    const [a, b] = slantedRoof(0.995);
     return {
       axes: STRAIGHT,
       cuts,
@@ -488,30 +510,31 @@ const DRAFTS: Record<GridModId, () => Draft> = {
       about: 'The walls are a see-through 4×4; the roof is made of pieces of a black 4×4 Fisher cube that lies on its side, with one see-through corner left as a chimney. Turns of the roof change the shape. The colours at the back and underneath follow the usual scheme.',
       bodies: [
         { faces: boxBody([1, 1, 1], SIX), clear: true, plastic: '#dfe8ee' },
-        { faces: [{ s: a, color: 6 }, { s: b, color: 1 }, { s: plane(Z, 1), color: 2 }, { s: plane(neg(Z), 1), color: 7 }] },
+        { faces: [{ s: a, color: 6 }, { s: b, color: 1 }, { s: plane(Z, 1.008), color: 2 }, { s: plane(neg(Z), 1.008), color: 7 }] },
       ],
       colors: ['#e8651f', COLOR.red, '#eef000', COLOR.white, '#127a2c', '#1c63c4', '#00d410', COLOR.white],
-      look: sticker(0.055, 0.045, 0.03),
+      look: sticker(0.047, 0.045, 0.03),
       example: '[R, U]',
     };
   },
   'calvins-4x4-inverted-glassy-house-cube-i': () => {
-    const cuts = cube(4, 0.5);
+    const cuts = cube(4, 0.5184);
     const outer = (i: number) => i === 0 || i === 3;
-    const [, , a, b] = slantedRoof(1);
+    const [, , a] = slantedRoof(0.979);
+    const [, , , b] = slantedRoof(1.0256);
     return {
       axes: STRAIGHT,
       cuts,
-      blocks: cells(cuts, (x, y, z) => (y > 1 || (y === 1 && outer(z) && !outer(x)) ? 0 : 1)),
+      blocks: cells(cuts, (x, y, z) => (y > 1 || (y === 1 && (x === 3 || (outer(z) && x > 0))) ? 0 : 1)),
       grips: gripsOf(STRAIGHT, cuts),
       meta: "Calvin's Puzzle",
-      about: 'A house on its roof: a see-through 4×4 above, and pieces of a black 4×4 Fisher cube below. Turns of the roof change the shape. The colours at the back follow the usual scheme.',
+      about: 'A house on its roof: a see-through 4×4 above, and pieces of a black 4×4 Fisher cube below, which reach one layer higher on the left than on the right. Turns of the roof change the shape. The colours at the back follow the usual scheme.',
       bodies: [
         { faces: boxBody([1, 1, 1], SIX), clear: true, plastic: '#e4ebf0' },
-        { faces: [{ s: a, color: 6 }, { s: b, color: 0 }, { s: plane(Z, 1), color: 7 }, { s: plane(neg(Z), 1), color: 5 }] },
+        { faces: [{ s: a, color: 6 }, { s: b, color: 0 }, { s: plane(Z, 1.0666), color: 7 }, { s: plane(neg(Z), 1.0666), color: 5 }] },
       ],
       colors: ['#0f73bd', COLOR.green, '#d4303a', '#f08a1c', '#f2c313', COLOR.white, '#ef7d22', '#ece90f'],
-      look: sticker(0.055, 0.045, 0.03),
+      look: sticker(0.03, 0.045, 0.03),
       views: { ...BOX_VIEWS, corner: { dir: look(38, 12), up: Y } },
       example: '[R, D]',
     };
@@ -655,24 +678,7 @@ const DRAFTS: Record<GridModId, () => Draft> = {
       example: '2Rw2 F U',
     };
   },
-  'hunter-pillowed-2x4x6-cuboid': () => {
-    const u = 0.5;
-    const cuts: Cuts = [[0], times(u, -2, -1, 0, 1, 2), times(u, -1, 0, 1)];
-    const half: Triple = [u, 3 * u, 2 * u];
-    const s = puffed(SIDES.map((n, i) => scale(n, 1 / half[i >> 1])), 4);
-    // Each side has the part of the surface that lies nearest to it, counted in halves of the box.
-    const faces = SIDES.map((to, i): Face => ({ s, color: i, to, only: SIDES.flatMap((o, j) => (j >> 1 === i >> 1 ? [] : [plane(sub(scale(o, 1 / half[j >> 1]), scale(to, 1 / half[i >> 1])))])) }));
-    return {
-      ...plain(STRAIGHT, cuts, { wide: true }),
-      meta: "Hunter Palshook · Calvin's Puzzle",
-      about: `The first fully functional 2×4×6 made in numbers, with pillowed sides. ${SIX_SHIFT}`,
-      bodies: [{ faces }],
-      colors: [COLOR.white, COLOR.yellow, '#e4552a', COLOR.red, '#0f8f35', COLOR.blue],
-      look: { ...sticker(0.05, 0.04, 0.024), skin: 'paint' },
-      views: { ...BOX_VIEWS, corner: { dir: look(45, 22), up: Y } },
-      example: '[R2, U]',
-    };
-  },
+  'hunter-pillowed-2x4x6-cuboid': () => pillowed([1.001, 1.515, 1.038], 6.5, 0.041),
   'lefun-3x3x2-pie': () => {
     const s = 1 / 1.68;
     const cuts: Cuts = [times(s, -0.5, 0.5), times(s, -0.5, 0.5), [0]];
@@ -737,10 +743,15 @@ const built = new Map<GridModId, Spec>();
 export function specOf(id: GridModId): Spec {
   const hit = built.get(id);
   if (hit) return hit;
+  const spec = finish(id, DRAFTS[id]());
+  built.set(id, spec);
+  return spec;
+}
+
+export function finish(id: GridModId, d: Draft): Spec {
   const entry = GRID_MODS.find((p) => p.id === id)!;
-  const d = DRAFTS[id]();
   const layers = Math.max(...d.cuts.map((c) => c.length + 1));
-  const spec: Spec = {
+  return {
     main: 1,
     axes: STRAIGHT,
     middle: [0, 0, 0],
@@ -754,6 +765,4 @@ export function specOf(id: GridModId): Spec {
     about: `${d.about} ${SHOP(id)}`,
     recipe: recipeFor(id),
   };
-  built.set(id, spec);
-  return spec;
 }

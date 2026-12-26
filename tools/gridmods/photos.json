@@ -376,5 +376,284 @@
 858,
 618
 ]
+],
+"octic-1": [
+"zoneden-octic-1.jpg",
+[
+466,
+24,
+886,
+479
+]
+],
+"octic-2": [
+"zoneden-octic-1.jpg",
+[
+17,
+33,
+454,
+490
+]
+],
+"octic-3": [
+"zoneden-octic-2.jpg",
+[
+450,
+19,
+886,
+490
+]
+],
+"octic-4": [
+"zoneden-octic-2.jpg",
+[
+4,
+15,
+467,
+491
+]
+],
+"dipyramid-1": [
+"diansheng-4x4-hexagonal-dipyramid-1.jpg",
+[
+414,
+11,
+824,
+366
+]
+],
+"dipyramid-w": [
+"diansheng-4x4-hexagonal-dipyramid-1.jpg",
+[
+18,
+11,
+418,
+372
+]
+],
+"dipyramid-2": [
+"diansheng-4x4-hexagonal-dipyramid-2.jpg",
+[
+28,
+63,
+431,
+403
+]
+],
+"mega4": [
+"lefun-megamorphix-1.jpg",
+[
+479,
+157,
+864,
+580
+]
+],
+"mega5": [
+"shengshou-gigamorphix-1.jpg",
+[
+475,
+170,
+790,
+475
+]
+],
+"mega6": [
+"shengshou-6x6-mastermorphix-1.jpg",
+[
+501,
+168,
+852,
+571
+]
+],
+"mega7": [
+"shengshou-7x7-mastermorphix-1.jpg",
+[
+495,
+118,
+882,
+568
+]
+],
+"mega8": [
+"shengshou-8x8-mastermorphix-1.jpg",
+[
+505,
+164,
+854,
+564
+]
+],
+"mega9": [
+"shengshou-9x9-mastermorphix-1.jpg",
+[
+508,
+98,
+859,
+501
+]
+],
+"mega10": [
+"shengshou-10x10-mastermorphix-1.jpg",
+[
+499,
+94,
+876,
+508
+]
+],
+"glassy": [
+"calvins-4x4-glassy-house-cube-i-1.jpg",
+[
+481,
+241,
+868,
+592
+]
+],
+"inverted": [
+"calvins-4x4-inverted-glassy-house-cube-i-1.jpg",
+[
+475,
+110,
+860,
+521
+]
+],
+"opera": [
+"calvins-sydney-opera-house-4x4-i-1.jpg",
+[
+531,
+228,
+860,
+597
+]
+],
+"ufo1": [
+"tony-ufo-cube-5x5-1.png",
+[
+389,
+143,
+793,
+484
+]
+],
+"ufo2": [
+"tony-ufo-cube-5x5-2.jpg",
+[
+585,
+234,
+2126,
+1504
+]
+],
+"ufo3": [
+"tony-ufo-cube-5x5-3.jpg",
+[
+569,
+298,
+2051,
+1542
+]
+],
+"ufo4": [
+"tony-ufo-cube-5x5-4.jpg",
+[
+523,
+268,
+2035,
+1543
+]
+],
+"ufo5": [
+"tony-ufo-cube-5x5-5.jpg",
+[
+616,
+271,
+2056,
+1439
+]
+],
+"ufo6": [
+"tony-ufo-cube-5x5-6.jpg",
+[
+579,
+291,
+1905,
+1452
+]
+],
+"ufo11": [
+"tony-ufo-cube-5x5-11.jpg",
+[
+53,
+57,
+1596,
+1350
+]
+],
+"barrel": [
+"calvins-3x3x5-fisher-barrel-cuboid-1.jpg",
+[
+527,
+82,
+797,
+542
+]
+],
+"rocket": [
+"calvins-3x3x5-fisher-rocket-v1-1.jpg",
+[
+470,
+88,
+793,
+556
+]
+],
+"star": [
+"calvins-3x3x5-fisher-star-cuboid-1.jpg",
+[
+267,
+56,
+628,
+573
+]
+],
+"pillowed-1": [
+"hunter-pillowed-2x4x6-cuboid-1.jpg",
+[
+59,
+59,
+506,
+660
+]
+],
+"pillowed-1w": [
+"hunter-pillowed-2x4x6-cuboid-1.jpg",
+[
+610,
+60,
+1036,
+647
+]
+],
+"pillowed-2": [
+"hunter-pillowed-2x4x6-cuboid-2.jpg",
+[
+135,
+99,
+762,
+879
+]
+],
+"squished-box": [
+"squished-print.png",
+[
+0,
+0,
+720,
+720
+]
 ]
 }

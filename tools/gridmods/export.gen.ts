@@ -6,7 +6,7 @@
  * colours. The changes try other sizes: "shift" moves every cut by so much against the body (a deliberately wrong model),
  * "body" moves the body by [x, y, z], "u" scales the cuts, "size" scales the body, "m", "ball" and "h" scale a domed
  * body's numbers, "faces.<body>.<face>" sets a flat side's distance or a ball's radius, "look.border" and the like
- * replace a look's. "moves" plays an algorithm first, for photos of patterns.
+ * replace a look's. "ghost" and "pillowed" build those from other arguments. "moves" plays an algorithm first, for photos of patterns.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { GRID_MODS, type GridModId } from '../../src/gridmods/ids';
@@ -14,7 +14,7 @@ import { Model } from '../../src/gridmods/model';
 import { parseTurns } from '../../src/gridmods/notation';
 import { pieceBuilder } from '../../src/gridmods/render/csg';
 import type { Spec, Triple } from '../../src/gridmods/spec';
-import { specOf } from '../../src/gridmods/specs';
+import { finish, ghost, pillowed, specOf } from '../../src/gridmods/specs';
 import { State } from '../../src/gridmods/state';
 import { type Surf, gap, normalAt } from '../../src/gridmods/surface';
 import { type Vec3, dot, mat3Vec, scale } from '../../src/puzzle/vec';
@@ -65,7 +65,7 @@ for (const [name, c] of Object.entries(jobs)) {
   for (const id of (which === 'all' ? GRID_MODS.map((p) => p.id) : which.split(',')) as GridModId[]) {
     try {
       const t0 = performance.now();
-      const spec = changed(specOf(id), c);
+      const spec = changed(c.ghost ? finish(id, ghost(...(c.ghost as Parameters<typeof ghost>))) : c.pillowed ? finish(id, pillowed(...(c.pillowed as Parameters<typeof pillowed>))) : specOf(id), c);
       const model = new Model(spec);
       const state = State.solved(model);
       if (c.moves) for (const t of parseTurns(model, c.moves)) if (!state.apply(t)) throw new Error('blocked');

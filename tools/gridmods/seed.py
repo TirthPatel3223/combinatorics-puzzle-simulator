@@ -43,7 +43,7 @@ def spin(d, f, box, c):
 def search(d, f, box, info):
     import cv2
     from layover import View, Mesh, G, near, nm, back
-    m = Mesh(d['puzzle'], 'right'); w, h = box[2] - box[0], box[3] - box[1]; v = View(m, '', (h, w)); S = 110; L = picture(f, box, S); hh, ww = L.shape[:2]; lut = np.zeros((9000, 3), np.float32); hexes = [info['plastic'], info['plastic'], *info['colors']]
+    m = Mesh(d['puzzle'], d.get('mesh', 'right')); w, h = box[2] - box[0], box[3] - box[1]; v = View(m, '', (h, w)); S = 110; L = picture(f, box, S); hh, ww = L.shape[:2]; lut = np.zeros((9000, 3), np.float32); hexes = [info['plastic'], info['plastic'], *info['colors']]
     pal = cv2.cvtColor(np.array([[[int(x[i:i + 2], 16) / 255 for i in (5, 3, 1)] for x in hexes]], np.float32), cv2.COLOR_BGR2LAB)[0]; lab = m.lab.copy(); lut[:] = 0
     v.lab = np.maximum(lab, 1).astype(np.int64); k = np.nonzero(lab > 1)[0]; v.Q, v.L, v.O, v.keep = v.P.reshape(-1, 3, 3)[k].reshape(-1, 3), v.lab[k], m.piece[k], np.arange(len(k)); lut[0] = back(L); lut[1:len(pal)] = pal[1:]; big = np.linalg.norm(v.P, axis=1).max()
     bg = np.median(L[:4].reshape(-1, 3), 0); fg = (np.linalg.norm((L - bg) * [.4, 1, 1], axis=-1) > 11).astype(np.float32); GL = G(L, 1.5); wt = np.array([.35, 1, 1])
@@ -53,12 +53,12 @@ def search(d, f, box, info):
         dist = 5.5 * big; p = q.apply(v.P[::7]); x, y = p[:, 0] / (dist - p[:, 2]), p[:, 1] / (dist - p[:, 2]); k = min(2 * w / max(w, h) * .94 / np.ptp(x), 2 * h / max(w, h) * .94 / np.ptp(y)); return np.r_[q.as_rotvec(), -(x.max() + x.min()) / 2 * dist, -(y.max() + y.min()) / 2 * dist, dist, np.log(k)]
     cs = [first(q) for q in Rn.random(500, random_state=3)]; e = [loss(c) for c in cs]; st = np.array([.12, .12, .12, .06, .06, .1, .03]); got = [nm(lambda x, c=cs[i]: loss(near(c, x)), np.zeros(7), st, 130) + (i,) for i in np.argsort(e)[:10]]; got.sort(key=lambda t: t[0]); return near(cs[got[0][2]], got[0][1]), [round(t[0], 1) for t in got[:6]]
 def one(k):
-    d = MORE[k]; info = json.load(open(f"fit-out/gridmods/mesh/{d['puzzle']}.right.json")); im = Image.open(f"{D}/photos/{d['file']}"); box = [int(round(v)) for v in d['box']]; w, h = box[2] - box[0], box[3] - box[1]; note = ''
+    d = MORE[k]; info = json.load(open(f"fit-out/gridmods/mesh/{d['puzzle']}.right.json")); im = Image.open(f"{D}/photos/{d['file']}"); box = [int(round(float(v))) for v in d['box']]; w, h = box[2] - box[0], box[3] - box[1]; note = ''
     if 'corners' in d:
         c, e = solve(np.array(d['corners'], float) - box[:2], CORNERS * d.get('half', (1, 1, 1)), w, h, [turn(look(a, 25), (0, 1, 0)) for a in (25, 40, 55)]); note = f'off by {e:.1f} %'
         if 'spin' in d: c, t = spin(d, d['file'], box, c); note += f' {t}'
     else: c, note = search(d, d['file'], box, info)
-    return k, [d['file'], box], {'puzzle': d['puzzle'], 'cam': [round(float(x), 5) for x in c], **{a: b for a, b in d.items() if a in ('light', 'blank', 'plain')}}, note
+    return k, [d['file'], box], {'puzzle': d['puzzle'], 'cam': [round(float(x), 5) for x in c], **{a: b for a, b in d.items() if a in ('light', 'blank', 'plain', 'mesh', 'vivid')}}, note
 if __name__ == '__main__':
     want = sys.argv[1:]; PJ, LJ = (HERE + '/photos.json', HERE + '/layover.json'); P0 = json.load(open(PJ)) if os.path.exists(PJ) else {}; U = json.load(open(LJ)) if os.path.exists(LJ) else {}
     def store(): json.dump(P0, open(PJ, 'w'), indent=0); open(LJ, 'w').write('{\n' + ',\n'.join(f' {json.dumps(k)}: {json.dumps(v)}' for k, v in U.items()) + '\n}\n')
