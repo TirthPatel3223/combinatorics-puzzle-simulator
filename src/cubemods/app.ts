@@ -9,7 +9,7 @@ import { TurnAnimator } from './render/animator';
 import { AxisLabels } from './render/labels';
 import { type SceneAssets, buildVisuals, loadPieces } from './render/meshes';
 import { Picker } from './render/picking';
-import { type Scramble, scramble } from './scramble';
+import type { Scramble } from './scramble';
 import { Scrambler } from './scrambler';
 import { specOf } from './specs';
 import { State, type Turn, type TurnDir, invertTurn } from './state';
@@ -26,7 +26,7 @@ interface RecordedMove {
   readonly name: string;
 }
 
-/** Interactive 3D simulator of the prism, tower or dodecahedron `id` (specs.ts). */
+/** Interactive 3D simulator of the cube mod `id` (specs.ts). */
 export function start(ctx: AppContext, id: CubeModId): void {
   const spec = specOf(id);
   document.title = `${spec.name} · 3D simulator`;
@@ -52,7 +52,7 @@ export function start(ctx: AppContext, id: CubeModId): void {
 
   const stage = createStage(ctx.stageEl, viewsOf(spec), 'corner');
   const labels = new AxisLabels(stage.root, model);
-  const scrambler = spec.jumbles ? new Scrambler(model) : null;
+  const scrambler = new Scrambler(model);
   let assets: SceneAssets | null = null;
   let animator: TurnAnimator | null = null;
   let picker: Picker | null = null;
@@ -87,7 +87,7 @@ export function start(ctx: AppContext, id: CubeModId): void {
       flash = g;
       flashUntil = performance.now() + BLOCK_MS;
       dirtyLight = true;
-      panel.flash(`${nameOf(g)} is blocked by pieces crossing its cut`);
+      panel.flash(`${nameOf(g)} is blocked by ${state.isBound(g) ? 'a bound corner' : 'pieces crossing its cut'}`);
       return;
     }
     const dir: TurnDir = anticlockwise ? 1 : -1;
@@ -129,8 +129,7 @@ export function start(ctx: AppContext, id: CubeModId): void {
         }
         report();
       };
-      if (scrambler) scrambler.request(show);
-      else show(scramble(model));
+      scrambler.request(show);
     },
     onReset: () => {
       if (loading) return;

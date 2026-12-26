@@ -1,7 +1,7 @@
 """Writes jobs for shot.mjs that check every puzzle in the browser: python check.py outprefix PARTS"""
 import json, re, sys
 pre, parts = sys.argv[1], int(sys.argv[2])
-every = re.findall(r"\{ id: '([^']+)'", open('src/shapemods/ids.ts', encoding='utf8').read())
+every = re.findall(r"\{ id: '([^']+)'", open('src/cubemods/ids.ts', encoding='utf8').read())
 JS = """(async () => {
   const q = (s) => document.querySelector(s), nap = (ms) => new Promise((r) => setTimeout(r, ms)), till = async (f, ms = 20000) => { const t = performance.now(); while (!f() && performance.now() - t < ms) await nap(40); return !!f(); };
   const status = () => q('[data-ref=status]').textContent, out = {};

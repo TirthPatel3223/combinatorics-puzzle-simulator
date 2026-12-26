@@ -309,7 +309,7 @@ function build(id: CubeModId): Omit<Spec, 'id' | 'name'> {
           ...PRISM_ENDS.map(({ name, label, n }) => grip(`H${name}`, `${label} half`, 'Halves', n, [[plane(n, 0), 1]], 120, 0)),
         ],
         shifts: true, bandaged: true, hidden: true, yields: true, scramble: 72,
-        kind: 'Corner turner', meta: 'LimCube · 98 × 85 × 70 mm', example: '2U HF U HR',
+        kind: 'Corner turner', meta: 'LimCube · 98 × 85 × 70 mm', example: "U 2U HF HR'",
         about: 'A hexagonal prism that turns like a Skewb about four axes. Two more level cuts part each half, and the middle layers also stop at 60°, where other slanted cuts take the place of the first ones.',
       };
     }

@@ -101,9 +101,16 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
       const span = (k: 0 | 1): P2 => [Math.min(...at.map((q) => q[k])) - 0.4, Math.max(...at.map((q) => q[k])) + 0.4];
       const loops = contour(span(0), span(1), 0.01, (x, y) => {
         const p = chart.from(x, y, 0);
+        const gaps = round.map(([r, side]) => gap(r, p) * side);
+        const deepest = Math.min(...gaps);
+        // Well outside only the sign matters.
+        if (deepest < -0.05) return deepest;
         const n = normalAt(s, p);
         let least = Infinity;
-        for (const [r, side] of round) least = Math.min(least, (gap(r, p) * side) / Math.sqrt(Math.max(1e-4, 1 - dot(normalAt(r, p), n) ** 2)));
+        round.forEach(([r], i) => {
+          // Along the face it is never nearer than straight through space.
+          if (gaps[i] < least) least = Math.min(least, gaps[i] / Math.sqrt(Math.max(1e-4, 1 - dot(normalAt(r, p), n) ** 2)));
+        });
         return least - border - corner;
       });
       if (!loops.length) return { chart, loops: [] };

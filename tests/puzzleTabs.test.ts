@@ -213,9 +213,9 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('', 'cuboids', '2x2xN')).toHaveLength(5);
     expect(filterPuzzleLibrary('', 'cuboids', 'shifted')).toHaveLength(9);
     expect(filterPuzzleLibrary('', 'cuboids', 'extensions')).toHaveLength(10);
-    // Mixup & 45° Cubes: 18 mixups (4 oskar + 4 edge-split + 4 plus + 1 30deg + 5 son-mum) + 7 face-turning 45° cubes
-    expect(filterPuzzleLibrary('', 'mixup')).toHaveLength(25);
-    expect(filterPuzzleLibrary('', 'mixup', 'eighth-turns')).toHaveLength(7);
+    // Mixup & 45° Cubes: 18 mixups (4 oskar + 4 edge-split + 4 plus + 1 30deg + 5 son-mum) + 7 face-turning 45° cubes + Crucis Mixup
+    expect(filterPuzzleLibrary('', 'mixup')).toHaveLength(26);
+    expect(filterPuzzleLibrary('', 'mixup', 'eighth-turns')).toHaveLength(8);
     expect(filterPuzzleLibrary('', 'mixup', 'oskar')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'mixup', 'edge-split')).toHaveLength(4);
     expect(filterPuzzleLibrary('', 'mixup', 'plus')).toHaveLength(4);
@@ -230,6 +230,7 @@ describe('searchable puzzle library', () => {
 
   it('groups puzzles that turn and play alike, with no catch-all category', () => {
     const ids = (cat: Parameters<typeof filterPuzzleLibrary>[1]) => filterPuzzleLibrary('', cat).map((e) => e.id);
+    const mods = (cat: string) => CUBEMODS.filter((p) => p.category === cat).map((p) => p.id);
     expect(ids('face')).toEqual([
       'kilominx',
       'master-kilominx',
@@ -240,8 +241,7 @@ describe('searchable puzzle library', () => {
       'teraminx',
       'petaminx',
       'mf8-sunminx',
-      'rhomdo-plus',
-      ...CUBEMODS.filter((p) => p.category === 'face' && p.id !== 'rhomdo-plus').map((p) => p.id),
+      ...mods('face'),
     ]);
     expect(ids('corner')).toEqual([
       'pyraminx',
@@ -253,11 +253,12 @@ describe('searchable puzzle library', () => {
       'mfjs-meilong-skewb-mixup-1',
       'mfjs-meilong-skewb-mixup-2',
       'mfjs-meilong-skewb-mixup-3',
+      // Beside the other Skewb mods.
+      'limcube-mixup-skewb-prism',
       'lanlan-mosaic-cube',
       'carls-bubbloid-5x5x4',
       'carls-bubbloid-4x4x5',
-      'jumble-prism-1',
-      'jumble-prism-2',
+      ...mods('corner').filter((id) => id !== 'limcube-mixup-skewb-prism'),
     ]);
     expect(ids('curvy')).toEqual([
       'curvy-copter-plus',
@@ -266,6 +267,7 @@ describe('searchable puzzle library', () => {
       'aj-clover-mastermorphix-plus',
       'mf8-deceth-cube',
       'lanlan-sunflower-cube',
+      ...mods('curvy'),
     ]);
     expect(ids('hybrid')).toEqual([
       'tangram-cube-extreme',
@@ -275,8 +277,10 @@ describe('searchable puzzle library', () => {
       'mf8-twins-skewb',
       'mf8-skewby-copter-plus',
       'limcube-skewby-copter-extreme',
+      'limcube-fission-skewb',
       'limcube-3x3-dreidel',
       'mf8-grilles-2',
+      ...mods('hybrid').filter((id) => id !== 'limcube-fission-skewb'),
       'time-machine',
     ]);
     expect(ids('tilted')).toEqual([
@@ -292,6 +296,7 @@ describe('searchable puzzle library', () => {
       'mf8-duo-axis-cube',
       'moyu-puppet-cube-1',
       'moyu-puppet-cube-2',
+      ...mods('shape'),
     ]);
     // Every category is used and the library is listed category by category.
     const order = LIBRARY_CATEGORIES.map((c) => c.id);

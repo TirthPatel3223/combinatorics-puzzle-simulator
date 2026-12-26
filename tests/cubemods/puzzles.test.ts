@@ -5,7 +5,7 @@ import { Model } from '../../src/cubemods/model';
 import { formatMove, nameTurn, parseSequence, resolveMove } from '../../src/cubemods/notation';
 import { buildPieces } from '../../src/cubemods/render/csg';
 import { specOf } from '../../src/cubemods/specs';
-import { State, type TurnDir, invertTurn } from '../../src/cubemods/state';
+import { State, invertTurn } from '../../src/cubemods/state';
 import { dot, mat3Vec } from '../../src/puzzle/vec';
 
 const models = new Map<CubeModId, Model>();
@@ -15,48 +15,67 @@ const modelOf = (id: CubeModId) => {
 };
 const ids = CUBEMODS.map((p) => p.id);
 
-/** Pieces by how many faces they show, 1 to 4; the pentahedra, towers and prisms counted on their photos. */
+/** Visible pieces by how many faces they show, from one up, counted on the photos. */
 const PIECES: Record<CubeModId, readonly number[]> = {
-  'shengshou-2-layer-pentahedron': [0, 6, 6],
-  'shengshou-3-layer-pentahedron': [3, 9, 6],
-  'shengshou-4-layer-pentahedron': [30, 24, 6],
-  'mf8-pentahedron': [5, 9, 6],
-  'mf8-5-layer-pentahedron': [9, 15, 6],
-  'j2-triangular-prism': [2, 6, 6],
-  'jumble-prism-1': [8, 3],
-  'jumble-prism-2': [8, 3],
-  'shengshou-4-layer-pyramid-tower': [12, 12, 4],
-  'shengshou-5-layer-pyramid-tower': [28, 18, 4],
-  'shengshou-6-layer-pyramid-tower': [48, 24, 4],
-  'shengshou-7-layer-pyramid-tower': [76, 30, 4],
-  'rhomdo-plus': [36, 48, 8, 6],
+  'qiyi-clover-cube': [24, 12],
+  'qiyi-clover-cube-plus': [24, 24],
+  'four-leaf-clover-plus-6-color': [24, 24],
+  'lee-super-clover-plus': [48, 24],
+  'meilong-clover-3x3': [6, 12, 8],
+  'diansheng-corner-turning-3x3': [6, 36, 8],
+  'limcube-fission-skewb': [30, 24],
+  // The last one is the frame.
+  'limcube-rexo-cube': [30, 0, 12, 0, 0, 1],
+  'limcube-mixup-skewb-prism': [32, 12, 12],
+  'mf8-skewby-2x2-octahedron': [32],
+  'shattered-eye-cube': [12, 0, 4],
+  'limcube-2x2-maple-leaf-cube': [24, 12, 4],
+  'limcube-cakez': [14, 18],
+  'limcube-superz': [24, 0, 8],
+  'limcube-wonderz': [24, 0, 8],
+  'limcube-ghostz-cube': [8, 15, 9],
+  'limcube-hyperv': [24, 12, 8],
+  'limcube-crucis-cube-v1': [54, 0, 8],
+  'limcube-crucis-cube-v2': [54, 0, 8],
+  'limcube-crucis-cube-v3': [54, 0, 8],
+  'limcube-crucis-cube-v4': [54, 0, 8],
+  'limcube-crucis-mixup-cube': [6, 12, 8],
+  'z-hawkeye-cube': [6, 0, 4],
+  'qiyi-six-spot-cube': [6, 0, 4],
+  'shengshou-eye-cube': [6, 0, 4],
 };
+
+/** Layers whose turn can leave the colours as they were: a petal tip or half centre among its own colour, an edge with one colour on both sides. */
+const UNSEEN: Partial<Record<CubeModId, readonly string[]>> = { 'lee-super-clover-plus': ['Petal tips'], 'four-leaf-clover-plus-6-color': ['Edges'], 'shattered-eye-cube': ['Centres'] };
 
 describe.each(ids.map((id) => [id] as const))('%s', (id) => {
   it('has the pieces of the real puzzle, alike under the rotations of its shape', () => {
     const model = modelOf(id);
-    const shown = model.pieces.filter((p) => !p.star);
+    const shown = model.pieces.filter((p) => !p.hidden);
     expect(PIECES[id].map((_, i) => shown.filter((p) => p.faces.length === i + 1).length)).toEqual(PIECES[id]);
     expect(model.count).toBe(PIECES[id].reduce((a, b) => a + b));
     for (const g of model.spec.group) {
-      for (const p of model.pieces) {
+      for (const p of shown) {
         const q = mat3Vec(g, p.center);
-        expect(model.pieces.some((o) => Math.hypot(o.center[0] - q[0], o.center[1] - q[1], o.center[2] - q[2]) < 1e-6)).toBe(true);
+        expect(shown.some((o) => Math.hypot(o.center[0] - q[0], o.center[1] - q[1], o.center[2] - q[2]) < 1e-6)).toBe(true);
       }
     }
   });
 
-  it('turns every layer when solved, and back', () => {
+  it('turns every layer that is free when solved, and back', () => {
     const model = modelOf(id);
     const solved = State.solved(model);
-    expect(solved.free()).toHaveLength(model.spec.grips.length);
+    const unseen = UNSEEN[id] ?? [];
+    if (!model.spec.bandaged) expect(solved.free()).toHaveLength(model.spec.grips.length);
     model.spec.grips.forEach(({ degrees }, g) => {
+      if (!solved.canTurn(g)) return;
       const turns = degrees ? [solved.step(g, 1)] : solved.stops(g, 1).map((s) => s.turn);
       expect(turns.length).toBeGreaterThan(0);
       for (const t of turns) {
         const st = solved.clone();
         expect(st.apply(t)).toBe(true);
-        expect(st.isSolved()).toBe(false);
+        // Some turns only carry pieces of one colour round: they show no change.
+        if (!unseen.includes(model.spec.grips[g].group)) expect(st.isSolved()).toBe(false);
         st.apply(invertTurn(model, t));
         expect(st.isSolved()).toBe(true);
       }
@@ -69,7 +88,7 @@ describe.each(ids.map((id) => [id] as const))('%s', (id) => {
 
   it('writes and reads its moves', () => {
     const model = modelOf(id);
-    for (const g of model.spec.grips.keys()) {
+    for (const g of State.solved(model).free()) {
       const st = State.solved(model);
       for (const turn of model.spec.grips[g].degrees ? [st.step(g, 1), st.step(g, -1)] : st.stops(g, 1).map((s) => s.turn)) {
         const [move] = parseSequence(model, formatMove(model, nameTurn(st, turn)));
@@ -92,10 +111,10 @@ describe.each(ids.map((id) => [id] as const))('%s', (id) => {
     const model = modelOf(id);
     const built = buildPieces(wasm, model, model.pieces);
     expect(built.filter((b) => b.faults || !b.indices.length)).toEqual([]);
-    if (!model.spec.look.skin) for (const b of built) expect(b.stickersFrom).toBeLessThan(b.indices.length);
+    if (!model.spec.look.skin) model.pieces.forEach((p, i) => p.hidden || expect(built[i].stickersFrom).toBeLessThan(built[i].indices.length));
     // Each point of a piece's mesh lies on that piece's side of every cut.
     model.pieces.forEach((p, i) => {
-      if (p.star) return;
+      if (p.hidden) return;
       for (let k = 0; k < built[i].positions.length; k += 3 * 37) {
         const q = [built[i].positions[k], built[i].positions[k + 1], built[i].positions[k + 2]] as const;
         model.spec.cuts.forEach((c, j) => {
@@ -105,9 +124,9 @@ describe.each(ids.map((id) => [id] as const))('%s', (id) => {
     });
   });
 
-  it('never stops being the same shape, unless it jumbles', () => {
+  it('never blocks a layer, unless it jumbles or is bandaged', () => {
     const model = modelOf(id);
-    if (model.spec.jumbles) return;
+    if (model.spec.jumbles || model.spec.bandaged) return;
     const st = State.solved(model);
     let seed = 5;
     for (let k = 0; k < 60; k++) {
@@ -118,61 +137,49 @@ describe.each(ids.map((id) => [id] as const))('%s', (id) => {
   });
 });
 
-describe('Jumble Prism', () => {
-  const model = modelOf('jumble-prism-1');
+/** The names of the layers that can turn after `text`. */
+const freeAfter = (id: CubeModId, text: string) => {
+  const model = modelOf(id);
+  const st = State.solved(model);
+  for (const m of parseSequence(model, text)) expect(st.apply(resolveMove(st, m)!), text).toBe(true);
+  return st.free().map((g) => model.spec.grips[g].name);
+};
 
-  it("stops where the axes' cosines, 1/7 and -5/7, say", () => {
-    const angles = State.solved(model).stops(0).map((s) => (s.angle * 180) / Math.PI);
-    expect(angles.map((a) => +a.toFixed(2))).toEqual([82.82, 138.59, 221.41, 277.18]);
-  });
-
-  it("reaches Matt Galla's 967 shapes that turn more than one corner", () => {
-    const group = model.spec.group.map((m) => model.table.intern(m));
-    const ids = new Map<string, number>();
-    const prints = new Map<number, number>();
-    const print = (i: number, o: number) => {
-      const k = i * 4096 + o;
-      if (!prints.has(k)) {
-        const text = model.pieces[i].hull
-          .map((p) => mat3Vec(model.table.get(o), p).map((x) => Math.round(x * 1e3 + 0.1371) || 0).join())
-          .sort()
-          .join(';');
-        if (!ids.has(text)) ids.set(text, ids.size);
-        prints.set(k, ids.get(text)!);
-      }
-      return prints.get(k)!;
-    };
-    const key = (st: State) => group.map((g) => model.pieces.map((_, i) => print(i, model.mul(g, st.orientation(i)))).sort((a, b) => a - b).join()).sort()[0];
-    const solved = State.solved(model);
-    const seen = new Map([[key(solved), solved]]);
-    let many = 0;
-    for (const st of seen.values()) {
-      const free = st.free();
-      if (free.length > 1) many++;
-      for (const g of free) {
-        for (const dir of [1, -1] as TurnDir[]) {
-          for (const { turn } of st.stops(g, dir)) {
-            const next = st.clone();
-            next.apply(turn);
-            const k = key(next);
-            if (!seen.has(k)) seen.set(k, next);
-          }
-        }
-      }
+describe('what makes each family its own', () => {
+  it('stops the edges of the clovers where their axes meet others, at arccos 1/3 and its supplement', () => {
+    for (const id of ['qiyi-clover-cube', 'qiyi-clover-cube-plus', 'four-leaf-clover-plus-6-color', 'lee-super-clover-plus'] as const) {
+      const model = modelOf(id);
+      const edge = model.spec.grips.findIndex((g) => g.degrees === 180);
+      const angles = State.solved(model).stops(edge, 1).map((s) => +((s.angle * 180) / Math.PI).toFixed(2));
+      expect(angles).toEqual([70.53, 109.47, 180, 250.53, 289.47]);
     }
-    expect(many).toBe(967);
   });
-});
 
-describe('Rhomdo Plus', () => {
-  it('keeps its shape on half turns of the rhombi only', () => {
-    const model = modelOf('rhomdo-plus');
-    model.spec.grips.forEach((g, i) => {
-      const st = State.solved(model);
-      st.apply(st.step(i, 1));
-      expect(st.inShape(), g.name).toBe(g.group !== 'Trapezoids');
-    });
-    const angles = State.solved(model).stops(model.gripNamed('UF')).map((s) => +((s.angle * 180) / Math.PI).toFixed(2));
-    expect(angles).toEqual([70.53, 109.47, 180, 250.53, 289.47]);
+  it('keeps the bound corners of the Crucis Cubes with the middle layers', () => {
+    const faces = (id: CubeModId) => freeAfter(id, '').filter((n) => n.length === 1).length;
+    expect((['limcube-crucis-cube-v2', 'limcube-crucis-cube-v3', 'limcube-crucis-cube-v4'] as const).map(faces)).toEqual([3, 0, 1]);
+    // A bound corner frees one layer and holds another when a Skewb half carries it off.
+    expect(new Set(freeAfter('limcube-crucis-cube-v2', 'UBL'))).not.toEqual(new Set(freeAfter('limcube-crucis-cube-v2', '')));
+  });
+
+  it('lets the WonderZ turn like a Skewb only once its slotted corners gather', () => {
+    expect(freeAfter('limcube-wonderz', '')).toEqual(['U', 'D', 'F', 'B', 'R', 'L']);
+    expect(freeAfter('limcube-wonderz', "R' F U'").length).toBeGreaterThan(6);
+  });
+
+  it('moves the second layers of the Mixup Skewb Prism by 60 degrees, halves still free', () => {
+    const model = modelOf('limcube-mixup-skewb-prism');
+    const st = State.solved(model);
+    const [move] = parseSequence(model, '2U');
+    const turn = resolveMove(st, move)!;
+    expect(st.members(turn.grip).length).toBeGreaterThan(0);
+    st.apply(turn);
+    expect(st.isSolved()).toBe(false);
+    expect(st.free().filter((g) => model.spec.grips[g].group === 'Halves')).toHaveLength(8);
+  });
+
+  it('lets no layer of the GhostZ but two turn before its way in', () => {
+    expect(freeAfter('limcube-ghostz-cube', '').length).toBeLessThan(5);
+    expect(freeAfter('limcube-ghostz-cube', 'T').length).toBeGreaterThan(10);
   });
 });

@@ -82,7 +82,7 @@ function template(model: Model): string {
         .join('')}</div>`;
     })
     .join('');
-  const tag = spec.jumbles ? 'Algorithms, then jumbling' : 'Random turns';
+  const tag = spec.jumbles ? (spec.algorithms ? 'Algorithms, then jumbling' : 'Random turns, then jumbling') : spec.opening ? `${spec.opening} first, then random turns` : spec.bandaged ? 'Turns that free the seldom layers' : 'Random turns';
   return /* html */ `
   <header class="panel__header">
     <p class="eyebrow eyebrow--brand">${ICON.solid}<span>${spec.kind}</span></p>
@@ -93,7 +93,7 @@ function template(model: Model): string {
   <section class="card" aria-labelledby="h-turn">
     <h2 id="h-turn" class="eyebrow">Turn</h2>
     ${groups}
-    ${spec.jumbles && spec.grips[0].degrees ? `<div class="seg" role="group" aria-label="How far a click turns"><button type="button" class="is-on" data-stops="1">To the next stop</button><button type="button" data-stops="0">By 180°</button></div>` : ''}
+    ${spec.jumbles && spec.grips[0].degrees ? `<div class="seg" role="group" aria-label="How far a click turns"><button type="button" class="is-on" data-stops="1">To the next stop</button><button type="button" data-stops="0">Plain turns</button></div>` : ''}
     <p class="status" data-ref="status" role="status">Building the pieces…</p>
     <p class="hint">Click a piece to turn its part clockwise, Shift-click or right-click for anticlockwise.
       Drag to rotate, pinch to zoom.</p>

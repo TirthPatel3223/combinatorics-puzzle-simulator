@@ -25,6 +25,7 @@ type Keep = <T extends { delete(): void }>(m: T) => T;
 
 export const INK = 64;
 export const STAR = 127;
+const UNTURNED: Mat3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
 /** Half the gap between two pieces. */
 export const GAP = 0.003;
 const LIFT = 0.004;
@@ -101,13 +102,16 @@ export function buildPieces(wasm: ManifoldToplevel, model: Model, pieces: readon
     return pieces.map((piece) => {
       if (piece !== model.core) {
         for (const d of done) {
-          const by = d.piece.spots.length ? same.find(({ m }) => d.piece.spots.slice(0, 12).every(({ p }) => model.sidesOf(mat3Vec(m, p))?.every((x, i) => x === piece.sides[i]))) : undefined;
-          if (by) return turned(d.built, by);
+          // Parts inside show no spots; their middle tells, if it lies in them.
+          const probes = d.piece.spots.length ? d.piece.spots.slice(0, 12).map(({ p }) => p) : [d.piece.center];
+          const isAt = (m: Mat3, to: Piece) => probes.every((p) => model.sidesOf(mat3Vec(m, p))?.every((x, i) => x === to.sides[i]));
+          const by = d.piece.faces.length === piece.faces.length && isAt(UNTURNED, d.piece) ? same.find(({ m }) => isAt(m, piece)) : undefined;
+          if (by) return marked(model, piece, model.spec.ink && !model.spec.look.skin ? stickered(wasm, model, piece, turned(bodyOnly(d.built), by)) : turned(d.built, by));
         }
       }
       const built = buildPiece(wasm, model, piece, piece.star ? sunk() : piece.inner ? inner! : whole!, surfaces, prims, fillet);
       done.push({ piece, built });
-      return built;
+      return marked(model, piece, built);
     });
   });
 }
@@ -126,10 +130,16 @@ function onto(m: Mat3, a: Surf, b: Surf): boolean {
   return a.kind === 'ball' && b.kind === 'ball' && Math.abs(a.r - b.r) < 1e-6 && near(mat3Vec(m, a.c), b.c);
 }
 
-/** The rotations of the solid that share pieces' shapes; none where a face has more than one colour. */
+/** The rotations of the solid that share pieces' shapes. */
 function symmetries({ spec }: Model): Symmetry[] {
-  if (spec.ink || spec.marks) return [];
   return spec.group.map((m) => ({ m, faces: spec.body.map((f) => spec.body.findIndex((g) => !!f.inner === !!g.inner && onto(m, f.s, g.s))) }));
+}
+
+/** A built piece without its stickers. */
+function bodyOnly(b: BuiltPiece): BuiltPiece {
+  const indices = b.indices.slice(0, b.stickersFrom);
+  const n = indices.reduce((m, i) => Math.max(m, i + 1), 0);
+  return { ...b, positions: b.positions.slice(0, 3 * n), normals: b.normals.slice(0, 3 * n), paint: b.paint.slice(0, n), indices, faults: 0 };
 }
 
 function turned(b: BuiltPiece, { m, faces }: Symmetry): BuiltPiece {
@@ -139,6 +149,85 @@ function turned(b: BuiltPiece, { m, faces }: Symmetry): BuiltPiece {
     return out;
   };
   return { ...b, positions: turn(b.positions), normals: turn(b.normals), paint: b.paint.map((f) => (f < 0 || f >= INK ? f : faces[f])) };
+}
+
+/** A piece with the bars and discs printed on it. They lie on flat faces, each on the piece whose outside it is on. */
+function marked(model: Model, piece: Piece, built: BuiltPiece): BuiltPiece {
+  const { body, marks } = model.spec;
+  const own = piece === model.core ? [] : (marks ?? []).filter((k) => model.sidesOf(scale(k.at, 0.9995))?.every((x, i) => x === piece.sides[i]));
+  if (!own.length) return built;
+  const [positions, normals, paint, indices] = [[...built.positions], [...built.normals], [...built.paint], [...built.indices]];
+  for (const mark of own) {
+    const face = body.reduce((best, f, i) => (gap(f.s, mark.at) > gap(body[best].s, mark.at) ? i : best), 0);
+    const n = normalAt(body[face].s, mark.at);
+    const u = normalize(sub(mark.dir, scale(n, dot(mark.dir, n))));
+    const w = cross(n, u);
+    const base = paint.length;
+    const m = 40;
+    for (let i = 0; i < m; i++) {
+      const t = (2 * Math.PI * (i + 0.5)) / m;
+      const x = mark.r * Math.cos(t) + (Math.cos(t) > 0 ? mark.half : -mark.half);
+      positions.push(...add(add(mark.at, scale(n, LIFT + 0.0012 * (1 + (mark.level ?? 0)))), add(scale(u, x), scale(w, mark.r * Math.sin(t)))));
+      normals.push(...n);
+      paint.push(mark.color < 0 ? -1 : INK + mark.color);
+    }
+    for (let i = 2; i < m; i++) indices.push(base, base + i - 1, base + i);
+  }
+  return { ...built, positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices), paint: new Int8Array(paint) };
+}
+
+/** A piece's body with its stickers. */
+function stickered(wasm: ManifoldToplevel, model: Model, piece: Piece, bare: BuiltPiece): BuiltPiece {
+  return scoped((keep) => {
+    const [positions, normals, paint, indices] = [[...bare.positions], [...bare.normals], [...bare.paint], [...bare.indices]];
+    let faults = 0;
+      for (const face of piece.faces) {
+        for (const { chart, loops, tag } of stickerOutlines(wasm, model, piece, face)) {
+        // A window in a sticker is a loop the other way round.
+        if (loops.filter((l) => around(l) > 0).length > 1) faults++;
+        if (chart.s.kind === 'plane' && loops.length > 1) {
+          const base = paint.length;
+          const n = normalAt(chart.s, [0, 0, 0]);
+          for (const [x, y] of loops.flat()) (positions.push(...chart.from(x, y, LIFT)), normals.push(...n), paint.push(tag));
+          for (const t of wasm.triangulate(loops as [number, number][][])) indices.push(base + t[0], base + t[1], base + t[2]);
+          continue;
+        }
+        for (const loop of loops) {
+          if (chart.s.kind === 'plane') {
+            const base = paint.length;
+            const n = normalAt(chart.s, [0, 0, 0]);
+            // The rim of a sticker is thinner than a pixel; shaded like the top its edge does not glint.
+            for (const h of [LIFT, SUNK]) for (const [x, y] of loop) (positions.push(...chart.from(x, y, h)), normals.push(...n), paint.push(tag));
+            for (const t of wasm.triangulate([loop])) indices.push(base + t[0], base + t[1], base + t[2]);
+            const m = loop.length;
+            for (let i = 0; i < m; i++) {
+              const j = (i + 1) % m;
+              indices.push(base + i, base + m + i, base + m + j, base + i, base + m + j, base + j);
+            }
+            continue;
+          }
+          // A flat plate, divided finely and laid on the curved face.
+          const flat = keep(keep(new wasm.CrossSection([loop], 'NonZero')).extrude(1));
+          const laid = keep(
+            keep(flat.refineToLength((chart.s.kind === 'ball' || chart.s.kind === 'cylinder' ? chart.s.r : 1) > 2 ? 0.11 : 0.07)).warp((v) => {
+              const p = chart.from(v[0], v[1], v[2] > 0.5 ? LIFT : SUNK);
+              [v[0], v[1], v[2]] = p;
+            }),
+          );
+          const mesh = laid.getMesh();
+          const base = paint.length;
+          for (let i = 0; i < mesh.vertProperties.length; i += mesh.numProp) {
+            const p: Vec3 = [mesh.vertProperties[i], mesh.vertProperties[i + 1], mesh.vertProperties[i + 2]];
+            positions.push(...p);
+            normals.push(...normalAt(chart.s, p));
+            paint.push(tag);
+          }
+          for (const t of mesh.triVerts) indices.push(base + t);
+        }
+        }
+      }
+    return { ...bare, positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices), paint: new Int8Array(paint), faults };
+  });
 }
 
 function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: Manifold, bodySurfaces: readonly Surface[], bodyPrims: ReadonlyMap<number, readonly number[]>, fillet: boolean): BuiltPiece {
@@ -193,75 +282,8 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
       look.skin === 'paint' && piece !== model.core && !piece.star
         ? paintOutside(model, piece, data)
         : { positions: [...data.positions], normals: [...data.normals], paint: new Array<number>(data.positions.length / 3).fill(piece.star ? STAR : -1), indices: [...data.indices] };
-    const stickersFrom = indices.length;
-    let faults = 0;
-    if (!look.skin && piece !== model.core) {
-      for (const face of piece.faces) {
-        for (const { chart, loops, tag } of stickerOutlines(wasm, model, piece, face)) {
-        // A window in a sticker is a loop the other way round.
-        if (loops.filter((l) => around(l) > 0).length > 1) faults++;
-        if (chart.s.kind === 'plane' && loops.length > 1) {
-          const base = paint.length;
-          const n = normalAt(chart.s, [0, 0, 0]);
-          for (const [x, y] of loops.flat()) (positions.push(...chart.from(x, y, LIFT)), normals.push(...n), paint.push(tag));
-          for (const t of wasm.triangulate(loops as [number, number][][])) indices.push(base + t[0], base + t[1], base + t[2]);
-          continue;
-        }
-        for (const loop of loops) {
-          if (chart.s.kind === 'plane') {
-            const base = paint.length;
-            const n = normalAt(chart.s, [0, 0, 0]);
-            // The rim of a sticker is thinner than a pixel; shaded like the top its edge does not glint.
-            for (const h of [LIFT, SUNK]) for (const [x, y] of loop) (positions.push(...chart.from(x, y, h)), normals.push(...n), paint.push(tag));
-            for (const t of wasm.triangulate([loop])) indices.push(base + t[0], base + t[1], base + t[2]);
-            const m = loop.length;
-            for (let i = 0; i < m; i++) {
-              const j = (i + 1) % m;
-              indices.push(base + i, base + m + i, base + m + j, base + i, base + m + j, base + j);
-            }
-            continue;
-          }
-          // A flat plate, divided finely and laid on the curved face.
-          const flat = keep(keep(new wasm.CrossSection([loop], 'NonZero')).extrude(1));
-          const laid = keep(
-            keep(flat.refineToLength((chart.s.kind === 'ball' || chart.s.kind === 'cylinder' ? chart.s.r : 1) > 2 ? 0.11 : 0.07)).warp((v) => {
-              const p = chart.from(v[0], v[1], v[2] > 0.5 ? LIFT : SUNK);
-              [v[0], v[1], v[2]] = p;
-            }),
-          );
-          const mesh = laid.getMesh();
-          const base = paint.length;
-          for (let i = 0; i < mesh.vertProperties.length; i += mesh.numProp) {
-            const p: Vec3 = [mesh.vertProperties[i], mesh.vertProperties[i + 1], mesh.vertProperties[i + 2]];
-            positions.push(...p);
-            normals.push(...normalAt(chart.s, p));
-            paint.push(tag);
-          }
-          for (const t of mesh.triVerts) indices.push(base + t);
-        }
-        }
-      }
-    }
-    // Bars and discs on the stickers lie on flat faces, each on the piece whose outside it is on.
-    for (const mark of spec.marks ?? []) {
-      if (piece === model.core || !model.sidesOf(scale(mark.at, 0.9995))?.every((x, i) => x === piece.sides[i])) continue;
-      const { body } = spec;
-      const face = body.reduce((best, f, i) => (gap(f.s, mark.at) > gap(body[best].s, mark.at) ? i : best), 0);
-      const n = normalAt(body[face].s, mark.at);
-      const u = normalize(sub(mark.dir, scale(n, dot(mark.dir, n))));
-      const w = cross(n, u);
-      const base = paint.length;
-      const m = 40;
-      for (let i = 0; i < m; i++) {
-        const t = (2 * Math.PI * (i + 0.5)) / m;
-        const x = mark.r * Math.cos(t) + (Math.cos(t) > 0 ? mark.half : -mark.half);
-        positions.push(...add(add(mark.at, scale(n, LIFT + 0.0012 * (1 + (mark.level ?? 0)))), add(scale(u, x), scale(w, mark.r * Math.sin(t)))));
-        normals.push(...n);
-        paint.push(mark.color < 0 ? -1 : INK + mark.color);
-      }
-      for (let i = 2; i < m; i++) indices.push(base, base + i - 1, base + i);
-    }
-    return { positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices), paint: new Int8Array(paint), stickersFrom, faults };
+    const bare = { positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices), paint: new Int8Array(paint), stickersFrom: indices.length, faults: 0 };
+    return look.skin || piece === model.core ? bare : stickered(wasm, model, piece, bare);
   });
 }
 
