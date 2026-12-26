@@ -22,6 +22,8 @@ export interface Painted {
 
 /** Fine enough for a smooth line: an edge longer than this is divided where a line passes. */
 const FINE = 0.04;
+/** Without borders only the line between two colours is seen; where a colour ends deep in a groove is not. */
+const BARE = { ridge: 0.08, end: 0.3 };
 /** Walls of a groove in the face's own colour go this deep. */
 const DEEP = 0.06;
 const DEEP_COLORED = 0.2;
@@ -62,7 +64,8 @@ export function paintOutside(model: Model, piece: Piece, mesh: { readonly positi
   const cut = (a: Corner, b: Corner, t: (x: Corner, y: Corner) => number) => (before(a.p, b.p) < 0 ? between(a, b, t(a, b)) : between(b, a, t(b, a)));
 
   // Between flat faces, with no border to round, every line is straight already.
-  const fine = border > 0 || body.some((b) => b.s.kind !== 'plane' || b.only) ? FINE : Infinity;
+  const curved = body.some((b) => b.s.kind !== 'plane' || b.only);
+  const fine = border > 0 ? { ridge: FINE, end: FINE } : curved ? BARE : { ridge: Infinity, end: Infinity };
 
   const out: Painted = { positions: [], normals: [], paint: [], indices: [] };
   const index = new Map<string, number>();
@@ -106,16 +109,16 @@ export function paintOutside(model: Model, piece: Piece, mesh: { readonly positi
   };
   const divide = (t: readonly [Corner, Corner, Corner], depth: number) => {
     let at = -1;
-    let longest = fine;
+    let longest = 0;
     for (let e = 0; e < 3; e++) {
       const [a, b] = [t[e], t[(e + 1) % 3]];
       const l = length(sub(a.p, b.p));
       if (l <= longest) continue;
       const [fa, fb] = [a.f, b.f];
       // A line passes if the value could reach 0 within the edge's length.
-      const border = fa < 0 !== fb < 0 || Math.min(Math.abs(fa), Math.abs(fb)) < l / 3;
-      const ridge = Math.max(fa, fb) > 0 && Math.min(seam(a), seam(b)) < l / 3;
-      if (border || ridge) [longest, at] = [l, e];
+      const end = l > fine.end && (fa < 0 !== fb < 0 || Math.min(Math.abs(fa), Math.abs(fb)) < l / 3);
+      const ridge = l > fine.ridge && Math.max(fa, fb) > 0 && Math.min(seam(a), seam(b)) < l / 3;
+      if (end || ridge) [longest, at] = [l, e];
     }
     if (at < 0 || depth > 14) {
       if (t.every((c) => c.f < 0)) emit(t, -1);

@@ -1,7 +1,7 @@
-"""Lays photos out in tiles for marking their corners by eye.  python tools/remold/views.py <out.png> <tile> <cols> <key> ...
+"""Lays photos out in tiles for marking their corners by eye.  python tools/gridmods/views.py <out.png> <tile> <cols> <key> ...
 Each key names a photo in photos.json: its file and the box that holds the puzzle. A mark is given in tile pixels."""
 import sys, os, json, cv2, numpy as np
-ROOT = 'dev-assets/mods30/'; HERE = os.path.dirname(os.path.abspath(__file__)); PHOTOS = json.load(open(HERE + '/photos.json'))
+ROOT = 'dev-assets/nxn46/photos/'; HERE = os.path.dirname(os.path.abspath(__file__)); PHOTOS = json.load(open(HERE + '/photos.json'))
 def raw(k):
     f, box = PHOTOS[k]; im = cv2.imdecode(np.fromfile(ROOT + f, np.uint8), cv2.IMREAD_UNCHANGED)
     if im.ndim == 3 and im.shape[2] == 4: a = im[..., 3:] / 255.; im = (im[..., :3] * a + 255 * (1 - a)).astype(np.uint8)

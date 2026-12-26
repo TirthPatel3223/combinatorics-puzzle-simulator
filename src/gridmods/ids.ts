@@ -14,7 +14,7 @@ const MIRROR = { category: 'shape', subGroup: 'Mirror & Ghost NxN' } as const;
 const MORPHIX = { category: 'shape', subGroup: 'Mastermorphix Family' } as const;
 const BUILD = { category: 'shape', subGroup: 'Combined NxN Builds' } as const;
 const CUBOID = { category: 'shape', subGroup: 'Cuboid Shape Mods' } as const;
-const SAIL = { category: 'shape', subGroup: 'QiYi Sail Cubes' } as const;
+const SAIL = { category: 'cuboids', subGroup: 'QiYi Sail Cubes' } as const;
 
 export const GRID_MODS = [
   { id: 'cubestyle-4x4-axis-cube', title: 'CubeStyle 4×4 Axis Cube', subtitle: 'A 4×4 turned 60° about a corner inside its cube · changes shape', ...FISHER, badge: 'Axis' },

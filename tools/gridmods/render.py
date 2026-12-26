@@ -1,4 +1,4 @@
-"""Pictures of meshes written by export.gen.ts.  python tools/remold/render.py <out.png> <tile> <cols> <id[.name][@view|@az,el]> ..."""
+"""Pictures of meshes written by export.gen.ts.  python tools/gridmods/render.py <out.png> <tile> <cols> <id[.name][@view|@az,el]> ..."""
 import sys, json, numpy as np, cv2, numba
 @numba.njit(cache=True)
 def raster(p, lab, H, W):
@@ -15,7 +15,7 @@ def raster(p, lab, H, W):
     return out
 class Mesh:
     def __init__(s, id, name='right'):
-        raw = open(f'fit-out/remold/mesh/{id}.{name}.bin', 'rb').read(); n = int(np.frombuffer(raw[:4], np.uint32)[0]); s.P = np.frombuffer(raw[4:4 + 36 * n], np.float32).reshape(-1, 3).astype(float); t = np.frombuffer(raw[4 + 36 * n:], np.uint16).reshape(-1, 3).astype(np.int32); s.piece, s.lab, s.face = t[:, 0], t[:, 1], t[:, 2]; s.info = json.load(open(f'fit-out/remold/mesh/{id}.{name}.json'))
+        raw = open(f'fit-out/gridmods/mesh/{id}.{name}.bin', 'rb').read(); n = int(np.frombuffer(raw[:4], np.uint32)[0]); s.P = np.frombuffer(raw[4:4 + 36 * n], np.float32).reshape(-1, 3).astype(float); t = np.frombuffer(raw[4 + 36 * n:], np.uint16).reshape(-1, 3).astype(np.int32); s.piece, s.lab, s.face = t[:, 0], t[:, 1], t[:, 2]; s.info = json.load(open(f'fit-out/gridmods/mesh/{id}.{name}.json'))
         if s.info.get('core'):   # what shows through the gaps
             r, m = s.info['core']['r'], 40; a = np.linspace(0, np.pi, m // 2 + 1); b = np.linspace(0, 2 * np.pi, m + 1); q = np.stack([np.outer(np.sin(a), np.sin(b)), np.outer(np.cos(a), np.ones_like(b)), np.outer(np.sin(a), np.cos(b))], -1) * r; T = np.concatenate([np.stack([q[:-1, :-1], q[1:, :-1], q[1:, 1:]], 2).reshape(-1, 3), np.stack([q[:-1, :-1], q[1:, 1:], q[:-1, 1:]], 2).reshape(-1, 3)]); s.P = np.vstack([s.P, T]); k = len(T) // 3; s.piece = np.r_[s.piece, np.full(k, 999)]; s.lab = np.r_[s.lab, np.zeros(k, int)]; s.face = np.r_[s.face, np.zeros(k, int)]
 rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (5, 3, 1)], float)

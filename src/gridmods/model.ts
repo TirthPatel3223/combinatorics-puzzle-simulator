@@ -135,7 +135,7 @@ export class Model {
       // Blocks wholly inside belong to the core.
       if (!faces.length) return [];
       const hull = cornersOf(solid);
-      return [{ block, solid, hull, spots: thin(spots.filter((s) => faces.includes(s.face)), 24), center: middleOf(hull), faces, curved: own.some((f) => f.s.kind !== 'plane' || f.only) }];
+      return [{ block, solid, hull, spots: thin(spots.filter((s) => faces.includes(s.face)), 24), center: middleOf(hull), faces, curved: own.some((f) => f.s.kind !== 'plane' || f.only) || (!!spec.look.deep && (spec.bodies[block.body].skin ?? spec.look.skin) === 'paint') }];
     });
     this.radius = this.pieces.reduce((m, p) => Math.max(m, ...p.hull.map((q) => length(sub(q, spec.middle)))), 0);
     this.core = Math.min(...spec.cuts.map((c) => (c.length ? Math.min(Math.abs(c[0]), Math.abs(c[c.length - 1])) : Infinity)));

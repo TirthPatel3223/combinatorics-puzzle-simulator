@@ -1,2 +1,2 @@
 import { defineConfig } from 'vitest/config';
-export default defineConfig({ test: { include: ['tools/remold/**/*.gen.ts'], testTimeout: 600000 } });
+export default defineConfig({ test: { include: ['tools/gridmods/**/*.gen.ts'], testTimeout: 600000 } });

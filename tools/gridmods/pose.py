@@ -1,4 +1,4 @@
-"""Finds the first camera of a photo from marked points.  python tools/remold/pose.py < marks.json
+"""Finds the first camera of a photo from marked points.  python tools/gridmods/pose.py < marks.json
 marks.json: {key: {"puzzle": id, "tile": side of the picture the marks were read from, "marks": [[x, y, [X, Y, Z]], ...], ...}}
 Points are in units of the puzzle from its own middle, as the app holds it; what else is given goes to layover.json."""
 import sys, json, os, numpy as np

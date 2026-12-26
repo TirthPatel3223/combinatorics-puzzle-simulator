@@ -222,7 +222,7 @@ const SHENGSHOU = { h: 1.69, m: 2.18, ball: 2.8 };
 const LEFUN = { h: 1.128, m: 1.8, ball: 4.48 };
 /** Looks at the edge between two faces, as the shops do. */
 const MORPHIX_VIEWS: Views = {
-  corner: { dir: normalize([1, 0.12, -0.42]), up: normalize([0, 1, -1]) },
+  corner: { dir: normalize([1, 0.06, -0.24]), up: normalize([0, 1, -1]) },
   face: { dir: TETRA[0], up: normalize([1, 1, -2]) },
   edge: { dir: X, up: normalize([0, 1, -1]) },
 };
@@ -241,12 +241,16 @@ function dome(n: number, maker: string, shape: typeof LEFUN, colors: readonly st
 
 /** Layers of a 4×4 that lean by 30° one way or the other, seen from the back forward. */
 function windmill(about: string, turns: readonly number[]): Draft {
-  const own = askew(STRAIGHT, cube(4, 0.515), 2, turns);
+  const own = askew(STRAIGHT, cube(4, 0.5095), 2, turns);
   return { ...own, meta: "Calvin's Puzzle", about: `${about} ${LEADS}`, bodies: [{ faces: boxBody([1, 1, 1], SIX) }], colors: [COLOR.red, COLOR.orange, COLOR.blue, COLOR.green, COLOR.white, COLOR.yellow], look: sticker(0.05), example: `${own.lead.join(' ')} [R, U]` };
 }
+const OVERHANG = 0.036;
 function halfish(top: string, turns: readonly number[]): Draft {
   const own = askew(STRAIGHT, cube(4, 0.5), 1, turns);
-  return { ...own, meta: "Calvin's Puzzle", about: `Two layers of a plain 4×4 and two of a 4×4 Fisher cube, one above the other by turns, with ${top} on top. ${LEADS}`, bodies: [{ faces: boxBody([1, 1, 1], SIX) }], colors: CALVIN, look: sticker(0.05), example: `${own.lead.join(' ')} [R, U]` };
+  // The Fisher layers stand out a little.
+  const wide = 1 + OVERHANG;
+  const blocks = own.blocks.map((b) => (turns[own.cuts[1].filter((c) => b.lo[1] >= c - 1e-9).length] ? { ...b, body: 1 } : b));
+  return { ...own, meta: "Calvin's Puzzle", about: `Two layers of a plain 4×4 and two of a 4×4 Fisher cube, one above the other by turns, with ${top} on top. ${LEADS}`, blocks, bodies: [{ faces: boxBody([1, 1, 1], SIX) }, { faces: boxBody([wide, 1, wide], SIX) }], colors: CALVIN, look: sticker(0.054), example: `${own.lead.join(' ')} [R, U]` };
 }
 
 function mirror(n: number, u: number, c: Triple, border: number): Draft {
@@ -265,9 +269,10 @@ function mirror(n: number, u: number, c: Triple, border: number): Draft {
 /** Bandaged and shape-shifting puzzles say which turns a piece blocks. */
 const BLOCKS = 'Turns that a piece blocks at the moment are greyed out.';
 
-function sail(n: number, border: number, u: number, colors: readonly string[]): Draft {
+/** `outer` is where the outer layers begin: on the bigger ones they are thicker than the inner ones. */
+function sail(n: number, border: number, outer: number, colors: readonly string[]): Draft {
   return {
-    ...plain(STRAIGHT, cube(n, u)),
+    ...plain(STRAIGHT, cube(n, (2 * outer) / (n - 2))),
     meta: 'QiYi',
     about: `A stickered ${n}×${n} on black plastic.${n === 4 ? ' The shop shows it in a chequered pattern; here it starts solved.' : ''}`,
     bodies: [{ faces: boxBody([1, 1, 1], SIX) }],
@@ -346,12 +351,12 @@ const DRAFTS: Record<GridModId, () => Draft> = {
   'chester-4x4-halfish-cube': () => halfish('a Fisher layer', [0, 45, 0, 45]),
   'chester-4x4-halfish-cube-ii': () => halfish('a plain layer', [45, 0, 45, 0]),
   'lee-5x5x5-fisher-cuboid-tiled': () => ({
-    ...plain(about(Z, 45), cube(5, 0.267)),
+    ...plain(about(Z, 45), cube(5, 0.257)),
     meta: 'Lee',
     about: 'A 5×5 whose cuts run at 45° to four of the sides, with thick tiles instead of stickers. Turns of those four sides change the shape.',
     bodies: [{ faces: boxBody([1, 1, 1], SIX) }],
     colors: ['#f5691d', COLOR.red, '#12a079', COLOR.blue, COLOR.white, COLOR.yellow],
-    look: { ...sticker(0.036, 0.012, 0.018), lift: 0.018 },
+    look: { ...sticker(0.022, 0.012, 0.018), lift: 0.018 },
     example: '[R, U]',
   }),
   'diansheng-galaxy-squished-4x4': () => {
@@ -385,27 +390,27 @@ const DRAFTS: Record<GridModId, () => Draft> = {
       example: '[R, U]',
     };
   },
-  'lee-mirror-4x4x4-cube': () => mirror(4, 0.3715, [-0.025, 0.153, 0.203], 0.044),
-  'lee-mirror-5x5x5-magnetic-cube': () => mirror(5, 0.3065, [0.119, 0.181, 0.05], 0.036),
-  'lee-mirror-7x7-cube': () => mirror(7, 0.2135, [-0.005, 0.134, 0.178], 0.024),
-  'lee-ghost-cube-4x4': () => ghost('4×4', [-2.41981, -0.9346, 0.57079], [-0.0895, -0.0495, -0.0732], cube(4, 0.3505), [0.46659, -0.73923, -0.41341, -0.04889], [1, 1, 1], 0.044, [COLOR.blue, COLOR.green, '#f0692f', COLOR.red, COLOR.white, COLOR.yellow]),
+  'lee-mirror-4x4x4-cube': () => mirror(4, 0.366, [-0.054, 0.122, 0.184], 0.044),
+  'lee-mirror-5x5x5-magnetic-cube': () => mirror(5, 0.3035, [0.073, 0.148, -0.005], 0.036),
+  'lee-mirror-7x7-cube': () => mirror(7, 0.2127, [-0.044, 0.093, 0.13], 0.024),
+  'lee-ghost-cube-4x4': () => ghost('4×4', [-2.41981, -0.9346, 0.57079], [-0.0795, -0.0166, -0.0468], cube(4, 0.3479), [0.46659, -0.73923, -0.41341, -0.04889], [1, 1, 1], 0.052, [COLOR.blue, COLOR.green, '#f0692f', COLOR.red, COLOR.white, COLOR.yellow]),
   'lee-ghost-cube-5x5': () => {
-    const c = [-0.3803, -0.1262, 0.1262, 0.3803];
-    return ghost('5×5', [0.59584, 0.47698, 0.68531], [-0.0768, -0.0713, -0.0613], [c, c, c], [0.10074, -0.25445, -0.04752, 0.11234, -0.40622], [1, 1, 1], 0.04);
+    const c = [-0.376, -0.1248, 0.1248, 0.376];
+    return ghost('5×5', [0.59584, 0.47698, 0.68531], [-0.0747, -0.0672, -0.0406], [c, c, c], [0.10074, -0.25445, -0.04752, 0.11234, -0.40622], [1, 1, 1], 0.04);
   },
   'lee-ghost-cube-6x6': () => {
-    const c = [-0.3906, -0.1936, 0, 0.1936, 0.3906];
-    return ghost('6×6', [-0.21596, -0.97942, 2.49976], [-0.047, 0.0245, -0.0215], [c, c, c], [-0.47452, -0.26235, -0.03353, 0.17599, 0.38276, 0.57735], [1, 1, 1], 0.021);
+    const c = [-0.3823, -0.1895, 0, 0.1895, 0.3823];
+    return ghost('6×6', [-0.21596, -0.97942, 2.49976], [-0.0341, 0.0146, -0.0046], [c, c, c], [-0.47452, -0.26235, -0.03353, 0.17599, 0.38276, 0.57735], [1, 1, 1], 0.0155);
   },
   'lee-ghost-cube-7x7': () => {
-    const c = [-0.4094, -0.2439, -0.0814, 0.0814, 0.2439, 0.4094];
-    return ghost('7×7', [-1.58892, 0.4384, -1.42962], [-0.0117, -0.0231, -0.0132], [c, c, c], [0.74165, -0.60654, -0.38123, -0.15756, 0.06258, 0.29288, 0.52096], [1, 1, 1], 0.021);
+    const c = [-0.4053, -0.2414, -0.0806, 0.0806, 0.2414, 0.4053];
+    return ghost('7×7', [-1.58892, 0.4384, -1.42962], [-0.0301, -0.0197, -0.0022], [c, c, c], [0.74165, -0.60654, -0.38123, -0.15756, 0.06258, 0.29288, 0.52096], [1, 1, 1], 0.019);
   },
   'lee-ghost-cube-3x3x2': () =>
-    ghost('3×3×2', [-1.79865, 0.27037, -0.98753], [-0.0478, -0.0186, -0.0938], [[-0.2682, 0.2682], [0], [-0.2682, 0.2682]], [0.59994, 0.05792], [1, 1.0486, 0.9576], 0.052, undefined, (main) => ({ degrees: [0, 1, 2].map((k) => (k === main ? 90 : 180)) as unknown as Triple })),
+    ghost('3×3×2', [-1.79865, 0.27037, -0.98753], [-0.0529, 0.0054, -0.0764], [[-0.2627, 0.2627], [0], [-0.2627, 0.2627]], [0.59994, 0.05792], [1, 1.0486, 0.9576], 0.057, undefined, (main) => ({ degrees: [0, 1, 2].map((k) => (k === main ? 90 : 180)) as unknown as Triple })),
   'lee-3x3x2-split-mirror-cube': () => {
     const u = 0.366;
-    const c: Triple = [0.115, -0.063, 0.052];
+    const c: Triple = [0.089, -0.096, 0.045];
     const cuts: Cuts = [[-u, 0, u], [-u, 0, u], [0]];
     const grips = gripsOf(STRAIGHT, [[-u, u], [-u, u], [0]]).filter((g) => g.name !== 'M' && g.name !== 'E');
     return {
@@ -417,16 +422,16 @@ const DRAFTS: Record<GridModId, () => Draft> = {
       grips,
       meta: 'Lee',
       about: `A 3×3×2 made by gluing a 4×4 together, with its centre shifted. Its edges stay split in two halves, and that is what allows quarter turns of the sides: they change the shape, part the halves and block other turns. One colour, solved by shape. ${BLOCKS}`,
-      bodies: [{ faces: boxBody([1, 1.112, 0.806], undefined, c) }],
+      bodies: [{ faces: boxBody([1, 1.107, 0.844], undefined, c) }],
       colors: [COLOR.foil],
-      look: foil(0.044),
+      look: foil(0.037),
       middle: neg(c),
-      example: "[R, F] (R2 F)2",
+      example: '[R2, F]',
     };
   },
   'bump-meson-cube-6x6-xu-mod': () => {
-    const u = 0.2596;
-    const c: Triple = [0.02, 0.12, 0.072];
+    const u = 0.262;
+    const c: Triple = [-0.009, 0.11, 0.053];
     const cuts: Cuts = [times(u, -1, 0, 2), times(u, -1, 0, 2), times(u, -1, 0, 2)];
     return {
       axes: STRAIGHT,
@@ -439,7 +444,7 @@ const DRAFTS: Record<GridModId, () => Draft> = {
       colors: [COLOR.silver],
       look: foil(0.042),
       middle: neg(c),
-      example: '[R, U]',
+      example: '[U, 3Rw]',
     };
   },
   'lefun-megamorphix': () => dome(4, 'Lefun', LEFUN, ['#cf1c2b', '#1d7fc4', '#f3e01d', '#3cae49'], 0.03),
@@ -466,7 +471,7 @@ const DRAFTS: Record<GridModId, () => Draft> = {
       about: 'A plain 4×4 in which five of the six centres come from a Megamorphix. Those pieces must also point the right way, as on a supercube. One colour of the inner tetrahedron is out of sight in the photo and is a guess.',
       bodies: [{ faces: boxBody([1, 1, 1], SIX) }, { faces: morphix(LEFUN.h * k, LEFUN.m, LEFUN.ball * k, [4, 6, 7, 2]) }],
       colors: ['#f98a35', '#e0318c', '#f6d21c', '#f2f2ee', '#a6d80f', '#4aa3dc', '#63b7e0', '#e77fc4'],
-      look: bare(0.05),
+      look: { ...bare(0.05), deep: 4 },
       example: '[R, 2U]',
     };
   },
@@ -526,7 +531,7 @@ const DRAFTS: Record<GridModId, () => Draft> = {
         { faces: tilted.flatMap((n, i): Face[] => [{ s: plane(n, 1.015), color: 6 + 2 * i }, { s: plane(neg(n), 1.015), color: 7 + 2 * i }]), plastic: '#ece9dd' },
       ],
       colors: ['#a4d60c', '#58b8e6', '#f3dc2a', '#f0f0ec', '#fb3f9d', '#f58a1f', '#1b86c0', '#2f9e48', '#ef4047', '#f0852a', '#f6f020', '#cfcfca'],
-      look: { ...sticker(0.036, 0.02, 0.026) },
+      look: { ...sticker(0.036, 0.02, 0.026), deep: 4 },
       example: '[R, U]',
     };
   },
@@ -686,7 +691,7 @@ const DRAFTS: Record<GridModId, () => Draft> = {
       colors: [COLOR.white, '#f3dc2a', '#3cb54a', '#f58220'],
       look: bare(0.04),
       views: { corner: { dir: look(30, 28), up: Y }, face: { dir: Z, up: Y }, edge: { dir: look(60, 12), up: Y } },
-      example: '(R2 F)4',
+      example: '(R2 F)3',
     };
   },
   'zoneden-octic': () => {
@@ -712,12 +717,12 @@ const DRAFTS: Record<GridModId, () => Draft> = {
       bodies: [{ faces }],
       colors: ['#f7841f', '#f0efea', '#f1e01c', '#58c53a', '#f03c96', '#2ba6dc'],
       look: bare(0.02),
-      example: '[R, U]',
+      example: '[2R, 2U]',
     };
   },
   'qiyi-sail-4x4': () => sail(4, 0.05, 0.5, ['#1f5fe0', '#17a338', COLOR.white, '#c5e02a', '#b3202a', '#f2701f']),
-  'qiyi-sail-5x5': () => sail(5, 0.036, 0.4, ['#d6202c', '#f2701f', '#2448d8', '#17a338', COLOR.white, COLOR.yellow]),
-  'qiyi-sail-7x7': () => sail(7, 0.032, 2 / 7, ['#f47a4a', '#d6202c', '#23cf33', '#2448d8', COLOR.white, COLOR.yellow]),
+  'qiyi-sail-5x5': () => sail(5, 0.027, 0.5415, ['#d6202c', '#f2701f', '#2448d8', '#17a338', COLOR.white, COLOR.yellow]),
+  'qiyi-sail-7x7': () => sail(7, 0.031, 0.607, ['#f47a4a', '#d6202c', '#23cf33', '#2448d8', COLOR.white, COLOR.yellow]),
 };
 
 /** The four sides of a Fisher cube that lies along the front axis: upper right, upper left, lower left, lower right. */
