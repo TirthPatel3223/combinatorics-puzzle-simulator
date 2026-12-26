@@ -26,6 +26,9 @@ export const ASSORTED = [
   { id: 'tornado-wheel-cube', title: 'Tornado Wheel Cube', subtitle: 'Calvin’s Puzzle · wheels that hold the corners until they line up', category: 'corner', subGroup: 'Spherical-Cut Corner-Turners', badge: 'Wheels' },
   { id: 'lantern-wheel-cube', title: 'Lantern Wheel Cube', subtitle: 'Calvin’s Puzzle · four wheels with two whole leaves', category: 'corner', subGroup: 'Spherical-Cut Corner-Turners', badge: 'Wheels' },
   { id: 'multi-star-wheel-cube', title: 'Multi-Star Wheel Cube', subtitle: 'Calvin’s Puzzle · eight corners and a wheel on every face', category: 'corner', subGroup: 'Spherical-Cut Corner-Turners', badge: 'Wheels' },
+  { id: 'moyu-wheel-of-time', title: 'MoYu Wheel of Time', subtitle: 'A 3×3 with a wheel standing out of every face', category: 'face', subGroup: '3×3 & Super 3×3', badge: 'Wheels' },
+  { id: 'moyu-axis-time-wheel', title: 'MoYu Axis Time Wheel', subtitle: 'The Time Wheel turned 60° in its cube · changes shape', category: 'shape', subGroup: 'Fisher, Windmill & Axis Mods', badge: 'Axis' },
+  { id: 'moyu-fisher-time-wheel', title: 'MoYu Fisher Time Wheel', subtitle: 'The Time Wheel turned 45° in its cube · changes shape', category: 'shape', subGroup: 'Fisher, Windmill & Axis Mods', badge: 'Fisher' },
 ] as const satisfies readonly AssortedEntry[];
 
 export type AssortedId = (typeof ASSORTED)[number]['id'];

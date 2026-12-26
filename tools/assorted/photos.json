@@ -69,5 +69,21 @@
   "cubein/cv-lantern-wheel-2.jpg!after=D:-12.5 B:1.5 L:4.5",
   "cubein/cv-lantern-wheel-4.jpg!after=U:-12 B:-5.5 R:-7",
   "photos/lantern-wheel-cube-1.jpg@.45,.12,1,.95!hull=.094,.174;.36,.15;.878,.143;.909,.743;.611,.846;.1,.79!after=U:5.5 B:-11"
+ ],
+ "moyu-wheel-of-time": [
+  "photos/moyu-wheel-of-time-4.jpg",
+  "cubein/xi-time-wheel-cube-petg-3d-printed-version-9.jpg",
+  "cubein/xi-time-wheel-cube-petg-3d-printed-version-10.jpg",
+  "photos/moyu-wheel-of-time-1.jpg@.58,.25,1,.93"
+ ],
+ "moyu-axis-time-wheel": [
+  "photos/moyu-axis-time-wheel-5.jpg@.2,.25,.8,.82!mono",
+  "photos/moyu-axis-time-wheel-1.jpg@.51,.35,.93,.95!mono",
+  "photos/moyu-axis-time-wheel-8.jpg@.5,.45,.95,.88!mono"
+ ],
+ "moyu-fisher-time-wheel": [
+  "photos/moyu-fisher-time-wheel-5.jpg@.2,.2,.8,.85",
+  "photos/moyu-fisher-time-wheel-1.jpg@.51,.25,1,.95",
+  "photos/moyu-fisher-time-wheel-8.jpg@.25,.28,.75,.76"
  ]
 }

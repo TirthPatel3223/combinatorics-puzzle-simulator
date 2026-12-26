@@ -14,6 +14,7 @@ import sys, json, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file_
 import numpy as np, cv2
 from concurrent.futures import ProcessPoolExecutor
 from scipy.optimize import least_squares
+from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation as Rot
 from pose import load, project, outline
 from layover import render, dice
@@ -33,6 +34,22 @@ def points(mesh, n=5000):
     for on in (True, False):
         w = a * ((C >= 0) == on); i = rng.choice(len(T3), n, p=w / w.sum()); u = np.sort(rng.random((n, 2)), 1); out[on] = (T3[i, 0] * u[:, :1] + T3[i, 1] * (u[:, 1:] - u[:, :1]) + T3[i, 2] * (1 - u[:, 1:]), X[i], C[i])
     return out, hull[far]
+
+def seams(mesh, n=60000):
+    """Points of the outside beside a groove: another piece starts within a hair."""
+    rng = np.random.default_rng(2); T3, W = [], []
+    for k, b in enumerate(mesh):
+        if b['i']: p = np.array(b['p']).reshape(-1, 3); t = np.array(b['i']).reshape(-1, 3); t = t[np.array(b['c'])[t[:, 0]] >= 0]; T3.append(p[t]); W.append(np.full(len(t), k))
+    T3, W = np.concatenate(T3), np.concatenate(W); X = np.cross(T3[:, 1] - T3[:, 0], T3[:, 2] - T3[:, 0]); a = np.linalg.norm(X, axis=1); X = X / np.maximum(a, 1e-12)[:, None]
+    i = rng.choice(len(T3), n, p=a / a.sum()); u = np.sort(rng.random((n, 2)), 1); P = T3[i, 0] * u[:, :1] + T3[i, 1] * (u[:, 1:] - u[:, :1]) + T3[i, 2] * (1 - u[:, 1:]); W, X = W[i], X[i]; tree = cKDTree(P); Q, Y = [], []
+    for j, near in enumerate(tree.query_ball_point(P[:30000], .035)):
+        o = [q for q in near if W[q] != W[j]]
+        if o: q = min(o, key=lambda q: ((P[q] - P[j]) ** 2).sum()); Q.append((P[q] + P[j]) / 2); Y.append(X[j])
+    return np.array(Q), np.array(Y)
+
+def grooves(im, w):
+    """Thin lines of a stickerless puzzle, darker or lighter than both sides, as strong on white as on blue."""
+    G = cv2.cvtColor(im, cv2.COLOR_BGR2LAB); n = max(9, w // 70 | 1); hat = sum(np.maximum(cv2.morphologyEx(G[..., q], cv2.MORPH_BLACKHAT, np.ones((n, n))), .5 * cv2.morphologyEx(G[..., q], cv2.MORPH_TOPHAT, np.ones((n, n)))).astype(np.float32) * (1, .6, .6)[q] for q in range(3)); s = w / 25; return np.minimum(hat / (np.sqrt(cv2.GaussianBlur(hat * hat, (0, 0), s)) + 1.2), 3) / 3
 
 def hulls(im, given=None):
     """Convex outlines the thing on the photo may have, by several ways of telling it from the backdrop."""
@@ -103,6 +120,7 @@ def one(job):
         # and how near those colours are to the model's own, brightness aside
         g = t >= 0; off = 0 if turned else np.clip(np.linalg.norm(y[g][:, 1:] - want[np.minimum(t[g], len(want) - 1)][:, 1:], axis=1) / 45, 0, 1).mean()
         return inside / max(total, 1) + 1.2 * off
+    if mono: SQ = seams(M['right']); H0 = grooves(im, w); HL = [(lambda b: np.clip(b / np.percentile(b, 97), 0, 1).astype(np.float32))(cv2.GaussianBlur(H0, (0, 0), q * u)) for q in (1.6, .7, .3)]
     def sharp(cam):
         a, k = seen(cam, pts[True][0], pts[True][1]), seen(cam, pts[False][0], pts[False][1]); return 1 - look(L[2], project(cam, pts[True][0][a], w, h)).mean() + look(L[2], project(cam, pts[False][0][k], w, h)).mean()
     ranked = sorted(starts, key=lambda s: looks(s[1]) + .004 * s[0])[:16]; ends = []
@@ -122,7 +140,10 @@ def one(job):
                         if not d: continue
                         def tried(x): q = cam.copy(); q[i] += x; q[6] += x if i == 5 else 0; return looks(q) + .002 * np.mean((((project(q, shell, w, h) @ U.T).max(0) - s)) ** 2) / u ** 2, q
                         cam = min((tried(x) for x in (0, -d, d)), key=lambda t: t[0])[1]
-        ends.append((looks(cam) * (1 if mono else .5) + (0 if mono else sharp(cam)), cam, s))
+            size = (s + np.roll(s, N // 2)).mean() / 2; c0 = cam.copy()
+            for l, n in ((0, 15), (1, 15), (2, 15)):
+                a = seen(cam, *SQ); A = SQ[0][a][:2500]; res = lambda c: np.r_[1.3 * (1 - look(HL[l], project(c, A, w, h))[:, 0]), (.8, .4, .15)[l] * ((project(c, shell, w, h) @ U.T).max(0) - s) / size * 100, 2 * (c[5] - c0[5])]; cam = least_squares(res, cam, loss='soft_l1', f_scale=.4, max_nfev=n + 5 * l, diff_step=2e-4, x_scale=[.02, .02, .02, .01, .01, .3, .3]).x
+        ends.append((looks(cam) * .5 + (2 * (1 - look(HL[2], project(cam, SQ[0][seen(cam, *SQ)], w, h)).mean()) if mono else sharp(cam)), cam, s))
     e, cam, s = min(ends, key=lambda t: t[0]); return name, arg, cam.tolist(), score(name, arg, cam, s, im, M, mono, pale)
 
 def score(name, arg, cam, s, im, M, mono, pale):
@@ -138,14 +159,14 @@ def score(name, arg, cam, s, im, M, mono, pale):
         if mono:
             fc = np.where(tag >= 0, tag, -9); big = [t for t in np.unique(fc[on]) if t > -9 and (cv2.erode(((fc == t) & on).astype(np.uint8), np.ones((5, 5))) > 0).sum() > 60]; S = cv2.cvtColor(photo, cv2.COLOR_BGR2LAB).astype(float) * [.5, 1, 1]
             mean = np.array([np.median(S[(fc == t) & on], 0) for t in big]); near = np.array(big)[np.argmin(((S[:, :, None] - mean) ** 2).sum(3), 2)]; r[kind + '_faces'] = round(float(np.mean([dice((fc == t) & on, (near == t) & on & (fc > -9)) for t in big])), 3)
-            G = cv2.cvtColor(im, cv2.COLOR_BGR2LAB); n = max(9, w // 70 | 1); hat = sum(np.maximum(cv2.morphologyEx(G[..., q], cv2.MORPH_BLACKHAT, np.ones((n, n))), cv2.morphologyEx(G[..., q], cv2.MORPH_TOPHAT, np.ones((n, n)))).astype(float) for q in range(3)); share = (cv2.dilate((edge & on).astype(np.uint8), np.ones((3, 3))) > 0)[on].mean(); line = hat > max(8, np.percentile(hat[on], 100 * (1 - share)))
+            hat = grooves(im, w); share = (cv2.dilate((edge & on).astype(np.uint8), np.ones((3, 3))) > 0)[on].mean(); line = hat > max(.05, np.percentile(hat[on], 100 * (1 - share)))
         else:
             v = bright(im, pale).astype(float); lit = np.median(v[(tag >= 0) & on]); line = v < min(105, .55 * lit + 10); near = tag >= 0; r[kind + '_stickers'] = dice(near & on, ~line & on); edge = tag < 0
             d, lab = cv2.distanceTransformWithLabels((~near).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); idx = np.zeros(lab.max() + 1, int); idx[lab[near]] = kinds[who[near]]; mine = np.where(near, kinds[who], -1); theirs = np.where(~line & on, idx[lab], -1)
             if kind == 'right': r['families'] = {int(q): dice((mine == q) & on, theirs == q) for q in np.unique(mine[near & on]) if ((mine == q) & on).sum() > 150}
         grow = lambda m, n: cv2.dilate((m & on).astype(np.uint8), np.ones((n, n))) > 0; a, b = edge & on, line & on; r[kind + '_lines'] = round(float((a & grow(b, 5)).sum() / max(1, a.sum()) + (b & grow(a, 5)).sum() / max(1, b.sum())) / 2, 3)
         if kind == 'right': keep = (tag, who, edge)
-    tag, who, edge = keep; pal = np.array([[int(c[i:i + 2], 16) for i in (5, 3, 1)] for c in M['colors']] + [[150, 150, 200]] * 70); g = np.full_like(im, 255); g[who >= 0] = 25; m = tag >= 0; g[m] = pal[np.minimum(tag[m], len(pal) - 1)]; o = im.copy(); t = tag.copy(); e = (cv2.dilate(t.astype(np.int16), np.ones((2, 2))) != t) | (np.roll(who, 1, 0) != who) & (tag < 0) & mono; o[e & (who >= 0)] = (255, 0, 255)
+    tag, who, edge = keep; pal = np.array([[int(c[i:i + 2], 16) for i in (5, 3, 1)] for c in M['colors']] + [[150, 150, 200]] * 70); g = np.full_like(im, 255); g[who >= 0] = 25; m = tag >= 0; g[m] = pal[np.minimum(tag[m], len(pal) - 1)]; o = im.copy(); t = tag.copy(); e = (cv2.dilate(t.astype(np.int16), np.ones((2, 2))) != t) | edge & mono; g[edge & mono & (who >= 0)] = 25; o[e & (who >= 0)] = (255, 0, 255)
     row = np.hstack([x[y0:y1, x0:x1] for x in (im, g, o)]); q = 1500 / row.shape[1]; return r, cv2.resize(row, None, fx=q, fy=q, interpolation=cv2.INTER_AREA)
 
 if __name__ == '__main__':
