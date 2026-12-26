@@ -184,5 +184,9 @@
  "kanyon-kaleidoscope-cuboctahedron": [
   "photos/kanyon-kaleidoscope-cuboctahedron-1.jpg@0,0,.515,.68!mono",
   "photos/kanyon-kaleidoscope-cuboctahedron-1.jpg@.51,.4,1,.97!mono"
+ ],
+ "fangshi-limcube-3x3-dreidel-v2": [
+  "cubein/limcube-simplified-dreidel-cube-7.jpg",
+  "photos/fangshi-limcube-3x3-dreidel-v2-1.jpg@.52,0,1,1"
  ]
 }

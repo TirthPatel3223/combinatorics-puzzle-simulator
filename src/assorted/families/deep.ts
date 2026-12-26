@@ -2,14 +2,15 @@
  * Puzzles whose cuts go deep. MF8's Grilles I: the Grilles II of src/grilles2 with only the larger of the two balls round every
  * corner. ZePuzzles' Super Gem III: DaYan's Gem III with shallower cuts. LimCube's Kaleidoscope Hex Prism: a SuperZ
  * (2x2x2 + Skewb) cut to a hexagonal prism, one half of it turned by 60 degrees. Kanyon's Kaleidoscope Cuboctahedron: two cones
- * round each of eight triangles.
+ * round each of eight triangles. LimCube's second Dreidel.
  */
 
-import { type Vec3, axisAngleMat3, dot } from '../../puzzle/vec';
+import { type Vec3, axisAngleMat3, dot, normalize } from '../../puzzle/vec';
 import { DEEP_RADIUS, FACE_PLANE, SPHERE_CENTRE } from '../../grilles2/config';
-import { type Draft, type Family, BLUE, CORNERS, CUBE, D, FACES, GREEN, ORANGE, PLAIN, RED, STICKERS, WHITE, Y, YELLOW, Z, aim, at, cutsOf, grip, groupOf, neg, word } from '../kit';
+import { S as V1 } from '../../dreidel/config';
+import { type Draft, type Family, BLUE, CORNERS, CUBE, D, FACES, GREEN, ORANGE, PLAIN, RED, STICKERS, WHITE, Y, YELLOW, Z, aim, at, cutsOf, grip, groupOf, layers, neg, word } from '../kit';
 import type { Cut, Face, Grip } from '../spec';
-import { ball, cone, gap, plane } from '../surface';
+import { type Surf, ball, cone, gap, plane } from '../surface';
 
 const grilles = (): Draft => {
   const round = (c: string) => ball(at(c).map((x) => x * SPHERE_CENTRE) as unknown as Vec3, DEEP_RADIUS);
@@ -114,7 +115,33 @@ const kaleido = (): Draft => {
   };
 };
 
+/** LimCube's first Dreidel is src/dreidel; its second one has the same cuts but none of the layers' inside a corner. */
+const dreidel = (): Draft => {
+  // Round a corner a cone from the inner end of its cubie, through the edges of that cubie. Down from there runs the profile.
+  const tip = V1 * Math.sqrt(3);
+  const round = (c: string): Surf => ({ kind: 'lathe', a: normalize(neg(at(c))), line: [[0, -tip], [1, -tip - Math.SQRT1_2]], by: 0 });
+  const outside = (p: Vec3) => CORNERS.every((c) => gap(round(c), p) > 0);
+  // The layers' planes, each as a corner turned by 60 degrees would meet it.
+  const turned = (c: string): Vec3[] => { const v = at(c); return [0, 1, 2].map((k) => v.map((x, i) => (i === k ? -x : 2 * x)) as unknown as Vec3); };
+  return {
+    ...CUBE, name: 'LimCube 3x3 Dreidel V2', kind: '3x3 + corner turns', meta: 'LimCube', example: "UFR UFL UBL UBR U UFR'",
+    about: 'A 3x3x3 whose eight corners turn inside cones, by 60 degrees at a time. In this simpler second version the corners are not cut by the layers: a layer turns only after each of its four corners has made an odd number of 60-degree turns, and then it leaves one sliver of every corner behind. That moves the slivers about and changes the shape.',
+    colors: [WHITE, '#ffe01a', '#3cb521', '#1f6fb5', '#ee2b2f', '#ff5fae'],
+    cuts: [
+      ...CORNERS.map((c): Cut => ({ s: round(c) })),
+      ...FACES.map(({ n }): Cut => ({ s: plane(n, V1), where: outside })),
+      ...CORNERS.flatMap((c, i) => turned(c).map((n): Cut => ({ s: plane(n, V1), within: [[i, -1]] }))),
+    ],
+    grips: [
+      ...CORNERS.map((c) => grip(c, `${word(c)} corner`, 'Corners', at(c), [[round(c), -1]], 60, 3)),
+      ...layers((n) => plane(n, V1)),
+    ],
+    look: { ...STICKERS, border: 0.042, corner: 0.022, round: 0.02, ridge: 0.045 }, shifts: true, bandaged: true, scramble: 60,
+  };
+};
+
 export const DEEP: Family = {
+  'fangshi-limcube-3x3-dreidel-v2': dreidel,
   'kanyon-kaleidoscope-cuboctahedron': kaleido,
   'mf8-grilles-i': grilles,
   'super-gem-iii-cube-tetradecaminx': superGem,
