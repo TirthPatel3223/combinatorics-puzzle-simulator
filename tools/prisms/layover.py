@@ -1,140 +1,79 @@
-"""Lays the app's FINAL meshes over the photos: python tools/shapemods/layover.py [name...]  (after layover.gen.ts and the fits)
-Cameras come from the fits; where the app uses a rounder number than the fit did, only the camera is fitted again to the app's number.
-Writes fit-out/shapemods/layover/<name>.png (photo, model, sticker borders on the photo) and scores.json."""
-import sys, json, os; sys.path.insert(0, 'tools/shapemods')
+"""Lays the app's FINAL meshes over the photos: python tools/prisms/layover.py [id...]  (after layover.gen.ts and the fits)
+Writes fit-out/<id>/layover.png (photo, model, model's lines on the photo) and scores.json there. Dice against the photo:
+  outline   the puzzle against the background (photos on white only)
+  stickers  coloured against black, inside the outline (black puzzles)
+  faces     every visible face by its colour (stickerless ones)
+  lines     grooves (stickerless) or black lines, thickened by 2 px; `wrong` is the same for all cuts moved by 0.05"""
+import sys, json, os; sys.path.insert(0, 'tools/prisms')
 import numpy as np, cv2
-import fits, fits2, ghost0, trace
-from trace import *
-OUT = 'fit-out/shapemods/layover/'; os.makedirs(OUT, exist_ok=True); IN = 'fit-out/shapemods/'
-# name of the app's puzzle -> [(function that loads the photo, its result file)], and the app's numbers where they differ from the fit
-R2 = 2 ** .5
-PUZZLES = {
- 'calvins-mirror-square-1': [(fits.mirror_sq1, 'mirror-sq1')], 'lee-mirror-square-2': [(fits.mirror_sq2, 'mirror-sq2')],
- 'lee-square-2-shift-cube': [(fits.shift, 'shift-colour'), (fits.shift, 'shift-silver')], 'lee-square-2-barrel': [(fits.barrel, 'barrel')],
- 'calvins-mirror-2-layer-super-square-1': [(fits.super_sq1, 'super-sq1')], 'calvins-mirror-2-layer-cheese': [(fits.cheese, 'cheese')],
- 'slim-pyraminx': [(fits2.slim, 'slim', [.606, .062])], 'pyramonx': [(fits2.pyramonx, 'pyramonx', [5 / 12, .25 / 3 ** .5, .037])],
- 'qiyi-corner-mastermorphix': [(fits2.corner, 'corner', [5, 0, .0175])], 'mfjs-container-cube': [(fits2.container, 'container', [R2, -.007])],
- 'pillowed-hexaminx': [(fits2.hexaminx, 'hexaminx')], 'qiyi-ivy-mastermorphix': [(fits2.ivy, 'ivy')],
- 'zepuzzles-ghost-square-0': [(None, 'ghost0')], 'golden-dodecahedron': [(None, 'golden')]}
-
-def load(fn, name):
-    """The photos and model of a fit, with its cameras, without fitting again."""
-    got = {}; J = json.load(open(IN + name + '.json')); keep = Fit.run, fits.finish, fits2.finish
-    if fn is None:
-        if name == 'ghost0':
-            ph = ghost0.crops(); marked = ph[1]['cam'].copy(); print('marked', np.round(marked, 2), 'fitted', np.round(J['cams'][1], 2)); im = ph[3]['image'].astype(float); ph[3]['dark'] = np.clip((im[..., 0] - im[..., 2] + 20) / 100, 0, 1); m = ph[3]['mask']; m[250:, :75] = 0; m[270:, 240:] = 0
-            ph[0]['mask'][:75, :110] = 0; ph[2]['mask'][:80, 310:] = 0; ph[1]['outside'] = 1.; ph[1]['mask'][:75, :110] = 0; f = Fit(lambda x: (*ghost0.geometry(x), x[9]), list(J['x'].values()), ph)
-        else:
-            import golden
-            p = fits.photo('tony-fisher-golden-dodecahedron-00.jpg', (170, 70, 720, 610), np.zeros((4, 2)), np.zeros((4, 3)), blank=[(0, 230, 550, 300)], start=np.array(J['cams'][0])); f = Fit(lambda x: (*golden.geometry(x[:7]), x[7]), list(J['x'].values()), [p])
-    else:
-        Fit.run = lambda self, *a, **k: self.x0
-        def fin(n, f, names): got[n] = Fit(f.build, f.x0, f.photos)
-        fits.finish = fits2.finish = fin; fn.__globals__['finish'] = fin
-        fn(); Fit.run, fits.finish, fits2.finish = keep; f = got[name]
-    f.x0 = np.array(list(J['x'].values()))
-    for p, c in zip(f.photos, J['cams']): p['cam'] = np.array(c); p['f0'] = c[6]
-    if name == 'ghost0':
-        # The fit lost the camera of the second photo: found again from its marked corners, with the measurements held.
-        p = f.photos[1]; p['cam'] = marked; p['f0'] = 1500; g = Fit(f.build, f.x0, [p], free=[]); g.run(((3, 1.4), (2, .8)), verbose=False)
-    return f
-
-def surf(s):
-    k = s['kind']; return ('plane', tuple(s['n']), s['d']) if k == 'plane' else ('ball', tuple(s['c']), s['r']) if k == 'ball' else ('cyl', tuple(s['q']), tuple(s['a']), s['r'])
-def way(s):
-    return np.asarray(s[1], float) if s[0] == 'plane' else unit(s[1]) if s[0] == 'ball' else np.asarray(s[2], float)
-def frame(fb, fw, ab, aw):
-    """The rotation and shift that take the fit's body and walls to the app's."""
-    plain = [w[0] if isinstance(w[0], tuple) else w for w in fw]; F = [(s, 0) for s in fb] + [(s, 1) for s in plain]; A = [(s, 0) for s in ab] + [(s, 1) for s in aw]; best = None
-    i, j = next((i, j) for i in range(len(F)) for j in range(i + 1, len(F)) if abs(way(F[i][0]) @ way(F[j][0])) < .95)
-    basis = lambda u, v: np.stack([u, unit(v - v @ u * u), np.cross(u, unit(v - v @ u * u))], 1)
-    f1, f2 = way(F[i][0]), way(F[j][0])
-    for a, ka in A:
-        for b, kb in A:
-            if ka != F[i][1] or kb != F[j][1] or a[0] != F[i][0][0] or b[0] != F[j][0][0]: continue
-            for sa in (1, -1) if ka or a[0] == 'cyl' else (1,):
-                for sb in (1, -1) if kb or b[0] == 'cyl' else (1,):
-                    u, v = way(a) * sa, way(b) * sb
-                    if abs(u @ v - f1 @ f2) > .03: continue
-                    R = basis(u, v) @ basis(f1, f2).T; t = np.zeros(3)
-                    for _ in range(2):
-                        M, y, cost = [], [], 0.
-                        for s, k in F:
-                            n = R @ way(s); opt = []
-                            for q, kq in A:
-                                if kq != k or q[0] != s[0]: continue
-                                for sg in (1, -1) if k or s[0] == 'cyl' else (1,):
-                                    m = way(q) * sg; d = np.linalg.norm(m - n)
-                                    if s[0] == 'plane': rows = [(n, q[2] * sg - s[2])]
-                                    else: rows = list(zip(np.eye(3), np.asarray(q[1], float) - R @ np.asarray(s[1], float))) if s[0] == 'ball' else [(e, e @ (np.asarray(q[1], float) - R @ np.asarray(s[1], float))) for e in np.linalg.svd(np.array([n]))[2][1:]]
-                                    opt.append((d + sum(abs(e @ t - g) for e, g in rows), rows))
-                            c, rows = min(opt, key=lambda o: o[0]); cost += min(c, .5)
-                            for e, g in rows: M.append(e); y.append(g)
-                        if _ == 0: t = np.linalg.lstsq(np.array(M), np.array(y), rcond=None)[0]
-                    if best is None or cost < best[0]: best = (cost, R, t)
-    return best
-
-def render(mesh, p, cam, R, t, k=2, pieces=False):
-    """1 on stickers or coloured plastic, 0 on black plastic, -1 beside the puzzle."""
-    h, w = p['dark'].shape; vw = View(cam, (w, h), 1, p.get('centre')); polys, depth, tone, owner = [], [], [], []
+from posefit import R as Rot
+A = 'dev-assets/prisms13/'
+# id -> fit, stickered?, [(photo, shift of the crop for a clean outline?)]
+P = {'shengshou-2-layer-pentahedron': 'ss2', 'shengshou-3-layer-pentahedron': 'ss3', 'shengshou-4-layer-pentahedron': 'ss4', 'mf8-pentahedron': 'mf3', 'mf8-5-layer-pentahedron': 'mf5', 'j2-triangular-prism': 'j2',
+     'jumble-prism-1': 'jumble', 'jumble-prism-2': 'jumble', 'shengshou-4-layer-pyramid-tower': 't4-2', 'shengshou-5-layer-pyramid-tower': 't5-2', 'shengshou-6-layer-pyramid-tower': 't6-2', 'shengshou-7-layer-pyramid-tower': 't7-2', 'rhomdo-plus': 'rhomdo'}
+OWN = {'jumble-prism-1': ['prism-i-1', '02973-01'], 'jumble-prism-2': ['prism-ii-1', '02973-01']}
+dice = lambda a, b: round(float(2 * (a & b).sum() / max(1, a.sum() + b.sum())), 3)
+def render(mesh, cam, size, k, turn):
+    """Paint (-1 beside the puzzle) and piece of every pixel at k times the photo's size, far triangles first."""
+    w, h = size; polys, z, tag, who = [], [], [], []
     for num, b in enumerate(mesh):
         if not b['i']: continue
-        q = (np.array(b['p']).reshape(-1, 3) - t) @ R; c = q @ vw.R.T + vw.t; xy = vw.project(q); T = np.array(b['i']).reshape(-1, 3); P = xy[T]
-        area = (P[:, 1, 0] - P[:, 0, 0]) * (P[:, 2, 1] - P[:, 0, 1]) - (P[:, 1, 1] - P[:, 0, 1]) * (P[:, 2, 0] - P[:, 0, 0]); on = area < 0
-        polys.append(P[on]); owner.append(np.full(on.sum(), num)); depth.append(1 / c[T][on][:, :, 2]); tone.append((np.array(b['c'])[T[on][:, 0]] >= 0).astype(int))
-    polys, depth, tone, owner = map(np.concatenate, (polys, depth, tone, owner)); H, W = h * k, w * k; im = np.zeros((H, W), np.uint8); who = np.zeros((H, W), np.int32); Z = np.zeros((H, W))
-    q = (polys + .5) * k - .5; lo = np.ceil(q.min(1)).astype(int); hi = np.floor(q.max(1)).astype(int)
-    for (a, b, c), (x0, y0), (x1, y1), z, v, o in zip(q, lo, hi, depth, tone, owner):
-        x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, W - 1), min(y1, H - 1)
-        if x0 > x1 or y0 > y1: continue
-        D = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+        q = turn(np.array(b['p']).reshape(-1, 3)); Q = Rot.from_rotvec(cam[:3]).apply(q); d = np.exp(cam[5]) - Q[:, 2]; f = np.exp(cam[6]) * w
+        xy = np.c_[w / 2 + f * (Q[:, 0] / d + cam[3]), h / 2 - f * (Q[:, 1] / d + cam[4])]; T = np.array(b['i']).reshape(-1, 3); p = xy[T]
+        on = (p[:, 1, 0] - p[:, 0, 0]) * (p[:, 2, 1] - p[:, 0, 1]) - (p[:, 1, 1] - p[:, 0, 1]) * (p[:, 2, 0] - p[:, 0, 0]) < 0
+        polys.append(p[on]); z.append(d[T][on] - .0015 * (np.array(b['c'])[T[on][:, :1]] >= 0)); tag.append(np.array(b['c'])[T[on][:, 0]]); who.append(np.full(on.sum(), num))
+    polys, z, tag, who = map(np.concatenate, (polys, z, tag, who)); H, W = h * k, w * k; Z = np.full(H * W, np.inf); best = np.full(H * W, -1); q = (polys + .5) * k - .5
+    lo = np.maximum(np.ceil(q.min(1)), 0).astype(int); hi = np.minimum(np.floor(q.max(1)), [W - 1, H - 1]).astype(int); span = (hi - lo + 1).max(1); ok = (hi >= lo).all(1)
+    # Triangles of like size together, every pixel of their boxes at once; 1/depth is linear over the picture.
+    for t in np.where(ok & (span > 64))[0]:
+        (x0, y0), (x1, y1) = lo[t], hi[t]; a, e, f2 = q[t, 0], q[t, 1] - q[t, 0], q[t, 2] - q[t, 0]; D = e[0] * f2[1] - e[1] * f2[0]
         if abs(D) < 1e-9: continue
-        x, y = np.arange(x0, x1 + 1) - a[0], (np.arange(y0, y1 + 1) - a[1])[:, None]; m = (x * (c[1] - a[1]) - y * (c[0] - a[0])) / D; n = (y * (b[0] - a[0]) - x * (b[1] - a[1])) / D
-        # 1/depth is linear over the picture
-        d = z[0] + m * (z[1] - z[0]) + n * (z[2] - z[0]); V = Z[y0:y1 + 1, x0:x1 + 1]; ok = (m >= -1e-6) & (n >= -1e-6) & (m + n <= 1 + 1e-6) & (d > V); V[ok] = d[ok]; im[y0:y1 + 1, x0:x1 + 1][ok] = 1 + v; who[y0:y1 + 1, x0:x1 + 1][ok] = 1 + o
-    if pieces: return who[::k, ::k]
-    return cv2.resize((im == 2).astype(np.float32), (w, h), interpolation=cv2.INTER_AREA), cv2.resize((im > 0).astype(np.float32), (w, h), interpolation=cv2.INTER_AREA)
-
-dice = lambda a, b: 2 * (a & b).sum() / max(1, a.sum() + b.sum())
-def outline(p):
-    """The puzzle's outline in the photo: whatever is not background, joined to the middle."""
-    im = p['image'].min(2); bg = im > 238; n, lab = cv2.connectedComponents(bg.astype(np.uint8)); rim = np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]]); return ~np.isin(lab, rim[rim > 0])
-
-def score(name):
-    M = json.load(open(IN + 'mesh/' + name + '.json')); ab, aw = [surf(s) for s in M['body']], [surf(s) for s in M['cuts']]; rows, out = [], []
-    for fn, res, *own in PUZZLES[name]:
-        f = load(fn, res)
-        if own: f = Fit(f.build, own[0], f.photos, free=[]); f.run(((3, 1.4), (2, .8)), verbose=False)
-        body, walls, border = f.build(f.x0); cost, R, t = frame(body, walls, ab, aw)
-        for n, p in enumerate(f.photos):
-            ok = p['mask'] > .5; got = []; pics = []
-            for kind in ('right', 'wrong'):
-                if not M[kind]: got.append(None); continue
-                s, solid = render(M[kind], p, p['cam'], R, t); a = p['dark'] < .5
-                if p.get('outside') == .5: a = p['dark'] < .4  # the background counts as half dark there
-                if not p.get('edges', True) or name == 'mfjs-container-cube': a = a & (solid > .5)
-                on = ok & (solid > .5); got.append(dice((s > .5) & on, a & on)); pics.append((s, solid, a))
-            s, solid, a = pics[0]; o = p['image'].copy(); e = cv2.Canny((255 * (s > .5)).astype(np.uint8), 50, 150); o[e > 0] = (0, 0, 255); g = cv2.cvtColor((255 * np.where(solid > .5, s, .6)).astype(np.uint8), cv2.COLOR_GRAY2BGR); rows.append(np.hstack([p['image'], g, o]))
-            out.append(dict(photo=f'{res}#{n + 1}', right=round(float(got[0]), 3), wrong=None if got[1] is None else round(float(got[1]), 3), frame=round(cost, 3), used=round(float(ok.mean()), 2)))
-    W = max(r.shape[1] for r in rows); cv2.imwrite(OUT + name + '.png', np.vstack([np.pad(r, ((0, 0), (0, W - r.shape[1]), (0, 0)), constant_values=255) for r in rows])); return out
-def kanyon():
-    """Black all over: the outline is compared, and the grooves are drawn on the photo and measured from its marks (kanyon.py)."""
-    import kanyon as K
-    from PIL import Image
-    name = 'kanyon-ghost-square-1'; M = json.load(open(IN + 'mesh/' + name + '.json')); J = json.load(open(IN + 'kanyon.json')); body, walls = K.geometry(list(J['x'].values())); D = 'dev-assets/shapemods15/'
-    cost, R, t = frame(body, walls, [surf(s) for s in M['body']], [surf(s) for s in M['cuts']]); rows, out = [], []
-    for n, (im, crop) in enumerate(((cv2.imread(D + 'kanyon-ghost-sq-1-54mm-00.jpg'), (120, 410, 390, 800)), (np.array(Image.open(D + 'kanyon-ghost-sq-1-54mm-01.webp').convert('RGB'))[..., ::-1].copy(), (150, 1060, 170, 1010)))):
-        y0, y1, x0, x1 = crop; hh, ww = im.shape[:2]; im = im[y0:y1, x0:x1]; c = K_centre[n]; p = dict(dark=np.zeros(im.shape[:2]), centre=(c[0] - (x0 - K_crop[n][0]), c[1] - (y0 - K_crop[n][1]))); got = []
-        dark = (im.max(2) < 150).astype(np.uint8); nn, lab, st, _ = cv2.connectedComponentsWithStats(dark); photo = lab == 1 + np.argmax(st[1:, 4]); photo = cv2.morphologyEx(photo.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((25, 25))) > 0
-        for kind in ('right', 'wrong'): who = render(M[kind], p, np.array(J['cams'][n]), R, t, pieces=True); got.append(who)
-        who = got[0]; e = (who != np.roll(who, 1, 0)) | (who != np.roll(who, 1, 1)); lit = np.clip(im.astype(float) * 2, 0, 255).astype(np.uint8); o = lit.copy(); o[e] = (0, 0, 255); row = np.hstack([lit, o]); rows.append(cv2.resize(row, (int(row.shape[1] * 600 / row.shape[0]), 600)))
-        out.append(dict(photo=f'kanyon#{n + 1}', outline=round(float(dice(who > 0, photo)), 3), frame=round(cost, 3)))
-    W = max(r.shape[1] for r in rows); cv2.imwrite(OUT + name + '.png', np.vstack([np.pad(r, ((0, 0), (0, W - r.shape[1]), (0, 0)), constant_values=255) for r in rows])); return out
-K_crop = [(400, 130), (180, 160)]; K_centre = [(400 - 400, 300 - 130), (603 - 180, 603 - 160)]
-if __name__ == '__main__':
-    import subprocess
-    names = sys.argv[1:] or [*PUZZLES, 'kanyon-ghost-square-1']
-    if len(names) == 1: r = kanyon() if names[0].startswith('kanyon') else score(names[0]); json.dump(r, open(OUT + names[0] + '.json', 'w')); print(names[0], *[json.dumps(q) for q in r], sep='\n  ')
-    else:
-        env = dict(os.environ, OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1')
-        for i in range(0, len(names), 8): [r.wait() for r in [subprocess.Popen([sys.executable, __file__, n], env=env) for n in names[i:i + 8]]]
+        X = np.arange(x0, x1 + 1) - a[0]; Y = (np.arange(y0, y1 + 1) - a[1])[:, None]; m, n = (X * f2[1] - Y * f2[0]) / D, (Y * e[0] - X * e[1]) / D; iz = 1 / z[t]; d = 1 / (iz[0] + m * (iz[1] - iz[0]) + n * (iz[2] - iz[0]))
+        r, c = np.where((m >= -1e-6) & (n >= -1e-6) & (m + n <= 1 + 1e-6)); at = (r + y0) * W + c + x0; dd = d[r, c]; win = dd < Z[at]; Z[at[win]] = dd[win]; best[at[win]] = t
+    side = 1
+    while side <= 64:
+        ids = np.where(ok & (span <= side) & (span > side // 2))[0]; gy, gx = np.mgrid[:side, :side]; gx, gy = gx.ravel(), gy.ravel()
+        for i in range(0, len(ids), max(1, 3000000 // side ** 2)):
+            t = ids[i:i + max(1, 3000000 // side ** 2)]; A0, B0, C0 = q[t, 0], q[t, 1], q[t, 2]; x = lo[t, 0:1] + gx; y = lo[t, 1:2] + gy; e, f2 = B0 - A0, C0 - A0; D = e[:, 0] * f2[:, 1] - e[:, 1] * f2[:, 0]; D = np.where(np.abs(D) < 1e-9, np.nan, D)[:, None]; X, Y = x - A0[:, :1], y - A0[:, 1:]
+            m, n = (X * f2[:, 1:] - Y * f2[:, :1]) / D, (Y * e[:, :1] - X * e[:, 1:]) / D; iz = 1 / z[t]; d = 1 / (iz[:, :1] + m * (iz[:, 1:2] - iz[:, :1]) + n * (iz[:, 2:] - iz[:, :1])); hit = (m >= -1e-6) & (n >= -1e-6) & (m + n <= 1 + 1e-6) & (x < W) & (y < H)
+            r, c = np.where(hit); at = (y[r, c] * W + x[r, c]); dd = d[r, c]; o = np.lexsort((dd, at)); at, dd, tt = at[o], dd[o], t[r[o]]; first = np.r_[True, at[1:] != at[:-1]]; at, dd, tt = at[first], dd[first], tt[first]; win = dd < Z[at]; Z[at[win]] = dd[win]; best[at[win]] = tt[win]
+        side *= 2
+    on = best >= 0; return np.where(on, tag[best], -2).reshape(H, W), np.where(on, who[best], -1).reshape(H, W)
+def run(name):
+    J = json.load(open(f'fit-out/prisms/{P[name]}.json')); M = json.load(open(f'{os.environ.get("MESH", "fit-out/prisms/mesh")}/{name}.json')); rows, out = [], []; plain = 'shengshou' in name
+    turn = (lambda p: np.stack([np.cos(np.arctan2(p[:, 0], p[:, 2]) + np.pi / 6) * np.hypot(p[:, 0], p[:, 2]), np.sin(np.arctan2(p[:, 0], p[:, 2]) + np.pi / 6) * np.hypot(p[:, 0], p[:, 2]), p[:, 1]], 1)) if name == 'rhomdo-plus' else (lambda p: p)
+    for f, c in J['cams'].items():
+        if name in OWN and not any(x in f for x in OWN[name]): continue
+        im = cv2.imread(A + f); h, w = im.shape[:2]; k = 2; cam = np.array(c['cam']); white = 'photos/' not in f; r = dict(photo=f); keep = None
+        for kind in ('right', 'wrong'):
+            if not M[kind]: continue
+            tag, who = render(M[kind], cam, (w, h), k, turn); tag, who = tag[::k, ::k], who[::k, ::k]; solid = who >= 0
+            if kind == 'right':
+                ys, xs = np.where(solid); y0, y1, x0, x1 = max(0, ys.min() - 8), min(h, ys.max() + 9), max(0, xs.min() - 8), min(w, xs.max() + 9)
+            box = np.zeros((h, w), bool); box[y0:y1, x0:x1] = 1; v = im.astype(float); lum = v.max(2)
+            photo = cv2.medianBlur(im, 3)
+            night = im[:20, -20:].mean() < 90 or im[:20, :20].mean() < 90
+            if night and kind == 'right':
+                n, lab, st, _ = cv2.connectedComponentsWithStats(cv2.morphologyEx(((photo.max(2) > 120) & box).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9)))); body = lab == 1 + np.argmax(st[1:, 4]); r['outline'] = dice(body, solid & box)
+            elif white and kind == 'right':
+                bg = ((photo.min(2) > 205) & (photo.max(2) - photo.min(2) < 22)).astype(np.uint8); n, lab = cv2.connectedComponents(bg); rim = np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]]); body = ~np.isin(lab, rim[rim > 0]) & box
+                r['outline'] = dice(body, solid & box)
+            on = cv2.erode(solid.astype(np.uint8), np.ones((3, 3))) > 0
+            if plain:
+                # Colours of the faces from the photo itself: the middle of each visible one
+                faces = [t for t in np.unique(tag[on]) if 0 <= t < 64 and (tag == t).sum() > 400]; S = cv2.cvtColor(photo, cv2.COLOR_BGR2LAB).astype(float) * [.35, 1, 1]
+                mean = np.array([np.median(S[cv2.erode(((tag == t) & on).astype(np.uint8), np.ones((9, 9))) > 0], 0) for t in faces]); good = ~np.isnan(mean).any(1); faces, mean = np.array(faces)[good], mean[good]; near = np.array(faces)[np.argmin(((S[:, :, None] - mean) ** 2).sum(3), 2)]
+                if not night: r[kind + '_faces'] = round(float(np.mean([dice((tag == t) & on, (near == t) & on) for t in faces])), 3)
+                L = cv2.GaussianBlur(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY), (3, 3), 0); hat = np.maximum(cv2.morphologyEx(L, cv2.MORPH_BLACKHAT, np.ones((9, 9))), cv2.morphologyEx(L, cv2.MORPH_TOPHAT, np.ones((9, 9)))); line = hat > max(6, np.percentile(hat[on], 82))
+                edge = np.zeros((h, w), bool); edge[1:] |= who[1:] != who[:-1]; edge[:, 1:] |= who[:, 1:] != who[:, :-1]
+            else:
+                dark = (lum < (105 if 'jumble' in name else 95)); line = dark = (np.abs(photo.astype(float) - [170, 140, 40]).sum(2) < 110) if 'cube-7' in f else dark; r[kind + '_stickers'] = dice((tag >= 0) & on, ~dark & on); edge = tag < 0
+            grow = lambda m, n: cv2.dilate((m & on).astype(np.uint8), np.ones((n, n))) > 0
+            # share of the model's lines that have one in the photo within 2 px, and the other way round
+            a, b = edge & on, line & on; r[kind + '_lines'] = round(float((a & grow(b, 5)).sum() / max(1, a.sum()) + (b & grow(a, 5)).sum() / max(1, b.sum())) / 2, 3)
+            if kind == 'right': keep = (tag, who, edge)
+        tag, who, edge = keep; pal = np.random.default_rng(3).integers(60, 255, (200, 3)); g = np.full_like(im, 255); g[who >= 0] = 25; m = tag >= 0; g[m] = pal[tag[m] % 200]; g[edge & (who >= 0)] = 25; o = im.copy(); e = edge if plain else (tag >= 0) != (cv2.erode((tag >= 0).astype(np.uint8), np.ones((3, 3))) > 0); rim = (who >= 0) != (cv2.erode((who >= 0).astype(np.uint8), np.ones((3, 3))) > 0); o[(e & (who >= 0)) | rim] = (255, 0, 255) if plain else (0, 0, 255)
+        row = np.hstack([x[y0:y1, x0:x1] for x in (im, g, o)]); s = 1500 / row.shape[1]; rows.append(cv2.resize(row, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)); out.append(r)
+    0 if 'MESH' in os.environ else os.makedirs(f'fit-out/{name}', exist_ok=True) or cv2.imwrite(f'fit-out/{name}/layover.png', np.vstack(rows)); 0 if 'MESH' in os.environ else json.dump(out, open(f'fit-out/{name}/scores.json', 'w'), indent=1)
+    for r in out: print(name, json.dumps(r))
+for n in sys.argv[1:] or P: run(n)

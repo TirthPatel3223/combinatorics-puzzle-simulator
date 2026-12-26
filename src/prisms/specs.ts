@@ -140,11 +140,11 @@ function tower(layers: 4 | 5 | 6 | 7, bend: number, cuts: readonly ((n: Vec3) =>
     group: T_GROUP,
     look: { plastic: BLACK, border: 0, corner: 0, round: 0.024, ridge: 0.05, inner: layers > 5 ? 0.05 : 0.06, skin: 'paint' },
     views: {
-      corner: { dir: aim(60, 12), up: Y },
+      corner: { dir: aim(38, 17), up: Y },
       face: { dir: T_FACES[0].n, up: Y },
-      edge: { dir: aim(180, -35.26), up: Y },
+      edge: { dir: aim(60, 35.26), up: Y },
     },
-    ...(even ? { star: { cuts: T_FACES.map((_, i) => (i + 1) * cuts.length - 1), depth: 0.05, color: '#d8dadb' } } : {}),
+    ...(even ? { star: { cuts: T_FACES.map((_, i) => (i + 1) * cuts.length - 1), depth: 0.028, color: '#e4e4e2' } } : {}),
   };
 }
 
@@ -177,7 +177,7 @@ function jumblePrism(colors: readonly string[]): Pick<Spec, 'body' | 'colors' | 
     cuts: cuts.map((s) => ({ s })),
     grips: CORNERS.map(({ name, label }, i) => grip(name, label, i < 3 ? 'Top corners' : 'Bottom corners', cuts[i].n, [[cuts[i], 1]], 0)),
     group: PRISM_GROUP,
-    look: { plastic: BLACK, border: 0.034, corner: 0.03, round: 0.02, ridge: 0.028 },
+    look: { plastic: BLACK, border: 0.026, corner: 0.03, round: 0.018, ridge: 0.028 },
     views: { corner: { dir: aim(18, 27), up: Y }, face: { dir: aim(60), up: Y }, edge: { dir: aim(0), up: Y } },
     // Each colour belongs to an upright edge; on the side next to it one colour bulges into the other in half a circle.
     ink: [
@@ -295,7 +295,7 @@ function build(id: PrismId): Omit<Spec, 'id' | 'name'> {
       };
     case 'j2-triangular-prism':
       return {
-        ...pentahedron({ side: Infinity, half: 0.934, end: Infinity, level: [0], deep: [through(0.3015)], colors: ['#f4f4f2', '#ffe100', '#c4152d', '#2f4fd0', '#2fd06a'], look: { plastic: BLACK, border: 0.042, corner: 0.03, round: 0.026, ridge: 0.04 } }),
+        ...pentahedron({ side: Infinity, half: 0.934, end: Infinity, level: [0], deep: [through(0.3015)], colors: ['#f4f4f2', '#ffe100', '#c4152d', '#3a5fd0', '#35c56b'], look: { plastic: BLACK, border: 0.05, corner: 0.03, round: 0.04, ridge: 0.06 } }),
         views: { corner: { dir: aim(18, 38), up: Y }, face: { dir: Y, up: [0, 0, -1] }, edge: { dir: aim(60), up: Y } },
         kind: 'Triangular prism', meta: 'ZePuzzles · 5.6 cm', scramble: 18, example: '(U F) x 3',
         about: 'A flat triangular prism two layers deep. The halves turn by 120°, and each side turns by 180° with its two corners, front and back. It never changes shape. Shape and cuts are fitted to two photos.',
@@ -344,7 +344,7 @@ function build(id: PrismId): Omit<Spec, 'id' | 'name'> {
         cuts: [...cut.map((s) => ({ s })), ...rhomdoSplits()],
         grips: RHOMDO.map(({ name, label, n, group }, i) => grip(name, `${label} ${group === 'Trapezoids' ? 'trapezoid' : 'rhombus'}`, group, n, [[cut[i], 1]], 180)),
         group: PRISM_GROUP,
-        look: { plastic: BLACK, border: 0.032, corner: 0.03, round: 0.018, ridge: 0.026 },
+        look: { plastic: BLACK, border: 0.025, corner: 0.026, round: 0.016, ridge: 0.026 },
         views: { corner: { dir: aim(20, 24), up: Y }, face: { dir: aim(0, TILT), up: Y }, edge: { dir: aim(0), up: Y } },
         jumbles: true, algorithms: RHOMDO_ALGORITHMS, rounds: 10, scramble: 20, walk: 36,
         kind: 'Jumbling dodecahedron', meta: 'Eric Vergo · mf8 · 9 cm', example: 'UF UR+ UF-',

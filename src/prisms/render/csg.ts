@@ -143,7 +143,8 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
     spec.cuts.forEach((c, i) => {
       const side = piece.sides[i];
       if (!side) return;
-      const s = grown(c.s, side * GAP);
+      // The mechanism in the open slits reaches a little under the rounded edges beside them.
+      const s = grown(c.s, side * (piece.star ? -0.03 : GAP));
       const prim = keep(keep(solidOf(M, s, keep)).asOriginal());
       prims.set(prim.originalID(), [surfaces.push(surfaceOf(s, -side, false, surfaces.length)) - 1]);
       solid = keep(side < 0 ? solid.intersect(prim) : solid.subtract(prim));

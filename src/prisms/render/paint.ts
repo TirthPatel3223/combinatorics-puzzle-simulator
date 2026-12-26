@@ -24,7 +24,9 @@ export interface Painted {
 const FINE = 0.04;
 /** Walls of a groove in the face's own colour go this deep. */
 const DEEP = 0.06;
-const DEEP_COLORED = 0.2;
+const DEEP_COLORED = 0.075;
+/** Beside the open slits of the even towers the walls show further down. */
+const DEEP_OPEN = 0.3;
 
 export function paintOutside(model: Model, piece: Piece, mesh: { readonly positions: ArrayLike<number>; readonly normals: ArrayLike<number>; readonly indices: ArrayLike<number> }): Painted {
   const { body, cuts, look } = model.spec;
@@ -46,7 +48,7 @@ export function paintOutside(model: Model, piece: Piece, mesh: { readonly positi
   const cornerAt = (p: Vec3, n: Vec3): Corner => {
     const g = body.map((b) => gap(b.s, p));
     const face = g.indexOf(Math.max(...g));
-    return { p, n, g, f: border > 0 ? Math.min(tile(p, face), g[face] + DEEP) : g[face] + DEEP_COLORED };
+    return { p, n, g, f: border > 0 ? Math.min(tile(p, face), g[face] + DEEP) : g[face] + (model.spec.star ? DEEP_OPEN : DEEP_COLORED) };
   };
   const between = (a: Corner, b: Corner, t: number): Corner => {
     const mix = (x: Vec3, y: Vec3): Vec3 => [x[0] + t * (y[0] - x[0]), x[1] + t * (y[1] - x[1]), x[2] + t * (y[2] - x[2])];
