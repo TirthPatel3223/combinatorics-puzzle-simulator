@@ -11,7 +11,7 @@ import { MasterFtoAnimator } from './render/animator';
 import { FaceLabels } from './render/labels';
 import { type PieceVisual, buildVisuals, setHighlight } from './render/meshes';
 import { MasterFtoPicker } from './render/picking';
-import { scrambleLines } from './scramble';
+import { scrambleMoves } from './scramble';
 import { MasterFtoState } from './state';
 import { type MasterFtoView, createPanel } from './ui/panel';
 
@@ -117,12 +117,11 @@ export function start(ctx: AppContext): void {
     onScramble: () => {
       if (loading) return;
       hover = null;
-      const lines = scrambleLines();
-      const moves = lines.flat();
+      const moves = scrambleMoves();
       history.clear();
       state = MasterFtoState.solved();
       animator?.reset(state.clone());
-      scrambleList = lines.map((line) => line.map(formatMove).join(' '));
+      scrambleList = moves.map(formatMove);
       scrambling = moves.length;
       for (const m of moves) {
         state.apply(m);

@@ -11,7 +11,7 @@ import { MasterCtoAnimator } from './render/animator';
 import { CornerLabels } from './render/labels';
 import { type PieceVisual, buildVisuals, setHighlight } from './render/meshes';
 import { MasterCtoPicker } from './render/picking';
-import { scrambleLines } from './scramble';
+import { scrambleMoves } from './scramble';
 import { MasterCtoState } from './state';
 import { type MasterCtoView, createPanel } from './ui/panel';
 
@@ -119,12 +119,11 @@ export function start(ctx: AppContext): void {
     onScramble: () => {
       if (loading) return;
       hover = null;
-      const lines = scrambleLines();
-      const moves = lines.flat();
+      const moves = scrambleMoves();
       history.clear();
       state = MasterCtoState.solved();
       animator?.reset(state.clone());
-      scrambleList = lines.map((line) => line.map(formatMove).join(' '));
+      scrambleList = moves.map(formatMove);
       scrambling = moves.length;
       for (const m of moves) {
         state.apply(m);
