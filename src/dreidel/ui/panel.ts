@@ -274,7 +274,7 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
     update(r: PanelReport) {
       if (r.loading) statusText = 'Building rounded 3D geometry…';
       else if (r.solved) statusText = 'Solved · every turn free';
-      else if (r.cube) statusText = `Cube shape · ${r.moves.length} ${r.moves.length === 1 ? 'move' : 'moves'}`;
+      else if (r.cube) statusText = `Cube shape`;
       else statusText = `Shape-shifted · ${r.outOfShape} pieces out of line`;
       if (!statusEl.classList.contains('is-flash')) statusEl.textContent = statusText;
 

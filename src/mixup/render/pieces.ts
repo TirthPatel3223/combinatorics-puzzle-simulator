@@ -12,9 +12,11 @@ import {
   BEVEL_OUTER_MM,
   type FaceId,
   HALF_SIZE_MM,
+  ICOSA_INSET_MM,
   STICKER_INSET_MM,
   STICKER_LIFT_MM,
 } from '../config';
+import { type OctaShape, isOctaOuter } from '../octaPieces';
 import { type PieceDef } from '../pieces';
 
 /** Half-cube radius in Three.js world units (matches Stage camera distance 9.4 @ FOV 30° and the [-1, 1]³ scale of the other cubes). */
@@ -30,6 +32,7 @@ const WING_INSET_SCENE = 1.9 * SCENE_MM;
 
 export interface StickerMeshSpec {
   readonly face: FaceId;
+  readonly color?: number;
   readonly geometry: THREE.BufferGeometry;
 }
 
@@ -73,6 +76,8 @@ export function buildBevelledBodyGeometry(
   poly: ConvexPolyhedron,
   bevelOuterScene = BEVEL_OUTER_SCENE,
   bevelCutScene = BEVEL_CUT_SCENE,
+  octa?: OctaShape,
+  outer: readonly Vec3[] = [],
 ): THREE.BufferGeometry {
   const pts: THREE.Vector3[] = [];
 
@@ -83,7 +88,9 @@ export function buildBevelledBodyGeometry(
     for (const v of vertsScene) avg = add(avg, v);
     avg = scale(avg, 1 / vertsScene.length);
 
-    const isOuter = Math.abs(face.plane.d - 1) < 1e-4;
+    const isOuter =
+      (octa ? isOctaOuter(octa.solid, face.plane) : Math.abs(face.plane.d - 1) < 1e-4) ||
+      outer.some((m) => m[0] * face.plane.n[0] + m[1] * face.plane.n[1] + m[2] * face.plane.n[2] > 1 - 1e-6);
     const b = planeBasis(avg, face.plane.n);
     const poly2: P2[] = vertsScene.map((v) => to2D(b, v));
     const inr = minCentroidEdgeDist(poly2);
@@ -116,6 +123,9 @@ export function buildBevelledBodyGeometry(
   geo.computeBoundingSphere();
   return geo;
 }
+
+/** Outer faces that are not on the cube, known by their stickers. */
+const coloredFaces = (piece: PieceDef): readonly Vec3[] => piece.stickers.flatMap((s) => (s.color === undefined ? [] : [s.normal]));
 
 function geometryToManifold(
   wasm: ManifoldToplevel,
@@ -190,7 +200,7 @@ export function buildConvexPickGeometry(poly: ConvexPolyhedron): THREE.BufferGeo
   return new ConvexGeometry(pts);
 }
 
-function buildStickerSpecs(piece: PieceDef): StickerMeshSpec[] {
+function buildStickerSpecs(piece: PieceDef, octa?: OctaShape): StickerMeshSpec[] {
   const poly = piece.solidPoly;
   const out: StickerMeshSpec[] = [];
 
@@ -199,6 +209,7 @@ function buildStickerSpecs(piece: PieceDef): StickerMeshSpec[] {
     let bestFace = poly.faces[0];
     let bestDot = -Infinity;
     for (const f of poly.faces) {
+      if (octa && Math.abs(f.plane.d - s.planeOffset) > 1e-5) continue;
       const d =
         f.plane.n[0] * s.normal[0] +
         f.plane.n[1] * s.normal[1] +
@@ -222,10 +233,16 @@ function buildStickerSpecs(piece: PieceDef): StickerMeshSpec[] {
     // Clamp inset + corner rounding proportionally so ultra-narrow 30° Mixup strips keep crisp rounded stickers.
     // The Son-Mum V2 wing triangles carry about 1.9 mm of plastic round them in the photos (measured on the rectified face).
     const inset =
-      piece.kind === 'sm-wing'
+      octa
+        ? Math.min((octa.borderMm - 0.12) * SCENE_MM, inr * 0.5)
+        : piece.kind === 'sm-wing'
         ? Math.min(WING_INSET_SCENE, inr * 0.6)
-        : Math.min(STICKER_INSET_SCENE, inr * 0.24);
-    const cornerR = Math.min(0.9 * SCENE_MM, inr * 0.24);
+        : piece.stickerInsetMm !== undefined
+          ? piece.stickerInsetMm * SCENE_MM
+          : s.color !== undefined
+            ? ICOSA_INSET_MM * SCENE_MM
+            : Math.min(STICKER_INSET_SCENE, inr * 0.24);
+    const cornerR = Math.min((octa ? 1.3 : 0.9) * SCENE_MM, (inr - inset) * 0.5, inr * 0.24);
     const inner = insetConvex(raw2, inset + cornerR);
     let outline: P2[];
     if (inner && signedArea(inner) > 1e-8) {
@@ -236,23 +253,59 @@ function buildStickerSpecs(piece: PieceDef): StickerMeshSpec[] {
     }
 
     const geometry = buildVinylStickerGeometry(b, outline, STICKER_LIFT_SCENE);
-    out.push({ face: s.face, geometry });
+    out.push({ face: s.face, color: s.color, geometry });
   }
 
   return out;
 }
 
+/** Wall left round an opening of the Wormhole, and how far down its slanted floor the colour reaches (cube units and share). */
+const SHELL = 0.036;
+const PATCH = 0.62;
+
+/** Opens an inner edge cap from outside: what is left are its walls and its slanted floor, which carries the colour. */
+function hollowCap(wasm: ManifoldToplevel, piece: PieceDef, body: THREE.BufferGeometry, keep: <M extends { delete(): void }>(m: M) => M): { body: THREE.BufferGeometry; stickers: StickerMeshSpec[] } {
+  const [sticker] = piece.stickers;
+  const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const top = piece.solidPoly.faces.find((f) => dot(f.plane.n, sticker.normal) > 0.99)!;
+  const floor = piece.solidPoly.faces.find((f) => dot(f.plane.n, sticker.normal) < -0.1 && dot(f.plane.n, sticker.normal) > -0.95)!;
+  const verts = top.verts.map((i) => piece.solidPoly.vertices[i]);
+  const b = planeBasis(scale(verts.reduce((s, v) => add(s, v), [0, 0, 0] as Vec3), 1 / verts.length), top.plane.n);
+  const rim = insetConvex(verts.map((v) => to2D(b, v)), SHELL)!;
+  const far = scale(top.plane.n, -1);
+  const down = (p: Vec3, by: number) => add(p, scale(far, by));
+  const shaft = geometryToManifold(wasm, new ConvexGeometry(rim.flatMap((q) => { const p = to3D(b, q, 0); return [down(p, -0.05), down(p, 0.6)].map((v) => new THREE.Vector3(...v)); })), keep);
+  const n = scale(floor.plane.n, -1);
+  const pit = keep(shaft.trimByPlane([n[0], n[1], n[2]], -(floor.plane.d - SHELL)));
+  const shell = keep(geometryToManifold(wasm, body, keep).subtract(pit));
+  // The lower part of the floor, seen through the opening.
+  const onFloor = rim.map((q) => { const p = to3D(b, q, 0); const t = (floor.plane.d - SHELL - dot(floor.plane.n, p)) / dot(floor.plane.n, far); return down(p, t); });
+  const depth = onFloor.map((p) => -dot(p, top.plane.n));
+  const [lo, hi] = [Math.min(...depth), Math.max(...depth)];
+  const middle = (i: number) => onFloor.reduce((best, p, j) => (depth[j] > (lo + hi) / 2 && dot(sub3(p, onFloor[i]), sub3(p, onFloor[i])) < dot(sub3(best, onFloor[i]), sub3(best, onFloor[i])) ? p : best), scale([1, 1, 1], 9) as Vec3);
+  const patch = onFloor.map((p, i) => (depth[i] > (lo + hi) / 2 ? p : add(middle(i), scale(sub3(p, middle(i)), PATCH))));
+  const f = planeBasis(scale(patch.reduce((s, v) => add(s, v), [0, 0, 0] as Vec3), 1 / patch.length), n);
+  let outline = patch.map((p) => to2D(f, p));
+  if (signedArea(outline) < 0) outline = outline.reverse();
+  const inner = insetConvex(outline, 0.02) ?? outline;
+  body.dispose();
+  return { body: manifoldToBufferGeometry(shell), stickers: [{ face: sticker.face, color: sticker.color, geometry: buildVinylStickerGeometry(f, inner, STICKER_LIFT_SCENE) }] };
+}
+const sub3 = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+
 export function buildAllPieceMeshSpecs(
   pieces: readonly PieceDef[],
   coreRadiusNorm?: number,
   wasm?: ManifoldToplevel,
+  octa?: OctaShape,
+  hollow = false,
 ): PieceMeshSpec[] {
   if (!wasm || !coreRadiusNorm) {
     return pieces.map((piece) => ({
       pieceId: piece.id,
-      bodyGeo: buildBevelledBodyGeometry(piece.solidPoly),
+      bodyGeo: buildBevelledBodyGeometry(piece.solidPoly, undefined, undefined, octa, octa ? [] : coloredFaces(piece)),
       pickGeo: buildConvexPickGeometry(piece.solidPoly),
-      stickers: buildStickerSpecs(piece),
+      stickers: buildStickerSpecs(piece, octa),
     }));
   }
 
@@ -262,7 +315,7 @@ export function buildAllPieceMeshSpecs(
   return scoped((keep) => {
     const coreSphere = keep(wasm.Manifold.sphere(cutRadiusScene, 48));
     return pieces.map((piece) => {
-      let bodyGeo = buildBevelledBodyGeometry(piece.solidPoly);
+      let bodyGeo = buildBevelledBodyGeometry(piece.solidPoly, undefined, undefined, octa, octa ? [] : coloredFaces(piece));
       const needsCoreCut = piece.solidPoly.vertices.some(
         (v) => Math.hypot(v[0], v[1], v[2]) < cutRadiusNorm + 0.02,
       );
@@ -274,11 +327,12 @@ export function buildAllPieceMeshSpecs(
           bodyGeo = manifoldToBufferGeometry(carved);
         }
       }
+      const opened = hollow && piece.kind === 'plus-inner-edge' ? hollowCap(wasm, piece, bodyGeo, keep) : null;
       return {
         pieceId: piece.id,
-        bodyGeo,
+        bodyGeo: opened?.body ?? bodyGeo,
         pickGeo: buildConvexPickGeometry(piece.solidPoly),
-        stickers: buildStickerSpecs(piece),
+        stickers: opened?.stickers ?? buildStickerSpecs(piece, octa),
       };
     });
   });

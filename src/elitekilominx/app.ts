@@ -1,6 +1,8 @@
+import { pace } from '../ui/scramblePace';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { loadManifoldKernel } from '../render/manifold';
 import { type ViewPreset, createStage } from '../render/scene';
@@ -64,8 +66,8 @@ export function start(ctx: AppContext): void {
       loading,
       solved: state.isSolved(),
       wrongStickers: state.wrongStickers(),
-      moves: history.moves.map(formatMove),
-      redoable: history.redoable.map(formatMove),
+      moves: history.listed.map(formatMove),
+      redoable: history.redoableListed.map(formatMove),
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,
@@ -135,7 +137,7 @@ export function start(ctx: AppContext): void {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (loading) return 'Still building geometry…';
       if (scrambling) return 'Wait for the scramble to finish.';
       let moves: Move[];
@@ -150,7 +152,7 @@ export function start(ctx: AppContext): void {
       }
       report();
       return null;
-    },
+    }),
     onView: (v) => {
       stage.setView(v, true);
       panel.setView(v);
@@ -219,7 +221,7 @@ export function start(ctx: AppContext): void {
 
   // Built after a frame, so the panel and the stage are on screen first.
   const build = async () => {
-    const shapes = buildShapes(await loadManifoldKernel(wasmUrl));
+    const shapes = await baked('elitekilominx', 'elite-kilominx', async () => buildShapes(await loadManifoldKernel(wasmUrl)));
     const built = buildVisuals(shapes);
     visuals = built.visuals;
     built.root.scale.setScalar(SCENE_SCALE);
@@ -277,7 +279,7 @@ export function start(ctx: AppContext): void {
   };
 
   const tick = (now: number) => {
-    animator?.update(now);
+    if (animator) pace.run(animator, now);
     updateHighlights();
     labels?.update(stage.camera);
     stage.frame(now);

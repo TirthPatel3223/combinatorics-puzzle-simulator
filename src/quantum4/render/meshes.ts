@@ -1,4 +1,3 @@
-import type { ManifoldToplevel } from 'manifold-3d';
 import * as THREE from 'three';
 import { type Mat3 } from '../../puzzle/vec';
 import { FACE_COLORS, LOOK, MM } from '../config';
@@ -82,9 +81,8 @@ export interface QuantumSceneVisuals {
 
 export function buildQuantumVisuals(
   pieces: readonly QuantumPiece[],
-  mod?: ManifoldToplevel,
+  specs: readonly PieceMeshSpecs[] = buildAllPieceMeshSpecs(pieces),
 ): QuantumSceneVisuals {
-  const specs = buildAllPieceMeshSpecs(pieces, mod);
   const visuals: QuantumPieceVisual[] = pieces.map((piece, i) => {
     const spec = specs[i];
     const group = new THREE.Group();

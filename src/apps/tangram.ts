@@ -1,3 +1,4 @@
+import { pace } from '../ui/scramblePace';
 import { CUT_S, TIMING } from '../config';
 import { MoveHistory } from '../puzzle/history';
 import { type PuzzleModel, createModel } from '../puzzle/model';
@@ -63,13 +64,13 @@ export function start({ stageEl, panelEl, tipEl, params }: AppContext, variant: 
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (!text.trim()) return 'Type some moves first, e.g. U F U\' R.';
       const r = parseAlgorithm(text, model.variant);
       if (!r.ok) return r.error;
       r.moves.forEach((m) => turn(m));
       return null;
-    },
+    }),
     onView: (view: ViewName) => {
       stage.setView(view);
       panel.setView(view);
@@ -91,8 +92,8 @@ export function start({ stageEl, panelEl, tipEl, params }: AppContext, variant: 
     document.title = `${model.variant.name} · 3D simulator`;
     panel.update({
       variant: model.variant,
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,
@@ -164,7 +165,7 @@ export function start({ stageEl, panelEl, tipEl, params }: AppContext, variant: 
 
   refresh();
   requestAnimationFrame(function loop(now) {
-    animator.update(now);
+    pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);

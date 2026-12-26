@@ -20,6 +20,10 @@ All 13 released cubic WitEden / Oskar van Deventer Mixup Cubes are implemented u
 | **Mixup Plus** | `4x4-mixup-plus` | WitEden 4x4 Mixup Plus Cube | `[4, 4, 4]` | `45°` | `104` | `144` |
 | **30° Mixup** | `3x3-mixup-30deg` | WitEden 3x3 30° Mixup Cube | `[3, 3, 3]` | `30°` | `86` | `102` |
 
+The [WitEden Wormhole I](https://www.thecubicle.com/products/witeden-wormhole-i) (`witeden-wormhole-i`) is the 3x3 Mixup Plus once more: the same cuts, 50 pieces and turns, but its 24 inner edge caps are
+hollowed out, so that four openings on every face show the coloured walls behind (`hollow` in the catalogue, `hollowCap` in `src/mixup/render/pieces.ts`). That it is a Mixup Plus was read off the photos and the
+product text. Layover of the final meshes on four photos: Dice 0.917, 0.916, 0.910, 0.916.
+
 Note on `3x3x4` and `4x4x3` geometry: unlike rectangular cuboids, WitEden Mixup `3x3x4` and `4x4x3` keep a true cubic outer shell while splitting the `4`-layer axis middle band `[-tCut, +tCut]` across `0`.
 
 ## 2. Exact Cut Constants & Internal Mechanisms

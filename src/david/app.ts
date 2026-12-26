@@ -1,7 +1,9 @@
+import { pace } from '../ui/scramblePace';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { mulberry32 } from '../puzzle/moves';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { loadManifoldKernel } from '../render/manifold';
 import { type ViewPreset, createStage } from '../render/scene';
@@ -59,14 +61,14 @@ export async function start(ctx: AppContext): Promise<void> {
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (!ready) return 'Still building the pieces…';
       if (!text.trim()) return "Type some moves first, e.g. (G' F' G F L2) (F' G' F G L2).";
       const p = parseAlgorithm(text);
       if (!p.ok) return p.error;
       for (const m of p.moves) enqueue(m);
       return null;
-    },
+    }),
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);
@@ -79,14 +81,13 @@ export async function start(ctx: AppContext): Promise<void> {
 
   refresh({ loading: true, solved: true, frameSolved: true, report: logical.report() });
   requestAnimationFrame(function loop(now) {
-    if (ready) animator.update(now);
+    if (ready) pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);
   });
 
-  const wasm = await loadManifoldKernel(wasmUrl);
-  const geo = buildDavidGeometry(wasm, ctx.params.get('round') === '0' ? null : defaultFillet());
+  const geo = await baked('david', ctx.params.get('round') === '0' ? null : 'davids-gear-cube', async () => buildDavidGeometry(await loadManifoldKernel(wasmUrl), ctx.params.get('round') === '0' ? null : defaultFillet()));
   visuals = buildDavidVisuals(geo);
   for (const v of visuals) stage.root.add(v.group);
   stage.root.add(buildCoreMesh(geo));
@@ -199,8 +200,8 @@ export async function start(ctx: AppContext): Promise<void> {
 
   function refresh(status: DavidStatus) {
     panel.update({
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,

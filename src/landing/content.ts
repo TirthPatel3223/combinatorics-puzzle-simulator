@@ -32,43 +32,95 @@ export interface FamilyGroup {
   readonly families: readonly Family[];
 }
 
-/** One tile per library category, in the order of the library's chips. */
+/** One tile per library category, in the order of the library. */
 export const FAMILY_GROUPS: readonly FamilyGroup[] = [
   {
-    title: 'One kind of turn',
+    title: 'Layers that turn',
     families: [
       {
-        category: 'face',
-        name: 'Megaminx family',
-        text: 'Twelve-sided puzzles whose faces turn, from the Kilominx to the nine-layer Petaminx.',
-        picture: 'megaminx',
+        category: 'cubes',
+        name: 'N×N×N cubes',
+        text: 'From the 2×2×2 to the 21×21×21, all cut into equal layers.',
+        picture: 'cube-5x5x5',
       },
       {
-        category: 'corner',
-        name: 'Corner-turning',
-        text: 'Every turn goes around a corner. Pyraminxes and Skewbs are the best known.',
+        category: 'cuboids',
+        name: 'Cuboids and prisms',
+        text: 'Bricks, towers and flat puzzles, from the 1×1×2 to the 3×3×17.',
+        picture: 'cuboid-3x5x7',
+      },
+      {
+        category: 'shapemods',
+        name: 'Cube shape mods',
+        text: 'Mirror, ghost, Fisher and axis cubes: you turn them like a cube, but they change shape.',
+        picture: 'diansheng-galaxy-squished-4x4',
+      },
+      {
+        category: 'bandaged',
+        name: 'Bandaged and constrained',
+        text: 'Cubies glued together, latches, stops and buttons: half of the work is getting a face free.',
+        picture: 'evgeniy-fence-4x4',
+      },
+    ],
+  },
+  {
+    title: 'Turns around a corner',
+    families: [
+      {
+        category: 'skewbs',
+        name: 'Skewbs',
+        text: 'Every cut goes through the middle, so each turn moves half of the puzzle.',
+        picture: 'qiyi-skewb',
+      },
+      {
+        category: 'corners',
+        name: 'Corner-turning cubes',
+        text: 'Dino Cubes, Rex Cubes and their relatives, where only the corners turn.',
         picture: 'lanlan-mosaic-cube',
       },
       {
-        category: 'curvy',
-        name: 'Edge-turning',
-        text: 'Curvy Copters and cubes like them, where the edges turn along curved cuts.',
+        category: 'pyraminxes',
+        name: 'Pyraminxes',
+        text: 'Tetrahedra whose corners or faces turn by a third.',
+        picture: 'pyraminx',
+      },
+    ],
+  },
+  {
+    title: 'Many axes',
+    families: [
+      {
+        category: 'megaminxes',
+        name: 'Megaminxes',
+        text: 'Twelve faces that turn by a fifth, from the Kilominx to the Yottaminx.',
+        picture: 'megaminx',
+      },
+      {
+        category: 'icosahedra',
+        name: 'Icosahedra and footballs',
+        text: 'Twenty axes or more, up to sixty-two on a truncated icosidodecahedron.',
+        picture: 'verypuzzle-classical-tuttminx',
+      },
+      {
+        category: 'edges',
+        name: 'Edge turners',
+        text: 'Helicopters and Curvy Copters, whose edges flip along straight or curved cuts.',
         picture: 'curvy-copter-plus',
       },
     ],
   },
   {
-    title: 'More ways to turn',
+    title: 'Mixed and in-between turns',
     families: [
       {
-        category: 'hybrid',
+        category: 'hybrids',
         name: 'Hybrids',
         text: 'Two kinds of turn in one puzzle, such as faces and corners, or corners and edges.',
         picture: 'limcube-3x3-dreidel',
       },
       {
-        category: 'mixup',
-        name: 'Mixup and 45° cubes',
+        category: 'mixups',
+        name: 'Mixup cubes',
         text: 'Layers can stop between quarter turns, so pieces of different kinds trade places.',
         picture: 'mixup-3x3',
       },
@@ -85,21 +137,27 @@ export const FAMILY_GROUPS: readonly FamilyGroup[] = [
     families: [
       {
         category: 'gears',
-        name: 'Gear cubes',
+        name: 'Gear puzzles',
         text: 'The pieces have teeth that mesh, so turning one part drives another.',
         picture: 'davids-gear-cube',
       },
       {
-        category: 'cuboids',
-        name: 'Cuboids',
-        text: 'Bricks, towers and flat puzzles, from the 1×1×2 to the 3×3×17.',
-        picture: 'cuboid-3x5x7',
+        category: 'square1',
+        name: 'Square-1 family',
+        text: 'Layers of uneven wedges and one slice, so a scramble changes the outline too.',
+        picture: 'square-1',
       },
       {
-        category: 'shape',
-        name: 'Shape-shifters',
-        text: 'Uneven pieces or an off-centre core, so a scramble changes the outline too.',
-        picture: 'square-1',
+        category: 'clocks',
+        name: 'Clocks',
+        text: 'No layers at all: dials on both sides, joined by gears that you connect with pins.',
+        picture: 'cube4you-4x4-clock',
+      },
+      {
+        category: 'joined',
+        name: 'Siamese and fused',
+        text: 'Two or three puzzles that share a few pieces, so turning one swings the other round.',
+        picture: '3x3-double-cube-1',
       },
     ],
   },

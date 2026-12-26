@@ -1,3 +1,5 @@
+import { scrambleNow } from '../render/readyScrambles';
+import { pace } from '../ui/scramblePace';
 import * as THREE from 'three';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
@@ -48,7 +50,7 @@ export async function start(ctx: AppContext): Promise<void> {
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (!text.trim()) return "Type some moves first, e.g. UR- UL+ FR+ FL- *UF.";
       const p = parseAlgorithm(text);
       if (!p.ok) return p.error;
@@ -61,7 +63,7 @@ export async function start(ctx: AppContext): Promise<void> {
       }
       for (const n of p.moves) enqueue(n);
       return null;
-    },
+    }),
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);
@@ -118,7 +120,7 @@ export async function start(ctx: AppContext): Promise<void> {
   let lastStatus: DiscreteStatus = { loading: false, solved: true, pyramid: true, displaced: 0, coreFree: [], barFree: [] };
   refresh(lastStatus);
   requestAnimationFrame(function loop(now) {
-    animator.update(now);
+    pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);
@@ -419,7 +421,7 @@ export async function start(ctx: AppContext): Promise<void> {
   }
 
   function scramble() {
-    const s = generateScramble(mulberry32((Math.random() * 2 ** 32) >>> 0));
+    const s = scrambleNow('discretepyraminx', () => ({ moves: generateScramble(mulberry32((Math.random() * 2 ** 32) >>> 0)).moves }));
     restart();
     // Every scramble move is played and listed; the state never jumps.
     for (const n of s.moves) {
@@ -565,8 +567,8 @@ export async function start(ctx: AppContext): Promise<void> {
 
   function refresh(status: DiscreteStatus) {
     panel.update({
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleMoves,

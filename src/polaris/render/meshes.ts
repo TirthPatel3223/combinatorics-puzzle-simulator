@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import type { Mat3 } from '../../puzzle/vec';
-import { FACE_COLORS, LOOK, PATTERN } from '../config';
+import { colourBall } from '../../render/colourBall';
+import { flatFace } from '../../render/through';
+import { FACE_COLORS, type FaceId, PATTERN } from '../config';
+import { FACE_NORMAL } from '../geometry';
 import type { PolarisModel } from '../pieces';
 import type { MeshData, PickMeshData, ShapeGeometry } from './csg';
 
@@ -81,12 +84,9 @@ export function buildPolarisVisuals(model: PolarisModel, geos: readonly ShapeGeo
   });
 }
 
-/** Central dark core sphere visible inside open seams during 60° and 120° turns. */
+/** Central core sphere visible inside open seams during 60° and 120° turns, in the colours of the faces over it. */
 export function buildCore(): THREE.Mesh {
-  const mesh = new THREE.Mesh(
-    new THREE.SphereGeometry(PATTERN.coreR, 64, 48),
-    new THREE.MeshPhysicalMaterial({ color: LOOK.coreColor, roughness: 0.65, metalness: 0 }),
-  );
+  const mesh = colourBall(PATTERN.coreR, (Object.keys(FACE_COLORS) as FaceId[]).map((f) => ({ ...flatFace(FACE_NORMAL[f], 0, 0), color: FACE_COLORS[f] })));
   mesh.name = 'core';
   return mesh;
 }

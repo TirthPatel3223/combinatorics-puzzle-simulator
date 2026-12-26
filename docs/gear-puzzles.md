@@ -39,7 +39,7 @@ All 17 puzzles share the classic 3-axis cubic gear core pioneered by **Bram Cohe
 | 6 | **Gear Ball** *(Meffert's Gear Ball)* | Oskar van Deventer | Meffert's (Christmas 2012) | The Gear Cube mechanism in an 80 mm sphere; every face shows a domed centre, four Π edge-base tiles, four three-tooth cog crowns and four corner crosses (13 tiles/face, 78 total). Black apex balls on the corners and hub balls on the edges. See `gear-ball.md`. | Same move group as Gear Cube, but the Π edge bases carry colour, so all **165,888** states are visually distinct (4× the Gear Cube). |
 | 7 | **Gear Barrel / Gear Cylinder** *(Gear Octagonal Prism)* | Oskar van Deventer | Meffert's, QiYi, LanLan | Cylindrical (QiYi Gear Cylinder) or chamfered octagonal-barrel (Meffert's / LanLan) shape-mod of the 3×3 Gear Cube. | Vertical corner edges are rounded/beveled into a smooth column; QiYi features curved outer gear tracks. |
 | 8 | **Gear Egg** | Oskar van Deventer / LanLan | LanLan | Asymmetric ovoid (egg-shaped) shape-mod of the 3×3 Gear Cube. | Heavy asymmetric shape-shifting when scrambled; piece curvature identifies layer position. |
-| 9 | **Gear Mastermorphix** | Oskar van Deventer | Meffert's, LanLan | Pillowed **4-color tetrahedral** shape-mod of the 3×3 Gear Cube. | Acts as a **supercube** (center orientation matters) and shape-shifts dramatically into spiky forms. |
+| 9 | **Gear Mastermorphix** | Oskar van Deventer | Meffert's, LanLan | The Gear Cube mechanism in a pillowed **4-color tetrahedron**, 82.5 mm high, 16 stickers per face. See `gear-mastermorphix.md`. | Centres and edge bases both show how they stand: **1,327,104** states (8× the Gear Ball). Shape-shifts dramatically into spiky forms. |
 
 #### Polyhedral 3×3 Shape-Mods — LanLan / Oskar Series (8)
 

@@ -1,3 +1,4 @@
+import { pace } from '../ui/scramblePace';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
@@ -50,8 +51,8 @@ export function start(ctx: AppContext): void {
       bodySolved: state.bodySolved(),
       wrongWheel: state.wrongWheel(g),
       outOfOrder: state.misplaced(g),
-      moves: mergeMoves(history.moves).map(formatMove),
-      redoable: history.redoable.map(formatMove),
+      moves: mergeMoves(history.listed).map(formatMove),
+      redoable: history.redoableListed.map(formatMove),
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble,
@@ -123,7 +124,7 @@ export function start(ctx: AppContext): void {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (loading) return 'Still building geometry…';
       if (blocked()) return 'Wait for the scramble to finish.';
       let moves: Move[];
@@ -138,7 +139,7 @@ export function start(ctx: AppContext): void {
       }
       report();
       return null;
-    },
+    }),
     onView: (v) => {
       stage.setView(v, true);
       panel.setView(v);
@@ -256,7 +257,7 @@ export function start(ctx: AppContext): void {
   };
 
   const tick = (now: number) => {
-    animator?.update(now);
+    if (animator) pace.run(animator, now);
     updateHighlights();
     stage.frame(now);
     requestAnimationFrame(tick);

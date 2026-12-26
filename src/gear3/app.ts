@@ -1,8 +1,9 @@
-import type { ManifoldToplevel } from 'manifold-3d';
+import { pace } from '../ui/scramblePace';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { mulberry32 } from '../puzzle/moves';
+import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { loadManifoldKernel } from '../render/manifold';
 import { type ViewPreset, createStage } from '../render/scene';
@@ -16,7 +17,7 @@ import { formatMove, invertMove, parseAlgorithm } from './notation';
 import { Gear3Animator } from './render/animator';
 import { Gear3FaceLabels } from './render/labels';
 import { type Gear3SceneAssets, buildGear3SceneAssets, setHighlight } from './render/meshes';
-import { buildGear3Geometry } from './render/pieces';
+import { type Gear3Geometry, buildGear3Geometry } from './render/pieces';
 import { Gear3Picker } from './render/picking';
 import { generateGear3Scramble } from './scramble';
 import { Gear3State } from './state';
@@ -47,7 +48,6 @@ export async function start(ctx: AppContext): Promise<void> {
   let scrambleList: readonly string[] | null = null;
   let hovered: Face | null = null;
   let ready = false;
-  let wasm!: ManifoldToplevel;
 
   let model: Gear3Model = buildGear3Model(getReleasedGear3Spec(ctx.params.get('gear')));
   let logical: Gear3State = Gear3State.solved(model);
@@ -58,8 +58,9 @@ export async function start(ctx: AppContext): Promise<void> {
   const stage = createStage(stageEl, GEAR3_VIEWS, 'corner');
   const labels = new Gear3FaceLabels(stage.root);
 
-  function mountModelAssets(m: Gear3Model): Gear3SceneAssets {
-    const geo = buildGear3Geometry(wasm, m);
+  const loadGeometry = (m: Gear3Model) => baked('gear3', `gear-${m.spec.id}`, async () => buildGear3Geometry(await loadManifoldKernel(wasmUrl), m));
+
+  function mountModelAssets(m: Gear3Model, geo: Gear3Geometry): Gear3SceneAssets {
     const built = buildGear3SceneAssets(m, geo);
     for (const v of built.visuals) {
       stage.root.add(v.baseGroup);
@@ -102,14 +103,14 @@ export async function start(ctx: AppContext): Promise<void> {
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (!ready) return 'Still building 3D gear meshes…';
       if (!text.trim()) return `Type some moves first, e.g. ${model.spec.exampleAlg}.`;
       const p = parseAlgorithm(text, model);
       if (!p.ok) return p.error;
       for (const m of p.moves) enqueue(m);
       return null;
-    },
+    }),
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);
@@ -125,14 +126,13 @@ export async function start(ctx: AppContext): Promise<void> {
   refresh({ loading: true, solved: true, flat: true, report: logical.shapeReport() });
 
   requestAnimationFrame(function loop(now) {
-    if (ready) animator.update(now);
+    if (ready) pace.run(animator, now);
     labels.update(stage.camera);
     stage.frame(now);
     requestAnimationFrame(loop);
   });
 
-  wasm = await loadManifoldKernel(wasmUrl);
-  assets = mountModelAssets(model);
+  assets = mountModelAssets(model, await loadGeometry(model));
   animator = new Gear3Animator(assets.visuals, Gear3State.solved(model));
   ready = true;
 
@@ -151,7 +151,7 @@ export async function start(ctx: AppContext): Promise<void> {
     onStepPuzzle: (delta) => {
       const idx = GEAR3_RELEASED_CATALOG.findIndex((s) => s.id === model.spec.id);
       const next = GEAR3_RELEASED_CATALOG[(idx + delta + GEAR3_RELEASED_CATALOG.length) % GEAR3_RELEASED_CATALOG.length];
-      selectGear(next.id);
+      void selectGear(next.id);
     },
   });
 
@@ -165,17 +165,24 @@ export async function start(ctx: AppContext): Promise<void> {
 
   // ---------------------------------------------------------------- puzzle switching
 
-  function selectGear(id: string): void {
+  /** The model asked for last, while its pieces are on their way. */
+  let wanted = model.spec.id;
+
+  async function selectGear(id: string): Promise<void> {
     if (!ready) return;
     const spec = getReleasedGear3Spec(id);
+    wanted = spec.id;
     if (spec.id === model.spec.id && history.moves.length === 0) {
       syncUrlAndTitle(spec.id, spec.name);
       return;
     }
+    const next = buildGear3Model(spec);
+    const geo = await loadGeometry(next);
+    if (wanted !== spec.id) return;
     unmountAssets(assets);
-    model = buildGear3Model(spec);
+    model = next;
     logical = Gear3State.solved(model);
-    assets = mountModelAssets(model);
+    assets = mountModelAssets(model, geo);
     animator.rebind(assets.visuals, Gear3State.solved(model));
     picker.setVisuals(assets.visuals);
     history.clear();
@@ -291,8 +298,8 @@ export async function start(ctx: AppContext): Promise<void> {
   function refresh(status: Gear3Status): void {
     panel.update({
       model,
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,
@@ -314,7 +321,7 @@ export async function start(ctx: AppContext): Promise<void> {
         return logical;
       },
       select(id: string) {
-        selectGear(id);
+        void selectGear(id);
         return model.spec.id;
       },
       play(text: string) {

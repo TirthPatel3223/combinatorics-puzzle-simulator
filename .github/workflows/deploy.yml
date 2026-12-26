@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      all_tests:
+        description: Run all tests, also those whose code has not changed since they passed
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -15,6 +20,60 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The tests, dealt out to machines that work side by side. A test file whose code has not changed since it passed is not run again
+  # (tools/test/run.mjs). The site goes out only if all pass.
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/cache/restore@v4
+        with:
+          path: .test-ledger
+          key: test-ledger-${{ github.run_id }}
+          restore-keys: test-ledger-
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - run: node tools/test/run.mjs --shard=${{ matrix.shard }}/10 ${{ inputs.all_tests && '--all' || '' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-ledger-${{ matrix.shard }}
+          path: .test-ledger/passed.json
+          include-hidden-files: true
+          retention-days: 1
+
+  # What has passed, for the next deploy.
+  remember:
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache/restore@v4
+        with:
+          path: .test-ledger
+          key: test-ledger-${{ github.run_id }}
+          restore-keys: test-ledger-
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: test-ledger-*
+          path: ledgers
+      - run: node tools/test/run.mjs --merge=ledgers
+      - uses: actions/cache/save@v4
+        with:
+          path: .test-ledger
+          key: test-ledger-${{ github.run_id }}-${{ github.run_attempt }}
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -23,8 +82,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm test
+      - run: npm ci --prefer-offline --no-audit --no-fund
       - run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
@@ -32,7 +90,7 @@ jobs:
           path: dist
 
   deploy:
-    needs: build
+    needs: [test, build]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

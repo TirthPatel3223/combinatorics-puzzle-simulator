@@ -76,6 +76,14 @@ export class MixupPicker {
     // Hit point in normalized [-1, 1]^3 root space
     const localPt = this.root.worldToLocal(hit.point.clone()).divideScalar(SCENE_HALF_EXTENT);
     const pt: readonly [number, number, number] = [localPt.x, localPt.y, localPt.z];
+    if (state.spec.octa) {
+      const inside = state.slices.filter((s) => state.pieceInSlice(pieceId, s));
+      const middle = inside.filter((s) => s.stepOrder !== 4).sort((a, b) => Math.abs(pt[a.axis]) - Math.abs(pt[b.axis]));
+      // On a sloping face the outer layer meant is the one whose tip the pointer is nearest to.
+      const outer = inside.filter((s) => s.stepOrder === 4).sort((a, b) => Math.abs(pt[b.axis]) - Math.abs(pt[a.axis]));
+      const slice = (clickMode === 'middle' ? middle[0] : undefined) ?? outer[0] ?? middle[0];
+      return { face: bestFace, pieceId, sliceId: slice.id };
+    }
     const sliceId = this.chooseSliceForHit(state, pieceId, bestFace, pt, clickMode);
     return { face: bestFace, pieceId, sliceId };
   }

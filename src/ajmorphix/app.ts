@@ -1,3 +1,4 @@
+import { pace } from '../ui/scramblePace';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
@@ -98,8 +99,8 @@ export function start(ctx: AppContext): void {
       inShape: state.isTetraShape(),
       outOfShape: state.outOfShapeCount(),
       free: new Set(state.freeAxes()),
-      moves: history.moves,
-      redoable: history.redoable,
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,
@@ -176,7 +177,7 @@ export function start(ctx: AppContext): void {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => {
+    onAlgorithm: (text) => history.apply(() => {
       if (loading) return 'Still building geometry…';
       let seq;
       try {
@@ -194,7 +195,7 @@ export function start(ctx: AppContext): void {
       }
       for (const item of turns) enqueue(item.turn, item.name);
       return null;
-    },
+    }),
     onView: (v) => {
       stage.setView(v, true);
       panel.setView(v);
@@ -268,7 +269,7 @@ export function start(ctx: AppContext): void {
   };
 
   const tick = (now: number) => {
-    animator?.update(now);
+    if (animator) pace.run(animator, now);
     updateHighlights(now);
     labels.update(stage.camera);
     stage.frame(now);

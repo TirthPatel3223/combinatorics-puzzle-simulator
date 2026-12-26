@@ -294,7 +294,7 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
       } else if (r.solved) {
         statusText = 'Solved · every layer free';
       } else if (r.cube) {
-        statusText = `Cube shape · every layer free · ${r.moves.length} ${r.moves.length === 1 ? 'move' : 'moves'}`;
+        statusText = `Cube shape · every layer free`;
       } else {
         statusText = `Shape-shifted (${r.outOfShape} pieces out) · ${r.freeCuts.size}/24 layers free`;
       }

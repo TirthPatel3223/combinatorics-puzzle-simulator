@@ -25,6 +25,7 @@ export function formatSequence(moves: readonly CuboidMove[]): string {
 /**
  * Parse a cuboid move sequence for `catalog`, supporting:
  *   - Outer and inner tokens: `U, D, R, L, F, B, 2U, 3U, 4U, Uw, 2Uw, u, ...`
+ *   - On cuboids with circles: `Fo` (the circle alone) and `D+` (what sticks out past D)
  *   - Suffixes: `'`, `’`, `2`, `2'`
  *   - Grouping & repeat counts: `(R2 U)3`, `(R U R' U')2`
  */
@@ -66,8 +67,8 @@ export function parseAlgorithm(text: string, catalog: CuboidMoveCatalog): ParseR
         continue;
       }
 
-      // Parse a single move token: optional leading digit(s), face letter, optional 'w', optional suffix (' / 2).
-      const m = /^(\d*)([UDRLFBudrlfb])(w)?(2'?|')?/.exec(cleaned.slice(i));
+      // Parse a single move token: optional leading digit(s), face letter, optional 'w', 'o' or '+', optional suffix (' / 2).
+      const m = /^(\d*)([UDRLFBudrlfb])([wo+])?(2'?|')?/.exec(cleaned.slice(i));
       if (!m) {
         const bad = cleaned.slice(i).split(/\s+/)[0];
         return { ok: false, error: `Unrecognized move '${bad}'.` };

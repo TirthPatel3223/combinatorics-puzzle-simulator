@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- Draws the app's own model through the camera of a photo, for layover.py. Open it on the dev server. -->
+<body style="margin:0"><script type="module">
+import * as THREE from 'three';
+import { ClockModel } from '/src/clocks/render/meshes.ts';
+import { specOf } from '/src/clocks/specs.ts';
+import { Clock } from '/src/clocks/state.ts';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+document.body.append(renderer.domElement);
+
+
+/** `view`: 3 x 4, from the model (in pitches) to the pixels of the photo. */
+window.draw = ({ id, side, w, h, view, up, labels, half, reach }) => {
+  renderer.setSize(w, h, false);
+  const own = specOf(id);
+  const spec = { ...own, half: half ?? own.half, reach: reach ?? own.reach };
+  const model = new ClockModel(spec);
+  model.root.scale.setScalar(1);
+  const c = Clock.solved(spec);
+  model.update({ front: c.front, back: c.back, pinTurn: c.pinTurn, up: up.map(Number) });
+  const scene = new THREE.Scene();
+  const flip = new THREE.Group();
+  if (side < 0) flip.rotation.y = Math.PI;
+  flip.add(model.root);
+  scene.add(flip);
+  const camera = new THREE.PerspectiveCamera();
+  // The whole camera goes into the projection; depth runs from half to one and a half times the distance of the model.
+  const [u, v, d] = view;
+  const [n, far] = [d[3] * 0.5, d[3] * 1.5];
+  const [a, b] = [(far + n) / (far - n), (-2 * far * n) / (far - n)];
+  camera.projectionMatrix.set(...d.map((x, i) => (2 * u[i]) / w - x), ...d.map((x, i) => x - (2 * v[i]) / h), ...d.map((x, i) => a * x + (i === 3 ? b : 0)), ...d);
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+  scene.background = new THREE.Color(0xffffff);
+  if (labels) {
+    // Plain colours, so that the picture says which part is seen: red dials, green pins, blue pointers or line, grey the rest.
+    renderer.toneMapping = THREE.NoToneMapping;
+    const flat = (color) => new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide });
+    model.root.traverse((o) => {
+      if (!o.isMesh) return;
+      const p = model;
+      const dial = p.dials.includes(o);
+      if (o.instanceColor) o.instanceColor = null;
+      o.material = flat(dial ? 0xff0000 : p.pins.includes(o) ? 0x00ff00 : p.hands.some((q) => q.mesh === o) || o.userData.line ? 0x0000ff : 0x808080);
+    });
+  } else {
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xcccccc, 3));
+  }
+  renderer.render(scene, camera);
+  return renderer.domElement.toDataURL();
+};
+window.ready = true;
+</script></body>

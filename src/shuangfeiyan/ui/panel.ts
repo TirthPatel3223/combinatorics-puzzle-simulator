@@ -262,7 +262,7 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
       } else if (r.solved) {
         statusText = 'Solved · all 16 axes free';
       } else if (r.cube) {
-        statusText = `Cube shape · all 16 axes free · ${r.moves.length} moves`;
+        statusText = `Cube shape · all 16 axes free`;
       } else {
         statusText = `Jumbled (${r.outOfShape} pieces overhanging) · ${r.freeAxes.size}/16 axes free`;
       }

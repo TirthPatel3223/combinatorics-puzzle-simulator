@@ -6,6 +6,7 @@ import { GEAR_SPEC } from '../config';
 import { CUBE_GROUP, UF_FRAME } from '../geometry';
 import type { Gear3Model } from '../model';
 import { buildBallGeometry, buildBallSolids } from './ball';
+import { buildMorphixGeometry, buildMorphixSolids } from './morphix';
 import { buildMeffertGear3Geometry, buildMeffertGear3Solids } from '../meffert/pieces';
 import { type EnvelopeFace, type Keep, type ShapeEnvelope, buildShapeEnvelope, halfSpace, orthoBasis } from './envelopes';
 
@@ -33,6 +34,8 @@ export interface StickerMesh {
 
 export interface PiecePartGeometry {
   readonly body: BodyData;
+  /** The first so many indices of `body` are inner plastic: drawn dull, so the gaps between the pieces stay dark. */
+  readonly dullIndices?: number;
   readonly pick: MeshData;
   readonly stickers: readonly StickerMesh[];
   readonly volume: number;
@@ -69,7 +72,7 @@ export function radialCone(region: CrossSection, keep: Keep, z0: number, z1: num
  *  - Teeth centered at `phaseRad + k * (2π / nTeeth)`.
  *  - Smooth trapezoidal-cosine flanks with rounded tips & root fillets for crisp realistic teeth.
  */
-export function gearProfilePolygon(
+function gearProfilePolygon(
   nTeeth: number,
   rRoot: number,
   rTip: number,
@@ -667,8 +670,10 @@ export interface Gear3SolidSet {
  */
 export function buildGear3Solids(wasm: ManifoldToplevel, keep: Keep, model: Gear3Model): Gear3SolidSet {
   if (model.spec.id === 'gear-cube') return buildMeffertGear3Solids(wasm, keep, model);
-  // Meffert's Gear Ball has its own photo-fitted builder (see ball.ts); every other shape uses the shared radial-cone family.
+  // The Gear Ball and the Gear Mastermorphix have their own photo-fitted builders (ball.ts, morphix.ts); every other
+  // shape uses the shared radial-cone family.
   if (model.spec.shape === 'ball') return buildBallSolids(wasm, keep, model);
+  if (model.spec.shape === 'mastermorphix') return buildMorphixSolids(wasm, keep, model);
   const envelope = buildShapeEnvelope(wasm, keep, model.spec.shape);
   const rCore = envelope.coreRadius ?? GEAR_SPEC.coreRadius;
   const coreCut = keep(wasm.Manifold.sphere(rCore + 0.004, 48));
@@ -716,6 +721,7 @@ export function buildGear3Solids(wasm: ManifoldToplevel, keep: Keep, model: Gear
 export function buildGear3Geometry(wasm: ManifoldToplevel, model: Gear3Model): Gear3Geometry {
   if (model.spec.id === 'gear-cube') return buildMeffertGear3Geometry(wasm, model);
   if (model.spec.shape === 'ball') return buildBallGeometry(wasm, model);
+  if (model.spec.shape === 'mastermorphix') return buildMorphixGeometry(wasm, model);
   return scoped((keep) => {
     const solids = buildGear3Solids(wasm, keep, model);
     const margin = solids.envelope.stickerMargin ?? GEAR_SPEC.stickerMargin;

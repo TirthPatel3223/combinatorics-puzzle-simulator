@@ -28,6 +28,11 @@
         if (!p.has('puzzle') && !p.has('variant')) document.documentElement.classList.add('is-landing');
       })();
     </script>
+    <!-- While the pointer rests on a puzzle's tile the browser opens it behind the page, so that a click shows it at once.
+         Browsers without this feature ignore the rules. -->
+    <script type="speculationrules">
+      { "prerender": [{ "where": { "selector_matches": "a[data-ahead]" }, "eagerness": "moderate" }] }
+    </script>
     <!-- Each puzzle swaps in its own icon (src/main.ts); this is the landing page's. -->
     <link rel="icon" href="/favicons/home.svg" type="image/svg+xml" />
   </head>

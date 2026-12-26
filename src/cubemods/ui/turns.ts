@@ -1,0 +1,85 @@
+import type { Model } from '../model';
+
+/** The turn buttons and keys of a cube mod, laid out like those of the other puzzles. */
+
+/** More rows of buttons than this and only one group shows at a time. */
+const MAX_ROWS = 8;
+const EDGE_KEYS = ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyZ', 'KeyX', 'KeyC', 'KeyV'];
+
+export interface TurnGroup {
+  readonly name: string;
+  readonly grips: readonly number[];
+  readonly degrees: number;
+}
+
+export interface TurnLayout {
+  readonly groups: readonly TurnGroup[];
+  /** The groups take turns behind a switch. */
+  readonly switched: boolean;
+}
+
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+const directed = (g: TurnGroup) => g.degrees !== 180;
+const rowsOf = (g: TurnGroup) => (g.grips.length === 12 ? 3 : g.grips.length === 8 ? 4 : g.grips.length === 6 && directed(g) ? 2 : g.grips.length === 4 ? 2 : 1);
+
+export function turnLayout(model: Model): TurnLayout {
+  const { grips } = model.spec;
+  const groups = [...new Set(grips.map((g) => g.group))].map((name): TurnGroup => {
+    const own = grips.flatMap((g, i) => (g.group === name ? [i] : []));
+    return { name, grips: own, degrees: grips[own[0]].degrees };
+  });
+  return { groups, switched: groups.reduce((n, g) => n + rowsOf(g), 0) > MAX_ROWS };
+}
+
+/** The buttons of one group: clockwise turns, then the same anticlockwise unless the turn is a half turn. */
+export function groupHtml(model: Model, group: TurnGroup): string {
+  const { grips } = model.spec;
+  const button = (i: number, anticlockwise: boolean) => {
+    const { name, label } = grips[i];
+    const way = directed(group) ? (anticlockwise ? ', anticlockwise' : ', clockwise') : '';
+    return `<button type="button" class="mv mv--slice" data-grip="${i}"${anticlockwise ? ' data-anticlockwise' : ''} title="${cap(label)}${way}">${name}${anticlockwise ? '′' : ''}</button>`;
+  };
+  const n = group.grips.length;
+  const ways = directed(group) ? [false, true] : [false];
+  if (n === 8 || n === 12) {
+    const rows: string[] = [];
+    for (let k = 0; k < n; k += 4) {
+      const own = group.grips.slice(k, k + 4);
+      const side = n === 12 ? ['Top', 'Middle', 'Bottom'][k / 4] : k ? 'Bot' : 'Top';
+      for (const way of ways) rows.push(`<div class="edge-row"><span class="edge-row__label">${side}${directed(group) ? (way ? ' ↺' : ' ↻') : ''}</span>${own.map((i) => button(i, way)).join('')}</div>`);
+    }
+    return `<div class="edge-grid">${rows.join('')}</div>`;
+  }
+  const grid = n === 1 ? 'btn-row' : n === 2 || n === 4 ? 'face-grid face-grid--4' : 'face-grid';
+  return `<div class="${grid}">${ways.flatMap((way) => group.grips.map((i) => button(i, way))).join('')}</div>`;
+}
+
+/** Which grip each key turns while group `shown` is the one on show. */
+export function turnKeys(model: Model, { groups, switched }: TurnLayout, shown: number): Map<string, number> {
+  const { grips } = model.spec;
+  const keys = new Map<string, number>();
+  const numbered = numberedGroup(model, { groups, switched }, shown);
+  numbered?.grips.forEach((g, k) => keys.set(`Digit${k + 1}`, g));
+  if (!switched) grips.forEach((g, i) => g.name.length === 1 && keys.set(`Key${g.name}`, i));
+  const edges = groups.find((g) => g.grips.length === 12);
+  if (edges && grips.every((g) => g.name.length > 1)) edges.grips.forEach((g, k) => keys.set(EDGE_KEYS[k], g));
+  return keys;
+}
+
+const numberedGroup = (model: Model, { groups, switched }: TurnLayout, shown: number) =>
+  switched ? groups[shown] : groups.find((g) => g.grips.length < 10 && g.grips.some((i) => model.spec.grips[i].name.length > 1));
+
+const kbd = (k: string) => `<kbd>${k}</kbd>`;
+
+/** The sentence that tells which keys turn what. */
+export function keysHint(model: Model, layout: TurnLayout): string {
+  const { grips, jumbles } = model.spec;
+  const parts: string[] = [];
+  const letters = layout.switched ? [] : grips.filter((g) => g.name.length === 1).map((g) => kbd(g.name));
+  if (letters.length) parts.push(`${letters.join(' ')} turn the layers of that name`);
+  const edges = layout.groups.find((g) => g.grips.length === 12);
+  if (edges && !letters.length) parts.push(`${['QWER', 'ASDF', 'ZXCV'].map((r) => [...r].map(kbd).join('')).join(' · ')} turn the edges`);
+  const numbered = numberedGroup(model, layout, 0);
+  if (numbered) parts.push(`${kbd('1')}–${kbd(String(numbered.grips.length))} turn the ${layout.switched ? 'layers shown' : numbered.name.toLowerCase()} in the order of the buttons`);
+  return `Keys ${parts.join(', ')} (Shift reverses)${jumbles ? `; ${kbd('J')} toggles Full / Jumble` : ''}.`;
+}

@@ -60,6 +60,7 @@ import { buildShapeCsg as buildMasterCloverShapeCsg } from '../../src/masterclov
 import { buildPieceVisuals as buildMasterCloverVisuals, pieceQuaternion as masterCloverQuat } from '../../src/masterclover/render/meshes';
 import { MasterCloverState } from '../../src/masterclover/state';
 import { createModel as createTangramModel } from '../../src/puzzle/model';
+import { buildAllPieceMeshSpecs } from '../../src/quantum4/render/pieces';
 import { buildPieceVisuals as buildTangramVisuals } from '../../src/render/meshes';
 import { TANGRAM_VIEWS, type ViewPreset } from '../../src/render/scene';
 import { SUN_PIECES_BY_VARIANT } from '../../src/sun/pieces';
@@ -67,6 +68,9 @@ import { buildSunVisuals, setPieceTransform as setSunTransform } from '../../src
 import { SunState } from '../../src/sun/state';
 import { buildVisuals as buildSquare1Visuals, placeAll as placeSquare1 } from '../../src/square1/render/meshes';
 import { Square1State } from '../../src/square1/state';
+import { placeAll as placeCamo } from '../../src/camosq2/render/animator';
+import { buildVisuals as buildCamoVisuals } from '../../src/camosq2/render/meshes';
+import { CamoState } from '../../src/camosq2/state';
 import { QUANTUM_PIECES } from '../../src/quantum4/pieces';
 import { buildQuantumVisuals, setPieceTransform as setQuantumTransform } from '../../src/quantum4/render/meshes';
 import { QuantumState } from '../../src/quantum4/state';
@@ -94,6 +98,12 @@ it('generates the solved-corner SVG favicon for the Square-1', () => {
   const { root, visuals } = buildSquare1Visuals();
   placeSquare1(visuals, Square1State.solved());
   writeIcon('square-1', 'Square-1', root, { rows: IDENTITY_ROWS, azimuth: 36, elevation: 28 });
+});
+
+it('generates the solved-corner SVG favicon for the Ji 2×2×6 SQ2', () => {
+  const { root, visuals } = buildCamoVisuals();
+  placeCamo(visuals, CamoState.solved());
+  writeIcon('ji-2x2x6-sq2', 'Ji Camouflage 2×2×6 SQ2', root, { rows: IDENTITY_ROWS, azimuth: 36, elevation: 28 });
 });
 
 it('generates the solved-corner SVG favicon for the MF8 DeCETH Cube', () => {
@@ -358,7 +368,7 @@ it('generates solved-corner SVG favicon for LanLan Master Clover Cube', async ()
 
 it('generates solved-corner SVG favicon for MF8 Quantum Cube V4', async () => {
   const wasm = await loadManifold();
-  const { visuals, core } = buildQuantumVisuals(QUANTUM_PIECES, wasm);
+  const { visuals, core } = buildQuantumVisuals(QUANTUM_PIECES, buildAllPieceMeshSpecs(QUANTUM_PIECES, wasm));
   const st = new QuantumState(QUANTUM_PIECES);
   const root = new THREE.Group();
   for (const v of visuals) {

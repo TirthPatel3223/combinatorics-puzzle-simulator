@@ -274,7 +274,7 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
         : r.solved
           ? 'Solved · all 20 axes free'
           : r.cube
-            ? `Cube shape · ${r.moves.length} move${r.moves.length === 1 ? '' : 's'}`
+            ? `Cube shape`
             : `Out of shape (${r.outOfShape} straddling) · ${r.freeAxes.size}/20 axes free`;
       statusText = status;
       statusEl.textContent = status;
