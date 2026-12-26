@@ -1,7 +1,7 @@
 /** Cubes joined at cubies they share, and cubes glued corner to corner. */
 
 import { type Vec3, scale } from '../../puzzle/vec';
-import { type CubePlan, type CubesOptions, type Joint, cubes, join, layersOf, looseCube } from '../bodies';
+import { type CubePlan, type CubesOptions, type Joint, cubes, evenly, join, layersOf, looseCube } from '../bodies';
 import { CUT, box, cornersOf } from '../geom';
 import { FACES, type FaceId, gridPieces } from '../grids';
 import type { LookFrom, Spec } from '../spec';
@@ -106,7 +106,7 @@ export function hybrid32(size?: string | null): Draft {
   });
   // The small cube has pink for orange, and a warmer yellow.
   const color = (f: FaceId) => (f === 'R' ? 6 : f === 'B' ? 7 : FACES.indexOf(f));
-  const own = looseCube(2, centre, small, 1, color, ([x, y, z]) => x === 0 && y === 0 && z === 1);
+  const own = looseCube(evenly(2, centre, small), 1, color, ([x, y, z]) => x === 0 && y === 0 && z === 1);
   return {
     name: 'Hybrid Siamese 3×3-2×2', kind: 'Joined cubes', meta: '3×3×3 and 2×2×2, one shared corner',
     about: 'A big 3×3×3 and an ordinary 2×2×2 that share one corner cubie. Nothing blocks: three faces of each cube swing the other one round as they turn.',

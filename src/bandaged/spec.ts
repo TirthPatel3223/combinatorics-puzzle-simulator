@@ -71,6 +71,8 @@ export interface Piece {
   readonly solid?: (out: Mesher) => void;
   /** Corner points of `solid`, for the cuts and for the size of the puzzle. */
   readonly reach?: readonly Vec3[];
+  /** What the cuts go by instead of its corner points: a piece whose outside reaches under another layer. */
+  readonly hull?: readonly Vec3[];
   /** Inside the puzzle, never seen in a whole one. */
   readonly hidden?: boolean;
   /** Marks that show how the piece is turned although its colours do not. */

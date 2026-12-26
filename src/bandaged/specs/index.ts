@@ -74,6 +74,9 @@ const MAKE: Readonly<Record<BandagedId, (pattern?: string | null) => Draft>> = {
   'siamese-octagon-cube': joinedShapes.octagonCube,
   'siamese-cube-octagon-cube': joinedShapes.cubeOctagonCube,
   'siamese-octagon-cube-octagon': joinedShapes.octagonCubeOctagon,
+  'siamese-mirror-cube-1': joinedShapes.siameseMirror1,
+  'siamese-mirror-cube-2': joinedShapes.siameseMirror2,
+  'tony-overlapping-cube': joinedShapes.overlappingCube,
 };
 
 const PLAN: ScramblePlan = { moves: 40 };

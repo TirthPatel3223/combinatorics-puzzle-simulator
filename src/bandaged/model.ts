@@ -45,7 +45,7 @@ export class Model {
     this.pieces = spec.pieces;
     const { pieces, grips } = spec;
     this.sides = grips.map(() => new Map());
-    this.hulls = pieces.map((p) => [...p.cells.flatMap(cornersOf), ...(p.reach ?? [])]);
+    this.hulls = pieces.map((p) => p.hull ?? [...p.cells.flatMap(cornersOf), ...(p.reach ?? [])]);
     this.features = pieces.map((p) => {
       const zero: Motion = { r: [1, 0, 0, 0, 1, 0, 0, 0, 1], t: [0, 0, 0] };
       const own = p.tiles.map((t) => {

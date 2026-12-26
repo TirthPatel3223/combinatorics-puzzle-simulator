@@ -1,14 +1,25 @@
 /** Do two pieces run into each other during a turn? For joined puzzles, whose parts reach past each other's cuts. */
 
-import { type Vec3, cross, dot, mat3Vec, scale, sub } from '../puzzle/vec';
+import { type Vec3, add, cross, dot, mat3Vec, scale, sub } from '../puzzle/vec';
 import { type Poly, cornersOf } from './geom';
 import type { Model } from './model';
+import type { Spec } from './spec';
 import { type State, type Turn, angleOf, move, turnMatrix } from './state';
 
 interface Solid {
   readonly pts: readonly Vec3[];
   readonly normals: readonly Vec3[];
   readonly edges: readonly Vec3[];
+}
+
+/** A solid about the axis of a part: its heights along it, how near and far it is, and the ball round it. */
+interface Seen extends Solid {
+  readonly lo: number;
+  readonly hi: number;
+  readonly near: number;
+  readonly far: number;
+  readonly mid: Vec3;
+  readonly size: number;
 }
 
 const directions = (list: readonly Vec3[]): Vec3[] => {
@@ -59,7 +70,8 @@ const LOOK = 5;
 
 export class Collider {
   private readonly solids: readonly (readonly Solid[])[];
-  private readonly memo = new Map<string, boolean>();
+  private readonly memo = new Map<number, Map<number, boolean>>();
+  private readonly views = new Map<number, readonly Seen[]>();
 
   constructor(
     private readonly model: Model,
@@ -75,51 +87,78 @@ export class Collider {
     const g = model.spec.grips[grip];
     const inside = new Set(moving);
     const back = g.frame === undefined ? 0 : model.motions.inv(state.at[g.frame]);
-    const rel = (i: number) => model.motions.mul(back, state.at[i]);
     const mine = (i: number) => g.body !== undefined && !!model.pieces[i].parts?.some((q) => q.body === g.body);
-    const still = model.pieces.flatMap((_, j) => (inside.has(j) || !this.solids[j].length ? [] : [j]));
-    for (const i of moving) {
-      if (!this.solids[i].length) continue;
-      for (const j of still) {
-        // The layers of one puzzle keep to their own sides of the cut.
-        if (mine(i) && mine(j)) continue;
-        const key = `${grip}|${steps}|${i}|${rel(i)}|${j}|${rel(j)}`;
-        let hit = this.memo.get(key);
-        if (hit === undefined) this.memo.set(key, (hit = this.pair(grip, steps, i, rel(i), j, rel(j))));
-        if (hit) return [i, j];
+    const still = model.pieces.flatMap((_, j) => (inside.has(j) || !this.solids[j].length ? [] : [[j, model.motions.mul(back, state.at[j]), mine(j)] as const]));
+    const way = Math.sign(steps);
+    const step = this.step(grip, way);
+    const turning = moving.filter((i) => this.solids[i].length).map((i) => [i, model.motions.mul(back, state.at[i]), mine(i)] as const);
+    // A long turn is made of single steps, so that most answers are known already.
+    let by = 0;
+    for (let k = 0; k < Math.abs(steps); k++) {
+      for (const [i, ri, a] of turning) {
+        const at = model.motions.mul(by, ri);
+        for (const [j, rj, b] of still) {
+          // The layers of one puzzle keep to their own sides of the cut.
+          if (a && b) continue;
+          const two = ((grip * 2 + (way > 0 ? 1 : 0)) * 1024 + i) * 1024 + j;
+          let known = this.memo.get(two);
+          if (!known) this.memo.set(two, (known = new Map()));
+          const key = at * 2 ** 24 + rj;
+          let hit = known.get(key);
+          if (hit === undefined) known.set(key, (hit = this.pair(grip, way, i, at, j, rj)));
+          if (hit) return [i, j];
+        }
       }
+      by = model.motions.mul(step, by);
     }
     return null;
   }
 
-  private pair(grip: number, steps: number, i: number, ri: number, j: number, rj: number): boolean {
+  /** One step of a part as a motion, when its frame is at home. */
+  private step(grip: number, way: number): number {
+    const g = this.model.spec.grips[grip];
+    const r = turnMatrix(g.axis, angleOf(g, way));
+    const c = g.centre ?? [0, 0, 0];
+    return this.model.motions.intern({ r, t: sub(c, mat3Vec(r, c)) });
+  }
+
+  /** The solids of a piece in some place, seen from the axis of a part. */
+  private seen(grip: number, i: number, id: number): readonly Seen[] {
+    const key = (grip * 1024 + i) * 2 ** 24 + id;
+    let out = this.views.get(key);
+    if (out) return out;
     const g = this.model.spec.grips[grip];
     const c = g.centre ?? [0, 0, 0];
     const u = scale(g.axis, 1 / Math.hypot(...g.axis));
-    const put = (s: Solid, id: number): Solid => {
-      const m = this.model.motions.get(id);
-      return { pts: s.pts.map((p) => sub(move(m, p), c)), normals: s.normals.map((n) => mat3Vec(m.r, n)), edges: s.edges.map((n) => mat3Vec(m.r, n)) };
-    };
-    /** Heights along the axis and distances from it. */
-    const ring = (s: Solid): [number, number, number, number] => {
-      const [lo, hi] = span(s.pts, u);
-      const flat = s.pts.map((p) => sub(p, scale(u, dot(p, u))));
-      return [lo, hi, nearest(flat, u), Math.max(...flat.map((p) => Math.hypot(...p)))];
-    };
-    const total = angleOf(g, steps);
+    const m = this.model.motions.get(id);
+    out = this.solids[i].map((s): Seen => {
+      const pts = s.pts.map((p) => sub(move(m, p), c));
+      const [lo, hi] = span(pts, u);
+      const flat = pts.map((p) => sub(p, scale(u, dot(p, u))));
+      const mid = scale(pts.reduce(add), 1 / pts.length);
+      return {
+        pts, normals: s.normals.map((n) => mat3Vec(m.r, n)), edges: s.edges.map((n) => mat3Vec(m.r, n)),
+        lo, hi, near: nearest(flat, u), far: Math.max(...flat.map((p) => Math.hypot(...p))), mid, size: Math.max(...pts.map((p) => Math.hypot(...sub(p, mid)))),
+      };
+    });
+    this.views.set(key, out);
+    return out;
+  }
+
+  private pair(grip: number, way: number, i: number, ri: number, j: number, rj: number): boolean {
+    const g = this.model.spec.grips[grip];
+    const u = scale(g.axis, 1 / Math.hypot(...g.axis));
+    const total = angleOf(g, way);
     const n = Math.max(1, Math.ceil(Math.abs((total * 180) / Math.PI) / LOOK));
-    for (const a0 of this.solids[i]) {
-      const a = put(a0, ri);
-      const ra = ring(a);
-      for (const b0 of this.solids[j]) {
-        const b = put(b0, rj);
-        const rb = ring(b);
-        if (Math.min(ra[1], rb[1]) - Math.max(ra[0], rb[0]) <= this.tol || Math.min(ra[3], rb[3]) - Math.max(ra[2], rb[2]) <= this.tol) continue;
-        for (let k = 1; k <= n; k++) {
-          const r = turnMatrix(u, (total * k) / n);
-          const t = { pts: a.pts.map((p) => mat3Vec(r, p)), normals: a.normals.map((p) => mat3Vec(r, p)), edges: a.edges.map((p) => mat3Vec(r, p)) };
-          if (overlap(t, b, this.tol)) return true;
-        }
+    const { tol } = this;
+    for (const a of this.seen(grip, i, ri)) for (const b of this.seen(grip, j, rj)) {
+      if (Math.min(a.hi, b.hi) - Math.max(a.lo, b.lo) <= tol || Math.min(a.far, b.far) - Math.max(a.near, b.near) <= tol) continue;
+      for (let k = 1; k <= n; k++) {
+        const r = turnMatrix(u, (total * k) / n);
+        const mid = mat3Vec(r, a.mid);
+        if (Math.hypot(mid[0] - b.mid[0], mid[1] - b.mid[1], mid[2] - b.mid[2]) >= a.size + b.size) continue;
+        const t = { pts: a.pts.map((p) => mat3Vec(r, p)), normals: a.normals.map((p) => mat3Vec(r, p)), edges: a.edges.map((p) => mat3Vec(r, p)) };
+        if (overlap(t, b, tol)) return true;
       }
     }
     return false;
@@ -136,6 +175,22 @@ export class Collider {
     }
     return null;
   }
+}
+
+const colliders = new WeakMap<Model, Collider>();
+
+/** Turns stop where a part of one puzzle would run into another. */
+export function clear(tol?: number): NonNullable<Spec['rule']> {
+  return (state, grip, steps) => {
+    let c = colliders.get(state.model);
+    if (!c) colliders.set(state.model, (c = new Collider(state.model, tol)));
+    const hit = c.meet(state, { grip, steps }, state.members(grip) ?? []);
+    if (!hit) return null;
+    const { spec, pieces } = state.model;
+    const own = spec.grips[grip].body;
+    const other = hit.flatMap((i) => pieces[i].parts ?? []).find((p) => p.body !== own)?.body ?? 0;
+    return `${spec.grips[grip].name} would run into the ${spec.bodies![other].title.toLowerCase()}`;
+  };
 }
 
 /** Distance from the axis to the hull of points in a plane through the origin. */

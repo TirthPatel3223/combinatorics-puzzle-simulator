@@ -80,6 +80,9 @@ export const BANDAGED = [
   { id: 'siamese-octagon-cube', title: 'Siamese Octagon-Cube', subtitle: "Calvin's · an octagonal 3×3×3 joined to a 3×3×3", category: 'joined', subGroup: MIXED, badge: 'Octagon + 3×3' },
   { id: 'siamese-cube-octagon-cube', title: 'Siamese Cube-Octagon-Cube', subtitle: "Calvin's · an octagonal 3×3×3 between two 3×3×3s", category: 'joined', subGroup: MIXED, badge: '3 in a row' },
   { id: 'siamese-octagon-cube-octagon', title: 'Siamese Octagon-Cube-Octagon', subtitle: "Calvin's · a 3×3×3 between two octagonal ones", category: 'joined', subGroup: MIXED, badge: '3 in a row' },
+  { id: 'siamese-mirror-cube-1', title: 'CubeTwist Siamese Mirror Cube I', subtitle: 'CubeTwist · two mirror cubes grown together in a thin layer', category: 'joined', subGroup: DOUBLE, badge: '2 × Mirror' },
+  { id: 'siamese-mirror-cube-2', title: 'CubeTwist Siamese Mirror Cube II', subtitle: 'CubeTwist · two mirror cubes grown together in a thick layer', category: 'joined', subGroup: DOUBLE, badge: '2 × Mirror' },
+  { id: 'tony-overlapping-cube', title: 'Tony Overlapping Cube', subtitle: 'Tony Fisher · the edges of a 4×4×4 round the centres of a 3×3×3', category: 'joined', subGroup: MIXED, badge: '4×4 + 3×3' },
 ] as const satisfies readonly BandagedEntry[];
 
 export type BandagedId = (typeof BANDAGED)[number]['id'];

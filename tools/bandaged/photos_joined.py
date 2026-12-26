@@ -30,7 +30,7 @@ J = []
 def add(mesh, photo, at, **more):
     o = OUTLINE.get(photo.split('/')[-1])
     if o: more['outline'] = [tuple(map(int, q.split(','))) for q in o.split()]; more.pop('box', None)
-    J.append((mesh, photo, more.pop('box', None), 0, 0, dict(at=at, hollow=1, **more)))
+    J.append((mesh, photo, more.pop('box', None), 0, 0, {'at': at, 'hollow': 1, **more}))
 P, O = 'photos/', 'other/'
 add('3x3-double-cube-1', P + 'cubetwist-conjoined-3x3-1.jpg', DIAG(0, .35))
 add('3x3-double-cube-1', O + 'speedcubeshop_3x3-double-cube-v1-0.jpg', DIAG(.2, .35), box=(.07, .035, .92, .95), swap={0: 3, 1: 4, 3: 0, 4: 1})
@@ -79,3 +79,16 @@ add('double-megaminx', O + 'kewbz_calvins-double-megaminx-2.jpg', PLAIN(.8, .3, 
 add('triple-megaminx', P + 'triple-megaminx-0.jpg', PLAIN(0, .1), box=(0.022, 0.107, 0.977, 0.856))
 
 add('double-pyraminx-v1', P + 'double-pyraminx-v1-0.jpg', ((0, .1, 1), (-.2, 1, 0)))
+TU, TL, TR, TB = np.array([(0, 1, 0), (-(8 ** .5) / 3 * 3 ** .5 / 2, -1 / 3, 8 ** .5 / 6), ((8 ** .5) / 3 * 3 ** .5 / 2, -1 / 3, 8 ** .5 / 6), (0, -1 / 3, -(8 ** .5) / 3)])
+add('double-pyraminx-v2', P + 'double-pyraminx-v2-0.jpg', (tuple(-.8 * TB - .8 * TU), tuple(TR)))
+add('double-pyraminx-v2', O + 'hk_481179.webp', (tuple(-.9 * TL - .5 * TR), tuple(TB - TU)))
+add('double-pyraminx-v2', O + 'speedcubeshop_double-pyraminx-v2-mod-0.jpg', (tuple(-.9 * TL - .5 * TR), tuple(TB - TU)))
+add('siamese-mirror-cube-1', P + 'cubetwist-siamese-mirror-cube-i-0.jpg', ((-1, .6, 1), (0, 1, 0)), hollow=0)
+add('siamese-mirror-cube-1', O + 'speedcubeshop_3x3x5-siamese-mirror-cube-tall-0.jpg', ((.5, .35, 1), (0, 1, 0)), hollow=0, swap={1: 0})
+add('siamese-mirror-cube-1', O + 'kewbz_calvins-3x3x5-siamese-mirror-cube-tall-0.jpg', ((1, -.6, -.35), (0, 0, -1)), hollow=0)
+add('siamese-mirror-cube-2', P + 'cubetwist-siamese-mirror-cube-ii-0.jpg', ((-1, .6, 1), (0, 1, 0)), hollow=0)
+add('siamese-mirror-cube-2', O + 'speedcubeshop_3x3x5-siamese-mirror-cube-short-0.jpg', ((-.5, .35, -1), (0, 1, 0)), hollow=0, swap={1: 0})
+add('siamese-mirror-cube-2', O + 'kewbz_calvins-3x3x5-siamese-mirror-cube-short-0.jpg', ((1, .6, .35), (0, 0, 1)), hollow=0)
+add('tony-overlapping-cube@chequer', P + 'tony-overlapping-cube-0.jpg', ((1, .7, 1), (0, 1, 0)), hollow=0, box=(.508, .23, .972, .983))
+add('tony-overlapping-cube', P + 'tony-overlapping-cube-0.jpg', ((-1, .6, 1), (0, 1, 0)), hollow=0, box=(.03, .195, .503, .975))
+add('double-pyraminx-v1', O + 'hk_138384.webp', (tuple(-.9 * TL - .7 * TR), tuple(TB - TU)))

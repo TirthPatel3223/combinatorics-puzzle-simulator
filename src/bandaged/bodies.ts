@@ -67,9 +67,12 @@ export function layersOf(n: number): Grip[] {
   }))];
 }
 
-/** Boxes of one cube about its centre, as many as `n` along each side; `without` the ones that another cube stands for. */
-export function looseCube(n: number, centre: Vec3, size: number, body: number, color: (f: FaceId) => number, without: (c: Cell) => boolean): Joint[] {
-  const at = [0, 1, 2].map((a) => Array.from({ length: n + 1 }, (_, i) => centre[a] + (i - n / 2) * size)) as unknown as [number[], number[], number[]];
+/** Cuts of a cube about its centre, as many layers as `n`. */
+export const evenly = (n: number, centre: Vec3, size: number) => [0, 1, 2].map((a) => Array.from({ length: n + 1 }, (_, i) => centre[a] + (i - n / 2) * size)) as unknown as [number[], number[], number[]];
+
+/** Boxes of one cube with cuts of its own; `without` the ones that another cube stands for. */
+export function looseCube(at: readonly [readonly number[], readonly number[], readonly number[]], body: number, color: (f: FaceId) => number, without: (c: Cell) => boolean): Joint[] {
+  const n = at[0].length - 1;
   const outside = (f: FaceId, c: Cell) => c.map((x, a) => x + NORMAL[f][a]).some((x) => x < 0 || x >= n);
   return gridPieces({ at, without, color }).map((p): Joint => {
     const c = p.own[0];

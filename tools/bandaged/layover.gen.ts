@@ -17,7 +17,8 @@ const EXTRA: Record<string, [string, string, string?]> = {
   'calvins-evil-twin-4x4@U': ['calvins-evil-twin-4x4', "U"], "calvins-evil-twin-4x4@U'": ['calvins-evil-twin-4x4', "U'"],
   'cubetwist-bandaged-kit@bar': ['cubetwist-bandaged-kit', '', 'bar'],
   'calvins-padlock-cube@M': ['calvins-padlock-cube', 'M2'],
-  ...Object.fromEntries(['0.001', '0.05', '0.1', '0.15'].flatMap((x) => ['benjy-siamese-octagon', 'siamese-octagon-cube'].map((id) => [`${id}@${x}`, [id, '', x] as [string, string, string]]))),
+...Object.fromEntries(['0.03,0.02,0.05', '0.03,0.045,0.03', '0.03,0.045,0.07', '0.03,0.045,0.09', '0.03,0.07,0.05'].flatMap((x) => ['benjy-siamese-octagon', 'siamese-octagon-cube', 'siamese-cube-octagon-cube', 'siamese-octagon-cube-octagon'].map((id) => [`${id}@${x}`, [id, '', x] as [string, string, string]]))),
+  'tony-overlapping-cube@chequer': ['tony-overlapping-cube', 'M2 E2 S2'],
   'conjoined-triple-3x3@black': ['conjoined-triple-3x3', '', 'black'],
 };
 mkdirSync(`fit-out/bandaged/mesh${env.SUFFIX ?? ''}`, { recursive: true });
