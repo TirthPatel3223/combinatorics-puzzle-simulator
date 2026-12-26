@@ -228,6 +228,10 @@ describe('searchable puzzle library', () => {
     expect(filterPuzzleLibrary('witeden edge-split', 'mixup')).toHaveLength(4);
   });
 
+  it('lists every cube mod', () => {
+    for (const { id } of CUBEMODS) expect(PUZZLE_LIBRARY.some((e) => e.id === id), id).toBe(true);
+  });
+
   it('groups puzzles that turn and play alike, with no catch-all category', () => {
     const ids = (cat: Parameters<typeof filterPuzzleLibrary>[1]) => filterPuzzleLibrary('', cat).map((e) => e.id);
     const mods = (cat: string) => CUBEMODS.filter((p) => p.category === cat).map((p) => p.id);
@@ -294,9 +298,9 @@ describe('searchable puzzle library', () => {
       'square-1',
       'limcube-discrete-pyraminx',
       'mf8-duo-axis-cube',
+      ...mods('shape'),
       'moyu-puppet-cube-1',
       'moyu-puppet-cube-2',
-      ...mods('shape'),
     ]);
     // Every category is used and the library is listed category by category.
     const order = LIBRARY_CATEGORIES.map((c) => c.id);
