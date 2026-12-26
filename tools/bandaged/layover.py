@@ -196,7 +196,7 @@ def fit_one(n, more):
     name, photo, box, yaw, pitch, *_ = P[n]; FAST = os.environ.get('SUFFIX') or os.environ.get('HOLD'); key = f"{photo}|{name}|{int(bool(more.get('corners')))}"
     im, fg, ok, bx = prepare(photo, box, more); name += os.environ.get('TRY', ''); m = Mesh(name, False, more.get('swap'), more.get('loose', ())); old = OLD.get(key) if not os.environ.get('FRESH') else None; old = np.array(old['cam']) if old and old.get('v', 0) == more.get('v', 0) else None
     # The camera is not what is being judged: with a stronger and a weaker outline, whichever fits better.
-    fits = [old] if FAST and old is not None else [fit(m, im, fg, ok, bx, yaw, pitch, more, old, o, photo) for o in ((1.5, .15) if more.get('at') else (1.5, .5) if fg is not None else (1.5,))]
+    fits = [old] if FAST and old is not None else ([] if old is None else [old]) + [fit(m, im, fg, ok, bx, yaw, pitch, more, old, o, photo) for o in ((1.5, .15) if more.get('at') else (1.5, .5) if fg is not None else (1.5,))]
     (d, sil, pic), c = max(((score(m, c, im, fg, ok, photo), c) for c in fits), key=lambda q: q[0][0])
     if not FAST and d > BEST.get(n, 0): BEST[n] = d; cv2.imwrite(OUT + ('d' if os.environ.get('DIAG') else '') + f'{n:02d}.png', pic)
     row = dict(n=n, name=name, photo=photo, right=round(float(d), 4), cuts=round(float(cuts(m, c, im)), 1), outline=round(float(sil), 4), wrong=0)

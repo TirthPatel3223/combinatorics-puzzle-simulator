@@ -9,10 +9,10 @@ import { formatTurn } from '../../src/bandaged/notation';
 import { mulberry32 } from '../../src/bandaged/scramble';
 import { specOf } from '../../src/bandaged/specs';
 import { State } from '../../src/bandaged/state';
-const file = 'fit-out/bandaged/clash.txt';
+const file = `fit-out/bandaged/clash${env.PART ?? ''}.txt`;
 rmSync(file, { force: true });
 it.each(BANDAGED.filter((p) => (env.ONLY ? env.ONLY.split(',').includes(p.id) : p.category === 'joined')).map((p) => [p.id] as const))('%s', (id) => {
-  const spec = { ...specOf(id), rule: undefined };
+  const spec = env.RULE ? specOf(id) : { ...specOf(id), rule: undefined };
   const model = new Model(spec);
   const col = new Collider(model, Number(env.TOL ?? 0.04));
   const rng = mulberry32(3);

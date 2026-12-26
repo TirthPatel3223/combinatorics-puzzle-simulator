@@ -3,7 +3,7 @@
 Collected 2026-12-24 from the product sitemap of [thecubicle.com](https://www.thecubicle.com): 4,819 products, sold-out and discontinued ones
 included, against the app's library (159 puzzles with the Elite and 8×8 Kilominx). 718 entries.
 
-**Built since:** the 43 bandaged, constrained and fused cubes listed in [bandaged.md](bandaged.md), WitEden Roadblock I and II among them. They are still in the lists below.
+**Built since:** the 43 bandaged, constrained and fused cubes listed in [bandaged.md](bandaged.md), WitEden Roadblock I and II among them. Also the 23 joined (Siamese) puzzles listed in [siamese.md](siamese.md). They are still in the lists below.
 
 **Left out:** the same puzzle from another maker, recoloured or printed cubes (calendar, sudoku, mosaic), size variants, pillowed and novelty-shaped cubes,
 accessories, and puzzles that do not twist (Klotski, Tower of Hanoi, Rubik's Magic, snakes, burr and Luban locks, Hanayama, mazes).

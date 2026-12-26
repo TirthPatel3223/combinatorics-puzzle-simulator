@@ -27,7 +27,7 @@ export function start(ctx: AppContext, id: BandagedId): void {
   const isKit = id === 'cubetwist-bandaged-kit';
   const asked = isKit ? new URLSearchParams(location.search).get('pattern') : null;
   const pattern = asked !== null && asked in KIT ? asked : 'block';
-  const spec = specOf(id, pattern);
+  const spec = specOf(id, isKit ? pattern : null);
   document.title = `${spec.name} · 3D simulator`;
 
   const model = new Model(spec);

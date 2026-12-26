@@ -101,5 +101,5 @@ add('siamese-octagon-cube', O + 'hk_475666.webp', BACK(-.1, .5))
 add('siamese-octagon-cube', O + 'hk_475668.webp', BACK2(.1, .5))
 add('siamese-cube-octagon-cube', O + 'hk_475693.webp', BACK(-.1, .5, 1, -15))
 add('benjy-siamese-octagon', O + 'hk_455634.webp', BACK(0, .45))
-add('double-megaminx@stickerless', P + 'double-megaminx-0.jpg', PLAIN(.15, -.3), swap={9: 2})  # its yellow and orange plastic can hardly be told apart
+add('double-megaminx@stickerless', P + 'double-megaminx-0.jpg', PLAIN(.15, -.3), loose=('bPu', 'bY'), swap={9: 2})  # its yellow and orange plastic can hardly be told apart
 add('double-megaminx@stickerless', O + 'kewbz_calvins-double-megaminx-3.jpg', PLAIN(.15, -.25))

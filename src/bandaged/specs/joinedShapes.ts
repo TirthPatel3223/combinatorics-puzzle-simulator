@@ -3,7 +3,7 @@
 import { type Mat3, type Vec3, add, cross, dot, mat3Mul, mat3Transpose, mat3Vec, normalize, scale, sub } from '../../puzzle/vec';
 import { type BodyPlan, type Joint, join, layersOf, looseCube } from '../bodies';
 import { clear } from '../collide';
-import { CUT, JOIN, type Poly, between, box, clip, cornersOf, middleOf, split } from '../geom';
+import { CUT, JOIN, type Mesher, SEAM, type Poly, between, box, clip, cornersOf, middleOf, roundedPoly, split } from '../geom';
 import { CUBE_VIEWS, type Cell, FACES, type FaceId, NORMAL, gridPieces } from '../grids';
 import type { Grip, Half, Piece, Tile } from '../spec';
 import type { Draft } from './common';
@@ -132,18 +132,24 @@ const corner = (t: Tip) => scale(TOP[t], 3 * T);
 const third = (...list: readonly (readonly [number, Tip])[]): Vec3 => list.map(([k, t]) => scale(corner(t), k / 3)).reduce(add);
 const PYRAMINX_LOOK = { ...STICKERS, radius: 0.05, border: 0.075, corner: 0.06 } as const;
 
+const front = scale(TOP.B, -1);
+const right = scale(TOP.L, -1);
+/** Two sides, one side, and the edge between two. */
+const SIDES = {
+  corner: { dir: add(front, scale(right, 0.75)), up: [0, 1, 0] }, face: { dir: front, up: [0, 1, 0] }, edge: { dir: add(front, right), up: cross(add(front, right), cross(TOP.B, TOP.L)) },
+} as const;
 export const doublePyraminx1 = (): Draft => ({
   ...twoPyraminxes(third([2, 'R'], [-2, 'L']), ['Left pyraminx', 'Right pyraminx']), name: 'Double Pyraminx V1', kind: 'Joined tetrahedra', meta: 'Two Pyraminxes, one shared tip',
   about: 'Two Pyraminxes that share a tip. Nothing blocks: the corner that holds the shared tip swings the whole other Pyraminx round, and so does the tip alone.',
   colors: [GREEN, '#d5262f', BLUE, YELLOW], look: PYRAMINX_LOOK, example: "aU bL aR' bU",
-  views: { corner: { dir: [0.25, 0.35, 1], up: [0, 1, 0] }, face: { dir: scale(TOP.B, -1), up: [0, 1, 0] }, edge: { dir: [0, 0.9, 1], up: [0, 1, -0.9] } },
+  views: SIDES,
 });
 
 export const doublePyraminx2 = (): Draft => ({
   ...twoPyraminxes(third([2, 'R'], [-1, 'L'], [-1, 'U']), ['First pyraminx', 'Second pyraminx']), name: 'Double Pyraminx V2', kind: 'Joined tetrahedra', meta: 'Two Pyraminxes, a tip shared with an edge',
   about: 'Two Pyraminxes joined where a tip of the first is an edge piece of the second. The first turns freely. The second carries it round on an edge, so two of its corners take the whole first Pyraminx along.',
-  colors: ['#e5482c', YELLOW, BLUE, GREEN], look: PYRAMINX_LOOK, example: "aU bL aR' bU", rule: clear(),
-  views: { corner: { dir: [0.25, 0.35, 1], up: [0, 1, 0] }, face: { dir: scale(TOP.B, -1), up: [0, 1, 0] }, edge: { dir: [0, 0.9, 1], up: [0, 1, -0.9] } },
+  colors: ['#e5482c', YELLOW, BLUE, GREEN], look: PYRAMINX_LOOK, example: "aU bL aR' bU", rule: clear(), oneWay: true,
+  views: SIDES,
 });
 
 // ---------------------------------------------------------------- megaminxes
@@ -290,7 +296,7 @@ function mirrors(shared: 'thin' | 'thick', size?: string | null): Pick<Draft, 'p
   ]);
 }
 const MIRROR = {
-  kind: 'Joined mirror cubes', colors: ['#e3a72e', '#c9ccd1'], rule: clear(),
+  kind: 'Joined mirror cubes', colors: ['#e3a72e', '#c9ccd1'], rule: clear(), oneWay: true,
   look: { ...STICKERS, radius: 0.05, border: 0.07, corner: 0.05, metal: true },
   views: { corner: { dir: [-0.9, 0.6, 1], up: [0, 1, 0] }, face: { dir: [0, 0, 1], up: [0, 1, 0] }, edge: { dir: [-1, 0, 1], up: [0, 1, 0] } },
 } as const;
@@ -308,6 +314,8 @@ export const siameseMirror2 = (size?: string | null): Draft => ({
 
 // ---------------------------------------------------------------- 4×4×4 with a 3×3×3 in it
 
+/** Wedges in the hollow of an edge. */
+const WEDGES = 4;
 /** Tony Fisher's Overlapping Cube: a 5×5×5 without the middle edges. Its other edges are as long as those of a 4×4×4. */
 export function overlappingCube(): Draft {
   const t = 1 / 3;
@@ -328,9 +336,24 @@ export function overlappingCube(): Draft {
     const whole = box(lo, hi, (['R', 'L', 'U', 'D', 'F', 'B'] as const).map((f) => (c.some((x, i) => i !== a && NORMAL[f][i] === (x === 4 ? 1 : -1)) ? FACES.indexOf(f) : CUT)));
     const out = [0, 1, 2].map((i) => (i === a ? 0 : c[i] === 4 ? 1 : -1)) as unknown as Vec3;
     const along = [0, 1, 2].map((i) => (i === a ? sign : 0)) as unknown as Vec3;
-    const front = clip(whole, scale(out, -R2), -3 * R2, JOIN)!;
     const back = clip(clip(whole, scale(out, R2), 3 * R2, JOIN)!, scale(along, -1), -t)!.map((f) => (f.tag >= 0 ? { ...f, tag: CUT } : f));
-    return { kind, tiles: [], cells: [front, back], hull: cornersOf(p.cells[0]), own: p.own } as Piece;
+    // In front it lies outside the circle that the corners of the centres sweep. A few wedges about the axis
+    // follow that circle, the outer ones right from the edge of the centres.
+    const [p1, p2] = [0, 1, 2].filter((i) => i !== a).map((i) => [0, 1, 2].map((k) => (k === i ? out[i] : 0)) as unknown as Vec3);
+    const at = (angle: number, turn = 0): Vec3 => add(scale(p1, Math.cos(angle + turn)), scale(p2, Math.sin(angle + turn)));
+    const from = Math.atan(0.5);
+    const wide = (Math.PI / 2 - 2 * from) / WEDGES;
+    const front = Array.from({ length: WEDGES }, (_, k) => {
+      const [lo, hi] = [from + k * wide, from + (k + 1) * wide];
+      let cell: Poly | null = clip(clip(whole, scale(out, -R2), -3 * R2, JOIN)!, scale(at(k < WEDGES / 2 ? lo : hi), -1), -Math.sqrt(5), CUT);
+      if (cell && k > 0) cell = clip(cell, at(lo, -Math.PI / 2), 0, SEAM);
+      if (cell && k < WEDGES - 1) cell = clip(cell, at(hi, Math.PI / 2), 0, SEAM);
+      return cell;
+    }).filter((c) => c !== null);
+    // A thin web closes the hollow, so that no light falls through. It is only drawn.
+    const web = [[scale(out, R2), 3 * R2 + 0.03], [p1, 1.94], [p2, 1.94]].reduce<Poly | null>((q, [n, d]) => q && clip(q, n as Vec3, d as number), clip(whole, scale(out, -R2), -3 * R2));
+    const solid = (m: Mesher) => web && roundedPoly(m, web, { gap: 0.002, radius: 0.002 }, () => -1);
+    return { kind, solid, tiles: [], cells: [...front, back], hull: cornersOf(p.cells[0]), own: p.own } as Piece;
   });
   const half = (f: FaceId, from: number, to?: number): Half[] => [[NORMAL[f], from], ...(to === undefined ? [] : [[scale(NORMAL[f], -1), -to] as Half])];
   const side: Readonly<Record<FaceId, string>> = { R: 'right', L: 'left', U: 'top', D: 'bottom', F: 'front', B: 'back' };

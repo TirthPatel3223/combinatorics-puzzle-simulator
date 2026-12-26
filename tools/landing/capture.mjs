@@ -19,6 +19,7 @@ import sharp from 'sharp';
 /** Picture name -> page query. The names are used in src/landing/content.ts. */
 const PUZZLES = {
   'square-1': 'puzzle=square-1',
+  '3x3-double-cube-1': 'puzzle=3x3-double-cube-1',
   'curvy-copter-plus': 'puzzle=curvy-copter-plus',
   'lanlan-mosaic-cube': 'puzzle=lanlan-mosaic-cube',
   megaminx: 'puzzle=megaminx',

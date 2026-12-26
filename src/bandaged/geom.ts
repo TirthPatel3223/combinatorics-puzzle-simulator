@@ -5,6 +5,8 @@ import { type Vec3, add, cross, dot, normalize, scale, sub } from '../puzzle/vec
 /** What a face is: a colour of the outside (0, 1, …), a cut to another piece, or the seam to another part of its own piece. */
 export const CUT = -1;
 export const JOIN = -2;
+/** A face inside a piece that reaches into the next cell, so that no line shows where the two lie in one plane. */
+export const SEAM = -4;
 
 export interface Face {
   /** Outward unit normal; the face lies in n·p = d, its corners anticlockwise from outside. */
@@ -158,7 +160,7 @@ export function roundedPoly(out: Mesher, poly: Poly, { gap, radius, sink = 0 }: 
   let r = radius;
   for (let i = 0; i < 6 && !core; i++, r /= 2) {
     core = poly;
-    for (const f of poly) core = core && clip(core, f.n, f.d - Math.max(back(f), -0.3 * r) - r, f.tag);
+    for (const f of poly) core = core && clip(core, f.n, f.d - (f.tag === SEAM ? 0 : Math.max(back(f), -0.3 * r) + r), f.tag);
     if (core && core.some((f) => !poly.some((g) => g.n === f.n && Math.abs(g.d - f.d) > 1e-9 && g.tag === f.tag)) && r + gap < 1e-6) core = null;
     if (core) break;
   }

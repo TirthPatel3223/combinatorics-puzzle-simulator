@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BANDAGED, type BandagedId } from '../../src/bandaged/ids';
+import { Collider } from '../../src/bandaged/collide';
 import { Model } from '../../src/bandaged/model';
 import { formatTurn, parseTurns } from '../../src/bandaged/notation';
 import { buildPieces } from '../../src/bandaged/render/build';
@@ -52,8 +53,9 @@ const FREE: Partial<Record<BandagedId, string>> = {
 };
 
 describe('bandaged puzzles', () => {
-  it('has 43 of them, each with its own id', () => {
-    expect(new Set(IDS).size).toBe(43);
+  it('has 43 bandaged and 23 joined ones, each with its own id', () => {
+    expect(new Set(IDS).size).toBe(66);
+    expect(BANDAGED.filter((p) => p.category === 'joined')).toHaveLength(23);
   });
 
   it.each(Object.entries(FREE) as [BandagedId, string][])('%s starts with the right parts free', (id, names) => {
@@ -192,5 +194,95 @@ describe('fused cubes and odd stops', () => {
       const s = State.solved(model);
       for (const t of turns) expect(s.apply(t)).toBe(true);
     }
+  });
+});
+
+describe('joined puzzles', () => {
+  const JOINED = BANDAGED.filter((p) => p.category === 'joined').map((p) => p.id);
+  /** The Overlapping Cube is one puzzle; it has no bodies of its own. */
+  const bodiesOf = (m: Model) => (m.spec.bodies ?? []).length;
+
+  it('joins as many puzzles as the names say', () => {
+    for (const id of JOINED) {
+      const n = id === 'tony-overlapping-cube' ? 0 : /triple|cube-octagon-cube|octagon-cube-octagon/.test(id) ? 3 : 2;
+      expect(bodiesOf(modelOf(id)), id).toBe(n);
+    }
+  });
+
+  it.each(JOINED)('%s: pieces of different puzzles never lie in one place, nor run into each other on the way', (id) => {
+    const model = modelOf(id);
+    const col = new Collider(model);
+    const s = State.solved(model);
+    expect(col.crowded(s)).toBeNull();
+    for (const t of scramble(model, mulberry32(9)).slice(0, 40)) {
+      expect(col.meet(s, t, s.members(t.grip)!), formatTurn(model, t)).toBeNull();
+      expect(s.apply(t)).toBe(true);
+    }
+    expect(col.crowded(s)).toBeNull();
+  });
+
+  it('carries the partner along: the whole second cube swings when a face holds the shared column', () => {
+    const m = modelOf('3x3-double-cube-1');
+    const second = m.bodies[1].own.filter((i) => !m.bodies[0].own.includes(i));
+    const carriers = m.spec.grips.flatMap((g, i) => (g.body === 0 && State.solved(m).members(i)?.some((k) => second.includes(k)) ? [i] : []));
+    expect(carriers.length).toBeGreaterThan(0);
+    for (const g of carriers) expect(second.every((k) => State.solved(m).members(g)!.includes(k))).toBe(true);
+  });
+
+  it('stops a layer that would cut the shared column, until a turn lays it flat', () => {
+    const m = modelOf('3x3-double-cube-1');
+    const s = State.solved(m);
+    const stuck = m.spec.grips.flatMap((g, i) => (g.body === 0 && !s.canTurn(i) ? [i] : []));
+    expect(stuck.length).toBe(3);
+    const opens = [...s.free()].some((g) => {
+      const t = s.clone();
+      t.apply({ grip: g, steps: 1 });
+      return stuck.some((k) => t.canTurn(k));
+    });
+    expect(opens).toBe(true);
+  });
+
+  it('keeps six faces between the fused cubes, none of which moves the other cube', () => {
+    const m = modelOf('3x3-double-cube-3');
+    const s = State.solved(m);
+    expect(s.free().size).toBe(6);
+    for (const g of s.free()) {
+      const own = m.bodies[m.spec.grips[g].body!].own;
+      expect(s.members(g)!.every((i) => own.includes(i))).toBe(true);
+    }
+  });
+
+  it('says why a turn that hits the partner is refused', () => {
+    const m = modelOf('double-pyraminx-v2');
+    expect(State.solved(m).obstacle(m.gripNamed('bB'), 1)).toMatch(/would run into the first pyraminx/);
+  });
+
+  it('turns the layers across the mirror cubes at once, the sides not before', () => {
+    for (const id of ['siamese-mirror-cube-1', 'siamese-mirror-cube-2'] as const) expect(freeNames(State.solved(modelOf(id)))).toBe('aU aD aE bU bD bE');
+  });
+
+  it('gives the Overlapping Cube 8 corners, 24 edges and 54 centres, and no middle edges', () => {
+    const m = modelOf('tony-overlapping-cube');
+    const count = (k: string) => m.pieces.filter((p) => !p.hidden && p.kind === k).length;
+    expect([count('corner'), count('edge'), count('centre')]).toEqual([8, 24, 54]);
+    expect(State.solved(m).free().size).toBe(m.spec.grips.length);
+  });
+
+  it('stays exact over a thousand turns, though the puzzle wanders off', () => {
+    const m = new Model(specOf('double-pyraminx-v2'));
+    const rng = mulberry32(5);
+    const s = State.solved(m);
+    const done: Turn[] = [];
+    for (let i = 0; i < 1000; i++) {
+      const f = [...s.free()];
+      expect(f.length).toBeGreaterThan(0);
+      const grip = f[Math.floor(rng() * f.length)];
+      const st = s.stops(grip);
+      const t = { grip, steps: st[Math.floor(rng() * st.length)] };
+      s.apply(t);
+      done.push(t);
+    }
+    for (const t of done.reverse()) if (!s.apply(s.inverse(t))) throw new Error('no way back');
+    expect(s.isSolved()).toBe(true);
   });
 });
