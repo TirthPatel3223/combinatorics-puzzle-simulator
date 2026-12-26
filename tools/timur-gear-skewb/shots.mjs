@@ -14,10 +14,12 @@ const proc = spawn(process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Applica
   ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'tgs-'))}`, '--no-first-run', '--hide-scrollbars', '--use-angle=d3d11', 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let page;
-for (let i = 0; i < 60 && !page; i++) {
+for (let i = 0; i < 240 && !page; i++) {
   await sleep(250);
   page = await fetch(`http://127.0.0.1:${PORT}/json`).then((r) => r.json()).then((l) => l.find((t) => t.type === 'page'), () => null);
 }
+process.on('exit', () => proc.kill());
+if (!page) throw new Error('Chrome did not start');
 const ws = new WebSocket(page.webSocketDebuggerUrl);
 await new Promise((r) => (ws.onopen = r));
 let id = 0;
