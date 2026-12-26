@@ -3,6 +3,7 @@ import indexHtml from '../index.html?raw';
 import { CUBOID_CATALOG } from '../src/cuboids/catalog';
 import { GEAR3_CATALOG } from '../src/gear3/catalog';
 import { MIXUP_CATALOG } from '../src/mixup/catalog';
+import { PRISMS } from '../src/prisms/ids';
 import { LIBRARY_CATEGORIES, PUZZLE_LIBRARY, activeLibraryEntry, filterPuzzleLibrary } from '../src/ui/puzzleLibrary';
 import {
   PUZZLE_TABS,
@@ -220,6 +221,7 @@ describe('puzzle selector', () => {
       'VeryPuzzle Truncated Icosidodecahedron',
       'VeryPuzzle Void Truncated Icosidodecahedron',
       'ZePuzzles Hexecontaminx',
+      ...PRISMS.map((p) => p.title),
       'Cuboids',
       'Mixup Cubes',
     ]);
@@ -412,6 +414,8 @@ describe('searchable puzzle library', () => {
       'xj-tutt-starminx',
       'mf8-void-megaminx-pentultimate',
       'mf8-void-master-pentultimate',
+      'rhomdo-plus',
+      ...PRISMS.filter((p) => p.category === 'face' && p.id !== 'rhomdo-plus').map((p) => p.id),
     ]);
     expect(ids('corner')).toEqual([
       'pyraminx',
@@ -472,6 +476,8 @@ describe('searchable puzzle library', () => {
       'lanlan-4x4-octahedron',
       'mf8-vergo-pentagram',
       'aj-4x4-curvy-dinominx',
+      'jumble-prism-1',
+      'jumble-prism-2',
     ]);
     expect(ids('curvy')).toEqual([
       'curvy-copter-plus',

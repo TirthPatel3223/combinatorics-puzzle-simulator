@@ -13,6 +13,7 @@ import { activeLibraryEntry, mountPuzzleSwitcher } from './ui/puzzleLibrary';
 import { TETRA_IDS, type TetraId } from './tetra/ids';
 import { BIGMINX_IDS, type BigminxId } from './bigminx/ids';
 import { DODECA_IDS, type DodecaId } from './dodeca/ids';
+import { isPrismId } from './prisms/ids';
 import { cuboidFaviconHref, faviconHref, gear3FaviconHref, mixupFaviconHref, puzzleFromUrl } from './ui/puzzleTabs';
 
 // Light / dark theme: the initial value (light unless the visitor chose dark) is set by the inline
@@ -139,6 +140,8 @@ const boot =
     ? import('./bigminx/app').then((m) => m.start(ctx, puzzle))
     : isDodeca(puzzle)
     ? import('./dodeca/app').then((m) => m.start(ctx, puzzle))
+    : isPrismId(puzzle)
+    ? import('./prisms/app').then((m) => m.start(ctx, puzzle))
     : puzzle === 'square-1'
     ? import('./square1/app').then((m) => m.start(ctx))
     : puzzle === 'ji-2x2x6-sq2'

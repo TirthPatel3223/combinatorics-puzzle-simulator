@@ -346,6 +346,8 @@ All 26 are built: [icosahedra.md](icosahedra.md) and [witeden-icosahedral-mixup.
 - [mf8 & Oskar Jumble Prism II](https://www.thecubicle.com/products/mf8-oskar-jumble-prism-ii)
 - [ZePuzzles J2 Triangular Prism](https://www.thecubicle.com/products/zepuzzles-j2-triangular-prism)
 
+Built already: the thirteen from the ShengShou 2-Layer Pentahedron to the ZePuzzles J2 Triangular Prism ([prisms.md](prisms.md)).
+
 ### Bandaged and restricted (43)
 
 - [TomZ Constrained 3x3 Cube 90](https://www.thecubicle.com/products/tomz-constrained-cube-90)
