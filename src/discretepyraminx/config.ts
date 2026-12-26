@@ -49,7 +49,7 @@ export const BALL_R = 0.45;
 /** How deep a wing sits under the face surface: its underside stays outside the ball (face distance 0.577). */
 export const WING_DEPTH = 0.105;
 
-/** Edge rounding of the wings, caps and posts, and the colours of the dark insides. */
+/** Edge rounding of the wings, caps and posts, and how the colours darken inside. */
 export const LOOK = {
   /** Gap between a blade and its wing, and between the two blades at a tip (a hairline in the photos, 0.007 of the face radius). */
   gapHair: 0.012,
@@ -62,7 +62,6 @@ export const LOOK = {
   inner: 0.9,
   innerLow: 0.72,
   bodyColor: '#17171a',
-  coreColor: '#0c0c0e',
 };
 
 /** Solid plastic colours (stickerless: the pieces are coloured all through). */

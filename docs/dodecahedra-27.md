@@ -156,6 +156,6 @@ The Multi Dodecahedron passes on two of four. Photo 06671-01 shows an edition wi
 
 - **LanLan 12-Axis:** a golden side shows only its four tiles, as in the photo. The balls just meet at the middles of the sides, so the thirty tiny
   pieces that drew a golden plus there are gone, and the tips of the face centres are plain black.
-- **Rediminx, Petal and the other stickerless ones** have narrower gaps, and a piece has its colour all through instead of black walls.
+- **Rediminx, Petal and the other stickerless ones** have narrower gaps, and a piece has its colours all through instead of black walls, those hidden inside too.
 - **Bauhinia Ball:** black plastic. On slanted cuts the edges are rounded equally far on both sides, which is what centres the stickers.
 - The layovers above were made before these changes and were not measured again.

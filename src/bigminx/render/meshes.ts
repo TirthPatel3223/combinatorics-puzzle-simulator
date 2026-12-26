@@ -5,6 +5,8 @@ import { SOLID_HALFSPACES } from '../../petaminx/geometry';
 import { polyhedronFromPlanes } from '../../puzzle/polyhedron';
 import { type Vec3, add, cross, dot, normalize, scale, sub } from '../../puzzle/vec';
 import { type P2, insetConvexBy, planeBasis, roundConvex, to2D, to3D } from '../../render/polygon2d';
+import { colourBall } from '../../render/colourBall';
+import { colourThrough, flatFace } from '../../render/through';
 import { type BigminxModel, type Ring, type Tile, R0, domed, fromEdge, onFace, outline, sideDirection } from '../model';
 import { LOOK } from '../specs';
 import { SPOT } from '../state';
@@ -16,7 +18,7 @@ const geometry = (position: number[], normal: number[]): THREE.BufferGeometry =>
   return g;
 };
 
-/** The coloured part of a tile on U: a domed top, a rounding all round, and its sides down to the dark inside. */
+/** The coloured part of a tile on U: a domed top, a rounding all round, and its sides down to the plain inside. */
 export function tileGeometry(cuts: readonly number[], bulge: number, tile: Tile): THREE.BufferGeometry {
   const high = domed(bulge);
   const top: Ring = { inset: LOOK.gap + LOOK.bevel, rim: LOOK.rim, z: high };
@@ -90,18 +92,30 @@ function flatShaded(p: { vertices: readonly Vec3[]; faces: readonly { verts: rea
   return geometry(position, normal);
 }
 
+/** The inside of a piece, parted among its tiles: every spot goes with the one whose face it is nearest to. */
+function insides(kind: BigminxModel['kinds'][number]): THREE.BufferGeometry[] {
+  const g = flatShaded(kind.body);
+  const [positions, normals] = [g.getAttribute('position').array, g.getAttribute('normal').array];
+  const count = positions.length / 3;
+  const own = kind.stickers.map((s, i) => flatFace(new THREE.Vector3(...FACES[0].n).applyQuaternion(TURNS[s.turn]).toArray(), 1, i));
+  const m = colourThrough({ positions, normals, indices: Array.from({ length: count }, (_, i) => i), paint: new Int8Array(count).fill(-1) }, own);
+  return own.map((_, i) => {
+    const of = (list: readonly number[]) => m.indices.filter((v) => m.paint[v] === i).flatMap((v) => list.slice(3 * v, 3 * v + 3));
+    return geometry(of(m.positions), of(m.normals));
+  });
+}
+
 const plastic = () => new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.42, metalness: 0, specularIntensity: 0.35, clearcoat: 0.3, clearcoatRoughness: 0.25, envMapIntensity: 0.7 });
 const M4 = new THREE.Matrix4();
 /** The 60 rotations as quaternions. */
 export const TURNS: readonly THREE.Quaternion[] = GROUP.map((m) => new THREE.Quaternion().setFromRotationMatrix(M4.set(m[0], m[1], m[2], 0, m[3], m[4], m[5], 0, m[6], m[7], m[8], 0, 0, 0, 0, 1)));
 
-const MOVING_BODY = new THREE.Color('#2f66ad');
 const MOVING_TINT = new THREE.Color('#60a5fa');
 
-/** One mesh for the insides of a kind of piece and one per tile of it, each drawn once per piece. */
+/** Two meshes per tile of a kind of piece, for its outside and the part of the inside that has its colour, each drawn once per piece. */
 export class BigminxVisuals {
   readonly root = new THREE.Group();
-  private readonly kinds: { readonly body: THREE.InstancedMesh; readonly tiles: readonly THREE.InstancedMesh[] }[] = [];
+  private readonly kinds: { readonly insides: readonly THREE.InstancedMesh[]; readonly tiles: readonly THREE.InstancedMesh[] }[] = [];
   private lit = new Set<number>();
   private readonly q = new THREE.Quaternion();
   private readonly m = new THREE.Matrix4();
@@ -126,7 +140,7 @@ export class BigminxVisuals {
         return mesh;
       };
       this.kinds.push({
-        body: make(flatShaded(kind.body), `body-${k}`),
+        insides: insides(kind).map((g, i) => make(g, `inside-${k}-${i}`)),
         tiles: kind.stickers.map((s, i) => {
           const g = tileGeometry(spec.cuts, spec.bulge, s.tile);
           g.applyQuaternion(TURNS[s.turn]);
@@ -139,7 +153,7 @@ export class BigminxVisuals {
       this.setPose(i, TURNS[0]);
     });
     // The inside: a ball that every layer turns round without touching it.
-    const core = new THREE.Mesh(new THREE.SphereGeometry(spec.cuts[0] - 0.01, 64, 48), new THREE.MeshStandardMaterial({ color: '#0b0b0c', roughness: 0.8 }));
+    const core = colourBall(spec.cuts[0] - 0.01, FACES.map((f, i) => ({ ...flatFace(f.n, 0, 0), color: this.colours[i] })));
     core.name = 'core';
     core.userData.core = true;
     this.root.add(core);
@@ -150,7 +164,7 @@ export class BigminxVisuals {
     const k = this.kinds[p.kind];
     const i = piece - this.model.kinds[p.kind].first;
     this.m.makeRotationFromQuaternion(this.q.multiplyQuaternions(pose, TURNS[p.home]));
-    for (const mesh of [k.body, ...k.tiles]) {
+    for (const mesh of [...k.insides, ...k.tiles]) {
       mesh.setMatrixAt(i, this.m);
       mesh.instanceMatrix.needsUpdate = true;
     }
@@ -162,13 +176,13 @@ export class BigminxVisuals {
     const k = this.kinds[p.kind];
     const i = piece - kind.first;
     const c = new THREE.Color();
-    k.body.setColorAt(i, moving ? MOVING_BODY : c.set(LOOK.body));
-    k.body.instanceColor!.needsUpdate = true;
     k.tiles.forEach((mesh, s) => {
       c.copy(this.colours[SPOT[p.home * FACE_COUNT + SPOT[kind.stickers[s].turn * FACE_COUNT]]]);
       if (moving) c.lerp(MOVING_TINT, 0.3);
-      mesh.setColorAt(i, c);
-      mesh.instanceColor!.needsUpdate = true;
+      for (const part of [mesh, k.insides[s]]) {
+        part.setColorAt(i, c);
+        part.instanceColor!.needsUpdate = true;
+      }
     });
   }
 

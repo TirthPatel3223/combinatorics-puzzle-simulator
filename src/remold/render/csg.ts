@@ -4,6 +4,7 @@ import type { CrossSection, Manifold, ManifoldToplevel } from 'manifold-3d';
 import { type Vec3, add, cross, dot, length, normalize, scale, sub } from '../../puzzle/vec';
 import { type Crease, type FilletOptions, type Surface, bodyData, creaseRemovers, findCreases } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
+import { colourThrough } from '../../render/through';
 import type { Model, Piece } from '../model';
 import type { Post } from '../spec';
 import { type Dome, type Surf, curveAt, domeArc, domeHeight, frameOf, gap, grown, normalAt, openGap } from '../surface';
@@ -431,6 +432,18 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
             indices.push(v);
           });
         }
+      }
+    }
+    if (look.paint) {
+      // Below its outside the piece has the same colours all the way through.
+      const own = (piece.sites.length ? piece.sites : faces.map((f, face) => ({ face, color: f.color }))).filter((s) => s.color >= 0).map(({ face, color }) => {
+        const { s, only = [] } = faces[face];
+        return { color, depth: (p: Vec3) => gap(s, p) - Math.max(0, ...only.map(([o]) => gap(o, p))) };
+      });
+      const inner = colourThrough({ positions, normals, indices, paint }, own, faces.some((f) => f.s.kind !== 'plane' || f.only));
+      for (const [list, by] of [[positions, inner.positions], [normals, inner.normals], [paint, inner.paint], [indices, inner.indices]]) {
+        list.length = 0;
+        for (const x of by) list.push(x);
       }
     }
     for (const post of piece.posts) addPost(post, positions, normals, paint, indices);

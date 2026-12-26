@@ -84,7 +84,7 @@ describe(`${ID} stickerless pieces`, () => {
         for (let k = 0; k < at.count; k++) {
           const v = [at.getX(k), at.getY(k), at.getZ(k)] as const;
           // The floor under a cap reaches the piece's cut; the cap itself stops half a gap short of it.
-          for (const q of c.shade < 0.2 ? p.atom.planes : body.planes) expect(dot(q.n, v)).toBeLessThan(q.d + 1e-6);
+          for (const q of c.part === 'floor' ? p.atom.planes : body.planes) expect(dot(q.n, v)).toBeLessThan(q.d + 1e-6);
           expect(f.d - dot(f.n, v)).toBeLessThan(style.depthMm * mm + 1e-6);
         }
       }
@@ -94,7 +94,7 @@ describe(`${ID} stickerless pieces`, () => {
   it('leaves no border: the flat top of a cap covers nearly all of its face', () => {
     for (const p of outside) {
       const body = shrink(model, p);
-      for (const cap of pieceGeometry(model, p).stickers.filter((s) => s.shade === 1)) {
+      for (const cap of pieceGeometry(model, p).stickers.filter((s) => s.part === 'top')) {
         const f = model.faces[cap.face];
         const face = body.faces.find((x) => dot(x.plane.n, f.n) > 1 - 1e-9)!;
         const all = polygonArea(face.verts.map((i) => body.vertices[i]), f.n);
@@ -110,9 +110,8 @@ describe(`${ID} stickerless pieces`, () => {
     }
   });
 
-  it('draws the caps darker down their walls, and the plastic under them pale', () => {
+  it('gives every cap a top, walls and a floor', () => {
     const geo = pieceGeometry(model, outside[0]);
-    expect(new Set(geo.stickers.map((s) => s.shade))).toEqual(new Set([1, 0.4, 0.14]));
-    expect(style.coreColor).toBeGreaterThan(0x808080);
+    expect(new Set(geo.stickers.map((s) => s.part))).toEqual(new Set(['top', 'walls', 'floor']));
   });
 });

@@ -3,9 +3,11 @@
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import * as THREE from 'three';
 import type { Mat3 } from '../../puzzle/vec';
+import { colourBall } from '../../render/colourBall';
 import { loadManifoldKernel } from '../../render/manifold';
 import type { RemoldId } from '../ids';
 import type { Model } from '../model';
+import { gap } from '../surface';
 import { starMap, starUv } from './art';
 import { type BuiltPiece, pieceBuilder } from './csg';
 import type { BuildReply, BuildRequest } from './worker';
@@ -76,7 +78,7 @@ export async function loadPieces(model: Model, onProgress: (share: number) => vo
 }
 
 export function buildVisuals(model: Model, built: readonly BuiltPiece[]): SceneAssets {
-  const { look, colors, middle, core } = model.spec;
+  const { look, colors, middle, core, body } = model.spec;
   const root = new THREE.Group();
   const size = STAGE_RADIUS / model.radius;
   root.scale.setScalar(size);
@@ -103,6 +105,7 @@ export function buildVisuals(model: Model, built: readonly BuiltPiece[]): SceneA
     root.add(mesh);
     return { id, mesh };
   });
-  if (core) root.add(new THREE.Mesh(core.shape ? new THREE.OctahedronGeometry(core.r) : new THREE.SphereGeometry(core.r, 64, 40), new THREE.MeshPhysicalMaterial({ ...bodyLook, vertexColors: false, color: core.color })));
+  if (core && look.paint && !core.shape) root.add(colourBall(core.r, body.filter((f) => f.color >= 0).map((f) => ({ color: colors[f.color], depth: (p) => gap(f.s, p) - Math.max(0, ...(f.only ?? []).map(([s]) => gap(s, p))) })), body.some((f) => f.s.kind !== 'plane' || f.only), bodyLook));
+  else if (core) root.add(new THREE.Mesh(core.shape ? new THREE.OctahedronGeometry(core.r) : new THREE.SphereGeometry(core.r, 64, 40), new THREE.MeshPhysicalMaterial({ ...bodyLook, vertexColors: false, color: core.color })));
   return { root, visuals };
 }

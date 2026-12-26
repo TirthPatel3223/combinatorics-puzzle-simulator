@@ -8,7 +8,8 @@ import { buildVinylStickerGeometry } from '../../render/vinylSticker';
 import { LOOK } from '../config';
 import type { OctaModel, OctaPiece } from '../pieces';
 import { roundCell, roundedBody } from './rounding';
-import { capGeometries, corePolyhedron } from './stickerless';
+import { colourThrough, flatFace } from '../../render/through';
+import { type TileGeometry, capGeometries, corePolyhedron } from './stickerless';
 
 export const PICK_LAYER = 1;
 
@@ -85,8 +86,8 @@ function flatGeometry(poly: ConvexPolyhedron): THREE.BufferGeometry {
 
 export interface PieceGeometry {
   readonly body: THREE.BufferGeometry;
-  /** Stickers, or the caps of a stickerless piece, which are darkened by `shade` on their walls. */
-  readonly stickers: readonly { readonly face: number; readonly geometry: THREE.BufferGeometry; readonly shade?: number }[];
+  /** Stickers, or the caps of a stickerless piece. */
+  readonly stickers: readonly { readonly face: number; readonly geometry: THREE.BufferGeometry; readonly part?: TileGeometry['part'] }[];
 }
 
 export function pieceGeometry(model: OctaModel, piece: OctaPiece): PieceGeometry {
@@ -122,19 +123,31 @@ const vinyl = (color: number) =>
     color, roughness: 0.45, metalness: 0, specularIntensity: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.3,
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
   });
-/** Coloured and pale plastic of a stickerless puzzle. */
-const moulded = (color: number, shade = 1) => {
-  const m = new THREE.MeshPhysicalMaterial({
-    color, roughness: 0.38, metalness: 0, specularIntensity: 0.4, clearcoat: 0.3, clearcoatRoughness: 0.25, envMapIntensity: 0.7,
+/** Plastic of a stickerless puzzle; without a colour of its own it has those of its corners. */
+const moulded = (color?: number) =>
+  new THREE.MeshPhysicalMaterial({
+    color: color ?? 0xffffff, vertexColors: color === undefined, roughness: 0.38, metalness: 0, specularIntensity: 0.4, clearcoat: 0.3, clearcoatRoughness: 0.25, envMapIntensity: 0.7,
   });
-  m.color.multiplyScalar(shade);
-  return m;
-};
 const PICK = new THREE.MeshBasicMaterial();
+
+/** A body in the colours of the piece's own faces, or of the whole solid's for a piece that shows none. */
+function colouredThrough(model: OctaModel, piece: OctaPiece, geo: THREE.BufferGeometry): THREE.BufferGeometry {
+  const [positions, normals] = [geo.getAttribute('position').array, geo.getAttribute('normal').array];
+  const count = positions.length / 3;
+  const own = piece.stickers.length ? piece.stickers.map((s) => s.face) : model.faces.map((_, i) => i);
+  const m = colourThrough({ positions, normals, indices: geo.getIndex()?.array ?? Array.from({ length: count }, (_, i) => i), paint: new Int8Array(count).fill(-1) }, own.map((f) => flatFace(model.faces[f].n, model.faces[f].d, f)));
+  const palette = model.spec.faces.map((f) => new THREE.Color(f.color));
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute(m.positions, 3));
+  out.setAttribute('normal', new THREE.Float32BufferAttribute(m.normals, 3));
+  out.setAttribute('color', new THREE.Float32BufferAttribute(m.paint.flatMap((f) => palette[f].toArray()), 3));
+  out.setIndex(m.indices);
+  return out;
+}
 
 export function buildVisuals(model: OctaModel): OctaVisual[] {
   const open = model.spec.stickerless;
-  const core = () => (open ? moulded(open.coreColor) : plastic());
+  const core = () => (open ? moulded() : plastic());
   const inside = core();
   return model.pieces.map((piece) => {
     const geo = pieceGeometry(model, piece);
@@ -142,12 +155,13 @@ export function buildVisuals(model: OctaModel): OctaVisual[] {
     const surface = piece.id < model.surface;
     group.name = `octa-${surface ? 'piece' : 'inside'}-${piece.id}`;
     const body = surface ? core() : inside;
-    group.add(new THREE.Mesh(geo.body, body));
+    const shown = (g: THREE.BufferGeometry) => new THREE.Mesh(open ? colouredThrough(model, piece, g) : g, body);
+    group.add(shown(geo.body));
     const filling = slitFilling(model, piece);
-    if (filling) group.add(new THREE.Mesh(flatGeometry(filling), body));
+    if (filling) group.add(shown(flatGeometry(filling)));
     const stickers = geo.stickers.map((s) => {
       const colour = model.spec.faces[s.face].color;
-      const m = open ? moulded(colour, s.shade) : vinyl(colour);
+      const m = open ? moulded(colour) : vinyl(colour);
       group.add(new THREE.Mesh(s.geometry, m));
       return m;
     });

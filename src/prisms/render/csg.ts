@@ -167,7 +167,7 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
 
     const data = bodyData(solid.getMesh(), surfaces, prims);
     const { positions, normals, paint, indices } =
-      look.skin === 'paint' && piece !== model.core && !piece.star
+      look.skin === 'paint' && !piece.star
         ? paintOutside(model, piece, data)
         : { positions: [...data.positions], normals: [...data.normals], paint: new Array<number>(data.positions.length / 3).fill(piece.star ? STAR : -1), indices: [...data.indices] };
     const stickersFrom = indices.length;

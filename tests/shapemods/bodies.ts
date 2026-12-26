@@ -18,6 +18,8 @@ export function checkBodies(ids: readonly ShapeModId[]): void {
         expect(b.indices.length, `piece ${i}`).toBeGreaterThan(30);
         expect(b.faults, `piece ${i}`).toBe(0);
         expect(b.paint.length * 3).toBe(b.positions.length);
+        // Stickerless: coloured all the way through.
+        if (model.spec.look.skin === 'paint') expect(b.paint.some((p) => p < 0), `piece ${i}`).toBe(false);
         for (let k = 0; k < b.positions.length; k += 3) {
           const far = Math.hypot(b.positions[k] - x, b.positions[k + 1] - y, b.positions[k + 2] - z);
           if (!(far <= reach)) expect(far, `piece ${i}`).toBeLessThanOrEqual(reach);

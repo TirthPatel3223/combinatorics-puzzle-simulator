@@ -123,6 +123,8 @@ describe('bandaged puzzles', () => {
       expect(b.positions.every(Number.isFinite)).toBe(true);
       expect(b.normals.every(Number.isFinite)).toBe(true);
       expect(Math.max(-1, ...b.paint)).toBeLessThan(model.spec.colors.length);
+      // Stickerless: coloured all the way through. Below -1 it is print.
+      if (model.spec.look.paint) expect(b.paint.includes(-1)).toBe(false);
     }
   });
 });

@@ -185,7 +185,7 @@ What the table does and does not show:
 - **Ghost 3×3×2 and Pie:** the four sides turn by half turns only.
 - **Galaxy Squished:** the slant is fitted to the picture on the box, not to a photo of the cube.
 - **QiYi Sail 4×4:** the shop shows it with a chequered pattern and on white plastic; here it starts solved.
-- Inside the pieces: flat walls, black or in the piece's own colour. No mechanism is drawn.
+- Inside the pieces: flat walls, black; on stickerless puzzles every spot has the nearest of its piece's own outside colours (`src/render/through.ts`), and the ball in the middle those of the faces over it. No mechanism is drawn.
 - Names of the odd turns are the app's own.
 
 ## Not done

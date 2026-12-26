@@ -67,10 +67,10 @@ export interface OctaSpec {
   /** Stickers on plastic smaller than `below` (square mm) are cut with a narrower border. */
   readonly small?: { readonly below: number; readonly borderMm: number; readonly cornerMm: number };
   /**
-   * No stickers: a pale core with a coloured cap on every outer face and no border (render/stickerless.ts).
+   * No stickers: plastic in the colours of the outside all the way through, a cap on every outer face and no border (render/stickerless.ts).
    * `cornerMm` rounds the caps' corners, `borderMm` is not used.
    */
-  readonly stickerless?: { readonly depthMm: number; readonly bevelMm: number; readonly coreColor: number };
+  readonly stickerless?: { readonly depthMm: number; readonly bevelMm: number };
   /**
    * A dark ball at the middle, as a share of the distance to a face: a cut through the centre is otherwise
    * seen right through when looked at edge-on. A ball never comes through a turning part.

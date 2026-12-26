@@ -20,6 +20,10 @@ export function checkBodies(ids: readonly GridModId[]): void {
         expect(b.indices.length, `piece ${i}`).toBeGreaterThan(30);
         expect(b.paint.length * 3).toBe(b.positions.length);
         if (b.paint.some((p) => p >= 0)) colored++;
+        // Stickerless: coloured all the way through.
+        const { look, bodies } = model.spec;
+        const own = bodies[model.pieces[i].block.body].skin;
+        if (own === 'paint' || (!own && look.skin === 'paint' && look.border === 0)) expect(b.paint.some((p) => p < 0), `piece ${i}`).toBe(false);
         let far = 0;
         for (let k = 0; k < b.positions.length; k += 3) far = Math.max(far, Math.hypot(b.positions[k] - x, b.positions[k + 1] - y, b.positions[k + 2] - z));
         expect(far, `piece ${i}`).toBeLessThanOrEqual(reach);

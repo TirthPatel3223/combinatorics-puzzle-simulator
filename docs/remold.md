@@ -194,7 +194,7 @@ Other notes on the numbers:
 
 - Everything on a side no photo shows, above all the far sides of the Ghost Megaminx. They are what the same mechanism makes of them.
 - The odd angles of the ghosts come from the fits: 27.7°, 36° and 26.5°, 52.5°, and six angles of the Gigaminx.
-- Inside the pieces: flat walls in black. No mechanism is drawn; the holes of the Kilominxes and the Windmill show a dark ball.
+- Inside the pieces: flat walls in black; on stickerless puzzles in the nearest of the piece's own outside colours (`src/render/through.ts`). No mechanism is drawn; the holes of the Kilominxes and the Windmill show a dark ball.
 - The map on the Ahsoka ball was drawn for this model. It is not the one on the real ball.
 - The borders are the same on every side of a sticker. On the real Mirror Pyraminx they are a little wider along the edges of the body.
 - Some pieces show a sliver too thin for a sticker and have none there: four on the Mirror Skewb, five on the Ghost Skewb, eighteen on the Ghost Megaminx, ten on the

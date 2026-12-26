@@ -3,9 +3,11 @@
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import * as THREE from 'three';
 import type { Mat3 } from '../../puzzle/vec';
+import { colourBall } from '../../render/colourBall';
 import { loadManifoldKernel } from '../../render/manifold';
 import type { GridModId } from '../ids';
 import type { Model } from '../model';
+import { gap } from '../surface';
 import { pieceBuilder } from './csg';
 import type { BuiltPiece } from './rounded';
 import type { BuildReply, BuildRequest } from './worker';
@@ -105,6 +107,11 @@ export function buildVisuals(model: Model, built: readonly BuiltPiece[]): SceneA
     return { id, mesh };
   });
   // Fills the inside, a hair smaller than the innermost cuts leave room for.
-  if (model.core > 0.05) root.add(new THREE.Mesh(new THREE.SphereGeometry(model.core - 0.01, 64, 40), new THREE.MeshPhysicalMaterial({ ...bodyLook, vertexColors: false, color: bodies.some((x) => x.clear) ? '#1c1f24' : look.plastic })));
+  if (model.core > 0.05) {
+    const bare = bodies.find((x) => (x.skin ?? look.skin) === 'paint');
+    root.add(bare && look.border === 0
+      ? colourBall(model.core - 0.01, bare.faces.map((f) => ({ color: colors[f.color], depth: (p) => gap(f.s, p) })), bare.faces.some((f) => f.s.kind !== 'plane'), bodyLook)
+      : new THREE.Mesh(new THREE.SphereGeometry(model.core - 0.01, 64, 40), new THREE.MeshPhysicalMaterial({ ...bodyLook, vertexColors: false, color: bodies.some((x) => x.clear) ? '#1c1f24' : look.plastic })));
+  }
   return { root, visuals };
 }

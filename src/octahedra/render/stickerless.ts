@@ -1,5 +1,5 @@
 /**
- * Pieces of a stickerless puzzle: a pale core with a coloured plastic cap on every outer face. The cap goes
+ * Pieces of a stickerless puzzle: a body in the colours of its outer faces, with a plastic cap on every one. The cap goes
  * down the piece's own walls, its top edge is rounded over, and there is no border round it: between two
  * pieces there is only the gap. Where two caps of one piece meet, at an edge of the solid, they are mitred.
  */
@@ -14,16 +14,9 @@ import type { OctaModel } from '../pieces';
 export interface TileGeometry {
   readonly face: number;
   readonly geometry: THREE.BufferGeometry;
-  /**
-   * Brightness of the colour. 1 is the cap's top; its walls are darker, and so is the floor under it, which
-   * reaches the piece's cut itself: seams and the little holes where they cross read dark, as on the puzzle.
-   */
-  readonly shade: number;
+  /** The cap's top, its walls, or the floor under it, which reaches the piece's cut itself. */
+  readonly part: 'top' | 'walls' | 'floor';
 }
-
-/** Share of its colour a wall and the floor of a cap keep (in linear light). */
-const WALL_SHADE = 0.4;
-const FLOOR_SHADE = 0.14;
 
 /** The planes that bound the cap of one face of a piece: the piece itself, cut off at the mitres. */
 function capPlanes(model: OctaModel, body: ConvexPolyhedron, face: number, others: readonly number[]): Plane[] {
@@ -95,21 +88,21 @@ export function capGeometries(model: OctaModel, atom: ConvexPolyhedron, body: Co
     // Quarter round over the top edge: at angle t the profile is in by r (1 - sin t) and down by r (1 - cos t).
     const over = [0, 30, 60, 90].map((deg) => ringAt(bevel * (1 - Math.cos((deg * Math.PI) / 180)), bevel * (1 - Math.sin((deg * Math.PI) / 180))));
     if (over[0].length < 3) return [];
-    const top: TileGeometry = { face, shade: 1, geometry: new ConvexGeometry(over.flat()) };
+    const top: TileGeometry = { face, part: 'top', geometry: new ConvexGeometry(over.flat()) };
     const bottom = ringAt(depth, 0);
-    const walls = bottom.length >= 3 ? [{ face, shade: WALL_SHADE, geometry: new ConvexGeometry([...over[3], ...bottom]) }] : [];
+    const walls = bottom.length >= 3 ? [{ face, part: 'walls' as const, geometry: new ConvexGeometry([...over[3], ...bottom]) }] : [];
     // A thin plate just over the plastic below, out to the uncut piece.
     const whole = capPlanes(model, atom, face, faces.filter((g) => g !== face));
     const plate = [0.8, 0.84].flatMap((part) =>
       section(whole, f, b, depth * part).map((p) => new THREE.Vector3(...to3D(b, p)).addScaledVector(new THREE.Vector3(...f.n), -depth * part)),
     );
-    const floor = plate.length >= 6 ? [{ face, shade: FLOOR_SHADE, geometry: new ConvexGeometry(plate) }] : [];
+    const floor = plate.length >= 6 ? [{ face, part: 'floor' as const, geometry: new ConvexGeometry(plate) }] : [];
     return [top, ...walls, ...floor];
   });
 }
 
 /**
- * The pale plastic under the caps: the piece with its walls a hair further in than the caps' and its outer
+ * The plastic under the caps: the piece with its walls a hair further in than the caps' and its outer
  * faces sunk most of the way to the caps' floor.
  */
 export function corePolyhedron(model: OctaModel, body: ConvexPolyhedron): ConvexPolyhedron | null {
