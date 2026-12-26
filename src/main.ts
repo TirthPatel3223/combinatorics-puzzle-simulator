@@ -128,6 +128,14 @@ const boot =
     ? import('./teraminx/app').then((m) => m.start(ctx))
     : puzzle === 'petaminx'
     ? import('./petaminx/app').then((m) => m.start(ctx))
+    : puzzle === 'fto'
+    ? import('./fto/app').then((m) => m.start(ctx))
+    : puzzle === 'master-fto'
+    ? import('./masterfto/app').then((m) => m.start(ctx))
+    : puzzle === 'cto'
+    ? import('./cto/app').then((m) => m.start(ctx))
+    : puzzle === 'master-cto'
+    ? import('./mastercto/app').then((m) => m.start(ctx))
     : puzzle === 'pyraminx'
     ? import('./pyraminx/app').then((m) => m.start(ctx))
     : puzzle === 'master-pyraminx'

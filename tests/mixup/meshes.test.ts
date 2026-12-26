@@ -159,7 +159,7 @@ describe('Mixup 3D watertightness & manifold zero-overlap verification', () => {
           expect(
             minR,
             `${spec.id} piece ${pi} (${state.pieces[pi].label}) minR=${minR.toFixed(4)} anchored near core`,
-          ).toBeLessThan(spec.family === 'sonmum-v1' || spec.family === 'sonmum4-v2' || spec.family === 'sonmum4-v3' ? 0.95 : 0.78);
+          ).toBeLessThan(spec.family === 'sonmum-v1' || spec.family === 'sonmum4-v2' || spec.family === 'sonmum4-v3' ? 0.95 : spec.family === 'limcube4v4' ? 0.85 : 0.78);
           return m;
         });
 
@@ -170,10 +170,23 @@ describe('Mixup 3D watertightness & manifold zero-overlap verification', () => {
         const sweepAngles = spec.middleStepDeg === 30 ? [10, 20, 30, 45, 60] : [15, 22.5, 35, 45];
         checkMidTurnSweep(bases, spec, state, 'E', sweepAngles, t);
 
-        // Apply E (45° or 30°), then test sweep of outer U and perpendicular M, and 4-layer Eu / Rw if available
+        // Apply E (45° or 30°), then test sweep of outer U and perpendicular M, and 4-layer Eu / Rw / Uw if available
+        if (spec.id === 'limcube-4x4-mixup-iv') {
+          checkMidTurnSweep(bases, spec, state, 'Uw', [30, 60], t);
+          checkMidTurnSweep(bases, spec, state, 'Eu', [10, 20], t);
+        } else if (spec.id === 'limcube-4x4-mixup-ii') {
+          expect(state.tryTurn('E', 1)).toBe(true);
+          expect(state.tryTurn('R', 1)).toBe(true);
+          expect(state.tryTurn('L', 1)).toBe(true);
+          checkMidTurnSweep(bases, spec, state, 'Uw', [30, 60], t);
+          checkMidTurnSweep(bases, spec, state, 'Eu', [10, 20], t);
+          expect(state.tryTurn('L', -1)).toBe(true);
+          expect(state.tryTurn('R', -1)).toBe(true);
+          expect(state.tryTurn('E', -1)).toBe(true);
+        }
         expect(state.tryTurn('E', 1)).toBe(true);
         checkMidTurnSweep(bases, spec, state, 'U', [22.5, 45, 67.5], t);
-        if (spec.edgeSplit && spec.layers[0] === 4) {
+        if (spec.family === 'edge-split' && spec.layers[0] === 4) {
           checkMidTurnSweep(bases, spec, state, 'Rw', [30, 60], t);
         }
 

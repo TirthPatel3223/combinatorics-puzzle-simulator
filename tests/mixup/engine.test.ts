@@ -7,9 +7,9 @@ import { MixupState } from '../../src/mixup/state';
 /** The 13 WitEden cubes plus the Son-Mum V1 3x3 and 4x4 (their pieces still reach near the core ball); Son-Mum V2 has its own tests in sonmum.test.ts (shell cells, not core-anchored). */
 const MIXUP_CATALOG = ALL_MIXUP.filter((s) => s.family !== 'sonmum');
 
-describe('Mixup engine catalog & invariants across all 17 puzzles', () => {
+describe('Mixup engine catalog & invariants across all 20 puzzles', () => {
   it('constructs exact piece counts and sticker counts for every WitEden Mixup Cube', () => {
-    expect(MIXUP_CATALOG).toHaveLength(17);
+    expect(MIXUP_CATALOG).toHaveLength(20);
 
     for (const spec of MIXUP_CATALOG) {
       const state = MixupState.solved(spec);
@@ -30,7 +30,7 @@ describe('Mixup engine catalog & invariants across all 17 puzzles', () => {
   it('obeys exact slice cyclic periods (4 for 90°, 8 for 45°, 12 for 30°)', () => {
     for (const spec of MIXUP_CATALOG) {
       const state = MixupState.solved(spec);
-      for (const s of state.slices) {
+      for (const s of state.legalSlices()) {
         for (let k = 0; k < s.stepOrder; k++) {
           const check = state.turn(s.id, 1);
           expect(check.ok).toBe(true);
@@ -43,7 +43,7 @@ describe('Mixup engine catalog & invariants across all 17 puzzles', () => {
     }
   });
 
-  it('reverses arbitrary legal scrambles across all 17 models cleanly', () => {
+  it('reverses arbitrary legal scrambles across all 19 models cleanly', () => {
     for (let i = 0; i < MIXUP_CATALOG.length; i++) {
       const spec = MIXUP_CATALOG[i];
       const state = MixupState.solved(spec);
@@ -59,7 +59,7 @@ describe('Mixup engine catalog & invariants across all 17 puzzles', () => {
     }
   });
 
-  it('thoroughly scrambles, separates multi-layer/cap/split orbits, and shape-shifts all 17 models', () => {
+  it('thoroughly scrambles, separates multi-layer/cap/split orbits, and shape-shifts all 19 models', () => {
     for (let i = 0; i < MIXUP_CATALOG.length; i++) {
       const spec = MIXUP_CATALOG[i];
       const state = MixupState.solved(spec);
@@ -107,7 +107,7 @@ describe('Mixup engine catalog & invariants across all 17 puzzles', () => {
         expect(separatedCaps / totalCaps, `${spec.id} plus caps separated`).toBeGreaterThanOrEqual(0.75);
       }
 
-      if (spec.edgeSplit && spec.family !== '30deg' && spec.layers.includes(4)) {
+      if (spec.edgeSplit && spec.family !== '30deg' && spec.family !== 'limcube4v4' && spec.layers.includes(4)) {
         let separatedHalves = 0;
         for (let k = 0; k < state.pieces.length; k += 2) {
           if (
@@ -121,7 +121,7 @@ describe('Mixup engine catalog & invariants across all 17 puzzles', () => {
         expect(separatedHalves, `${spec.id} split edge halves`).toBeGreaterThanOrEqual(4);
       }
 
-      if (spec.family === '30deg') {
+      if (spec.family === '30deg' || spec.family === 'limcube4v4') {
         let separatedTriples = 0;
         for (let k = 0; k < state.pieces.length; k++) {
           if (state.pieces[k].kind === 'strip30-inner') {

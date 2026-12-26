@@ -64,6 +64,10 @@ export type PuzzleTabId =
   | 'gigaminx'
   | 'teraminx'
   | 'petaminx'
+  | 'fto'
+  | 'master-fto'
+  | 'cto'
+  | 'master-cto'
   | 'square-1'
   | 'time-machine'
   | 'cuboids'
@@ -142,6 +146,10 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'gigaminx', label: 'Gigaminx' },
   { id: 'teraminx', label: 'Teraminx' },
   { id: 'petaminx', label: 'Petaminx' },
+  { id: 'fto', label: 'Face-Turning Octahedron' },
+  { id: 'master-fto', label: 'Master FTO' },
+  { id: 'cto', label: 'Corner-Turning Octahedron' },
+  { id: 'master-cto', label: 'Master CTO' },
   { id: 'square-1', label: 'Square-1' },
   { id: 'time-machine', label: '2×2 Time Machine' },
   { id: 'cuboids', label: 'Cuboids' },

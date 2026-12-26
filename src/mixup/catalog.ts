@@ -1,7 +1,7 @@
-import { D1_OSKAR, D_IN_PLUS, D_OUT_PLUS, SON_B, T1_30, T2_30, T3_30 } from './config';
+import { C1_LIM4, C3_LIM4, D1_OSKAR, D_IN_PLUS, D_OUT_PLUS, SON_B, T1_30, T2_30, T3_30, T_LIM4 } from './config';
 import { SM_D, SM_OUT } from './sonmumPieces';
 
-export type MixupFamily = 'oskar' | 'edge-split' | 'plus' | '30deg' | 'sonmum' | 'sonmum-v1' | 'sonmum4-v2' | 'sonmum4-v3';
+export type MixupFamily = 'oskar' | 'edge-split' | 'plus' | '30deg' | 'limcube4v4' | 'sonmum' | 'sonmum-v1' | 'sonmum4-v2' | 'sonmum4-v3';
 
 export type MixupId =
   | '3x3-mixup'
@@ -17,6 +17,9 @@ export type MixupId =
   | '4x4x3-mixup-plus'
   | '4x4-mixup-plus'
   | '3x3-mixup-30deg'
+  | 'limcube-4x4-mixup-i'
+  | 'limcube-4x4-mixup-ii'
+  | 'limcube-4x4-mixup-iv'
   | '3x3-son-mum-v1'
   | 'son-mum-v2'
   | '4x4-son-mum-v1'
@@ -36,6 +39,7 @@ export const MIXUP_FAMILIES: readonly MixupFamilyInfo[] = [
   { id: 'edge-split', label: 'Edge-Split' },
   { id: 'plus', label: 'Mixup Plus' },
   { id: '30deg', label: '30° Mixup' },
+  { id: 'limcube4v4', label: 'LimCube Mixup' },
   { id: 'sonmum-v1', label: 'Son-Mum V1' },
   { id: 'sonmum', label: 'Son-Mum V2' },
   { id: 'sonmum4-v2', label: 'Son-Mum V2' },
@@ -278,6 +282,59 @@ export const MIXUP_CATALOG: readonly MixupSpec[] = [
       'WitEden 30° Mixup Cube with stepped cuts at T1=(sqrt(3)-1)/4, T2=2*T1, and T3=(1+2*T1)/sqrt(3), allowing 30° and 60° E/M/S middle turns.',
     expectedPieces: 86,
     expectedStickers: 102,
+  },
+
+  // 4b. LimCube 4x4 Mixup I, II & IV (30° 4-layer Mixups)
+  {
+    id: 'limcube-4x4-mixup-i',
+    name: 'LimCube 4x4 Mixup I',
+    shortName: '4x4 Mixup I',
+    family: 'limcube4v4',
+    layers: [4, 4, 4],
+    tCut: T_LIM4,
+    tMid30: [C1_LIM4, C3_LIM4],
+    edgeSplit: false,
+    middleStepDeg: 30,
+    subtitle: '4-layer 30° mixup, 200 pieces & 240 stickers',
+    summary:
+      'FangShi LimCube 4x4 Mixup I (Master Mixup Type 1, designer Guan Yang, 2015): 4-layer 30° mixup with cuts at T=3*sqrt(3)-5 (~0.196). All 21 slices start free: every face carries a 2x2 center, four 2x4 X-center arms, and 24 two-colored outer edges (200 pieces, 240 stickers, 36 per ring).',
+    expectedPieces: 200,
+    expectedStickers: 240,
+    credit: 'LimCube · FangShi',
+  },
+  {
+    id: 'limcube-4x4-mixup-iv',
+    name: 'LimCube 4x4 Mixup IV',
+    shortName: '4x4 Mixup IV',
+    family: 'limcube4v4',
+    layers: [4, 4, 4],
+    tCut: T_LIM4,
+    tMid30: [C1_LIM4, C3_LIM4],
+    edgeSplit: true,
+    middleStepDeg: 30,
+    subtitle: '4-layer 30° mixup, partially bandaged centres & arms',
+    summary:
+      'FangShi LimCube 4x4 Mixup IV (Master Mixup IV): 4-layer 30° mixup with cuts at T=3*sqrt(3)-5 (~0.196). U and D carry 2x2 centers while F/B/R/L centers split at y=0, and every face pairs two 1x4 (2x1 bar) arms with two 2x4 (1x1) arms (162 pieces, 178 stickers).',
+    expectedPieces: 162,
+    expectedStickers: 178,
+    credit: 'LimCube · FangShi',
+  },
+  {
+    id: 'limcube-4x4-mixup-ii',
+    name: 'LimCube 4x4 Mixup II',
+    shortName: '4x4 Mixup II',
+    family: 'limcube4v4',
+    layers: [4, 4, 4],
+    tCut: T_LIM4,
+    tMid30: [C1_LIM4, C3_LIM4],
+    edgeSplit: true,
+    middleStepDeg: 30,
+    subtitle: '4-layer 30° mixup, fully bandaged 2x2 centers',
+    summary:
+      'FangShi LimCube 4x4 Mixup II (Master Mixup II): 4-layer 30° mixup with cuts at T=3*sqrt(3)-5 (~0.196). All 6 centers are fused 2x2 blocks that bandage the 0-planes until shifted off-axis, while every face carries four 2x4 (1x1) cross arms (206 pieces, 222 stickers).',
+    expectedPieces: 206,
+    expectedStickers: 222,
+    credit: 'LimCube · FangShi',
   },
 
   // 5. MF8 Son-Mum V1 (Mike Armbrust, 2017)

@@ -8,6 +8,8 @@ import { scrambleSonMumV1 } from './sonmumV1Scramble';
 import { type MixupState } from './state';
 import { scrambleSonMum4 } from './sonmum4Scramble';
 import { scrambleSonMum4V2 } from './sonmum4v2Scramble';
+import { scrambleLimCube4V2 } from './limcube4v2Scramble';
+import { scrambleLimCube4V4 } from './limcube4v4Scramble';
 
 /** The jumbling walk at the end of a full scramble. */
 const JUMBLE_WALK = { moves: 30, minFree: 3 };
@@ -81,6 +83,11 @@ function mixStages(state: MixupState, moveCount: number | undefined, seed: numbe
   if (state.spec.family === 'sonmum4-v2') return scrambleSonMum4V2(state, moveCount, seed);
   // Son-Mum 4x4 V3 has the 3x3 V1 son cells and slice set, so it uses the 3x3 V1 scramble.
   if (state.spec.family === 'sonmum4-v3') return scrambleSonMumV1(state, moveCount, seed);
+  if (state.spec.family === 'limcube4v4') {
+    return state.spec.id === 'limcube-4x4-mixup-ii'
+      ? scrambleLimCube4V2(state, moveCount, seed)
+      : scrambleLimCube4V4(state, moveCount, seed);
+  }
   // Son-Mum V1: the 4x4 has its own algorithmic scramble; the 3x3 uses separating algorithms found by
   // search, then a shape-shifting finale.
   if (state.spec.family === 'sonmum-v1') {

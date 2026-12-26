@@ -173,6 +173,24 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     badge: '36° Jumble',
   },
   {
+    id: 'fto',
+    tabId: 'fto',
+    title: 'Face-Turning Octahedron',
+    subtitle: 'David Pitcher · 8 triangular faces turning in thirds, 42 moving pieces, 72 stickers · two centre orbits',
+    category: 'face',
+    subGroup: 'Octahedra',
+    badge: 'Third turns',
+  },
+  {
+    id: 'master-fto',
+    tabId: 'master-fto',
+    title: 'Master FTO',
+    subtitle: 'Tom van der Zanden · mf8 · 4-layer FTO, 8 faces turning in thirds, 86 moving pieces, 128 stickers · face, wide & slice turns',
+    category: 'face',
+    subGroup: 'Octahedra',
+    badge: '4 layers',
+  },
+  {
     id: 'pyraminx',
     tabId: 'pyraminx',
     title: 'Pyraminx',
@@ -189,6 +207,24 @@ const NON_CUBOID_ENTRIES: readonly Omit<LibraryEntry, 'href' | 'searchText'>[] =
     category: 'corner',
     subGroup: 'Pyraminxes',
     badge: '4 layers',
+  },
+  {
+    id: 'cto',
+    tabId: 'cto',
+    title: 'Corner-Turning Octahedron',
+    subtitle: 'DianSheng Galaxy CTO · 6 corners turning in quarters, tips + 2nd ring, 24 pieces, 72 stickers',
+    category: 'corner',
+    subGroup: 'Octahedra',
+    badge: '5 layers',
+  },
+  {
+    id: 'master-cto',
+    tabId: 'master-cto',
+    title: 'Master CTO',
+    subtitle: 'ZePuzzles Master CTO · 7-layer corner-turning octahedron, tips + 2-layer + wide, 56 pieces, 128 stickers',
+    category: 'corner',
+    subGroup: 'Octahedra',
+    badge: '7 layers',
   },
   {
     id: 'mf8-elite-skewb-cube',
@@ -747,7 +783,7 @@ function buildAllEntries(): readonly LibraryEntry[] {
     const subGroup = MIXUP_FAMILY_LABEL.get(spec.family) ?? 'Mixup Cubes';
     const href = `?puzzle=mixup&mixup=${encodeURIComponent(spec.id)}`;
     const badge =
-      spec.family === '30deg'
+      spec.family === '30deg' || spec.family === 'limcube4v4'
         ? '30°'
         : spec.family === 'edge-split'
           ? 'Split'
@@ -757,6 +793,12 @@ function buildAllEntries(): readonly LibraryEntry[] {
               ? 'Son'
               : '45°';
     const nameAscii = spec.name.replace(/×/g, 'x');
+    const brandSearch =
+      spec.family === 'limcube4v4'
+        ? `limcube fangshi master mixup ${spec.id === 'limcube-4x4-mixup-i' ? 'i 1' : spec.id === 'limcube-4x4-mixup-ii' ? 'ii 2' : 'iv 4'}`
+        : spec.family === 'sonmum' || spec.family === 'sonmum-v1' || spec.family === 'sonmum4-v2' || spec.family === 'sonmum4-v3'
+          ? `mf8 son mum son-mum${spec.credit?.includes('Armbrust') ? ' armbrust ambrust' : ''}${spec.family === 'sonmum' ? ' shallow' : ''}`
+          : 'witeden oskar';
     entries.push({
       id: `mixup:${spec.id}`,
       tabId: 'mixup',
@@ -768,7 +810,7 @@ function buildAllEntries(): readonly LibraryEntry[] {
       subGroupId: spec.family === 'sonmum4-v2' ? 'sonmum' : spec.family,
       badge,
       href,
-      searchText: `${spec.name} ${nameAscii} ${spec.shortName} ${spec.summary} ${subGroup} ${spec.family === 'sonmum' || spec.family === 'sonmum-v1' || spec.family === 'sonmum4-v2' || spec.family === 'sonmum4-v3' ? `mf8 son mum son-mum${spec.credit?.includes('Armbrust') ? ' armbrust ambrust' : ''}${spec.family === 'sonmum' ? ' shallow' : ''}` : 'witeden oskar'} mixup ${spec.layers.join('x')}`.toLowerCase(),
+      searchText: `${spec.name} ${nameAscii} ${spec.shortName} ${spec.summary} ${subGroup} ${brandSearch} mixup ${spec.layers.join('x')}`.toLowerCase(),
     });
   }
 
