@@ -994,6 +994,19 @@ svg {
   font-size: 17px;
 }
 
+.shape-grid {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.shape-row {
+  display: flex;
+  gap: 6px;
+}
+.shape-row .mv {
+  flex: 1 1 0;
+  min-width: 0;
+}
 .mv.is-blocked {
   border-color: var(--danger);
   color: var(--danger);

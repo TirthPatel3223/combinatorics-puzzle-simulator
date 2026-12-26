@@ -3,6 +3,7 @@ import indexHtml from '../index.html?raw';
 import { CUBOID_CATALOG } from '../src/cuboids/catalog';
 import { GEAR3_CATALOG } from '../src/gear3/catalog';
 import { MIXUP_CATALOG } from '../src/mixup/catalog';
+import { REMOLDS } from '../src/remold/ids';
 import { LIBRARY_CATEGORIES, PUZZLE_LIBRARY, activeLibraryEntry, filterPuzzleLibrary } from '../src/ui/puzzleLibrary';
 import {
   PUZZLE_TABS,
@@ -33,10 +34,13 @@ const MIXUP_FAVICONS = import.meta.glob<string>('../public/favicons/mixup/*.svg'
   eager: true,
 });
 
+/** The puzzles of src/remold in one sub-group of the library. */
+const remolds = (subGroup: string) => REMOLDS.filter((p) => p.subGroup === subGroup).map((p) => p.id);
+
 const from = (query: string) => puzzleFromUrl(new URLSearchParams(query));
 
 describe('puzzle selector', () => {
-  it('lists all 65 puzzle tabs, the Extreme first', () => {
+  it('lists all 95 puzzle tabs, the Extreme first', () => {
     expect(PUZZLE_TABS.map((t) => t.label)).toEqual([
       'Tangram Cube Extreme',
       'Tangram Cube',
@@ -101,6 +105,7 @@ describe('puzzle selector', () => {
       'Petaminx',
       'Square-1',
       '2×2 Time Machine',
+      ...REMOLDS.map((p) => p.title),
       'Cuboids',
       'Mixup Cubes',
     ]);
@@ -149,8 +154,8 @@ describe('puzzle selector', () => {
 });
 
 describe('searchable puzzle library', () => {
-  it('indexes all 159 unique puzzles with zero duplicates', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(159);
+  it('indexes all 189 unique puzzles with zero duplicates', () => {
+    expect(PUZZLE_LIBRARY.length).toBe(189);
     expect(filterPuzzleLibrary('time machine', 'all').map((e) => e.id)).toEqual(['time-machine']);
     expect(filterPuzzleLibrary('square-1', 'shape').map((e) => e.id)).toEqual(['square-1']);
     expect(filterPuzzleLibrary('multi-skewb', 'corner').map((e) => e.id)).toEqual(['yuxin-multi-skewb-cube']);
@@ -237,11 +242,13 @@ describe('searchable puzzle library', () => {
       'gigaminx',
       'teraminx',
       'petaminx',
+      ...remolds('Dodecahedra'),
       'mf8-sunminx',
     ]);
     expect(ids('corner')).toEqual([
       'pyraminx',
       'master-pyraminx',
+      ...remolds('Pyraminxes'),
       'mf8-elite-skewb-cube',
       'dayan-7x7-skewb',
       'yuxin-multi-skewb-cube',
@@ -249,9 +256,11 @@ describe('searchable puzzle library', () => {
       'mfjs-meilong-skewb-mixup-1',
       'mfjs-meilong-skewb-mixup-2',
       'mfjs-meilong-skewb-mixup-3',
+      ...remolds('Skewb Mods'),
       'lanlan-mosaic-cube',
       'carls-bubbloid-5x5x4',
       'carls-bubbloid-4x4x5',
+      ...remolds('Dino Mods'),
     ]);
     expect(ids('curvy')).toEqual([
       'curvy-copter-plus',
@@ -284,6 +293,7 @@ describe('searchable puzzle library', () => {
       'square-1',
       'limcube-discrete-pyraminx',
       'mf8-duo-axis-cube',
+      ...remolds('Shape Mods'),
       'moyu-puppet-cube-1',
       'moyu-puppet-cube-2',
     ]);
