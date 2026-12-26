@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BANDAGED, type BandagedId } from '../../src/bandaged/ids';
 import { Collider } from '../../src/bandaged/collide';
 import { Model } from '../../src/bandaged/model';
+import { middleOf } from '../../src/bandaged/geom';
 import { formatTurn, parseTurns } from '../../src/bandaged/notation';
 import { buildPieces } from '../../src/bandaged/render/build';
 import { mulberry32, scramble, togetherness } from '../../src/bandaged/scramble';
@@ -266,6 +267,27 @@ describe('joined puzzles', () => {
     const count = (k: string) => m.pieces.filter((p) => !p.hidden && p.kind === k).length;
     expect([count('corner'), count('edge'), count('centre')]).toEqual([8, 24, 54]);
     expect(State.solved(m).free().size).toBe(m.spec.grips.length);
+    // No turns of two layers at once.
+    expect(m.spec.grips.some((g) => g.name.endsWith('w'))).toBe(false);
+  });
+
+  it('never leaves an end piece of the X-Cube Master over a gap', () => {
+    const m = modelOf('x-cube-master');
+    const home = m.pieces.map((p) => middleOf(p.cells[0]));
+    const turned = after('x-cube-master', 'U');
+    expect(turned.obstacle(m.gripNamed('Ro'), 1)).toMatch(/has a gap/);
+    expect(turned.canStep(m.gripNamed('Ra'), 1)).toBe(true);
+    for (let seed = 1; seed <= 4; seed++) {
+      const s = State.solved(m);
+      for (const t of scramble(m, mulberry32(seed))) {
+        s.apply(t);
+        const at = new Set(home.map((p, i) => move(s.motion(i), p).map((x) => Math.round(x) + 0).join()));
+        for (const place of at) {
+          const below = place.split(',').map(Number).map((x) => (Math.abs(x) === 3 ? (x * 2) / 3 : x) + 0);
+          expect(at.has(below.join())).toBe(true);
+        }
+      }
+    }
   });
 
   it('stays exact over a thousand turns, though the puzzle wanders off', () => {

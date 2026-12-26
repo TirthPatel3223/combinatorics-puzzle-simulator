@@ -1,7 +1,7 @@
 /** Puzzles that are not made of boxes: a body cut up by planes. */
 
 import { type Vec3, add, cross, dot, normalize, scale, sub } from '../../puzzle/vec';
-import { CUT, type Face, JOIN, type P2, type Poly, between, clip, frameOf, middleOf, split } from '../geom';
+import { CUT, type Face, JOIN, type P2, type Poly, between, clip, frameOf, middleOf, roundedPoly, split } from '../geom';
 import { CUBE_VIEWS, faceGrips } from '../grids';
 import type { Grip, Piece, Tile } from '../spec';
 import { type Draft, SOLID, STICKERS } from './common';
@@ -150,6 +150,28 @@ export const truncatedStar = (): Draft => ({
  * Three cubes, each turned by 45° about an axis of its own. All cuts are the planes of their faces: three axes that turn by
  * quarters and six by halves, with stops in between where the cuts meet again.
  */
+/**
+ * The black stalk of a cap: from each of its inner faces straight towards the middle, into the core. When the puzzle
+ * jumbles, a cap comes to stand over a gap, and this is what is seen to hold it there.
+ */
+function stalk(cap: Poly): Poly[] {
+  const mid = middleOf(cap);
+  return cap.filter((f) => f.tag < 0 && dot(f.n, mid) < 0).map((f): Poly => {
+    // Its outline a little inside that of the face; planes through the middle make its sides.
+    const c = scale(f.pts.reduce(add), 1 / f.pts.length);
+    const top = [...f.pts].reverse().map((q) => add(c, scale(sub(q, c), STALK.wide)));
+    const low = top.map((q) => scale(q, STALK.deep));
+    const n = scale(f.n, -1);
+    const sides = top.map((a, i): Face => {
+      const j = (i + 1) % top.length;
+      const pts = [a, low[i], low[j], top[j]];
+      return { n: normalize(cross(sub(low[i], a), sub(top[j], a))), d: 0, pts, tag: CUT };
+    });
+    return [{ n, d: dot(n, top[0]), pts: top, tag: CUT }, { n: f.n, d: dot(f.n, low[0]), pts: [...low].reverse(), tag: CUT }, ...sides];
+  });
+}
+const STALK = { wide: 0.62, deep: 0.8 };
+
 export function triCube(): Draft {
   const R = Math.SQRT1_2;
   const faces: readonly Vec3[] = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
@@ -176,7 +198,7 @@ export function triCube(): Draft {
       return { ...f, tag: 2 * a + (mid[a] > 0 ? 0 : 1) };
     });
     const seen = poly.filter((f) => f.tag >= 0).length;
-    pieces.push({ kind: seen ? (seen > 2 ? 'corner cap' : 'small cap') : 'inside', cells: [poly], tiles: [], hidden: !seen });
+    pieces.push({ kind: seen ? (seen > 2 ? 'corner cap' : 'small cap') : 'inside', cells: [poly], tiles: [], hidden: !seen, solid: seen ? (out) => stalk(poly).forEach((q) => roundedPoly(out, q, { gap: 0, radius: 0.01 }, () => -1)) : undefined });
   }
   const axisName = (n: Vec3) => `${n[1] ? (n[1] > 0 ? 'U' : 'D') : ''}${n[2] ? (n[2] > 0 ? 'F' : 'B') : ''}${n[0] ? (n[0] > 0 ? 'R' : 'L') : ''}`;
   const order = 'RLUDFB';

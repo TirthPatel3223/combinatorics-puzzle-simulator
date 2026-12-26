@@ -325,6 +325,7 @@ export const PLANS: Partial<Readonly<Record<BandagedId, Partial<ScramblePlan>>>>
   'okamoto-lattice-cube': { moves: 45 },
   'eitans-tricube': {
     moves: 50,
+    loose: 2,
     rounds: 8,
     algorithms: [
       "DF FL3 DF2 FR3 UL3 UB2' UR3 UB'",

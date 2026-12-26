@@ -362,7 +362,6 @@ export function overlappingCube(): Draft {
     ...order.map((f): Grip => ({ name: f, label: `${side[f]} face`, group: 'Faces', axis: NORMAL[f], degrees: 90, region: half(f, 1) })),
     ...order.map((f): Grip => ({ name: `2${f}`, label: `second layer from the ${side[f]}`, group: 'Inner layers', axis: NORMAL[f], degrees: 90, region: half(f, t, 1) })),
     ...([['M', 'L'], ['E', 'D'], ['S', 'F']] as const).map(([name, f]): Grip => ({ name, label: 'middle layer, centres only', group: 'Middle layers', axis: NORMAL[f], degrees: 90, region: half(f, -t, t) })),
-    ...order.map((f): Grip => ({ name: `${f}w`, label: `two ${side[f]} layers`, group: 'Two layers at once', axis: NORMAL[f], degrees: 90, region: half(f, t), rank: -1 })),
   ];
   return {
     name: 'Tony Overlapping Cube', kind: 'Overlapping cube', meta: '4×4×4 with 3×3 centres, 86 pieces',

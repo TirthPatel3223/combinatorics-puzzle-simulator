@@ -280,14 +280,12 @@ export function constrained332(): Draft {
   const half = (f: FaceId): Grip => ({ name: f, label: `${FACE_NAME[f]} side`, group: 'Sides · 180°', axis: NORMAL[f], degrees: 180, region: [beyond(f, 0.5)] });
   const minus = (f: FaceId): Vec3 => scale(NORMAL[f], -1);
   const mid = (name: string, f: FaceId): Grip => ({ name, label: 'middle slice', group: 'Middle slices · 90°', axis: NORMAL[f], degrees: 90, region: [beyond(f, -0.5), [minus(f), -0.5]] });
-  const big = (f: FaceId): Grip => ({ name: f, label: `${FACE_NAME[f]} layer`, group: 'Big layers · held', axis: NORMAL[f], degrees: 90, region: [beyond(f, 0)], rank: -1 });
-  const grips = [half('R'), half('L'), half('F'), half('B'), mid('M', 'L'), mid('S', 'F'), big('U'), big('D')];
   return {
     name: 'CubeStyle Constrained 3×3×2', kind: 'Constrained 3×3×2', meta: '3×3×2',
-    about: 'CubeStyle\'s 3×3×2 whose mechanism holds the two big layers together. The sides turn by halves and the middle slices also stand up by a quarter, so it plays like a 3×3×1 with a checkerboard on it.',
+    about: 'CubeStyle\'s 3×3×2 with a mechanism inside that holds the two big layers together for good: on the real one the top and the bottom never turn either, so there are no buttons for them. The sides turn by halves and the middle slices also stand up by a quarter, so it plays like a 3×3×1 with a checkerboard on it.',
     colors: ['#f5f5f3', '#ffe20a', '#1fa0dd', '#a0e02c', '#c8142c', '#ff7d12'], look: SOLID,
-    pieces: gridPieces({ at: [s3, even(2), s3], color }), grips,
-    rule: (_, grip) => (grips[grip].group.startsWith('Big') ? 'The two big layers are held together inside' : null),
+    pieces: gridPieces({ at: [s3, even(2), s3], color }),
+    grips: [half('R'), half('L'), half('F'), half('B'), mid('M', 'L'), mid('S', 'F')],
     example: 'R F R F', views: CUBE_VIEWS,
   };
 }

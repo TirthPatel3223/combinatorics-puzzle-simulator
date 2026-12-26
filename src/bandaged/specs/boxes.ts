@@ -83,20 +83,30 @@ export function camouflage(): Draft {
   };
 }
 
+/** Pieces of an arm of the X-Cube Master: two layers of nine. */
+const WHOLE_ARM = 18;
 export function xCube(): Draft {
   const s = even(7);
   const cut = (f: FaceId, d: number, name: string, label: string, group: string, rank: number): Grip => ({ name, label, group, axis: NORMAL[f], degrees: 90, region: [beyond(f, d)], rank });
   const arms: readonly FaceId[] = ['R', 'L', 'U', 'D'];
+  const grips: Grip[] = [
+    ...faceGrips(0.5).map((g) => ({ ...g, label: g.label.replace('face', 'side of the core'), group: 'Core and arms' })),
+    ...arms.map((f) => cut(f, 2.5, `${f}o`, `end of the ${FACE_NAME[f]} arm`, 'Ends of the arms', 2)),
+    ...arms.map((f) => cut(f, 1.5, `${f}a`, `whole ${FACE_NAME[f]} arm`, 'Arms', 1)),
+  ];
+  // The end of an arm is held by the layer under it. When a core turn has carried a row of the arm off to another side,
+  // the end would swing out over the gap with nothing to hold on to: it is bandaged to the layer below until the arm is whole.
+  const under = new Map(arms.map((f) => [grips.findIndex((g) => g.name === `${f}o`), { arm: grips.findIndex((g) => g.name === `${f}a`), side: FACE_NAME[f] }]));
   return {
     name: 'X-Cube Master', kind: 'Extended cube', meta: '3×3×3 with four arms',
-    about: 'Dane Christianson\'s X-Cube with one more layer per arm: a 3×3×3 grown by two layers on four of its sides, sold by Moving Parts as the X2. Turning a layer that carries arms changes the outline.',
+    about: 'Dane Christianson\'s X-Cube with one more layer per arm: a 3×3×3 grown by two layers on four of its sides, sold by Moving Parts as the X2. Turning a layer that carries arms changes the outline: rows of an arm stand out on other sides. While an arm has such a gap its end is held by the rest of it and cannot turn alone.',
     colors: ['#2167c9', '#cf2430', '#f4f4f1', '#1b9a48', '#f08126', '#f3d51c'], look: STICKERS,
     pieces: gridPieces({ at: [s, s, even(3)], without: ([i, j]) => (i < 2 || i > 4) && (j < 2 || j > 4) }),
-    grips: [
-      ...faceGrips(0.5).map((g) => ({ ...g, label: g.label.replace('face', 'side of the core'), group: 'Core and arms' })),
-      ...arms.map((f) => cut(f, 2.5, `${f}o`, `end of the ${FACE_NAME[f]} arm`, 'Ends of the arms', 2)),
-      ...arms.map((f) => cut(f, 1.5, `${f}a`, `whole ${FACE_NAME[f]} arm`, 'Arms', 1)),
-    ],
+    grips,
+    rule: (state, grip) => {
+      const at = under.get(grip);
+      return at && state.members(at.arm)?.length !== WHOLE_ARM ? `The ${at.side} arm has a gap, so its end cannot turn by itself` : null;
+    },
     example: "Ra U Ra' F", views: CUBE_VIEWS,
   };
 }

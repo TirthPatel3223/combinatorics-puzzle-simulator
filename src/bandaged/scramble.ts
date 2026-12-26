@@ -68,7 +68,7 @@ export function neighbours(model: Model): readonly (readonly [number, number])[]
 
 export function scramble(model: Model, rng: Rng = Math.random): Turn[] {
   const { spec } = model;
-  const { moves, algorithms = [], rounds = 0, skip = [], walks = model.visible > 60 ? 4 : 8 } = spec.scramble;
+  const { moves, algorithms = [], rounds = 0, loose = Infinity, skip = [], walks = model.visible > 60 ? 4 : 8 } = spec.scramble;
   const pick = <T>(list: readonly T[]): T => list[Math.floor(rng() * list.length)];
   const state = State.solved(model);
   const out: Turn[] = [];
@@ -96,6 +96,14 @@ export function scramble(model: Model, rng: Rng = Math.random): Turn[] {
     play(back ? [...alg].reverse().map((t) => ({ ...t, steps: -t.steps })) : alg);
   }
 
+  /** The stops open to a walk that has made so many turns. */
+  const stops = (s: State, grip: number, made: number): number[] => {
+    const all = s.stops(grip);
+    const { angles } = spec.grips[grip];
+    if (!angles || made >= moves - loose) return all;
+    const half = all.filter((k) => Math.abs(degreesOf(spec.grips[grip], k)) === 180);
+    return half.length ? half : all;
+  };
   const closed = new Set(skip.map((n) => model.gripNamed(n)));
   /** Free turns: never the same part twice running, and rather the parts that have not turned for a while. */
   const walk = (): { turns: Turn[]; end: State } => {
@@ -115,13 +123,13 @@ export function scramble(model: Model, rng: Rng = Math.random): Turn[] {
       const weights = choice.map((g) => Math.min(8, age(g)) * (spec.spins === 'Pieces' && spec.grips[g].quiet ? 0.08 : 1));
       let r = rng() * weights.reduce((a, b) => a + b, 0);
       let grip = choice[Math.max(0, weights.findIndex((w) => (r -= w) < 0))];
-      let t = { grip, steps: pick(s.stops(grip)) };
+      let t = { grip, steps: pick(stops(s, grip, turns.length)) };
       let next = s.clone();
       next.apply(t, false);
       // Every other turn is the better of two: the one that leaves fewer neighbours together.
       if (choice.length > 1 && rng() < 0.5) {
         const g2 = pick(choice);
-        const t2 = { grip: g2, steps: pick(s.stops(g2)) };
+        const t2 = { grip: g2, steps: pick(stops(s, g2, turns.length)) };
         const other = s.clone();
         other.apply(t2, false);
         if (togetherness(other) < togetherness(next)) [grip, t, next] = [g2, t2, other];

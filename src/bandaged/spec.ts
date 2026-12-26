@@ -157,6 +157,8 @@ export interface ScramblePlan {
   readonly rounds?: number;
   /** Walks tried, of which the best mixed is played. */
   readonly walks?: number;
+  /** Only this many turns at the end of the walk may stop part-way (uneven stops); the ones before go right round, so that few pieces stand between two places. */
+  readonly loose?: number;
   /** Grips that a random walk leaves out. */
   readonly skip?: readonly string[];
 }
