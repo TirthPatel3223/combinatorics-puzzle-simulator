@@ -1,6 +1,7 @@
 import type { ManifoldToplevel } from 'manifold-3d';
 import * as THREE from 'three';
-import { type Mat3, type Vec3, add, mat3Vec, normalize, scale } from '../../puzzle/vec';
+import { type Mat3, type Vec3, add, dot, mat3Vec, normalize, scale, sub } from '../../puzzle/vec';
+import { type Seam, type Soup, splitAt } from '../../render/split';
 import { LOOK, VIEW_SCALE } from '../config';
 import { type DodecaModel, zoneAt } from '../model';
 import { type PieceSolid, buildSolid } from './csg';
@@ -60,17 +61,25 @@ const triangles = (positions: Float32Array, normals: Float32Array | null): THREE
   return geo;
 };
 
-/** Colour of every corner of the plastic: a bare piece shows its faces' colours outside and dark plastic along the cuts. */
-export function paint(model: DodecaModel, solid: PieceSolid, home: Mat3): Float32Array {
+/**
+ * A bare piece is coloured through and through: every spot takes the colour of that one of the piece's own faces which it
+ * is nearest to, so its walls are parted along planes from its edges to the middle of the puzzle.
+ */
+export function bareSoup(model: DodecaModel, kind: number, solid: PieceSolid): Soup {
+  const normals = nearestFaces(model, kind);
+  return splitAt(solid, normals.flatMap((a, i) => normals.slice(i + 1).map((b): Seam => (p) => dot(sub(a, b), p))));
+}
+const nearestFaces = ({ kinds, spec }: DodecaModel, kind: number): Vec3[] => kinds[kind].faces.map((f) => scale(spec.solid.faces[f].n, 1 / spec.solid.faces[f].d));
+/** Colour of every corner of that plastic. */
+export function paint(model: DodecaModel, kind: number, soup: Soup, home: Mat3): Float32Array {
   const { spec } = model;
-  const rgb = new Float32Array(solid.positions.length);
-  const hues = spec.colours.map((c) => new THREE.Color(c));
-  const dark = new THREE.Color(spec.look.body);
-  solid.outside.forEach((out, t) => {
-    const mid = [0, 1, 2].map((a) => (solid.positions[9 * t + a] + solid.positions[9 * t + 3 + a] + solid.positions[9 * t + 6 + a]) / 3) as unknown as Vec3;
-    const c = out ? hues[zoneAt(spec, mat3Vec(home, mid))] : dark;
-    for (let j = 0; j < 3; j++) rgb.set([c.r, c.g, c.b], 9 * t + 3 * j);
-  });
+  const rgb = new Float32Array(soup.positions.length);
+  const own = nearestFaces(model, kind).map((n) => ({ n, hue: new THREE.Color(spec.colours[zoneAt(spec, mat3Vec(home, n))]) }));
+  for (let t = 0; t < rgb.length; t += 9) {
+    const mid = [0, 1, 2].map((a) => soup.positions[t + a] + soup.positions[t + 3 + a] + soup.positions[t + 6 + a]) as unknown as Vec3;
+    const { hue } = own.reduce((a, b) => (dot(b.n, mid) > dot(a.n, mid) ? b : a));
+    for (let j = 0; j < 3; j++) rgb.set([hue.r, hue.g, hue.b], t + 3 * j);
+  }
   return rgb;
 }
 
@@ -87,6 +96,8 @@ export function buildVisuals(model: DodecaModel, solids: readonly PieceSolid[]):
   // One geometry per kind and one group per piece: the home rotation sits between them.
   const bodies = solids.map((s) => triangles(carried(s.positions, [1, 0, 0, 0, 1, 0, 0, 0, 1], VIEW_SCALE), s.normals));
   const tiles = solids.map((s) => s.stickers.map((q) => triangles(carried(q.positions, [1, 0, 0, 0, 1, 0, 0, 0, 1], VIEW_SCALE), q.normals)));
+  const soups = solids.map((s, kind) => (spec.look.bare && model.kinds[kind].faces.length ? bareSoup(model, kind, s) : null));
+  const bares = soups.map((s) => s && triangles(carried(s.positions, [1, 0, 0, 0, 1, 0, 0, 0, 1], VIEW_SCALE), s.normals));
   const picks = solids.map((s) => triangles(carried(s.pick, [1, 0, 0, 0, 1, 0, 0, 0, 1], VIEW_SCALE), null));
   const hidden = plastic(spec.look.body, false);
   return model.pieces.map((piece) => {
@@ -97,13 +108,13 @@ export function buildVisuals(model: DodecaModel, solids: readonly PieceSolid[]):
     home.quaternion.setFromRotationMatrix(matrix4(piece.home));
     group.add(home);
     const shown = piece.id < model.surface;
-    const bare = shown && spec.look.bare === true;
+    const soup = soups[piece.kind];
     let geo = bodies[piece.kind];
-    if (bare) {
-      geo = geo.clone();
-      geo.setAttribute('color', new THREE.BufferAttribute(paint(model, solid, piece.home), 3));
+    if (soup) {
+      geo = bares[piece.kind]!.clone();
+      geo.setAttribute('color', new THREE.BufferAttribute(paint(model, piece.kind, soup, piece.home), 3));
     }
-    const body = shown ? plastic(spec.look.body, bare) : hidden;
+    const body = shown ? plastic(spec.look.body, soup !== null) : hidden;
     home.add(new THREE.Mesh(geo, body));
     const stickers = solid.stickers.map((s, i) => {
       const at = mat3Vec(piece.home, [0, 1, 2].map((a) => (s.positions[a] + s.positions[3 + a] + s.positions[6 + a]) / 3) as unknown as Vec3);

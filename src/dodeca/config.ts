@@ -40,8 +40,9 @@ export const FIT = {
   andromeda: { polar: 0.405610969666734, turn: -0.228749892022033, angle: 0.3947, tip: 0.03 },
   /** Hanoiminx: height of the triangles, 1 / radius of the domed hexagons, cuts of the hexagons and of the triangles (1.163 / 0.400 / 0.470 / 0.813, 1.154 / 0.415 / 0.458 / 0.802). */
   hanoi: { triangle: 1.158, bend: 0.4075, hexagon: 0.464, small: 0.8075 },
-  /** LanLan 12-Axis: balls round the axes, and where the pointed corners are cut off (0.694 / 0.255, 0.659 / 0.374, 0.644 / 0.429, prototype 0.685 / 0.311; 1.159, 1.156, 1.149, 1.164). */
-  lanlan: { d: 0.665, bend: 0.35, square: 1.156 },
+  /** LanLan 12-Axis: balls round the axes, and where the pointed corners are cut off (0.694 / 0.255, 0.659 / 0.374, 0.644 / 0.429, prototype 0.685 / 0.311; 1.159, 1.156, 1.149, 1.164).
+   * Within that spread they are chosen so that the balls of opposite faces only touch in the middle of a corner's square: four tiles and nothing between them, as on the photos. */
+  lanlan: { d: 0.68, bend: 0.4, square: 1.135 },
   /** Constrained Megaminx and AJ Split: the cut under a face; Split: the cut through its layer. */
   constrained: 0.685,
   split: { whole: 0.6854, half: 0.843 },
@@ -61,7 +62,7 @@ export const FIT = {
 /** Physical look in millimetres, where a puzzle does not say otherwise. */
 export const LOOK = {
   gapMm: 0.12,
-  gapBareMm: 0.2,
+  gapBareMm: 0.1,
   stickerLiftMm: 0.12,
   /** On small tiles the border takes this share of the largest circle that fits in them. */
   smallBorder: 0.5,

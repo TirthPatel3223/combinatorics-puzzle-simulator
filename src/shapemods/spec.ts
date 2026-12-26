@@ -50,6 +50,8 @@ export interface Look {
   readonly metal?: boolean;
   /** No stickers: the outsides of the pieces are plastic in the face's colour ('paint', black only `border` wide along the grooves), or in the body's own ('none'). */
   readonly skin?: 'paint' | 'none';
+  /** With `skin: 'paint'`: the walls between the pieces have the colours of the outsides next to them too, so nothing black shows when it changes shape. */
+  readonly through?: boolean;
 }
 
 export interface LookFrom {

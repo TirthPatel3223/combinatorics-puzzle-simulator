@@ -116,4 +116,6 @@ export interface Recipe {
   readonly runs: number;
   /** For a puzzle that rarely opens: runs of this many turns, found by following the best few dozen states at once. */
   readonly deep?: number;
+  /** Some pieces only part from the one beside them in the same layer by a rare sequence of turns: scrambles are made until none, or next to none, of these pairs is left whole. */
+  readonly parts?: boolean;
 }

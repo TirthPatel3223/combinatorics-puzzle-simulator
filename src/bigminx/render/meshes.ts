@@ -5,7 +5,7 @@ import { SOLID_HALFSPACES } from '../../petaminx/geometry';
 import { polyhedronFromPlanes } from '../../puzzle/polyhedron';
 import { type Vec3, add, cross, dot, normalize, scale, sub } from '../../puzzle/vec';
 import { type P2, insetConvexBy, planeBasis, roundConvex, to2D, to3D } from '../../render/polygon2d';
-import { type BigminxModel, type Ring, type Tile, domed, onFace, outline, sideDirection } from '../model';
+import { type BigminxModel, type Ring, type Tile, R0, domed, fromEdge, onFace, outline, sideDirection } from '../model';
 import { LOOK } from '../specs';
 import { SPOT } from '../state';
 
@@ -20,9 +20,10 @@ const geometry = (position: number[], normal: number[]): THREE.BufferGeometry =>
 export function tileGeometry(cuts: readonly number[], bulge: number, tile: Tile): THREE.BufferGeometry {
   const high = domed(bulge);
   const top: Ring = { inset: LOOK.gap + LOOK.bevel, rim: LOOK.rim, z: high };
-  const low = LOOK.bevel;
-  const edge: Ring = { inset: LOOK.gap, rim: low * (Math.sqrt(5) - 1) / 2, z: (p) => high(p) - low };
-  const foot: Ring = { inset: LOOK.gap, rim: (1 - LOOK.skirt) * (Math.sqrt(5) - 1) / 2, z: () => LOOK.skirt };
+  // The seams are rounded; along the puzzle's edges two tiles meet on the line between their faces.
+  const low = (p: P2) => LOOK.edge + (LOOK.bevel - LOOK.edge) * Math.min(1, Math.max(0, fromEdge(p) - LOOK.edge * R0) / LOOK.rim);
+  const edge: Ring = { inset: LOOK.gap, rim: LOOK.edge * R0, z: (p) => high(p) - low(p) };
+  const foot: Ring = { inset: LOOK.gap, rim: (1 - LOOK.skirt) * R0, z: () => LOOK.skirt };
   const steps = tile.sides.map((_, j) => {
     const [p, q] = [tile.flat[j], tile.flat[(j + 1) % tile.flat.length]];
     return Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / (bulge > 0.02 ? 0.05 : 0.2)));

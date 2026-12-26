@@ -336,6 +336,8 @@ const SIX_SHIFT = `It is fully functional: quarter turns of every side are possi
 const UFO = 1 / 2.9;
 const OCTIC_A = 0.21;
 const OCTIC_B = 2.857 * OCTIC_A;
+/** The seams between the tips are flattened this much: the edge pieces of the cube inside show there as a narrow strip and close them. */
+const OCTIC_SEAM = 0.03;
 
 const DRAFTS: Record<GridModId, () => Draft> = {
   'cubestyle-4x4-axis-cube': () => {
@@ -711,7 +713,7 @@ const DRAFTS: Record<GridModId, () => Draft> = {
       return v as unknown as Vec3;
     })));
     const corners = [1, -1].flatMap((x) => [1, -1].flatMap((y) => [1, -1].map((z): Vec3 => [x, y, z])));
-    const faces = [...pairs.map((v) => [v, 2 * b] as const), ...corners.map((v) => [v, 2 * b + a] as const)].flatMap(([v, d]) =>
+    const faces = [...pairs.map((v) => [v, 2 * b - OCTIC_SEAM] as const), ...corners.map((v) => [v, 2 * b + a - OCTIC_SEAM] as const)].flatMap(([v, d]) =>
       shared(plane(normalize(v), d / length(v)), SIDES.filter((n) => dot(n, v) > 0), SIDES.flatMap((n, i) => (dot(n, v) > 0 ? [i] : []))));
     return {
       axes: STRAIGHT,
@@ -722,7 +724,7 @@ const DRAFTS: Record<GridModId, () => Draft> = {
       about: 'A Cross Cube, a 3×3×3 with an extra layer on every side, in a body with twelve sides across its edges and eight across its corners. Each of the six tips has one colour, and the seams between colours run through the pieces. This is Octic IV, stickerless with yellow opposite green; the sixth colour is out of sight in the photos and is a guess.',
       bodies: [{ faces }],
       colors: ['#f7841f', '#f0efea', '#f1e01c', '#58c53a', '#f03c96', '#2ba6dc'],
-      look: bare(0.02),
+      look: bare(0.012),
       example: '[2R, 2U]',
     };
   },

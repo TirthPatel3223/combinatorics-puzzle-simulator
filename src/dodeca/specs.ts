@@ -60,6 +60,8 @@ export interface DodecaSpec {
   readonly ignore?: (inside: ReadonlySet<string>) => (cut: string) => boolean;
   /** Pieces the puzzle does without. */
   readonly omit?: (inside: ReadonlySet<string>, body: number) => boolean;
+  /** Faces (by index) on which the piece in these cuts shows bare plastic. */
+  readonly blank?: (inside: ReadonlySet<string>, face: number) => boolean;
   /** Lines printed on a sticker, from its middle to these points, for the piece in these cuts. */
   readonly lines?: (inside: ReadonlySet<string>) => readonly Vec3[];
   /** Every face stops this many steps either side of its solved place. */
@@ -108,7 +110,7 @@ const MEILONG = [0x1f9fe0, 0xf6f1e8, 0xf01828, 0xf589b8, 0xff7a1a, 0xffd200, 0x9
 
 const BLACK = 0x121214;
 const stickered = (border: number, rim: number, more: Partial<Look> = {}): Look => ({ body: BLACK, border, rim, corner: 0.03, groove: 0.022, edge: 0.028, ...more });
-const bare = (more: Partial<Look> = {}): Look => ({ body: 0x1a1a1c, bare: true, border: 0, rim: 0, corner: 0, groove: 0.012, edge: 0.02, ...more });
+const bare = (more: Partial<Look> = {}): Look => ({ body: 0x1a1a1c, bare: true, border: 0, rim: 0, corner: 0, groove: 0.009, edge: 0.018, ...more });
 const turning = (axes: readonly Axis[], order: number): GripSpec[] => axes.map((a) => ({ ...a, order }));
 
 const FACE_TURN = { axisWord: 'Faces', turnWord: '72°', example: "F R2 U' DL" };
@@ -232,7 +234,10 @@ const list: DodecaSpec[] = [
     axisWord: 'Faces', example: 'UF UR+ UR- UF', solid: LANLAN, zones: LANLAN.faces, group: CUBE_GROUP,
     colours: [0xff7a1a, 0x1a4fc4, 0x8a4bc4, 0xf6eaa6, 0xf4f4f1, 0xd01c2c, 0x86d92f, 0xf07cba, 0x0f8a3e, 0x2ba3ee, 0xffd21f, 0x8d9096, ...CUBE_FACES.map(() => 0xb39a5a)],
     grips: turning(CUBE_EDGES, 2), cut: ball(FIT.lanlan.d, FIT.lanlan.bend), caps: [...CUBE_EDGES.map((e) => ({ ...e, cut: ball(FIT.lanlan.d, FIT.lanlan.bend) })), ...LANLAN_EXTRA],
-    ignore: (inside) => (cut) => cut.includes('~') && !cut.split('~').every((id) => inside.has(id)), jumbles: true, look: stickered(0.043, 0.038, { corner: 0.04, groove: 0.03, edge: 0.03 }),
+    ignore: (inside) => (cut) => cut.includes('~') && !cut.split('~').every((id) => inside.has(id)), jumbles: true,
+    // The tips of the big middles reach a little way into the squares, between the four tiles.
+    blank: (inside, face) => face >= CUBE_EDGES.length && inside.size < 2,
+    look: stickered(0.043, 0.038, { corner: 0.04, groove: 0.03, edge: 0.03 }),
     about: "Oskar van Deventer's Crazy Comet, mass-produced by LanLan: twelve rhombic faces turn by half a turn, or by 70.5°, where the cuts of its neighbours line up again and the puzzle jumbles.",
   },
   {
@@ -316,7 +321,7 @@ const list: DodecaSpec[] = [
   },
   {
     ...CORNER_TURN, id: 'mf8-bauhinia-ball', name: 'Bauhinia Ball', maker: 'mf8', year: 2022, example: "UFR UFL' UFR+ UFR-", shape: 'ball', size: '75 mm', sizeMm: 75, unit: 2, solid: { faces: [], ball: 1 }, zones: FACES, group: DODECA_GROUP,
-    colours: CLASSIC, grips: turning(DODECA_CORNERS, 3), cut: flat(FIT.bauhiniaBall), jumbles: true, grid: 0.022, look: stickered(0.03, 0.03, { body: 0xe4e0d6, corner: 0.025, groove: 0.02 }),
+    colours: CLASSIC, grips: turning(DODECA_CORNERS, 3), cut: flat(FIT.bauhiniaBall), jumbles: true, grid: 0.022, look: stickered(0.03, 0.03, { corner: 0.025, groove: 0.02 }),
     about: 'The Bauhinia cuts on a ball: 20 axes under the corners of a dodecahedron, flat cuts, and the same stops part way through a turn. The twelve colours lie round the middles of its faces.',
   },
   {

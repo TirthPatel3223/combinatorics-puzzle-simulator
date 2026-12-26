@@ -188,7 +188,7 @@ export const SPECS: readonly PuzzleSpec[] = [
     core: 0.9,
     colors: k === 1 ? TWELVE : TWENTY,
     colorOf: k === 0 ? (f) => Math.min(f, OPPOSITE[f]) : k === 1 ? byCorner : undefined,
-    look: look(50, 0.042),
+    look: look(50, 0.024),
     scramble: { mix: 80 },
   })),
   {

@@ -50,12 +50,6 @@ export const SEAT = { inradius: 0.3, depthMm: 2.4 } as const;
 /** How far the centre frame's top lies below the face: the thickness of a cap. */
 export const CAP_MM = 1.2;
 
-/**
- * Ring grooves in the hollow's wall, about each of the six axes: the band |n·x| near `at`, cut `depth`
- * into the wall. They stand for the tracks the real puzzle's inside shows (guessed places and sizes).
- */
-export const GROOVE = { at: [CUT + 0.05, CUT + 0.12], halfWidth: 0.014, depth: 0.022 } as const;
-
 export const LOOK = {
   bodyColor: '#131315',
   /** The plastic of the hollow's wall and of the funnels: unlit inside, so darker and duller. */

@@ -57,8 +57,12 @@ const list: BigminxSpec[] = [
 ];
 export const BIGMINX_SPECS = Object.fromEntries(list.map((s) => [s.id, s])) as Readonly<Record<BigminxId, BigminxSpec>>;
 
-/** Profile of the domes: 1 would hollow them out towards the corners, 1/2 make them steep along the edges. */
-export const DOME_POWER = 0.6;
+/**
+ * Profile of the domes: the power mean, with this power negated, of the distances from the five sides. Such a mean is concave,
+ * so a dome is hollow nowhere, not even towards the corners. A smaller power would make it rise so steeply along the puzzle's
+ * edges that two faces meet in a groove there; a larger one would leave ridges on it.
+ */
+export const DOME_POWER = 2.5;
 
 /** Lengths as shares of the inradius, so the seams look alike on all of them. */
 export const LOOK = {
@@ -67,6 +71,8 @@ export const LOOK = {
   gap: 0.0014,
   bevel: 0.0045,
   rim: 0.009,
+  /** The puzzle's edges are this much blunted: two tiles meet there without a gap. */
+  edge: 0.0008,
   /** Height down to which a tile's sides are coloured. */
   skirt: 0.975,
   /** The 1x1: rounding of its edges, border of black beside them, rounding of the sticker's corners. */

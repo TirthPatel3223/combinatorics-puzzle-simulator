@@ -25,6 +25,24 @@ export function mulberry32(seed: number): Rng {
 }
 
 export function scramble(model: Model, rng: Rng = Math.random): Turn[] {
+  let turns = attempt(model, rng);
+  if (!model.spec.recipe?.parts) return turns;
+  const pairs = partners(model);
+  const whole = (list: readonly Turn[]) => {
+    const state = State.solved(model);
+    for (const t of list) state.apply(t);
+    return pairs.filter(([a, b]) => state.turnOf(a) === state.turnOf(b)).length;
+  };
+  let left = whole(turns);
+  for (let i = 0; i < REDO && left > 0; i++) {
+    const other = attempt(model, rng);
+    const now = whole(other);
+    if (now < left) [turns, left] = [other, now];
+  }
+  return turns;
+}
+
+function attempt(model: Model, rng: Rng): Turn[] {
   const { spec } = model;
   const { grips } = spec;
   const state = State.solved(model);
@@ -85,7 +103,8 @@ export function scramble(model: Model, rng: Rng = Math.random): Turn[] {
     [...setup].reverse().map(invertTurn).every((t) => state.canTurn(t.grip) && (play(t), true));
     stretch = [];
   }
-  const pairs = neighbours(model);
+  // A pair that is hard to part counts for more than plain neighbours.
+  const pairs = recipe.parts ? [...neighbours(model), ...partners(model), ...partners(model), ...partners(model)] : neighbours(model);
   const joined = (s: State) => pairs.reduce((n, [a, b]) => n + (s.turnOf(a) === s.turnOf(b) ? 1 : 0), 0);
   const last = () => out[out.length - 1]?.grip ?? -1;
   if (recipe.deep) {
@@ -136,6 +155,8 @@ export function scramble(model: Model, rng: Rng = Math.random): Turn[] {
 }
 
 const TRIES = 60;
+/** At most this many more scrambles are made to part every pair. */
+const REDO = 24;
 const WIDTH = 9;
 
 const near = new WeakMap<Model, [number, number][]>();
@@ -148,5 +169,21 @@ function neighbours(model: Model): [number, number][] {
   const all = [...pieces.keys()];
   const list = all.flatMap((i) => all.filter((j) => j !== i).sort((a, b) => far(i, a) - far(i, b)).slice(0, 3).map((j): [number, number] => [i, j]));
   near.set(model, list);
+  return list;
+}
+
+const beside = new WeakMap<Model, [number, number][]>();
+/** Pieces that make one box together: only a single cut parts them. */
+export function partners(model: Model): [number, number][] {
+  const hit = beside.get(model);
+  if (hit) return hit;
+  const { pieces, spec } = model;
+  const list = pieces.flatMap(({ block: a }, i) =>
+    pieces.flatMap(({ block: b }, j): [number, number][] => {
+      const off = ([0, 1, 2] as const).filter((k) => a.lo[k] !== b.lo[k] || a.hi[k] !== b.hi[k]);
+      return off.length === 1 && off[0] !== spec.main && a.hi[off[0]] === b.lo[off[0]] ? [[i, j]] : [];
+    }),
+  );
+  beside.set(model, list);
   return list;
 }

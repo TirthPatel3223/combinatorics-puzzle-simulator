@@ -1,7 +1,7 @@
 /**
  * The plastic, as solids (manifold-3d). A piece is its convex cell with the cut faces moved half the gap
- * in, bevelled and with the dodecahedron's own edges rounded, less the hollow: the sphere every piece
- * ends at, with the ring grooves in its wall. A centre piece is a frame on top of that: the funnel of
+ * in, bevelled and with the dodecahedron's own edges rounded, less the hollow: the smooth sphere
+ * every piece ends at. A centre piece is a frame on top of that: the funnel of
  * the hole, the counterbore at its mouth and its top lowered by a cap's thickness. The cap is the slice
  * that was lowered away.
  */
@@ -12,7 +12,7 @@ import { type ConvexPolyhedron, polyhedronFromPlanes, slicePolyhedron } from '..
 import { type Vec3, add, cross, dot, normalize, scale, sub } from '../../puzzle/vec';
 import { scoped } from '../../render/manifold';
 import { insetConvexBy, planeBasis, to2D, to3D } from '../../render/polygon2d';
-import { CAP_MM, GROOVE, HOLE, HOLLOW, LOOK, MM, SEAT } from '../config';
+import { CAP_MM, HOLE, HOLLOW, LOOK, MM, SEAT } from '../config';
 import { FACES, FACE_COUNT, adjacent } from '../geometry';
 import type { Piece } from '../pieces';
 
@@ -34,7 +34,7 @@ export const EDGE_ROUND = LOOK.edgeRoundMm * MM;
 /** Sticker margin from the ideal edge of the solid: the rounded part, then the same flat border. */
 export const RIM_MARGIN = EDGE_ROUND + FLAT_BORDER;
 
-export const SPHERE_SEGMENTS = 128;
+export const SPHERE_SEGMENTS = 256;
 
 /** The turn angle between two adjacent face normals: 180° minus the dihedral angle. */
 const TURN = Math.acos(1 / Math.sqrt(5));
@@ -117,41 +117,11 @@ export function bevelPoints(piece: Pick<Piece, 'poly'>): Vec3[] {
 
 type Keep = <T extends { delete(): void }>(m: T) => T;
 
-/** The thin slabs |n·x ∓ at| < halfWidth about all six axes, whose traces on the wall are the grooves. */
-function grooveSlabs(wasm: ManifoldToplevel, keep: Keep): Manifold[] {
-  const { Manifold } = wasm;
-  const parts: Manifold[] = [];
-  for (let a = 0; a < 6; a++) {
-    const n = FACES[a].n;
-    const u = normalize(cross(Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], n));
-    const w = cross(n, u);
-    for (const at of GROOVE.at) {
-      for (const d of [at, -at]) {
-        const box = keep(Manifold.cube([2.4, 2.4, 2 * GROOVE.halfWidth], true));
-        parts.push(keep(box.transform([...u, 0, ...w, 0, ...n, 0, d * n[0], d * n[1], d * n[2], 1])));
-      }
-    }
-  }
-  return parts;
-}
-
-/**
- * What the hollow takes away: the ball every piece ends at and the ring grooves in its wall. The
- * grooves are cut slab by slab from (hull ∩ a slightly larger ball), so every boolean stays the size of
- * one piece: cutting the slabs into one ball first, or joining them, is slow.
- */
+/** What the hollow takes away: the ball every piece ends at. */
 function hollower(wasm: ManifoldToplevel, keep: Keep): (hull: Manifold) => Manifold {
-  const { Manifold } = wasm;
-  const ball = keep(Manifold.sphere(HOLLOW, SPHERE_SEGMENTS));
-  const outer = keep(Manifold.sphere(HOLLOW + GROOVE.depth, SPHERE_SEGMENTS));
-  const slabs = grooveSlabs(wasm, keep);
+  const ball = keep(wasm.Manifold.sphere(HOLLOW, SPHERE_SEGMENTS));
   return (hull) => {
-    const core = keep(hull.intersect(outer));
-    let solid = keep(hull.subtract(ball));
-    for (const slab of slabs) {
-      const groove = keep(core.intersect(slab));
-      if (!groove.isEmpty()) solid = keep(solid.subtract(groove));
-    }
+    const solid = keep(hull.subtract(ball));
     // booleans along coincident surfaces can leave specks of no volume behind
     const parts = solid.decompose().map(keep);
     return parts.length === 1 ? solid : parts.reduce((a, b) => (b.volume() > a.volume() ? b : a));

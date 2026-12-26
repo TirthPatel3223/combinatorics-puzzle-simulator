@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { GRID_MODS, type GridModId } from '../../src/gridmods/ids';
 import { Model } from '../../src/gridmods/model';
 import { formatTurn, parseTurns } from '../../src/gridmods/notation';
-import { mulberry32, scramble } from '../../src/gridmods/scramble';
+import { mulberry32, partners, scramble } from '../../src/gridmods/scramble';
 import { specOf } from '../../src/gridmods/specs';
 import { State, type Turn, invertTurn, stepsOf } from '../../src/gridmods/state';
 import { length, sub } from '../../src/puzzle/vec';
@@ -51,7 +51,7 @@ const FACTS: Record<GridModId, readonly [pieces: number, free: number]> = {
   'sidgman-2x4x6-fisher-spiral-cube': [48, 14],
   'hunter-pillowed-2x4x6-cuboid': [48, 18],
   'lefun-3x3x2-pie': [18, 6],
-  'zoneden-octic': [62, 15],
+  'zoneden-octic': [74, 15],
   'qiyi-sail-4x4': [56, 12],
   'qiyi-sail-5x5': [98, 15],
   'qiyi-sail-7x7': [218, 21],
@@ -130,4 +130,15 @@ describe.each(GRID_MODS.map((p) => [p.id] as const))('%s', (id) => {
     const { recipe } = model.spec;
     recipe?.algorithms.forEach((a) => run(model, lined(), parseTurns(model, a)));
   });
+});
+
+it('the Fisher Spiral scramble parts the triangles from the pieces beside them', () => {
+  const model = new Model(specOf('sidgman-2x4x6-fisher-spiral-cube'));
+  const all = partners(model);
+  expect(all).toHaveLength(24);
+  for (let seed = 1; seed <= 20; seed++) {
+    const s = State.solved(model);
+    run(model, s, scramble(model, mulberry32(seed)));
+    expect(all.filter(([a, b]) => s.turnOf(a) === s.turnOf(b)).length).toBeLessThan(3);
+  }
 });

@@ -44,9 +44,10 @@ export function paintOutside(model: Model, piece: Piece, mesh: { readonly positi
     return sum > 0 ? corner - Math.sqrt(sum) : least - border;
   };
   const cornerAt = (p: Vec3, n: Vec3): Corner => {
-    const g = body.map((b) => gap(b.s, p));
+    // Coloured all through, a wall takes the nearest of the piece's own colours.
+    const g = body.map((b, i) => (look.through && !piece.faces.includes(i) ? -9 : gap(b.s, p)));
     const face = g.indexOf(Math.max(...g));
-    return { p, n, g, f: border > 0 ? Math.min(tile(p, face), g[face] + DEEP) : g[face] + DEEP_COLORED };
+    return { p, n, g, f: look.through ? 1 : border > 0 ? Math.min(tile(p, face), g[face] + DEEP) : g[face] + DEEP_COLORED };
   };
   const between = (a: Corner, b: Corner, t: number): Corner => {
     const mix = (x: Vec3, y: Vec3): Vec3 => [x[0] + t * (y[0] - x[0]), x[1] + t * (y[1] - x[1]), x[2] + t * (y[2] - x[2])];

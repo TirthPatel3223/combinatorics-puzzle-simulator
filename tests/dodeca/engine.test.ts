@@ -23,7 +23,7 @@ const FACTS: Record<DodecaId, readonly [number, number, number, readonly number[
   'verypuzzle-clover-dodecahedron': [182, 312, 60, [60.96, 149.52]],
   'andromeda-dodecahedron': [302, 492, 60, [61.86, 112.55, 123.73, 174.41]],
   'andromeda-dodecahedron-plus': [362, 552, 60, [61.86, 112.55, 123.73, 174.41]],
-  'lanlan-12-axis-dodecahedron': [98, 210, 12, [70.53, 109.47, 180]],
+  'lanlan-12-axis-dodecahedron': [68, 180, 12, [70.53, 109.47, 180]],
   hanoiminx: [38, 80, 8, [120]],
   'void-hanoiminx': [34, 76, 8, [120]],
   'mf8-constrained-megaminx': [62, 132, 12, [72, 144]],

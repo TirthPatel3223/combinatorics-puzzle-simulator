@@ -191,11 +191,14 @@ export function buildSolid(wasm: ManifoldToplevel, model: DodecaModel, kind: Kin
     const removers: Manifold[] = [];
     if (shown) for (const c of findCreases(sharp.getMesh(), surfaces, prims)) {
       const [A, B] = [surfaces[c.a], surfaces[c.b]];
-      const radius = A.outer && B.outer ? look.rim : A.outer || B.outer ? look.outer : look.inner;
-      if (radius <= 0 || [A.kind, B.kind].some((k) => k === 'seam' || k === 'hollow') || (A.kind === 'wall' && B.kind === 'wall')) continue;
+      const width = A.outer && B.outer ? look.rim : A.outer || B.outer ? look.outer : look.inner;
+      if (width <= 0 || [A.kind, B.kind].some((k) => k === 'seam' || k === 'hollow') || (A.kind === 'wall' && B.kind === 'wall')) continue;
       const phi = Math.max(...c.points.map((p) => Math.acos(Math.max(-1, Math.min(1, dot(A.n(p), B.n(p)))))));
+      // The rounding reaches equally far on both sides of every cut, however slanting it is: else it would run under the stickers
+      // on the sharp side.
+      const radius = A.outer === B.outer ? width : Math.min(1.5 * width, width / Math.tan(phi / 2));
       const arcStep = (phi * 1.02) / (2 * Math.max(1, Math.ceil(phi / (Math.PI / 7))));
-      for (const m of creaseRemovers(wasm, A, B, c.points, { outerRadius: radius, innerRadius: radius, step: 0.05, arcStep, maxReach: 2.2 * radius, maxTurn: 0.12 })) {
+      for (const m of creaseRemovers(wasm, A, B, c.points, { outerRadius: radius, innerRadius: radius, step: 0.05, arcStep, maxReach: 2.2 * Math.max(width, radius), maxTurn: 0.12 })) {
         const r = keep(keep(m).asOriginal());
         if (A.outer || B.outer) onOutside.add(r.originalID());
         removers.push(r);
@@ -318,8 +321,9 @@ function stickersOf(wasm: ManifoldToplevel, model: DodecaModel, kind: Kind, soli
   }
   if (solid.dots) return dotStickers(wasm, model, kind, solid, look, keep);
   if (solid.ball) return ballStickers(wasm, model, [0, 0, 0], solid.ball, null, [], exact, look, keep);
-  const lines = model.spec.lines?.(new Set(kind.inside.map((i) => model.caps[i].id))) ?? [];
-  return kind.faces.flatMap((zone) => {
+  const inside = new Set(kind.inside.map((i) => model.caps[i].id));
+  const lines = model.spec.lines?.(inside) ?? [];
+  return kind.faces.filter((f) => !model.spec.blank?.(inside, f)).flatMap((zone) => {
     const { n, d, r } = solid.faces[zone];
     return r ? ballStickers(wasm, model, scale(n, d - r), r, zone, lines, exact, look, keep) : flatStickers(wasm, solid, zone, exact, look, keep);
   });

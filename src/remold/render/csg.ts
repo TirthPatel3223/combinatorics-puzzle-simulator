@@ -2,7 +2,7 @@
 
 import type { CrossSection, Manifold, ManifoldToplevel } from 'manifold-3d';
 import { type Vec3, add, cross, dot, length, normalize, scale, sub } from '../../puzzle/vec';
-import { type FilletOptions, type Surface, bodyData, creaseRemovers, findCreases } from '../../render/fillet';
+import { type Crease, type FilletOptions, type Surface, bodyData, creaseRemovers, findCreases } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
 import type { Model, Piece } from '../model';
 import type { Post } from '../spec';
@@ -362,9 +362,15 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
     if (fillet && piece.sites.length) {
       const opts: FilletOptions = { outerRadius: look.round, innerRadius: 0.008, step: 0.04, arcStep: Math.PI / 6, maxReach: look.paint ? 1.5 * look.round : look.border * 0.62, maxTurn: Math.PI / 12 };
       const ridge: FilletOptions = { ...opts, outerRadius: look.ridge ?? look.round, maxReach: look.rim ? (look.border + look.rim) * 0.7 : opts.maxReach };
+      // The rounding reaches equally far on both sides of a cut, however slanting it is: else it would run under the stickers
+      // on the sharp side, and they would seem to lie off centre.
+      const even = ({ a, b, points }: Crease): FilletOptions => {
+        const phi = Math.max(...points.map((p) => Math.acos(Math.max(-1, Math.min(1, dot(surfaces[a].n(p), surfaces[b].n(p)))))));
+        return { ...opts, outerRadius: look.round * Math.min(look.paint ? 1 : 1.5, 1 / Math.tan(phi / 2)) };
+      };
       const removers = findCreases(solid.getMesh(), surfaces, prims).flatMap((c) =>
         // The edges of a window in a painted face stay sharp.
-        look.paint && surfaces[c.a].outer && surfaces[c.b].outer && (surfaces[c.a].kind === 'notch' || surfaces[c.b].kind === 'notch') ? [] : creaseRemovers(wasm, surfaces[c.a], surfaces[c.b], c.points, surfaces[c.a].outer && surfaces[c.b].outer ? ridge : opts).map(keep),
+        look.paint && surfaces[c.a].outer && surfaces[c.b].outer && (surfaces[c.a].kind === 'notch' || surfaces[c.b].kind === 'notch') ? [] : creaseRemovers(wasm, surfaces[c.a], surfaces[c.b], c.points, surfaces[c.a].outer && surfaces[c.b].outer ? ridge : surfaces[c.a].outer || surfaces[c.b].outer ? even(c) : opts).map(keep),
       );
       if (removers.length) solid = keep(M.difference([solid, ...removers]));
     }

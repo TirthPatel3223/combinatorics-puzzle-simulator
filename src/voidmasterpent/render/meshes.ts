@@ -13,7 +13,7 @@ import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { type Mat3, type Vec3, dot, mat3Vec } from '../../puzzle/vec';
 import { insetConvexBy, planeBasis, roundConvex, to2D } from '../../render/polygon2d';
 import { buildVinylStickerGeometry } from '../../render/vinylSticker';
-import { FACE_COLORS, GROOVE, HOLLOW, LOOK, MM } from '../config';
+import { FACE_COLORS, HOLLOW, LOOK, MM } from '../config';
 import { FACES, GROUP } from '../geometry';
 import { PIECES, PIECE_KINDS, type Piece, type Sticker } from '../pieces';
 import { DIMS, RIM_MARGIN, pieceSolids } from './solids';
@@ -60,7 +60,7 @@ export function solidGeometry(solid: Manifold): THREE.BufferGeometry {
   ];
   const outer: number[] = [];
   const inner: number[] = [];
-  const wall = HOLLOW + GROOVE.depth + 1e-3;
+  const wall = HOLLOW + 1e-3;
   for (let t = 0; t < mesh.triVerts.length; t += 3) {
     const [a, b, c] = [at(mesh.triVerts[t]), at(mesh.triVerts[t + 1]), at(mesh.triVerts[t + 2])];
     const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
@@ -76,6 +76,12 @@ export function solidGeometry(solid: Manifold): THREE.BufferGeometry {
   const flat = new THREE.BufferGeometry();
   flat.setAttribute('position', new THREE.Float32BufferAttribute([...outer, ...inner], 3));
   const g = toCreasedNormals(flat, (14 * Math.PI) / 180);
+  // The hollow's wall is one smooth ball, whatever piece it belongs to.
+  const [p, ns] = [g.getAttribute('position'), g.getAttribute('normal')];
+  for (let i = outer.length / 3; i < p.count; i += 3) {
+    const r = [0, 1, 2].map((j) => Math.hypot(p.getX(i + j), p.getY(i + j), p.getZ(i + j)));
+    if (Math.max(...r) < wall) r.forEach((l, j) => ns.setXYZ(i + j, -p.getX(i + j) / l, -p.getY(i + j) / l, -p.getZ(i + j) / l));
+  }
   g.addGroup(0, outer.length / 3, 0);
   g.addGroup(outer.length / 3, inner.length / 3, 1);
   return g;

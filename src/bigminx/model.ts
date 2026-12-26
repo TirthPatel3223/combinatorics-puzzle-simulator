@@ -27,8 +27,14 @@ type P2 = [number, number];
 const E2: readonly P2[] = E.map((e) => [dot(e, U), dot(e, V)]);
 const along = (i: number, p: P2) => E2[i][0] * p[0] + E2[i][1] * p[1];
 
-/** Height of the domed face over the flat face: 1 on its sides, 1 + bulge in the middle. */
-export const domed = (bulge: number) => (p: P2): number => 1 + bulge * E2.reduce((h, _, i) => h * Math.max(0, 1 - along(i, p) / R0), 1) ** DOME_POWER;
+/** Height of the domed face over the flat face: 1 along its (blunted) sides, 1 + bulge in the middle. */
+export const domed = (bulge: number) => (p: P2): number => {
+  const k = -DOME_POWER;
+  const sum = E2.reduce((s, _, i) => s + Math.max(1e-9, 1 - along(i, p) / (R0 * (1 - LOOK.edge))) ** k, 0);
+  return 1 + bulge * (sum / 5) ** (1 / k);
+};
+/** How far a point lies in from the puzzle's nearest edge. */
+export const fromEdge = (p: P2): number => R0 - Math.max(...E2.map((_, i) => along(i, p)));
 
 /** One side of a tile: it runs along cut `cut` of the neighbour `i`, or along the puzzle's edge (-1). `up`: the tile lies nearer the neighbour. */
 interface Side {
