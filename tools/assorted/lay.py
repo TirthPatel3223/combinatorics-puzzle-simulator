@@ -39,7 +39,7 @@ def seams(mesh, n=60000):
     """Points of the outside beside a groove: another piece starts within a hair."""
     rng = np.random.default_rng(2); T3, W = [], []
     for k, b in enumerate(mesh):
-        if b['i']: p = np.array(b['p']).reshape(-1, 3); t = np.array(b['i']).reshape(-1, 3); t = t[np.array(b['c'])[t[:, 0]] >= 0]; T3.append(p[t]); W.append(np.full(len(t), k))
+        if b['i']: p = np.array(b['p']).reshape(-1, 3); t = np.array(b['i']).reshape(-1, 3); q = p[t]; v = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]); m = q.mean(1); q = q[(v * m).sum(1) > .55 * np.linalg.norm(v, axis=1) * np.linalg.norm(m, axis=1)]; T3.append(q); W.append(np.full(len(q), k))
     T3, W = np.concatenate(T3), np.concatenate(W); X = np.cross(T3[:, 1] - T3[:, 0], T3[:, 2] - T3[:, 0]); a = np.linalg.norm(X, axis=1); X = X / np.maximum(a, 1e-12)[:, None]
     i = rng.choice(len(T3), n, p=a / a.sum()); u = np.sort(rng.random((n, 2)), 1); P = T3[i, 0] * u[:, :1] + T3[i, 1] * (u[:, 1:] - u[:, :1]) + T3[i, 2] * (1 - u[:, 1:]); W, X = W[i], X[i]; tree = cKDTree(P); Q, Y = [], []
     for j, near in enumerate(tree.query_ball_point(P[:30000], .035)):
@@ -99,8 +99,12 @@ def posed(M, arg):
     return M
 
 def one(job):
+    try: return lay(job)
+    except Exception as e: return *job, None, f'{type(e).__name__}: {e}'
+
+def lay(job):
     name, arg = job; cv2.setNumThreads(1); f, _, flags = arg.partition('!'); f, _, b = f.partition('@'); im = load(B + f, [float(x) for x in b.split(',')] if b else None); h, w = im.shape[:2]; mono = 'mono' in flags; pale = 'pale' in flags; turned = 'turn' in flags; given = flags.split('hull=')[1].split('!')[0] if 'hull=' in flags else None
-    M = posed(json.load(open(f'{OUT}/mesh/{name}.json')), arg); pts, shell = points(M['right']); lab = cv2.cvtColor(cv2.medianBlur(im, 3), cv2.COLOR_BGR2LAB).astype(np.float32); u = max(h, w) / 100
+    plain = f'{OUT}/mesh/{name}.plain.json'; M = posed(json.load(open(plain if mono and os.path.exists(plain) else f'{OUT}/mesh/{name}.json')), arg); pts, shell = points(M['right']); lab = cv2.cvtColor(cv2.medianBlur(im, 3), cv2.COLOR_BGR2LAB).astype(np.float32); u = max(h, w) / 100
     soft = cv2.GaussianBlur(lab, (0, 0), .35 * u); v = bright(im, pale); lit = np.percentile(v[v < 250], 80) if (v < 250).any() else 200; mask = np.clip((v - 60) / max(20, min(150, .6 * lit) - 60), 0, 1); L = [cv2.GaussianBlur(mask, (0, 0), s * u) for s in (1.4, .6, .3)]
     starts = [(e, c, s) for s, H in hulls(im, given) for e, c in silhouettes(shell, s, w, h, 30)]
     if not starts: return name, arg, None, 'no outline'
@@ -143,7 +147,7 @@ def one(job):
             size = (s + np.roll(s, N // 2)).mean() / 2; c0 = cam.copy()
             for l, n in ((0, 15), (1, 15), (2, 15)):
                 a = seen(cam, *SQ); A = SQ[0][a][:2500]; res = lambda c: np.r_[1.3 * (1 - look(HL[l], project(c, A, w, h))[:, 0]), (.8, .4, .15)[l] * ((project(c, shell, w, h) @ U.T).max(0) - s) / size * 100, 2 * (c[5] - c0[5])]; cam = least_squares(res, cam, loss='soft_l1', f_scale=.4, max_nfev=n + 5 * l, diff_step=2e-4, x_scale=[.02, .02, .02, .01, .01, .3, .3]).x
-        ends.append((looks(cam) * .5 + (2 * (1 - look(HL[2], project(cam, SQ[0][seen(cam, *SQ)], w, h)).mean()) if mono else sharp(cam)), cam, s))
+        ends.append((looks(cam) * (1.5 if mono else .5) + (2 * (1 - look(HL[2], project(cam, SQ[0][seen(cam, *SQ)], w, h)).mean()) if mono else sharp(cam)), cam, s))
     e, cam, s = min(ends, key=lambda t: t[0]); return name, arg, cam.tolist(), score(name, arg, cam, s, im, M, mono, pale)
 
 def score(name, arg, cam, s, im, M, mono, pale):
@@ -170,7 +174,7 @@ def score(name, arg, cam, s, im, M, mono, pale):
     row = np.hstack([x[y0:y1, x0:x1] for x in (im, g, o)]); q = 1500 / row.shape[1]; return r, cv2.resize(row, None, fx=q, fy=q, interpolation=cv2.INTER_AREA)
 
 if __name__ == '__main__':
-    J = json.load(open('tools/assorted/photos.json')); ids = [i for i in sys.argv[1:] or J if os.path.exists(f'{OUT}/mesh/{i}.json')]; jobs = [(i, a) for i in ids for a in J[i]]; got = {}
+    J = json.load(open('tools/assorted/photos.json')); ids = [i for i in sys.argv[1:] or J if os.path.exists(f'{OUT}/mesh/{i}.json')]; jobs = [(i, a) for i in ids for a in J[i.split('~')[0]]]; got = {}
     with ProcessPoolExecutor(9) as ex:
         for name, arg, cam, r in ex.map(one, jobs):
             if cam is None: print(name, arg, r, flush=True); continue

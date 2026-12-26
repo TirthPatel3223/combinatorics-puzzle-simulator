@@ -26,9 +26,17 @@ export const ASSORTED = [
   { id: 'tornado-wheel-cube', title: 'Tornado Wheel Cube', subtitle: 'Calvin’s Puzzle · wheels that hold the corners until they line up', category: 'corner', subGroup: 'Spherical-Cut Corner-Turners', badge: 'Wheels' },
   { id: 'lantern-wheel-cube', title: 'Lantern Wheel Cube', subtitle: 'Calvin’s Puzzle · four wheels with two whole leaves', category: 'corner', subGroup: 'Spherical-Cut Corner-Turners', badge: 'Wheels' },
   { id: 'multi-star-wheel-cube', title: 'Multi-Star Wheel Cube', subtitle: 'Calvin’s Puzzle · eight corners and a wheel on every face', category: 'corner', subGroup: 'Spherical-Cut Corner-Turners', badge: 'Wheels' },
-  { id: 'moyu-wheel-of-time', title: 'MoYu Wheel of Time', subtitle: 'A 3×3 with a wheel standing out of every face', category: 'face', subGroup: '3×3 & Super 3×3', badge: 'Wheels' },
+  { id: 'moyu-wheel-of-time', title: 'MoYu Wheel of Time', subtitle: 'A 3×3 with a wheel standing out of every face', category: 'face', subGroup: '3×3×3 Variants', badge: 'Wheels' },
   { id: 'moyu-axis-time-wheel', title: 'MoYu Axis Time Wheel', subtitle: 'The Time Wheel turned 60° in its cube · changes shape', category: 'shape', subGroup: 'Fisher, Windmill & Axis Mods', badge: 'Axis' },
   { id: 'moyu-fisher-time-wheel', title: 'MoYu Fisher Time Wheel', subtitle: 'The Time Wheel turned 45° in its cube · changes shape', category: 'shape', subGroup: 'Fisher, Windmill & Axis Mods', badge: 'Fisher' },
+  { id: 'lanlan-cane-ball', title: 'LanLan Cane Ball', subtitle: 'A 4×4 cut to a ball of 26 faces · one colour for every eighth', category: 'shape', subGroup: 'Shape Mods', badge: '4×4' },
+  { id: 'lanlan-wolf-tooth-cube', title: 'LanLan Wolf Tooth Cube', subtitle: 'A cube and an octahedron through each other · turns as a 2×2', category: 'face', subGroup: '2×2×2 Mods', badge: '2×2' },
+  { id: 'witeden-rainbow-cube', title: 'WitEden Rainbow Cube', subtitle: 'Cuboctahedron in 14 colours · eight triangles turn', category: 'corner', subGroup: 'Dino Cubes', badge: '14 sides' },
+  { id: 'witeden-rainbow-plus-cube', title: 'WitEden Rainbow Plus Cube', subtitle: 'The Rainbow Cube that also turns as a 2×2', category: 'corner', subGroup: 'Dino Cubes', badge: '14 sides' },
+  { id: 'armadillo-cube', title: 'Armadillo Cube', subtitle: 'A 3×3 with a ridge along each of its twelve edges · twelve colours', category: 'face', subGroup: '3×3×3 Variants', badge: '3×3' },
+  { id: 'ziina-twisty-3x3', title: 'Ziina Twisty 3×3', subtitle: 'A 3×3 twisted by a quarter turn · changes shape', category: 'shape', subGroup: 'Shape Mods', badge: '3×3' },
+  { id: 'shengshou-7-axis-3x3-cube', title: 'ShengShou 7-Axis 3×3', subtitle: 'Pillowed pentagonal prism, three layers · ends by 72°, sides by 180°', category: 'shape', subGroup: 'Shape Mods', badge: '7 axes' },
+  { id: 'lanlan-five-star', title: 'LanLan Pentagram Cube', subtitle: 'A flat pentagon cut along its diagonals · five points flip over', category: 'shape', subGroup: 'Shape Mods', badge: '5 axes' },
 ] as const satisfies readonly AssortedEntry[];
 
 export type AssortedId = (typeof ASSORTED)[number]['id'];

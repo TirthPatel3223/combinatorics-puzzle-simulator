@@ -31,7 +31,8 @@ const DEEP_OPEN = 0.3;
 
 export function paintOutside(model: Model, piece: Piece, mesh: { readonly positions: ArrayLike<number>; readonly normals: ArrayLike<number>; readonly indices: ArrayLike<number> }): Painted {
   const { body, cuts, look } = model.spec;
-  const several = partsOf(body, piece.inner).length > 1;
+  const parts = partsOf(body, piece.inner);
+  const several = parts.length > 1;
   const near = cuts.filter((_, i) => piece.sides[i]).map((c) => c.s);
   const { border, corner } = look;
 
@@ -50,12 +51,18 @@ export function paintOutside(model: Model, piece: Piece, mesh: { readonly positi
   const cornerAt = (p: Vec3, n: Vec3): Corner => {
     let g = body.map((b) => (!!b.inner === piece.inner ? gap(b.s, p) : -1e3));
     let face = g.indexOf(Math.max(...g));
+    let deep = g[face];
     if (several) {
-      // Only the faces of the part the point is on.
-      face = outsideBy(model.spec, p, piece.inner).face;
-      g = g.map((x, i) => ((body[i].part ?? 0) === (body[face].part ?? 0) ? x : -1e3));
+      // The point is on the part it is least outside of, and there on the nearest face; both change where these values meet.
+      const all = g;
+      ({ face, d: deep } = outsideBy(model.spec, p, piece.inner));
+      g = g.map(() => -1e3);
+      for (const part of parts) {
+        const top = Math.max(...part.map((i) => all[i]));
+        for (const i of part) g[i] = all[i] - 2 * top;
+      }
     }
-    return { p, n, g, f: border > 0 ? Math.min(tile(p, face), g[face] + DEEP) : g[face] + (model.spec.star ? DEEP_OPEN : DEEP_COLORED) };
+    return { p, n, g, f: border > 0 ? Math.min(tile(p, face), deep + DEEP) : deep + (model.spec.star ? DEEP_OPEN : DEEP_COLORED) };
   };
   const between = (a: Corner, b: Corner, t: number): Corner => {
     const mix = (x: Vec3, y: Vec3): Vec3 => [x[0] + t * (y[0] - x[0]), x[1] + t * (y[1] - x[1]), x[2] + t * (y[2] - x[2])];

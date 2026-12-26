@@ -17,13 +17,18 @@ import { buildPieces } from '../../src/assorted/render/csg';
 import { kindsOf } from '../../src/assorted/scramble';
 import type { Spec } from '../../src/assorted/spec';
 import { specOf } from '../../src/assorted/specs';
+import { RAINBOW_PLAIN } from '../../src/assorted/families/solids';
+import { SIZES } from '../../src/assorted/families/shapes';
+import { type Draft, PLAIN } from '../../src/assorted/kit';
+import { FAMILIES } from '../../src/assorted/specs';
+import { INK } from '../../src/assorted/render/csg';
 import { grown } from '../../src/assorted/surface';
 
 async function dump(spec: Spec) {
   const wasm = await Module();
   wasm.setup();
   const model = new Model(spec);
-  return buildPieces(wasm, model, model.core ? [...model.pieces, model.core] : model.pieces).map((b) => ({ p: Array.from(b.positions, (x, k) => +(x + (spec.offset?.[k % 3] ?? 0)).toFixed(4)), i: Array.from(b.indices), c: Array.from(b.paint) }));
+  return buildPieces(wasm, model, model.core ? [...model.pieces, model.core] : model.pieces).map((b) => ({ p: Array.from(b.positions, (x, k) => +(x + (spec.offset?.[k % 3] ?? 0)).toFixed(4)), i: Array.from(b.indices), c: Array.from(b.paint, (c) => (c >= INK ? spec.body.length + c - INK : c)) }));
 }
 /** Where the pieces are on a photo flagged "!after=U R2:5": moves, or a layer turned by some degrees clockwise. */
 function posed(model: Model, text: string): number[][] {
@@ -47,11 +52,30 @@ function posed(model: Model, text: string): number[][] {
   return at.map((m) => [...m]);
 }
 const PHOTOS = JSON.parse(readFileSync('tools/assorted/photos.json', 'utf8')) as Record<string, string[]>;
-const wrong = (s: Spec): Spec => ({ ...s, cuts: s.cuts.map((c) => ({ ...c, s: grown(c.s, 0.05) })) });
+// Where all cuts go through the middle, the second part of the body is made smaller as well.
+const wrong = (s: Spec): Spec => ({ ...s, body: s.id === 'lanlan-wolf-tooth-cube' ? s.body.map((f) => (f.part ? { ...f, s: grown(f.s, -0.08) } : f)) : s.body, cuts: s.cuts.map((c) => ({ ...c, s: grown(c.s, 0.05) })) });
 mkdirSync(env.MESH ?? 'fit-out/assorted/mesh', { recursive: true });
 it.each(ASSORTED.filter((p) => !env.ONLY || env.ONLY.split(',').includes(p.id)).map((p) => [p.id] as const))('%s', async (id) => {
+  const put = async (name: string, s: Spec, moved: boolean) => writeFileSync(`${env.MESH ?? 'fit-out/assorted/mesh'}/${name}.json`, JSON.stringify({
+    poses: Object.fromEntries((PHOTOS[id] ?? []).flatMap((a) => { const after = /!after=([^!]*)/.exec(a)?.[1]; return after ? [[a, posed(new Model(s), after)]] : []; })),
+    group: s.group, colors: [...s.body.map((f) => s.colors[f.color]), ...s.colors], kinds: kindsOf(new Model(s)), right: await dump(s), wrong: moved ? await dump(wrong(s)).catch(() => null) : null,
+  }));
+  // TUNE tries other proportions, a list of {name: value}, saved as <id>~<number>.
+  if (env.TUNE) {
+    const sizes = (SIZES as Record<string, object>)[id] ?? {};
+    const first = { ...sizes };
+    for (const [k, by] of (JSON.parse(env.TUNE) as object[]).entries()) {
+      Object.assign(sizes, first, by);
+      const s = FAMILIES.reduce<(() => Draft) | undefined>((a, f) => a ?? f[id], undefined)!();
+      const { border = s.look.border, corner = s.look.corner } = by as { border?: number; corner?: number };
+      await put(`${id}~${Number(env.FROM ?? 0) + k}`, { id, ...s, look: { ...s.look, border, corner } }, false);
+    }
+    return;
+  }
   const own = specOf(id);
   // BORDER tries another width of the black border.
   const s = env.BORDER && own.look.border ? { ...own, look: { ...own.look, border: Number(env.BORDER), corner: Number(env.BORDER) * 0.85 } } : own;
-  writeFileSync(`${env.MESH ?? 'fit-out/assorted/mesh'}/${id}.json`, JSON.stringify({ poses: Object.fromEntries((PHOTOS[id] ?? []).flatMap((a) => { const after = /!after=([^!]*)/.exec(a)?.[1]; return after ? [[a, posed(new Model(s), after)]] : []; })), group: s.group, colors: s.body.map((f) => s.colors[f.color]), kinds: kindsOf(new Model(s)), right: await dump(s), wrong: env.BORDER ? null : await dump(wrong(s)).catch(() => null) }));
+  await put(id, s, !env.BORDER);
+  // Photos of the stickerless version are compared with the same pieces without stickers.
+  if (own.look.border && PHOTOS[id]?.some((a) => a.includes('!mono'))) await put(`${id}.plain`, { ...own, look: PLAIN, colors: id.startsWith('witeden-rainbow') ? RAINBOW_PLAIN : own.colors }, true);
 });

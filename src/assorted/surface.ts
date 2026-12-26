@@ -12,6 +12,8 @@ export type Surf =
   | { readonly kind: 'cylinder'; readonly q: Vec3; readonly a: Vec3; readonly r: number }
   /** Below a profile turned round the axis `a` through the centre: points (distance from the axis, height), from the axis outwards. `by` moves it outwards. */
   | { readonly kind: 'lathe'; readonly a: Vec3; readonly line: readonly P2[]; readonly by: number }
+  /** The side of a square tower twisted by a quarter turn from y = 1 down to y = -1: at every height the line between its two straight edges. `x` and `z` point where the side's right and front would. `by` moves it outwards. */
+  | { readonly kind: 'twist'; readonly x: Vec3; readonly z: Vec3; readonly by: number }
   /** Where all of its parts hold, or any of them: a part holds beyond its surface (1) or before it (-1). */
   | { readonly kind: 'join'; readonly all: boolean; readonly parts: readonly Part[] };
 export type Part = readonly [s: Surf, side: 1 | -1];
@@ -19,6 +21,13 @@ export type Part = readonly [s: Surf, side: 1 | -1];
 export const plane = (n: Vec3, d = 0): Surf => ({ kind: 'plane', n: normalize(n), d });
 export const ball = (c: Vec3, r: number): Surf => ({ kind: 'ball', c, r });
 export const cylinder = (q: Vec3, a: Vec3, r: number): Surf => ({ kind: 'cylinder', q, a: normalize(a), r });
+
+export const twist = (x: Vec3, z: Vec3): Surf => ({ kind: 'twist', x, z, by: 0 });
+/** What a twisted side is zero on, and which way it grows. */
+function twisted(s: Extract<Surf, { kind: 'twist' }>, p: Vec3): { readonly f: number; readonly n: Vec3 } {
+  const [x, y, z] = [dot(p, s.x), p[1], dot(p, s.z)];
+  return { f: (1 - y) * x + (1 + y) * z - 1 - y * y, n: add(add(scale(s.x, 1 - y), scale(s.z, 1 + y)), [0, z - x - 2 * y, 0]) };
+}
 
 export const allOf = (...parts: Part[]): Surf => ({ kind: 'join', all: true, parts });
 export const anyOf = (...parts: Part[]): Surf => ({ kind: 'join', all: false, parts });
@@ -89,6 +98,10 @@ export function gap(s: Surf, p: Vec3): number {
     for (const [q, side] of s.parts) out = s.all ? Math.max(out, -side * gap(q, p)) : Math.min(out, -side * gap(q, p));
     return out;
   }
+  if (s.kind === 'twist') {
+    const { f, n } = twisted(s, p);
+    return f / length(n) - s.by;
+  }
   const h = dot(p, s.a);
   return nearLine(s.line, Math.sqrt(Math.max(0, dot(p, p) - h * h)), h).d - s.by;
 }
@@ -101,6 +114,7 @@ export function normalAt(s: Surf, p: Vec3): Vec3 {
     const [q, side] = s.parts.reduce((a, b) => ((s.all ? 1 : -1) * (-b[1] * gap(b[0], p) + a[1] * gap(a[0], p)) > 0 ? b : a));
     return scale(normalAt(q, p), -side);
   }
+  if (s.kind === 'twist') return normalize(twisted(s, p).n);
   const h = dot(p, s.a);
   const out = sub(p, scale(s.a, h));
   const rho = length(out);
@@ -112,7 +126,7 @@ export function normalAt(s: Surf, p: Vec3): Vec3 {
 export function grown(s: Surf, by: number): Surf {
   if (s.kind === 'plane') return { ...s, d: s.d + by };
   if (s.kind === 'join') return { ...s, parts: s.parts.map(([q, side]) => [grown(q, -side * by), side] as const) };
-  return s.kind === 'lathe' ? { ...s, by: s.by + by } : { ...s, r: s.r + by };
+  return s.kind === 'lathe' || s.kind === 'twist' ? { ...s, by: s.by + by } : { ...s, r: s.r + by };
 }
 
 /** Two unit vectors square to a and to each other, with u × w = a. */
@@ -126,6 +140,17 @@ export function reach(s: Surf, p: Vec3, d: Vec3): number {
   if (s.kind === 'plane') {
     const k = dot(s.n, d);
     return k > 1e-12 ? (s.d - dot(s.n, p)) / k : Infinity;
+  }
+  if (s.kind === 'twist') {
+    // Only asked from the centre: a quadratic along the ray.
+    const [x, z] = [dot(d, s.x), dot(d, s.z)];
+    const a = d[1] * (z - x - d[1]);
+    const b = x + z;
+    const disc = b * b + 4 * a;
+    if (disc < 0) return Infinity;
+    // The nearer of the crossings ahead: 2 / (b + root) or 2 / (b - root).
+    const ahead = [b + Math.sqrt(disc), b - Math.sqrt(disc)].filter((q) => q > 1e-12).map((q) => 2 / q);
+    return ahead.length ? Math.min(...ahead) : Infinity;
   }
   if (s.kind === 'lathe' || s.kind === 'join') throw new Error('A body has no turned faces');
   const [v, e] = s.kind === 'ball' ? [sub(p, s.c), d] : [spoke(s, p), sub(d, scale(s.a, dot(d, s.a)))];

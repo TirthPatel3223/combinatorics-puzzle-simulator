@@ -80,7 +80,7 @@ export function buildMixupVisuals(
   wasm?: ManifoldToplevel,
 ): MixupSceneVisuals {
   const coreNorm = coreRadiusForFamily(spec.family, spec.octa?.mech);
-  const meshSpecs = buildAllPieceMeshSpecs(pieces, coreNorm, wasm, spec.octa);
+  const meshSpecs = buildAllPieceMeshSpecs(pieces, coreNorm, wasm, spec.octa, spec.hollow);
   const visuals: MixupPieceVisual[] = pieces.map((piece, i) => {
     const ms = meshSpecs[i];
     const group = new THREE.Group();

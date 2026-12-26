@@ -85,5 +85,48 @@
   "photos/moyu-fisher-time-wheel-5.jpg@.2,.2,.8,.85",
   "photos/moyu-fisher-time-wheel-1.jpg@.51,.25,1,.95",
   "photos/moyu-fisher-time-wheel-8.jpg@.25,.28,.75,.76"
+ ],
+ "witeden-wormhole-i": [
+  "cubein/witeden-wormhole-cube-series-1-2-3-2.jpg!turn",
+  "cubein/witeden-wormhole-cube-series-1-2-3-3.jpg!turn",
+  "cubein/witeden-wormhole-cube-series-1-2-3-4.jpg!turn",
+  "photos/witeden-wormhole-i-1.jpg@.5,.05,1,1"
+ ],
+ "lanlan-cane-ball": [
+  "cubein/lanlan-4x4-caneball-geometric-puzzle-1.jpg",
+  "cubein/lanlan-4x4-caneball-geometric-puzzle-2.jpg",
+  "cubein/lanlan-4x4-caneball-geometric-puzzle-3.jpg",
+  "photos/lanlan-cane-ball-1.jpg@.57,.22,1,.85!hull=.486,.066;.707,.157;.844,.28;.882,.42;.874,.582;.838,.71;.635,.85;.468,.914;.349,.856;.099,.704;.075,.66;.081,.28;.099,.25;.254,.14"
+ ],
+ "lanlan-wolf-tooth-cube": [
+  "cubein/lanlan-wolf-fang-cube-8.jpg",
+  "cubein/lanlan-wolf-fang-cube-5.jpg",
+  "cubein/lanlan-wolf-fang-cube-9.jpg",
+  "cubein/lanlan-wolf-fang-cube-1.jpg"
+ ],
+ "witeden-rainbow-cube": [
+  "photos/witeden-rainbow-cube-2.jpg@.48,.1,1,.95",
+  "photos/witeden-rainbow-cube-1.jpg@.40,.1,.95,1!mono!hull=.214,.122;.405,.116;.716,.149;.971,.545;.731,.859;.376,.935;.048,.51",
+  "cubein/witeden-rainbow-plus-1.jpg!mono",
+  "cubein/witeden-rainbow-plus-2.jpg!mono"
+ ],
+ "witeden-rainbow-plus-cube": [
+  "photos/witeden-rainbow-plus-cube-2.jpg@.48,.1,1,.95",
+  "photos/witeden-rainbow-plus-cube-1.jpg@.43,.1,.95,1!mono!hull=.222,.204;.47,.19;.708,.207;.947,.559;.708,.836;.417,.91;.027,.506;.13,.355"
+ ],
+ "armadillo-cube": [
+  "photos/armadillo-cube-1.jpg@.58,.28,.97,.82!mono",
+  "photos/armadillo-cube-3.jpg@.18,.08,.88,.95!mono!turned"
+ ],
+ "ziina-twisty-3x3": [
+  "photos/ziina-twisty-3x3-1.jpg@.4,.3,.9,1!mono!hull=.108,.178;.408,.13;.893,.161;.884,.743;.61,.884;.112,.78"
+ ],
+ "shengshou-7-axis-3x3-cube": [
+  "photos/shengshou-7-axis-3x3-cube-1.jpg@.45,.05,1,.95!mono!hull=.364,.17;.468,.145;.705,.21;.916,.389;.907,.51;.837,.72;.733,.80;.55,.832;.357,.823;.169,.765;.103,.561;.086,.395;.14,.30;.28,.21"
+ ],
+ "lanlan-five-star": [
+  "photos/lanlan-five-star-2.jpg",
+  "photos/lanlan-five-star-7.jpg!hull=.581,.335;.66,.347;.937,.511;.943,.562;.808,.779;.762,.805;.299,.785;.197,.536;.208,.447",
+  "photos/lanlan-five-star-1.jpg@.3,.2,.9,1!hull=.472,.171;.504,.172;.619,.191;.883,.414;.893,.478;.76,.854;.716,.906;.393,.946;.328,.92;.16,.473;.204,.377"
  ]
 }

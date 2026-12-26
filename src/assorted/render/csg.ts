@@ -15,7 +15,7 @@ export interface BuiltPiece {
   readonly normals: Float32Array;
   readonly indices: Uint32Array;
   /** The body face whose colour a vertex has, INK + a colour, STAR, or -1 for the plastic. */
-  readonly paint: Int8Array;
+  readonly paint: Int16Array;
   /** Where the stickers start in the indices. */
   readonly stickersFrom: number;
   /** Stickers that came out in more than one part. */
@@ -24,8 +24,8 @@ export interface BuiltPiece {
 
 type Keep = <T extends { delete(): void }>(m: T) => T;
 
-export const INK = 64;
-export const STAR = 127;
+export const INK = 512;
+export const STAR = 1023;
 const UNTURNED: Mat3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
 /** Half the gap between two pieces. */
 export const GAP = 0.003;
@@ -39,6 +39,18 @@ function solidOf(M: ManifoldToplevel['Manifold'], s: Surf, keep: Keep): Manifold
   const fair = 2 / (1 + Math.cos(Math.PI / SEGS));
   if (s.kind === 'ball') return M.sphere(s.r * fair, s.r > 3 ? 144 : 128).translate([s.c[0], s.c[1], s.c[2]]);
   if (s.kind === 'join') throw new Error('A join is built from its parts');
+  if (s.kind === 'twist') {
+    const slab = keep(keep(M.cube([6, 2.6, 0.2])).refineToLength(0.09));
+    return slab.warp((v) => {
+      const [t, y, back] = [v[0] - 3, v[1] - 1.3, 15 * (v[2] - 0.2)];
+      const l = Math.sqrt(2 + 2 * y * y);
+      // Across the side, and out of it, at this height.
+      const [nx, nz] = [(1 - y) / l, (1 + y) / l];
+      const out = (1 + y * y) / l + s.by + back;
+      const p = add(scale(s.x, nx * out + nz * t), scale(s.z, nz * out - nx * t));
+      [v[0], v[1], v[2]] = [p[0], y, p[2]];
+    });
+  }
   if (s.kind === 'lathe') {
     const { line } = s;
     const moved = line.map((p, i): [number, number] => {
@@ -134,12 +146,31 @@ function onto(m: Mat3, a: Surf, b: Surf): boolean {
   const near = (x: Vec3, y: Vec3) => length(sub(x, y)) < 1e-6;
   if (a.kind === 'plane' && b.kind === 'plane') return near(mat3Vec(m, a.n), b.n) && Math.abs(a.d - b.d) < 1e-6;
   if (a.kind === 'cylinder' && b.kind === 'cylinder') return Math.abs(a.r - b.r) < 1e-6 && near(mat3Vec(m, a.q), b.q) && Math.abs(dot(mat3Vec(m, a.a), b.a)) > 1 - 1e-9;
+  if (a.kind === 'twist' && b.kind === 'twist') {
+    // Upside down the twist's right and front change places.
+    const [x, z] = m[4] > 0 ? [b.x, b.z] : [b.z, b.x];
+    return near(mat3Vec(m, a.x), x) && near(mat3Vec(m, a.z), z);
+  }
   return a.kind === 'ball' && b.kind === 'ball' && Math.abs(a.r - b.r) < 1e-6 && near(mat3Vec(m, a.c), b.c);
 }
 
 /** The rotations of the solid that share pieces' shapes. */
 function symmetries({ spec }: Model): Symmetry[] {
-  return spec.group.map((m) => ({ m, faces: spec.body.map((f) => spec.body.findIndex((g) => !!f.inner === !!g.inner && onto(m, f.s, g.s))) }));
+  const { body } = spec;
+  // Two parts can share a face, so a whole part must go to a whole part.
+  const parts = [...partsOf(body), ...partsOf(body, true)];
+  return spec.group.map((m) => {
+    const faces = body.map(() => -1);
+    for (const part of parts) {
+      for (const other of parts) {
+        const to = part.map((i) => other.find((j) => !!body[i].inner === !!body[j].inner && onto(m, body[i].s, body[j].s)));
+        if (other.length !== part.length || to.includes(undefined)) continue;
+        part.forEach((i, k) => (faces[i] = to[k]!));
+        break;
+      }
+    }
+    return { m, faces };
+  });
 }
 
 /** A built piece without its stickers. */
@@ -180,7 +211,7 @@ function marked(model: Model, piece: Piece, built: BuiltPiece): BuiltPiece {
     }
     for (let i = 2; i < m; i++) indices.push(base, base + i - 1, base + i);
   }
-  return { ...built, positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices), paint: new Int8Array(paint) };
+  return { ...built, positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices), paint: new Int16Array(paint) };
 }
 
 /** A piece's body with its stickers. */
@@ -233,7 +264,7 @@ function stickered(wasm: ManifoldToplevel, model: Model, piece: Piece, bare: Bui
         }
         }
       }
-    return { ...bare, positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices), paint: new Int8Array(paint), faults };
+    return { ...bare, positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices), paint: new Int16Array(paint), faults };
   });
 }
 
@@ -289,7 +320,7 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
       look.skin === 'paint' && piece !== model.core && !piece.star
         ? paintOutside(model, piece, data)
         : { positions: [...data.positions], normals: [...data.normals], paint: new Array<number>(data.positions.length / 3).fill(piece.star ? STAR : -1), indices: [...data.indices] };
-    const bare = { positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices), paint: new Int8Array(paint), stickersFrom: indices.length, faults: 0 };
+    const bare = { positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices), paint: new Int16Array(paint), stickersFrom: indices.length, faults: 0 };
     return look.skin || piece === model.core ? bare : stickered(wasm, model, piece, bare);
   });
 }
