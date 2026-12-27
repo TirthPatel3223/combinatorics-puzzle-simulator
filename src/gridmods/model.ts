@@ -1,7 +1,7 @@
 /** The pieces of a puzzle: every block of the mechanism cut out of its body. */
 
 import { type Mat3, type Vec3, add, axisAngleMat3, dot, length, mat3Vec, normalize, scale, sub } from '../puzzle/vec';
-import { type Surf, gap, normalAt, polygonOf, swell } from './surface';
+import { type Surf, gap, normalAt, polygonOf, roofAt, swell } from './surface';
 import { type Plane, type Solid, areaOf, box, clip, clipPolygon, cornersOf, middleOf } from './convex';
 import type { Block, Spec } from './spec';
 
@@ -48,7 +48,7 @@ export function touching(s: Surf): Plane[] {
       return { n: scale(g, 1 / l), d: 1 / l };
     });
   }
-  if (s.kind === 'outline') throw new Error('An outline need not be convex: see solidsOf');
+  if (s.kind === 'outline' || s.kind === 'roof') throw new Error('An outline need not be convex: see solidsOf');
   const u = normalAt(s, add(s.q, Math.abs(s.a[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
   return Array.from({ length: 72 }, (_, i): Plane => {
     const n = mat3Vec(axisAngleMat3(s.a, (i * Math.PI) / 36), u);
@@ -76,7 +76,8 @@ export function wallsOf(spec: Pick<Spec, 'axes' | 'main'>, block: Block, inset =
 
 export function solidOf(spec: Spec, block: Block, inset = 0, sunk = 0, within: readonly Plane[] = []): Solid<Tag> {
   let solid: Solid<Tag> = box<Tag>(9, { wall: -1 });
-  for (const p of within) solid = clip(solid, p, { wall: -1 });
+  // The last of these is the outside of the slice, cut below with the face's own tag.
+  for (const p of within.slice(0, -1)) solid = clip(solid, p, { wall: -1 });
   wallsOf(spec, block, inset).forEach((p, i) => {
     solid = clip(solid, p, { wall: i });
   });
@@ -89,6 +90,20 @@ export function solidOf(spec: Spec, block: Block, inset = 0, sunk = 0, within: r
       if (solid.length) solid = clip(solid, within[within.length - 1], { face });
       return;
     }
+    if (s.kind === 'roof') {
+      // Along the middle of the slice the height bends only downwards.
+      const [a, b] = within;
+      const [x, y] = normalize([b.n[1] - a.n[1], a.n[0] - b.n[0], 0]);
+      for (let r = 0.05; r < s.tip; r += 0.12) {
+        const [h, dx, dy] = roofAt(s, r * x, r * y);
+        const fall = dx * x + dy * y;
+        for (const z of [1, -1]) {
+          const n = normalize([-fall * x, -fall * y, z]);
+          if (solid.length) solid = clip(solid, { n, d: dot(n, [r * x, r * y, z * h]) - sunk }, { face });
+        }
+      }
+      return;
+    }
     for (const p of touching(s)) if (solid.length) solid = clip(solid, { n: p.n, d: p.d - sunk }, { face });
   });
   return solid;
@@ -98,7 +113,8 @@ export function solidOf(spec: Spec, block: Block, inset = 0, sunk = 0, within: r
 function solidsOf(spec: Spec, block: Block): Solid<Tag>[] {
   const round = spec.bodies[block.body].faces.find((f) => f.s.kind === 'outline')?.s;
   if (round?.kind !== 'outline') return [solidOf(spec, block)];
-  const rim = polygonOf(round, 144);
+  // A star's tips and notches lie at whole slices.
+  const rim = polygonOf(round, spec.bodies[block.body].faces.some((f) => f.s.kind === 'roof') ? 180 : 144);
   return rim.map(([x, y], i) => {
     const [a, b] = rim[(i + 1) % rim.length];
     const side = normalize([b - y, x - a, 0]);
@@ -155,7 +171,7 @@ export class Model {
       // Blocks wholly inside belong to the core.
       if (!faces.length) return [];
       const hull = cornersOf(solid);
-      return [{ block, solid, hull, spots: thin(spots.filter((s) => faces.includes(s.face)), 24), center: middleOf(hull), faces, curved: own.some((f) => f.s.kind !== 'plane' || f.only) }];
+      return [{ block, solid, hull, spots: thin(spots.filter((s) => faces.includes(s.face)), 24), center: middleOf(hull), faces, curved: !!spec.look.cross || own.some((f) => f.s.kind !== 'plane' || f.only) }];
     });
     this.radius = this.pieces.reduce((m, p) => Math.max(m, ...p.hull.map((q) => length(sub(q, spec.middle)))), 0);
     this.core = Math.min(...spec.cuts.map((c) => (c.length ? Math.min(Math.abs(c[0]), Math.abs(c[c.length - 1])) : Infinity)));

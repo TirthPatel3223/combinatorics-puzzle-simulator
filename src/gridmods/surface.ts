@@ -17,13 +17,85 @@ export type Surf =
    * An upright outline round the front axis, the same on the left as on the right: its distance from the axis at angles
    * from the top (0) to the bottom (180 degrees), with a smooth line through them. It may have a dent, as a heart has.
    */
-  | { readonly kind: 'outline'; readonly knots: readonly (readonly [degrees: number, r: number])[] };
+  | { readonly kind: 'outline'; readonly knots: readonly (readonly [degrees: number, r: number])[] }
+  /** The front and the back of a five-pointed star: |z| below a height that falls from a flat middle towards the rim. */
+  | ({ readonly kind: 'roof' } & Roof);
+
+/** A star with a tip at the top, measured at its sharp corners. Every tip has a long slope and two steeper ones beside it. */
+export interface Roof {
+  /** Distance of a tip and of a notch from the middle, and the rim's height there. */
+  readonly tip: number;
+  readonly notch: number;
+  readonly atTip: number;
+  readonly atNotch: number;
+  /** How fast a tip's long slope falls outwards. */
+  readonly slope: number;
+  /** Where on the way to a notch the steeper slopes begin. */
+  readonly inner: number;
+  /** Height of the flat middle. */
+  readonly cap: number;
+}
 
 export const plane = (n: Vec3, d = 0): Surf => ({ kind: 'plane', n: normalize(n), d });
 export const ball = (c: Vec3, r: number): Surf => ({ kind: 'ball', c, r });
 export const cylinder = (q: Vec3, a: Vec3, r: number): Surf => ({ kind: 'cylinder', q, a: normalize(a), r });
 
 export const outline = (knots: readonly (readonly [number, number])[]): Surf => ({ kind: 'outline', knots });
+
+export const roof = (r: Roof): Surf => ({ kind: 'roof', ...r });
+
+const FIFTH = Math.PI / 5;
+/** The star's rim, seen from the front, its tips and notches rounded with these radii. */
+export function starOutline({ tip, notch }: Pick<Roof, 'tip' | 'notch'>, tipRound: number, notchRound: number): Surf {
+  const [nx, ny] = [notch * Math.cos(FIFTH), notch * Math.sin(FIFTH)];
+  const l = Math.hypot(tip - nx, ny);
+  const [ex, ey] = [ny / l, (tip - nx) / l]; // outward normal of the side beside the tip
+  const line = ex * tip;
+  const tipMid = tip - tipRound / ex;
+  // The notch's ball lies outside, on the ray through the notch.
+  const across = ex * Math.cos(FIFTH) + ey * Math.sin(FIFTH);
+  const notchMid = (line + notchRound) / across;
+  const at = (a: number): number => {
+    const flat = line / (ex * Math.cos(a) + ey * Math.sin(a));
+    // Where the balls touch the side.
+    const t = Math.atan2(tipRound * ey, tipMid + tipRound * ex);
+    const v = Math.atan2(notchMid * Math.sin(FIFTH) - notchRound * ey, notchMid * Math.cos(FIFTH) - notchRound * ex);
+    if (a < t) return tipMid * Math.cos(a) + Math.sqrt(tipRound ** 2 - (tipMid * Math.sin(a)) ** 2);
+    const b = FIFTH - a;
+    return a > v ? notchMid * Math.cos(b) - Math.sqrt(notchRound ** 2 - (notchMid * Math.sin(b)) ** 2) : flat;
+  };
+  return outline(Array.from({ length: 181 }, (_, i) => {
+    const a = ((i * Math.PI) / 180) % (2 * FIFTH);
+    return [i, at(Math.min(a, 2 * FIFTH - a))] as const;
+  }));
+}
+
+/** How far the edges between two slopes are blurred. */
+const BLUR = 0.012;
+/** The roof's height over a point. */
+export function heightOf(s: Roof, x: number, y: number): number {
+  const r = Math.hypot(x, y);
+  // Folded onto half a tip: 0 along its middle, a tenth of a turn at the notch.
+  const turn = Math.abs(Math.atan2(x, y));
+  const part = turn - 2 * FIFTH * Math.round(turn / (2 * FIFTH));
+  const a = FIFTH - Math.hypot(FIFTH - Math.abs(part), 0.02);
+  const [px, py] = [r * Math.cos(a), Math.hypot(r * Math.sin(a), BLUR) - BLUR];
+  const long = (u: number) => s.atTip + s.slope * (s.tip - u);
+  const [vx, vy] = [s.notch * Math.cos(FIFTH), s.notch * Math.sin(FIFTH)];
+  const [ix, iy] = [s.inner * Math.cos(FIFTH), s.inner * Math.sin(FIFTH)];
+  // The plane through the tip, the notch and the inner point.
+  const [a1, b1, c1] = [vx - s.tip, vy, s.atNotch - s.atTip];
+  const [a2, b2, c2] = [ix - s.tip, iy, long(ix) - s.atTip];
+  const det = a1 * b2 - a2 * b1;
+  const steep = s.atTip + ((c1 * b2 - c2 * b1) / det) * (px - s.tip) + ((a1 * c2 - a2 * c1) / det) * py;
+  const least = (p: number, q: number) => (p + q - Math.hypot(p - q, BLUR)) / 2;
+  return least(least(long(px), steep), s.cap);
+}
+/** The height and its slope in x and y. */
+export function roofAt(s: Roof, x: number, y: number): readonly [h: number, dx: number, dy: number] {
+  const e = 1e-5;
+  return [heightOf(s, x, y), (heightOf(s, x + e, y) - heightOf(s, x - e, y)) / (2 * e), (heightOf(s, x, y + e) - heightOf(s, x, y - e)) / (2 * e)];
+}
 
 /** How far the dent and the tip of an outline are rounded, in radians. */
 const SOFT = 0.02;
@@ -42,7 +114,11 @@ export function reach({ knots }: Extract<Surf, { kind: 'outline' }>, angle: numb
     return (b * step(i - 1) + a * step(i)) / (a + b);
   };
   let i = 0;
-  while (i < knots.length - 2 && knots[i + 1][0] * D < at) i++;
+  for (let end = knots.length - 2; i < end; ) {
+    const mid = (i + end) >> 1;
+    if (knots[mid + 1][0] * D < at) i = mid + 1;
+    else end = mid;
+  }
   const [a, b] = [knots[i], knots[i + 1]];
   const w = (b[0] - a[0]) * D;
   const t = (at - a[0] * D) / w;
@@ -93,6 +169,10 @@ export function gap(s: Surf, p: Vec3): number {
     const [r, slope] = reach(s, Math.atan2(p[0], p[1]));
     return (Math.hypot(p[0], p[1]) - r) / Math.hypot(1, slope / r);
   }
+  if (s.kind === 'roof') {
+    const [h, dx, dy] = roofAt(s, p[0], p[1]);
+    return (Math.abs(p[2]) - h) / Math.hypot(1, dx, dy);
+  }
   return length(spoke(s, p)) - s.r;
 }
 
@@ -104,6 +184,10 @@ export function normalAt(s: Surf, p: Vec3): Vec3 {
     const [r, slope] = reach(s, angle);
     const [x, y] = [Math.sin(angle), Math.cos(angle)];
     return normalize([x - (y * slope) / r, y + (x * slope) / r, 0]);
+  }
+  if (s.kind === 'roof') {
+    const [, dx, dy] = roofAt(s, p[0], p[1]);
+    return normalize([-dx, -dy, p[2] < 0 ? -1 : 1]);
   }
   return normalize(s.kind === 'ball' ? sub(p, s.c) : spoke(s, p));
 }
@@ -144,7 +228,7 @@ export function chartOf(s: Surf, middle: Vec3): Chart {
       },
     };
   }
-  if (s.kind === 'puffed' || s.kind === 'outline') throw new Error('This body is painted');
+  if (s.kind === 'puffed' || s.kind === 'outline' || s.kind === 'roof') throw new Error('This body is painted');
   const n = normalize(sub(middle, s.c));
   const [u, w] = frameOf(n);
   return {
