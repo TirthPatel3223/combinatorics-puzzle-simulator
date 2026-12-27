@@ -3,7 +3,7 @@
  * Each puzzle is researched, implemented, and verified one by one before adding the next!
  */
 
-export type Gear3FamilyId = 'curved-mods';
+export type Gear3FamilyId = 'curved-mods' | 'lanlan';
 
 export type Gear3ShapeId =
   | 'cube'
@@ -20,6 +20,7 @@ export type Gear3ShapeId =
   | 'hexagonal-prism'
   | 'hexagonal-dipyramid'
   | 'hexadecahedron'
+  | 'tetra-pyramid'
   | 'icosahedron';
 
 export interface Gear3Spec {
@@ -29,7 +30,8 @@ export interface Gear3Spec {
   readonly family: Gear3FamilyId;
   readonly designer: string;
   readonly producer: string;
-  readonly year: number;
+  /** Year of release; left out where no source gives one. */
+  readonly year?: number;
   readonly badge: string;
   /** Physical outer shape-mod envelope & styling. */
   readonly shape: Gear3ShapeId;
@@ -67,6 +69,7 @@ export interface Gear3FamilyMeta {
 
 export const GEAR3_FAMILIES: readonly Gear3FamilyMeta[] = [
   { id: 'curved-mods', label: 'Curved 3×3 Gear Mods', shortLabel: 'Curved Mods' },
+  { id: 'lanlan', label: 'LanLan Gear Shapes', shortLabel: 'LanLan' },
 ];
 
 export const GEAR3_CATALOG: readonly Gear3Spec[] = [
@@ -149,6 +152,139 @@ export const GEAR3_CATALOG: readonly Gear3Spec[] = [
     exampleAlg: "R4 U2 R4' U2'",
     summary:
       "Oskar van Deventer's Gear Cube mechanism inside a pillowed tetrahedron, made by Meffert's in 2012. Four cube corners are the big rounded tips, the other four are the nine-tooth plates in the middle of the faces; the six cube centres sit across the edges with two colours each, and every gear lies whole on one face. The centres and the edge bases show how they stand, so there are 1,327,104 states.",
+  },
+  {
+    id: 'lanlan-gear-octahedron',
+    name: 'LanLan Gear Octahedron',
+    shortName: 'Gear Octahedron',
+    family: 'lanlan',
+    designer: 'LanLan',
+    producer: 'LanLan',
+    badge: '8-Color',
+    shape: 'octahedron',
+    allGeared: true,
+    stickeredEdgeBases: true,
+    supercubeCentres: true,
+    hiddenGears: false,
+    faceCount: 8,
+    dimsLabel: 'Octahedron · eight colours · 132 stickers',
+    exampleAlg: "R4 U2 R4' U2'",
+    summary:
+      "The Gear Cube mechanism in a regular octahedron. The six tips are cube centres with four colours each, the cube corners are the toothed triangles in the middle of the faces, and every gear is folded over an edge. It keeps its shape only when it is solved.",
+  },
+  {
+    id: 'lanlan-gear-rhombic-dodecahedron',
+    name: 'LanLan Gear Rhombic Dodecahedron',
+    shortName: 'Gear Rhombic',
+    family: 'lanlan',
+    designer: 'LanLan',
+    producer: 'LanLan',
+    badge: '12-Color',
+    shape: 'rhombic-dodecahedron',
+    allGeared: true,
+    stickeredEdgeBases: true,
+    supercubeCentres: true,
+    hiddenGears: false,
+    faceCount: 12,
+    dimsLabel: 'Rhombic dodecahedron · 42 mm edges · twelve colours',
+    exampleAlg: "R4 U2 R4' U2'",
+    summary:
+      "The Gear Cube mechanism in a rhombic dodecahedron. Each of the twelve faces has one whole gear and its edge base in the middle; the cube centres are the six four-coloured tips and the cube corners the eight three-coloured ones.",
+  },
+  {
+    id: 'lanlan-gear-hexadecahedron',
+    name: 'LanLan Gear Hexadecahedron',
+    shortName: 'Gear Hexadeca',
+    family: 'lanlan',
+    designer: 'LanLan',
+    producer: 'LanLan',
+    badge: '8 + tan',
+    shape: 'hexadecahedron',
+    allGeared: true,
+    stickeredEdgeBases: true,
+    supercubeCentres: false,
+    hiddenGears: false,
+    faceCount: 14,
+    dimsLabel: 'Truncated octahedron · eight coloured hexagons and six tan squares',
+    exampleAlg: "R4 U2 R4' U2'",
+    summary:
+      "Sold as a hexadecahedron, but the body is a truncated octahedron with fourteen faces: eight coloured hexagons on the cube corners and six tan squares on the cube centres. The tan squares all look alike, so a centre never shows how it stands.",
+  },
+  {
+    id: 'lanlan-gear-tetrakaidecahedron',
+    name: 'LanLan Gear Tetrakaidecahedron',
+    shortName: 'Gear Tetrakai',
+    family: 'lanlan',
+    designer: 'LanLan',
+    producer: 'LanLan',
+    badge: '6 + gold',
+    shape: 'cuboctahedron',
+    allGeared: true,
+    stickeredEdgeBases: true,
+    supercubeCentres: false,
+    hiddenGears: false,
+    faceCount: 14,
+    dimsLabel: 'Cuboctahedron · 40 mm edges · six coloured squares and eight gold triangles',
+    exampleAlg: "R4 U2 R4' U2'",
+    summary:
+      "The Gear Cube mechanism in a cuboctahedron: six coloured squares on the cube centres and eight golden triangles on the cube corners. All eight corners look alike, so the corners can only be told apart by the shape of the solution around them.",
+  },
+  {
+    id: 'lanlan-gear-hexagonal-prism',
+    name: 'LanLan Gear Hexagonal Prism',
+    shortName: 'Gear Hex Prism',
+    family: 'lanlan',
+    designer: 'LanLan',
+    producer: 'LanLan',
+    badge: '8-Color',
+    shape: 'hexagonal-prism',
+    allGeared: true,
+    stickeredEdgeBases: true,
+    supercubeCentres: true,
+    hiddenGears: false,
+    faceCount: 8,
+    dimsLabel: 'Hexagonal prism · 37 mm edges, 74 mm high · eight colours',
+    exampleAlg: "R4 U2 R4' U2'",
+    summary:
+      "The Gear Cube mechanism in a hexagonal prism that stands on a corner of the cube. Two cube corners are the plates in the middle of the white and yellow ends; the six sides follow the cube edges around them.",
+  },
+  {
+    id: 'lanlan-gear-hexagonal-dipyramid',
+    name: 'LanLan Gear 3x3 Hexagonal Dipyramid',
+    shortName: 'Gear Dipyramid',
+    family: 'lanlan',
+    designer: 'LanLan',
+    producer: 'LanLan',
+    badge: '12-Color',
+    shape: 'hexagonal-dipyramid',
+    allGeared: true,
+    stickeredEdgeBases: true,
+    supercubeCentres: true,
+    hiddenGears: false,
+    faceCount: 12,
+    dimsLabel: 'Hexagonal dipyramid · twelve faces in twelve colours',
+    exampleAlg: "R4 U2 R4' U2'",
+    summary:
+      "The Gear Cube mechanism in a hexagonal dipyramid. The two points are opposite corners of the cube, and its twelve faces lie alternately over a cube corner and over a cube centre.",
+  },
+  {
+    id: 'lanlan-gear-tetra-pyramid',
+    name: 'LanLan Gear Tetra Pyramid',
+    shortName: 'Gear Tetra',
+    family: 'lanlan',
+    designer: 'LanLan',
+    producer: 'LanLan',
+    badge: '10-Color',
+    shape: 'tetra-pyramid',
+    allGeared: true,
+    stickeredEdgeBases: true,
+    supercubeCentres: true,
+    hiddenGears: false,
+    faceCount: 10,
+    dimsLabel: 'Domed tetrahedron with six curved edge faces · 65 mm · ten colours',
+    exampleAlg: "R4 U2 R4' U2'",
+    summary:
+      "The Gear Cube mechanism in a tetrahedron whose six edges are cut to wide curved strips. Four cube corners are the tips with three strip colours, the other four are the plates in the middle of the big faces, and every cube centre lies on its own strip.",
   },
 ];
 

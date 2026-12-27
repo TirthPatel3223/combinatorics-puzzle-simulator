@@ -6,6 +6,8 @@ import { GEAR_SPEC } from '../config';
 import { CUBE_GROUP, UF_FRAME } from '../geometry';
 import type { Gear3Model } from '../model';
 import { buildBallGeometry, buildBallSolids } from './ball';
+import { buildLanlanGeometry, buildLanlanSolids } from './lanlan';
+import { LANLAN_SHAPES } from './lanlanShapes';
 import { buildMorphixGeometry, buildMorphixSolids } from './morphix';
 import { buildMeffertGear3Geometry, buildMeffertGear3Solids } from '../meffert/pieces';
 import { type EnvelopeFace, type Keep, type ShapeEnvelope, buildShapeEnvelope, halfSpace, orthoBasis } from './envelopes';
@@ -670,10 +672,11 @@ export interface Gear3SolidSet {
  */
 export function buildGear3Solids(wasm: ManifoldToplevel, keep: Keep, model: Gear3Model): Gear3SolidSet {
   if (model.spec.id === 'gear-cube') return buildMeffertGear3Solids(wasm, keep, model);
-  // The Gear Ball and the Gear Mastermorphix have their own photo-fitted builders (ball.ts, morphix.ts); every other
-  // shape uses the shared radial-cone family.
+  // The Gear Ball, the Gear Mastermorphix and the LanLan shapes have their own photo-fitted builders (ball.ts,
+  // morphix.ts, lanlan.ts); every other shape uses the shared radial-cone family.
   if (model.spec.shape === 'ball') return buildBallSolids(wasm, keep, model);
   if (model.spec.shape === 'mastermorphix') return buildMorphixSolids(wasm, keep, model);
+  if (LANLAN_SHAPES[model.spec.shape]) return buildLanlanSolids(wasm, keep, model);
   const envelope = buildShapeEnvelope(wasm, keep, model.spec.shape);
   const rCore = envelope.coreRadius ?? GEAR_SPEC.coreRadius;
   const coreCut = keep(wasm.Manifold.sphere(rCore + 0.004, 48));
@@ -722,6 +725,7 @@ export function buildGear3Geometry(wasm: ManifoldToplevel, model: Gear3Model): G
   if (model.spec.id === 'gear-cube') return buildMeffertGear3Geometry(wasm, model);
   if (model.spec.shape === 'ball') return buildBallGeometry(wasm, model);
   if (model.spec.shape === 'mastermorphix') return buildMorphixGeometry(wasm, model);
+  if (LANLAN_SHAPES[model.spec.shape]) return scoped((keep) => buildLanlanGeometry(wasm, keep, model));
   return scoped((keep) => {
     const solids = buildGear3Solids(wasm, keep, model);
     const margin = solids.envelope.stickerMargin ?? GEAR_SPEC.stickerMargin;
