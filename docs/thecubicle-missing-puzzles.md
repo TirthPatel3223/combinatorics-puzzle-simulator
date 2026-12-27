@@ -14,22 +14,6 @@ one product; other makers may sell the same puzzle.
 
 ## Part 1: different mechanisms
 
-### Megaminx family and dodecahedra (1)
-
-- [Meffert's Flowerminx](https://www.thecubicle.com/products/mefferts-flowerminx)
-
-### Pyraminx family and tetrahedra (1)
-
-- [1x1 Pyraminx](https://www.thecubicle.com/products/1x1-pyraminx)
-
-### Octahedra (1)
-
-- [DaYan Octahedron](https://www.thecubicle.com/products/dayan-octahedron) (corner-turning; probably the same mechanism as the DianSheng Galaxy CTO)
-
-### Skewbs and corner-turners (1)
-
-- [MFJS Ivy Cube](https://www.thecubicle.com/products/mfjs-ivy-cube)
-
 ### Edge-turners and copters (19)
 
 - [Z Helicopter Cube](https://www.thecubicle.com/products/z-helicopter-cube)
@@ -55,15 +39,6 @@ one product; other makers may sell the same puzzle.
 ### Mixups (1)
 
 - [LimCube 3x3 Mixup Ultimate](https://www.thecubicle.com/products/fangshi-limcube-3x3-mixup)
-
-### Cube in a cube (6)
-
-- [LimCube Dual 3x3 V1.0](https://www.thecubicle.com/products/fangshi-limcube-dual-3x3-v1-0)
-- [LimCube Dual 3x3 V2.1](https://www.thecubicle.com/products/fangshi-limcube-dual-3x3-v2-1)
-- [LimCube Dual 3x3 V2.2](https://www.thecubicle.com/products/fangshi-limcube-dual-3x3-v2-2)
-- [LimCube Dual 3x3 V3.1](https://www.thecubicle.com/products/fangshi-limcube-dual-3x3-v3-1)
-- [LimCube Dual 3x3 V3.2](https://www.thecubicle.com/products/fangshi-limcube-dual-3x3-v3-2)
-- [VeryPuzzle HATO Puzzle](https://www.thecubicle.com/products/verypuzzle-hato-puzzle)
 
 ### Crazy (circle) puzzles (50)
 
