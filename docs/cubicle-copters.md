@@ -152,11 +152,12 @@ stickers that of the coloured faces, and the cut lines are scored alone. "Wrong"
 | LimCube Circle Pyramorphix II | `limcube-circle-pyramorphix-series-pyrastar-ii-13.jpg` | 0.965 | 0.968 (faces) | 0.966 (faces) | 0.607 / 0.42 |
 | LimCube Circle Pyramorphix II | `limcube-circle-pyramorphix-ii-0.jpg` | 0.974 | 0.958 (faces) | 0.956 (faces) | 0.586 / 0.337 |
 
-**Under the goal of 0.85 on two photos:**
+**Under the goal of 0.85 on two photos, or to be read with care:**
 
 - **Scopperil:** 0.78 and 0.80. The lines agree (0.86), but in the photos the pieces stand slightly apart and off their places, and both photos show the same view.
 - **Stickerless puzzles** (YuXin, Marinita, Octavia, both Pyramorphixes): the faces overlap well, but that says little about the cuts, so the line scores count. They are clearly above the wrong model and low in themselves,
   because seams between parts of one colour hardly show in a photo.
+- **Curvy Copter III:** 0.92 on both photos with black plastic. The third shows white stickers on white plastic, where neither model can be told from the other.
 - **Venom:** the score means nothing. The cube is hollow and its pieces sit loosely in the photo.
 - **One photo only:** Gear Honey Copter, Octavia, Venom.
 
