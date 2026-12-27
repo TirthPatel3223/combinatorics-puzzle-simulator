@@ -10,6 +10,7 @@ the model too. Stickerless puzzles are compared by the colours of their faces, a
 the photo's dark lines are from the model's grooves. --vary compares other meshes written by export.gen.ts under those names.
 Photos marked "free" are stricter: every pixel near the puzzle goes to the nearest of all the colours, whatever face it is on.
 Photos marked "plain" show a pattern: there Dice compares the outlines alone ("vivid": the puzzle is what is colourful, not its shadow).
+Photos marked "ringed" have grooves inside their pieces: there the camera follows the colours alone, not dark lines.
 --save writes the cameras back to layover.json,
 --quick only touches the camera up, --raw leaves it as it is. Pictures and numbers go to fit-out/gridmods/layover/<id>/."""
 import os, sys, json, time
@@ -109,7 +110,9 @@ def run(a):
             for f, k in col.items(): lut[f] = k
             FG = G(solid(L), sig)
             def loss(d):
-                r, own = v.see(near(c, d), S); r, own = r[:hh, :ww], own[:hh, :ww]; e = 60 * np.abs(G(r > 0, sig) - FG) if plain else np.minimum(np.linalg.norm(G(lut[r], sig) - GL, axis=-1), 45); x = float(e[zone].mean())
+                r, own = v.see(near(c, d), S); r, own = r[:hh, :ww], own[:hh, :ww]
+                if u.get('ringed'): q = classify_free(L, r, colours(L, r), bg); return 100 - 200 * ((r > 1) & (paint_of(q) == paint_of(r))).sum() / ((q > 1).sum() + (r > 1).sum())
+                e = 60 * np.abs(G(r > 0, sig) - FG) if plain else np.minimum(np.linalg.norm(G(lut[r], sig) - GL, axis=-1), 45); x = float(e[zone].mean())
                 if bare: s = G(seams(own), sig) * sig * 2.5; x -= 45 * float((s * H)[ok].sum() / np.sqrt((s * s).sum() * (H * H)[(r > 0) & ok].sum() + 1))
                 return x + 20 * max(0, abs(d[5]) - .5)
             fun, d = nm(loss, np.zeros(7), st * z, it); c = near(c, d)

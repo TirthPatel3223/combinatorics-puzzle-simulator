@@ -184,7 +184,12 @@ export class Model {
   }
 
   get stickerCount(): number {
-    return this.pieces.reduce((n, p) => n + ((this.spec.bodies[p.block.body].skin ?? this.spec.look.skin) === 'paint' ? 0 : p.faces.length), 0);
+    return this.pieces.reduce((n, p) => {
+      const { skin, faces } = this.spec.bodies[p.block.body];
+      if ((skin ?? this.spec.look.skin) === 'paint') return n;
+      // The parts of a sticker of several colours lie on one side: they count once.
+      return n + new Set(p.faces.map((i) => (faces[i].split ? JSON.stringify(faces[i].s) : i))).size;
+    }, 0);
   }
 }
 

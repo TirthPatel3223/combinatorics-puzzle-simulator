@@ -106,7 +106,7 @@ export function wave3(f: readonly [number, number, number, number] = [1.023, -0.
 }
 
 /** Every piece is a ball with rings round the line from the cube's centre, on a flat foot. */
-export function spiral(at = 2 / 3, r = 0.306, depth = 0.02, foot = 0.6): Draft {
+export function spiral(at = 0.65, r = 0.306, depth = 0.02, foot = 0.6): Draft {
   const bodies: Body[] = [];
   const colors = ['#0b48b0', '#0f9a55', '#fb3a2c', '#fb6a1c', '#fcc800', '#f1efe9'];
   const base = boxBody([foot, foot, foot], [0, 1, 2, 3, 4, 5]);
