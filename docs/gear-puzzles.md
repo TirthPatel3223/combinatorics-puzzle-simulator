@@ -43,6 +43,8 @@ All 17 puzzles share the classic 3-axis cubic gear core pioneered by **Bram Cohe
 
 #### Polyhedral 3×3 Shape-Mods — LanLan / Oskar Series (8)
 
+Numbers 10, 11, 12, 14, 15 and 16 and the LanLan Gear Tetra Pyramid are built from photos; see `lanlan-gear-shapes.md`.
+
 | # | Puzzle | Faces | Producer(s) | Geometry & Shape-Shifting Behavior |
 |---|---|---|---|---|
 | 10 | **Gear Octahedron** *(3×3-based)* | 8 (triangles) | LanLan | Regular octahedron mapped onto the 3×3 Gear Cube axes (turns around the 6 vertices); distorts heavily when scrambled. |
@@ -51,7 +53,7 @@ All 17 puzzles share the classic 3-axis cubic gear core pioneered by **Bram Cohe
 | 13 | **Gear Truncated 4 Corners** | 10 | LanLan | Asymmetric tetrahedral truncation of a 3×3 Gear Cube (4 alternating corners truncated). |
 | 14 | **Gear Hexagonal Prism** *(Hexagonal Pillar)* | 8 (2 hexagons + 6 rectangles) | LanLan | 6-sided columnar prism shape-mod on the 3×3 Gear Cube core. |
 | 15 | **Gear Hexagonal Dipyramid** | 12 (isosceles triangles) | LanLan | Tapered double-pyramid (spindle/star-like 12-faced polyhedron) that scrambles into jagged spiky shapes. |
-| 16 | **Gear Hexadecahedron** | 16 | LanLan | 16-faced polyhedral gear shape-mod with extended gear-mesh intersections. |
+| 16 | **Gear Hexadecahedron** | 14 (8 hexagons + 6 squares) | LanLan | Despite the name a truncated octahedron, as the product photos show. |
 | 17 | **Gear Icosahedron** | 20 (triangles) | LanLan | 20-faced icosahedral shape-mod wrapping the gear mechanism into a near-spherical multi-faceted body. |
 
 ---

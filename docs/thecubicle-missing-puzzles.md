@@ -104,13 +104,6 @@ one product; other makers may sell the same puzzle.
 - [QiYi 2x2 Gear Ball](https://www.thecubicle.com/products/qiyi-gear-ball)
 - [Sam Gear Orbit Cube](https://www.thecubicle.com/products/sam-gear-orbit-cube)
 - [Sam Gear Orbit City Cube (1/2 Turn)](https://www.thecubicle.com/products/sam-gear-orbit-city-cube-1-2-turn)
-- [LanLan Gear Octahedron](https://www.thecubicle.com/products/lanlan-gear-octahedron)
-- [LanLan Gear Hexagonal Prism](https://www.thecubicle.com/products/lanlan-gear-hexagonal-prism)
-- [LanLan Gear 3x3 Hexagonal Dipyramid](https://www.thecubicle.com/products/lanlan-gear-3x3-hexagonal-dipyramid)
-- [LanLan Gear Hexadecahedron](https://www.thecubicle.com/products/lanlan-gear-hexadecahedron)
-- [LanLan Gear Tetrakaidecahedron](https://www.thecubicle.com/products/lanlan-gear-tetrakaidecahedron)
-- [LanLan Gear Rhombic Dodecahedron](https://www.thecubicle.com/products/lanlan-gear-rhombic-dodecahedron)
-- [LanLan Gear Tetra Pyramid](https://www.thecubicle.com/products/lanlan-gear-tetra-pyramid)
 
 ### Square-1 family and discs (27)
 

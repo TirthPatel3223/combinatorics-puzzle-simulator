@@ -3,6 +3,8 @@
  * puzzles (`public/favicons/gears/<id>.svg` and `public/favicons/gear-3x3.svg`) directly from
  * their real 3D Three.js meshes in the app's corner view preset.
  *
+ * ONLY=<id prefix> limits it to some of them.
+ *
  * Run: npx vitest run --config tools/favicons/vitest.config.ts tools/favicons/gears.gen.ts
  */
 
@@ -39,6 +41,7 @@ it('generates solved-corner SVG favicons for all 17 Unified 3×3 Gear Cubes', as
   const wasm = await loadManifoldKernel();
 
   for (const spec of GEAR3_CATALOG) {
+    if (!spec.id.startsWith(process.env.ONLY ?? '')) continue;
     const model = buildGear3Model(spec);
     const geo = buildGear3Geometry(wasm, model);
     const assets = buildGear3SceneAssets(model, geo);

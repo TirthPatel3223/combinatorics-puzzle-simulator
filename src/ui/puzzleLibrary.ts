@@ -1244,7 +1244,7 @@ function buildAllEntries(): readonly LibraryEntry[] {
           tabId: 'gear-3x3',
           gear3Id: spec.id,
           title: spec.name,
-          subtitle: `${spec.producer} · ${spec.designer} · ${spec.dimsLabel}`,
+          subtitle: `${spec.producer === spec.designer ? '' : `${spec.producer} · `}${spec.designer} · ${spec.dimsLabel}`,
           badge: spec.badge,
           href: `?puzzle=gear-3x3&gear=${encodeURIComponent(spec.id)}`,
         },

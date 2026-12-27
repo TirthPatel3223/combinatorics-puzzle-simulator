@@ -56,7 +56,7 @@ export async function start(ctx: AppContext): Promise<void> {
   let picker!: Gear3Picker;
 
   const stage = createStage(stageEl, GEAR3_VIEWS, 'corner');
-  const labels = new Gear3FaceLabels(stage.root);
+  const labels = new Gear3FaceLabels(stage.root, model.spec.labelRadius);
 
   const loadGeometry = (m: Gear3Model) => baked('gear3', `gear-${m.spec.id}`, async () => buildGear3Geometry(await loadManifoldKernel(wasmUrl), m));
 
@@ -185,6 +185,7 @@ export async function start(ctx: AppContext): Promise<void> {
     assets = mountModelAssets(model, geo);
     animator.rebind(assets.visuals, Gear3State.solved(model));
     picker.setVisuals(assets.visuals);
+    labels.setRadius(model.spec.labelRadius ?? 1.24);
     history.clear();
     scrambleList = null;
     hovered = null;
