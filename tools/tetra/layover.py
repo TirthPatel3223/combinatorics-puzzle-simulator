@@ -120,7 +120,7 @@ if __name__ == '__main__':
         if k not in start and k in known: x = np.array(known[k][:9]); x[3:6] *= 640 / 480; start[k] = x
     if 'duo' in args and 'duo' not in start: x = np.array(json.load(open('fit-out/tetra/duo.json'))['cam']); x[3:6] *= 640 / 900; start['duo'] = x
     raster(np.zeros((3, 3)), np.zeros(1, np.int32), np.zeros(1, np.int32), 4, 4)
-    with ProcessPoolExecutor(12) as ex:
+    with ProcessPoolExecutor(int(os.environ.get('WORKERS', 12))) as ex:
         got = {}
         for k, r in ex.map(search, [(k, s) for k in args if k not in start for s in range(4)]):
             if k not in got or r[0] < got[k][0]: got[k] = r

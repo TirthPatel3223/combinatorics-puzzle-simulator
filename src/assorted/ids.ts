@@ -48,6 +48,16 @@ export const ASSORTED = [
   { id: 'kanyon-kaleidoscope-cuboctahedron', title: 'Kanyon Kaleidoscope Cuboctahedron', subtitle: '14 colours · eight triangles turn in two curved layers', badge: '14 sides' },
   { id: 'fangshi-limcube-3x3-dreidel-v2', title: 'LimCube 3×3 Dreidel V2', subtitle: '3×3 with corners in cones, by 60° · whole corners', badge: 'Shape-shifting' },
   { id: 'mf8-crystal-dreidel', title: 'mf8 Crystal Dreidel', subtitle: 'Deep-cut dodecahedron with a Pyraminx Crystal inside', badge: 'Puzzle in puzzle' },
+  { id: 'mf8-crazy-tetrahedron-plus-mercury', title: 'mf8 Crazy Tetrahedron Plus - Mercury', subtitle: 'Three circles stay, one turns along', badge: 'Circles' },
+  { id: 'mf8-crazy-tetrahedron-plus-venus', title: 'mf8 Crazy Tetrahedron Plus - Venus', subtitle: 'One circle stays, one turns along, two faces have none', badge: 'Circles' },
+  { id: 'mf8-crazy-tetrahedron-plus-earth', title: 'mf8 Crazy Tetrahedron Plus - Earth', subtitle: 'One circle stays, three faces have none', badge: 'Circles' },
+  { id: 'mf8-crazy-tetrahedron-plus-mars', title: 'mf8 Crazy Tetrahedron Plus - Mars', subtitle: 'Two circles stay, two turn along', badge: 'Circles' },
+  { id: 'mf8-crazy-tetrahedron-plus-jupiter', title: 'mf8 Crazy Tetrahedron Plus - Jupiter', subtitle: 'One circle stays, three turn along', badge: 'Circles' },
+  { id: 'mf8-crazy-tetrahedron-plus-saturn', title: 'mf8 Crazy Tetrahedron Plus - Saturn', subtitle: 'One circle stays, two turn along, one face has none', badge: 'Circles' },
+  { id: 'mf8-crazy-tetrahedron-plus-uranus', title: 'mf8 Crazy Tetrahedron Plus - Uranus', subtitle: 'Three circles stay, one face has none', badge: 'Circles' },
+  { id: 'mf8-crazy-tetrahedron-plus-neptune', title: 'mf8 Crazy Tetrahedron Plus - Neptune', subtitle: 'Two circles stay, two faces have none', badge: 'Circles' },
+  { id: 'calvins-full-function-crazy-tetrahedron', title: 'Calvin’s Full-Function Crazy Tetrahedron', subtitle: 'Center-Locking · all four circles stay with the core', badge: 'Circles' },
+  { id: 'aj-double-crazy-pyramid', title: 'AJ Double Crazy Pyramid', subtitle: 'Two circles on every face · none, one or both stay', badge: 'Circles' },
 ] as const satisfies readonly AssortedEntry[];
 
 export type AssortedId = (typeof ASSORTED)[number]['id'];

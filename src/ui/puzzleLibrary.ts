@@ -608,6 +608,13 @@ const NON_CUBOID_ENTRIES: readonly ListedEntry[] = [
     badge: 'Discs',
   },
   {
+    id: 'calvins-crazy-pyraminx',
+    tabId: 'calvins-crazy-pyraminx',
+    title: "Calvin's Crazy Pyraminx",
+    subtitle: "Calvin's Puzzle · Pyraminx with a turning circle on every face · 34 pieces, 48 stickers",
+    badge: 'Discs',
+  },
+  {
     id: 'calvins-time-wheel-pyraminx',
     tabId: 'calvins-time-wheel-pyraminx',
     title: "Calvin's Time Wheel Pyraminx",

@@ -115,6 +115,15 @@ export const PYRA_MAKERS: Readonly<Record<PyraId, () => TetraSpec>> = {
       example: "U Lo R' Bo' L",
     });
   },
+  'calvins-crazy-pyraminx': () => {
+    const colours = [0xc0252c, 0x1f8fe0, 0x128a48, 0xf8e30c];
+    return round(colours, wheel(colours, PYRA.petal), {
+      id: 'calvins-crazy-pyraminx', name: 'Crazy Pyraminx', maker: "Calvin's Puzzle", year: 2024, shape: 'Pyraminx with discs', size: '98 mm edge', acrossMm: 98, look: { ...BLACK, border: 0.07, rim: 0.07, edge: 0.05 },
+      rows: [corners('corner with edges and petals'), discs('the disc on the face opposite that corner')], modes: DISC_MODES, notation: DISC_NOTATION,
+      about: 'The Petal Pyraminx in black with stickers: a Pyraminx without tips whose cuts are arcs, and in the middle of every face a circle of six petals that also turns on its own by 120°. A corner takes three petals of every circle beside it along.',
+      example: "U Lo R' Bo' L",
+    });
+  },
   'calvins-time-wheel-pyraminx': () => {
     const colours = [0x1b6fd0, 0x18c23c, 0xf2e018, 0xd8242c];
     return round(colours, timeWheel(colours), {

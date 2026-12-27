@@ -57,6 +57,16 @@ const PIECES: Record<AssortedId, number> = {
   'kanyon-kaleidoscope-cuboctahedron': 74,
   'fangshi-limcube-3x3-dreidel-v2': 50,
   'mf8-crystal-dreidel': 142,
+  'mf8-crazy-tetrahedron-plus-mercury': 38,
+  'mf8-crazy-tetrahedron-plus-venus': 26,
+  'mf8-crazy-tetrahedron-plus-earth': 20,
+  'mf8-crazy-tetrahedron-plus-mars': 38,
+  'mf8-crazy-tetrahedron-plus-jupiter': 38,
+  'mf8-crazy-tetrahedron-plus-saturn': 32,
+  'mf8-crazy-tetrahedron-plus-uranus': 32,
+  'mf8-crazy-tetrahedron-plus-neptune': 26,
+  'calvins-full-function-crazy-tetrahedron': 26,
+  'aj-double-crazy-pyramid': 62,
 };
 
 /** Puzzles with a layer that only carries one colour round, as a wheel of one colour: its turn shows no change. */

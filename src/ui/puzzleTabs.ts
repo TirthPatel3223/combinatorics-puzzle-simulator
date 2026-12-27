@@ -147,6 +147,7 @@ export type PuzzleTabId =
   | 'moyu-maple-leaf-pyraminx'
   | 'qiyi-coin-pyraminx'
   | 'yj-petal-pyraminx'
+  | 'calvins-crazy-pyraminx'
   | 'calvins-time-wheel-pyraminx'
   | 'qiyi-clover-pyraminx'
   | 'zepuzzles-tricky-pyraminx'
@@ -336,6 +337,7 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'moyu-maple-leaf-pyraminx', label: 'MoYu Maple Leaf Pyraminx' },
   { id: 'qiyi-coin-pyraminx', label: 'QiYi Coin Pyraminx' },
   { id: 'yj-petal-pyraminx', label: 'YJ Petal Pyraminx' },
+  { id: 'calvins-crazy-pyraminx', label: "Calvin's Crazy Pyraminx" },
   { id: 'calvins-time-wheel-pyraminx', label: 'Time Wheel Pyraminx' },
   { id: 'qiyi-clover-pyraminx', label: 'QiYi Clover Pyraminx' },
   { id: 'zepuzzles-tricky-pyraminx', label: 'ZePuzzles Tricky Pyraminx' },
