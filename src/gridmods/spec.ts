@@ -64,6 +64,11 @@ export interface Look {
   readonly border: number;
   /** Radius of the stickers' corners. */
   readonly corner: number;
+  /**
+   * Radius of the stickers' corners where two cuts cross; it may be rounder there than at the rim. Such stickers also keep
+   * their border from the edge one sees: further in along a sharp edge, of which the rounding takes more away.
+   */
+  readonly inner?: number;
   /** Radius of the rounded edges. */
   readonly round: number;
   /** Height of a sticker; tiles are higher. */

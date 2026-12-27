@@ -1,8 +1,8 @@
 # TheCubicle puzzles that are not in the app
 
-**119 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
+**111 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
 [thecubicle.com](https://www.thecubicle.com) (4,819 products, sold-out and discontinued ones included). It was last checked against the app on
-2026-12-26, when the library had 766 entries; everything already built was taken off, and ten more puzzles by choice.
+2026-12-27, when the library had 774 entries; everything already built was taken off, and ten more puzzles by choice.
 
 LanLan's FTO is off the list because the app's Face-Turning Octahedron is the same puzzle.
 
@@ -87,7 +87,7 @@ These turn like a simpler puzzle but look different and usually change shape.
 - [WitEden 2x2 Megaminx](https://www.thecubicle.com/products/witeden-2x2-megaminx)
 - [LanLan 2x2 Dodecahedron](https://www.thecubicle.com/products/lanlan-2x2-dodecahedron)
 
-### 3x3 shape mods (68)
+### 3x3 shape mods (60)
 
 - [Z 3x3 Mirror Blocks](https://www.thecubicle.com/products/z-3x3-mirror-blocks)
 - [YJ Fisher Cube](https://www.thecubicle.com/products/yj-fisher-cube)
@@ -98,14 +98,6 @@ These turn like a simpler puzzle but look different and usually change shape.
 - [Z 3x3 Cylinder](https://www.thecubicle.com/products/z-3x3-cylinder)
 - [YJ Star Cube](https://www.thecubicle.com/products/yj-star-cube)
 - [YJ Star Barrel](https://www.thecubicle.com/products/yj-star-barrel)
-- [FangCun House Cube I](https://www.thecubicle.com/products/fangcun-house-cube-i)
-- [FangCun House Cube II](https://www.thecubicle.com/products/fangcun-house-cube-ii)
-- [FangCun House Cube III](https://www.thecubicle.com/products/fangcun-house-cube-iii)
-- [Calvin's Inverted House Cube](https://www.thecubicle.com/products/calvins-inverted-house-cube)
-- [Calvin's Monster House Cube](https://www.thecubicle.com/products/calvins-monster-house-cube)
-- [FanXin Hexagonal Prism](https://www.thecubicle.com/products/fanxin-hexagonal-prism)
-- [DianSheng 3x3 Hexagonal Dipyramid](https://www.thecubicle.com/products/diansheng-3x3-hexagonal-dipyramid)
-- [DianSheng 3x3 4-Corner Hexagonal Dipyramid](https://www.thecubicle.com/products/diansheng-3x3-4-corner-hexagonal-dipyramid)
 - [Maru Octagonal Prism](https://www.thecubicle.com/products/maru-octagonal-prism)
 - [FanXin 3x3 Octahedron](https://www.thecubicle.com/products/fanxin-3x3-octahedron)
 - [LanLan 3x3 Diamond](https://www.thecubicle.com/products/lanlan-3x3-diamond)
