@@ -1,8 +1,8 @@
 # TheCubicle puzzles that are not in the app
 
-**250 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
+**243 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
 [thecubicle.com](https://www.thecubicle.com) (4,819 products, sold-out and discontinued ones included). It was last checked against the app on
-2026-12-26, when the library had 619 entries; everything already built was taken off.
+2026-12-26, when the library had 627 entries; everything already built was taken off.
 
 The Timur Gear Skewb is built too, and off the list. LanLan's FTO is off it as well: the app's Face-Turning Octahedron is the same puzzle.
 
@@ -118,7 +118,7 @@ one product; other makers may sell the same puzzle.
 - [Lee Crazy Mirror 2x2](https://www.thecubicle.com/products/lee-crazy-mirror-2x2)
 - [ShengShou Crazy Mirror 3x3](https://www.thecubicle.com/products/shengshou-crazy-mirror-3x3)
 
-### Gears (16)
+### Gears (9)
 
 - [QiYi Speed Gear Cube 3x3](https://www.thecubicle.com/products/qiyi-speed-gear-cube-3x3-tiled)
 - [HelloCube 3x3 Gear Cube Extreme](https://www.thecubicle.com/products/hellocube-3x3-gear-cube-extreme)
@@ -129,13 +129,6 @@ one product; other makers may sell the same puzzle.
 - [QiYi 2x2 Gear Ball](https://www.thecubicle.com/products/qiyi-gear-ball)
 - [Sam Gear Orbit Cube](https://www.thecubicle.com/products/sam-gear-orbit-cube)
 - [Sam Gear Orbit City Cube (1/2 Turn)](https://www.thecubicle.com/products/sam-gear-orbit-city-cube-1-2-turn)
-- [LanLan Gear Octahedron](https://www.thecubicle.com/products/lanlan-gear-octahedron)
-- [LanLan Gear Hexagonal Prism](https://www.thecubicle.com/products/lanlan-gear-hexagonal-prism)
-- [LanLan Gear 3x3 Hexagonal Dipyramid](https://www.thecubicle.com/products/lanlan-gear-3x3-hexagonal-dipyramid)
-- [LanLan Gear Hexadecahedron](https://www.thecubicle.com/products/lanlan-gear-hexadecahedron)
-- [LanLan Gear Tetrakaidecahedron](https://www.thecubicle.com/products/lanlan-gear-tetrakaidecahedron)
-- [LanLan Gear Rhombic Dodecahedron](https://www.thecubicle.com/products/lanlan-gear-rhombic-dodecahedron)
-- [LanLan Gear Tetra Pyramid](https://www.thecubicle.com/products/lanlan-gear-tetra-pyramid)
 
 ### Square-1 family and discs (27)
 

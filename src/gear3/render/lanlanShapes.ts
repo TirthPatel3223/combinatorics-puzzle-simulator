@@ -111,12 +111,15 @@ const prism: LanlanShape = {
   round: 0.012,
 };
 
-/** A face of the dipyramid: leans `tilt` away from the axis, toward the cube direction `v`. */
+/**
+ * A face of the dipyramid: leans 54.74° away from the axis, toward the cube direction `v`. The photos give 55.2°; with
+ * the exact angle every second face is square to a turning axis, so its centre block looks the same after any turn.
+ */
 const lean = (v: Vec3, color: string): LanlanFace => {
   const a = 1 / Math.sqrt(3);
   const up = (v[0] + v[1] + v[2]) * a;
   const side = normalize(v.map((x) => x - up * a) as unknown as Vec3);
-  const t = (55.17 * Math.PI) / 180;
+  const t = Math.acos(a);
   return face(side.map((x) => x * Math.sin(t) + Math.sign(up) * a * Math.cos(t)) as unknown as Vec3, 1, color);
 };
 const dipyramid: LanlanShape = {

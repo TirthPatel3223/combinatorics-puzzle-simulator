@@ -44,12 +44,23 @@ export interface Gear3Spec {
   readonly stickeredEdgeBases: boolean;
   /** True when face-centre orientations are visually distinguishable (supercube: Valentine, Mastermorphix, Egg, etc.). */
   readonly supercubeCentres: boolean;
+  /**
+   * Pieces that all look the same and may stand anywhere in a solved puzzle: the golden corners of the Tetrakaidecahedron,
+   * or the tan centres of the Hexadecahedron (whose edge bases are tan as well).
+   */
+  readonly lookAlike?: 'corners' | 'centres';
+  /** True when a centre looks the same after a half turn, so that only quarter turns of it show (with `supercubeCentres`). */
+  readonly halfTurnCentres?: true;
+  /** True when every gear lies whole on one flat face: neither its spin nor a flip of its edge base can be seen. */
+  readonly flatGears?: true;
   /** True when the external gears are hidden inside a flush exterior shell (Geary Cube, Valentine Gear Cube). */
   readonly hiddenGears: boolean;
   /** Number of visual color zones / faces (e.g. 6 for Cube, 4 for Mastermorphix, 8 for Octahedron, 12 for Rhombic Dodecahedron). */
   readonly faceCount: number;
   /** Concise specification line shown under the title. */
   readonly dimsLabel: string;
+  /** Distance of the floating face letters from the centre (1.24 if left out). */
+  readonly labelRadius?: number;
   /** Example algorithm shown as placeholder in the algorithm box. */
   readonly exampleAlg: string;
   /** Concise mechanism & design notes for the panel footer. */
@@ -167,10 +178,11 @@ export const GEAR3_CATALOG: readonly Gear3Spec[] = [
     supercubeCentres: true,
     hiddenGears: false,
     faceCount: 8,
-    dimsLabel: 'Octahedron · eight colours · 132 stickers',
+    dimsLabel: 'Octahedron · eight colours · 104 stickers',
+    labelRadius: 2.03,
     exampleAlg: "R4 U2 R4' U2'",
     summary:
-      "The Gear Cube mechanism in a regular octahedron. The six tips are cube centres with four colours each, the cube corners are the toothed triangles in the middle of the faces, and every gear is folded over an edge. It keeps its shape only when it is solved.",
+      "The Gear Cube mechanism in a regular octahedron. The six tips are cube centres with four colours each, the cube corners are the toothed triangles in the middle of the faces, and every gear is folded over an edge, so a gear that is not upright sticks out.",
   },
   {
     id: 'lanlan-gear-rhombic-dodecahedron',
@@ -184,9 +196,11 @@ export const GEAR3_CATALOG: readonly Gear3Spec[] = [
     allGeared: true,
     stickeredEdgeBases: true,
     supercubeCentres: true,
+    flatGears: true,
     hiddenGears: false,
     faceCount: 12,
     dimsLabel: 'Rhombic dodecahedron · 42 mm edges · twelve colours',
+    labelRadius: 1.69,
     exampleAlg: "R4 U2 R4' U2'",
     summary:
       "The Gear Cube mechanism in a rhombic dodecahedron. Each of the twelve faces has one whole gear and its edge base in the middle; the cube centres are the six four-coloured tips and the cube corners the eight three-coloured ones.",
@@ -203,6 +217,7 @@ export const GEAR3_CATALOG: readonly Gear3Spec[] = [
     allGeared: true,
     stickeredEdgeBases: true,
     supercubeCentres: false,
+    lookAlike: 'centres',
     hiddenGears: false,
     faceCount: 14,
     dimsLabel: 'Truncated octahedron · eight coloured hexagons and six tan squares',
@@ -222,12 +237,13 @@ export const GEAR3_CATALOG: readonly Gear3Spec[] = [
     allGeared: true,
     stickeredEdgeBases: true,
     supercubeCentres: false,
+    lookAlike: 'corners',
     hiddenGears: false,
     faceCount: 14,
     dimsLabel: 'Cuboctahedron · 40 mm edges · six coloured squares and eight gold triangles',
     exampleAlg: "R4 U2 R4' U2'",
     summary:
-      "The Gear Cube mechanism in a cuboctahedron: six coloured squares on the cube centres and eight golden triangles on the cube corners. All eight corners look alike, so the corners can only be told apart by the shape of the solution around them.",
+      "The Gear Cube mechanism in a cuboctahedron: six coloured squares on the cube centres and eight golden triangles on the cube corners. The eight corners look alike, and so do the four ways a centre can stand.",
   },
   {
     id: 'lanlan-gear-hexagonal-prism',
@@ -244,6 +260,7 @@ export const GEAR3_CATALOG: readonly Gear3Spec[] = [
     hiddenGears: false,
     faceCount: 8,
     dimsLabel: 'Hexagonal prism · 37 mm edges, 74 mm high · eight colours',
+    labelRadius: 1.69,
     exampleAlg: "R4 U2 R4' U2'",
     summary:
       "The Gear Cube mechanism in a hexagonal prism that stands on a corner of the cube. Two cube corners are the plates in the middle of the white and yellow ends; the six sides follow the cube edges around them.",
@@ -259,7 +276,7 @@ export const GEAR3_CATALOG: readonly Gear3Spec[] = [
     shape: 'hexagonal-dipyramid',
     allGeared: true,
     stickeredEdgeBases: true,
-    supercubeCentres: true,
+    supercubeCentres: false,
     hiddenGears: false,
     faceCount: 12,
     dimsLabel: 'Hexagonal dipyramid · twelve faces in twelve colours',
@@ -279,6 +296,7 @@ export const GEAR3_CATALOG: readonly Gear3Spec[] = [
     allGeared: true,
     stickeredEdgeBases: true,
     supercubeCentres: true,
+    halfTurnCentres: true,
     hiddenGears: false,
     faceCount: 10,
     dimsLabel: 'Domed tetrahedron with six curved edge faces · 65 mm · ten colours',

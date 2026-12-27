@@ -218,4 +218,5 @@ function gear3Adapter(spec: Gear3Spec): EngineAdapter<Gear3State> {
   };
 }
 
-export const adapters: EngineAdapter<Gear3State>[] = GEAR3_CATALOG.filter((s) => !s.unreleased).map(gear3Adapter);
+// The LanLan shapes have no solver ladder yet: their sticker places are not modelled here.
+export const adapters: EngineAdapter<Gear3State>[] = GEAR3_CATALOG.filter((s) => !s.unreleased && s.family !== 'lanlan').map(gear3Adapter);

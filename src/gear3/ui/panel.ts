@@ -207,7 +207,7 @@ export function createGear3Panel(host: HTMLElement, h: Gear3PanelHandlers): Gear
 
   function setModel(model: Gear3Model): void {
     const s = model.spec;
-    brandEl.innerHTML = creditHtml(`${s.producer} · ${s.designer}`);
+    brandEl.innerHTML = creditHtml(s.producer === s.designer ? s.producer : `${s.producer} · ${s.designer}`);
     titleEl.textContent = s.name;
     metaEl.textContent = s.year ? `${s.year} · ${s.dimsLabel}` : s.dimsLabel;
     summaryEl.textContent = s.summary;

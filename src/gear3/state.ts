@@ -45,6 +45,9 @@ export interface Gear3MovingParts {
  *  - `spin[edgeIdx]` (`0..5`): discrete 60° spin steps of edge `edgeIdx`'s gear cog relative to
  *    its edge base (right-handed about the edge's outward radial axis; always 0 for non-geared edges).
  */
+/** A half turn of the centre prototype (F) about its own axis. */
+const HALF_TURN_CENTRE = CUBE_GROUP.indexOf([-1, 0, 0, 0, -1, 0, 0, 0, 1]);
+
 export class Gear3State {
   private constructor(
     readonly model: Gear3Model,
@@ -177,17 +180,20 @@ export class Gear3State {
    */
   isSolved(): boolean {
     const { spec, corners, centres, edges } = this.model;
-    // Anchor global whole-cube rotation from corner 0 (UFR, whose homeOri is 0 = identity).
-    const wholeInv = CUBE_GROUP.inv[this.ori[corners[0].id]];
+    // Anchor global whole-cube rotation from corner 0 (UFR, whose homeOri is 0 = identity), or from an edge where the
+    // corners look alike.
+    const anchor = spec.lookAlike === 'corners' ? edges[0] : corners[0];
+    const wholeInv = CUBE_GROUP.mul(anchor.homeOri, CUBE_GROUP.inv[this.ori[anchor.id]]);
 
-    for (const c of corners) {
+    for (const c of spec.lookAlike === 'corners' ? [] : corners) {
       if (CUBE_GROUP.mul(wholeInv, this.ori[c.id]) !== c.homeOri) return false;
     }
 
-    for (const c of centres) {
+    for (const c of spec.lookAlike === 'centres' ? [] : centres) {
       const rel = CUBE_GROUP.mul(wholeInv, this.ori[c.id]);
       if (spec.supercubeCentres) {
-        if (rel !== c.homeOri) return false;
+        const same = rel === c.homeOri || (spec.halfTurnCentres && CUBE_GROUP.mul(rel, HALF_TURN_CENTRE) === c.homeOri);
+        if (!same) return false;
       } else {
         const n = mat3Vec(CUBE_GROUP.elements[rel], PROTO_CENTRE_NORMAL);
         if (dot(n, c.homePos) < 1 - 1e-6) return false;
@@ -201,8 +207,12 @@ export class Gear3State {
         if (rel !== e.homeOri) return false;
         continue;
       }
+      if (spec.flatGears) {
+        if (rel !== e.homeOri && CUBE_GROUP.mul(rel, EDGE_RADIAL_FLIP_ORI) !== e.homeOri) return false;
+        continue;
+      }
       if (sp % 3 !== 0) return false;
-      if (spec.stickeredEdgeBases) {
+      if (spec.stickeredEdgeBases && spec.lookAlike !== 'centres') {
         if (rel !== e.homeOri || sp !== 0) return false;
       } else {
         const effOri = sp === 3 ? CUBE_GROUP.mul(rel, EDGE_RADIAL_FLIP_ORI) : rel;
