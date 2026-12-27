@@ -31,6 +31,8 @@ export interface Cap {
 }
 export interface Kind extends CellKind {
   readonly body: number;
+  /** Not a piece: the dark bottom of a pit, see `DodecaSpec.pits`. */
+  readonly pit?: boolean;
 }
 /** A turn takes what lies in all caps `within` and in none of `without`. */
 export interface Part {
@@ -85,7 +87,8 @@ export function buildModel(spec: DodecaSpec): DodecaModel {
     return findCells(solid, own.map((i) => caps[i].region), spec.group, spec.grid ?? 0.03, ignore)
       .map((k): Kind => ({ ...k, inside: k.inside.map((i) => own[i]), cuts: k.cuts.map((i) => own[i]), body }));
   }).filter((k) => !spec.omit?.(new Set(k.inside.map((i) => caps[i].id)), k.body)));
-  const kinds = [...found.filter((k) => k.faces.length), ...found.filter((k) => !k.faces.length)];
+  const pit = (k: Kind) => !!k.faces.length && !!spec.pits?.(new Set(k.inside.map((i) => caps[i].id)));
+  const kinds = [...found.filter((k) => k.faces.length), ...found.filter((k) => !k.faces.length)].map((k): Kind => (pit(k) ? { ...k, pit: true } : k));
   const shapes = caps.map((c) => JSON.stringify({ ...c.region, n: c.body }));
   const pieces = kinds.flatMap((k, kind) => k.at.map((home) => {
     const points = k.points.map((p) => mat3Vec(home, p));

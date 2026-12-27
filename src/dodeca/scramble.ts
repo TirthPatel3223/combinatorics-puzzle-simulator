@@ -77,6 +77,10 @@ export function generateScramble(model: DodecaModel, seed: number, options = def
   /** Axes turned since the last turn that got in their way: turning one of those again would be one turn. */
   let spent = new Set<number>();
   const blocks = grips.some((g) => g.rare);
+  // Crazy puzzles: only a face whose circle stays parts what lies inside a circle from what lies outside it. Where there are few
+  // of those faces (Jupiter has two), they get every other turn.
+  const parting = grips.filter((g) => g.code?.includes('0'));
+  const scarce = parting.length * 2 < grips.length;
   const steps = (n: number) => {
     if (grips[0].order === 1) return;
     for (let i = 0; i < n; i++) {
@@ -85,7 +89,8 @@ export function generateScramble(model: DodecaModel, seed: number, options = def
       do {
         // Turns that are free only now and then (half layers) are taken when they are.
         const rare = blocks && rng() < 0.6 ? grips.filter((x) => x.rare && !spent.has(x.index) && state.canTurn(x.index)) : [];
-        g = rare.length ? rare[Math.floor(rng() * rare.length)].index : Math.floor(rng() * grips.length);
+        const some = !rare.length && parting.length && scarce && rng() < 0.5 ? parting : rare;
+        g = some.length ? some[Math.floor(rng() * some.length)].index : Math.floor(rng() * grips.length);
         turn = state.stepTurn(g, 1 + Math.floor(rng() * (grips[g].order - 1)));
       } while (spent.has(g) || !state.canTurn(g) || !state.within(turn));
       play(turn);
@@ -128,6 +133,16 @@ export function generateScramble(model: DodecaModel, seed: number, options = def
     spent = new Set();
   }
   steps(options.turns);
+  // Where every circle stays, the five lens-shaped edges round a face are moved by that face alone, as one ring. So that none of
+  // those rings ends up at home, no face may have turned by a multiple of five steps in all.
+  if (grips[0].code && parting.length === grips.length && grips.every((g) => !g.code!.includes('1'))) for (const { index, step, order } of grips) {
+    const own = turns.flatMap((t, i) => (t.grip === index ? [i] : []));
+    const by = (i: number) => (Math.round(turns[i].angle / step) + order) % order;
+    if (own.length && own.reduce((a, i) => a + by(i), 0) % order === 0) {
+      const last = own[own.length - 1];
+      turns[last] = state.stepTurn(index, (by(last) % (order - 1)) + 1);
+    }
+  }
   if (options.algorithms) {
     const book = algorithmsOf(model);
     let bag: number[] = [];

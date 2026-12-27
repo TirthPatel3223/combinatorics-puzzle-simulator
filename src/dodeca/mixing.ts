@@ -14,7 +14,7 @@ const PAIRS = new WeakMap<DodecaModel, readonly Pair[]>();
 export function neighbours(model: DodecaModel): readonly Pair[] {
   let out = PAIRS.get(model);
   if (out) return out;
-  const skin = model.pieces.slice(0, model.surface).map((p) => p.points.filter((q) => (p.solid.ball ? length(q) > p.solid.ball - 0.05 : p.faces.some((f) => faceDistance(p.solid.faces[f], q) > -0.05))));
+  const skin = model.pieces.slice(0, model.surface).map((p) => (model.kinds[p.kind].pit ? [] : p.points).filter((q) => (p.solid.ball ? length(q) > p.solid.ball - 0.05 : p.faces.some((f) => faceDistance(p.solid.faces[f], q) > -0.05))));
   const cell = 0.07;
   const at = new Map<string, Map<number, Vec3[]>>();
   const key = (p: Vec3, d: readonly number[]) => p.map((x, i) => Math.floor(x / cell) + d[i]).join();
@@ -56,7 +56,7 @@ export function measure(state: DodecaState): Mixing {
   const { model } = state;
   let meter = METERS.get(model);
   if (!meter) METERS.set(model, (meter = new ChunkMeter(model.spec.group)));
-  const fixed = (i: number) => model.kinds[model.pieces[i].kind].inside.length === 0;
+  const fixed = (i: number) => model.kinds[model.pieces[i].kind].inside.length === 0 || !!model.kinds[model.pieces[i].kind].pit;
   const moving = Array.from({ length: model.surface }, (_, i) => i).filter((i) => !fixed(i));
   const labels = moving.map((i) => meter.label(state.matrix(i)));
   const byKind = new Map<string, [number, number]>();

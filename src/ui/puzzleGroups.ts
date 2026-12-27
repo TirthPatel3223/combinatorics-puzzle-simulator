@@ -44,6 +44,20 @@ export const PUZZLE_GROUPS: readonly PuzzleGroup[] = [
       { id: 'qj-jing-pyraminx', label: 'Curved', title: "QJ Jing's Pyraminx, with puffed-up faces" },
     ],
   },
+  {
+    title: 'DaYan + MF8 Crazy Megaminx Plus',
+    subtitle: 'Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune · Megaminxes with a circle on every face; the planet says which circles turn along · 182 pieces',
+    models: [
+      { id: 'dayan-crazy-megaminx-mercury', label: 'Mercury', title: 'Crazy Megaminx Plus Mercury: 2 circles turn with their face, 10 stay' },
+      { id: 'dayan-crazy-megaminx-venus', label: 'Venus', title: 'Crazy Megaminx Plus Venus: 3 circles turn with their face, 9 stay' },
+      { id: 'dayan-crazy-megaminx-earth', label: 'Earth', title: 'Crazy Megaminx Plus Earth: 4 circles turn with their face, 8 stay' },
+      { id: 'dayan-crazy-megaminx-mars', label: 'Mars', title: 'Crazy Megaminx Plus Mars: 6 circles turn with their face, 6 stay' },
+      { id: 'dayan-crazy-megaminx-jupiter', label: 'Jupiter', title: 'Crazy Megaminx Plus Jupiter: 2 circles stay, 10 turn with their face' },
+      { id: 'dayan-crazy-megaminx-saturn', label: 'Saturn', title: 'Crazy Megaminx Plus Saturn: 6 circles stay, 6 turn with their face' },
+      { id: 'dayan-crazy-megaminx-uranus', label: 'Uranus', title: 'Crazy Megaminx Plus Uranus: 4 circles stay, 8 turn with their face' },
+      { id: 'dayan-crazy-megaminx-neptune', label: 'Neptune', title: 'Crazy Megaminx Plus Neptune: 6 circles stay, 6 turn with their face' },
+    ],
+  },
 ];
 
 export const puzzleGroupOf = (id: string): PuzzleGroup | undefined => PUZZLE_GROUPS.find((g) => g.models.some((m) => m.id === id));

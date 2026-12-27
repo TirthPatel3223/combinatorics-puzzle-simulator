@@ -84,7 +84,7 @@ def closure(gens):
 _s = np.sqrt(.2); _t = np.arccos(1 / 3)
 TURNS = {'dodeca': closure([Rotation.from_rotvec([0, 2 * np.pi / 5, 0]), Rotation.from_rotvec(np.array([0, _s, 2 * _s]) * 2 * np.pi / 5)])}
 def run(a):
-    key, which = a; u = USE[key]; USE_LIGHT[0] = u.get('light', False); m = Mesh(u['puzzle'], which); m.deep = u.get('deep', .8); im = load('dev-assets/dodeca27/' + u['photo'], u.get('box')); c0 = np.array(u['cam'], float); st = np.array([.01, .01, .01, .006, .006, .006, .01, .015, .015]); t0 = time.time(); x = np.zeros(9)
+    key, which = a; u = USE[key]; USE_LIGHT[0] = u.get('light', False); m = Mesh(u['puzzle'], u.get('mesh', which) if which == 'right' else which); m.deep = u.get('deep', .8); im = load(f"dev-assets/{u.get('from', 'dodeca27')}/" + u['photo'], u.get('box')); c0 = np.array(u['cam'], float); st = np.array([.01, .01, .01, .006, .006, .006, .01, .015, .015]); t0 = time.time(); x = np.zeros(9)
     pic = lambda S: cv2.resize(im, (S, S), interpolation=cv2.INTER_AREA if S < im.shape[0] else cv2.INTER_LINEAR)
     view = lambda x, S, k=m: raster(camera(k.P, turned(c0, x), S), k.lab, k.piece, S, S)
     for S, sig, z, it in ((200, 1.6, 1.2, 90), (320, 1.2, .5, 70)):
@@ -110,6 +110,7 @@ def run(a):
     else: e = cv2.morphologyEx((r > 1).astype(np.uint8), cv2.MORPH_GRADIENT, np.ones((2, 2), np.uint8)) > 0
     clear = [f for f in col if f > 1 and (1 not in col or np.linalg.norm(col[f] - col[1]) > 18)]   # a white sticker on white plastic cannot be told
     known = np.isin(r, clear) | ((r == 1) & np.isin(q, [1] + clear)); A = np.isin(q, clear) & known; B = (r > 1) & known; res['dice'] = round(float(2 * (A & (q == r)).sum() / max(1, A.sum() + B.sum())), 3)
+    res['faces'] = {str(f): [round(float(2 * (A & (q == r) & (r == f)).sum() / max(1, (A & (q == f)).sum() + (B & (r == f)).sum())), 3), int((r == f).sum())] for f in clear}   # Dice and pixels, face by face
     ov[e] = (255, 0, 255); diff[A & (q == r)] = 200; diff[A & (q != r)] = (0, 0, 255); diff[B & ~A] = (255, 120, 0); res['s'] = round(time.time() - t0, 1); return key, which, res, np.hstack([p, ov, diff]) if which == 'right' else np.hstack([ov, diff])
 if __name__ == '__main__':
     t0 = time.time(); os.makedirs(OUT, exist_ok=True); keys = [k for k in USE if any(a in (k, USE[k]['puzzle']) for a in sys.argv[1:])] ; raster(np.zeros((3, 3)), np.zeros(1, np.int32), np.zeros(1, np.int32), 4, 4); got = {}

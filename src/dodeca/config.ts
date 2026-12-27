@@ -57,6 +57,19 @@ export const FIT = {
    * under the rings and have a broad bevel along the puzzle's edges (seen on CubeIn's photo 03; sizes tried on four photos).
    */
   skewby: { window: 0.338, slope: 0.53, hollow: 0.84, ball: 0.83, inner: 1 / Math.sqrt(5), corners: { low: 0.01, edge: 0.08, rim: 0.048 } },
+  /**
+   * Crazy Megaminxes: how deep the layers are cut, and the radii of the circles on the faces. Planets: flat (0.683 / 0.459,
+   * 0.681 / 0.459, 0.674 / 0.457). ShengShou and Calvin's, one set of moulds: 0.584 / 0.381 / 0.426 and 0.611 / 0.271 / 0.422.
+   * The mf8 series of 2024: 0.361 / 0.692, 0.364 / 0.684, 0.349 / 0.715, 0.383 / 0.645 on the Triple, 0.356 / 0.702,
+   * 0.383 / 0.646, 0.331 / 0.749, 0.395 / 0.617 with one circle.
+   */
+  crazy: {
+    planet: { d: 0.681, radii: [0.458] },
+    shengshou: { d: 0.584, bend: 0.381, radii: [0.4235] },
+    aj: { d: 0.44, bend: 0.544, radii: [0.376, 0.51] },
+    curvy: { d: 0.361, bend: 0.692, radii: [0.4155] },
+    triple: { d: 0.361, bend: 0.692, radii: [0.3301, 0.4203, 0.5144] },
+  },
 } as const;
 
 /** Physical look in millimetres, where a puzzle does not say otherwise. */
@@ -66,6 +79,10 @@ export const LOOK = {
   stickerLiftMm: 0.12,
   /** On small tiles the border takes this share of the largest circle that fits in them. */
   smallBorder: 0.5,
+  /** Depth of the pits where a maker left pieces out. */
+  pit: 0.16,
+  /** How far the pieces round a pit are cut back. */
+  pitRadius: 0.036,
 } as const;
 
 export const TIMING = { moveMs: 340, fastMoveMs: 190, scrambleMoveMs: 80, scrambleMs: 24000 } as const;

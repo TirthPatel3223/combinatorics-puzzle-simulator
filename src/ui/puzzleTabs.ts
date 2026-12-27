@@ -171,6 +171,19 @@ export type PuzzleTabId =
   | 'aj-split-megaminx'
   | 'mf8-multi-dodecahedron'
   | 'mf8-skewby-multi-dodecahedron'
+  | 'dayan-crazy-megaminx-mercury'
+  | 'dayan-crazy-megaminx-venus'
+  | 'dayan-crazy-megaminx-earth'
+  | 'dayan-crazy-megaminx-mars'
+  | 'dayan-crazy-megaminx-jupiter'
+  | 'dayan-crazy-megaminx-saturn'
+  | 'dayan-crazy-megaminx-uranus'
+  | 'dayan-crazy-megaminx-neptune'
+  | 'shengshou-crazy-megaminx'
+  | 'calvins-crazy-megaminx'
+  | 'aj-double-crazy-megaminx'
+  | 'mf8-triple-crazy-megaminx'
+  | 'mf8-crazy-curvy-megaminx'
   | 'pyraminx-crystal'
   | 'mf8-starminx-1'
   | 'mf8-starminx-2'
@@ -347,6 +360,19 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'aj-split-megaminx', label: 'AJ Split Megaminx' },
   { id: 'mf8-multi-dodecahedron', label: 'MF8 Multi Dodecahedron' },
   { id: 'mf8-skewby-multi-dodecahedron', label: 'MF8 Skewby Multi Dodecahedron' },
+  { id: 'dayan-crazy-megaminx-mercury', label: 'DaYan + MF8 Crazy Megaminx Plus: Mercury' },
+  { id: 'dayan-crazy-megaminx-venus', label: 'DaYan + MF8 Crazy Megaminx Plus: Venus' },
+  { id: 'dayan-crazy-megaminx-earth', label: 'DaYan + MF8 Crazy Megaminx Plus: Earth' },
+  { id: 'dayan-crazy-megaminx-mars', label: 'DaYan + MF8 Crazy Megaminx Plus: Mars' },
+  { id: 'dayan-crazy-megaminx-jupiter', label: 'DaYan + MF8 Crazy Megaminx Plus: Jupiter' },
+  { id: 'dayan-crazy-megaminx-saturn', label: 'DaYan + MF8 Crazy Megaminx Plus: Saturn' },
+  { id: 'dayan-crazy-megaminx-uranus', label: 'DaYan + MF8 Crazy Megaminx Plus: Uranus' },
+  { id: 'dayan-crazy-megaminx-neptune', label: 'DaYan + MF8 Crazy Megaminx Plus: Neptune' },
+  { id: 'shengshou-crazy-megaminx', label: 'ShengShou Crazy Megaminx' },
+  { id: 'calvins-crazy-megaminx', label: "Calvin's Crazy Megaminx" },
+  { id: 'aj-double-crazy-megaminx', label: 'AJ Double Crazy Megaminx' },
+  { id: 'mf8-triple-crazy-megaminx', label: 'MF8 Triple-Crazy Megaminx' },
+  { id: 'mf8-crazy-curvy-megaminx', label: 'MF8 Crazy Curvy Megaminx' },
   { id: 'pyraminx-crystal', label: 'QJ Pyraminx Crystal' },
   { id: 'mf8-starminx-1', label: 'MF8 Starminx I' },
   { id: 'mf8-starminx-2', label: 'MF8 Starminx II' },
