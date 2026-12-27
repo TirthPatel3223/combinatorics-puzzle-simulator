@@ -1,7 +1,7 @@
 /**
  * Ten 3×3s from TheCubicle (one is a 4×4) in the bodies of other solids: an octagonal prism, an octahedron, rhombic
  * dodecahedra, a flying saucer, a pillowed rhombohedron, the Penrose cube, and two plain 3×3s with stickers of their own.
- * Where the numbers come from is told in docs/gridmods-solids.md; tools/gridmods/solids.py measures them on the photos.
+ * Where the numbers come from is told in docs/gridmods-solids.md; tools/gridmods/solids_seed.py, solids_pillow.py measures them on the photos.
  */
 
 import { type Vec3, add, normalize, scale, sub } from '../puzzle/vec';
