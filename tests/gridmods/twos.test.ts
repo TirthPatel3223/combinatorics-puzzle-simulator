@@ -53,6 +53,14 @@ describe.each(IDS)('%s', (id) => {
     }
   });
 
+  it('never turns the same axis twice in a row in a scramble: with two layers that is one turn', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const axes = scramble(model, mulberry32(seed)).map((t) => spec.grips[t.grip].k);
+      expect(axes).toHaveLength(20 + spec.lead.length);
+      axes.forEach((k, i) => expect(i > 0 && k === axes[i - 1]).toBe(false));
+    }
+  });
+
   it('knows itself solved however it is held', () => {
     const state = State.solved(model);
     const g = spec.grips.findIndex((x) => x.k === spec.main && !x.odd);

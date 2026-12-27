@@ -1,8 +1,8 @@
 # TheCubicle puzzles that are not in the app
 
-**130 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
+**119 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
 [thecubicle.com](https://www.thecubicle.com) (4,819 products, sold-out and discontinued ones included). It was last checked against the app on
-2026-12-26, when the library had 755 entries; everything already built was taken off, and ten more puzzles by choice.
+2026-12-26, when the library had 766 entries; everything already built was taken off, and ten more puzzles by choice.
 
 LanLan's FTO is off the list because the app's Face-Turning Octahedron is the same puzzle.
 
@@ -60,19 +60,8 @@ one product; other makers may sell the same puzzle.
 
 These turn like a simpler puzzle but look different and usually change shape.
 
-### 2x2 shape mods (35)
+### 2x2 shape mods (24)
 
-- [QiYi 2x2 Mirror Cube](https://www.thecubicle.com/products/qiyi-2x2-mirror-cube)
-- [LimCube 2x2 Ghost Cube V1](https://www.thecubicle.com/products/fangshi-limcube-2x2-ghost-cube-v1)
-- [LimCube 2x2 Ghost Cube V2](https://www.thecubicle.com/products/fangshi-limcube-2x2-ghost-cube-v2)
-- [LimCube 2x2 Ghost Cube](https://www.thecubicle.com/products/limcube-2x2-ghost-cube)
-- [Lee Ghost Fisher 2x2](https://www.thecubicle.com/products/lee-ghost-fisher-2x2)
-- [Lee Ghost Windmill 2x2](https://www.thecubicle.com/products/lee-ghost-windmill-2x2)
-- [Calvin's Ghost Heart 2x2](https://www.thecubicle.com/products/calvins-ghost-heart-2x2)
-- [Lee 2x2 Axis Cube](https://www.thecubicle.com/products/lee-2x2-axis-cube-1)
-- [Lee 2x2 Fisher Cube](https://www.thecubicle.com/products/lee-2x2-fisher-cube-1)
-- [Lee Dual Fisher 2x2](https://www.thecubicle.com/products/lee-dual-fisher-2x2)
-- [Lee 2x2 Windmill Cube](https://www.thecubicle.com/products/lee-2x2-windmill-cube)
 - [QiYi Pyramorphix](https://www.thecubicle.com/products/qiyi-pyramorphix)
 - [MoZhi Pyramorphinx](https://www.thecubicle.com/products/mozhi-pyramorphinx)
 - [Meffert's Pyraminx Diamond](https://www.thecubicle.com/products/mefferts-pyraminx-diamond)

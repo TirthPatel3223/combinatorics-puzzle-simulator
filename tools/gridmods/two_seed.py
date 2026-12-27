@@ -47,7 +47,9 @@ if __name__ == '__main__':
         c, e = solve(q - b[:2], b[2] - b[0], b[3] - b[1]); note = ''
         if g is None:
             cam = camera(M[key]['c'])[0]; model = halves(np.radians(65.2), np.array([-.15, .15, 0]), *np.radians(LIM[lim])); s = [np.sqrt((np.minimum(np.abs(miss(model, segs(key, cam, h))), .2) ** 2).mean()) for h in G]; g = G[int(np.argmin(s))]; note = np.round(sorted(s)[:3], 3)
-        c[:3] = Rn.from_matrix(Rn.from_rotvec(c[:3]).as_matrix() @ g.T).as_rotvec(); P[k] = [f'two11/photos/{f}.png', b]; U[k] = {'puzzle': id, 'cam': [round(float(x), 5) for x in c], **more}; print(k, 'off by', round(e, 1), '%', note)
+        c[:3] = Rn.from_matrix(Rn.from_rotvec(c[:3]).as_matrix() @ g.T).as_rotvec(); P[k] = [f'two11/photos/{f}.png', b]; U[k] = {'puzzle': id, 'cam': [round(float(x), 5) for x in c], **more}
+        if key in ('g1w', 'g2w'): U[k]['outline'] = np.round(q[[0, 1, 4, 5, 6, 3]] - b[:2], 1).tolist()   # white on white: silhouette.py takes the marked corners
+        print(k, 'off by', round(e, 1), '%', note)
     if not want or 'calvins-ghost-heart-2x2-1' in want:   # heart.py finds the camera together with the outline; the lens looks at the photo's middle
         from heart import fit
         _, x, _ = fit(1800); r = 210; mid = Rn.from_rotvec(x[:3]).apply([0, -.02, 0]); k = 'calvins-ghost-heart-2x2-1'; P[k] = ['two11/photos/heart-1.png', [450 - r, 300 - r, 450 + r, 300 + r]]; U[k] = {'puzzle': k[:-2], 'cam': [round(float(v), 5) for v in (*x[:3], x[3] + mid[0], x[4] + mid[1], x[5] - mid[2], np.log(1800 / r))]}; print(k)
