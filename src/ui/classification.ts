@@ -37,6 +37,9 @@ export const CLASSIFICATION = [
       { name: '14×14×14 to 21×21×21', puzzles: cubes(14, 21) },
       { name: 'Special Builds', puzzles: ['qiyi-sail-4x4', 'qiyi-sail-5x5', 'qiyi-sail-7x7', 'meilong-clover-3x3', 'david-tricky-cube'] },
       { name: 'Cubes With Extra Turning Parts', puzzles: ['time-machine', 'qiyi-pentacle', 'verypuzzle-slip-3x3', 'moyu-wheel-of-time', 'moyu-axis-time-wheel', 'moyu-fisher-time-wheel', 'diansheng-galaxy-2x2-magic-wheel', 'dayan-wheels-of-wisdom'] },
+      { name: 'Crazy Cubes (Circles That Stay): 2×2×2 and 3×3×3', puzzles: ['mf8-crazy-2x2-plus-type-000', 'mf8-crazy-2x2-plus-type-001', 'mf8-crazy-2x2-plus-type-011', 'shengshou-crazy-2x2', 'shengshou-full-function-crazy-2x2', 'super-crazy-2x2', 'dayan-mf8-crazy-3x3-2-faces', 'dayan-mf8-crazy-3x3-4-faces', 'shengshou-crazy-3x3', 'calvins-full-function-crazy-3x3-center-locking'] },
+      { name: 'Crazy 3×3×3 Plus: the Eight Planets', puzzles: ['dayan-mf8-crazy-3x3-plus-mercury', 'dayan-mf8-crazy-3x3-plus-venus', 'dayan-mf8-crazy-3x3-plus-earth', 'dayan-mf8-crazy-3x3-plus-mars', 'dayan-mf8-crazy-3x3-plus-jupiter', 'dayan-mf8-crazy-3x3-plus-saturn', 'dayan-mf8-crazy-3x3-plus-uranus', 'dayan-mf8-crazy-3x3-plus-neptune'] },
+      { name: 'Crazy Cubes: 4×4×4 and 5×5×5', puzzles: ['shengshou-crazy-4x4', 'shengshou-crazy-4x4-v2', 'shengshou-crazy-4x4-v3', 'shengshou-crazy-5x5-v1', 'shengshou-crazy-5x5-v2', 'shengshou-crazy-5x5-v3', 'shengshou-crazy-5x5-v4'] },
     ],
   },
   {
@@ -45,7 +48,7 @@ export const CLASSIFICATION = [
     turns: 'Boxes and prisms with unequal sides. Some layers take only half turns.',
     sections: [
       { name: 'Floppies (1×N×M)', puzzles: cuboids('1x1x2', '1x1x3', '1x1x4', '1x2x3', '2x2x1', '1x3x3', '1x3x3-super', '1x4x4', '1x5x5', '1x6x6', '1x7x7') },
-      { name: 'Dominoes & Flats', puzzles: cuboids('3x3x2', '4x4x2', '4x4x3', '5x5x3', '5x5x4') },
+      { name: 'Dominoes & Flats', puzzles: [...cuboids('3x3x2', '4x4x2', '4x4x3', '5x5x3', '5x5x4'), 'diansheng-crazy-3x3x2'] },
       { name: '2×2×N Towers', puzzles: cuboids('2x2x3', '2x2x4', '2x2x5', '2x2x6', '2x2x7') },
       {
         name: '3×3×N Towers',

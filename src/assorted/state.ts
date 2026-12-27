@@ -53,6 +53,7 @@ export class State {
   }
 
   canTurn(grip: number): boolean {
+    if (this.model.carrier?.rules(grip)) return true;
     const along = this.model.along[grip];
     for (let i = 0; i < this.at.length; i++) {
       const sides = this.sides(i);
@@ -75,8 +76,14 @@ export class State {
     return { layer, axis, angle: t.angle * ratio };
   }
 
+  /** The fewest plain turns a layer can make at once: under a slice that stands on end only half a turn. */
+  leastSteps(grip: number): number {
+    return this.model.carrier?.rules(grip) && this.model.carrier.stands(this) ? 2 : 1;
+  }
+
   /** The pieces wholly in a layer. */
   members(grip: number): number[] {
+    if (this.model.carrier?.rules(grip)) return this.model.carrier.members(this, grip);
     const out: number[] = [];
     for (let i = 0; i < this.at.length; i++) if (this.sides(i)[grip] === 1) out.push(i);
     return out;

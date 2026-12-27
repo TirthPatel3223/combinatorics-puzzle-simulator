@@ -84,9 +84,14 @@ export function algorithmsOf(model: Model): Placed[] {
       const moved = model.pieces.flatMap((_, i) => (end.orientation(i) !== still ? [i] : []));
       const pairs = halves.filter(([i, j]) => end.orientation(i) !== end.orientation(j));
       for (const g of spec.group) {
-        const grip = spec.grips.map((x) => spec.grips.findIndex((y) => dot(mat3Vec(g, x.axis), y.axis) > 0.9999));
+        // Where a layer goes. Slices share an axis with a face, and only one of a slice's two ends has a name.
+        const grip = spec.grips.map((x) => {
+          const to = (way: number, like: boolean) => spec.grips.findIndex((y) => way * dot(mat3Vec(g, x.axis), y.axis) > 0.9999 && (!like || y.group === x.group));
+          const [same, other] = [to(1, true), to(-1, true)];
+          return same >= 0 ? { i: same, way: 1 } : other >= 0 && !!x.slice ? { i: other, way: -1 } : { i: to(1, false), way: 1 };
+        });
         const place = (i: number) => at.get(placeKey(mat3Vec(g, model.pieces[i].center)))!;
-        known.push({ moves: seq.map((m) => ({ ...m, grip: grip[m.grip] })), from: moved.map(place), parted: pairs.map(([i, j]) => [place(i), place(j)] as const) });
+        known.push({ moves: seq.map((m) => ({ ...m, grip: grip[m.grip].i, dir: (m.dir * grip[m.grip].way) as TurnDir })), from: moved.map(place), parted: pairs.map(([i, j]) => [place(i), place(j)] as const) });
       }
     }
   }
@@ -149,8 +154,8 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
   for (const m of opening) play(resolveMove(state, m)!, m.dir);
   // Turns that keep the shape: all of them on most puzzles, on the jumbling ones those of the solid's own axes.
   /** Layers of one kind take turns; where all are alike every layer is its own kind. */
-  const kindOf = (i: number) => (new Set(grips.map((g) => g.group)).size > 1 ? grips[i].group : grips[i].name);
-  const own = grips.flatMap((g, i) => (g.degrees && !opening.some((m) => m.grip === i) && (!spec.jumbles || keeps(model, i)) ? [i] : []));
+  const kindOf = (i: number) => grips[i].among ?? (new Set(grips.map((g) => g.group)).size > 1 ? grips[i].group : grips[i].name);
+  const own = grips.flatMap((g, i) => (g.degrees && !opening.some((m) => m.grip === i) && (!(spec.jumbles || spec.carry) || keeps(model, i)) ? [i] : []));
   /** The layers turned since the last turn about another axis: turning one of them again would only add to it. */
   let last: number[] = [];
   let played = 0;
@@ -280,7 +285,7 @@ function wayTo(from: State, own: readonly number[], last: readonly number[], wan
 function keeps(model: Model, grip: number): boolean {
   const st = State.solved(model);
   st.apply(st.step(grip, 1));
-  return st.inShape();
+  return st.inShape() && !model.carrier?.stands(st);
 }
 
 // ---------------------------------------------------------------- how mixed a puzzle is

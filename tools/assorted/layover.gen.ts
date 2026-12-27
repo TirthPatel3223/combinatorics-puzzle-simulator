@@ -21,8 +21,9 @@ import { RAINBOW_PLAIN } from '../../src/assorted/families/solids';
 import { BALL_SIZES, HEART_SIZES, PETAL_SIZES } from '../../src/assorted/families/hollow';
 import { CRYSTAL_SIZES, GEM_SIZES, KALEIDO_SIZES } from '../../src/assorted/families/deep';
 import { SIZES as SHAPE_SIZES } from '../../src/assorted/families/shapes';
-import { type Draft, PLAIN } from '../../src/assorted/kit';
+import { type Draft, PLAIN, STICKERS } from '../../src/assorted/kit';
 import { FAMILIES } from '../../src/assorted/specs';
+import { CRAZY_SIZES } from '../../src/assorted/families/crazy';
 import { INK } from '../../src/assorted/render/csg';
 import { grown } from '../../src/assorted/surface';
 
@@ -55,14 +56,14 @@ function posed(model: Model, text: string): number[][] {
 }
 const PHOTOS = JSON.parse(readFileSync('tools/assorted/photos.json', 'utf8')) as Record<string, string[]>;
 // Where all cuts go through the middle, the second part of the body is made smaller as well.
-const wrong = (s: Spec): Spec => ({ ...s, body: s.id === 'lanlan-wolf-tooth-cube' ? s.body.map((f) => (f.part ? { ...f, s: grown(f.s, -0.08) } : f)) : s.body, cuts: s.cuts.map((c) => ({ ...c, s: grown(c.s, 0.05) })) });
+const wrong = (s: Spec, by = 0.05): Spec => ({ ...s, body: s.id === 'lanlan-wolf-tooth-cube' ? s.body.map((f) => (f.part ? { ...f, s: grown(f.s, -0.08) } : f)) : s.body, cuts: s.cuts.map((c) => ({ ...c, s: grown(c.s, by) })) });
 mkdirSync(env.MESH ?? 'fit-out/assorted/mesh', { recursive: true });
 it.each(ASSORTED.filter((p) => !env.ONLY || env.ONLY.split(',').includes(p.id)).map((p) => [p.id] as const))('%s', async (id) => {
   const put = async (name: string, s: Spec, moved: boolean) => writeFileSync(`${env.MESH ?? 'fit-out/assorted/mesh'}/${name}.json`, JSON.stringify({
     poses: Object.fromEntries((PHOTOS[id] ?? []).flatMap((a) => { const after = /!after=([^!]*)/.exec(a)?.[1]; return after ? [[a, posed(new Model(s), after)]] : []; })),
-    group: s.group, colors: [...s.body.map((f) => s.colors[f.color]), ...s.colors], kinds: kindsOf(new Model(s)), right: await dump(s), wrong: moved ? await dump(wrong(s)).catch(() => null) : null,
+    group: s.group, colors: [...s.body.map((f) => s.colors[f.color]), ...s.colors], kinds: kindsOf(new Model(s)), right: await dump(s), wrong: moved ? await dump(wrong(s)).catch(() => dump(wrong(s, -0.05)).catch(() => null)) : null,
   }));
-  const SIZES: Record<string, object> = { ...SHAPE_SIZES, 'dayan-12-axis-puzzle-ball': BALL_SIZES, 'dayan-hydrangea': PETAL_SIZES, 'fangshi-limcube-void-star-wheel': HEART_SIZES, 'super-gem-iii-cube-tetradecaminx': GEM_SIZES, 'kanyon-kaleidoscope-cuboctahedron': KALEIDO_SIZES, 'mf8-crystal-dreidel': CRYSTAL_SIZES };
+  const SIZES: Record<string, object> = { ...SHAPE_SIZES, ...CRAZY_SIZES, 'dayan-12-axis-puzzle-ball': BALL_SIZES, 'dayan-hydrangea': PETAL_SIZES, 'fangshi-limcube-void-star-wheel': HEART_SIZES, 'super-gem-iii-cube-tetradecaminx': GEM_SIZES, 'kanyon-kaleidoscope-cuboctahedron': KALEIDO_SIZES, 'mf8-crystal-dreidel': CRYSTAL_SIZES };
   // TUNE tries other proportions, a list of {name: value}, saved as <id>~<number>.
   if (env.TUNE) {
     const sizes = SIZES[id] ?? {};
@@ -75,10 +76,13 @@ it.each(ASSORTED.filter((p) => !env.ONLY || env.ONLY.split(',').includes(p.id)).
     }
     return;
   }
-  const own = specOf(id);
+  // "!unmarked": the sign on the photo is only hinted at by the model's, so it is left out.
+  const own = PHOTOS[id]?.some((a) => a.includes('!unmarked')) ? { ...specOf(id), marks: [] } : specOf(id);
   // BORDER tries another width of the black border.
   const s = env.BORDER && own.look.border ? { ...own, look: { ...own.look, border: Number(env.BORDER), corner: Number(env.BORDER) * 0.85 } } : own;
   await put(id, s, !env.BORDER);
+  // Photos of the black version of a puzzle that is stickerless here.
+  if (PHOTOS[id]?.some((a) => a.includes('!stickers'))) await put(`${id}.stickered`, { ...own, look: { ...STICKERS, border: Number(env.BLACK ?? 0.05), corner: 0.035 } }, true);
   // Photos of the stickerless version are compared with the same pieces without stickers.
   if (own.look.border && PHOTOS[id]?.some((a) => a.includes('!mono'))) await put(`${id}.plain`, { ...own, look: PLAIN, colors: id.startsWith('witeden-rainbow') ? RAINBOW_PLAIN : own.colors }, true);
 });

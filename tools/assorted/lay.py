@@ -113,7 +113,7 @@ def one(job):
 
 def lay(job):
     name, arg = job; cv2.setNumThreads(1); f, _, flags = arg.partition('!'); f, _, b = f.partition('@'); im = load(B + f, [float(x) for x in b.split(',')] if b else None); h, w = im.shape[:2]; mono = 'mono' in flags; pale = flags.split('like=')[1].split('!')[0] if 'like=' in flags else 'pale' in flags; turned = 'turn' in flags; given = flags.split('hull=')[1].split('!')[0] if 'hull=' in flags else None
-    plain = f'{OUT}/mesh/{name}.plain.json'; M = posed(json.load(open(plain if mono and os.path.exists(plain) else f'{OUT}/mesh/{name}.json')), arg); pts, shell = points(M['right'], out='outside' in flags); lab = cv2.cvtColor(cv2.medianBlur(im, 3), cv2.COLOR_BGR2LAB).astype(np.float32); u = max(h, w) / 100
+    plain = f'{OUT}/mesh/{name}.plain.json'; own = f'{OUT}/mesh/{name}.stickered.json' if 'stickers' in flags else plain if mono and os.path.exists(plain) else f'{OUT}/mesh/{name}.json'; M = posed(json.load(open(own)), arg); pts, shell = points(M['right'], out='outside' in flags); lab = cv2.cvtColor(cv2.medianBlur(im, 3), cv2.COLOR_BGR2LAB).astype(np.float32); u = max(h, w) / 100
     soft = cv2.GaussianBlur(lab, (0, 0), .35 * u); v = bright(im, pale); lit = np.percentile(v[v < 250], 80) if (v < 250).any() else 200; mask = np.clip((v - 60) / max(20, min(150, .6 * lit) - 60), 0, 1); L = [cv2.GaussianBlur(mask, (0, 0), s * u) for s in (1.4, .6, .3)]
     starts = [(e, c, s) for s, H in hulls(im, given) for e, c in silhouettes(shell, s, w, h, 30)]
     if 'cam=' in flags:

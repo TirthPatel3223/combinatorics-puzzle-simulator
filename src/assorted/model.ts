@@ -5,6 +5,7 @@ import { OrientationTable, aligningTurn, rotationByAngle } from '../curvy/orient
 import { type Mat3, type Vec3, add, dot, length, mat3Mul, mat3Transpose, mat3Vec, normalize, scale, solve3, sub } from '../puzzle/vec';
 import type { Grip, Side, Spec } from './spec';
 import { inHole, outsideBy, partsOf } from './body';
+import { Carrier } from './carry';
 import { type Surf, type Track, gap, leavesOf, reach, tracksOf } from './surface';
 
 const TAU = 2 * Math.PI;
@@ -94,6 +95,8 @@ export class Model {
   private readonly tracks: readonly Track[];
   /** The pieces of Spec.bonds. */
   readonly tagged: readonly number[];
+  /** What decides the pieces of a half, where the cuts alone do not. */
+  readonly carrier: Carrier | null;
   private readonly sideMemo: Map<number, Int8Array>[];
   private readonly besideMemo: Map<number, boolean>[];
   private readonly alignMemo: Map<number, readonly Align[]>[];
@@ -105,6 +108,7 @@ export class Model {
     ({ radius: this.radius, core: this.core, pieces: this.pieces } = stored('pieces', () => this.findPieces()));
     this.tracks = distinct(spec.grips.flatMap((g) => g.region.flatMap(([s]) => tracksOf(s))));
     this.tagged = (spec.bonds?.at ?? []).map((v) => this.pieces.reduce((best, p, i) => (dot(outward(p.center), outward(v)) > dot(outward(this.pieces[best].center), outward(v)) ? i : best), 0));
+    this.carrier = spec.carry ? new Carrier(this, spec.carry) : null;
     this.sideMemo = this.pieces.map(() => new Map());
     this.besideMemo = this.pieces.map(() => new Map());
 
