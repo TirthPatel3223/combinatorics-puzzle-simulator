@@ -1,6 +1,15 @@
-import type { Model } from '../model';
+import type { Grip, Spec } from '../spec';
 
 /** The turn buttons and keys of a cube mod, laid out like those of the other puzzles. */
+
+/** What the panel tells about a puzzle; other engines have one of their own. */
+export interface PanelModel {
+  readonly count: number;
+  readonly spec: Pick<Spec, 'kind' | 'name' | 'meta' | 'about' | 'example' | 'jumbles' | 'algorithms' | 'opening' | 'bandaged'> & { readonly grips: readonly Pick<Grip, 'name' | 'label' | 'group' | 'degrees'>[] };
+}
+
+/** 51.4° for a seventh of a circle. */
+export const roundDegrees = (d: number): number => Math.round(d * 10) / 10;
 
 /** More rows of buttons than this and only one group shows at a time. */
 const MAX_ROWS = 8;
@@ -22,7 +31,7 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 const directed = (g: TurnGroup) => g.degrees !== 180;
 const rowsOf = (g: TurnGroup) => (g.grips.length === 12 ? 3 : g.grips.length === 8 ? 4 : g.grips.length === 6 && directed(g) ? 2 : g.grips.length === 4 ? 2 : 1);
 
-export function turnLayout(model: Model): TurnLayout {
+export function turnLayout(model: PanelModel): TurnLayout {
   const { grips } = model.spec;
   const groups = [...new Set(grips.map((g) => g.group))].map((name): TurnGroup => {
     const own = grips.flatMap((g, i) => (g.group === name ? [i] : []));
@@ -32,7 +41,7 @@ export function turnLayout(model: Model): TurnLayout {
 }
 
 /** The buttons of one group: clockwise turns, then the same anticlockwise unless the turn is a half turn. */
-export function groupHtml(model: Model, group: TurnGroup): string {
+export function groupHtml(model: PanelModel, group: TurnGroup): string {
   const { grips } = model.spec;
   const button = (i: number, anticlockwise: boolean) => {
     const { name, label } = grips[i];
@@ -55,7 +64,7 @@ export function groupHtml(model: Model, group: TurnGroup): string {
 }
 
 /** Which grip each key turns while group `shown` is the one on show. */
-export function turnKeys(model: Model, { groups, switched }: TurnLayout, shown: number): Map<string, number> {
+export function turnKeys(model: PanelModel, { groups, switched }: TurnLayout, shown: number): Map<string, number> {
   const { grips } = model.spec;
   const keys = new Map<string, number>();
   const numbered = numberedGroup(model, { groups, switched }, shown);
@@ -66,13 +75,13 @@ export function turnKeys(model: Model, { groups, switched }: TurnLayout, shown: 
   return keys;
 }
 
-const numberedGroup = (model: Model, { groups, switched }: TurnLayout, shown: number) =>
+const numberedGroup = (model: PanelModel, { groups, switched }: TurnLayout, shown: number) =>
   switched ? groups[shown] : groups.find((g) => g.grips.length < 10 && g.grips.some((i) => model.spec.grips[i].name.length > 1));
 
 const kbd = (k: string) => `<kbd>${k}</kbd>`;
 
 /** The sentence that tells which keys turn what. */
-export function keysHint(model: Model, layout: TurnLayout): string {
+export function keysHint(model: PanelModel, layout: TurnLayout): string {
   const { grips, jumbles } = model.spec;
   const parts: string[] = [];
   const letters = layout.switched ? [] : grips.filter((g) => g.name.length === 1).map((g) => kbd(g.name));
@@ -80,6 +89,6 @@ export function keysHint(model: Model, layout: TurnLayout): string {
   const edges = layout.groups.find((g) => g.grips.length === 12);
   if (edges && !letters.length) parts.push(`${['QWER', 'ASDF', 'ZXCV'].map((r) => [...r].map(kbd).join('')).join(' · ')} turn the edges`);
   const numbered = numberedGroup(model, layout, 0);
-  if (numbered) parts.push(`${kbd('1')}–${kbd(String(numbered.grips.length))} turn the ${layout.switched ? 'layers shown' : numbered.name.toLowerCase()} in the order of the buttons`);
+  if (numbered) parts.push(`${kbd('1')}${numbered.grips.length > 1 ? `–${kbd(String(numbered.grips.length))}` : ''} turn the ${layout.switched ? 'layers shown' : numbered.name.toLowerCase()} in the order of the buttons`);
   return `Keys ${parts.join(', ')} (Shift reverses)${jumbles ? `; ${kbd('J')} toggles Full / Jumble` : ''}.`;
 }

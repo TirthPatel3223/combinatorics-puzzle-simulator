@@ -8,7 +8,6 @@
  * Brackets, inverses and repeats work: `(U F) x 3`, `[U F]'`.
  */
 
-import type { Model } from './model';
 import type { State, Turn, TurnDir } from './state';
 
 export interface Move {
@@ -21,9 +20,14 @@ export interface Move {
   readonly dir: TurnDir;
 }
 
+/** Any puzzle whose turns are written this way. */
+export interface Named {
+  readonly spec: { readonly grips: readonly { readonly name: string; readonly degrees: number }[]; readonly jumbles?: boolean };
+}
+
 const TAU = 2 * Math.PI;
 
-export function formatMove(model: Model, m: Move): string {
+export function formatMove(model: Named, m: Move): string {
   const { name, degrees } = model.spec.grips[m.grip];
   if (!m.steps) return `${name}${m.stop > 1 ? m.stop : ''}${m.dir < 0 ? '+' : '-'}`;
   return `${name}${m.steps > 1 ? m.steps : ''}${m.dir > 0 && 2 * m.steps * degrees !== 360 ? "'" : ''}`;
@@ -31,7 +35,7 @@ export function formatMove(model: Model, m: Move): string {
 
 export const invertMove = (m: Move): Move => ({ ...m, dir: m.dir > 0 ? -1 : 1 });
 
-export function parseSequence(model: Model, input: string): Move[] {
+export function parseSequence(model: Named, input: string): Move[] {
   const text = input.replace(/[′’]/g, "'").replace(/−/g, '-');
   const { grips, jumbles } = model.spec;
   const names = grips.map((g) => g.name).sort((a, b) => b.length - a.length);
@@ -68,7 +72,7 @@ export function parseSequence(model: Model, input: string): Move[] {
         continue;
       }
       if (!grips[grip].degrees) throw new Error(`Write ${t[1]}+ or ${t[1]}-: this layer turns to stops`);
-      const n = 360 / grips[grip].degrees;
+      const n = Math.round(360 / grips[grip].degrees);
       const k = (Number(t[4] ?? 1) * (t[5] ? -1 : 1) + 10 * n) % n;
       if (k) seq.push(2 * k > n ? { grip, steps: n - k, stop: 0, dir: 1 } : { grip, steps: k, stop: 0, dir: -1 });
     }

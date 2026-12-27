@@ -65,6 +65,8 @@ export interface Look {
   readonly inner?: number;
   /** No stickers: the outsides of the pieces are plastic in the face's colour. */
   readonly skin?: 'paint';
+  /** With a skin: the colours go all the way through the pieces, and with 'all' the ball in the middle has them as well. */
+  readonly through?: 'pieces' | 'all';
 }
 
 export interface LookFrom {

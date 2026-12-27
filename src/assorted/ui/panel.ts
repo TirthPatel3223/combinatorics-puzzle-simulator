@@ -1,7 +1,6 @@
 import { DISCLAIMER_HTML } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
-import type { Model } from '../model';
-import { groupHtml, keysHint, turnKeys, turnLayout } from './turns';
+import { type PanelModel, groupHtml, keysHint, roundDegrees, turnKeys, turnLayout } from './turns';
 
 export type View = 'corner' | 'face' | 'edge';
 
@@ -63,13 +62,13 @@ const MODE_NOTES = {
   jumble: 'Jumble: every click turns to the next angle where a cut lines up.',
 };
 
-function legend(model: Model): string {
+function legend(model: PanelModel): string {
   const { grips, jumbles } = model.spec;
   const code = (x: string) => `<code>${x}</code>`;
   const parts = [...new Set(grips.map((g) => g.degrees))].filter(Boolean).map((degrees) => {
     const own = grips.filter((g) => g.degrees === degrees);
     const names = own.length > 6 ? `${code(own[0].name)}, ${code(own[1].name)} …` : own.map((g) => code(g.name)).join(' ');
-    return `${names} = ${degrees}°${degrees < 180 ? ' clockwise' : ''}.`;
+    return `${names} = ${roundDegrees(degrees)}°${degrees < 180 ? ' clockwise' : ''}.`;
   });
   if (grips.some((g) => g.degrees && g.degrees < 180)) parts.push(`${code("'")} = anticlockwise.`);
   if (jumbles) {
@@ -80,17 +79,17 @@ function legend(model: Model): string {
   return parts.join(' ');
 }
 
-function template(model: Model): string {
+function template(model: PanelModel): string {
   const { spec } = model;
   const layout = turnLayout(model);
   const groups = layout.groups
     .map((g, k) => {
-      const head = layout.switched ? '' : `<div class="field-label">${g.name} <span class="tag" data-degrees="${g.degrees}">${g.degrees}°</span></div>`;
+      const head = layout.switched ? '' : `<div class="field-label">${g.name} <span class="tag" data-degrees="${roundDegrees(g.degrees)}">${roundDegrees(g.degrees)}°</span></div>`;
       return `<div class="move-group" data-group="${k}"${layout.switched && k ? ' hidden' : ''}>${head}${groupHtml(model, g)}</div>`;
     })
     .join('');
   const chooser = layout.switched
-    ? `<div class="seg seg--five seg--depth" role="group" aria-label="Which layers">${layout.groups.map((g, k) => `<button type="button"${k ? '' : ' class="is-on"'} data-show="${k}" title="${g.degrees}° turns">${g.name}</button>`).join('')}</div>`
+    ? `<div class="seg seg--five seg--depth" role="group" aria-label="Which layers">${layout.groups.map((g, k) => `<button type="button"${k ? '' : ' class="is-on"'} data-show="${k}" title="${roundDegrees(g.degrees)}° turns">${g.name}</button>`).join('')}</div>`
     : '';
   const tag = spec.jumbles ? (spec.algorithms ? 'Algorithms, then jumbling' : 'Random turns, then jumbling') : spec.opening ? `${spec.opening} first, then random turns` : spec.bandaged ? 'Turns that free the seldom layers' : 'Random turns';
   return /* html */ `
@@ -166,7 +165,7 @@ function template(model: Model): string {
 `;
 }
 
-export function createPanel(host: HTMLElement, model: Model, h: PanelHandlers): Panel {
+export function createPanel(host: HTMLElement, model: PanelModel, h: PanelHandlers): Panel {
   host.innerHTML = template(model);
   const ref = <T extends HTMLElement>(name: string) => host.querySelector<T>(`[data-ref="${name}"]`)!;
   const all = (selector: string) => [...host.querySelectorAll<HTMLButtonElement>(selector)];

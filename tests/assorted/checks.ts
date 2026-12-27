@@ -57,10 +57,15 @@ const PIECES: Record<AssortedId, number> = {
   'kanyon-kaleidoscope-cuboctahedron': 74,
   'fangshi-limcube-3x3-dreidel-v2': 50,
   'mf8-crystal-dreidel': 142,
+  'kanyon-square-honeycomb': 12,
+  'diansheng-2-layer-super-square-star': 14,
+  'lefun-2-layered-cheese-puzzle': 12,
+  'ayi-3-layered-cheese-puzzle': 18,
+  'diansheng-galaxy-2x2-magic-wheel': 32,
 };
 
 /** Puzzles with a layer that only carries one colour round, as a wheel of one colour: its turn shows no change. */
-const UNSEEN: readonly AssortedId[] = ['tornado-wheel-cube', 'lantern-wheel-cube', 'multi-star-wheel-cube', 'moyu-wheel-of-time', 'moyu-fisher-time-wheel', 'dayan-wheels-of-wisdom', 'fangshi-limcube-void-star-wheel'];
+const UNSEEN: readonly AssortedId[] = ['tornado-wheel-cube', 'lantern-wheel-cube', 'multi-star-wheel-cube', 'moyu-wheel-of-time', 'moyu-fisher-time-wheel', 'dayan-wheels-of-wisdom', 'fangshi-limcube-void-star-wheel', 'diansheng-galaxy-2x2-magic-wheel'];
 /** Pieces that are bare black on the real puzzle: the edges between the wheels. */
 const BARE: Partial<Record<AssortedId, number>> = { 'dayan-wheels-of-wisdom': 12 };
 

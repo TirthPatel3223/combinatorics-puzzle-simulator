@@ -7,6 +7,7 @@ import { GRID_MODS } from '../gridmods/ids';
 import { SHAPE_MODS } from '../shapemods/ids';
 import { REMOLD_IDS } from '../remold/ids';
 import { ASSORTED } from '../assorted/ids';
+import { ROUNDS } from '../rounds/ids';
 import { CUBEMODS } from '../cubemods/ids';
 import type { LibraryEntry } from '../ui/puzzleLibrary';
 import type { PuzzleTabId } from '../ui/puzzleTabs';
@@ -244,6 +245,7 @@ export const WITHOUT_LADDER: ReadonlySet<string> = new Set<string>([
   ...REMOLD_IDS,
   ...CUBEMODS.map((p) => p.id),
   ...ASSORTED.map((p) => p.id),
+  ...ROUNDS.map((p) => p.id),
 ]);
 
 export const hasLadder = (entry: Parameters<typeof ladderId>[0]): boolean => !WITHOUT_LADDER.has(ladderId(entry));

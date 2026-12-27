@@ -47,6 +47,8 @@ a Mixup Plus and stands with the Mixup Cubes ([witeden-mixup-cubes.md](witeden-m
 | [LimCube 3×3 Dreidel V2](https://www.thecubicle.com/products/fangshi-limcube-3x3-dreidel-v2) | `fangshi-limcube-3x3-dreidel-v2` | 3×3 with corners in cones, by 60° · whole corners | 50 |
 | [mf8 Crystal Dreidel](https://www.thecubicle.com/products/mf8-crystal-dreidel) | `mf8-crystal-dreidel` | Deep-cut dodecahedron with a Pyraminx Crystal inside | 142 |
 
+Five more use the same engine; [they have a section of their own](#the-cheeses-the-star-and-the-magic-wheel) below.
+
 ## How it works
 
 - **Pieces** are found by sampling the body: points on the same side of every cut are one piece. Cuts are planes, balls, cylinders, cones and turned profiles, and joins of these.
@@ -165,6 +167,43 @@ the white version from different sides. **Sixteen fall short:**
 - **Rainbow Cube, Rainbow Plus, Sunflower:** one usable photo with stickers each: 0.851, 0.828 and 0.884.
 - **Axis Time Wheel, Ziina, 7-Axis, Armadillo, Kanyon Cuboctahedron:** stickerless, so there is no black border to compare. Their lines score above those of the moved model, but for the Armadillo hardly
   (0.583 and 0.497 against 0.582 and 0.472): its cuts are the least certain of all. Ziina and the 7-Axis have one photo each.
+
+## The cheeses, the star and the magic wheel
+
+| Puzzle | `?puzzle=` | What it is | Pieces |
+|---|---|---|---|
+| [Kanyon Square Honeycomb](https://www.thecubicle.com/products/kanyon-square-honeycomb) | `kanyon-square-honeycomb` | A two-layer cheese in a box · changes shape | 12 |
+| [DianSheng 2-Layer Super Square Star](https://www.thecubicle.com/products/diansheng-2-layer-super-square-star) | `diansheng-2-layer-super-square-star` | Two rings of six points round a slotted disc | 14 |
+| [Lefun 2-Layered Cheese Puzzle](https://www.thecubicle.com/products/lefun-2-layered-cheese-puzzle) | `lefun-2-layered-cheese-puzzle` | A drum of two layers with six wedges each | 12 |
+| [Ayi 3-Layered Cheese Puzzle](https://www.thecubicle.com/products/ayi-3-layered-cheese-puzzle) | `ayi-3-layered-cheese-puzzle` | The same with three layers | 18 |
+| [DianSheng Galaxy 2×2 Magic Wheel](https://www.thecubicle.com/products/diansheng-galaxy-2x2-magic-wheel-4eq-magnetic) | `diansheng-galaxy-2x2-magic-wheel` | A 2×2 with a wheel in quarters on every face (4EQ) | 32 |
+
+The families are in `families/cheeses.ts`. Three upright cuts stand 60° apart. A layer (`U`, `E`, `D`) turns by 60°, and half the puzzle turns over about any of the three cuts (`F`, `R`, `B`; `/` on the star,
+which has one slot). The wheels of the 2×2 also turn alone, by 90° (`wU` and so on). All scrambles are random real turns.
+
+Sizes were fitted to points marked on the photos. The unit is half the width of the box, a radius of the drum, a tip of the star, or half an edge of the cube:
+
+| Puzzle | Sizes | Misses the marked points by |
+|---|---|---|
+| Honeycomb | half height 0.808, cuts at 0°, 60° and 120° | 4.3 px of 1206, 2.7 px of 800 |
+| Star | notches at 0.737 (√3 − 1 = 0.732), half height 0.345, disc 0.354 | 3.3 and 4.0 px |
+| Lefun | half height 0.576 | 2.8 px, one photo |
+| Ayi | half height 0.76, layers cut at ±0.259 | 3.0 and 2.5 px |
+| Magic Wheel | wheels of radius 0.83, 0.325 high (0.827 and 0.330 on one picture, 0.832 and 0.319 on the other) | 1.7 px on the second |
+
+| Puzzle | Outline | Dice | Moved | Lines | Lines, moved |
+|---|---|---|---|---|---|
+| Kanyon Square Honeycomb | 0.979, 0.963 | 0.986*, 0.978* | 0.663, 0.978 | 0.317, 0.631 | 0.176, 0.248 |
+| DianSheng 2-Layer Super Square Star | 0.986, 0.990 | 0.892, 0.891 | 0.801, 0.803 | 0.914, 0.917 | 0.745, 0.741 |
+| Lefun 2-Layered Cheese Puzzle | 0.985 | 0.986* | 0.959 | 0.686 | 0.163 |
+| Ayi 3-Layered Cheese Puzzle | 0.989, 0.994 | 0.945, 0.938 | 0.895, 0.888 | 0.968, 0.946 | 0.883, 0.850 |
+| DianSheng Galaxy 2×2 Magic Wheel | – | 0.860*, 0.967* | 0.848, 0.967 | 0.815, 0.803 | 0.589, 0.477 |
+
+The honeycomb, the Lefun and the Magic Wheel are stickerless (*): whole areas of colour hardly notice a moved cut there, so the lines tell more. The Magic Wheel was scored with `tools/rounds/lay.py`
+([how](rounds.md#layover)): its white side on a white backdrop has no outline to find a camera by.
+
+**Guesses.** Honeycomb: the white bottom. Star: the last two of six notch colours (red, purple); [another batch](https://cuboss.com/shop/diansheng-super-square-star) has pink where this one has grey.
+Lefun: only one photo exists; the bottom's colour and the three sides behind are guesses. Ayi: the colours of the black version; the white one runs the other way round.
 
 ## What is a guess
 

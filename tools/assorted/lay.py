@@ -118,7 +118,7 @@ def lay(job):
     starts = [(e, c, s) for s, H in hulls(im, given) for e, c in silhouettes(shell, s, w, h, 30)]
     if 'cam=' in flags:
         c = np.array([float(x) for x in flags.split('cam=')[1].split('!')[0].split(',')]); own = (project(c, shell, w, h) @ U.T).max(0); from fitray import plastic; starts = [(0, c, min([s for s, _ in hulls(im, given)] + ([] if mono or pale else [plastic(im)]), key=lambda s: np.abs(s - own).mean()))]
-        starts = [(0, np.r_[(Rot.from_rotvec(c[:3]) * Rot.from_matrix(g)).as_rotvec(), c[3:]], starts[0][2]) for g in CUBE]
+        starts = [(0, np.r_[(Rot.from_rotvec(c[:3]) * Rot.from_matrix(g)).as_rotvec(), c[3:]], starts[0][2]) for g in CUBE + [np.array(m).reshape(3, 3) for m in M.get('group', [])]]
     if not starts: return name, arg, None, 'no outline'
     # Every way round that has the same outline, as the solid's own rotations or a cube's give them.
     more = []
@@ -144,6 +144,8 @@ def lay(job):
         s, c = min(((s, c) for e, c, s in starts), key=lambda t: np.abs((project(t[1], shell, w, h) @ U.T).max(0) - t[0]).mean()); turnto = lambda R: np.r_[R.as_rotvec(), c[3:]]
         tried = sorted(((looks(turnto(R)), k, R) for k, R in enumerate(Rot.random(2500, random_state=3))), key=lambda t: t[:2])[:30]
         tried = sorted(((looks(turnto(q)), k, q) for k, q in enumerate(Rot.from_rotvec(d) * R for _, _, R in tried for d in np.vstack([np.zeros(3), np.random.default_rng(5).normal(0, .07, (45, 3))]))), key=lambda t: t[:2])[:60]; starts = [(0, turnto(q), s) for _, _, q in tried]
+    # Flat puzzles show no colour from behind.
+    starts = [x for x in starts if seen(x[1], pts[True][0], pts[True][1]).any() and seen(x[1], pts[False][0], pts[False][1]).any()]
     ranked = sorted(starts, key=lambda s: looks(s[1]) + .004 * s[0])[:16]; ends = []
     for _, cam, s in ranked:
         cam = np.array(cam)

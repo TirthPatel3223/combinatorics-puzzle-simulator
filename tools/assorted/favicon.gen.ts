@@ -8,8 +8,9 @@ import Module from 'manifold-3d';
 import { it } from 'vitest';
 import { ASSORTED } from '../../src/assorted/ids';
 import { Model } from '../../src/assorted/model';
-import { buildPieces } from '../../src/assorted/render/csg';
+import { INK, buildPieces } from '../../src/assorted/render/csg';
 import { buildVisuals } from '../../src/assorted/render/meshes';
+import { BLACK } from '../../src/assorted/kit';
 import { specOf } from '../../src/assorted/specs';
 import { viewsOf } from '../../src/assorted/views';
 import { renderCornerFaviconSvg } from '../favicons/svgRaster';
@@ -20,9 +21,12 @@ it.each(ASSORTED.filter((q) => !only || only.includes(q.id)).map((q) => [q.id] a
   wasm.setup();
   const own = specOf(id);
   // Stickerless puzzles get black lines in the icon, or their pieces would not show.
-  const spec = own.look.border ? own : { ...own, look: { ...own.look, border: 0.022, corner: 0.01 } };
+  const spec = own.look.border ? own : { ...own, look: { ...own.look, border: 0.022, corner: 0.01, ...(own.look.through ? { through: undefined, plastic: BLACK } : {}) } };
   const model = new Model(spec);
-  const { root, visuals } = buildVisuals(model, buildPieces(wasm, model, model.core ? [...model.pieces, model.core] : model.pieces));
+  const pieces = model.core ? [...model.pieces, model.core] : model.pieces;
+  // Without `through` the engine leaves out the colours of the parts of a face.
+  const built = buildPieces(wasm, model, pieces).map((b, i) => (own.look.through && own.ink ? { ...b, paint: b.paint.map((f) => { const s = pieces[i].spots.find((q) => q.face === f); return s ? INK + s.color : f; }) } : b));
+  const { root, visuals } = buildVisuals(model, built);
   // The drawing tool knows one material a mesh; the colours are in the vertices.
   for (const { mesh } of visuals) Object.assign(mesh, { material: mesh.material[0] });
   writeFileSync(`public/favicons/${id}.svg`, renderCornerFaviconSvg(root, ASSORTED.find((p) => p.id === id)!.title, viewsOf(spec).corner, `${id} solved corner`), 'utf-8');
