@@ -54,7 +54,7 @@ The real puzzles are loose. In most photos the layers stand up to 3° off and si
 | Hexadecahedron | **0.874**, 0.836, 0.842* | 0.840, 0.757, 0.733 | **no**, one |
 | Tetrakaidecahedron | **0.862**, 0.822, **0.898**, 0.839, 0.812* | 0.815, 0.796, 0.855, 0.825, 0.811 | yes |
 | Hexagonal Prism | **0.909***, **0.892** | 0.898, 0.869 | yes |
-| Hexagonal Dipyramid | **0.872**, **0.853**, **0.865**, 0.850, 0.809* | 0.752, 0.734, 0.750, 0.726, 0.775 | yes |
+| Hexagonal Dipyramid | **0.872**, 0.850, **0.865**, 0.850, 0.806* | 0.753, 0.730, 0.752, 0.721, 0.774 | yes |
 | Tetra Pyramid | **0.864**, 0.818*, 0.843 | 0.751, 0.756, 0.815 | **no**, one |
 
 \* Left out of the last rounds of the fit: only its camera and play were solved. Earlier rounds had seen these photos, so this is a strong check but not a blind one.
