@@ -128,7 +128,7 @@ const HEXA_SIDES = [['#c8323c', 90], ['#8a4fc0', 30], ['#1c8a45', -30], [ORANGE,
 const hexacopter = (): Draft => {
   const cut = (a: Vec3) => curvy(a, MANISH.hexa);
   return {
-    ...CUBE, name: 'Manish Hexacopter', kind: 'Hexagonal prism', meta: "Calvin's Puzzle", example: 'UF+ UR+',
+    ...CUBE, name: 'Manish Hexacopter', kind: 'Hexagonal prism', meta: "Calvin's Puzzle", example: 'DF UB UF DF',
     about: 'The twelve axes of a Curvy Copter in a hexagonal prism. No axis goes through the middle of an edge of the solid, so every turn, even a half turn, changes the shape.',
     body: [{ s: plane(Y, 1), color: 0 }, { s: plane(neg(Y), 1), color: 1 }, ...HEXA_SIDES.map(([, az], i): Face => ({ s: plane([Math.sin(az * D), 0, Math.cos(az * D)], MANISH.side), color: 2 + i }))],
     colors: [WHITE, YELLOW, ...HEXA_SIDES.map(([c]) => c)], group: groupOf([axisAngleMat3(X, Math.PI), axisAngleMat3(Y, Math.PI)]),

@@ -141,7 +141,7 @@ const pyramorphix = (tips: boolean): Draft => {
     views: { corner: { dir: aim(20, 18), up: Y }, face: { dir: [1, 1, 1], up: Y }, edge: { dir: Z, up: Y } },
     cuts: cutsOf(...HALF_CUTS, ...names.map(round)),
     grips: [...HALVES.map((g): Grip => ({ ...g, rank: 1 })), ...names.map((c, i) => grip(c, `${word(c)} ${i < 4 ? 'circle' : 'tip circle'}`, 'Circles', at(c), [[round(c), 1]], 120, 2))],
-    look: { ...SOLID, round: 0.024, ridge: 0.05, inner: 0.014 }, shifts: true, ...(tips ? {} : { bandaged: true }), scramble: 30,
+    look: { ...SOLID, round: 0.024, ridge: 0.05, inner: 0.014 }, shifts: true, ...(tips ? { crumb: 1e-3 } : { bandaged: true }), scramble: 30,
   };
 };
 

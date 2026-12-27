@@ -76,11 +76,11 @@ const PIECES: Record<AssortedId, number> = {
   'fangshi-limcube-morpho-marinita': 120,
   'fangshi-limcube-venom-cube': 24,
   'limcube-circle-pyramorphix-i': 20,
-  'limcube-circle-pyramorphix-ii': 35,
+  'limcube-circle-pyramorphix-ii': 32,
 };
 
 /** Puzzles with a layer that only carries one colour round, as a wheel of one colour: its turn shows no change. */
-const UNSEEN: readonly AssortedId[] = ['tornado-wheel-cube', 'lantern-wheel-cube', 'multi-star-wheel-cube', 'moyu-wheel-of-time', 'moyu-fisher-time-wheel', 'dayan-wheels-of-wisdom', 'fangshi-limcube-void-star-wheel', 'limcube-circle-pyramorphix-i'];
+const UNSEEN: readonly AssortedId[] = ['tornado-wheel-cube', 'lantern-wheel-cube', 'multi-star-wheel-cube', 'moyu-wheel-of-time', 'moyu-fisher-time-wheel', 'dayan-wheels-of-wisdom', 'fangshi-limcube-void-star-wheel', 'limcube-circle-pyramorphix-i', 'limcube-circle-pyramorphix-ii'];
 /** Pieces that are bare black on the real puzzle: the edges between the wheels. */
 const BARE: Partial<Record<AssortedId, number>> = { 'dayan-wheels-of-wisdom': 12 };
 
