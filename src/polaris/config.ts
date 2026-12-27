@@ -36,50 +36,40 @@ export const FACE_COLORS: Readonly<Record<FaceId, string>> = {
 };
 
 /**
- * Face pattern constants in normalized cube units [-1, 1]^2 (calibrated to the 4-photo D4 consensus):
- * - A 4-pointed star center sits on each face with tips at (0, +-1), (+-1, 0) and straight arm
- *   boundaries 3|u| + |v| = STAR_ARM (exact Skewb-compatible cut has STAR_ARM = 1, valley at 0.25).
- * - Concave star valleys are rounded with radius STAR_VALLEY_FILLET_MM and tips with STAR_TIP_FILLET_MM.
- * - Each corner cap is cut into 1 corner piece + 3 edge triangles by the three Skewb planes
- *   rotated 60 deg around the corner axis: (-5, 1, 1)·x = CORNER_CUT_OFFSET.
- *   (Exact plane through origin has CORNER_CUT_OFFSET = 0 -> x(y=1) = 0.400; photo consensus puts the
- *    outer crevice at x(y=1) ≈ 0.382, i.e. CORNER_CUT_OFFSET ≈ 0.08.)
+ * The cuts, in cube units [-1, 1]. Fitted to face-on rectified photos that were registered on the eight straight corner cuts
+ * only, so that the star, the gap round it and the rounded tips are measured on their own (docs/mfjs-meilong-polaris-cube.md).
+ *
+ * All cuts are flat or swept surfaces through the whole depth of the puzzle; nothing is hollowed out:
+ * - the four Skewb planes through the middle, which end the star centres;
+ * - the same planes turned by 60 deg about a corner, (-5, 1, 1)·x = 0, which part a corner from its three edge triangles;
+ * - round every corner, the surface that the straight sides of the stars sweep when the corner turns (a hyperboloid), and
+ *   further in the cone that touches the three middle planes (render/csg.ts, `starProfile`).
  */
 export const PATTERN = {
-  /** Star boundary constant 3|u| + |v| = starScale (fitted 0.968 gives tip at ~0.93, matching real photos). */
-  starScale: 0.968,
-  /** Star concave valley rounding radius in mm (measured ~3.4 mm on d4_consensus). */
+  /** The sides of a star: 3|u| + |v| = starScale and |u| + 3|v| = starScale. */
+  starScale: 0.94,
+  /** The sides of the edge triangles along the star: 3|u| + |v| = capScale. */
+  capScale: 1.035,
+  /** Rounding in the notches of the star, at its tips, at the inner tip of a corner and at that of an edge triangle (mm). */
   starValleyRadiusMm: 3.4,
-  /** Star tip rounding radius in mm (measured ~1.35 mm on photos). */
-  starTipRadiusMm: 1.35,
-  /** Offset c in (-5, 1, 1)·x = c (0 = exact 60°-rotated Skewb plane -> x(y=1)=0.400, zero Skewb collision). */
-  cornerCutOffset: 0,
-  /** Half-angle (deg) of the deep conical foot under each corner cap (fills all the way to the core). */
-  collarDeg: 34.8,
-  /** Radius of the central Skewb core sphere (normalized units; pieces extend all the way down to this core). */
-  coreR: 0.46,
-  /** Outer radius where the wide 34.8° collar transitions cleanly to the outer cap shell. */
-  mechR: 0.92,
-  /** Thickness of the cantilevered star arms near the face surface (mm). */
-  starArmThickMm: 0.38,
-  /** Thickness of the outer corner/edge shell above the internal tracks (mm). */
-  capShellThickMm: 5.5,
+  starTipRadiusMm: 0.95,
+  cornerTipRadiusMm: 1.9,
+  edgeTipRadiusMm: 1.4,
+  /** The ball in the middle; every piece reaches down to it. */
+  coreR: 0.2,
 } as const;
 
 export const LOOK = {
   /** Physical gap between adjacent pieces (mm). */
   gapMm: 0.48,
+  /** The least gap between a star and a turning corner (mm). It is this small only behind the notches of the star. */
+  sweepGapMm: 0.25,
   /** Outer cube edge rounding radius (mm). */
-  boxRoundMm: 0.85,
+  boxRoundMm: 1.3,
   /** Cut edge rounding radius (mm). */
-  cutRoundMm: 0.42,
-  /** Subtle darkening factor on inner walls and undersides of stickerless plastic so seams read crisply. */
-  wallShade: 0.84,
-  underShade: 0.66,
-  /** Fillet tessellation resolution. */
-  filletStepMm: 0.65,
-  filletArcStepDeg: 18,
-  coneSegments: 48,
+  cutRoundMm: 0.6,
+  /** Steps round a full turn of the swept cuts. */
+  sweepSegments: 144,
 } as const;
 
 export const TIMING = {

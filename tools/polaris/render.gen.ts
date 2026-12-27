@@ -1,6 +1,6 @@
 /**
  * Headless exact 3D rasteriser for the MFJS MeiLong Polaris Cube meshes:
- *   1. Renders orthographic face-on view [-1, 1]^2 -> [0, 600]^2 (`ortho-face.ppm` & `ortho-mask.pgm`)
+ *   1. Renders orthographic face-on view [-1, 1]^2 -> [0, 1200]^2 (`ortho-face.ppm` & `ortho-mask.pgm`)
  *      plus piece-kind label mask (`ortho-kinds.pgm`: 0=bg, 85=center, 170=edge, 255=corner)
  *   2. Renders perspective views matching `dp_0.jpg`, `scs_1.jpg`, `kewbz_0.jpg`, and a 60°-turned corner!
  *
@@ -63,20 +63,6 @@ function renderOrthoFace(root: THREE.Group, model: ReturnType<typeof buildModel>
       screen[i] = [((p.x + 1) * S) / 2, ((1 - p.y) * S) / 2, p.z];
     }
 
-    for (let k = 0; k < count; k += 3) {
-      const a = index ? index.getX(k) : k;
-      const b = index ? index.getX(k + 1) : k + 1;
-      const c = index ? index.getX(k + 2) : k + 2;
-      const A = screen[a];
-      const B = screen[b];
-      const C = screen[c];
-      const area = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]);
-      if (area <= 1e-9) continue; // backface cull in screen space (y flipped -> CCW on +z has positive area? Wait: check!)
-      // Wait: y is flipped ((1-y)*S/2), so CCW in 3D on +z becomes CW in pixel coords -> negative area!
-      // Let's handle both signs carefully via normal z!
-    }
-
-    // Re-loop with explicit 3D normal check instead of area sign ambiguity
     for (let k = 0; k < count; k += 3) {
       const a = index ? index.getX(k) : k;
       const b = index ? index.getX(k + 1) : k + 1;
@@ -235,7 +221,7 @@ it('renders ortho face-on and multi-angle perspective views of Polaris Cube', as
   // 1. Solved ortho face-on (+z = Green F)
   const solved = PolarisState.solved(model);
   for (const v of visuals) setPieceTransform(v, solved.matrix(v.pieceId));
-  renderOrthoFace(root, model, 600);
+  renderOrthoFace(root, model, 1200);
 
   // 2. Solved 3-face perspective (U=White, F=Green, R=Red, matching scs_1.jpg!)
   renderPerspective(root, `${OUT}/persp-solved.ppm`, new THREE.Vector3(3.4, 2.3, 4.4), new THREE.Vector3(0, 1, 0), 600, 600);

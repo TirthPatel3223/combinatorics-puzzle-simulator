@@ -1,27 +1,24 @@
-import type { CrossSection, Manifold, ManifoldToplevel, Mat4, Mesh, Vec2 } from 'manifold-3d';
+import type { Manifold, ManifoldToplevel, Mat4, Mesh, Vec2 } from 'manifold-3d';
 import { type Vec3, cross, dot, length, normalize, scale, sub } from '../../puzzle/vec';
 import { scoped } from '../../render/manifold';
+import { colourThrough, flatFace } from '../../render/through';
 import { type FaceId, LOOK, MM, PATTERN } from '../config';
 import { FACE_NORMAL, perpBasis } from '../geometry';
 
 /**
- * Watertight stickerless 3D piece geometries for the MFJS MeiLong Polaris Cube using manifold-3d.
+ * Solid pieces of the MFJS MeiLong Polaris Cube.
  *
- * Each piece kind (0 = Star Center, 1 = Corner, 2 = Edge Triangle) is built in its prototype frame:
- *   - Center: +z (F) face, 1 solid color ('F').
- *   - Corner: UFR (+1, +1, +1) corner, split cleanly along the 3 edge miter planes into 3 solid
- *             colored parts ('U', 'F', 'R').
- *   - Edge:   UFR U-F edge (x in [0, 0.4], y, z near 1), split along y = z into 2 solid colored
- *             parts ('U', 'F').
+ * Every piece is filled from its outside down to the small ball in the middle. That works because the cut between a star
+ * and the corner beside it is the surface which the straight side of the star sweeps when that corner turns: round as seen
+ * along the corner's diagonal, so the corner turns in it freely, yet a straight line on the face of the cube.
  *
- * Each colored sub-part carries smooth crease-split normals and subtle depth/wall vertex shading
- * so stickerless plastic seams read crisply like the real frosted MeiLong puzzle.
+ * Prototypes: 0 = star centre on F, 1 = corner UFR, 2 = edge triangle of UFR on the U-F edge. Each is split into one part for
+ * each of its colours; the colours go all the way through.
  */
 
 export interface MeshData {
   readonly positions: Float32Array;
   readonly normals: Float32Array;
-  readonly colors: Float32Array;
   readonly indices: Uint32Array;
 }
 
@@ -31,52 +28,50 @@ export interface PickMeshData {
 }
 
 export interface ColoredPart extends MeshData {
-  /** Face in prototype frame whose solved color tints this molded plastic part. */
+  /** Face in the prototype frame whose solved colour this part has. */
   readonly localFace: FaceId;
 }
 
 export interface ShapeGeometry {
-  /** Watertight colored parts (1 for center, 3 for corner, 2 for edge). */
+  /** One part for each colour (1 for a centre, 3 for a corner, 2 for an edge triangle). */
   readonly parts: readonly ColoredPart[];
-  /** Sharp unsplit body mesh used on hidden PICK_LAYER for fast raycasting. */
+  /** The whole body for picking. */
   readonly pick: PickMeshData;
-  /** Exact (gap-free) solid volume in normalized units^3. */
+  /** Volume of the body in cube units. */
   readonly volume: number;
-  /** Number of connected components of the unsplit body (asserted === 1). */
+  /** Connected parts of the body (1). */
   readonly components: number;
 }
 
 export interface CsgOptions {
   readonly gap: number;
+  readonly sweepGap: number;
   readonly boxRound: number;
   readonly cutRound: number;
   readonly starScale: number;
+  readonly capScale: number;
   readonly starValleyR: number;
   readonly starTipR: number;
-  readonly starArmThick: number;
-  readonly capShellThick: number;
-  readonly cornerCutOffset: number;
-  readonly collarRad: number;
+  readonly cornerTipR: number;
+  readonly edgeTipR: number;
   readonly coreR: number;
-  readonly mechR: number;
   readonly segments: number;
 }
 
 export function defaultCsgOptions(): CsgOptions {
   return {
     gap: LOOK.gapMm * MM,
+    sweepGap: LOOK.sweepGapMm * MM,
     boxRound: LOOK.boxRoundMm * MM,
     cutRound: LOOK.cutRoundMm * MM,
     starScale: PATTERN.starScale,
+    capScale: PATTERN.capScale,
     starValleyR: PATTERN.starValleyRadiusMm * MM,
     starTipR: PATTERN.starTipRadiusMm * MM,
-    starArmThick: PATTERN.starArmThickMm * MM,
-    capShellThick: PATTERN.capShellThickMm * MM,
-    cornerCutOffset: PATTERN.cornerCutOffset,
-    collarRad: (PATTERN.collarDeg * Math.PI) / 180,
+    cornerTipR: PATTERN.cornerTipRadiusMm * MM,
+    edgeTipR: PATTERN.edgeTipRadiusMm * MM,
     coreR: PATTERN.coreR,
-    mechR: PATTERN.mechR,
-    segments: LOOK.coneSegments,
+    segments: LOOK.sweepSegments,
   };
 }
 
@@ -152,20 +147,8 @@ function starRing(opts: CsgOptions, inset: number, arcSegs = 20): Vec2[] {
 }
 
 /**
- * 2D 4-pointed star cross section built from exact analytic `starRing` coordinates.
- */
-export function starCrossSection(
-  wasm: ManifoldToplevel,
-  keep: Keep,
-  opts: CsgOptions,
-  inset: number,
-): CrossSection {
-  return keep(wasm.CrossSection.ofPolygons([starRing(opts, inset)]));
-}
-
-/**
  * Loft a single smooth, watertight 3D star solid directly from aligned analytic rings
- * `(inset, z)` using `Manifold.ofMesh` — zero stepped-pancake union seams.
+ * `(inset, z)` using `Manifold.ofMesh`.
  */
 function loftStarSolid(
   wasm: ManifoldToplevel,
@@ -217,409 +200,226 @@ function loftStarSolid(
   return keep(wasm.Manifold.ofMesh(mesh));
 }
 
+const DIAGONAL: Vec3 = [1 / Math.sqrt(3), 1 / Math.sqrt(3), 1 / Math.sqrt(3)];
+/** The cone about a corner's diagonal that touches the three middle planes: 35.26 deg. */
+const CONE_TAN = Math.SQRT1_2;
+const CONE_COS = Math.sqrt(2 / 3);
+/** Heights along the diagonal at which the profiles are taken. */
+const PROFILE_TOP = 1.9;
+const PROFILE_STEPS = 380;
+
 /**
- * Compute the smooth 96-segment surface of revolution of `buildCornerCap` around `(1,1,1)/sqrt(3)`,
- * dilated by `pad` so rotating corner caps spin through the Star Center base with exact clearance
- * and zero hollow undercut cavities or jagged discrete sweep steps.
+ * How far from the diagonal the line 3u + v = s of the face w = 1 is, at height h along the diagonal (where the line, and its
+ * mirror image, turn into a hyperboloid). Infinite beyond the notch and the tip of the star.
  */
-function buildCornerSweepRevolve(
-  wasm: ManifoldToplevel,
-  keep: Keep,
-  opts: CsgOptions,
-  shrink: number,
-  pad: number,
-): Manifold {
-  const cap = buildCornerCap(wasm, keep, opts, shrink);
-  const m = cap.getMesh();
-  const vp = m.vertProperties;
-  const tv = m.triVerts;
-  const nTri = tv.length / 3;
-  const np = m.numProp;
+function sideRadius(s: number, h: number): number {
+  const u = (1 + s - Math.sqrt(3) * h) / 2;
+  return u < 0 || u > s / 4 ? Infinity : Math.sqrt(u * u + (s - 3 * u) ** 2 + 1 - h * h);
+}
 
-  const invSqrt3 = 1 / Math.sqrt(3);
-  const H_MIN = 0.0;
-  const H_MAX = 1.76;
-  const BINS = 180;
-  const dh = (H_MAX - H_MIN) / BINS;
-  const maxRho = new Float64Array(BINS + 1);
-
-  const recordSeg = (p0: Vec3, p1: Vec3) => {
-    const h0 = (p0[0] + p0[1] + p0[2]) * invSqrt3;
-    const h1 = (p1[0] + p1[1] + p1[2]) * invSqrt3;
-    const steps = Math.max(1, Math.ceil(Math.abs(h1 - h0) / (dh * 0.5)));
-    for (let s = 0; s <= steps; s++) {
-      const t = s / steps;
-      const x = p0[0] + (p1[0] - p0[0]) * t;
-      const y = p0[1] + (p1[1] - p0[1]) * t;
-      const z = p0[2] + (p1[2] - p0[2]) * t;
-      const h = (x + y + z) * invSqrt3;
-      const dx = x - h * invSqrt3;
-      const dy = y - h * invSqrt3;
-      const dz = z - h * invSqrt3;
-      const rho = Math.hypot(dx, dy, dz);
-      const bi = Math.round((h - H_MIN) / dh);
-      for (let db = -1; db <= 1; db++) {
-        const idx = bi + db;
-        if (idx >= 0 && idx <= BINS && rho > maxRho[idx]) maxRho[idx] = rho;
-      }
-    }
+/** Half the outline, by height along the corner's diagonal, of what the stars leave free round a corner: [radius, height]. */
+export function starProfile(opts: CsgOptions): Vec2[] {
+  // A hair outside the star's own outline on the face, so that the outline decides there: its straight sides, and its rounded
+  // notch, which reaches a little closer to the diagonal than they do.
+  const s = opts.starScale + 0.004;
+  const notch = starRing(opts, -0.0013)
+    .filter(([u, v]) => u > 0.15 && v > 0.15)
+    .map(([u, v]): Vec2 => [Math.sqrt(u * u + v * v + 1 - (u + v + 1) ** 2 / 3), (u + v + 1) / Math.sqrt(3)])
+    .sort((a, b) => a[1] - b[1]);
+  const notchRadius = (h: number): number => {
+    const i = notch.findIndex((p) => p[1] >= h);
+    if (i < 1) return i === 0 && notch[0][1] - h < 0.01 ? notch[0][0] : Infinity;
+    const [[r0, h0], [r1, h1]] = [notch[i - 1], notch[i]];
+    return r0 + ((r1 - r0) * (h - h0)) / Math.max(1e-9, h1 - h0);
   };
-
-  for (let t = 0; t < nTri; t++) {
-    const a = tv[3 * t] * np;
-    const b = tv[3 * t + 1] * np;
-    const c = tv[3 * t + 2] * np;
-    const pa: Vec3 = [vp[a], vp[a + 1], vp[a + 2]];
-    const pb: Vec3 = [vp[b], vp[b + 1], vp[b + 2]];
-    const pc: Vec3 = [vp[c], vp[c + 1], vp[c + 2]];
-    recordSeg(pa, pb);
-    recordSeg(pb, pc);
-    recordSeg(pc, pa);
-  }
-
-  // Axial dilation by `pad` so steep transitions stay strictly >= pad away from the revolved wall
-  const hSpread = Math.ceil(pad / dh);
-  const dilated = new Float64Array(BINS + 1);
-  for (let i = 0; i <= BINS; i++) {
-    let r = 0;
-    for (let j = Math.max(0, i - hSpread); j <= Math.min(BINS, i + hSpread); j++) {
-      if (maxRho[j] > r) r = maxRho[j];
-    }
-    dilated[i] = r > 1e-4 ? r + pad : 0;
-  }
-
-  // Find active non-zero range [lo..hi]
-  let lo = 0;
-  while (lo <= BINS && dilated[lo] <= 1e-5) lo++;
-  let hi = BINS;
-  while (hi >= 0 && dilated[hi] <= 1e-5) hi--;
-
-  const profile: Vec2[] = [[0, H_MIN + lo * dh - pad]];
-  for (let i = lo; i <= hi; i++) {
-    profile.push([dilated[i], H_MIN + i * dh]);
-  }
-  profile.push([0, H_MIN + hi * dh + pad]);
-
-  const revZ = keep(wasm.Manifold.revolve([profile], 96));
-  const axis: Vec3 = [invSqrt3, invSqrt3, invSqrt3];
-  return keep(revZ.transform(frameTo(axis, [0, 0, 0])));
-}
-
-/** Build Star Center solid (prototype on +z = F). */
-function buildCenterSolid(wasm: ManifoldToplevel, keep: Keep, opts: CsgOptions, shrink: number): Manifold {
-  const zTop = 1.0;
-  const zBase = 1.0 - opts.starArmThick;
-  const topBevel = shrink > 0 ? Math.min(opts.cutRound, opts.starArmThick * 0.42) : 0;
-
-  // 1. Build one smooth, watertight lofted outer star plate + smooth underside transition
-  const rings: Array<{ readonly inset: number; readonly z: number }> = [
-    { inset: shrink + 0.11, z: zBase - 0.14 },
-    { inset: shrink + 0.078, z: zBase - 0.032 },
-    { inset: shrink, z: zBase },
-    { inset: shrink, z: zTop - topBevel },
-  ];
-  if (topBevel > 1e-5) {
-    const bevelSteps = 5;
-    for (let k = 1; k <= bevelSteps; k++) {
-      const phi = ((Math.PI / 2) * k) / bevelSteps;
-      rings.push({
-        inset: shrink + topBevel * (1 - Math.cos(phi)),
-        z: zTop - topBevel + topBevel * Math.sin(phi),
-      });
-    }
-  }
-
-  let plate = loftStarSolid(wasm, keep, opts, rings);
-  plate = keep(plate.intersect(roundedBox(wasm, keep, shrink > 0 ? opts.boxRound : 0)));
-
-  // 2. Full Skewb center pyramid (±x ± y - z <= -shrink*sqrt(3)) extending ALL THE WAY to
-  //    coreR and up underneath the star arms, sculpted purely by 4 smooth 96-segment revolved
-  //    corner raceways (zero hollow cavities, zero jagged sweep steps!).
-  let body = roundedBox(wasm, keep, shrink > 0 ? opts.boxRound : 0);
-  body = keep(body.intersect(halfSpace(wasm, keep, [0, 0, 1], zBase - 0.004)));
-  body = keep(body.subtract(keep(wasm.Manifold.sphere(opts.coreR + shrink, 48))));
-
-  const pad = Math.max(opts.gap, shrink * 2.0) * 0.55 + 0.008;
-  const revUFR = buildCornerSweepRevolve(wasm, keep, opts, shrink, pad);
-  const revUFL = keep(revUFR.rotate([0, 0, 90]));
-  const revDFL = keep(revUFR.rotate([0, 0, 180]));
-  const revDFR = keep(revUFR.rotate([0, 0, 270]));
-  // Subtract revolved raceways cleanly below the outer face skin (z <= zBase - 0.002)
-  const capSkin = halfSpace(wasm, keep, [0, 0, 1], zBase - 0.001);
-  let combined = keep(plate.add(body));
-  for (const rev of [revUFR, revUFL, revDFR, revDFL]) {
-    const revInner = keep(rev.intersect(capSkin));
-    combined = keep(combined.subtract(revInner));
-  }
-  // Clip cleanly to the 4 Skewb cut planes (±x ± y - z <= -shrink*sqrt(3))
-  const s3 = shrink * Math.sqrt(3);
-  for (const sx of [-1, 1]) {
-    for (const sy of [-1, 1]) {
-      combined = keep(combined.intersect(halfSpace(wasm, keep, [sx, sy, -1], -s3)));
-    }
-  }
-  const parts = combined.decompose().map(keep);
-  return parts.reduce((a, b) => (b.volume() > a.volume() ? b : a));
-}
-
-/** Map a 3D prism extruded along +z onto face (+z, +y, or +x). */
-function orientToFace(keep: Keep, m: Manifold, face: 'x' | 'y' | 'z'): Manifold {
-  if (face === 'z') return m;
-  if (face === 'x') return keep(m.rotate([0, 90, 0])); // +z -> +x
-  return keep(m.rotate([-90, 0, 0])); // +z -> +y
-}
-
-/** Build the full 4-piece Corner Cap at UFR (+1,+1,+1) before splitting into Corner + 3 Edges. */
-function buildCornerCap(wasm: ManifoldToplevel, keep: Keep, opts: CsgOptions, shrink: number): Manifold {
-  const boxR = shrink > 0 ? opts.boxRound : 0;
-  let shell = roundedBox(wasm, keep, boxR);
-  // Keep octant x >= shrink, y >= shrink, z >= shrink
-  shell = keep(shell.intersect(halfSpace(wasm, keep, [-1, 0, 0], -shrink)));
-  shell = keep(shell.intersect(halfSpace(wasm, keep, [0, -1, 0], -shrink)));
-  shell = keep(shell.intersect(halfSpace(wasm, keep, [0, 0, -1], -shrink)));
-
-  // Hollow out the inner cube so the outer cap has thickness `capShellThick`
-  const innerLim = 1.0 - opts.capShellThick;
-  const innerCube = keep(
-    keep(wasm.Manifold.cube([2, 2, 2], true)).translate([innerLim - 1, innerLim - 1, innerLim - 1]),
-  );
-  shell = keep(shell.subtract(innerCube));
-
-  // Subtract the 3 Star Cutouts on +z, +y, +x (expanded by `shrink` so gap = 2*shrink = opts.gap!)
-  // Flared at the top face with a single smooth conical chamfer so Edge triangles have zero stairsteps.
-  const cutDepth = opts.capShellThick + 0.04;
-  const cutBase = starCrossSection(wasm, keep, opts, -shrink);
-  // Wide undercut below the cantilevered star lip so deep capShell (2.35mm) clears star arms at 10°-20°
-  const cutDeep = starCrossSection(wasm, keep, opts, -(shrink + 0.055));
-  const zLip = 1.0 - opts.starArmThick + 0.002;
-  const deepH = zLip - (1.02 - cutDepth);
-  const cutParts: Manifold[] = [
-    keep(keep(cutBase.extrude(cutDepth)).translate([0, 0, 1.02 - cutDepth])),
-    ...(deepH > 1e-4 ? [keep(keep(cutDeep.extrude(deepH)).translate([0, 0, 1.02 - cutDepth]))] : []),
-  ];
-  if (shrink > 0 && opts.cutRound > 1e-5) {
-    const r = opts.cutRound;
-    const scaleTop = 1 + r / 0.45;
-    // Ruled frustum flaring outward from z = 1 - r up to z = 1 + 0.015 (note: always pass [s, s] to extrude!)
-    const h = r + 0.015;
-    const flared = keep(cutBase.extrude(h, 1, 0, [scaleTop, scaleTop])).translate([0, 0, 1.0 - r]);
-    cutParts.push(keep(flared));
-  }
-  const cutZ = cutParts.length === 1 ? cutParts[0] : keep(wasm.Manifold.union(cutParts));
-  for (const f of ['z', 'x', 'y'] as const) {
-    shell = keep(shell.subtract(orientToFace(keep, cutZ, f)));
-  }
-
-  // Also ensure outer shell stays outside mechR (deep center cavity clearance) and core
-  shell = keep(shell.subtract(keep(wasm.Manifold.sphere(opts.mechR + shrink, 48))));
-
-  // Deep conical foot (34.2° inside r <= mechR so edges + corners fill all the way to coreR = 0.36)
-  // tapering cleanly to a 28.5° bridge collar above r = mechR so outer star tips never collide!
-  const axis: Vec3 = [1 / Math.sqrt(3), 1 / Math.sqrt(3), 1 / Math.sqrt(3)];
-  const L = 1.9;
-  const sinD = Math.sin(opts.collarRad);
-  const tanD = Math.tan(opts.collarRad);
-  let deepCollar = keep(wasm.Manifold.cylinder(L, 0, L * tanD, opts.segments));
-  deepCollar = keep(deepCollar.transform(frameTo(axis, scale(axis, shrink / sinD))));
-  deepCollar = keep(deepCollar.intersect(keep(wasm.Manifold.sphere(opts.mechR + 0.025, 48))));
-
-  const upRad = (28.5 * Math.PI) / 180;
-  let upCollar = keep(wasm.Manifold.cylinder(L, 0, L * Math.tan(upRad), opts.segments));
-  upCollar = keep(upCollar.transform(frameTo(axis, scale(axis, shrink / Math.sin(upRad)))));
-
-  let collar = keep(deepCollar.add(upCollar));
-  collar = keep(collar.intersect(roundedBox(wasm, keep, boxR)));
-  collar = keep(collar.subtract(keep(wasm.Manifold.sphere(opts.coreR + shrink, 48))));
-  collar = keep(collar.intersect(halfSpace(wasm, keep, [-1, 0, 0], -shrink)));
-  collar = keep(collar.intersect(halfSpace(wasm, keep, [0, -1, 0], -shrink)));
-  collar = keep(collar.intersect(halfSpace(wasm, keep, [0, 0, -1], -shrink)));
-
-  return keep(shell.add(collar));
-}
-
-/** Add tangent-ball bevel planes between plane `n1·x <= d1` and outer cube face `n2·x <= 1`. */
-function bevelEdge(
-  wasm: ManifoldToplevel,
-  keep: Keep,
-  solid: Manifold,
-  n1Raw: Vec3,
-  d1Raw: number,
-  n2: Vec3,
-  r: number,
-): Manifold {
-  if (r <= 1e-5) return solid;
-  const len1 = length(n1Raw);
-  const n1 = scale(n1Raw, 1 / len1);
-  const d1 = d1Raw / len1;
-  const k = dot(n1, n2);
-  const det = 1 - k * k;
-  if (det < 1e-6) return solid;
-  // Center c = a*n1 + b*n2 satisfying n1·c = d1 - r, n2·c = 1 - r
-  const rhs1 = d1 - r;
-  const rhs2 = 1 - r;
-  const a = (rhs1 - k * rhs2) / det;
-  const b = (rhs2 - k * rhs1) / det;
-  const c = [a * n1[0] + b * n2[0], a * n1[1] + b * n2[1], a * n1[2] + b * n2[2]] as const;
-  let out = solid;
-  for (const t of [0.32, 0.68]) {
-    const nm = normalize([
-      (1 - t) * n1[0] + t * n2[0],
-      (1 - t) * n1[1] + t * n2[1],
-      (1 - t) * n1[2] + t * n2[2],
-    ]);
-    out = keep(out.intersect(halfSpace(wasm, keep, nm, dot(nm, c) + r)));
+  const out: Vec2[] = [];
+  for (let i = 0; i <= PROFILE_STEPS; i++) {
+    const h = (PROFILE_TOP * i) / PROFILE_STEPS;
+    out.push([Math.min(h * CONE_TAN + opts.gap / 2 / CONE_COS, sideRadius(s, h), notchRadius(h)), h]);
   }
   return out;
 }
 
-/** Build Corner piece solid (prototype at UFR). */
-function buildCornerSolid(wasm: ManifoldToplevel, keep: Keep, opts: CsgOptions, shrink: number): Manifold {
-  let solid = buildCornerCap(wasm, keep, opts, shrink);
-  const norm = Math.sqrt(27);
-  const cOff = opts.cornerCutOffset;
-  const d = cOff - shrink * norm;
-  // Corner keeps (-5,1,1)·x <= d, (1,-5,1)·x <= d, (1,1,-5)·x <= d
-  const planes: Vec3[] = [
-    [-5, 1, 1],
-    [1, -5, 1],
-    [1, 1, -5],
-  ];
-  for (const pn of planes) {
-    solid = keep(solid.intersect(halfSpace(wasm, keep, pn, d / norm)));
-  }
-  if (shrink > 0) {
-    const r = opts.cutRound;
-    // Bevel cut planes against their 2 adjacent outer faces (not the opposite face where coefficient is +1 or -5)
-    solid = bevelEdge(wasm, keep, solid, [-5, 1, 1], d, [0, 0, 1], r);
-    solid = bevelEdge(wasm, keep, solid, [-5, 1, 1], d, [0, 1, 0], r);
-    solid = bevelEdge(wasm, keep, solid, [1, -5, 1], d, [0, 0, 1], r);
-    solid = bevelEdge(wasm, keep, solid, [1, -5, 1], d, [1, 0, 0], r);
-    solid = bevelEdge(wasm, keep, solid, [1, 1, -5], d, [0, 1, 0], r);
-    solid = bevelEdge(wasm, keep, solid, [1, 1, -5], d, [1, 0, 0], r);
-  }
-  const parts = solid.decompose().map(keep);
-  return parts.reduce((a, b) => (b.volume() > a.volume() ? b : a));
+/** The same for the outside of a corner with its three edge triangles: at least `sweepGap` inside `starProfile`. */
+export function capProfile(opts: CsgOptions): Vec2[] {
+  const star = starProfile(opts);
+  return star.map(([, h]) => {
+    let r = Math.min(h * CONE_TAN - opts.gap / 2 / CONE_COS, sideRadius(opts.capScale, h));
+    for (const [r2, h2] of star) {
+      const d = Math.abs(h - h2);
+      if (d < opts.sweepGap) r = Math.min(r, r2 - Math.sqrt(opts.sweepGap ** 2 - d * d));
+    }
+    return [Math.max(0, r), h];
+  });
 }
 
-/** Build Edge Triangle piece solid (prototype at UFR's U-F edge: x small, y & z near 1). */
-function buildEdgeSolid(wasm: ManifoldToplevel, keep: Keep, opts: CsgOptions, shrink: number): Manifold {
-  let solid = buildCornerCap(wasm, keep, opts, shrink);
-  const norm = Math.sqrt(27);
-  const cOff = opts.cornerCutOffset;
-  const dPos = -(cOff + shrink * norm);
-  const dOther = cOff - shrink * norm;
-  // Outside corner along -x: (5,-1,-1)·x <= -(cOff + shrink*norm)
-  solid = keep(solid.intersect(halfSpace(wasm, keep, [5, -1, -1], dPos / norm)));
-  // Stay on corner side of the other two cut planes
-  solid = keep(solid.intersect(halfSpace(wasm, keep, [1, -5, 1], dOther / norm)));
-  solid = keep(solid.intersect(halfSpace(wasm, keep, [1, 1, -5], dOther / norm)));
-  if (shrink > 0) {
-    const r = opts.cutRound;
-    solid = bevelEdge(wasm, keep, solid, [5, -1, -1], dPos, [0, 0, 1], r);
-    solid = bevelEdge(wasm, keep, solid, [5, -1, -1], dPos, [0, 1, 0], r);
-    solid = bevelEdge(wasm, keep, solid, [-1, 0, 0], -shrink, [0, 0, 1], r * 0.85);
-    solid = bevelEdge(wasm, keep, solid, [-1, 0, 0], -shrink, [0, 1, 0], r * 0.85);
-  }
-  const parts = solid.decompose().map(keep);
-  return parts.reduce((a, b) => (b.volume() > a.volume() ? b : a));
+/** The same line with as few points as keep it within `tol`. */
+function thin(line: readonly Vec2[], tol: number): Vec2[] {
+  if (line.length < 3) return [...line];
+  const [a, b] = [line[0], line[line.length - 1]];
+  const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const off = line.map((p) => Math.abs((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) / l);
+  const k = off.indexOf(Math.max(...off));
+  return off[k] <= tol ? [a, b] : [...thin(line.slice(0, k + 1), tol).slice(0, -1), ...thin(line.slice(k), tol)];
 }
+
+/** The body swept by a profile about the diagonal of corner UFR. */
+function sweep(wasm: ManifoldToplevel, keep: Keep, opts: CsgOptions, profile: readonly Vec2[]): Manifold {
+  const first = profile.findIndex(([r]) => r > 0);
+  const ring: Vec2[] = [[0, profile[Math.max(0, first - 1)][1]], ...thin(profile.slice(first), 2e-4), [0, PROFILE_TOP]];
+  return keep(keep(wasm.Manifold.revolve([ring], opts.segments)).transform(frameTo(DIAGONAL, [0, 0, 0])));
+}
+
+/** Turns (inset, height) of a quarter-round along the edge of a face. */
+function roundRings(r: number, from: number): Array<{ readonly inset: number; readonly z: number }> {
+  const steps = 6;
+  return Array.from({ length: steps + 1 }, (_, k) => {
+    const a = from + ((Math.PI / 2 - from) * k) / steps;
+    return { inset: r * (1 - Math.cos(a)), z: 1 - r + r * Math.sin(a) };
+  });
+}
+
+/** The star centre on F. */
+export function buildCenterSolid(wasm: ManifoldToplevel, keep: Keep, opts: CsgOptions): Manifold {
+  let solid = loftStarSolid(wasm, keep, opts, [{ inset: 0, z: 0 }, ...roundRings(opts.cutRound, 0)]);
+  solid = keep(solid.intersect(roundedBox(wasm, keep, opts.boxRound)));
+  for (const [x, y] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) solid = keep(solid.intersect(halfSpace(wasm, keep, [x, y, -1], -opts.gap / 2)));
+  const free = sweep(wasm, keep, opts, starProfile(opts));
+  for (const deg of [0, 90, 180, 270]) solid = keep(solid.subtract(keep(free.rotate([0, 0, deg]))));
+  return keep(solid.subtract(keep(wasm.Manifold.sphere(opts.coreR + opts.gap / 2, 64))));
+}
+
+/** A corner with its three edge triangles, not yet parted. */
+function buildCap(wasm: ManifoldToplevel, keep: Keep, opts: CsgOptions): Manifold {
+  let solid = keep(roundedBox(wasm, keep, opts.boxRound).intersect(sweep(wasm, keep, opts, capProfile(opts))));
+  for (const n of [[-1, 0, 0], [0, -1, 0], [0, 0, -1]] as const) solid = keep(solid.intersect(halfSpace(wasm, keep, n, -opts.gap / 2)));
+  return keep(solid.subtract(keep(wasm.Manifold.sphere(opts.coreR + opts.gap / 2, 64))));
+}
+
+/** A line a·u + b·v >= c on the face w = 1, with (a, b) of length 1. */
+type Side = readonly [a: number, b: number, c: number];
+const side = (a: number, b: number, c: number, inset = 0): Side => {
+  const l = Math.hypot(a, b);
+  return [a / l, b / l, c / l + inset];
+};
+
+/** How much a lid opens for each unit of depth: more than any side wall of a piece leans outward. */
+const LID_FLARE = 0.55;
 
 /**
- * Convert a Manifold solid into vertex-shaded MeshData with automatic crease splitting (`>38°`)
- * and subtle depth shading so stickerless bevels and crevices look crisp and tactile.
+ * What rounds the edges of one face of a piece, on w = 1: a convex lid with the outline of the face. The outline has its inner
+ * tip, where sides `i` and `j` meet, rounded with radius `tip`. Below the face it opens, and lets go of the walls.
  */
-function toShadedMesh(mesh: Mesh, outerFaces: readonly FaceId[]): MeshData {
-  const nTri = mesh.triVerts.length / 3;
-  const numProp = mesh.numProp;
-  const vp = mesh.vertProperties;
-  const tv = mesh.triVerts;
+function faceLid(wasm: ManifoldToplevel, keep: Keep, sides: readonly Side[], tip: number, round: number): Manifold {
+  const ring = (inset: number, z: number): [number, number, number][] => {
+    // Clipping a large square by the sides, once for the sides themselves and once for tangents of the rounded tip.
+    const [p, q] = sides;
+    const det = p[0] * q[1] - p[1] * q[0];
+    const [cp, cq] = [p[2] + tip, q[2] + tip];
+    const centre = [(cp * q[1] - cq * p[1]) / det, (p[0] * cq - q[0] * cp) / det];
+    const [a0, a1] = [Math.atan2(p[1], p[0]), Math.atan2(q[1], q[0])];
+    const turn = ((a1 - a0 + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
+    const cuts: Side[] = [...sides];
+    for (let k = 1; k < 16; k++) {
+      const n = [Math.cos(a0 + (turn * k) / 16), Math.sin(a0 + (turn * k) / 16)];
+      cuts.push([n[0], n[1], n[0] * centre[0] + n[1] * centre[1] - tip]);
+    }
+    let poly: number[][] = [[-3, -3], [3, -3], [3, 3], [-3, 3]];
+    for (const [a, b, c] of cuts) {
+      const d = (v: readonly number[]) => a * v[0] + b * v[1] - c - inset;
+      poly = poly.flatMap((v, i) => {
+        const w = poly[(i + 1) % poly.length];
+        const [x, y] = [d(v), d(w)];
+        const t = x / (x - y);
+        return [...(x >= 0 ? [v] : []), ...(x > 0 !== y > 0 && x !== y ? [[v[0] + t * (w[0] - v[0]), v[1] + t * (w[1] - v[1])]] : [])];
+      });
+    }
+    return poly.map(([x, y]) => [x, y, z]);
+  };
+  const pts = [...ring(-LID_FLARE * 1.2, -0.2), ...roundRings(round, Math.atan(LID_FLARE)).flatMap((r) => ring(r.inset, r.z))];
+  return keep(wasm.Manifold.hull(pts));
+}
 
-  const getPos = (v: number): Vec3 => [vp[v * numProp], vp[v * numProp + 1], vp[v * numProp + 2]];
+/** Turns a tool made for F, with (u, v) = (x, y), so that it is on another face of corner UFR; keeps the corner's diagonal. */
+const cycle = (keep: Keep, m: Manifold, times: number): Manifold => (times === 0 ? m : keep(m.transform(times === 1 ? [0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1] : [0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1])));
 
-  // Compute per-triangle face normal & area
-  const triN: Vec3[] = new Array(nTri);
-  const triA: number[] = new Array(nTri);
+const NORM = Math.sqrt(27);
+
+/** The corner at UFR. */
+export function buildCornerSolid(wasm: ManifoldToplevel, keep: Keep, opts: CsgOptions): Manifold {
+  let solid = buildCap(wasm, keep, opts);
+  const g = opts.gap / 2;
+  for (const n of [[-5, 1, 1], [1, -5, 1], [1, 1, -5]] as const) solid = keep(solid.intersect(halfSpace(wasm, keep, n, -g)));
+  const lid = faceLid(wasm, keep, [side(5, -1, 1 + g * NORM), side(-1, 5, 1 + g * NORM)], opts.cornerTipR, opts.cutRound);
+  for (const k of [0, 1, 2]) solid = keep(solid.intersect(cycle(keep, lid, k)));
+  return solid;
+}
+
+/** The edge triangle of UFR on the U-F edge. */
+export function buildEdgeSolid(wasm: ManifoldToplevel, keep: Keep, opts: CsgOptions): Manifold {
+  let solid = buildCap(wasm, keep, opts);
+  const g = opts.gap / 2;
+  solid = keep(solid.intersect(halfSpace(wasm, keep, [5, -1, -1], -g)));
+  const lid = faceLid(wasm, keep, [side(3, 1, opts.capScale), side(-5, 1, -1 + g * NORM), side(1, 0, g)], opts.edgeTipR, opts.cutRound);
+  solid = keep(solid.intersect(lid));
+  // The other face is the mirror image in y = z.
+  return keep(solid.intersect(keep(lid.transform([1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1]))));
+}
+
+/** Normals of the solid (sharp where faces meet at more than 38 deg), then one part for each colour. */
+function toParts(mesh: Mesh, faces: readonly FaceId[]): ColoredPart[] {
+  const { numProp, vertProperties: vp, triVerts: tv } = mesh;
+  const nTri = tv.length / 3;
+  const at = (v: number): Vec3 => [vp[v * numProp], vp[v * numProp + 1], vp[v * numProp + 2]];
+  const triN: Vec3[] = [];
+  const around = new Map<number, [tri: number, angle: number][]>();
   for (let t = 0; t < nTri; t++) {
-    const a = getPos(tv[3 * t]);
-    const b = getPos(tv[3 * t + 1]);
-    const c = getPos(tv[3 * t + 2]);
-    const cr = cross(sub(b, a), sub(c, a));
-    const l = length(cr);
-    triN[t] = l > 1e-12 ? scale(cr, 1 / l) : [0, 0, 1];
-    triA[t] = l;
+    const p = [at(tv[3 * t]), at(tv[3 * t + 1]), at(tv[3 * t + 2])];
+    const n = cross(sub(p[1], p[0]), sub(p[2], p[0]));
+    triN.push(length(n) > 1e-14 ? normalize(n) : [0, 0, 0]);
+    for (let k = 0; k < 3; k++) {
+      const [a, b] = [sub(p[(k + 1) % 3], p[k]), sub(p[(k + 2) % 3], p[k])];
+      const l = length(a) * length(b);
+      const angle = l > 0 ? Math.acos(Math.min(1, Math.max(-1, dot(a, b) / l))) : 0;
+      const v = tv[3 * t + k];
+      if (!around.has(v)) around.set(v, []);
+      around.get(v)!.push([t, angle]);
+    }
   }
-
-  // Adjacency: vertex -> incident triangles
-  const vertTris = new Map<number, number[]>();
+  const crease = Math.cos((38 * Math.PI) / 180);
+  const positions: number[] = [];
+  const normals: number[] = [];
   for (let t = 0; t < nTri; t++) {
     for (let k = 0; k < 3; k++) {
       const v = tv[3 * t + k];
-      let arr = vertTris.get(v);
-      if (!arr) {
-        arr = [];
-        vertTris.set(v, arr);
+      let n: Vec3 = [0, 0, 0];
+      for (const [o, angle] of around.get(v)!) {
+        const m = triN[o];
+        if (dot(m, triN[t]) >= crease) n = [n[0] + m[0] * angle, n[1] + m[1] * angle, n[2] + m[2] * angle];
       }
-      arr.push(t);
+      positions.push(...at(v));
+      normals.push(...(length(n) > 1e-9 ? normalize(n) : triN[t]));
     }
   }
-
-  const COS_CREASE = Math.cos((38 * Math.PI) / 180);
-  const positions = new Float32Array(nTri * 9);
-  const normals = new Float32Array(nTri * 9);
-  const colors = new Float32Array(nTri * 9);
-  const indices = new Uint32Array(nTri * 3);
-
-  const outerNormals = outerFaces.map((f) => FACE_NORMAL[f]);
-
-  for (let t = 0; t < nTri; t++) {
-    const fn = triN[t];
-    // Vertex shading factor: outer cube faces = 1.0, internal walls/undersides subtly shaded
-    let maxOuterDot = -1;
-    for (const on of outerNormals) {
-      const d = dot(fn, on);
-      if (d > maxOuterDot) maxOuterDot = d;
-    }
-
-    for (let k = 0; k < 3; k++) {
-      const v = tv[3 * t + k];
-      const p = getPos(v);
-      // Smooth normal: average incident triangles within 38 deg of fn
-      let nx = 0;
-      let ny = 0;
-      let nz = 0;
-      for (const nt of vertTris.get(v)!) {
-        if (dot(fn, triN[nt]) >= COS_CREASE) {
-          nx += triN[nt][0] * triA[nt];
-          ny += triN[nt][1] * triA[nt];
-          nz += triN[nt][2] * triA[nt];
-        }
+  const painted = colourThrough(
+    { positions, normals, indices: Array.from({ length: 3 * nTri }, (_, i) => i), paint: new Array(3 * nTri).fill(-1) },
+    faces.map((f, i) => flatFace(FACE_NORMAL[f], 1, i)),
+  );
+  return faces.map((localFace, c) => {
+    const ids = new Map<number, number>();
+    const [p, n, indices]: number[][] = [[], [], []];
+    for (const i of painted.indices) {
+      if (painted.paint[i] !== c) continue;
+      let id = ids.get(i);
+      if (id === undefined) {
+        ids.set(i, (id = ids.size));
+        p.push(...painted.positions.slice(3 * i, 3 * i + 3));
+        n.push(...painted.normals.slice(3 * i, 3 * i + 3));
       }
-      const nl = Math.hypot(nx, ny, nz) || 1;
-      const idx = 3 * (3 * t + k);
-      positions[idx] = p[0];
-      positions[idx + 1] = p[1];
-      positions[idx + 2] = p[2];
-      normals[idx] = nx / nl;
-      normals[idx + 1] = ny / nl;
-      normals[idx + 2] = nz / nl;
-
-      // Depth / wall shading
-      const rMax = Math.max(Math.abs(p[0]), Math.abs(p[1]), Math.abs(p[2]));
-      let shade = 1.0;
-      if (maxOuterDot < 0.72) {
-        // Wall or underside
-        shade = rMax < 0.90 ? LOOK.underShade : LOOK.wallShade;
-      } else if (rMax < 0.96) {
-        shade = LOOK.wallShade;
-      }
-      colors[idx] = shade;
-      colors[idx + 1] = shade;
-      colors[idx + 2] = shade;
-      indices[3 * t + k] = 3 * t + k;
+      indices.push(id);
     }
-  }
-
-  return { positions, normals, colors, indices };
+    return { localFace, positions: new Float32Array(p), normals: new Float32Array(n), indices: new Uint32Array(indices) };
+  });
 }
 
 function toPickMesh(mesh: Mesh): PickMeshData {
@@ -634,77 +434,16 @@ function toPickMesh(mesh: Mesh): PickMeshData {
   return { positions, indices: new Uint32Array(mesh.triVerts) };
 }
 
-/** Build the 3 watertight piece geometries (0=Center, 1=Corner, 2=Edge). */
-export function buildAllShapeGeometries(
-  wasm: ManifoldToplevel,
-  opts: CsgOptions,
-  computeExact = false,
-): [ShapeGeometry, ShapeGeometry, ShapeGeometry] {
-  const shrink = opts.gap / 2;
-
-  const center = scoped((keep) => {
-    const body = buildCenterSolid(wasm, keep, opts, shrink);
-    const vol = computeExact ? buildCenterSolid(wasm, keep, opts, 0).volume() : body.volume();
-    const comps = body.decompose().map(keep).length;
-    return {
-      parts: [{ localFace: 'F' as const, ...toShadedMesh(body.getMesh(), ['F']) }],
-      pick: toPickMesh(body.getMesh()),
-      volume: vol,
-      components: comps,
-    };
-  });
-
-  const corner = scoped((keep) => {
-    const body = buildCornerSolid(wasm, keep, opts, shrink);
-    const vol = computeExact ? buildCornerSolid(wasm, keep, opts, 0).volume() : body.volume();
-    const comps = body.decompose().map(keep).length;
-    // Split along diagonal miter planes into U (y>=x, y>=z), F (z>=x, z>=y), R (x>=y, x>=z)
-    const wU = keep(
-      keep(body.intersect(halfSpace(wasm, keep, [1, -1, 0], 0))).intersect(halfSpace(wasm, keep, [0, -1, 1], 0)),
-    );
-    const wF = keep(
-      keep(body.intersect(halfSpace(wasm, keep, [1, 0, -1], 0))).intersect(halfSpace(wasm, keep, [0, 1, -1], 0)),
-    );
-    const wR = keep(
-      keep(body.intersect(halfSpace(wasm, keep, [-1, 1, 0], 0))).intersect(halfSpace(wasm, keep, [-1, 0, 1], 0)),
-    );
-    const parts: ColoredPart[] = [
-      { localFace: 'U', ...toShadedMesh(wU.getMesh(), ['U']) },
-      { localFace: 'F', ...toShadedMesh(wF.getMesh(), ['F']) },
-      { localFace: 'R', ...toShadedMesh(wR.getMesh(), ['R']) },
-    ];
-    return {
-      parts,
-      pick: toPickMesh(body.getMesh()),
-      volume: vol,
-      components: comps,
-    };
-  });
-
-  const edge = scoped((keep) => {
-    const body = buildEdgeSolid(wasm, keep, opts, shrink);
-    const vol = computeExact ? buildEdgeSolid(wasm, keep, opts, 0).volume() : body.volume();
-    const comps = body.decompose().map(keep).length;
-    // Split along y = z into U (y >= z) and F (z >= y)
-    const wU = keep(body.intersect(halfSpace(wasm, keep, [0, -1, 1], 0)));
-    const wF = keep(body.intersect(halfSpace(wasm, keep, [0, 1, -1], 0)));
-    const parts: ColoredPart[] = [
-      { localFace: 'U', ...toShadedMesh(wU.getMesh(), ['U']) },
-      { localFace: 'F', ...toShadedMesh(wF.getMesh(), ['F']) },
-    ];
-    return {
-      parts,
-      pick: toPickMesh(body.getMesh()),
-      volume: vol,
-      components: comps,
-    };
-  });
-
-  return [center, corner, edge];
+/** The three shapes: 0 = star centre, 1 = corner, 2 = edge triangle. */
+export function buildAllShapeGeometries(wasm: ManifoldToplevel, opts: CsgOptions): [ShapeGeometry, ShapeGeometry, ShapeGeometry] {
+  const shape = (build: typeof buildCenterSolid, faces: readonly FaceId[]): ShapeGeometry =>
+    scoped((keep) => {
+      const body = build(wasm, keep, opts);
+      const mesh = body.getMesh();
+      return { parts: toParts(mesh, faces), pick: toPickMesh(mesh), volume: body.volume(), components: body.decompose().map(keep).length };
+    });
+  return [shape(buildCenterSolid, ['F']), shape(buildCornerSolid, ['U', 'F', 'R']), shape(buildEdgeSolid, ['U', 'F'])];
 }
-
-/** Export sharp/real solids for exact manifold-3d mid-turn collision verification in tests. */
-export { buildCenterSolid, buildCornerSolid, buildEdgeSolid };
 
 export async function loadManifold(wasmUrl?: string): Promise<ManifoldToplevel> {
   const { default: Module } = await import('manifold-3d');

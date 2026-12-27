@@ -25,7 +25,6 @@ function makePartGeometry(m: MeshData): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(m.positions, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(m.normals, 3));
-  g.setAttribute('color', new THREE.BufferAttribute(m.colors, 3));
   g.setIndex(new THREE.BufferAttribute(m.indices, 1));
   g.computeBoundingSphere();
   return g;
@@ -55,10 +54,9 @@ export function buildPolarisVisuals(model: PolarisModel, geos: readonly ShapeGeo
     for (const s of piece.stickers) {
       const geo = partGeos[piece.shape].get(s.localFace);
       if (!geo) continue;
-      // Frosted MeiLong stickerless plastic: smooth diffuse + subtle soft clearcoat + vertex crevice shading
+      // Frosted MeiLong stickerless plastic: smooth diffuse + subtle soft clearcoat
       const mat = new THREE.MeshPhysicalMaterial({
         color: FACE_COLORS[s.color],
-        vertexColors: true,
         roughness: 0.56,
         metalness: 0,
         specularIntensity: 0.28,

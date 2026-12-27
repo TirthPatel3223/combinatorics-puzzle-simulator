@@ -187,7 +187,7 @@
  "tests/petaminx/engine.test.ts": 1.6,
  "tests/petaminx/mesh.test.ts": 1.3,
  "tests/polaris/animator.test.ts": 0.1,
- "tests/polaris/csg.test.ts": 8.6,
+ "tests/polaris/csg.test.ts": 19,
  "tests/polaris/engine.test.ts": 0,
  "tests/prisms/puzzles.test.ts": 23.7,
  "tests/prisms/scramble.test.ts": 5.5,
