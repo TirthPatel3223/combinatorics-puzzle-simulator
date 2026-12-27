@@ -23,6 +23,15 @@ const FACTS: Record<ShapeModId, readonly [pieces: number, free: string]> = {
   'golden-dodecahedron': [14, 'A a'],
   'pillowed-hexaminx': [62, 'UF UB RU LU FR FL BR BL RD LD DF DB'],
   'qiyi-ivy-mastermorphix': [10, 'F L R D'],
+  'shengshou-mr-m-square-0': [10, 'U D /'],
+  'calvins-square-2': [26, 'U D /'],
+  'calvins-square-3-plus-v1': [22, 'U D /'],
+  'calvins-square-3-plus-v2': [22, 'U D /'],
+  'ylogic-square-4': [38, 'U D /'],
+  'square-5-cube-3-layers': [50, 'U D /'],
+  'lam-curvy-square-5': [50, 'U D /'],
+  'kanyon-square-equal': [18, 'U D /'],
+  'kanyon-2x3-square-1': [14, 'U D /'],
 };
 
 const run = (model: Model, state: State, turns: readonly Turn[]) => turns.forEach((t) => expect(state.apply(t), formatTurn(model, t)).toBe(true));

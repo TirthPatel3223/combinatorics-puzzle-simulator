@@ -7,11 +7,28 @@ export type Surf =
   | { readonly kind: 'plane'; readonly n: Vec3; readonly d: number }
   | { readonly kind: 'ball'; readonly c: Vec3; readonly r: number }
   /** The inside of a cylinder round the line q + s·a. */
-  | { readonly kind: 'cylinder'; readonly q: Vec3; readonly a: Vec3; readonly r: number };
+  | { readonly kind: 'cylinder'; readonly q: Vec3; readonly a: Vec3; readonly r: number }
+  /** A rounded box, |x|^p + |z|^p across and |y|^q upwards, with half sizes r round c. */
+  | { readonly kind: 'pillow'; readonly c: Vec3; readonly r: Vec3; readonly p: number; readonly q: number };
 
 export const plane = (n: Vec3, d = 0): Surf => ({ kind: 'plane', n: normalize(n), d });
 export const ball = (c: Vec3, r: number): Surf => ({ kind: 'ball', c, r });
 export const cylinder = (q: Vec3, a: Vec3, r: number): Surf => ({ kind: 'cylinder', q, a: normalize(a), r });
+
+export const pillow = (c: Vec3, r: Vec3, p: number, q: number): Pillow => ({ kind: 'pillow', c, r, p, q });
+type Pillow = Extract<Surf, { kind: 'pillow' }>;
+
+/** 0 in the middle of a pillow, 1 on its surface, growing evenly along every ray; and its gradient. */
+export function pillowAt({ c, r, p, q }: Pillow, at: Vec3): readonly [number, Vec3] {
+  const v = sub(at, c);
+  const [x, y, z] = [0, 1, 2].map((i) => Math.abs(v[i]) / r[i]);
+  const flat = x ** p + z ** p;
+  const sum = flat ** (q / p) + y ** q;
+  if (sum < 1e-30) return [0, [0, 1, 0]];
+  const k = sum ** (1 / q - 1);
+  const f = flat > 1e-30 ? k * flat ** (q / p - 1) : 0;
+  return [sum ** (1 / q), [(f * x ** (p - 1) * Math.sign(v[0])) / r[0], (k * y ** (q - 1) * Math.sign(v[1])) / r[1], (f * z ** (p - 1) * Math.sign(v[2])) / r[2]]];
+}
 
 const spoke = (s: Extract<Surf, { kind: 'cylinder' }>, p: Vec3): Vec3 => {
   const v = sub(p, s.q);
@@ -21,16 +38,21 @@ const spoke = (s: Extract<Surf, { kind: 'cylinder' }>, p: Vec3): Vec3 => {
 export function gap(s: Surf, p: Vec3): number {
   if (s.kind === 'plane') return dot(s.n, p) - s.d;
   if (s.kind === 'ball') return length(sub(p, s.c)) - s.r;
+  if (s.kind === 'pillow') {
+    const [n, g] = pillowAt(s, p);
+    return (n - 1) / length(g);
+  }
   return length(spoke(s, p)) - s.r;
 }
 
 export function normalAt(s: Surf, p: Vec3): Vec3 {
   if (s.kind === 'plane') return s.n;
+  if (s.kind === 'pillow') return normalize(pillowAt(s, p)[1]);
   return normalize(s.kind === 'ball' ? sub(p, s.c) : spoke(s, p));
 }
 
 /** Moved outwards. */
-export const grown = (s: Surf, by: number): Surf => (s.kind === 'plane' ? { ...s, d: s.d + by } : { ...s, r: s.r + by });
+export const grown = (s: Surf, by: number): Surf => (s.kind === 'plane' ? { ...s, d: s.d + by } : s.kind === 'pillow' ? { ...s, r: [s.r[0] + by, s.r[1] + by, s.r[2] + by] } : { ...s, r: s.r + by });
 
 /** Two unit vectors square to a and to each other, with u × w = a. */
 export function frameOf(a: Vec3): readonly [Vec3, Vec3] {
@@ -44,6 +66,15 @@ export function reach(s: Surf, p: Vec3, d: Vec3): number {
     const k = dot(s.n, d);
     return k > 1e-12 ? (s.d - dot(s.n, p)) / k : Infinity;
   }
+  if (s.kind === 'pillow') {
+    let [lo, hi] = [0, 4 * Math.max(...s.r)];
+    for (let i = 0; i < 48; i++) {
+      const mid = (lo + hi) / 2;
+      if (pillowAt(s, add(p, scale(d, mid)))[0] < 1) lo = mid;
+      else hi = mid;
+    }
+    return lo;
+  }
   const [v, e] = s.kind === 'ball' ? [sub(p, s.c), d] : [spoke(s, p), sub(d, scale(s.a, dot(d, s.a)))];
   const a = dot(e, e);
   if (a < 1e-12) return Infinity;
@@ -51,9 +82,9 @@ export function reach(s: Surf, p: Vec3, d: Vec3): number {
   return (Math.sqrt(Math.max(0, b * b - a * (dot(v, v) - s.r * s.r))) - b) / a;
 }
 
-/** A flat map of a face: plane, unrolled cylinder, or a ball seen square to its middle. */
+/** A flat map of a face that has stickers: plane, unrolled cylinder, or a ball seen square to its middle. */
 export interface Chart {
-  readonly s: Surf;
+  readonly s: Exclude<Surf, Pillow>;
   to(p: Vec3): readonly [number, number];
   /** The point over (x, y), raised by `lift` along the normal. */
   from(x: number, y: number, lift: number): Vec3;
@@ -81,6 +112,7 @@ export function chartOf(s: Surf, middle: Vec3): Chart {
       },
     };
   }
+  if (s.kind === 'pillow') throw new Error('No stickers on a pillow');
   const n = normalize(sub(middle, s.c));
   const [u, w] = frameOf(n);
   return {

@@ -19,7 +19,8 @@ export interface PanelReport {
 }
 
 export interface PanelHandlers {
-  onGrip(grip: number, anticlockwise: boolean): void;
+  /** By one step, by several, or to the next place where the slice is free. */
+  onGrip(grip: number, anticlockwise: boolean, by?: number | 'cut'): void;
   onHoverGrip(grip: number | null): void;
   onScramble(): void;
   onReset(): void;
@@ -73,9 +74,31 @@ function legend(model: Model): string {
   return parts.join(' ');
 }
 
+function squareHint({ spec }: Model): string {
+  const arrows = spec.rows!.more === 'cut' ? 'The plain arrows and a click turn a layer to the next place where the slice is free. ' : 'Every step of a layer leaves the slice free. ';
+  return `${arrows}Keys: <kbd>U</kbd>, <kbd>D</kbd> (Shift reverses) and <kbd>S</kbd>. `;
+}
+
+/** The Squares: a wide slice button, and arrows for each layer. */
+function squareRows(model: Model): string {
+  const { grips, rows } = model.spec;
+  const row = (name: 'U' | 'D', label: string) => {
+    const grip = model.gripNamed(name);
+    const { degrees } = grips[grip];
+    const pair = (by: number | 'cut') =>
+      [-1, 1].map((dir) => {
+        const what = `${label} layer ${dir > 0 ? 'clockwise' : 'anticlockwise'} ${by === 'cut' ? 'to the next cut' : `by ${by * degrees} degrees`}`;
+        return `<button type="button" class="mv mv--slice" data-grip="${grip}" data-by="${by}" data-way="${dir}" aria-label="${what}" title="${what}">${dir > 0 ? '↻' : '↺'}${by === 'cut' ? '' : ` ${by * degrees}°`}</button>`;
+      }).join('');
+    const more = rows!.more;
+    return `<div class="edge-row${more === null ? ' edge-row--two' : ''}"><span class="edge-row__label">${label}</span>${more === 'cut' ? pair('cut') + pair(1) : pair(1) + (more === null ? '' : pair(more))}</div>`;
+  };
+  return `<button type="button" class="btn btn--primary sq1-slash" data-grip="${model.gripNamed('/')}">Slice <kbd>S</kbd></button><div class="edge-grid">${row('U', 'Top')}${row('D', 'Bottom')}</div>`;
+}
+
 function template(model: Model): string {
   const { spec } = model;
-  const groups = [...new Set(spec.grips.map((g) => g.group))]
+  const groups = spec.rows ? squareRows(model) : [...new Set(spec.grips.map((g) => g.group))]
     .map((group) => {
       const own = spec.grips.flatMap((g, i) => (g.group === group ? [i] : []));
       const rows: number[][] = [];
@@ -98,7 +121,7 @@ function template(model: Model): string {
     <h2 id="h-turn" class="eyebrow">Turn</h2>
     ${groups}
     <p class="status" data-ref="status" role="status">Building the pieces…</p>
-    <p class="hint">Click a piece to turn its part clockwise, Shift-click or right-click for anticlockwise.
+    <p class="hint">${spec.rows ? squareHint(model) : ''}Click a piece to turn its part clockwise, Shift-click or right-click for anticlockwise.
       Drag to rotate, pinch to zoom.</p>
   </section>
 
@@ -171,8 +194,10 @@ export function createPanel(host: HTMLElement, model: Model, h: PanelHandlers): 
 
   gripButtons.forEach((b) => {
     const grip = Number(b.dataset.grip);
-    b.addEventListener('click', (e) => h.onGrip(grip, e.shiftKey));
-    b.addEventListener('contextmenu', (e) => {
+    const { by, way } = b.dataset;
+    if (by) b.addEventListener('click', () => h.onGrip(grip, way === '-1', by === 'cut' ? by : Number(by)));
+    else b.addEventListener('click', (e) => h.onGrip(grip, e.shiftKey));
+    if (!by) b.addEventListener('contextmenu', (e) => {
       e.preventDefault();
       h.onGrip(grip, stepsOf(grips[grip]) !== 2);
     });

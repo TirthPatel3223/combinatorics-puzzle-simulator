@@ -26,5 +26,5 @@ it.each(SHAPE_MODS.filter((p) => !env.ONLY || env.ONLY.split(',').includes(p.id)
   const s = specOf(id);
   const cuts = s.cuts.map((c) => c.s);
   const mid = s.middle ?? [0, 0, 0];
-  writeFileSync(`fit-out/shapemods/mesh/${id}.json`, JSON.stringify({ body: s.body.map((f) => f.s), cuts, mid, right: await dump(s), wrong: await dump(wrong(s)).catch(() => null) }));
+  writeFileSync(`fit-out/shapemods/mesh/${id}.json`, JSON.stringify({ body: s.body.map((f) => f.s), cuts, mid, sides: new Model(s).pieces.map((p) => p.sides), right: await dump(s), wrong: await dump(wrong(s)).catch(() => null) }));
 });

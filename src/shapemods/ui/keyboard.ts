@@ -1,15 +1,25 @@
 export interface KeyHandlers {
   onUndo(): void;
   onRedo(): void;
+  /** The Squares: U and D turn a layer, S slices. */
+  onKey?: (grip: 'U' | 'D' | '/', anticlockwise: boolean) => void;
 }
 
-/** Ctrl+Z / Ctrl+Y undo and redo. */
+/** Ctrl+Z / Ctrl+Y undo and redo; `/` opens the puzzle library, so the slice is S. */
 export function bindKeyboard(h: KeyHandlers): void {
   window.addEventListener('keydown', (e) => {
     const target = e.target as HTMLElement | null;
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
-    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    if (e.altKey) return;
     const k = e.key.toLowerCase();
+    if (!e.ctrlKey && !e.metaKey) {
+      const grip = ({ u: 'U', d: 'D', s: '/' } as const)[k];
+      if (grip && h.onKey) {
+        e.preventDefault();
+        h.onKey(grip, e.shiftKey);
+      }
+      return;
+    }
     if (k === 'z' && !e.shiftKey) {
       e.preventDefault();
       h.onUndo();

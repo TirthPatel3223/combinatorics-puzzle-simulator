@@ -10,6 +10,8 @@ import numpy as np, cv2
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation as Rot
 
+# The plastic beside the body's edges may be wider than beside the grooves, by this much (a build function sets it).
+RIM = [0.0]
 unit = lambda v: np.asarray(v, float) / np.linalg.norm(v)
 
 def gdist(s, p):
@@ -63,7 +65,7 @@ def shoot(view, body, walls, edges=True):
         nonlocal room, which
         r = np.where(ok, abs(g) / np.sqrt(np.maximum(1 - (n * m).sum(1) ** 2, 1e-4)), 9.0); less = r < room; which = np.where(less, tag, which); room = np.where(less, r, room)
     for i, (g, m) in enumerate(G):
-        if edges: near(g, m, f != i, 1000 + i)
+        if edges: near(np.maximum(abs(g) - RIM[0], 0), m, f != i, 1000 + i)
     W = [gdist(w[0] if isinstance(w[0], tuple) else w, p) for w in walls]
     for i, w in enumerate(walls):
         ok = np.ones(len(idx), bool)

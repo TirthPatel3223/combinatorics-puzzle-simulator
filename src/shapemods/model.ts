@@ -3,7 +3,7 @@
 import { forPuzzle, stored } from '../render/modelStore';
 import { type Vec3, add, dot, length, normalize, scale } from '../puzzle/vec';
 import type { Side, Spec } from './spec';
-import { gap, reach } from './surface';
+import { type Surf, cylinder, gap, reach } from './surface';
 
 export interface Spot {
   readonly p: Vec3;
@@ -21,6 +21,9 @@ export interface Piece {
   /** Body faces it shows. */
   readonly faces: readonly number[];
 }
+
+/** The hole down the middle of the outer layers, if the piece is in one of them. */
+export const holeOf = ({ hole }: Spec, piece: Piece): Surf | null => (hole && (piece.sides[0] === 1 || piece.sides[1] === -1) ? cylinder([0, 0, 0], [0, 1, 0], hole) : null);
 
 /** Points closer to a cut than this belong to no piece. */
 export const MARGIN = 2e-3;

@@ -2,7 +2,7 @@
 
 import type { CrossSection, ManifoldToplevel } from 'manifold-3d';
 import { type Vec3, dot, scale, sub } from '../../puzzle/vec';
-import type { Model, Piece } from '../model';
+import { type Model, type Piece, holeOf } from '../model';
 import { type Chart, type Surf, chartOf, gap, normalAt } from '../surface';
 
 export type P2 = [number, number];
@@ -59,6 +59,9 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
     ...body.flatMap((f, i): [Surf, number][] => (i === face ? [] : [[f.s, -1]])),
     ...cuts.flatMap((c, i): [Surf, number][] => (piece.sides[i] ? [[c.s, piece.sides[i]]] : [])),
   ];
+  // The hole ends on the top and bottom only, whose stickers go round it.
+  const hole = holeOf(model.spec, piece);
+  if (hole && s.kind === 'plane' && Math.abs(s.n[1]) > 0.999) round.push([hole, 1]);
   const owned: CrossSection[] = [];
   const keep = (c: CrossSection) => {
     owned.push(c);

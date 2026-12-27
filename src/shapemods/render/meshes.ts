@@ -56,7 +56,7 @@ export function buildVisuals(model: Model, built: readonly BuiltPiece[]): SceneA
     g.setIndex(new THREE.BufferAttribute(b.indices, 1));
     g.addGroup(0, b.stickersFrom, 0);
     if (b.stickersFrom < b.indices.length) g.addGroup(b.stickersFrom, b.indices.length - b.stickersFrom, 1);
-    const mesh = new THREE.Mesh(g, [new THREE.MeshPhysicalMaterial(bodyLook), new THREE.MeshPhysicalMaterial(stickerLook)]);
+    const mesh = new THREE.Mesh(g, [new THREE.MeshPhysicalMaterial(look.skin === 'none' ? stickerLook : bodyLook), new THREE.MeshPhysicalMaterial(stickerLook)]);
     root.add(mesh);
     return mesh;
   });

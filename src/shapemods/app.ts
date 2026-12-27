@@ -12,9 +12,9 @@ import { TurnAnimator } from './render/animator';
 import { AxisLabels } from './render/labels';
 import { type SceneAssets, buildVisuals, loadPieces } from './render/meshes';
 import { Picker } from './render/picking';
-import { scramble } from './scramble';
+import { nextCut, scramble } from './scramble';
 import { specOf } from './specs';
-import { State, type Turn, invertTurn } from './state';
+import { State, type Turn, invertTurn, reduce } from './state';
 import { bindKeyboard } from './ui/keyboard';
 import { createPanel } from './ui/panel';
 import { viewsOf } from './views';
@@ -78,13 +78,16 @@ export async function start(ctx: AppContext, id: ShapeModId): Promise<void> {
     panel.flash(`${g.name} is blocked by a piece across its cut${odd.length ? ` · try ${odd.join(', ')}` : ''}`);
   };
 
-  const turnGrip = (grip: number, anticlockwise: boolean) => {
+  const turnGrip = (grip: number, anticlockwise: boolean, by?: number | 'cut') => {
     if (loading) return;
     if (!state.canTurn(grip)) {
       blocked(grip);
       return;
     }
-    const turn: Turn = { grip, steps: anticlockwise ? -1 : 1 };
+    // On a Square with wedges of several widths a plain turn goes on to where the slice is free.
+    const cut = (by ?? spec.rows?.more) === 'cut' && spec.grips[grip].name !== '/';
+    const steps = cut ? nextCut(state, grip, anticlockwise) : (typeof by === 'number' ? by : 1) * (anticlockwise ? -1 : 1);
+    const turn: Turn = { grip, steps: reduce(spec.grips[grip], steps) };
     history.push(turn);
     run(turn, TURN_MS);
     report();
@@ -158,7 +161,7 @@ export async function start(ctx: AppContext, id: ShapeModId): Promise<void> {
   });
 
   report();
-  bindKeyboard({ onUndo: undo, onRedo: redo });
+  bindKeyboard({ onUndo: undo, onRedo: redo, onKey: spec.rows ? (name, anticlockwise) => turnGrip(model.gripNamed(name), anticlockwise) : undefined });
 
   const under = (x: number, y: number) => (animator && picker ? picker.gripUnder(x, y, animator.visualState) : null);
   new GestureControls(stage.renderer.domElement, stage, {
