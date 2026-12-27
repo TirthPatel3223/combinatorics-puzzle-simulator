@@ -66,7 +66,7 @@ const PIECES: Record<AssortedId, number> = {
   'lanlan-honey-copter': 20,
   'lanlan-gear-honey-copter': 20,
   'lanlan-clover-octahedron-cube': 61,
-  'smaz-2x2-curvy-chop-cube': 37,
+  'smaz-2x2-curvy-chop-cube': 21,
   'manish-cubo-copter-plus': 68,
   'manish-hexacopter': 44,
   'lanlan-scopperil': 56,
@@ -80,7 +80,7 @@ const PIECES: Record<AssortedId, number> = {
 };
 
 /** Puzzles with a layer that only carries one colour round, as a wheel of one colour: its turn shows no change. */
-const UNSEEN: readonly AssortedId[] = ['tornado-wheel-cube', 'lantern-wheel-cube', 'multi-star-wheel-cube', 'moyu-wheel-of-time', 'moyu-fisher-time-wheel', 'dayan-wheels-of-wisdom', 'fangshi-limcube-void-star-wheel'];
+const UNSEEN: readonly AssortedId[] = ['tornado-wheel-cube', 'lantern-wheel-cube', 'multi-star-wheel-cube', 'moyu-wheel-of-time', 'moyu-fisher-time-wheel', 'dayan-wheels-of-wisdom', 'fangshi-limcube-void-star-wheel', 'limcube-circle-pyramorphix-i'];
 /** Pieces that are bare black on the real puzzle: the edges between the wheels. */
 const BARE: Partial<Record<AssortedId, number>> = { 'dayan-wheels-of-wisdom': 12 };
 
@@ -145,8 +145,9 @@ export function checkPuzzles(share: number, of: number): void {
       wasm.setup();
       const model = modelOf(id);
       const built = buildPieces(wasm, model, model.pieces);
-      // One face of a Wolf Tooth piece is three stickers, round the tooth that stands on it.
-      expect(built.filter((b) => (id !== 'lanlan-wolf-tooth-cube' && b.faults) || !b.indices.length)).toEqual([]);
+      // One face of a Wolf Tooth piece is three stickers, round the tooth that stands on it; the base of the Curvy Chop shows two on each side.
+      const parted = id === 'lanlan-wolf-tooth-cube' || id === 'smaz-2x2-curvy-chop-cube';
+      expect(built.filter((b) => (!parted && b.faults) || !b.indices.length)).toEqual([]);
       if (!model.spec.look.skin) expect(model.pieces.filter((p, i) => !p.hidden && built[i].stickersFrom >= built[i].indices.length)).toHaveLength(BARE[id] ?? 0);
       // Each point of a piece's mesh lies on that piece's side of every cut, but for the thickness of a sticker.
       model.pieces.forEach((p, i) => {

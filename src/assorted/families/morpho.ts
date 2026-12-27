@@ -20,7 +20,7 @@ const HALF_CUTS = [X, Y, Z].map((n) => plane(n, 0));
  * that it ends in the corners of the cube, as the petals do.
  * The round holes: how far out, how wide, and where they end; how much is left between a hole and the cut behind it.
  */
-export const MORPHO = { tip: -0.08, slope: 1.2, bend: 0.6, power: 5, holes: { corner: { at: 0.7, r: 0.165, floor: 0.75 }, inner: { at: 0.28, r: 0.105, floor: 0.8 } }, floor: 0.03 };
+export const MORPHO = { tip: -0.16, slope: 1.3, bend: 0.75, power: 2, holes: { corner: { at: 0.7, r: 0.165, floor: 0.75 }, inner: { at: 0.28, r: 0.105, floor: 0.8 } }, floor: 0.03 };
 const cut = (a: Vec3): Surf => {
   const { tip, slope, bend, power } = MORPHO;
   const rise = Math.SQRT2 - tip - slope;
@@ -38,7 +38,7 @@ const BUTTERFLY = {
   hidden: (p: Vec3) => Math.min(...p.map(Math.abs)) > 0.4, yields: true,
 } as const;
 const SOLID = { ...PLAIN, through: true };
-const PAINTED = { ...SOLID, round: 0.02, ridge: 0.022, inner: 0.014 };
+const PAINTED = { ...SOLID, round: 0.01, ridge: 0.014, inner: 0.007 };
 const EDGE_TURNS = edgeGrips(cut, EDGES, 'Edges', 2);
 
 /** A round hole in each quarter of every face. It ends before the cone behind the petal, that of the edge beyond the corner. */
@@ -133,7 +133,7 @@ const round = (c: string): Surf => tipped(at(c), 1 / S3 - CIRCLE.slope * CIRCLE.
 const pyramorphix = (tips: boolean): Draft => {
   const names: readonly string[] = tips ? [...SIDES, ...TIPS] : SIDES;
   return {
-    name: `LimCube Circle Pyramorphix ${tips ? 'II' : 'I'}`, kind: 'Tetrahedron', meta: 'LimCube', example: "U UFR R' UFR'",
+    name: `LimCube Circle Pyramorphix ${tips ? 'II' : 'I'}`, kind: 'Tetrahedron', meta: 'LimCube', example: tips ? "U UFR R' UFR'" : "L U D U",
     about: tips
       ? 'A tetrahedron that turns like a 2×2×2 and has a round layer about each of its four sides and its four tips. These turn by 120 degrees, the halves by 90 degrees, and every turn is possible at any time. A quarter turn of a half changes the shape.'
       : 'A tetrahedron that turns like a 2×2×2, with a circle in each of its four sides that turns by 120 degrees. The tips have no such layer: a circle is locked while a piece without one lies across it. A quarter turn of a half changes the shape.',

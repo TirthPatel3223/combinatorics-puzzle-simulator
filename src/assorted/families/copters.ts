@@ -158,12 +158,12 @@ const octahedron = (): Draft => {
   const axes = OCTA_AXES.map((x) => ({ ...x, n: [2 * x.a[0] + x.b[0], 2 * x.a[1] + x.b[1], 2 * x.a[2] + x.b[2]] as Vec3 }));
   const colors: Record<(typeof CORNERS)[number], string> = { UFL: '#ffe11a', UFR: '#aeb0ba', DFR: '#0f6fd0', DFL: '#ff7a3a', DBR: '#f8f8f6', UBR: '#1fa24a', UBL: '#d8263a', DBL: '#7a3aa8' };
   return {
-    ...CUBE, name: 'LanLan Clover Octahedron', kind: 'Octahedron', meta: 'LanLan', example: 'uF+ uR+ uF- uR-',
+    ...CUBE, name: 'LanLan Clover Octahedron', kind: 'Octahedron', meta: 'LanLan', example: 'uL+ rU+ rF2- uL+',
     about: 'Every corner of the octahedron has four discs, one on each of its edges, twenty-four in all. Three of the discs round one stand equally far from it: turned until two of them trade places it stops, by 96.4 or 131.8 degrees, and there is no plain turn. Capital letters name sides, small ones the corner a disc belongs to.',
     body: CORNERS.map((c, i): Face => ({ s: plane(at(c), 1 / S3), color: i })), colors: CORNERS.map((c) => colors[c]),
     cuts: cutsOf(...axes.map(({ n }) => cut(n))), grips: axes.map(({ name, text, n, a }) => grip(name, `disc at the ${text}`, `${word(FACES.find((f) => dot(f.n, a) > 0.5)!.name)} corner`, n, [[cut(n), 1]], 0)),
     views: { corner: { dir: [0.5, 0.42, 1], up: Y }, face: { dir: [1, 1, 1], up: Y }, edge: { dir: [1, 0, 1], up: Y } },
-    look: { ...STICKERS, border: 0.031, corner: 0.022, round: 0.012, ridge: 0.028 }, ...mixes(DISC_ALGORITHMS, 7, 0),
+    look: { ...STICKERS, border: 0.031, corner: 0.022, round: 0.012, ridge: 0.028 }, ...mixes(DISC_ALGORITHMS, 10, 0),
   };
 };
 
