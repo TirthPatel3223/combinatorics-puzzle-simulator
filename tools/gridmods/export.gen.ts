@@ -47,6 +47,8 @@ function changed(spec: Spec, c: Change): Spec {
     else if (s.kind === 'ball') hit = { ...s, r: set ?? s.r * size };
     else if (s.kind === 'cylinder') hit = { ...s, r: set ?? s.r * size };
     else if (s.kind === 'outline') hit = { ...s, knots: s.knots.map(([a, r]) => [a, r * size] as const) };
+    else if (s.kind === 'wavy') hit = { ...s, f: c.wavy ?? s.f };
+    else if (s.kind === 'ridged') hit = { ...s, c: scale(s.c, c.balls?.[0] ?? 1), r: s.r * (c.balls?.[1] ?? 1) };
     else hit = { ...s, n: s.n.map((n) => scale(n, 1 / (size * (c.h ?? 1)))), m: s.m * (c.m ?? 1), ball: s.ball * size * (c.ball ?? 1) };
     seen.set(s, hit);
     return hit;

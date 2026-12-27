@@ -40,7 +40,13 @@ const DIRS = evenly(420);
 /** Planes that touch a curved surface all over; one plane if it is flat. */
 export function touching(s: Surf): Plane[] {
   if (s.kind === 'plane') return [{ n: s.n, d: s.d }];
-  if (s.kind === 'ball') return DIRS.map((n) => ({ n, d: dot(n, s.c) + s.r }));
+  if (s.kind === 'ball' || s.kind === 'ridged') return DIRS.map((n) => ({ n, d: dot(n, s.c) + s.r }));
+  if (s.kind === 'wavy') {
+    const n = [0, 0, 0];
+    n[s.k] = s.side;
+    // It is highest in the middle; what lies lower is cut off by the body's own bounds.
+    return [{ n: n as unknown as Vec3, d: s.f[0] }];
+  }
   if (s.kind === 'puffed') {
     return DIRS.map((d) => {
       const { g } = swell(s, d);
@@ -76,7 +82,7 @@ export function wallsOf(spec: Pick<Spec, 'axes' | 'main'>, block: Block, inset =
 
 export function solidOf(spec: Spec, block: Block, inset = 0, sunk = 0, within: readonly Plane[] = []): Solid<Tag> {
   let solid: Solid<Tag> = box<Tag>(9, { wall: -1 });
-  for (const p of within) solid = clip(solid, p, { wall: -1 });
+  for (const p of [...(spec.bodies[block.body].within ?? []), ...within]) solid = clip(solid, p, { wall: -1 });
   wallsOf(spec, block, inset).forEach((p, i) => {
     solid = clip(solid, p, { wall: i });
   });
@@ -136,6 +142,8 @@ export class Model {
       const solid = solidsOf(spec, block).flat();
       if (!solid.length) return [];
       const own = spec.bodies[block.body].faces;
+      // Rounded inner corners are carved, too.
+      const carved = !!spec.look.inner && (spec.bodies[block.body].skin ?? spec.look.skin) === 'paint';
       const area = new Map<number, number>();
       const spots: Spot[] = [];
       for (const facet of solid) {
@@ -147,7 +155,9 @@ export class Model {
           const c = middleOf(pts);
           const { s } = own[face];
           for (const p of s.kind === 'plane' ? [c, ...pts.map((q) => add(scale(c, 0.35), scale(q, 0.65)))] : [c]) {
-            spots.push({ p: sub(p, scale(normalAt(s, p), gap(s, p))), face });
+            let q = p;
+            for (let i = 0; i < (s.kind === 'wavy' || s.kind === 'ridged' ? 6 : 1); i++) q = sub(q, scale(normalAt(s, q), gap(s, q)));
+            spots.push({ p: q, face });
           }
         }
       }
@@ -155,7 +165,7 @@ export class Model {
       // Blocks wholly inside belong to the core.
       if (!faces.length) return [];
       const hull = cornersOf(solid);
-      return [{ block, solid, hull, spots: thin(spots.filter((s) => faces.includes(s.face)), 24), center: middleOf(hull), faces, curved: own.some((f) => f.s.kind !== 'plane' || f.only) }];
+      return [{ block, solid, hull, spots: thin(spots.filter((s) => faces.includes(s.face)), 24), center: middleOf(hull), faces, curved: carved || own.some((f) => f.s.kind !== 'plane' || (f.only && !f.split)) }];
     });
     this.radius = this.pieces.reduce((m, p) => Math.max(m, ...p.hull.map((q) => length(sub(q, spec.middle)))), 0);
     this.core = Math.min(...spec.cuts.map((c) => (c.length ? Math.min(Math.abs(c[0]), Math.abs(c[c.length - 1])) : Infinity)));
