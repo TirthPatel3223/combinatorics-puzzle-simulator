@@ -18,13 +18,14 @@ import { POLYGONS } from './families/polygons';
 import { SHAPES } from './families/shapes';
 import { SOLIDS } from './families/solids';
 import { TIME_WHEELS } from './families/timewheels';
+import { TWISTED } from './families/twists';
 import { WHEELS } from './families/wheels';
 import { WISDOM } from './families/wisdom';
 import type { AssortedId } from './ids';
 import type { Family } from './kit';
 import type { Spec } from './spec';
 
-export const FAMILIES: readonly Family[] = [BERMUDA, WHEELS, TIME_WHEELS, SOLIDS, SHAPES, HEXADECAGONS, WISDOM, HOLLOW, DEEP, POLYGONS, CRAZY_OCTA, CRAZY_PENTA, CRAZY_SOLIDS, CRAZY_SHAPED_CUBES, CRAZY, COPTERS, HEART_CUBES, MORPHOS, CHEESES, CRAZY_TETRAS];
+export const FAMILIES: readonly Family[] = [BERMUDA, WHEELS, TIME_WHEELS, SOLIDS, SHAPES, HEXADECAGONS, WISDOM, HOLLOW, DEEP, POLYGONS, CRAZY_OCTA, CRAZY_PENTA, CRAZY_SOLIDS, CRAZY_SHAPED_CUBES, CRAZY, COPTERS, HEART_CUBES, MORPHOS, CHEESES, CRAZY_TETRAS, TWISTED];
 
 const known = new Map<AssortedId, Spec>();
 export function specOf(id: AssortedId): Spec {

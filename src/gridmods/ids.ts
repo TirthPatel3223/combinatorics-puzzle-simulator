@@ -63,6 +63,9 @@ export const GRID_MODS = [
   { id: 'qiyi-sail-4x4', title: 'QiYi Sail 4×4', subtitle: 'A stickered 4×4 on black plastic', ...SAIL, badge: '4×4' },
   { id: 'qiyi-sail-5x5', title: 'QiYi Sail 5×5', subtitle: 'A stickered 5×5 on black plastic', ...SAIL, badge: '5×5' },
   { id: 'qiyi-sail-7x7', title: 'QiYi Sail 7×7', subtitle: 'A stickered 7×7 on black plastic', ...SAIL, badge: '7×7' },
+  { id: 'ninja-ghost-cube', title: 'Ninja Ghost Cube', subtitle: 'A clear 3×3 whose three layers stand askew · line them up first · solved by shape', ...MIRROR, badge: 'Ghost' },
+  { id: 'mefferts-ghost-hedgehog', title: "Meffert's Ghost Hedgehog", subtitle: 'A round 3×3 whose three layers stand askew · line them up first · one colour', ...MIRROR, badge: 'Ghost' },
+  { id: 'tony-pineapple-cube', title: 'Tony Pineapple Cube', subtitle: 'A 5×5 ball with a 3×3 block standing out of every side · shape-shifts', ...BUILD, badge: '5×5' },
 ] as const satisfies readonly GridModEntry[];
 
 export type GridModId = (typeof GRID_MODS)[number]['id'];

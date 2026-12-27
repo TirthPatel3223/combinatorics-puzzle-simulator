@@ -174,10 +174,11 @@ function buildCurved(wasm: ManifoldToplevel, model: Model, piece: Piece): BuiltP
             continue;
           }
           // A flat plate, divided finely and laid on the curved face.
-          const flat = keep(keep(new wasm.CrossSection([loop], 'NonZero')).extrude(1));
+          // The outline comes in steps far finer than it bends.
+          const flat = keep(keep(keep(new wasm.CrossSection([loop], 'NonZero')).simplify(0.0008)).extrude(0.06));
           const laid = keep(
             keep(flat.refineToLength(0.07)).warp((v) => {
-              const p = chart.from(v[0], v[1], v[2] > 0.5 ? LIFT : SUNK);
+              const p = chart.from(v[0], v[1], v[2] > 0.03 ? LIFT : SUNK);
               [v[0], v[1], v[2]] = p;
             }),
           );

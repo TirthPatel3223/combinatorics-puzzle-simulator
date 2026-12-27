@@ -12,8 +12,8 @@ export type Surf =
   | { readonly kind: 'cylinder'; readonly q: Vec3; readonly a: Vec3; readonly r: number }
   /** Below a profile turned round the axis `a` through the centre: points (distance from the axis, height), from the axis outwards. `by` moves it outwards. */
   | { readonly kind: 'lathe'; readonly a: Vec3; readonly line: readonly P2[]; readonly by: number }
-  /** The side of a square tower twisted by a quarter turn from y = 1 down to y = -1: at every height the line between its two straight edges. `x` and `z` point where the side's right and front would. `by` moves it outwards. */
-  | { readonly kind: 'twist'; readonly x: Vec3; readonly z: Vec3; readonly by: number }
+  /** The side of a square tower twisted by a quarter turn from 1 above its middle to 1 below: at every height the line between its two straight edges. `x` and `z` point where the side's right and front would, `up` is the height of its middle. `by` moves it outwards. */
+  | { readonly kind: 'twist'; readonly x: Vec3; readonly z: Vec3; readonly up: number; readonly by: number }
   /** Where all of its parts hold, or any of them: a part holds beyond its surface (1) or before it (-1). */
   | { readonly kind: 'join'; readonly all: boolean; readonly parts: readonly Part[] };
 export type Part = readonly [s: Surf, side: 1 | -1];
@@ -22,10 +22,10 @@ export const plane = (n: Vec3, d = 0): Surf => ({ kind: 'plane', n: normalize(n)
 export const ball = (c: Vec3, r: number): Surf => ({ kind: 'ball', c, r });
 export const cylinder = (q: Vec3, a: Vec3, r: number): Surf => ({ kind: 'cylinder', q, a: normalize(a), r });
 
-export const twist = (x: Vec3, z: Vec3): Surf => ({ kind: 'twist', x, z, by: 0 });
+export const twist = (x: Vec3, z: Vec3, up = 0): Surf => ({ kind: 'twist', x, z, up, by: 0 });
 /** What a twisted side is zero on, and which way it grows. */
 function twisted(s: Extract<Surf, { kind: 'twist' }>, p: Vec3): { readonly f: number; readonly n: Vec3 } {
-  const [x, y, z] = [dot(p, s.x), p[1], dot(p, s.z)];
+  const [x, y, z] = [dot(p, s.x), p[1] - s.up, dot(p, s.z)];
   return { f: (1 - y) * x + (1 + y) * z - 1 - y * y, n: add(add(scale(s.x, 1 - y), scale(s.z, 1 + y)), [0, z - x - 2 * y, 0]) };
 }
 
@@ -180,13 +180,14 @@ export function reach(s: Surf, p: Vec3, d: Vec3): number {
   }
   if (s.kind === 'twist') {
     // Only asked from the centre: a quadratic along the ray.
-    const [x, z] = [dot(d, s.x), dot(d, s.z)];
+    const [x, y, z] = [dot(d, s.x), -s.up, dot(d, s.z)];
     const a = d[1] * (z - x - d[1]);
-    const b = x + z;
-    const disc = b * b + 4 * a;
+    const b = (1 - y) * x + (1 + y) * z - 2 * y * d[1];
+    const c = 1 + y * y;
+    const disc = b * b + 4 * a * c;
     if (disc < 0) return Infinity;
-    // The nearer of the crossings ahead: 2 / (b + root) or 2 / (b - root).
-    const ahead = [b + Math.sqrt(disc), b - Math.sqrt(disc)].filter((q) => q > 1e-12).map((q) => 2 / q);
+    // The nearer of the crossings ahead: 2c / (b + root) or 2c / (b - root).
+    const ahead = [b + Math.sqrt(disc), b - Math.sqrt(disc)].filter((q) => q > 1e-12).map((q) => (2 * c) / q);
     return ahead.length ? Math.min(...ahead) : Infinity;
   }
   if (s.kind === 'lathe' || s.kind === 'join') throw new Error('A body has no turned faces');
@@ -197,7 +198,7 @@ export function reach(s: Surf, p: Vec3, d: Vec3): number {
   return (Math.sqrt(Math.max(0, b * b - a * (dot(v, v) - s.r * s.r))) - b) / a;
 }
 
-/** A flat map of a face: plane, unrolled cylinder, or a ball seen square to its middle. */
+/** A flat map of a face: plane, unrolled cylinder, or a ball or a twisted side seen square to its middle. */
 export interface Chart {
   readonly s: Surf;
   to(p: Vec3): readonly [number, number];
@@ -227,7 +228,30 @@ export function chartOf(s: Surf, middle: Vec3): Chart {
       },
     };
   }
-  if (s.kind !== 'ball') throw new Error('Stickers lie on planes, cylinders and balls');
+  if (s.kind === 'twist') {
+    // Seen square to the sticker's middle, put onto the side first.
+    let o = middle;
+    for (let i = 0; i < 4; i++) o = sub(o, scale(normalAt(s, o), gap(s, o)));
+    const n = normalAt(s, o);
+    const [u, w] = frameOf(n);
+    // How the side bends along n: its equation is a quadratic there.
+    const [nx, ny, nz] = [dot(n, s.x), n[1], dot(n, s.z)];
+    const a = ny * (nz - nx - ny);
+    return {
+      s,
+      to: (p) => [dot(sub(p, o), u), dot(sub(p, o), w)],
+      from: (x, y, lift) => {
+        const q = add(o, add(scale(u, x), scale(w, y)));
+        const { f, n: g } = twisted(s, q);
+        const b = dot(g, n);
+        // The crossing nearer to the plane; past the bend's end the plane itself.
+        const disc = b * b - 4 * a * f;
+        const p = disc < 0 ? q : add(q, scale(n, (-2 * f) / (b + Math.sign(b) * Math.sqrt(disc))));
+        return add(p, scale(normalAt(s, p), lift));
+      },
+    };
+  }
+  if (s.kind !== 'ball') throw new Error('Stickers lie on planes, cylinders, balls and twisted sides');
   const n = normalize(sub(middle, s.c));
   const [u, w] = frameOf(n);
   return {
