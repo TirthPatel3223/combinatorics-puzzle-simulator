@@ -141,7 +141,11 @@ export function checkPuzzles(share: number, of: number): void {
         if (p.hidden) return;
         for (let k = 0; k < built[i].positions.length; k += 3 * 37) {
           const q = [built[i].positions[k], built[i].positions[k + 1], built[i].positions[k + 2]] as const;
+          // The shaft in the holes belongs to the middle layer and stands out of it.
+          const pin = model.spec.look.pin;
+          const inShaft = !!pin && Math.abs(p.center[1]) < 1e-3 && Math.hypot(q[0], q[2]) < pin.r + 1e-3 && Math.abs(q[1]) < pin.y + 1e-3;
           model.spec.cuts.forEach((c, j) => {
+            if (inShaft && c.s.kind === 'plane' && Math.abs(c.s.n[1]) > 0.999) return;
             if (c.s.kind === 'plane' && p.sides[j]) expect((dot(c.s.n, q) - c.s.d) * p.sides[j]).toBeGreaterThan(-5e-3);
           });
         }
