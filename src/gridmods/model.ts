@@ -1,7 +1,7 @@
 /** The pieces of a puzzle: every block of the mechanism cut out of its body. */
 
-import { type Mat3, type Vec3, add, axisAngleMat3, dot, length, mat3Vec, scale, sub } from '../puzzle/vec';
-import { type Surf, gap, normalAt, swell } from './surface';
+import { type Mat3, type Vec3, add, axisAngleMat3, dot, length, mat3Vec, normalize, scale, sub } from '../puzzle/vec';
+import { type Surf, gap, normalAt, polygonOf, swell } from './surface';
 import { type Plane, type Solid, areaOf, box, clip, clipPolygon, cornersOf, middleOf } from './convex';
 import type { Block, Spec } from './spec';
 
@@ -15,6 +15,7 @@ export interface Spot {
 
 export interface Piece {
   readonly block: Block;
+  /** Its facets; a body with an outline is cut into slices. */
   readonly solid: Solid<Tag>;
   /** Its corners (of a close flat copy, if the piece is curved). */
   readonly hull: readonly Vec3[];
@@ -47,6 +48,7 @@ export function touching(s: Surf): Plane[] {
       return { n: scale(g, 1 / l), d: 1 / l };
     });
   }
+  if (s.kind === 'outline') throw new Error('An outline need not be convex: see solidsOf');
   const u = normalAt(s, add(s.q, Math.abs(s.a[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
   return Array.from({ length: 72 }, (_, i): Plane => {
     const n = mat3Vec(axisAngleMat3(s.a, (i * Math.PI) / 36), u);
@@ -72,8 +74,9 @@ export function wallsOf(spec: Pick<Spec, 'axes' | 'main'>, block: Block, inset =
   return out;
 }
 
-export function solidOf(spec: Spec, block: Block, inset = 0, sunk = 0): Solid<Tag> {
+export function solidOf(spec: Spec, block: Block, inset = 0, sunk = 0, within: readonly Plane[] = []): Solid<Tag> {
   let solid: Solid<Tag> = box<Tag>(9, { wall: -1 });
+  for (const p of within) solid = clip(solid, p, { wall: -1 });
   wallsOf(spec, block, inset).forEach((p, i) => {
     solid = clip(solid, p, { wall: i });
   });
@@ -81,9 +84,26 @@ export function solidOf(spec: Spec, block: Block, inset = 0, sunk = 0): Solid<Ta
   spec.bodies[block.body].faces.forEach(({ s }, face) => {
     if (seen.includes(s)) return;
     seen.push(s);
+    if (s.kind === 'outline') {
+      // The side of the slice, which comes last.
+      if (solid.length) solid = clip(solid, within[within.length - 1], { face });
+      return;
+    }
     for (const p of touching(s)) if (solid.length) solid = clip(solid, { n: p.n, d: p.d - sunk }, { face });
   });
   return solid;
+}
+
+/** A piece as convex solids: one, or thin slices of a body with an outline. */
+function solidsOf(spec: Spec, block: Block): Solid<Tag>[] {
+  const round = spec.bodies[block.body].faces.find((f) => f.s.kind === 'outline')?.s;
+  if (round?.kind !== 'outline') return [solidOf(spec, block)];
+  const rim = polygonOf(round, 144);
+  return rim.map(([x, y], i) => {
+    const [a, b] = rim[(i + 1) % rim.length];
+    const side = normalize([b - y, x - a, 0]);
+    return solidOf(spec, block, 0, 0, [{ n: normalize([y, -x, 0]), d: 0 }, { n: normalize([-b, a, 0]), d: 0 }, { n: side, d: dot(side, [x, y, 0]) }]);
+  });
 }
 
 /** The parts of a facet that belong to the faces with its surface. */
@@ -113,7 +133,7 @@ export class Model {
 
   constructor(readonly spec: Spec) {
     this.pieces = spec.blocks.flatMap((block): Piece[] => {
-      const solid = solidOf(spec, block);
+      const solid = solidsOf(spec, block).flat();
       if (!solid.length) return [];
       const own = spec.bodies[block.body].faces;
       const area = new Map<number, number>();

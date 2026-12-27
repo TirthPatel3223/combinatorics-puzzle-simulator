@@ -63,6 +63,17 @@ export const GRID_MODS = [
   { id: 'qiyi-sail-4x4', title: 'QiYi Sail 4×4', subtitle: 'A stickered 4×4 on black plastic', ...SAIL, badge: '4×4' },
   { id: 'qiyi-sail-5x5', title: 'QiYi Sail 5×5', subtitle: 'A stickered 5×5 on black plastic', ...SAIL, badge: '5×5' },
   { id: 'qiyi-sail-7x7', title: 'QiYi Sail 7×7', subtitle: 'A stickered 7×7 on black plastic', ...SAIL, badge: '7×7' },
+  { id: 'qiyi-2x2-mirror-cube', title: 'QiYi 2×2 Mirror Cube', subtitle: 'One colour, layers of different thickness · solved by shape', ...MIRROR, badge: 'Mirror' },
+  { id: 'fangshi-limcube-2x2-ghost-cube-v1', title: 'LimCube 2×2 Ghost Cube V1', subtitle: 'FangShi · a tilted 2×2, its halves turned to either side · line it up first', ...MIRROR, badge: 'Ghost' },
+  { id: 'fangshi-limcube-2x2-ghost-cube-v2', title: 'LimCube 2×2 Ghost Cube V2', subtitle: 'FangShi · a tilted 2×2 off the middle of its cube, every layer in line', ...MIRROR, badge: 'Ghost' },
+  { id: 'limcube-2x2-ghost-cube', title: 'LimCube 2×2 Ghost Cube', subtitle: 'A tilted 2×2 with one half turned by 22.5° · line it up first', ...MIRROR, badge: 'Ghost' },
+  { id: 'lee-ghost-fisher-2x2', title: 'Lee Ghost Fisher 2×2', subtitle: 'A 2×2 Fisher cube with its halves turned askew · line it up first', ...MIRROR, badge: 'Ghost' },
+  { id: 'lee-ghost-windmill-2x2', title: 'Lee Ghost Windmill 2×2', subtitle: 'A leaning windmill 2×2 with its halves turned askew · line it up first', ...MIRROR, badge: 'Ghost' },
+  { id: 'calvins-ghost-heart-2x2', title: "Calvin's Ghost Heart 2×2", subtitle: 'A heart whose front and back are cut askew · line it up first', ...MIRROR, badge: 'Heart' },
+  { id: 'lee-2x2-axis-cube-1', title: 'Lee 2×2 Axis Cube', subtitle: 'A 2×2 turned 60° about a corner inside its cube · changes shape', ...FISHER, badge: 'Axis' },
+  { id: 'lee-2x2-fisher-cube-1', title: 'Lee 2×2 Fisher Cube', subtitle: 'A 2×2 cut at 45° to its sides · changes shape', ...FISHER, badge: 'Fisher' },
+  { id: 'lee-dual-fisher-2x2', title: 'Lee Dual Fisher 2×2', subtitle: 'A 2×2 turned like a Fisher cube about two lines · changes shape', ...FISHER, badge: 'Fisher' },
+  { id: 'lee-2x2-windmill-cube', title: 'Lee 2×2 Windmill Cube', subtitle: 'A 2×2 whose cuts lean like sails on the front · changes shape', ...FISHER, badge: 'Windmill' },
 ] as const satisfies readonly GridModEntry[];
 
 export type GridModId = (typeof GRID_MODS)[number]['id'];

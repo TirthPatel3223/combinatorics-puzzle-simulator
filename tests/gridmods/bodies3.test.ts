@@ -1,6 +1,17 @@
 import { checkBodies } from './bodies';
 
 checkBodies([
+  'qiyi-2x2-mirror-cube',
+  'fangshi-limcube-2x2-ghost-cube-v1',
+  'fangshi-limcube-2x2-ghost-cube-v2',
+  'limcube-2x2-ghost-cube',
+  'lee-ghost-fisher-2x2',
+  'lee-ghost-windmill-2x2',
+  'calvins-ghost-heart-2x2',
+  'lee-2x2-axis-cube-1',
+  'lee-2x2-fisher-cube-1',
+  'lee-dual-fisher-2x2',
+  'lee-2x2-windmill-cube',
   'lefun-4x4-windmill-cube',
   'chester-4x4-halfish-cube-ii',
   'lee-mirror-4x4x4-cube',
