@@ -91,7 +91,7 @@ Not recommended as first-priority targets without either reference-photo cut cal
 
 | # | Puzzle / Concept | Status / Why Tier 3 | Mechanism Summary |
 |---|---|---|---|
-| 27 | **Crazy Gear Cube** *(QiYi)* | **Real & buildable**, needs photo calibration | Offset/tilted-axis (Axis/corner-turning style) gear hybrid with asymmetric shape-shifting cuts; needs reference-photo verification of exact cut-plane angles before modeling. |
+| 27 | **Crazy Gear Cube** *(QiYi)* | **Built** ([gearworks.md](gearworks.md)) | Offset/tilted-axis (Axis/corner-turning style) gear hybrid with asymmetric shape-shifting cuts; needs reference-photo verification of exact cut-plane angles before modeling. |
 | 28 | **Geared 4×4×4** | **Custom / 3D-printed only** | No mainstream mass-produced standard 4×4 gear cube exists; would require designing a custom 4×4 gear train. |
 | 29 | **Geared Cuboids** *(Geared 3×3×2 Domino, Geared 2×2×3, Geared 1×3×3 Floppy)* | **Custom / experimental** | Merges cuboid parity restrictions (90°/180° axes) with geared edge tracks; no standardized production versions. |
 | 30 | **Geared Corner/Edge-Turners** *(Gear Dino, Gear Redi, Gear Ivy, Gear Helicopter)* | **Custom / conceptual** | Experimental hybrids adding interlocking gears to Dino, Redi, Ivy, or Helicopter axis systems. |

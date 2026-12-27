@@ -257,6 +257,15 @@ describe('puzzle selector', () => {
       'QiYi Triangle Clock',
       'Cube4You Triangle-10 Clock',
       'Cube4You Pentagon Clock',
+      'QiYi Speed Gear Cube',
+      'HelloCube Gear Cube Extreme',
+      'QiYi Crazy Gear Cube',
+      'LanLan Geary Cube',
+      'Timur Gear Cube Extreme',
+      'QiYi 2×2 Gear Cube',
+      'QiYi 2×2 Gear Ball',
+      'Sam Gear Orbit Cube',
+      'Sam Gear Orbit City Cube (½ Turn)',
       ...BANDAGED.map((p) => p.title),
       ...SHAPE_MODS.map((p) => p.title),
       ...GRID_MODS.map((p) => p.title),
@@ -315,7 +324,7 @@ describe('searchable puzzle library', () => {
   const found = (query: string, category?: Parameters<typeof filterPuzzleLibrary>[1], section?: string) => filterPuzzleLibrary(query, category, section).map((e) => e.mixupId ?? e.cuboidId ?? e.gear3Id ?? e.id);
 
   it('indexes every puzzle once', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(627);
+    expect(PUZZLE_LIBRARY.length).toBe(636);
     expect(new Set(PUZZLE_LIBRARY.map((e) => e.id)).size).toBe(PUZZLE_LIBRARY.length);
     for (const { id } of [...ASSORTED, ...CUBEMODS, ...BANDAGED, ...PRISMS, ...GRID_MODS, ...SHAPE_MODS, ...REMOLDS]) expect(PUZZLE_LIBRARY.some((e) => e.id === id), id).toBe(true);
     // Shown in the top bar under the puzzle's name.

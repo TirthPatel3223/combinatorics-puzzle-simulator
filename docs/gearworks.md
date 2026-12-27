@@ -1,0 +1,63 @@
+# Nine gear puzzles
+
+Nine gear puzzles sold by TheCubicle, on one engine, `src/gearworks/`. The tabs are `?puzzle=<id>` with the ids in `src/gearworks/ids.ts`.
+
+| puzzle | tab | positions |
+|---|---|---|
+| [QiYi Speed Gear Cube](https://www.thecubicle.com/products/qiyi-speed-gear-cube-3x3-tiled) | `qiyi-speed-gear-cube` | 41,472 |
+| [HelloCube Gear Cube Extreme](https://www.thecubicle.com/products/hellocube-3x3-gear-cube-extreme) | `hellocube-gear-cube-extreme` | not counted |
+| [QiYi Crazy Gear Cube](https://www.thecubicle.com/products/qiyi-crazy-gear-cube) | `qiyi-crazy-gear-cube` | not counted |
+| [LanLan Geary Cube](https://www.thecubicle.com/products/lanlan-3x3-geary-cube) | `lanlan-geary-cube` | 6,144 |
+| [Timur Gear Cube Extreme](https://www.thecubicle.com/products/timur-gear-cube-extreme) | `timur-gear-cube-extreme` | 708,478,846,604,293,402,578,124,800 |
+| [QiYi 2×2 Gear Cube](https://www.thecubicle.com/products/qiyi-2x2-gear-cube) | `qiyi-2x2-gear-cube` | 52,488 |
+| [QiYi 2×2 Gear Ball](https://www.thecubicle.com/products/qiyi-gear-ball) | `qiyi-gear-ball` | 6,561 |
+| [Sam Gear Orbit Cube](https://www.thecubicle.com/products/sam-gear-orbit-cube) | `sam-gear-orbit-cube` | not counted |
+| [Sam Gear Orbit City Cube (½ Turn)](https://www.thecubicle.com/products/sam-gear-orbit-city-cube-1-2-turn) | `sam-gear-orbit-city-cube` | not counted |
+
+The tests count the first, fourth, sixth and seventh by visiting every position. Timur's is 12!/2 · 8¹² · 9⁸, checked with a group program (`tools/gearworks/count.py`).
+
+## How they move
+
+**Gear Cubes** (`gearcube.ts`). A half turn of a face takes the middle layer beside it along by a quarter turn. That layer's four edge gears roll on the corners of both sides: by five of their six teeth on the Speed Gear Cube and the Extreme, by four on the Crazy Gear Cube, whose corners have fewer teeth.
+- *Gear Cube Extreme:* the four edges of the middle layer have no gears, so top and bottom turn alone by 90°.
+- *Crazy Gear Cube:* the same works, turned by 60° about a body diagonal inside the cube.
+- *Geary:* the gears are inside and the ring of teeth is printed on. The edges never spin.
+
+**Timur Gear Cube Extreme** (`timur.ts`). A corner turns by 120° with its three small tiles per side and three edges. The edge gears (8 teeth) roll by seven teeth, and the corner gear (9 teeth) runs seven teeth further than the turn. One turn therefore leaves the edges one tooth askew and the corner gear 40° on.
+
+**2×2 gears** (`shift.ts`). The corners never leave their places. Closed, all eight run together (`G`). Pulled apart along an axis, the four gears of one half run alone (`U`, `R3'` ...). One unit is one tooth: 40° for a large gear, 60° for a small one.
+
+**Gear Orbits** (`orbit.ts`). A 3×3×3 with four discs on each face, each cut in quarters by the two cuts that cross in it. When a face turns by 90°, its discs turn another 90° the same way. On the City Cube the discs of the orange face are towers that are split once only: a half that stands across a cut blocks that turn. R and L never block.
+
+## Geometry
+
+All gears turn about axes through the middle, so each is a cone from the middle over an outline. The outlines are traced from photos (`tools/gearworks/outlines.py`, `balltrace.py`) and stored in `src/gearworks/outlines.ts`. The Orbit and the Geary are cut by planes, with sizes measured in the photos.
+
+The moving solids were checked against each other at 13 stages of each of two or three turns per puzzle (`tests/gearworks/overlap.test.ts`): no two overlap by more than 0.05 mm³. A Gear Cube with a wrong tooth count overlaps by more than 5 mm³ in the same test. A few traced outlines had to lose 0.1 to 0.2 mm for this (`SHAVE` in `render/solids.ts`).
+
+## Compared with photos
+
+Overlap (Dice, 1 is perfect) of the stickers of the final meshes with those in a photo. The control is the same model with its stickers turned by 7.5° (12° for the ball). Before scoring, each corner of the photographed face may move by up to 6% of half an edge, for the model and the control alike: that corrects the camera, not the shape. The scripts are `layover.py` and `balllayover.py` in `tools/gearworks`; their sheets go to `fit-out/gearworks/`.
+
+| puzzle | model | control |
+|---|---|---|
+| Speed Gear Cube | 0.93 · 0.94 | 0.72 · 0.74 |
+| Gear Cube Extreme | 0.90 · 0.93 · 0.91 (three faces of one photo) | 0.69 · 0.73 · 0.69 |
+| Crazy Gear Cube | 0.92 · 0.93 · 0.91 | 0.76 · 0.75 · 0.72 |
+| Geary | 0.97 · 0.96 | 0.79 · 0.78 |
+| Timur Gear Cube Extreme | 0.90 · 0.93 | 0.74 · 0.73 |
+| 2×2 Gear Cube | 0.96 · 0.97 (two faces of one photo) | 0.86 · 0.88 |
+| 2×2 Gear Ball | 0.89 · 0.89 · 0.88 · 0.88 | 0.58 · 0.57 · 0.65 · 0.58 |
+| Gear Orbit | 0.97 · 0.89 | 0.81 · 0.81 |
+| Gear Orbit City | 0.96 · 0.95 · 0.85 | 0.81 · 0.80 · 0.76 |
+
+The outlines were traced from the same photos, so these scores show that the final meshes match them, not that the shapes were predicted.
+
+## Guesses
+
+- **Colours no photo shows.** Where a photo shows only some faces, the others follow the usual scheme (white opposite yellow, blue opposite green, red opposite orange).
+- **Insides.** Nothing under the surface was visible: gears are true cones down to a dark ball.
+- **Timur's posts and the City towers.** Their heights come from one and two photos, to about 0.02 of half an edge.
+- **Printed logos** are left out.
+
+There is no solver for these yet.

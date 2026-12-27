@@ -95,15 +95,6 @@ one product; other makers may sell the same puzzle.
 
 ### Gears (16)
 
-- [QiYi Speed Gear Cube 3x3](https://www.thecubicle.com/products/qiyi-speed-gear-cube-3x3-tiled)
-- [HelloCube 3x3 Gear Cube Extreme](https://www.thecubicle.com/products/hellocube-3x3-gear-cube-extreme)
-- [QiYi Crazy Gear Cube](https://www.thecubicle.com/products/qiyi-crazy-gear-cube)
-- [LanLan 3x3 Geary Cube](https://www.thecubicle.com/products/lanlan-3x3-geary-cube)
-- [Timur Gear Cube Extreme](https://www.thecubicle.com/products/timur-gear-cube-extreme)
-- [QiYi 2x2 Gear Cube](https://www.thecubicle.com/products/qiyi-2x2-gear-cube)
-- [QiYi 2x2 Gear Ball](https://www.thecubicle.com/products/qiyi-gear-ball)
-- [Sam Gear Orbit Cube](https://www.thecubicle.com/products/sam-gear-orbit-cube)
-- [Sam Gear Orbit City Cube (1/2 Turn)](https://www.thecubicle.com/products/sam-gear-orbit-city-cube-1-2-turn)
 
 ### Square-1 family and discs (27)
 

@@ -2,6 +2,7 @@ import { type AssortedId, isAssortedId } from '../assorted/ids';
 import { type BandagedId, isBandagedId } from '../bandaged/ids';
 import { BIGMINX_IDS, type BigminxId } from '../bigminx/ids';
 import { type ClockId, isClockId } from '../clocks/ids';
+import { type GearworkId, isGearworkId } from '../gearworks/ids';
 import { type CubeModId, isCubeModId } from '../cubemods/ids';
 import { DODECA_IDS, type DodecaId } from '../dodeca/ids';
 import type { GemId } from '../gem/specs';
@@ -16,7 +17,7 @@ import type { AppContext } from './context';
 
 type Load = (ctx: AppContext) => Promise<void>;
 /** Puzzles whose app runs a whole family of them. */
-type FamilyId = GemId | IcosaId | TetraId | BigminxId | DodecaId | PrismId | ClockId | BandagedId | GridModId | ShapeModId | RemoldId | CubeModId | AssortedId;
+type FamilyId = GemId | IcosaId | TetraId | BigminxId | DodecaId | PrismId | ClockId | GearworkId | BandagedId | GridModId | ShapeModId | RemoldId | CubeModId | AssortedId;
 
 /**
  * Each app is its own lazily loaded file, so a page only downloads what it needs. Every import stands in a function of
@@ -128,6 +129,7 @@ export async function startPuzzle(ctx: AppContext, puzzle: PuzzleTabId): Promise
   if (isBigminx(puzzle)) return (await import('../bigminx/app')).start(ctx, puzzle);
   if (isDodeca(puzzle)) return (await import('../dodeca/app')).start(ctx, puzzle);
   if (isPrismId(puzzle)) return (await import('../prisms/app')).start(ctx, puzzle);
+  if (isGearworkId(puzzle)) return (await import('../gearworks/app')).start(ctx, puzzle);
   if (isClockId(puzzle)) return (await import('../clocks/app')).start(ctx, puzzle);
   if (isBandagedId(puzzle)) return (await import('../bandaged/app')).start(ctx, puzzle);
   if (isGridModId(puzzle)) return (await import('../gridmods/app')).start(ctx, puzzle);

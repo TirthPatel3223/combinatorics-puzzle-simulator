@@ -220,8 +220,9 @@ export const CLASSIFICATION = [
     label: 'Gear Puzzles',
     turns: 'Toothed pieces roll on each other, so one turn drives others.',
     sections: [
-      { name: '3×3×3 Gear Mods', puzzles: ['gear3:gear-ball', 'gear3:gear-barrel', 'gear3:gear-egg', 'gear3:gear-mastermorphix', 'gear3:lanlan-gear-octahedron', 'gear3:lanlan-gear-rhombic-dodecahedron', 'gear3:lanlan-gear-hexadecahedron', 'gear3:lanlan-gear-tetrakaidecahedron', 'gear3:lanlan-gear-hexagonal-prism', 'gear3:lanlan-gear-hexagonal-dipyramid', 'gear3:lanlan-gear-tetra-pyramid'] },
-      { name: 'Gear Cubes', puzzles: ['maltese-gear-cube', 'davids-gear-cube', 'gear-shift', 'gear-5x5', 'geared-mixup', 'brams-gear-2x2', 'brams-gear-2x2-plus', 'timur-gear-skewb'] },
+      { name: '3×3×3 Gear Mods', puzzles: ['gear3:gear-ball', 'gear3:gear-barrel', 'gear3:gear-egg', 'gear3:gear-mastermorphix', 'qiyi-speed-gear-cube', 'hellocube-gear-cube-extreme', 'qiyi-crazy-gear-cube', 'lanlan-geary-cube', 'gear3:lanlan-gear-octahedron', 'gear3:lanlan-gear-rhombic-dodecahedron', 'gear3:lanlan-gear-hexadecahedron', 'gear3:lanlan-gear-tetrakaidecahedron', 'gear3:lanlan-gear-hexagonal-prism', 'gear3:lanlan-gear-hexagonal-dipyramid', 'gear3:lanlan-gear-tetra-pyramid'] },
+      { name: 'Gear Cubes', puzzles: ['maltese-gear-cube', 'davids-gear-cube', 'gear-shift', 'gear-5x5', 'geared-mixup', 'brams-gear-2x2', 'brams-gear-2x2-plus', 'timur-gear-skewb', 'timur-gear-cube-extreme', 'qiyi-2x2-gear-cube', 'qiyi-gear-ball'] },
+      { name: 'Gear Orbits', puzzles: ['sam-gear-orbit-cube', 'sam-gear-orbit-city-cube'] },
       { name: 'Gears on Other Bodies', puzzles: ['heshu-gear-pyraminx', 'timur-gear-octahedron', 'lanlan-gear-megaminx'] },
     ],
   },
