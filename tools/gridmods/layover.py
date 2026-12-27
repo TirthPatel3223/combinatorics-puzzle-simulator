@@ -9,6 +9,7 @@ plastic's and the background's. Dice compares those pixels with the model's stic
 the model too. Stickerless puzzles are compared by the colours of their faces, and `seam` says how far (in % of the picture)
 the photo's dark lines are from the model's grooves. --vary compares other meshes written by export.gen.ts under those names.
 Photos marked "plain" show a pattern: there Dice compares the outlines alone ("vivid": the puzzle is what is colourful, not its shadow).
+"clean": colours are read only outside the "blank" parts, where something else covers the puzzle.
 --save writes the cameras back to layover.json,
 --quick only touches the camera up, --raw leaves it as it is. Pictures and numbers go to fit-out/gridmods/layover/<id>/."""
 import os, sys, json, time
@@ -96,7 +97,7 @@ def run(a):
         c = near(c, min((nm(sil, rng.normal(size=7) * [.12, .12, .12, .05, .05, .3, .05] * (i > 0), st * 3, 60) for i in range(u['starts'])), key=lambda t: t[0])[1])
     for S, sig, z, it in () if RAW else (((300, 1.3, .7, 60),) if quick else ((160, 2, 2.0, 120), (300, 1.3, .7, 110))):
         for _ in range(2 if S == 160 else 1):
-            v.aim(c); p, L, ok = scene(S); hh, ww = ok.shape; r, own = v.see(c, S); r = r[:hh, :ww]; col = colours(L, r, light); bg = np.array(back(L)); GL = G(L, sig); H = hat(L[..., 0]); H = np.minimum(H / max(4, np.percentile(H[r > 0], 96)), 1.5) if bare else None; zone = di(r > 0, 31) & ok
+            v.aim(c); p, L, ok = scene(S); hh, ww = ok.shape; r, own = v.see(c, S); r = r[:hh, :ww]; col = colours(L, np.where(ok, r, 0) if u.get('clean') else r, light); bg = np.array(back(L)); GL = G(L, sig); H = hat(L[..., 0]); H = np.minimum(H / max(4, np.percentile(H[r > 0], 96)), 1.5) if bare else None; zone = di(r > 0, 31) & ok
             lut = np.zeros((9000, 3), np.float32); lut[:] = np.median(np.array([k for f, k in col.items() if f > 1]), 0); lut[0] = bg
             for f, k in col.items(): lut[f] = k
             FG = G(solid(L), sig)
@@ -105,7 +106,7 @@ def run(a):
                 if bare: s = G(seams(own), sig) * sig * 2.5; x -= 45 * float((s * H)[ok].sum() / np.sqrt((s * s).sum() * (H * H)[(r > 0) & ok].sum() + 1))
                 return x + 20 * max(0, abs(d[5]) - .5)
             fun, d = nm(loss, np.zeros(7), st * z, it); c = near(c, d)
-    S = 640; v.aim(c); p, L, ok = scene(S); hh, ww = ok.shape; r, own = v.see(c, S); r, own = r[:hh, :ww], own[:hh, :ww]; col = colours(L, r, light); bg = back(L); q = classify(L, r, col, bg, bare); res = dict(cam=[round(float(x), 5) for x in c], loss=0 if RAW else round(fun, 3)); e = cv2.morphologyEx((r > 1).astype(np.uint8), cv2.MORPH_GRADIENT, np.ones((2, 2), np.uint8)) > 0
+    S = 640; v.aim(c); p, L, ok = scene(S); hh, ww = ok.shape; r, own = v.see(c, S); r, own = r[:hh, :ww], own[:hh, :ww]; col = colours(L, np.where(ok, r, 0) if u.get('clean') else r, light); bg = back(L); q = classify(L, r, col, bg, bare); res = dict(cam=[round(float(x), 5) for x in c], loss=0 if RAW else round(fun, 3)); e = cv2.morphologyEx((r > 1).astype(np.uint8), cv2.MORPH_GRADIENT, np.ones((2, 2), np.uint8)) > 0
     if bare: e = (seams(own) | e) & (r > 0); H = hat(L[..., 0]); inner = er(r > 0, 9) & ok; g = (H > np.percentile(H[inner], 95)) & inner; far = cv2.distanceTransform((~(seams(own) | (own < 0))).astype(np.uint8), cv2.DIST_L2, 5)[g]; res['seam'] = round(float(np.median(far)) / S * 100, 2)
     if plain:
         A = solid(L) & ok; A = cv2.morphologyEx(A.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9))) > 0; q = A.astype(np.int32) * 2; r = (r > 0) * 2; col = {2: bg}

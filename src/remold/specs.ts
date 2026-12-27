@@ -55,6 +55,17 @@ const diamond = (): Rest => ({
   views: { corner: { dir: look(30, 24), up: Y }, face: { dir: vertex('UFR'), up: Y }, edge: { dir: normalize([0, 1, 1]), up: Y } },
 });
 
+const tetrakaidecahedron = (): Rest => ({
+  ...skewbRest, ...skewb(),
+  name: 'QJ Tetrakaidecahedron',
+  meta: 'QJ · truncated octahedron',
+  about: 'A Skewb in a solid with fourteen sides: an octahedron with its six tips cut off. The four cuts run through the middle, so each six-sided face has a corner’s triangle in the middle and strips of three centres round it, and each square is the end of a centre. The six squares are all green. The shape never changes. The photos show the yellow, the white and the green sides; the other colours are a guess.',
+  body: [...solid(CORNERS, [0, 1, 2, 3, 4, 5, 6, 7]), ...CUBE.map((n) => ({ s: plane(n, FIT.tetrakaidecahedron.square), color: 8 }))],
+  colors: ['#efd51c', '#f2a5c4', '#2a62c8', '#c92a33', '#e4702a', '#8a4fb0', '#f5f5f2', '#8b9096', '#118a3c'],
+  look: { ...TILES, border: FIT.tetrakaidecahedron.border, corner: 0.035 },
+  views: { corner: { dir: look(38, 10), up: Y }, face: { dir: vertex('UFR'), up: Y }, edge: { dir: normalize([1, 0, 1]), up: Y } },
+});
+
 const ultimate = (): Rest => ({
   ...skewbRest, ...skewb(),
   name: 'QJ Skewb Ultimate',
@@ -709,6 +720,7 @@ const coin = (): Rest => {
 
 const SPECS: Readonly<Record<RemoldId, () => Rest>> = {
   'qj-skewb-diamond': diamond,
+  'qj-tetrakaidecahedron': tetrakaidecahedron,
   'qj-skewb-ultimate': ultimate,
   'mefferts-skewb-xtreme': xtreme,
   'qiyi-twisty-skewb': twisty,

@@ -74,6 +74,15 @@ export const GRID_MODS = [
   { id: 'lee-2x2-fisher-cube-1', title: 'Lee 2×2 Fisher Cube', subtitle: 'A 2×2 cut at 45° to its sides · changes shape', ...FISHER, badge: 'Fisher' },
   { id: 'lee-dual-fisher-2x2', title: 'Lee Dual Fisher 2×2', subtitle: 'A 2×2 turned like a Fisher cube about two lines · changes shape', ...FISHER, badge: 'Fisher' },
   { id: 'lee-2x2-windmill-cube', title: 'Lee 2×2 Windmill Cube', subtitle: 'A 2×2 whose cuts lean like sails on the front · changes shape', ...FISHER, badge: 'Windmill' },
+  { id: 'maru-octagonal-prism', title: 'Maru Octagonal Prism', subtitle: 'A 3×3 with its upright edges cut away · ten colours, changes shape', ...FISHER, badge: 'Prism' },
+  { id: 'fanxin-3x3-octahedron', title: 'FanXin 3×3 Octahedron', subtitle: 'A 3×3 with eight triangular faces · keeps its shape', kind: 'Octahedron', badge: '8 faces' },
+  { id: 'lanlan-3x3-diamond', title: 'LanLan 3×3 Diamond', subtitle: 'A 3×3 as a rhombic dodecahedron in six colours · keeps its shape', kind: 'Rhombic dodecahedron', badge: '12 faces' },
+  { id: 'yj-diamond-cube', title: 'YJ Diamond Cube', subtitle: 'A see-through 3×3 set with cut stones', ...SAIL, badge: 'Stones' },
+  { id: 'diansheng-ufo-cube', title: 'DianSheng UFO Cube', subtitle: 'A 3×3 as a flying saucer with 14 sides · changes shape', ...FISHER, badge: '14 sides' },
+  { id: 'lanlan-rhombic-dodecahedron', title: 'LanLan Rhombic Dodecahedron', subtitle: 'A 4×4 as a rhombic dodecahedron in twelve colours · keeps its shape', kind: 'Rhombic dodecahedron', badge: '4×4' },
+  { id: 'lanlan-ddr-pillowed-3x3-rhombohedron', title: 'LanLan DDR Pillowed 3×3 Rhombohedron', subtitle: 'A 3×3 with six bulging sides and two sharp ends · changes shape', ...FISHER, badge: 'Pillowed' },
+  { id: 'z-penrose-3x3', title: 'Z Penrose 3×3', subtitle: 'A 3×3 with three rounded edges and three colours · changes shape', ...FISHER, badge: 'Penrose' },
+  { id: 'ghost-hand-phoenix-3x3', title: 'Ghost Hand Phoenix 3×3', subtitle: 'A stickered 3×3 speed cube with bowl-shaped stickers', ...SAIL, badge: '3×3' },
 ] as const satisfies readonly GridModEntry[];
 
 export type GridModId = (typeof GRID_MODS)[number]['id'];

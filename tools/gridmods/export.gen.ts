@@ -19,6 +19,7 @@ import { finish, ghost, pillowed, specOf } from '../../src/gridmods/specs';
 import { State } from '../../src/gridmods/state';
 import { type Surf, gap, normalAt } from '../../src/gridmods/surface';
 import { heart, leeGhost, limcube, mirrorTwo, windmillTwo } from '../../src/gridmods/twos';
+import { bowls, octahedron, penrose, pillow, prism, rhombicFour, rhombicThree, saucer, stones } from '../../src/gridmods/solids';
 import { type Vec3, dot, mat3Vec, scale } from '../../src/puzzle/vec';
 import { loadManifoldKernel } from '../../src/render/manifold';
 
@@ -46,6 +47,7 @@ function changed(spec: Spec, c: Change): Spec {
     if (s.kind === 'plane') hit = { ...s, d: set ?? s.d * size + dot(s.n, body) };
     else if (s.kind === 'ball') hit = { ...s, r: set ?? s.r * size };
     else if (s.kind === 'cylinder') hit = { ...s, r: set ?? s.r * size };
+    else if (s.kind === 'bend') hit = { ...s, d: s.d * size };
     else if (s.kind === 'outline') hit = { ...s, knots: s.knots.map(([a, r]) => [a, r * size] as const) };
     else hit = { ...s, n: s.n.map((n) => scale(n, 1 / (size * (c.h ?? 1)))), m: s.m * (c.m ?? 1), ball: s.ball * size * (c.ball ?? 1) };
     seen.set(s, hit);
@@ -62,8 +64,8 @@ function changed(spec: Spec, c: Change): Spec {
   };
 }
 
-/** "two": [name, ...arguments] builds a 2x2 from other numbers. */
-const TWO = { heart, leeGhost, limcube, mirrorTwo, windmillTwo } as Record<string, (...args: any[]) => Draft>;
+/** "two": [name, ...arguments] builds a 2x2 or one of solids.ts from other numbers. */
+const TWO = { bowls, octahedron, penrose, pillow, prism, rhombicFour, rhombicThree, saucer, stones, heart, leeGhost, limcube, mirrorTwo, windmillTwo } as Record<string, (...args: any[]) => Draft>;
 const base = (id: GridModId, c: Change): Spec => {
   if (c.two) return finish(id, TWO[c.two[0]](...c.two.slice(1)));
   if (c.ghost) return finish(id, ghost(...(c.ghost as Parameters<typeof ghost>)));

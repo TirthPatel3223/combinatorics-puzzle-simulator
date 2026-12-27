@@ -135,6 +135,45 @@ export function sticker(pts: readonly Vec3[], n: Vec3, border: number, corner: n
   });
 }
 
+/** A sticker whose corners are cut or rounded each by itself: `radius` tells how much at a corner of the piece, `steps` 1 cuts it straight. */
+function shaped(pts: readonly Vec3[], n: Vec3, border: (middle: Vec3) => number, radius: (corner: Vec3) => number, steps: number): Vec3[] {
+  let inner = [...pts];
+  pts.forEach((a, i) => {
+    const b = pts[(i + 1) % pts.length];
+    const out = normalize(cross(sub(b, a), n));
+    if (inner.length > 2) inner = clipPolygon(inner, { n: out, d: dot(out, a) - border(scale(add(a, b), 0.5)) });
+  });
+  if (inner.length < 3) return [];
+  return inner.flatMap((p, i) => {
+    const back = sub(inner[(i + inner.length - 1) % inner.length], p);
+    const on = sub(inner[(i + 1) % inner.length], p);
+    const [u, w] = [normalize(back), normalize(on)];
+    const near = pts.reduce((a, b) => (length(sub(b, p)) < length(sub(a, p)) ? b : a));
+    const half = Math.acos(Math.max(-1, Math.min(1, dot(u, w)))) / 2;
+    const t = Math.min(radius(near) / Math.tan(half), length(back) * 0.499, length(on) * 0.499);
+    const [a, b] = [add(p, scale(u, t)), add(p, scale(w, t))];
+    if (steps === 1) return [a, b];
+    const r = t * Math.tan(half);
+    const c = add(p, scale(normalize(add(u, w)), r / Math.sin(half)));
+    return arc(normalize(sub(a, c)), normalize(sub(b, c)), Math.PI / 2 / steps).map((d) => add(c, scale(d, r)));
+  });
+}
+
+/** A cut stone: an eight-sided girdle, slanted facets, and a flat top. */
+function gem(mesh: Mesh, girdle: readonly Vec3[], n: Vec3, paint: number, lift: number, top: number, high: number): void {
+  const c = scale(girdle.reduce((s, p) => add(s, p), [0, 0, 0] as Vec3), 1 / girdle.length);
+  lay(mesh, girdle, n, paint, lift);
+  const low = girdle.map((p) => add(p, scale(n, lift)));
+  // The top is turned by half a step, so that three-cornered facets lie between.
+  const up = girdle.map((p, i) => add(add(c, scale(sub(scale(add(p, girdle[(i + 1) % girdle.length]), 0.5), c), top)), scale(n, lift + high)));
+  mesh.polygon(up, n, paint);
+  low.forEach((p, i) => {
+    const j = (i + 1) % low.length;
+    const k = (i + low.length - 1) % low.length;
+    for (const t of [[p, low[j], up[i]], [p, up[i], up[k]]]) mesh.polygon(t, normalize(cross(sub(t[1], t[0]), sub(t[2], t[0]))), paint);
+  });
+}
+
 /** Smaller than this a sticker would not be there. */
 const LEAST = 0.0009;
 
@@ -164,16 +203,29 @@ export function buildFlat(spec: Spec, piece: Piece): BuiltPiece {
     return { positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices), paint: new Int8Array(paint), stickersFrom: indices.length, faults: 0 };
   }
   const from = mesh.indices.length;
-  const { border, corner, lift = LIFT } = spec.look;
+  const { border, corner, lift = LIFT, gem: stone, bowl, rim = border } = spec.look;
+  const inside = (p: Vec3, face: number) => spec.bodies[body].faces.every((f, i) => i === face || gap(f.s, p) < -0.01);
   const seen = new Set<number>();
   for (const facet of piece.solid) {
     for (const { face, pts } of partsOf(spec, body, facet)) {
       if (!piece.faces.includes(face)) continue;
+      const { color } = spec.bodies[body].faces[face];
+      if (stone) {
+        gem(mesh, shaped(pts, facet.n, () => border, () => stone.cut, 1), facet.n, color, lift, stone.top, stone.high);
+        seen.add(face);
+        continue;
+      }
+      if (bowl) {
+        const wide = piece.faces.length === 1 ? bowl.center : piece.faces.length === 2 ? bowl.edge : corner;
+        lay(mesh, shaped(pts, facet.n, (p) => (inside(p, face) ? border : rim), (p) => (inside(p, face) ? wide : corner), 9), facet.n, color, lift);
+        seen.add(face);
+        continue;
+      }
       // The smallest triangles have sharper corners, and at last a narrower border.
-      for (const [b, c] of [[1, 1], [1, 0.3], [0.7, 0.3], [0.45, 0.2]]) {
+      for (const [b, c] of [[1, 1], [1, 0.3], [0.7, 0.3], [0.45, 0.2], ...(spec.look.slivers ? [[0.15, 0.1]] : [])]) {
         const outline = sticker(pts, facet.n, border * b, corner * c);
-        if (outline.length < 3 || areaOf(outline) < LEAST) continue;
-        lay(mesh, outline, facet.n, spec.bodies[body].faces[face].color, lift);
+        if (outline.length < 3 || areaOf(outline) < (b < 0.3 ? LEAST / 2 : LEAST)) continue;
+        lay(mesh, outline, facet.n, color, lift);
         seen.add(face);
         break;
       }

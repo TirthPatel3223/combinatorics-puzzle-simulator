@@ -189,5 +189,7 @@
  "zn2": ["skewbs34/other/zn02.jpg", [0, 0, 900, 900]],
  "sk1a": ["skewbs34/photos/qiyi-skewb-1.img", [0, 0, 300, 361]],
  "sk1b": ["skewbs34/photos/qiyi-skewb-1.img", [300, 0, 600, 361]],
- "dn1": ["skewbs34/photos/mf8-dino-cube-1.img", [0, 0, 385, 415]]
+ "dn1": ["skewbs34/photos/mf8-dino-cube-1.img", [0, 0, 385, 415]],
+ "qj14a": ["solids10/photos/qj-1.jpg", [60, 65, 400, 390]],
+ "qj14b": ["solids10/photos/qj-1.jpg", [490, 65, 870, 390]]
 }

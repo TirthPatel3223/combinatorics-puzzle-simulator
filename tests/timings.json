@@ -122,6 +122,7 @@
  "tests/gridmods/bodies3.test.ts": 9.3,
  "tests/gridmods/bodies4.test.ts": 5,
  "tests/gridmods/puzzles.test.ts": 5.2,
+ "tests/gridmods/solids.test.ts": 8.4,
  "tests/gridmods/twos.test.ts": 3,
  "tests/grilles2/arrangement.test.ts": 0,
  "tests/grilles2/engine.test.ts": 1.7,

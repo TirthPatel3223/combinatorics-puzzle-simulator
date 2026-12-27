@@ -1,8 +1,8 @@
 # TheCubicle puzzles that are not in the app
 
-**119 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
+**109 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
 [thecubicle.com](https://www.thecubicle.com) (4,819 products, sold-out and discontinued ones included). It was last checked against the app on
-2026-12-26, when the library had 766 entries; everything already built was taken off, and ten more puzzles by choice.
+2026-12-27, when the library had 776 entries; everything already built was taken off, and ten more puzzles by choice.
 
 LanLan's FTO is off the list because the app's Face-Turning Octahedron is the same puzzle.
 
@@ -87,7 +87,7 @@ These turn like a simpler puzzle but look different and usually change shape.
 - [WitEden 2x2 Megaminx](https://www.thecubicle.com/products/witeden-2x2-megaminx)
 - [LanLan 2x2 Dodecahedron](https://www.thecubicle.com/products/lanlan-2x2-dodecahedron)
 
-### 3x3 shape mods (68)
+### 3x3 shape mods (58)
 
 - [Z 3x3 Mirror Blocks](https://www.thecubicle.com/products/z-3x3-mirror-blocks)
 - [YJ Fisher Cube](https://www.thecubicle.com/products/yj-fisher-cube)
@@ -106,16 +106,6 @@ These turn like a simpler puzzle but look different and usually change shape.
 - [FanXin Hexagonal Prism](https://www.thecubicle.com/products/fanxin-hexagonal-prism)
 - [DianSheng 3x3 Hexagonal Dipyramid](https://www.thecubicle.com/products/diansheng-3x3-hexagonal-dipyramid)
 - [DianSheng 3x3 4-Corner Hexagonal Dipyramid](https://www.thecubicle.com/products/diansheng-3x3-4-corner-hexagonal-dipyramid)
-- [Maru Octagonal Prism](https://www.thecubicle.com/products/maru-octagonal-prism)
-- [FanXin 3x3 Octahedron](https://www.thecubicle.com/products/fanxin-3x3-octahedron)
-- [LanLan 3x3 Diamond](https://www.thecubicle.com/products/lanlan-3x3-diamond)
-- [YJ Diamond Cube](https://www.thecubicle.com/products/yj-diamond-cube)
-- [DianSheng UFO Cube](https://www.thecubicle.com/products/diansheng-ufo-cube)
-- [QJ Tetrakaidecahedron](https://www.thecubicle.com/products/qj-tetrakaidecahedron)
-- [LanLan Rhombic Dodecahedron](https://www.thecubicle.com/products/lanlan-rhombic-dodecahedron)
-- [LanLan DDR Pillowed 3x3 Rhombohedron](https://www.thecubicle.com/products/lanlan-ddr-pillowed-3x3-rhombohedron)
-- [Z Penrose 3x3](https://www.thecubicle.com/products/z-penrose-3x3)
-- [Ghost Hand Phoenix 3x3](https://www.thecubicle.com/products/ghost-hand-phoenix-3x3)
 - [Eitan's Twist Cube](https://www.thecubicle.com/products/eitans-twist-cube)
 - [Eitan's FisherTwist Cube](https://www.thecubicle.com/products/eitans-fishertwist-cube)
 - [LanLan Curvy Windmill Cube](https://www.thecubicle.com/products/lanlan-curvy-windmill-cube)
