@@ -13,7 +13,14 @@ interface Active extends Queued {
   readonly start: number;
   readonly axis: THREE.Vector3;
   readonly angle: number;
-  readonly pieces: readonly { readonly id: number; readonly from: THREE.Quaternion }[];
+  readonly pieces: readonly Moving[];
+  /** The layer that hidden gears move along. */
+  readonly along: { readonly axis: THREE.Vector3; readonly angle: number; readonly pieces: readonly Moving[] } | null;
+}
+
+interface Moving {
+  readonly id: number;
+  readonly from: THREE.Quaternion;
 }
 
 const easeCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -64,6 +71,8 @@ export class TurnAnimator {
         if (!next) return;
         const grip = this.state.model.spec.grips[next.turn.grip];
         const { angle } = next.turn;
+        const moving = (layer: number): Moving[] => this.state.members(layer).map((id) => ({ id, from: this.visuals[id].mesh.quaternion.clone() }));
+        const more = this.state.along(next.turn);
         const share = 0.55 + 0.45 * Math.min(1, Math.abs(angle) / Math.PI);
         // A long scramble plays every move, so a long queue runs faster.
         const n = this.queue.length;
@@ -74,14 +83,17 @@ export class TurnAnimator {
           start: startAt,
           axis: new THREE.Vector3(...grip.axis),
           angle,
-          pieces: this.state.members(next.turn.grip).map((id) => ({ id, from: this.visuals[id].mesh.quaternion.clone() })),
+          pieces: moving(next.turn.grip),
+          along: more && { axis: new THREE.Vector3(...more.axis), angle: more.angle, pieces: moving(more.layer) },
         };
       }
       const a = this.active;
       const t = Math.min(1, Math.max(0, (now - a.start) / a.durationMs));
       const k = this.queue.length > 0 ? easeSmooth(t) : easeCubic(t);
-      this.spin.setFromAxisAngle(a.axis, a.angle * k);
-      for (const p of a.pieces) this.visuals[p.id].mesh.quaternion.multiplyQuaternions(this.spin, p.from);
+      for (const part of a.along ? [a, a.along] : [a]) {
+        this.spin.setFromAxisAngle(part.axis, part.angle * k);
+        for (const p of part.pieces) this.visuals[p.id].mesh.quaternion.multiplyQuaternions(this.spin, p.from);
+      }
       if (t < 1) return;
       const nextStart = a.start + a.durationMs;
       this.state.apply(a.turn);

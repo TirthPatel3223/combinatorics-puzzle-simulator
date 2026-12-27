@@ -1,197 +1,62 @@
 {
- "dayan-bermuda-cube-mercury": [
-  "photos/dayan-bermuda-cube-mercury-1.jpg@0,0,.505,1",
-  "cubein/dayan-bermuda-cube-3x3-planetary-series-49.jpg",
-  "photos/dayan-bermuda-cube-mercury-1.jpg@.5,0,1,1!pale!hull=.47,.067;.935,.245;.91,.74;.49,.925;.08,.7;.04,.31"
- ],
- "dayan-bermuda-cube-venus": [
-  "photos/dayan-bermuda-cube-venus-1.jpg@0,0,.505,1",
-  "photos/dayan-bermuda-cube-venus-1.jpg@.5,0,1,1!pale!hull=.464,.05;.94,.25;.92,.67;.5,.94;.06,.71;.03,.28"
- ],
- "dayan-bermuda-cube-earth": [
-  "photos/dayan-bermuda-cube-earth-1.jpg@0,0,.505,1",
-  "cubein/dayan-bermuda-cube-3x3-planetary-series-32.jpg"
- ],
- "dayan-bermuda-cube-mars": [
-  "photos/dayan-bermuda-cube-mars-1.jpg@0,0,.505,1",
-  "cubein/dayan-bermuda-cube-3x3-planetary-series-47.jpg",
-  "cubein/dayan-bermuda-cube-3x3-planetary-series-3.jpg"
- ],
- "dayan-bermuda-cube-jupiter": [
-  "photos/dayan-bermuda-cube-jupiter-1.jpg@0,0,.505,1",
-  "cubein/dayan-bermuda-cube-3x3-planetary-series-35.jpg",
-  "cubein/dayan-bermuda-cube-3x3-planetary-series-40.jpg"
- ],
- "dayan-bermuda-cube-saturn": [
-  "photos/dayan-bermuda-cube-saturn-1.jpg@0,0,.505,1",
-  "cubein/dayan-bermuda-cube-3x3-planetary-series-7.jpg",
-  "cubein/dayan-bermuda-cube-3x3-planetary-series-10.jpg"
- ],
- "dayan-bermuda-cube-uranus": [
-  "photos/dayan-bermuda-cube-uranus-1.jpg@0,0,.505,1",
-  "cubein/dayan-bermuda-cube-3x3-planetary-series-4.jpg",
-  "cubein/dayan-bermuda-cube-3x3-planetary-series-6.jpg",
-  "cubein/dayan-bermuda-cube-3x3-planetary-series-38.jpg"
- ],
- "dayan-bermuda-cube-neptune": [
-  "photos/dayan-bermuda-cube-neptune-1.jpg@0,0,.505,1",
-  "cubein/dayan-bermuda-cube-3x3-planetary-series-36.jpg",
-  "cubein/dayan-bermuda-cube-3x3-planetary-series-37.jpg"
- ],
- "dayan-bermuda-barrel": [
-  "photos/dayan-bermuda-barrel-1.jpg@0,0,.5,1",
-  "photos/dayan-bermuda-barrel-1.jpg@.5,0,1,1!pale!hull=.37,.048;.69,.068;.915,.18;.9,.81;.67,.945;.335,.94;.105,.81;.085,.33;.11,.155"
- ],
- "dayan-bermuda-house-i": [
-  "photos/dayan-bermuda-house-i-1.jpg@0,0,.5,1",
-  "photos/dayan-bermuda-house-i-1.jpg@.5,0,1,1!pale!hull=.495,.083;.87,.263;.912,.62;.895,.92;.15,.93;.125,.34;.15,.28"
- ],
- "dayan-bermuda-house-ii": [
-  "photos/dayan-bermuda-house-ii-1.jpg@0,0,.5,1",
-  "photos/dayan-bermuda-house-ii-1.jpg@.5,0,1,1!pale!hull=.515,.045;.87,.27;.92,.62;.915,.945;.135,.955;.115,.3;.12,.21"
- ],
- "dayan-bermuda-sunflower": [
-  "photos/dayan-bermuda-sunflower-1.jpg"
- ],
- "multi-star-wheel-cube": [
-  "cubein/calvins-puzzle-dual-star-wheel-cube-3.jpg!after=U:2.5 F:-5.5 L:-5",
-  "cubein/calvins-puzzle-dual-star-wheel-cube-1.jpg!turn",
-  "photos/multi-star-wheel-cube-1.jpg@.41,.12,.97,.95!hull=.079,.171;.43,.104;.94,.152;.926,.775;.6,.925;.083,.783!after=U:14 R:9"
- ],
- "tornado-wheel-cube": [
-  "cubein/calvins-tornado-wheel-dual-star-bandaged-cube-4.jpg!after=U:-5 F:4.5 L:-4.5",
-  "cubein/calvins-tornado-wheel-dual-star-bandaged-cube-1.jpg!turn",
-  "cubein/calvins-tornado-wheel-dual-star-bandaged-cube-2.jpg!turn",
-  "photos/tornado-wheel-cube-1.jpg@.45,.12,.97,.95!hull=.015,.16;.23,.135;.92,.14;.93,.74;.665,.885;.027,.8!after=F2"
- ],
- "lantern-wheel-cube": [
-  "cubein/cv-lantern-wheel-1.jpg!after=U:-9 F:3 R:-17.5",
-  "cubein/cv-lantern-wheel-2.jpg!after=D:-12.5 B:1.5 L:4.5",
-  "cubein/cv-lantern-wheel-4.jpg!after=U:-12 B:-5.5 R:-7",
-  "photos/lantern-wheel-cube-1.jpg@.45,.12,1,.95!hull=.094,.174;.36,.15;.878,.143;.909,.743;.611,.846;.1,.79!after=U:5.5 B:-11"
- ],
- "moyu-wheel-of-time": [
-  "photos/moyu-wheel-of-time-4.jpg",
-  "cubein/xi-time-wheel-cube-petg-3d-printed-version-9.jpg",
-  "cubein/xi-time-wheel-cube-petg-3d-printed-version-10.jpg",
-  "photos/moyu-wheel-of-time-1.jpg@.58,.25,1,.93"
- ],
- "moyu-axis-time-wheel": [
-  "photos/moyu-axis-time-wheel-5.jpg@.2,.25,.8,.82!mono",
-  "photos/moyu-axis-time-wheel-1.jpg@.51,.35,.93,.95!mono",
-  "photos/moyu-axis-time-wheel-8.jpg@.5,.45,.95,.88!mono"
- ],
- "moyu-fisher-time-wheel": [
-  "photos/moyu-fisher-time-wheel-5.jpg@.2,.2,.8,.85",
-  "photos/moyu-fisher-time-wheel-1.jpg@.51,.25,1,.95",
-  "photos/moyu-fisher-time-wheel-8.jpg@.25,.28,.75,.76"
- ],
- "witeden-wormhole-i": [
-  "cubein/witeden-wormhole-cube-series-1-2-3-2.jpg!turn",
-  "cubein/witeden-wormhole-cube-series-1-2-3-3.jpg!turn",
-  "cubein/witeden-wormhole-cube-series-1-2-3-4.jpg!turn",
-  "photos/witeden-wormhole-i-1.jpg@.5,.05,1,1"
- ],
- "lanlan-cane-ball": [
-  "cubein/lanlan-4x4-caneball-geometric-puzzle-1.jpg",
-  "cubein/lanlan-4x4-caneball-geometric-puzzle-2.jpg",
-  "cubein/lanlan-4x4-caneball-geometric-puzzle-3.jpg",
-  "photos/lanlan-cane-ball-1.jpg@.57,.22,1,.85!hull=.486,.066;.707,.157;.844,.28;.882,.42;.874,.582;.838,.71;.635,.85;.468,.914;.349,.856;.099,.704;.075,.66;.081,.28;.099,.25;.254,.14"
- ],
- "lanlan-wolf-tooth-cube": [
-  "cubein/lanlan-wolf-fang-cube-8.jpg",
-  "cubein/lanlan-wolf-fang-cube-5.jpg",
-  "cubein/lanlan-wolf-fang-cube-9.jpg",
-  "cubein/lanlan-wolf-fang-cube-1.jpg"
- ],
- "witeden-rainbow-cube": [
-  "photos/witeden-rainbow-cube-2.jpg@.48,.1,1,.95",
-  "photos/witeden-rainbow-cube-1.jpg@.40,.1,.95,1!mono!hull=.214,.122;.405,.116;.716,.149;.971,.545;.731,.859;.376,.935;.048,.51",
-  "cubein/witeden-rainbow-plus-1.jpg!mono",
-  "cubein/witeden-rainbow-plus-2.jpg!mono"
- ],
- "witeden-rainbow-plus-cube": [
-  "photos/witeden-rainbow-plus-cube-2.jpg@.48,.1,1,.95",
-  "photos/witeden-rainbow-plus-cube-1.jpg@.43,.1,.95,1!mono!hull=.222,.204;.47,.19;.708,.207;.947,.559;.708,.836;.417,.91;.027,.506;.13,.355"
- ],
- "armadillo-cube": [
-  "photos/armadillo-cube-1.jpg@.58,.28,.97,.82!mono",
-  "photos/armadillo-cube-3.jpg@.18,.08,.88,.95!mono!turned"
- ],
- "ziina-twisty-3x3": [
-  "photos/ziina-twisty-3x3-1.jpg@.4,.3,.9,1!mono!hull=.108,.178;.408,.13;.893,.161;.884,.743;.61,.884;.112,.78"
- ],
- "shengshou-7-axis-3x3-cube": [
-  "photos/shengshou-7-axis-3x3-cube-1.jpg@.45,.05,1,.95!mono!hull=.364,.17;.468,.145;.705,.21;.916,.389;.907,.51;.837,.72;.733,.80;.55,.832;.357,.823;.169,.765;.103,.561;.086,.395;.14,.30;.28,.21"
- ],
- "lanlan-five-star": [
-  "photos/lanlan-five-star-2.jpg",
-  "photos/lanlan-five-star-7.jpg!hull=.581,.335;.66,.347;.937,.511;.943,.562;.808,.779;.762,.805;.299,.785;.197,.536;.208,.447",
-  "photos/lanlan-five-star-1.jpg@.3,.2,.9,1!hull=.472,.171;.504,.172;.619,.191;.883,.414;.893,.478;.76,.854;.716,.906;.393,.946;.328,.92;.16,.473;.204,.377"
- ],
- "dayan-16-axis-hexadecagon": [
-  "cubein/dayan-16-axis-hexadecagon-polyhedral-puzzle-1.jpg",
-  "cubein/dayan-16-axis-hexadecagon-polyhedral-puzzle-3.jpg",
-  "cubein/dayan-16-axis-hexadecagon-polyhedral-puzzle-4.jpg",
-  "photos/dayan-16-axis-hexadecagon-2.jpg"
- ],
- "dayan-12-axis-hexadecagon": [
-  "cubein/12-hexadecagon-1.jpg!hull=0.475,0.052;0.715,0.098;0.75,0.15;0.8,0.25;0.905,0.54;0.935,0.65;0.8,0.87;0.61,0.95;0.5,0.955;0.35,0.945;0.2,0.845;0.105,0.785;0.07,0.54;0.07,0.3;0.155,0.22;0.3,0.1",
-  "cubein/12-hexadecagon-2.jpg!hull=0.24,0.08;0.6,0.06;0.71,0.063;0.85,0.215;0.945,0.32;0.95,0.36;0.9,0.72;0.875,0.8;0.65,0.955;0.56,0.955;0.42,0.925;0.225,0.855;0.125,0.8;0.09,0.66;0.05,0.53;0.04,0.33;0.12,0.24",
-  "photos/dayan-12-axis-hexadecagon-2.jpg"
- ],
- "dayan-30-axis-hexadecagon": [
-  "cubein/dayan-30-axis-hexadecagon-triacontahedron-2.jpg!hull=0.475,0.105;0.6,0.12;0.665,0.145;0.75,0.205;0.835,0.3;0.86,0.36;0.895,0.53;0.885,0.6;0.84,0.7;0.77,0.78;0.68,0.84;0.5,0.9;0.35,0.87;0.24,0.8;0.14,0.7;0.105,0.6;0.09,0.545;0.12,0.4;0.15,0.295;0.31,0.145;0.38,0.12",
-  "photos/dayan-30-axis-hexadecagon-2.jpg"
- ],
- "dayan-wheels-of-wisdom": [
-  "cubein/ayan-wheel-of-wisdom-circle-3x3-6.jpg!cam=0.4972,-0.7744,-0.1676,-0.0023,0.0043,2.8219,1.3695",
-  "cubein/ayan-wheel-of-wisdom-circle-3x3-7.jpg!cam=0.5036,-0.7585,-0.1799,-0.0035,0.0068,2.8171,1.3762"
- ],
- "dayan-30-axis-wheels-of-wisdom": [
-  "cubein/dayan-30-axis-wheel-cube-mechanical-puzzle-1.jpg!cam=0.3927,-0.7373,-0.1816,-0.0005,0.0020,3.2539,2.1487",
-  "cubein/dayan-30-axis-wheel-cube-mechanical-puzzle-5.jpg!cam=0.4117,-0.7270,-0.1419,-0.0002,-0.0012,3.1975,2.0770"
- ],
- "dayan-12-axis-puzzle-ball": [
-  "ziicube/ball-8.jpg!cam=-1.2160,-1.1982,-1.2386,0.0000,-0.0001,4.8228,3.9791",
-  "ziicube/ball-7.jpg!cam=-1.2137,-0.8205,-0.0914,0.0026,0.0026,1.7818,0.8743",
-  "ziicube/ball-9.jpg!cam=-1.0429,-1.5873,-2.0605,0.0006,0.0047,1.9657,1.0368"
- ],
- "dayan-hydrangea": [
-  "ziicube/hydrangea-5.jpg!cam=0.4849,-1.3148,2.0300,0.0003,0.0000,3.8942,3.0584",
-  "ziicube/hydrangea-9.jpg!cam=1.3993,0.6621,-0.0255,0.0004,0.0000,4.3312,3.4861"
- ],
- "fangshi-limcube-void-star-wheel": [
-  "photos/fangshi-limcube-void-star-wheel-1.jpg@.62,.38,1,.98!like=ece9e0!hull=0.479,0.055;0.730,0.118;0.888,0.332;0.875,0.573;0.673,0.747;0.390,0.788;0.156,0.671;-0.001,0.481;0.034,0.319;0.207,0.085",
-  "photos/fangshi-limcube-void-star-wheel-2.jpg@.62,.38,1,.98!like=dfe08e!hull=0.541,0.069;0.740,0.145;0.888,0.367;0.791,0.627;0.622,0.763;0.301,0.772;0.150,0.649;-0.005,0.443;0.227,0.080"
- ],
- "mf8-grilles-i": [
-  "cubein/mf8-grilles-i-cube-normal-version-3.jpg",
-  "cubein/mf8-grilles-i-cube-normal-version-9.jpg",
-  "cubein/mf8-grilles-i-cube-normal-version-10.jpg",
-  "cubein/mf8-grilles-i-cube-normal-version-14.jpg"
- ],
- "super-gem-iii-cube-tetradecaminx": [
-  "cubein/zepuzzles-tetradecaminx-jacob-keener-3d-printed-puzzle-6.jpg",
-  "cubein/zepuzzles-tetradecaminx-jacob-keener-3d-printed-puzzle-7.jpg",
-  "cubein/zepuzzles-tetradecaminx-jacob-keener-3d-printed-puzzle-8.jpg",
-  "cubein/zepuzzles-tetradecaminx-jacob-keener-3d-printed-puzzle-10.jpg"
- ],
- "fangshi-kaleidoscope-hex-prism": [
-  "cubein/kaleidoscope-hex-prism-2.jpg",
-  "cubein/kaleidoscope-hex-prism-1.jpg!after=U F2"
- ],
- "kanyon-kaleidoscope-cuboctahedron": [
-  "photos/kanyon-kaleidoscope-cuboctahedron-1.jpg@0,0,.515,.68!mono",
-  "photos/kanyon-kaleidoscope-cuboctahedron-1.jpg@.51,.4,1,.97!mono"
- ],
- "fangshi-limcube-3x3-dreidel-v2": [
-  "cubein/limcube-simplified-dreidel-cube-7.jpg",
-  "photos/fangshi-limcube-3x3-dreidel-v2-1.jpg@.52,0,1,1"
- ],
- "mf8-crystal-dreidel": [
-  "cubein/mf8-crystal-dreidel-megaminx-cube-3.jpg!outside",
-  "cubein/mf8-crystal-dreidel-megaminx-cube-6.jpg!outside",
-  "cubein/mf8-crystal-dreidel-megaminx-cube-7.jpg!outside"
- ]
+  "dayan-bermuda-cube-mercury": ["photos/dayan-bermuda-cube-mercury-1.jpg@0,0,.505,1", "cubein/dayan-bermuda-cube-3x3-planetary-series-49.jpg", "photos/dayan-bermuda-cube-mercury-1.jpg@.5,0,1,1!pale!hull=.47,.067;.935,.245;.91,.74;.49,.925;.08,.7;.04,.31"],
+  "dayan-bermuda-cube-venus": ["photos/dayan-bermuda-cube-venus-1.jpg@0,0,.505,1", "photos/dayan-bermuda-cube-venus-1.jpg@.5,0,1,1!pale!hull=.464,.05;.94,.25;.92,.67;.5,.94;.06,.71;.03,.28"],
+  "dayan-bermuda-cube-earth": ["photos/dayan-bermuda-cube-earth-1.jpg@0,0,.505,1", "cubein/dayan-bermuda-cube-3x3-planetary-series-32.jpg"],
+  "dayan-bermuda-cube-mars": ["photos/dayan-bermuda-cube-mars-1.jpg@0,0,.505,1", "cubein/dayan-bermuda-cube-3x3-planetary-series-47.jpg", "cubein/dayan-bermuda-cube-3x3-planetary-series-3.jpg"],
+  "dayan-bermuda-cube-jupiter": ["photos/dayan-bermuda-cube-jupiter-1.jpg@0,0,.505,1", "cubein/dayan-bermuda-cube-3x3-planetary-series-35.jpg", "cubein/dayan-bermuda-cube-3x3-planetary-series-40.jpg"],
+  "dayan-bermuda-cube-saturn": ["photos/dayan-bermuda-cube-saturn-1.jpg@0,0,.505,1", "cubein/dayan-bermuda-cube-3x3-planetary-series-7.jpg", "cubein/dayan-bermuda-cube-3x3-planetary-series-10.jpg"],
+  "dayan-bermuda-cube-uranus": ["photos/dayan-bermuda-cube-uranus-1.jpg@0,0,.505,1", "cubein/dayan-bermuda-cube-3x3-planetary-series-4.jpg", "cubein/dayan-bermuda-cube-3x3-planetary-series-6.jpg", "cubein/dayan-bermuda-cube-3x3-planetary-series-38.jpg"],
+  "dayan-bermuda-cube-neptune": ["photos/dayan-bermuda-cube-neptune-1.jpg@0,0,.505,1", "cubein/dayan-bermuda-cube-3x3-planetary-series-36.jpg", "cubein/dayan-bermuda-cube-3x3-planetary-series-37.jpg"],
+  "dayan-bermuda-barrel": ["photos/dayan-bermuda-barrel-1.jpg@0,0,.5,1", "photos/dayan-bermuda-barrel-1.jpg@.5,0,1,1!pale!hull=.37,.048;.69,.068;.915,.18;.9,.81;.67,.945;.335,.94;.105,.81;.085,.33;.11,.155"],
+  "dayan-bermuda-house-i": ["photos/dayan-bermuda-house-i-1.jpg@0,0,.5,1", "photos/dayan-bermuda-house-i-1.jpg@.5,0,1,1!pale!hull=.495,.083;.87,.263;.912,.62;.895,.92;.15,.93;.125,.34;.15,.28"],
+  "dayan-bermuda-house-ii": ["photos/dayan-bermuda-house-ii-1.jpg@0,0,.5,1", "photos/dayan-bermuda-house-ii-1.jpg@.5,0,1,1!pale!hull=.515,.045;.87,.27;.92,.62;.915,.945;.135,.955;.115,.3;.12,.21"],
+  "dayan-bermuda-sunflower": ["photos/dayan-bermuda-sunflower-1.jpg"],
+  "multi-star-wheel-cube": ["cubein/calvins-puzzle-dual-star-wheel-cube-3.jpg!after=U:2.5 F:-5.5 L:-5", "cubein/calvins-puzzle-dual-star-wheel-cube-1.jpg!turn", "photos/multi-star-wheel-cube-1.jpg@.41,.12,.97,.95!hull=.079,.171;.43,.104;.94,.152;.926,.775;.6,.925;.083,.783!after=U:14 R:9"],
+  "tornado-wheel-cube": ["cubein/calvins-tornado-wheel-dual-star-bandaged-cube-4.jpg!after=U:-5 F:4.5 L:-4.5", "cubein/calvins-tornado-wheel-dual-star-bandaged-cube-1.jpg!turn", "cubein/calvins-tornado-wheel-dual-star-bandaged-cube-2.jpg!turn", "photos/tornado-wheel-cube-1.jpg@.45,.12,.97,.95!hull=.015,.16;.23,.135;.92,.14;.93,.74;.665,.885;.027,.8!after=F2"],
+  "lantern-wheel-cube": ["cubein/cv-lantern-wheel-1.jpg!after=U:-9 F:3 R:-17.5", "cubein/cv-lantern-wheel-2.jpg!after=D:-12.5 B:1.5 L:4.5", "cubein/cv-lantern-wheel-4.jpg!after=U:-12 B:-5.5 R:-7", "photos/lantern-wheel-cube-1.jpg@.45,.12,1,.95!hull=.094,.174;.36,.15;.878,.143;.909,.743;.611,.846;.1,.79!after=U:5.5 B:-11"],
+  "moyu-wheel-of-time": ["photos/moyu-wheel-of-time-4.jpg", "cubein/xi-time-wheel-cube-petg-3d-printed-version-9.jpg", "cubein/xi-time-wheel-cube-petg-3d-printed-version-10.jpg", "photos/moyu-wheel-of-time-1.jpg@.58,.25,1,.93"],
+  "moyu-axis-time-wheel": ["photos/moyu-axis-time-wheel-5.jpg@.2,.25,.8,.82!mono", "photos/moyu-axis-time-wheel-1.jpg@.51,.35,.93,.95!mono", "photos/moyu-axis-time-wheel-8.jpg@.5,.45,.95,.88!mono"],
+  "moyu-fisher-time-wheel": ["photos/moyu-fisher-time-wheel-5.jpg@.2,.2,.8,.85", "photos/moyu-fisher-time-wheel-1.jpg@.51,.25,1,.95", "photos/moyu-fisher-time-wheel-8.jpg@.25,.28,.75,.76"],
+  "witeden-wormhole-i": ["cubein/witeden-wormhole-cube-series-1-2-3-2.jpg!turn", "cubein/witeden-wormhole-cube-series-1-2-3-3.jpg!turn", "cubein/witeden-wormhole-cube-series-1-2-3-4.jpg!turn", "photos/witeden-wormhole-i-1.jpg@.5,.05,1,1"],
+  "lanlan-cane-ball": ["cubein/lanlan-4x4-caneball-geometric-puzzle-1.jpg", "cubein/lanlan-4x4-caneball-geometric-puzzle-2.jpg", "cubein/lanlan-4x4-caneball-geometric-puzzle-3.jpg", "photos/lanlan-cane-ball-1.jpg@.57,.22,1,.85!hull=.486,.066;.707,.157;.844,.28;.882,.42;.874,.582;.838,.71;.635,.85;.468,.914;.349,.856;.099,.704;.075,.66;.081,.28;.099,.25;.254,.14"],
+  "lanlan-wolf-tooth-cube": ["cubein/lanlan-wolf-fang-cube-8.jpg", "cubein/lanlan-wolf-fang-cube-5.jpg", "cubein/lanlan-wolf-fang-cube-9.jpg", "cubein/lanlan-wolf-fang-cube-1.jpg"],
+  "witeden-rainbow-cube": ["photos/witeden-rainbow-cube-2.jpg@.48,.1,1,.95", "photos/witeden-rainbow-cube-1.jpg@.40,.1,.95,1!mono!hull=.214,.122;.405,.116;.716,.149;.971,.545;.731,.859;.376,.935;.048,.51", "cubein/witeden-rainbow-plus-1.jpg!mono", "cubein/witeden-rainbow-plus-2.jpg!mono"],
+  "witeden-rainbow-plus-cube": ["photos/witeden-rainbow-plus-cube-2.jpg@.48,.1,1,.95", "photos/witeden-rainbow-plus-cube-1.jpg@.43,.1,.95,1!mono!hull=.222,.204;.47,.19;.708,.207;.947,.559;.708,.836;.417,.91;.027,.506;.13,.355"],
+  "armadillo-cube": ["photos/armadillo-cube-1.jpg@.58,.28,.97,.82!mono", "photos/armadillo-cube-3.jpg@.18,.08,.88,.95!mono!turned"],
+  "ziina-twisty-3x3": ["photos/ziina-twisty-3x3-1.jpg@.4,.3,.9,1!mono!hull=.108,.178;.408,.13;.893,.161;.884,.743;.61,.884;.112,.78"],
+  "shengshou-7-axis-3x3-cube": ["photos/shengshou-7-axis-3x3-cube-1.jpg@.45,.05,1,.95!mono!hull=.364,.17;.468,.145;.705,.21;.916,.389;.907,.51;.837,.72;.733,.80;.55,.832;.357,.823;.169,.765;.103,.561;.086,.395;.14,.30;.28,.21"],
+  "lanlan-five-star": ["photos/lanlan-five-star-2.jpg", "photos/lanlan-five-star-7.jpg!hull=.581,.335;.66,.347;.937,.511;.943,.562;.808,.779;.762,.805;.299,.785;.197,.536;.208,.447", "photos/lanlan-five-star-1.jpg@.3,.2,.9,1!hull=.472,.171;.504,.172;.619,.191;.883,.414;.893,.478;.76,.854;.716,.906;.393,.946;.328,.92;.16,.473;.204,.377"],
+  "dayan-16-axis-hexadecagon": ["cubein/dayan-16-axis-hexadecagon-polyhedral-puzzle-1.jpg", "cubein/dayan-16-axis-hexadecagon-polyhedral-puzzle-3.jpg", "cubein/dayan-16-axis-hexadecagon-polyhedral-puzzle-4.jpg", "photos/dayan-16-axis-hexadecagon-2.jpg"],
+  "dayan-12-axis-hexadecagon": ["cubein/12-hexadecagon-1.jpg!hull=0.475,0.052;0.715,0.098;0.75,0.15;0.8,0.25;0.905,0.54;0.935,0.65;0.8,0.87;0.61,0.95;0.5,0.955;0.35,0.945;0.2,0.845;0.105,0.785;0.07,0.54;0.07,0.3;0.155,0.22;0.3,0.1", "cubein/12-hexadecagon-2.jpg!hull=0.24,0.08;0.6,0.06;0.71,0.063;0.85,0.215;0.945,0.32;0.95,0.36;0.9,0.72;0.875,0.8;0.65,0.955;0.56,0.955;0.42,0.925;0.225,0.855;0.125,0.8;0.09,0.66;0.05,0.53;0.04,0.33;0.12,0.24", "photos/dayan-12-axis-hexadecagon-2.jpg"],
+  "dayan-30-axis-hexadecagon": ["cubein/dayan-30-axis-hexadecagon-triacontahedron-2.jpg!hull=0.475,0.105;0.6,0.12;0.665,0.145;0.75,0.205;0.835,0.3;0.86,0.36;0.895,0.53;0.885,0.6;0.84,0.7;0.77,0.78;0.68,0.84;0.5,0.9;0.35,0.87;0.24,0.8;0.14,0.7;0.105,0.6;0.09,0.545;0.12,0.4;0.15,0.295;0.31,0.145;0.38,0.12", "photos/dayan-30-axis-hexadecagon-2.jpg"],
+  "dayan-wheels-of-wisdom": ["cubein/ayan-wheel-of-wisdom-circle-3x3-6.jpg!cam=0.4972,-0.7744,-0.1676,-0.0023,0.0043,2.8219,1.3695", "cubein/ayan-wheel-of-wisdom-circle-3x3-7.jpg!cam=0.5036,-0.7585,-0.1799,-0.0035,0.0068,2.8171,1.3762"],
+  "dayan-30-axis-wheels-of-wisdom": ["cubein/dayan-30-axis-wheel-cube-mechanical-puzzle-1.jpg!cam=0.3927,-0.7373,-0.1816,-0.0005,0.0020,3.2539,2.1487", "cubein/dayan-30-axis-wheel-cube-mechanical-puzzle-5.jpg!cam=0.4117,-0.7270,-0.1419,-0.0002,-0.0012,3.1975,2.0770"],
+  "dayan-12-axis-puzzle-ball": ["ziicube/ball-8.jpg!cam=-1.2160,-1.1982,-1.2386,0.0000,-0.0001,4.8228,3.9791", "ziicube/ball-7.jpg!cam=-1.2137,-0.8205,-0.0914,0.0026,0.0026,1.7818,0.8743", "ziicube/ball-9.jpg!cam=-1.0429,-1.5873,-2.0605,0.0006,0.0047,1.9657,1.0368"],
+  "dayan-hydrangea": ["ziicube/hydrangea-5.jpg!cam=0.4849,-1.3148,2.0300,0.0003,0.0000,3.8942,3.0584", "ziicube/hydrangea-9.jpg!cam=1.3993,0.6621,-0.0255,0.0004,0.0000,4.3312,3.4861"],
+  "fangshi-limcube-void-star-wheel": ["photos/fangshi-limcube-void-star-wheel-1.jpg@.62,.38,1,.98!like=ece9e0!hull=0.479,0.055;0.730,0.118;0.888,0.332;0.875,0.573;0.673,0.747;0.390,0.788;0.156,0.671;-0.001,0.481;0.034,0.319;0.207,0.085", "photos/fangshi-limcube-void-star-wheel-2.jpg@.62,.38,1,.98!like=dfe08e!hull=0.541,0.069;0.740,0.145;0.888,0.367;0.791,0.627;0.622,0.763;0.301,0.772;0.150,0.649;-0.005,0.443;0.227,0.080"],
+  "mf8-grilles-i": ["cubein/mf8-grilles-i-cube-normal-version-3.jpg", "cubein/mf8-grilles-i-cube-normal-version-9.jpg", "cubein/mf8-grilles-i-cube-normal-version-10.jpg", "cubein/mf8-grilles-i-cube-normal-version-14.jpg"],
+  "super-gem-iii-cube-tetradecaminx": ["cubein/zepuzzles-tetradecaminx-jacob-keener-3d-printed-puzzle-6.jpg", "cubein/zepuzzles-tetradecaminx-jacob-keener-3d-printed-puzzle-7.jpg", "cubein/zepuzzles-tetradecaminx-jacob-keener-3d-printed-puzzle-8.jpg", "cubein/zepuzzles-tetradecaminx-jacob-keener-3d-printed-puzzle-10.jpg"],
+  "fangshi-kaleidoscope-hex-prism": ["cubein/kaleidoscope-hex-prism-2.jpg", "cubein/kaleidoscope-hex-prism-1.jpg!after=U F2"],
+  "kanyon-kaleidoscope-cuboctahedron": ["photos/kanyon-kaleidoscope-cuboctahedron-1.jpg@0,0,.515,.68!mono", "photos/kanyon-kaleidoscope-cuboctahedron-1.jpg@.51,.4,1,.97!mono"],
+  "fangshi-limcube-3x3-dreidel-v2": ["cubein/limcube-simplified-dreidel-cube-7.jpg", "photos/fangshi-limcube-3x3-dreidel-v2-1.jpg@.52,0,1,1"],
+  "mf8-crystal-dreidel": ["cubein/mf8-crystal-dreidel-megaminx-cube-3.jpg!outside", "cubein/mf8-crystal-dreidel-megaminx-cube-6.jpg!outside", "cubein/mf8-crystal-dreidel-megaminx-cube-7.jpg!outside"],
+  "z-helicopter-cube": ["../copters19/photos/z-helicopter-cube-0.jpg@0,0,.5,1", "../copters19/photos/z-helicopter-cube-1.jpg@0,0,.5,1"],
+  "z-corner-cut-helicopter-cube": ["../copters19/photos/z-corner-cut-helicopter-cube-0.jpg@.5,0,1,1", "../copters19/photos/z-corner-cut-helicopter-cube-1.jpg@.5,0,1,1"],
+  "mf8-3x3-curvy-copter": ["../copters19/photos/mf8-3x3-curvy-copter-1.jpg@.5,0,1,1", "../copters19/photos/mf8-3x3-curvy-copter-2.jpg!pale", "../copters19/photos/mf8-3x3-curvy-copter-0.jpg!mono"],
+  "mf8-curvy-copter-iii": ["../copters19/photos/mf8-curvy-copter-iii-0.jpg@.5,0,1,1", "../copters19/photos/mf8-curvy-copter-iii-1.jpg@0,0,.5,1", "../copters19/cubein/mf8-curvy-copter-iii-jumbling-cube-6.jpg!pale"],
+  "lanlan-clover-octahedron-cube": ["../copters19/photos/lanlan-clover-octahedron-cube-0.jpg@.5,0,1,1", "../copters19/cubein/lanlan-clover-octahedron-edge-turning-jumbling-puzzle-4.jpg", "../copters19/cubein/lanlan-clover-octahedron-edge-turning-jumbling-puzzle-5.jpg"],
+  "smaz-2x2-curvy-chop-cube": ["../copters19/photos/smaz-2x2-curvy-chop-cube-0.png", "../copters19/photos/smaz-2x2-curvy-chop-cube-1.png", "../copters19/photos/smaz-2x2-curvy-chop-cube-2.jpg"],
+  "manish-cubo-copter-plus": ["../copters19/cubein/manish-cubo-copter-plus-by-calvins-puzzle-3.jpg", "../copters19/cubein/manish-cubo-copter-plus-by-calvins-puzzle-5.jpg", "../copters19/photos/manish-cubo-copter-plus-3.jpg", "../copters19/photos/manish-cubo-copter-plus-6.jpg"],
+  "manish-hexacopter": ["../copters19/cubein/calvins-puzzle-manish-hexacopter-3.jpg", "../copters19/cubein/calvins-puzzle-manish-hexacopter-5.jpg", "../copters19/cubein/calvins-puzzle-manish-hexacopter-12.jpg"],
+  "lanlan-scopperil": ["../copters19/photos/lanlan-scopperil-0.jpg@0,0,.5,1", "../copters19/photos/lanlan-scopperil-1.jpg@0,0,.5,1"],
+  "fangshi-limcube-morpho-deidamia": ["../copters19/cubein/limcube-morpho-deidamia-butterfly-puzzle-3.jpg", "../copters19/cubein/limcube-morpho-deidamia-butterfly-puzzle-12.jpg", "../copters19/cubein/limcube-morpho-deidamia-butterfly-puzzle-13.jpg", "../copters19/cubein/limcube-morpho-deidamia-butterfly-puzzle-6.jpg!mono"],
+  "fangshi-limcube-morpho-helena": ["../copters19/cubein/limcube-morpho-helena-butterfly-puzzle-2.jpg", "../copters19/cubein/limcube-morpho-helena-butterfly-puzzle-5.jpg", "../copters19/cubein/limcube-morpho-helena-butterfly-puzzle-12.jpg!mono"],
+  "fangshi-limcube-morpho-marinita": ["../copters19/cubein/limcube-morpho-marinita-butterfly-cube-2.jpg!mono", "../copters19/cubein/limcube-morpho-marinita-butterfly-cube-7.jpg!mono", "../copters19/photos/fangshi-limcube-morpho-marinita-0.jpg@.5,0,1,1!mono"],
+  "fangshi-limcube-morpho-helenor-octavia": ["../copters19/photos/fangshi-limcube-morpho-helenor-octavia-0.jpg@.5,0,1,1!mono"],
+  "fangshi-limcube-venom-cube": ["../copters19/photos/fangshi-limcube-venom-cube-0.jpg@.5,.18,1,1!mono"],
+  "lanlan-honey-copter": ["../copters19/more/lanlan-honey-copter-2.jpg", "../copters19/more/lanlan-honey-copter-3.jpg", "../copters19/photos/lanlan-honey-copter-0.jpg@.5,0,1,1"],
+  "lanlan-gear-honey-copter": ["../copters19/photos/lanlan-gear-honey-copter-0.jpg@.5,0,1,1"],
+  "yuxin-corner-helicopter-2x2": ["../copters19/more/yuxin-corner-helicopter-2x2-0.jpg!mono", "../copters19/more/yuxin-corner-helicopter-2x2-1.jpg!mono", "../copters19/more/yuxin-corner-helicopter-2x2-3.jpg!mono"],
+  "limcube-circle-pyramorphix-i": ["../copters19/more/limcube-circle-pyramorphix-series-pyrastar-ii-12.jpg@.5,.1,1,.8!mono", "../copters19/photos/limcube-circle-pyramorphix-i-0.jpg@.5,0,1,1!mono"],
+  "limcube-circle-pyramorphix-ii": ["../copters19/more/limcube-circle-pyramorphix-series-pyrastar-ii-7.jpg!mono", "../copters19/more/limcube-circle-pyramorphix-series-pyrastar-ii-13.jpg!mono", "../copters19/photos/limcube-circle-pyramorphix-ii-0.jpg@.5,0,1,1!mono"]
 }

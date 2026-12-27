@@ -4,6 +4,7 @@ import type { Manifold, ManifoldToplevel } from 'manifold-3d';
 import { type Mat3, type Vec3, cross, dot, length, normalize, add, mat3Vec, scale, sub } from '../../puzzle/vec';
 import { type FilletOptions, type Surface, bodyData, creaseRemovers, findCreases } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
+import { colourThrough } from '../../render/through';
 import type { Model, Piece } from '../model';
 import { type Surf, frameOf, gap, grown, normalAt } from '../surface';
 import { partsOf } from '../body';
@@ -123,6 +124,9 @@ export function buildPieces(wasm: ManifoldToplevel, model: Model, pieces: readon
     for (const h of model.spec.holes ?? []) {
       whole = keep(whole!.subtract(hollow(h, -1)));
     }
+    // A shell that is no cut itself just makes room for what is inside.
+    const { shell, cuts } = model.spec;
+    if (shell && !cuts.some((c) => c.s === shell)) whole = keep(whole!.subtract(hollow(shell, -1)));
     // A piece that is another one turned round is not built again.
     const same = symmetries(model);
     const done: { readonly piece: Piece; readonly built: BuiltPiece }[] = [];
@@ -326,10 +330,15 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
     if (parts.length > 1) solid = parts.reduce((a, b) => (b.volume() > a.volume() ? b : a));
 
     const data = bodyData(solid.getMesh(), surfaces, prims);
-    const { positions, normals, paint, indices } =
+    const outside =
       look.skin === 'paint' && piece !== model.core && !piece.star
         ? paintOutside(model, piece, data)
         : { positions: [...data.positions], normals: [...data.normals], paint: new Array<number>(data.positions.length / 3).fill(piece.star ? STAR : -1), indices: [...data.indices] };
+    // Its own faces; what shows none takes those of the whole puzzle.
+    const own = [...spec.body.keys()].filter((i) => (piece.faces.length ? piece.faces.includes(i) : !!spec.body[i].inner === piece.inner));
+    const { positions, normals, paint, indices } = look.through
+      ? colourThrough(outside, own.map((i) => ({ color: i, depth: (p: Vec3) => gap(spec.body[i].s, p) })), own.some((i) => spec.body[i].s.kind !== 'plane'))
+      : outside;
     const bare = { positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices), paint: new Int16Array(paint), stickersFrom: indices.length, faults: 0 };
     return look.skin || piece === model.core ? bare : stickered(wasm, model, piece, bare);
   });

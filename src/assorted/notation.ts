@@ -9,6 +9,7 @@
  */
 
 import type { Model } from './model';
+import { cycleOf } from './spec';
 import type { State, Turn, TurnDir } from './state';
 
 export interface Move {
@@ -24,9 +25,10 @@ export interface Move {
 const TAU = 2 * Math.PI;
 
 export function formatMove(model: Model, m: Move): string {
-  const { name, degrees } = model.spec.grips[m.grip];
+  const g = model.spec.grips[m.grip];
+  const { name } = g;
   if (!m.steps) return `${name}${m.stop > 1 ? m.stop : ''}${m.dir < 0 ? '+' : '-'}`;
-  return `${name}${m.steps > 1 ? m.steps : ''}${m.dir > 0 && 2 * m.steps * degrees !== 360 ? "'" : ''}`;
+  return `${name}${m.steps > 1 ? m.steps : ''}${m.dir > 0 && 2 * m.steps !== cycleOf(g) ? "'" : ''}`;
 }
 
 export const invertMove = (m: Move): Move => ({ ...m, dir: m.dir > 0 ? -1 : 1 });
@@ -68,7 +70,7 @@ export function parseSequence(model: Model, input: string): Move[] {
         continue;
       }
       if (!grips[grip].degrees) throw new Error(`Write ${t[1]}+ or ${t[1]}-: this layer turns to stops`);
-      const n = 360 / grips[grip].degrees;
+      const n = cycleOf(grips[grip]);
       const k = (Number(t[4] ?? 1) * (t[5] ? -1 : 1) + 10 * n) % n;
       if (k) seq.push(2 * k > n ? { grip, steps: n - k, stop: 0, dir: 1 } : { grip, steps: k, stop: 0, dir: -1 });
     }
@@ -88,7 +90,8 @@ export function resolveMove(state: State, m: Move): Turn | null {
 /** Names a turn made from `state` (call before applying it). */
 export function nameTurn(state: State, turn: Turn, dir?: TurnDir): Move {
   const { degrees } = state.model.spec.grips[turn.grip];
-  const signed = turn.angle - TAU * Math.round(turn.angle / TAU);
+  const full = degrees ? (cycleOf(state.model.spec.grips[turn.grip]) * degrees * TAU) / 360 : TAU;
+  const signed = turn.angle - full * Math.round(turn.angle / full);
   if (degrees) {
     const k = (signed * 360) / TAU / degrees;
     if (Math.abs(k - Math.round(k)) < 1e-6) return { grip: turn.grip, steps: Math.max(1, Math.abs(Math.round(k))), stop: 0, dir: signed > 0 ? 1 : -1 };

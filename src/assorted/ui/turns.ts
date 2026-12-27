@@ -1,4 +1,5 @@
 import type { Model } from '../model';
+import { cycleOf } from '../spec';
 
 /** The turn buttons and keys of a cube mod, laid out like those of the other puzzles. */
 
@@ -10,6 +11,8 @@ export interface TurnGroup {
   readonly name: string;
   readonly grips: readonly number[];
   readonly degrees: number;
+  /** Turning it twice brings all back, so one button does. */
+  readonly half: boolean;
 }
 
 export interface TurnLayout {
@@ -19,14 +22,14 @@ export interface TurnLayout {
 }
 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
-const directed = (g: TurnGroup) => g.degrees !== 180;
+const directed = (g: TurnGroup) => !g.half;
 const rowsOf = (g: TurnGroup) => (g.grips.length === 12 ? 3 : g.grips.length === 8 ? 4 : g.grips.length === 6 && directed(g) ? 2 : g.grips.length === 4 ? 2 : 1);
 
 export function turnLayout(model: Model): TurnLayout {
   const { grips } = model.spec;
   const groups = [...new Set(grips.map((g) => g.group))].map((name): TurnGroup => {
     const own = grips.flatMap((g, i) => (g.group === name ? [i] : []));
-    return { name, grips: own, degrees: grips[own[0]].degrees };
+    return { name, grips: own, degrees: grips[own[0]].degrees, half: cycleOf(grips[own[0]]) === 2 };
   });
   return { groups, switched: groups.reduce((n, g) => n + rowsOf(g), 0) > MAX_ROWS };
 }
