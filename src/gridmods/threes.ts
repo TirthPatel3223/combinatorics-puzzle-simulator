@@ -3,9 +3,9 @@
  * star. Where the numbers come from is told in docs/gridmods-3x3.md; tools/gridmods/three_marks.py measures them on the photos.
  */
 
-import { type Vec3, add, normalize } from '../puzzle/vec';
+import { type Vec3, add, normalize, scale } from '../puzzle/vec';
 import type { GridModId } from './ids';
-import { COLOR, type Cuts, type Draft, FISHER, type Frame, SIX, STRAIGHT, TALL_VIEWS, TETRA, X, Y, Z, about, bare, boxBody, foil, look, neg, plain, settled, sticker } from './kit';
+import { COLOR, type Cuts, type Draft, FISHER, type Frame, SIX, STRAIGHT, TALL_VIEWS, TETRA, X, Y, Z, about, bare, boxBody, foil, look, neg, plain, settled, sticker, turned } from './kit';
 import type { Face, Look, Triple } from './spec';
 import { type Roof, cylinder, plane, roof, starOutline } from './surface';
 
@@ -44,6 +44,8 @@ export const windmillThree = (u: number, lean: number, border: number): Draft =>
 
 /** The tetrahedron with flat sides, a face's distance from the middle being 1. */
 export function flatMorphix(u: number, border: number): Draft {
+  const tip = neg(TETRA[0]);
+  const front = normalize([-2, 1, 1]);
   return {
     ...plain(STRAIGHT, three(u)),
     meta: 'YJ',
@@ -52,7 +54,8 @@ export function flatMorphix(u: number, border: number): Draft {
     colors: [COLOR.yellow, COLOR.green, '#1f4fc4', COLOR.red],
     look: sticker(border, 0.05, 0.03),
     views: {
-      corner: { dir: normalize([1, 0.06, -0.24]), up: normalize([0, 1, -1]) },
+      // Standing on the yellow side, an edge to the front.
+      corner: { dir: add(scale(turned(tip, 14, front), 0.95), scale(tip, 0.31)), up: tip },
       face: { dir: TETRA[0], up: normalize([1, 1, -2]) },
       edge: { dir: X, up: normalize([0, 1, -1]) },
     },

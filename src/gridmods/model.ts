@@ -174,7 +174,9 @@ export class Model {
       return [{ block, solid, hull, spots: thin(spots.filter((s) => faces.includes(s.face)), 24), center: middleOf(hull), faces, curved: !!spec.look.cross || own.some((f) => f.s.kind !== 'plane' || f.only) }];
     });
     this.radius = this.pieces.reduce((m, p) => Math.max(m, ...p.hull.map((q) => length(sub(q, spec.middle)))), 0);
-    this.core = Math.min(...spec.cuts.map((c) => (c.length ? Math.min(Math.abs(c[0]), Math.abs(c[c.length - 1])) : Infinity)));
+const inner = Math.min(...spec.cuts.map((c) => (c.length ? Math.min(Math.abs(c[0]), Math.abs(c[c.length - 1])) : Infinity)));
+    // Under the holes that round corners leave where four pieces meet it reaches further out, or one could look through.
+    this.core = spec.look.cross ? inner * Math.SQRT2 + 0.7 * Math.max(...spec.look.cross) : inner;
 
     const ends: { axis: Vec3; grips: number[] }[] = [];
     spec.grips.forEach((g, i) => {
