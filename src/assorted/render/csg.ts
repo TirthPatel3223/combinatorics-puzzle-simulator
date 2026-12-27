@@ -128,9 +128,9 @@ export function buildPieces(wasm: ManifoldToplevel, model: Model, pieces: readon
     for (const h of model.spec.holes ?? []) {
       whole = keep(whole!.subtract(hollow(h, -1)));
     }
-    // A shell that is no cut itself just makes room for what is inside.
-    const { shell, cuts } = model.spec;
-    if (shell && !cuts.some((c) => c.s === shell)) whole = keep(whole!.subtract(hollow(shell, -1)));
+    // A shell that is no cut itself just makes room for what is inside. Where there are windows, the cuts and those leave the room.
+    const { shell, cuts, windows } = model.spec;
+    if (shell && !windows && !cuts.some((c) => c.s === shell)) whole = keep(whole!.subtract(hollow(shell, -1)));
     /** The windows in a piece, as solids to take out of it. */
     const windowsIn = (piece: Piece) => (model.spec.windows ?? []).filter(({ at }) => !piece.inner && model.sidesOf(at)?.every((x, i) => x === piece.sides[i])).map(({ s }) => hollow(s, -1));
     // A piece that is another one turned round is not built again.
