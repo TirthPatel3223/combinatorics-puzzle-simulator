@@ -999,6 +999,10 @@ svg {
   gap: 8px;
 }
 
+.edge-grid + .mode-note {
+  margin-top: 14px;
+}
+
 .edge-row {
   display: grid;
   grid-template-columns: 54px repeat(4, minmax(0, 1fr));
@@ -1031,6 +1035,36 @@ svg {
 
 .mv--tint:hover {
   border-color: var(--accent);
+}
+
+/* Crazy puzzles: which faces take their circles along. */
+.ring-key {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 12px;
+  font-size: 13px;
+}
+.ring-key dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-soft);
+}
+.ring-key dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 4px 0 2px;
+}
+.ring-key dd span::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--tint);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent);
 }
 
 /* A turn that has nothing to turn at the moment. */
@@ -1451,6 +1485,18 @@ kbd {
   transition:
     background-color 0.15s,
     color 0.15s;
+}
+
+/* many models: rows of four */
+.seg--models:has(a:nth-child(5)) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-radius: 22px;
+}
+
+.seg--models:has(a:nth-child(5)) a {
+  padding: 7px 2px;
+  font-size: 13px;
 }
 
 .seg--models a:not(.is-on):hover {

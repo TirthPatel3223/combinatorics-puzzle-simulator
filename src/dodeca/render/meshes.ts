@@ -1,27 +1,44 @@
 import type { ManifoldToplevel } from 'manifold-3d';
 import * as THREE from 'three';
-import { type Mat3, type Vec3, add, dot, mat3Vec, normalize, scale, sub } from '../../puzzle/vec';
+import { type Mat3, type Vec3, add, cross, dot, length, mat3Vec, normalize, scale, sub } from '../../puzzle/vec';
 import { type Seam, type Soup, splitAt } from '../../render/split';
 import { LOOK, VIEW_SCALE } from '../config';
+import { DODECA_FACES } from '../frames';
 import { type DodecaModel, zoneAt } from '../model';
-import { type PieceSolid, buildSolid } from './csg';
+import { type PieceSolid, type Pit, buildSolid } from './csg';
 
 export const PICK_LAYER = 1;
 
 /** The solids, one per kind of piece. */
 export function solidsOf(wasm: ManifoldToplevel, model: DodecaModel): PieceSolid[] {
+  const pits = pitsOf(model);
   return model.kinds.map((kind) => {
     const { solid: whole } = model.pieces.find((p) => model.kinds[p.kind] === kind)!;
     const own = kind.faces.length === 3 ? model.spec.look.corners : undefined;
-    const solid = own ? { ...whole, faces: whole.faces.map((f) => ({ ...f, d: f.d - own.low })) } : whole;
+    const low = kind.pit ? LOOK.pit : (own?.low ?? 0);
+    const solid = low ? { ...whole, faces: whole.faces.map((f) => ({ ...f, d: f.d - low })) } : whole;
     const look = { ...model.spec.look, ...solid.look, ...(own && { edge: own.edge, rim: own.rim }) };
     return buildSolid(wasm, model, kind, solid, {
-    gap: ((look.bare ? LOOK.gapBareMm : LOOK.gapMm) / 2) * model.mm,
+    gap: look.gap ?? ((look.bare ? LOOK.gapBareMm : LOOK.gapMm) / 2) * model.mm,
     outer: look.groove,
     rim: look.edge,
     inner: 0,
-    sticker: look.bare ? null : { border: look.border, rim: look.rim, corner: look.corner, lift: LOOK.stickerLiftMm * model.mm, small: LOOK.smallBorder },
+    pits: pits.length && !kind.pit ? { at: pits, r: LOOK.pitRadius, deep: LOOK.pit } : undefined,
+    sticker: look.bare || kind.pit ? null : { border: (isMiddle(model, model.kinds.indexOf(kind)) && look.middle) || look.border, rim: look.rim, corner: look.corner, lift: LOOK.stickerLiftMm * model.mm, small: look.small ?? LOOK.smallBorder },
     });
+  });
+}
+
+/** Is it the middle of a face? */
+const isMiddle = ({ kinds, caps }: DodecaModel, kind: number): boolean => kinds[kind].faces.length === 1 && kinds[kind].inside.filter((c) => !caps[c].id.includes(':')).length === 1;
+
+/** The middles of the pits, on the outside. */
+function pitsOf(model: DodecaModel): Pit[] {
+  return model.pieces.filter((p) => model.kinds[p.kind].pit).map((p) => {
+    const { n, d } = p.solid.faces[p.faces[0]];
+    const top = p.points.filter((q) => dot(q, n) > d - 0.02);
+    const mid = scale((top.length ? top : p.points).reduce(add), 1 / (top.length || p.points.length));
+    return { at: add(mid, scale(n, d - dot(mid, n))), n };
   });
 }
 
@@ -78,11 +95,30 @@ const nearestFaces = ({ kinds, spec }: DodecaModel, kind: number): Vec3[] => {
 export function paint(model: DodecaModel, kind: number, soup: Soup, home: Mat3): Float32Array {
   const { spec } = model;
   const rgb = new Float32Array(soup.positions.length);
+  const { seam = 0, groove } = spec.look;
+  const pits = spec.pits ? pitsOf(model) : [];
+  /** Light that reaches a spot: less in the rounding of a seam, hardly any down a pit. */
+  const light = (p: Vec3, low: number, soft: boolean): number => {
+    if (pits.length && low > 0.004) for (const { at, n } of pits) {
+      const d = sub(p, at);
+      if (dot(d, d) < 0.05 && length(sub(d, scale(n, dot(d, n)))) < LOOK.pitRadius + 1.1 * groove) return Math.max(0.06, 1 - low / 0.03);
+    }
+    return soft ? 1 - seam * Math.min(1, low / groove) ** 1.5 : 1;
+  };
   const own = nearestFaces(model, kind).map((n) => ({ n, hue: new THREE.Color(spec.colours[zoneAt(spec, mat3Vec(home, n))]) }));
   for (let t = 0; t < rgb.length; t += 9) {
     const mid = [0, 1, 2].map((a) => soup.positions[t + a] + soup.positions[t + 3 + a] + soup.positions[t + 6 + a]) as unknown as Vec3;
     const { hue } = own.reduce((a, b) => (dot(b.n, mid) > dot(a.n, mid) ? b : a));
-    for (let j = 0; j < 3; j++) rgb.set([hue.r, hue.g, hue.b], t + 3 * j);
+    if (!seam && !pits.length) for (let j = 0; j < 3; j++) rgb.set([hue.r, hue.g, hue.b], t + 3 * j);
+    else {
+      const ps = [0, 3, 6].map((j) => [soup.positions[t + j], soup.positions[t + j + 1], soup.positions[t + j + 2]] as Vec3);
+      const lows = ps.map((p) => Math.max(0, 1 - Math.max(...own.map((o) => dot(o.n, p)))));
+      const soft = Math.max(...lows) < 1.2 * groove;
+      ps.forEach((p, j) => {
+        const k = light(p, lows[j], soft);
+        rgb.set([k * hue.r, k * hue.g, k * hue.b], t + 3 * j);
+      });
+    }
   }
   return rgb;
 }
@@ -95,12 +131,39 @@ export function knobOf(model: DodecaModel, kind: number): { readonly at: Vec3; r
   return { at: scale(normalize(k.inside.map((i) => model.caps[i].n).reduce(add)), 1 + knobs.out - knobs.r), r: knobs.r };
 }
 
+export const hasLock = (model: DodecaModel, kind: number): boolean => !!model.spec.locks && isMiddle(model, kind);
+
+/** Black padlock printed on the middle of a face, upright towards one of its sides. */
+let lockShape: THREE.BufferGeometry | null = null;
+const LOCK_INK = new THREE.MeshPhysicalMaterial({ color: 0x141416, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+export function padlock(n: Vec3, home: Mat3): THREE.Mesh {
+  if (!lockShape) {
+    const body = new THREE.Shape([[-0.065, -0.07], [0.065, -0.07], [0.065, 0.022], [-0.065, 0.022]].map(([x, y]) => new THREE.Vector2(x, y)));
+    const hole = new THREE.Path().absarc(0, -0.013, 0.014, 0, 2 * Math.PI, true);
+    const slot = new THREE.Path([[-0.006, -0.054], [-0.006, -0.028], [0.006, -0.028], [0.006, -0.054]].map(([x, y]) => new THREE.Vector2(x, y)));
+    body.holes.push(hole, slot);
+    const bow = new THREE.Shape().moveTo(0.044, 0.02).lineTo(0.044, 0.045).absarc(0, 0.045, 0.044, 0, Math.PI, false).lineTo(-0.044, 0.02).lineTo(-0.026, 0.02).lineTo(-0.026, 0.045).absarc(0, 0.045, 0.026, Math.PI, 0, true).lineTo(0.026, 0.02);
+    lockShape = new THREE.ShapeGeometry([body, bow as THREE.Shape], 14);
+  }
+  // Upright as one looks at the puzzle's front: towards the highest neighbour, on the top towards the back.
+  const height = (f: { n: Vec3 }) => dot(mat3Vec(home, f.n), [-0.06, 1, -0.08]);
+  const side = DODECA_FACES.filter((f) => dot(f.n, n) > 0.4 && dot(f.n, n) < 0.9).reduce((a, b) => (height(b) > height(a) + 1e-6 ? b : a)).n;
+  const up = normalize(sub(side, scale(n, dot(side, n))));
+  const right = cross(up, n);
+  const mesh = new THREE.Mesh(lockShape, LOCK_INK);
+  mesh.matrixAutoUpdate = false;
+  const at = scale(n, (1 + 0.006) * VIEW_SCALE);
+  const k = VIEW_SCALE;
+  mesh.matrix.set(right[0] * k, up[0] * k, n[0] * k, at[0], right[1] * k, up[1] * k, n[1] * k, at[1], right[2] * k, up[2] * k, n[2] * k, at[2], 0, 0, 0, 1);
+  return mesh;
+}
+
 export function buildVisuals(model: DodecaModel, solids: readonly PieceSolid[]): DodecaVisual[] {
   const { spec } = model;
   // One geometry per kind and one group per piece: the home rotation sits between them.
   const bodies = solids.map((s) => triangles(carried(s.positions, [1, 0, 0, 0, 1, 0, 0, 0, 1], VIEW_SCALE), s.normals));
   const tiles = solids.map((s) => s.stickers.map((q) => triangles(carried(q.positions, [1, 0, 0, 0, 1, 0, 0, 0, 1], VIEW_SCALE), q.normals)));
-  const soups = solids.map((s, kind) => (spec.look.bare ? bareSoup(model, kind, s) : null));
+  const soups = solids.map((s, kind) => (spec.look.bare && !model.kinds[kind].pit ? bareSoup(model, kind, s) : null));
   const bares = soups.map((s) => s && triangles(carried(s.positions, [1, 0, 0, 0, 1, 0, 0, 0, 1], VIEW_SCALE), s.normals));
   const picks = solids.map((s) => triangles(carried(s.pick, [1, 0, 0, 0, 1, 0, 0, 0, 1], VIEW_SCALE), null));
   const hidden = plastic(spec.look.body, false);
@@ -126,6 +189,7 @@ export function buildVisuals(model: DodecaModel, solids: readonly PieceSolid[]):
       home.add(new THREE.Mesh(tiles[piece.kind][i], mat));
       return mat;
     });
+    if (hasLock(model, piece.kind)) home.add(padlock(spec.solid.faces[model.kinds[piece.kind].faces[0]].n, piece.home));
     const knob = knobOf(model, piece.kind);
     if (knob) {
       const mesh = new THREE.Mesh(new THREE.SphereGeometry(knob.r * VIEW_SCALE, 32, 20), body);

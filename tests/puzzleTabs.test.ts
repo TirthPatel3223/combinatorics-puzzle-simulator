@@ -189,6 +189,19 @@ describe('puzzle selector', () => {
       'AJ Split Megaminx',
       'MF8 Multi Dodecahedron',
       'MF8 Skewby Multi Dodecahedron',
+      'DaYan + MF8 Crazy Megaminx Plus: Mercury',
+      'DaYan + MF8 Crazy Megaminx Plus: Venus',
+      'DaYan + MF8 Crazy Megaminx Plus: Earth',
+      'DaYan + MF8 Crazy Megaminx Plus: Mars',
+      'DaYan + MF8 Crazy Megaminx Plus: Jupiter',
+      'DaYan + MF8 Crazy Megaminx Plus: Saturn',
+      'DaYan + MF8 Crazy Megaminx Plus: Uranus',
+      'DaYan + MF8 Crazy Megaminx Plus: Neptune',
+      'ShengShou Crazy Megaminx',
+      "Calvin's Crazy Megaminx",
+      'AJ Double Crazy Megaminx',
+      'MF8 Triple-Crazy Megaminx',
+      'MF8 Crazy Curvy Megaminx',
       'QJ Pyraminx Crystal',
       'MF8 Starminx I',
       'MF8 Starminx II',
@@ -324,7 +337,7 @@ describe('searchable puzzle library', () => {
   const found = (query: string, category?: Parameters<typeof filterPuzzleLibrary>[1], section?: string) => filterPuzzleLibrary(query, category, section).map((e) => e.mixupId ?? e.cuboidId ?? e.gear3Id ?? e.id);
 
   it('indexes every puzzle once', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(645);
+    expect(PUZZLE_LIBRARY.length).toBe(651);
     expect(new Set(PUZZLE_LIBRARY.map((e) => e.id)).size).toBe(PUZZLE_LIBRARY.length);
     for (const { id } of [...ASSORTED, ...CUBEMODS, ...BANDAGED, ...PRISMS, ...GRID_MODS, ...SHAPE_MODS, ...REMOLDS]) expect(PUZZLE_LIBRARY.some((e) => e.id === id), id).toBe(true);
     // Shown in the top bar under the puzzle's name.
@@ -354,6 +367,8 @@ describe('searchable puzzle library', () => {
     expect(found('son-mum 4x4').sort()).toEqual(['4x4-son-mum-v1', '4x4-son-mum-v2', '4x4-son-mum-v3', 'son-mum-hybrid']);
     expect(found('witeden edge-split')).toHaveLength(4);
     expect(found('square-1', 'square1')).toEqual(expect.arrayContaining(['square-1', 'kanyon-ghost-square-1']));
+    expect(found('crazy megaminx mars')).toEqual(['dayan-crazy-megaminx-mercury']);
+    expect(found('crazy megaminx').length).toBeGreaterThanOrEqual(6);
     expect(found('no such puzzle')).toEqual([]);
   });
 

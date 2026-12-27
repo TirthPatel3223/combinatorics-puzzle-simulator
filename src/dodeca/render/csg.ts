@@ -73,6 +73,12 @@ function gradient(q: Region, p: Vec3): Vec3 {
   return normalize(sub(scale(out, -slope / l), scale(q.n, Math.sqrt(Math.max(1e-6, 1 - slope * slope)))));
 }
 
+/** A pit: a spot on the outside and the way out. */
+export interface Pit {
+  readonly at: Vec3;
+  readonly n: Vec3;
+}
+
 export interface SolidLook {
   /** Half the gap between two pieces. */
   readonly gap: number;
@@ -80,6 +86,8 @@ export interface SolidLook {
   readonly outer: number;
   readonly rim: number;
   readonly inner: number;
+  /** Holes where the maker left pieces out: the pieces round them are cut back by round shafts. */
+  readonly pits?: { readonly at: readonly Pit[]; readonly r: number; readonly deep: number };
   /** Stickers, or none. */
   readonly sticker: { readonly border: number; readonly rim: number; readonly corner: number; readonly lift: number;
     /** Most of a tile's inner radius that its border may take. */
@@ -167,6 +175,14 @@ export function buildSolid(wasm: ManifoldToplevel, model: DodecaModel, kind: Kin
         if (tracked) m = track(m, { kind: q.type, g: (p) => s * distanceTo(q, p) + shrink, n: (p) => scale(gradient(q, p), s), outer: false, group: group++ });
         body = keep(s > 0 ? body.intersect(m) : body.subtract(m));
       }
+      for (const p of look.pits?.at ?? []) {
+        const { r, deep } = look.pits!;
+        if (![0, 1, 2].every((i) => p.at[i] > lo[i] - r && p.at[i] < hi[i] + r)) continue;
+        const across = (q: Vec3) => sub(sub(q, p.at), scale(p.n, dot(sub(q, p.at), p.n)));
+        let m = keep(keep(wasm.Manifold.cylinder(deep + 0.1, r, r, 40)).transform(frameTo(p.n, sub(p.at, scale(p.n, deep)))));
+        if (tracked) m = track(m, { kind: 'pit', g: (q) => r - length(across(q)), n: (q) => normalize(scale(across(q), -1)), outer: false, group: group++ });
+        body = keep(body.subtract(m));
+      }
       if (solid.hollow) {
         const { r } = solid.hollow;
         const windows = hole ? [hole] : solid.hollow.windows;
@@ -192,7 +208,7 @@ export function buildSolid(wasm: ManifoldToplevel, model: DodecaModel, kind: Kin
     if (shown) for (const c of findCreases(sharp.getMesh(), surfaces, prims)) {
       const [A, B] = [surfaces[c.a], surfaces[c.b]];
       const width = A.outer && B.outer ? look.rim : A.outer || B.outer ? look.outer : look.inner;
-      if (width <= 0 || [A.kind, B.kind].some((k) => k === 'seam' || k === 'hollow') || (A.kind === 'wall' && B.kind === 'wall')) continue;
+      if (width <= 0 || [A.kind, B.kind].some((k) => k === 'seam' || k === 'hollow') || (A.kind !== 'face' && B.kind !== 'face' && [A.kind, B.kind].includes('pit')) || (A.kind === 'wall' && B.kind === 'wall')) continue;
       const phi = Math.max(...c.points.map((p) => Math.acos(Math.max(-1, Math.min(1, dot(A.n(p), B.n(p)))))));
       // The rounding reaches equally far on both sides of every cut, however slanting it is: else it would run under the stickers
       // on the sharp side.

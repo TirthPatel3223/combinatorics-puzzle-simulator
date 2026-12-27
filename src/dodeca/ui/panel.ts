@@ -1,5 +1,7 @@
 import { DISCLAIMER_HTML } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
+import { modelSwitch } from '../../ui/puzzleGroups';
+import { codeText } from '../crazy';
 import { DODECA_FACES } from '../frames';
 import type { DodecaModel } from '../model';
 import type { DodecaView } from '../views';
@@ -66,6 +68,7 @@ function rowsHtml(model: DodecaModel): string {
     <p class="mode-note">The stripe is the colour of the centre on that face now. It moves along when you turn the puzzle’s halves.</p>
     <div class="edge-grid">${rings.map(([label, from, to]) => `<div class="edge-row edge-row--rings${to - from === 1 ? ' edge-row--cap' : ''}"><span class="edge-row__label">${label}</span>${DODECA_FACES.slice(from, to).map((f) => face(f.id)).join('')}</div>`).join('')}</div>`;
   }
+  if (grips[0].code) return crazyHtml(model);
   const button = (id: string) => `<button type="button" class="mv mv--slice" data-grip="${id}" title="${id}: turns clockwise (Shift-click or right-click: anticlockwise)">${id}</button>`;
   const long = grips.some((g) => g.id.length > 4);
   // The faces in the order they are met going down the puzzle.
@@ -86,6 +89,22 @@ function rowsHtml(model: DodecaModel): string {
     </div>`;
 }
 
+/** Crazy puzzles: a row for either direction, every button with the colour of its face, and which faces take their circles along. */
+function crazyHtml({ spec, grips }: DodecaModel): string {
+  const hue = (id: string) => `#${spec.colours[grips.findIndex((g) => g.id === id)].toString(16).padStart(6, '0')}`;
+  const row = (label: string, from: number, back: boolean) => `<div class="edge-row edge-row--faces"><span class="edge-row__label">${label}</span>${DODECA_FACES.slice(from, from + 6).map(({ id }) => {
+    const { code } = grips.find((g) => g.id === id)!;
+    return `<button type="button" class="mv mv--slice mv--tint" style="--tint: ${hue(id)}" data-grip="${id}"${back ? ' data-back' : ''} title="${id}${back ? "'" : ''}: ${back ? 'anticlockwise' : 'clockwise'}, ${codeText(code!)}">${id}${back ? '′' : ''}</button>`;
+  }).join('')}</div>`;
+  const all = [...new Set(grips.map((g) => g.code!))].sort();
+  const key = all.length === 1
+    ? `<p class="mode-note">${codeText(all[0]).replace('circle ', 'The circle ')} on all twelve faces when its face turns.</p>`
+    : `<dl class="ring-key" aria-label="What a face does with its circles">${all.map((c) => `<div><dt><span class="tag tag--muted">${c}</span>${codeText(c)}</dt><dd>${DODECA_FACES.filter((f) => grips.find((g) => g.id === f.id)!.code === c).map((f) => `<span style="--tint: ${hue(f.id)}">${f.id}</span>`).join('')}</dd></div>`).join('')}</dl>`;
+  return /* html */ `
+    <div class="edge-grid">${row('Top ↻', 0, false)}${row('Top ↺', 0, true)}${row('Bot ↻', 6, false)}${row('Bot ↺', 6, true)}</div>
+    ${key}`;
+}
+
 function template(model: DodecaModel): string {
   const { spec } = model;
   const stops = spec.jumbles && model.grips[0].order > 1;
@@ -94,7 +113,7 @@ function template(model: DodecaModel): string {
     ? `<div class="seg seg--sm" role="group" aria-label="How far a click turns"><button type="button" data-mode="step" title="${stepOf[0].toUpperCase()}${stepOf.slice(1)}, which keeps the shape">${step}</button><button type="button" data-mode="stop" title="On to the next place where cuts line up">Jumble</button></div>`
     : '';
   const keys = spec.group.length === 60 && spec.axisWord === 'Faces' ? ' Keys <kbd>U</kbd> <kbd>F</kbd> <kbd>R</kbd> <kbd>L</kbd> <kbd>D</kbd> <kbd>B</kbd> turn those faces.' : '';
-  const seen = model.pieces.slice(0, model.surface).filter((p) => model.kinds[p.kind].faces.length).length;
+  const seen = model.pieces.slice(0, model.surface).filter((p) => model.kinds[p.kind].faces.length && !model.kinds[p.kind].pit).length;
   const notation = spec.jumbles
     ? `<code>${spec.grips[0].id}+</code> <code>${spec.grips[0].id}-</code> on to the next stop, clockwise or anticlockwise; <code>${spec.grips[0].id}+2</code> to the second one.${stops ? ` <code>${spec.grips[0].id}</code> is ${stepOf}.` : ''}`
     : `<code>${spec.grips[0].id}</code> clockwise seen from outside, <code>${spec.grips[0].id}'</code> anticlockwise${spec.grips[0].order > 3 ? `, <code>${spec.grips[0].id}2</code> two steps` : ''}.`;
@@ -105,6 +124,7 @@ function template(model: DodecaModel): string {
     <h1 class="brand__title">${spec.name}</h1>
     <p class="brand__meta">${[spec.shape, spec.size, `${seen} pieces`].filter(Boolean).join(' · ')}</p>
   </header>
+  ${modelSwitch(spec.id)}
 
   <section class="card" aria-labelledby="h-turn">
     <div class="card__head">
@@ -185,10 +205,11 @@ export function createDodecaPanel(host: HTMLElement, model: DodecaModel, h: Dode
   all('mode').forEach((b) => b.addEventListener('click', () => h.onMode(b.dataset.mode as ClickMode)));
   all('grip').forEach((b) => {
     const id = b.dataset.grip!;
-    b.addEventListener('click', (e) => h.onGrip(id, e.shiftKey));
+    const back = b.dataset.back !== undefined;
+    b.addEventListener('click', (e) => h.onGrip(id, e.shiftKey !== back));
     b.addEventListener('contextmenu', (e) => {
       e.preventDefault();
-      h.onGrip(id, true);
+      h.onGrip(id, !back);
     });
     b.addEventListener('pointerenter', () => h.onHoverGrip(id));
     b.addEventListener('pointerleave', () => h.onHoverGrip(null));

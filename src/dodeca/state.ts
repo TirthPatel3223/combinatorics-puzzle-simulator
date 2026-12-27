@@ -42,6 +42,7 @@ export function spotsOf(model: DodecaModel): ReadonlyArray<ReadonlyArray<{ reado
   if (all) return all;
   const { spec } = model;
   all = model.pieces.slice(0, model.surface).map((p) => {
+    if (model.kinds[p.kind].pit) return [];
     const { ball } = p.solid;
     const zones = new Map<number, Vec3[]>();
     for (const q of p.points) {

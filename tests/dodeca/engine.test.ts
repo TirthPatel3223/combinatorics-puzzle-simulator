@@ -31,6 +31,20 @@ const FACTS: Record<DodecaId, readonly [number, number, number, readonly number[
   'aj-split-megaminx': [112, 202, 36, [72, 144]],
   'mf8-multi-dodecahedron': [184, 324, 18, [72, 144]],
   'mf8-skewby-multi-dodecahedron': [82, 192, 12, [72, 144]],
+  // A Megaminx's 62, and for every circle five lens-shaped edges and five corners on each of twelve faces; ShengShou and Calvin's lack the corners.
+  'dayan-crazy-megaminx-mercury': [182, 252, 12, [72, 144]],
+  'dayan-crazy-megaminx-venus': [182, 252, 12, [72, 144]],
+  'dayan-crazy-megaminx-earth': [182, 252, 12, [72, 144]],
+  'dayan-crazy-megaminx-mars': [182, 252, 12, [72, 144]],
+  'dayan-crazy-megaminx-jupiter': [182, 252, 12, [72, 144]],
+  'dayan-crazy-megaminx-saturn': [182, 252, 12, [72, 144]],
+  'dayan-crazy-megaminx-uranus': [182, 252, 12, [72, 144]],
+  'dayan-crazy-megaminx-neptune': [182, 252, 12, [72, 144]],
+  'shengshou-crazy-megaminx': [122, 192, 12, [72, 144]],
+  'calvins-crazy-megaminx': [122, 192, 12, [72, 144]],
+  'aj-double-crazy-megaminx': [302, 372, 12, [72, 144]],
+  'mf8-triple-crazy-megaminx': [422, 492, 12, [72, 144]],
+  'mf8-crazy-curvy-megaminx': [182, 252, 12, [72, 144]],
 };
 
 describe.each(DODECA_IDS)('%s', (id) => {
@@ -38,7 +52,7 @@ describe.each(DODECA_IDS)('%s', (id) => {
   const [seen, areas, parts, stops] = FACTS[id];
 
   it('has the right pieces, turning parts and stops', () => {
-    expect(model.pieces.slice(0, model.surface).filter((p) => model.kinds[p.kind].faces.length)).toHaveLength(seen);
+    expect(model.pieces.slice(0, model.surface).filter((p) => model.kinds[p.kind].faces.length && !model.kinds[p.kind].pit)).toHaveLength(seen);
     expect(spotsOf(model).flat()).toHaveLength(areas);
     expect(model.grips).toHaveLength(parts);
     const s = DodecaState.solved(model);

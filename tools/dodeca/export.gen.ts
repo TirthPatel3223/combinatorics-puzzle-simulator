@@ -4,7 +4,7 @@
  * colour (1 plastic, 2 + zone coloured). `wrong` is the same puzzle with its cuts 8% off, to show that the layover tells
  * a wrong model from a right one.
  *
- * VARY='{"name": {"look": {...}, "cut": {...}}}' writes <id>.<name> with those sizes instead, for layover.py --vary.
+ * VARY='{"name": {"look": {...}, "cut": {...}}}' writes <id>.<name> with those sizes instead, for layover.py --vary; "crazy": {d, bend, radii} for the crazy ones.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { SphereGeometry } from 'three';
@@ -12,8 +12,10 @@ import { mat3Vec } from '../../src/puzzle/vec';
 import { buildModel, dodecaModel, zoneAt, type DodecaModel } from '../../src/dodeca/model';
 import type { DodecaSpec } from '../../src/dodeca/specs';
 import type { Region } from '../../src/dodeca/region';
-import { knobOf, solidsOf } from '../../src/dodeca/render/meshes';
+import { hasLock, knobOf, padlock, solidsOf } from '../../src/dodeca/render/meshes';
 import { BIGMINX_IDS, type BigminxId } from '../../src/bigminx/ids';
+import { crazy } from '../../src/dodeca/crazy';
+import { VIEW_SCALE } from '../../src/dodeca/config';
 import { bigminxModel, buildModel as buildBig } from '../../src/bigminx/model';
 import { tileGeometry } from '../../src/bigminx/render/meshes';
 import { BIGMINX_SPECS } from '../../src/bigminx/specs';
@@ -39,6 +41,10 @@ function dump(model: DodecaModel, file: string) {
     const knob = knobOf(model, piece.kind);
     if (knob) add(Float32Array.from(new SphereGeometry(knob.r, 24, 16).toNonIndexed().getAttribute('position').array, (x, i) => x + knob.at[i % 3]), piece.id, piece.home, () => 1);
     for (const k of s.stickers) add(k.positions, piece.id, piece.home, (_, mid) => 2 + zoneAt(model.spec, mid));
+    if (hasLock(model, piece.kind)) {
+      const lock = padlock(model.spec.solid.faces[model.kinds[piece.kind].faces[0]].n, piece.home);
+      add(Float32Array.from(lock.geometry.clone().applyMatrix4(lock.matrix).toNonIndexed().getAttribute('position').array, (x) => (1.002 * x) / VIEW_SCALE), piece.id, piece.home, () => 1);
+    }
   }
   writeFileSync(file, Buffer.concat([Buffer.from(Uint32Array.of(tag.length / 2).buffer), Buffer.from(Float32Array.from(at).buffer), Buffer.from(Uint16Array.from(tag).buffer)]));
 }
@@ -75,8 +81,8 @@ for (const id of process.argv[2].split(',')) {
   }
   const model = dodecaModel(id as never);
   if (process.env.VARY) {
-    for (const [name, v] of Object.entries(JSON.parse(process.env.VARY) as Record<string, { look?: object; cut?: object; spec?: object; ball?: number; bar?: [number, number] }>))
-      dump(buildModel({ ...resized(model.spec, v.ball, v.bar), look: { ...model.spec.look, ...v.look }, cut: { ...model.spec.cut, ...v.cut } as Region, ...v.spec }), `fit-out/dodeca/mesh/${id}.${name}`);
+    for (const [name, v] of Object.entries(JSON.parse(process.env.VARY) as Record<string, { look?: object; cut?: object; spec?: object; ball?: number; bar?: [number, number]; crazy?: { d: number; bend: number; radii: number[] } }>))
+      dump(buildModel({ ...resized(model.spec, v.ball, v.bar), look: { ...model.spec.look, ...v.look }, cut: { ...model.spec.cut, ...v.cut } as Region, ...(v.crazy && crazy({ type: 'ball', n: [0, 1, 0], c: v.crazy.d + 1 / v.crazy.bend, r: 1 / v.crazy.bend }, v.crazy.radii, model.spec.grips.map((g) => g.code!))), ...v.spec }), `fit-out/dodeca/mesh/${id}.${name}`);
     continue;
   }
   if (which !== 'wrong') dump(model, `fit-out/dodeca/mesh/${id}.right`);

@@ -1,6 +1,7 @@
 import { type Mat3, type Vec3, add, axisAngleMat3, dot, length, mat3Vec, normalize, scale, sub } from '../puzzle/vec';
 import type { Face, Solid } from './cells';
 import { FIT } from './config';
+import { AJ_DOUBLE, FULL_FUNCTION, PLANETS, PLANET_NAMES, PLANET_TURNS, type Planet, TRIPLE, circleCorner, crazy, planetId, randomTurns } from './crazy';
 import { type Axis, CUBE_EDGES, CUBE_FACES, CUBE_GROUP, FIVE_GROUP, HANOI_GROUP, HANOI_HEXAGONS, HANOI_TRIANGLES, DODECA_CORNERS, DODECA_EDGES, DODECA_FACES, DODECA_GROUP, alongEdges, roundFaces } from './frames';
 import type { DodecaId } from './ids';
 import type { Region } from './region';
@@ -21,6 +22,8 @@ export interface GripSpec {
   readonly holding?: readonly Takes[];
   /** Free only when the pieces happen to line up. */
   readonly rare?: boolean;
+  /** Crazy puzzles: what becomes of the circles when it turns, src/dodeca/crazy.ts. */
+  readonly code?: string;
   /** Heading of its buttons in the panel, when there are several kinds. */
   readonly group?: string;
 }
@@ -41,6 +44,13 @@ export interface Look {
   readonly corner: number;
   /** Rounding of the plastic along the cuts and along the puzzle's edges. */
   readonly groove: number;
+  /** Border of the stickers on the middles of the faces, where the maker's is wider, and most of a small tile that its border takes. */
+  readonly middle?: number;
+  readonly small?: number;
+  /** Half the gap between two pieces, where it is wider than `LOOK.gapMm`. */
+  readonly gap?: number;
+  /** Stickerless: how much darker the bottom of a seam is, 0 to 1. */
+  readonly seam?: number;
   readonly edge: number;
   /** Corner pieces that lie `low` under the middles of the faces, with an edge and a black rim of their own. */
   readonly corners?: { readonly low: number; readonly edge: number; readonly rim: number };
@@ -64,6 +74,10 @@ export interface DodecaSpec {
   readonly ignore?: (inside: ReadonlySet<string>) => (cut: string) => boolean;
   /** Pieces the puzzle does without. */
   readonly omit?: (inside: ReadonlySet<string>, body: number) => boolean;
+  /** Pieces the maker left out where one looks into the puzzle: they are drawn as the dark bottom of a pit and count for nothing. */
+  readonly pits?: (inside: ReadonlySet<string>) => boolean;
+  /** A padlock printed on every centre. */
+  readonly locks?: boolean;
   /** Faces (by index) on which the piece in these cuts shows bare plastic. */
   readonly blank?: (inside: ReadonlySet<string>, face: number) => boolean;
   /** Lines printed on a sticker, from its middle to these points, for the piece in these cuts. */
@@ -228,7 +242,53 @@ const SPLIT_BY = new Map<string, string>();
   }
 }
 
+/** The dark plastic of DaYan and mf8's planets, the maker's pictures of all sides. */
+const PLANET_HUES = [0xeceff0, 0x1b6b2c, 0xcf2029, 0x174a9c, 0xf2bd1e, 0x4c2c84, 0xa6a9a7, 0xecd8a2, 0xda688f, 0x2ba43b, 0xff7212, 0x3aa5d6];
+const PLANET_ABOUT: Record<Planet, string> = {
+  mercury: 'On Mercury only the white and the silver circle turn with their face; the other ten stay.',
+  venus: 'On Venus the circles of white, pink and light blue turn with their face, the other nine stay.',
+  earth: 'On Earth the circles of white, blue, silver and light blue turn with their face, the other eight stay.',
+  mars: 'On Mars six circles turn with their face, white, blue, yellow and their opposites, and six stay.',
+  jupiter: 'On Jupiter only the white and the silver circle stay when their face turns; the other ten turn along.',
+  saturn: 'On Saturn the circles of white and the five faces round silver stay, the other six turn with their face.',
+  uranus: 'On Uranus the circles of white, blue, silver and light blue stay, the other eight turn with their face.',
+  neptune: 'On Neptune six circles stay, white, yellow, blue and their opposites, and six turn with their face.',
+};
+const CIRCLES = 'What stays is still carried off by the five faces around it, which cut through every circle.';
+/** mf8's sticker set of 2024. */
+const MF8_NEW = [0xf4f4f1, 0x0f8a3c, 0xc4202a, 0x1f55b0, 0xf7c70f, 0x67409a, 0x868a8d, 0xf5e6c0, 0xe878b0, 0x62c48e, 0xf47a1a, 0x55b4e8];
+
 const list: DodecaSpec[] = [
+  ...PLANET_NAMES.map((p): DodecaSpec => ({
+    ...DODECA, ...FACE_TURN, ...crazy(flat(FIT.crazy.planet.d), FIT.crazy.planet.radii, PLANETS[p]), id: planetId(p), name: `Crazy Megaminx Plus: ${p[0].toUpperCase()}${p.slice(1)}`, maker: 'DaYan + mf8', year: 2010,
+    size: '79 mm', sizeMm: 39.5, unit: 1, colours: PLANET_HUES, jumbles: false, look: bare({ groove: 0.016, gap: 0.0035, edge: 0.012, seam: 0.6 }), scramble: randomTurns(PLANET_TURNS[p]), example: "R U R' U'",
+    about: `A Megaminx with a circle on every face, by Daqing Bao; one of eight that differ only in which circles turn. ${PLANET_ABOUT[p]} ${CIRCLES}`,
+  })),
+  {
+    ...DODECA, ...FACE_TURN, ...crazy(ball(FIT.crazy.shengshou.d, FIT.crazy.shengshou.bend), FIT.crazy.shengshou.radii, FULL_FUNCTION), id: 'shengshou-crazy-megaminx', name: 'Crazy Megaminx', maker: 'ShengShou', year: 2019,
+    size: 'edge 31 mm', sizeMm: 31, colours: [0x1f62c0, 0xf4f3ee, 0xe5242e, 0xf56fa6, 0x86c81e, 0xffde12, 0x55bce8, 0x118a3e, 0xf3dfa8, 0x9a9c9e, 0xff7a1c, 0x6a2a92], jumbles: false, look: bare({ groove: 0.015, gap: 0.0035, edge: 0.012, seam: 0.45 }), pits: circleCorner, scramble: randomTurns(120), example: "R U R' U'",
+    about: `A Megaminx whose centre and five lens-shaped edges stay where they are when their face turns, on all twelve faces. ${CIRCLES} The little corners inside the circles are left out: there you look into dark pits.`,
+  },
+  {
+    ...DODECA, ...FACE_TURN, ...crazy(ball(FIT.crazy.shengshou.d, FIT.crazy.shengshou.bend), FIT.crazy.shengshou.radii, FULL_FUNCTION), id: 'calvins-crazy-megaminx', name: "Calvin's Crazy Megaminx", maker: "Calvin's Puzzle", year: 2022,
+    size: 'edge 31 mm', sizeMm: 31, colours: [0xf6f6f4, 0x1f9a44, 0xb0303a, 0x2a5cbc, 0xeccf0a, 0x664694, 0xa6aaac, 0xf0e6a0, 0xf57fb4, 0x7ab81c, 0xf08a1c, 0x58c4e2], jumbles: false, look: stickered(0.04, 0.047, { corner: 0.03, groove: 0.02, middle: 0.052, small: 0.36 }), pits: circleCorner, locks: true, scramble: randomTurns(120), example: "R U R' U'",
+    about: `Full-function, centre-locking: a padlock on all twelve centres says that the circle under it does not turn with its face. ${CIRCLES} The little corners inside the circles are left out.`,
+  },
+  {
+    ...DODECA, ...FACE_TURN, ...crazy(ball(FIT.crazy.aj.d, FIT.crazy.aj.bend), FIT.crazy.aj.radii, AJ_DOUBLE), id: 'aj-double-crazy-megaminx', name: 'AJ Double Crazy Megaminx', maker: 'AJ', year: 2025,
+    size: '90 mm', sizeMm: 40.4, colours: [0xf4f4f2, 0x0a7a38, 0xd4161e, 0x1a32cc, 0xffab1e, 0x9166d0, 0xa4aba7, 0xf0dc12, 0xe03480, 0x12b8ae, 0xff861c, 0x1f98ea], jumbles: false, look: stickered(0.0215, 0.031, { body: 0x5b469c, corner: 0.022, groove: 0.014 }), scramble: randomTurns(200), example: "R U R' U'",
+    about: `Two circles on every face, in purple plastic. On four faces everything turns, on four the inner circle stays, on four both stay and only the outer ring turns. ${CIRCLES}`,
+  },
+  {
+    ...DODECA, ...FACE_TURN, ...crazy(ball(FIT.crazy.triple.d, FIT.crazy.triple.bend), FIT.crazy.triple.radii, TRIPLE), id: 'mf8-triple-crazy-megaminx', name: 'Triple-Crazy Megaminx', maker: 'mf8', year: 2024,
+    size: '90 mm', sizeMm: 40.4, colours: MF8_NEW, jumbles: false, look: stickered(0.0195, 0.028, { corner: 0.016, groove: 0.012 }), scramble: randomTurns(260), example: "R U R' U'",
+    about: `Three circles on every face, by Mr. Fok. The code of a face, read from the inside out, says which of them turn with it: 000 leaves all three behind, 111 takes all of them along; three faces have each code. ${CIRCLES}`,
+  },
+  {
+    ...DODECA, ...FACE_TURN, ...crazy(ball(FIT.crazy.curvy.d, FIT.crazy.curvy.bend), FIT.crazy.curvy.radii, FULL_FUNCTION), id: 'mf8-crazy-curvy-megaminx', name: 'Crazy Curvy Megaminx', maker: 'mf8', year: 2025,
+    size: '90 mm', sizeMm: 40.4, colours: MF8_NEW, jumbles: false, look: stickered(0.0295, 0.041, { corner: 0.024, groove: 0.016 }), scramble: randomTurns(120), example: "R U R' U'",
+    about: `The full-function edition of mf8's crazy series with curved cuts: no circle turns with its face. ${CIRCLES} On the real one every centre can be reset to take its circle along, which makes the planets.`,
+  },
   {
     ...hanoi(0xf4f4f2, 0xe02b2b), id: 'hanoiminx', name: 'Hanoiminx',
     about: 'A truncated tetrahedron with four domed hexagons and four flat triangles, designed by Mai Phu Son of Hanoi. All eight faces turn, on the axes of a Master Tetraminx.',

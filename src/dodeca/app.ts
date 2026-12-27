@@ -8,6 +8,7 @@ import { loadManifoldKernel } from '../render/manifold';
 import { GestureControls } from '../render/controls';
 import { createStage } from '../render/scene';
 import { TIMING } from './config';
+import { codeText } from './crazy';
 import { resolveAlgorithm } from './notation';
 import type { DodecaId } from './ids';
 import { type Grip, dodecaModel } from './model';
@@ -186,7 +187,7 @@ export async function start(ctx: AppContext, id: DodecaId): Promise<void> {
     if (!g) return;
     const ok = animator.state.canTurn(g.index);
     const t = ok ? nextTurn(animator.state, g, false) : null;
-    tipEl.textContent = t && !animator.state.within(t) ? `${g.id} is at its stop, turns back with Shift` : t ? `${t.label} · ${((Math.abs(t.angle) * 180) / Math.PI).toFixed(1).replace('.0', '')}°` : `${g.id} blocked`;
+    tipEl.textContent = t && !animator.state.within(t) ? `${g.id} is at its stop, turns back with Shift` : t ? `${t.label} · ${((Math.abs(t.angle) * 180) / Math.PI).toFixed(1).replace('.0', '')}°${g.code ? `, ${codeText(g.code)}` : ''}` : `${g.id} blocked`;
     tipEl.classList.toggle('is-blocked', !t);
     const r = stageEl.getBoundingClientRect();
     tipEl.style.transform = `translate(${x - r.left + 14}px, ${y - r.top + 16}px)`;

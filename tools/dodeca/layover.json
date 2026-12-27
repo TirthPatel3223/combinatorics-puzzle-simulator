@@ -1253,5 +1253,354 @@
   ],
   "bare": true,
   "rows": true
+ },
+ "planet-02": {
+  "puzzle": "dayan-crazy-megaminx-mars",
+  "from": "crazyminx",
+  "photo": "photos/mus/02890-02.jpg",
+  "box": null,
+  "cam": [
+   -0.71276,
+   0.35393,
+   0.10522,
+   -0.59635,
+   -0.00263,
+   0.00386,
+   -0.2167,
+   0.05576,
+   0.03585,
+   0.09136
+  ],
+  "bare": true
+ },
+ "planet-03": {
+  "puzzle": "dayan-crazy-megaminx-mars",
+  "from": "crazyminx",
+  "photo": "photos/mus/02890-03.jpg",
+  "box": null,
+  "cam": [
+   0.30463,
+   -0.55587,
+   -0.24746,
+   -0.73278,
+   0.01227,
+   0.00541,
+   -0.22179,
+   0.05091,
+   -0.13694,
+   0.09342
+  ],
+  "bare": true
+ },
+ "planet-04": {
+  "puzzle": "dayan-crazy-megaminx-mars",
+  "from": "crazyminx",
+  "photo": "photos/mus/02890-04.jpg",
+  "box": null,
+  "cam": [
+   0.2541,
+   0.167,
+   0.14904,
+   0.94092,
+   0.00442,
+   -0.00034,
+   -0.21215,
+   0.05329,
+   0.10901,
+   -0.11942
+  ],
+  "bare": true
+ },
+ "scrazy-b04": {
+  "puzzle": "shengshou-crazy-megaminx",
+  "from": "crazyminx",
+  "photo": "photos/ss1b/04.jpg",
+  "box": [
+   0.27,
+   0.17,
+   0.95,
+   0.9
+  ],
+  "cam": [
+   0.59368,
+   -0.72934,
+   -0.32484,
+   -0.10044,
+   -0.08108,
+   -0.08178,
+   -0.25387,
+   -0.01038,
+   0.14139,
+   -0.21658
+  ],
+  "bare": true
+ },
+ "scrazy-c01": {
+  "puzzle": "shengshou-crazy-megaminx",
+  "from": "crazyminx",
+  "photo": "photos/ss1c/01.jpg",
+  "box": [
+   0.25,
+   0.2,
+   0.75,
+   0.78
+  ],
+  "cam": [
+   0.53896,
+   -0.27532,
+   0.64554,
+   0.46582,
+   0.04702,
+   0.07704,
+   -0.35647,
+   0.04794,
+   -0.02583,
+   -0.09739
+  ],
+  "bare": true
+ },
+ "calvin-s": {
+  "puzzle": "calvins-crazy-megaminx",
+  "from": "crazyminx",
+  "photo": "photos/calvins-full-function-crazy-megaminx-center-locking/00.jpg",
+  "box": [
+   0.2,
+   0.1,
+   0.78,
+   0.95
+  ],
+  "cam": [
+   0.00542,
+   0.01176,
+   -0.5886,
+   0.80832,
+   0.0015,
+   -0.0541,
+   -0.29768,
+   0.09644,
+   0.0101,
+   -0.17298
+  ],
+  "starts": 4
+ },
+ "calvin-01": {
+  "puzzle": "calvins-crazy-megaminx",
+  "from": "crazyminx",
+  "photo": "photos/asp84/adv-01.jpg",
+  "box": null,
+  "cam": [
+   -0.714,
+   -0.17139,
+   -0.45558,
+   -0.50327,
+   0.00857,
+   -0.07906,
+   -0.36117,
+   0.12046,
+   -0.01086,
+   -0.62505
+  ],
+  "starts": 4,
+  "mesh": "nolock"
+ },
+ "calvin-04": {
+  "puzzle": "calvins-crazy-megaminx",
+  "from": "crazyminx",
+  "photo": "photos/asp84/adv-04.jpg",
+  "box": null,
+  "cam": [
+   0.70027,
+   -0.41639,
+   0.48442,
+   0.31872,
+   0.0094,
+   -0.06147,
+   -0.36505,
+   -0.11807,
+   -0.00076,
+   -0.63175
+  ],
+  "starts": 4,
+  "mesh": "nolock"
+ },
+ "ajd-05": {
+  "puzzle": "aj-double-crazy-megaminx",
+  "from": "crazyminx",
+  "photo": "photos/aj2/05.jpg",
+  "box": [
+   0.0,
+   0.0,
+   1.0,
+   0.92
+  ],
+  "cam": [
+   -0.56761,
+   0.28311,
+   -0.73493,
+   -0.23988,
+   0.04033,
+   0.13125,
+   -0.32025,
+   0.1796,
+   -0.08825,
+   0.14528
+  ],
+  "light": true,
+  "starts": 4
+ },
+ "ajd-01": {
+  "puzzle": "aj-double-crazy-megaminx",
+  "from": "crazyminx",
+  "photo": "photos/aj2/01.jpg",
+  "box": [
+   0.0,
+   0.0,
+   1.0,
+   0.92
+  ],
+  "cam": [
+   0.28894,
+   0.61869,
+   -0.15398,
+   0.71416,
+   -0.0019,
+   0.1368,
+   -0.29671,
+   0.1915,
+   -0.04606,
+   0.17374
+  ],
+  "light": true,
+  "starts": 4
+ },
+ "triple-01": {
+  "puzzle": "mf8-triple-crazy-megaminx",
+  "from": "crazyminx",
+  "photo": "photos/mus/12499-01.jpg",
+  "box": null,
+  "cam": [
+   0.16032,
+   0.67768,
+   0.68317,
+   0.21984,
+   0.00712,
+   0.03271,
+   -0.27627,
+   0.25237,
+   0.00699,
+   0.09717
+  ],
+  "starts": 4
+ },
+ "triple-02": {
+  "puzzle": "mf8-triple-crazy-megaminx",
+  "from": "crazyminx",
+  "photo": "photos/mus/12499-02.jpg",
+  "box": null,
+  "cam": [
+   -0.66658,
+   0.16555,
+   0.1957,
+   -0.69997,
+   0.01294,
+   0.02377,
+   -0.27341,
+   -0.25238,
+   -0.03531,
+   0.06595
+  ],
+  "starts": 4
+ },
+ "triple-08": {
+  "puzzle": "mf8-triple-crazy-megaminx",
+  "from": "crazyminx",
+  "photo": "photos/mus/12499-08.jpg",
+  "box": null,
+  "cam": [
+   -0.98809,
+   0.15132,
+   -0.01503,
+   -0.02335,
+   0.0081,
+   0.0372,
+   -0.21988,
+   0.15649,
+   -0.042,
+   -0.04293
+  ],
+  "starts": 4,
+  "light": true
+ },
+ "ccurvy-02": {
+  "puzzle": "mf8-crazy-curvy-megaminx",
+  "from": "crazyminx",
+  "photo": "photos/c1/02.jpg",
+  "box": [
+   0.0,
+   0.0,
+   1.0,
+   0.92
+  ],
+  "cam": [
+   -0.13328,
+   0.46065,
+   -0.40056,
+   -0.78076,
+   -0.00803,
+   0.05696,
+   -0.41612,
+   0.07812,
+   -0.04887,
+   -0.03738
+  ],
+  "starts": 4
+ },
+ "ccurvy-03": {
+  "puzzle": "mf8-crazy-curvy-megaminx",
+  "from": "crazyminx",
+  "photo": "photos/c1/03.jpg",
+  "box": [
+   0.0,
+   0.0,
+   1.0,
+   0.9
+  ],
+  "cam": [
+   0.12186,
+   -0.23449,
+   -0.20385,
+   0.94266,
+   0.01969,
+   0.07981,
+   -0.41575,
+   0.07676,
+   -0.19008,
+   0.06821
+  ],
+  "starts": 4
+ },
+ "ccurvy-04": {
+  "puzzle": "mf8-crazy-curvy-megaminx",
+  "from": "crazyminx",
+  "photo": "photos/c1/04.jpg",
+  "box": [
+   0.0,
+   0.0,
+   1.0,
+   0.92
+  ],
+  "cam": [
+   0.03951,
+   0.03855,
+   -0.67836,
+   0.73265,
+   0.00257,
+   0.06488,
+   -0.4166,
+   0.06976,
+   -0.11982,
+   0.02453
+  ],
+  "starts": 4
  }
 }
