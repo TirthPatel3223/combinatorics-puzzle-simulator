@@ -82,7 +82,7 @@ function template(model: Model): string {
         .join('')}</div>`;
     })
     .join('');
-  const tag = spec.jumbles ? 'Algorithms, then jumbling' : 'Random turns';
+  const tag = spec.jumbles ? 'Algorithms, then jumbling' : spec.shifts ? 'Random turns, then a shape shift' : 'Random turns';
   return /* html */ `
   <header class="panel__header">
     <p class="eyebrow eyebrow--brand">${ICON.solid}<span>${spec.kind}</span></p>

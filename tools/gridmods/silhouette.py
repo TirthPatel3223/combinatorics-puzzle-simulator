@@ -12,9 +12,12 @@ def body(L):
 def bright(L, hull=False):
     """The puzzle by its strong colours alone, where a shadow or a logo lies beside it; small pale parts inside it are filled in."""
     a = (np.linalg.norm(G(L[..., 1:], 1), axis=-1) > 24).astype(np.uint8); a = cv2.morphologyEx(a, cv2.MORPH_OPEN, np.ones((3, 3))); n, lab, st, _ = cv2.connectedComponentsWithStats(a); a = (lab == 1 + np.argmax(st[1:, 4])).astype(np.uint8); c, _ = cv2.findContours(a, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); return cv2.fillPoly(np.zeros_like(a), [cv2.convexHull(np.vstack(c))] if hull else c, 1) > 0
+def paper(L):
+    """A pale puzzle on a page that is white throughout: everything that is not exactly paper."""
+    a = ((L[..., 0] < 98.2) | (np.linalg.norm(L[..., 1:], axis=-1) > 1.6)).astype(np.uint8); a = cv2.morphologyEx(a, cv2.MORPH_OPEN, np.ones((3, 3))); n, lab, st, _ = cv2.connectedComponentsWithStats(a); c, _ = cv2.findContours((lab == 1 + np.argmax(st[1:, 4])).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); return cv2.fillPoly(np.zeros_like(a), c, 1) > 0
 def one(a):
     k, fit, which = a; u = USE[k]; m = Mesh(u['puzzle'], which if which[0] == 't' else file_of(u, which)); im, _ = raw(k); v = View(m, '', im.shape[:2]); S = 400
-    L = cv2.cvtColor(cv2.resize(im, None, fx=S / max(im.shape[:2]), fy=S / max(im.shape[:2]), interpolation=cv2.INTER_AREA).astype(np.float32) / 255, cv2.COLOR_BGR2LAB); A = (bright(L, u['bright'] == 'hull') if u.get('bright') else body(L)) if 'outline' not in u else cv2.fillPoly(np.zeros(L.shape[:2], np.uint8), [np.round(np.array(u['outline']) * S / max(im.shape[:2])).astype(np.int32)], 1) > 0; H = hat(L[..., 0]); H = np.minimum(H / max(4, np.percentile(H[A], 96)), 1.5) * er(A, 7)
+    L = cv2.cvtColor(cv2.resize(im, None, fx=S / max(im.shape[:2]), fy=S / max(im.shape[:2]), interpolation=cv2.INTER_AREA).astype(np.float32) / 255, cv2.COLOR_BGR2LAB); A = (paper(L) if u.get('bright') == 'paper' else bright(L, u['bright'] == 'hull') if u.get('bright') else body(L)) if 'outline' not in u else cv2.fillPoly(np.zeros(L.shape[:2], np.uint8), [np.round(np.array(u['outline']) * S / max(im.shape[:2])).astype(np.int32)], 1) > 0; H = hat(L[..., 0]); H = np.minimum(H / max(4, np.percentile(H[A], 96)), 1.5) * er(A, 7)
     def see(c): r, own = v.see(c, S); return r[:A.shape[0], :A.shape[1]] > 0, own[:A.shape[0], :A.shape[1]]
     def pad(x): return cv2.copyMakeBorder(x.astype(np.uint8), 0, A.shape[0] - x.shape[0], 0, A.shape[1] - x.shape[1], cv2.BORDER_CONSTANT) > 0
     def dice(r): r = pad(r); return 2 * (A & r).sum() / (A.sum() + r.sum())

@@ -2,6 +2,7 @@
 
 import { type Vec3, dot, length, sub } from '../../puzzle/vec';
 import type { Model, Piece } from '../model';
+import { INK } from './tags';
 import { gap, normalAt } from '../surface';
 
 interface Corner {
@@ -26,7 +27,7 @@ const FINE = 0.04;
 const DEEP = 0.06;
 
 export function paintOutside(model: Model, piece: Piece, mesh: { readonly positions: ArrayLike<number>; readonly normals: ArrayLike<number>; readonly indices: ArrayLike<number> }): Painted {
-  const { body, cuts, look } = model.spec;
+  const { body, cuts, look, ink } = model.spec;
   const near = cuts.filter((_, i) => piece.sides[i]).map((c) => c.s);
   const { border, corner } = look;
   /** Coloured all through; the part in the middle, which shows no face, has the colours of the faces over it. */
@@ -60,7 +61,17 @@ export function paintOutside(model: Model, piece: Piece, mesh: { readonly positi
   const cut = (a: Corner, b: Corner, t: (x: Corner, y: Corner) => number) => (before(a.p, b.p) < 0 ? between(a, b, t(a, b)) : between(b, a, t(b, a)));
 
   // Between flat faces, with no border to round, every line is straight already.
-  const fine = border > 0 || body.some((b) => b.s.kind !== 'plane') ? FINE : Infinity;
+  // A face in several colours: each piece lies in one of them. What shows no face when solved is seen through the
+  // grooves, so it takes the colour next to it, and the part in the middle that of the first face.
+  const single = !!ink && !piece.faces.length;
+  const tint = body.map((_, i) => {
+    const cells = (ink ?? []).filter((c) => c.face === i);
+    if (cells.length && !single) return INK + (piece.spots.find((s) => s.face === i)?.color ?? cells[0].color);
+    if (!single || !ink || piece === model.core) return i;
+    const deep = (c: (typeof ink)[number]) => Math.min(...c.sides.map(([s, side]) => gap(s, piece.center) * side));
+    return INK + ink.reduce((x, y) => (deep(y) > deep(x) + 1e-6 ? y : x)).color;
+  });
+  const fine = single ? Infinity : border > 0 || body.some((b) => b.s.kind !== 'plane') ? FINE : Infinity;
 
   const out: Painted = { positions: [], normals: [], paint: [], indices: [] };
   const index = new Map<string, number>();
@@ -72,7 +83,7 @@ export function paintOutside(model: Model, piece: Piece, mesh: { readonly positi
         index.set(key, (i = out.paint.length));
         out.positions.push(...p);
         out.normals.push(...n);
-        out.paint.push(tag);
+        out.paint.push(tag < 0 ? tag : tint[tag]);
       }
       return i;
     });
@@ -88,7 +99,7 @@ export function paintOutside(model: Model, piece: Piece, mesh: { readonly positi
   const color = (poly: readonly Corner[]) => {
     if (poly.length < 3) return;
     // On a large flat wall a colour may reach in between corners that all belong to others.
-    const faces = own && own.size > 2 && fine === Infinity ? [...own] : [...new Set(poly.map((c) => c.g.indexOf(Math.max(...c.g))))];
+    const faces = single ? [0] : own && own.size > 2 && fine === Infinity ? [...own] : [...new Set(poly.map((c) => c.g.indexOf(Math.max(...c.g))))];
     if (faces.length === 1) {
       emit(poly, faces[0]);
       return;

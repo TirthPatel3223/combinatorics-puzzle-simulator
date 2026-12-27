@@ -116,5 +116,10 @@
  "yj-star-cube-2": {"puzzle": "yj-star-cube", "cam": [-0.4659, 0.48602, -2.27368, 0.02786, -0.088, 37.56891, 3.1112], "bright": true},
  "yj-star-cube-3": {"puzzle": "yj-star-cube", "cam": [0.12745, 0.29392, -1.13515, 0.04601, -0.07613, 44.29852, 3.29865], "bright": true},
  "yj-star-cube-4": {"puzzle": "yj-star-cube", "cam": [-0.14473, 0.47737, -2.35754, 0.04532, -0.06539, 52.33683, 3.48554], "bright": true},
- "yj-star-cube-5": {"puzzle": "yj-star-cube", "cam": [0.6359, 0.00388, 0.00964, -0.03445, -0.18627, 23.83482, 2.70909], "bright": true}
+ "yj-star-cube-5": {"puzzle": "yj-star-cube", "cam": [0.6359, 0.00388, 0.00964, -0.03445, -0.18627, 23.83482, 2.70909], "bright": true},
+ "yj-star-barrel-1": {"puzzle": "yj-star-barrel", "cam": [5.19012, -4.48944, -1.21101, -0.01125, 0.04351, 15.18325, 2.16281], "bright": "paper"},
+ "yj-star-barrel-2": {"puzzle": "yj-star-barrel", "cam": [4.01237, 2.20682, 6.79118, 0.03634, 0.15676, 8.396, 1.71754], "bright": "paper"},
+ "yj-star-barrel-3": {"puzzle": "yj-star-barrel", "cam": [1.54375, -0.37573, 0.88956, 0.59491, -0.47487, 9.05892, 1.44813]},
+ "yj-star-barrel-4": {"puzzle": "yj-star-barrel", "cam": [1.66272, 7.82577, 2.14787, -0.04145, 0.05988, 10.70308, 1.91056]},
+ "yj-star-barrel-5": {"puzzle": "yj-star-barrel", "cam": [1.01172, 0.74644, 1.54629, -0.0104, -0.004, 6.01347, 1.38546], "mesh": "pattern", "bright": "paper"}
 }

@@ -1,5 +1,5 @@
 /**
- * The thirteen puzzles. Lengths are in units of the body's inradius (the Jumble Prisms: of its edge); where the numbers
+ * The fourteen puzzles. Lengths are in units of the body's inradius (the Jumble Prisms: of its edge); where the numbers
  * come from is told in docs/prisms.md, and tools/prisms measures them on the photos.
  */
 
@@ -145,6 +145,33 @@ function tower(layers: 4 | 5 | 6 | 7, bend: number, cuts: readonly ((n: Vec3) =>
       edge: { dir: aim(60, 35.26), up: Y },
     },
     ...(even ? { star: { cuts: T_FACES.map((_, i) => (i + 1) * cuts.length - 1), depth: 0.028, color: '#e4e4e2' } } : {}),
+  };
+}
+
+// -------------------------------------------------------------------------------------------------------- Star Barrel
+
+/** Tips of the star; each is the middle of a side's layer. */
+const TIPS = [
+  { name: 'F', label: 'front' },
+  { name: 'R', label: 'right' },
+  { name: 'BR', label: 'back right' },
+  { name: 'BL', label: 'back left' },
+  { name: 'L', label: 'left' },
+] as const;
+
+/** A cylinder of radius 1 cut by the lines of a five-pointed star whose tips lie on the rim, and by two levels. `panels`: colours of the sides, the first to the right of the front tip. */
+function starBarrel(half: number, level: number, ends: readonly [string, string], panels: readonly string[]): Pick<Spec, 'body' | 'colors' | 'cuts' | 'grips' | 'group' | 'look' | 'views' | 'ink' | 'shifts' | 'hidden' | 'slack'> {
+  const lines = TIPS.map((_, i) => plane(aim(72 * i), Math.cos(72 * D)));
+  return {
+    body: [{ s: plane(Y, half), color: 0 }, { s: plane(neg(Y), half), color: 1 }, { s: cylinder([0, 0, 0], Y, 1), color: 2 }],
+    colors: [...ends, ...panels],
+    ink: panels.map((_, i) => ({ face: 2, color: 2 + i, sides: [[plane(aim(72 * i + 90)), 1], [plane(aim(72 * i + 162)), -1]] })),
+    cuts: [...[level, -level].map((y) => ({ s: plane(Y, y) })), ...lines.map((s) => ({ s }))],
+    grips: [...levelGrips([level, -level], 72).sort(byRow(['U', 'E', 'D'])), ...TIPS.map(({ name, label }, i) => grip(name, `${label} side`, 'Sides', aim(72 * i), [[lines[i], 1]], 90, 2))],
+    group: groupOf([axisAngleMat3(Y, 72 * D), axisAngleMat3(aim(0), Math.PI)]),
+    look: { plastic: BLACK, border: 0, corner: 0, round: 0.03, ridge: 0.05, inner: 0.03, skin: 'paint' },
+    views: { corner: { dir: aim(24, 30), up: Y }, face: { dir: Y, up: aim(180) }, edge: { dir: aim(0), up: Y } },
+    shifts: true, hidden: true, slack: 0.03,
   };
 }
 
@@ -336,6 +363,12 @@ function build(id: PrismId): Omit<Spec, 'id' | 'name'> {
         kind: 'Pyramid tower', meta: 'ShengShou · 10.2 cm · 142 g', scramble: 46, example: "(F 2R' 3F) x 2",
         about: `${TOWER_ABOUT} Seven pieces an edge, and a small triangle in the middle of each face. Dome and cuts are fitted to two photos.`,
       };
+    case 'yj-star-barrel':
+      return {
+        ...starBarrel(1.005, 0.355, ['#eef0f6', '#f2dc14'], ['#3ddc28', '#1f86f0', '#12a7ad', '#f77a2a', '#e25ab4']),
+        kind: 'Star barrel', meta: 'YongJun · 63 × 63 × 63 mm · 98 g', scramble: 34, example: "(F2 U R2 U') x 3",
+        about: "A round prism as high as it is wide, cut along the lines of a five-pointed star. The three level layers turn by 72° and the five sides by 180°. A side also stops at 90°, where the barrel is out of shape: then the level layers and the sides next to it are blocked, and only one more side can do the same. Five more pieces lie hidden inside, the middles of the sides.",
+      };
     case 'rhomdo-plus': {
       const cut = RHOMDO.map(({ n }) => plane(n, RHOMDO_DEPTH));
       return {
@@ -368,6 +401,7 @@ const NAMES: Record<PrismId, string> = {
   'shengshou-6-layer-pyramid-tower': 'ShengShou 6-Layer Pyramid Tower',
   'shengshou-7-layer-pyramid-tower': 'ShengShou 7-Layer Pyramid Tower',
   'rhomdo-plus': 'mf8 Rhomdo Plus',
+  'yj-star-barrel': 'YJ Star Barrel',
 };
 
 export function specOf(id: PrismId): Spec {

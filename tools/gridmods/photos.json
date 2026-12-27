@@ -1060,5 +1060,50 @@
 740,
 650
 ]
+],
+"yj-star-barrel-1": [
+"three9/photos/csb-2.jpg",
+[
+0,
+0,
+800,
+800
+]
+],
+"yj-star-barrel-2": [
+"three9/photos/csb-4.jpg",
+[
+0,
+0,
+800,
+800
+]
+],
+"yj-star-barrel-3": [
+"three9/photos/csb-1.jpg",
+[
+0,
+0,
+800,
+800
+]
+],
+"yj-star-barrel-4": [
+"three9/photos/sbarrel-1.jpg",
+[
+500,
+190,
+880,
+660
+]
+],
+"yj-star-barrel-5": [
+"three9/photos/csb-3.jpg",
+[
+0,
+0,
+800,
+800
+]
 ]
 }

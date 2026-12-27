@@ -30,6 +30,7 @@ const PIECES: Record<PrismId, readonly number[]> = {
   'shengshou-6-layer-pyramid-tower': [48, 24, 4],
   'shengshou-7-layer-pyramid-tower': [76, 30, 4],
   'rhomdo-plus': [36, 48, 8, 6],
+  'yj-star-barrel': [17, 10],
 };
 
 describe.each(ids.map((id) => [id] as const))('%s', (id) => {
@@ -105,9 +106,9 @@ describe.each(ids.map((id) => [id] as const))('%s', (id) => {
     });
   });
 
-  it('never stops being the same shape, unless it jumbles', () => {
+  it('never stops being the same shape, unless it jumbles or its sides stop halfway', () => {
     const model = modelOf(id);
-    if (model.spec.jumbles) return;
+    if (model.spec.jumbles || model.spec.shifts) return;
     const st = State.solved(model);
     let seed = 5;
     for (let k = 0; k < 60; k++) {
@@ -174,5 +175,45 @@ describe('Rhomdo Plus', () => {
     });
     const angles = State.solved(model).stops(model.gripNamed('UF')).map((s) => +((s.angle * 180) / Math.PI).toFixed(2));
     expect(angles).toEqual([70.53, 109.47, 180, 250.53, 289.47]);
+  });
+});
+
+describe('Star Barrel', () => {
+  const model = modelOf('yj-star-barrel');
+  const names = (st: State) => st.free().map((g) => model.spec.grips[g].name);
+  const play = (text: string) => {
+    const st = State.solved(model);
+    for (const m of parseSequence(model, text)) expect(st.apply(resolveMove(st, m)!), text).toBe(true);
+    return st;
+  };
+
+  it('has five pieces inside that turn with the sides', () => {
+    expect(model.pieces.filter((p) => !p.faces.length)).toHaveLength(5);
+    const st = State.solved(model);
+    expect(st.members(model.gripNamed('F'))).toHaveLength(9);
+    expect(st.members(model.gripNamed('E'))).toHaveLength(10);
+  });
+
+  it('leaves its shape on quarter turns of a side only, which block the levels and the sides next to it', () => {
+    expect(play('U E2 D F2 BR2 U').inShape()).toBe(true);
+    const one = play('U2 F');
+    expect(one.inShape()).toBe(false);
+    expect(names(one).sort()).toEqual(['BL', 'BR', 'F']);
+    // As on the shop's photo: two sides turned, nothing else can.
+    const two = play("F' BR");
+    expect(two.inShape()).toBe(false);
+    expect(names(two).sort()).toEqual(['BR', 'F']);
+  });
+
+  it('keeps its shape while levels turn by any step and sides by half turns', () => {
+    const st = State.solved(model);
+    let seed = 5;
+    for (let k = 0; k < 80; k++) {
+      seed = (seed * 48271) % 2147483647;
+      const g = seed % model.spec.grips.length;
+      st.apply(st.step(g, g < 3 ? 1 + (seed % 4) : 2));
+      expect(st.inShape()).toBe(true);
+      expect(st.free()).toHaveLength(8);
+    }
   });
 });
