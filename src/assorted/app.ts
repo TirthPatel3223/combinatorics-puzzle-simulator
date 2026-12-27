@@ -95,7 +95,7 @@ export async function start(ctx: AppContext, id: AssortedId): Promise<void> {
       flash = g;
       flashUntil = performance.now() + BLOCK_MS;
       dirtyLight = true;
-      panel.flash(`${nameOf(g)} is blocked by ${state.isBound(g) ? 'a bound corner' : 'pieces crossing its cut'}`);
+      panel.flash(`${nameOf(g)} is blocked by ${state.isBound(g) ? (spec.bonds?.by ?? 'a bound corner') : 'pieces crossing its cut'}`);
       return;
     }
     const dir: TurnDir = anticlockwise ? 1 : -1;

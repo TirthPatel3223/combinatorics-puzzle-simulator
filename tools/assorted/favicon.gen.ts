@@ -10,7 +10,6 @@ import { ASSORTED } from '../../src/assorted/ids';
 import { Model } from '../../src/assorted/model';
 import { INK, buildPieces } from '../../src/assorted/render/csg';
 import { buildVisuals } from '../../src/assorted/render/meshes';
-import { BLACK } from '../../src/assorted/kit';
 import { specOf } from '../../src/assorted/specs';
 import { viewsOf } from '../../src/assorted/views';
 import { renderCornerFaviconSvg } from '../favicons/svgRaster';
@@ -21,7 +20,10 @@ it.each(ASSORTED.filter((q) => !only || only.includes(q.id)).map((q) => [q.id] a
   wasm.setup();
   const own = specOf(id);
   // Stickerless puzzles get black lines in the icon, or their pieces would not show.
-  const spec = own.look.border ? own : { ...own, look: { ...own.look, plastic: '#141416', border: 0.022, corner: 0.01, ...(own.look.through ? { through: undefined } : {}) } };
+  const plain = { ...own, look: { ...own.look, plastic: '#141416', border: 0.022, corner: 0.01 } };
+  // Those coloured all through as well; a black side is lightened, or its lines would not show either.
+  const through = { ...own, colors: own.colors.map((c) => (c === own.look.plastic ? '#5a5d66' : c)), look: { ...plain.look, border: 0.03, through: false, plastic: '#17181b', round: 0.01, foot: 0.012 } };
+  const spec = own.look.border ? own : own.look.through ? through : plain;
   const model = new Model(spec);
   const pieces = model.core ? [...model.pieces, model.core] : model.pieces;
   // Without `through` the engine leaves out the colours of the parts of a face.

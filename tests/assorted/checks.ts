@@ -150,6 +150,14 @@ const PIECES: Record<AssortedId, number> = {
   'zepuzzles-crazy-fisher-2x3x3-tiled': 18,
   'lee-crazy-mirror-2x2': 32,
   'shengshou-crazy-mirror-3x3': 50,
+  'mf8-super-square-1': 34,
+  'kanyon-triangle-1': 14,
+  'kanyon-curvy-pentagon-1': 22,
+  'kanyon-hexagon-0': 14,
+  'kanyon-hexagon-0-tower': 26,
+  'kanyon-hexagon-1': 26,
+  'kanyon-heptagon-1': 30,
+  'kanyon-octagon-1': 34,
 };
 
 /** Puzzles with a layer that only carries one colour round, as a wheel of one colour: its turn shows no change. */
@@ -227,7 +235,11 @@ export function checkPuzzles(share: number, of: number): void {
         if (p.hidden) return;
         for (let k = 0; k < built[i].positions.length; k += 3 * 37) {
           const q = [built[i].positions[k], built[i].positions[k + 1], built[i].positions[k + 2]] as const;
+          // The shaft in the holes belongs to the middle layer and stands out of it.
+          const pin = model.spec.look.pin;
+          const inShaft = !!pin && Math.abs(p.center[1]) < 1e-3 && Math.hypot(q[0], q[2]) < pin.r + 1e-3 && Math.abs(q[1]) < pin.y + 1e-3;
           model.spec.cuts.forEach((c, j) => {
+            if (inShaft && c.s.kind === 'plane' && Math.abs(c.s.n[1]) > 0.999) return;
             if (c.s.kind === 'plane' && p.sides[j]) expect((dot(c.s.n, q) - c.s.d) * p.sides[j]).toBeGreaterThan(-5e-3);
           });
         }

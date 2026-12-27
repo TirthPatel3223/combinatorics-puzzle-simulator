@@ -78,6 +78,14 @@ export interface Look {
   readonly skin?: 'paint';
   /** With a painted skin: the colours of the outside run all the way through a piece, as in a stickerless puzzle, and the ball in the middle has them too unless only the 'pieces' do. */
   readonly through?: boolean | 'pieces';
+  /** With `through`: the plastic nearer than this to the upright axis has the colour of the top. */
+  readonly shaft?: number;
+  /** A shaft of radius r up to the height y either way that stands in the holes and turns with the halves of the middle layer. */
+  readonly pin?: { readonly r: number; readonly y: number };
+  /** Radius of the edges between a level cut and an upright one, if it is not `inner`. */
+  readonly foot?: number;
+  /** Radius of the upright edges at a hole, if it is not `inner`. */
+  readonly tip?: number;
 }
 
 export interface LookFrom {
@@ -116,6 +124,8 @@ export interface Bonds {
   readonly at: readonly Vec3[];
   /** Whether a layer is blocked that holds `n` of them. */
   readonly blocks: (grip: Grip, n: number) => boolean;
+  /** What holds the layer then, for the message. */
+  readonly by?: string;
 }
 
 export interface Spec {
@@ -172,13 +182,15 @@ export interface Spec {
   readonly opening?: string;
   /** Plain turns keep the shape, but swap pieces that no rotation of the solid does. */
   readonly swaps?: boolean;
+  /** A Square-1: the grip of this name turns half the puzzle over, where the cuts of all layers line up. */
+  readonly slice?: string;
   /** Some plain turns change the shape. */
   readonly shifts?: boolean;
   /** Not every layer is always free. */
   readonly bandaged?: boolean;
   /** Layers stop where cuts line up, not at fixed angles. */
   readonly jumbles?: boolean;
-  /** Turns of a scramble; on a jumbling puzzle of its last stage. */
+  /** Turns of a scramble; on a jumbling puzzle of its last stage; with a `slice` how often that turns. */
   readonly scramble: number;
   /** Sequences that keep the shape and move pieces about: the first stage of a jumbling scramble, and how many of them. */
   readonly algorithms?: readonly string[];

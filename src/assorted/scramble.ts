@@ -108,6 +108,7 @@ export function stillest(state: State): number {
 
 /** A scramble; of a jumbling puzzle the best of a few, the one that leaves no side of the solid in shape, and of one with split pieces the one that leaves the fewest whole. */
 export function scramble(model: Model, rng: () => number = Math.random): Scramble {
+  if (model.spec.slice) return sliceScramble(model, rng);
   let best: Scramble | null = null;
   let most = -Infinity;
   const split = !!model.spec.bandaged && halvesOf(model).length > 0;
@@ -119,6 +120,45 @@ export function scramble(model: Model, rng: () => number = Math.random): Scrambl
     if (worth > most) [best, most] = [s, worth];
   }
   return best!;
+}
+
+/**
+ * A scramble in the way of a Square-1: every round turns the layers to a random one of all the positions that let the slice
+ * turn, then the slice. A round in which no layer turned would undo the slice before it.
+ */
+function sliceScramble(model: Model, rng: () => number): Scramble {
+  const { grips, slice, scramble: rounds } = model.spec;
+  const cut = model.gripNamed(slice!);
+  const layers = [...grips.keys()].filter((g) => g !== cut);
+  const state = State.solved(model);
+  const turns: NamedTurn[] = [];
+  const play = (turn: Turn) => {
+    turns.push({ ...turn, name: formatMove(model, nameTurn(state, turn)) });
+    state.apply(turn, false);
+  };
+  for (let round = 0; round < rounds; round++) {
+    /** Per layer: the turns after which none of its pieces lies across the slice. */
+    const open = layers.map((g) => {
+      const own = state.members(g);
+      const n = cycleOf(grips[g]);
+      return Array.from({ length: n }, (_, k) => (2 * k > n ? k - n : k)).filter((k) => {
+        const next = state.clone();
+        if (k) next.apply(next.step(g, k), false);
+        return own.every((i) => next.sides(i)[cut]);
+      });
+    });
+    for (;;) {
+      const plan = open.map((list) => pick(list, rng));
+      if (!plan.some((k) => k)) continue;
+      const next = state.clone();
+      plan.forEach((k, i) => k && next.apply(next.step(layers[i], k), false));
+      if (!next.canTurn(cut)) continue;
+      plan.forEach((k, i) => k && play(state.step(layers[i], k)));
+      break;
+    }
+    play(state.step(cut, 1));
+  }
+  return { turns, mixed: turns.length };
 }
 
 function once(model: Model, rng: () => number): Scramble & { readonly state: State; readonly home: number; readonly joined: number } {

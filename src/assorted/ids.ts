@@ -140,6 +140,14 @@ export const ASSORTED = [
   { id: 'zepuzzles-crazy-fisher-2x3x3-tiled', title: 'ZePuzzles Crazy Fisher 2×3×3', subtitle: '2×3×3 turned and tilted in a cube', badge: 'Shape-shifting' },
   { id: 'lee-crazy-mirror-2x2', title: 'Lee Crazy Mirror 2×2', subtitle: 'One colour, uneven halves · three circles stay', badge: 'Mirror' },
   { id: 'shengshou-crazy-mirror-3x3', title: 'ShengShou Crazy Mirror 3×3', subtitle: 'One colour, uneven layers · circles stay', badge: 'Mirror' },
+  { id: 'mf8-super-square-1', title: 'MF8 Super Square-1', subtitle: 'Four layers round a split column · changes shape', badge: 'Square-1' },
+  { id: 'kanyon-triangle-1', title: 'Kanyon Triangle-1', subtitle: 'A Square-1 with three sides · keeps its shape', badge: 'Square-1' },
+  { id: 'kanyon-curvy-pentagon-1', title: 'Kanyon Pentagon-1', subtitle: 'A Square-1 with five sides · keeps its shape', badge: 'Square-1' },
+  { id: 'kanyon-hexagon-0', title: 'Kanyon Hexagon-0', subtitle: 'Six equal corners a layer and a slice that is always free', badge: 'Square-0' },
+  { id: 'kanyon-hexagon-0-tower', title: 'Kanyon Hexagon-0 Tower', subtitle: 'The Hexagon-0 with five layers', badge: 'Square-0' },
+  { id: 'kanyon-hexagon-1', title: 'Kanyon Hexagon-1', subtitle: 'A Square-1 with six sides · changes shape', badge: 'Square-1' },
+  { id: 'kanyon-heptagon-1', title: 'Kanyon Heptagon-1', subtitle: 'A Square-1 with seven sides · keeps its shape', badge: 'Square-1' },
+  { id: 'kanyon-octagon-1', title: 'Kanyon Octagon-1', subtitle: 'A Square-1 with eight sides · changes shape', badge: 'Square-1' },
 ] as const satisfies readonly AssortedEntry[];
 
 export type AssortedId = (typeof ASSORTED)[number]['id'];

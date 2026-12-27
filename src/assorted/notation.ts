@@ -41,7 +41,7 @@ export function parseSequence(model: Named, input: string): Move[] {
   const text = input.replace(/[′’]/g, "'").replace(/−/g, '-');
   const { grips, jumbles } = model.spec;
   const names = grips.map((g) => g.name).sort((a, b) => b.length - a.length);
-  const token = new RegExp(`^(${names.join('|')})(?:(\\d{1,2})?([+-])|(\\d)?(')?)`);
+  const token = new RegExp(`^(${names.join('|')})(?:(\\d{1,2})?([+-])|(\\d{1,2})?(')?)`);
   let pos = 0;
   const skip = () => {
     while (/[\s,]/.test(text[pos] ?? '')) pos++;

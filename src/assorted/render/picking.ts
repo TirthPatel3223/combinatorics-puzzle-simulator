@@ -19,6 +19,8 @@ export function gripAt(state: State, piece: number, point: Vec3): number {
   const ids = [...grips.keys()];
   const free = new Set(ids.filter((g) => state.canTurn(g)));
   const held = ids.filter((g) => share(g) > 0.4);
+  // The half that stays put when the slice turns belongs to it as much as the other one.
+  if (!held.length && state.model.spec.slice) return state.model.gripNamed(state.model.spec.slice);
   const open = (list: readonly number[]) => list.filter((g) => free.has(g));
   // Free turns first; then whatever holds the piece, to say that it is blocked.
   const list = [open(held), held, open(ids), ids].find((l) => l.length)!;

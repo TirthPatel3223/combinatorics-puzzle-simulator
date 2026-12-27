@@ -6,7 +6,7 @@ Interactive 3D simulators of real twisty puzzles that run in the browser. Each p
 
 ## What's in it
 
-More than 680 puzzles, picked from a searchable library (`/` or `Ctrl+K`). It has 17 groups, each for one kind of mechanism (`src/ui/classification.ts`). They include:
+More than 690 puzzles, picked from a searchable library (`/` or `Ctrl+K`). It has 17 groups, each for one kind of mechanism (`src/ui/classification.ts`). They include:
 
 - **Cube variants:** Tangram Cube, Gear Cubes, Skewb variants, Mosaic, Andromeda, DeCETH, Quantum Cube, AJ Clover Mastermorphix Plus, LimCube 3x3 Dreidel, LimCube 4x4 Mixup I, II & IV, LimCube Master Mixup 0, I, II, III & VII, MF8 Son-Mum Hybrid and more
 - **Cube mods:** twenty-five from TheCubicle on one engine: Clover Cubes, 2x2 + Skewb hybrids (SuperZ, WonderZ, GhostZ, CakeZ), Crucis Cubes, RexO, Fission Skewb, Mixup Skewb Prism, Six Spot, Eye and Hawkeye Cubes and more ([docs/cubemods.md](docs/cubemods.md))
@@ -17,6 +17,7 @@ More than 680 puzzles, picked from a searchable library (`/` or `Ctrl+K`). It ha
 - **Crazy cubes (circles that stay):** twenty-six from TheCubicle: mf8's Crazy 2×2 Plus 000, 001 and 011, three more crazy 2×2s, DaYan + mf8's 2-Faces, 4-Faces and the eight planets, ShengShou's and Calvin's crazy 3×3s, the DianSheng Crazy 3×3×2, and ShengShou's crazy 4×4s and 5×5s ([docs/crazy.md](docs/crazy.md))
 - **Crazy puzzles of other shapes:** thirty-two from TheCubicle with circles that stay or go along: mf8's Crazy Octahedra I to III and the five planets of the Octahedron Plus, the eight Crazy Pentahedra and the 5-Layer, Crazy and Multi Crazy Pyraminx Crystal, Rhomdo Plus (jumbling), Unicorn, Grilles I, Double Crazy Cube, ShengShou's Crazy Towers and Mirror 3×3, Lee's Crazy Mirror 2×2, and the tilted Fisher and Windmill cubes of MoYu, Lee and ZePuzzles ([docs/crazy-shapes.md](docs/crazy-shapes.md))
 - **Shape-shifters:** Square-1, Ji Camouflage 2×2×6 SQ2, Bubbloid, Hexastar Prism
+- **Square-1s of other shapes:** seven stickerless Kanyon prisms with three to eight sides (Triangle-1, Pentagon-1, Hexagon-0, Hexagon-0 Tower, Hexagon-1, Heptagon-1, Octagon-1) and the four-layer MF8 Super Square-1 ([docs/polygon-square-1s.md](docs/polygon-square-1s.md))
 - **Octahedral Mixups:** seven WitEden octahedra with a Mixup Cube inside: I, I Plus, II, II Plus (Mike Armbrust), III, IV and the 30° Type II ([docs/octahedral-mixups.md](docs/octahedral-mixups.md))
 - **Meffert's 4D8:** an eight-pointed star, a 2×2×2 whose eight tips also turn on their own ([docs/mefferts-4d8.md](docs/mefferts-4d8.md))
 - **DianSheng Galaxy Dual Octahedron:** stickerless octahedral 3×3×3 (Trajber's Octahedron, 2026): six corner layers and three middle layers ([docs/diansheng-dual-octahedron.md](docs/diansheng-dual-octahedron.md))
