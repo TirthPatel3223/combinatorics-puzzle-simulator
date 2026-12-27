@@ -8,6 +8,8 @@ export type P2 = readonly [x: number, y: number];
 export interface Wall {
   readonly c: P2;
   readonly side: number;
+  /** Its radius, if not 1. */
+  readonly r?: number;
 }
 /** A sticker on a piece that has several. */
 export interface Mark {

@@ -29,7 +29,7 @@ function rays({ middle, corners }: Tile, per: number): number[] {
 
 /** The outline of a piece, moved inwards, its corners rounded off. */
 function inside(t: Tile, angles: readonly number[], inset: number, round: number): P2[] {
-  const field = (x: number, y: number) => softMax(t.walls.map(({ c, side }) => (1 - Math.hypot(x - c[0], y - c[1])) * side), round) + inset;
+  const field = (x: number, y: number) => softMax(t.walls.map(({ c, side, r = 1 }) => (r - Math.hypot(x - c[0], y - c[1])) * side), round) + inset;
   return angles.map((a): P2 => {
     const [c, s] = [Math.cos(a), Math.sin(a)];
     const r = reach((q) => field(t.middle[0] + q * c, t.middle[1] + q * s), 1, 0.012);

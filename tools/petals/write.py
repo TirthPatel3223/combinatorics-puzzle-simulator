@@ -47,7 +47,7 @@ for f in faces:
 from collections import Counter
 print('eliac',len(at),'kinds',[(len(w),len(c),sum(a[0]==i for a in at)) for i,(w,c) in enumerate(kinds)],Counter(a[3] for a in at))
 for a in sorted(at,key=lambda a:a[4])[:8]: print(a)
-n3=lambda x:('%.5f'%(x+0)).rstrip('0').rstrip('.').replace('-0.','-.') if 0 else repr(round(float(x)+0.,5))
+n3=lambda x:repr(round(float(x)+0.,5)+0.)
 order=['arm','tip','pentagon','pane','dome','bar','star']; T=[]
 def kindline(name,w,c): return f"  {name}: {{ walls: [{', '.join('[%s, %s, %d]'%(n3(x),n3(y),s) for x,y,s in w)}], corners: [{', '.join('[%s, %s]'%(n3(x),n3(y)) for x,y in c)}] }},"
 T.append('/** Written by tools/petals/write.py; the fit is described in docs/rounds.md. Seen from above: x to the right, y up; circles of radius 1. */\n')
@@ -56,7 +56,7 @@ T.append('/** Kind, middle, how far it is turned (in steps of the puzzle), colou
 T.append('/** The seven shapes all Geraniums are made of. */\nexport const SHAPES = {'); T+= [kindline(k,g['shapes'][k]['walls'],g['shapes'][k]['corners']) for k in order]; T.append('} as const satisfies Readonly<Record<string, Outline>>;\n')
 T.append('/** Discs, hidden circles, names of the colours and pieces, turned in steps of 18°; kinds as in SHAPES. */\nexport const GERANIUMS = {')
 for n,p in g['puzzles'].items():
-    cols=list(dict.fromkeys(a[4] for a in p['pieces'])); pt=lambda q:f'[{n3(q[0])}, {n3(q[1])}]'
+    cols=list(dict.fromkeys(a[4] for a in p['pieces'])); pt=lambda q:'[%r, %r]'%tuple(round(float(v)+0.,13)+0. for v in q)  # exact, or poses that should come back do not
     T.append(f"  '{n}': {{\n    discs: [{', '.join(map(pt,p['real']))}],\n    hidden: [{', '.join(map(pt,p['hidden']))}],\n    colors: [{', '.join(repr(c) for c in cols)}],\n    pieces: [")
     row=[f"[{order.index(k)}, {n3(x)}, {n3(y)}, {t}, {cols.index(c)}]" for k,x,y,t,c in p['pieces']]
     for i in range(0,len(row),6): T.append('      '+', '.join(row[i:i+6])+',')

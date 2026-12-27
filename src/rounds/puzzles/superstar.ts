@@ -1,9 +1,9 @@
 /**
  * VeryPuzzle's Super Star. Its 32 corners stand like the faces of a football: 12 with five points and 20 with six. Between every
- * two neighbours lies one piece, 90 in all. A corner turns with everything above the plane through the corners round it; the planes
- * of the two kinds agree if the five-pointed ones stand a little lower. Lengths are in distances of a six-pointed corner.
+ * two neighbours lies one piece, 90 in all: a splinter between two corners and the bottoms of the two pits beside it. A corner turns
+ * with the pieces that end in it. Lengths are in distances of a six-pointed corner from the middle.
  */
-import { type Vec3, cross, dot, length, normalize, scale } from '../../puzzle/vec';
+import { type Vec3, add, cross, dot, length, normalize, scale } from '../../puzzle/vec';
 import type { Grip, Part, Spec } from '../spec';
 import { STAR_COLORS } from './superstar.colors';
 
@@ -14,28 +14,32 @@ const SIX: readonly Vec3[] = [
   ...signs.flatMap((a) => signs.flatMap((b) => signs.map((c): Vec3 => [a, b, c]))),
   ...signs.flatMap((s) => signs.flatMap((t): Vec3[] => [[0, s * PHI, t / PHI], [s * PHI, t / PHI, 0], [t / PHI, 0, s * PHI]])),
 ].map(normalize);
-/** Cosine between a five and the six beside it, and between two sixes. */
-const FIVE_SIX = Math.sqrt((5 + 2 * Math.sqrt(5)) / 15);
+/** Cosine between two sixes; a five and a six are closer. */
 const SIX_SIX = Math.sqrt(5) / 3;
-/** How far a five-pointed corner is from the middle. */
-export const LOW = SIX_SIX / FIVE_SIX;
+/**
+ * Fitted to 27 corners and 20 pits marked on two photos, both cameras free (tools/petals/starpits.py): how far the five-pointed corners
+ * stand from the middle, and the bottom of a pit as so much of the direction of its five and so much of those of its two sixes.
+ */
+export const FIT = { low: 0.942, five: 0.3243, six: 0.2917 } as const;
 
 export interface Star {
   readonly dir: Vec3;
   /** Points of the star. */
   readonly n: 5 | 6;
-  /** Its corner, and the height of the plane it turns on. */
+  /** Its corner. */
   readonly tip: Vec3;
-  readonly plane: number;
 }
 /** From the top down, then round. */
 const fromTop = (a: Vec3, b: Vec3) => (Math.abs(a[1] - b[1]) > 1e-6 ? b[1] - a[1] : Math.atan2(a[0], a[2]) - Math.atan2(b[0], b[2]));
 export const STARS: readonly Star[] = [
-  ...[...FIVE].sort(fromTop).map((dir): Star => ({ dir, n: 5, tip: scale(dir, LOW), plane: FIVE_SIX })),
-  ...[...SIX].sort(fromTop).map((dir): Star => ({ dir, n: 6, tip: dir, plane: SIX_SIX })),
+  ...[...FIVE].sort(fromTop).map((dir): Star => ({ dir, n: 5, tip: scale(dir, FIT.low) })),
+  ...[...SIX].sort(fromTop).map((dir): Star => ({ dir, n: 6, tip: dir })),
 ];
 
 const near = (a: Star, b: Star) => a !== b && !(a.n === 5 && b.n === 5) && dot(a.dir, b.dir) > SIX_SIX - 1e-6;
+
+/** The bottom of the pit between three corners. */
+export const pit = (stars: readonly Star[]): Vec3 => stars.reduce((p, s) => add(p, scale(s.dir, s.n === 5 ? FIT.five : FIT.six)), [0, 0, 0] as Vec3);
 
 export interface Shard extends Part {
   /** The corners it joins, and the two stars its stickers belong to. */
@@ -61,7 +65,7 @@ const grips: readonly Grip[] = STARS.map((s, i) => {
   };
 });
 
-/** Which star a sticker shows towards, wherever its piece is: the one whose plane it lies on. */
+/** Which star a sticker shows towards, wherever its piece is. */
 const facing = (n: Vec3): number => STARS.reduce((best, s, k) => (dot(s.dir, n) > dot(STARS[best].dir, n) ? k : best), 0);
 
 export const superStar: Omit<Spec, 'id'> = {
@@ -69,7 +73,7 @@ export const superStar: Omit<Spec, 'id'> = {
   about: 'A ball of 12 five-pointed and 20 six-pointed stars. Every star turns: the five-pointed by 72°, the six-pointed by 120°, for its points are by turns of two kinds. The puzzle is solved when the stickers round every pit have one colour.',
   colors: STAR_COLORS, plastic: '#17181a', parts: SHARDS, grips, radius: 1.02,
   views: {
-    corner: { dir: [1, 0.72, 1.25], up: [0, 1, 0] },
+    corner: { dir: [0.345, 0.655, 0.672], up: [0, 1, 0] },
     face: { dir: STARS[2].dir, up: [0, 1, 0] },
     edge: { dir: SHARDS[0].center, up: [0, 1, 0] },
   },
