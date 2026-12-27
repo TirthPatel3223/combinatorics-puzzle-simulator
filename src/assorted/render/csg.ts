@@ -63,6 +63,8 @@ function solidOf(M: ManifoldToplevel['Manifold'], s: Surf, keep: Keep): Manifold
     const [before, end] = [moved[moved.length - 2], moved[moved.length - 1]];
     const on = 4 / Math.hypot(end[0] - before[0], end[1] - before[1]);
     moved.push([end[0] + on * (end[0] - before[0]), end[1] + on * (end[1] - before[1])]);
+    // One that rises straight up leaves everything farther out alone.
+    if (moved[moved.length - 1][0] < 1.5) moved.push([4, moved[moved.length - 1][1]]);
     const last = moved[moved.length - 1];
     const floor = Math.min(-6, ...moved.map((p) => p[1] - 1));
     const [u, w] = frameOf(s.a);

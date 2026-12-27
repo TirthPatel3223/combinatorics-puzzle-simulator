@@ -1,3 +1,4 @@
+import { cycleOf } from '../../src/assorted/spec';
 import { describe, expect, it } from 'vitest';
 import type { AssortedId } from '../../src/assorted/ids';
 import { parseSequence, resolveMove } from '../../src/assorted/notation';
@@ -29,7 +30,7 @@ describe('what makes each family its own', () => {
         const free = st.free();
         free.forEach((g) => seen.add(model.spec.grips[g].name));
         const g = free[Math.floor(rng() * free.length)];
-        st.apply(st.step(g, 1 + Math.floor(rng() * (360 / model.spec.grips[g].degrees - 1))), false);
+        st.apply(st.step(g, 1 + Math.floor(rng() * (cycleOf(model.spec.grips[g]) - 1))), false);
       }
       expect([...'UDFBRL'].filter((n) => !seen.has(n)).join('')).toBe(stuck);
     }

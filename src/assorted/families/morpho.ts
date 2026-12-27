@@ -5,6 +5,7 @@
  */
 
 import { type Vec3, dot, normalize, scale } from '../../puzzle/vec';
+import { DEIDAMIA_ALGORITHMS, HELENA_ALGORITHMS, MARINITA_ALGORITHMS, OCTAVIA_ALGORITHMS } from '../algorithms';
 import { type Draft, type Family, BLACK, BLUE, CORNERS, CUBE, EDGES, FACES, GREEN, HALVES, ORANGE, PLAIN, SKEWBS, STICKERS, TETRA_GROUP, X, Y, YELLOW, Z, aim, at, cutsOf, grip, word } from '../kit';
 import type { Cut, Face, Grip } from '../spec';
 import { type Surf, allOf, cylinder, grown, plane } from '../surface';
@@ -14,23 +15,28 @@ const S3 = Math.sqrt(3);
 const HALF_CUTS = [X, Y, Z].map((n) => plane(n, 0));
 
 /**
- * How fast the cones open that pass through the middles of the faces, and how far from its axis each begins to rise faster, so that
- * it ends in the corners of the cube; the round holes: how far out, how wide, and where they end;
- * how much is left between a hole and the cut behind it.
+ * The cones round the edges, fitted to flattened photos: the tip of each on its axis and how fast it opens. The arcs of opposite edges
+ * end just short of the middle of a face, where the real puzzles are open. From `bend` on, away from the axis, a cone grows steeper, so
+ * that it ends in the corners of the cube, as the petals do.
+ * The round holes: how far out, how wide, and where they end; how much is left between a hole and the cut behind it.
  */
-export const MORPHO = { slope: 2.05, bend: 0.66, holes: { corner: { at: 0.68, r: 0.152, floor: 0.75 }, inner: { at: 0.28, r: 0.105, floor: 0.8 } }, floor: 0.04 };
-const PROFILE = (() => {
-  const { slope, bend } = MORPHO;
-  const tip = (1 - slope) / Math.SQRT2;
-  // A corner is 1 away from the axis and √2 out.
+export const MORPHO = { tip: -0.08, slope: 1.2, bend: 0.6, power: 5, holes: { corner: { at: 0.7, r: 0.165, floor: 0.75 }, inner: { at: 0.28, r: 0.105, floor: 0.8 } }, floor: 0.03 };
+const cut = (a: Vec3): Surf => {
+  const { tip, slope, bend, power } = MORPHO;
   const rise = Math.SQRT2 - tip - slope;
-  const steps = Array.from({ length: 6 }, (_, i) => (i + 1) / 6);
-  return [[0, tip] as const, [bend, tip + slope * bend] as const, ...steps.map((t) => [bend + t * (1 - bend), tip + slope * (bend + t * (1 - bend)) + rise * t * t] as const), [1.3, Math.SQRT2 + 0.3 * (slope + (2 * rise) / (1 - bend))] as const];
-})();
-const cut = (a: Vec3): Surf => ({ kind: 'lathe', a: normalize(a), line: PROFILE, by: 0 });
+  const curve = Array.from({ length: 9 }, (_, i) => bend + ((1 - bend) * i) / 8).map((r): [number, number] => [r, tip + slope * r + rise * ((r - bend) / (1 - bend)) ** power]);
+  const steep = slope + (rise * power) / (1 - bend);
+  return { kind: 'lathe', a: normalize(a), line: [[0, tip], ...curve, [1.3, Math.SQRT2 + 0.3 * steep]], by: 0 };
+};
 const CONES = edgeCones(cut);
 const SKEW_CUTS = CORNERS.slice(0, 4).map((c) => plane(at(c), 0));
-const BUTTERFLY = { jumbles: true, scramble: 24, walk: 16 } as const;
+const BUTTERFLY = {
+  jumbles: true, scramble: 22, rounds: 8, walk: 16,
+  // The openings in the middles of the faces.
+  crumb: 1.2e-3,
+  // In every corner the tips of three petals meet over one part inside.
+  hidden: (p: Vec3) => Math.min(...p.map(Math.abs)) > 0.4, yields: true,
+} as const;
 const SOLID = { ...PLAIN, through: true };
 const PAINTED = { ...SOLID, round: 0.02, ridge: 0.022, inner: 0.014 };
 const EDGE_TURNS = edgeGrips(cut, EDGES, 'Edges', 2);
@@ -47,7 +53,7 @@ const holes = ({ at: a, r, floor }: { at: number; r: number; floor: number }): S
 const deidamia = (): Draft => ({
   ...CUBE, name: 'LimCube Morpho Deidamia', kind: 'Skewb + edge turns', meta: 'LimCube', example: "UFR UF UFR' UF",
   about: 'A butterfly named after a blue Morpho. Eight halves turn round the corners by 120 degrees as on a Skewb, and twelve edges by 180 degrees as on a Curvy Copter. An edge also stops part of the way, where cuts of its neighbours or the flat cuts of the Skewb line up; from there the cube loses its shape.',
-  cuts: cutsOf(...CONES, ...SKEW_CUTS), grips: [...EDGE_TURNS, ...SKEWBS], look: { ...STICKERS, border: 0.034, corner: 0.03, round: 0.018, ridge: 0.05 }, ...BUTTERFLY,
+  cuts: cutsOf(...CONES, ...SKEW_CUTS), grips: [...EDGE_TURNS, ...SKEWBS], look: { ...STICKERS, border: 0.031, corner: 0.03, round: 0.018, ridge: 0.05 }, ...BUTTERFLY, algorithms: DEIDAMIA_ALGORITHMS,
 });
 
 const helena = (): Draft => {
@@ -60,22 +66,21 @@ const helena = (): Draft => {
   return {
     ...deidamia(), name: 'LimCube Morpho Helena', kind: 'Skewb + edge turns',
     about: 'The Morpho Deidamia with one more cut: every piece on an edge of the cube is split along that edge. The new cuts lie flush with those of the Skewb once an edge has turned by 35.3 degrees, which gives it stops the Deidamia does not have.',
-    cuts: [...cutsOf(...CONES, ...SKEW_CUTS), ...split],
+    cuts: [...cutsOf(...CONES, ...SKEW_CUTS), ...split], algorithms: HELENA_ALGORITHMS, rounds: 11,
   };
 };
 
 const marinita = (): Draft => ({
   ...deidamia(), name: 'LimCube Morpho Marinita', kind: 'Skewb + edge turns',
   about: 'The Morpho Deidamia cut once more like a 2×2×2, with a round hole in every corner. The halves of the 2×2×2 do not turn: their cuts only help the edges, which stop where these meet the cuts of the Skewb, 54.7 degrees on.',
-  cuts: cutsOf(...CONES, ...SKEW_CUTS, ...HALF_CUTS), holes: holes(MORPHO.holes.corner), look: PAINTED,
-  // In every corner the tips of three petals meet over one part inside.
-  hidden: (p) => Math.min(...p.map(Math.abs)) > 0.4, yields: true,
+  cuts: cutsOf(...CONES, ...SKEW_CUTS, ...HALF_CUTS), holes: holes(MORPHO.holes.corner), look: PAINTED, algorithms: MARINITA_ALGORITHMS, rounds: 11,
 });
 
 const octavia = (): Draft => ({
   ...marinita(), name: 'LimCube Morpho Helenor Octavia', kind: '2×2 + edge turns', example: "U UF U' UF",
   about: 'It looks like the Morpho Marinita with twice as many holes, but the core is the other one: the six halves of a 2×2×2 turn by 90 degrees, and the cuts of the Skewb only help the edges. The edges turn by 180 degrees and to the stops between.',
   holes: [...holes(MORPHO.holes.corner), ...holes(MORPHO.holes.inner)], grips: [...EDGE_TURNS, ...HALVES.map((g): Grip => ({ ...g, rank: 1 }))],
+  algorithms: OCTAVIA_ALGORITHMS, rounds: 11,
 });
 
 /**

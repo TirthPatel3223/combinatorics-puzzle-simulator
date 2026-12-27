@@ -4,6 +4,7 @@ import { env } from 'node:process';
 import { it } from 'vitest';
 import { Model } from '../../src/assorted/model';
 import { seededRng } from '../../src/assorted/scramble';
+import { cycleOf } from '../../src/assorted/spec';
 import { specOf } from '../../src/assorted/specs';
 import { State } from '../../src/assorted/state';
 it.each(env.ONLY!.split(',').map((x) => [x]))('%s', (id) => {
@@ -14,7 +15,7 @@ it.each(env.ONLY!.split(',').map((x) => [x]))('%s', (id) => {
     for (let k = 0; k < 3000 && Date.now() < end; k++) {
       const f = s.free(); f.forEach((g) => free[g]++);
       const can = f.filter((g) => g !== last && grips[g].degrees); if (!can.length) { last = -1; if (!f.length) break; continue; }
-      const g = can[Math.floor(rng() * can.length)], m = 360 / grips[g].degrees; s.apply(s.step(g, 1 + Math.floor(rng() * (m - 1))), false); last = g; moves++;
+      const g = can[Math.floor(rng() * can.length)], m = cycleOf(grips[g]); s.apply(s.step(g, 1 + Math.floor(rng() * (m - 1))), false); last = g; moves++;
       if (k % 7 === 0) for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (s.orientation(i) !== s.orientation(j)) apart.add(i * n + j);
     }
   }

@@ -187,10 +187,12 @@ export class Model {
       const c = (flat ? hull : points).reduce((a, b) => add(a, b), [0, 0, 0] as Vec3);
       const count = new Map<number, number>();
       for (const s of spots) count.set(s.face, (count.get(s.face) ?? 0) + 1);
+      const stickers = new Set(spots.map((s) => spec.ink?.findIndex((c) => c.face === s.face && c.sides.every(([q, side]) => gap(q, s.p) * side > 0)))).size;
       return {
         sides,
         hull,
-        spots: thin(spots, 60),
+        // Every sticker of a piece that has many of them needs some.
+        spots: thin(spots, stickers > 6 ? 30 * stickers : 60),
         center: scale(c, 1 / (flat ? hull : points).length),
         faces: [...count.keys()].sort((a, b) => a - b),
         star: !!spec.star?.cuts.every((i) => sides[i] === 1),
@@ -209,13 +211,18 @@ export class Model {
     const shown = all.filter((p) => p.spots.length || (p !== core && (typeof spec.hidden === 'function' ? spec.hidden(p.center) : spec.hidden)));
     // Measured on points, so like pieces differ a little: each gets the mean over the solid's rotations.
     const centers = shown.map((p) => p.center);
-    const evened = centers.map((c) => {
-      const same = spec.group.map((g) => {
-        const there = mat3Vec(g, c);
-        return mat3Vec(mat3Transpose(g), centers.reduce((a, b) => (length(sub(b, there)) < length(sub(a, there)) ? b : a)));
-      });
-      return scale(same.reduce((a, b) => add(a, b)), 1 / same.length);
-    });
+    const nearest = (all: readonly Vec3[], there: Vec3) => all.reduce((a, b) => (length(sub(b, there)) < length(sub(a, there)) ? b : a));
+    const mean = (same: readonly Vec3[]) => scale(same.reduce((a, b) => add(a, b)), 1 / same.length);
+    const even = (all: readonly Vec3[]) => all.map((c) => mean(spec.group.map((g) => mat3Vec(mat3Transpose(g), nearest(all, mat3Vec(g, c))))));
+    let evened = even(centers);
+    // Where turns swap pieces that no rotation of the solid does, their places have to match as well.
+    if (spec.swaps) {
+      const layers = spec.grips.map(({ axis, region, degrees }) => ({ turn: rotationByAngle(axis, (degrees * Math.PI) / 180), has: (c: Vec3) => region.every(([s, side]) => gap(s, c) * side > 0) }));
+      for (let k = 0; k < 60; k++) {
+        for (const { turn, has } of layers) evened = evened.map((c) => (has(c) ? mean([c, mat3Vec(mat3Transpose(turn), nearest(evened, mat3Vec(turn, c)))]) : c));
+        evened = even(evened);
+      }
+    }
     let pieces: readonly Piece[] = shown
       .map((p, i) => ({ ...p, center: evened[i], hull: spec.slots ? [outward(evened[i])] : spec.hub ? p.hull.filter(spec.hub) : p.hull }))
       .sort((a, b) => key(a.center) - key(b.center));

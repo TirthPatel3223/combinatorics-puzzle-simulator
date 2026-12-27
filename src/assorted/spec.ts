@@ -154,6 +154,8 @@ export interface Spec {
   readonly offset?: Vec3;
   /** Turns every scramble starts with, where only they are possible at first. */
   readonly opening?: string;
+  /** Plain turns keep the shape, but swap pieces that no rotation of the solid does. */
+  readonly swaps?: boolean;
   /** Some plain turns change the shape. */
   readonly shifts?: boolean;
   /** Not every layer is always free. */

@@ -5,6 +5,7 @@ import { ASSORTED, type AssortedId } from '../../src/assorted/ids';
 import { Model } from '../../src/assorted/model';
 import { formatMove, nameTurn, parseSequence, resolveMove } from '../../src/assorted/notation';
 import { buildPieces } from '../../src/assorted/render/csg';
+import { cycleOf } from '../../src/assorted/spec';
 import { specOf } from '../../src/assorted/specs';
 import { State, invertTurn } from '../../src/assorted/state';
 import { dot, mat3Vec } from '../../src/puzzle/vec';
@@ -57,6 +58,25 @@ const PIECES: Record<AssortedId, number> = {
   'kanyon-kaleidoscope-cuboctahedron': 74,
   'fangshi-limcube-3x3-dreidel-v2': 50,
   'mf8-crystal-dreidel': 142,
+  'z-helicopter-cube': 32,
+  'z-corner-cut-helicopter-cube': 32,
+  'yuxin-corner-helicopter-2x2': 64,
+  'mf8-3x3-curvy-copter': 50,
+  'mf8-curvy-copter-iii': 74,
+  'lanlan-honey-copter': 20,
+  'lanlan-gear-honey-copter': 20,
+  'lanlan-clover-octahedron-cube': 61,
+  'smaz-2x2-curvy-chop-cube': 37,
+  'manish-cubo-copter-plus': 68,
+  'manish-hexacopter': 44,
+  'lanlan-scopperil': 56,
+  'fangshi-limcube-morpho-deidamia': 96,
+  'fangshi-limcube-morpho-helena': 120,
+  'fangshi-limcube-morpho-helenor-octavia': 120,
+  'fangshi-limcube-morpho-marinita': 120,
+  'fangshi-limcube-venom-cube': 24,
+  'limcube-circle-pyramorphix-i': 20,
+  'limcube-circle-pyramorphix-ii': 35,
 };
 
 /** Puzzles with a layer that only carries one colour round, as a wheel of one colour: its turn shows no change. */
@@ -83,9 +103,9 @@ export function checkPuzzles(share: number, of: number): void {
       const model = modelOf(id);
       const solved = State.solved(model);
       if (!model.spec.bandaged) expect(solved.free()).toHaveLength(model.spec.grips.length);
-      model.spec.grips.forEach(({ degrees }, g) => {
+      model.spec.grips.forEach((grip, g) => {
         if (!solved.canTurn(g)) return;
-        const turns = degrees ? [solved.step(g, 1)] : solved.stops(g, 1).map((s) => s.turn);
+        const turns = grip.degrees ? [solved.step(g, 1)] : solved.stops(g, 1).map((s) => s.turn);
         expect(turns.length).toBeGreaterThan(0);
         for (const t of turns) {
           const st = solved.clone();
@@ -94,9 +114,9 @@ export function checkPuzzles(share: number, of: number): void {
           st.apply(invertTurn(model, t));
           expect(st.isSolved()).toBe(true);
         }
-        if (!degrees) return;
+        if (!grip.degrees) return;
         const st = solved.clone();
-        for (let k = 0; k < 360 / degrees; k++) st.apply(st.step(g, 1), false);
+        for (let k = 0; k < cycleOf(grip); k++) st.apply(st.step(g, 1), false);
         expect(st.isSolved()).toBe(true);
       });
     });

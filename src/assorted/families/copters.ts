@@ -4,10 +4,11 @@
  * here as well. Where the numbers come from: docs/cubicle-copters.md.
  */
 
-import { type Mat3, type Vec3, axisAngleMat3, dot, normalize, scale } from '../../puzzle/vec';
+import { COPTER_ALGORITHMS, CUBO_ALGORITHMS, DISC_ALGORITHMS, FACED_ALGORITHMS, HELICOPTER_ALGORITHMS, HEXACOPTER_ALGORITHMS } from '../algorithms';
+import { type Mat3, type Vec3, add, axisAngleMat3, dot, normalize, scale } from '../../puzzle/vec';
 import { type Draft, type Family, BLUE, COLORS, CORNERS, CUBE, CUBE_GROUP, CUBE_VIEWS, D, EDGES, FACES, GREEN, ORANGE, PLAIN, RED, STICKERS, WHITE, X, Y, YELLOW, Z, at, cutsOf, grip, groupOf, neg, word } from '../kit';
 import type { Cut, Face, Grip, InkCell, Look } from '../spec';
-import { type Surf, anyOf, plane } from '../surface';
+import { type Surf, anyOf, cylinder, gap, plane } from '../surface';
 
 const S2 = Math.SQRT2;
 const S3 = Math.sqrt(3);
@@ -21,6 +22,8 @@ export const edgeCones = (make: (a: Vec3) => Surf): Surf[] => EDGES.map((e) => m
 export const edgeGrips = (make: (a: Vec3) => Surf, names: readonly string[] = EDGES, group = 'Edges', rank = 1): Grip[] => names.map((e) => grip(e, `${word(e)} edge`, group, at(e), [[make(at(e)), 1]], 180, rank));
 
 const JUMBLES = { jumbles: true, scramble: 0, walk: 16 } as const;
+/** Half turns with algorithms between them, then the jumbling walk. */
+const mixes = (algorithms: readonly string[], rounds = 8, scramble = 18) => ({ ...JUMBLES, algorithms, rounds, scramble });
 
 // --- Flat cuts. ---
 
@@ -29,7 +32,7 @@ const flat = (a: Vec3): Surf => plane(a, 1 / S2);
 const helicopter = (): Draft => ({
   ...CUBE, colors: [YELLOW, WHITE, RED, ORANGE, GREEN, BLUE], name: 'Z Helicopter Cube', kind: 'Edge turning', meta: 'Z', example: 'UF UR UF UR',
   about: 'The Helicopter Cube of Adam G. Cowan and Tom van der Zanden: every one of the twelve edges turns, and all cuts are flat. A half turn always fits. On the way there are stops where only some of the cuts line up, and from there on the cube loses its shape.',
-  cuts: cutsOf(...edgeCones(flat)), grips: edgeGrips(flat), look: { ...STICKERS, border: 0.055, corner: 0.05, round: 0.02, ridge: 0.05 }, ...JUMBLES,
+  cuts: cutsOf(...edgeCones(flat)), grips: edgeGrips(flat), look: { ...STICKERS, border: 0.055, corner: 0.05, round: 0.02, ridge: 0.05 }, ...mixes(HELICOPTER_ALGORITHMS),
 });
 
 const GOLD = '#c9b063';
@@ -59,7 +62,7 @@ const curvy33 = (): Draft => {
       ...edgeGrips(cut),
       ...FACES.map(({ name, label, n }) => grip(name, `${label} face`, 'Faces', n, [[anyOf(...round(n).map(([a]) => [cut(a), 1] as const), [centre(n), 1]), 1]], 90, 2)),
     ],
-    look: CURVY_LOOK, ...JUMBLES, scramble: 24,
+    look: CURVY_LOOK, ...mixes(FACED_ALGORITHMS, 6, 24),
   };
 };
 
@@ -68,7 +71,7 @@ const curvy3 = (): Draft => {
   return {
     ...CUBE, name: 'mf8 Curvy Copter III', kind: 'Edge turning', meta: 'mf8', example: 'UF UR UF UR',
     about: 'The third Curvy Copter cuts deeper: the arcs of opposite edges cross in the middle of a face and leave a small square there, with four lenses round it. All twelve edges turn by 180 degrees and to the stops between, where the shape is lost.',
-    cuts: cutsOf(...edgeCones(cut)), grips: edgeGrips(cut), look: { ...CURVY_LOOK, border: 0.03, corner: 0.025 }, ...JUMBLES,
+    cuts: cutsOf(...edgeCones(cut)), grips: edgeGrips(cut), look: { ...CURVY_LOOK, border: 0.03, corner: 0.025 }, ...mixes(COPTER_ALGORITHMS),
   };
 };
 
@@ -77,12 +80,22 @@ export const CHOP = { slope: 0.5, low: 0.07 };
 const TURN_Y: Mat3 = axisAngleMat3(Y, 90 * D);
 const chop = (): Draft => {
   const cut = (a: Vec3) => curvy(a, CHOP.slope);
+  const [tops, sides] = [EDGES.slice(0, 4), EDGES.slice(4, 8)].map((es) => es.map((e) => cut(at(e))));
+  const turning = (p: Vec3) => tops.some((s) => gap(s, p) > 0);
+  // The lines moulded into the underside: circles through the points where the cones cross the top.
+  const near = FACES.slice(2).map(({ n }) => cylinder(scale(n, 1.864), Y, 1.864));
+  const next = [[0, 2], [0, 3], [1, 2], [1, 3]].map(([i, k]) => [i, k, cylinder(scale(add(FACES[i + 2].n, FACES[k + 2].n), 2.121), Y, 2.146)] as const);
   return {
     ...CUBE, name: 'WitEden + SMAZ 2×2 Curvy Chop', kind: 'Edge turning', meta: 'WitEden + SMAZ', example: 'UF UR UF UR',
-    about: 'The upper half of a Curvy Copter. Only the four edges round the white side turn, by 180 degrees and to the stops between them; everything below stays where it is.',
+    about: 'The upper half of a Curvy Copter. Only the four edges round the white side turn, by 180 degrees and to the stops between them. Everything below them is one solid base; the petals on its underside are only lines.',
     body: FACES.map(({ n }, i): Face => ({ s: plane(n, i === 1 ? CHOP.low : 1), color: i })), group: groupOf([TURN_Y]),
-    cuts: cutsOf(...edgeCones(cut)), grips: edgeGrips(cut, EDGES.slice(0, 4)),
-    views: { ...CUBE_VIEWS, face: { dir: Y, up: neg(Z) } }, look: { ...CURVY_LOOK, border: 0.044, corner: 0.035 }, ...JUMBLES,
+    cuts: [...cutsOf(...tops), ...sides.map((s): Cut => ({ s, where: turning }))], grips: edgeGrips(cut, EDGES.slice(0, 4)), swaps: true,
+    ink: [
+      ...[0, 2, 3, 4, 5].map((face): InkCell => ({ face, sides: [] })),
+      ...near.map((s, i): InkCell => ({ face: 1, sides: [[s, -1], ...near.filter((_, k) => k >> 1 !== i >> 1).map((o) => [o, 1] as const)] })),
+      ...next.flatMap(([i, k, s]): InkCell[] => [{ face: 1, sides: [[near[i], -1], [near[k], -1], [s, 1]] }, { face: 1, sides: [[s, -1]] }]),
+    ],
+    views: { ...CUBE_VIEWS, face: { dir: Y, up: neg(Z) } }, look: { ...CURVY_LOOK, border: 0.044, corner: 0.035 }, ...JUMBLES, scramble: 24,
   };
 };
 
@@ -106,7 +119,7 @@ const cubo = (): Draft => {
     ...CUBE, name: 'Manish Cubo-Copter Plus', kind: 'Edge turning', meta: "Calvin's Puzzle", example: 'UF UR UF UR',
     about: 'A Curvy Copter Plus with its corners cut off, so that fourteen sides carry fourteen colours. The twelve axes point at the corners of the solid. Each turns by 180 degrees and to the stops between; the extra cuts are those the pieces need to pass each other there.',
     body: [...FACES.map(({ n }, i): Face => ({ s: plane(n, 1), color: i })), ...CORNERS.map((c, i): Face => ({ s: plane(at(c), 2 / S3), color: 6 + i }))],
-    colors: CUBO_COLORS, cuts: [...cutsOf(...edgeCones(cut)), ...inner], grips: edgeGrips(cut), look: { ...CURVY_LOOK, border: 0.03, corner: 0.025, round: 0.014, ridge: 0.03 }, ...JUMBLES,
+    colors: CUBO_COLORS, cuts: [...cutsOf(...edgeCones(cut)), ...inner], grips: edgeGrips(cut), look: { ...CURVY_LOOK, border: 0.03, corner: 0.025, round: 0.014, ridge: 0.03 }, ...mixes(CUBO_ALGORITHMS),
   };
 };
 
@@ -121,17 +134,27 @@ const hexacopter = (): Draft => {
     colors: [WHITE, YELLOW, ...HEXA_SIDES.map(([c]) => c)], group: groupOf([axisAngleMat3(X, Math.PI), axisAngleMat3(Y, Math.PI)]),
     cuts: cutsOf(...edgeCones(cut)), grips: edgeGrips(cut),
     views: { corner: { dir: [0.35, 0.75, 1], up: Y }, face: { dir: Y, up: neg(X) }, edge: { dir: Z, up: Y } },
-    look: { ...CURVY_LOOK, border: 0.05, corner: 0.035, round: 0.02, ridge: 0.05 }, ...JUMBLES,
+    look: { ...CURVY_LOOK, border: 0.05, corner: 0.035, round: 0.02, ridge: 0.05 }, ...mixes(HEXACOPTER_ALGORITHMS, 8, 0),
   };
 };
 
 // --- LanLan's Clover Octahedron: two discs on every edge. ---
 
-/** Its axes point along (2, 1, 0) and the like, so that three neighbours of a disc are equally far from it. All discs of a corner pass through it. */
-export const OCTA = { tip: (2 - 1.35) / Math.sqrt(5), slope: 1.35 };
+/**
+ * Its axes point along (2, 1, 0) and the like, so that three neighbours of a disc are equally far from it. The cuts round them start at `tip`
+ * with this slope and grow steeper, so that all discs of a corner run into the corner itself; both numbers fitted to photos.
+ */
+export const OCTA = { tip: 0.397, slope: 0.204 };
+const discCut = (a: Vec3): Surf => {
+  const { tip, slope } = OCTA;
+  const [corner, up] = [1 / Math.sqrt(5), 2 / Math.sqrt(5)];
+  const bend = (up - tip - slope * corner) / corner ** 2;
+  const line = Array.from({ length: 11 }, (_, i): [number, number] => [(corner * i) / 10, tip + slope * ((corner * i) / 10) + bend * ((corner * i) / 10) ** 2]);
+  return { kind: 'lathe', a: normalize(a), line: [...line, [2 * corner, up + corner * (slope + 2 * bend * corner)]], by: 0 };
+};
 const OCTA_AXES = ([['U', 'D'], ['F', 'B'], ['R', 'L']] as const).flatMap((pair, i, all) => pair.flatMap((a) => all.filter((_, j) => j !== i).flat().map((b) => ({ name: a.toLowerCase() + b, a: at(a), b: at(b), text: `${word(a)} corner, towards the ${word(b)}` }))));
 const octahedron = (): Draft => {
-  const cut = (a: Vec3) => tipped(a, OCTA.tip, OCTA.slope);
+  const cut = discCut;
   const axes = OCTA_AXES.map((x) => ({ ...x, n: [2 * x.a[0] + x.b[0], 2 * x.a[1] + x.b[1], 2 * x.a[2] + x.b[2]] as Vec3 }));
   const colors: Record<(typeof CORNERS)[number], string> = { UFL: '#ffe11a', UFR: '#aeb0ba', DFR: '#0f6fd0', DFL: '#ff7a3a', DBR: '#f8f8f6', UBR: '#1fa24a', UBL: '#d8263a', DBL: '#7a3aa8' };
   return {
@@ -140,7 +163,7 @@ const octahedron = (): Draft => {
     body: CORNERS.map((c, i): Face => ({ s: plane(at(c), 1 / S3), color: i })), colors: CORNERS.map((c) => colors[c]),
     cuts: cutsOf(...axes.map(({ n }) => cut(n))), grips: axes.map(({ name, text, n, a }) => grip(name, `disc at the ${text}`, `${word(FACES.find((f) => dot(f.n, a) > 0.5)!.name)} corner`, n, [[cut(n), 1]], 0)),
     views: { corner: { dir: [0.5, 0.42, 1], up: Y }, face: { dir: [1, 1, 1], up: Y }, edge: { dir: [1, 0, 1], up: Y } },
-    look: { ...STICKERS, border: 0.026, corner: 0.02, round: 0.012, ridge: 0.026 }, ...JUMBLES,
+    look: { ...STICKERS, border: 0.031, corner: 0.022, round: 0.012, ridge: 0.028 }, ...mixes(DISC_ALGORITHMS, 7, 0),
   };
 };
 
