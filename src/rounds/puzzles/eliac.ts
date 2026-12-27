@@ -28,7 +28,7 @@ export const eliac: Omit<Spec, 'id'> = {
   views: {
     corner: { dir: [0, 1, 0.75], up: [0, 1, 0] },
     face: { dir: [0, 1, 0], up: [0, 0, -1] },
-    edge: { dir: [0, 0.16, 1], up: [0, 1, 0] },
+    edge: { dir: [0, 0.32, 1], up: [0, 1, 0] },
   },
   solved: (s) => ELIAC.every((t, i) => {
     const p = s.center(i);

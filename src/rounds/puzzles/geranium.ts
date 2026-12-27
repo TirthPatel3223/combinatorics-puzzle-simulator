@@ -148,7 +148,7 @@ function geranium(id: GeraniumId, words: Words): Omit<Spec, 'id'> {
     views: {
       corner: { dir: [0, 1, 0.75], up: [0, 1, 0] },
       face: { dir: [0, 1, 0], up: [0, 0, -1] },
-      edge: { dir: [0, 0.16, 1], up: [0, 1, 0] },
+      edge: { dir: [0, 0.32, 1], up: [0, 1, 0] },
     },
     solved: (s) => placed.every((t, i) => {
       const p = s.center(i);
@@ -173,15 +173,15 @@ export const geraniums: Readonly<Record<GeraniumId, Omit<Spec, 'id'>>> = {
     about: 'Two circles of the Geranium. Each has an arm-shaped star of yellow pieces between four lenses; whatever lens lies in the crossing goes round with either circle. A circle can only turn while no piece lies across its rim.',
   }),
   'pocket-geranium': geranium('pocket-geranium', {
-    name: 'Pocket Geranium', meta: by, turns: 36, example: "A3 B3 A3' C3", ink: FIRST,
+    name: 'Pocket Geranium', meta: by, turns: 36, example: "A3 B3 A3' B3'", ink: FIRST,
     about: 'Three circles of the Geranium in a row. The middle one crosses the left one in a lens and the right one in a wider part, so it has two different kinds of neighbours to come free for.',
   }),
   'geranium-puzzle': geranium('geranium-puzzle', {
-    name: 'Geranium', meta: `${by}, 2013`, turns: 45, example: "A3 B3 A3' B3'", ink: FIRST,
+    name: 'Geranium', meta: `${by}, 2013`, turns: 45, example: "A3 C A3' C'", ink: FIRST,
     about: 'Five circles that all share the pentagon in the middle. Its five little triangles show which way round it belongs. A circle turns only while no piece lies across its rim, so what can move next depends on where the last turn stopped.',
   }),
   'geranium-plus': geranium('geranium-plus', {
-    name: 'Geranium Plus', meta: by, turns: 45, example: "A3 B3 A3' B3'", ink: { ...FIRST, red: '#d62a0c', yellow: '#fbe90a', green: '#55b012', light: '#66c4e6', purple: '#533d9c' },
+    name: 'Geranium Plus', meta: by, turns: 45, example: "A3 C A3' C'", ink: { ...FIRST, red: '#d62a0c', yellow: '#fbe90a', green: '#55b012', light: '#66c4e6', purple: '#533d9c' },
     about: 'The Geranium with every arm cut once more, into a little star and three bars. The extra cuts let more pieces change places.',
   }),
   'geranium-v': geranium('geranium-v', {
@@ -193,20 +193,20 @@ export const geraniums: Readonly<Record<GeraniumId, Omit<Spec, 'id'>>> = {
     about: 'Ten circles in a ring, one in the middle and ten more hidden between them: twenty-one turning rings and 279 pieces, the largest puzzle of the family.',
   }),
   'olympic-geranium': geranium('olympic-geranium', {
-    name: 'Olympic Geranium', meta: by, turns: 60, example: "A3 B3 A3' B3'", ink: { light: '#8ad4f2' },
+    name: 'Olympic Geranium', meta: by, turns: 60, example: "A3 D3 A3' D3'", ink: { light: '#8ad4f2' },
     about: 'Five circles placed like the Olympic rings. The lenses where two rings cross are white.',
   }),
   'butterfly-geranium': geranium('butterfly-geranium', {
     openings: ["E4 C3' B4' D3 G3", "E4 C3' B4' D3 G4'", "D3 C4 B4' E G4", "D3 C3' E4 B5 G3'", "C3' B4' D4' E2' G4'"],
-    name: 'Butterfly Geranium', meta: by, turns: 70, example: "A3 B3 A3' B3'",
+    name: 'Butterfly Geranium', meta: by, turns: 70, example: "A3 B4 A3' B4'",
     about: 'Six circles make the wings of a butterfly, a seventh one is hidden in its body and brings the pink pieces out.',
   }),
   'super-geranium': geranium('super-geranium', {
-    name: 'Super Geranium', meta: by, turns: 90, example: "A3 B3 A3' B3'",
+    name: 'Super Geranium', meta: by, turns: 90, example: "A F3 A' F3'",
     about: 'A Geranium with a second ring of five circles round it, ten circles in all.',
   }),
   'super-geranium-plus': geranium('super-geranium-plus', {
-    name: 'Super Geranium Plus', meta: by, turns: 90, example: "A3 B3 A3' B3'",
+    name: 'Super Geranium Plus', meta: by, turns: 90, example: "A F3 A' F3'",
     about: 'The Super Geranium with every arm cut once more, into a little star and three bars.',
   }),
 };

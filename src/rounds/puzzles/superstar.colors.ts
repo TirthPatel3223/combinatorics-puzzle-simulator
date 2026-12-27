@@ -1,6 +1,6 @@
 /**
  * One colour for every star, in the order of STARS. Read off the shop's photo of the solved puzzle where the star shows there:
- * 0, 1, 2, 6, 8, 12, 13, 15, 16, 17, 19, 21, 22, 28. The others face away on every photo of this puzzle; theirs are made up after the sheets of
+ * 0, 1, 2, 6, 8, 12, 13, 15, 16, 17, 19, 21, 22, 28. The other 18 face away on it; theirs are made up after the sheets of
  * stickers on the maker's photos.
  */
 export const STAR_COLORS: readonly string[] = [

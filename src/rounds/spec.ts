@@ -48,6 +48,8 @@ export interface Spec {
   readonly about: string;
   readonly colors: readonly string[];
   readonly plastic: string;
+  /** What stands still is a core that shows in the grooves only: a click there counts for the nearest piece. */
+  readonly core?: boolean;
   /** Its circles may be stuck, and one turn goes on until a circle beside it comes free. */
   readonly blocks?: boolean;
   /** What the panel says about the notation, if the usual words do not do. */

@@ -71,7 +71,7 @@ const facing = (n: Vec3): number => STARS.reduce((best, s, k) => (dot(s.dir, n) 
 export const superStar: Omit<Spec, 'id'> = {
   kind: 'Star ball', name: 'Super Star', meta: 'VeryPuzzle · Leslie Le',
   about: 'A ball of 12 five-pointed and 20 six-pointed stars. Every star turns: the five-pointed by 72°, the six-pointed by 120°, for its points are by turns of two kinds. The puzzle is solved when the stickers round every pit have one colour.',
-  colors: STAR_COLORS, plastic: '#17181a', parts: SHARDS, grips, radius: 1.02,
+  colors: STAR_COLORS, plastic: '#17181a', parts: SHARDS, grips, radius: 1.02, core: true,
   views: {
     corner: { dir: [0.345, 0.655, 0.672], up: [0, 1, 0] },
     face: { dir: STARS[2].dir, up: [0, 1, 0] },

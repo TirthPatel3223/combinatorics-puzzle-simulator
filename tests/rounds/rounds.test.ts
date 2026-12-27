@@ -202,6 +202,15 @@ describe('the seven balls', () => {
   });
 });
 
+it.each(IDS)('%s: the example in the algorithm field can be played, and mixes', (id) => {
+  const st = State.solved(new Model(specOf(id)));
+  for (const m of parseSequence(st.model, st.model.spec.example)) {
+    expect(st.canTurn(m.grip)).toBe(true);
+    st.apply(st.step(m.grip, -m.dir * m.steps));
+  }
+  expect(st.isSolved()).toBe(false);
+});
+
 describe('the Geraniums', () => {
   const ids = IDS.filter((id) => specOf(id).blocks);
   const across = (st: State, g: number) => st.model.spec.parts.filter((_, i) => st.model.heldAt(i, st.poseId(i))[g] === 2).length;

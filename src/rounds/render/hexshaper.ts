@@ -50,6 +50,8 @@ function body(): BuiltPart {
     const ring = (line: readonly P2[], h: (p: P2) => number): Vec3[] => line.map((p) => lay(p, sign * h(p)));
     out.skin([ring(at(1), () => 0.006), ring(at(1), () => 0.035), ...steps.slice(1).map((s) => ring(at(s), height)), ring(at(0.006), (p) => height(p) - 0.003), ring(at(0), (p) => height(p) - 0.012)], -1, { flip });
     out.skin([ring(at(0), (p) => height(p) - 0.012), ring(at(0), () => 0)], -1, { flip });
+    // A tongue under the outer tiles, or one could look right through the gap beside them.
+    out.skin([ring(at(0), () => 0.002), ring(at(-0.12), () => 0.002)], -1, { flip });
     out.skin([ring(at(0.99), () => 0), ring(at(1), () => 0.006)], -1, { flip });
   }
   return out.done();

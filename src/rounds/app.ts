@@ -2,6 +2,7 @@ import { pace } from '../ui/scramblePace';
 import type { AppContext } from '../apps/context';
 import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
+import { scrambleNow } from '../render/readyScrambles';
 import { createStage } from '../render/scene';
 import { type Move, formatMove, invertMove, parseSequence } from '../assorted/notation';
 import { bindKeyboard } from '../assorted/ui/keyboard';
@@ -106,7 +107,7 @@ export async function start(ctx: AppContext, id: RoundId): Promise<void> {
       history.clear();
       state = State.solved(model);
       animator?.reset(state.clone());
-      scrambleList = spec.scramble(Math.random, model);
+      scrambleList = scrambleNow('rounds', () => spec.scramble(Math.random, model));
       for (const move of parseSequence(model, scrambleList.join(' '))) play(move, false, SCRAMBLE_MS);
       report();
     },
