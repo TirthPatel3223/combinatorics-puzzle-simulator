@@ -87,4 +87,16 @@ export const GRID_MODS = [
 
 export type GridModId = (typeof GRID_MODS)[number]['id'];
 
+/** Outsides of pieces so narrow that no sticker with a border fits on them. Tested against the meshes. */
+export const BARE: Partial<Record<GridModId, number>> = {
+  'diansheng-4x4-hexagonal-dipyramid': 18,
+  'lee-ghost-cube-3x3x2': 2,
+  'lee-ghost-cube-4x4': 4,
+  'lee-ghost-cube-5x5': 14,
+  'lee-ghost-cube-6x6': 12,
+  'lee-ghost-cube-7x7': 10,
+  'yj-windmill-cube': 12,
+  'z-axis-cube': 6,
+};
+
 export const isGridModId = (id: string | null): id is GridModId => GRID_MODS.some((p) => p.id === id);

@@ -27,7 +27,7 @@ export interface PanelHandlers {
   onAlgorithm(text: string): string | null;
   onView(view: View): void;
   onLabels(on: boolean): void;
-  /** Whether a click turns to the next stop, on the jumbling puzzles that also have plain turns. */
+  /** Whether a click turns to the next stop, on the jumbling puzzles that also have plain turns; or a side only halfway. */
   onStops(on: boolean): void;
   onSpeed(factor: number): void;
 }
@@ -94,6 +94,7 @@ function template(model: Model): string {
     <h2 id="h-turn" class="eyebrow">Turn</h2>
     ${groups}
     ${spec.jumbles && spec.grips[0].degrees ? `<div class="seg" role="group" aria-label="How far a click turns"><button type="button" class="is-on" data-stops="1">To the next stop</button><button type="button" data-stops="0">By 180°</button></div>` : ''}
+    ${spec.shifts ? `<div class="seg" role="group" aria-label="How far a click turns a side"><button type="button" class="is-on" data-stops="0">Sides by 180°</button><button type="button" data-stops="1">Sides by 90°</button></div>` : ''}
     <p class="status" data-ref="status" role="status">Building the pieces…</p>
     <p class="hint">Click a piece to turn its part clockwise, Shift-click or right-click for anticlockwise.
       Drag to rotate, pinch to zoom.</p>
