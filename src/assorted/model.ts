@@ -101,11 +101,11 @@ export class Model {
   private readonly besideMemo: Map<number, boolean>[];
   private readonly alignMemo: Map<number, readonly Align[]>[];
 
-  constructor(readonly spec: Spec) {
+  constructor(readonly spec: Spec, isWhole = true) {
     const dragged = spec.grips.flatMap(({ drags }) => drags ?? []);
     this.layers = [...spec.grips, ...dragged];
     this.along = spec.grips.map(({ drags }) => (drags ? spec.grips.length + dragged.indexOf(drags) : null));
-    ({ radius: this.radius, core: this.core, pieces: this.pieces } = stored('pieces', () => this.findPieces()));
+    ({ radius: this.radius, core: this.core, pieces: this.pieces } = isWhole ? stored('pieces', () => this.findPieces()) : this.findPieces());
     this.tracks = distinct(spec.grips.flatMap((g) => g.region.flatMap(([s]) => tracksOf(s))));
     this.tagged = (spec.bonds?.at ?? []).map((v) => this.pieces.reduce((best, p, i) => (dot(outward(p.center), outward(v)) > dot(outward(this.pieces[best].center), outward(v)) ? i : best), 0));
     this.carrier = spec.carry ? new Carrier(this, spec.carry) : null;
@@ -231,6 +231,15 @@ export class Model {
       .map((p, i) => ({ ...p, center: evened[i], hull: spec.slots ? [outward(evened[i])] : spec.hub ? p.hull.filter(spec.hub) : p.hull }))
       .sort((a, b) => key(a.center) - key(b.center));
     if (spec.jumbles) pieces = alike(pieces, spec.group, dirs);
+    if (spec.under) {
+      const plain = new Model({ ...spec, ...spec.under, under: undefined }, false);
+      const twin = new Map(plain.pieces.map((p) => [p.sides.join(), p.hull]));
+      pieces = pieces.map((p) => {
+        const hull = twin.get(p.sides.join());
+        if (!hull) throw new Error(`${spec.id}: a piece at ${p.center.map((x) => x.toFixed(2)).join()} is not on the puzzle under it`);
+        return { ...p, hull };
+      });
+    }
     return { radius, core, pieces };
   }
 

@@ -164,6 +164,9 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
   /** The sets of pieces that have turned as a layer: of a seldom kind others are looked for. */
   const moved = new Set<string>();
   const joined = (st: State) => halves.filter(([a, b]) => st.orientation(a) === st.orientation(b)).length;
+  const alike = (i: number, h: number) => Math.abs(dot(grips[h].axis, grips[i].axis)) > 0.9999;
+  /** With the turns just made that would be every layer of an axis, which only turns the whole puzzle. */
+  const completes = (i: number) => last.length > 0 && alike(i, last[0]) && last.length + 1 === grips.filter((_, h) => alike(i, h)).length;
   for (let whole = 0; whole < spec.scramble || played < rounds; ) {
     if (rounds && played * spec.scramble <= whole * rounds) {
       algorithm();
@@ -171,7 +174,7 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
       last = [];
     }
     if (whole >= spec.scramble) continue;
-    const able = own.filter((i) => !last.includes(i) && (!(spec.bandaged || spec.jumbles) || state.canTurn(i)));
+    const able = own.filter((i) => !last.includes(i) && !completes(i) && (!(spec.bandaged || spec.jumbles) || state.canTurn(i)));
     if (!able.length) {
       if (!last.length) throw new Error(`${spec.id}: no layer is free`);
       last = [];
@@ -211,21 +214,13 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
             whole++;
           }
           last = [way[way.length - 1].grip];
-          const freed = own.filter((i) => !last.includes(i) && state.canTurn(i) && wants(state, i));
+          const freed = own.filter((i) => !last.includes(i) && !completes(i) && state.canTurn(i) && wants(state, i));
           if (!freed.length) continue;
           g = pick(freed, rng);
         }
       }
     }
-    const { axis } = grips[g];
-    last = [...last.filter((h) => Math.abs(dot(grips[h].axis, axis)) > 0.9999), g];
-    // Not every layer of an axis, which would only turn the whole puzzle.
-    if (last.length === grips.filter((h) => Math.abs(dot(h.axis, axis)) > 0.9999).length && last.length > 1) {
-      last.pop();
-      // Where nothing else is free, the axis starts afresh.
-      if (able.length < 2) last = [];
-      continue;
-    }
+    last = [...last.filter((h) => alike(h, g)), g];
     whole++;
     if (spec.bandaged) moved.add(state.members(g).join());
     used.set(kindOf(g), (used.get(kindOf(g)) ?? 0) + 1);
@@ -285,7 +280,7 @@ function wayTo(from: State, own: readonly number[], last: readonly number[], wan
 function keeps(model: Model, grip: number): boolean {
   const st = State.solved(model);
   st.apply(st.step(grip, 1));
-  return st.inShape() && !model.carrier?.stands(st);
+  return (!model.spec.jumbles || st.inShape()) && !model.carrier?.stands(st);
 }
 
 // ---------------------------------------------------------------- how mixed a puzzle is

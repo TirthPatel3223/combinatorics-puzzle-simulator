@@ -129,6 +129,8 @@ export function buildPieces(wasm: ManifoldToplevel, model: Model, pieces: readon
     // A shell that is no cut itself just makes room for what is inside.
     const { shell, cuts } = model.spec;
     if (shell && !cuts.some((c) => c.s === shell)) whole = keep(whole!.subtract(hollow(shell, -1)));
+    /** The windows in a piece, as solids to take out of it. */
+    const windowsIn = (piece: Piece) => (model.spec.windows ?? []).filter(({ at }) => !piece.inner && model.sidesOf(at)?.every((x, i) => x === piece.sides[i])).map(({ s }) => hollow(s, -1));
     // A piece that is another one turned round is not built again.
     const same = symmetries(model);
     const done: { readonly piece: Piece; readonly built: BuiltPiece }[] = [];
@@ -142,7 +144,7 @@ export function buildPieces(wasm: ManifoldToplevel, model: Model, pieces: readon
           if (by) return inked(model, piece, marked(model, piece, model.spec.ink?.some((c) => c.color !== undefined) && !model.spec.look.skin ? stickered(wasm, model, piece, turned(bodyOnly(d.built), by)) : turned(d.built, by)));
         }
       }
-      const built = buildPiece(wasm, model, piece, piece.star ? sunk() : piece.inner ? inner! : whole!, surfaces, prims, fillet);
+      const built = buildPiece(wasm, model, piece, piece.star ? sunk() : piece.inner ? inner! : whole!, surfaces, prims, fillet, windowsIn(piece));
       done.push({ piece, built });
       return inked(model, piece, marked(model, piece, built));
     });
@@ -292,7 +294,7 @@ function stickered(wasm: ManifoldToplevel, model: Model, piece: Piece, bare: Bui
   });
 }
 
-function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: Manifold, bodySurfaces: readonly Surface[], bodyPrims: ReadonlyMap<number, readonly number[]>, fillet: boolean): BuiltPiece {
+function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: Manifold, bodySurfaces: readonly Surface[], bodyPrims: ReadonlyMap<number, readonly number[]>, fillet: boolean, windows: readonly Manifold[]): BuiltPiece {
   const { spec } = model;
   const { look } = spec;
   const { Manifold: M } = wasm;
@@ -335,6 +337,7 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
       );
       if (removers.length) solid = keep(M.difference([solid, ...removers]));
     }
+    for (const w of windows) solid = keep(solid.subtract(w));
     // Specks the rounding tool leaves at sharp tips.
     const parts = solid.decompose().map(keep);
     if (parts.length > 1) solid = parts.reduce((a, b) => (b.volume() > a.volume() ? b : a));

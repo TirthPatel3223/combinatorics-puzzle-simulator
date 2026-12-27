@@ -2,7 +2,7 @@
 
 photos.json lists every puzzle's photos ("file" or "file@x0,y0,x1,y1" for a crop, with "!mono" for a stickerless one and "!turn"
 for one whose colours are not to be trusted, "!pale" for coloured stickers on white plastic, "!hull=x,y;x,y" for an outline given
-by hand as shares of the picture, "!round" for a ball, "!cam=" and seven numbers to start from a camera found by fitray.py or fitparts.py, "!after=U R:5" for moves made or layers standing some degrees off on the photo). The camera (7 numbers) is found from nothing: many directions are tried against the
+by hand as shares of the picture, "!round" for a ball, "!cam=" and seven numbers to start from a camera found by fitray.py or fitparts.py, (or FIT=1 before the command: groovefit.py's cameras), "!after=U R:5" for moves made or layers standing some degrees off on the photo). The camera (7 numbers) is found from nothing: many directions are tried against the
 photo's outline, the best ones refined, and the one is kept whose stickers lie on the photo's. Only the camera moves, never the model.
 Writes fit-out/<id>/layover.png (photo, model, model's lines on the photo) and scores.json. Dice against the photo:
   outline   the puzzle against the background (hulls)
@@ -105,6 +105,13 @@ def posed(M, arg):
         for kind in ('right', 'wrong'):
             for b, m in zip(M[kind] or [], at): b['p'] = (np.array(b['p']).reshape(-1, 3) @ np.array(m).reshape(3, 3).T).ravel().tolist()
         M['group'] = []
+    if '!ends=' in arg:
+        # A stickerless prism whose layers beyond this height are moulded in the colours of its ends (the first two).
+        high = float(arg.split('!ends=')[1].split('!')[0])
+        for kind in ('right', 'wrong'):
+            for b in M[kind] or []:
+                y = np.array(b['p']).reshape(-1, 3)[:, 1]; c = np.array(b['c']); k = len(M['colors']) // 2
+                if np.abs(y).min() > high - .06: b['c'] = np.where(c >= k, k, 0).__add__(int(y[0] < 0)).tolist()
     return M
 
 def one(job):
@@ -112,13 +119,13 @@ def one(job):
     except Exception as e: return *job, None, f'{type(e).__name__}: {e}'
 
 def lay(job):
-    name, arg = job; cv2.setNumThreads(1); f, _, flags = arg.partition('!'); f, _, b = f.partition('@'); im = load(B + f, [float(x) for x in b.split(',')] if b else None); h, w = im.shape[:2]; mono = 'mono' in flags; pale = flags.split('like=')[1].split('!')[0] if 'like=' in flags else 'pale' in flags; turned = 'turn' in flags; given = flags.split('hull=')[1].split('!')[0] if 'hull=' in flags else None
+    name, arg = job; cv2.setNumThreads(1); f, _, flags = arg.partition('!'); fit = f'fit-out/{name}/fitcams.json'; found = json.load(open(fit)).get(arg) if os.environ.get('FIT') and os.path.exists(fit) else None; flags += '!cam=' + ','.join(map(str, found)) if found and 'cam=' not in flags else ''; f, _, b = f.partition('@'); im = load(f if f.startswith('dev-assets/') else B + f, [float(x) for x in b.split(',')] if b else None); h, w = im.shape[:2]; mono = 'mono' in flags; pale = flags.split('like=')[1].split('!')[0] if 'like=' in flags else 'pale' in flags; turned = 'turn' in flags; given = flags.split('hull=')[1].split('!')[0] if 'hull=' in flags else None
     plain = f'{OUT}/mesh/{name}.plain.json'; own = f'{OUT}/mesh/{name}.stickered.json' if 'stickers' in flags else plain if mono and os.path.exists(plain) else f'{OUT}/mesh/{name}.json'; M = posed(json.load(open(own)), arg); pts, shell = points(M['right'], out='outside' in flags); lab = cv2.cvtColor(cv2.medianBlur(im, 3), cv2.COLOR_BGR2LAB).astype(np.float32); u = max(h, w) / 100
     soft = cv2.GaussianBlur(lab, (0, 0), .35 * u); v = bright(im, pale); lit = np.percentile(v[v < 250], 80) if (v < 250).any() else 200; mask = np.clip((v - 60) / max(20, min(150, .6 * lit) - 60), 0, 1); L = [cv2.GaussianBlur(mask, (0, 0), s * u) for s in (1.4, .6, .3)]
     starts = [(e, c, s) for s, H in hulls(im, given) for e, c in silhouettes(shell, s, w, h, 30)]
     if 'cam=' in flags:
         c = np.array([float(x) for x in flags.split('cam=')[1].split('!')[0].split(',')]); own = (project(c, shell, w, h) @ U.T).max(0); from fitray import plastic; starts = [(0, c, min([s for s, _ in hulls(im, given)] + ([] if mono or pale else [plastic(im)]), key=lambda s: np.abs(s - own).mean()))]
-        starts = [(0, np.r_[(Rot.from_rotvec(c[:3]) * Rot.from_matrix(g)).as_rotvec(), c[3:]], starts[0][2]) for g in CUBE + [np.array(m).reshape(3, 3) for m in M.get('group', [])]]
+        starts = [(0, np.r_[(Rot.from_rotvec(c[:3]) * Rot.from_matrix(g)).as_rotvec(), c[3:]], starts[0][2]) for g in ([np.eye(3)] if os.environ.get('FIT') == 'own' else CUBE + [np.array(m).reshape(3, 3) for m in M.get('group', [])])]
     if not starts: return name, arg, None, 'no outline'
     # Every way round that has the same outline, as the solid's own rotations or a cube's give them.
     more = []
@@ -197,6 +204,6 @@ if __name__ == '__main__':
     with ProcessPoolExecutor(9) as ex:
         for name, arg, cam, r in ex.map(one, jobs):
             if cam is None: print(name, arg, r, flush=True); continue
-            got.setdefault(name, []).append((arg, cam, r)); print(name, arg.split('/')[-1], *[f'{k} {v}' for k, v in r[0].items() if k not in ('photo', 'families')], flush=True)
+            got.setdefault(name, []).append((arg, cam, r)); os.makedirs(f'fit-out/{name}', exist_ok=True); json.dump({a: c for a, c, _ in got[name]}, open(f'fit-out/{name}/cameras.json', 'w')); print(name, arg.split('/')[-1], *[f'{k} {v}' for k, v in r[0].items() if k not in ('photo', 'families')], flush=True)
     for name, rows in got.items():
         os.makedirs(f'fit-out/{name}', exist_ok=True); cv2.imwrite(f'fit-out/{name}/layover.png', np.vstack([r[1] for _, _, r in rows])); json.dump([r[0] for _, _, r in rows], open(f'fit-out/{name}/scores.json', 'w'), indent=1); json.dump({a: c for a, c, _ in rows}, open(f'fit-out/{name}/cameras.json', 'w'))

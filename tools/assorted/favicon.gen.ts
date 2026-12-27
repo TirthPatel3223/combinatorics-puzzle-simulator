@@ -21,7 +21,7 @@ it.each(ASSORTED.filter((q) => !only || only.includes(q.id)).map((q) => [q.id] a
   wasm.setup();
   const own = specOf(id);
   // Stickerless puzzles get black lines in the icon, or their pieces would not show.
-  const spec = own.look.border ? own : { ...own, look: { ...own.look, border: 0.022, corner: 0.01, ...(own.look.through ? { through: undefined, plastic: BLACK } : {}) } };
+  const spec = own.look.border ? own : { ...own, look: { ...own.look, plastic: '#141416', border: 0.022, corner: 0.01, ...(own.look.through ? { through: undefined } : {}) } };
   const model = new Model(spec);
   const pieces = model.core ? [...model.pieces, model.core] : model.pieces;
   // Without `through` the engine leaves out the colours of the parts of a face.

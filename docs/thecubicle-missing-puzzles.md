@@ -23,27 +23,6 @@ one product; other makers may sell the same puzzle.
 
 ### Crazy (circle) puzzles (50)
 
-- [DaYan + mf8 Crazy Octahedron Plus - Mars](https://www.thecubicle.com/products/dayan-mf8-crazy-octahedron-plus-mars) (also other planets)
-- [mf8 Crazy Octahedron I](https://www.thecubicle.com/products/mf8-crazy-octahedron-i)
-- [mf8 Crazy Octahedron II](https://www.thecubicle.com/products/mf8-crazy-octahedron-ii)
-- [mf8 Crazy Octahedron III](https://www.thecubicle.com/products/mf8-crazy-octahedron-iii)
-- [mf8 Crazy Pyraminx Crystal](https://www.thecubicle.com/products/mf8-crazy-pyraminx-crystal)
-- [mf8 Multi Crazy Pyraminx Crystal](https://www.thecubicle.com/products/mf8-multi-crazy-pyraminx-crystal)
-- [mf8 Crazy Pentahedron - Mars](https://www.thecubicle.com/products/mf8-crazy-pentahedron-mars) (also other planets)
-- [mf8 Crazy 5-Layer Pentahedron](https://www.thecubicle.com/products/mf8-crazy-5-layer-pentahedron)
-- [mf8 Crazy Rhomdo Plus (Dode-Trapezo-Rhombus)](https://www.thecubicle.com/products/mf8-crazy-rhomdo-plus)
-- [mf8 Crazy Unicorn Cube](https://www.thecubicle.com/products/mf8-crazy-unicorn-cube)
-- [mf8 Crazy Grilles I](https://www.thecubicle.com/products/mf8-crazy-grilles-i)
-- [mf8 Double Crazy Cube](https://www.thecubicle.com/products/mf8-double-crazy-cube)
-- [ShengShou Crazy Magic Tower](https://www.thecubicle.com/products/shengshou-crazy-magic-tower)
-- [ShengShou Crazy Tower](https://www.thecubicle.com/products/shengshou-crazy-tower)
-- [MoYu Crazy Fisher Cube](https://www.thecubicle.com/products/moyu-crazy-fisher-cube)
-- [MoYu Crazy Windmill Cube](https://www.thecubicle.com/products/moyu-crazy-windmill-cube)
-- [Lee Crazy Fisher 2x2](https://www.thecubicle.com/products/lee-crazy-fisher-2x2)
-- [Lee Crazy Windmill 2x2](https://www.thecubicle.com/products/lee-crazy-windmill-2x2)
-- [ZePuzzles Crazy Fisher 2x3x3](https://www.thecubicle.com/products/zepuzzles-crazy-fisher-2x3x3-tiled)
-- [Lee Crazy Mirror 2x2](https://www.thecubicle.com/products/lee-crazy-mirror-2x2)
-- [ShengShou Crazy Mirror 3x3](https://www.thecubicle.com/products/shengshou-crazy-mirror-3x3)
 
 ### Gears (16)
 
