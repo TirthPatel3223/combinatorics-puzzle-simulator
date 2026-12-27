@@ -1,63 +1,21 @@
 /**
- * The fifteen puzzles. Lengths are in units of half the body's size; where the numbers come from is told in
+ * The first fifteen puzzles; the nine plain Squares are in squares.ts. Lengths are in units of half the body's size; where the numbers come from is told in
  * docs/shapemods.md, and tools/shapemods measures them on the photos.
  */
 
 import { type Mat3, type Vec3, axisAngleMat3, dot, length, mat3Mul, mat3Vec, normalize, scale, sub } from '../puzzle/vec';
 import type { ShapeModId } from './ids';
 import type { Cut, Face, Grip, Look, LookFrom, Side, Spec } from './spec';
-import { type Surf, ball, cylinder, plane } from './surface';
+import { BOX_VIEWS, D, LAYER_GROUP, ODD_GROUP, SQ1, SQ2, X, Y, Z, box, layerGrips, look, neg, oddSlice, sliceGrip, spoke, squareCuts } from './squareParts';
+import { SQUARES } from './squares';
+import { ball, cylinder, plane } from './surface';
 
-const D = Math.PI / 180;
-const X: Vec3 = [1, 0, 0];
-const Y: Vec3 = [0, 1, 0];
-const Z: Vec3 = [0, 0, 1];
-const neg = (v: Vec3): Vec3 => scale(v, -1);
-/** The direction at an azimuth from the front round to the right, and a height. */
-const look = (azimuth: number, elevation: number): Vec3 => [Math.sin(azimuth * D) * Math.cos(elevation * D), Math.sin(elevation * D), Math.cos(azimuth * D) * Math.cos(elevation * D)];
-
-const BOX_VIEWS: Spec['views'] = {
-  corner: { dir: look(35, 24), up: Y },
-  face: { dir: Z, up: Y },
-  edge: { dir: look(0, 45), up: Y },
-};
 const rotvec = (x: number, y: number, z: number): Mat3 => axisAngleMat3(normalize([x, y, z]), length([x, y, z]));
-
-/** A box by its six distances: right, left, up, down, front, back. */
-const box = (d: readonly number[], colors: readonly number[] = [0, 0, 0, 0, 0, 0]): Face[] =>
-  [X, neg(X), Y, neg(Y), Z, neg(Z)].map((n, i) => ({ s: plane(n, d[i]), color: colors[i] }));
-
 const SILVER = '#c3c6cb';
 const FOIL: Look = { plastic: '#17181b', border: 0.042, corner: 0.05, round: 0.026, metal: true };
 
 // ------------------------------------------------------------------------------------------------------------ Square-1
 
-/** The upright plane through the axis that runs at `a` degrees on the top view, counter-clockwise from the right. */
-const spoke = (a: number): Surf => plane([Math.sin(a * D), 0, Math.cos(a * D)]);
-
-const SLICE_GROUP = 'Slice';
-const LAYER_GROUP = 'Layers';
-const ODD_GROUP = 'Line up';
-
-const layerGrips = (h: number, degrees: number, up: Vec3 = Y): Grip[] => [
-  { name: 'U', label: 'top layer', group: LAYER_GROUP, axis: up, region: [[plane(up, h), 1]], degrees, rank: 2 },
-  { name: 'D', label: 'bottom layer', group: LAYER_GROUP, axis: neg(up), region: [[plane(up, -h), -1]], degrees, rank: 2 },
-];
-const sliceGrip = (s: Surf): Grip => ({ name: '/', label: 'slice', group: SLICE_GROUP, axis: (s as { n: Vec3 }).n, region: [[s, 1]], degrees: 180, rank: 1 });
-/** The odd angle turns the other half: the one that stands askew in the solved shape. */
-const oddSlice = (s: Surf, degrees: number): Grip => ({ ...sliceGrip(s), name: 's', label: `other half by ${degrees}°`, group: ODD_GROUP, axis: neg((s as { n: Vec3 }).n), region: [[s, -1]], degrees, odd: true, rank: 0 });
-
-/** Two level cuts, spokes through the outer layers, and the slice through the middle one. */
-const squareCuts = (h: number, spokes: readonly number[], slice: number): Cut[] => [
-  { s: plane(Y, h) },
-  { s: plane(Y, -h) },
-  ...spokes.map((a): Cut => ({ s: spoke(a), within: [[0, 1]] })),
-  ...spokes.map((a): Cut => ({ s: spoke(a), within: [[1, -1]] })),
-  { s: spoke(slice), within: [[0, -1], [1, 1]] },
-];
-
-const SQ1 = [15, 75, 105, 165];
-const SQ2 = [15, 45, 75, 105, 135, 165];
 const FAN = [0, 30, 60, 120, 150];
 
 /** A Square-2 sliced down its middle, the left half turned a quarter about the left-right axis: its layers stand up. */
@@ -505,6 +463,7 @@ const MAKE: Record<ShapeModId, () => Omit<Spec, 'id'>> = {
   'golden-dodecahedron': golden,
   'pillowed-hexaminx': hexaminx,
   'qiyi-ivy-mastermorphix': ivy,
+  ...SQUARES,
 };
 
 export const specOf = (id: ShapeModId): Spec => ({ id, ...MAKE[id]() });

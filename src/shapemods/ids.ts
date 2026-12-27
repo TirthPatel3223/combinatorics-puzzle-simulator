@@ -23,6 +23,15 @@ export const SHAPE_MODS = [
   { id: 'golden-dodecahedron', title: 'Tony Fisher Golden Dodecahedron', subtitle: "Tony Fisher · Meffert's ghost Skewb in a dodecahedron, one half turned by 60° · solved by shape", badge: 'Ghost' },
   { id: 'pillowed-hexaminx', title: 'Tony & Traiphum Pillowed Hexaminx', subtitle: 'Tony Fisher and Traiphum Prungtaengkit · Megaminx as a pillowed cube · 12 axes, 62 pieces', badge: 'Fifth turns' },
   { id: 'qiyi-ivy-mastermorphix', title: 'QiYi Ivy Mastermorphix', subtitle: 'Alan Ramirez · Ivy Cube as a domed tetrahedron · four faces and six leaves', badge: 'Third turns' },
+  { id: 'shengshou-mr-m-square-0', title: 'ShengShou Mr. M Square-0', subtitle: 'SengSo · SQ-0, stickerless and magnetic · every corner joined to its edge: four quarters a layer', badge: 'Shape shift' },
+  { id: 'calvins-square-2', title: "Calvin's Square-2", subtitle: 'David Litwin · twelve wedges of 30° a layer, so the slice is never blocked · six colours', badge: 'Shape shift' },
+  { id: 'calvins-square-3-plus-v1', title: "Calvin's Square-3 Plus V1", subtitle: 'W-SQ2, Y-SQ1 · Square-1 on the yellow side, Square-2 on the white side', badge: 'Shape shift' },
+  { id: 'calvins-square-3-plus-v2', title: "Calvin's Square-3 Plus V2", subtitle: 'W-SQ1, Y-SQ2 · Square-2 on the yellow side, Square-1 on the white side', badge: 'Shape shift' },
+  { id: 'ylogic-square-4', title: 'YLogic Square-4', subtitle: 'Eighteen wedges of 20° a layer · SQ4, tiled', badge: 'Shape shift' },
+  { id: 'square-5-cube-3-layers', title: 'Ge Square-5 (3 Layers)', subtitle: "Ge, Calvin's Puzzle · 24 wedges of 9°, 18° and 27° a layer, turned in 9° steps · SQ5", badge: 'Shape shift' },
+  { id: 'lam-curvy-square-5', title: 'Lam Curvy Square-5 (Ge Mod)', subtitle: 'Lam and Ge · golden pillow round an off-centre Square-5 · one colour, solved by shape', badge: 'Mirror' },
+  { id: 'kanyon-square-equal', title: 'Kanyon Square-Equal', subtitle: 'Kanyon · Proportional Square-1 · corners and edges both 45°, so the slice is never blocked', badge: 'Shape shift' },
+  { id: 'kanyon-2x3-square-1', title: 'Kanyon 2×3 Square-1', subtitle: 'Kanyon · brick with four corners of 72° and two edges of 36° a layer', badge: 'Shape shift' },
 ] as const satisfies readonly ShapeModEntry[];
 
 export type ShapeModId = (typeof SHAPE_MODS)[number]['id'];

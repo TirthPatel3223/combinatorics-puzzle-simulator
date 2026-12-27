@@ -17,6 +17,26 @@ export function mulberry32(seed: number): Rng {
   };
 }
 
+/** The steps of an outer layer, of all its steps, after which none of its own pieces lies across the slice. */
+export function openSteps(state: State, grip: number): number[] {
+  const { model } = state;
+  const slice = model.gripNamed('/');
+  const n = stepsOf(model.spec.grips[grip]);
+  const own = new Set(state.members(grip));
+  return Array.from({ length: n }, (_, i) => i - Math.floor((n - 1) / 2)).filter((steps) => {
+    const next = state.clone();
+    if (steps) next.apply({ grip, steps });
+    return !next.blockers(slice).some((i) => own.has(i));
+  });
+}
+
+/** How far to turn an outer layer to the next place where it leaves the slice free. */
+export function nextCut(state: State, grip: number, anticlockwise: boolean): number {
+  const n = stepsOf(state.model.spec.grips[grip]);
+  const way = anticlockwise ? -1 : 1;
+  return way * Math.min(n, ...openSteps(state, grip).map((k) => (((k * way - 1) % n) + n) % n + 1));
+}
+
 export function scramble(model: Model, rng: Rng = Math.random): Turn[] {
   const { spec } = model;
   const state = State.solved(model);
@@ -30,19 +50,8 @@ export function scramble(model: Model, rng: Rng = Math.random): Turn[] {
 
   if (spec.square) {
     const [up, down, slice] = ['U', 'D', '/'].map((n) => model.gripNamed(n));
-    const n = stepsOf(spec.grips[up]);
-    const amounts = Array.from({ length: n }, (_, i) => i - Math.floor((n - 1) / 2));
-    /** How far a layer can turn so that none of its own pieces blocks the slice. */
-    const open = (grip: number): number[] => {
-      const own = new Set(state.members(grip));
-      return amounts.filter((steps) => {
-        const next = state.clone();
-        if (steps) next.apply({ grip, steps });
-        return !next.blockers(slice).some((i) => own.has(i));
-      });
-    };
     for (let i = 0; i < spec.scramble; i++) {
-      const [a, b] = [open(up), open(down)];
+      const [a, b] = [openSteps(state, up), openSteps(state, down)];
       let [x, y] = [0, 0];
       // The slice twice in a row does nothing.
       do [x, y] = [pick(a), pick(b)];

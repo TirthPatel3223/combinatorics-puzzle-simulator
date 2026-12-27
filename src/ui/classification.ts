@@ -230,8 +230,9 @@ export const CLASSIFICATION = [
     label: 'Square-1 Family',
     turns: 'Layers of wedges that turn in small steps, and a slice through all of them.',
     sections: [
-      { name: 'Square-0 and Square-1', puzzles: ['square-1', 'calvins-mirror-square-1', 'kanyon-ghost-square-1', 'calvins-mirror-2-layer-super-square-1', 'zepuzzles-ghost-square-0'] },
-      { name: 'Square-2', puzzles: ['lee-mirror-square-2', 'lee-square-2-barrel', 'lee-square-2-shift-cube', 'ji-2x2x6-sq2'] },
+      { name: 'Square-0 and Square-1', puzzles: ['square-1', 'kanyon-square-equal', 'kanyon-2x3-square-1', 'calvins-mirror-square-1', 'kanyon-ghost-square-1', 'calvins-mirror-2-layer-super-square-1', 'shengshou-mr-m-square-0', 'zepuzzles-ghost-square-0'] },
+      { name: 'Square-2', puzzles: ['calvins-square-2', 'lee-mirror-square-2', 'lee-square-2-barrel', 'lee-square-2-shift-cube', 'ji-2x2x6-sq2'] },
+      { name: 'Square-3 to Square-5', puzzles: ['calvins-square-3-plus-v1', 'calvins-square-3-plus-v2', 'ylogic-square-4', 'square-5-cube-3-layers', 'lam-curvy-square-5'] },
       { name: 'Cheeses', puzzles: ['calvins-mirror-2-layer-cheese', 'lee-3-axis-mutabilis-pyraminx'] },
     ],
   },

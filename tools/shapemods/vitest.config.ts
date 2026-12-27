@@ -1,2 +1,4 @@
 import { defineConfig } from 'vitest/config';
-export default defineConfig({ test: { include: ['tools/shapemods/**/*.gen.ts'], testTimeout: 600000 } });
+import { bakedGeometry } from '../bake/plugin.mjs';
+
+export default defineConfig({ plugins: [bakedGeometry()], test: { include: ['tools/shapemods/**/*.gen.ts'], testTimeout: 600000 } });

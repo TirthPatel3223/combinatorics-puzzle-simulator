@@ -4,8 +4,8 @@ import type { Manifold, ManifoldToplevel } from 'manifold-3d';
 import { type Mat3, type Vec3, cross, dot, length, mat3Vec, scale, sub } from '../../puzzle/vec';
 import { type FilletOptions, type Surface, bodyData, creaseRemovers, findCreases } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
-import type { Model, Piece } from '../model';
-import { type Surf, frameOf, gap, grown, normalAt } from '../surface';
+import { type Model, type Piece, holeOf } from '../model';
+import { type Surf, frameOf, gap, grown, normalAt, pillowAt } from '../surface';
 import { stickerOutline } from './outline';
 import { paintOutside } from './paint';
 
@@ -34,6 +34,13 @@ function solidOf(M: ManifoldToplevel['Manifold'], s: Surf, keep: Keep): Manifold
   // Facets on the true surface at their middles as much as at their corners.
   const fair = 2 / (1 + Math.cos(Math.PI / SEGS));
   if (s.kind === 'ball') return M.sphere(s.r * fair, s.r > 3 ? 144 : 128).translate([s.c[0], s.c[1], s.c[2]]);
+  if (s.kind === 'pillow') {
+    return keep(M.sphere(1, 176)).warp((v) => {
+      const p: Vec3 = [v[0] + s.c[0], v[1] + s.c[1], v[2] + s.c[2]];
+      const [n] = pillowAt(s, p);
+      for (let i = 0; i < 3; i++) v[i] = v[i] / n + s.c[i];
+    });
+  }
   const [a, at] = s.kind === 'plane' ? [s.n, scale(s.n, s.d)] : [s.a, s.q];
   const [u, w] = frameOf(a);
   const raw = keep(s.kind === 'plane' ? M.cube([12, 12, 6]) : M.cylinder(12, s.r * fair, s.r * fair, SEGS));
@@ -139,8 +146,14 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
       prims.set(prim.originalID(), [surfaces.push(surfaceOf(s, -side, false, surfaces.length)) - 1]);
       solid = keep(side < 0 ? solid.intersect(prim) : solid.subtract(prim));
     });
+    const hole = holeOf(model.spec, piece);
+    if (hole) {
+      const prim = keep(keep(solidOf(M, hole, keep)).asOriginal());
+      prims.set(prim.originalID(), [surfaces.push(surfaceOf(hole, -1, false, surfaces.length)) - 1]);
+      solid = keep(solid.subtract(prim));
+    }
     if (fillet) {
-      const opts: FilletOptions = { outerRadius: look.round, innerRadius: 0.008, step: 0.04, arcStep: Math.PI / 6, maxReach: look.skin ? undefined : look.border * 0.62, maxTurn: Math.PI / 12 };
+      const opts: FilletOptions = { outerRadius: look.round, innerRadius: look.inner ?? 0.008, step: 0.04, arcStep: Math.PI / 6, maxReach: look.skin ? undefined : look.border * 0.62, maxTurn: Math.PI / 12 };
       const ridge: FilletOptions = { ...opts, outerRadius: look.ridge ?? look.round };
       const removers = findCreases(solid.getMesh(), surfaces, prims).flatMap((c) =>
         creaseRemovers(wasm, surfaces[c.a], surfaces[c.b], c.points, {

@@ -19,8 +19,8 @@ it.each(SHAPE_MODS.filter((q) => !only || only.includes(q.id)).map((q) => [q.id]
   const wasm = await Module();
   wasm.setup();
   const own = specOf(id);
-  // Black all over: in the icon the faces are grey, so that its grooves show; the Container Cube's get black lines for the same reason.
-  const spec = own.look.skin === 'none' ? { ...own, colors: ['#5d6169'], look: { ...own.look, plastic: '#141416', border: 0.035, corner: 0.03, skin: 'paint' as const } } : own.look.skin === 'paint' && !own.look.border ? { ...own, look: { ...own.look, border: 0.022, corner: 0.01 } } : own;
+  // One colour all over: in the icon the grooves are black, and the faces of a black puzzle grey, so that they show; the Container Cube's get black lines for the same reason.
+  const spec = own.look.skin === 'none' ? { ...own, colors: own.look.metal ? own.colors : ['#5d6169'], look: { ...own.look, metal: false, plastic: '#141416', border: 0.035, corner: 0.03, skin: 'paint' as const } } : own.look.skin === 'paint' && !own.look.border ? { ...own, look: { ...own.look, border: 0.022, corner: 0.01 } } : own;
   const model = new Model(spec);
   const { root, visuals } = buildVisuals(model, buildPieces(wasm, model, model.core ? [...model.pieces, model.core] : model.pieces));
   // The drawing tool knows one material a mesh; the colours are in the vertices.

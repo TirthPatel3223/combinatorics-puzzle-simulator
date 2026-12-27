@@ -46,7 +46,9 @@ export interface Look {
   readonly round: number;
   /** Radius of the ridges between two faces of the body, if it is not `round`. */
   readonly ridge?: number;
-  /** Stickers of brushed metal foil. */
+  /** Radius of the edges between two cuts, which shows where they meet the outside. */
+  readonly inner?: number;
+  /** Stickers of brushed metal foil, or metallic plastic if there are none. */
   readonly metal?: boolean;
   /** No stickers: the pieces are plastic in the colours of their outsides, all the way through ('paint'; with a `border`, only outside and black that wide along the grooves), or in the body's own ('none'). */
   readonly skin?: 'paint' | 'none';
@@ -73,6 +75,13 @@ export interface Spec {
   readonly views: Readonly<Record<'corner' | 'face' | 'edge', LookFrom>>;
   /** Square-1 notation: (top, bottom) and / . */
   readonly square?: boolean;
+  /** Radius of the round hole down the middle of the outer layers (a Square-1's first two cuts are the level ones). */
+  readonly hole?: number;
+  /**
+   * Layer buttons in rows, as on the Square-1: a pair for one step, and a pair for `more` steps, or with 'cut' to the next
+   * place where the layer leaves the slice free.
+   */
+  readonly rows?: { readonly more: number | 'cut' | null };
   /** Turns that line the cuts of the solved shape up, before anything else can move freely. */
   readonly lead: readonly string[];
   /** Turns of a scramble, or slices on a Square-1. */
