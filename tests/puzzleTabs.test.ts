@@ -8,6 +8,7 @@ import { PRISMS } from '../src/prisms/ids';
 import { GRID_MODS } from '../src/gridmods/ids';
 import { SHAPE_MODS } from '../src/shapemods/ids';
 import { REMOLDS } from '../src/remold/ids';
+import { ROUNDS } from '../src/rounds/ids';
 import { ASSORTED } from '../src/assorted/ids';
 import { CUBEMODS } from '../src/cubemods/ids';
 import { CLASSIFICATION, PLACEMENTS } from '../src/ui/classification';
@@ -286,6 +287,7 @@ describe('puzzle selector', () => {
       ...REMOLDS.map((p) => p.title),
       ...CUBEMODS.map((p) => p.title),
       ...ASSORTED.map((p) => p.title),
+      ...ROUNDS.map((p) => p.title),
       'Cuboids',
       'Mixup Cubes',
     ]);
@@ -338,7 +340,7 @@ describe('searchable puzzle library', () => {
   const found = (query: string, category?: Parameters<typeof filterPuzzleLibrary>[1], section?: string) => filterPuzzleLibrary(query, category, section).map((e) => e.mixupId ?? e.cuboidId ?? e.gear3Id ?? e.id);
 
   it('indexes every puzzle once', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(662);
+    expect(PUZZLE_LIBRARY.length).toBe(670);
     expect(new Set(PUZZLE_LIBRARY.map((e) => e.id)).size).toBe(PUZZLE_LIBRARY.length);
     for (const { id } of [...ASSORTED, ...CUBEMODS, ...BANDAGED, ...PRISMS, ...GRID_MODS, ...SHAPE_MODS, ...REMOLDS]) expect(PUZZLE_LIBRARY.some((e) => e.id === id), id).toBe(true);
     // Shown in the top bar under the puzzle's name.

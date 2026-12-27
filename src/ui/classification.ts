@@ -36,7 +36,7 @@ export const CLASSIFICATION = [
       { name: '8×8×8 to 13×13×13', puzzles: cubes(8, 13) },
       { name: '14×14×14 to 21×21×21', puzzles: cubes(14, 21) },
       { name: 'Special Builds', puzzles: ['qiyi-sail-4x4', 'qiyi-sail-5x5', 'qiyi-sail-7x7', 'meilong-clover-3x3', 'david-tricky-cube'] },
-      { name: 'Cubes With Extra Turning Parts', puzzles: ['time-machine', 'qiyi-pentacle', 'verypuzzle-slip-3x3', 'moyu-wheel-of-time', 'moyu-axis-time-wheel', 'moyu-fisher-time-wheel', 'dayan-wheels-of-wisdom'] },
+      { name: 'Cubes With Extra Turning Parts', puzzles: ['time-machine', 'qiyi-pentacle', 'verypuzzle-slip-3x3', 'moyu-wheel-of-time', 'moyu-axis-time-wheel', 'moyu-fisher-time-wheel', 'diansheng-galaxy-2x2-magic-wheel', 'dayan-wheels-of-wisdom'] },
     ],
   },
   {
@@ -236,7 +236,7 @@ export const CLASSIFICATION = [
       { name: 'Square-0 and Square-1', puzzles: ['square-1', 'kanyon-square-equal', 'kanyon-2x3-square-1', 'calvins-mirror-square-1', 'kanyon-ghost-square-1', 'calvins-mirror-2-layer-super-square-1', 'shengshou-mr-m-square-0', 'zepuzzles-ghost-square-0'] },
       { name: 'Square-2', puzzles: ['calvins-square-2', 'lee-mirror-square-2', 'lee-square-2-barrel', 'lee-square-2-shift-cube', 'ji-2x2x6-sq2'] },
       { name: 'Square-3 to Square-5', puzzles: ['calvins-square-3-plus-v1', 'calvins-square-3-plus-v2', 'ylogic-square-4', 'square-5-cube-3-layers', 'lam-curvy-square-5'] },
-      { name: 'Cheeses', puzzles: ['calvins-mirror-2-layer-cheese', 'lee-3-axis-mutabilis-pyraminx'] },
+      { name: 'Cheeses', puzzles: ['lefun-2-layered-cheese-puzzle', 'ayi-3-layered-cheese-puzzle', 'calvins-mirror-2-layer-cheese', 'kanyon-square-honeycomb', 'diansheng-2-layer-super-square-star', 'lee-3-axis-mutabilis-pyraminx'] },
     ],
   },
   {
@@ -255,12 +255,13 @@ export const CLASSIFICATION = [
   {
     id: 'joined',
     label: 'Siamese & Fused',
-    turns: 'Two or three whole puzzles that share some of their pieces.',
+    turns: 'Several puzzles or circles that share some of their pieces or swap them.',
     sections: [
       { name: 'Double Cubes', puzzles: ['3x3-double-cube-1', '3x3-double-cube-2', '3x3-double-cube-3', '4x4-double-cube', '5x5-double-cube', 'glubicle-double-2x2', 'glubicle-double-3x3', 'hybrid-siamese-3x3-2x2', 'hybrid-siamese-4x4-3x3', 'siamese-mirror-cube-1', 'siamese-mirror-cube-2'] },
       { name: 'Triple Cubes', puzzles: ['3x3-triple-cube-1', '3x3-triple-cube-2', 'conjoined-triple-3x3', 'muscle-man'] },
       { name: 'With Octagon Barrels', puzzles: ['benjy-siamese-octagon', 'siamese-octagon-cube', 'siamese-cube-octagon-cube', 'siamese-octagon-cube-octagon'] },
       { name: 'Cubes Grown Into Each Other', puzzles: ['calvins-evil-twin-4x4', 'devil-twin-5x5', 'tony-overlapping-cube', 'eitans-tricube'] },
+      { name: 'Crossing Circles & Rings of Balls', puzzles: ['kanyon-2-circle-puzzle', 'kanyon-wavy-2-circle-puzzle', 'verypuzzle-seven-star-ufo'] },
       { name: 'Joined Megaminxes & Pyraminxes', puzzles: ['double-megaminx', 'triple-megaminx', 'double-pyraminx-v1', 'double-pyraminx-v2'] },
     ],
   },

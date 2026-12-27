@@ -17,6 +17,7 @@ import { REMOLDS, type RemoldId } from '../remold/ids';
 import { PRISMS, type PrismId } from '../prisms/ids';
 
 import { ASSORTED, type AssortedId } from '../assorted/ids';
+import { ROUNDS, type RoundId } from '../rounds/ids';
 import { CUBEMODS, type CubeModId } from '../cubemods/ids';
 
 export type PuzzleTabId =
@@ -30,6 +31,7 @@ export type PuzzleTabId =
   | RemoldId
   | CubeModId
   | AssortedId
+  | RoundId
   | 'tangram-cube-extreme'
   | 'tangram-cube'
   | 'curvy-copter'
@@ -405,6 +407,7 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   ...REMOLDS.map((p) => ({ id: p.id, label: p.title })),
   ...CUBEMODS.map((p) => ({ id: p.id, label: p.title })),
   ...ASSORTED.map((p) => ({ id: p.id, label: p.title })),
+  ...ROUNDS.map((p) => ({ id: p.id, label: p.title })),
   { id: 'cuboids', label: 'Cuboids' },
   { id: 'mixup', label: 'Mixup Cubes' },
 ];

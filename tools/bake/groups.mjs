@@ -68,6 +68,7 @@ export const GROUPS = {
   kilominx8: csg('kilominx8'),
   maltese: ['src/maltese/render/pieces.ts'],
   masterclover: csg('masterclover'),
+  rounds: ['src/rounds/render/csg.ts'],
   masterkilominx: csg('masterkilominx'),
   mixup: ['src/mixup/render/pieces.ts', 'src/mixup/catalog.ts', 'src/mixup/state.ts'],
   mosaic: csg('mosaic'),

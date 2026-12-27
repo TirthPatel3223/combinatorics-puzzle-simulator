@@ -13,7 +13,14 @@ describe('the scramble card', () => {
 
   it('is looked for in every puzzle', () => {
     expect(panels.length).toBeGreaterThan(50);
-    expect(apps.length).toBe(panels.length);
+    expect(apps.length).toBeGreaterThanOrEqual(panels.length);
+  });
+
+  // An engine may use the panel of another one.
+  it.each(apps)('%s uses one of the panels below', (path, text) => {
+    const from = text.match(/from '([^']*ui\/panel)'/)?.[1];
+    expect(from).toBeDefined();
+    expect(panels.map(([file]) => new URL(file, 'file:///tests/').pathname)).toContain(new URL(`${from}.ts`, new URL(path, 'file:///tests/')).pathname);
   });
 
   it.each(panels)('%s shows its scramble in the shared card', (_, text) => {

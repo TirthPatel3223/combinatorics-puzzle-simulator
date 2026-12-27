@@ -193,5 +193,20 @@
   "cubein/mf8-crystal-dreidel-megaminx-cube-3.jpg!outside",
   "cubein/mf8-crystal-dreidel-megaminx-cube-6.jpg!outside",
   "cubein/mf8-crystal-dreidel-megaminx-cube-7.jpg!outside"
+ ],
+ "kanyon-square-honeycomb": [
+  "../rounds/kanyon-square-honeycomb/1.png!mono",
+  "../rounds/kanyon-square-honeycomb/0.png@.49,.27,.87,.93!mono"
+ ],
+ "diansheng-2-layer-super-square-star": [
+  "../rounds/diansheng-2-layer-super-square-star/0.png@.5,.26,.96,.95",
+  "../rounds/more/star_cuboss.jpg"
+ ],
+ "lefun-2-layered-cheese-puzzle": [
+  "../rounds/lefun-2-layered-cheese-puzzle/0.png@0.18,0.03,0.82,0.95!mono!cam=-5.8257,0.0154,-0.0580,0.0000,0.0003,2.7976,1.9832"
+ ],
+ "ayi-3-layered-cheese-puzzle": [
+  "../rounds/ayi-3-layered-cheese-puzzle/0.png@0.585,0.2,0.99,0.93",
+  "../rounds/ayi-3-layered-cheese-puzzle/1.png@0.51,0.05,0.99,0.94!turn!cam=0.6583,0.0849,-0.0066,-0.0042,-0.0006,2.4804,1.5955"
  ]
 }

@@ -58,6 +58,11 @@ export const ASSORTED = [
   { id: 'mf8-crazy-tetrahedron-plus-neptune', title: 'mf8 Crazy Tetrahedron Plus - Neptune', subtitle: 'Two circles stay, two faces have none', badge: 'Circles' },
   { id: 'calvins-full-function-crazy-tetrahedron', title: 'Calvin’s Full-Function Crazy Tetrahedron', subtitle: 'Center-Locking · all four circles stay with the core', badge: 'Circles' },
   { id: 'aj-double-crazy-pyramid', title: 'AJ Double Crazy Pyramid', subtitle: 'Two circles on every face · none, one or both stay', badge: 'Circles' },
+  { id: 'kanyon-square-honeycomb', title: 'Kanyon Square Honeycomb', subtitle: 'A two-layer cheese in a square box · changes shape', badge: 'Shape-shifting' },
+  { id: 'diansheng-2-layer-super-square-star', title: 'DianSheng 2-Layer Super Square Star', subtitle: 'Six-pointed star of two layers round a split disc', badge: 'Star' },
+  { id: 'lefun-2-layered-cheese-puzzle', title: 'Lefun 2-Layered Cheese Puzzle', subtitle: 'A drum of 2×6 wedges · layers by 60°, halves by 180°', badge: '2 layers' },
+  { id: 'ayi-3-layered-cheese-puzzle', title: 'Ayi 3-Layered Cheese Puzzle', subtitle: 'A drum of 3×6 wedges · layers by 60°, halves by 180°', badge: '3 layers' },
+  { id: 'diansheng-galaxy-2x2-magic-wheel', title: 'DianSheng Galaxy 2×2 Magic Wheel 4EQ', subtitle: 'A 2×2 with a wheel of four quarters on every face', badge: 'Wheels' },
 ] as const satisfies readonly AssortedEntry[];
 
 export type AssortedId = (typeof ASSORTED)[number]['id'];

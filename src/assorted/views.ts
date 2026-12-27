@@ -10,4 +10,4 @@ function from({ dir, up }: LookFrom): ViewPreset {
 }
 
 /** Exactly three views, as on every puzzle. */
-export const viewsOf = ({ views }: Spec): Record<'corner' | 'face' | 'edge', ViewPreset> => ({ corner: from(views.corner), face: from(views.face), edge: from(views.edge) });
+export const viewsOf = ({ views }: Pick<Spec, 'views'>): Record<'corner' | 'face' | 'edge', ViewPreset> => ({ corner: from(views.corner), face: from(views.face), edge: from(views.edge) });

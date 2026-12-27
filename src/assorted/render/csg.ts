@@ -3,6 +3,7 @@
 import type { Manifold, ManifoldToplevel } from 'manifold-3d';
 import { type Mat3, type Vec3, cross, dot, length, normalize, add, mat3Vec, scale, sub } from '../../puzzle/vec';
 import { type FilletOptions, type Surface, bodyData, creaseRemovers, findCreases } from '../../render/fillet';
+import { colourThrough } from '../../render/through';
 import { scoped } from '../../render/manifold';
 import type { Model, Piece } from '../model';
 import { type Surf, frameOf, gap, grown, normalAt } from '../surface';
@@ -133,14 +134,22 @@ export function buildPieces(wasm: ManifoldToplevel, model: Model, pieces: readon
           const probes = d.piece.spots.length ? d.piece.spots.slice(0, 12).map(({ p }) => p) : [d.piece.center];
           const isAt = (m: Mat3, to: Piece) => probes.every((p) => model.sidesOf(mat3Vec(m, p))?.every((x, i) => x === to.sides[i]));
           const by = d.piece.faces.length === piece.faces.length && isAt(UNTURNED, d.piece) ? same.find(({ m }) => isAt(m, piece)) : undefined;
-          if (by) return marked(model, piece, model.spec.ink?.some((c) => c.color !== undefined) && !model.spec.look.skin ? stickered(wasm, model, piece, turned(bodyOnly(d.built), by)) : turned(d.built, by));
+          if (by) return inked(model, piece, marked(model, piece, model.spec.ink?.some((c) => c.color !== undefined) && !model.spec.look.skin ? stickered(wasm, model, piece, turned(bodyOnly(d.built), by)) : turned(d.built, by)));
         }
       }
       const built = buildPiece(wasm, model, piece, piece.star ? sunk() : piece.inner ? inner! : whole!, surfaces, prims, fillet);
       done.push({ piece, built });
-      return marked(model, piece, built);
+      return inked(model, piece, marked(model, piece, built));
     });
   });
+}
+
+/** Where no line divides a face but the cuts, a whole stickerless piece has the colour of its part of the face. */
+function inked(model: Model, piece: Piece, built: BuiltPiece): BuiltPiece {
+  const { ink, look } = model.spec;
+  if (!ink || !look.through) return built;
+  const colors = new Map(piece.spots.map((s) => [s.face, INK + s.color]));
+  return { ...built, paint: built.paint.map((f) => colors.get(f) ?? f) };
 }
 
 interface Symmetry {
@@ -330,6 +339,15 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
       look.skin === 'paint' && piece !== model.core && !piece.star
         ? paintOutside(model, piece, data)
         : { positions: [...data.positions], normals: [...data.normals], paint: new Array<number>(data.positions.length / 3).fill(piece.star ? STAR : -1), indices: [...data.indices] };
+    if (look.through && (look.through === 'all' || piece !== model.core) && !piece.star) {
+      const { body } = model.spec;
+      const own = (piece === model.core ? [...body.keys()].filter((i) => !body[i].bare) : piece.faces).map((i) => ({ color: i, depth: (p: Vec3) => gap(body[i].s, p) }));
+      const full = colourThrough({ positions, normals, indices, paint }, own, body.some((f) => f.s.kind !== 'plane'));
+      [positions, normals, indices, paint].forEach((list, k) => {
+        list.length = 0;
+        for (const x of [full.positions, full.normals, full.indices, full.paint][k]) list.push(x);
+      });
+    }
     const bare = { positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices), paint: new Int16Array(paint), stickersFrom: indices.length, faults: 0 };
     return look.skin || piece === model.core ? bare : stickered(wasm, model, piece, bare);
   });
