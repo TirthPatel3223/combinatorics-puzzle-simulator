@@ -1,6 +1,6 @@
 # TheCubicle puzzles that are not in the app
 
-**250 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
+**229 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
 [thecubicle.com](https://www.thecubicle.com) (4,819 products, sold-out and discontinued ones included). It was last checked against the app on
 2026-12-26, when the library had 619 entries; everything already built was taken off.
 
@@ -65,7 +65,7 @@ one product; other makers may sell the same puzzle.
 - [LimCube Dual 3x3 V3.2](https://www.thecubicle.com/products/fangshi-limcube-dual-3x3-v3-2)
 - [VeryPuzzle HATO Puzzle](https://www.thecubicle.com/products/verypuzzle-hato-puzzle)
 
-### Crazy (circle) puzzles (50)
+### Crazy (circle) puzzles (29)
 
 - [mf8 Crazy 2x2 Plus (Type 000)](https://www.thecubicle.com/products/mf8-crazy-2x2-plus-type-000)
 - [mf8 Crazy 2x2 Plus (Type 001)](https://www.thecubicle.com/products/mf8-crazy-2x2-plus-type-001)
@@ -96,27 +96,6 @@ one product; other makers may sell the same puzzle.
 - [AJ Double Crazy Pyramid](https://www.thecubicle.com/products/aj-double-crazy-pyramid)
 - [mf8 Crazy Tetrahedron Plus - Mars](https://www.thecubicle.com/products/mf8-crazy-tetrahedron-plus-mars) (also other planets)
 - [Calvin's Full-Function Crazy Tetrahedron (Center-Locking)](https://www.thecubicle.com/products/calvins-full-function-crazy-tetrahedron-center-locking)
-- [DaYan + mf8 Crazy Octahedron Plus - Mars](https://www.thecubicle.com/products/dayan-mf8-crazy-octahedron-plus-mars) (also other planets)
-- [mf8 Crazy Octahedron I](https://www.thecubicle.com/products/mf8-crazy-octahedron-i)
-- [mf8 Crazy Octahedron II](https://www.thecubicle.com/products/mf8-crazy-octahedron-ii)
-- [mf8 Crazy Octahedron III](https://www.thecubicle.com/products/mf8-crazy-octahedron-iii)
-- [mf8 Crazy Pyraminx Crystal](https://www.thecubicle.com/products/mf8-crazy-pyraminx-crystal)
-- [mf8 Multi Crazy Pyraminx Crystal](https://www.thecubicle.com/products/mf8-multi-crazy-pyraminx-crystal)
-- [mf8 Crazy Pentahedron - Mars](https://www.thecubicle.com/products/mf8-crazy-pentahedron-mars) (also other planets)
-- [mf8 Crazy 5-Layer Pentahedron](https://www.thecubicle.com/products/mf8-crazy-5-layer-pentahedron)
-- [mf8 Crazy Rhomdo Plus (Dode-Trapezo-Rhombus)](https://www.thecubicle.com/products/mf8-crazy-rhomdo-plus)
-- [mf8 Crazy Unicorn Cube](https://www.thecubicle.com/products/mf8-crazy-unicorn-cube)
-- [mf8 Crazy Grilles I](https://www.thecubicle.com/products/mf8-crazy-grilles-i)
-- [mf8 Double Crazy Cube](https://www.thecubicle.com/products/mf8-double-crazy-cube)
-- [ShengShou Crazy Magic Tower](https://www.thecubicle.com/products/shengshou-crazy-magic-tower)
-- [ShengShou Crazy Tower](https://www.thecubicle.com/products/shengshou-crazy-tower)
-- [MoYu Crazy Fisher Cube](https://www.thecubicle.com/products/moyu-crazy-fisher-cube)
-- [MoYu Crazy Windmill Cube](https://www.thecubicle.com/products/moyu-crazy-windmill-cube)
-- [Lee Crazy Fisher 2x2](https://www.thecubicle.com/products/lee-crazy-fisher-2x2)
-- [Lee Crazy Windmill 2x2](https://www.thecubicle.com/products/lee-crazy-windmill-2x2)
-- [ZePuzzles Crazy Fisher 2x3x3](https://www.thecubicle.com/products/zepuzzles-crazy-fisher-2x3x3-tiled)
-- [Lee Crazy Mirror 2x2](https://www.thecubicle.com/products/lee-crazy-mirror-2x2)
-- [ShengShou Crazy Mirror 3x3](https://www.thecubicle.com/products/shengshou-crazy-mirror-3x3)
 
 ### Gears (16)
 

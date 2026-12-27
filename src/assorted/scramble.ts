@@ -149,7 +149,7 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
   // Turns that keep the shape: all of them on most puzzles, on the jumbling ones those of the solid's own axes.
   /** Layers of one kind take turns; where all are alike every layer is its own kind. */
   const kindOf = (i: number) => (new Set(grips.map((g) => g.group)).size > 1 ? grips[i].group : grips[i].name);
-  const own = grips.flatMap((g, i) => (g.degrees && !opening.some((m) => m.grip === i) && (!(spec.jumbles || spec.carry) || keeps(model, i)) ? [i] : []));
+  const own = grips.flatMap((g, i) => (g.degrees && !opening.some((m) => m.grip === i) && (!(spec.jumbles || (spec.carry && !spec.shifts)) || keeps(model, i)) ? [i] : []));
   /** The layers turned since the last turn about another axis: turning one of them again would only add to it. */
   let last: number[] = [];
   let played = 0;

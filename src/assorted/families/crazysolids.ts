@@ -30,6 +30,9 @@ export const SOLID_SIZES = {
   tower: { depth: 0.11, rim: 40, shift: [0.013, 0.166, 0.145] as readonly number[] },
 };
 
+/** One of the plain puzzle's algorithms needs a layer that a circle left behind blocks. */
+const CRAZY_RHOMDO_ALGORITHMS = RHOMDO_ALGORITHMS.filter((a) => a !== 'FL- FR2- R FR FL+ FR- FL- FR2- R FR2+ FL+');
+
 const rhomdo = (): Draft => {
   const { rim } = SOLID_SIZES.rhomdo;
   /** The three that turn are a guess: no source names them. */
@@ -42,10 +45,11 @@ const rhomdo = (): Draft => {
     colors: ['#6f51bd', '#f7e3b8', '#a9adb3', '#f0343c', '#8fd06a', '#f07ab4', '#f2c811', '#f5f6f8', '#8cc4f2', '#1f63c8', '#0c8f3f', '#ff7a12'],
     cuts: [...ringed(sides).slice(0, 12), ...rhomdoSplits(), ...ringed(sides).slice(12)],
     grips: RHOMDO.map(({ name, label, n, group }, i) => grip(name, `${label} ${group === 'Trapezoids' ? 'trapezoid' : 'rhombus'}`, group, n, turning(sides[i]), 180)),
-    group: PRISM_GROUP,
+    // Upside down the circles that turn would lie where others stay.
+    group: PRISM_GROUP.filter((m) => m[4] > 0),
     look: { plastic: BLACK, border: 0.022, corner: 0.018, round: 0.013, ridge: 0.026 },
     views: { corner: { dir: aim(20, 24), up: Y }, face: { dir: RHOMDO[0].n, up: Y }, edge: { dir: aim(0), up: Y } },
-    crumb: 3e-4, jumbles: true, algorithms: RHOMDO_ALGORITHMS, rounds: 11, scramble: 12, walk: 32,
+    crumb: 3e-4, jumbles: true, algorithms: CRAZY_RHOMDO_ALGORITHMS, rounds: 11, scramble: 12, walk: 32,
   };
 };
 

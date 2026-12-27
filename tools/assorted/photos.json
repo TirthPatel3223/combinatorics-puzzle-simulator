@@ -196,7 +196,6 @@
  ],
  "dayan-mf8-crazy-octahedron-plus-mercury": [
   "dev-assets/crazy21/cubein/mf8-dayan-crazy-octahedron-ii-plus-5-planets-10.jpg!mono",
-  "dev-assets/crazy21/cubein/mf8-dayan-crazy-octahedron-ii-plus-5-planets-12.jpg!mono",
   "dev-assets/crazy21/photos/dayan-mf8-crazy-octahedron-plus-mercury-1.jpg@.55,0,1,1!mono"
  ],
  "dayan-mf8-crazy-octahedron-plus-venus": [
@@ -204,7 +203,7 @@
   "dev-assets/crazy21/photos/dayan-mf8-crazy-octahedron-plus-venus-2.jpg@.55,0,1,1!mono"
  ],
  "dayan-mf8-crazy-octahedron-plus-mars": [
-  "dev-assets/crazy21/cubein/mf8-dayan-crazy-octahedron-ii-plus-5-planets-3.jpg!mono",
+  "dev-assets/crazy21/cubein/mf8-dayan-crazy-octahedron-ii-plus-5-planets-3.jpg!mono!cam=1.6944,-0.4591,-0.6563,0.0057,-0.0153,1.7749,0.5481",
   "dev-assets/crazy21/photos/dayan-mf8-crazy-octahedron-plus-mars-1.jpg@.55,0,1,1!mono"
  ],
  "dayan-mf8-crazy-octahedron-plus-jupiter": [
@@ -212,7 +211,7 @@
   "dev-assets/crazy21/photos/dayan-mf8-crazy-octahedron-plus-jupiter-1.jpg@.55,0,1,1!mono"
  ],
  "dayan-mf8-crazy-octahedron-plus-saturn": [
-  "dev-assets/crazy21/cubein/mf8-dayan-crazy-octahedron-ii-plus-5-planets-6.jpg!mono",
+  "dev-assets/crazy21/cubein/mf8-dayan-crazy-octahedron-ii-plus-5-planets-6.jpg!mono!cam=-0.2539,-1.1297,-0.4991,0.0154,0.0016,1.7086,0.4889",
   "dev-assets/crazy21/photos/dayan-mf8-crazy-octahedron-plus-saturn-1.jpg@.55,0,1,1!mono"
  ],
  "mf8-crazy-octahedron-i": [
@@ -238,12 +237,12 @@
   "dev-assets/crazy21/photos/mf8-crazy-pentahedron-venus-2.jpg@.55,0,1,1"
  ],
  "mf8-crazy-pentahedron-earth": [
+  "dev-assets/crazy21/photos/mf8-crazy-pentahedron-earth-2.jpg@.55,0,1,1",
   "dev-assets/crazy21/cubein/dayan-crazy-pentahedron-eight-planets-3-layer-5-layer-33.jpg",
-  "dev-assets/crazy21/cubein/dayan-crazy-pentahedron-eight-planets-3-layer-5-layer-31.jpg"
+  "dev-assets/crazy21/cubein/dayan-crazy-pentahedron-eight-planets-3-layer-5-layer-31.jpg!cam=-0.6560,-0.5564,1.1508,-0.0002,-0.0000,3.2432,2.0687"
  ],
  "mf8-crazy-pentahedron-mars": [
   "dev-assets/crazy21/cubein/dayan-crazy-pentahedron-eight-planets-3-layer-5-layer-41.jpg",
-  "dev-assets/crazy21/cubein/dayan-crazy-pentahedron-eight-planets-3-layer-5-layer-28.jpg",
   "dev-assets/crazy21/photos/mf8-crazy-pentahedron-mars-2.jpg@.55,0,1,1"
  ],
  "mf8-crazy-pentahedron-jupiter": [
@@ -252,16 +251,15 @@
  ],
  "mf8-crazy-pentahedron-saturn": [
   "dev-assets/crazy21/cubein/dayan-crazy-pentahedron-eight-planets-3-layer-5-layer-35.jpg",
-  "dev-assets/crazy21/cubein/dayan-crazy-pentahedron-eight-planets-3-layer-5-layer-36.jpg!cam=0.4838,0.7345,1.9001,-0.0039,-0.0076,2.5197,1.3171"
+  "dev-assets/crazy21/photos/mf8-crazy-pentahedron-saturn-2.jpg@.55,0,1,1"
  ],
  "mf8-crazy-pentahedron-uranus": [
   "dev-assets/crazy21/cubein/dayan-crazy-pentahedron-eight-planets-3-layer-5-layer-29.jpg",
-  "dev-assets/crazy21/cubein/dayan-crazy-pentahedron-eight-planets-3-layer-5-layer-20.jpg",
   "dev-assets/crazy21/photos/mf8-crazy-pentahedron-uranus-2.jpg@.55,0,1,1"
  ],
  "mf8-crazy-pentahedron-neptune": [
   "dev-assets/crazy21/cubein/dayan-crazy-pentahedron-eight-planets-3-layer-5-layer-27.jpg",
-  "dev-assets/crazy21/cubein/dayan-crazy-pentahedron-eight-planets-3-layer-5-layer-38.jpg"
+  "dev-assets/crazy21/photos/mf8-crazy-pentahedron-neptune-2.jpg@.55,0,1,1"
  ],
  "mf8-crazy-5-layer-pentahedron": [
   "dev-assets/crazy21/cubein/dayan-crazy-pentahedron-eight-planets-3-layer-5-layer-15.jpg",
