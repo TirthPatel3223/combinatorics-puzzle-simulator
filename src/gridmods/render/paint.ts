@@ -37,6 +37,11 @@ export function paintOutside(model: Model, piece: Piece, mesh: { readonly positi
   const through = border === 0;
   const own = through && piece.faces.length ? new Set(piece.faces) : null;
 
+  // The star has one colour everywhere: there is no line to find.
+  if (through && body.some((b) => b.s.kind === 'roof') && body.every((b) => b.color === body[0].color)) {
+    return { positions: Array.from(mesh.positions), normals: Array.from(mesh.normals), paint: new Array<number>(mesh.positions.length / 3).fill(body[0].color), indices: Array.from(mesh.indices) };
+  }
+
   /** How far inside a face; a part of a surface is left through its own bounds. */
   const inside = (p: Vec3): number[] => body.map((b) => gap(b.s, p) - Math.max(0, ...(b.only ?? []).map((o) => gap(o, p))));
   /** A plain border along every groove, with rounded corners. */

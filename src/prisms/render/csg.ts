@@ -8,6 +8,7 @@ import type { Model, Piece } from '../model';
 import { type Surf, frameOf, gap, grown, normalAt } from '../surface';
 import { stickerOutlines } from './outline';
 import { paintOutside } from './paint';
+import { INK, STAR } from './tags';
 
 export interface BuiltPiece {
   readonly positions: Float32Array;
@@ -23,8 +24,6 @@ export interface BuiltPiece {
 
 type Keep = <T extends { delete(): void }>(m: T) => T;
 
-export const INK = 64;
-export const STAR = 127;
 /** Half the gap between two pieces. */
 export const GAP = 0.003;
 const LIFT = 0.004;

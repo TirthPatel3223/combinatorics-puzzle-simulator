@@ -1,6 +1,6 @@
 import Module from 'manifold-3d';
 import { describe, expect, it } from 'vitest';
-import type { GridModId } from '../../src/gridmods/ids';
+import { BARE, type GridModId } from '../../src/gridmods/ids';
 import { Model } from '../../src/gridmods/model';
 import { pieceBuilder } from '../../src/gridmods/render/csg';
 import { specOf } from '../../src/gridmods/specs';
@@ -16,10 +16,12 @@ export function checkBodies(ids: readonly GridModId[]): void {
       const [x, y, z] = model.spec.middle;
       let i = 0;
       let colored = 0;
+      let bare = 0;
       for (const b of pieceBuilder(wasm, model, model.pieces)) {
         expect(b.indices.length, `piece ${i}`).toBeGreaterThan(30);
         expect(b.paint.length * 3).toBe(b.positions.length);
         if (b.paint.some((p) => p >= 0)) colored++;
+        bare += b.faults;
         // Stickerless: coloured all the way through.
         const { look, bodies } = model.spec;
         const own = bodies[model.pieces[i].block.body].skin;
@@ -30,6 +32,8 @@ export function checkBodies(ids: readonly GridModId[]): void {
         i++;
       }
       expect(i).toBe(model.pieces.length);
+      // The panel leaves these out of its count of the stickers.
+      if (model.stickerCount) expect(bare).toBe(BARE[id] ?? 0);
       // Every piece shows a colour, but for slivers.
       expect(colored).toBeGreaterThanOrEqual(0.9 * i);
     });

@@ -14,6 +14,7 @@ const MIRROR = { kind: 'Solved by shape' } as const;
 const MORPHIX = { kind: 'Domed tetrahedron' } as const;
 const BUILD = { kind: 'Two puzzles in one' } as const;
 const CUBOID = { kind: 'Shape-shifting cuboid' } as const;
+const TETRAHEDRON = { kind: 'Tetrahedron' } as const;
 const SAIL = { kind: 'Speedcube' } as const;
 
 export const GRID_MODS = [
@@ -74,8 +75,28 @@ export const GRID_MODS = [
   { id: 'lee-2x2-fisher-cube-1', title: 'Lee 2×2 Fisher Cube', subtitle: 'A 2×2 cut at 45° to its sides · changes shape', ...FISHER, badge: 'Fisher' },
   { id: 'lee-dual-fisher-2x2', title: 'Lee Dual Fisher 2×2', subtitle: 'A 2×2 turned like a Fisher cube about two lines · changes shape', ...FISHER, badge: 'Fisher' },
   { id: 'lee-2x2-windmill-cube', title: 'Lee 2×2 Windmill Cube', subtitle: 'A 2×2 whose cuts lean like sails on the front · changes shape', ...FISHER, badge: 'Windmill' },
+  { id: 'z-3x3-mirror-blocks', title: 'Z 3×3 Mirror Blocks', subtitle: 'One colour, nine layers of nine thicknesses · solved by shape', ...MIRROR, badge: 'Mirror' },
+  { id: 'yj-fisher-cube', title: 'YJ Fisher Cube', subtitle: 'A 3×3 cut at 45° to its sides · changes shape', ...FISHER, badge: 'Fisher' },
+  { id: 'z-axis-cube', title: 'Z Axis Cube', subtitle: 'One colour, a 3×3 turned 60° about a corner · solved by shape', ...MIRROR, badge: 'Axis' },
+  { id: 'yj-windmill-cube', title: 'YJ Windmill Cube', subtitle: 'A 3×3 whose cuts lean like sails · changes shape', ...FISHER, badge: 'Windmill' },
+  { id: 'yj-mastermorphix', title: 'YJ Mastermorphix', subtitle: 'A 3×3 as a tetrahedron with flat sides · changes shape', ...TETRAHEDRON, badge: 'Tetrahedron' },
+  { id: 'z-barrel-cube', title: 'Z Barrel Cube', subtitle: 'A stickerless 3×3 as an eight-sided barrel · changes shape', ...FISHER, badge: 'Barrel' },
+  { id: 'z-3x3-cylinder', title: 'Z 3×3 Cylinder', subtitle: 'A stickerless 3×3 as a round cylinder · changes shape', ...FISHER, badge: 'Cylinder' },
+  { id: 'yj-star-cube', title: 'YJ Star Cube', subtitle: 'One colour, a 3×3 as a five-pointed star · solved by shape', ...MIRROR, badge: 'Star' },
 ] as const satisfies readonly GridModEntry[];
 
 export type GridModId = (typeof GRID_MODS)[number]['id'];
+
+/** Outsides of pieces so narrow that no sticker with a border fits on them. Tested against the meshes. */
+export const BARE: Partial<Record<GridModId, number>> = {
+  'diansheng-4x4-hexagonal-dipyramid': 18,
+  'lee-ghost-cube-3x3x2': 2,
+  'lee-ghost-cube-4x4': 4,
+  'lee-ghost-cube-5x5': 14,
+  'lee-ghost-cube-6x6': 12,
+  'lee-ghost-cube-7x7': 10,
+  'yj-windmill-cube': 12,
+  'z-axis-cube': 6,
+};
 
 export const isGridModId = (id: string | null): id is GridModId => GRID_MODS.some((p) => p.id === id);

@@ -165,7 +165,7 @@ export class Model {
     // A part no face shows belongs to the mechanism: the one around its centre is drawn, pockets behind the pieces stay empty.
     const inside = all.filter((p) => !p.spots.length);
     const core = inside.length ? inside.reduce((a, b) => (length(b.center) < length(a.center) ? b : a)) : null;
-    const shown = all.filter((p) => p.spots.length);
+    const shown = all.filter((p) => p.spots.length || (spec.hidden && p !== core));
     // Measured on points, so like pieces differ a little: each gets the mean over the solid's rotations.
     const centers = shown.map((p) => p.center);
     const evened = centers.map((c) => {
@@ -236,18 +236,19 @@ export class Model {
   }
 
   private layersOf(piece: number, m: Mat3): Int8Array {
+    const edge = this.spec.slack ?? EDGE;
     const at = this.pieces[piece].hull.map((p) => mat3Vec(m, p));
     return Int8Array.from(this.spec.grips, ({ region }) => {
-      let isIn = false;
-      let isOut = false;
+      let most = -Infinity;
+      let fewest = Infinity;
       for (const q of at) {
         let least = Infinity;
         for (const [s, side] of region) least = Math.min(least, gap(s, q) * side);
-        if (least > EDGE) isIn = true;
-        else if (least < -EDGE) isOut = true;
-        if (isIn && isOut) return 0;
+        if (least > most) most = least;
+        if (least < fewest) fewest = least;
+        if (most > edge && fewest < -edge) return 0;
       }
-      return isIn ? 1 : -1;
+      return most + fewest > 0 ? 1 : -1;
     });
   }
 
@@ -275,7 +276,7 @@ export class Model {
 
   /** Pieces a hand can hold. */
   get count(): number {
-    return this.pieces.filter((p) => !p.star).length;
+    return this.pieces.filter((p) => !p.star && p.faces.length).length;
   }
 }
 

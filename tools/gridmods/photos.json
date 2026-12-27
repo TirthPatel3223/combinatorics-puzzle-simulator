@@ -853,5 +853,257 @@
 660,
 510
 ]
+],
+"z-3x3-mirror-blocks-1": [
+"three9/photos/mirror-1.jpg",
+[
+5,
+235,
+165,
+390
+]
+],
+"z-3x3-mirror-blocks-2": [
+"three9/photos/mirror-1.jpg",
+[
+440,
+235,
+600,
+390
+]
+],
+"z-3x3-mirror-blocks-3": [
+"three9/photos/mirror-1.jpg",
+[
+730,
+235,
+890,
+390
+]
+],
+"z-axis-cube-1": [
+"three9/photos/axis-1.jpg",
+[
+35,
+215,
+215,
+405
+]
+],
+"z-axis-cube-2": [
+"three9/photos/axis-1.jpg",
+[
+360,
+215,
+540,
+405
+]
+],
+"z-axis-cube-3": [
+"three9/photos/axis-1.jpg",
+[
+685,
+225,
+870,
+415
+]
+],
+"yj-fisher-cube-1": [
+"three9/photos/fisher-1.jpg",
+[
+435,
+25,
+850,
+500
+]
+],
+"yj-fisher-cube-2": [
+"three9/photos/fisher-2.jpg",
+[
+435,
+40,
+865,
+500
+]
+],
+"yj-fisher-cube-3": [
+"three9/photos/fisher-3.jpg",
+[
+35,
+20,
+375,
+435
+]
+],
+"yj-windmill-cube-1": [
+"three9/photos/wind-1.jpg",
+[
+430,
+30,
+839,
+490
+]
+],
+"yj-windmill-cube-2": [
+"three9/photos/wind-2.jpg",
+[
+440,
+45,
+865,
+510
+]
+],
+"yj-windmill-cube-3": [
+"three9/photos/wind-3.jpg",
+[
+0,
+0,
+405,
+460
+]
+],
+"yj-mastermorphix-1": [
+"three9/photos/morphix-1.jpg",
+[
+310,
+80,
+590,
+355
+]
+],
+"yj-mastermorphix-2": [
+"three9/photos/morphix-2.jpg",
+[
+460,
+30,
+890,
+430
+]
+],
+"z-barrel-cube-1": [
+"three9/photos/barrel-1.jpg",
+[
+530,
+195,
+800,
+540
+]
+],
+"z-barrel-cube-2": [
+"three9/photos/barrel-4.webp",
+[
+340,
+250,
+750,
+730
+]
+],
+"z-barrel-cube-3": [
+"three9/photos/barrel-5.webp",
+[
+80,
+20,
+660,
+710
+]
+],
+"z-3x3-cylinder-1": [
+"three9/photos/cyl-1.jpg",
+[
+510,
+210,
+805,
+570
+]
+],
+"yj-star-cube-1": [
+"three9/photos/cstar-2.jpg",
+[
+20,
+20,
+780,
+780
+]
+],
+"yj-star-cube-2": [
+"three9/photos/cstar-3.jpg",
+[
+50,
+40,
+750,
+740
+]
+],
+"yj-star-cube-3": [
+"three9/photos/cstar-4.jpg",
+[
+20,
+30,
+760,
+770
+]
+],
+"yj-star-cube-4": [
+"three9/photos/cstar-5.jpg",
+[
+50,
+40,
+750,
+740
+]
+],
+"yj-star-cube-5": [
+"three9/photos/star-2.jpg",
+[
+65,
+20,
+740,
+650
+]
+],
+"yj-star-barrel-1": [
+"three9/photos/csb-2.jpg",
+[
+0,
+0,
+800,
+800
+]
+],
+"yj-star-barrel-2": [
+"three9/photos/csb-4.jpg",
+[
+0,
+0,
+800,
+800
+]
+],
+"yj-star-barrel-3": [
+"three9/photos/csb-1.jpg",
+[
+0,
+0,
+800,
+800
+]
+],
+"yj-star-barrel-4": [
+"three9/photos/sbarrel-1.jpg",
+[
+500,
+190,
+880,
+660
+]
+],
+"yj-star-barrel-5": [
+"three9/photos/csb-3.jpg",
+[
+0,
+0,
+800,
+800
+]
 ]
 }

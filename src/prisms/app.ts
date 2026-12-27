@@ -45,6 +45,8 @@ export async function start(ctx: AppContext, id: PrismId): Promise<void> {
   let speed = 1;
   /** On a jumbling puzzle a click turns to the next stop. */
   let toStops = !!spec.jumbles;
+  /** Where a side also stops halfway, a click turns it all the way unless asked otherwise. */
+  let halfway = false;
   let hover: number | null = null;
   let flash: number | null = null;
   let flashUntil = 0;
@@ -94,7 +96,8 @@ export async function start(ctx: AppContext, id: PrismId): Promise<void> {
       return;
     }
     const dir: TurnDir = anticlockwise ? 1 : -1;
-    const move: Move = { grip: g, steps: toStops || !spec.grips[g].degrees ? 0 : 1, stop: 1, dir };
+    const steps = toStops || !spec.grips[g].degrees ? 0 : spec.shifts && !halfway && spec.grips[g].degrees === 90 ? 2 : 1;
+    const move: Move = { grip: g, steps, stop: 1, dir };
     const turn = resolveMove(state, move);
     if (turn) play(turn, formatMove(model, move));
     else panel.flash(`${nameOf(g)} has nowhere to stop`);
@@ -171,7 +174,8 @@ export async function start(ctx: AppContext, id: PrismId): Promise<void> {
     },
     onLabels: (on) => labels.setVisible(on),
     onStops: (on) => {
-      toStops = on;
+      if (spec.shifts) halfway = on;
+      else toStops = on;
     },
     onSpeed: (f) => {
       speed = f;

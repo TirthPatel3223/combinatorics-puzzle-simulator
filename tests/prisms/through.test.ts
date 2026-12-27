@@ -8,7 +8,7 @@ import { specOf } from '../../src/prisms/specs';
 const STICKERLESS = PRISMS.map((p) => p.id).filter((id) => specOf(id).look.skin === 'paint' && specOf(id).look.border === 0);
 
 describe('stickerless puzzles', () => {
-  it('are found', () => expect(STICKERLESS).toHaveLength(7));
+  it('are found', () => expect(STICKERLESS).toHaveLength(8));
 
   it.each(STICKERLESS)('%s is coloured all the way through, the part in the middle too', async (id) => {
     const wasm = await Module();

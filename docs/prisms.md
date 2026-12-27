@@ -18,7 +18,7 @@ Thirteen puzzles from TheCubicle on one engine, `src/prisms`. Every number of th
 | [ShengShou 7-Layer Pyramid Tower](https://www.thecubicle.com/products/shengshou-7-layer-pyramid-tower) | `?puzzle=shengshou-7-layer-pyramid-tower` | 110 | three layers each |
 | [mf8 Rhomdo Plus](https://www.thecubicle.com/products/mf8-standard-rhomdo-plus) | `?puzzle=rhomdo-plus` | 98 | twelve faces, jumbling |
 
-Only pieces that show are counted.
+Only pieces that show are counted. A fourteenth puzzle, the YJ Star Barrel, runs on this engine too; it is described in [gridmods-3x3.md](gridmods-3x3.md).
 
 ## Sources
 

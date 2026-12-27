@@ -84,6 +84,12 @@ export interface Spec {
   readonly star?: { readonly cuts: readonly number[]; readonly depth: number; readonly color: string };
   /** Layers stop where cuts line up, not at fixed angles. */
   readonly jumbles?: boolean;
+  /** Some plain turns leave the solid's shape and block other layers. */
+  readonly shifts?: boolean;
+  /** Pieces that show no face when solved are drawn and turn as well, not only the one in the middle. */
+  readonly hidden?: boolean;
+  /** A piece may reach this far over a layer's edge and not block it: its rounded corners do. */
+  readonly slack?: number;
   /** Turns of a scramble; on a jumbling puzzle of its last stage. */
   readonly scramble: number;
   /** Sequences that keep the shape and move pieces about: the first stage of a jumbling scramble, and how many of them. */

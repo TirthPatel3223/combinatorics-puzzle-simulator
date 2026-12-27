@@ -66,6 +66,8 @@ export interface Look {
   readonly corner: number;
   /** Radius of the rounded edges. */
   readonly round: number;
+  /** Large round corners where the cuts cross, as on many stickerless cubes: the radius on centres, edges and corners. */
+  readonly cross?: Triple;
   /** Height of a sticker; tiles are higher. */
   readonly lift?: number;
   readonly metal?: boolean;
