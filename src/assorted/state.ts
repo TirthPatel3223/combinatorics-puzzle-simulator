@@ -53,7 +53,11 @@ export class State {
   }
 
   canTurn(grip: number): boolean {
-    for (let i = 0; i < this.at.length; i++) if (!this.sides(i)[grip]) return false;
+    const along = this.model.along[grip];
+    for (let i = 0; i < this.at.length; i++) {
+      const sides = this.sides(i);
+      if (!sides[grip] || (along !== null && !sides[along])) return false;
+    }
     return !this.isBound(grip);
   }
 
@@ -61,6 +65,14 @@ export class State {
   isBound(grip: number): boolean {
     const { bonds, grips } = this.model.spec;
     return !!bonds?.blocks(grips[grip], this.model.tagged.filter((i) => this.sides(i)[grip] === 1).length);
+  }
+
+  /** The layer a turn takes along, and how far. */
+  along(t: Pick<Turn, 'grip' | 'angle'>): { readonly layer: number; readonly axis: Vec3; readonly angle: number } | null {
+    const layer = this.model.along[t.grip];
+    if (layer === null) return null;
+    const { axis, ratio } = this.model.spec.grips[t.grip].drags!;
+    return { layer, axis, angle: t.angle * ratio };
   }
 
   /** The pieces wholly in a layer. */
@@ -113,7 +125,13 @@ export class State {
   /** Makes a turn. False, and nothing changed, if it is blocked. */
   apply(t: Turn, check = true): boolean {
     if (check && !this.canTurn(t.grip)) return false;
+    const more = this.along(t);
+    const along = more ? this.members(more.layer) : [];
     for (const i of this.members(t.grip)) this.at[i] = this.model.mul(t.rotId, this.at[i]);
+    if (more) {
+      const rot = this.model.table.intern(rotationByAngle(more.axis, more.angle));
+      for (const i of along) this.at[i] = this.model.mul(rot, this.at[i]);
+    }
     return true;
   }
 

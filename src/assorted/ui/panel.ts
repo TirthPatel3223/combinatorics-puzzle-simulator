@@ -68,9 +68,10 @@ function legend(model: PanelModel): string {
   const parts = [...new Set(grips.map((g) => g.degrees))].filter(Boolean).map((degrees) => {
     const own = grips.filter((g) => g.degrees === degrees);
     const names = own.length > 6 ? `${code(own[0].name)}, ${code(own[1].name)} …` : own.map((g) => code(g.name)).join(' ');
-    return `${names} = ${roundDegrees(degrees)}°${degrees < 180 ? ' clockwise' : ''}.`;
+    return `${names} = ${roundDegrees(degrees)}°${degrees < 180 || own.some((g) => g.drags) ? ' clockwise' : ''}.`;
   });
-  if (grips.some((g) => g.degrees && g.degrees < 180)) parts.push(`${code("'")} = anticlockwise.`);
+  if (grips.some((g) => g.degrees && (g.degrees < 180 || g.drags))) parts.push(`${code("'")} = anticlockwise.`);
+  if (grips.some((g) => g.drags)) parts.push('The middle layer goes half as far, so both ways are different.');
   if (jumbles) {
     const [a, b] = grips;
     parts.push(`${code(`${a.name}+`)} / ${code(`${a.name}-`)} = clockwise / anticlockwise to the next angle where a cut lines up, ${code(`${b.name}2+`)} = to the second one.`);

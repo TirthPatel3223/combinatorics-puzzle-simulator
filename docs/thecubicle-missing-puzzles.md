@@ -16,25 +16,6 @@ one product; other makers may sell the same puzzle.
 
 ### Edge-turners and copters (19)
 
-- [Z Helicopter Cube](https://www.thecubicle.com/products/z-helicopter-cube)
-- [Z Corner-Cut Helicopter Cube](https://www.thecubicle.com/products/z-corner-cut-helicopter-cube)
-- [YuXin Corner Helicopter 2x2](https://www.thecubicle.com/products/yuxin-corner-helicopter-2x2)
-- [mf8 3x3 Curvy Copter](https://www.thecubicle.com/products/mf8-3x3-curvy-copter)
-- [mf8 Curvy Copter III](https://www.thecubicle.com/products/mf8-curvy-copter-iii)
-- [LanLan Honey Copter](https://www.thecubicle.com/products/lanlan-honey-copter)
-- [LanLan Gear Honey Copter](https://www.thecubicle.com/products/lanlan-gear-honey-copter)
-- [LanLan Clover Octahedron Cube](https://www.thecubicle.com/products/lanlan-clover-octahedron-cube)
-- [WitEden + SMAZ 2x2 Curvy Chop Cube](https://www.thecubicle.com/products/smaz-2x2-curvy-chop-cube)
-- [Manish Cubo-Copter Plus](https://www.thecubicle.com/products/manish-cubo-copter-plus)
-- [Manish Hexacopter](https://www.thecubicle.com/products/manish-hexacopter)
-- [LanLan Scopperil](https://www.thecubicle.com/products/lanlan-scopperil)
-- [LimCube Morpho Deidamia](https://www.thecubicle.com/products/fangshi-limcube-morpho-deidamia)
-- [LimCube Morpho Helena](https://www.thecubicle.com/products/fangshi-limcube-morpho-helena)
-- [LimCube Morpho Helenor Octavia](https://www.thecubicle.com/products/fangshi-limcube-morpho-helenor-octavia)
-- [LimCube Morpho Marinita](https://www.thecubicle.com/products/fangshi-limcube-morpho-marinita)
-- [LimCube Venom Cube](https://www.thecubicle.com/products/fangshi-limcube-venom-cube)
-- [LimCube Circle Pyramorphix I](https://www.thecubicle.com/products/limcube-circle-pyramorphix-i)
-- [LimCube Circle Pyramorphix II](https://www.thecubicle.com/products/limcube-circle-pyramorphix-ii)
 
 ### Mixups (1)
 

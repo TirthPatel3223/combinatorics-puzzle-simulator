@@ -15,3 +15,24 @@ export const OCTAGON_ALGORITHMS: readonly string[] = [
 ];
 /** The 12-Axis Puzzle Ball. */
 export const BALL_ALGORITHMS: readonly string[] = ['UF- BR DB BR UF2-', 'UF2- BL DB BL UF-', 'UF- DB UF+'];
+
+/** The Helicopter Cubes: half turns alone leave the triangles in their own quarters. */
+export const HELICOPTER_ALGORITHMS: readonly string[] = ['UF- BR DB DL UF2-', 'UF+ BR BL UF2+'];
+/** The Curvy Copter III. */
+export const COPTER_ALGORITHMS: readonly string[] = ['UF- BR DB DL UF2-', 'UF+ BL DR UF2+', 'UF- BR UF2-'];
+/** The 3x3x3 Curvy Copter, whose faces turn as well. */
+export const FACED_ALGORITHMS: readonly string[] = ["UF- F' U UF+", 'UF- BR F U UF+'];
+/** The Cubo-Copter, whose wings are split; the last ones take their halves apart. */
+export const CUBO_ALGORITHMS: readonly string[] = ['UF- UR BR DB DL UF FL UF+', 'UF+ BR BL UF2+', 'UF- UR+ FL+ UF FL- UR- UF2-', 'UF- UR+ FL+ UF FL- UR- UF+'];
+/** The Hexacopter, on which even a half turn changes the shape. */
+export const HEXACOPTER_ALGORITHMS: readonly string[] = [
+  'UF2- UL- UB2+ UL2- UF2+ UL- UB2-', 'UF2- FR- DF2+ FR2- UF2+ FR- DF2-', 'FR BR- UR+ FR2- UR2+ BR2- UR+ FR- BR',
+  'UR DR UR2- BR- DR2+ BR2- UR2+ BR- DR+ UR', 'FR2- UL2- UB- UR UB2- UL- UB- UR FR2+ UL', 'FR2- UL2- DF- FL DF2- FR- DF- FL FR UL2+',
+];
+/** The Clover Octahedron, which has no plain turns: these move its big middles and its edge pieces. */
+export const DISC_ALGORITHMS: readonly string[] = ['uF- uL2- uF2- uL2+ fU2- uF2- fU2+', 'uF- uL- uB+ uL3- uF+ uL- uB-', 'uF- uL2- lU2+ uL- lU2- uL2- uF+'];
+/** The Morphos: an edge or two turned aside, a half turned past them, and back. The first of the last three take split pieces apart. */
+export const DEIDAMIA_ALGORITHMS: readonly string[] = ['UF+ UFR UBR UB2+'];
+export const HELENA_ALGORITHMS: readonly string[] = ['UF- DFR DL- DFR DL+ UF+', 'UF+ UFR UBR UB4+'];
+export const MARINITA_ALGORITHMS: readonly string[] = ["UF- UBR' BL- UBR' BL+ UF+", "UF+ DBR' DBL UF4+"];
+export const OCTAVIA_ALGORITHMS: readonly string[] = ['UF4- DB4- R2 DB4+ UF4+', 'UF- DB- R2 DB4- UF4-'];

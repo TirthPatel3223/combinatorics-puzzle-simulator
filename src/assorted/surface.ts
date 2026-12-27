@@ -59,12 +59,11 @@ const spoke = (s: Extract<Surf, { kind: 'cylinder' }>, p: Vec3): Vec3 => {
   return sub(v, scale(s.a, dot(v, s.a)));
 };
 
-/** How high a profile is at a distance from the axis; it never runs back inwards. */
-function heightAt(line: readonly P2[], x: number): number {
-  let i = 0;
-  while (i + 2 < line.length && line[i + 1][0] <= x) i++;
-  const [p, q] = [line[i], line[i + 1]];
-  return p[1] + ((x - p[0]) * (q[1] - p[1])) / Math.max(1e-12, q[0] - p[0]);
+/** Whether the offset (dx, dy) from the corner a, b, c of a profile leads beyond it: the side the normals of both its stretches point to. The profile may curl back. */
+function beyond(a: P2, b: P2, c: P2, dx: number, dy: number): boolean {
+  const k = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const l = Math.hypot(c[0] - b[0], c[1] - b[1]);
+  return dy * ((b[0] - a[0]) / k + (c[0] - b[0]) / l) - dx * ((b[1] - a[1]) / k + (c[1] - b[1]) / l) >= 0;
 }
 
 /** Signed distance to a profile in its own half-plane, and the direction it grows in. */
@@ -85,9 +84,9 @@ function nearLine(line: readonly P2[], x: number, y: number): { d: number; n: P2
     const l = Math.sqrt(l2);
     const [nx, ny] = [-ey / l, ex / l];
     const off = Math.sqrt(d);
-    // Nearest to a corner of the profile, only the height there tells the side.
-    const isCorner = off > 1e-9 && ((t === 0 && i > 0) || (t === 1 && i + 2 < line.length));
-    const side = isCorner ? (y > heightAt(line, x) ? 1 : -1) : dx * nx + dy * ny >= 0 ? 1 : -1;
+    // Nearest to a corner of the profile, one stretch alone does not tell the side.
+    const corner = off > 1e-9 ? (t === 0 ? i : t === 1 ? i + 1 : 0) : 0;
+    const side = (corner > 0 && corner + 1 < line.length ? beyond(line[corner - 1], line[corner], line[corner + 1], dx, dy) : dx * nx + dy * ny >= 0) ? 1 : -1;
     at = { d: side * off, n: off > 1e-6 ? [(side * dx) / off, (side * dy) / off] : [nx, ny] };
   }
   return at;
@@ -114,10 +113,9 @@ function besideLine(line: readonly P2[], x: number, y: number): number {
     const d = dx * dx + dy * dy;
     if (d >= best - 1e-15) continue;
     best = d;
-    const l = Math.sqrt(l2);
-    // Nearest to a corner of the profile, only the height there tells the side.
-    const isCorner = d > 1e-18 && ((t === 0 && i > 0) || (t === 1 && i < last));
-    out = (isCorner ? y > heightAt(line, x) : dx * (-ey / l) + dy * (ex / l) >= 0) ? Math.sqrt(d) : -Math.sqrt(d);
+    // Nearest to a corner of the profile, one stretch alone does not tell the side.
+    const corner = d > 1e-18 ? (t === 0 ? i : t === 1 ? i + 1 : 0) : 0;
+    out = (corner > 0 && corner <= last ? beyond(line[corner - 1], line[corner], line[corner + 1], dx, dy) : dy * ex - dx * ey >= 0) ? Math.sqrt(d) : -Math.sqrt(d);
   }
   return out;
 }

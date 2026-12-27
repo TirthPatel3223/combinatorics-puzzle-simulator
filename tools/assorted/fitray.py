@@ -2,7 +2,7 @@
 
 A solid is a function of its proportions that gives faces (unit normals, distances), cuts (cones round an axis: axis, half angle in
 radians; or planes: normal, distance) and the border. Every pixel's ray is followed to the solid, and where it lands decides whether it should be
-sticker or black. python tools/assorted/fitray.py <solid> [name=value to start from] ; photos and their flags come from photos.json."""
+sticker or black. python tools/assorted/fitray.py <solid> [name=value to start from] ; photos and their flags come from photos.json (PHOTOS=0,2 for some of them)."""
 import sys, json, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, cv2, itertools
 from concurrent.futures import ProcessPoolExecutor
@@ -117,7 +117,7 @@ def start(job):
     return min(out)
 
 def main():
-    make, p, name = SOLIDS[sys.argv[1]]; p = {**p, **{k: float(v) for k, v in (a.split('=') for a in sys.argv[2:] if not a.startswith('cams='))}}; args = [a for a in json.load(open('tools/assorted/photos.json'))[name] if 'mono' not in a]; keys = [k for k in p if k != 'fused']; more = {k: v for k, v in p.items() if k == 'fused'}
+    make, p, name = SOLIDS[sys.argv[1]]; p = {**p, **{k: float(v) for k, v in (a.split('=') for a in sys.argv[2:] if not a.startswith('cams='))}}; args = [a for a in json.load(open('tools/assorted/photos.json'))[name] if 'mono' not in a]; args = [args[int(i)] for i in os.environ['PHOTOS'].split(',')] if os.environ.get('PHOTOS') else args; keys = [k for k in p if k != 'fused']; more = {k: v for k, v in p.items() if k == 'fused'}
     faces = COLORS.get(sys.argv[1], [None])
     known = [a[5:] for a in sys.argv[2:] if a.startswith('cams=')]
     if known: K0 = json.load(open(known[0]))['cams']; got = [(0., K0[a]) for a in args]; faces = [None]

@@ -47,7 +47,13 @@ export interface Grip {
   readonly degrees: number;
   /** A click on a piece in several layers turns the one with the highest rank. */
   readonly rank: number;
+  /** Hidden gears: another layer goes along, `ratio` times as far about its own axis. */
+  readonly drags?: { readonly axis: Vec3; readonly region: Grip['region']; readonly ratio: number };
+  /** Plain turns until everything is back, if not 360° / degrees. */
+  readonly cycle?: number;
 }
+/** Plain turns until a layer and all that goes along is back. */
+export const cycleOf = (g: Pick<Grip, 'degrees' | 'cycle'>): number => g.cycle ?? Math.round(360 / g.degrees);
 
 export interface Look {
   readonly plastic: string;
@@ -65,8 +71,8 @@ export interface Look {
   readonly inner?: number;
   /** No stickers: the outsides of the pieces are plastic in the face's colour. */
   readonly skin?: 'paint';
-  /** With a skin: the colours go all the way through the pieces, and with 'all' the ball in the middle has them as well. */
-  readonly through?: 'pieces' | 'all';
+  /** With a painted skin: the colours of the outside run all the way through a piece, as in a stickerless puzzle, and the ball in the middle has them too unless only the 'pieces' do. */
+  readonly through?: boolean | 'pieces';
 }
 
 export interface LookFrom {
@@ -134,8 +140,8 @@ export interface Spec {
   /** Pieces sit in places all alike to the mechanism: only the direction of a piece's middle counts. */
   readonly slots?: boolean;
   readonly bonds?: Bonds;
-  /** Parts no face shows move too, and show while a layer turns. */
-  readonly hidden?: boolean;
+  /** Parts no face shows move too, and show while a layer turns: all of them, or those with their middle where this says. */
+  readonly hidden?: boolean | ((center: Vec3) => boolean);
   /** Those parts never stand in the way of a turn: the real ones are hollowed. */
   readonly yields?: boolean;
   /** Cells that show less than this share of the outside are left out: the real pieces end before them. */
@@ -148,6 +154,8 @@ export interface Spec {
   readonly offset?: Vec3;
   /** Turns every scramble starts with, where only they are possible at first. */
   readonly opening?: string;
+  /** Plain turns keep the shape, but swap pieces that no rotation of the solid does. */
+  readonly swaps?: boolean;
   /** Some plain turns change the shape. */
   readonly shifts?: boolean;
   /** Not every layer is always free. */

@@ -208,5 +208,92 @@
  "ayi-3-layered-cheese-puzzle": [
   "../rounds/ayi-3-layered-cheese-puzzle/0.png@0.585,0.2,0.99,0.93",
   "../rounds/ayi-3-layered-cheese-puzzle/1.png@0.51,0.05,0.99,0.94!turn!cam=0.6583,0.0849,-0.0066,-0.0042,-0.0006,2.4804,1.5955"
+ ],
+ "z-helicopter-cube": [
+  "../copters19/photos/z-helicopter-cube-0.jpg@0,0,.5,1",
+  "../copters19/photos/z-helicopter-cube-1.jpg@0,0,.5,1"
+ ],
+ "z-corner-cut-helicopter-cube": [
+  "../copters19/photos/z-corner-cut-helicopter-cube-0.jpg@.5,0,1,1",
+  "../copters19/photos/z-corner-cut-helicopter-cube-1.jpg@.5,0,1,1"
+ ],
+ "mf8-3x3-curvy-copter": [
+  "../copters19/photos/mf8-3x3-curvy-copter-1.jpg@.5,0,1,1",
+  "../copters19/photos/mf8-3x3-curvy-copter-2.jpg!pale",
+  "../copters19/photos/mf8-3x3-curvy-copter-0.jpg!mono"
+ ],
+ "mf8-curvy-copter-iii": [
+  "../copters19/photos/mf8-curvy-copter-iii-0.jpg@.5,0,1,1",
+  "../copters19/photos/mf8-curvy-copter-iii-1.jpg@0,0,.5,1",
+  "../copters19/cubein/mf8-curvy-copter-iii-jumbling-cube-6.jpg!pale"
+ ],
+ "lanlan-clover-octahedron-cube": [
+  "../copters19/photos/lanlan-clover-octahedron-cube-0.jpg@.5,0,1,1",
+  "../copters19/cubein/lanlan-clover-octahedron-edge-turning-jumbling-puzzle-4.jpg",
+  "../copters19/cubein/lanlan-clover-octahedron-edge-turning-jumbling-puzzle-5.jpg"
+ ],
+ "smaz-2x2-curvy-chop-cube": [
+  "../copters19/photos/smaz-2x2-curvy-chop-cube-0.png",
+  "../copters19/photos/smaz-2x2-curvy-chop-cube-1.png",
+  "../copters19/photos/smaz-2x2-curvy-chop-cube-2.jpg"
+ ],
+ "manish-cubo-copter-plus": [
+  "../copters19/cubein/manish-cubo-copter-plus-by-calvins-puzzle-3.jpg",
+  "../copters19/cubein/manish-cubo-copter-plus-by-calvins-puzzle-5.jpg",
+  "../copters19/photos/manish-cubo-copter-plus-3.jpg",
+  "../copters19/photos/manish-cubo-copter-plus-6.jpg"
+ ],
+ "manish-hexacopter": [
+  "../copters19/cubein/calvins-puzzle-manish-hexacopter-3.jpg",
+  "../copters19/cubein/calvins-puzzle-manish-hexacopter-5.jpg",
+  "../copters19/cubein/calvins-puzzle-manish-hexacopter-12.jpg"
+ ],
+ "lanlan-scopperil": [
+  "../copters19/photos/lanlan-scopperil-0.jpg@0,0,.5,1!like=17181b!cam=1.4112,-0.1106,0.0618,0.001,0.0028,1.9631,1.2112",
+  "../copters19/photos/lanlan-scopperil-1.jpg@0,0,.5,1!like=17181b!cam=1.4112,-0.1106,0.0618,0.03,-0.005,1.9631,1.255"
+ ],
+ "fangshi-limcube-morpho-deidamia": [
+  "../copters19/cubein/limcube-morpho-deidamia-butterfly-puzzle-3.jpg",
+  "../copters19/cubein/limcube-morpho-deidamia-butterfly-puzzle-12.jpg",
+  "../copters19/cubein/limcube-morpho-deidamia-butterfly-puzzle-13.jpg",
+  "../copters19/cubein/limcube-morpho-deidamia-butterfly-puzzle-6.jpg!mono"
+ ],
+ "fangshi-limcube-morpho-helena": [
+  "../copters19/cubein/limcube-morpho-helena-butterfly-puzzle-2.jpg",
+  "../copters19/cubein/limcube-morpho-helena-butterfly-puzzle-5.jpg",
+  "../copters19/cubein/limcube-morpho-helena-butterfly-puzzle-12.jpg!mono"
+ ],
+ "fangshi-limcube-morpho-marinita": [
+  "../copters19/cubein/limcube-morpho-marinita-butterfly-cube-2.jpg!mono",
+  "../copters19/cubein/limcube-morpho-marinita-butterfly-cube-7.jpg!mono",
+  "../copters19/photos/fangshi-limcube-morpho-marinita-0.jpg@.5,0,1,1!mono"
+ ],
+ "fangshi-limcube-morpho-helenor-octavia": [
+  "../copters19/photos/fangshi-limcube-morpho-helenor-octavia-0.jpg@.5,0,1,1!mono"
+ ],
+ "fangshi-limcube-venom-cube": [
+  "../copters19/photos/fangshi-limcube-venom-cube-0.jpg@.5,.18,1,1!mono"
+ ],
+ "lanlan-honey-copter": [
+  "../copters19/more/lanlan-honey-copter-2.jpg",
+  "../copters19/more/lanlan-honey-copter-3.jpg",
+  "../copters19/photos/lanlan-honey-copter-0.jpg@.5,0,1,1"
+ ],
+ "lanlan-gear-honey-copter": [
+  "../copters19/photos/lanlan-gear-honey-copter-0.jpg@.5,0,1,1"
+ ],
+ "yuxin-corner-helicopter-2x2": [
+  "../copters19/more/yuxin-corner-helicopter-2x2-0.jpg!mono",
+  "../copters19/more/yuxin-corner-helicopter-2x2-1.jpg!mono",
+  "../copters19/more/yuxin-corner-helicopter-2x2-3.jpg!mono"
+ ],
+ "limcube-circle-pyramorphix-i": [
+  "../copters19/more/limcube-circle-pyramorphix-series-pyrastar-ii-12.jpg@.5,.1,1,.8!mono",
+  "../copters19/photos/limcube-circle-pyramorphix-i-0.jpg@.5,0,1,1!mono"
+ ],
+ "limcube-circle-pyramorphix-ii": [
+  "../copters19/more/limcube-circle-pyramorphix-series-pyrastar-ii-7.jpg!mono",
+  "../copters19/more/limcube-circle-pyramorphix-series-pyrastar-ii-13.jpg!mono",
+  "../copters19/photos/limcube-circle-pyramorphix-ii-0.jpg@.5,0,1,1!mono"
  ]
 }

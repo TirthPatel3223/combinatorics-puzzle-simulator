@@ -31,7 +31,9 @@ mkdirSync(out, { recursive: true });
 /** Without the entries that JSON leaves out, and to the digits that are stored. */
 const clean = (v) => (typeof v === 'number' ? Number(v.toPrecision(10)) + 0 : v === null || typeof v !== 'object' ? v : ArrayBuffer.isView(v) ? v.map(clean) : Array.isArray(v) ? v.map(clean) : Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => [k, clean(x)])));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const PORT = 9393;
+/** BAKE=1 (2, ...) takes other ports, to bake while another checkout does. */
+const SHIFT = Number(process.env.BAKE ?? 0);
+const PORT = 9393 + SHIFT;
 const PAGES = Math.max(2, Math.min(6, Math.floor(availableParallelism() / 3)));
 /** So many scrambles are stored of a puzzle, if finding one takes longer than this, ms. */
 const STORED = 24;
@@ -46,7 +48,7 @@ const server = await createServer({
   // Its own: another vite server at work here would swap the shared one from under the pages.
   cacheDir: 'node_modules/.vite-bake',
   logLevel: 'error',
-  server: { port: 4391, strictPort: true, hmr: false, watch: null },
+  server: { port: 4391 + SHIFT, strictPort: true, hmr: false, watch: null },
   plugins: [{
     name: 'bake-sink',
     configureServer(s) {

@@ -122,7 +122,8 @@ describe('a puzzle belongs where its mechanism does', () => {
     pyraminxes: { fits: (l) => l.length === 4 && l.filter((o) => o % 3 === 0).length >= 3, but: ['slim-pyraminx'] },
     megaminxes: { fits: (l) => l.length === 6 && l.filter((o) => o === 5).length >= 3 },
     icosahedra: { fits: (l) => l.length >= 10 && l.filter((o) => o === 3).length === 10 },
-    edges: { fits: (l) => l.filter((o) => o <= 2).length >= 6 },
+    // Half a Curvy Copter: only the four edges round its white side turn.
+    edges: { fits: (l) => l.filter((o) => o <= 2).length >= 6, but: ['smaz-2x2-curvy-chop-cube'] },
     hybrids: { fits: (l) => l.length >= 7 && new Set(l).size > 1 },
     // Of the Bermuda Cubes some layers only stop at 90°.
     mixups: { fits: (l) => l.includes(8) && l.every((o) => o === 8 || o === 4) },

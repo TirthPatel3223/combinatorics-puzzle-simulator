@@ -63,6 +63,8 @@ function solidOf(M: ManifoldToplevel['Manifold'], s: Surf, keep: Keep): Manifold
     const [before, end] = [moved[moved.length - 2], moved[moved.length - 1]];
     const on = 4 / Math.hypot(end[0] - before[0], end[1] - before[1]);
     moved.push([end[0] + on * (end[0] - before[0]), end[1] + on * (end[1] - before[1])]);
+    // One that rises straight up leaves everything farther out alone.
+    if (moved[moved.length - 1][0] < 1.5) moved.push([4, moved[moved.length - 1][1]]);
     const last = moved[moved.length - 1];
     const floor = Math.min(-6, ...moved.map((p) => p[1] - 1));
     const [u, w] = frameOf(s.a);
@@ -124,6 +126,9 @@ export function buildPieces(wasm: ManifoldToplevel, model: Model, pieces: readon
     for (const h of model.spec.holes ?? []) {
       whole = keep(whole!.subtract(hollow(h, -1)));
     }
+    // A shell that is no cut itself just makes room for what is inside.
+    const { shell, cuts } = model.spec;
+    if (shell && !cuts.some((c) => c.s === shell)) whole = keep(whole!.subtract(hollow(shell, -1)));
     // A piece that is another one turned round is not built again.
     const same = symmetries(model);
     const done: { readonly piece: Piece; readonly built: BuiltPiece }[] = [];
@@ -335,19 +340,16 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
     if (parts.length > 1) solid = parts.reduce((a, b) => (b.volume() > a.volume() ? b : a));
 
     const data = bodyData(solid.getMesh(), surfaces, prims);
-    const { positions, normals, paint, indices } =
+    const outside =
       look.skin === 'paint' && piece !== model.core && !piece.star
         ? paintOutside(model, piece, data)
         : { positions: [...data.positions], normals: [...data.normals], paint: new Array<number>(data.positions.length / 3).fill(piece.star ? STAR : -1), indices: [...data.indices] };
-    if (look.through && (look.through === 'all' || piece !== model.core) && !piece.star) {
-      const { body } = model.spec;
-      const own = (piece === model.core ? [...body.keys()].filter((i) => !body[i].bare) : piece.faces).map((i) => ({ color: i, depth: (p: Vec3) => gap(body[i].s, p) }));
-      const full = colourThrough({ positions, normals, indices, paint }, own, body.some((f) => f.s.kind !== 'plane'));
-      [positions, normals, indices, paint].forEach((list, k) => {
-        list.length = 0;
-        for (const x of [full.positions, full.normals, full.indices, full.paint][k]) list.push(x);
-      });
-    }
+    // Its own faces; what shows none, and the ball in the middle, takes those of the whole puzzle.
+    const own = [...spec.body.keys()].filter((i) => (piece !== model.core && piece.faces.length ? piece.faces.includes(i) : !!spec.body[i].inner === piece.inner && !spec.body[i].bare));
+    const isThrough = look.through && !piece.star && (look.through !== 'pieces' || piece !== model.core);
+    const { positions, normals, paint, indices } = isThrough
+      ? colourThrough(outside, own.map((i) => ({ color: i, depth: (p: Vec3) => gap(spec.body[i].s, p) })), spec.body.some((f) => f.s.kind !== 'plane'))
+      : outside;
     const bare = { positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices), paint: new Int16Array(paint), stickersFrom: indices.length, faults: 0 };
     return look.skin || piece === model.core ? bare : stickered(wasm, model, piece, bare);
   });

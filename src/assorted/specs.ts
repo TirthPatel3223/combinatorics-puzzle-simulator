@@ -3,9 +3,12 @@
 import { BERMUDA } from './families/bermuda';
 import { CRAZY_TETRAS } from './families/crazytetra';
 import { CHEESES } from './families/cheeses';
+import { COPTERS } from './families/copters';
 import { DEEP } from './families/deep';
+import { HEART_CUBES } from './families/hearts';
 import { HEXADECAGONS } from './families/hexadecagons';
 import { HOLLOW } from './families/hollow';
+import { MORPHOS } from './families/morpho';
 import { SHAPES } from './families/shapes';
 import { SOLIDS } from './families/solids';
 import { TIME_WHEELS } from './families/timewheels';
@@ -15,7 +18,7 @@ import type { AssortedId } from './ids';
 import type { Family } from './kit';
 import type { Spec } from './spec';
 
-export const FAMILIES: readonly Family[] = [BERMUDA, WHEELS, TIME_WHEELS, SOLIDS, SHAPES, HEXADECAGONS, WISDOM, HOLLOW, DEEP, CHEESES, CRAZY_TETRAS];
+export const FAMILIES: readonly Family[] = [BERMUDA, WHEELS, TIME_WHEELS, SOLIDS, SHAPES, HEXADECAGONS, WISDOM, HOLLOW, DEEP, COPTERS, HEART_CUBES, MORPHOS, CHEESES, CRAZY_TETRAS];
 
 const known = new Map<AssortedId, Spec>();
 export function specOf(id: AssortedId): Spec {

@@ -56,7 +56,7 @@ function lefun(): Draft {
     ink: [7, 2, 3, 4, 5, 6].map((color, i): InkCell => ({ face: 2, color, sides: sector(i) })),
     cuts: riding(0.2, [plane(Y, 0), ...spokes]),
     grips: twoLayers, group: ROUND_GROUP, views: FLAT_VIEWS,
-    look: { plastic: BLACK, border: 0, corner: 0, round: 0.03, ridge: 0.045, inner: 0.02, skin: 'paint', through: 'all' },
+    look: { plastic: BLACK, border: 0, corner: 0, round: 0.03, ridge: 0.045, inner: 0.02, skin: 'paint', through: true },
     scramble: 30, example: "U R D2 F U' B",
   };
 }
@@ -171,7 +171,7 @@ function wheel2(): Draft {
     body: [...CUBE.body, ...stubs], colors: COLORS,
     cuts: riding(0.3, [...[X, Y, Z].map((n) => plane(n, 0)), ...FACES.map(({ n }) => wheel(n))]),
     grips: [...HALVES, ...FACES.map(({ name, label, n }) => grip(`w${name}`, `${label} wheel`, 'Wheels', n, [[wheel(n), -1]], 90, 3))],
-    look: { plastic: BLACK, border: 0, corner: 0, round: 0.028, ridge: 0.045, inner: 0.03, skin: 'paint', through: 'all' },
+    look: { plastic: BLACK, border: 0, corner: 0, round: 0.028, ridge: 0.045, inner: 0.03, skin: 'paint', through: true },
     scramble: 40, example: "R wU R' wF2 U",
   };
 }

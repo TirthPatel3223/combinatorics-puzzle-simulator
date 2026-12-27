@@ -11,6 +11,7 @@ import { ChunkMeter, type StopTurn, intactness, jumbleWalk, stopRules } from '..
 import { type Mat3, type Vec3, dot, length, mat3Vec, sub } from '../puzzle/vec';
 import type { Model } from './model';
 import { type Move, formatMove, nameTurn, parseSequence, resolveMove } from './notation';
+import { cycleOf } from './spec';
 import { State, type Turn, type TurnDir, invertTurn } from './state';
 
 export interface NamedTurn extends Turn {
@@ -178,7 +179,7 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
       // Split pieces come back together as easily as they part: the turn that leaves the fewest whole.
       let least = Infinity;
       for (const i of able) {
-        const n = 360 / grips[i].degrees;
+        const n = cycleOf(grips[i]);
         for (let k = 1; k < n; k++) {
           const by = 2 * k > n ? k - n : k;
           const to = state.clone();
@@ -211,7 +212,7 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
         }
       }
     }
-    const { axis, degrees } = grips[g];
+    const { axis } = grips[g];
     last = [...last.filter((h) => Math.abs(dot(grips[h].axis, axis)) > 0.9999), g];
     // Not every layer of an axis, which would only turn the whole puzzle.
     if (last.length === grips.filter((h) => Math.abs(dot(h.axis, axis)) > 0.9999).length && last.length > 1) {
@@ -223,7 +224,7 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
     whole++;
     if (spec.bandaged) moved.add(state.members(g).join());
     used.set(kindOf(g), (used.get(kindOf(g)) ?? 0) + 1);
-    const n = 360 / degrees;
+    const n = cycleOf(grips[g]);
     // Halfway between two places of its axis a layer brings other cuts into line, which part the split pieces.
     const k = halves.length && n === 6 ? 1 + 2 * Math.floor(rng() * 3) : 1 + Math.floor(rng() * (n - 1));
     play(state.step(g, steps || (2 * k > n ? k - n : k)));
@@ -252,7 +253,7 @@ function wayTo(from: State, own: readonly number[], last: readonly number[], wan
       for (const i of order) {
         if (way.length ? way[way.length - 1].grip === i : last.includes(i)) continue;
         if (!s.canTurn(i)) continue;
-        const n = 360 / spec.grips[i].degrees;
+        const n = cycleOf(spec.grips[i]);
         for (let k = 1; k < n; k++) {
           const t = s.step(i, 2 * k > n ? k - n : k);
           const to = s.clone();

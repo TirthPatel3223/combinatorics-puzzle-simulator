@@ -5,6 +5,7 @@ import { ASSORTED, type AssortedId } from '../../src/assorted/ids';
 import { Model } from '../../src/assorted/model';
 import { formatMove, nameTurn, parseSequence, resolveMove } from '../../src/assorted/notation';
 import { buildPieces } from '../../src/assorted/render/csg';
+import { cycleOf } from '../../src/assorted/spec';
 import { specOf } from '../../src/assorted/specs';
 import { State, invertTurn } from '../../src/assorted/state';
 import { dot, mat3Vec } from '../../src/puzzle/vec';
@@ -72,10 +73,29 @@ const PIECES: Record<AssortedId, number> = {
   'lefun-2-layered-cheese-puzzle': 12,
   'ayi-3-layered-cheese-puzzle': 18,
   'diansheng-galaxy-2x2-magic-wheel': 32,
+  'z-helicopter-cube': 32,
+  'z-corner-cut-helicopter-cube': 32,
+  'yuxin-corner-helicopter-2x2': 64,
+  'mf8-3x3-curvy-copter': 50,
+  'mf8-curvy-copter-iii': 74,
+  'lanlan-honey-copter': 20,
+  'lanlan-gear-honey-copter': 20,
+  'lanlan-clover-octahedron-cube': 61,
+  'smaz-2x2-curvy-chop-cube': 21,
+  'manish-cubo-copter-plus': 68,
+  'manish-hexacopter': 44,
+  'lanlan-scopperil': 56,
+  'fangshi-limcube-morpho-deidamia': 96,
+  'fangshi-limcube-morpho-helena': 120,
+  'fangshi-limcube-morpho-helenor-octavia': 120,
+  'fangshi-limcube-morpho-marinita': 120,
+  'fangshi-limcube-venom-cube': 24,
+  'limcube-circle-pyramorphix-i': 20,
+  'limcube-circle-pyramorphix-ii': 32,
 };
 
 /** Puzzles with a layer that only carries one colour round, as a wheel of one colour: its turn shows no change. */
-const UNSEEN: readonly AssortedId[] = ['tornado-wheel-cube', 'lantern-wheel-cube', 'multi-star-wheel-cube', 'moyu-wheel-of-time', 'moyu-fisher-time-wheel', 'dayan-wheels-of-wisdom', 'fangshi-limcube-void-star-wheel', 'diansheng-galaxy-2x2-magic-wheel'];
+const UNSEEN: readonly AssortedId[] = ['tornado-wheel-cube', 'lantern-wheel-cube', 'multi-star-wheel-cube', 'moyu-wheel-of-time', 'moyu-fisher-time-wheel', 'dayan-wheels-of-wisdom', 'fangshi-limcube-void-star-wheel', 'limcube-circle-pyramorphix-i', 'limcube-circle-pyramorphix-ii', 'diansheng-galaxy-2x2-magic-wheel'];
 /** Pieces that are bare black on the real puzzle: the edges between the wheels. */
 const BARE: Partial<Record<AssortedId, number>> = { 'dayan-wheels-of-wisdom': 12 };
 
@@ -98,9 +118,9 @@ export function checkPuzzles(share: number, of: number): void {
       const model = modelOf(id);
       const solved = State.solved(model);
       if (!model.spec.bandaged) expect(solved.free()).toHaveLength(model.spec.grips.length);
-      model.spec.grips.forEach(({ degrees }, g) => {
+      model.spec.grips.forEach((grip, g) => {
         if (!solved.canTurn(g)) return;
-        const turns = degrees ? [solved.step(g, 1)] : solved.stops(g, 1).map((s) => s.turn);
+        const turns = grip.degrees ? [solved.step(g, 1)] : solved.stops(g, 1).map((s) => s.turn);
         expect(turns.length).toBeGreaterThan(0);
         for (const t of turns) {
           const st = solved.clone();
@@ -109,9 +129,9 @@ export function checkPuzzles(share: number, of: number): void {
           st.apply(invertTurn(model, t));
           expect(st.isSolved()).toBe(true);
         }
-        if (!degrees) return;
+        if (!grip.degrees) return;
         const st = solved.clone();
-        for (let k = 0; k < 360 / degrees; k++) st.apply(st.step(g, 1), false);
+        for (let k = 0; k < cycleOf(grip); k++) st.apply(st.step(g, 1), false);
         expect(st.isSolved()).toBe(true);
       });
     });
@@ -140,8 +160,9 @@ export function checkPuzzles(share: number, of: number): void {
       wasm.setup();
       const model = modelOf(id);
       const built = buildPieces(wasm, model, model.pieces);
-      // One face of a Wolf Tooth piece is three stickers, round the tooth that stands on it.
-      expect(built.filter((b) => (id !== 'lanlan-wolf-tooth-cube' && b.faults) || !b.indices.length)).toEqual([]);
+      // One face of a Wolf Tooth piece is three stickers, round the tooth that stands on it; the base of the Curvy Chop shows two on each side.
+      const parted = id === 'lanlan-wolf-tooth-cube' || id === 'smaz-2x2-curvy-chop-cube';
+      expect(built.filter((b) => (!parted && b.faults) || !b.indices.length)).toEqual([]);
       if (!model.spec.look.skin) expect(model.pieces.filter((p, i) => !p.hidden && built[i].stickersFrom >= built[i].indices.length)).toHaveLength(BARE[id] ?? 0);
       // Each point of a piece's mesh lies on that piece's side of every cut, but for the thickness of a sticker.
       model.pieces.forEach((p, i) => {

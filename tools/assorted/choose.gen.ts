@@ -29,6 +29,14 @@ it.each(env.ONLY!.split(',').map((x) => [x]))('%s', (id) => {
   const root = c.map((_, i) => i), find = (r: number[], i: number): number => { while (r[i] !== i) i = r[i]; return i; };
   const join = (r: number[], moves: ReadonlyArray<readonly [number, number]>) => { let k = 0; for (const t of turn) for (const [a, b] of moves) { const [x, y] = [find(r, t[a]), find(r, t[b])]; if (x !== y) { r[x] = y; k++; } } return k; };
   const orbits = (r: number[]) => [...new Set(kinds)].map((k) => { const o = new Map<number, number>(); kinds.forEach((x, i) => { if (x === k) o.set(find(r, i), (o.get(find(r, i)) ?? 0) + 1); }); return `${kinds.filter((x) => x === k).length}:${[...o.values()].sort((a, b) => b - a).join('+')}`; });
+  // The plain turns that keep the shape come with every scramble.
+  const plain = model.spec.grips.flatMap((g, i) => {
+    const st = State.solved(model); if (!g.degrees || !st.canTurn(i)) return [];
+    st.apply(st.step(i, 1), false); if (!st.inShape()) return [];
+    return [c.flatMap((q, j) => { const t = at(mat3Vec(st.matrix(j), q)); return t >= 0 && t !== j ? [[j, t] as const] : []; })];
+  });
+  plain.forEach((m) => join(root, m));
+  const before = orbits(root);
   const best = root.slice(); cands.forEach((a) => join(best, a.moves));
   const chosen: typeof cands = [];
   for (;;) {
@@ -38,5 +46,5 @@ it.each(env.ONLY!.split(',').map((x) => [x]))('%s', (id) => {
     join(root, top.moves); chosen.push(top);
   }
   const wide = cands.filter((a) => !chosen.includes(a)).sort((a, b) => b.moves.length / b.m - a.moves.length / a.m).slice(0, 4);
-  appendFileSync('fit-out/assorted/choose.txt', `== ${id}: pieces ${n}, candidates ${cands.length}\n orbits with all: ${orbits(best).join(' ')}\n orbits with chosen: ${orbits(root).join(' ')}\n${[...chosen, ...wide].map((a, i) => `${i < chosen.length ? '*' : '+'} ${a.m}\t${a.k}/${a.moves.length}\t${a.by}\t${a.text}`).join('\n')}\n`);
+  appendFileSync('fit-out/assorted/choose.txt', `== ${id}: pieces ${n}, candidates ${cands.length}\n orbits of plain turns: ${before.join(' ')}\n orbits with all: ${orbits(best).join(' ')}\n orbits with chosen: ${orbits(root).join(' ')}\n${[...chosen, ...wide].map((a, i) => `${i < chosen.length ? '*' : '+'} ${a.m}\t${a.k}/${a.moves.length}\t${a.by}\t${a.text}`).join('\n')}\n`);
 });
