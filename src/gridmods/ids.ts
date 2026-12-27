@@ -15,6 +15,8 @@ const MORPHIX = { kind: 'Domed tetrahedron' } as const;
 const BUILD = { kind: 'Two puzzles in one' } as const;
 const CUBOID = { kind: 'Shape-shifting cuboid' } as const;
 const SAIL = { kind: 'Speedcube' } as const;
+const GLASS = { kind: 'See-through cube' } as const;
+const BODY = { kind: '3×3 in another body' } as const;
 
 export const GRID_MODS = [
   { id: 'cubestyle-4x4-axis-cube', title: 'CubeStyle 4×4 Axis Cube', subtitle: 'A 4×4 turned 60° about a corner inside its cube · changes shape', ...FISHER, badge: 'Axis' },
@@ -74,6 +76,16 @@ export const GRID_MODS = [
   { id: 'lee-2x2-fisher-cube-1', title: 'Lee 2×2 Fisher Cube', subtitle: 'A 2×2 cut at 45° to its sides · changes shape', ...FISHER, badge: 'Fisher' },
   { id: 'lee-dual-fisher-2x2', title: 'Lee Dual Fisher 2×2', subtitle: 'A 2×2 turned like a Fisher cube about two lines · changes shape', ...FISHER, badge: 'Fisher' },
   { id: 'lee-2x2-windmill-cube', title: 'Lee 2×2 Windmill Cube', subtitle: 'A 2×2 whose cuts lean like sails on the front · changes shape', ...FISHER, badge: 'Windmill' },
+  { id: 'qiyi-sail-3x3', title: 'QiYi Sail 3×3', subtitle: 'A stickered 3×3 on black plastic', ...SAIL, badge: '3×3' },
+  { id: 'z-wave-3x3', title: 'Z-Cube Wave 3×3', subtitle: 'A 3×3 shaped like a cloud, with bulging edges and hollow corners', ...BODY, badge: 'Wave' },
+  { id: 'diansheng-spiral-3x3', title: 'DianSheng Spiral 3×3', subtitle: 'A 3×3 of 26 ridged balls', ...BODY, badge: 'Balls' },
+  { id: 'diansheng-galaxy-squished-3x3', title: 'DianSheng Galaxy Squished 3×3', subtitle: 'A 3×3 whose cube was pressed along a diagonal · changes shape', ...FISHER, badge: 'Squished' },
+  { id: 'mfjs-asymmetric-cube', title: 'MFJS Asymmetric Cube', subtitle: 'Six colours, layers of three thicknesses · changes shape', ...FISHER, badge: 'Asymmetric' },
+  { id: 'yj-inequilateral-3x3', title: 'YJ Inequilateral 3×3', subtitle: 'A mirror cube with rainbow bands across its stickers · changes shape', ...FISHER, badge: 'Rainbow' },
+  { id: 'calvins-irregular-cube', title: "Calvin's Irregular Cube", subtitle: 'One colour, thin top and thick bottom · solved by shape', ...MIRROR, badge: 'Mirror' },
+  { id: 'mfjs-geo-cube-a', title: 'MFJS Geo Cube A', subtitle: 'A see-through 3×3 with only a ring of twelve pieces left', ...GLASS, badge: 'Geo A' },
+  { id: 'mfjs-geo-cube-b', title: 'MFJS Geo Cube B', subtitle: 'A see-through 3×3 with a 2×2×3 block left out', ...GLASS, badge: 'Geo B' },
+  { id: 'mfjs-geo-cube-c', title: 'MFJS Geo Cube C', subtitle: 'A see-through 3×3 with a 2×2×2 block left out', ...GLASS, badge: 'Geo C' },
 ] as const satisfies readonly GridModEntry[];
 
 export type GridModId = (typeof GRID_MODS)[number]['id'];

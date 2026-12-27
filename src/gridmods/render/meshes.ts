@@ -24,6 +24,8 @@ export interface SceneAssets {
   /** The mechanism's frame: its centre lies off the middle of the stage on the shifted puzzles. */
   readonly root: THREE.Group;
   readonly visuals: readonly PieceVisual[];
+  /** Draws see-through pieces from the farthest to the nearest. */
+  readonly sort?: (camera: THREE.Camera) => void;
 }
 
 const m4 = new THREE.Matrix4();
@@ -101,17 +103,30 @@ export function buildVisuals(model: Model, built: readonly BuiltPiece[]): SceneA
     g.setIndex(new THREE.BufferAttribute(b.indices, 1));
     g.addGroup(0, b.stickersFrom, 0);
     if (b.stickersFrom < b.indices.length) g.addGroup(b.stickersFrom, b.indices.length - b.stickersFrom, 1);
-    const mesh = new THREE.Mesh(g, [new THREE.MeshPhysicalMaterial(own.clear ? clear : bodyLook), new THREE.MeshPhysicalMaterial(stickerLook)]);
+    const seen: THREE.MeshPhysicalMaterialParameters = typeof own.clear === 'number' ? { ...clear, opacity: own.clear, side: THREE.DoubleSide } : own.clear ? clear : bodyLook;
+    const mesh = new THREE.Mesh(g, [new THREE.MeshPhysicalMaterial(seen), new THREE.MeshPhysicalMaterial(stickerLook)]);
     mesh.userData.piece = id;
     root.add(mesh);
     return { id, mesh };
   });
   // Fills the inside, a hair smaller than the innermost cuts leave room for.
-  if (model.core > 0.05) {
+  if (look.core) {
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(model.core - 0.01, 64, 40), new THREE.MeshPhysicalMaterial({ ...clear, vertexColors: false, color: look.core, opacity: 0.5 }));
+    ball.renderOrder = -1;
+    root.add(ball);
+  } else if (model.core > 0.05) {
     const bare = bodies.find((x) => (x.skin ?? look.skin) === 'paint');
     root.add(bare && look.border === 0
       ? colourBall(model.core - 0.01, bare.faces.map((f) => ({ color: colors[f.color], depth: (p) => gap(f.s, p) })), bare.faces.some((f) => f.s.kind !== 'plane'), bodyLook)
       : new THREE.Mesh(new THREE.SphereGeometry(model.core - 0.01, 64, 40), new THREE.MeshPhysicalMaterial({ ...bodyLook, vertexColors: false, color: bodies.some((x) => x.clear) ? '#1c1f24' : look.plastic })));
   }
-  return { root, visuals };
+  const glass = visuals.filter(({ id }) => typeof bodies[model.pieces[id].block.body].clear === 'number');
+  if (!glass.length) return { root, visuals };
+  const [eye, at] = [new THREE.Vector3(), new THREE.Vector3()];
+  const sort = (camera: THREE.Camera) => {
+    root.worldToLocal(camera.getWorldPosition(eye));
+    const far = glass.map((v) => ({ v, d: at.set(...model.pieces[v.id].center).applyQuaternion(v.mesh.quaternion).distanceToSquared(eye) }));
+    far.sort((a, b) => b.d - a.d).forEach(({ v }, i) => (v.mesh.renderOrder = i));
+  };
+  return { root, visuals, sort };
 }
