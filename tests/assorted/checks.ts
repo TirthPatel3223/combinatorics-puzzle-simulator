@@ -158,6 +158,12 @@ const PIECES: Record<AssortedId, number> = {
   'kanyon-hexagon-1': 26,
   'kanyon-heptagon-1': 30,
   'kanyon-octagon-1': 34,
+  'eitans-twist-cube': 26,
+  'eitans-fishertwist-cube': 26,
+  'lanlan-curvy-windmill-cube': 26,
+  'mfjs-dna-3x3': 26,
+  'mfjs-fisher-dna-cube': 26,
+  'mfjs-windmill-dna-cube': 26,
 };
 
 /** Puzzles with a layer that only carries one colour round, as a wheel of one colour: its turn shows no change. */

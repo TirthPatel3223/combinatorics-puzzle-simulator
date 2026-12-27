@@ -13,4 +13,5 @@ checkBodies([
   'crazybad-4x4x6-fisher-cuboid',
   'hunter-pillowed-2x4x6-cuboid',
   'qiyi-sail-5x5',
+  'ninja-ghost-cube',
 ]);

@@ -12,5 +12,6 @@ checkBodies([
   'calvins-3x3x5-fisher-rocket-v1',
   'sidgman-2x4x6-fisher-cuboid',
   'lefun-3x3x2-pie',
+  'mefferts-ghost-hedgehog',
   'qiyi-sail-7x7',
 ]);

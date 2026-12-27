@@ -757,7 +757,7 @@ const DRAFTS: Record<GridModId, () => Draft> = {
       blocks: own.blocks.map((b, body) => ({ ...b, body })),
       meta: 'Adam G. Cowan · Ninja',
       about: `Adam Cowan's Ghost Cube: a 3×3×3 tilted inside a cube, its three layers standing at angles of their own. ${LEADS} The clear Ninja has coloured stickers that follow no sides: it is solved by shape. The three sides that the shop does not show are coloured by guess.`,
-      bodies: NINJA.map((row) => ({ faces: boxBody([1, 1, 1], [...row].map((c) => 'omgbs'.indexOf(c))), clear: true, plastic: '#e4ebf0' })),
+      bodies: NINJA.map((row) => ({ faces: boxBody([1, 1, 1], [...row].map((c) => 'omgbs'.indexOf(c))), clear: true, plastic: '#7f8b97' })),
       colors: ['#dd7a1b', '#b5318f', '#1b8f30', '#2159b8', '#6f766f'],
       look: sticker(GHOSTS.cube.border, 0.04, 0.03),
       example: `${own.lead.join(' ')} [R, U]`,

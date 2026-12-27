@@ -1,8 +1,8 @@
 # TheCubicle puzzles that are not in the app
 
-**130 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
+**121 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
 [thecubicle.com](https://www.thecubicle.com) (4,819 products, sold-out and discontinued ones included). It was last checked against the app on
-2026-12-26, when the library had 755 entries; everything already built was taken off, and ten more puzzles by choice.
+2026-12-27, when the library had 764 entries; everything already built was taken off, and ten more puzzles by choice.
 
 LanLan's FTO is off the list because the app's Face-Turning Octahedron is the same puzzle.
 
@@ -98,7 +98,7 @@ These turn like a simpler puzzle but look different and usually change shape.
 - [WitEden 2x2 Megaminx](https://www.thecubicle.com/products/witeden-2x2-megaminx)
 - [LanLan 2x2 Dodecahedron](https://www.thecubicle.com/products/lanlan-2x2-dodecahedron)
 
-### 3x3 shape mods (68)
+### 3x3 shape mods (59)
 
 - [Z 3x3 Mirror Blocks](https://www.thecubicle.com/products/z-3x3-mirror-blocks)
 - [YJ Fisher Cube](https://www.thecubicle.com/products/yj-fisher-cube)
@@ -127,15 +127,6 @@ These turn like a simpler puzzle but look different and usually change shape.
 - [LanLan DDR Pillowed 3x3 Rhombohedron](https://www.thecubicle.com/products/lanlan-ddr-pillowed-3x3-rhombohedron)
 - [Z Penrose 3x3](https://www.thecubicle.com/products/z-penrose-3x3)
 - [Ghost Hand Phoenix 3x3](https://www.thecubicle.com/products/ghost-hand-phoenix-3x3)
-- [Eitan's Twist Cube](https://www.thecubicle.com/products/eitans-twist-cube)
-- [Eitan's FisherTwist Cube](https://www.thecubicle.com/products/eitans-fishertwist-cube)
-- [LanLan Curvy Windmill Cube](https://www.thecubicle.com/products/lanlan-curvy-windmill-cube)
-- [Ninja Ghost Cube](https://www.thecubicle.com/products/ninja-ghost-cube)
-- [Meffert's Ghost Hedgehog](https://www.thecubicle.com/products/mefferts-ghost-hedgehog)
-- [Tony Pineapple Cube](https://www.thecubicle.com/products/tony-pineapple-cube)
-- [MFJS DNA 3x3](https://www.thecubicle.com/products/mfjs-dna-3x3)
-- [MFJS Fisher DNA Cube](https://www.thecubicle.com/products/mfjs-fisher-dna-cube)
-- [MFJS Windmill DNA Cube](https://www.thecubicle.com/products/mfjs-windmill-dna-cube)
 - [QiYi Sail 3x3](https://www.thecubicle.com/products/qiyi-sail-3x3)
 - [Z Wave 3x3](https://www.thecubicle.com/products/z-wave-3x3)
 - [DianSheng Spiral 3x3](https://www.thecubicle.com/products/diansheng-spiral-3x3)
