@@ -103,7 +103,7 @@ export function saucer(cut = 1 / 3, top = 1, far = 1, border = 0.048): Draft {
       ],
     }],
     colors: ['#7d8083', '#f29ac4', '#d9202b', '#1d9b41', '#f2f1ec', '#f0862a', '#1c74d0', '#f0d51c'],
-    look: sticker(border, 0.03, 0.026),
+    look: { ...sticker(border, 0.03, 0.026), slivers: true },
     views: { corner: { dir: normalize([0.32, -0.06, 0.95]), up: UP }, face: { dir: Z, up: UP }, edge: { dir: normalize([-0.62, -0.62, 1.24]), up: UP } },
     example: '[R, U]',
   };

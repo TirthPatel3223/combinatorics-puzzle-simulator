@@ -222,7 +222,7 @@ export function buildFlat(spec: Spec, piece: Piece): BuiltPiece {
         continue;
       }
       // The smallest triangles have sharper corners, and at last a narrower border.
-      for (const [b, c] of [[1, 1], [1, 0.3], [0.7, 0.3], [0.45, 0.2], [0.15, 0.1]]) {
+      for (const [b, c] of [[1, 1], [1, 0.3], [0.7, 0.3], [0.45, 0.2], ...(spec.look.slivers ? [[0.15, 0.1]] : [])]) {
         const outline = sticker(pts, facet.n, border * b, corner * c);
         if (outline.length < 3 || areaOf(outline) < (b < 0.3 ? LEAST / 2 : LEAST)) continue;
         lay(mesh, outline, facet.n, color, lift);
