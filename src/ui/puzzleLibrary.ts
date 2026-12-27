@@ -1,4 +1,5 @@
 import { CLOCKS } from '../clocks/ids';
+import { GEARWORKS } from '../gearworks/ids';
 import { BANDAGED } from '../bandaged/ids';
 import { CUBOID_CATALOG, CUBOID_FAMILIES, type CuboidFamilyId, getCuboidSpec } from '../cuboids/catalog';
 import {
@@ -1191,6 +1192,7 @@ const NON_CUBOID_ENTRIES: readonly ListedEntry[] = [
   ...ICOSA_PUZZLES.map((p) => ({ ...p, tabId: p.id })),
   ...PRISMS.map((p) => ({ ...p, tabId: p.id })),
   ...CLOCKS.map((c) => ({ ...c, tabId: c.id })),
+  ...GEARWORKS.map((c) => ({ ...c, tabId: c.id })),
   ...BANDAGED.map((p) => ({ ...p, tabId: p.id })),
   ...SHAPE_MODS.map((p) => ({ ...p, tabId: p.id })),
   ...GRID_MODS.map((p) => ({ ...p, tabId: p.id })),

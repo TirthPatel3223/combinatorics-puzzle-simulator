@@ -2,6 +2,7 @@ import { cubeOutline, cubeShape, drawnCoord } from '../cuboids/proportions';
 import { ICOSA_PUZZLES } from '../icosa/ids';
 import { PRISMS } from '../prisms/ids';
 import { CLOCKS } from '../clocks/ids';
+import { GEARWORKS } from '../gearworks/ids';
 import { BANDAGED } from '../bandaged/ids';
 import { GRID_MODS } from '../gridmods/ids';
 import { SHAPE_MODS } from '../shapemods/ids';
@@ -238,6 +239,7 @@ export const WITHOUT_LADDER: ReadonlySet<string> = new Set<string>([
   'lanlan-12-axis-dodecahedron',
   ...PRISMS.map((p) => p.id),
   ...CLOCKS.map((c) => c.id),
+  ...GEARWORKS.map((c) => c.id),
   ...BANDAGED.map((p) => p.id),
   ...SHAPE_MODS.map((p) => p.id),
   ...GRID_MODS.map((p) => p.id),

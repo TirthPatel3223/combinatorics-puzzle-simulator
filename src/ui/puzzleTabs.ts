@@ -1,6 +1,7 @@
 import { ICOSA_PUZZLES, type IcosaId } from '../icosa/ids';
 
 import { CLOCKS, type ClockId } from '../clocks/ids';
+import { GEARWORKS, type GearworkId } from '../gearworks/ids';
 
 import { BANDAGED, type BandagedId } from '../bandaged/ids';
 
@@ -22,6 +23,7 @@ export type PuzzleTabId =
   | IcosaId
   | PrismId
   | ClockId
+  | GearworkId
   | BandagedId
   | GridModId
   | ShapeModId
@@ -368,6 +370,7 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   ...ICOSA_PUZZLES.map((p) => ({ id: p.id, label: p.title })),
   ...PRISMS.map((p) => ({ id: p.id, label: p.title })),
   ...CLOCKS.map((c) => ({ id: c.id, label: c.title })),
+  ...GEARWORKS.map((c) => ({ id: c.id, label: c.title })),
   ...BANDAGED.map((p) => ({ id: p.id, label: p.title })),
   ...SHAPE_MODS.map((p) => ({ id: p.id, label: p.title })),
   ...GRID_MODS.map((p) => ({ id: p.id, label: p.title })),
