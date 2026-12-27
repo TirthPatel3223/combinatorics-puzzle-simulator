@@ -853,5 +853,185 @@
 660,
 510
 ]
+],
+"house-i-1": [
+"househex/photos/fangcun-house-cube-i-1.jpg",
+[
+258,
+92,
+672,
+550
+]
+],
+"house-ii-1": [
+"househex/photos/fangcun-house-cube-ii-1.jpg",
+[
+238,
+90,
+672,
+556
+]
+],
+"house-iii-1": [
+"househex/photos/fangcun-house-cube-iii-1.jpg",
+[
+238,
+70,
+690,
+556
+]
+],
+"house-i-2": [
+"househex/photos/cz-1.jpg",
+[
+17,
+0,
+433,
+450
+]
+],
+"house-ii-2": [
+"househex/photos/cz-2.jpg",
+[
+17,
+0,
+438,
+450
+]
+],
+"house-iii-2": [
+"househex/photos/cz-3.jpg",
+[
+23,
+0,
+427,
+450
+]
+],
+"inverted-1": [
+"househex/photos/calvins-inverted-house-cube-1.jpg",
+[
+430,
+165,
+868,
+582
+]
+],
+"inverted-2": [
+"househex/photos/m08217-01.jpg",
+[
+13,
+0,
+337,
+350
+]
+],
+"inverted-3": [
+"househex/photos/m08217-02.jpg",
+[
+13,
+0,
+337,
+350
+]
+],
+"monster-1": [
+"househex/photos/calvins-monster-house-cube-1.jpg",
+[
+455,
+145,
+835,
+508
+]
+],
+"monster-2": [
+"househex/photos/calvins-monster-house-cube-1.jpg",
+[
+80,
+130,
+420,
+440
+]
+],
+"fanxin-1": [
+"househex/photos/fanxin-hexagonal-prism-1.jpg",
+[
+490,
+130,
+862,
+494
+]
+],
+"fanxin-2": [
+"househex/photos/fan-hras.jpg",
+[
+170,
+0,
+830,
+740
+]
+],
+"six-1": [
+"househex/photos/diansheng-3x3-hexagonal-dipyramid-1.jpg",
+[
+468,
+188,
+828,
+552
+]
+],
+"six-2": [
+"househex/photos/diansheng-3x3-hexagonal-dipyramid-2.jpg",
+[
+45,
+58,
+393,
+480
+]
+],
+"six-5": [
+"househex/photos/six-hras.jpg",
+[
+162,
+79,
+867,
+739
+]
+],
+"six-6": [
+"househex/photos/m01774-05.jpg",
+[
+22,
+0,
+328,
+350
+]
+],
+"four-1": [
+"househex/photos/diansheng-3x3-4-corner-hexagonal-dipyramid-1.jpg",
+[
+12,
+30,
+345,
+390
+]
+],
+"four-2": [
+"househex/photos/diansheng-3x3-4-corner-hexagonal-dipyramid-1.jpg",
+[
+372,
+18,
+700,
+388
+]
+],
+"four-4": [
+"househex/photos/fc-hras.jpg",
+[
+153,
+29,
+893,
+740
+]
 ]
 }

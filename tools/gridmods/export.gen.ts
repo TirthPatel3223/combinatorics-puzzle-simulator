@@ -18,6 +18,7 @@ import type { Spec, Triple } from '../../src/gridmods/spec';
 import { finish, ghost, pillowed, specOf } from '../../src/gridmods/specs';
 import { State } from '../../src/gridmods/state';
 import { type Surf, gap, normalAt } from '../../src/gridmods/surface';
+import { dipyramid, fourCorner, house, leaning, prism } from '../../src/gridmods/houses';
 import { heart, leeGhost, limcube, mirrorTwo, windmillTwo } from '../../src/gridmods/twos';
 import { type Vec3, dot, mat3Vec, scale } from '../../src/puzzle/vec';
 import { loadManifoldKernel } from '../../src/render/manifold';
@@ -63,7 +64,7 @@ function changed(spec: Spec, c: Change): Spec {
 }
 
 /** "two": [name, ...arguments] builds a 2x2 from other numbers. */
-const TWO = { heart, leeGhost, limcube, mirrorTwo, windmillTwo } as Record<string, (...args: any[]) => Draft>;
+const TWO = { heart, leeGhost, limcube, mirrorTwo, windmillTwo, dipyramid, fourCorner, house, leaning, prism } as Record<string, (...args: any[]) => Draft>;
 const base = (id: GridModId, c: Change): Spec => {
   if (c.two) return finish(id, TWO[c.two[0]](...c.two.slice(1)));
   if (c.ghost) return finish(id, ghost(...(c.ghost as Parameters<typeof ghost>)));
