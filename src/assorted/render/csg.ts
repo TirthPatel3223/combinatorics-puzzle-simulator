@@ -4,6 +4,7 @@ import type { Manifold, ManifoldToplevel } from 'manifold-3d';
 import { type Mat3, type Vec3, cross, dot, length, normalize, add, mat3Vec, scale, sub } from '../../puzzle/vec';
 import { type FilletOptions, type Surface, bodyData, creaseRemovers, findCreases } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
+import { colourThrough } from '../../render/through';
 import type { Model, Piece } from '../model';
 import { type Surf, frameOf, gap, grown, normalAt } from '../surface';
 import { partsOf } from '../body';
@@ -329,10 +330,12 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
     if (parts.length > 1) solid = parts.reduce((a, b) => (b.volume() > a.volume() ? b : a));
 
     const data = bodyData(solid.getMesh(), surfaces, prims);
-    const { positions, normals, paint, indices } =
+    const skinned =
       look.skin === 'paint' && piece !== model.core && !piece.star
         ? paintOutside(model, piece, data)
         : { positions: [...data.positions], normals: [...data.normals], paint: new Array<number>(data.positions.length / 3).fill(piece.star ? STAR : -1), indices: [...data.indices] };
+    const own = (piece !== model.core && piece.faces.length ? piece.faces : spec.body.map((_, i) => i)).filter((i) => !spec.body[i].bare);
+    const { positions, normals, paint, indices } = look.through ? colourThrough(skinned, own.map((i) => ({ color: i, depth: (p) => gap(spec.body[i].s, p) })), spec.body.some((f) => f.s.kind !== 'plane')) : skinned;
     const bare = { positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices), paint: new Int16Array(paint), stickersFrom: indices.length, faults: 0 };
     return look.skin || piece === model.core ? bare : stickered(wasm, model, piece, bare);
   });

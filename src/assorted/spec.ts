@@ -66,6 +66,8 @@ export interface Look {
   readonly inner?: number;
   /** No stickers: the outsides of the pieces are plastic in the face's colour. */
   readonly skin?: 'paint';
+  /** Painted pieces have the colours of their outside all through, and so has the mechanism (render/through.ts). */
+  readonly through?: boolean;
 }
 
 export interface LookFrom {

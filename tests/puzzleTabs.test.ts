@@ -325,7 +325,7 @@ describe('searchable puzzle library', () => {
   it('finds puzzles by name, maker, size and mechanism', () => {
     expect(found('time machine')).toEqual(['time-machine']);
     expect(found('multi-skewb', 'skewbs')).toEqual(['yuxin-multi-skewb-cube']);
-    expect(found('grilles')).toEqual(['mf8-grilles-2', 'mf8-grilles-i']);
+    expect(found('grilles')).toEqual(['mf8-grilles-2', 'mf8-grilles-i', 'mf8-crazy-grilles-i']);
     expect(found('master clover').sort()).toEqual(['aj-clover-mastermorphix-plus', 'lanlan-master-clover-cube']);
     expect(found('aj clover')).toContain('aj-clover-mastermorphix-plus');
     expect(found('mosaic')).toEqual(['lanlan-mosaic-cube']);

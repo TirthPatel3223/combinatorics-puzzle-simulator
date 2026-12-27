@@ -6,11 +6,12 @@ Interactive 3D simulators of real twisty puzzles that run in the browser. Each p
 
 ## What's in it
 
-More than 610 puzzles, picked from a searchable library (`/` or `Ctrl+K`). It has 17 groups, each for one kind of mechanism (`src/ui/classification.ts`). They include:
+More than 650 puzzles, picked from a searchable library (`/` or `Ctrl+K`). It has 17 groups, each for one kind of mechanism (`src/ui/classification.ts`). They include:
 
 - **Cube variants:** Tangram Cube, Gear Cubes, Skewb variants, Mosaic, Andromeda, DeCETH, Quantum Cube, AJ Clover Mastermorphix Plus, LimCube 3x3 Dreidel, LimCube 4x4 Mixup I, II & IV, LimCube Master Mixup 0, I, II, III & VII, MF8 Son-Mum Hybrid and more
 - **Cube mods:** twenty-five from TheCubicle on one engine: Clover Cubes, 2x2 + Skewb hybrids (SuperZ, WonderZ, GhostZ, CakeZ), Crucis Cubes, RexO, Fission Skewb, Mixup Skewb Prism, Six Spot, Eye and Hawkeye Cubes and more ([docs/cubemods.md](docs/cubemods.md))
 - **Hybrids and many-axis puzzles:** forty from TheCubicle on one engine: DaYan's eight Bermuda Cubes, Barrel, Houses and Sunflower, the 12-, 16- and 30-Axis Hexadecagons (jumbling), Wheels of Wisdom, Puzzle Ball and Hydrangea, Calvin's wheel cubes, MoYu's time wheels, Grilles I, Super Gem III, Crystal Dreidel, Dreidel V2, the two Kaleidoscopes, Rainbow Cubes, Wolf Tooth, Cane Ball and more ([docs/assorted.md](docs/assorted.md)); WitEden's Wormhole I stands with the Mixup Cubes ([docs/witeden-mixup-cubes.md](docs/witeden-mixup-cubes.md))
+- **Crazy puzzles of other shapes:** thirty-two from TheCubicle with circles that stay or go along: mf8's Crazy Octahedra I to III and the five planets of the Octahedron Plus, the eight Crazy Pentahedra and the 5-Layer, Crazy and Multi Crazy Pyraminx Crystal, Rhomdo Plus (jumbling), Unicorn, Grilles I, Double Crazy Cube, ShengShou's Crazy Towers and Mirror 3×3, Lee's Crazy Mirror 2×2, and the tilted Fisher and Windmill cubes of MoYu, Lee and ZePuzzles ([docs/crazy-shapes.md](docs/crazy-shapes.md))
 - **Copters:** Curvy Copter, Curvy Copter Plus, Skewby Copter
 - **Shape-shifters:** Square-1, Ji Camouflage 2×2×6 SQ2, Bubbloid, Hexastar Prism
 - **Octahedral Mixups:** seven WitEden octahedra with a Mixup Cube inside: I, I Plus, II, II Plus (Mike Armbrust), III, IV and the 30° Type II ([docs/octahedral-mixups.md](docs/octahedral-mixups.md))

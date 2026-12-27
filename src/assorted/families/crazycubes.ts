@@ -11,7 +11,7 @@ import { type Mat3, type Vec3, axisAngleMat3, dot, length, mat3Vec, normalize, s
 import { type Draft, type Family, COLORS, CORNERS, CUBE, CUBE_GROUP, D, FACES, PLAIN, STICKERS, TETRA_GROUP, X, Y, Z, at, cutsOf, grip, keptBy, neg, word } from '../kit';
 import type { Cut, Grip, Look } from '../spec';
 import { type Part, type Surf, allOf, anyOf, ball, cone, plane } from '../surface';
-import { type Turner, rimAt, ringed, slab, turning } from './crazykit';
+import { type Turner, funnel, rimAt, ringed, slab, turning } from './crazykit';
 
 /** Half an edge is 1. Fitted (tools/assorted/groovefit.py); docs/crazy-shapes.md tells how well. */
 export const CUBE_SIZES = {
@@ -105,10 +105,12 @@ const shifted = (shift: readonly number[], color: string | null) => ({
   offset: neg(vec(shift)),
 });
 
+/** How near the sides of a cube come to the axes when its middle lies beside them. */
+const nearest = (shift: readonly number[]): number => 1 - Math.max(...shift.map(Math.abs));
+
 const mirror2 = (): Draft => {
   const { r, shift } = CUBE_SIZES.mirror2;
-  const far = (n: Vec3) => 1 + dot(n, vec(shift));
-  const ring = (n: Vec3) => cone(n, rimAt(r, far(n)));
+  const ring = (n: Vec3) => funnel(n, r, nearest(shift));
   // Where the large corner is, the mechanism holds it: the circles of the three thinner sides stay with it.
   const corner = vec([0, 1, 2].map((k) => (shift[k] < 0 ? -1 : 1)));
   return {
@@ -123,18 +125,16 @@ const mirror2 = (): Draft => {
 
 const mirror3 = (): Draft => {
   const { cut, r, shift } = CUBE_SIZES.mirror3;
-  const sides = FACES.map(({ n }): Turner => ({ n, layer: plane(n, cut), rim: rimAt(r, 1 + dot(n, vec(shift))), still: true }));
-  /** Without the extensions, and its circles all alike. */
-  const plain = FACES.map(({ n }): Turner => ({ n, layer: plane(n, cut), rim: 35, still: true }));
-  const layer = (own: readonly Turner[], n: Vec3) => slab([[plane(n, cut), -1], [plane(neg(n), cut), -1]], own.filter((s) => Math.abs(dot(s.n, n)) > 0.5));
+  const sides = FACES.map(({ n }): Turner => ({ n, layer: plane(n, cut), ring: funnel(n, r, nearest(shift)), still: true }));
+  const layer = (n: Vec3) => slab([[plane(n, cut), -1], [plane(neg(n), cut), -1]], sides.filter((s) => Math.abs(dot(s.n, n)) > 0.5));
   return {
     ...CUBE, ...shifted(shift, '#39b3ea'), group: ONE, name: 'ShengShou Crazy Mirror 3×3', kind: 'Crazy mirror cube', meta: 'ShengShou', example: "R U R' F2",
     about: 'A 3×3×3 in one colour whose axes meet beside its middle, with a circle on every side. The circles stay behind when their sides turn, so a circle’s parts stand higher or lower than what is round them. Only the shape tells when it is solved.',
-    cuts: ringed(sides), under: { body: CUBE.body, cuts: ringed(plain) },
+    cuts: ringed(sides), under: { body: CUBE.body, cuts: ringed(sides) },
     grips: [
-      ...FACES.map(({ name, label, n }, i) => grip(name, `${label} layer`, 'Faces', n, turning(sides[i]), 90, 2, turning(plain[i]))),
+      ...FACES.map(({ name, label, n }, i) => grip(name, `${label} layer`, 'Faces', n, turning(sides[i]), 90, 2)),
       ...([['M', 'left', X], ['E', 'bottom', Y], ['S', 'front', Z]] as const).map(([name, side, n]) =>
-        grip(name, `middle layer, turning like the ${side}`, 'Middle layers', name === 'S' ? n : neg(n), layer(sides, n), 90, 1, layer(plain, n))),
+        grip(name, `middle layer, turning like the ${side}`, 'Middle layers', name === 'S' ? n : neg(n), layer(n), 90, 1)),
     ],
     look: { ...PLAIN, plastic: '#39b3ea', round: 0.035, inner: 0.02 }, crumb: 3e-3, shifts: true, scramble: 45,
   };

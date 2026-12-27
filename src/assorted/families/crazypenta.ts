@@ -55,7 +55,7 @@ function pentahedron(size: Size, code: Code, stickers: boolean): Omit<Draft, 'na
     cuts: [...ringed([...ends, ...sides]), ...inner],
     grips: [...level, ...grips.filter((g) => !order.includes(g.name))],
     group: groupOf([axisAngleMat3(Y, 120 * D), axisAngleMat3(Z, 180 * D)]),
-    look: stickers ? { ...STICKERS, border: 0.036, corner: 0.03, round: 0.02, ridge: 0.03 } : { ...PLAIN, round: 0.022, ridge: 0.03, inner: 0.015 },
+    look: stickers ? { ...STICKERS, border: 0.036, corner: levels.length > 1 ? 0.012 : 0.03, round: 0.02, ridge: 0.03 } : { ...PLAIN, round: 0.022, ridge: 0.03, inner: 0.015 },
     views: { corner: { dir: aim(38, 27), up: Y }, face: { dir: Z, up: Y }, edge: { dir: aim(60), up: Y } },
     crumb: 5e-4,
     scramble: 36,

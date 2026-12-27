@@ -42,7 +42,7 @@ const octahedron = (size: { depth: number; rim: number }, round: readonly Corner
     cuts: ringed(sides),
     grips: CORNERS.map((c, i) => grip(c, `${SCHEME[c][0]} side`, 'Sides', at(c), turning(sides[i]), 120)),
     group: CUBE_GROUP.filter((m) => round.every((c) => round.some((d) => { const [p, q] = [at(c), at(d)]; return [0, 1, 2].every((k) => Math.abs(m[3 * k] * p[0] + m[3 * k + 1] * p[1] + m[3 * k + 2] * p[2] - q[k]) < 1e-6); }))),
-    look: plastic ? { ...PLAIN, round: 0.022, ridge: 0.035, inner: 0.015 } : { ...STICKERS, border: 0.042, corner: 0.03, round: 0.02, ridge: 0.035 },
+    look: plastic ? { ...PLAIN, through: true, round: 0.022, ridge: 0.035, inner: 0.015 } : { ...STICKERS, border: 0.042, corner: 0.03, round: 0.02, ridge: 0.035 },
     views: { corner: { dir: aim(27, 21), up: Y }, face: { dir: normalize([1, 1, 1]), up: Y }, edge: { dir: normalize([0, 1, 1]), up: Y } },
     crumb: 5e-4,
     scramble: 45,
