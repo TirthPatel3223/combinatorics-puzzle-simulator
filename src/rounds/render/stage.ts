@@ -72,6 +72,6 @@ export class Picker {
     if (!hit || piece === undefined) return null;
     const p = this.assets.root.worldToLocal(hit.point.clone());
     const { spec } = state.model;
-    return state.model.gripNamed(spec.click(spec.parts[piece], state.center(piece), [p.x, p.y, p.z]));
+    return state.model.gripNamed(spec.click(spec.parts[piece], state.center(piece), [p.x, p.y, p.z], (name) => state.canTurn(state.model.gripNamed(name))));
   }
 }

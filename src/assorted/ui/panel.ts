@@ -63,6 +63,7 @@ const MODE_NOTES = {
 };
 
 function legend(model: PanelModel): string {
+  if (model.spec.legend) return model.spec.legend;
   const { grips, jumbles } = model.spec;
   const code = (x: string) => `<code>${x}</code>`;
   const parts = [...new Set(grips.map((g) => g.degrees))].filter(Boolean).map((degrees) => {

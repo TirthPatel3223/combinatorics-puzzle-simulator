@@ -12,7 +12,7 @@ import { TurnAnimator } from './render/animator';
 import { type SceneAssets, buildVisuals, loadParts } from './render/meshes';
 import { Labels, Picker } from './render/stage';
 import { specOf } from './specs';
-import { Model, State, type Turn, invertTurn } from './state';
+import { Model, State, type Turn, cycleOf, invertTurn } from './state';
 
 const TURN_MS = 380;
 const SCRAMBLE_MS = 230;
@@ -46,6 +46,8 @@ export async function start(ctx: AppContext, id: RoundId): Promise<void> {
   let picker: Picker | null = null;
 
   const everyGrip = new Set(spec.grips.keys());
+  /** The circles that can be turned, asked once per state. */
+  const freeNow = () => (spec.blocks ? state.free() : everyGrip);
   const named = (m: RecordedMove) => ({ name: formatMove(model, m.move) });
 
   const report = () => {
@@ -55,7 +57,7 @@ export async function start(ctx: AppContext, id: RoundId): Promise<void> {
       seeking: false,
       solved: state.isSolved(),
       inShape: true,
-      free: everyGrip,
+      free: freeNow(),
       moves: history.moves.filter((m) => m.listed).map(named),
       redoable: history.redoable.filter((m) => m.listed).map(named),
       canUndo: history.canUndo,
@@ -64,8 +66,8 @@ export async function start(ctx: AppContext, id: RoundId): Promise<void> {
     });
   };
 
-  const play = (move: Move, listed: boolean, ms = TURN_MS) => {
-    const turn = state.step(move.grip, -move.dir * move.steps);
+  const play = (move: Move, listed: boolean, ms = TURN_MS, way = move.dir * move.steps) => {
+    const turn = state.step(move.grip, -way);
     history.push({ turn, move, listed });
     state.apply(turn);
     animator?.enqueue(turn, ms / speed);
@@ -73,7 +75,14 @@ export async function start(ctx: AppContext, id: RoundId): Promise<void> {
 
   const turnGrip = (g: number, anticlockwise: boolean) => {
     if (loading) return;
-    play({ grip: g, steps: 1, stop: 0, dir: anticlockwise ? 1 : -1 }, false);
+    if (spec.blocks && !state.canTurn(g)) {
+      panel.flash(`Blocked: a piece lies across the rim of ${spec.grips[g].name}`);
+      return;
+    }
+    const steps = spec.blocks ? (state.stops(g, !anticlockwise)[0] ?? 1) : 1;
+    const n = cycleOf(spec.grips[g]);
+    // Named the short way round, played the way it was asked for.
+    play(2 * steps > n ? { grip: g, steps: n - steps, stop: 0, dir: anticlockwise ? -1 : 1 } : { grip: g, steps, stop: 0, dir: anticlockwise ? 1 : -1 }, false, TURN_MS, (anticlockwise ? 1 : -1) * steps);
     report();
   };
 
@@ -97,7 +106,7 @@ export async function start(ctx: AppContext, id: RoundId): Promise<void> {
       history.clear();
       state = State.solved(model);
       animator?.reset(state.clone());
-      scrambleList = spec.scramble(Math.random);
+      scrambleList = spec.scramble(Math.random, model);
       for (const move of parseSequence(model, scrambleList.join(' '))) play(move, false, SCRAMBLE_MS);
       report();
     },
@@ -118,6 +127,11 @@ export async function start(ctx: AppContext, id: RoundId): Promise<void> {
         seq = parseSequence(model, text);
       } catch (e) {
         return e instanceof Error ? e.message : 'Invalid algorithm';
+      }
+      const ahead = state.clone();
+      for (const move of seq) {
+        if (!ahead.canTurn(move.grip)) return `${formatMove(model, move)} is blocked there: a piece lies across the rim of ${spec.grips[move.grip].name}`;
+        ahead.apply(ahead.step(move.grip, -move.dir * move.steps));
       }
       for (const move of seq) play(move, true);
       report();

@@ -1,10 +1,11 @@
 /**
  * What describes one puzzle whose parts turn about axes that do not meet in one point. A piece is moved by a rotation and a
- * shift; every turn takes whole places to whole places, so no layer is ever blocked. +y is up, +z towards the viewer.
+ * shift. On most of them every turn takes whole places to whole places, so no layer is ever blocked. On the others (`blocks`) a
+ * circle turns only while no piece lies across its rim. +y is up, +z towards the viewer.
  */
 import type { Vec3 } from '../puzzle/vec';
 import type { RoundId } from './ids';
-import type { State } from './state';
+import type { Model, State } from './state';
 
 export interface Grip {
   readonly name: string;
@@ -16,6 +17,8 @@ export interface Grip {
   readonly axis: Vec3;
   readonly at: Vec3;
   readonly degrees: number;
+  /** Radius of its rim, on a puzzle that `blocks`: it is stuck while a piece lies across. */
+  readonly rim?: number;
   /** Whether a piece whose middle is here turns along. */
   readonly holds: (p: Vec3) => boolean;
   /** Where its name floats; none if it shares that of another. */
@@ -26,6 +29,8 @@ export interface Part {
   readonly kind: string;
   /** Where its middle is when solved. */
   readonly center: Vec3;
+  /** Points round its outline when solved, on a puzzle that `blocks`. */
+  readonly outline?: readonly Vec3[];
   /** Moves no matter how it is asked: a housing. */
   readonly housing?: boolean;
 }
@@ -43,15 +48,21 @@ export interface Spec {
   readonly about: string;
   readonly colors: readonly string[];
   readonly plastic: string;
+  /** Its circles may be stuck, and one turn goes on until a circle beside it comes free. */
+  readonly blocks?: boolean;
+  /** What the panel says about the notation, if the usual words do not do. */
+  readonly legend?: string;
+  /** Whether the groups of buttons take turns behind a switch. */
+  readonly switched?: boolean;
   readonly parts: readonly Part[];
   readonly grips: readonly Grip[];
   /** Everything lies within this of the origin. */
   readonly radius: number;
   readonly views: Readonly<Record<'corner' | 'face' | 'edge', LookFrom>>;
   readonly solved: (state: State) => boolean;
-  /** The turn a click on a piece means, at a point of it. */
-  readonly click: (part: Part, now: Vec3, point: Vec3) => string;
+  /** The turn a click on a piece means, at a point of it; `free` tells whether a grip can turn. */
+  readonly click: (part: Part, now: Vec3, point: Vec3, free: (name: string) => boolean) => string;
   /** Names of a scramble's turns. */
-  readonly scramble: (random: () => number) => string[];
+  readonly scramble: (random: () => number, model: Model) => string[];
   readonly example: string;
 }
