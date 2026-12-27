@@ -45,13 +45,14 @@ Lengths are in halves of the body's height or width. Every number stands in one 
 ## Turns and scrambles
 
 - `U D F B R L` and the middle layers `M E S`; on the Pineapple also the second layers `2U`, `2R` and so on.
+- `U`, `D` and `E` alone change nothing to see on the solved DNA cubes: they are square on every level and have no stickers. The app still says "Solved" then, and rightly so.
 - On the ghosts nothing but the three askew layers turns at first. `u` and `e` line two of them up with the third (`u' e'`); every scramble begins with these turns, and they are listed with the others.
 - **No algorithms are needed.** Once lined up, no turn of these nine puzzles ever blocks another, so random turns reach everything that the puzzle can reach. Measured over many scrambles, as the share
   of neighbouring pieces that still sit together:
 
 | Puzzle | Turns | Still together | After four times the turns |
 |---|---|---|---|
-| Six on `src/assorted` | 25 | 5% (Curvy Windmill 8%) | |
+| Six on `src/assorted` | 25 | 5% | |
 | Ninja Ghost Cube | 42 | 2.4% | 2.2% |
 | Ghost Hedgehog | 42 | 2.6% | 2.4% |
 | Pineapple | 80 | 4.0% | 4.2% |

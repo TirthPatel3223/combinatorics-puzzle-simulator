@@ -166,8 +166,8 @@ const PIECES: Record<AssortedId, number> = {
   'mfjs-windmill-dna-cube': 26,
 };
 
-/** Puzzles with a layer that only carries one colour round, as a wheel of one colour: its turn shows no change. */
-const UNSEEN: readonly AssortedId[] = ['tornado-wheel-cube', 'lantern-wheel-cube', 'multi-star-wheel-cube', 'moyu-wheel-of-time', 'moyu-fisher-time-wheel', 'dayan-wheels-of-wisdom', 'fangshi-limcube-void-star-wheel', 'shengshou-crazy-2x2', 'limcube-circle-pyramorphix-i', 'limcube-circle-pyramorphix-ii', 'diansheng-galaxy-2x2-magic-wheel'];
+/** Puzzles with a layer that only carries one colour round, as a wheel of one colour: its turn shows no change. The DNA cubes are square on every level. */
+const UNSEEN: readonly AssortedId[] = ['tornado-wheel-cube', 'lantern-wheel-cube', 'multi-star-wheel-cube', 'moyu-wheel-of-time', 'moyu-fisher-time-wheel', 'dayan-wheels-of-wisdom', 'fangshi-limcube-void-star-wheel', 'shengshou-crazy-2x2', 'limcube-circle-pyramorphix-i', 'limcube-circle-pyramorphix-ii', 'diansheng-galaxy-2x2-magic-wheel', 'mfjs-dna-3x3', 'mfjs-fisher-dna-cube', 'mfjs-windmill-dna-cube'];
 /** Pieces that are bare black on the real puzzle: the edges between the wheels. */
 const BARE: Partial<Record<AssortedId, number>> = { 'dayan-wheels-of-wisdom': 12 };
 

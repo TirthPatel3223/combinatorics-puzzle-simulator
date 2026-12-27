@@ -2,7 +2,7 @@
 
 import { type Mat3, type Vec3, axisAngleMat3, mat3Vec, normalize, scale } from '../../puzzle/vec';
 import { CUBE, D, type Draft, FACES, type Family, PLAIN, STICKERS, X, Y, Z, aim, cutsOf, groupOf, layers, neg } from '../kit';
-import type { Face, Grip, Look, Spec } from '../spec';
+import type { Face, Grip, Look, Side, Spec } from '../spec';
 import { type Surf, ball, plane, twist } from '../surface';
 
 /**
@@ -21,7 +21,9 @@ export const CURVY = { layer: 0.3, round: 2.4 };
 
 /** The layers of a 3x3x3 whose mechanism is turned by m in its body, and its cuts. */
 function mechanism(m: Mat3, make: (n: Vec3) => Surf): Pick<Spec, 'cuts' | 'grips'> {
-  const grips = layers((n) => make(mat3Vec(m, n))).map((g): Grip => ({ ...g, axis: normalize(mat3Vec(m, g.axis)) }));
+  // A ball stands round the layer that it cuts off, so that layer is inside it; a plane has it on its outer side.
+  const side = (s: Surf, i: Side): Side => (s.kind === 'ball' ? (-i as Side) : i);
+  const grips = layers((n) => make(mat3Vec(m, n))).map((g): Grip => ({ ...g, axis: normalize(mat3Vec(m, g.axis)), region: g.region.map(([s, i]) => [s, side(s, i)] as const) }));
   return { cuts: cutsOf(...FACES.map(({ n }) => make(mat3Vec(m, n)))), grips };
 }
 
