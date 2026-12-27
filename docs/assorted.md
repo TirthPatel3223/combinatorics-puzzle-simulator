@@ -2,7 +2,7 @@
 
 DaYan's Bermuda series, Hexadecagons, Wheels of Wisdom and hollow balls, Calvin's wheel cubes, MoYu's time wheels, deep-cut hybrids and a few cubes in odd bodies. One engine draws
 them all: [`src/assorted`](../src/assorted). A puzzle is a body, cuts, and the parts that turn; the files in `families/` hold the forty. The forty-first of the list, WitEden's Wormhole I, is
-a Mixup Plus and stands with the Mixup Cubes ([witeden-mixup-cubes.md](witeden-mixup-cubes.md)).
+a Mixup Plus and stands with the Mixup Cubes ([witeden-mixup-cubes.md](witeden-mixup-cubes.md)). The twenty-six crazy cubes run on the same engine and have their own page: [crazy.md](crazy.md).
 
 | Puzzle | `?puzzle=` | What it is | Pieces |
 |---|---|---|---|

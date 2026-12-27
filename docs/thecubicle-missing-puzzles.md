@@ -1,10 +1,10 @@
 # TheCubicle puzzles that are not in the app
 
-**250 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
+**231 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
 [thecubicle.com](https://www.thecubicle.com) (4,819 products, sold-out and discontinued ones included). It was last checked against the app on
-2026-12-26, when the library had 619 entries; everything already built was taken off.
+2026-12-26, when the library had 646 entries; everything already built was taken off.
 
-The Timur Gear Skewb is built too, and off the list. LanLan's FTO is off it as well: the app's Face-Turning Octahedron is the same puzzle.
+The Timur Gear Skewb is built too, and off the list, and so are the crazy cubes from 2x2 to 5x5 with all eight planets ([crazy.md](crazy.md)). LanLan's FTO is off it as well: the app's Face-Turning Octahedron is the same puzzle.
 
 **Left out:** the same puzzle from another maker, recoloured or printed cubes (calendar, sudoku, mosaic), size variants, pillowed and novelty-shaped cubes,
 accessories, and puzzles that do not twist (Klotski, Tower of Hanoi, Rubik's Magic, snakes, burr and Luban locks, Hanayama, mazes).
@@ -65,27 +65,8 @@ one product; other makers may sell the same puzzle.
 - [LimCube Dual 3x3 V3.2](https://www.thecubicle.com/products/fangshi-limcube-dual-3x3-v3-2)
 - [VeryPuzzle HATO Puzzle](https://www.thecubicle.com/products/verypuzzle-hato-puzzle)
 
-### Crazy (circle) puzzles (50)
+### Crazy (circle) puzzles (31)
 
-- [mf8 Crazy 2x2 Plus (Type 000)](https://www.thecubicle.com/products/mf8-crazy-2x2-plus-type-000)
-- [mf8 Crazy 2x2 Plus (Type 001)](https://www.thecubicle.com/products/mf8-crazy-2x2-plus-type-001)
-- [mf8 Crazy 2x2 Plus (Type 011)](https://www.thecubicle.com/products/mf8-crazy-2x2-plus-type-011)
-- [ShengShou Crazy 2x2](https://www.thecubicle.com/products/shengshou-crazy-2x2)
-- [ShengShou Full-Function Crazy 2x2](https://www.thecubicle.com/products/shengshou-full-function-crazy-2x2)
-- [Super Crazy 2x2](https://www.thecubicle.com/products/super-crazy-2x2)
-- [DaYan + mf8 Crazy 3x3 (2-Faces)](https://www.thecubicle.com/products/dayan-mf8-crazy-3x3-2-faces)
-- [DaYan + mf8 Crazy 3x3 (4-Faces)](https://www.thecubicle.com/products/dayan-mf8-crazy-3x3-4-faces)
-- [DaYan + mf8 Crazy 3x3 Plus - Mars](https://www.thecubicle.com/products/dayan-mf8-crazy-3x3-plus-mars) (also other planets)
-- [ShengShou Crazy 3x3](https://www.thecubicle.com/products/shengshou-crazy-3x3)
-- [Calvin's Full-Function Crazy 3x3 (Center-Locking)](https://www.thecubicle.com/products/calvins-full-function-crazy-3x3-center-locking)
-- [DianSheng Crazy 3x3x2](https://www.thecubicle.com/products/diansheng-crazy-3x3x2)
-- [ShengShou Crazy 4x4](https://www.thecubicle.com/products/shengshou-crazy-4x4)
-- [ShengShou Crazy 4x4 V2](https://www.thecubicle.com/products/shengshou-crazy-4x4-v2)
-- [ShengShou Crazy 4x4 V3](https://www.thecubicle.com/products/shengshou-crazy-4x4-v3)
-- [ShengShou Crazy 5x5 V1](https://www.thecubicle.com/products/shengshou-crazy-5x5-v1)
-- [ShengShou Crazy 5x5 V2](https://www.thecubicle.com/products/shengshou-crazy-5x5-v2)
-- [ShengShou Crazy 5x5 V3](https://www.thecubicle.com/products/shengshou-crazy-5x5-v3)
-- [ShengShou Crazy 5x5 V4](https://www.thecubicle.com/products/shengshou-crazy-5x5-v4)
 - [DaYan + mf8 Crazy Megaminx Plus - Mars](https://www.thecubicle.com/products/dayan-mf8-crazy-megaminx-plus-mars) (also other planets)
 - [ShengShou Crazy Megaminx](https://www.thecubicle.com/products/shengshou-crazy-megaminx)
 - [Calvin's Full-Function Crazy Megaminx (Center-Locking)](https://www.thecubicle.com/products/calvins-full-function-crazy-megaminx-center-locking)

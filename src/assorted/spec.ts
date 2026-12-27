@@ -1,6 +1,7 @@
 /** What describes one puzzle: its body, its cuts, what turns, and its looks. The mechanism's centre is the origin; +y is up, +z the front. */
 
 import type { Mat3, Vec3 } from '../puzzle/vec';
+import type { Carry } from './carry';
 import type { AssortedId } from './ids';
 import type { Surf } from './surface';
 
@@ -45,6 +46,10 @@ export interface Grip {
   readonly hold?: ReadonlyArray<readonly [s: Surf, side: Side]>;
   /** A plain turn; 0 where a layer only has stops. */
   readonly degrees: number;
+  /** A layer in the middle: it is named from one side only. */
+  readonly slice?: boolean;
+  /** What a scramble counts it among, if not its group: seldom free layers get their turn too. */
+  readonly among?: string;
   /** A click on a piece in several layers turns the one with the highest rank. */
   readonly rank: number;
 }
@@ -78,6 +83,8 @@ export interface InkCell {
   /** Index into the spec's colours; without it the face's own colour, and then the cells must be alike under the whole group. */
   readonly color?: number;
   readonly sides: ReadonlyArray<readonly [s: Surf, side: Side]>;
+  /** What its sticker is drawn within, if that is not `sides`: colours printed on one sticker meet without a border. */
+  readonly drawn?: ReadonlyArray<readonly [s: Surf, side: Side]>;
 }
 
 /** Something printed or cut into a sticker: a round-ended bar (half its length along `dir`) or a disc. */
@@ -132,6 +139,8 @@ export interface Spec {
   /** Pieces sit in places all alike to the mechanism: only the direction of a piece's middle counts. */
   readonly slots?: boolean;
   readonly bonds?: Bonds;
+  /** One corner holds the mechanism, and what turns with a half depends on where it is. */
+  readonly carry?: Carry;
   /** Parts no face shows move too, and show while a layer turns. */
   readonly hidden?: boolean;
   /** Those parts never stand in the way of a turn: the real ones are hollowed. */

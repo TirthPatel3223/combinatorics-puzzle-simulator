@@ -193,5 +193,103 @@
   "cubein/mf8-crystal-dreidel-megaminx-cube-3.jpg!outside",
   "cubein/mf8-crystal-dreidel-megaminx-cube-6.jpg!outside",
   "cubein/mf8-crystal-dreidel-megaminx-cube-7.jpg!outside"
+ ],
+ "dayan-mf8-crazy-3x3-plus-mercury": [
+  "../crazy/photos/dayan-mf8-crazy-3x3-plus-mercury-2.jpg@0.4873,0.1770,0.9943,0.8588!stickers!unmarked!cam=0.3636,-0.7004,-0.1709,-0.0017,0.0128,2.3903,1.2091",
+  "../crazy/photos/dayan-mf8-crazy-3x3-plus-mercury-1.jpg@0.4806,0.2011,0.9879,0.8299!mono!cam=0.2196,-0.5720,-0.1127,0.0006,0.0100,2.5519,1.3958"
+ ],
+ "dayan-mf8-crazy-3x3-plus-venus": [
+  "../crazy/photos/dayan-mf8-crazy-3x3-plus-venus-2.jpg@0.4809,0.1804,0.9864,0.8558!stickers!unmarked!cam=0.3539,-0.6807,-0.1528,-0.0004,0.0130,2.3885,1.2099",
+  "../crazy/photos/dayan-mf8-crazy-3x3-plus-venus-1.jpg@0.4861,0.2028,0.9845,0.8298!mono!cam=0.2305,-0.5460,-0.0997,0.0007,0.0092,2.5882,1.4451"
+ ],
+ "dayan-mf8-crazy-3x3-plus-earth": [
+  "../crazy/photos/dayan-mf8-crazy-3x3-plus-earth-2.jpg@0.4873,0.1770,0.9943,0.8588!stickers!unmarked!cam=0.3636,-0.7004,-0.1709,-0.0017,0.0128,2.3903,1.2091",
+  "../crazy/photos/dayan-mf8-crazy-3x3-plus-earth-1.jpg@0.4806,0.2011,0.9879,0.8299!mono!cam=0.2196,-0.5720,-0.1127,0.0006,0.0100,2.5519,1.3958"
+ ],
+ "dayan-mf8-crazy-3x3-plus-mars": [
+  "../crazy/photos/dayan-mf8-crazy-3x3-plus-mars-2.jpg@0.4748,0.1797,0.9872,0.8634!stickers!unmarked!cam=0.3548,-0.7275,-0.1596,-0.0010,0.0128,2.3983,1.2172",
+  "../crazy/photos/dayan-mf8-crazy-3x3-plus-mars-1.jpg@0.4839,0.2105,0.9770,0.8218!mono!cam=0.2209,-0.5842,-0.0872,0.0010,0.0094,2.5808,1.4336"
+ ],
+ "dayan-mf8-crazy-3x3-plus-jupiter": [
+  "../crazy/photos/dayan-mf8-crazy-3x3-plus-jupiter-2.jpg@0.4744,0.1868,0.9776,0.8597!stickers!unmarked!cam=0.3561,-0.6717,-0.1491,-0.0000,0.0130,2.3877,1.2097",
+  "../crazy/photos/dayan-mf8-crazy-3x3-plus-jupiter-1.jpg@0.4806,0.2011,0.9879,0.8299!mono!cam=0.2196,-0.5720,-0.1127,0.0006,0.0100,2.5519,1.3958"
+ ],
+ "dayan-mf8-crazy-3x3-plus-saturn": [
+  "../crazy/photos/dayan-mf8-crazy-3x3-plus-saturn-2.jpg@0.4873,0.1770,0.9943,0.8588!stickers!unmarked!cam=0.3636,-0.7004,-0.1709,-0.0017,0.0128,2.3903,1.2091",
+  "../crazy/photos/dayan-mf8-crazy-3x3-plus-saturn-1.jpg@0.4806,0.2011,0.9879,0.8299!mono!cam=0.2196,-0.5720,-0.1127,0.0006,0.0100,2.5519,1.3958"
+ ],
+ "dayan-mf8-crazy-3x3-plus-uranus": [
+  "../crazy/photos/dayan-mf8-crazy-3x3-plus-uranus-2.jpg@0.4873,0.1770,0.9943,0.8588!stickers!unmarked!cam=0.3636,-0.7004,-0.1709,-0.0017,0.0128,2.3903,1.2091",
+  "../crazy/photos/dayan-mf8-crazy-3x3-plus-uranus-1.jpg@0.4806,0.2011,0.9879,0.8299!mono!cam=0.2196,-0.5720,-0.1127,0.0006,0.0100,2.5519,1.3958"
+ ],
+ "dayan-mf8-crazy-3x3-plus-neptune": [
+  "../crazy/photos/dayan-mf8-crazy-3x3-plus-neptune-2.jpg@0.4873,0.1770,0.9943,0.8588!stickers!unmarked!cam=0.3636,-0.7004,-0.1709,-0.0017,0.0128,2.3903,1.2091",
+  "../crazy/photos/dayan-mf8-crazy-3x3-plus-neptune-1.jpg@0.4806,0.2011,0.9879,0.8299!mono!cam=0.2196,-0.5720,-0.1127,0.0006,0.0100,2.5519,1.3958"
+ ],
+ "mf8-crazy-2x2-plus-type-000": [
+  "../crazy/photos/mf8-crazy-2x2-plus-type-000-1.jpg@0.3780,0.2190,0.9119,0.9495!mono!unmarked!cam=0.2061,-0.5282,-0.0391,0.0050,0.0106,2.5115,1.3820",
+  "../crazy/photos/mf8-crazy-2x2-plus-type-001-1.jpg@0.4161,0.2316,0.9704,0.9616!mono!after=L!cam=0.1592,-0.5416,-0.0298,0.0065,0.0156,2.3264,1.1961",
+  "../crazy/photos/mf8-crazy-2x2-plus-type-011-1.jpg@0.4235,0.2532,0.9740,0.9713!mono!after=B!cam=0.1364,-0.6076,-0.0646,0.0026,0.0215,2.1835,1.0385"
+ ],
+ "mf8-crazy-2x2-plus-type-001": [
+  "../crazy/photos/mf8-crazy-2x2-plus-type-000-1.jpg@0.3780,0.2190,0.9119,0.9495!mono!unmarked!cam=0.2061,-0.5282,-0.0391,0.0050,0.0106,2.5115,1.3820",
+  "../crazy/photos/mf8-crazy-2x2-plus-type-001-1.jpg@0.4161,0.2316,0.9704,0.9616!mono!after=L!cam=0.1592,-0.5416,-0.0298,0.0065,0.0156,2.3264,1.1961",
+  "../crazy/photos/mf8-crazy-2x2-plus-type-011-1.jpg@0.4235,0.2532,0.9740,0.9713!mono!after=B!cam=0.1364,-0.6076,-0.0646,0.0026,0.0215,2.1835,1.0385"
+ ],
+ "mf8-crazy-2x2-plus-type-011": [
+  "../crazy/photos/mf8-crazy-2x2-plus-type-000-1.jpg@0.3780,0.2190,0.9119,0.9495!mono!unmarked!cam=0.2061,-0.5282,-0.0391,0.0050,0.0106,2.5115,1.3820",
+  "../crazy/photos/mf8-crazy-2x2-plus-type-001-1.jpg@0.4161,0.2316,0.9704,0.9616!mono!after=L!cam=0.1592,-0.5416,-0.0298,0.0065,0.0156,2.3264,1.1961",
+  "../crazy/photos/mf8-crazy-2x2-plus-type-011-1.jpg@0.4235,0.2532,0.9740,0.9713!mono!after=B!cam=0.1364,-0.6076,-0.0646,0.0026,0.0215,2.1835,1.0385"
+ ],
+ "shengshou-crazy-2x2": [
+  "../crazy/photos/shengshou-crazy-2x2-1.jpg@0.6103,0.2958,1.0000,1.0000!mono!unmarked!cam=0.5753,-0.8752,-0.3271,-0.0001,-0.0013,3.3186,2.1661",
+  "../crazy/photos/shengshou-crazy-2x2-2.jpg@0.0836,0.0082,0.9250,0.9582!mono!after=R u'!cam=0.6253,-0.7076,-0.2347,0.0003,0.0013,3.3103,2.1610"
+ ],
+ "shengshou-full-function-crazy-2x2": [
+  "../crazy/photos/shengshou-full-function-crazy-2x2-1.jpg@0.4870,0.2158,1.0000,0.9327!mono!cam=0.2215,-0.6451,-0.1419,0.0013,0.0086,2.6321,1.4691"
+ ],
+ "super-crazy-2x2": [
+  "../crazy/photos/super-crazy-2x2-1.jpg@0.4068,0.2502,0.9357,0.9579!cam=0.1426,-0.4474,-0.0323,0.0111,0.0244,2.0911,0.9817"
+ ],
+ "dayan-mf8-crazy-3x3-2-faces": [
+  "../crazy/photos/dayan-mf8-crazy-3x3-2-faces-1.jpg@0.5382,0.1626,0.9874,0.8584!mono!cam=0.4109,-0.7075,-0.2242,-0.0007,0.0019,3.3110,2.1185",
+  "../crazy/photos/dayan-mf8-crazy-3x3-2-faces-2.jpg@0.0341,0.1833,0.4801,0.8290!mono!cam=0.4595,-0.8327,-0.2140,-0.0010,0.0062,2.6883,1.5026",
+  "../crazy/photos/dayan-mf8-crazy-3x3-2-faces-2.jpg@0.5179,0.1813,0.9703,0.8309!mono!cam=0.4334,-0.7323,-0.2229,-0.0009,0.0018,3.3117,2.1280"
+ ],
+ "dayan-mf8-crazy-3x3-4-faces": [
+  "../crazy/photos/dayan-mf8-crazy-3x3-4-faces-1.jpg@0.5283,0.2089,0.9865,0.8036!mono!cam=0.4050,-0.6873,-0.1984,-0.0004,0.0010,3.6199,2.4403",
+  "../crazy/photos/dayan-mf8-crazy-3x3-4-faces-2.jpg@0.0076,0.1368,0.4747,0.8634!mono!cam=0.4433,-0.8614,-0.1697,0.0004,0.0011,3.5844,2.4149",
+  "../crazy/photos/dayan-mf8-crazy-3x3-4-faces-2.jpg@0.5205,0.1404,0.9889,0.8692!mono!cam=0.4275,-0.7384,-0.2001,-0.0003,0.0006,3.8892,2.7201"
+ ],
+ "shengshou-crazy-3x3": [
+  "../crazy/photos/shengshou-crazy-3x3-1.jpg@0.4880,0.1560,0.9729,0.8893!mono!after=M2 E2 S2!cam=0.3351,-0.5536,-0.1993,-0.0015,0.0310,1.9489,0.7594"
+ ],
+ "calvins-full-function-crazy-3x3-center-locking": [
+  "../crazy/photos/calvins-full-function-crazy-3x3-center-locking-1.jpg@0.4735,0.1707,0.9850,0.8924!after=M2 E2 S2!cam=0.2433,-0.5909,-0.1121,0.0000,0.0012,3.6145,2.4617"
+ ],
+ "diansheng-crazy-3x3x2": [
+  "../crazy/photos/diansheng-crazy-3x3x2-1.jpg@0.4766,0.2848,0.9193,0.9754!after=M2 S2!cam=0.2869,-0.5694,-0.1331,-0.0034,0.0119,2.2977,1.2470",
+  "../crazy/photos/diansheng-crazy-3x3x2-2.jpg@0.0008,0.0000,1.0000,1.0000!like=f0efec!cam=0.6399,-0.7062,-0.2547,0.0005,0.0025,3.1244,1.9912"
+ ],
+ "shengshou-crazy-4x4": [
+  "../crazy/photos/shengshou-crazy-4x4-1.jpg@0.4916,0.1695,1.0000,0.8831!mono!cam=0.2253,-0.6842,-0.1061,0.0012,0.0137,2.4041,1.2511"
+ ],
+ "shengshou-crazy-4x4-v2": [
+  "../crazy/photos/shengshou-crazy-4x4-v2-1.jpg@0.3505,0.1773,0.9856,1.0000!mono!cam=0.1603,-0.7271,-0.0742,0.0001,0.0159,2.2910,1.1376"
+ ],
+ "shengshou-crazy-4x4-v3": [
+  "../crazy/photos/shengshou-crazy-4x4-v3-1.jpg@0.4243,0.2584,0.8998,0.9065!mono!cam=0.1851,-0.5158,-0.1045,0.0011,0.0068,2.7386,1.5870"
+ ],
+ "shengshou-crazy-5x5-v1": [
+  "../crazy/photos/shengshou-crazy-5x5-v1-1.jpg@0.4149,0.2556,0.9379,0.9094!mono!cam=0.0968,-0.5585,-0.0527,0.0016,0.0077,2.6842,1.5479"
+ ],
+ "shengshou-crazy-5x5-v2": [
+  "../crazy/photos/shengshou-crazy-5x5-v2-1.jpg@0.4089,0.2132,0.9800,0.9455!mono!cam=0.1356,-0.7263,-0.0704,-0.0006,0.0116,2.4957,1.3436"
+ ],
+ "shengshou-crazy-5x5-v3": [
+  "../crazy/photos/shengshou-crazy-5x5-v3-1.jpg@0.3962,0.2124,0.9530,0.9777!mono!cam=0.1892,-0.5137,-0.0648,0.0051,0.0183,2.2441,1.1150"
+ ],
+ "shengshou-crazy-5x5-v4": [
+  "../crazy/photos/shengshou-crazy-5x5-v4-1.jpg@0.4046,0.1804,0.9943,0.9522!mono!cam=0.1402,-0.5766,-0.0726,0.0020,0.0152,2.3494,1.2105"
  ]
 }

@@ -57,10 +57,36 @@ const PIECES: Record<AssortedId, number> = {
   'kanyon-kaleidoscope-cuboctahedron': 74,
   'fangshi-limcube-3x3-dreidel-v2': 50,
   'mf8-crystal-dreidel': 142,
+  'mf8-crazy-2x2-plus-type-000': 32,
+  'mf8-crazy-2x2-plus-type-001': 32,
+  'mf8-crazy-2x2-plus-type-011': 32,
+  'shengshou-crazy-2x2': 32,
+  'shengshou-full-function-crazy-2x2': 32,
+  'super-crazy-2x2': 32,
+  'dayan-mf8-crazy-3x3-2-faces': 42,
+  'dayan-mf8-crazy-3x3-4-faces': 58,
+  'dayan-mf8-crazy-3x3-plus-mercury': 74,
+  'dayan-mf8-crazy-3x3-plus-venus': 74,
+  'dayan-mf8-crazy-3x3-plus-earth': 74,
+  'dayan-mf8-crazy-3x3-plus-mars': 74,
+  'dayan-mf8-crazy-3x3-plus-jupiter': 74,
+  'dayan-mf8-crazy-3x3-plus-saturn': 74,
+  'dayan-mf8-crazy-3x3-plus-uranus': 74,
+  'dayan-mf8-crazy-3x3-plus-neptune': 74,
+  'shengshou-crazy-3x3': 50,
+  'calvins-full-function-crazy-3x3-center-locking': 50,
+  'diansheng-crazy-3x3x2': 34,
+  'shengshou-crazy-4x4': 80,
+  'shengshou-crazy-4x4-v2': 104,
+  'shengshou-crazy-4x4-v3': 128,
+  'shengshou-crazy-5x5-v1': 122,
+  'shengshou-crazy-5x5-v2': 146,
+  'shengshou-crazy-5x5-v3': 170,
+  'shengshou-crazy-5x5-v4': 194,
 };
 
 /** Puzzles with a layer that only carries one colour round, as a wheel of one colour: its turn shows no change. */
-const UNSEEN: readonly AssortedId[] = ['tornado-wheel-cube', 'lantern-wheel-cube', 'multi-star-wheel-cube', 'moyu-wheel-of-time', 'moyu-fisher-time-wheel', 'dayan-wheels-of-wisdom', 'fangshi-limcube-void-star-wheel'];
+const UNSEEN: readonly AssortedId[] = ['tornado-wheel-cube', 'lantern-wheel-cube', 'multi-star-wheel-cube', 'moyu-wheel-of-time', 'moyu-fisher-time-wheel', 'dayan-wheels-of-wisdom', 'fangshi-limcube-void-star-wheel', 'shengshou-crazy-2x2'];
 /** Pieces that are bare black on the real puzzle: the edges between the wheels. */
 const BARE: Partial<Record<AssortedId, number>> = { 'dayan-wheels-of-wisdom': 12 };
 
@@ -142,7 +168,8 @@ export function checkPuzzles(share: number, of: number): void {
 
     it('never blocks a layer, unless it jumbles or is bandaged', () => {
       const model = modelOf(id);
-      if (model.spec.jumbles || model.spec.bandaged) return;
+      // A slice of the crazy 3x3x2 that stands on end holds up the layers across it.
+      if (model.spec.jumbles || model.spec.bandaged || model.spec.carry?.still === 'all') return;
       const st = State.solved(model);
       let seed = 5;
       for (let k = 0; k < 60; k++) {

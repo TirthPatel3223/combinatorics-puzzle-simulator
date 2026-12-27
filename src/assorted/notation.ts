@@ -81,7 +81,7 @@ export function parseSequence(model: Model, input: string): Move[] {
 /** The turn a move means in a state, or null if it is blocked or there is no such stop. */
 export function resolveMove(state: State, m: Move): Turn | null {
   if (!state.canTurn(m.grip)) return null;
-  if (m.steps) return state.step(m.grip, -m.dir * m.steps);
+  if (m.steps) return m.steps % state.leastSteps(m.grip) ? null : state.step(m.grip, -m.dir * m.steps);
   return state.stops(m.grip, m.dir)[m.stop - 1]?.turn ?? null;
 }
 
