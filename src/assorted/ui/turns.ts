@@ -65,20 +65,23 @@ export function groupHtml(model: PanelModel, group: TurnGroup): string {
   return `<div class="${grid}">${ways.flatMap((way) => group.grips.map((i) => button(i, way))).join('')}</div>`;
 }
 
+/** Whether a key has this name: Shift reverses a turn, so u cannot stand beside U. */
+const isLetter = (name: string) => /^[A-Z]$/.test(name);
+
 /** Which grip each key turns while group `shown` is the one on show. */
 export function turnKeys(model: PanelModel, { groups, switched }: TurnLayout, shown: number): Map<string, number> {
   const { grips } = model.spec;
   const keys = new Map<string, number>();
   const numbered = numberedGroup(model, { groups, switched }, shown);
   numbered?.grips.forEach((g, k) => keys.set(`Digit${k + 1}`, g));
-  if (!switched) grips.forEach((g, i) => g.name.length === 1 && keys.set(`Key${g.name}`, i));
+  if (!switched) grips.forEach((g, i) => isLetter(g.name) && keys.set(`Key${g.name}`, i));
   const edges = groups.find((g) => g.grips.length === 12);
   if (edges && grips.every((g) => g.name.length > 1)) edges.grips.forEach((g, k) => keys.set(EDGE_KEYS[k], g));
   return keys;
 }
 
 const numberedGroup = (model: PanelModel, { groups, switched }: TurnLayout, shown: number) =>
-  switched ? groups[shown] : groups.find((g) => g.grips.length < 10 && g.grips.some((i) => model.spec.grips[i].name.length > 1));
+  switched ? groups[shown] : groups.find((g) => g.grips.length < 10 && g.grips.some((i) => !isLetter(model.spec.grips[i].name)));
 
 const kbd = (k: string) => `<kbd>${k}</kbd>`;
 
@@ -86,7 +89,7 @@ const kbd = (k: string) => `<kbd>${k}</kbd>`;
 export function keysHint(model: PanelModel, layout: TurnLayout): string {
   const { grips, jumbles } = model.spec;
   const parts: string[] = [];
-  const letters = layout.switched ? [] : grips.filter((g) => g.name.length === 1).map((g) => kbd(g.name));
+  const letters = layout.switched ? [] : grips.filter((g) => isLetter(g.name)).map((g) => kbd(g.name));
   if (letters.length) parts.push(`${letters.join(' ')} turn the layers of that name`);
   const edges = layout.groups.find((g) => g.grips.length === 12);
   if (edges && !letters.length) parts.push(`${['QWER', 'ASDF', 'ZXCV'].map((r) => [...r].map(kbd).join('')).join(' · ')} turn the edges`);

@@ -15,7 +15,7 @@ export const POCKET_SIZES = {
   /** The round cuts are cones: how far their tips are from the middle, and how much they rise for every step away from their axis. */
   'fangshi-limcube-2x2-transform-pyraminx': { tip: 0.3, slope: 1.26 },
   /** Half the angle of the round layers; at 54.7 degrees they would meet in the tips of the octahedron in the middle, where the photos show holes. */
-  'limcube-2x2-transform-rhombohedron-ii': { half: 51 },
+  'limcube-2x2-transform-rhombohedron-ii': { half: 52 },
   /** x + y + z on the cut under a corner, where the octahedron's sides have 1. */
   'limcube-rhombohedron-iii': { cap: 1 / 3 },
   /** How thick the frames are, how wide their bars and half the gap between two of them, where their inner ends stop (from the middle of a side), how round the windows' corners are and how wide their sloping rims, how near a side's middle a foot comes (share of the way to the tip), and the ball. */
@@ -42,7 +42,7 @@ const SIDES = ['DBL', 'DFR', 'UFL', 'UBR'] as const;
 const TETRA = {
   kind: 'Tetrahedron', group: TETRA_GROUP, shifts: true, scramble: 25, example: "U R' F2",
   body: SIDES.map((c, i): Face => ({ s: plane(at(c), 1 / S3), color: i })),
-  views: { corner: { dir: aim(-20, 18), up: Y }, face: { dir: at('DFR'), up: Y }, edge: { dir: Z, up: Y } },
+  views: { corner: { dir: aim(-9, 9), up: Y }, face: { dir: at('DFR'), up: Y }, edge: { dir: Z, up: Y } },
 } as const;
 
 const qiyi = (): Draft => ({
@@ -220,7 +220,7 @@ const RHOMB = ['UFL', 'DFR', 'UBR', 'DBR', 'UBL', 'DFL'] as const;
 const RHOMBOHEDRON = {
   kind: 'Rhombohedron', shifts: true, scramble: 35, body: RHOMB.map((c, i): Face => ({ s: plane(at(c), 1 / S3), color: i })),
   group: groupOf([axisAngleMat3(normalize([1, 1, 1]), 120 * D), axisAngleMat3(normalize([1, -1, 0]), 180 * D)]) as readonly Mat3[],
-  views: { corner: { dir: aim(-28, 24), up: Y }, face: { dir: at('UFL'), up: Y }, edge: { dir: aim(-45), up: Y } },
+  views: { corner: { dir: aim(-15, 5), up: Y }, face: { dir: at('UFL'), up: Y }, edge: { dir: aim(-45), up: Y } },
 } as const;
 const corners = (rank: number, region: (c: string) => Grip['region'], what: string, group: string): Grip[] => CORNERS.map((c) => grip(c, `${word(c)} ${what}`, group, at(c), region(c), 120, rank));
 
@@ -238,7 +238,7 @@ const rhombohedronIII = (): Draft => {
   /** The two tips: in their eighth of the puzzle the caps of the three corners beside them are not cut. */
   const inTip = (p: Vec3) => p.every((x) => x > 0) || p.every((x) => x < 0);
   return {
-    ...RHOMBOHEDRON, name: 'LimCube Rhombohedron III', meta: 'LimCube · 100 mm', example: "U UFR U' UFR'", colors: ['#f294d6', '#ffc813', '#2c7d4a', '#a81a33', WHITE, '#0f3fb5'], look: { ...SOLID, round: 0.02, ridge: 0.04, inner: 0.012 },
+    ...RHOMBOHEDRON, name: 'LimCube Rhombohedron III', meta: 'LimCube · 100 mm', example: 'UFR U UFL U2', colors: ['#f294d6', '#ffc813', '#2c7d4a', '#a81a33', WHITE, '#0f3fb5'], look: { ...SOLID, round: 0.02, ridge: 0.04, inner: 0.012 },
     about: 'A Trefoil Pyraminx in the shape of a rhombohedron: the halves of a 2×2×2 turn by 90 degrees, and eight layers under its corners by 120 degrees. The two long tips are one large piece each. They lie across six of the eight layers and lock them, until a half turns them out of the way.',
     cuts: [...cutsOf(...ZERO), ...CORNERS.map((c): Cut => ({ s: cap(c), where: (p) => !(inTip(p) && at(c).filter((x, i) => x * p[i] < 0).length === 1) }))],
     grips: [...HALVES.map((g): Grip => ({ ...g, rank: 1 })), ...corners(2, (c) => [[cap(c), 1]], 'corner', 'Corners')], bandaged: true, scramble: 45,

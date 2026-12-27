@@ -1,8 +1,8 @@
 # TheCubicle puzzles that are not in the app
 
-**130 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
+**116 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
 [thecubicle.com](https://www.thecubicle.com) (4,819 products, sold-out and discontinued ones included). It was last checked against the app on
-2026-12-26, when the library had 755 entries; everything already built was taken off, and ten more puzzles by choice.
+2026-12-26, when the library had 769 entries; everything already built was taken off, and ten more puzzles by choice.
 
 LanLan's FTO is off the list because the app's Face-Turning Octahedron is the same puzzle.
 
@@ -60,7 +60,7 @@ one product; other makers may sell the same puzzle.
 
 These turn like a simpler puzzle but look different and usually change shape.
 
-### 2x2 shape mods (35)
+### 2x2 shape mods (21)
 
 - [QiYi 2x2 Mirror Cube](https://www.thecubicle.com/products/qiyi-2x2-mirror-cube)
 - [LimCube 2x2 Ghost Cube V1](https://www.thecubicle.com/products/fangshi-limcube-2x2-ghost-cube-v1)
@@ -73,20 +73,6 @@ These turn like a simpler puzzle but look different and usually change shape.
 - [Lee 2x2 Fisher Cube](https://www.thecubicle.com/products/lee-2x2-fisher-cube-1)
 - [Lee Dual Fisher 2x2](https://www.thecubicle.com/products/lee-dual-fisher-2x2)
 - [Lee 2x2 Windmill Cube](https://www.thecubicle.com/products/lee-2x2-windmill-cube)
-- [QiYi Pyramorphix](https://www.thecubicle.com/products/qiyi-pyramorphix)
-- [MoZhi Pyramorphinx](https://www.thecubicle.com/products/mozhi-pyramorphinx)
-- [Meffert's Pyraminx Diamond](https://www.thecubicle.com/products/mefferts-pyraminx-diamond)
-- [Calvin's Pyraminx Star 2x2](https://www.thecubicle.com/products/calvins-pyraminx-star-2x2)
-- [Meffert's PyraStar](https://www.thecubicle.com/products/mefferts-pyrastar)
-- [LimCube 2x2 Transform Pyraminx](https://www.thecubicle.com/products/fangshi-limcube-2x2-transform-pyraminx)
-- [LimCube 2x2 Transform Rhombohedron II](https://www.thecubicle.com/products/limcube-2x2-transform-rhombohedron-ii)
-- [LimCube Rhombohedron III](https://www.thecubicle.com/products/limcube-rhombohedron-iii)
-- [LimCube 2x2 Frame Pyraminx](https://www.thecubicle.com/products/fangshi-limcube-2x2-frame-pyraminx)
-- [DianSheng Galaxy Penrose 2x2](https://www.thecubicle.com/products/diansheng-galaxy-penrose-2x2)
-- [Calvin's Twisted 2x2](https://www.thecubicle.com/products/calvins-twisted-2x2)
-- [DianSheng Galaxy Squished 2x2](https://www.thecubicle.com/products/diansheng-galaxy-squished-2x2)
-- [DianSheng Galaxy Barrel 2x2](https://www.thecubicle.com/products/diansheng-galaxy-barrel-2x2)
-- [DianSheng Galaxy X2 Cube](https://www.thecubicle.com/products/diansheng-x2-cube)
 - [QiYi Sail 2x2](https://www.thecubicle.com/products/qiyi-sail-2x2)
 - [ZePuzzles LevinStone 2x2](https://www.thecubicle.com/products/zepuzzles-levinstone-2x2)
 - [Square Wheel 2x2 (Ji Mod)](https://www.thecubicle.com/products/square-wheel-2x2-ji-mod)
