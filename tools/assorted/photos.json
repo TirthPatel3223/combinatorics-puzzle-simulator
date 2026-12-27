@@ -567,5 +567,23 @@
  "kanyon-octagon-1": [
   "../polygon8/photos/octagon-1-3.png!mono",
   "../polygon8/photos/octagon-1-1.png!mono"
+ ],
+ "calvins-bao-niao-chao-feng-fisher-cube": [
+  "../walls11/photos/museum/07813-01.jpg",
+  "../walls11/photos/museum/07813-02.jpg!turn",
+  "../walls11/photos/calvins-bao-niao-chao-feng-fisher-cube/1.img@0.4889,0.2367,0.9200,0.8300!cam=0.13468,-0.3947,-0.04225,0.00144,0.00671,2.79804,1.7971"
+ ],
+ "lefun-deformed-3x3-centrosphere": [
+  "../walls11/photos/museum/08202-01.jpg!mono!cam=0.43105,-0.8229,-0.18552,2e-05,0.00801,2.43335,1.30345",
+  "../walls11/photos/museum/08202-02.jpg!mono!cam=0.42782,-0.72355,-0.14465,0.00424,0.01125,2.41839,1.32453",
+  "../walls11/photos/museum/08202-03.jpg!mono!after=M2 E2 S2!cam=0.45242,-0.60187,-0.16488,0.00245,0.00866,2.44657,1.32363!hull=0.028,0.193;0.445,0.000;0.981,0.158;0.937,0.708;0.587,0.997;0.052,0.777",
+  "../walls11/photos/lefun-deformed-3x3-centrosphere/1.img@0.5,0.28,0.945,0.95!mono!cam=-2.59901,4.67378,1.03672,-0.00139,0.00263,2.92692,1.76163!hull=0.049,0.239;0.471,0.030;0.946,0.178;0.917,0.767;0.507,0.973;0.053,0.756",
+  "../walls11/photos/more/www_ziina-deformed-3x3-centrosphere/1.img@0.4556,0.3583,0.8556,0.9333!mono!after=M2 E2 S2!cam=0.17967,-0.49116,-0.05451,0.00107,0.01076,2.53891,1.47805!hull=0.018,0.100;0.380,0.038;0.960,0.077;0.953,0.775;0.657,0.942;0.026,0.835"
+ ],
+ "fanxin-nautilus-cube": [
+  "../walls11/photos/more/kewbz_nautilus/3.img@.1,.15,.88,.83!mono!cam=-1.89274,2.42562,2.44646,0.03742,0.02062,1.50386,0.97477",
+  "../walls11/photos/more/kewbz_nautilus/6.img@.08,.14,.8,.84!mono!cam=-0.71243,-1.92533,1.87342,0.04275,0.00272,1.18794,0.64944",
+  "../walls11/photos/more/kewbz_nautilus/1.img@.1,.18,.84,.82!mono!cam=1.63627,2.27478,-2.321,0.02766,-0.02376,1.5751,1.03187",
+  "../walls11/photos/fanxin-nautilus-cube/1.img@.5,.32,.93,.92!mono!cam=-0.85739,-1.81957,1.28485,0.08143,-0.24811,0.45853,-0.21154"
  ]
 }

@@ -158,6 +158,10 @@ const PIECES: Record<AssortedId, number> = {
   'kanyon-hexagon-1': 26,
   'kanyon-heptagon-1': 30,
   'kanyon-octagon-1': 34,
+  'calvins-bao-niao-chao-feng-fisher-cube': 26,
+  'lefun-deformed-3x3-centrosphere': 26,
+  // 21 wedges and the two halves of the hub.
+  'fanxin-nautilus-cube': 23,
 };
 
 /** Puzzles with a layer that only carries one colour round, as a wheel of one colour: its turn shows no change. */

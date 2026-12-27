@@ -137,6 +137,8 @@ export interface Spec {
   readonly body: readonly Face[];
   /** Hollows: nothing is inside these surfaces. */
   readonly holes?: readonly Surf[];
+  /** What lies in the hollows shows too, down to this share of the way from the middle to the outside, and belongs to the face it is seen through. */
+  readonly sunken?: number;
   /** Small sharp-edged holes, each in one piece: `at` is a point in it. They are cut last, clear of every sticker. */
   readonly windows?: ReadonlyArray<{ readonly s: Surf; readonly at: Vec3 }>;
   readonly colors: readonly string[];

@@ -27,6 +27,9 @@ import { PENTA_SIZES } from '../../src/assorted/families/crazypenta';
 import { SOLID_SIZES } from '../../src/assorted/families/crazysolids';
 import { type Draft, PLAIN, STICKERS } from '../../src/assorted/kit';
 import { FAMILIES } from '../../src/assorted/specs';
+import { BIRD_SIZES } from '../../src/assorted/families/birds';
+import { CAGE_SIZES } from '../../src/assorted/families/cage';
+import { SHELL_SIZES } from '../../src/assorted/families/shells';
 import { CRAZY_SIZES } from '../../src/assorted/families/crazy';
 import { INK } from '../../src/assorted/render/csg';
 import { grown } from '../../src/assorted/surface';
@@ -67,7 +70,7 @@ it.each(ASSORTED.filter((p) => !env.ONLY || env.ONLY.split(',').includes(p.id)).
     poses: Object.fromEntries((PHOTOS[id] ?? []).flatMap((a) => { const after = /!after=([^!]*)/.exec(a)?.[1]; return after ? [[a, posed(new Model(s), after)]] : []; })),
     group: s.group, colors: [...s.body.map((f) => s.colors[f.color]), ...s.colors], kinds: kindsOf(new Model(s)), right: await dump(s), wrong: moved ? await dump(wrong(s)).catch(() => dump(wrong(s, -0.05)).catch(() => null)) : null,
   }));
-  const SIZES: Record<string, object> = { ...SHAPE_SIZES, ...CRAZY_SIZES, 'dayan-12-axis-puzzle-ball': BALL_SIZES, 'dayan-hydrangea': PETAL_SIZES, 'fangshi-limcube-void-star-wheel': HEART_SIZES, 'super-gem-iii-cube-tetradecaminx': GEM_SIZES, 'kanyon-kaleidoscope-cuboctahedron': KALEIDO_SIZES, 'mf8-crystal-dreidel': CRYSTAL_SIZES,
+  const SIZES: Record<string, object> = { ...SHAPE_SIZES, ...CRAZY_SIZES, 'dayan-12-axis-puzzle-ball': BALL_SIZES, 'dayan-hydrangea': PETAL_SIZES, 'fanxin-nautilus-cube': SHELL_SIZES, 'lefun-deformed-3x3-centrosphere': CAGE_SIZES, 'calvins-bao-niao-chao-feng-fisher-cube': BIRD_SIZES, 'fangshi-limcube-void-star-wheel': HEART_SIZES, 'super-gem-iii-cube-tetradecaminx': GEM_SIZES, 'kanyon-kaleidoscope-cuboctahedron': KALEIDO_SIZES, 'mf8-crystal-dreidel': CRYSTAL_SIZES,
     ...Object.fromEntries(ASSORTED.flatMap(({ id: i }) => (i.includes('octahedron-plus') ? [[i, OCTA_SIZES.plus]] : i.includes('crazy-pentahedron') ? [[i, PENTA_SIZES.planets]] : []))),
     'mf8-crazy-octahedron-i': OCTA_SIZES.i, 'mf8-crazy-octahedron-ii': OCTA_SIZES.ii, 'mf8-crazy-octahedron-iii': OCTA_SIZES.iii, 'mf8-crazy-5-layer-pentahedron': PENTA_SIZES.five,
     'mf8-crazy-rhomdo-plus': SOLID_SIZES.rhomdo, 'mf8-crazy-pyraminx-crystal': SOLID_SIZES.crystal, 'mf8-multi-crazy-pyraminx-crystal': SOLID_SIZES.multi, 'shengshou-crazy-magic-tower': SOLID_SIZES.magicTower, 'shengshou-crazy-tower': SOLID_SIZES.tower,

@@ -148,6 +148,9 @@ export const ASSORTED = [
   { id: 'kanyon-hexagon-1', title: 'Kanyon Hexagon-1', subtitle: 'A Square-1 with six sides · changes shape', badge: 'Square-1' },
   { id: 'kanyon-heptagon-1', title: 'Kanyon Heptagon-1', subtitle: 'A Square-1 with seven sides · keeps its shape', badge: 'Square-1' },
   { id: 'kanyon-octagon-1', title: 'Kanyon Octagon-1', subtitle: 'A Square-1 with eight sides · changes shape', badge: 'Square-1' },
+  { id: 'calvins-bao-niao-chao-feng-fisher-cube', title: "Calvin's Bai-Niao-Chao-Feng Fisher Cube", subtitle: 'A Fisher cube cut in waves · changes shape', badge: 'Fisher' },
+  { id: 'lefun-deformed-3x3-centrosphere', title: 'Lefun Deformed 3x3 Centrosphere', subtitle: 'A ball of a 3x3 in a cube of its own corners', badge: 'Ball' },
+  { id: 'fanxin-nautilus-cube', title: 'FanXin Nautilus Cube', subtitle: 'A Square-1 in the shape of a snail shell · changes shape', badge: 'Nautilus' },
 ] as const satisfies readonly AssortedEntry[];
 
 export type AssortedId = (typeof ASSORTED)[number]['id'];

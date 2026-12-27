@@ -163,6 +163,7 @@ export class Model {
       let p = end;
       // What lies recessed in an opening is seen too.
       if (spec.dye) for (let k = 0.98; k > 0.6 && inHole(spec, p, MARGIN); k -= 0.02) p = scale(end, k);
+      if (spec.sunken) for (let k = 0.99; k > spec.sunken && inHole(spec, p, MARGIN); k -= 0.01) p = scale(end, k);
       // A corner of the body is no clean sample of either of its faces, nor is a line between two stickers.
       if (inHole(spec, p, MARGIN)) continue;
       const clean = !spec.body[face].bare && spec.body.every((f, i) => i === face || !!f.inner !== !!spec.body[face].inner || (f.part ?? 0) !== (spec.body[face].part ?? 0) || gap(f.s, end) < -MARGIN) && !spec.ink?.some((c) => c.face === face && c.sides.some(([s]) => Math.abs(gap(s, p)) < 0.01));

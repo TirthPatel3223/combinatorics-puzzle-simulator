@@ -1,6 +1,8 @@
 /** Every puzzle's description, from its family's list. A cube is [-1, 1]^3: one unit is half an edge. */
 
 import { BERMUDA } from './families/bermuda';
+import { BIRDS } from './families/birds';
+import { CAGES } from './families/cage';
 import { CRAZY_TETRAS } from './families/crazytetra';
 import { CHEESES } from './families/cheeses';
 import { COPTERS } from './families/copters';
@@ -16,6 +18,7 @@ import { HOLLOW } from './families/hollow';
 import { MORPHOS } from './families/morpho';
 import { POLYGONS } from './families/polygons';
 import { SHAPES } from './families/shapes';
+import { SHELLS } from './families/shells';
 import { SOLIDS } from './families/solids';
 import { TIME_WHEELS } from './families/timewheels';
 import { WHEELS } from './families/wheels';
@@ -24,7 +27,7 @@ import type { AssortedId } from './ids';
 import type { Family } from './kit';
 import type { Spec } from './spec';
 
-export const FAMILIES: readonly Family[] = [BERMUDA, WHEELS, TIME_WHEELS, SOLIDS, SHAPES, HEXADECAGONS, WISDOM, HOLLOW, DEEP, POLYGONS, CRAZY_OCTA, CRAZY_PENTA, CRAZY_SOLIDS, CRAZY_SHAPED_CUBES, CRAZY, COPTERS, HEART_CUBES, MORPHOS, CHEESES, CRAZY_TETRAS];
+export const FAMILIES: readonly Family[] = [BERMUDA, WHEELS, TIME_WHEELS, SOLIDS, SHAPES, HEXADECAGONS, WISDOM, HOLLOW, DEEP, POLYGONS, CRAZY_OCTA, CRAZY_PENTA, CRAZY_SOLIDS, CRAZY_SHAPED_CUBES, CRAZY, COPTERS, HEART_CUBES, MORPHOS, CHEESES, CRAZY_TETRAS, BIRDS, CAGES, SHELLS];
 
 const known = new Map<AssortedId, Spec>();
 export function specOf(id: AssortedId): Spec {

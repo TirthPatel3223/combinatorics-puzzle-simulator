@@ -85,5 +85,5 @@ export const WALLS = {
   'calvins-windmill-wall-cube-ii': () => wall('plain', 'windmill'),
   'calvins-windmill-wall-cube-iii': () => wall('windmill', 'fisher'),
   'diansheng-blade-cube': () => blade(0.97, 2 / 3, { ...SHARP, border: 0.058 }, ['#ecd500', '#8b8d98', '#4fb568', COLOR.white, '#cd211c', '#2f7fd6']),
-  'diansheng-shield-cube': () => shield(Math.SQRT2, 0.975, 2 / 3, { ...SHARP, border: 0.055 }, ['#d8232a', '#e9d31f', '#2a7fd0', '#6b2f91', '#16923c', '#2a2b2f', '#77797c', COLOR.white]),
+  'diansheng-shield-cube': () => shield(Math.SQRT2, 0.975, 2 / 3, { ...SHARP, border: 0.055 }, ['#2a7fd0', '#e9d31f', '#d8232a', '#6b2f91', '#16923c', '#ef7d1a', '#77797c', COLOR.white]),
 } satisfies Partial<Record<GridModId, () => Draft>>;
