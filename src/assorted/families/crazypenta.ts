@@ -13,12 +13,12 @@ import { type Turner, listed, ringed, slab, turning } from './crazykit';
 
 /**
  * The middles of the sides are 1 from the axis. `side`: radius of the balls the sides lie on; `half`: half the height; `end`: radius of
- * the ends' balls; `levels`: heights of the level cuts; `cross`, `bend`: where the cut under a side crosses the axis, and its radius;
+ * the ends' balls (their ends are flat on the planets); `levels`: heights of the level cuts; `cross`, `bend`: where the cut under a side crosses the axis, and its radius;
  * `rim`, `cap`: half the angles of the circles' cones on the sides and the ends.
  */
 export const PENTA_SIZES = {
-  planets: { side: 1.95, half: 0.905, end: 60, levels: [0.3025], cross: 0.374, bend: 1.713, rim: 36, cap: 38 },
-  five: { side: 1.94, half: 1.081, end: 33, levels: [0.9175, 0.303], cross: 0.3805, bend: 1.713, rim: 40, cap: 0 },
+  planets: { side: 2.12, half: 0.916, end: Infinity, levels: [0.3045], cross: 0.405, bend: 1.61, rim: 42.4, cap: 36.8 },
+  five: { side: 2.1, half: 1.09, end: 33, levels: [0.922, 0.3235], cross: 0.4054, bend: 1.68, rim: 43.5, cap: 0 },
 };
 type Size = (typeof PENTA_SIZES)['planets'];
 
@@ -34,7 +34,7 @@ type Code = string;
 
 function pentahedron(size: Size, code: Code, stickers: boolean): Omit<Draft, 'name' | 'about' | 'meta' | 'example' | 'kind'> {
   const { side, half, end, levels, cross, bend, rim, cap } = size;
-  const dome = (n: Vec3, high: number, r: number): Surf => ball(scale(n, high - r), r);
+  const dome = (n: Vec3, high: number, r: number): Surf => (r === Infinity ? plane(n, high) : ball(scale(n, high - r), r));
   const body: Face[] = [...ENDS.map(({ n }, i) => ({ s: dome(n, half, end), color: i })), ...SIDES.map(({ n }, i) => ({ s: dome(n, 1, side), color: 2 + i }))];
   const under = (n: Vec3): Surf => ball(scale(n, cross - bend), bend);
   const ringOf = (i: number, angle: number) => (code[i] === '-' ? {} : { rim: angle, still: code[i] === '0' });

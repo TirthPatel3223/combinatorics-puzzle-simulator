@@ -13,10 +13,10 @@ import { type Turner, listed, ringed, turning } from './crazykit';
 
 /** The sides are 1 from the middle. `depth`: how far their cuts are; `rim`: half the angle of the circles' cones, in degrees. Fitted (tools/assorted/groovefit.py). */
 export const OCTA_SIZES = {
-  plus: { depth: 0.46, rim: 32 },
-  i: { depth: 1 / 3, rim: 25 },
-  ii: { depth: 0.38, rim: 25 },
-  iii: { depth: 0.29, rim: 25 },
+  plus: { depth: 0.503, rim: 32.7 },
+  i: { depth: 1 / 3, rim: 25.1 },
+  ii: { depth: 0.418, rim: 26.6 },
+  iii: { depth: 0.2575, rim: 23.7 },
 };
 type Corner = (typeof CORNERS)[number];
 const SCHEME: Record<Corner, readonly [name: string, sticker: string, plastic: string]> = {

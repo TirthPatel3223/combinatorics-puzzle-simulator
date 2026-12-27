@@ -8,7 +8,6 @@
  */
 
 import { type Mat3, type Vec3, axisAngleMat3, dot, length, mat3Vec, normalize, scale } from '../../puzzle/vec';
-import { DEEP_RADIUS, FACE_PLANE, SPHERE_CENTRE } from '../../grilles2/config';
 import { type Draft, type Family, COLORS, CORNERS, CUBE, CUBE_GROUP, D, FACES, PLAIN, STICKERS, TETRA_GROUP, X, Y, Z, at, cutsOf, grip, keptBy, neg, word } from '../kit';
 import type { Cut, Grip, Look } from '../spec';
 import { type Part, type Surf, allOf, anyOf, ball, cone, plane } from '../surface';
@@ -17,18 +16,19 @@ import { type Turner, rimAt, ringed, slab, turning } from './crazykit';
 /** Half an edge is 1. Fitted (tools/assorted/groovefit.py); docs/crazy-shapes.md tells how well. */
 export const CUBE_SIZES = {
   /** `cut`: the layers; `off`: x + y + z on the corners' cuts; `r`: radius of the circles. */
-  unicorn: { cut: 0.42, off: 1.42, r: 0.72 },
-  grilles: { r: 0.7 },
-  double: { cut: 1 / 3, inner: 0.6, outer: 0.78 },
+  unicorn: { cut: 0.461, off: 1.556, r: 0.666 },
+  /** The corners’ balls have their middles `centre` along (1, 1, 1) and the radius `ball`. */
+  grilles: { cut: 0.491, centre: 1.481, ball: 1.861, r: 0.702 },
+  double: { cut: 0.2435, inner: 0.582, outer: 0.777 },
   /** `cut`: the layers; `r`: radius of the circles; `shift`: the middle of the cube, seen from where the axes meet. */
-  mirror2: { r: 0.4, shift: [0.2, 0.2, 0.2] as readonly number[] },
-  mirror3: { cut: 0.31, r: 0.5, shift: [0.2, 0.1, 0.2] as readonly number[] },
+  mirror2: { r: 0.4654, shift: [0.333, 0.148, 0.074] as readonly number[] },
+  mirror3: { cut: 0.341, r: 0.559, shift: [0.331, 0.074, 0.184] as readonly number[] },
   /** `turn`: the axes' own rotation from the cube's edges, as an axis times degrees; `shift` as above. */
-  fisher3: { cut: 0.31, turn: [5, 45, 5] as readonly number[], shift: [0, 0, 0] as readonly number[] },
-  windmill3: { cut: 0.31, turn: [12, 12, 12] as readonly number[], shift: [0, 0, 0] as readonly number[] },
-  fisher2: { cut: 0, turn: [15, 45, 15] as readonly number[], shift: [0, 0, 0] as readonly number[] },
-  windmill2: { cut: 0, turn: [15, 15, 15] as readonly number[], shift: [0, 0, 0] as readonly number[] },
-  fisher233: { cut: 0.31, turn: [10, 45, 10] as readonly number[], shift: [0, 0, 0] as readonly number[] },
+  fisher3: { cut: 0.341, turn: [7.4, -45, -18.3] as readonly number[], shift: [0, 0, 0] as readonly number[] },
+  windmill3: { cut: 0.339, turn: [17.4, 17.4, 17.4] as readonly number[], shift: [0, 0, 0] as readonly number[] },
+  fisher2: { cut: 0, turn: [11, -45, -23.8] as readonly number[], shift: [0, 0, 0] as readonly number[] },
+  windmill2: { cut: 0, turn: [21, -19.5, 13.8] as readonly number[], shift: [0, 0, 0] as readonly number[] },
+  fisher233: { cut: 0.3395, turn: [18.3, -45, 7.4] as readonly number[], shift: [0, 0, 0] as readonly number[] },
 };
 const vec = (v: readonly number[]): Vec3 => [v[0], v[1], v[2]];
 
@@ -52,9 +52,9 @@ const unicorn = (): Draft => {
 };
 
 const grilles = (): Draft => {
-  const { r } = CUBE_SIZES.grilles;
-  const sides = FACES.map(({ n }): Turner => ({ n, layer: plane(n, FACE_PLANE), rim: rimAt(r, 1), still: true }));
-  const round = (c: string) => ball(scale(at(c), SPHERE_CENTRE), DEEP_RADIUS);
+  const { cut, centre, ball: large, r } = CUBE_SIZES.grilles;
+  const sides = FACES.map(({ n }): Turner => ({ n, layer: plane(n, cut), rim: rimAt(r, 1), still: true }));
+  const round = (c: string) => ball(scale(at(c), centre), large);
   return {
     ...CUBE, name: 'mf8 Crazy Grilles I', kind: 'Crazy cube', meta: 'mf8 · 66 mm', example: "R UFR R' UFR'",
     about: 'The Grilles I with a circle on every side: the six faces turn by 90 degrees and the eight corners, each inside a large ball, by 120 degrees. The circles stay behind when their sides turn; the corners take their share of them along.',
@@ -136,7 +136,7 @@ const mirror3 = (): Draft => {
       ...([['M', 'left', X], ['E', 'bottom', Y], ['S', 'front', Z]] as const).map(([name, side, n]) =>
         grip(name, `middle layer, turning like the ${side}`, 'Middle layers', name === 'S' ? n : neg(n), layer(sides, n), 90, 1, layer(plain, n))),
     ],
-    look: { ...PLAIN, plastic: '#39b3ea', round: 0.035, inner: 0.02 }, crumb: 4e-4, shifts: true, scramble: 45,
+    look: { ...PLAIN, plastic: '#39b3ea', round: 0.035, inner: 0.02 }, crumb: 3e-3, shifts: true, scramble: 45,
   };
 };
 
@@ -147,6 +147,8 @@ interface Tilted { readonly cut: number; readonly turn: readonly number[]; reado
 const turnOf = ({ turn }: Tilted): Mat3 => { const v = vec(turn); return length(v) > 1e-9 ? axisAngleMat3(normalize(v), length(v) * D) : ONE[0]; };
 
 const TILED: Look = { ...STICKERS, border: 0.045, corner: 0.03, round: 0.026, ridge: 0.05 };
+/** Lee's stickers leave a wide border and have rounder corners. */
+const LEE: Look = { ...TILED, border: 0.078, corner: 0.06, round: 0.03 };
 /** A cube cut by the layers of an NxNxN or, `flat`, of a 3x3x2 that stands askew in it. */
 function tilted(size: Tilted, kind: '2' | '3' | '233', texts: Pick<Draft, 'name' | 'kind' | 'meta' | 'about' | 'example'>, look: Look = TILED): Draft {
   const m = turnOf(size);
@@ -186,11 +188,11 @@ export const CRAZY_SHAPED_CUBES: Family = {
   'lee-crazy-fisher-2x2': () => tilted(CUBE_SIZES.fisher2, '2', {
     name: 'Lee Crazy Fisher 2×2', kind: '2×2 shape mod', meta: 'Lee · 5.8 cm', example: "R U R' U'",
     about: 'A 2×2×2 turned by an eighth inside its cube like a Fisher Cube and tilted towards a corner as well. Its eight pieces all differ, and every turn changes the shape.',
-  }),
+  }, LEE),
   'lee-crazy-windmill-2x2': () => tilted(CUBE_SIZES.windmill2, '2', {
     name: 'Lee Crazy Windmill 2×2', kind: '2×2 shape mod', meta: 'Lee · 5.8 cm', example: "R U R' U'",
     about: 'A 2×2×2 turned inside its cube about a line from corner to corner, so that all six sides look like a windmill. Every turn changes the shape.',
-  }),
+  }, LEE),
   'zepuzzles-crazy-fisher-2x3x3-tiled': () => tilted(CUBE_SIZES.fisher233, '233', {
     name: 'ZePuzzles Crazy Fisher 2×3×3', kind: '2×3×3 shape mod', meta: 'Xsquared · ZePuzzles', example: 'R U R F',
     about: 'A 2×3×3 filled out to a cube, turned by an eighth inside it like a Fisher Cube and tilted towards a corner as well. The two halves take quarter turns, the sides and slices half turns.',
