@@ -86,38 +86,38 @@ Measured on eight scrambles each: the share of pieces at home, and of neighbours
 
 | Puzzle | At home | Neighbours together |
 |---|---|---|
-| mf8 Crazy Octahedron I | 0.13 | 0.08 |
-| mf8 Crazy Octahedron II | 0.20 | 0.14 |
-| mf8 Crazy Octahedron III | 0.14 | 0.08 |
-| Crazy Octahedron Plus - Mercury | 0.19 | 0.10 |
-| Crazy Octahedron Plus - Venus | 0.20 | 0.14 |
-| Crazy Octahedron Plus - Mars | 0.17 | 0.14 |
-| Crazy Octahedron Plus - Jupiter | 0.17 | 0.10 |
-| Crazy Octahedron Plus - Saturn | 0.17 | 0.10 |
-| Crazy Pentahedron - Mercury | 0.21 | 0.15 |
-| Crazy Pentahedron - Venus | 0.20 | 0.19 |
-| Crazy Pentahedron - Earth | 0.19 | 0.19 |
-| Crazy Pentahedron - Mars | 0.19 | 0.18 |
-| Crazy Pentahedron - Jupiter | 0.23 | 0.21 |
-| Crazy Pentahedron - Saturn | 0.21 | 0.17 |
-| Crazy Pentahedron - Uranus | 0.26 | 0.18 |
-| Crazy Pentahedron - Neptune | 0.22 | 0.16 |
-| mf8 Crazy 5-Layer Pentahedron | 0.21 | 0.17 |
+| mf8 Crazy Octahedron I | 0.18 | 0.09 |
+| mf8 Crazy Octahedron II | 0.24 | 0.16 |
+| mf8 Crazy Octahedron III | 0.18 | 0.09 |
+| Crazy Octahedron Plus - Mercury | 0.21 | 0.11 |
+| Crazy Octahedron Plus - Venus | 0.24 | 0.16 |
+| Crazy Octahedron Plus - Mars | 0.18 | 0.15 |
+| Crazy Octahedron Plus - Jupiter | 0.18 | 0.10 |
+| Crazy Octahedron Plus - Saturn | 0.18 | 0.10 |
+| Crazy Pentahedron - Mercury | 0.18 | 0.13 |
+| Crazy Pentahedron - Venus | 0.18 | 0.21 |
+| Crazy Pentahedron - Earth | 0.16 | 0.16 |
+| Crazy Pentahedron - Mars | 0.18 | 0.20 |
+| Crazy Pentahedron - Jupiter | 0.15 | 0.17 |
+| Crazy Pentahedron - Saturn | 0.19 | 0.17 |
+| Crazy Pentahedron - Uranus | 0.17 | 0.15 |
+| Crazy Pentahedron - Neptune | 0.19 | 0.16 |
+| mf8 Crazy 5-Layer Pentahedron | 0.22 | 0.18 |
 | mf8 Crazy Rhomdo Plus | 0.34 | 0.28 |
 | mf8 Crazy Pyraminx Crystal | 0.02 | 0.02 |
 | mf8 Multi Crazy Pyraminx Crystal | 0.02 | 0.02 |
 | ShengShou Crazy Magic Tower | 0.39 | 0.16 |
 | ShengShou Crazy Tower | 0.35 | 0.19 |
-| mf8 Crazy Unicorn Cube | 0.26 | 0.12 |
-| mf8 Crazy Grilles I | 0.15 | 0.07 |
-| mf8 Double Crazy Cube | 0.07 | 0.05 |
-| MoYu Crazy Fisher Cube | 0.03 | 0.04 |
-| MoYu Crazy Windmill Cube | 0.05 | 0.04 |
-| Lee Crazy Fisher 2×2 | 0.08 | 0.02 |
-| Lee Crazy Windmill 2×2 | 0.08 | 0.04 |
-| ZePuzzles Crazy Fisher 2×3×3 | 0.19 | 0.17 |
-| Lee Crazy Mirror 2×2 | 0.03 | 0.07 |
-| ShengShou Crazy Mirror 3×3 | 0.06 | 0.12 |
+| mf8 Crazy Unicorn Cube | 0.26 | 0.11 |
+| mf8 Crazy Grilles I | 0.13 | 0.05 |
+| mf8 Double Crazy Cube | 0.04 | 0.05 |
+| MoYu Crazy Fisher Cube | 0.07 | 0.05 |
+| MoYu Crazy Windmill Cube | 0.11 | 0.05 |
+| Lee Crazy Fisher 2×2 | 0.03 | 0.02 |
+| Lee Crazy Windmill 2×2 | 0.03 | 0.03 |
+| ZePuzzles Crazy Fisher 2×3×3 | 0.15 | 0.14 |
+| Lee Crazy Mirror 2×2 | 0.05 | 0.09 |
+| ShengShou Crazy Mirror 3×3 | 0.04 | 0.10 |
 
 Some parts can never part: the six bits of a Crazy Octahedron's edge pieces, or parts of a circle that lie in the same layers. Middles that never move count as at home.
 
