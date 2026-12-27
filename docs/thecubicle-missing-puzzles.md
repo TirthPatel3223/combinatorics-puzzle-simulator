@@ -1,10 +1,10 @@
 # TheCubicle puzzles that are not in the app
 
-**250 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
+**246 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
 [thecubicle.com](https://www.thecubicle.com) (4,819 products, sold-out and discontinued ones included). It was last checked against the app on
 2026-12-26, when the library had 619 entries; everything already built was taken off.
 
-The Timur Gear Skewb is built too, and off the list. LanLan's FTO is off it as well: the app's Face-Turning Octahedron is the same puzzle.
+The Timur Gear Skewb, the crazy tetrahedra and Calvin's Crazy Pyraminx are built too, and off the list. LanLan's FTO is off it as well: the app's Face-Turning Octahedron is the same puzzle.
 
 **Left out:** the same puzzle from another maker, recoloured or printed cubes (calendar, sudoku, mosaic), size variants, pillowed and novelty-shaped cubes,
 accessories, and puzzles that do not twist (Klotski, Tower of Hanoi, Rubik's Magic, snakes, burr and Luban locks, Hanayama, mazes).
@@ -65,7 +65,7 @@ one product; other makers may sell the same puzzle.
 - [LimCube Dual 3x3 V3.2](https://www.thecubicle.com/products/fangshi-limcube-dual-3x3-v3-2)
 - [VeryPuzzle HATO Puzzle](https://www.thecubicle.com/products/verypuzzle-hato-puzzle)
 
-### Crazy (circle) puzzles (50)
+### Crazy (circle) puzzles (46)
 
 - [mf8 Crazy 2x2 Plus (Type 000)](https://www.thecubicle.com/products/mf8-crazy-2x2-plus-type-000)
 - [mf8 Crazy 2x2 Plus (Type 001)](https://www.thecubicle.com/products/mf8-crazy-2x2-plus-type-001)
@@ -92,10 +92,6 @@ one product; other makers may sell the same puzzle.
 - [AJ Double Crazy Megaminx](https://www.thecubicle.com/products/aj-double-crazy-megaminx)
 - [mf8 Triple-Crazy Megaminx](https://www.thecubicle.com/products/mf8-triple-crazy-megaminx)
 - [mf8 Crazy Curvy Megaminx (Full-Function)](https://www.thecubicle.com/products/mf8-crazy-curvy-megaminx-full-function)
-- [Calvin's Crazy Pyraminx](https://www.thecubicle.com/products/calvins-crazy-pyraminx)
-- [AJ Double Crazy Pyramid](https://www.thecubicle.com/products/aj-double-crazy-pyramid)
-- [mf8 Crazy Tetrahedron Plus - Mars](https://www.thecubicle.com/products/mf8-crazy-tetrahedron-plus-mars) (also other planets)
-- [Calvin's Full-Function Crazy Tetrahedron (Center-Locking)](https://www.thecubicle.com/products/calvins-full-function-crazy-tetrahedron-center-locking)
 - [DaYan + mf8 Crazy Octahedron Plus - Mars](https://www.thecubicle.com/products/dayan-mf8-crazy-octahedron-plus-mars) (also other planets)
 - [mf8 Crazy Octahedron I](https://www.thecubicle.com/products/mf8-crazy-octahedron-i)
 - [mf8 Crazy Octahedron II](https://www.thecubicle.com/products/mf8-crazy-octahedron-ii)

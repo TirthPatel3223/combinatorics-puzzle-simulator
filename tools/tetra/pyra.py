@@ -19,6 +19,10 @@ PHOTOS = {
  'petal1': two('yj-petal-pyraminx', 'photos/yj-petal-pyraminx_0.jpg', [562, 170, 950, 655], [20, 35], [95, 120], sat=110, model='wheel'),
  'petal2': two('yj-petal-pyraminx', 'museum/03278-01.jpg', None, [98, 120], [40, 88], sat=60, model='wheel'),
  'wheel1': P('calvins-time-wheel-pyraminx', 'photos/calvins-time-wheel-pyraminx_0.jpg', [600, 60, 940, 620], model='wheel', faces=[2, 3], hues=[[168, 10], [45, 85]], glow=[0, 179], sat=110, gw=3, print=1),
+ # Calvin's Crazy Pyraminx (docs/crazy-tetrahedra.md); these photos are under dev-assets/crazytetra
+ 'crazy1': {**P('calvins-crazy-pyraminx', '', [365, 80, 920, 585], model='wheel', faces=[3], hues=[[20, 38]], dark=90, sat=110, gw=4, keep=[[282, 3], [16, 394], [16, 407], [477, 447], [491, 435], [293, 5]]), 'file': '../crazytetra/photos/calvins-crazy-pyraminx-1.jpg'},
+ 'crazy2': {**P('calvins-crazy-pyraminx', '', [270, 20, 900, 990], model='wheel', faces=[2, 3], hues=[[55, 90], [20, 38]], dark=90, sat=90, gw=4, keep=[[134, 6], [152, 6], [366, 305], [361, 318], [60, 567], [45, 567], [0, 343], [0, 206]]), 'file': '../crazytetra/hknow/483172.png'},
+ 'crazy3': {**P('calvins-crazy-pyraminx', '', [245, 110, 715, 700], model='wheel', faces=[3, 1], hues=[[20, 38], [92, 115]], dark=90, sat=90, gw=4, keep=[[150, 6], [159, 6], [281, 134], [281, 147], [218, 350], [205, 350], [3, 194], [3, 186]]), 'file': '../crazytetra/hknow/483173.png'},
  'coin1c': P('qiyi-coin-pyraminx', 'photos/qiyi-coin-pyraminx_1.jpg', [528, 190, 965, 720], model='coin', faces=[3], hues=[[20, 38]], dark=100, sat=110),
  'clover1c': P('qiyi-clover-pyraminx', 'photos/qiyi-clover-pyraminx_1.jpg', [533, 205, 960, 705], model='clover', faces=[3], hues=[[20, 38]], gw=5, dark=100, sat=110, drop=[[[0, 0], [.05, 0], [.05, .6], [0, .65]]]),
  'pduo2': P('moyu-pyraminx-duo', 'photos2/Pyraminx_Duo.jpg', None, model='duo', faces=[2, 3], hues=[[100, 120], [28, 50]], dark=60, sat=90, keep=[[377, 95], [397, 86], [415, 92], [542, 280], [543, 295], [535, 315], [420, 540], [400, 545], [385, 540], [230, 320], [221, 297], [225, 280]]),

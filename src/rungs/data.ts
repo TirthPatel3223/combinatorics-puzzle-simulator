@@ -187,6 +187,7 @@ export const WITHOUT_LADDER: ReadonlySet<string> = new Set<string>([
   'moyu-maple-leaf-pyraminx',
   'qiyi-coin-pyraminx',
   'yj-petal-pyraminx',
+  'calvins-crazy-pyraminx',
   'calvins-time-wheel-pyraminx',
   'qiyi-clover-pyraminx',
   'zepuzzles-tricky-pyraminx',

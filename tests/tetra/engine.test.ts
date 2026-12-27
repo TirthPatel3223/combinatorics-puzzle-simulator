@@ -27,6 +27,7 @@ const FACTS: Record<TetraId, { pieces: number; tiles: number; grips: number; tog
   'moyu-triangle-pyraminx': { pieces: 14, tiles: 28, grips: 4, together: 0.2 },
   'moyu-maple-leaf-pyraminx': { pieces: 10, tiles: 24, grips: 4, together: 0.2 },
   'yj-petal-pyraminx': { pieces: 34, tiles: 48, grips: 8, together: 0.15 },
+  'calvins-crazy-pyraminx': { pieces: 34, tiles: 48, grips: 8, together: 0.15 },
   'calvins-time-wheel-pyraminx': { pieces: 34, tiles: 48, grips: 8, together: 0.15 },
   'qiyi-coin-pyraminx': { pieces: 20, tiles: 28, grips: 8, together: 0.25 },
   'qiyi-clover-pyraminx': { pieces: 22, tiles: 28, grips: 6, together: 0.15 },
@@ -53,6 +54,7 @@ const FACTS: Record<TetraId, { pieces: number; tiles: number; grips: number; tog
 /** Turns that change nothing one can see: discs of one colour, and Volcano's top, whose three sides are alike. */
 const LOOKS_SOLVED: Partial<Record<TetraId, (grip: string) => boolean>> = {
   'yj-petal-pyraminx': (g) => g.endsWith('o'),
+  'calvins-crazy-pyraminx': (g) => g.endsWith('o'),
   'qiyi-coin-pyraminx': (g) => g.endsWith('o'),
   'qiyi-volcano-pyraminx': (g) => g.toUpperCase() === 'U',
 };

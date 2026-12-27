@@ -12,6 +12,7 @@ across its cut.
 | `moyu-bead-pyraminx`, `moyu-boomerang-pyraminx`, `moyu-windmill-pyraminx` | four corners on round cuts, 120 degrees | 8 / 16, 6 / 12, 10 / 16 |
 | `moyu-triangle-pyraminx`, `moyu-maple-leaf-pyraminx` | the same | 14 / 28, 10 / 24 |
 | `yj-petal-pyraminx`, `calvins-time-wheel-pyraminx` | four corners and a disc of six petals on every face, 120 degrees | 34 / 48 |
+| `calvins-crazy-pyraminx` | the Petal's mould in black with stickers ([crazy-tetrahedra.md](crazy-tetrahedra.md)) | 34 / 48 |
 | `qiyi-coin-pyraminx` | four corners and a coin on every face, 120 degrees | 20 / 28 |
 | `qiyi-clover-pyraminx`, `zepuzzles-tricky-pyraminx` | six edges by 90 degrees (hidden 3x3x3); shape-shifts | 22 / 28, 22 / 36 |
 | `mefferts-professor-pyraminx`, `yuxin-5x5-pyraminx` | five layers on each of four axes | 54 / 100 |
