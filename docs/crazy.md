@@ -137,7 +137,7 @@ How to read it:
   Seams on such photos are faint, so its values are low in themselves; those of the ShengShou Crazy 2×2 (0.32 and 0.34) are weak evidence.
 - **Two photos or views** exist for the mf8 2×2 mould, the ShengShou Crazy 2×2, the 2 and 4 Faces, all planets and the 3×3×2. The planets have one photo with stickers and one without, but the shop
   used the same shot, with another sign, for several of them: they are not independent from planet to planet.
-- **Only one photo** was found for the ShengShou Full-Function 2×2, Super Crazy 2×2, ShengShou 3×3, Calvin's, and all the 4×4×4s and 5×5×5s. The goal of two photos is not met for these ten.
+- **Only one photo** was found for the ShengShou Full-Function 2×2, Super Crazy 2×2, ShengShou 3×3, Calvin's, and all the 4×4×4s and 5×5×5s. The goal of two photos is not met for these eleven.
 - **Calvin's is at 0.844.** Its corners are rounder than the model's; border, bulge, circle and cuts were all tried without passing 0.85.
 - The sizes were fitted to these same photos, so the scores show that the shape is right, not that it was predicted.
 - On the black planets the sign was left out of the comparison; the app shows the code and a block in the planet's colour instead of the printed emblem. The app's planets are the stickerless ones.
