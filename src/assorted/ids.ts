@@ -148,6 +148,20 @@ export const ASSORTED = [
   { id: 'kanyon-hexagon-1', title: 'Kanyon Hexagon-1', subtitle: 'A Square-1 with six sides · changes shape', badge: 'Square-1' },
   { id: 'kanyon-heptagon-1', title: 'Kanyon Heptagon-1', subtitle: 'A Square-1 with seven sides · keeps its shape', badge: 'Square-1' },
   { id: 'kanyon-octagon-1', title: 'Kanyon Octagon-1', subtitle: 'A Square-1 with eight sides · changes shape', badge: 'Square-1' },
+  { id: 'qiyi-pyramorphix', title: 'QiYi Pyramorphix', subtitle: 'A stickerless 2×2 tetrahedron · changes shape', badge: '2×2' },
+  { id: 'mozhi-pyramorphinx', title: 'MoZhi Pyramorphinx', subtitle: 'A 2×2 tetrahedron with stickers · changes shape', badge: '2×2' },
+  { id: 'mefferts-pyraminx-diamond', title: "Meffert's Pyraminx Diamond", subtitle: 'An octahedron whose six tips turn, by Oskar van Deventer', badge: 'Tip turning' },
+  { id: 'calvins-pyraminx-star-2x2', title: "Calvin's Pyraminx Star 2×2", subtitle: 'A 2×2 with eight points in four colours', badge: '2×2' },
+  { id: 'mefferts-pyrastar', title: "Meffert's PyraStar", subtitle: "Meffert's eight-pointed 2×2 star", badge: '2×2' },
+  { id: 'fangshi-limcube-2x2-transform-pyraminx', title: 'LimCube 2×2 Transform Pyraminx', subtitle: 'A Pyramorphix with a circle on every edge · changes shape', badge: '2×2 + circles' },
+  { id: 'limcube-2x2-transform-rhombohedron-ii', title: 'LimCube Transform Rhombohedron II', subtitle: 'Halves and round corners in a rhombohedron · changes shape', badge: '2×2 + corners' },
+  { id: 'limcube-rhombohedron-iii', title: 'LimCube Rhombohedron III', subtitle: 'A Trefoil Pyraminx as a rhombohedron · locks, changes shape', badge: '2×2 + corners' },
+  { id: 'fangshi-limcube-2x2-frame-pyraminx', title: 'LimCube 2×2 Frame Pyraminx', subtitle: 'Twelve frames round a 2×2 ball · the edges must line up', badge: '2×2 + edges' },
+  { id: 'diansheng-galaxy-penrose-2x2', title: 'DianSheng Penrose 2×2', subtitle: 'Three round edges and three colours · changes shape', badge: '2×2' },
+  { id: 'calvins-twisted-2x2', title: "Calvin's Twisted 2×2", subtitle: 'A 2×2 twisted by a quarter turn · changes shape', badge: '2×2' },
+  { id: 'diansheng-galaxy-squished-2x2', title: 'DianSheng Squished 2×2', subtitle: 'A cube squashed along a diagonal · changes shape', badge: '2×2' },
+  { id: 'diansheng-galaxy-barrel-2x2', title: 'DianSheng Barrel 2×2', subtitle: 'A round 2×2 · changes shape', badge: '2×2' },
+  { id: 'diansheng-x2-cube', title: 'DianSheng X2 Cube', subtitle: 'A 2×2 set at 45 degrees in a cube · changes shape', badge: '2×2' },
 ] as const satisfies readonly AssortedEntry[];
 
 export type AssortedId = (typeof ASSORTED)[number]['id'];

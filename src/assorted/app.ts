@@ -95,14 +95,14 @@ export async function start(ctx: AppContext, id: AssortedId): Promise<void> {
       flash = g;
       flashUntil = performance.now() + BLOCK_MS;
       dirtyLight = true;
-      panel.flash(`${nameOf(g)} is blocked by ${state.isBound(g) ? (spec.bonds?.by ?? 'a bound corner') : 'pieces crossing its cut'}`);
+      panel.flash(`${nameOf(g)} is blocked by ${state.isBound(g) ? (spec.bonds?.by ?? 'a bound corner') : spec.bars && spec.grips[g].middle ? 'another edge' : 'pieces crossing its cut'}`);
       return;
     }
     const dir: TurnDir = anticlockwise ? 1 : -1;
     const move: Move = { grip: g, steps: toStops || !spec.grips[g].degrees ? 0 : state.leastSteps(g), stop: 1, dir };
     const turn = resolveMove(state, move);
     if (turn) play(turn, formatMove(model, move), false);
-    else panel.flash(`${nameOf(g)} has nowhere to stop`);
+    else panel.flash(spec.bars ? `${nameOf(g)} runs into another edge that way` : `${nameOf(g)} has nowhere to stop`);
   };
 
   const replay = (move: RecordedMove | null) => {

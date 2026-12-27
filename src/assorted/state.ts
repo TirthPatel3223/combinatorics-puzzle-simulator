@@ -59,7 +59,13 @@ export class State {
       const sides = this.sides(i);
       if (!sides[grip] || (along !== null && !sides[along])) return false;
     }
+    if (this.model.bars && !this.clears(grip, 1) && !this.clears(grip, -1)) return false;
     return !this.isBound(grip);
+  }
+
+  /** Whether a layer can go that many plain turns, clockwise if positive, without running into a bar. */
+  clears(grip: number, steps: number): boolean {
+    return !this.model.bars || this.model.bars.clears(this, grip, steps);
   }
 
   /** Whether bonds between pieces hold a layer that no piece crosses. */

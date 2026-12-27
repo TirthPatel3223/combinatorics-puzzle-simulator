@@ -54,6 +54,12 @@ function solidOf(M: ManifoldToplevel['Manifold'], s: Surf, keep: Keep): Manifold
       [v[0], v[1], v[2]] = [p[0], y, p[2]];
     });
   }
+  if (s.kind === 'bend') {
+    const [c, r] = [1 - s.r, s.r + s.by];
+    const arc = Array.from({ length: 41 }, (_, i): [number, number] => [c + r * Math.cos((i * Math.PI) / 80), c + r * Math.sin((i * Math.PI) / 80)]);
+    const raw = keep(M.extrude([[[-6, -6], [1 + s.by, -6], ...arc, [-6, 1 + s.by]]], 12, 0, 0, [1, 1], true));
+    return raw.transform([...s.u, 0, ...s.w, 0, ...cross(s.u, s.w), 0, 0, 0, 0, 1]);
+  }
   if (s.kind === 'lathe') {
     const { line } = s;
     const moved = line.map((p, i): [number, number] => {
@@ -177,6 +183,7 @@ function onto(m: Mat3, a: Surf, b: Surf): boolean {
     const [x, z] = m[4] > 0 ? [b.x, b.z] : [b.z, b.x];
     return near(mat3Vec(m, a.x), x) && near(mat3Vec(m, a.z), z);
   }
+  if (a.kind === 'bend' && b.kind === 'bend') return Math.abs(a.r - b.r) < 1e-6 && ((near(mat3Vec(m, a.u), b.u) && near(mat3Vec(m, a.w), b.w)) || (near(mat3Vec(m, a.u), b.w) && near(mat3Vec(m, a.w), b.u)));
   return a.kind === 'ball' && b.kind === 'ball' && Math.abs(a.r - b.r) < 1e-6 && near(mat3Vec(m, a.c), b.c);
 }
 

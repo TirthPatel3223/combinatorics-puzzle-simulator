@@ -158,6 +158,20 @@ const PIECES: Record<AssortedId, number> = {
   'kanyon-hexagon-1': 26,
   'kanyon-heptagon-1': 30,
   'kanyon-octagon-1': 34,
+  'qiyi-pyramorphix': 8,
+  'mozhi-pyramorphinx': 8,
+  'mefferts-pyraminx-diamond': 14,
+  'calvins-pyraminx-star-2x2': 8,
+  'mefferts-pyrastar': 8,
+  'fangshi-limcube-2x2-transform-pyraminx': 32,
+  'limcube-2x2-transform-rhombohedron-ii': 32,
+  'limcube-rhombohedron-iii': 62,
+  'fangshi-limcube-2x2-frame-pyraminx': 12,
+  'diansheng-galaxy-penrose-2x2': 8,
+  'calvins-twisted-2x2': 8,
+  'diansheng-galaxy-squished-2x2': 8,
+  'diansheng-galaxy-barrel-2x2': 8,
+  'diansheng-x2-cube': 8,
 };
 
 /** Puzzles with a layer that only carries one colour round, as a wheel of one colour: its turn shows no change. */
