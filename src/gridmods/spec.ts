@@ -69,6 +69,12 @@ export interface Look {
   /** Height of a sticker; tiles are higher. */
   readonly lift?: number;
   readonly metal?: boolean;
+  /** Wider than the border: along the edges of the body, on curved bodies with broad round edges. */
+  readonly rim?: number;
+  /** Cut stones instead of stickers: how far their corners are cut off, how much smaller the flat top is than the stone, and how much higher. */
+  readonly gem?: { readonly cut: number; readonly top: number; readonly high: number };
+  /** Rounder corners where two cuts cross, on the stickers of edges and of centres. */
+  readonly bowl?: { readonly edge: number; readonly center: number };
   /** 'paint': no stickers. Without a border the pieces have the colours of their outsides all the way through. */
   readonly skin?: Skin;
 }
