@@ -20,7 +20,10 @@ it.each(ASSORTED.filter((q) => !only || only.includes(q.id)).map((q) => [q.id] a
   wasm.setup();
   const own = specOf(id);
   // Stickerless puzzles get black lines in the icon, or their pieces would not show.
-  const spec = own.look.border ? own : { ...own, look: { ...own.look, border: 0.022, corner: 0.01 } };
+  const plain = { ...own, look: { ...own.look, border: 0.022, corner: 0.01 } };
+  // Those coloured all through as well; a black side is lightened, or its lines would not show either.
+  const through = { ...own, colors: own.colors.map((c) => (c === own.look.plastic ? '#5a5d66' : c)), look: { ...plain.look, border: 0.03, through: false, plastic: '#17181b', round: 0.01, foot: 0.012 } };
+  const spec = own.look.border ? own : own.look.through ? through : plain;
   const model = new Model(spec);
   const { root, visuals } = buildVisuals(model, buildPieces(wasm, model, model.core ? [...model.pieces, model.core] : model.pieces));
   // The drawing tool knows one material a mesh; the colours are in the vertices.

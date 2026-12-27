@@ -69,7 +69,7 @@ function legend(model: Model): string {
   const parts = [...new Set(grips.map((g) => g.degrees))].filter(Boolean).map((degrees) => {
     const own = grips.filter((g) => g.degrees === degrees);
     const names = own.length > 6 ? `${code(own[0].name)}, ${code(own[1].name)} …` : own.map((g) => code(g.name)).join(' ');
-    return `${names} = ${degrees}°${degrees < 180 ? ' clockwise' : ''}.`;
+    return `${names} = ${+degrees.toFixed(1)}°${degrees < 180 ? ' clockwise' : ''}.`;
   });
   if (grips.some((g) => g.degrees && g.degrees < 180)) parts.push(`${code("'")} = anticlockwise.`);
   if (jumbles) {
@@ -85,14 +85,14 @@ function template(model: Model): string {
   const layout = turnLayout(model);
   const groups = layout.groups
     .map((g, k) => {
-      const head = layout.switched ? '' : `<div class="field-label">${g.name} <span class="tag" data-degrees="${g.degrees}">${g.degrees}°</span></div>`;
+      const head = layout.switched ? '' : `<div class="field-label">${g.name} <span class="tag" data-degrees="${+g.degrees.toFixed(1)}">${+g.degrees.toFixed(1)}°</span></div>`;
       return `<div class="move-group" data-group="${k}"${layout.switched && k ? ' hidden' : ''}>${head}${groupHtml(model, g)}</div>`;
     })
     .join('');
   const chooser = layout.switched
-    ? `<div class="seg seg--five seg--depth" role="group" aria-label="Which layers">${layout.groups.map((g, k) => `<button type="button"${k ? '' : ' class="is-on"'} data-show="${k}" title="${g.degrees}° turns">${g.name}</button>`).join('')}</div>`
+    ? `<div class="seg seg--five seg--depth" role="group" aria-label="Which layers">${layout.groups.map((g, k) => `<button type="button"${k ? '' : ' class="is-on"'} data-show="${k}" title="${+g.degrees.toFixed(1)}° turns">${g.name}</button>`).join('')}</div>`
     : '';
-  const tag = spec.jumbles ? (spec.algorithms ? 'Algorithms, then jumbling' : 'Random turns, then jumbling') : spec.opening ? `${spec.opening} first, then random turns` : spec.bandaged ? 'Turns that free the seldom layers' : 'Random turns';
+  const tag = spec.jumbles ? (spec.algorithms ? 'Algorithms, then jumbling' : 'Random turns, then jumbling') : spec.opening ? `${spec.opening} first, then random turns` : spec.slice ? 'Random layers, then the slice' : spec.bandaged ? 'Turns that free the seldom layers' : 'Random turns';
   return /* html */ `
   <header class="panel__header">
     <p class="eyebrow eyebrow--brand">${ICON.solid}<span>${spec.kind}</span></p>

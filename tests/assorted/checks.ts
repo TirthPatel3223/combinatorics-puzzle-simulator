@@ -57,6 +57,14 @@ const PIECES: Record<AssortedId, number> = {
   'kanyon-kaleidoscope-cuboctahedron': 74,
   'fangshi-limcube-3x3-dreidel-v2': 50,
   'mf8-crystal-dreidel': 142,
+  'mf8-super-square-1': 34,
+  'kanyon-triangle-1': 14,
+  'kanyon-curvy-pentagon-1': 22,
+  'kanyon-hexagon-0': 14,
+  'kanyon-hexagon-0-tower': 26,
+  'kanyon-hexagon-1': 26,
+  'kanyon-heptagon-1': 30,
+  'kanyon-octagon-1': 34,
 };
 
 /** Puzzles with a layer that only carries one colour round, as a wheel of one colour: its turn shows no change. */

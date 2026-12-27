@@ -2,10 +2,11 @@
 
 import type { Manifold, ManifoldToplevel } from 'manifold-3d';
 import { type Mat3, type Vec3, cross, dot, length, normalize, add, mat3Vec, scale, sub } from '../../puzzle/vec';
-import { type FilletOptions, type Surface, bodyData, creaseRemovers, findCreases } from '../../render/fillet';
+import { type Crease, type FilletOptions, type Surface, bodyData, creaseRemovers, findCreases } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
+import { type OwnFace, colourThrough } from '../../render/through';
 import type { Model, Piece } from '../model';
-import { type Surf, frameOf, gap, grown, normalAt } from '../surface';
+import { type Surf, cylinder, frameOf, gap, grown, normalAt, plane } from '../surface';
 import { partsOf } from '../body';
 import { stickerOutlines } from './outline';
 import { paintOutside } from './paint';
@@ -32,6 +33,8 @@ export const GAP = 0.003;
 const LIFT = 0.004;
 const SUNK = -0.006;
 const SEGS = 160;
+/** The groups of the holes' surfaces start here. */
+const HOLES = 1000;
 
 /** The inside of a surface as a solid, large enough to cut any body. */
 function solidOf(M: ManifoldToplevel['Manifold'], s: Surf, keep: Keep): Manifold {
@@ -114,7 +117,7 @@ export function buildPieces(wasm: ManifoldToplevel, model: Model, pieces: readon
         return s.parts.map(([q, own]) => hollow(q, own)).reduce((a, b) => keep(s.all ? a.intersect(b) : a.add(b)));
       }
       const prim = keep(keep(solidOf(M, s, keep)).asOriginal());
-      surfaces.push(surfaceOf(s, side, false, 1000 + surfaces.length));
+      surfaces.push(surfaceOf(s, side, false, HOLES + surfaces.length));
       prims.set(prim.originalID(), [surfaces.length - 1]);
       return side < 0 ? prim : keep(keep(M.cube([9, 9, 9], true)).subtract(prim));
     };
@@ -312,9 +315,32 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
     if (fillet && !piece.star) {
       const opts: FilletOptions = { outerRadius: look.round, innerRadius: look.inner ?? 0.008, step: 0.04, arcStep: Math.PI / 6, maxReach: look.skin ? undefined : look.border * 0.62, maxTurn: Math.PI / 12 };
       const ridge: FilletOptions = { ...opts, outerRadius: look.ridge ?? look.round };
-      const removers = findCreases(solid.getMesh(), surfaces, prims).flatMap((c) =>
+      const isLevel = (s: Surface, p: Vec3) => s.kind === 'plane' && Math.abs(s.n(p)[1]) > 0.9999;
+      const deep = (p: Vec3) => Math.hypot(p[0], p[2]) < 0.45;
+      /** The radius between two cuts, or a cut and a hole. */
+      const within = (a: Surface, b: Surface, p: Vec3): number => {
+        const [level, hole] = [isLevel(a, p) !== isLevel(b, p), a.group >= HOLES !== b.group >= HOLES];
+        return (hole ? !level && look.tip : level && !deep(p) && look.foot) || opts.innerRadius;
+      };
+      /** Large radii end before the middle: two edges in line would open a tunnel right through the puzzle. */
+      const split = (c: Crease): readonly Crease[] => {
+        if (!look.foot || c.points.length < 2 || isLevel(surfaces[c.a], c.points[0]) === isLevel(surfaces[c.b], c.points[0])) return [c];
+        const fine = c.points.slice(1).reduce<Vec3[]>((out, p) => {
+          const from = out[out.length - 1];
+          const n = Math.ceil(length(sub(p, from)) / 0.05);
+          for (let i = 1; i <= n; i++) out.push(add(from, scale(sub(p, from), i / n)));
+          return out;
+        }, [c.points[0]]);
+        const parts: Vec3[][] = [];
+        fine.forEach((p, i) => {
+          if (!i || deep(p) !== deep(fine[i - 1])) parts.push(i ? [fine[i - 1]] : []);
+          parts[parts.length - 1].push(p);
+        });
+        return parts.filter((q) => q.length > 1).map((points) => ({ ...c, points }));
+      };
+      const removers = findCreases(solid.getMesh(), surfaces, prims).flatMap(split).flatMap((c) =>
         creaseRemovers(wasm, surfaces[c.a], surfaces[c.b], c.points, {
-          ...(surfaces[c.a].outer && surfaces[c.b].outer ? ridge : opts),
+          ...(surfaces[c.a].outer && surfaces[c.b].outer ? ridge : { ...opts, innerRadius: within(surfaces[c.a], surfaces[c.b], c.points[c.points.length >> 1]) }),
           // A straight crease needs no profiles between its ends.
           step: surfaces[c.a].kind === 'plane' && surfaces[c.b].kind === 'plane' ? 0.4 : 0.08,
         }).map(keep),
@@ -325,11 +351,30 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
     const parts = solid.decompose().map(keep);
     if (parts.length > 1) solid = parts.reduce((a, b) => (b.volume() > a.volume() ? b : a));
 
+    // The shaft in the holes: this half of the middle layer has its half of it, a hair over the slit so that no light gets through.
+    const slit = spec.cuts.findIndex((c, i) => c.s.kind === 'plane' && Math.abs(c.s.n[1]) < 1e-9 && piece.sides[i]);
+    if (look.pin && slit >= 0 && Math.abs(piece.center[1]) < 1e-3) {
+      const { r, y } = look.pin;
+      const outside = (s: Surf) => {
+        const prim = keep(keep(solidOf(M, s, keep)).asOriginal());
+        prims.set(prim.originalID(), [surfaces.push(surfaceOf(s, 1, false, surfaces.length)) - 1]);
+        return prim;
+      };
+      const rod = keep(keep(outside(cylinder([0, 0, 0], [0, 1, 0], r)).intersect(outside(plane([0, 1, 0], y)))).intersect(outside(plane([0, -1, 0], y))));
+      const side = piece.sides[slit];
+      const own = leaf(grown(spec.cuts[slit].s, -side * 0.002), side);
+      solid = keep(solid.add(keep(side < 0 ? rod.intersect(own) : rod.subtract(own))));
+    }
     const data = bodyData(solid.getMesh(), surfaces, prims);
-    const { positions, normals, paint, indices } =
+    const skinned =
       look.skin === 'paint' && piece !== model.core && !piece.star
         ? paintOutside(model, piece, data)
         : { positions: [...data.positions], normals: [...data.normals], paint: new Array<number>(data.positions.length / 3).fill(piece.star ? STAR : -1), indices: [...data.indices] };
+    const own = (piece !== model.core && piece.faces.length ? piece.faces : spec.body.map((_, i) => i)).filter((i) => !spec.body[i].bare);
+    const colours: OwnFace[] = own.map((i) => ({ color: i, depth: (p) => gap(spec.body[i].s, p) }));
+    // The upright flat faces lie at 1 from the axis: this one is nearer than they are within the shaft.
+    if (look.shaft && !own.includes(0)) colours.push({ color: 0, depth: (p) => 2 * look.shaft! - 1 - Math.hypot(p[0], p[2]) });
+    const { positions, normals, paint, indices } = look.through ? colourThrough(skinned, colours, !!look.shaft || spec.body.some((f) => f.s.kind !== 'plane')) : skinned;
     const bare = { positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices), paint: new Int16Array(paint), stickersFrom: indices.length, faults: 0 };
     return look.skin || piece === model.core ? bare : stickered(wasm, model, piece, bare);
   });

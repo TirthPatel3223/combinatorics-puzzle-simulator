@@ -1,10 +1,10 @@
 # TheCubicle puzzles that are not in the app
 
-**250 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
+**242 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
 [thecubicle.com](https://www.thecubicle.com) (4,819 products, sold-out and discontinued ones included). It was last checked against the app on
-2026-12-26, when the library had 619 entries; everything already built was taken off.
+2026-12-26, when the library had 628 entries; everything already built was taken off.
 
-The Timur Gear Skewb is built too, and off the list. LanLan's FTO is off it as well: the app's Face-Turning Octahedron is the same puzzle.
+The Timur Gear Skewb is built too, and off the list. So are the MF8 Super Square-1 and seven Kanyon Square-1s with three to eight sides ([polygon-square-1s.md](polygon-square-1s.md)). LanLan's FTO is off it as well: the app's Face-Turning Octahedron is the same puzzle.
 
 **Left out:** the same puzzle from another maker, recoloured or printed cubes (calendar, sudoku, mosaic), size variants, pillowed and novelty-shaped cubes,
 accessories, and puzzles that do not twist (Klotski, Tower of Hanoi, Rubik's Magic, snakes, burr and Luban locks, Hanayama, mazes).
@@ -137,7 +137,7 @@ one product; other makers may sell the same puzzle.
 - [LanLan Gear Rhombic Dodecahedron](https://www.thecubicle.com/products/lanlan-gear-rhombic-dodecahedron)
 - [LanLan Gear Tetra Pyramid](https://www.thecubicle.com/products/lanlan-gear-tetra-pyramid)
 
-### Square-1 family and discs (27)
+### Square-1 family and discs (19)
 
 - [ShengShou Mr. M Square-0](https://www.thecubicle.com/products/shengshou-mr-m-square-0)
 - [Calvin's Square-2](https://www.thecubicle.com/products/calvins-square-2)
@@ -150,14 +150,6 @@ one product; other makers may sell the same puzzle.
 - [Kanyon 2x3 Square-1](https://www.thecubicle.com/products/kanyon-2x3-square-1)
 - [Kanyon 2x2 Constrained Square-1](https://www.thecubicle.com/products/kanyon-2x2-constrained-sq-1)
 - [Kanyon Bandaged Circle Square-1](https://www.thecubicle.com/products/kanyon-bandaged-circle-square-1)
-- [MF8 Super Square-1](https://www.thecubicle.com/products/mf8-super-square-1)
-- [Kanyon Triangle-1](https://www.thecubicle.com/products/kanyon-triangle-1)
-- [Kanyon Pentagon-1](https://www.thecubicle.com/products/kanyon-curvy-pentagon-1)
-- [Kanyon Hexagon-0](https://www.thecubicle.com/products/kanyon-hexagon-0)
-- [Kanyon Hexagon-0 Tower](https://www.thecubicle.com/products/kanyon-hexagon-0-tower)
-- [Kanyon Hexagon-1](https://www.thecubicle.com/products/kanyon-hexagon-1)
-- [Kanyon Heptagon-1](https://www.thecubicle.com/products/kanyon-heptagon-1)
-- [Kanyon Octagon-1](https://www.thecubicle.com/products/kanyon-octagon-1)
 - [Kanyon Square Honeycomb](https://www.thecubicle.com/products/kanyon-square-honeycomb)
 - [DianSheng 2-Layer Super Square Star](https://www.thecubicle.com/products/diansheng-2-layer-super-square-star)
 - [Lefun 2-Layered Cheese Puzzle](https://www.thecubicle.com/products/lefun-2-layered-cheese-puzzle)

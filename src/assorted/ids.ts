@@ -48,6 +48,14 @@ export const ASSORTED = [
   { id: 'kanyon-kaleidoscope-cuboctahedron', title: 'Kanyon Kaleidoscope Cuboctahedron', subtitle: '14 colours · eight triangles turn in two curved layers', badge: '14 sides' },
   { id: 'fangshi-limcube-3x3-dreidel-v2', title: 'LimCube 3×3 Dreidel V2', subtitle: '3×3 with corners in cones, by 60° · whole corners', badge: 'Shape-shifting' },
   { id: 'mf8-crystal-dreidel', title: 'mf8 Crystal Dreidel', subtitle: 'Deep-cut dodecahedron with a Pyraminx Crystal inside', badge: 'Puzzle in puzzle' },
+  { id: 'mf8-super-square-1', title: 'MF8 Super Square-1', subtitle: 'Four layers round a split column · changes shape', badge: 'Square-1' },
+  { id: 'kanyon-triangle-1', title: 'Kanyon Triangle-1', subtitle: 'A Square-1 with three sides · keeps its shape', badge: 'Square-1' },
+  { id: 'kanyon-curvy-pentagon-1', title: 'Kanyon Pentagon-1', subtitle: 'A Square-1 with five sides · keeps its shape', badge: 'Square-1' },
+  { id: 'kanyon-hexagon-0', title: 'Kanyon Hexagon-0', subtitle: 'Six equal corners a layer and a slice that is always free', badge: 'Square-0' },
+  { id: 'kanyon-hexagon-0-tower', title: 'Kanyon Hexagon-0 Tower', subtitle: 'The Hexagon-0 with five layers', badge: 'Square-0' },
+  { id: 'kanyon-hexagon-1', title: 'Kanyon Hexagon-1', subtitle: 'A Square-1 with six sides · changes shape', badge: 'Square-1' },
+  { id: 'kanyon-heptagon-1', title: 'Kanyon Heptagon-1', subtitle: 'A Square-1 with seven sides · keeps its shape', badge: 'Square-1' },
+  { id: 'kanyon-octagon-1', title: 'Kanyon Octagon-1', subtitle: 'A Square-1 with eight sides · changes shape', badge: 'Square-1' },
 ] as const satisfies readonly AssortedEntry[];
 
 export type AssortedId = (typeof ASSORTED)[number]['id'];
