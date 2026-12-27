@@ -18,7 +18,7 @@ from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation as Rot
 from pose import load, project, outline
 from layover import render, dice
-B = 'dev-assets/misc41/'
+B = os.environ.get('SHOTS', 'dev-assets/misc41/')
 CUBE = [g.as_matrix() for g in Rot.create_group('O')]
 N = 72; T = np.arange(N) * 2 * np.pi / N; U = np.c_[np.cos(T), np.sin(T)]
 OUT = 'fit-out/assorted'

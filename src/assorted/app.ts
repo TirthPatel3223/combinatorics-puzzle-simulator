@@ -99,7 +99,7 @@ export async function start(ctx: AppContext, id: AssortedId): Promise<void> {
       return;
     }
     const dir: TurnDir = anticlockwise ? 1 : -1;
-    const move: Move = { grip: g, steps: toStops || !spec.grips[g].degrees ? 0 : 1, stop: 1, dir };
+    const move: Move = { grip: g, steps: toStops || !spec.grips[g].degrees ? 0 : state.leastSteps(g), stop: 1, dir };
     const turn = resolveMove(state, move);
     if (turn) play(turn, formatMove(model, move), false);
     else panel.flash(`${nameOf(g)} has nowhere to stop`);

@@ -57,23 +57,23 @@ export function stickerOutlines(wasm: ManifoldToplevel, model: Model, piece: Pie
   if (!ink) return [{ ...stickerOutline(wasm, model, piece, face, []), tag: face }];
   return ink
     .filter((c) => c.face === face && piece.spots.some((s) => s.face === face && c.sides.every(([q, side]) => gap(q, s.p) * side > 0)))
-    .map((c) => ({ ...stickerOutline(wasm, model, piece, face, c.sides), tag: c.color === undefined ? face : INK + c.color }));
+    .map((c) => ({ ...stickerOutline(wasm, model, piece, face, c.sides, c.drawn), tag: c.color === undefined ? face : INK + c.color }));
 }
 
 type Sides = ReadonlyArray<readonly [s: Surf, side: number]>;
 type Bare = Omit<Outline, 'tag'>;
 
-function stickerOutline(wasm: ManifoldToplevel, model: Model, piece: Piece, face: number, cell: Sides): Bare {
+function stickerOutline(wasm: ManifoldToplevel, model: Model, piece: Piece, face: number, cell: Sides, drawn = cell): Bare {
   const { border, corner } = model.spec.look;
   // The smallest triangles have sharper corners, and at last a narrower border.
   for (const [b, c] of [[1, 1], [1, 0.3], [0.7, 0.3]]) {
-    const o = outlineAt(wasm, model, piece, face, border * b, corner * c, cell);
+    const o = outlineAt(wasm, model, piece, face, border * b, corner * c, cell, drawn);
     if (o.loops.length) return o;
   }
   return { chart: chartOf(model.spec.body[face].s, piece.center), loops: [] };
 }
 
-function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: number, border: number, corner: number, cell: Sides): Bare {
+function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: number, border: number, corner: number, cell: Sides, drawn: Sides): Bare {
   const { body, cuts, look } = model.spec;
   const own = piece.spots.filter((s) => s.face === face && cell.every(([q, side]) => gap(q, s.p) * side > 0));
   const mean = scale(own.reduce((a, s): Vec3 => [a[0] + s.p[0], a[1] + s.p[1], a[2] + s.p[2]], [0, 0, 0]), 1 / own.length);
@@ -85,7 +85,7 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
     ...(model.spec.holes ?? []).map((h): [Surf, number] => [look.brim === undefined ? h : grown(h, look.brim - border), 1]),
     // The stickers of what is in a shell run on under it.
     ...cuts.flatMap((c, i): [Surf, number][] => (piece.sides[i] && !(piece.inner && c.s === model.spec.shell) ? [[c.s === model.spec.shell && look.brim !== undefined ? grown(c.s, look.brim - border) : c.s, piece.sides[i]]] : [])),
-    ...cell.map(([q, side]): [Surf, number] => [q, side]),
+    ...drawn.map(([q, side]): [Surf, number] => [q, side]),
     ...(body[face].trim ?? []).map(([q, side]): [Surf, number] => [q, side]),
   ];
   /** The other parts of the body: a sticker ends where the face goes into them. */

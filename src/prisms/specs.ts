@@ -27,7 +27,7 @@ function groupOf(gens: readonly Mat3[]): Mat3[] {
   return all;
 }
 /** The six rotations of a triangular prism whose sides look to 0°, 120° and 240°. */
-const PRISM_GROUP = groupOf([axisAngleMat3(Y, 120 * D), axisAngleMat3(aim(0), Math.PI)]);
+export const PRISM_GROUP = groupOf([axisAngleMat3(Y, 120 * D), axisAngleMat3(aim(0), Math.PI)]);
 
 type Region = Grip['region'];
 const grip = (name: string, label: string, group: string, axis: Vec3, region: Region, degrees: number, rank = 1): Grip => ({ name, label, group, axis, region, degrees, rank });
@@ -200,7 +200,7 @@ function jumblePrism(colors: readonly string[]): Pick<Spec, 'body' | 'colors' | 
 // --------------------------------------------------------------------------------------------------------- Rhomdo Plus
 
 const TILT = Math.asin(Math.sqrt(2 / 3)) / D;
-const RHOMDO = [
+export const RHOMDO = [
   { name: 'UF', label: 'upper front', n: aim(0, TILT), group: 'Upper rhombi' },
   { name: 'UR', label: 'upper right', n: aim(120, TILT), group: 'Upper rhombi' },
   { name: 'UL', label: 'upper left', n: aim(240, TILT), group: 'Upper rhombi' },
@@ -214,13 +214,13 @@ const RHOMDO = [
   { name: 'DR', label: 'lower right', n: aim(120, -TILT), group: 'Lower rhombi' },
   { name: 'DL', label: 'lower left', n: aim(240, -TILT), group: 'Lower rhombi' },
 ] as const;
-const RHOMDO_DEPTH = 0.683;
+export const RHOMDO_DEPTH = 0.683;
 
 /**
  * The extra cuts of the Plus: every edge piece but those on the three short edges is split where a neighbour's cut goes
  * after one turn by arccos(1/3) or its supplement. One plane of each kind, carried to all like edges.
  */
-function rhomdoSplits(): Cut[] {
+export function rhomdoSplits(): Cut[] {
   const mirror = (v: Vec3): Vec3 => [-v[0], v[1], v[2]];
   const like = (m: Mat3, flip: boolean) => (v: Vec3): Vec3 => mat3Vec(m, flip ? mirror(v) : v);
   const faceAt = (n: Vec3) => RHOMDO.findIndex((f) => dot(f.n, n) > 0.9999);

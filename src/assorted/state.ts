@@ -53,6 +53,7 @@ export class State {
   }
 
   canTurn(grip: number): boolean {
+    if (this.model.carrier?.rules(grip)) return true;
     for (let i = 0; i < this.at.length; i++) if (!this.sides(i)[grip]) return false;
     return !this.isBound(grip);
   }
@@ -63,8 +64,14 @@ export class State {
     return !!bonds?.blocks(grips[grip], this.model.tagged.filter((i) => this.sides(i)[grip] === 1).length);
   }
 
+  /** The fewest plain turns a layer can make at once: under a slice that stands on end only half a turn. */
+  leastSteps(grip: number): number {
+    return this.model.carrier?.rules(grip) && this.model.carrier.stands(this) ? 2 : 1;
+  }
+
   /** The pieces wholly in a layer. */
   members(grip: number): number[] {
+    if (this.model.carrier?.rules(grip)) return this.model.carrier.members(this, grip);
     const out: number[] = [];
     for (let i = 0; i < this.at.length; i++) if (this.sides(i)[grip] === 1) out.push(i);
     return out;

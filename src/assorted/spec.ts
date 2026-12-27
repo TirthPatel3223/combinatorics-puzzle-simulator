@@ -1,6 +1,7 @@
 /** What describes one puzzle: its body, its cuts, what turns, and its looks. The mechanism's centre is the origin; +y is up, +z the front. */
 
 import type { Mat3, Vec3 } from '../puzzle/vec';
+import type { Carry } from './carry';
 import type { AssortedId } from './ids';
 import type { Surf } from './surface';
 
@@ -78,6 +79,8 @@ export interface InkCell {
   /** Index into the spec's colours; without it the face's own colour, and then the cells must be alike under the whole group. */
   readonly color?: number;
   readonly sides: ReadonlyArray<readonly [s: Surf, side: Side]>;
+  /** What its sticker is drawn within, if that is not `sides`: colours printed on one sticker meet without a border. */
+  readonly drawn?: ReadonlyArray<readonly [s: Surf, side: Side]>;
 }
 
 /** Something printed or cut into a sticker: a round-ended bar (half its length along `dir`) or a disc. */
@@ -132,6 +135,13 @@ export interface Spec {
   /** Pieces sit in places all alike to the mechanism: only the direction of a piece's middle counts. */
   readonly slots?: boolean;
   readonly bonds?: Bonds;
+  /**
+   * The regular puzzle under the extensions of a mirror puzzle: its cuts are ours, in the same order. The piece on the same side of
+   * all of them, not the uneven outside, decides what is in a layer (Grip.hold is then a region of that puzzle).
+   */
+  readonly under?: Pick<Spec, 'body' | 'cuts'>;
+  /** One corner holds the mechanism, and what turns with a half depends on where it is. */
+  readonly carry?: Carry;
   /** Parts no face shows move too, and show while a layer turns. */
   readonly hidden?: boolean;
   /** Those parts never stand in the way of a turn: the real ones are hollowed. */
