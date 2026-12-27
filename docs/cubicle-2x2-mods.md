@@ -75,7 +75,42 @@ The Diamond's six tips only turn on the spot, so they always count as home; its 
 The final meshes are laid over product photos by a fitted camera (`layover.gen.ts`, then `lay.py`), as in [assorted.md](assorted.md). The score is the Dice overlap of the stickers, colour by colour; for puzzles without
 stickers that of the coloured faces, and the cut lines are scored alone. "Wrong" is the same puzzle with deliberately wrong cuts under the same camera. The Frame is open, so `frame.py` compares its coloured areas, windows and all.
 
-<!--dice-->
+| Puzzle | Photo | Outline | Right | Wrong | Lines right / wrong |
+|---|---|---|---|---|---|
+| QiYi Pyramorphix | `qiyi-pyramorphix-1.jpg` | 0.971 | 0.976 (faces) | 0.976 (faces) | 0.355 / 0.095 |
+| MoZhi Pyramorphinx | `mozhi-pyramorphinx-1.jpg` | 0.968 | 0.931 | 0.754 | 0.938 / 0.546 |
+| MoZhi Pyramorphinx | `mozhi-pyramorphinx-3.jpg` | 0.97 | 0.922 | 0.766 | 0.917 / 0.549 |
+| Meffert's Pyraminx Diamond | `eridian-1.jpg` | 0.942 | 0.878 | 0.774 | 0.874 / 0.696 |
+| Meffert's Pyraminx Diamond | `mefferts-pyraminx-diamond-1.jpg` | 0.961 | 0.895 | 0.781 | 0.937 / 0.745 |
+| Calvin's Pyraminx Star 2×2 | `calvins-pyraminx-star-2x2-1.jpg` | 0.984 | 0.915 | 0.798 | 0.889 / 0.767 |
+| Calvin's Pyraminx Star 2×2 | `calvins-pyraminx-star-2x2-2.jpg` | 0.983 | 0.932 | 0.863 | 0.917 / 0.822 |
+| Meffert's PyraStar | `mefferts-pyrastar-1.jpg` | 0.971 | 0.905 | 0.795 | 0.82 / 0.712 |
+| LimCube 2×2 Transform Pyraminx | `limcube-2x2x2-transform-pyraminx-series-cubes-14.jpg` | 0.97 | 0.984 (faces) | 0.983 (faces) | 0.657 / 0.382 |
+| LimCube 2×2 Transform Pyraminx | `fangshi-limcube-2x2-transform-pyraminx-1.jpg` | 0.975 | 0.988 (faces) | 0.642 (faces) | 0.577 / 0.406 |
+| LimCube 2×2 Transform Rhombohedron II | `cubezz-6119-1.jpg` | 0.939 | 0.887 (faces) | 0.846 (faces) | 0.564 / 0.324 |
+| LimCube 2×2 Transform Rhombohedron II | `limcube-2x2-transform-rhombohedron-ii-1.jpg` | 0.918 | 0.962 (faces) | 0.714 (faces) | 0.506 / 0.42 |
+| LimCube Rhombohedron III | `lc-trefoil-tetrahedron-7.jpg` | 0.962 | 0.981 (faces) | 0.976 (faces) | 0.606 / 0.444 |
+| LimCube Rhombohedron III | `lc-trefoil-tetrahedron-8.jpg` | 0.975 | 0.981 (faces) | 0.983 (faces) | 0.62 / 0.433 |
+| LimCube 2×2 Frame Pyraminx | `limcube-framework-pyraminx-hollow-cube-1.jpg` | – | 0.891 (areas) | 0.857 (areas) | – |
+| LimCube 2×2 Frame Pyraminx | `limcube-framework-pyraminx-hollow-cube-8.jpg` | – | 0.904 (areas) | 0.865 (areas) | – |
+| DianSheng Galaxy Penrose 2×2 | `diansheng-galaxy-penrose-2x2-1.jpg` | 0.994 | 0.992 (faces) | 0.562 (faces) | 0.824 / 0.291 |
+| DianSheng Galaxy Penrose 2×2 | `diansheng-galaxy-penrose-2x2-1.jpg` | 0.986 | 1 (faces) | 0.309 (faces) | 0.711 / 0.339 |
+| Calvin's Twisted 2×2 | `calvins-twisted-2x2-2.jpg` | 0.988 | 0.875 | 0.742 | 0.852 / 0.613 |
+| Calvin's Twisted 2×2 | `calvins-twisted-2x2-4.jpg` | 0.987 | 0.863 | 0.66 | 0.867 / 0.628 |
+| DianSheng Galaxy Squished 2×2 | `diansheng-galaxy-squished-2x2-1.jpg` | 0.936 | 0.969 (faces) | 0.969 (faces) | 0.735 / 0.27 |
+| DianSheng Galaxy Squished 2×2 | `diansheng-galaxy-squished-2x2-3.jpg` | 0.986 | 0.981 (faces) | 0.981 (faces) | 0.839 / 0.386 |
+| DianSheng Galaxy Barrel 2×2 | `diansheng-galaxy-barrel-2x2-1.jpg` | 0.98 | 0.955 (faces) | 0.617 (faces) | 0.736 / 0.438 |
+| DianSheng Galaxy Barrel 2×2 | `diansheng-galaxy-barrel-2x2-3.jpg` | 0.977 | 0.943 (faces) | 0.376 (faces) | 0.703 / 0.322 |
+| DianSheng Galaxy X2 Cube | `diansheng-x2-cube-1.jpg` | 0.988 | 0.973 (faces) | 0.972 (faces) | 0.673 / 0.239 |
+| DianSheng Galaxy X2 Cube | `diansheng-x2-cube-2.jpg` | 0.979 | 0.957 (faces) | 0.949 (faces) | 0.547 / 0.21 |
+
+All 26 scores are above 0.85. To be read with care:
+
+- **"Faces"** compares where the coloured areas of a stickerless puzzle end, not which colour they have; and it says little about cuts between parts of one colour. There the lines count: they are above the wrong
+  model everywhere, but low in themselves, as such seams hardly show in a photo. Which colour is where was compared by eye.
+- **Frame Pyraminx:** weak evidence. In the wrong model only the cuts are moved by 0.05 and the windows stay as they are, so it scores nearly as well (0.86). The sizes of the bars rest on measurements in the photos.
+- **Penrose:** both views are from one product picture.
+- **One photo only:** QiYi Pyramorphix and Meffert's PyraStar.
 
 ## Guesses
 
