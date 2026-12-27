@@ -78,10 +78,29 @@ Algorithms to try, from the [forum thread on crazy circles](https://twistypuzzle
 
 `python tools/crazyminx/mklayover.py` puts the cameras of the fits into `tools/dodeca/layover.json`; then `export.gen.ts` and `layover.py` of `tools/dodeca/` work as for the other dodecahedra. Only the camera is fitted there. "Wrong" has all cuts about 8 % off and its own best camera; the goal is a Dice of 0.85 on two photos. On stickerless puzzles the distance of the photo's dark seams from the model's says more than the colours (median, in % of the picture's width).
 
-LAYOVER
+| Puzzle | Photo | Dice | Dice, wrong cuts | Seams, right / wrong | Best and worst face |
+|---|---|---|---|---|---|
+| planets | museum 02890-02 | 0.965 | 0.940 | 0.5 % / 1.0 % | 0.98 / 0.94 |
+| planets | museum 02890-03 | 0.970 | 0.920 | 0.47 % / 0.78 % | 0.98 / 0.90 |
+| planets | museum 02890-04 | 0.928 | 0.868 | 0.34 % / 0.84 % | 0.96 / 0.22 |
+| shengshou-crazy-megaminx | CubeIn b 04 | 0.926 | 0.908 | 0.31 % / 1.25 % | 0.96 / 0.17 |
+| shengshou-crazy-megaminx | CubeIn c 01 | 0.956 | 0.970 | 0.22 % / 1.53 % | 0.96 / 0.91 |
+| calvins-crazy-megaminx | store 00 | 0.857 | 0.616 |  | 0.90 / 0.76 |
+| calvins-crazy-megaminx | museum 10357, Advance 01 | 0.856 | 0.585 |  | 0.90 / 0.79 |
+| calvins-crazy-megaminx | museum 10357, Advance 04 | 0.819 | 0.581 |  | 0.85 / 0.77 |
+| aj-double-crazy-megaminx | CubeIn 05 | 0.886 | 0.707 |  | 0.93 / 0.77 |
+| aj-double-crazy-megaminx | CubeIn 01 | 0.865 | 0.708 |  | 0.90 / 0.79 |
+| mf8-triple-crazy-megaminx | museum 12499-01 | 0.896 | 0.662 |  | 0.93 / 0.80 |
+| mf8-triple-crazy-megaminx | museum 12499-02 | 0.915 | 0.658 |  | 0.94 / 0.85 |
+| mf8-triple-crazy-megaminx | museum 12499-08 | 0.879 | 0.655 |  | 0.89 / 0.78 |
+| mf8-crazy-curvy-megaminx | CubeIn 02 | 0.883 | 0.699 |  | 0.93 / 0.81 |
+| mf8-crazy-curvy-megaminx | CubeIn 03 | 0.899 | 0.688 |  | 0.92 / 0.88 |
+| mf8-crazy-curvy-megaminx | CubeIn 04 | 0.891 | 0.695 |  | 0.94 / 0.81 |
+
+Sheets: `fit-out/dodeca/layover/<key>.png`. The worst faces are those seen nearly edge-on.
 
 - The planets differ only in how they turn, so one layover stands for all eight. The museum shows the same three photos for Earth, Jupiter and Mars; they are three views of one puzzle.
-- Calvin's 10357-04 and -01 are photos of the Advance edition, squashed to 84 % in width by whoever uploaded them; they were stretched back. Its padlocks sit on other faces, so the model without padlocks was laid over them.
+- **Below the goal:** Calvin's 10357-04 with 0.819; its other two photos pass. Both 10357 pictures are photos of the Advance edition, which look squashed; they were stretched back by the factor that fits best. Its padlocks sit on other faces, so the model without padlocks was laid over them.
 
 ## What is a guess, and what is left out
 
