@@ -1,10 +1,10 @@
 # TheCubicle puzzles that are not in the app
 
-**250 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
+**231 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
 [thecubicle.com](https://www.thecubicle.com) (4,819 products, sold-out and discontinued ones included). It was last checked against the app on
-2026-12-26, when the library had 619 entries; everything already built was taken off.
+2026-12-26, when the library had 639 entries; everything already built was taken off.
 
-The Timur Gear Skewb is built too, and off the list. LanLan's FTO is off it as well: the app's Face-Turning Octahedron is the same puzzle.
+The Timur Gear Skewb is built too, and off the list, and so are the nineteen edge-turners and copters ([cubicle-copters.md](cubicle-copters.md)). LanLan's FTO is off it as well: the app's Face-Turning Octahedron is the same puzzle.
 
 **Left out:** the same puzzle from another maker, recoloured or printed cubes (calendar, sudoku, mosaic), size variants, pillowed and novelty-shaped cubes,
 accessories, and puzzles that do not twist (Klotski, Tower of Hanoi, Rubik's Magic, snakes, burr and Luban locks, Hanayama, mazes).
@@ -29,28 +29,6 @@ one product; other makers may sell the same puzzle.
 ### Skewbs and corner-turners (1)
 
 - [MFJS Ivy Cube](https://www.thecubicle.com/products/mfjs-ivy-cube)
-
-### Edge-turners and copters (19)
-
-- [Z Helicopter Cube](https://www.thecubicle.com/products/z-helicopter-cube)
-- [Z Corner-Cut Helicopter Cube](https://www.thecubicle.com/products/z-corner-cut-helicopter-cube)
-- [YuXin Corner Helicopter 2x2](https://www.thecubicle.com/products/yuxin-corner-helicopter-2x2)
-- [mf8 3x3 Curvy Copter](https://www.thecubicle.com/products/mf8-3x3-curvy-copter)
-- [mf8 Curvy Copter III](https://www.thecubicle.com/products/mf8-curvy-copter-iii)
-- [LanLan Honey Copter](https://www.thecubicle.com/products/lanlan-honey-copter)
-- [LanLan Gear Honey Copter](https://www.thecubicle.com/products/lanlan-gear-honey-copter)
-- [LanLan Clover Octahedron Cube](https://www.thecubicle.com/products/lanlan-clover-octahedron-cube)
-- [WitEden + SMAZ 2x2 Curvy Chop Cube](https://www.thecubicle.com/products/smaz-2x2-curvy-chop-cube)
-- [Manish Cubo-Copter Plus](https://www.thecubicle.com/products/manish-cubo-copter-plus)
-- [Manish Hexacopter](https://www.thecubicle.com/products/manish-hexacopter)
-- [LanLan Scopperil](https://www.thecubicle.com/products/lanlan-scopperil)
-- [LimCube Morpho Deidamia](https://www.thecubicle.com/products/fangshi-limcube-morpho-deidamia)
-- [LimCube Morpho Helena](https://www.thecubicle.com/products/fangshi-limcube-morpho-helena)
-- [LimCube Morpho Helenor Octavia](https://www.thecubicle.com/products/fangshi-limcube-morpho-helenor-octavia)
-- [LimCube Morpho Marinita](https://www.thecubicle.com/products/fangshi-limcube-morpho-marinita)
-- [LimCube Venom Cube](https://www.thecubicle.com/products/fangshi-limcube-venom-cube)
-- [LimCube Circle Pyramorphix I](https://www.thecubicle.com/products/limcube-circle-pyramorphix-i)
-- [LimCube Circle Pyramorphix II](https://www.thecubicle.com/products/limcube-circle-pyramorphix-ii)
 
 ### Mixups (1)
 

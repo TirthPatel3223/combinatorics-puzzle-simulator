@@ -142,15 +142,16 @@ const hexacopter = (): Draft => {
 
 /**
  * Its axes point along (2, 1, 0) and the like, so that three neighbours of a disc are equally far from it. The cuts round them start at `tip`
- * with this slope and grow steeper, so that all discs of a corner run into the corner itself; both numbers fitted to photos.
+ * with this slope and grow steeper by this power, so that all discs of a corner run into the corner itself. Fitted to the outlines of the
+ * stickers on a face flattened from three photos (0.9 px of 580 off on average).
  */
-export const OCTA = { tip: 0.397, slope: 0.204 };
+export const OCTA = { tip: 0.529, slope: 0.048, power: 3.85 };
 const discCut = (a: Vec3): Surf => {
-  const { tip, slope } = OCTA;
+  const { tip, slope, power } = OCTA;
   const [corner, up] = [1 / Math.sqrt(5), 2 / Math.sqrt(5)];
-  const bend = (up - tip - slope * corner) / corner ** 2;
-  const line = Array.from({ length: 11 }, (_, i): [number, number] => [(corner * i) / 10, tip + slope * ((corner * i) / 10) + bend * ((corner * i) / 10) ** 2]);
-  return { kind: 'lathe', a: normalize(a), line: [...line, [2 * corner, up + corner * (slope + 2 * bend * corner)]], by: 0 };
+  const bend = up - tip - slope * corner;
+  const line = Array.from({ length: 29 }, (_, i): [number, number] => [(corner * i) / 28, tip + (slope * corner * i) / 28 + bend * (i / 28) ** power]);
+  return { kind: 'lathe', a: normalize(a), line: [...line, [2 * corner, up + corner * (slope + (power * bend) / corner)]], by: 0 };
 };
 const OCTA_AXES = ([['U', 'D'], ['F', 'B'], ['R', 'L']] as const).flatMap((pair, i, all) => pair.flatMap((a) => all.filter((_, j) => j !== i).flat().map((b) => ({ name: a.toLowerCase() + b, a: at(a), b: at(b), text: `${word(a)} corner, towards the ${word(b)}` }))));
 const octahedron = (): Draft => {
@@ -163,7 +164,7 @@ const octahedron = (): Draft => {
     body: CORNERS.map((c, i): Face => ({ s: plane(at(c), 1 / S3), color: i })), colors: CORNERS.map((c) => colors[c]),
     cuts: cutsOf(...axes.map(({ n }) => cut(n))), grips: axes.map(({ name, text, n, a }) => grip(name, `disc at the ${text}`, `${word(FACES.find((f) => dot(f.n, a) > 0.5)!.name)} corner`, n, [[cut(n), 1]], 0)),
     views: { corner: { dir: [0.5, 0.42, 1], up: Y }, face: { dir: [1, 1, 1], up: Y }, edge: { dir: [1, 0, 1], up: Y } },
-    look: { ...STICKERS, border: 0.031, corner: 0.022, round: 0.012, ridge: 0.028 }, ...mixes(DISC_ALGORITHMS, 10, 0),
+    look: { ...STICKERS, border: 0.034, corner: 0.022, round: 0.012, ridge: 0.028 }, ...mixes(DISC_ALGORITHMS, 10, 0),
   };
 };
 
@@ -195,7 +196,7 @@ const scopperil = (): Draft => {
       grip(`2${name}`, `slice beside the ${label}`, 'Slices', n, [[plane(n, 0), 1], [plane(n, cut), -1]], 90, 1),
     ]),
     group: CUBE_GROUP, views: { corner: { dir: [0.3, 1, 0.45], up: neg(Z) }, face: { dir: Y, up: neg(Z) }, edge: { dir: [0, 1, 1], up: Y } },
-    look: { ...STICKERS, border: 0.028, corner: 0.02, round: 0.014, ridge: 0.03 }, shifts: true, scramble: 40,
+    look: { ...STICKERS, border: 0.036, corner: 0.02, round: 0.014, ridge: 0.03 }, shifts: true, scramble: 40,
   };
 };
 

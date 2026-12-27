@@ -20,7 +20,7 @@ const HALF_CUTS = [X, Y, Z].map((n) => plane(n, 0));
  * that it ends in the corners of the cube, as the petals do.
  * The round holes: how far out, how wide, and where they end; how much is left between a hole and the cut behind it.
  */
-export const MORPHO = { tip: -0.16, slope: 1.3, bend: 0.75, power: 2, holes: { corner: { at: 0.7, r: 0.165, floor: 0.75 }, inner: { at: 0.28, r: 0.105, floor: 0.8 } }, floor: 0.03 };
+export const MORPHO = { tip: -0.08, slope: 1.2, bend: 0.78, power: 2, holes: { corner: { at: 0.7, r: 0.165, floor: 0.75 }, inner: { at: 0.28, r: 0.105, floor: 0.8 } }, floor: 0.03 };
 const cut = (a: Vec3): Surf => {
   const { tip, slope, bend, power } = MORPHO;
   const rise = Math.SQRT2 - tip - slope;
@@ -53,7 +53,7 @@ const holes = ({ at: a, r, floor }: { at: number; r: number; floor: number }): S
 const deidamia = (): Draft => ({
   ...CUBE, name: 'LimCube Morpho Deidamia', kind: 'Skewb + edge turns', meta: 'LimCube', example: "UFR UF UFR' UF",
   about: 'A butterfly named after a blue Morpho. Eight halves turn round the corners by 120 degrees as on a Skewb, and twelve edges by 180 degrees as on a Curvy Copter. An edge also stops part of the way, where cuts of its neighbours or the flat cuts of the Skewb line up; from there the cube loses its shape.',
-  cuts: cutsOf(...CONES, ...SKEW_CUTS), grips: [...EDGE_TURNS, ...SKEWBS], look: { ...STICKERS, border: 0.031, corner: 0.03, round: 0.018, ridge: 0.05 }, ...BUTTERFLY, algorithms: DEIDAMIA_ALGORITHMS,
+  cuts: cutsOf(...CONES, ...SKEW_CUTS), grips: [...EDGE_TURNS, ...SKEWBS], look: { ...STICKERS, border: 0.038, corner: 0.03, round: 0.018, ridge: 0.05 }, ...BUTTERFLY, algorithms: DEIDAMIA_ALGORITHMS,
 });
 
 const helena = (): Draft => {
