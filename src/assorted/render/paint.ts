@@ -59,7 +59,7 @@ export function paintOutside(model: Model, piece: Piece, mesh: { readonly positi
       g = g.map(() => -1e3);
       for (const part of parts) {
         const top = Math.max(...part.map((i) => all[i]));
-        for (const i of part) g[i] = all[i] - 2 * top;
+        for (const i of part) if (!look.parted || !body[i].bare) g[i] = all[i] - 2 * top;
       }
     }
     return { p, n, g, f: border > 0 ? Math.min(tile(p, face), deep + DEEP) : deep + (model.spec.star ? DEEP_OPEN : DEEP_COLORED) };
@@ -73,7 +73,7 @@ export function paintOutside(model: Model, piece: Piece, mesh: { readonly positi
   const cut = (a: Corner, b: Corner, t: (x: Corner, y: Corner) => number) => (before(a.p, b.p) < 0 ? between(a, b, t(a, b)) : between(b, a, t(b, a)));
 
   // Between flat faces, with no border to round, every line is straight already.
-  const fine = border > 0 || body.some((b) => b.s.kind !== 'plane') ? FINE : Infinity;
+  const fine = border > 0 || look.parted || body.some((b) => b.s.kind !== 'plane') ? FINE : Infinity;
 
   const out: Painted = { positions: [], normals: [], paint: [], indices: [] };
   const index = new Map<string, number>();

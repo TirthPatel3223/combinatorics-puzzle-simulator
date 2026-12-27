@@ -33,6 +33,8 @@ export const GAP = 0.003;
 const LIFT = 0.004;
 const SUNK = -0.006;
 const SEGS = 160;
+/** The directions a round-ended bar is drawn in. */
+const BAR = Array.from({ length: 40 }, (_, i) => (2 * Math.PI * (i + 0.5)) / 40);
 /** The groups of the holes' surfaces start here. */
 const HOLES = 1000;
 
@@ -225,15 +227,14 @@ function marked(model: Model, piece: Piece, plain: BuiltPiece): BuiltPiece {
   const [positions, normals, paint, indices] = [[...built.positions], [...built.normals], [...built.paint], [...built.indices]];
   for (const mark of printed) {
     const face = body.reduce((best, f, i) => (gap(f.s, mark.at) > gap(body[best].s, mark.at) ? i : best), 0);
-    const n = normalAt(body[face].s, mark.at);
+    const n = mark.up ? cross(mark.dir, mark.up) : normalAt(body[face].s, mark.at);
     const u = normalize(sub(mark.dir, scale(n, dot(mark.dir, n))));
     const w = cross(n, u);
     const base = paint.length;
-    const m = 40;
-    for (let i = 0; i < m; i++) {
-      const t = (2 * Math.PI * (i + 0.5)) / m;
-      const x = mark.r * Math.cos(t) + (Math.cos(t) > 0 ? mark.half : -mark.half);
-      positions.push(...add(add(mark.at, scale(n, LIFT + 0.0012 * (1 + (mark.level ?? 0)))), add(scale(u, x), scale(w, mark.r * Math.sin(t)))));
+    const outline = mark.poly ?? BAR.map((t) => [mark.r * Math.cos(t) + (Math.cos(t) > 0 ? mark.half : -mark.half), mark.r * Math.sin(t)] as const);
+    const m = outline.length;
+    for (const [x, y] of outline) {
+      positions.push(...add(add(mark.at, scale(n, LIFT + 0.0012 * (1 + (mark.level ?? 0)))), add(scale(u, x), scale(w, y))));
       normals.push(...n);
       paint.push(mark.color < 0 ? -1 : INK + mark.color);
     }

@@ -567,5 +567,45 @@
  "kanyon-octagon-1": [
   "../polygon8/photos/octagon-1-3.png!mono",
   "../polygon8/photos/octagon-1-1.png!mono"
+ ],
+ "qiyi-sail-2x2": [
+  "../twos10/photos/qiyi-sail-2x2-0.png"
+ ],
+ "zepuzzles-levinstone-2x2": [
+  "../twos10/cubein/xsquared-levinstone-2x2-3d-printed-shape-mod-puzzle-1.jpg",
+  "../twos10/cubein/xsquared-levinstone-2x2-3d-printed-shape-mod-puzzle-2.jpg",
+  "../twos10/cubein/xsquared-levinstone-2x2-3d-printed-shape-mod-puzzle-5.jpg"
+ ],
+ "square-wheel-2x2-ji-mod": [
+  "../twos10/photos/square-wheel-2x2-ji-mod-0.jpg@.48,0,.88,.6"
+ ],
+ "xinglun-star-2x2": [
+  "../twos10/photos/xinglun-star-2x2-1.jpg!mono!turn!cam=0.1924,-0.6509,-0.1209,0.0357,-0.008,3.2309,1.4972!hull=0.4111,0.5300;0.4111,0.5583;0.5311,0.2667;0.5444,0.2533;0.7556,0.2683;0.7778,0.2800;0.8156,0.3367;0.8978,0.5467;0.8978,0.5750;0.8000,0.8417;0.7833,0.8717;0.5522,0.8667;0.5278,0.8417",
+  "../twos10/photos/xinglun-star-2x2-2.jpg!mono!cam=0.1635,-0.385,-0.0734,0.0795,-0.0197,2.5288,0.7442!hull=0.4433,0.5633;0.4433,0.5833;0.5200,0.2767;0.5333,0.2717;0.8278,0.3000;0.8411,0.3300;0.8844,0.5250;0.8844,0.5533;0.8300,0.8250;0.8200,0.8450;0.6222,0.8683;0.5889,0.8633;0.5022,0.7583"
+ ],
+ "qiyi-2x2-fto": [
+  "../twos10/cubein/qiyi-2x2-fto-1.jpg",
+  "../twos10/cubein/qiyi-2x2-fto-2.jpg",
+  "../twos10/photos/qiyi-2x2-fto-0.jpg!hull=0.5344,0.3967;0.5400,0.3883;0.8533,0.3867;0.8611,0.4000;0.9189,0.8333;0.9133,0.8500;0.5778,0.8783;0.5644,0.8667;0.5533,0.6250"
+ ],
+ "diansheng-2x2-house-circus": [
+  "../twos10/photos/diansheng-2x2-house-circus-0.png",
+  "../twos10/cubein/diansheng-fun-circus-house-2x2-1.jpg"
+ ],
+ "lefun-2x2-dart": [
+  "../twos10/photos/lefun-2x2-dart-0.jpg!mono"
+ ],
+ "calvins-horror-mirror-2x2": [
+  "../twos10/cubein/supersede-2x2-horror-mirror-black-1.jpg!cam=0.8541,-0.4503,-0.2121,0.0077,0.0043,1.8217,0.5086",
+  "../twos10/cubein/supersede-2x2-horror-mirror-black-2.jpg!cam=-2.0177,0.4798,-0.8763,0.0086,-0.0016,1.7996,0.4558"
+ ],
+ "witeden-2x2-megaminx": [
+  "../twos10/photos/witeden-2x2-megaminx-0.jpg!mono!cam=0.3967,0.3456,1.7615,0.0727,-0.0059,3.1044,1.3115",
+  "../twos10/photos/witeden-2x2-megaminx-1.jpg!mono!after=U:121!cam=0.6535,-1.1047,1.416,0.0006,0.0017,3.3161,2.1521"
+ ],
+ "lanlan-2x2-dodecahedron": [
+  "../twos10/cubein/lanlan-2x2-dodecahedron-twisty-puzzle-2.jpg!turn",
+  "../twos10/cubein/lanlan-2x2-dodecahedron-twisty-puzzle-4.jpg!turn",
+  "../twos10/photos/lanlan-2x2-dodecahedron-0.jpg@0,0,.46,1"
  ]
 }

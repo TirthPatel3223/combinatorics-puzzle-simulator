@@ -4,7 +4,8 @@
  * Most puzzles get random turns of the layers that are free at that moment. Where some kind of turn is seldom free (the
  * bandaged ones) a short search first finds the turns that free it. On the jumbling ones plain turns do not reach every place, so
  * algorithms do that first (algorithms.ts), anywhere on the puzzle; then the walk shared by all jumbling puzzles
- * (puzzle/jumble.ts) leaves it out of shape. The GhostZ starts with the one turn that lets the others go.
+ * (puzzle/jumble.ts) leaves it out of shape. The GhostZ starts with the one turn that lets the others go. Where wheels lie across
+ * the halves, every half turn waits until the wheels have been turned so that their cuts line up with it.
  */
 
 import { ChunkMeter, type StopTurn, intactness, jumbleWalk, stopRules } from '../puzzle/jumble';
@@ -109,6 +110,14 @@ export function stillest(state: State): number {
 /** A scramble; of a jumbling puzzle the best of a few, the one that leaves no side of the solid in shape, and of one with split pieces the one that leaves the fewest whole. */
 export function scramble(model: Model, rng: () => number = Math.random): Scramble {
   if (model.spec.slice) return sliceScramble(model, rng);
+  if (model.spec.wheels) {
+    // Some ways end where nothing but the last turn's inverse is free, a few in the solid's own shape: another one is taken.
+    for (let k = 0; k < 40; k++) {
+      const s = wheelScramble(model, rng);
+      if (s) return s;
+    }
+    throw new Error(`${model.spec.id}: no scramble found`);
+  }
   let best: Scramble | null = null;
   let most = -Infinity;
   const split = !!model.spec.bandaged && halvesOf(model).length > 0;
@@ -138,15 +147,7 @@ function sliceScramble(model: Model, rng: () => number): Scramble {
   };
   for (let round = 0; round < rounds; round++) {
     /** Per layer: the turns after which none of its pieces lies across the slice. */
-    const open = layers.map((g) => {
-      const own = state.members(g);
-      const n = cycleOf(grips[g]);
-      return Array.from({ length: n }, (_, k) => (2 * k > n ? k - n : k)).filter((k) => {
-        const next = state.clone();
-        if (k) next.apply(next.step(g, k), false);
-        return own.every((i) => next.sides(i)[cut]);
-      });
-    });
+    const open = layers.map((g) => clearing(state, g, cut));
     for (;;) {
       const plan = open.map((list) => pick(list, rng));
       if (!plan.some((k) => k)) continue;
@@ -159,6 +160,73 @@ function sliceScramble(model: Model, rng: () => number): Scramble {
     play(state.step(cut, 1));
   }
   return { turns, mixed: turns.length };
+}
+
+/** The plain turns of a layer, 0 too, after which none of its pieces lies across the edge of the layer `cut`. */
+function clearing(state: State, grip: number, cut: number): number[] {
+  const own = state.members(grip);
+  const n = cycleOf(state.model.spec.grips[grip]);
+  return Array.from({ length: n }, (_, k) => (2 * k > n ? k - n : k)).filter((k) => {
+    const next = state.clone();
+    if (k) next.apply(next.step(grip, k), false);
+    return own.every((i) => next.sides(i)[cut]);
+  });
+}
+
+/**
+ * A scramble of halves with wheels across them: every round picks a half, turns the wheels in its way to a random one of the places
+ * that clear it and some of the others at random, then turns the half. Wheels a half turn has broken up stay as they are. Null in a
+ * dead end, and where the shape has come back.
+ */
+function wheelScramble(model: Model, rng: () => number): Scramble | null {
+  const { grips, wheels, scramble: rounds } = model.spec;
+  const all = [...grips.keys()];
+  const ring = all.filter((g) => grips[g].group === wheels);
+  const halves = all.filter((g) => grips[g].group !== wheels);
+  const state = State.solved(model);
+  const turns: NamedTurn[] = [];
+  const shuffled = <T>(list: readonly T[]): T[] => list.map((x) => [rng(), x] as const).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
+  let last = -1;
+  /** Turns wheels so that the half is free, or says that it cannot be. Where halves lie across all wheels it may be free as it is. */
+  const free = (half: number): boolean => {
+    const loose = ring.filter((g) => state.canTurn(g));
+    const places = loose.map((g) => clearing(state, g, half));
+    if (places.some((p) => !p.length)) return false;
+    for (let t = 0; t < 20; t++) {
+      const plan = shuffled(loose.map((g, i) => ({ g, k: places[i].includes(0) && rng() < 0.55 ? 0 : pick(places[i], rng) })).filter(({ k }) => k));
+      // Twice the same half is one turn, unless wheels turned in between.
+      if (!plan.length && (t < 10 || alike(half))) continue;
+      const next = state.clone();
+      for (const { g, k } of plan) next.apply(next.step(g, k), false);
+      if (!next.canTurn(half)) continue;
+      for (const { g, k } of plan) play(state.step(g, k));
+      return true;
+    }
+    return false;
+  };
+  const play = (turn: Turn) => {
+    turns.push({ ...turn, name: formatMove(model, nameTurn(state, turn)) });
+    state.apply(turn, false);
+  };
+  const alike = (h: number) => last >= 0 && Math.abs(dot(grips[h].axis, grips[last].axis)) > 0.9999;
+  for (let round = 0; round < rounds; round++) {
+    // Another axis than last time, if one can be freed.
+    const order = shuffled(halves);
+    const half = [...order.filter((h) => !alike(h)), ...order.filter(alike)].find(free);
+    if (half === undefined) return null;
+    last = half;
+    // A turn after which something else than this axis is free; half the time the one that leaves the most wheels whole.
+    const n = cycleOf(grips[half]);
+    const steps = shuffled(Array.from({ length: n - 1 }, (_, i) => (2 * (i + 1) > n ? i + 1 - n : i + 1))).map((k) => {
+      const next = state.clone();
+      next.apply(next.step(half, k), false);
+      return { k, whole: ring.filter((g) => next.canTurn(g)).length, on: halves.some((h) => !alike(h) && next.canTurn(h)) };
+    });
+    const able = steps.filter(({ whole, on }) => whole || on);
+    if (!able.length) return null;
+    play(state.step(half, (rng() < 0.5 ? able.reduce((a, b) => (b.whole > a.whole ? b : a)) : able[0]).k));
+  }
+  return model.spec.shifts && state.inShape() ? null : { turns, mixed: turns.length };
 }
 
 function once(model: Model, rng: () => number): Scramble & { readonly state: State; readonly home: number; readonly joined: number } {
@@ -357,7 +425,10 @@ function pairsOf(model: Model) {
       else if (d < old.d + 1e-3) old.list.push([i, j]);
     }
   });
-  known = [...near].filter(([, { d }]) => d < 0.6 * model.radius).map(([name, { list }]) => ({ name, list }));
+  // With few large pieces none may be that near.
+  const all = [...near];
+  const close = all.filter(([, { d }]) => d < 0.6 * model.radius);
+  known = (close.length ? close : all).map(([name, { list }]) => ({ name, list }));
   pairMemo.set(model, known);
   return known;
 }

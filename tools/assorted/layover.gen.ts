@@ -27,6 +27,7 @@ import { PENTA_SIZES } from '../../src/assorted/families/crazypenta';
 import { SOLID_SIZES } from '../../src/assorted/families/crazysolids';
 import { type Draft, PLAIN, STICKERS } from '../../src/assorted/kit';
 import { FAMILIES } from '../../src/assorted/specs';
+import { DART, HORROR, HOUSE, LEVIN, MINX, TWOS, WHEEL } from '../../src/assorted/families/twos';
 import { CRAZY_SIZES } from '../../src/assorted/families/crazy';
 import { INK } from '../../src/assorted/render/csg';
 import { grown } from '../../src/assorted/surface';
@@ -35,7 +36,9 @@ async function dump(spec: Spec) {
   const wasm = await Module();
   wasm.setup();
   const model = new Model(spec);
-  return buildPieces(wasm, model, model.core ? [...model.pieces, model.core] : model.pieces).map((b) => ({ p: Array.from(b.positions, (x, k) => +(x + (spec.offset?.[k % 3] ?? 0)).toFixed(4)), i: Array.from(b.indices), c: Array.from(b.paint, (c) => (c >= INK ? spec.body.length + c - INK : c)) }));
+  // Parts of a body share colours, and faces that lie in one plane.
+  const face = (c: number) => (spec.id in TWOS && c >= 0 && c < INK ? spec.body.findIndex((f) => f.color === spec.body[c].color) : c);
+  return buildPieces(wasm, model, model.core ? [...model.pieces, model.core] : model.pieces).map((b) => ({ p: Array.from(b.positions, (x, k) => +(x + (spec.offset?.[k % 3] ?? 0)).toFixed(4)), i: Array.from(b.indices), c: Array.from(b.paint, (c) => (c >= INK ? spec.body.length + c - INK : face(c))) }));
 }
 /** Where the pieces are on a photo flagged "!after=U R2:5": moves, or a layer turned by some degrees clockwise. */
 function posed(model: Model, text: string): number[][] {
@@ -67,7 +70,7 @@ it.each(ASSORTED.filter((p) => !env.ONLY || env.ONLY.split(',').includes(p.id)).
     poses: Object.fromEntries((PHOTOS[id] ?? []).flatMap((a) => { const after = /!after=([^!]*)/.exec(a)?.[1]; return after ? [[a, posed(new Model(s), after)]] : []; })),
     group: s.group, colors: [...s.body.map((f) => s.colors[f.color]), ...s.colors], kinds: kindsOf(new Model(s)), right: await dump(s), wrong: moved ? await dump(wrong(s)).catch(() => dump(wrong(s, -0.05)).catch(() => null)) : null,
   }));
-  const SIZES: Record<string, object> = { ...SHAPE_SIZES, ...CRAZY_SIZES, 'dayan-12-axis-puzzle-ball': BALL_SIZES, 'dayan-hydrangea': PETAL_SIZES, 'fangshi-limcube-void-star-wheel': HEART_SIZES, 'super-gem-iii-cube-tetradecaminx': GEM_SIZES, 'kanyon-kaleidoscope-cuboctahedron': KALEIDO_SIZES, 'mf8-crystal-dreidel': CRYSTAL_SIZES,
+  const SIZES: Record<string, object> = { 'lefun-2x2-dart': DART, 'diansheng-2x2-house-circus': HOUSE, 'zepuzzles-levinstone-2x2': LEVIN, 'witeden-2x2-megaminx': MINX, 'square-wheel-2x2-ji-mod': WHEEL, 'calvins-horror-mirror-2x2': HORROR, ...SHAPE_SIZES, ...CRAZY_SIZES, 'dayan-12-axis-puzzle-ball': BALL_SIZES, 'dayan-hydrangea': PETAL_SIZES, 'fangshi-limcube-void-star-wheel': HEART_SIZES, 'super-gem-iii-cube-tetradecaminx': GEM_SIZES, 'kanyon-kaleidoscope-cuboctahedron': KALEIDO_SIZES, 'mf8-crystal-dreidel': CRYSTAL_SIZES,
     ...Object.fromEntries(ASSORTED.flatMap(({ id: i }) => (i.includes('octahedron-plus') ? [[i, OCTA_SIZES.plus]] : i.includes('crazy-pentahedron') ? [[i, PENTA_SIZES.planets]] : []))),
     'mf8-crazy-octahedron-i': OCTA_SIZES.i, 'mf8-crazy-octahedron-ii': OCTA_SIZES.ii, 'mf8-crazy-octahedron-iii': OCTA_SIZES.iii, 'mf8-crazy-5-layer-pentahedron': PENTA_SIZES.five,
     'mf8-crazy-rhomdo-plus': SOLID_SIZES.rhomdo, 'mf8-crazy-pyraminx-crystal': SOLID_SIZES.crystal, 'mf8-multi-crazy-pyraminx-crystal': SOLID_SIZES.multi, 'shengshou-crazy-magic-tower': SOLID_SIZES.magicTower, 'shengshou-crazy-tower': SOLID_SIZES.tower,
