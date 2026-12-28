@@ -21,7 +21,11 @@ export type Surf =
    */
   | { readonly kind: 'outline'; readonly knots: readonly (readonly [degrees: number, r: number])[] }
   /** The front and the back of a five-pointed star: |z| below a height that falls from a flat middle towards the rim. */
-  | ({ readonly kind: 'roof' } & Roof);
+  | ({ readonly kind: 'roof' } & Roof)
+  /** The inside of one side of a wavy cube, across an axis; how far out it is over (u, v): f0 + f1 (u² + v²) + f2 u²v² + f3 (u⁴ + v⁴). */
+  | { readonly kind: 'wavy'; readonly k: 0 | 1 | 2; readonly side: 1 | -1; readonly f: readonly [number, number, number, number] }
+  /** A ball with a cap round the end of its axis, then rings of equal angles, and grooves between them. */
+  | { readonly kind: 'ridged'; readonly c: Vec3; readonly a: Vec3; readonly r: number; readonly depth: number; readonly cap: number; readonly ring: number };
 
 /** A star with a tip at the top, measured at its sharp corners. Every tip has a long slope and two steeper ones beside it. */
 export interface Roof {
@@ -43,6 +47,23 @@ export const ball = (c: Vec3, r: number): Surf => ({ kind: 'ball', c, r });
 export const cylinder = (q: Vec3, a: Vec3, r: number): Surf => ({ kind: 'cylinder', q, a: normalize(a), r });
 
 export const bend = (u: Vec3, w: Vec3, d: number, r: number): Surf => ({ kind: 'bend', u, w, d, r });
+
+export const wavy = (k: 0 | 1 | 2, side: 1 | -1, f: readonly [number, number, number, number]): Surf => ({ kind: 'wavy', k, side, f });
+export const ridged = (c: Vec3, a: Vec3, r: number, depth: number, cap: number, ring: number): Surf => ({ kind: 'ridged', c, a: normalize(a), r, depth, cap, ring });
+
+/** How far out a wavy side is over a point, and how fast that grows along the two directions in it. */
+export function wave({ f }: Extract<Surf, { kind: 'wavy' }>, u: number, v: number): readonly [h: number, du: number, dv: number] {
+  const [a, b] = [u * u, v * v];
+  return [f[0] + f[1] * (a + b) + f[2] * a * b + f[3] * (a * a + b * b), 2 * u * (f[1] + f[2] * b + 2 * f[3] * a), 2 * v * (f[1] + f[2] * a + 2 * f[3] * b)];
+}
+
+/** The radius of a ridged ball at an angle from its axis, and how fast it grows there. */
+export function ridge({ r, depth, cap, ring }: Extract<Surf, { kind: 'ridged' }>, angle: number): readonly [r: number, slope: number] {
+  // From -1 at one groove over 0 on the ring to 1 at the next.
+  const past = (angle - cap) / ring;
+  const t = past < 0 ? angle / cap : 2 * (past - Math.floor(past)) - 1;
+  return [r - depth * Math.abs(t) ** 2.4, (-2.4 * depth * Math.sign(t) * Math.abs(t) ** 1.4) / (past < 0 ? cap : ring / 2)];
+}
 
 export const outline = (knots: readonly (readonly [number, number])[]): Surf => ({ kind: 'outline', knots });
 
@@ -181,8 +202,19 @@ export function gap(s: Surf, p: Vec3): number {
     const [h, dx, dy] = roofAt(s, p[0], p[1]);
     return (Math.abs(p[2]) - h) / Math.hypot(1, dx, dy);
   }
+  if (s.kind === 'wavy') {
+    const [h, du, dv] = wave(s, p[(s.k + 1) % 3], p[(s.k + 2) % 3]);
+    return (s.side * p[s.k] - h) / Math.hypot(1, du, dv);
+  }
+  if (s.kind === 'ridged') return length(sub(p, s.c)) - ridge(s, tilt(s, p))[0];
   return length(spoke(s, p)) - s.r;
 }
+
+/** The angle between a ridged ball's axis and a point. */
+const tilt = (s: Extract<Surf, { kind: 'ridged' }>, p: Vec3): number => {
+  const v = sub(p, s.c);
+  return Math.atan2(length(cross(s.a, v)), dot(s.a, v));
+};
 
 export function normalAt(s: Surf, p: Vec3): Vec3 {
   if (s.kind === 'plane') return s.n;
@@ -201,7 +233,14 @@ export function normalAt(s: Surf, p: Vec3): Vec3 {
     const [, dx, dy] = roofAt(s, p[0], p[1]);
     return normalize([-dx, -dy, p[2] < 0 ? -1 : 1]);
   }
-  return normalize(s.kind === 'ball' ? sub(p, s.c) : spoke(s, p));
+  if (s.kind === 'wavy') {
+    const [, du, dv] = wave(s, p[(s.k + 1) % 3], p[(s.k + 2) % 3]);
+    const n = [0, 0, 0];
+    [n[s.k], n[(s.k + 1) % 3], n[(s.k + 2) % 3]] = [s.side, -du, -dv];
+    return normalize(n as unknown as Vec3);
+  }
+  // A ridged ball counts as smooth here: its rings are drawn by ridged.ts.
+  return normalize(s.kind === 'ball' || s.kind === 'ridged' ? sub(p, s.c) : spoke(s, p));
 }
 
 /** Two unit vectors square to a and to each other, with u × w = a. */
@@ -258,7 +297,7 @@ export function chartOf(s: Surf, middle: Vec3): Chart {
       },
     };
   }
-  if (s.kind === 'puffed' || s.kind === 'outline' || s.kind === 'roof') throw new Error('This body is painted');
+  if (s.kind !== 'ball') throw new Error('This body is painted');
   const n = normalize(sub(middle, s.c));
   const [u, w] = frameOf(n);
   return {

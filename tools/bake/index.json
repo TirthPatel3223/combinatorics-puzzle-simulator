@@ -253,7 +253,8 @@
    "e2581473",
    "015f057d",
    "3ede5307",
-   "6005f7f8"
+   "6005f7f8",
+   "456c5f55"
   ],
   "calvins-3x3x5-fisher-barrel-cuboid": [
    "gridmods",
@@ -374,6 +375,10 @@
   "calvins-inverted-house-cube": [
    "gridmods",
    "de6c8c6e"
+  ],
+  "calvins-irregular-cube": [
+   "gridmods",
+   "bc0432db"
   ],
   "calvins-mirror-2-layer-cheese": [
    "shapemods",
@@ -1037,6 +1042,10 @@
    "assorted.model",
    "128b888f"
   ],
+  "diansheng-galaxy-squished-3x3": [
+   "gridmods",
+   "e26e80e4"
+  ],
   "diansheng-galaxy-squished-4x4": [
    "gridmods",
    "00b2dfbe"
@@ -1044,6 +1053,10 @@
   "diansheng-shield-cube": [
    "gridmods",
    "64883941"
+  ],
+  "diansheng-spiral-3x3": [
+   "gridmods",
+   "497d5688"
   ],
   "diansheng-ufo-cube": [
    "gridmods",
@@ -3082,6 +3095,10 @@
    "voidpent",
    "93990b7d"
   ],
+  "mfjs-asymmetric-cube": [
+   "gridmods",
+   "10a6da71"
+  ],
   "mfjs-barrel-redi": [
    "remold",
    "94c8447f"
@@ -3121,6 +3138,18 @@
   "mfjs-fisher-dna-cube.model": [
    "assorted.model",
    "3c163db8"
+  ],
+  "mfjs-geo-cube-a": [
+   "gridmods",
+   "ac10819b"
+  ],
+  "mfjs-geo-cube-b": [
+   "gridmods",
+   "7d0e00f8"
+  ],
+  "mfjs-geo-cube-c": [
+   "gridmods",
+   "22e0839e"
   ],
   "mfjs-maple-leaf-skewb": [
    "remold",
@@ -3798,6 +3827,10 @@
    "assorted.model",
    "385dff8d"
   ],
+  "qiyi-sail-3x3": [
+   "gridmods",
+   "8c2998de"
+  ],
   "qiyi-sail-4x4": [
    "gridmods",
    "eb40aaf0"
@@ -4268,7 +4301,8 @@
    "847e64c1",
    "a1a1d6dd",
    "fa9dbc8f",
-   "c3140e06"
+   "c3140e06",
+   "6a50c1cf"
   ],
   "slim-pyraminx": [
    "shapemods",
@@ -4628,6 +4662,10 @@
    "gridmods",
    "47e6b233"
   ],
+  "yj-inequilateral-3x3": [
+   "gridmods",
+   "86d81e8f"
+  ],
   "yj-mastermorphix": [
    "gridmods",
    "df44b75e"
@@ -4801,6 +4839,10 @@
   "z-pillowed-skewb.model": [
    "remold.model",
    "1e44c02c"
+  ],
+  "z-wave-3x3": [
+   "gridmods",
+   "18c7a9cb"
   ],
   "ze-circle-compy": [
    "remold",
@@ -5060,6 +5102,7 @@
   "calvins-ghost-heart-2x2",
   "calvins-horror-mirror-2x2",
   "calvins-inverted-house-cube",
+  "calvins-irregular-cube",
   "calvins-maze-300-cube",
   "calvins-mirror-2-layer-cheese",
   "calvins-mirror-2-layer-super-square-1",
@@ -5180,8 +5223,10 @@
   "diansheng-galaxy-barrel-2x2",
   "diansheng-galaxy-penrose-2x2",
   "diansheng-galaxy-squished-2x2",
+  "diansheng-galaxy-squished-3x3",
   "diansheng-galaxy-squished-4x4",
   "diansheng-shield-cube",
+  "diansheng-spiral-3x3",
   "diansheng-ufo-cube",
   "diansheng-x2-cube",
   "double-megaminx",
@@ -5423,11 +5468,15 @@
   "mf8-unicorn-cube",
   "mf8-void-master-pentultimate",
   "mf8-void-megaminx-pentultimate",
+  "mfjs-asymmetric-cube",
   "mfjs-barrel-redi",
   "mfjs-container-cube",
   "mfjs-dna-3x3",
   "mfjs-double-skewb",
   "mfjs-fisher-dna-cube",
+  "mfjs-geo-cube-a",
+  "mfjs-geo-cube-b",
+  "mfjs-geo-cube-c",
   "mfjs-maple-leaf-skewb",
   "mfjs-meilong-polaris",
   "mfjs-meilong-skewb-mixup-1",
@@ -5479,6 +5528,7 @@
   "qiyi-pentagram-clock",
   "qiyi-pyramorphix",
   "qiyi-sail-2x2",
+  "qiyi-sail-3x3",
   "qiyi-sail-4x4",
   "qiyi-sail-5x5",
   "qiyi-sail-7x7",
@@ -5590,6 +5640,7 @@
   "xinglun-star-2x2",
   "yj-diamond-cube",
   "yj-fisher-cube",
+  "yj-inequilateral-3x3",
   "yj-mastermorphix",
   "yj-petal-pyraminx",
   "yj-star-barrel",
@@ -5614,6 +5665,7 @@
   "z-helicopter-cube",
   "z-penrose-3x3",
   "z-pillowed-skewb",
+  "z-wave-3x3",
   "ze-circle-compy",
   "ze-domino-skewb",
   "zepuzzles-crazy-fisher-2x3x3-tiled",

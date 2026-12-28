@@ -213,6 +213,7 @@ export function start(ctx: AppContext, id: GridModId): void {
     if (animator) pace.run(animator, now);
     updateHighlights(now);
     labels.update(stage.camera);
+    assets?.sort?.(stage.camera);
     stage.frame(now);
     requestAnimationFrame(tick);
   };

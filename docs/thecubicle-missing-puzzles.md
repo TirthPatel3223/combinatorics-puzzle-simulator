@@ -42,16 +42,6 @@ These turn like a simpler puzzle but look different and usually change shape.
 
 ### 3x3 shape mods (59)
 
-- [QiYi Sail 3x3](https://www.thecubicle.com/products/qiyi-sail-3x3)
-- [Z Wave 3x3](https://www.thecubicle.com/products/z-wave-3x3)
-- [DianSheng Spiral 3x3](https://www.thecubicle.com/products/diansheng-spiral-3x3)
-- [DianSheng Galaxy Squished 3x3](https://www.thecubicle.com/products/diansheng-galaxy-squished-3x3)
-- [MFJS Asymmetric Cube](https://www.thecubicle.com/products/mfjs-asymmetric-cube)
-- [YJ Inequilateral 3x3](https://www.thecubicle.com/products/yj-inequilateral-3x3)
-- [Calvin's Irregular Cube](https://www.thecubicle.com/products/calvins-irregular-cube)
-- [MFJS Geo Cube A](https://www.thecubicle.com/products/mfjs-geo-cube-a)
-- [MFJS Geo Cube B](https://www.thecubicle.com/products/mfjs-geo-cube-b)
-- [MFJS Geo Cube C](https://www.thecubicle.com/products/mfjs-geo-cube-c)
 - [MFJS Pandora Cube](https://www.thecubicle.com/products/mfjs-pandora-cube)
 - [Super Triangle Cube 3x3](https://www.thecubicle.com/products/super-triangle-cube-3x3)
 - [Ziina Mirror Illusion 3x3](https://www.thecubicle.com/products/ziina-mirror-illusion-3x3)

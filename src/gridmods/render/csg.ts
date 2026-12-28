@@ -4,11 +4,12 @@ import type { Manifold, ManifoldToplevel } from 'manifold-3d';
 import { type Mat3, type Vec3, add, cross, dot, length, mat3Vec, normalize, scale, sub } from '../../puzzle/vec';
 import { type FilletOptions, type Surface, bodyData, creaseRemovers, findCreases } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
-import { type Roof, type Surf, frameOf, gap, normalAt, heightOf, polygonOf, swell } from '../surface';
+import { type Roof, type Surf, frameOf, gap, normalAt, heightOf, polygonOf, swell, wave } from '../surface';
 import { type Model, type Piece, frameOf as turnedAxes, wallsOf } from '../model';
-import type { Body, Face } from '../spec';
+import type { Body, Face, Spec, Triple } from '../spec';
 import { stickerOutline } from './outline';
 import { paintOutside } from './paint';
+import { buildRidged } from './ridged';
 import { type BuiltPiece, GAP, LIFT, SUNK, buildFlat } from './rounded';
 
 type Keep = <T extends { delete(): void }>(m: T) => T;
@@ -47,6 +48,17 @@ function solidOf(wasm: ManifoldToplevel, s: Surf, keep: Keep): Manifold {
       for (let i = 0; i < 3; i++) v[i] *= fair / f;
     });
   }
+  if (s.kind === 'ridged') throw new Error('Ridged balls are built by ridged.ts');
+  if (s.kind === 'wavy') {
+    const [low, wide] = [1.2, 1.25];
+    const block = keep(keep(M.cube([2 * wide, 2 * wide, 1])).refine(44)).warp((v) => {
+      const [x, y] = [v[0] - wide, v[1] - wide];
+      const z = v[2] * (wave(s, x, y)[0] + low) - low;
+      // Turned over for the opposite side.
+      [v[s.k], v[(s.k + 1) % 3], v[(s.k + 2) % 3]] = [s.side * z, s.side * x, y];
+    });
+    return block;
+  }
   if (s.kind === 'outline') return keep(M.extrude([polygonOf(s, 720)], 12)).translate([0, 0, -6]);
   if (s.kind === 'roof') return keep(keep(new M(roofMesh(wasm, s))).refineToLength(0.07)).warp((v) => void (v[2] *= heightOf(s, v[0], v[1])));
   if (s.kind === 'bend') {
@@ -62,7 +74,7 @@ function solidOf(wasm: ManifoldToplevel, s: Surf, keep: Keep): Manifold {
 }
 
 const surfaceOf = (s: Surf, sign: number, outer: boolean, group: number): Surface => ({
-  kind: s.kind === 'puffed' || s.kind === 'outline' || s.kind === 'roof' || s.kind === 'bend' ? 'ball' : s.kind,
+  kind: s.kind === 'plane' || s.kind === 'cylinder' ? s.kind : 'ball',
   g: (p) => sign * gap(s, p),
   n: (p) => scale(normalAt(s, p), sign),
   outer,
@@ -109,6 +121,10 @@ export function* pieceBuilder(wasm: ManifoldToplevel, model: Model, pieces: read
       yield buildFlat(model.spec, piece);
       continue;
     }
+    if (model.spec.bodies[piece.block.body].foot) {
+      yield buildRidged(model.spec, piece);
+      continue;
+    }
     // A piece that is another one turned round is not built again.
     const twin = done.flatMap((d) => {
       const by = same.find((q) => d.piece.block.body === piece.block.body && moved(q, d.piece, piece));
@@ -119,6 +135,8 @@ export function* pieceBuilder(wasm: ManifoldToplevel, model: Model, pieces: read
     yield built;
   }
 }
+
+const sideOf = (s: Extract<Surf, { kind: 'wavy' }>): Vec3 => [0, 1, 2].map((k) => (k === s.k ? s.side : 0)) as unknown as Vec3;
 
 interface Symmetry {
   readonly m: Mat3;
@@ -156,6 +174,7 @@ function symmetries({ spec }: Model): Symmetry[] {
         if (a.kind === 'ball' && b.kind === 'ball') return near(turn(a.c), b.c) && Math.abs(a.r - b.r) < 1e-6;
         if (a.kind === 'puffed' && b.kind === 'puffed') return a.m === b.m && a.ball === b.ball && a.n.every((n) => b.n.some((o) => near(turn(n), o)));
         if (a.kind === 'bend' && b.kind === 'bend') return a.d === b.d && a.r === b.r && [[b.u, b.w], [b.w, b.u]].some(([u, w]) => near(turn(a.u), u) && near(turn(a.w), w));
+        if (a.kind === 'wavy' && b.kind === 'wavy') return near(turn(sideOf(a)), sideOf(b)) && a.f.every((x, i) => x === b.f[i]);
         return a.kind === 'cylinder' && b.kind === 'cylinder' && Math.abs(a.r - b.r) < 1e-6 && length(cross(turn(a.a), b.a)) < 1e-6 && length(cross(sub(turn(a.q), b.q), b.a)) < 1e-6;
       };
       const parts = (h: Face, o: Face) => (h.only ?? []).every((p) => (o.only ?? []).some((q) => onto(p, q)));
@@ -176,6 +195,60 @@ function turned(b: BuiltPiece, { m, colors }: Symmetry, body: number): BuiltPiec
     return out;
   };
   return { ...b, positions: turn(b.positions), normals: turn(b.normals), paint: b.paint.map((c) => (c < 0 ? c : colors[body].get(c)!)) };
+}
+
+/** How deep a rounded edge goes, in radii and at least: further in the pieces close up, so that nothing shows through between them. */
+const ROUND_DEPTH = [1.5, 0.15] as const;
+
+/**
+ * The walls of a painted piece with a rounded edge where two of them come out at a face, as one smooth surface: with a
+ * surface for each wall the rounding along the faces would run on past the places where the walls bend.
+ */
+function roundedWalls(wasm: ManifoldToplevel, spec: Spec, { block }: Piece, crossing: number | Triple, keep: Keep): { surface: Omit<Surface, 'group'>; solids: { prim: Manifold; away: Manifold | null; floor?: { n: Vec3; d: number } }[] } {
+  const open = [0, 1, 2].filter((k) => !Number.isFinite(block.lo[k]) || !Number.isFinite(block.hi[k]));
+  const radius = typeof crossing === 'number' ? crossing : crossing[open.length - 1];
+  const frame = turnedAxes(spec, block.turn);
+  const walls = wallsOf(spec, block, GAP).map((w) => ({ ...w, k: frame.findIndex((a) => Math.abs(dot(a, w.n)) > 0.9) }));
+  const solids: { prim: Manifold; away: Manifold | null; floor?: { n: Vec3; d: number } }[] = walls.map(({ n, d }) => ({ prim: keep(keep(solidOf(wasm, { kind: 'plane', n, d }, keep)).asOriginal()), away: null }));
+  const { faces } = spec.bodies[block.body];
+  /** A flat floor under the place where the edge between two walls comes out. */
+  const floorOf = (a: { n: Vec3; d: number }, b: { n: Vec3; d: number }, k: number) => {
+    const up = Number.isFinite(block.hi[k]) ? -1 : 1;
+    const n = scale(frame[k], up);
+    const foot = add(scale(a.n, a.d), scale(b.n, b.d));
+    let [lo, hi] = [up > 0 ? block.lo[k] : -block.hi[k], 3];
+    for (let i = 0; i < 30; i++) {
+      const mid = (lo + hi) / 2;
+      if (faces.some((f) => gap(f.s, add(foot, scale(n, mid))) > 0)) hi = mid;
+      else lo = mid;
+    }
+    return { n, d: lo - Math.max(ROUND_DEPTH[0] * radius, ROUND_DEPTH[1]) };
+  };
+  const pairs = walls.flatMap((a) => walls.flatMap((b) => (a.k < b.k && open.includes(3 - a.k - b.k) ? [[a, b, floorOf(a, b, 3 - a.k - b.k)] as const] : [])));
+  for (const [a, b, floor] of pairs) {
+    const axis = cross(a.n, b.n);
+    const at = add(scale(a.n, a.d - radius), scale(b.n, b.d - radius));
+    const away = keep(keep(solidOf(wasm, { kind: 'cylinder', q: at, a: axis, r: radius }, keep)).asOriginal());
+    const prim = keep(keep(keep(wasm.Manifold.cube([2, 2, 12]).translate([0, 0, -6])).transform([...a.n, 0, ...b.n, 0, ...axis, 0, ...at, 1])).asOriginal());
+    solids.push({ prim: keep(keep(prim.trimByPlane([...floor.n], floor.d)).asOriginal()), away, floor });
+  }
+  /** The wall or rounded edge that a point is the least inside of. */
+  const nearest = (p: Vec3): { g: number; n: Vec3 } => {
+    let best = { g: -Infinity, n: walls[0].n };
+    for (const w of walls) {
+      const g = dot(w.n, p) - w.d;
+      if (g > best.g) best = { g, n: w.n };
+    }
+    for (const [a, b, floor] of pairs) {
+      if (dot(floor.n, p) < floor.d - 1e-6) continue;
+      const [x, y] = [dot(a.n, p) - a.d + radius, dot(b.n, p) - b.d + radius];
+      if (x <= 0 || y <= 0) continue;
+      const l = Math.hypot(x, y);
+      if (l - radius > best.g) best = { g: l - radius, n: add(scale(a.n, x / l), scale(b.n, y / l)) };
+    }
+    return best;
+  };
+  return { surface: { kind: 'walls', outer: false, g: (p) => nearest(p).g, n: (p) => nearest(p).n }, solids };
 }
 
 function buildCurved(wasm: ManifoldToplevel, model: Model, piece: Piece): BuiltPiece {
@@ -202,6 +275,14 @@ function buildCurved(wasm: ManifoldToplevel, model: Model, piece: Piece): BuiltP
       const prim = keep(keep(cell.solid).asOriginal());
       prims.set(prim.originalID(), [surfaces.push(cell.surface) - 1]);
       solid = keep(solid!.intersect(prim));
+    } else if (skin === 'paint' && look.crossing) {
+      const { surface, solids } = roundedWalls(wasm, spec, piece, look.crossing, keep);
+      const id = surfaces.push({ ...surface, group: surfaces.length }) - 1;
+      for (const { prim, away, floor } of solids) {
+        prims.set(prim.originalID(), floor ? [id, surfaces.push({ ...surfaceOf({ kind: 'plane', ...floor }, 1, false, 0), group: surfaces[id].group }) - 1] : [id]);
+        if (away) prims.set(away.originalID(), [id]);
+        solid = keep(away ? solid!.subtract(keep(prim.subtract(away))) : solid!.intersect(prim));
+      }
     } else for (const w of wallsOf(spec, piece.block, GAP)) cut({ kind: 'plane', ...w }, false);
     let whole = solid!;
     {

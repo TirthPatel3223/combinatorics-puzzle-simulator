@@ -1719,5 +1719,203 @@ null
 1430,
 1330
 ]
+],
+"calvins-irregular-cube-1": [
+"warps10/calvins-irregular-cube/01.jpg",
+[
+456,
+109,
+871,
+533
+]
+],
+"calvins-irregular-cube-2g": [
+"warps10/calvins-irregular-cube/02.jpg",
+[
+38,
+100,
+449,
+513
+]
+],
+"calvins-irregular-cube-2s": [
+"warps10/calvins-irregular-cube/02.jpg",
+[
+439,
+102,
+854,
+524
+]
+],
+"yj-inequilateral-3x3-1": [
+"warps10/yj-inequilateral-3x3/01.jpg",
+[
+320,
+117,
+568,
+375
+]
+],
+"yj-inequilateral-3x3-3": [
+"warps10/yj-inequilateral-3x3/03.jpg",
+[
+174,
+211,
+584,
+620
+]
+],
+"mfjs-asymmetric-cube-1": [
+"warps10/mfjs-asymmetric-cube/01.jpg",
+[
+446,
+164,
+825,
+594
+]
+],
+"qiyi-sail-3x3-1": [
+"warps10/qiyi-sail-3x3/01.jpg",
+[
+386,
+76,
+779,
+499
+]
+],
+"qiyi-sail-3x3-2w": [
+"warps10/qiyi-sail-3x3/02.jpg",
+[
+7,
+63,
+393,
+467
+]
+],
+"qiyi-sail-3x3-2b": [
+"warps10/qiyi-sail-3x3/02.jpg",
+[
+355,
+57,
+740,
+462
+]
+],
+"diansheng-galaxy-squished-3x3-1": [
+"warps10/diansheng-galaxy-squished-3x3/01.png",
+[
+8,
+102,
+382,
+502
+]
+],
+"diansheng-galaxy-squished-3x3-2": [
+"warps10/other/sq/00.jpg",
+[
+0,
+94,
+917,
+880
+]
+],
+"diansheng-galaxy-squished-3x3-3": [
+"warps10/other/sq/03.jpg",
+[
+0,
+50,
+920,
+875
+]
+],
+"diansheng-spiral-3x3-1": [
+"warps10/diansheng-spiral-3x3/01.jpg",
+[
+470,
+170,
+850,
+560
+]
+],
+"z-wave-3x3-1": [
+"warps10/z-wave-3x3/01.jpg",
+[
+470,
+195,
+840,
+565
+]
+],
+"mfjs-geo-cube-a-1": [
+"warps10/mfjs-geo-cube-a/01.jpg",
+[
+450,
+205,
+796,
+561
+]
+],
+"mfjs-geo-cube-a-2": [
+"warps10/other/geo/07.jpg",
+[
+77,
+64,
+706,
+710
+]
+],
+"mfjs-geo-cube-b-1": [
+"warps10/mfjs-geo-cube-b/01.jpg",
+[
+453,
+176,
+798,
+424
+]
+],
+"mfjs-geo-cube-b-2": [
+"warps10/other/geo/06.jpg",
+[
+62,
+75,
+709,
+649
+]
+],
+"mfjs-geo-cube-c-1": [
+"warps10/mfjs-geo-cube-c/01.jpg",
+[
+463,
+108,
+802,
+425
+]
+],
+"mfjs-geo-cube-c-2": [
+"warps10/other/geo/14.jpg",
+[
+61,
+77,
+699,
+730
+]
+],
+"mfjs-geo-cube-c-3": [
+"warps10/other/geo/08.jpg",
+[
+128,
+142,
+638,
+633
+]
+],
+"mfjs-asymmetric-cube-2": [
+"warps10/mfjs-asymmetric-cube/01.jpg",
+[
+91,
+153,
+480,
+579
+]
 ]
 }

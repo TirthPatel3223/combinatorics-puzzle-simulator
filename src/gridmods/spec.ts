@@ -4,6 +4,7 @@
  */
 
 import type { Vec3 } from '../puzzle/vec';
+import type { Plane } from './convex';
 import type { Surf } from './surface';
 
 export type Triple = readonly [number, number, number];
@@ -14,6 +15,8 @@ export interface Face {
   readonly color: number;
   /** A part of a face with a colour of its own: only where these surfaces are negative. */
   readonly only?: readonly Surf[];
+  /** Such parts share one sticker of several colours: no border between them. */
+  readonly split?: boolean;
   /** Where such a part looks, by which a turned body knows it again. */
   readonly to?: Vec3;
 }
@@ -23,8 +26,12 @@ export interface Body {
   /** Overrides the puzzle's look for the pieces of this body. */
   readonly plastic?: string;
   readonly skin?: Skin;
-  /** See-through plastic. */
-  readonly clear?: boolean;
+  /** See-through plastic, or how much of it is seen (0 to 1). */
+  readonly clear?: boolean | number;
+  /** Planes that a wavy body stays inside of. */
+  readonly within?: readonly Plane[];
+  /** The cube that the feet of ridged balls are cut out of. */
+  readonly foot?: readonly Face[];
 }
 
 /** A box of the mechanism, in its own axes; open sides are infinite. */
@@ -69,6 +76,8 @@ export interface Look {
    * their border from the edge one sees: further in along a sharp edge, of which the rounding takes more away.
    */
   readonly inner?: number;
+  /** Radius of the corners where two cuts cross, if they are rounder than those at the rim of a face; on painted pieces those of centres, edges and corners may differ. */
+  readonly crossing?: number | Triple;
   /** Radius of the rounded edges. */
   readonly round: number;
   /** Large round corners where the cuts cross, as on many stickerless cubes: the radius on centres, edges and corners. */
@@ -84,6 +93,8 @@ export interface Look {
   readonly slivers?: boolean;
   /** Rounder corners where two cuts cross, on the stickers of edges and of centres. */
   readonly bowl?: { readonly edge: number; readonly center: number };
+  /** Colour of the see-through ball in the middle of a see-through puzzle. */
+  readonly core?: string;
   /** 'paint': no stickers. Without a border the pieces have the colours of their outsides all the way through. */
   readonly skin?: Skin;
 }

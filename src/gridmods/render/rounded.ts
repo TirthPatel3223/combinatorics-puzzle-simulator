@@ -222,6 +222,29 @@ function lost(core: Solid<Tag>, facet: Plane, round: number): (a: Vec3, b: Vec3)
   };
 }
 
+/** The same with a radius of its own for each corner of the polygon. */
+function unevenSticker(pts: readonly Vec3[], n: Vec3, border: number, radius: (corner: Vec3) => number): Vec3[] {
+  let inner = [...pts];
+  pts.forEach((a, i) => {
+    const side = sub(pts[(i + 1) % pts.length], a);
+    if (length(side) < 1e-6 || inner.length < 3) return;
+    const out = normalize(cross(side, n));
+    inner = clipPolygon(inner, { n: out, d: dot(out, a) - border });
+  });
+  if (inner.length < 3) return [];
+  return inner.flatMap((p, i) => {
+    const [a, b] = [sub(p, inner[(i + inner.length - 1) % inner.length]), sub(inner[(i + 1) % inner.length], p)];
+    const [from, to] = [normalize(cross(a, n)), normalize(cross(b, n))];
+    // How far along the sides the round corner starts; never past their middles.
+    const half = Math.tan(Math.atan2(length(cross(from, to)), dot(from, to)) / 2);
+    if (half < 1e-6) return [p];
+    const near = pts.reduce((x, y) => (length(sub(y, p)) < length(sub(x, p)) ? y : x));
+    const r = Math.min(radius(near), (0.49 * Math.min(length(a), length(b))) / half);
+    const mid = sub(p, scale(add(from, to), r / (1 + dot(from, to))));
+    return arc(from, to, Math.PI / 24).map((d) => add(mid, scale(d, r)));
+  });
+}
+
 /** Lays a sticker with a flat top on a face. */
 export function lay(mesh: Mesh, outline: readonly Vec3[], n: Vec3, paint: number, lift: number): void {
   const high = lift > 2 * LIFT;
@@ -250,11 +273,28 @@ export function buildFlat(spec: Spec, piece: Piece): BuiltPiece {
   const from = mesh.indices.length;
   const { border, corner, inner, lift = LIFT, gem: stone, bowl, rim = border } = spec.look;
   const inside = (p: Vec3, face: number) => spec.bodies[body].faces.every((f, i) => i === face || gap(f.s, p) < -0.01);
-  const walls = inner ? wallsOf(spec, piece.block) : [];
+  const walls = wallsOf(spec, piece.block);
   const rounded = inner ? coreOf(spec, piece) : undefined;
+  const crossed = typeof spec.look.crossing === 'number' ? spec.look.crossing : undefined;
+  // Where two cuts cross, away from the rim of the face.
+  const crossing = (p: Vec3) => walls.filter((w) => Math.abs(dot(w.n, p) - w.d) < 1e-6).length > 1;
+  const { faces: all } = spec.bodies[body];
+  // One sticker in several colours: cut out whole, then divided.
+  const split = (facet: Solid<Tag>[number]) => {
+    if (!('face' in facet.tag) || !all[facet.tag.face].split) return false;
+    const whole = unevenSticker(facet.pts, facet.n, border, (p) => (crossing(p) ? (crossed ?? corner) : corner));
+    for (const { face } of partsOf(spec, body, facet)) {
+      const part = all[face].only!.reduce<Vec3[]>((pts, o) => (pts.length && o.kind === 'plane' ? clipPolygon(pts, o) : pts), whole);
+      if (part.length > 2 && areaOf(part) > 1e-6) lay(mesh, part, facet.n, all[face].color, lift);
+      // The border may cover the whole tip of a colour.
+      if (whole.length) seen.add(face);
+    }
+    return true;
+  };
   const seen = new Set<number>();
   for (const facet of piece.solid) {
     const more = rounded && lost(rounded.core, facet, rounded.r);
+    if (split(facet)) continue;
     for (const { face, pts } of partsOf(spec, body, facet)) {
       if (!piece.faces.includes(face)) continue;
       const { color } = spec.bodies[body].faces[face];
@@ -271,7 +311,7 @@ export function buildFlat(spec: Spec, piece: Piece): BuiltPiece {
       }
       // The smallest triangles have sharper corners, and at last a narrower border.
       for (const [b, c] of [[1, 1], [1, 0.3], [0.7, 0.3], [0.45, 0.2], ...(spec.look.slivers ? [[0.15, 0.1]] : [])]) {
-        const outline = inner ? stickerAtCrossings(pts, facet.n, border * b, corner * c, inner * c, walls, more) : sticker(pts, facet.n, border * b, corner * c);
+        const outline = inner ? stickerAtCrossings(pts, facet.n, border * b, corner * c, inner * c, walls, more) : crossed ? unevenSticker(pts, facet.n, border * b, (p) => (crossing(p) ? crossed : corner) * c) : sticker(pts, facet.n, border * b, corner * c);
         if (outline.length < 3 || areaOf(outline) < (b < 0.3 ? LEAST / 2 : LEAST)) continue;
         lay(mesh, outline, facet.n, color, lift);
         seen.add(face);

@@ -14,6 +14,7 @@ import { THREES } from './threes';
 import { SOLIDS } from './solids';
 import { TWOS } from './twos';
 import { WALLS } from './walls';
+import { WARPS } from './warps';
 
 // ---------------------------------------------------------------------------------------------------- puzzle by puzzle
 
@@ -180,6 +181,7 @@ const DRAFTS: Record<GridModId, () => Draft> = {
   ...SOLIDS,
   ...HOUSES,
   ...WALLS,
+  ...WARPS,
   'cubestyle-4x4-axis-cube': () => {
     const { axes } = settled(about([-1, -1, 1], 60), cube(4, 1), 1, [0, 0, 0, 0]);
     return {
