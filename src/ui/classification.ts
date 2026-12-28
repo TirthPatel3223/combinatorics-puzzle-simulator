@@ -218,6 +218,7 @@ export const CLASSIFICATION = [
       { name: 'Octahedral & Icosahedral Mixups', puzzles: mixups('octahedral-mixup-1', 'octahedral-mixup-1-plus', 'octahedral-mixup-2', 'mike-armbrust-octahedral-mixup', 'octahedral-mixup-3', 'octahedral-mixup-4', 'octahedral-mixup-30deg', 'icosahedral-mixup') },
       { name: 'Faces That Stop at 45°', puzzles: ['mf8-sun-cube', 'mf8-sun-cube-bandaged', 'dayan-bagua-cube', 'dayan-gem-6', 'pitcher-octo-star', 'limcube-crucis-mixup-cube'] },
       { name: 'Bermuda Cubes (3×3×3 With Triangles)', puzzles: ['dayan-bermuda-cube-mercury', 'dayan-bermuda-cube-venus', 'dayan-bermuda-cube-earth', 'dayan-bermuda-cube-mars', 'dayan-bermuda-cube-jupiter', 'dayan-bermuda-cube-saturn', 'dayan-bermuda-cube-uranus', 'dayan-bermuda-cube-neptune', 'dayan-bermuda-barrel', 'dayan-bermuda-house-i', 'dayan-bermuda-house-ii', 'dayan-bermuda-sunflower'] },
+      { name: 'Bermuda Pyraminx & Flower', puzzles: ['fenz-bermuda-pyraminx-mercury', 'fenz-bermuda-pyraminx-venus', 'fenz-bermuda-pyraminx-earth', 'fenz-bermuda-flower-mercury', 'fenz-bermuda-flower-venus', 'fenz-bermuda-flower-earth', 'fenz-bermuda-flower-mars'] },
       { name: 'Quantum Cubes (45° + Edges)', puzzles: ['mf8-quantum-cube-v1', 'mf8-quantum-cube-v2', 'mf8-quantum-cube-v3', 'mf8-quantum-cube-v4'] },
     ],
   },

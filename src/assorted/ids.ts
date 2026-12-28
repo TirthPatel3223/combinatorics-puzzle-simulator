@@ -190,6 +190,13 @@ export const ASSORTED = [
   { id: 'shengshou-phoenix-cube', title: 'ShengShou Phoenix Cube', subtitle: 'Curved Fisher Cube in three colours · changes shape', badge: 'Fisher' },
   { id: 'limcube-hollow-xo-cube', title: 'LimCube Hollow XO Cube', subtitle: 'A Dino Cube inside a cube with round holes', badge: 'Dino' },
   { id: 'mefferts-venus-cube', title: 'Meffert’s Venus Cube', subtitle: 'Puffed-up 3×3 with wavy cuts · the Fluffy Cube', badge: '3×3' },
+  { id: 'fenz-bermuda-pyraminx-earth', title: 'Fenz Bermuda Pyraminx - Earth', subtitle: 'Four faces turn · one is half and half, by 60°', badge: 'Shape-shifting' },
+  { id: 'fenz-bermuda-pyraminx-venus', title: 'Fenz Bermuda Pyraminx - Venus', subtitle: 'Four faces turn · two of them by 60°', badge: 'Shape-shifting' },
+  { id: 'fenz-bermuda-pyraminx-mercury', title: 'Fenz Bermuda Pyraminx - Mercury', subtitle: 'Four faces turn · one sits turned by 60°', badge: 'Shape-shifting' },
+  { id: 'fenz-bermuda-flower-earth', title: 'Fenz Bermuda Flower - Earth', subtitle: 'Three faces that turn by a seventh', badge: 'Shape-shifting' },
+  { id: 'fenz-bermuda-flower-venus', title: 'Fenz Bermuda Flower - Venus', subtitle: 'Turns by a seventh · all three faces start turned', badge: 'Shape-shifting' },
+  { id: 'fenz-bermuda-flower-mars', title: 'Fenz Bermuda Flower - Mars', subtitle: 'Turns by a seventh · two faces start turned', badge: 'Shape-shifting' },
+  { id: 'fenz-bermuda-flower-mercury', title: 'Fenz Bermuda Flower - Mercury', subtitle: 'Turns by a seventh · one face starts turned', badge: 'Shape-shifting' },
 ] as const satisfies readonly AssortedEntry[];
 
 export type AssortedId = (typeof ASSORTED)[number]['id'];

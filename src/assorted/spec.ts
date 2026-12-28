@@ -16,6 +16,8 @@ export interface Face {
   readonly inner?: boolean;
   /** The body is the union of its parts, each convex and bounded by the faces with its number. */
   readonly part?: number;
+  /** Lies in the plane of the face with that index, which belongs to another part: a sticker runs on over both. */
+  readonly same?: number;
   /** On every face of a part that only stands on the others: their stickers need not keep away from it. */
   readonly loose?: boolean;
   /** Plain plastic. */
@@ -72,6 +74,8 @@ export interface Look {
   readonly brim?: number;
   /** Radius of the stickers' corners. */
   readonly corner: number;
+  /** The borders on flat faces are measured along the face: for cuts that bend sharply. */
+  readonly flat?: boolean;
   /** Radius of the rounded edges, outside and between pieces. */
   readonly round: number;
   /** Radius of the ridges between two faces of the body, if it is not `round`. */

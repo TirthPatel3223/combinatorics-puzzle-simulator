@@ -125,8 +125,8 @@ describe('a puzzle belongs where its mechanism does', () => {
     // Half a Curvy Copter: only the four edges round its white side turn.
     edges: { fits: (l) => l.filter((o) => o <= 2).length >= 6, but: ['smaz-2x2-curvy-chop-cube'] },
     hybrids: { fits: (l) => l.length >= 7 && new Set(l).size > 1 },
-    // Of the Bermuda Cubes some layers only stop at 90°.
-    mixups: { fits: (l) => l.includes(8) && l.every((o) => o === 8 || o === 4) },
+    // Of the Bermuda Cubes some layers only stop at 90°. Fenz's Bermudas have the four axes of a tetrahedron, or three that turn by sevenths.
+    mixups: { fits: (l) => l.includes(8) && l.every((o) => o === 8 || o === 4), but: ASSORTED.filter((p) => p.id.startsWith('fenz-bermuda-')).map((p) => p.id) },
     tilted: { fits: (l) => l.length >= 6 },
   };
   it.each(Object.entries(RULES))('%s', (category, { fits, but = [] }) => {
