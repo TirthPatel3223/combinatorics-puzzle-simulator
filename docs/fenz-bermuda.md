@@ -38,7 +38,9 @@ New in the engine: a face that runs on over several parts of the body (`Face.sam
 - Pyraminx: `F L R D`, front, left, right and bottom, by 120°; Fisher and rhombic faces by 60°. Flower: `F L R`, front (blue), left (green) and right (lavender), by 51.4°.
 - **Is the turning right?** One photo shows the Flower Earth after a single turn. Of the six turns of the blue face only one fits it:
 
-TURNS
+  | none | F | F2 | F3 | F' | F2' | F3' |
+  |---|---|---|---|---|---|---|
+  | 0.830 | 0.759 | 0.926 | 0.759 | 0.731 | 0.761 | 0.869 |
 
 - Points all over the bodies were followed through scrambles: none ever lay across a layer that turned (`tools/assorted/clash.gen.ts`, 90 to 123 turns a puzzle).
 
@@ -56,7 +58,29 @@ Real turns only, each listed and played: 30 on the Pyraminxes, 40 on the Flowers
 The app's meshes over the photos (`tools/gridmods/layover.py`): only the camera is fitted, every pixel near a face goes to the nearest of its colour, the plastic's and the background's, and Dice compares that
 with the model. The starting cameras come from marked corners (`tools/fenz/lay.py`). "Wrong" is the same model with its cuts shifted by 0.08. Pictures: `fit-out/gridmods/layover/<id>/`.
 
-SCORES
+| Puzzle, photo | Dice | Wrong | Corners | Edges | Middles |
+|---|---|---|---|---|---|
+| Pyraminx Mercury, 1 | 0.928 | 0.883 | 0.931 | 0.925 | 0.898 |
+| Pyraminx Mercury, 2 | 0.938 | 0.921 | 0.937 | 0.946 | 0.890 |
+| Pyraminx Venus, 1 | 0.935 | 0.869 | 0.933 | 0.939 | 0.928 |
+| Pyraminx Venus, 2 | 0.934 | 0.917 | 0.946 | 0.919 | 0.875 |
+| Pyraminx Earth, 1 | 0.949 | 0.919 | 0.957 | 0.944 | 0.925 |
+| Pyraminx Earth, 2 | 0.937 | 0.896 | 0.937 | 0.945 | 0.877 |
+| Flower Mercury, 1 | 0.916 | 0.849 | 0.930 | 0.888 | 0.876 |
+| Flower Mercury, 2 | 0.931 | 0.875 | 0.943 | 0.869 | 0.910 |
+| Flower Mercury, 3 | 0.914 | 0.869 | 0.916 | 0.920 | 0.890 |
+| Flower Mercury, 4 | 0.917 | 0.879 | 0.940 | 0.875 | 0.869 |
+| Flower Venus, 1 | 0.939 | 0.873 | 0.943 | 0.941 | 0.916 |
+| Flower Venus, 2 | 0.919 | 0.881 | 0.932 | 0.930 | 0.837 |
+| Flower Earth, 1 | 0.941 | 0.885 | 0.944 | 0.940 | 0.927 |
+| Flower Earth, 3 | 0.894 | 0.860 | 0.891 | 0.916 | 0.857 |
+| Flower Earth, 2 (back) | 0.910 | 0.872 | 0.921 | – | core 0.849 |
+| Flower Mars, 1 | 0.936 | 0.862 | 0.946 | 0.923 | 0.910 |
+| Flower Mars, 2 | 0.930 | 0.881 | 0.932 | 0.928 | 0.879 |
+| Flower Mars, 3 | 0.929 | 0.874 | 0.931 | 0.933 | 0.916 |
+
+All photos are the maker's. The bend of the lines was fitted on two of them (Flower Earth 1, Pyraminx Earth 2) and the width of the borders set after looking at four (Pyraminx Venus 1, Flower Earth 2, Mars 3,
+Mercury 4); the others had no part in the shape. Which way each planet's faces are turned was read from the front views.
 
 ## What is a guess
 

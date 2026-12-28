@@ -210,11 +210,11 @@ function flower(name: string, turns: readonly [front: number, left: number, righ
 const LOCKS = 'A face only turns while the faces beside it have a line along its edge.';
 
 export const FENZ: Family = {
-  'fenz-bermuda-pyraminx-earth': () => pyramid('Earth', { [F]: rhombic(seen(PYRAMID, F, DOWN)) }, 'One rhombic face', LOCKS, "F3 D L' F"),
-  'fenz-bermuda-pyraminx-venus': () => pyramid('Venus', { [F]: rhombic(seen(PYRAMID, F, DOWN)), [DOWN]: fisher }, 'One rhombic face, one Fisher face', LOCKS, "D F L D'"),
-  'fenz-bermuda-pyraminx-mercury': () => pyramid('Mercury', { [DOWN]: fisher }, 'One Fisher face', LOCKS, "D L F' D"),
-  'fenz-bermuda-flower-earth': () => flower('Earth', [0, 0, 0], 'All faces free at the start', LOCKS, "F2 L R' F"),
-  'fenz-bermuda-flower-venus': () => flower('Venus', [2, 2, 2], 'All faces turned by two steps', LOCKS, "F5 L R' F"),
-  'fenz-bermuda-flower-mars': () => flower('Mars', [5, 4, 0], 'Two faces turned', LOCKS, "F L' R F"),
-  'fenz-bermuda-flower-mercury': () => flower('Mercury', [0, 1, 0], 'One face turned by a step', LOCKS, "L F R' L"),
+  'fenz-bermuda-pyraminx-earth': () => pyramid('Earth', { [F]: rhombic(seen(PYRAMID, F, DOWN)) }, 'One rhombic face', LOCKS, "D' F R F L'"),
+  'fenz-bermuda-pyraminx-venus': () => pyramid('Venus', { [F]: rhombic(seen(PYRAMID, F, DOWN)), [DOWN]: fisher }, 'One rhombic face, one Fisher face', LOCKS, "D F R' F L"),
+  'fenz-bermuda-pyraminx-mercury': () => pyramid('Mercury', { [DOWN]: fisher }, 'One Fisher face', LOCKS, "D L' F' R D'"),
+  'fenz-bermuda-flower-earth': () => flower('Earth', [0, 0, 0], 'All faces free at the start', LOCKS, "L2 F2 R2 L2 F"),
+  'fenz-bermuda-flower-venus': () => flower('Venus', [2, 2, 2], 'All faces turned by two steps', LOCKS, "L2 F2' L R2 L'"),
+  'fenz-bermuda-flower-mars': () => flower('Mars', [5, 4, 0], 'Two faces turned', LOCKS, "F2 L R2 L2 F"),
+  'fenz-bermuda-flower-mercury': () => flower('Mercury', [0, 1, 0], 'One face turned by a step', LOCKS, "L' F2 R2 L2 R"),
 };
