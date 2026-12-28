@@ -188,6 +188,10 @@ const PIECES: Record<AssortedId, number> = {
   'mfjs-dna-3x3': 26,
   'mfjs-fisher-dna-cube': 26,
   'mfjs-windmill-dna-cube': 26,
+  'calvins-bao-niao-chao-feng-fisher-cube': 26,
+  'lefun-deformed-3x3-centrosphere': 26,
+  // 21 wedges and the two halves of the hub.
+  'fanxin-nautilus-cube': 23,
 };
 
 /** Puzzles with a layer that only carries one colour round, as a wheel of one colour: its turn shows no change. The DNA cubes are square on every level. */

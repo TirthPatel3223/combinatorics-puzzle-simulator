@@ -6,7 +6,7 @@ import { type Crease, type FilletOptions, type Surface, bodyData, creaseRemovers
 import { scoped } from '../../render/manifold';
 import { type OwnFace, colourThrough } from '../../render/through';
 import type { Model, Piece } from '../model';
-import { type Surf, cylinder, frameOf, gap, grown, normalAt, plane } from '../surface';
+import { type Surf, coilRadius, cylinder, frameOf, gap, grown, normalAt, plane } from '../surface';
 import { partsOf } from '../body';
 import { stickerOutlines } from './outline';
 import { paintOutside } from './paint';
@@ -39,7 +39,8 @@ const BAR = Array.from({ length: 40 }, (_, i) => (2 * Math.PI * (i + 0.5)) / 40)
 const HOLES = 1000;
 
 /** The inside of a surface as a solid, large enough to cut any body. */
-function solidOf(M: ManifoldToplevel['Manifold'], s: Surf, keep: Keep): Manifold {
+function solidOf(wasm: ManifoldToplevel, s: Surf, keep: Keep): Manifold {
+  const { Manifold: M } = wasm;
   // Facets on the true surface at their middles as much as at their corners.
   const fair = 2 / (1 + Math.cos(Math.PI / SEGS));
   if (s.kind === 'ball') return M.sphere(s.r * fair, s.r > 3 ? 144 : 128).translate([s.c[0], s.c[1], s.c[2]]);
@@ -61,6 +62,31 @@ function solidOf(M: ManifoldToplevel['Manifold'], s: Surf, keep: Keep): Manifold
     const arc = Array.from({ length: 41 }, (_, i): [number, number] => [c + r * Math.cos((i * Math.PI) / 80), c + r * Math.sin((i * Math.PI) / 80)]);
     const raw = keep(M.extrude([[[-6, -6], [1 + s.by, -6], ...arc, [-6, 1 + s.by]]], 12, 0, 0, [1, 1], true));
     return raw.transform([...s.u, 0, ...s.w, 0, ...cross(s.u, s.w), 0, 0, 0, 0, 1]);
+  }
+  if (s.kind === 'coil') {
+    // A net of rays from the centre, with a wall across the mouth between its first and its last column.
+    const [columns, rows] = [240, 96];
+    const points: number[] = [0, 0.02, 0, 0, -0.02, 0];
+    for (let i = 0; i <= columns; i++) {
+      const t = (360 * i) / columns;
+      const a = ((s.from - t) * Math.PI) / 180;
+      for (let j = 1; j < rows; j++) {
+        const e = Math.PI * (0.5 - j / rows);
+        const [rho, y] = [Math.cos(e), Math.sin(e)];
+        const k = (coilRadius(t) * rho) / (rho * rho + (y / s.tall) ** 2) + s.by;
+        points.push(k * rho * Math.sin(a), k * y, k * rho * Math.cos(a));
+      }
+    }
+    const at = (i: number, j: number) => (j === 0 ? 0 : j === rows ? 1 : 1 + i * (rows - 1) + j);
+    const triangles: number[] = [];
+    for (let i = 0; i <= columns; i++) {
+      const next = i === columns ? 0 : i + 1;
+      for (let j = 0; j < rows; j++) {
+        if (j) triangles.push(at(i, j), at(next, j), at(i, j + 1));
+        if (j < rows - 1) triangles.push(at(next, j), at(next, j + 1), at(i, j + 1));
+      }
+    }
+    return new M(new wasm.Mesh({ numProp: 3, vertProperties: new Float32Array(points), triVerts: new Uint32Array(triangles) }));
   }
   if (s.kind === 'lathe') {
     const { line } = s;
@@ -106,7 +132,7 @@ export function buildPieces(wasm: ManifoldToplevel, model: Model, pieces: readon
       let all: Manifold | null = null;
       body.forEach((f, i) => {
         const s = grown(f.s, -(model.spec.star?.depth ?? 0));
-        const prim = keep(keep(solidOf(M, s, keep)).asOriginal());
+        const prim = keep(keep(solidOf(wasm, s, keep)).asOriginal());
         surfaces.push(surfaceOf(s, 1, true, body.length + 100 + i));
         prims.set(prim.originalID(), [surfaces.length - 1]);
         all = all ? keep(all.intersect(prim)) : prim;
@@ -114,7 +140,7 @@ export function buildPieces(wasm: ManifoldToplevel, model: Model, pieces: readon
       return all!;
     };
     const blocks = body.map((f, i) => {
-      const prim = keep(keep(solidOf(M, f.s, keep)).asOriginal());
+      const prim = keep(keep(solidOf(wasm, f.s, keep)).asOriginal());
       surfaces.push(surfaceOf(f.s, 1, true, i));
       prims.set(prim.originalID(), [i]);
       return prim;
@@ -126,7 +152,7 @@ export function buildPieces(wasm: ManifoldToplevel, model: Model, pieces: readon
         if (side > 0) throw new Error('A hollow is what its parts leave');
         return s.parts.map(([q, own]) => hollow(q, own)).reduce((a, b) => keep(s.all ? a.intersect(b) : a.add(b)));
       }
-      const prim = keep(keep(solidOf(M, s, keep)).asOriginal());
+      const prim = keep(keep(solidOf(wasm, s, keep)).asOriginal());
       surfaces.push(surfaceOf(s, side, false, HOLES + surfaces.length));
       prims.set(prim.originalID(), [surfaces.length - 1]);
       return side < 0 ? prim : keep(keep(M.cube([9, 9, 9], true)).subtract(prim));
@@ -314,7 +340,7 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
     const prims = new Map(bodyPrims);
     let solid = whole;
     const leaf = (s: Surf, side: number): Manifold => {
-      const prim = keep(keep(solidOf(M, s, keep)).asOriginal());
+      const prim = keep(keep(solidOf(wasm, s, keep)).asOriginal());
       prims.set(prim.originalID(), [surfaces.push(surfaceOf(s, -side, false, surfaces.length)) - 1]);
       return prim;
     };
@@ -381,7 +407,7 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
     if (look.pin && slit >= 0 && Math.abs(piece.center[1]) < 1e-3) {
       const { r, y } = look.pin;
       const outside = (s: Surf) => {
-        const prim = keep(keep(solidOf(M, s, keep)).asOriginal());
+        const prim = keep(keep(solidOf(wasm, s, keep)).asOriginal());
         prims.set(prim.originalID(), [surfaces.push(surfaceOf(s, 1, false, surfaces.length)) - 1]);
         return prim;
       };

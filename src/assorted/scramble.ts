@@ -148,6 +148,17 @@ function sliceScramble(model: Model, rng: () => number): Scramble {
     turns.push({ ...turn, name: formatMove(model, nameTurn(state, turn)) });
     state.apply(turn, false);
   };
+  if (model.spec.draw) {
+    const { rounds: plan, end } = model.spec.draw(rng);
+    const around = (steps: readonly number[]) => steps.forEach((k, i) => k && play(state.step(layers[i], k)));
+    for (const steps of plan) {
+      around(steps);
+      if (!state.canTurn(cut)) throw new Error(`${model.spec.name}: the slice is held up`);
+      play(state.step(cut, 1));
+    }
+    around(end);
+    return { turns, mixed: turns.length };
+  }
   for (let round = 0; round < rounds; round++) {
     /** Per layer: the turns after which none of its pieces lies across the slice. */
     const open = layers.map((g) => clearing(state, g, cut));

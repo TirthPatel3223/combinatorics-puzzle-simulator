@@ -15,6 +15,7 @@ const MORPHIX = { kind: 'Domed tetrahedron' } as const;
 const BUILD = { kind: 'Two puzzles in one' } as const;
 const CUBOID = { kind: 'Shape-shifting cuboid' } as const;
 const TETRAHEDRON = { kind: 'Tetrahedron' } as const;
+const WALL = { kind: 'Two puzzles in one' } as const;
 const HOUSE = { kind: 'House' } as const;
 const SAIL = { kind: 'Speedcube' } as const;
 
@@ -104,6 +105,14 @@ export const GRID_MODS = [
   { id: 'fanxin-hexagonal-prism', title: 'FanXin Hexagonal Prism', subtitle: 'A 3×3 on its corner in a six-sided prism · changes shape', ...FISHER, badge: '6 sides' },
   { id: 'diansheng-3x3-hexagonal-dipyramid', title: 'DianSheng 3×3 Hexagonal Dipyramid', subtitle: 'A 3×3 with twelve faces: two six-sided pyramids base to base', ...FISHER, badge: '12 sides' },
   { id: 'diansheng-3x3-4-corner-hexagonal-dipyramid', title: 'DianSheng 3×3 4-Corner Hexagonal Dipyramid', subtitle: 'A 3×3 with four sharp corners and four cut away · changes shape', ...FISHER, badge: '4 corners' },
+  { id: 'calvins-fisher-wall-cube-i', title: "Calvin's Fisher Wall Cube I", subtitle: 'Fisher layers above and below a plain one, like bricks · line it up first', ...WALL, badge: 'Wall' },
+  { id: 'calvins-fisher-wall-cube-ii', title: "Calvin's Fisher Wall Cube II", subtitle: 'A plain 3×3 with the middle layer of a Fisher cube · line it up first', ...WALL, badge: 'Wall' },
+  { id: 'calvins-fisher-wall-cube-iii', title: "Calvin's Fisher Wall Cube III", subtitle: 'A Fisher cube with the middle layer of a windmill cube · line it up first', ...WALL, badge: 'Wall' },
+  { id: 'calvins-windmill-wall-cube-i', title: "Calvin's Windmill Wall Cube I", subtitle: 'Windmill layers above and below a plain one · line it up first', ...WALL, badge: 'Wall' },
+  { id: 'calvins-windmill-wall-cube-ii', title: "Calvin's Windmill Wall Cube II", subtitle: 'A plain 3×3 with the middle layer of a windmill cube · line it up first', ...WALL, badge: 'Wall' },
+  { id: 'calvins-windmill-wall-cube-iii', title: "Calvin's Windmill Wall Cube III", subtitle: 'A windmill cube with the middle layer of a Fisher cube · line it up first', ...WALL, badge: 'Wall' },
+  { id: 'diansheng-blade-cube', title: 'DianSheng Blade Cube', subtitle: 'A 3×3 drawn out to two sharp tips, a rhombus on every side · changes shape', ...FISHER, badge: 'Rhombohedron' },
+  { id: 'diansheng-shield-cube', title: 'DianSheng Shield Cube', subtitle: 'A 3×3 on its corner in a flat six-sided prism · changes shape', ...FISHER, badge: '6 sides' },
 ] as const satisfies readonly GridModEntry[];
 
 export type GridModId = (typeof GRID_MODS)[number]['id'];

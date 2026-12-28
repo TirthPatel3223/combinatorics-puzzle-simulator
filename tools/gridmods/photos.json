@@ -1546,5 +1546,178 @@
 830,
 740
 ]
+],
+"wall-fisher-i-b": [
+"walls11/photos/calvins-fisher-wall-cube-i/1.img",
+[
+6,
+18,
+472,
+535
+]
+],
+"wall-fisher-ii-b": [
+"walls11/photos/calvins-fisher-wall-cube-ii/1.img",
+[
+15,
+15,
+481,
+532
+]
+],
+"wall-fisher-iii-b": [
+"walls11/photos/calvins-fisher-wall-cube-iii/1.img",
+[
+24,
+12,
+490,
+529
+]
+],
+"wall-windmill-i-b": [
+"walls11/photos/calvins-windmill-wall-cube-i/1.img",
+[
+15,
+15,
+481,
+532
+]
+],
+"wall-windmill-ii-b": [
+"walls11/photos/calvins-windmill-wall-cube-ii/1.img",
+[
+6,
+15,
+472,
+532
+]
+],
+"wall-windmill-iii-b": [
+"walls11/photos/calvins-windmill-wall-cube-iii/1.img",
+[
+7,
+12,
+473,
+529
+]
+],
+"wall-fisher-i-w": [
+"walls11/photos/calvins-fisher-wall-cube-i/1.img",
+[
+526,
+21,
+992,
+538
+]
+],
+"wall-fisher-ii-w": [
+"walls11/photos/calvins-fisher-wall-cube-ii/1.img",
+[
+529,
+15,
+995,
+532
+]
+],
+"wall-fisher-iii-w": [
+"walls11/photos/calvins-fisher-wall-cube-iii/1.img",
+[
+529,
+12,
+995,
+529
+]
+],
+"wall-windmill-i-w": [
+"walls11/photos/calvins-windmill-wall-cube-i/1.img",
+[
+540,
+12,
+1006,
+529
+]
+],
+"wall-windmill-ii-w": [
+"walls11/photos/calvins-windmill-wall-cube-ii/1.img",
+[
+523,
+15,
+989,
+532
+]
+],
+"wall-windmill-iii-w": [
+"walls11/photos/calvins-windmill-wall-cube-iii/1.img",
+[
+523,
+8,
+989,
+525
+]
+],
+"wall-fisher-i-m1": [
+"walls11/photos/museum/03287-01.jpg",
+null
+],
+"wall-fisher-i-m2": [
+"walls11/photos/museum/03287-02.jpg",
+null
+],
+"wall-fisher-ii-m1": [
+"walls11/photos/museum/02215-01.jpg",
+null
+],
+"wall-fisher-ii-m2": [
+"walls11/photos/museum/02215-06.jpg",
+null
+],
+"wall-fisher-ii-blog": [
+"walls11/photos/more/cfreunde/1.img",
+[
+130,
+95,
+690,
+730
+]
+],
+"blade-kart": [
+"walls11/photos/more/cuberkart_diansheng-blade-cube-shape-mod-moren-3x3/2.img",
+null
+],
+"blade-shop": [
+"walls11/photos/diansheng-blade-cube/1.img",
+[
+292,
+366,
+802,
+604
+]
+],
+"blade-old": [
+"walls11/photos/diansheng-blade-cube/4.img",
+[
+85,
+22,
+440,
+704
+]
+],
+"shield-shop": [
+"walls11/photos/diansheng-shield-cube/1.img",
+[
+520,
+14,
+930,
+470
+]
+],
+"shield-lab": [
+"walls11/photos/more/labyrinth/1.img",
+[
+240,
+290,
+1430,
+1330
+]
 ]
 }
