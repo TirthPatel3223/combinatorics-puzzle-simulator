@@ -1,7 +1,8 @@
-# Nine Squares from TheCubicle
+# Eleven Squares from TheCubicle
 
 Square-1 mechanisms with other wedges, from the Square-0 to the Square-5. They run on the shape mod engine ([shapemods.md](shapemods.md));
-[`src/shapemods/squares.ts`](../src/shapemods/squares.ts) holds the nine, with all their measurements.
+[`src/shapemods/squares.ts`](../src/shapemods/squares.ts) holds the eleven, with all their measurements.
+The last two, whose pieces stand in each other's way, have [a part of their own](#two-that-block-themselves).
 
 | Puzzle | `?puzzle=` | Wedges in a layer | Step | Pieces |
 |---|---|---|---|---|
@@ -14,6 +15,8 @@ Square-1 mechanisms with other wedges, from the Square-0 to the Square-5. They r
 | [Lam Curvy Square-5 (Ge Mod)](https://www.thecubicle.com/products/lam-curvy-square-5-cube-ge-mod) | `lam-curvy-square-5` | as the Square-5 | 9° | 50 |
 | [Kanyon Square-Equal](https://www.thecubicle.com/products/kanyon-square-equal) | `kanyon-square-equal` | 8 × 45° | 45° | 18 |
 | [Kanyon 2×3 Square-1](https://www.thecubicle.com/products/kanyon-2x3-square-1) | `kanyon-2x3-square-1` | 4 × 72°, 2 × 36° | 36° | 14 |
+| [Kanyon 2×2 Constrained Square-1](https://www.thecubicle.com/products/kanyon-2x2-constrained-sq-1) | `kanyon-2x2-constrained-square-1` | yellow 4 × 60°, 4 × 30°; white 4 × 90° | 15° | 14 |
+| [Kanyon Bandaged Circle Square-1](https://www.thecubicle.com/products/kanyon-bandaged-circle-square-1) | `kanyon-bandaged-circle-square-1` | 4 × 60°, 4 × 30°, and 7 of a circle | 30° | 32 |
 
 Every puzzle also has a middle layer in two halves. The slice turns one side of the whole puzzle by 180°.
 
@@ -24,7 +27,7 @@ Every puzzle also has a middle layer in two halves. The slice turns one side of 
 - **`hole`** is the round hole down the middle of the outer layers, **`inner`** the radius of the edges between two cuts. That radius makes the small round holes
   where the grooves of a Square-0 meet.
 - **`pillow`** is a rounded box, (|x|^p + |z|^p)^(q/p) + |y|^q = 1: the body of the Lam Curvy.
-- **Scrambles** are 14 to 18 slices with random free layer turns between them, played from solved. Over ten scrambles of each puzzle, 30% to 70% of the top layer's pieces
+- **Scrambles** of the first nine are 14 to 18 slices with random free layer turns between them, played from solved. Over ten scrambles of each puzzle, 30% to 70% of the top layer's pieces
   end up below on average, and at least nine of the ten change the shape (`tests/shapemods/squares.test.ts`).
 
 ## Measurements
@@ -88,6 +91,85 @@ puzzle's width.
 - **Square-5:** the real stickers keep a wider border at the cube's edges than along the grooves. The model has one border all round, like the other puzzles here.
 - Steps of 9° (Square-5) and 36° (2×3) follow from the wedges; no source gives them.
 
+## Two that block themselves
+
+Kanyon's **2×2 Constrained Square-1** and **Bandaged Circle Square-1**. Random turns mix neither of them, so both have a scramble made of algorithms.
+
+### What they are
+
+- **Constrained.** A Square-1 above, a 2×2 below: 54 mm, "constrained movement", and "watch out for parity – it's 70 moves long!" (shop page). The white layer's cuts lie in the
+  middles of the sides, 15° off the slice, so the slice is blocked on the solved puzzle until the white layer is half a step out of line. Half steps are written
+  `(0,-0.5)`; the buttons turn by 15°.
+- **Bandaged Circle.** A Square-1 with a circle in both outer layers. In each layer the corner between blue and red is one piece with its wedge of the circle. The
+  [maker's video](https://www.youtube.com/watch?v=utlnO0XfNHE) shows how it works: with both of these corners in one layer, the circle of the other layer can turn (1:28), and one
+  small turn of it takes slices away (1:44). The circles have the letters `u` and `d` and the keys `C` and `V`.
+- The puzzle only counts as solved when every wedge of a circle lies under a piece of its own kind. A circle that is one step off has the right colour all over, but its cuts do not
+  meet those of the ring.
+
+### The Constrained puzzle, searched completely
+
+`tools/shapemods/constrained.mjs` goes through every state (about 10 s). There are 4,740 shapes that leave the slice free and 65,525,760 states, all of which can be reached; the
+farthest is 21 slices from solved. Two swapped edges take at least 19 slices, or 40 single turns. That fits the shop's warning: the model needs a long parity algorithm too, and gets no
+short cut the real puzzle lacks. It does not prove the shop's 70 moves.
+
+### Scrambles
+
+**Constrained.** `mixConstrained` plays four algorithms that keep the cube's shape, each after random quarter turns of both layers; in half of all scrambles one more that swaps two edges and
+nothing else (20 slices); then the shortest way to one of the 4,740 shapes, drawn at random. Together about 37 slices.
+
+How far the scrambled puzzle is from solved, compared with all states (share that would have to move to make the two spreads equal; 20,000 scrambles):
+
+| Scramble | Off by |
+|---|---|
+| 14 random slices, as on a Square-1 | 86% |
+| 50 random slices | 59% |
+| 100 random slices | 36% |
+| 200 random slices | 13% |
+| 400 random slices | 2.7% |
+| **the app's, 37 slices** | **0.9%** |
+
+**Bandaged Circle.** `mixCircle` does what the maker advises (2:10): first slices as on a Square-1, then the circles. Ten times it brings both fused corners into one layer, turns the free
+circle and slices again; about 32 slices in all. Compared with 100 such rounds, over 1,200 to 2,000 scrambles:
+
+| | Square-1 slices only (14) | the app's | 100 rounds |
+|---|---|---|---|
+| wedges still under their own piece | 29% | 24% | 24% |
+| ring pieces from above that lie above | 50% | 50% | 50% |
+| odd order of the ring's edges, of the circle's edges | 50%, 52% | 49%, 50% | 52%, 50% |
+| top circle has four edges | 71% | 60% | 57% |
+| both fused corners in one layer | 46% | 38% | 40% |
+
+These are only a few numbers about the state, not a search of all states.
+
+### Measurements and layover
+
+`kanyon2.py` fits a camera to the photos, `kanyon2_layover.py` lays the final meshes over them, each in the state its photo shows. The wrong model has its upright cuts turned by 4° and its layers and
+circle 0.05 units off.
+
+| Puzzle | Fitted | In the model |
+|---|---|---|
+| Constrained | cuts 15.2° off the middle, h 0.349, height 1.023 | 15°, h 0.35, height 1.02 |
+| Bandaged Circle | cuts 14.9°, h 0.346, height 1.023, circle 0.662 (0.653 to 0.672 from single photos) | 15°, h 0.345, height 1.024, circle 0.656 |
+
+| Photo | Colours | Wrong model | Grooves | Wrong model |
+|---|---|---|---|---|
+| Constrained, shop, red and green | 0.991 | 0.991 | 0.690 | 0.294 |
+| Constrained, shop, green and orange | 0.992 | 0.992 | 0.535 | 0.262 |
+| Circle, shop, black up | 0.984 | 0.984 | 0.528 | 0.364 |
+| Circle, shop, white up, after `(-2,0) / u6 / (2,0)` | 0.971 | 0.879 | 0.505 | 0.507 |
+| Circle, video at 1:45, after `(-2,0) / u1' / (2,0)` | 0.936 | 0.839 | 0.568 | 0.253 |
+
+Where every side has one colour, the colours say nothing about the cuts; the grooves do. On the white photo it is the other way round: its grooves are too faint to tell the two
+models apart, and the black half of the circle does. Every photo in this table was used for the fit.
+
+The model reaches the two mixed patterns with the turns given above, and both fused corners lie where the photos show them. `tests/shapemods/kanyon2.test.ts` checks this.
+
+### What is a guess here
+
+- **Constrained:** the blue side is not in the two photos that were measured. No source says that the mechanism has no further stops; the search only shows that none are needed for the
+  shop's long parity.
+- **Both:** everything inside. The hole in the middle ends on the coloured middle layer, as on every stickerless puzzle here; on the photos it is dark. No size is given for the Bandaged Circle.
+
 ## Not done
 
 There is no solver ladder for these puzzles, so the "Solver rungs" link is hidden on their pages.
@@ -97,6 +179,11 @@ There is no solver ladder for these puzzles, so the "Solver rungs" link is hidde
 ```
 python tools/shapemods/squares.py                                                           # fits; pictures and numbers in fit-out/squares
 python tools/shapemods/lam.py
+python tools/shapemods/kanyon2.py                                                           # the two that block themselves: fits
+npx vitest run --config tools/shapemods/vitest.config.ts tools/shapemods/kanyon2.gen.ts    # their final meshes
+python tools/shapemods/kanyon2_layover.py
+npx vitest run --config tools/shapemods/vitest.config.ts tools/shapemods/mixing.gen.ts     # how well they mix
+node --max-old-space-size=5000 tools/shapemods/constrained.mjs mix
 npx vitest run --config tools/shapemods/vitest.config.ts tools/shapemods/layover.gen.ts    # final meshes
 python tools/shapemods/squares_layover.py                                                   # Dice and pictures
 PORT=5397 bash tools/shapemods/shots.sh OUT 1280 820 ylogic-square-4 corner scramble        # screenshots, with a dev server on that port

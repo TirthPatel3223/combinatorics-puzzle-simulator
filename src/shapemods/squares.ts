@@ -1,11 +1,12 @@
 /**
- * The nine plain Squares: a Square-1 mechanism with other wedges. Lengths are in units of half the cube's width; docs/squares.md
- * tells where the numbers come from, and tools/shapemods/squares.py and lam.py measure them on the photos.
+ * The plain Squares: a Square-1 mechanism with other wedges. Lengths are in units of half the cube's width; docs/squares.md
+ * tells where the numbers come from, and tools/shapemods/squares.py, lam.py and kanyon2.py measure them on the photos.
  */
 
 import type { ShapeModId } from './ids';
 import type { Look, Spec } from './spec';
-import { BOX_VIEWS, SQ1, SQ2, Y, box, layerGrips, look, sliceGrip, spoke, squareCuts } from './squareParts';
+import { mixCircle, mixConstrained } from './mixing';
+import { BOX_VIEWS, SQ1, SQ2, Y, box, circleCuts, circleGrips, layerGrips, look, sliceGrip, spoke, squareCuts } from './squareParts';
 import { pillow } from './surface';
 
 type Square = Omit<Spec, 'id'>;
@@ -152,6 +153,40 @@ const twoThree: Square = {
   example: '(5,0) / (0,5) /',
 };
 
+/** The brighter plastic of Kanyon's later puzzles. */
+const VIVID = ['#0e9f48', '#2391dc', YELLOW, WHITE, '#cb242b', '#e8650f'];
+
+const constrained: Square = {
+  name: 'Kanyon 2×2 Constrained Square-1',
+  kind: 'Constrained Square-1',
+  meta: 'Kanyon · 54 mm · 3D printed',
+  about: 'A Square-1 above and a 2×2 below: four edges of 30° and four corners of 60° in the yellow layer, four corners of 90° in the white one, whose cuts lie in the middles of the sides. So the slice is blocked at first, until the white layer is half a step out of line. Later the wide corners stand in its way in both layers, and the few shapes that let it through form a maze: from one half of them to the other there is hardly a way. Two swapped edges are on the far side of it, 20 slices away.',
+  ...square({ degrees: 15, top: SQ1, bottom: [0, 90], slice: 75, h: 0.35, size: [1, 1.02], colors: VIVID, look: { ...MOULDED, inner: 0.12 }, more: 'cut' }),
+  unit: 2,
+  hole: 0.075,
+  scramble: 0,
+  mix: mixConstrained,
+  mixName: 'Algorithms, then a random shape',
+  example: '(0,-0.5) / (3,-3) / (-3,3) / (0,0.5)',
+};
+
+const CIRCLE = 0.656;
+const bandaged: Square = {
+  name: 'Kanyon Bandaged Circle Square-1',
+  kind: 'Circle Square-1',
+  meta: 'Kanyon · 3D printed',
+  about: 'A Square-1 with a circle cut into both outer layers. In each layer the corner between blue and red is one piece with its wedge of the circle, so neither circle can turn at first. Slice both of these corners into one layer, and the circle of the other layer is free. But the slice only works where a cut of the ring and a cut of the circle lie along it, so one small turn of a circle takes slices away. Stickerless, with a black side where most cubes have yellow.',
+  ...square({ degrees: 30, top: SQ1, slice: 75, h: 0.345, size: [1, 1.024], colors: [VIVID[0], VIVID[1], BLACK, WHITE, VIVID[4], VIVID[5]], look: { ...MOULDED, inner: 0.07 }, more: 'cut' }),
+  cuts: [...squareCuts(0.345, SQ1, 75), ...circleCuts(CIRCLE)],
+  grips: [...layerGrips(0.345, 30), sliceGrip(spoke(75)), ...circleGrips(0.345, CIRCLE, 30)],
+  circle: CIRCLE,
+  hole: 0.14,
+  scramble: 0,
+  mix: mixCircle,
+  mixName: 'Square-1 first, then the circles',
+  example: '(6,0) / u3 / (6,0)',
+};
+
 export const SQUARES = {
   'shengshou-mr-m-square-0': () => zero,
   'calvins-square-2': () => two,
@@ -162,4 +197,6 @@ export const SQUARES = {
   'lam-curvy-square-5': () => lam,
   'kanyon-square-equal': () => equal,
   'kanyon-2x3-square-1': () => twoThree,
+  'kanyon-2x2-constrained-square-1': () => constrained,
+  'kanyon-bandaged-circle-square-1': () => bandaged,
 } satisfies Partial<Record<ShapeModId, () => Square>>;

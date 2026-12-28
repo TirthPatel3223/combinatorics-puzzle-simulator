@@ -2,7 +2,7 @@
 
 import { type Vec3, scale } from '../puzzle/vec';
 import type { Cut, Face, Grip, Spec } from './spec';
-import { type Surf, plane } from './surface';
+import { type Surf, cylinder, plane } from './surface';
 
 export const D = Math.PI / 180;
 export const X: Vec3 = [1, 0, 0];
@@ -45,6 +45,23 @@ export const squareCuts = (h: number, spokes: readonly number[], slice: number, 
   ...below.map((a): Cut => ({ s: spoke(a), within: [[1, -1]] })),
   { s: spoke(slice), within: [[0, -1], [1, 1]] },
 ];
+
+/**
+ * A circle of radius r through both outer layers, but not through the corners at the front left: those are one piece with their
+ * wedges of the circle. For `squareCuts` with the four spokes of SQ1 in each layer, which come first.
+ */
+export const circleCuts = (r: number): Cut[] =>
+  ([[0, 1, 2], [1, -1, 6]] as const).flatMap(([level, side, spokes]): Cut[] => {
+    const s = cylinder([0, 0, 0], Y, r);
+    // The corner lies beyond the first spoke and before the second.
+    return [
+      { s, within: [[level, side], [spokes, -1]] },
+      { s, within: [[level, side], [spokes, 1], [spokes + 1, 1]] },
+    ];
+  });
+
+export const circleGrips = (h: number, r: number, degrees: number): Grip[] =>
+  layerGrips(h, degrees).map((g, i) => ({ ...g, name: g.name.toLowerCase(), label: i ? 'bottom circle' : 'top circle', region: [...g.region, [cylinder([0, 0, 0], Y, r), -1]], rank: 3 }));
 
 export const SQ1 = [15, 75, 105, 165];
 export const SQ2 = [15, 45, 75, 105, 135, 165];

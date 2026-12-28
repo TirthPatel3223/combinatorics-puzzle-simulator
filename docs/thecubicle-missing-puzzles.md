@@ -1,8 +1,8 @@
 # TheCubicle puzzles that are not in the app
 
-**130 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
+**128 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
 [thecubicle.com](https://www.thecubicle.com) (4,819 products, sold-out and discontinued ones included). It was last checked against the app on
-2026-12-26, when the library had 755 entries; everything already built was taken off, and ten more puzzles by choice.
+2026-12-27, when the library had 757 entries; everything already built was taken off, and ten more puzzles by choice.
 
 LanLan's FTO is off the list because the app's Face-Turning Octahedron is the same puzzle.
 
@@ -17,11 +17,6 @@ one product; other makers may sell the same puzzle.
 ### Mixups (1)
 
 - [LimCube 3x3 Mixup Ultimate](https://www.thecubicle.com/products/fangshi-limcube-3x3-mixup)
-
-### Square-1 family and discs (2)
-
-- [Kanyon 2x2 Constrained Square-1](https://www.thecubicle.com/products/kanyon-2x2-constrained-sq-1)
-- [Kanyon Bandaged Circle Square-1](https://www.thecubicle.com/products/kanyon-bandaged-circle-square-1)
 
 ### Void (4)
 

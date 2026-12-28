@@ -54,14 +54,16 @@ const pretty = (move: string) => move.replace(/'/g, '′');
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 function legend(model: Model): string {
-  const { grips, square } = model.spec;
+  const { grips, square, unit = 1, circle } = model.spec;
   const code = (s: string) => `<code>${s}</code>`;
   const plain = grips.filter((g) => !g.odd);
   const odd = grips.filter((g) => g.odd);
   const parts: string[] = [];
   if (square) {
     const { degrees } = grips[model.gripNamed('U')];
-    parts.push(`${code('(1,0)')} = ${plain[0].label} by ${degrees}° clockwise, ${code('(0,1)')} = ${plain[1].label}, ${code('/')} = half the puzzle over by 180°.`);
+    parts.push(`${code('(1,0)')} = ${plain[0].label} by ${degrees * unit}° clockwise, ${code('(0,1)')} = ${plain[1].label}, ${code('/')} = half the puzzle over by 180°.`);
+    if (unit > 1) parts.push(`${code('(0,0.5)')} = ${degrees}°, half a step.`);
+    if (circle) parts.push(`${code('u')} ${code('d')} = only the circle in the top or bottom layer.`);
   } else {
     for (const degrees of [...new Set(plain.map((g) => g.degrees))]) {
       const own = plain.filter((g) => g.degrees === degrees);
@@ -75,25 +77,26 @@ function legend(model: Model): string {
 }
 
 function squareHint({ spec }: Model): string {
+  const circles = spec.circle ? 'A circle only turns while no corner fused to it lies in its layer. ' : '';
   const arrows = spec.rows!.more === 'cut' ? 'The plain arrows and a click turn a layer to the next place where the slice is free. ' : 'Every step of a layer leaves the slice free. ';
-  return `${arrows}Keys: <kbd>U</kbd>, <kbd>D</kbd> (Shift reverses) and <kbd>S</kbd>. `;
+  return `${circles}${arrows}Keys: <kbd>U</kbd>, <kbd>D</kbd>${spec.circle ? ', <kbd>C</kbd>, <kbd>V</kbd>' : ''} (Shift reverses) and <kbd>S</kbd>. `;
 }
 
 /** The Squares: a wide slice button, and arrows for each layer. */
 function squareRows(model: Model): string {
   const { grips, rows } = model.spec;
-  const row = (name: 'U' | 'D', label: string) => {
+  const row = (name: 'U' | 'D' | 'u' | 'd', label: string) => {
     const grip = model.gripNamed(name);
     const { degrees } = grips[grip];
     const pair = (by: number | 'cut') =>
       [-1, 1].map((dir) => {
-        const what = `${label} layer ${dir > 0 ? 'clockwise' : 'anticlockwise'} ${by === 'cut' ? 'to the next cut' : `by ${by * degrees} degrees`}`;
+        const what = `${label}${name === 'U' || name === 'D' ? ' layer' : ''} ${dir > 0 ? 'clockwise' : 'anticlockwise'} ${by === 'cut' ? 'to the next cut' : `by ${by * degrees} degrees`}`;
         return `<button type="button" class="mv mv--slice" data-grip="${grip}" data-by="${by}" data-way="${dir}" aria-label="${what}" title="${what}">${dir > 0 ? '↻' : '↺'}${by === 'cut' ? '' : ` ${by * degrees}°`}</button>`;
       }).join('');
     const more = rows!.more;
     return `<div class="edge-row${more === null ? ' edge-row--two' : ''}"><span class="edge-row__label">${label}</span>${more === 'cut' ? pair('cut') + pair(1) : pair(1) + (more === null ? '' : pair(more))}</div>`;
   };
-  return `<button type="button" class="btn btn--primary sq1-slash" data-grip="${model.gripNamed('/')}">Slice <kbd>S</kbd></button><div class="edge-grid">${row('U', 'Top')}${row('D', 'Bottom')}</div>`;
+  return `<button type="button" class="btn btn--primary sq1-slash" data-grip="${model.gripNamed('/')}">Slice <kbd>S</kbd></button><div class="edge-grid">${row('U', 'Top')}${row('D', 'Bottom')}${model.spec.circle ? row('u', 'Top circle') + row('d', 'Bottom circle') : ''}</div>`;
 }
 
 function template(model: Model): string {
@@ -109,7 +112,7 @@ function template(model: Model): string {
     })
     .join('');
   const stickers = model.stickerCount ? ` · ${model.stickerCount} stickers` : '';
-  const tag = spec.square ? (spec.lead.length ? 'Lines up, then slices' : 'Random slices') : spec.lead.length ? 'Lines up, then turns' : 'Random turns';
+  const tag = spec.mixName ?? (spec.square ? (spec.lead.length ? 'Lines up, then slices' : 'Random slices') : spec.lead.length ? 'Lines up, then turns' : 'Random turns');
   return /* html */ `
   <header class="panel__header">
     <p class="eyebrow eyebrow--brand">${ICON.solid}<span>${spec.kind}</span></p>

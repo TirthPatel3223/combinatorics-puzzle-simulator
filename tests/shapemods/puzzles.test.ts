@@ -32,13 +32,17 @@ const FACTS: Record<ShapeModId, readonly [pieces: number, free: string]> = {
   'lam-curvy-square-5': [50, 'U D /'],
   'kanyon-square-equal': [18, 'U D /'],
   'kanyon-2x3-square-1': [14, 'U D /'],
+  'kanyon-2x2-constrained-square-1': [14, 'U D'],
+  'kanyon-bandaged-circle-square-1': [32, 'U D /'],
 };
 
 const run = (model: Model, state: State, turns: readonly Turn[]) => turns.forEach((t) => expect(state.apply(t), formatTurn(model, t)).toBe(true));
 
 describe.each(SHAPE_MODS.map((p) => [p.id] as const))('%s', (id) => {
   const model = new Model(specOf(id));
-  const { grips, lead } = model.spec;
+  const { grips, circle } = model.spec;
+  // Here half a step frees the slice; and the fused corners hold both circles.
+  const lead = id === 'kanyon-2x2-constrained-square-1' ? ['(0,-0.5)'] : model.spec.lead;
 
   it('has its pieces and starts with the right turns free', () => {
     const [pieces, free] = FACTS[id];
@@ -51,14 +55,14 @@ describe.each(SHAPE_MODS.map((p) => [p.id] as const))('%s', (id) => {
   it('lets everything turn once the solved shape is lined up', () => {
     const state = State.solved(model);
     run(model, state, lead.flatMap((n) => parseTurns(model, n)));
-    expect(state.free().size).toBe(grips.length);
+    expect(state.free().size).toBe(circle ? 3 : grips.length);
   });
 
   it('comes round after whole turns, and undoes every scramble', () => {
     const start = State.solved(model);
     run(model, start, lead.flatMap((n) => parseTurns(model, n)));
     grips.forEach((g, grip) => {
-      if (g.odd) return;
+      if (g.odd || !start.canTurn(grip)) return;
       const s = start.clone();
       for (let i = 0; i < stepsOf(g); i++) expect(s.apply({ grip, steps: 1 })).toBe(true);
       expect(s.key()).toBe(start.key());

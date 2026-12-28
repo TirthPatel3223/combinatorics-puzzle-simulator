@@ -1,6 +1,7 @@
 /** What describes one puzzle: its body, its cuts, what turns, and its looks. The mechanism's centre is the origin; +y is up, +z the front. */
 
 import type { Vec3 } from '../puzzle/vec';
+import type { Stretch } from './mixing';
 import type { Surf } from './surface';
 
 /** Beyond a cut (1, outside the surface) or before it (-1). */
@@ -75,6 +76,17 @@ export interface Spec {
   readonly views: Readonly<Record<'corner' | 'face' | 'edge', LookFrom>>;
   /** Square-1 notation: (top, bottom) and / . */
   readonly square?: boolean;
+  /** Steps of a layer to one unit of the notation: 2 where (1,0) is 30° but half of that can be turned as well. */
+  readonly unit?: number;
+  /**
+   * Radius of the circle cut into both outer layers: the grips u and d turn it by itself, while no corner that is fused to it
+   * lies in that layer. Such a puzzle is only solved when every wedge lies where one of its kind belongs.
+   */
+  readonly circle?: number;
+  /** A scramble of its own (mixing.ts), in place of random slices. */
+  readonly mix?: (rng: () => number) => readonly Stretch[];
+  /** What the scramble card says about it. */
+  readonly mixName?: string;
   /** Radius of the round hole down the middle of the outer layers (a Square-1's first two cuts are the level ones). */
   readonly hole?: number;
   /**
