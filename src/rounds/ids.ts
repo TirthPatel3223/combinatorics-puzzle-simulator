@@ -17,6 +17,12 @@ export const ROUNDS = [
   { id: 'verypuzzle-eliac', title: 'VeryPuzzle Eliac', subtitle: 'Two circles, one turning by 90°, one by 180° · 55 pieces', badge: '2 circles' },
   { id: 'verypuzzle-snow-mystery', title: 'VeryPuzzle Snow Mystery', subtitle: 'A two-layer snowflake whose arms flip over between the layers', badge: '2 layers' },
   { id: 'verypuzzle-super-star', title: 'VeryPuzzle Super Star', subtitle: 'Twelve five-pointed and twenty six-pointed stars · 90 pieces', badge: '32 stars' },
+  { id: 'arecibo', title: 'Arecibo', subtitle: 'Two circles that overlap by more than half, 69 pieces · 120° turns', badge: '2 circles' },
+  { id: 'arecibo-plus', title: 'Arecibo Plus', subtitle: 'Three circles and a hidden one in the middle · 112 pieces', badge: '3 + 1 circles' },
+  { id: 'rainbow-arecibo', title: 'Rainbow Arecibo', subtitle: 'Six circles in a ring that all share one hexagon · 139 pieces', badge: '6 circles' },
+  { id: 'rainbow-arecibo-plus', title: 'Rainbow Arecibo Plus', subtitle: 'Seven circles, 60° turns, never blocked · 301 pieces', badge: '7 circles' },
+  { id: 'pyramium', title: 'Pyramium', subtitle: 'Six circles piled up one on two on three · 90° turns, 83 pieces', badge: '6 circles' },
+  { id: 'verypuzzle-algol', title: 'VeryPuzzle Algol', subtitle: 'Two circles of four shapes that jumble · 35 pieces', badge: '2 circles' },
 ] as const;
 
 export type RoundId = (typeof ROUNDS)[number]['id'];

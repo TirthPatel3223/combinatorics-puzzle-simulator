@@ -5,7 +5,7 @@ import { type Grip, type Spec, cycleOf } from '../spec';
 /** What the panel tells about a puzzle; other engines have one of their own. */
 export interface PanelModel {
   readonly count: number;
-  readonly spec: Pick<Spec, 'kind' | 'name' | 'meta' | 'about' | 'example' | 'jumbles' | 'algorithms' | 'opening' | 'slice' | 'wheels' | 'bandaged'> & { readonly legend?: string; readonly switched?: boolean; readonly grips: readonly Pick<Grip, 'name' | 'label' | 'group' | 'degrees' | 'cycle' | 'drags'>[] };
+  readonly spec: Pick<Spec, 'kind' | 'name' | 'meta' | 'about' | 'example' | 'jumbles' | 'algorithms' | 'opening' | 'slice' | 'wheels' | 'bandaged'> & { readonly legend?: string; readonly switched?: boolean; readonly strides?: readonly [number, 1]; readonly grips: readonly Pick<Grip, 'name' | 'label' | 'group' | 'degrees' | 'cycle' | 'drags'>[] };
 }
 
 /** 51.4° for a seventh of a circle. */
@@ -89,7 +89,7 @@ const kbd = (k: string) => `<kbd>${k}</kbd>`;
 
 /** The sentence that tells which keys turn what. */
 export function keysHint(model: PanelModel, layout: TurnLayout): string {
-  const { grips, jumbles } = model.spec;
+  const { grips, jumbles, strides } = model.spec;
   const parts: string[] = [];
   const letters = layout.switched ? [] : grips.filter((g) => isLetter(g.name)).map((g) => kbd(g.name));
   if (letters.length) parts.push(`${letters.join(' ')} turn the layers of that name`);
@@ -97,5 +97,5 @@ export function keysHint(model: PanelModel, layout: TurnLayout): string {
   if (edges && !letters.length) parts.push(`${['QWER', 'ASDF', 'ZXCV'].map((r) => [...r].map(kbd).join('')).join(' · ')} turn the edges`);
   const numbered = numberedGroup(model, layout, 0);
   if (numbered) parts.push(`${kbd('1')}${numbered.grips.length > 1 ? `–${kbd(String(numbered.grips.length))}` : ''} turn the ${layout.switched ? 'layers shown' : numbered.name.toLowerCase()} in the order of the buttons`);
-  return `Keys ${parts.join(', ')} (Shift reverses)${jumbles ? `; ${kbd('J')} toggles Full / Jumble` : ''}.`;
+  return `Keys ${parts.join(', ')} (Shift reverses)${jumbles ? `; ${kbd('J')} toggles Full / Jumble` : strides ? `; ${kbd('J')} toggles ${strides.map((n) => `${roundDegrees(n * grips[0].degrees)}°`).join(' / ')}` : ''}.`;
 }

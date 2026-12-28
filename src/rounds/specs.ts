@@ -1,4 +1,5 @@
 import type { RoundId } from './ids';
+import { crossings } from './puzzles/arecibo';
 import { twoCircles, wavyCircles } from './puzzles/circles';
 import { eliac } from './puzzles/eliac';
 import { geraniums } from './puzzles/geranium';
@@ -26,5 +27,11 @@ const ALL: Readonly<Record<RoundId, Omit<Spec, 'id'>>> = {
   'verypuzzle-eliac': eliac,
   'verypuzzle-snow-mystery': snowMystery,
   'verypuzzle-super-star': superStar,
+  arecibo: crossings.arecibo,
+  'arecibo-plus': crossings['arecibo-plus'],
+  'rainbow-arecibo': crossings['rainbow-arecibo'],
+  'rainbow-arecibo-plus': crossings['rainbow-arecibo-plus'],
+  pyramium: crossings.pyramium,
+  'verypuzzle-algol': crossings.algol,
 };
 export const specOf = (id: RoundId): Spec => ({ id, ...ALL[id] });

@@ -36,6 +36,8 @@ export async function start(ctx: AppContext, id: RoundId): Promise<void> {
 
   let scrambleList: readonly string[] | null = null;
   let speed = 1;
+  /** Whether a click makes the first of the `strides`, on a puzzle that has them. */
+  let long = !!spec.strides;
   let hover: number | null = null;
   let dirtyLight = true;
   let loading = true;
@@ -80,7 +82,7 @@ export async function start(ctx: AppContext, id: RoundId): Promise<void> {
       panel.flash(`Blocked: a piece lies across the rim of ${spec.grips[g].name}`);
       return;
     }
-    const steps = spec.blocks ? (state.stops(g, !anticlockwise)[0] ?? 1) : 1;
+    const steps = long ? spec.strides![0] : spec.blocks ? (state.stops(g, !anticlockwise)[0] ?? 1) : 1;
     const n = cycleOf(spec.grips[g]);
     // Named the short way round, played the way it was asked for.
     play(2 * steps > n ? { grip: g, steps: n - steps, stop: 0, dir: anticlockwise ? -1 : 1 } : { grip: g, steps, stop: 0, dir: anticlockwise ? 1 : -1 }, false, TURN_MS, (anticlockwise ? 1 : -1) * steps);
@@ -143,7 +145,9 @@ export async function start(ctx: AppContext, id: RoundId): Promise<void> {
       panel.setView(v);
     },
     onLabels: (on) => labels.setVisible(on),
-    onStops: () => {},
+    onStops: (on) => {
+      long = !!spec.strides && !on;
+    },
     onSpeed: (f) => {
       speed = f;
     },

@@ -1,6 +1,6 @@
 # Crossing circles, geraniums and a ring of balls
 
-Seventeen puzzles from TheCubicle whose turns go round points beside the middle, which the other engines cannot do. They run on [`src/rounds`](../src/rounds): every piece has a pose
+Twenty-three puzzles, seventeen from TheCubicle and six from HKNowStore, whose turns go round points beside the middle, which the other engines cannot do. They run on [`src/rounds`](../src/rounds): every piece has a pose
 (a rotation and a place), and a turn is a rotation about any point.
 
 | Puzzle | `?puzzle=` | What it is | Pieces |
@@ -27,6 +27,17 @@ Fourteen of VeryPuzzle's, designed by Leslie Le:
 | [Eliac](https://www.thecubicle.com/products/verypuzzle-eliac-puzzle) | `verypuzzle-eliac` | Two circles, 90° and 180° | 55 |
 | [Snow Mystery](https://www.thecubicle.com/products/verypuzzle-snow-mystery) | `verypuzzle-snow-mystery` | Two layers of six flakes, 60° and 180° | 14 |
 | [Super Star](https://www.thecubicle.com/products/verypuzzle-super-star) | `verypuzzle-super-star` | A ball of 32 stars, 72° and 120° | 90 |
+
+Six from HKNowStore. The links go to the collection of the Twisty Puzzles Museum:
+
+| Puzzle | `?puzzle=` | What it is | Pieces |
+|---|---|---|---|
+| [Arecibo](https://twistypuzzles.com/app/museum/museum_showitem.php?pkey=9413) | `arecibo` | Two circles, 120° | 69 |
+| [Arecibo Plus](https://twistypuzzles.com/app/museum/museum_showitem.php?pkey=10366) | `arecibo-plus` | Three circles and one in the middle, 120° and 60° | 112 |
+| [Rainbow Arecibo](https://twistypuzzles.com/app/museum/museum_showitem.php?pkey=10205) | `rainbow-arecibo` | Six circles, 120° and 60°, one hidden in the middle | 139 |
+| [Rainbow Arecibo Plus](https://twistypuzzles.com/app/museum/museum_showitem.php?pkey=10206) | `rainbow-arecibo-plus` | Seven circles with more cuts, 60° | 301 |
+| [Pyramium](https://twistypuzzles.com/app/museum/museum_showitem.php?pkey=9997) | `pyramium` | Six circles in a triangle, 90° | 83 |
+| [VeryPuzzle Algol](https://twistypuzzles.com/app/museum/museum_showitem.php?pkey=6103) | `verypuzzle-algol` | Two circles of clear pieces round discs, 36° | 35 |
 
 ## The 2-Circle Puzzles
 
@@ -65,6 +76,22 @@ Fourteen of VeryPuzzle's, designed by Leslie Le:
   0.942 of the others' height, and the bottom of a pit is 0.3243 of its five plus 0.2917 of each of its sixes; both were fitted to 27 corners and 20 pits marked on two photos (`tools/petals/starpits.py`,
   5.9 pixels off on photos of about 1000).
 
+## The Arecibos, the Pyramium and the Algol
+
+El Cubitero and Vladi Delimollov made the Arecibo in 2021; Xu Hai Kun made its three relatives and the Pyramium in 2022; Dmitry Andreev designed the Algol (2017), which VeryPuzzle sold.
+Lengths are in radii of a circle. The arcs are in [`arecibo.data.ts`](../src/rounds/puzzles/arecibo.data.ts), written by `tools/arecibo/write.py`, which checks that the pieces fill the circles.
+
+- **Arecibo.** Circles at ±0.41. At 60° pieces lie across the other rim, so only 120° is offered, and nothing is ever stuck.
+- **Arecibo Plus and Rainbow Arecibo.** While every circle stands at a multiple of 120°, all that show can turn. At 60° some of them are stuck. The panel turns by 120° and has a switch (`J`) for 60°;
+  algorithms count in 60° (`A` is 60°, `A2` is 120°).
+- **The Rainbow's hidden circle.** After `A C' E3` the rims line up round the middle, and a seventh circle `M` can turn by 120°. This follows from the cuts; no page mentions it.
+- **Rainbow Arecibo Plus.** The extra cuts make every 60° turn possible, so nothing is ever stuck, and the middle circle turns like the others. The museum counts seven circles, the shop's title six.
+- **Pyramium.** Quarter turns, never stuck.
+- **Algol.** Four shapes: triangle with a hole, bone, oval and horn, the last lying either way up. Circles are 1.2959 apart. A click goes on to the next stop that frees the other circle: 36° never does
+  from solved, 72° (`L`) or 144° (`R`) and more do. A scan of 300 random positions found no useful stop between the multiples of 36°. The discs in the middle are fixed. The cover is three sheets of
+  acrylic with slots for the fingers.
+- **Solved.** Pieces of the same shape and colour can stand for each other.
+
 ## Scrambles
 
 Real turns from solved, listed in the Scramble card and undone by undo: 36 turns of the two circles in turn, or nine rounds of six turned half-balls and a turn of the disc.
@@ -72,6 +99,9 @@ Real turns from solved, listed in the Scramble card and undone by undo: 36 turns
 
 The Geraniums take 30 to 140 turns, each chosen from six drawn at random for leaving many circles free, and circles not used much. Only stops that free a neighbour are drawn. The Butterfly's scramble
 begins with one of five short ways to its hidden circle, found by search. Those that take long to find are stored by `npm run bake`.
+
+The Arecibo takes 36 turns, the Pyramium and the Algol 60, the Rainbow Plus 90. The Plus and the Rainbow mix calm turns by 120° with trips in which three circles go to 60° and back, about 50 and 80 turns;
+the trips of the Rainbow also turn its hidden circle. Every turn is checked against the real position. Over six seeds each, 0 to 14% of the pieces stayed home.
 
 ## Layover
 
@@ -124,6 +154,27 @@ hardly notice a moved cut, so for these stickerless puzzles the lines tell more.
 - **Hex Shaper.** Its pieces are black in black on the photos, so outline and grooves are compared instead of colours.
 - On some photos circles are turned: those of the Mini, Pocket, Geranium, Hex Shaper and Snow Mystery. The model was turned the same way (`TURNED` in `tools/rounds/layover.gen.ts`).
 
+### The six from HKNowStore
+
+The same method; "moved" has cuts of radius 1.05 instead of 1.
+
+| Puzzle | Photo | Colours, mean | Moved | Lines | Moved |
+|---|---|---|---|---|---|
+| Arecibo | collection | 0.917 | 0.867 | 0.960 | 0.689 |
+| Arecibo Plus | collection | 0.935 | 0.921 | 0.959 | 0.671 |
+| Rainbow Arecibo | collection | 0.861 | 0.841 | 0.942 | 0.810 |
+| Rainbow Arecibo | shop, front | 0.969 | 0.932 | 0.878 | 0.563 |
+| Rainbow Arecibo | shop, back | 0.958 | 0.924 | 0.785 | 0.554 |
+| Rainbow Arecibo Plus | collection | 0.927 | 0.883 | 0.884 | 0.758 |
+| Pyramium | collection | 0.930 | 0.910 | 0.941 | 0.790 |
+| Algol | shop, front | 0.952 | 0.943 | | |
+| Algol | shop, underside | 0.946 | 0.944 | | |
+
+- **Algol.** The colours cannot tell a moved model apart, and the lines are of no use on clear plastic. The holes in the triangles can (`tools/arecibo/holes.py`): 0.783 and 0.810, against 0.614 and 0.677
+  with the circles 0.05 further apart and 0.446 and 0.570 turned by 6°. The size of the holes was itself set from these two photos. Loose pieces in the real one lie up to 0.03 out of place.
+- **One photo:** Arecibo, Arecibo Plus, Rainbow Plus and Pyramium.
+- On the collection's Rainbow Arecibo the pink middle and the violet pieces come out nearly the same colour (0.41 for the middle).
+
 ## What is a guess
 
 - **2-Circle:** its thickness. The photos show red on the left once and blue once; one of them is turned end for end.
@@ -133,6 +184,8 @@ hardly notice a moved cut, so for these stickerless puzzles the lines tell more.
 - **Geraniums:** the thickness of tiles and frame, the back, and the hidden circles. No page describes those; they follow from the cuts, and the shop's "21 rings" for the W fits them.
 - **Super Star:** the colours of the 18 stars that the shop's photo of the black one does not show. Which stickers belong together is certain, as is that all colours differ.
 - **Hex Shaper colours:** the real one comes black with stickers of other schemes; the colours are those of the simulator.
+- **Arecibos and Pyramium:** the backs of all but the Rainbow Arecibo (taken to be like the front), how wide and deep the grooves are, and the rim of the frame, which fits the sizes in millimetres.
+- **Algol:** how thick the three sheets are, and the exact places of the screws.
 - **Left out:** the clear covers over the Geraniums and the Eliac, and all logos.
 
 ## Sources
@@ -144,6 +197,11 @@ For VeryPuzzle's fourteen also the collector's posts on the [Geranium](https://m
 [see-through Geraniums](https://verypuzzle.com/product/geranium-translucent-series/), [Jaap's page on Tricky Disky](https://www.jaapsch.net/puzzles/tricky.htm) and the
 [Hex Shaper simulator](https://github.com/scriptraccoon/hex-shaper).
 
+For HKNowStore's six the pages of the museum above, [CubeIn's Rainbow Arecibo](https://cubein.cn/products/rainbow-arecibo) and
+[Los Mundos de Rubik's Algol](https://www.losmundosderubik.es/en/2d-puzzles/1536-verypuzzle-algol.html) for photos, and two simulators to compare cuts and numbers of pieces with:
+[RingTwist](https://github.com/JoshMermel/ringtwist) and [Geraniums Pot](https://github.com/grigorusha/GeraniumsPot). No code or files were taken from them.
+HKNowStore's own pages were not opened, because its robots.txt shuts out Claude.
+
 ## Not done
 
 There is no solver ladder for these puzzles, so the "Solver rungs" link is hidden on their pages.
@@ -154,3 +212,6 @@ Run with `npx vitest run --config tools/rounds/vitest.config.ts <file>`: `tools/
 
 The fits of the fourteen are in `tools/petals`: `cams.py <photos>` finds the cameras, `write.py <photos>` writes the shapes, `starfit.py` and `starpits.py` do the Super Star. `ASSETS` tells `lay.py`
 where `dev-assets` is.
+
+Those of HKNowStore's six are in `tools/arecibo`: `write.py` writes the shapes, `camfit.py` and `algolfit.py` find the photos' planes, `colours.py` reads the colours, `photos.py` puts both into
+`tools/rounds/photos.json`, `holes.py` compares the Algol's holes.

@@ -280,6 +280,7 @@ export const CLASSIFICATION = [
       { name: 'Cubes Grown Into Each Other', puzzles: ['calvins-evil-twin-4x4', 'devil-twin-5x5', 'tony-overlapping-cube', 'eitans-tricube'] },
       { name: 'Crossing Circles & Rings of Balls', puzzles: ['kanyon-2-circle-puzzle', 'kanyon-wavy-2-circle-puzzle', 'verypuzzle-seven-star-ufo', 'verypuzzle-hex-shaper', 'verypuzzle-eliac', 'verypuzzle-snow-mystery', 'verypuzzle-super-star'] },
       { name: 'Geraniums (Crossing Circles That Block)', puzzles: ['verypuzzle-mini-geranium', 'verypuzzle-pocket-geranium', 'verypuzzle-geranium', 'verypuzzle-geranium-plus', 'verypuzzle-geranium-v', 'verypuzzle-geranium-w', 'verypuzzle-olympic-geranium', 'verypuzzle-butterfly-geranium', 'verypuzzle-super-geranium', 'verypuzzle-super-geranium-plus'] },
+      { name: 'Arecibo Circles', puzzles: ['arecibo', 'arecibo-plus', 'rainbow-arecibo', 'rainbow-arecibo-plus', 'pyramium', 'verypuzzle-algol'] },
       { name: 'Joined Megaminxes & Pyraminxes', puzzles: ['double-megaminx', 'triple-megaminx', 'double-pyraminx-v1', 'double-pyraminx-v2'] },
     ],
   },

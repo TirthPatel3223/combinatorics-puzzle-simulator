@@ -16,7 +16,7 @@ export const BORDER = 0.037;
 export type Height = (p: P2) => number;
 
 /** Directions in which the outline is looked for: more of them near the corners. */
-function rays({ middle, corners }: Tile, per: number): number[] {
+export function rays({ middle, corners }: Tile, per: number): number[] {
   const angles = corners.map(([x, y]) => Math.atan2(y - middle[1], x - middle[0])).sort((a, b) => a - b);
   return angles.flatMap((a, i) => {
     const b = i + 1 < angles.length ? angles[i + 1] : angles[0] + 2 * Math.PI;
@@ -28,7 +28,7 @@ function rays({ middle, corners }: Tile, per: number): number[] {
 }
 
 /** The outline of a piece, moved inwards, its corners rounded off. */
-function inside(t: Tile, angles: readonly number[], inset: number, round: number): P2[] {
+export function inside(t: Tile, angles: readonly number[], inset: number, round: number): P2[] {
   const field = (x: number, y: number) => softMax(t.walls.map(({ c, side, r = 1 }) => (r - Math.hypot(x - c[0], y - c[1])) * side), round) + inset;
   return angles.map((a): P2 => {
     const [c, s] = [Math.cos(a), Math.sin(a)];
@@ -82,7 +82,7 @@ export function flatPiece(t: Tile, top: Height, foot: Height, both = false): Bui
 }
 
 /** A closed line moved inwards by `by` along its normals. */
-function shrink(line: readonly P2[], by: number): P2[] {
+export function shrink(line: readonly P2[], by: number): P2[] {
   const n = line.length;
   return line.map((p, i): P2 => {
     const [a, b] = [line[(i + n - 1) % n], line[(i + 1) % n]];
@@ -92,7 +92,7 @@ function shrink(line: readonly P2[], by: number): P2[] {
   });
 }
 /** The same line, its points evenly spaced and running anticlockwise. */
-function even(line: readonly P2[], step: number): P2[] {
+export function even(line: readonly P2[], step: number): P2[] {
   const area = line.reduce((s, p, i) => s + p[0] * line[(i + 1) % line.length][1] - p[1] * line[(i + 1) % line.length][0], 0);
   const way = area > 0 ? line : [...line].reverse();
   const out: P2[] = [];

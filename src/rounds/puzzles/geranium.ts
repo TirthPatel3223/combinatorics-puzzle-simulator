@@ -7,7 +7,7 @@
 import { length, sub } from '../../puzzle/vec';
 import type { Grip, Spec } from '../spec';
 import { formatMove, parseSequence } from '../../assorted/notation';
-import { type Model, State } from '../state';
+import { type Model, State, cycleOf } from '../state';
 import { FRAME_INK, type P2, type Tile, lay, tile, turned } from './flat';
 import { GERANIUMS, SHAPES } from './petals.data';
 
@@ -99,7 +99,8 @@ export function wander(random: () => number, model: Model, turns: number, openin
     past.push(next);
     used[g]++;
     order.push(g);
-    out.push(`${grips[g].name}${k > 5 ? `${10 - k > 1 ? 10 - k : ''}'` : k > 1 ? k : ''}`);
+    const n = cycleOf(grips[g]);
+    out.push(formatMove(model, 2 * k > n ? { grip: g, steps: n - k, stop: 0, dir: 1 } : { grip: g, steps: k, stop: 0, dir: -1 }));
   }
   return out;
 }

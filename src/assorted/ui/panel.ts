@@ -57,10 +57,28 @@ const ICON = {
 
 const pretty = (move: string) => move.replace(/'/g, '′');
 
-const MODE_NOTES = {
-  full: 'Full: every click makes the whole turn.',
-  jumble: 'Jumble: every click turns to the next angle where a cut lines up.',
-};
+interface Mode {
+  readonly name: string;
+  readonly title: string;
+  readonly note: string;
+  /** What stands beside the heading of the buttons. */
+  readonly tag: (degrees: string) => string;
+}
+/** Two ways a click can turn: whole turns or the next stop; on a puzzle with `strides` so many plain turns or one. */
+export function modesOf({ jumbles, strides, grips }: PanelModel['spec']): { readonly full: Mode; readonly jumble: Mode } | null {
+  if (strides) {
+    const by = strides.map((n) => `${roundDegrees(n * grips[0].degrees)}°`);
+    return {
+      full: { name: by[0], title: `Turns of ${by[0]} (J)`, note: `Every click turns by ${by[0]}. While all circles stand like that, every one that shows can turn.`, tag: () => by[0] },
+      jumble: { name: by[1], title: `Turns of ${by[1]} (J)`, note: `Every click turns by ${by[1]}, or on to the next angle at which another circle comes free. Circles beside it may be stuck then.`, tag: () => by[1] },
+    };
+  }
+  if (!jumbles) return null;
+  return {
+    full: { name: 'Full', title: 'Whole turns (J)', note: 'Full: every click makes the whole turn.', tag: (d) => `${d}°` },
+    jumble: { name: 'Jumble', title: 'Each turn goes to the next stop (J)', note: 'Jumble: every click turns to the next angle where a cut lines up.', tag: () => 'next stop' },
+  };
+}
 
 function legend(model: PanelModel): string {
   if (model.spec.legend) return model.spec.legend;
@@ -84,6 +102,7 @@ function legend(model: PanelModel): string {
 function template(model: PanelModel): string {
   const { spec } = model;
   const layout = turnLayout(model);
+  const modes = modesOf(spec);
   const groups = layout.groups
     .map((g, k) => {
       const head = layout.switched ? '' : `<div class="field-label">${g.name} <span class="tag" data-degrees="${roundDegrees(g.degrees)}">${roundDegrees(g.degrees)}°</span></div>`;
@@ -103,15 +122,15 @@ function template(model: PanelModel): string {
 
   <section class="card" aria-labelledby="h-turn">
     ${
-      spec.jumbles
+      modes
         ? `<div class="card__head">
       <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn</h2>
       <div class="seg seg--sm" role="group" aria-label="Turn mode">
-        <button type="button" data-mode="full" title="Whole turns (J)">Full</button>
-        <button type="button" class="is-on" data-mode="jumble" title="Each turn goes to the next stop (J)">Jumble</button>
+        <button type="button"${spec.strides ? ' class="is-on"' : ''} data-mode="full" title="${modes.full.title}">${modes.full.name}</button>
+        <button type="button"${spec.strides ? '' : ' class="is-on"'} data-mode="jumble" title="${modes.jumble.title}">${modes.jumble.name}</button>
       </div>
     </div>
-    <p class="mode-note" data-ref="modeNote">${MODE_NOTES.jumble}</p>`
+    <p class="mode-note" data-ref="modeNote">${modes[spec.strides ? 'full' : 'jumble'].note}</p>`
         : '<h2 id="h-turn" class="eyebrow">Turn</h2>'
     }
     ${chooser}${groups}
@@ -225,16 +244,19 @@ export function createPanel(host: HTMLElement, model: PanelModel, h: PanelHandle
   };
   all('[data-show]').forEach((b) => b.addEventListener('click', () => show(Number(b.dataset.show))));
 
+  const modes = modesOf(model.spec);
   let jumble = !!model.spec.jumbles;
   const setMode = (on: boolean) => {
+    if (!modes) return;
     jumble = on;
+    const mode = modes[on ? 'jumble' : 'full'];
     all('[data-mode]').forEach((b) => b.classList.toggle('is-on', (b.dataset.mode === 'jumble') === on));
-    host.querySelectorAll<HTMLElement>('[data-degrees]').forEach((el) => (el.textContent = on ? 'next stop' : `${el.dataset.degrees}°`));
-    ref('modeNote').textContent = MODE_NOTES[on ? 'jumble' : 'full'];
+    host.querySelectorAll<HTMLElement>('[data-degrees]').forEach((el) => (el.textContent = mode.tag(el.dataset.degrees!)));
+    ref('modeNote').textContent = mode.note;
     h.onStops(on);
   };
   all('[data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode === 'jumble')));
-  if (jumble) setMode(true);
+  if (modes) setMode(jumble);
   const labels = ref<HTMLInputElement>('labels');
   labels.addEventListener('change', () => h.onLabels(labels.checked));
   const speed = ref<HTMLInputElement>('speed');
@@ -244,7 +266,7 @@ export function createPanel(host: HTMLElement, model: PanelModel, h: PanelHandle
     scrambleStep: scrambleBox.step,
     setView,
     key(code, anticlockwise) {
-      if (code === 'KeyJ' && model.spec.jumbles) {
+      if (code === 'KeyJ' && modes) {
         setMode(!jumble);
         return true;
       }
