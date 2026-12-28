@@ -126,6 +126,10 @@ export function scramble(model: Model, rng: () => number = Math.random): Scrambl
   const split = !!model.spec.bandaged && halvesOf(model).length > 0;
   for (let k = 0; k < 4; k++) {
     const { state, home, ...s } = once(model, rng);
+    if (model.spec.spread) {
+      if (-home > most) [best, most] = [s, -home];
+      continue;
+    }
     if (!model.spec.jumbles && !split) {
       // A puzzle of few states can come back to where it began.
       if (!state.isSolved() && !(model.spec.shifts && state.inShape())) return s;

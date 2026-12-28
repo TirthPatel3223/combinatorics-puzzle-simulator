@@ -190,6 +190,14 @@ export const ASSORTED = [
   { id: 'shengshou-phoenix-cube', title: 'ShengShou Phoenix Cube', subtitle: 'Curved Fisher Cube in three colours · changes shape', badge: 'Fisher' },
   { id: 'limcube-hollow-xo-cube', title: 'LimCube Hollow XO Cube', subtitle: 'A Dino Cube inside a cube with round holes', badge: 'Dino' },
   { id: 'mefferts-venus-cube', title: 'Meffert’s Venus Cube', subtitle: 'Puffed-up 3×3 with wavy cuts · the Fluffy Cube', badge: '3×3' },
+  { id: 'dayan-bermuda-megaminx-mercury', title: 'Bermuda Megaminx Mercury', subtitle: 'Two turned pentagons, two rhombi, two trapezoids · changes shape', badge: 'Megaminx' },
+  { id: 'dayan-bermuda-megaminx-venus', title: 'Bermuda Megaminx Venus', subtitle: 'Two turned pentagons, a rhombus, a trapezoid · changes shape', badge: 'Megaminx' },
+  { id: 'dayan-bermuda-megaminx-earth', title: 'Bermuda Megaminx Earth', subtitle: 'Two rhombi, two trapezoids · changes shape', badge: 'Megaminx' },
+  { id: 'dayan-bermuda-megaminx-mars', title: 'Bermuda Megaminx Mars', subtitle: 'Two turned pentagons, two rhombi, two trapezoids · changes shape', badge: 'Megaminx' },
+  { id: 'dayan-bermuda-megaminx-jupiter', title: 'Bermuda Megaminx Jupiter', subtitle: 'Two turned pentagons, two rhombi, two trapezoids · changes shape', badge: 'Megaminx' },
+  { id: 'dayan-bermuda-megaminx-saturn', title: 'Bermuda Megaminx Saturn', subtitle: 'A turned pentagon, a rhombus, a trapezoid · changes shape', badge: 'Megaminx' },
+  { id: 'dayan-bermuda-megaminx-uranus', title: 'Bermuda Megaminx Uranus', subtitle: 'Two rhombi, two trapezoids · changes shape', badge: 'Megaminx' },
+  { id: 'dayan-bermuda-megaminx-neptune', title: 'Bermuda Megaminx Neptune', subtitle: 'Two turned pentagons, two rhombi, two trapezoids · changes shape', badge: 'Megaminx' },
 ] as const satisfies readonly AssortedEntry[];
 
 export type AssortedId = (typeof ASSORTED)[number]['id'];

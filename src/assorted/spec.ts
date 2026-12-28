@@ -223,6 +223,8 @@ export interface Spec {
   readonly jumbles?: boolean;
   /** Turns of a scramble; on a jumbling puzzle of its last stage; with a `slice` how often that turns, with `wheels` how often a half does. */
   readonly scramble: number;
+  /** Some pieces easily come back home: of four scrambles the one that leaves the fewest there is played. */
+  readonly spread?: boolean;
   /** Sequences that keep the shape and move pieces about: the first stage of a jumbling scramble, and how many of them. */
   readonly algorithms?: readonly string[];
   readonly rounds?: number;
