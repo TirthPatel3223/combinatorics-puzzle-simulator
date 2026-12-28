@@ -4,41 +4,44 @@
  */
 
 import type { ShapeModId } from './ids';
-import type { Look, Spec } from './spec';
+import type { Face, Look, Spec } from './spec';
 import { mixCircle, mixConstrained } from './mixing';
-import { BOX_VIEWS, SQ1, SQ2, Y, box, circleCuts, circleGrips, layerGrips, look, sliceGrip, spoke, squareCuts } from './squareParts';
+import { BOX_VIEWS, SQ1, SQ2, Y, box, circleCuts, circleGrips, layerGrips, look, sliceGrip, sliceGrips, spoke, squareCuts } from './squareParts';
 import { pillow } from './surface';
 
-type Square = Omit<Spec, 'id'>;
+export type Square = Omit<Spec, 'id'>;
 
 const [YELLOW, WHITE, RED, ORANGE, GREEN, BLUE, BLACK] = ['#f6dc12', '#f3f4f6', '#cf2430', '#f57c1a', '#1fa04b', '#1f5fc4', '#1f2023'];
 /** Right, left, up, down, front, back. */
 const COLORS = [GREEN, BLUE, YELLOW, WHITE, RED, ORANGE];
 /** What the four sides of a layer share: a cut at `a` degrees from each side's middle, for every a. */
-const each = (...angles: readonly number[]): number[] => angles.flatMap((a) => (a === 0 ? [0, 90] : [a, 90 - a, 90 + a, 180 - a]));
+export const each = (...angles: readonly number[]): number[] => angles.flatMap((a) => (a === 0 ? [0, 90] : [a, 90 - a, 90 + a, 180 - a]));
 
 interface Make {
   readonly degrees: number;
   /** The cuts across the top layer, and across the bottom one if they differ. */
   readonly top: readonly number[];
   readonly bottom?: readonly number[];
-  readonly slice: number;
+  /** The slice's angle, or those of several by their names. */
+  readonly slice: number | Readonly<Record<string, number>>;
   /** Half the height of the middle layer. */
   readonly h: number;
   /** Half the width, and half the height, where the depth is 2. */
   readonly size?: readonly [x: number, y: number];
   readonly colors?: readonly string[];
+  /** Faces that are not of one colour each. */
+  readonly body?: readonly Face[];
   readonly look: Look;
   readonly more: number | 'cut' | null;
 }
 
 /** Everything but the texts and the scramble. */
-function square({ degrees, top, bottom, slice, h, size: [x, y] = [1, 1], colors = COLORS, look: own, more }: Make): Pick<Square, 'body' | 'colors' | 'cuts' | 'grips' | 'look' | 'views' | 'square' | 'rows' | 'lead'> {
+export function square({ degrees, top, bottom, slice, h, size: [x, y] = [1, 1], colors = COLORS, body, look: own, more }: Make): Pick<Square, 'body' | 'colors' | 'cuts' | 'grips' | 'look' | 'views' | 'square' | 'rows' | 'lead'> {
   return {
-    body: box([x, x, y, y, 1, 1], [0, 1, 2, 3, 4, 5]),
+    body: body ?? box([x, x, y, y, 1, 1], [0, 1, 2, 3, 4, 5]),
     colors,
-    cuts: squareCuts(h, top, slice, bottom),
-    grips: [...layerGrips(h, degrees), sliceGrip(spoke(slice))],
+    cuts: squareCuts(h, top, typeof slice === 'number' ? slice : Object.values(slice), bottom),
+    grips: [...layerGrips(h, degrees), ...(typeof slice === 'number' ? [sliceGrip(spoke(slice))] : sliceGrips(slice))],
     look: own,
     views: { ...BOX_VIEWS, corner: { dir: look(-38, 27), up: Y } },
     square: true,
@@ -48,7 +51,7 @@ function square({ degrees, top, bottom, slice, h, size: [x, y] = [1, 1], colors 
 }
 
 /** The narrower a wedge, the more a round corner takes off the tip of its sticker: the real ones are nearly sharp there. */
-const TILED: Look = { plastic: '#17181b', border: 0.06, corner: 0.03, round: 0.032, inner: 0.04 };
+export const TILED: Look = { plastic: '#17181b', border: 0.06, corner: 0.03, round: 0.032, inner: 0.04 };
 /** Stickerless plastic: the grooves widen where a layer's cut meets the slice. */
 const MOULDED: Look = { plastic: '#17181b', border: 0, corner: 0, round: 0.03, inner: 0.1, skin: 'paint' };
 

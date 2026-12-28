@@ -2,7 +2,7 @@
 
 Square-1 mods, Skewb mods, two flat or squashed pyraminxes, a cubic Megaminx and two Mastermorphixes. One engine draws them all:
 [`src/shapemods`](../src/shapemods). A puzzle is a body (planes, balls, a cylinder), cuts, and the parts that turn; `specs.ts` holds the fifteen.
-Nine plain Squares run on it too: [squares.md](squares.md).
+Eleven plain Squares run on it too ([squares.md](squares.md)), and seven larger and odder ones ([big-squares.md](big-squares.md)).
 
 | Puzzle | `?puzzle=` | Mechanism | Turns | Pieces |
 |---|---|---|---|---|

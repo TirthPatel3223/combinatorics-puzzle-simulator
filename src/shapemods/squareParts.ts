@@ -34,17 +34,32 @@ export const layerGrips = (h: number, degrees: number, up: Vec3 = Y): Grip[] => 
   { name: 'D', label: 'bottom layer', group: LAYER_GROUP, axis: neg(up), region: [[plane(up, -h), -1]], degrees, rank: 2 },
 ];
 export const sliceGrip = (s: Surf): Grip => ({ name: '/', label: 'slice', group: SLICE_GROUP, axis: (s as { n: Vec3 }).n, region: [[s, 1]], degrees: 180, rank: 1 });
+/** The names of slices that cross each other, as they lie seen from above with the front below. */
+export const SLICES = ['/', '|', '\\'];
+export const isSlice = (g: Grip): boolean => SLICES.includes(g.name);
+/** One slice each at these angles; the half on the right turns over, or the front where the cut runs from left to right. */
+export const sliceGrips = (at: Readonly<Record<string, number>>): Grip[] => Object.entries(at).map(([name, a]) => ({ ...sliceGrip(spoke(a)), name, label: `slice ${name}` }));
+
 /** The odd angle turns the other half: the one that stands askew in the solved shape. */
 export const oddSlice = (s: Surf, degrees: number): Grip => ({ ...sliceGrip(s), name: 's', label: `other half by ${degrees}°`, group: ODD_GROUP, axis: neg((s as { n: Vec3 }).n), region: [[s, -1]], degrees, odd: true, rank: 0 });
 
-/** Two level cuts, spokes through the outer layers, and the slice through the middle one. The first two cuts are the level ones. */
-export const squareCuts = (h: number, spokes: readonly number[], slice: number, below = spokes): Cut[] => [
+/** Two level cuts, spokes through the outer layers, and the slices through the middle one. The first two cuts are the level ones. */
+export const squareCuts = (h: number, spokes: readonly number[], slices: number | readonly number[], below = spokes): Cut[] => [
   { s: plane(Y, h) },
   { s: plane(Y, -h) },
   ...spokes.map((a): Cut => ({ s: spoke(a), within: [[0, 1]] })),
   ...below.map((a): Cut => ({ s: spoke(a), within: [[1, -1]] })),
-  { s: spoke(slice), within: [[0, -1], [1, 1]] },
+  ...[slices].flat().map((a): Cut => ({ s: spoke(a), within: [[0, -1], [1, 1]] })),
 ];
+
+/** The names of the two inner layers of a puzzle with five. */
+export const INNER = ['u', 'd'];
+/** The outer layers divided once more, at a height of h2: the first two cuts are still those of the middle layer. */
+export const innerCuts = (h2: number): Cut[] => [{ s: plane(Y, h2) }, { s: plane(Y, -h2) }];
+export const fiveLayerGrips = (h: number, h2: number, degrees: number): Grip[] => {
+  const [U, D] = layerGrips(h2, degrees);
+  return [U, D, { ...U, name: INNER[0], label: 'upper inner layer', region: [[plane(Y, h), 1], [plane(Y, h2), -1]] }, { ...D, name: INNER[1], label: 'lower inner layer', region: [[plane(Y, -h), -1], [plane(Y, -h2), 1]] }];
+};
 
 /**
  * A circle of radius r through both outer layers, but not through the corners at the front left: those are one piece with their
@@ -59,6 +74,9 @@ export const circleCuts = (r: number): Cut[] =>
       { s, within: [[level, side], [spokes, 1], [spokes + 1, 1]] },
     ];
   });
+
+/** A circle that is fused to nothing. */
+export const looseCircle = (r: number): Cut[] => ([[0, 1], [1, -1]] as const).map(([level, side]) => ({ s: cylinder([0, 0, 0], Y, r), within: [[level, side]] }));
 
 export const circleGrips = (h: number, r: number, degrees: number): Grip[] =>
   layerGrips(h, degrees).map((g, i) => ({ ...g, name: g.name.toLowerCase(), label: i ? 'bottom circle' : 'top circle', region: [...g.region, [cylinder([0, 0, 0], Y, r), -1]], rank: 3 }));

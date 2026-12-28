@@ -11,6 +11,13 @@ export interface Face {
   readonly s: Surf;
   /** Index into the spec's colours. */
   readonly color: number;
+  /** A face in several colours: areas that meet without a line of plastic between them. A point belongs to the first that holds it. */
+  readonly parts?: readonly Part[];
+}
+
+export interface Part {
+  readonly color: number;
+  readonly on: ReadonlyArray<readonly [s: Surf, side: Side]>;
 }
 
 /** A cut. It exists only where every `within` holds: on that side of the cut with that index. */
@@ -83,12 +90,20 @@ export interface Spec {
    * lies in that layer. Such a puzzle is only solved when every wedge lies where one of its kind belongs.
    */
   readonly circle?: number;
+  /** The circle turns freely: no corner is fused to it. */
+  readonly loose?: boolean;
+  /** How far the circle's top lies below the ring round it. */
+  readonly sunk?: number;
   /** A scramble of its own (mixing.ts), in place of random slices. */
   readonly mix?: (rng: () => number) => readonly Stretch[];
   /** What the scramble card says about it. */
   readonly mixName?: string;
   /** Radius of the round hole down the middle of the outer layers (a Square-1's first two cuts are the level ones). */
   readonly hole?: number;
+  /** How many pieces show a speck of a face that is too small for a sticker. */
+  readonly bare?: number;
+  /** Round holes along other axes than the upright one, each only in the pieces on these sides of these cuts. */
+  readonly bores?: ReadonlyArray<{ readonly s: Surf; readonly within: ReadonlyArray<readonly [cut: number, side: Side]> }>;
   /**
    * Layer buttons in rows, as on the Square-1: a pair for one step, and a pair for `more` steps, or with 'cut' to the next
    * place where the layer leaves the slice free.
