@@ -1,6 +1,6 @@
 # Crossing circles, geraniums and a ring of balls
 
-Seventeen puzzles from TheCubicle whose turns go round points beside the middle, which the other engines cannot do. They run on [`src/rounds`](../src/rounds): every piece has a pose
+Seventeen puzzles from TheCubicle and seven from HKNowStore whose turns go round points beside the middle, which the other engines cannot do. They run on [`src/rounds`](../src/rounds): every piece has a pose
 (a rotation and a place), and a turn is a rotation about any point.
 
 | Puzzle | `?puzzle=` | What it is | Pieces |
@@ -27,6 +27,18 @@ Fourteen of VeryPuzzle's, designed by Leslie Le:
 | [Eliac](https://www.thecubicle.com/products/verypuzzle-eliac-puzzle) | `verypuzzle-eliac` | Two circles, 90° and 180° | 55 |
 | [Snow Mystery](https://www.thecubicle.com/products/verypuzzle-snow-mystery) | `verypuzzle-snow-mystery` | Two layers of six flakes, 60° and 180° | 14 |
 | [Super Star](https://www.thecubicle.com/products/verypuzzle-super-star) | `verypuzzle-super-star` | A ball of 32 stars, 72° and 120° | 90 |
+
+Seven 3D printed ones that HKNowStore sells, made by Xu Hai Kun and James Li:
+
+| Puzzle | `?puzzle=` | What it is | Pieces |
+|---|---|---|---|
+| [Pocket Quatrium](https://www.hknowstore.com/locale/en-US/product/Pocket-Quatrium-Puzzle-2-circle-3D-printing-Mod-NS-CB5066) | `pocket-quatrium` | Two circles, 90° | 35 |
+| [Pocket Tritium](https://www.hknowstore.com/locale/en-US/product/Pocket-Tritium-Puzzle-3-circle-3D-printing-Mod-NS-CB5068) | `pocket-tritium` | Three circles, 90° | 48 |
+| [9P-ring](https://www.hknowstore.com/locale/en-US/product/9P-ring-Puzzle-9-circle-3D-printing-Mod-NS-CB5310) | `9p-ring` | Nine circles, 90° | 109 |
+| [Bauhinium](https://www.hknowstore.com/locale/en-US/product/Bauhinium-Puzzle-2-circle-3D-printing-Mod-NS-CB5173) | `bauhinium` | A large circle, 180°, and a small one, 72° | 28 |
+| [Bauhinium Plus](https://www.hknowstore.com/product/Bauhinium-Plus-Puzzle-3-circle-3D-printing-Mod-NS-CB5174) | `bauhinium-plus` | The large circle between two small ones | 34 |
+| [Curvystar (Mimosa)](https://www.hknowstore.com/locale/en-US/product/Curvystar-Mimosa-Puzzle-2-circle-3D-printing-Mod-NS-CB5575) | `curvystar` | Two circles, 180° and 72° | 73 |
+| [Oskar Screw-Enigma](https://www.hknowstore.com/locale/en-US/product/Oskar-Screw-Enigma-Puzzle-3D-printing-Mod-NS-CB5600) | `oskar-screw-enigma` | Two threaded circles, 60°, that climb as they turn | 23 |
 
 ## The 2-Circle Puzzles
 
@@ -65,9 +77,31 @@ Fourteen of VeryPuzzle's, designed by Leslie Le:
   0.942 of the others' height, and the bottom of a pit is 0.3243 of its five plus 0.2917 of each of its sixes; both were fitted to 27 corners and 20 pits marked on two photos (`tools/petals/starpits.py`,
   5.9 pixels off on photos of about 1000).
 
+## The printed circles
+
+- **Cuts.** Wherever a turn takes the rim of another circle, there is a cut. `tools/rings/cells.py` carries the rims along until no new one appears and traces the pieces between them. For all six the
+  cuts come to an end, so nothing is ever blocked. The numbers of pieces agree with [RingTwist](https://github.com/JoshMermel/ringtwist) (35, 28, 34, 73) and with the scripts of
+  [GeraniumsPot](https://github.com/grigorusha/GeraniumsPot) (48, 109). `tools/rings/write.py` writes [`rings.data.ts`](../src/rounds/puzzles/rings.data.ts).
+- **Quatrium, Tritium, 9P-ring.** Circles of radius 1 on one square lattice, 1.16 apart. The Tritium's stand on three corners of a square that is turned by 45°.
+- **Bauhinium.** The small circle has 0.8507 of the large one's radius (0.5 / sin 36°) and runs through its middle.
+- **Curvystar.** Middles 0.758 apart, the small circle has 0.929 of the large one's radius.
+- **Solved.** Pieces of the same shape and colour can stand for each other.
+- **Black ring.** Its width was measured on the photos together with the camera (`tools/rings/ring.py`, 0.9 to 1.6 pixels off on photos 300 wide). The puzzles are 11 mm thick.
+
+## The Screw-Enigma
+
+- **Cuts** as in [Engel's Enigma](https://www.jaapsch.net/puzzles/enigma.htm): two circles of radius 30 mm, 42.4 mm apart, in a middle, six edges and six corners each. They share an edge and two corners.
+- **It climbs 2 mm in every 60°**, up when turned anticlockwise. The shop and the designer's own notes say 1 mm. His model has 2 mm: the ridges of all its threads rise by 1 mm in 30°. His photos agree:
+  with 2 mm the model scores 0.886 and 0.915 on the two with raised circles, with 1 mm only 0.746 and 0.687.
+- **Height is part of the state.** `L6` goes all the way round and leaves the circle 12 mm lower. Pieces in the lens carry their height over to the other circle. Solved means every colour in its place
+  and everything level.
+- **The thread ends.** The plates are 20 mm high, edges and corners 32 mm. A piece must keep 4 mm of its thread in the frame. A turn that would take one further is refused with a message.
+- **The model** is built from measured numbers. The designer asks that his files not be passed on, so none of them is in this repository.
+
 ## Scrambles
 
 Real turns from solved, listed in the Scramble card and undone by undo: 36 turns of the two circles in turn, or nine rounds of six turned half-balls and a turn of the disc.
+The printed circles take 30 to 90 turns, no circle twice running. The Screw-Enigma's 40 turns are drawn so that every piece stays on its thread.
 `tests/rounds/rounds.test.ts` checks that at most 35% of the pieces are still at home.
 
 The Geraniums take 30 to 140 turns, each chosen from six drawn at random for leaving many circles free, and circles not used much. Only stops that free a neighbour are drawn. The Butterfly's scramble
@@ -124,8 +158,32 @@ hardly notice a moved cut, so for these stickerless puzzles the lines tell more.
 - **Hex Shaper.** Its pieces are black in black on the photos, so outline and grooves are compared instead of colours.
 - On some photos circles are turned: those of the Mini, Pocket, Geranium, Hex Shaper and Snow Mystery. The model was turned the same way (`TURNED` in `tools/rounds/layover.gen.ts`).
 
+### HKNowStore's seven
+
+"Moved" is a wrong model for comparison: rims 5% too large, or for the Screw-Enigma pieces 5% closer to the middle. Cameras come from points marked on the photos (`tools/rings/marks.py`).
+
+| Puzzle | Photo | Colours, mean | Moved | Lines | Lines, moved |
+|---|---|---|---|---|---|
+| Pocket Quatrium | 1 | 0.907 | 0.889 | 0.960 | 0.762 |
+| Pocket Tritium | 1, of the hollow version (pieces against ring) | 0.880 | 0.882 | 0.776 | 0.635 |
+| Bauhinium | 1 | 0.951 | 0.945 | 0.783 | 0.743 |
+| Bauhinium Plus | 1 | 0.955 | 0.933 | 0.962 | 0.787 |
+| 9P-ring | 1 | 0.883 | 0.817 | 0.917 | 0.804 |
+| Curvystar | 1, of the acrylic original | 0.923 | 0.911 | 0.533 | 0.589 |
+| Screw-Enigma | solved | 0.917 | 0.863 | 0.991 | 0.944 |
+| Screw-Enigma | right circle raised by 10 mm | 0.886 | 0.823 | 0.924 | 0.797 |
+| Screw-Enigma | then the left one by 4 mm | 0.915 | 0.856 | 0.873 | 0.751 |
+
+- **One photo each, 300 pixels wide,** for the six printed circles: there is no second view to check against. Their large areas of colour hardly notice a moved cut; the lines do.
+- **The Curvystar's photo cannot confirm its small cuts.** It shows the original, whose pieces are holed plates under a clear cover. The two circles fit it to 0.7 pixels; the cuts follow from them.
+- **The Screw-Enigma's three photos** show three states. The model was turned the same way, and every sticker landed where the photo has it.
+
 ## What is a guess
 
+- **Curvystar:** no photo of the shop's version turned up. Solid pieces in a black ring follow its sister puzzles, red and green its original.
+- **Pocket Tritium:** the solid version's colours were seen on a small picture only.
+- **Printed circles:** their backs. They are drawn like the fronts.
+- **Screw-Enigma:** where exactly the thread gives way (4 mm is an estimate), and the underside, which has no stickers here. The shop sells one with stickers on both sides.
 - **2-Circle:** its thickness. The photos show red on the left once and blue once; one of them is turned end for end.
 - **UFO colours:** the photos show pink on top and green, blue, orange, red and yellow at the sides, but not how they go round. Yellow opposite pink, green opposite blue and orange opposite red are guesses.
 - **UFO outline:** the disc's height between dome and rim. The balls set how high it must be at least.
@@ -144,6 +202,9 @@ For VeryPuzzle's fourteen also the collector's posts on the [Geranium](https://m
 [see-through Geraniums](https://verypuzzle.com/product/geranium-translucent-series/), [Jaap's page on Tricky Disky](https://www.jaapsch.net/puzzles/tricky.htm) and the
 [Hex Shaper simulator](https://github.com/scriptraccoon/hex-shaper).
 
+For the printed circles the [Twisty Puzzles Museum](https://twistypuzzles.com/app/museum/) (items 8669, 9985, 9986 and 10373) and the GeraniumsPot project's photos; for the Screw-Enigma
+[Oskar van Deventer's video](https://www.youtube.com/watch?v=d-p_DBUL-TM) and his files for printing it. The shop's own pages shut out Claude and were not opened: what they say was read in search results.
+
 ## Not done
 
 There is no solver ladder for these puzzles, so the "Solver rungs" link is hidden on their pages.
@@ -154,3 +215,5 @@ Run with `npx vitest run --config tools/rounds/vitest.config.ts <file>`: `tools/
 
 The fits of the fourteen are in `tools/petals`: `cams.py <photos>` finds the cameras, `write.py <photos>` writes the shapes, `starfit.py` and `starpits.py` do the Super Star. `ASSETS` tells `lay.py`
 where `dev-assets` is.
+
+For HKNowStore's seven `bash tools/rings/layover.sh` runs meshes, cameras and scores in one go.

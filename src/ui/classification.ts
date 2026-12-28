@@ -278,7 +278,7 @@ export const CLASSIFICATION = [
       { name: 'Triple Cubes', puzzles: ['3x3-triple-cube-1', '3x3-triple-cube-2', 'conjoined-triple-3x3', 'muscle-man'] },
       { name: 'With Octagon Barrels', puzzles: ['benjy-siamese-octagon', 'siamese-octagon-cube', 'siamese-cube-octagon-cube', 'siamese-octagon-cube-octagon'] },
       { name: 'Cubes Grown Into Each Other', puzzles: ['calvins-evil-twin-4x4', 'devil-twin-5x5', 'tony-overlapping-cube', 'eitans-tricube'] },
-      { name: 'Crossing Circles & Rings of Balls', puzzles: ['kanyon-2-circle-puzzle', 'kanyon-wavy-2-circle-puzzle', 'verypuzzle-seven-star-ufo', 'verypuzzle-hex-shaper', 'verypuzzle-eliac', 'verypuzzle-snow-mystery', 'verypuzzle-super-star'] },
+      { name: 'Crossing Circles & Rings of Balls', puzzles: ['kanyon-2-circle-puzzle', 'kanyon-wavy-2-circle-puzzle', 'verypuzzle-seven-star-ufo', 'verypuzzle-hex-shaper', 'verypuzzle-eliac', 'verypuzzle-snow-mystery', 'verypuzzle-super-star', 'pocket-quatrium', 'pocket-tritium', '9p-ring', 'bauhinium', 'bauhinium-plus', 'curvystar', 'oskar-screw-enigma'] },
       { name: 'Geraniums (Crossing Circles That Block)', puzzles: ['verypuzzle-mini-geranium', 'verypuzzle-pocket-geranium', 'verypuzzle-geranium', 'verypuzzle-geranium-plus', 'verypuzzle-geranium-v', 'verypuzzle-geranium-w', 'verypuzzle-olympic-geranium', 'verypuzzle-butterfly-geranium', 'verypuzzle-super-geranium', 'verypuzzle-super-geranium-plus'] },
       { name: 'Joined Megaminxes & Pyraminxes', puzzles: ['double-megaminx', 'triple-megaminx', 'double-pyraminx-v1', 'double-pyraminx-v2'] },
     ],

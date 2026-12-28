@@ -76,11 +76,12 @@ export class TurnAnimator {
       }
       const a = this.active;
       const t = Math.min(1, Math.max(0, (now - a.start) / a.durationMs));
-      this.spin.setFromAxisAngle(a.axis, a.turn.angle * (this.queue.length > 0 ? easeSmooth(t) : easeCubic(t)));
+      const done = this.queue.length > 0 ? easeSmooth(t) : easeCubic(t);
+      this.spin.setFromAxisAngle(a.axis, a.turn.angle * done);
       for (const p of a.pieces) {
         const { mesh } = this.visuals[p.id];
         mesh.quaternion.multiplyQuaternions(this.spin, p.from);
-        mesh.position.copy(p.arm).applyQuaternion(this.spin).add(a.at);
+        mesh.position.copy(p.arm).applyQuaternion(this.spin).add(a.at).addScaledVector(a.axis, a.turn.rise * done);
       }
       if (t < 1) return;
       const nextStart = a.start + a.durationMs;
