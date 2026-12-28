@@ -192,7 +192,7 @@ export function dishOutline(wasm: ManifoldToplevel, model: Model, shape: Shape, 
 }
 
 /** Pieces on the same side of every cut share an area; the sticker is the part round this piece's middle. */
-function nearest(parts: P2[][], x: number, y: number): P2[][] {
+export function nearest(parts: P2[][], x: number, y: number): P2[][] {
   const holds = (q: readonly P2[]) => {
     let isIn = false;
     q.forEach((a, i) => {

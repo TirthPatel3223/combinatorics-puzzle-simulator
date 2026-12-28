@@ -1,7 +1,7 @@
 # HKNowStore puzzles that are not in the app
 
 [HKNowStore](https://www.hknowstore.com) lists **3,746 products**. That counts every colour, box and accessory, so the number of different puzzles is far smaller.
-**153 puzzles in 30 chunks** are worth adding: 93 with a new mechanism (chunks 1 to 20) and 60 that put a known mechanism in a new shape.
+**146 puzzles in 29 chunks** are worth adding: 86 with a new mechanism (chunks 1 to 20, without 10, which is built) and 60 that put a known mechanism in a new shape.
 Collected on 2026-12-27 and compared with the 875 library entries on `main` (38f6198).
 
 **How to use it:** give one chunk to one agent. Its puzzles share a mechanism, so the agent researches it once. An agent should first look at photos of every puzzle in its chunk,
@@ -25,7 +25,7 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 | 7 | Super Fishers | 4 |
 | 8 | Oskar's Sloppy Cube | 1 |
 | 9 | Drum octahedra | 3 |
-| 10 | Rhombic Tuttminxes and their relatives | 7 |
+| 10 | Rhombic Tuttminxes and their relatives | built |
 | 11 | Big Stingray group | 6 |
 | 12 | Balls with a cube's axes | 5 |
 | 13 | Megaminx balls that do not fit | 2 |
@@ -178,21 +178,9 @@ These have axes, cuts, blocks or stops that no puzzle in the app has. Some have 
 | [War-Drum, 4 layers](https://www.hknowstore.com/locale/en-US/category/SengSo)\* | CB5892 |  |
 | [War-Drum, 5 layers](https://www.hknowstore.com/locale/en-US/product/SengSo-5-Layer-War-Drum-Octahedron-Puzzle-NS-CB5893) | CB5893 | 57 mm, stickerless |
 
-### Chunk 10: Rhombic Tuttminxes and their relatives (7)
+### Chunk 10: Rhombic Tuttminxes and their relatives (built)
 
-**Turns:** Balls with 12 pentagon axes and 30 square (edge) axes, where the Tuttminx has 12 and 20. The last two are Tuttminxes with more cuts or more layers.
-
-**Start from:** `src/icosa` (Tuttminx), docs/icosahedra.md.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Rhombic Tuttminx V1.0 (#63)](https://www.hknowstore.com/locale/en-US/product/VP-Rhombic-Tuttminx-V1.0-DIY-Box-Kit-63-145mm-Dia.-NS-CB5447) | CB5447 | 12 + 30 axes, the plain one: build it first |
-| [Rhombic Tuttminx V1.0 F1 (#65)](https://www.hknowstore.com/locale/en-US/category/Very%20Puzzles)\* | CB5449 | extra cuts |
-| [Rhombic Tuttminx F2 (#85)](https://www.hknowstore.com/locale/en-US/product/Very-Puzzle-Rhombic-Tuttminx-F2-DIY-Box-Kit-85-145mm-Dia.-NS-CB5584) | CB5584 | extra cuts on the pentagons |
-| [Rhombic Tuttminx 66 (#71)](https://www.hknowstore.com/locale/en-US/product/VP-Rhombic-Tuttminx-66-DIY-Box-Kit-71-145mm-Dia.-NS-CB5453) | CB5453 | every pentagon replaced by a six-fold face, so the pieces do not fit exactly |
-| [Giga Rhombic Tuttminx (#75)](https://www.hknowstore.com/locale/en-US/product/VP-Giga-Rhombic-Tuttminx-DIY-Box-Kit-75-200mm-Dia.-NS-CB5455) | CB5455 | two layers to a face |
-| [Tuttminx F2 (#89)](https://www.hknowstore.com/locale/en-US/product/Very-Puzzle-Tuttminx-F2-DIY-Box-Kit-89-145mm-Dia.-NS-CB5585) | CB5585 | the app's Tuttminx with extra cuts on the pentagons |
-| [Gigatuttminx / Rayminx (#61)](https://www.hknowstore.com/locale/en-US/product/Very-Puzzle-Gigatuttminx--Rayminx-DIY-Box-Kit-61-NS-CB5196) | CB5196 | the app's Tuttminx with two layers to a face |
+All seven are in the app: [rhombic-tuttminx.md](rhombic-tuttminx.md).
 
 ### Chunk 11: Big Stingray group (6)
 

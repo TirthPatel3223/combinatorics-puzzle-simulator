@@ -5,6 +5,7 @@
  * puzzle jumbles, the walk shared by all jumbling puzzles (puzzle/jumble.ts) follows and leaves it out of shape.
  */
 
+import { aligningTurn } from '../curvy/orient';
 import { ChunkMeter, type StopTurn, intactness, jumbleWalk } from '../puzzle/jumble';
 import { type Mat3, type Vec3, dot, length, mat3Vec, sub } from '../puzzle/vec';
 import { GROUP } from './frame';
@@ -86,7 +87,7 @@ function algorithmsOf(model: Model): Placed[] {
 /** The pairs of neighbours that only an extra cut parts. */
 const partsOf = (model: Model): readonly (readonly [number, number])[] => {
   const { parts } = model.spec.scramble;
-  return parts ? pairsOf(model).find((q) => q.name === parts.join('-'))!.list : [];
+  return (parts ?? []).flatMap((p) => pairsOf(model).find((q) => q.name === p.join('-'))!.list);
 };
 /** Of the places of such pairs, those whose two pieces came there from different pairs. */
 function pairsWhere(model: Model, state: State, at: ReadonlyMap<string, number>): readonly (readonly [number, number])[] {
@@ -121,6 +122,10 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
     turns.push({ ...turn, name: formatMove(model, nameTurn(state, turn, dir)) });
     state.apply(turn, false);
   };
+  if (spec.rings) {
+    ringTurns(state, rng, play);
+    return { turns, mixed: turns.length, state };
+  }
   // Axes whose own symmetry keeps the shape.
   const own = model.axes.flatMap((x, axis) => (spec.families[x.family].order > 1 ? x.cuts.map((_, layer) => grip(axis, layer)) : []));
   // The same share of turns for every kind of axis, however many there are of it.
@@ -202,6 +207,47 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
     walk.moves.forEach((m) => play(m.turn, m.dir));
   }
   return { turns, mixed, state };
+}
+
+/**
+ * Where parts carry rings of their own (Rhombic Tuttminx 66) a neighbour turns only while the rings at both its ends are in
+ * line with it. So every such turn follows two that line them up, each on one of the ring's sides at random; at the end
+ * every ring is left at any of its stops.
+ */
+function ringTurns(state: State, rng: () => number, play: (turn: Turn, dir?: TurnDir) => void): void {
+  const { model } = state;
+  const { family, cuts, order } = model.spec.rings!;
+  const holders = model.axes.flatMap((x, i) => (x.family === family ? [i] : []));
+  const turned = model.axes.flatMap((x, i) => (x.family === cuts ? [i] : []));
+  /** Turns a ring by the stop at this angle, the short way round. */
+  const to = (axis: number, angle: number) => {
+    const signed = angle - 2 * Math.PI * Math.round(angle / (2 * Math.PI));
+    if (Math.abs(signed) < 1e-4) return;
+    const dir: TurnDir = signed > 0 ? 1 : -1;
+    const stop = state.stops(axis, dir).find((s) => Math.abs(s.angle - Math.abs(signed)) < 1e-4);
+    if (!stop) throw new Error(`${model.spec.id}: no stop at ${signed}`);
+    play(stop.turn, dir);
+  };
+  let last = -1;
+  for (let k = 0; k < model.spec.scramble.mix; k++) {
+    const e = pick(turned.filter((i) => i !== last), rng);
+    last = e;
+    const out = model.axes[e].a;
+    for (const v of holders) {
+      const a = model.axes[v].a;
+      if (dot(a, out) < 0.7) continue;
+      // The middle piece never leaves its part, and all of the ring's cuts bound it.
+      const middle = model.pieces.findIndex((p) => model.shapes[p.shape].middleOf >= 0 && dot(p.center, a) > 0.999 * length(p.center));
+      const wall = model.shapes[model.pieces[middle].shape].bounds.map((i) => model.walls[i]).find((w) => w.axis < 0)!;
+      const { angle } = aligningTurn(a, mat3Vec(state.matrix(middle), wall.a), out)!;
+      to(v, angle + (2 * Math.PI * Math.floor(rng() * order)) / order);
+    }
+    play(state.step(e, 0, 1));
+  }
+  for (const v of holders) {
+    const stops = state.stops(v, rng() < 0.5 ? 1 : -1).filter((s) => s.angle <= Math.PI + 1e-6);
+    play(pick(stops, rng).turn);
+  }
 }
 
 // ---------------------------------------------------------------- how mixed a puzzle is

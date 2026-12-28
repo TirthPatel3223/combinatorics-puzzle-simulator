@@ -36,6 +36,14 @@ const COUNTS: Record<IcosaId, { axes: number; pieces: number; stickers: number }
   'verypuzzle-truncated-icosidodecahedron': { axes: 62, pieces: 362, stickers: 782 },
   'verypuzzle-void-truncated-icosidodecahedron': { axes: 62, pieces: 330, stickers: 720 },
   'zepuzzles-hexecontaminx': { axes: 32, pieces: 182, stickers: 420 },
+  // The maker's cards, but for two slips on them (docs/rhombic-tuttminx.md).
+  'verypuzzle-rhombic-tuttminx': { axes: 42, pieces: 242, stickers: 560 },
+  'verypuzzle-rhombic-tuttminx-f1': { axes: 42, pieces: 362, stickers: 680 },
+  'verypuzzle-rhombic-tuttminx-f2': { axes: 42, pieces: 302, stickers: 452 },
+  'verypuzzle-rhombic-tuttminx-66': { axes: 42, pieces: 266, stickers: 416 },
+  'verypuzzle-giga-rhombic-tuttminx': { axes: 42, pieces: 962, stickers: 1232 },
+  'verypuzzle-tuttminx-f2': { axes: 32, pieces: 362, stickers: 492 },
+  'verypuzzle-gigatuttminx': { axes: 32, pieces: 722, stickers: 1112 },
 };
 
 describe('the icosahedral puzzles', () => {
@@ -55,6 +63,8 @@ describe('the icosahedral puzzles', () => {
     expect(s.isSolved()).toBe(true);
     m.axes.forEach((x, axis) =>
       x.cuts.forEach((_, layer) => {
+        // Of the 66's edges only those turn that both rings beside them are in line with.
+        if (m.spec.rings && !s.canTurn(axis, layer)) return;
         expect(s.canTurn(axis, layer)).toBe(true);
         expect(s.members(axis, layer).length).toBeGreaterThan(0);
         const n = m.spec.families[x.family].order;
@@ -72,6 +82,44 @@ describe('the icosahedral puzzles', () => {
     // Only the jumbling ones stop anywhere else.
     const extra = m.axes.some((x, axis) => s.stops(axis).some(({ angle }) => Math.abs(Math.sin((angle * m.spec.families[x.family].order) / 2)) > 1e-3));
     expect(extra).toBe(m.spec.jumbles);
+  });
+});
+
+describe('the Rhombic Tuttminxes', () => {
+  const at = (m: Model, name: string) => m.axes.findIndex((x) => x.name === name);
+  const degrees = (s: State, axis: number) => s.stops(axis).map((x) => Math.round((x.angle * 1800) / Math.PI) / 10);
+
+  it('stop an edge at 63.4 degrees too, and a hexagon at 60 on the Tuttminx F2', () => {
+    for (const id of ['verypuzzle-rhombic-tuttminx', 'verypuzzle-rhombic-tuttminx-f1', 'verypuzzle-rhombic-tuttminx-f2', 'verypuzzle-giga-rhombic-tuttminx']) {
+      const m = modelOf(id);
+      expect(degrees(State.solved(m), at(m, 'eUF')), id).toEqual([63.4, 116.6, 180, 243.4, 296.6]);
+      expect(degrees(State.solved(m), at(m, 'U')), id).toEqual([72, 144, 216, 288]);
+    }
+    const m = modelOf('verypuzzle-tuttminx-f2');
+    expect(degrees(State.solved(m), at(m, 'hUF'))).toEqual([60, 120, 180, 240, 300]);
+    const s = State.solved(m);
+    for (const x of parseSequence(m, 'hUF+')) s.apply(resolveMove(s, x)!);
+    // The pentagons round it still turn; the hexagons beside it do not.
+    m.axes.forEach((x, i) => {
+      const near = m.axes[at(m, 'hUF')].a.reduce((sum, v, k) => sum + v * x.a[k], 0);
+      if (i !== at(m, 'hUF')) expect(s.canTurn(i), x.name).toBe(x.family === 0 || near < 0.7);
+    });
+  });
+
+  it('turn an edge of the 66 only with both pentagons in line, and solve whichever way round the rings stand', () => {
+    const m = modelOf('verypuzzle-rhombic-tuttminx-66');
+    const s = State.solved(m);
+    const free = () => m.axes.filter((x, i) => x.family === 1 && s.canTurn(i));
+    expect(free()).toHaveLength(6);
+    expect(degrees(s, at(m, 'U'))).toEqual(Array.from({ length: 29 }, (_, k) => 12 * (k + 1)));
+    s.apply(s.stops(at(m, 'U'))[0].turn);
+    expect(free()).toHaveLength(5);
+    expect(s.isSolved()).toBe(true);
+    const e = m.axes.indexOf(free()[0]);
+    s.apply(s.step(e, 0, 1));
+    expect(s.isSolved()).toBe(false);
+    s.apply(s.step(e, 0, 1));
+    expect(s.isSolved()).toBe(true);
   });
 });
 

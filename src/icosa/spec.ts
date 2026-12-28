@@ -32,6 +32,28 @@ export interface Split {
   readonly cos?: number;
   /** Only the cuts that two turning parts make alike, and only where the two overlap. */
   readonly shared?: boolean;
+  /** Only the cuts of this family. */
+  readonly of?: number;
+}
+
+/**
+ * Parts cut into more sectors than the puzzle has room for (Rhombic Tuttminx 66): inside each part of `family` the cuts of
+ * `cuts` stand `order` times round, one of them in line with a neighbour. Which one, `lined` says for the solved puzzle.
+ */
+export interface Rings {
+  readonly family: number;
+  readonly cuts: number;
+  readonly order: number;
+  /** For an axis of `family`, the axis of `cuts` its ring is in line with. The same for every rotation that keeps these pairs. */
+  readonly lined: (a: Vec3) => Vec3;
+}
+
+/** Stickers of a ball that are not whole: a rim with plastic showing in the middle, or a star. */
+export interface Frames {
+  /** The width of the rim. */
+  readonly rim: number;
+  /** Whether a piece's sticker is one: from the number of axes of each family whose part it is in, and its colour field. */
+  readonly on: (within: readonly number[], field: number) => 'rim' | 'star' | null;
 }
 
 export interface Look {
@@ -138,6 +160,8 @@ export interface PuzzleSpec {
   readonly grip?: Grip;
   readonly flowers?: Flowers;
   readonly traced?: TracedOutlines;
+  readonly rings?: Rings;
+  readonly frames?: Frames;
   /** The part inside this radius never shows. */
   readonly core: number;
   readonly colors: readonly number[];
@@ -145,7 +169,7 @@ export interface PuzzleSpec {
   readonly colorOf?: (face: number, at: Vec3) => number;
   readonly look: Look;
   readonly scramble: {
-    /** Turns that keep the shape. */
+    /** Turns that keep the shape. With `rings`: edge turns, each after the parts at its two ends have been lined up. */
     readonly mix: number;
     /**
      * Short sequences that cycle a few pieces and end in shape, played at random places all over the puzzle (`rounds` of
@@ -153,8 +177,8 @@ export interface PuzzleSpec {
      */
     readonly algorithms?: readonly string[];
     readonly rounds?: number;
-    /** Two shapes that only an extra cut parts: the algorithms go where most such pairs still turn as one. */
-    readonly parts?: readonly [number, number];
+    /** Pairs of shapes that only an extra cut parts: the algorithms go where most such pairs still turn as one. */
+    readonly parts?: readonly (readonly [number, number])[];
     readonly jumble?: number;
     readonly jumbleMin?: number;
     readonly minFree?: number;
