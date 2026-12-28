@@ -62,16 +62,6 @@ These turn like a simpler puzzle but look different and usually change shape.
 
 ### 2x2 shape mods (24)
 
-- [QiYi Sail 2x2](https://www.thecubicle.com/products/qiyi-sail-2x2)
-- [ZePuzzles LevinStone 2x2](https://www.thecubicle.com/products/zepuzzles-levinstone-2x2)
-- [Square Wheel 2x2 (Ji Mod)](https://www.thecubicle.com/products/square-wheel-2x2-ji-mod)
-- [XingLun Star 2x2](https://www.thecubicle.com/products/xinglun-star-2x2)
-- [QiYi 2x2 FTO](https://www.thecubicle.com/products/qiyi-2x2-fto)
-- [DianSheng 2x2 House (Circus)](https://www.thecubicle.com/products/diansheng-2x2-house-circus)
-- [Lefun 2x2 Dart](https://www.thecubicle.com/products/lefun-2x2-dart)
-- [Calvin's Horror Mirror 2x2 Cube](https://www.thecubicle.com/products/calvins-horror-mirror-2x2)
-- [WitEden 2x2 Megaminx](https://www.thecubicle.com/products/witeden-2x2-megaminx)
-- [LanLan 2x2 Dodecahedron](https://www.thecubicle.com/products/lanlan-2x2-dodecahedron)
 
 ### 3x3 shape mods (68)
 

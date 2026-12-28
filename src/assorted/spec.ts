@@ -80,6 +80,8 @@ export interface Look {
   readonly skin?: 'paint';
   /** With a painted skin: the colours of the outside run all the way through a piece, as in a stickerless puzzle, and the ball in the middle has them too unless only the 'pieces' do. */
   readonly through?: boolean | 'pieces';
+  /** With a painted skin on a body of several parts: small steps where the parts meet askew, and no colour from their bare faces. */
+  readonly parted?: boolean;
   /** With `through`: the plastic nearer than this to the upright axis has the colour of the top. */
   readonly shaft?: number;
   /** A shaft of radius r up to the height y either way that stands in the holes and turns with the halves of the middle layer. */
@@ -105,7 +107,7 @@ export interface InkCell {
   readonly drawn?: ReadonlyArray<readonly [s: Surf, side: Side]>;
 }
 
-/** Something printed or cut into a sticker: a round-ended bar (half its length along `dir`) or a disc. */
+/** Something printed or cut into a sticker: a round-ended bar (half its length along `dir`), a disc or a polygon. */
 export interface Mark {
   /** On the outside of the body. */
   readonly at: Vec3;
@@ -116,6 +118,10 @@ export interface Mark {
   readonly color: number;
   /** Nearer the eye than the marks before it. */
   readonly level?: number;
+  /** Instead of the bar: a convex outline, anticlockwise, in (along `dir`, along `up`) from `at`. */
+  readonly poly?: ReadonlyArray<readonly [number, number]>;
+  /** With `poly`: square to `dir`, so that dir × up points outwards. */
+  readonly up?: Vec3;
   /** On the part in the middle, wherever `at` is. */
   readonly core?: boolean;
 }
@@ -191,13 +197,15 @@ export interface Spec {
    * lies along the ridge of a tetrahedron and ends `foot` of the way from the middle of a side to a tip.
    */
   readonly bars?: { readonly foot: number };
+  /** The group of the layers whose pieces lie across the other cuts: a scramble turns them until their cuts line up with one of those, then turns that half. */
+  readonly wheels?: string;
   /** Some plain turns change the shape. */
   readonly shifts?: boolean;
   /** Not every layer is always free. */
   readonly bandaged?: boolean;
   /** Layers stop where cuts line up, not at fixed angles. */
   readonly jumbles?: boolean;
-  /** Turns of a scramble; on a jumbling puzzle of its last stage; with a `slice` how often that turns. */
+  /** Turns of a scramble; on a jumbling puzzle of its last stage; with a `slice` how often that turns, with `wheels` how often a half does. */
   readonly scramble: number;
   /** Sequences that keep the shape and move pieces about: the first stage of a jumbling scramble, and how many of them. */
   readonly algorithms?: readonly string[];

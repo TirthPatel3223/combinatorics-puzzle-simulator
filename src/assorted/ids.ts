@@ -162,6 +162,16 @@ export const ASSORTED = [
   { id: 'diansheng-galaxy-squished-2x2', title: 'DianSheng Squished 2×2', subtitle: 'A cube squashed along a diagonal · changes shape', badge: '2×2' },
   { id: 'diansheng-galaxy-barrel-2x2', title: 'DianSheng Barrel 2×2', subtitle: 'A round 2×2 · changes shape', badge: '2×2' },
   { id: 'diansheng-x2-cube', title: 'DianSheng X2 Cube', subtitle: 'A 2×2 set at 45 degrees in a cube · changes shape', badge: '2×2' },
+  { id: 'qiyi-sail-2x2', title: 'QiYi Sail 2×2', subtitle: 'A stickered 2×2 on black plastic', badge: '2×2' },
+  { id: 'zepuzzles-levinstone-2x2', title: 'ZePuzzles LevinStone 2×2', subtitle: 'A 2×2 leaning in a tapered block · changes shape', badge: '2×2' },
+  { id: 'square-wheel-2x2-ji-mod', title: 'Square Wheel 2×2 (Ji Mod)', subtitle: 'A 2×2 with a Square-1 layer on every side · changes shape', badge: '2×2' },
+  { id: 'xinglun-star-2x2', title: 'XingLun Star 2×2', subtitle: 'A star with twelve points · keeps its shape', badge: '2×2' },
+  { id: 'qiyi-2x2-fto', title: 'QiYi 2×2 FTO', subtitle: 'An octahedron that turns like a Skewb', badge: '8 sides' },
+  { id: 'diansheng-2x2-house-circus', title: 'DianSheng 2×2 House (Circus)', subtitle: 'A clown’s house · starts with a 45° turn · changes shape', badge: 'House' },
+  { id: 'lefun-2x2-dart', title: 'Lefun 2×2 Dart', subtitle: 'A two-layer cheese with six points round a split disc', badge: 'Cheese' },
+  { id: 'calvins-horror-mirror-2x2', title: "Calvin's Horror Mirror 2×2", subtitle: 'Solve it by shape or by colour, never both · changes shape', badge: 'Mirror' },
+  { id: 'witeden-2x2-megaminx', title: 'WitEden 2×2 Megaminx', subtitle: 'A Megaminx that also turns as a 2×2 · changes shape', badge: '12 sides' },
+  { id: 'lanlan-2x2-dodecahedron', title: 'LanLan 2×2 Dodecahedron', subtitle: 'A 2×2 in twelve colours · changes shape', badge: '12 sides' },
 ] as const satisfies readonly AssortedEntry[];
 
 export type AssortedId = (typeof ASSORTED)[number]['id'];

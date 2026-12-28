@@ -92,7 +92,7 @@ function template(model: PanelModel): string {
   const chooser = layout.switched
     ? `<div class="seg seg--five seg--depth" role="group" aria-label="Which layers">${layout.groups.map((g, k) => `<button type="button"${k ? '' : ' class="is-on"'} data-show="${k}" title="${roundDegrees(g.degrees)}° turns">${g.name}</button>`).join('')}</div>`
     : '';
-  const tag = spec.jumbles ? (spec.algorithms ? 'Algorithms, then jumbling' : 'Random turns, then jumbling') : spec.opening ? `${spec.opening} first, then random turns` : spec.slice ? 'Random layers, then the slice' : spec.bandaged ? 'Turns that free the seldom layers' : 'Random turns';
+  const tag = spec.jumbles ? (spec.algorithms ? 'Algorithms, then jumbling' : 'Random turns, then jumbling') : spec.opening ? `${spec.opening} first, then random turns` : spec.slice ? 'Random layers, then the slice' : spec.wheels ? 'Lines up the cuts, then turns a half' : spec.bandaged ? 'Turns that free the seldom layers' : 'Random turns';
   return /* html */ `
   <header class="panel__header">
     <p class="eyebrow eyebrow--brand">${ICON.solid}<span>${spec.kind}</span></p>

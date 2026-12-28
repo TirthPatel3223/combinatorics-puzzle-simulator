@@ -172,6 +172,16 @@ const PIECES: Record<AssortedId, number> = {
   'diansheng-galaxy-squished-2x2': 8,
   'diansheng-galaxy-barrel-2x2': 8,
   'diansheng-x2-cube': 8,
+  'qiyi-sail-2x2': 8,
+  'zepuzzles-levinstone-2x2': 8,
+  'square-wheel-2x2-ji-mod': 56,
+  'xinglun-star-2x2': 8,
+  'qiyi-2x2-fto': 14,
+  'diansheng-2x2-house-circus': 8,
+  'lefun-2x2-dart': 14,
+  'calvins-horror-mirror-2x2': 8,
+  'witeden-2x2-megaminx': 264,
+  'lanlan-2x2-dodecahedron': 8,
 };
 
 /** Puzzles with a layer that only carries one colour round, as a wheel of one colour: its turn shows no change. */
