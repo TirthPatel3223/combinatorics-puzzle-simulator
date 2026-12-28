@@ -132,7 +132,7 @@ export function buildPieces(wasm: ManifoldToplevel, model: Model, pieces: readon
     const { shell, cuts, windows } = model.spec;
     if (shell && !windows && !cuts.some((c) => c.s === shell)) whole = keep(whole!.subtract(hollow(shell, -1)));
     /** The windows in a piece, as solids to take out of it. */
-    const windowsIn = (piece: Piece) => (model.spec.windows ?? []).filter(({ at }) => !piece.inner && model.sidesOf(at)?.every((x, i) => x === piece.sides[i])).map(({ s }) => hollow(s, -1));
+    const windowsIn = (piece: Piece) => (model.spec.windows ?? []).filter(({ at, inner }) => !!piece.inner === !!inner && model.sidesOf(at)?.every((x, i) => x === piece.sides[i])).map(({ s }) => hollow(s, -1));
     // A piece that is another one turned round is not built again.
     const same = symmetries(model);
     const done: { readonly piece: Piece; readonly built: BuiltPiece }[] = [];
@@ -156,7 +156,7 @@ export function buildPieces(wasm: ManifoldToplevel, model: Model, pieces: readon
 /** Where no line divides a face but the cuts, a whole stickerless piece has the colour of its part of the face. */
 function inked(model: Model, piece: Piece, built: BuiltPiece): BuiltPiece {
   const { ink, look } = model.spec;
-  if (!ink || !look.through) return built;
+  if (!ink || !look.through || !look.skin) return built;
   const colors = new Map(piece.spots.map((s) => [s.face, INK + s.color]));
   return { ...built, paint: built.paint.map((f) => colors.get(f) ?? f) };
 }
@@ -248,13 +248,13 @@ function stickered(wasm: ManifoldToplevel, model: Model, piece: Piece, bare: Bui
     const [positions, normals, paint, indices] = [[...bare.positions], [...bare.normals], [...bare.paint], [...bare.indices]];
     let faults = 0;
       for (const face of piece.faces) {
-        for (const { chart, loops, tag } of stickerOutlines(wasm, model, piece, face)) {
+        for (const { chart, loops, tag, level } of stickerOutlines(wasm, model, piece, face)) {
         // A window in a sticker is a loop the other way round.
         if (loops.filter((l) => around(l) > 0).length > 1) faults++;
         if (chart.s.kind === 'plane' && loops.length > 1) {
           const base = paint.length;
           const n = normalAt(chart.s, [0, 0, 0]);
-          for (const [x, y] of loops.flat()) (positions.push(...chart.from(x, y, LIFT)), normals.push(...n), paint.push(tag));
+          for (const [x, y] of loops.flat()) (positions.push(...chart.from(x, y, LIFT + 0.0012 * level)), normals.push(...n), paint.push(tag));
           for (const t of wasm.triangulate(loops as [number, number][][])) indices.push(base + t[0], base + t[1], base + t[2]);
           continue;
         }
@@ -263,7 +263,7 @@ function stickered(wasm: ManifoldToplevel, model: Model, piece: Piece, bare: Bui
             const base = paint.length;
             const n = normalAt(chart.s, [0, 0, 0]);
             // The rim of a sticker is thinner than a pixel; shaded like the top its edge does not glint.
-            for (const h of [LIFT, SUNK]) for (const [x, y] of loop) (positions.push(...chart.from(x, y, h)), normals.push(...n), paint.push(tag));
+            for (const h of [LIFT + 0.0012 * level, SUNK]) for (const [x, y] of loop) (positions.push(...chart.from(x, y, h)), normals.push(...n), paint.push(tag));
             for (const t of wasm.triangulate([loop])) indices.push(base + t[0], base + t[1], base + t[2]);
             const m = loop.length;
             for (let i = 0; i < m; i++) {

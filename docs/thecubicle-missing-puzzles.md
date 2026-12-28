@@ -1,8 +1,8 @@
 # TheCubicle puzzles that are not in the app
 
-**109 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
+**98 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
 [thecubicle.com](https://www.thecubicle.com) (4,819 products, sold-out and discontinued ones included). It was last checked against the app on
-2026-12-27, when the library had 776 entries; everything already built was taken off, and ten more puzzles by choice.
+2026-12-27, when the library had 787 entries; everything already built was taken off, and ten more puzzles by choice.
 
 LanLan's FTO is off the list because the app's Face-Turning Octahedron is the same puzzle.
 
@@ -87,7 +87,7 @@ These turn like a simpler puzzle but look different and usually change shape.
 - [WitEden 2x2 Megaminx](https://www.thecubicle.com/products/witeden-2x2-megaminx)
 - [LanLan 2x2 Dodecahedron](https://www.thecubicle.com/products/lanlan-2x2-dodecahedron)
 
-### 3x3 shape mods (58)
+### 3x3 shape mods (47)
 
 - [Z 3x3 Mirror Blocks](https://www.thecubicle.com/products/z-3x3-mirror-blocks)
 - [YJ Fisher Cube](https://www.thecubicle.com/products/yj-fisher-cube)
@@ -136,14 +136,3 @@ These turn like a simpler puzzle but look different and usually change shape.
 - [DianSheng Blade Cube](https://www.thecubicle.com/products/diansheng-blade-cube)
 - [DianSheng Shield Cube](https://www.thecubicle.com/products/diansheng-shield-cube)
 - [FanXin Nautilus Cube](https://www.thecubicle.com/products/fanxin-nautilus-cube)
-- [MFJS Pandora Cube](https://www.thecubicle.com/products/mfjs-pandora-cube)
-- [Super Triangle Cube 3x3](https://www.thecubicle.com/products/super-triangle-cube-3x3)
-- [Ziina Mirror Illusion 3x3](https://www.thecubicle.com/products/ziina-mirror-illusion-3x3)
-- [VK 3x3 Sloping Frame Cube (2 Solutions)](https://www.thecubicle.com/products/vk-3x3-sloping-frame-cube-2-solutions)
-- [Grey Matter 3x3 Bastinazo Cube](https://www.thecubicle.com/products/grey-matter-3x3-bastinazo-cube)
-- [Lee Pyramid Pentahedron Tower (3x3)](https://www.thecubicle.com/products/lee-pyramid-pentahedron-tower-3x3)
-- [Z Christmas Tree 3x2x1](https://www.thecubicle.com/products/z-christmas-tree-3x2x1)
-- [ShengShou Phoenix Cube](https://www.thecubicle.com/products/shengshou-phoenix-cube)
-- [Calvin's Horror Mirror 3x3 Cube](https://www.thecubicle.com/products/calvins-horror-mirror-3x3x3-cube)
-- [LimCube Hollow XO Cube](https://www.thecubicle.com/products/limcube-hollow-xo-cube)
-- [Meffert's Venus Cube](https://www.thecubicle.com/products/mefferts-venus-cube)

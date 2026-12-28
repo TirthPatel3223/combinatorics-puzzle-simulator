@@ -148,6 +148,15 @@ export const ASSORTED = [
   { id: 'kanyon-hexagon-1', title: 'Kanyon Hexagon-1', subtitle: 'A Square-1 with six sides · changes shape', badge: 'Square-1' },
   { id: 'kanyon-heptagon-1', title: 'Kanyon Heptagon-1', subtitle: 'A Square-1 with seven sides · keeps its shape', badge: 'Square-1' },
   { id: 'kanyon-octagon-1', title: 'Kanyon Octagon-1', subtitle: 'A Square-1 with eight sides · changes shape', badge: 'Square-1' },
+  { id: 'mfjs-pandora-cube', title: 'MFJS Pandora Cube', subtitle: 'MoYu · a 3×3 with slanting triangles on every side', badge: '3×3' },
+  { id: 'super-triangle-cube-3x3', title: 'Super Triangle Cube 3×3', subtitle: 'Calvin’s Puzzle · two shades on every sticker, centres count', badge: '3×3' },
+  { id: 'vk-3x3-sloping-frame-cube-2-solutions', title: 'VK 3×3 Sloping Frame Cube', subtitle: 'Two solutions: outside the frames or inside them', badge: '3×3' },
+  { id: 'grey-matter-3x3-bastinazo-cube', title: 'Grey Matter 3×3 Bastinazo Cube', subtitle: 'Calvin’s Puzzle · frames and shapes in several colours', badge: '3×3' },
+  { id: 'lee-pyramid-pentahedron-tower-3x3', title: 'Lee Pyramid Pentahedron Tower (3×3)', subtitle: 'A Skewb in a square pyramid · changes shape', badge: 'Skewb' },
+  { id: 'z-christmas-tree-3x2x1', title: 'Z Christmas Tree 3×2×1', subtitle: 'ZCube · three tiers and two halves · changes shape', badge: '1×2×3' },
+  { id: 'shengshou-phoenix-cube', title: 'ShengShou Phoenix Cube', subtitle: 'Curved Fisher Cube in three colours · changes shape', badge: 'Fisher' },
+  { id: 'limcube-hollow-xo-cube', title: 'LimCube Hollow XO Cube', subtitle: 'A Dino Cube inside a cube with round holes', badge: 'Dino' },
+  { id: 'mefferts-venus-cube', title: 'Meffert’s Venus Cube', subtitle: 'Puffed-up 3×3 with wavy cuts · the Fluffy Cube', badge: '3×3' },
 ] as const satisfies readonly AssortedEntry[];
 
 export type AssortedId = (typeof ASSORTED)[number]['id'];

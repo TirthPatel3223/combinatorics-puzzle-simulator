@@ -76,6 +76,8 @@ const FACTS: Record<GridModId, readonly [pieces: number, free: number]> = {
   'mfjs-geo-cube-a': [26, 9],
   'mfjs-geo-cube-b': [26, 9],
   'mfjs-geo-cube-c': [26, 9],
+  'ziina-mirror-illusion-3x3': [26, 9],
+  'calvins-horror-mirror-3x3x3-cube': [26, 9],
 };
 /** The share of neighbouring pieces that a scramble may leave together: the Meson Cube is mostly joints. */
 const JOINED: Partial<Record<GridModId, number>> = { 'bump-meson-cube-6x6-xu-mod': 0.36 };

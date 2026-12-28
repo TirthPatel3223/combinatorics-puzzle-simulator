@@ -3,7 +3,7 @@
 import { forPuzzle, stored } from '../render/modelStore';
 import { OrientationTable, aligningTurn, rotationByAngle } from '../curvy/orient';
 import { type Mat3, type Vec3, add, dot, length, mat3Mul, mat3Transpose, mat3Vec, normalize, scale, solve3, sub } from '../puzzle/vec';
-import type { Grip, Side, Spec } from './spec';
+import type { Grip, InkCell, Side, Spec } from './spec';
 import { inHole, outsideBy, partsOf } from './body';
 import { Carrier } from './carry';
 import { type Surf, type Track, gap, leavesOf, reach, tracksOf } from './surface';
@@ -55,6 +55,22 @@ export function directions(count: number): Vec3[] {
     const r = Math.sqrt(1 - y * y);
     return [Math.cos(golden * i) * r, y, Math.sin(golden * i) * r];
   });
+}
+
+/** How far out along a ray from the centre a convex part beside it reaches, or 0. */
+function lastInside(walls: readonly Surf[], d: Vec3): number {
+  const isIn = (t: number) => walls.every((s) => gap(s, scale(d, t)) < 0);
+  const step = 0.02;
+  let t = 3;
+  while (t > 0 && !isIn(t)) t -= step;
+  if (t <= 0) return 0;
+  let [least, most] = [t, t + step];
+  for (let i = 0; i < 40; i++) {
+    const mid = (least + most) / 2;
+    if (isIn(mid)) least = mid;
+    else most = mid;
+  }
+  return least;
 }
 
 type Plane = Extract<Surf, { kind: 'plane' }>;
@@ -128,12 +144,19 @@ export class Model {
   private findPieces(): Pick<Model, 'radius' | 'core' | 'pieces'> {
     const { spec } = this;
     const flat = !spec.shell && !spec.holes && !spec.hub && !spec.slots && [...spec.body, ...spec.cuts].every((f) => f.s.kind === 'plane');
+    /** The parts that do not hold the centre. */
+    const beside = new Set([false, true].flatMap((side) => partsOf(spec.body, side)).filter((part) => part.some((i) => gap(spec.body[i].s, [0, 0, 0]) > 0)));
     const hit = (d: Vec3, inner: boolean) => {
       let t = 0;
       let face = 0;
       for (const part of partsOf(spec.body, inner)) {
         let end = Infinity;
         let on = 0;
+        if (beside.has(part)) {
+          const far = lastInside(part.map((i) => spec.body[i].s), d);
+          if (far > t) [t, face] = [far, part.reduce((a, b) => (gap(spec.body[b].s, scale(d, far)) > gap(spec.body[a].s, scale(d, far)) ? b : a))];
+          continue;
+        }
         for (const i of part) {
           const r = reach(spec.body[i].s, [0, 0, 0], d);
           if (r < end) [end, on] = [r, i];
@@ -196,7 +219,7 @@ export class Model {
         sides,
         hull,
         // Every sticker of a piece that has many of them needs some.
-        spots: thin(spots, stickers > 6 ? 30 * stickers : 60),
+        spots: withAll(spec, spots, thin(spots, stickers > 6 ? 30 * stickers : 60)),
         center: scale(c, 1 / (flat ? hull : points).length),
         faces: [...count.keys()].sort((a, b) => a - b),
         star: !!spec.star?.cuts.every((i) => sides[i] === 1),
@@ -393,6 +416,14 @@ const distinct = (list: readonly Track[]): Track[] => list.filter((t, i) => !lis
 const key = (c: Vec3): number => Math.round(c[1] * 50) * 1e6 + Math.round(c[2] * 50) * 1e3 + Math.round(c[0] * 50);
 
 const thin = <T>(list: readonly T[], most: number): T[] => (list.length <= most ? [...list] : Array.from({ length: most }, (_, i) => list[Math.floor((i * list.length) / most)]));
+
+/** The chosen spots, and some for every small part of a sticker that has none among them. */
+function withAll({ ink }: Spec, all: readonly Spot[], some: Spot[]): Spot[] {
+  if (!ink || some.length === all.length) return some;
+  const isIn = ({ p }: Spot, c: InkCell) => c.sides.every(([q, side]) => gap(q, p) * side > 0);
+  const faces = new Set(all.map((s) => s.face));
+  return [...some, ...ink.filter((c) => faces.has(c.face)).flatMap((c) => (some.some((s) => s.face === c.face && isIn(s, c)) ? [] : thin(all.filter((s) => s.face === c.face && isIn(s, c)), 4)))];
+}
 
 /** Gives pieces that are turned copies of each other the same points and walls, the farthest found on any of them: their stops must agree. */
 function alike(pieces: readonly Piece[], group: readonly Mat3[], dirs: readonly Vec3[]): Piece[] {
