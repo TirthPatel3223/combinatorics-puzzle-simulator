@@ -3,7 +3,7 @@
 import type { CrossSection, ManifoldToplevel } from 'manifold-3d';
 import { type Vec3, dot, scale, sub } from '../../puzzle/vec';
 import type { Model, Piece } from '../model';
-import { INK } from './csg';
+import { INK } from './tags';
 import { type Chart, type Surf, chartOf, gap, normalAt } from '../surface';
 
 export type P2 = [number, number];

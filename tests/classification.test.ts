@@ -111,8 +111,8 @@ describe('a puzzle belongs where its mechanism does', () => {
   const RULES: Partial<Record<LibraryCategoryId, { readonly fits: (lines: readonly number[]) => boolean; readonly but?: readonly string[] }>> = {
     // The slip cube also slides along its corners and edges.
     cubes: { fits: (l) => l.length === 3, but: ['verypuzzle-slip-3x3'] },
-    // Three lines as in a cube, or a prism's own one and three across it.
-    cuboids: { fits: (l) => l.length === 3 || l.filter((o) => o === 2).length === l.length - 1 || l.every((o) => o === 2) },
+    // Three lines as in a cube, or a prism's own one and three across it. The sides of the Star Barrel turn by 180° but also stop halfway.
+    cuboids: { fits: (l) => l.length === 3 || l.filter((o) => o === 2).length === l.length - 1 || l.every((o) => o === 2), but: ['yj-star-barrel'] },
     shapemods: { fits: (l) => l.length <= 3 },
     bandaged: { fits: (l) => l.length <= 3 },
     // The leaves of the Maple Leaf Skewb turn as well; the Domino Skewb is a Skewb inside a flat box.

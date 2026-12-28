@@ -26,5 +26,5 @@ it.each(GRID_MODS.map((p) => p.id).filter((id) => !only || only.includes(id)).ma
   const { root, visuals } = buildVisuals(model, [...pieceBuilder(wasm, model, model.pieces)]);
   // The drawing tool knows one material a mesh; the colours are in the vertices.
   for (const { mesh } of visuals) Object.assign(mesh, { material: mesh.material[0] });
-  writeFileSync(`public/favicons/${id}.svg`, renderCornerFaviconSvg(root, spec.name, viewsOf(spec).corner, `${id} solved corner`), 'utf-8');
+  writeFileSync(`public/favicons/${id}.svg`, renderCornerFaviconSvg(root, spec.name, viewsOf(spec)[id === 'yj-star-cube' ? 'face' : 'corner'], `${id} solved corner`), 'utf-8');
 });

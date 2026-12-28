@@ -6,7 +6,8 @@ import type { Mat3 } from '../../puzzle/vec';
 import { baked } from '../../render/baked';
 import { loadManifoldKernel } from '../../render/manifold';
 import type { Model } from '../model';
-import { type BuiltPiece, INK, STAR, buildPieces } from './csg';
+import { type BuiltPiece, buildPieces } from './csg';
+import { INK, STAR } from './tags';
 
 /** Radius of every puzzle on the stage. */
 export const STAGE_RADIUS = 1.62;

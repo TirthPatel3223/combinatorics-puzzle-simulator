@@ -1,7 +1,7 @@
 /**
  * Scrambles: real turns only, each listed and played.
  *
- * The puzzles that keep their shape get random turns. On the jumbling ones no random turns mix the pieces and keep the
+ * The puzzles that keep their shape get random turns; one whose sides also stop halfway ends with those. On the jumbling ones no random turns mix the pieces and keep the
  * shape, so algorithms do that first (algorithms.ts), anywhere on the puzzle; then the walk shared by all jumbling puzzles
  * (puzzle/jumble.ts) leaves it out of shape.
  */
@@ -142,6 +142,7 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
   };
   // Turns that keep the shape: all of them on most puzzles, on the jumbling ones those of the solid's own axes.
   const own = grips.flatMap((g, i) => (g.degrees && (!spec.jumbles || keeps(model, i)) ? [i] : []));
+  const units = grips.map((_, g) => (spec.shifts ? unitOf(model, g) : 1));
   /** The layers turned since the last turn about another axis: turning one of them again would only add to it. */
   let last: number[] = [];
   let played = 0;
@@ -162,11 +163,20 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
       continue;
     }
     whole++;
-    const n = 360 / degrees;
+    const unit = units[g];
+    const n = 360 / degrees / unit;
     const k = 1 + Math.floor(rng() * (n - 1));
-    play(state.step(g, 2 * k > n ? k - n : k));
+    play(state.step(g, unit * (2 * k > n ? k - n : k)));
   }
   const mixed = turns.length;
+  // Last the turns that leave the shape, until no layer is left that could make one.
+  for (const done: number[] = []; spec.shifts; ) {
+    const open = state.free().filter((g) => units[g] > 1 && !done.includes(g));
+    if (!open.length) break;
+    const g = pick(open, rng);
+    done.push(g);
+    play(state.step(g, rng() < 0.5 ? 1 : -1));
+  }
   const home = homeShare(state);
   if (spec.walk) {
     const rules = stopRules<Turn, State>(spec.group, model.pieces.map((_, i) => i), (s) => s.free());
@@ -174,6 +184,15 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
     walk.moves.forEach((m) => play(m.turn, m.dir));
   }
   return { turns, mixed, state, home };
+}
+
+/** The fewest plain turns of a layer that keep the solved puzzle's shape. */
+function unitOf(model: Model, grip: number): number {
+  const st = State.solved(model);
+  for (let k = 1; ; k++) {
+    st.apply(st.step(grip, 1), false);
+    if (st.inShape()) return k;
+  }
 }
 
 /** Whether one plain turn of a layer leaves the solved puzzle in shape. */

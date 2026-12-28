@@ -1,5 +1,6 @@
 import { DISCLAIMER_HTML } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
+import { BARE, type GridModId } from '../ids';
 import type { Model } from '../model';
 import { stepsOf } from '../state';
 
@@ -83,7 +84,8 @@ function template(model: Model): string {
         .join('')}</div>`;
     })
     .join('');
-  const stickers = model.stickerCount ? ` · ${model.stickerCount} stickers` : '';
+  const count = model.stickerCount && model.stickerCount - (BARE[spec.id as GridModId] ?? 0);
+  const stickers = count ? ` · ${count} stickers` : '';
   const tag = spec.lead.length ? 'Lines up, then turns' : 'Random turns';
   return /* html */ `
   <header class="panel__header">

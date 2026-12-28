@@ -121,7 +121,7 @@ export class State {
       tried.add(id);
       const back = mat3Transpose(model.table.get(id));
       const fits = model.pieces.every((piece, i) => {
-        if (piece.star) return true;
+        if (piece.star || !piece.spots.length) return true;
         const m = this.matrix(i);
         return piece.spots.every(({ p, color }) => {
           const q: Vec3 = mat3Vec(back, mat3Vec(m, p));
@@ -145,7 +145,8 @@ export class State {
 
   /** In the shape of the solved puzzle, whatever the colours. */
   inShape(): boolean {
-    return !this.model.spec.jumbles || this.rests(false);
+    const { jumbles, shifts } = this.model.spec;
+    return !(jumbles || shifts) || this.rests(false);
   }
 }
 

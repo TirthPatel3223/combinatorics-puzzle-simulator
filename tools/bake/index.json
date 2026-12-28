@@ -47,8 +47,8 @@
   "gearocta": "ddacf40d9960",
   "gearworks": "87bcd0cf46a7",
   "gem.scrambles": "60c379dc7ebd",
-  "gridmods": "e948b52d52cd",
-  "gridmods.scrambles": "c663d991dc23",
+  "gridmods": "7911f4e7102a",
+  "gridmods.scrambles": "dafd758ce65b",
   "grilles2": "60f7676a3ebc",
   "hexastar.scrambles": "4a43f8d6d5ce",
   "icosa": "80fc616d52ea",
@@ -67,9 +67,9 @@
   "octahedra.model": "944cb79ce519",
   "pentagram.scrambles": "be77ebad50e8",
   "polaris": "6c799b36dc01",
-  "prisms": "ac7d74655c07",
-  "prisms.model": "5ab8ac0a0096",
-  "prisms.scrambles": "4315e94c49a4",
+  "prisms": "aafddb132d42",
+  "prisms.model": "3a2dae6a6630",
+  "prisms.scrambles": "bc82eaedd8c3",
   "puppet": "e1371c94c94e",
   "puppet.scrambles": "fd2d4265a96c",
   "quantum4": "3191cb8dc2e3",
@@ -250,8 +250,8 @@
   ],
   "bump-meson-cube-6x6-xu-mod.scrambles": [
    "gridmods.scrambles",
-   "d5504b6e",
-   "e2581473"
+   "e2581473",
+   "015f057d"
   ],
   "calvins-3x3x5-fisher-barrel-cuboid": [
    "gridmods",
@@ -335,7 +335,7 @@
   ],
   "calvins-ghost-heart-2x2": [
    "gridmods",
-   "9b79a3f8"
+   "f49c906f"
   ],
   "calvins-horror-mirror-2x2": [
    "assorted",
@@ -3780,7 +3780,7 @@
   ],
   "rhomdo-plus.scrambles": [
    "prisms.scrambles",
-   "c82153c7"
+   "dea9fe6c"
   ],
   "sam-gear-orbit-city-cube": [
    "gearworks",
@@ -4114,8 +4114,8 @@
   ],
   "sidgman-2x4x6-fisher-spiral-cube.scrambles": [
    "gridmods.scrambles",
-   "4d113716",
-   "847e64c1"
+   "847e64c1",
+   "a1a1d6dd"
   ],
   "slim-pyraminx": [
    "shapemods",
@@ -4466,6 +4466,14 @@
    "tuttstarminx.scrambles",
    "fb87921a"
   ],
+  "yj-fisher-cube": [
+   "gridmods",
+   "47e6b233"
+  ],
+  "yj-mastermorphix": [
+   "gridmods",
+   "df44b75e"
+  ],
   "yj-petal-pyraminx": [
    "tetra",
    "892bd0c7"
@@ -4473,6 +4481,22 @@
   "yj-petal-pyraminx.model": [
    "tetra.model",
    "6aa6c4f4"
+  ],
+  "yj-star-barrel": [
+   "prisms",
+   "57286a5b"
+  ],
+  "yj-star-barrel.model": [
+   "prisms.model",
+   "f363ed95"
+  ],
+  "yj-star-cube": [
+   "gridmods",
+   "5377e289"
+  ],
+  "yj-windmill-cube": [
+   "gridmods",
+   "9f94ec5e"
   ],
   "ylogic-square-4": [
    "shapemods",
@@ -4566,6 +4590,22 @@
   "yuxin-petal-icosahedron.scrambles": [
    "icosa.scrambles",
    "19720133"
+  ],
+  "z-3x3-cylinder": [
+   "gridmods",
+   "a2465629"
+  ],
+  "z-3x3-mirror-blocks": [
+   "gridmods",
+   "76051f49"
+  ],
+  "z-axis-cube": [
+   "gridmods",
+   "e63e04cb"
+  ],
+  "z-barrel-cube": [
+   "gridmods",
+   "f57041de"
   ],
   "z-corner-cut-helicopter-cube": [
    "assorted",
@@ -5359,7 +5399,12 @@
   "witeden-roadblock-1",
   "witeden-roadblock-2",
   "xinglun-star-2x2",
+  "yj-fisher-cube",
+  "yj-mastermorphix",
   "yj-petal-pyraminx",
+  "yj-star-barrel",
+  "yj-star-cube",
+  "yj-windmill-cube",
   "ylogic-square-4",
   "yuxin-20-axis-soccer-cube",
   "yuxin-5x5-pyraminx",
@@ -5367,9 +5412,13 @@
   "yuxin-corner-helicopter-2x2",
   "yuxin-multi-skewb-cube",
   "yuxin-penrose-pyraminx",
+  "z-3x3-cylinder",
+  "z-3x3-mirror-blocks",
+  "z-axis-cube",
   "z-bandaged-cube-a",
   "z-bandaged-cube-b",
   "z-bandaged-cube-c",
+  "z-barrel-cube",
   "z-corner-cut-helicopter-cube",
   "z-hawkeye-cube",
   "z-helicopter-cube",

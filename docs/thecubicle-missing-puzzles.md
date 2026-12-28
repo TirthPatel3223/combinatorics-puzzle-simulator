@@ -1,8 +1,8 @@
 # TheCubicle puzzles that are not in the app
 
-**119 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
+**110 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
 [thecubicle.com](https://www.thecubicle.com) (4,819 products, sold-out and discontinued ones included). It was last checked against the app on
-2026-12-26, when the library had 766 entries; everything already built was taken off, and ten more puzzles by choice.
+2026-12-27, when the library had 775 entries; everything already built was taken off, and ten more puzzles by choice.
 
 LanLan's FTO is off the list because the app's Face-Turning Octahedron is the same puzzle.
 
@@ -42,15 +42,6 @@ These turn like a simpler puzzle but look different and usually change shape.
 
 ### 3x3 shape mods (59)
 
-- [Z 3x3 Mirror Blocks](https://www.thecubicle.com/products/z-3x3-mirror-blocks)
-- [YJ Fisher Cube](https://www.thecubicle.com/products/yj-fisher-cube)
-- [Z Axis Cube](https://www.thecubicle.com/products/z-axis-cube)
-- [YJ Windmill Cube](https://www.thecubicle.com/products/yj-windmill-cube)
-- [YJ Mastermorphix](https://www.thecubicle.com/products/yj-mastermorphix)
-- [Z Barrel Cube](https://www.thecubicle.com/products/z-barrel-cube)
-- [Z 3x3 Cylinder](https://www.thecubicle.com/products/z-3x3-cylinder)
-- [YJ Star Cube](https://www.thecubicle.com/products/yj-star-cube)
-- [YJ Star Barrel](https://www.thecubicle.com/products/yj-star-barrel)
 - [FangCun House Cube I](https://www.thecubicle.com/products/fangcun-house-cube-i)
 - [FangCun House Cube II](https://www.thecubicle.com/products/fangcun-house-cube-ii)
 - [FangCun House Cube III](https://www.thecubicle.com/products/fangcun-house-cube-iii)

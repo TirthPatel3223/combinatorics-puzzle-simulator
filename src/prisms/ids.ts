@@ -21,6 +21,7 @@ export const PRISMS = [
   { id: 'shengshou-6-layer-pyramid-tower', title: 'ShengShou 6-Layer Pyramid Tower', subtitle: 'Domed tetrahedron whose faces turn, six pieces an edge', badge: '6 layers' },
   { id: 'shengshou-7-layer-pyramid-tower', title: 'ShengShou 7-Layer Pyramid Tower', subtitle: 'Domed tetrahedron whose faces turn, seven pieces an edge', badge: '7 layers' },
   { id: 'rhomdo-plus', title: 'mf8 Rhomdo Plus', subtitle: 'Eric Vergo · trapezo-rhombic dodecahedron, twelve faces that jumble', badge: 'Jumbling' },
+  { id: 'yj-star-barrel', title: 'YJ Star Barrel', subtitle: 'YongJun Colorful Stars · round prism cut along a five-pointed star, 180° sides that also stop at 90°', badge: '3 layers' },
 ] as const satisfies readonly PrismEntry[];
 
 export type PrismId = (typeof PRISMS)[number]['id'];

@@ -41,6 +41,12 @@ describe.each(PRISMS.map((p) => [p.id] as const))('scrambles of %s', (id) => {
         expect(calmestSide(st)).toBeGreaterThan(0.2);
         expect(st.free().length).toBeGreaterThan(1);
       }
+      if (model.spec.shifts) {
+        // Two sides end halfway, and nothing but them can turn.
+        expect(st.inShape()).toBe(false);
+        expect(s.turns.length - s.mixed).toBe(2);
+        expect(st.free()).toHaveLength(2);
+      }
       for (const t of [...s.turns].reverse()) expect(st.apply(invertTurn(model, t))).toBe(true);
       expect(st.isSolved()).toBe(true);
     }
