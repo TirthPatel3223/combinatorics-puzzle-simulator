@@ -137,6 +137,8 @@ export interface Spec {
   readonly body: readonly Face[];
   /** Hollows: nothing is inside these surfaces. */
   readonly holes?: readonly Surf[];
+  /** What lies in the hollows shows too, down to this share of the way from the middle to the outside, and belongs to the face it is seen through. */
+  readonly sunken?: number;
   /** Small sharp-edged holes, each in one piece: `at` is a point in it. They are cut last, clear of every sticker. */
   readonly windows?: ReadonlyArray<{ readonly s: Surf; readonly at: Vec3 }>;
   readonly colors: readonly string[];
@@ -184,6 +186,8 @@ export interface Spec {
   readonly swaps?: boolean;
   /** A Square-1: the grip of this name turns half the puzzle over, where the cuts of all layers line up. */
   readonly slice?: string;
+  /** Draws a scramble of a puzzle with a `slice`: for every turn of the slice how many steps the other parts turn before it, in the order of the grips, and how many after the last. */
+  readonly draw?: (rng: () => number) => { readonly rounds: readonly (readonly number[])[]; readonly end: readonly number[] };
   /** Some plain turns change the shape. */
   readonly shifts?: boolean;
   /** Not every layer is always free. */

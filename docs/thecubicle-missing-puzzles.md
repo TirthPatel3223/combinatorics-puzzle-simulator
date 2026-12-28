@@ -1,8 +1,8 @@
 # TheCubicle puzzles that are not in the app
 
-**111 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
+**100 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
 [thecubicle.com](https://www.thecubicle.com) (4,819 products, sold-out and discontinued ones included). It was last checked against the app on
-2026-12-27, when the library had 774 entries; everything already built was taken off, and ten more puzzles by choice.
+2026-12-27, when the library had 785 entries; everything already built was taken off, and ten more puzzles by choice.
 
 LanLan's FTO is off the list because the app's Face-Turning Octahedron is the same puzzle.
 
@@ -87,7 +87,7 @@ These turn like a simpler puzzle but look different and usually change shape.
 - [WitEden 2x2 Megaminx](https://www.thecubicle.com/products/witeden-2x2-megaminx)
 - [LanLan 2x2 Dodecahedron](https://www.thecubicle.com/products/lanlan-2x2-dodecahedron)
 
-### 3x3 shape mods (60)
+### 3x3 shape mods (49)
 
 - [Z 3x3 Mirror Blocks](https://www.thecubicle.com/products/z-3x3-mirror-blocks)
 - [YJ Fisher Cube](https://www.thecubicle.com/products/yj-fisher-cube)
@@ -127,17 +127,6 @@ These turn like a simpler puzzle but look different and usually change shape.
 - [MFJS Geo Cube A](https://www.thecubicle.com/products/mfjs-geo-cube-a)
 - [MFJS Geo Cube B](https://www.thecubicle.com/products/mfjs-geo-cube-b)
 - [MFJS Geo Cube C](https://www.thecubicle.com/products/mfjs-geo-cube-c)
-- [Calvin's Fisher Wall Cube I](https://www.thecubicle.com/products/calvins-fisher-wall-cube-i)
-- [Calvin's Fisher Wall Cube II](https://www.thecubicle.com/products/calvins-fisher-wall-cube-ii)
-- [Calvin's Fisher Wall Cube III](https://www.thecubicle.com/products/calvins-fisher-wall-cube-iii)
-- [Calvin's Windmill Wall Cube I](https://www.thecubicle.com/products/calvins-windmill-wall-cube-i)
-- [Calvin's Windmill Wall Cube II](https://www.thecubicle.com/products/calvins-windmill-wall-cube-ii)
-- [Calvin's Windmill Wall Cube III](https://www.thecubicle.com/products/calvins-windmill-wall-cube-iii)
-- [Calvin's Bai-Niao-Chao-Feng Fisher Cube](https://www.thecubicle.com/products/calvins-bao-niao-chao-feng-fisher-cube)
-- [Lefun Deformed 3x3 Centrosphere](https://www.thecubicle.com/products/lefun-deformed-3x3-centrosphere)
-- [DianSheng Blade Cube](https://www.thecubicle.com/products/diansheng-blade-cube)
-- [DianSheng Shield Cube](https://www.thecubicle.com/products/diansheng-shield-cube)
-- [FanXin Nautilus Cube](https://www.thecubicle.com/products/fanxin-nautilus-cube)
 - [MFJS Pandora Cube](https://www.thecubicle.com/products/mfjs-pandora-cube)
 - [Super Triangle Cube 3x3](https://www.thecubicle.com/products/super-triangle-cube-3x3)
 - [Ziina Mirror Illusion 3x3](https://www.thecubicle.com/products/ziina-mirror-illusion-3x3)
