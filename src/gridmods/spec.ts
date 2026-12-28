@@ -129,6 +129,8 @@ export interface Spec {
   readonly scramble: number;
   /** Sequences that a scramble weaves in where random turns alone would leave pieces together (algorithms.ts). */
   readonly recipe?: Recipe;
+  /** A 3×3×3 whose two outer layers on an axis are cut again at this height. Its core, not only its shape, says when they turn. */
+  readonly thin?: { readonly k: 0 | 1 | 2; readonly cut: number };
   readonly example: string;
 }
 

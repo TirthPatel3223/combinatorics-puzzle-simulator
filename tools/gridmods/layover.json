@@ -239,5 +239,20 @@
  "hollow-xo-1": {"puzzle": "limcube-hollow-xo-cube", "cam": [-0.42697, 1.55345, 2.06436, 0.07388, 0.09756, 14.28987, 2.19756], "inks": true},
  "hollow-xo-2": {"puzzle": "limcube-hollow-xo-cube", "cam": [0.68515, -0.72508, -0.25006, 0.01876, 0.10337, 6.81134, 1.41314], "inks": true},
  "super-triangle-3": {"puzzle": "super-triangle-cube-3x3", "inks": true, "blank": [[[0, 218], [120, 228], [380, 228], [380, 235], [0, 235]], [[300, 75], [380, 50], [380, 235], [290, 235]], [[0, 0], [108, 0], [115, 235], [0, 235]], [[0, 0], [380, 0], [380, 25], [110, 54], [0, 54]]], "cam": [0.109, -2.71988, -0.17498, 0.04874, -0.32801, 59.10285, 3.74332]},
- "shengshou-phoenix-1": {"puzzle": "shengshou-phoenix-cube", "cam": [0.56939, -0.77249, -0.19355, 0.03774, 0.2034, 4.8585, 1.12686], "free": true}
+ "shengshou-phoenix-1": {"puzzle": "shengshou-phoenix-cube", "cam": [0.56939, -0.77249, -0.19355, 0.03774, 0.2034, 4.8585, 1.12686], "free": true},
+ "duo-axis2-01": {"puzzle": "wu-duo-axis-cube-ii", "cam": [2.06224, -1.63941, -1.19953, 0.02323, 0.08235, 25.02254, 2.56162]},
+ "duo-axis2-02": {"puzzle": "wu-duo-axis-cube-ii", "cam": [0.46699, -0.77923, -0.14582, 0.01103, 0.06737, 19.33369, 2.27899]},
+ "duo-axis2-03": {"puzzle": "wu-duo-axis-cube-ii", "cam": [0.78103, -0.8346, -0.31324, 0.06871, -0.01041, 14.31476, 2.04105]},
+ "duo-axis2-07": {"puzzle": "wu-duo-axis-cube-ii", "cam": [-1.04569, -1.72047, -0.05036, 0.03114, 0.0718, 5.28255, 1.05554], "light": true},
+ "duo-axis2-08": {"puzzle": "wu-duo-axis-cube-ii", "cam": [-0.94309, 1.05911, -2.36437, 0.04808, -0.02558, 5.8008, 1.18677], "light": true},
+ "duo-slice-05": {"puzzle": "wu-duo-slice-cube", "cam": [2.17902, -1.30078, -1.68952, 0.14394, -0.03934, 8.08719, 1.54937], "light": true},
+ "duo-slice-07": {"puzzle": "wu-duo-slice-cube", "cam": [-0.67609, 0.27686, 0.7686, 0.02471, 0.0117, 5.46245, 1.07546], "light": true},
+ "duo-slice-10": {"puzzle": "wu-duo-slice-cube", "cam": [-2.0757, -1.60214, -1.53714, 0.11787, 0.05354, 6.48862, 1.29138], "light": true},
+ "duo-slice-09": {"puzzle": "wu-duo-slice-cube", "cam": [-0.90109, -1.04651, 2.49619, -0.021, 0.07383, 6.23326, 1.22794], "light": true},
+ "duo-trapezoid-00": {"puzzle": "wu-duo-trapezoid-edge-cube", "cam": [1.91218, -0.65392, 0.44068, 0.03558, -0.05559, 23.66729, 2.536]},
+ "duo-trapezoid-03": {"puzzle": "wu-duo-trapezoid-edge-cube", "cam": [0.87814, 2.2066, -1.37154, 0.16278, 0.06084, 19.18946, 2.2505]},
+ "duo-ghost-01": {"puzzle": "aj-duo-ghost-cube", "cam": [-0.04858, -1.06132, 1.15889, -0.02734, 0.10212, 6.10381, 1.28866]},
+ "duo-hexcyl-00": {"puzzle": "wu-duo-hexagonal-cylinder", "cam": [0.77715, 1.16491, 0.52397, -0.00852, -0.02705, 5.76156, 1.33947], "light": true},
+ "duo-hexcyl-01": {"puzzle": "wu-duo-hexagonal-cylinder", "cam": [-1.49093, -1.28816, -1.90804, 0.04017, 0.01976, 6.81506, 1.44478], "light": true},
+ "duo-hexcyl-02": {"puzzle": "wu-duo-hexagonal-cylinder", "cam": [0.117, -2.76844, -1.30047, 0.04243, -0.04629, 5.34512, 1.2676], "light": true}
 }

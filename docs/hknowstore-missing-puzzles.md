@@ -1,8 +1,9 @@
 # HKNowStore puzzles that are not in the app
 
 [HKNowStore](https://www.hknowstore.com) lists **3,746 products**. That counts every colour, box and accessory, so the number of different puzzles is far smaller.
-**153 puzzles in 30 chunks** are worth adding: 93 with a new mechanism (chunks 1 to 20) and 60 that put a known mechanism in a new shape.
+**148 puzzles in 29 chunks** are worth adding: 88 with a new mechanism (chunks 1 to 20) and 60 that put a known mechanism in a new shape.
 Collected on 2026-12-27 and compared with the 875 library entries on `main` (38f6198).
+Built since then and taken off the list: chunk 6, the Duo cubes ([duo-cubes.md](duo-cubes.md)).
 
 **How to use it:** give one chunk to one agent. Its puzzles share a mechanism, so the agent researches it once. An agent should first look at photos of every puzzle in its chunk,
 drop any that turns out to have the same pieces and turns as a puzzle in the app, and then start from the code named under "Start from".
@@ -21,7 +22,6 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 | 3 | Bermuda Megaminxes | 8 |
 | 4 | Fenz's Bermuda shapes | 2 |
 | 5 | Large Square-1 relatives | 7 |
-| 6 | Duo cubes | 5 |
 | 7 | Super Fishers | 4 |
 | 8 | Oskar's Sloppy Cube | 1 |
 | 9 | Drum octahedra | 3 |
@@ -128,20 +128,6 @@ These have axes, cuts, blocks or stops that no puzzle in the app has. Some have 
 | [SQ1 Time Machine (Ji)](https://www.hknowstore.com/locale/en-US/product/SQ1-Time-Machine-Cube-Black-Body-Ji-mod-NS-CB5905) | CB5905 | Square-1 core inside the Time Machine's wheels |
 | [Dino Square-1 (AJ)](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=N&itemid=42ad865c-f04e-496d-9ae1-8c609ff6f599) |  | Square-1 core, cut like a Dino Cube outside |
 | [Ghost Square Golden Egg (Ji)](https://www.hknowstore.com/locale/en-US/product/Ghost-Square-Golden-Egg-Ji-mod-NS-CB5750) | CB5750 | an egg; Ji's Ghost Square is a Square-0, so probably the same core |
-
-### Chunk 6: Duo cubes (5)
-
-**Turns:** A cubic 3×3×5 whose middle-layer edges were swapped with outer ones before the new shell was made. Corners and edges come out cut in two.
-
-**Start from:** `src/duoaxis`, docs/duo-axis-cube.md: same core, other shells.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Duo Axis Version II (Wu)](https://www.hknowstore.com/locale/en-US/product/Duo-Axis-Version-II-Cube-Primary-Body-Wu-mod-NS-CB5780) | CB5780 | probably split in another way than the app's Duo Axis |
-| [Duo Trapezoid Edge (Wu)](https://www.hknowstore.com/locale/en-US/product/Duo-Trapezoid-Edge-Cube-Primary-Body-Wu-mod-NS-CB5788) | CB5788 | 3×3×5 core |
-| [Duo Slice (Wu)](https://www.hknowstore.com/locale/en-US/product/Duo-Slice-Cube-Primary-Body-Wu-mod-NS-CB5781) | CB5781 | core not stated |
-| [Duo Hexagonal Cylinder (Wu)](https://www.hknowstore.com/locale/en-US/category/Hand%20Mod%20Puzzle)\* | CB5787 | a cylinder instead of a cube |
-| [Duo Ghost Cube (AJ)](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=4c838f1d-8e9f-490a-be0f-fda8675b7ca4) |  | 3×3×5 core, made from a scrambled state |
 
 ### Chunk 7: Super Fishers (4)
 
