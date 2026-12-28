@@ -32,8 +32,8 @@ export function checkBodies(ids: readonly GridModId[]): void {
         i++;
       }
       expect(i).toBe(model.pieces.length);
-      // The panel leaves these out of its count of the stickers.
-      if (model.stickerCount) expect(bare).toBe(BARE[id] ?? 0);
+      // The panel leaves these out of its count of the stickers: those of the table, and those the model has counted itself (look.inner).
+      if (model.stickerCount) expect(bare).toBe((BARE[id] ?? 0) + model['slivers']);
       // Every piece shows a colour, but for slivers.
       expect(colored).toBeGreaterThanOrEqual(0.9 * i);
     });
