@@ -17,6 +17,7 @@ import { HEXADECAGONS } from './families/hexadecagons';
 import { HOLLOW } from './families/hollow';
 import { MORPHOS } from './families/morpho';
 import { POCKET } from './families/pocket';
+import { ODDITIES } from './families/oddities';
 import { POLYGONS } from './families/polygons';
 import { SHAPES } from './families/shapes';
 import { SHELLS } from './families/shells';
@@ -30,7 +31,7 @@ import type { AssortedId } from './ids';
 import type { Family } from './kit';
 import type { Spec } from './spec';
 
-export const FAMILIES: readonly Family[] = [BERMUDA, WHEELS, TIME_WHEELS, SOLIDS, SHAPES, HEXADECAGONS, WISDOM, HOLLOW, DEEP, POLYGONS, CRAZY_OCTA, CRAZY_PENTA, CRAZY_SOLIDS, CRAZY_SHAPED_CUBES, CRAZY, COPTERS, HEART_CUBES, MORPHOS, CHEESES, CRAZY_TETRAS, POCKET, TWOS, TWISTED, BIRDS, CAGES, SHELLS];
+export const FAMILIES: readonly Family[] = [BERMUDA, WHEELS, TIME_WHEELS, SOLIDS, SHAPES, HEXADECAGONS, WISDOM, HOLLOW, DEEP, POLYGONS, CRAZY_OCTA, CRAZY_PENTA, CRAZY_SOLIDS, CRAZY_SHAPED_CUBES, CRAZY, COPTERS, HEART_CUBES, MORPHOS, CHEESES, CRAZY_TETRAS, POCKET, TWOS, TWISTED, BIRDS, CAGES, SHELLS, ODDITIES];
 
 const known = new Map<AssortedId, Spec>();
 export function specOf(id: AssortedId): Spec {

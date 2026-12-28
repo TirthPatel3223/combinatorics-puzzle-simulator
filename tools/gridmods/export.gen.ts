@@ -23,6 +23,8 @@ import { blade, shield, wall } from '../../src/gridmods/walls';
 import { heart, leeGhost, limcube, mirrorTwo, windmillTwo } from '../../src/gridmods/twos';
 import { axisThree, barrelThree, cylinderThree, fisherThree, flatMorphix, mirrorThree, star, windmillThree } from '../../src/gridmods/threes';
 import { bowls, octahedron, penrose, pillow, prism, rhombicFour, rhombicThree, saucer, stones } from '../../src/gridmods/solids';
+import { SIDES } from '../../src/gridmods/kit';
+import { CUBE_GROUP as CUBE_TURNS } from '../../src/assorted/kit';
 import { type Vec3, dot, mat3Vec, scale } from '../../src/puzzle/vec';
 import { loadManifoldKernel } from '../../src/render/manifold';
 
@@ -89,6 +91,23 @@ for (const [name, c] of Object.entries(jobs)) {
       const state = State.solved(model);
       if (c.moves) for (const t of parseTurns(model, c.moves)) if (!state.apply(t)) throw new Error('blocked');
       const built = [...pieceBuilder(wasm, model, model.pieces)];
+      // "scheme": the colour of each of SIDES when solved by colour; puts every piece where its stickers match. "turned" turns centres on.
+      const byColour = c.scheme && model.pieces.map((_, k) => {
+        const seen = new Map<number, Vec3>();
+        const { faces } = spec.bodies[model.pieces[k].block.body];
+        const b = built[k];
+        for (let i = 0; i < b.indices.length; i += 3) {
+          const paint = b.paint[b.indices[i]];
+          if (paint < 0 || seen.has(paint)) continue;
+          const p = [0, 1, 2].map((a) => b.positions[3 * b.indices[i] + a]) as unknown as Vec3;
+          const g = faces.map((f) => (f.color === paint ? gap(f.s, p) : -9));
+          seen.set(paint, normalAt(faces[g.indexOf(Math.max(...g))].s, p));
+        }
+        const pairs = [...seen].map(([paint, from]) => [from, SIDES[(c.scheme as string).indexOf('WYROGB'[paint])]] as const);
+        const fits = CUBE_TURNS.filter((m) => pairs.every(([from, to]) => dot(mat3Vec(m, from), to) > 0.9));
+        if (!fits.length || (pairs.length > 1 && fits.length > 1)) throw new Error(`piece ${k} fits ${fits.length} ways`);
+        return fits[pairs.length > 1 ? 0 : c.turned?.[(c.scheme as string).indexOf('WYROGB'[pairs[0][0] && [...seen][0][0]])] ?? 0];
+      });
       const n = built.reduce((s, b) => s + b.indices.length / 3, 0);
       const at = new Float32Array(9 * n);
       const tag = new Uint16Array(3 * n);
@@ -97,7 +116,7 @@ for (const [name, c] of Object.entries(jobs)) {
       let t = 0;
       built.forEach((b, k) => {
         const { faces } = spec.bodies[model.pieces[k].block.body];
-        const m = state.matrix(k);
+        const m = byColour ? byColour[k] : state.matrix(k);
         for (let i = 0; i < b.indices.length; i += 3, t++) {
           const paint = b.paint[b.indices[i]];
           const p = [0, 1, 2].map((a) => [0, 1, 2].reduce((s, j) => s + b.positions[3 * b.indices[i + j] + a], 0) / 3) as unknown as Vec3;

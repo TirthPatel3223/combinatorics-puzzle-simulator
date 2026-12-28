@@ -14,8 +14,10 @@ export interface Face {
   readonly color: number;
   /** A face of the parts inside the shell (see Spec.shell). */
   readonly inner?: boolean;
-  /** The body is the union of its parts, each convex round the centre and bounded by the faces with its number. */
+  /** The body is the union of its parts, each convex and bounded by the faces with its number. */
   readonly part?: number;
+  /** On every face of a part that only stands on the others: their stickers need not keep away from it. */
+  readonly loose?: boolean;
   /** Plain plastic. */
   readonly bare?: boolean;
   /** What else its stickers stay clear of, and how small they may be. */
@@ -109,6 +111,12 @@ export interface InkCell {
   readonly sides: ReadonlyArray<readonly [s: Surf, side: Side]>;
   /** What its sticker is drawn within, if that is not `sides`: colours printed on one sticker meet without a border. */
   readonly drawn?: ReadonlyArray<readonly [s: Surf, side: Side]>;
+  /** Printed on the sticker of another cell: how many layers higher. */
+  readonly level?: number;
+  /** What its finished sticker is cut off at, with no border and sharp corners: only flat surfaces on flat faces. */
+  readonly crop?: ReadonlyArray<readonly [s: Surf, side: Side]>;
+  /** Radius of its corners, if it is not the look's. */
+  readonly corner?: number;
 }
 
 /** Something printed or cut into a sticker: a round-ended bar (half its length along `dir`), a disc or a polygon. */
@@ -151,8 +159,8 @@ export interface Spec {
   readonly holes?: readonly Surf[];
   /** What lies in the hollows shows too, down to this share of the way from the middle to the outside, and belongs to the face it is seen through. */
   readonly sunken?: number;
-  /** Small sharp-edged holes, each in one piece: `at` is a point in it. They are cut last, clear of every sticker. */
-  readonly windows?: ReadonlyArray<{ readonly s: Surf; readonly at: Vec3 }>;
+  /** Small sharp-edged holes, each in one piece, of the inner parts if `inner`: `at` is a point in it. They are cut last, clear of every sticker. */
+  readonly windows?: ReadonlyArray<{ readonly s: Surf; readonly at: Vec3; readonly inner?: boolean }>;
   readonly colors: readonly string[];
   readonly cuts: readonly Cut[];
   readonly grips: readonly Grip[];

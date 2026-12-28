@@ -15,6 +15,8 @@ export interface Outline {
   readonly loops: readonly P2[][];
   /** What its vertices are painted with. */
   readonly tag: number;
+  /** How many layers above the other stickers. */
+  readonly level: number;
 }
 
 /** The inside of a surface on a flat face as a polygon in the face's frame; 'all' or 'none' if it does not cross it; null if it has no simple trace. */
@@ -66,26 +68,27 @@ const LEAST = 0.0012;
 /** The stickers of a piece on a face: one, or one in every cell of its own colour. */
 export function stickerOutlines(wasm: ManifoldToplevel, model: Model, piece: Piece, face: number): Outline[] {
   const { ink } = model.spec;
-  if (!ink) return [{ ...stickerOutline(wasm, model, piece, face, []), tag: face }];
+  if (!ink) return [{ ...stickerOutline(wasm, model, piece, face, []), tag: face, level: 0 }];
   return ink
     .filter((c) => c.face === face && piece.spots.some((s) => s.face === face && c.sides.every(([q, side]) => gap(q, s.p) * side > 0)))
-    .map((c) => ({ ...stickerOutline(wasm, model, piece, face, c.sides, c.drawn), tag: c.color === undefined ? face : INK + c.color }));
+    .map((c) => ({ ...stickerOutline(wasm, model, piece, face, c.sides, c.drawn, c.corner, c.crop), tag: c.color === undefined ? face : INK + c.color, level: c.level ?? 0 }));
 }
 
 type Sides = ReadonlyArray<readonly [s: Surf, side: number]>;
-type Bare = Omit<Outline, 'tag'>;
+type Bare = Omit<Outline, 'tag' | 'level'>;
 
-function stickerOutline(wasm: ManifoldToplevel, model: Model, piece: Piece, face: number, cell: Sides, drawn = cell): Bare {
-  const { border, corner } = model.spec.look;
+function stickerOutline(wasm: ManifoldToplevel, model: Model, piece: Piece, face: number, cell: Sides, drawn = cell, own?: number, crop: Sides = []): Bare {
+  const { border, corner: usual } = model.spec.look;
+  const corner = own ?? usual;
   // The smallest triangles have sharper corners, and at last a narrower border.
   for (const [b, c] of [[1, 1], [1, 0.3], [0.7, 0.3]]) {
-    const o = outlineAt(wasm, model, piece, face, border * b, corner * c, cell, drawn);
+    const o = outlineAt(wasm, model, piece, face, border * b, corner * c, cell, drawn, crop);
     if (o.loops.length) return o;
   }
   return { chart: chartOf(model.spec.body[face].s, piece.center), loops: [] };
 }
 
-function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: number, border: number, corner: number, cell: Sides, drawn: Sides): Bare {
+function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: number, border: number, corner: number, cell: Sides, drawn: Sides, crop: Sides): Bare {
   const { body, cuts, look } = model.spec;
   const own = piece.spots.filter((s) => s.face === face && cell.every(([q, side]) => gap(q, s.p) * side > 0));
   const mean = scale(own.reduce((a, s): Vec3 => [a[0] + s.p[0], a[1] + s.p[1], a[2] + s.p[2]], [0, 0, 0]), 1 / own.length);
@@ -101,7 +104,7 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
     ...(body[face].trim ?? []).map(([q, side]): [Surf, number] => [q, side]),
   ];
   /** The other parts of the body: a sticker ends where the face goes into them. */
-  const others = partsOf(body, piece.inner).filter((p) => !p.includes(face)).map((p) => p.map((i) => body[i].s));
+  const others = partsOf(body, piece.inner).filter((p) => !p.includes(face) && !p.every((i) => body[i].loose)).map((p) => p.map((i) => body[i].s));
   const owned: CrossSection[] = [];
   const keep = (c: CrossSection) => {
     owned.push(c);
@@ -163,7 +166,13 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
       area = keep(new wasm.CrossSection(loops, 'NonZero'));
       if (isTraced) area = keep(area.offset(-(border + corner), 'Miter', 4, 48));
     }
-    const done = keep(keep(area.offset(corner, 'Round', 2, 48)).simplify(1.5e-4));
+    let done = keep(keep(area.offset(corner, 'Round', 2, 48)).simplify(1.5e-4));
+    for (const [q, side] of crop) {
+      const t = trace(chart, q);
+      if (!t || typeof t === 'string') throw new Error('A sticker is cropped by a line across it');
+      const c = keep(new wasm.CrossSection([t], 'NonZero'));
+      done = keep(side < 0 ? done.intersect(c) : done.subtract(c));
+    }
     return { chart, loops: done.toPolygons().map((q) => q.map((p): P2 => [p[0], p[1]])).filter((q) => q.length > 2 && size(q) > (body[face].least ?? LEAST)) };
   } finally {
     owned.forEach((c) => c.delete());

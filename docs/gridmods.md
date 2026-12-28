@@ -2,7 +2,7 @@
 
 4×4 to 10×10 cubes and cuboids in another body. One engine draws them all: [`src/gridmods`](../src/gridmods).
 Eleven 2×2s run on it too: [gridmods-2x2.md](gridmods-2x2.md), eight 3×3s: [gridmods-3x3.md](gridmods-3x3.md), ten warped 3×3s: [gridmods-3x3-warps.md](gridmods-3x3-warps.md), nine 3×3 and 4×4 solids: [gridmods-solids.md](gridmods-solids.md),
-and eight 3×3 houses, prisms and double pyramids: [house-and-hexagon-mods.md](house-and-hexagon-mods.md). And Calvin's six wall cubes with DianSheng's Blade and Shield: [walls-and-blades.md](walls-and-blades.md).
+and eight 3×3 houses, prisms and double pyramids: [house-and-hexagon-mods.md](house-and-hexagon-mods.md). And Calvin's six wall cubes with DianSheng's Blade and Shield: [walls-and-blades.md](walls-and-blades.md). Two odd mirror cubes are in [cubicle-3x3-oddities.md](cubicle-3x3-oddities.md).
 
 | Puzzle | `?puzzle=` | What it is | Pieces |
 |---|---|---|---|

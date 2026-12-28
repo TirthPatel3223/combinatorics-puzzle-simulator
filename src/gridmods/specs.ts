@@ -12,6 +12,7 @@ import type { Block, Body, Face, Spec, Triple } from './spec';
 import { type Surf, ball, cylinder, plane, puffed } from './surface';
 import { THREES } from './threes';
 import { SOLIDS } from './solids';
+import { MIRRORS } from './mirrors';
 import { TWOS } from './twos';
 import { WALLS } from './walls';
 import { WARPS } from './warps';
@@ -182,6 +183,7 @@ const DRAFTS: Record<GridModId, () => Draft> = {
   ...HOUSES,
   ...WALLS,
   ...WARPS,
+  ...MIRRORS,
   'cubestyle-4x4-axis-cube': () => {
     const { axes } = settled(about([-1, -1, 1], 60), cube(4, 1), 1, [0, 0, 0, 0]);
     return {

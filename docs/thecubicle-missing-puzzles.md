@@ -42,14 +42,3 @@ These turn like a simpler puzzle but look different and usually change shape.
 
 ### 3x3 shape mods (59)
 
-- [MFJS Pandora Cube](https://www.thecubicle.com/products/mfjs-pandora-cube)
-- [Super Triangle Cube 3x3](https://www.thecubicle.com/products/super-triangle-cube-3x3)
-- [Ziina Mirror Illusion 3x3](https://www.thecubicle.com/products/ziina-mirror-illusion-3x3)
-- [VK 3x3 Sloping Frame Cube (2 Solutions)](https://www.thecubicle.com/products/vk-3x3-sloping-frame-cube-2-solutions)
-- [Grey Matter 3x3 Bastinazo Cube](https://www.thecubicle.com/products/grey-matter-3x3-bastinazo-cube)
-- [Lee Pyramid Pentahedron Tower (3x3)](https://www.thecubicle.com/products/lee-pyramid-pentahedron-tower-3x3)
-- [Z Christmas Tree 3x2x1](https://www.thecubicle.com/products/z-christmas-tree-3x2x1)
-- [ShengShou Phoenix Cube](https://www.thecubicle.com/products/shengshou-phoenix-cube)
-- [Calvin's Horror Mirror 3x3 Cube](https://www.thecubicle.com/products/calvins-horror-mirror-3x3x3-cube)
-- [LimCube Hollow XO Cube](https://www.thecubicle.com/products/limcube-hollow-xo-cube)
-- [Meffert's Venus Cube](https://www.thecubicle.com/products/mefferts-venus-cube)

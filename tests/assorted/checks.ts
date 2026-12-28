@@ -192,6 +192,15 @@ const PIECES: Record<AssortedId, number> = {
   'lefun-deformed-3x3-centrosphere': 26,
   // 21 wedges and the two halves of the hub.
   'fanxin-nautilus-cube': 23,
+  'mfjs-pandora-cube': 26,
+  'super-triangle-cube-3x3': 26,
+  'vk-3x3-sloping-frame-cube-2-solutions': 26,
+  'grey-matter-3x3-bastinazo-cube': 26,
+  'lee-pyramid-pentahedron-tower-3x3': 14,
+  'z-christmas-tree-3x2x1': 6,
+  'shengshou-phoenix-cube': 26,
+  'limcube-hollow-xo-cube': 13,
+  'mefferts-venus-cube': 26,
 };
 
 /** Puzzles with a layer that only carries one colour round, as a wheel of one colour: its turn shows no change. The DNA cubes are square on every level. */
@@ -225,7 +234,8 @@ export function checkPuzzles(share: number, of: number): void {
         for (const t of turns) {
           const st = solved.clone();
           expect(st.apply(t)).toBe(true);
-          if (!UNSEEN.includes(id)) expect(st.isSolved()).toBe(false);
+          // A level layer of the Phoenix has one colour and looks the same after a quarter turn.
+          if (!UNSEEN.includes(id)) expect(st.isSolved()).toBe(id === 'shengshou-phoenix-cube' && ['U', 'D', 'E'].includes(grip.name));
           st.apply(invertTurn(model, t));
           expect(st.isSolved()).toBe(true);
         }
