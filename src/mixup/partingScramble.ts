@@ -26,6 +26,7 @@ type Turn = readonly [slice: number, steps: number];
 
 /** Most turns before the jumbling walk; a scramble stops earlier once nearly everything is parted. */
 const LONGEST: Readonly<Record<string, number>> = {
+  'limcube-3x3-mixup-ultimate': 40,
   'limcube-master-mixup-0': 40,
   'limcube-master-mixup-i': 55,
   'limcube-master-mixup-ii': 100,

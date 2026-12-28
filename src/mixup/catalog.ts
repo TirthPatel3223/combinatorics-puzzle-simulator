@@ -1,4 +1,4 @@
-import { C1_LIM4, C3_LIM4, D1_OSKAR, D_IN_PLUS, D_OCTA_30, D_OUT_PLUS, OCTA_PLAY, SON_B, SQRT2, T1_30, T2_30, T3_30, T_LIM4 } from './config';
+import { C1_LIM4, C3_LIM4, D1_OSKAR, D_IN_PLUS, D_OCTA_30, D_OUT_PLUS, type FaceId, OCTA_PLAY, SON_B, SQRT2, T1_30, T2_30, T3_30, T_LIM4, ULTIMATE_COLORS } from './config';
 import { type OctaShape } from './octaPieces';
 import { SM_D, SM_OUT } from './sonmumPieces';
 
@@ -22,6 +22,7 @@ export type MixupId =
   | 'limcube-4x4-mixup-i'
   | 'limcube-4x4-mixup-ii'
   | 'limcube-4x4-mixup-iv'
+  | 'limcube-3x3-mixup-ultimate'
   | 'limcube-master-mixup-0'
   | 'limcube-master-mixup-i'
   | 'limcube-master-mixup-ii'
@@ -97,6 +98,8 @@ export interface MixupSpec {
   readonly octa?: OctaShape;
   /** Octahedral Mixups: how deep pieces may rub during a turn before it counts as blocked, in cube units. */
   readonly play?: number;
+  /** Sticker colours of the faces where the real puzzle does not wear the usual six. */
+  readonly faceColors?: Readonly<Record<FaceId, number>>;
   /** Maker line for the library card and panel (defaults to WitEden · Oskar). */
   readonly credit?: string;
 }
@@ -380,6 +383,26 @@ export const MIXUP_CATALOG: readonly MixupSpec[] = [
     expectedStickers: 222,
     credit: 'LimCube · FangShi',
   },
+  // LimCube 3x3 Mixup Ultimate (docs/limcube-3x3-mixup-ultimate.md)
+  {
+    id: 'limcube-3x3-mixup-ultimate',
+    name: 'LimCube 3x3 Mixup Ultimate',
+    shortName: '3x3 Mixup Ultimate',
+    family: 'limcube-master',
+    layers: [3, 3, 3],
+    tCut: T_LIM4,
+    tMid30: [C1_LIM4, C3_LIM4],
+    edgeSplit: false,
+    middleStepDeg: 30,
+    subtitle: '30° middle layers, 24 pieces round every ring',
+    summary:
+      'Guan Yang\'s 3x3 Mixup whose middle layers stop every 30° instead of every 45°. Each turn drops big edge blocks into the centre slots and two-coloured edge strips between them, so the cube leaves its shape at once.',
+    expectedPieces: 74,
+    expectedStickers: 102,
+    faceColors: ULTIMATE_COLORS,
+    credit: 'LimCube · Guan Yang',
+  },
+
   // LimCube Master Mixup 0, I, II, III and VII (docs/limcube-master-mixup.md)
   {
     id: 'limcube-master-mixup-0',

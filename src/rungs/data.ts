@@ -139,6 +139,7 @@ export const WITHOUT_LADDER: ReadonlySet<string> = new Set<string>([
   ].map((id) => `cuboid-${id}`),
   'limcube-4x4-mixup-i',
   'limcube-4x4-mixup-ii',
+  'limcube-3x3-mixup-ultimate',
   'limcube-master-mixup-0',
   'limcube-master-mixup-i',
   'limcube-master-mixup-ii',

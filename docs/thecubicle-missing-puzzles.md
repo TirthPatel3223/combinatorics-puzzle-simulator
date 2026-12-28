@@ -1,6 +1,6 @@
 # TheCubicle puzzles that are not in the app
 
-**130 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
+**129 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
 [thecubicle.com](https://www.thecubicle.com) (4,819 products, sold-out and discontinued ones included). It was last checked against the app on
 2026-12-26, when the library had 755 entries; everything already built was taken off, and ten more puzzles by choice.
 
@@ -13,10 +13,6 @@ accessories, and puzzles that do not twist (Klotski, Tower of Hanoi, Rubik's Mag
 one product; other makers may sell the same puzzle.
 
 ## Part 1: different mechanisms
-
-### Mixups (1)
-
-- [LimCube 3x3 Mixup Ultimate](https://www.thecubicle.com/products/fangshi-limcube-3x3-mixup)
 
 ### Square-1 family and discs (2)
 

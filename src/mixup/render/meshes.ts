@@ -101,7 +101,7 @@ export function buildMixupVisuals(
     const stickerMeshes: THREE.Mesh[] = [];
     const stickerMaterials: THREE.MeshPhysicalMaterial[] = [];
     for (const st of ms.stickers) {
-      const mat = stickerMaterial(st.color ?? FACE_COLORS[st.face]);
+      const mat = stickerMaterial(st.color ?? (spec.faceColors ?? FACE_COLORS)[st.face]);
       const mesh = new THREE.Mesh(st.geometry, mat);
       mesh.userData.pieceId = piece.id;
       group.add(mesh);

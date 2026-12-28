@@ -2,7 +2,7 @@
 
   python -I layover.py <mesh.json> <layout> <face> <photo> <mode> x0,y0,x1,y1,x2,y2,x3,y3 <out.png>
 
-layout  0 | i | ii | iii | vii | hybrid
+layout  0 | i | ii | iii | vii | hybrid; 0@0.18301 is layout 0 with another T (LimCube 3x3 Mixup Ultimate)
 mode    stickers   stickers on dark plastic (compares sticker area: Dice)
         grooves    no stickers (compares the cut lines: share of lines that meet a line)
 The four points are the corners of the cube's face in the photo, in the order top left, top right, bottom
@@ -103,6 +103,7 @@ SQ = px([[-1, 1], [1, 1], [1, -1], [-1, -1]]).astype(np.float32)   # v up in the
 
 def main():
     mesh, layout, face, photo, mode, pts, out = sys.argv[1:8]
+    layout, _, given = layout.partition('@')
     im = cv2.imread(photo)
     quad = np.array(list(map(float, pts.split(','))), float).reshape(4, 2)
     size = np.sqrt(cv2.contourArea(quad.astype(np.float32)))
@@ -141,7 +142,7 @@ def main():
     def ok(q):
         return np.abs(np.asarray(q).reshape(4, 2) - quad).max() < 0.09 * np.sqrt(cv2.contourArea(quad.astype(np.float32)))
 
-    T = 3 * S3 - 5
+    T = float(given) if given else 3 * S3 - 5
     a0 = 1 / (1 + 2 * 2 ** .5)
     theory = [a0, 2 * a0] if layout == 'hybrid' else [T, (1 - 2 * T) / S3, (1 + 2 * T) / S3]
     n = len(theory)

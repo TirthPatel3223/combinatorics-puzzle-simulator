@@ -94,5 +94,6 @@ score.
   rounded rim, so the photos do not fix the overall scale. C3 comes from the geometry.
 - The insides of the pieces are derived from the cuts, not seen.
 - The app draws every face in one colour. Some black copies have other colours on the arms.
+- Master Mixup 0 has the cuts and pieces of the older [LimCube 3x3 Mixup Ultimate](limcube-3x3-mixup-ultimate.md).
 - Master Mixup I turns exactly like the LimCube 4x4 Mixup I; it is drawn here with its one-piece outer edges.
 - No solver ladder.

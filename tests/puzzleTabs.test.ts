@@ -340,7 +340,7 @@ describe('searchable puzzle library', () => {
   const found = (query: string, category?: Parameters<typeof filterPuzzleLibrary>[1], section?: string) => filterPuzzleLibrary(query, category, section).map((e) => e.mixupId ?? e.cuboidId ?? e.gear3Id ?? e.id);
 
   it('indexes every puzzle once', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(755);
+    expect(PUZZLE_LIBRARY.length).toBe(756);
     expect(new Set(PUZZLE_LIBRARY.map((e) => e.id)).size).toBe(PUZZLE_LIBRARY.length);
     for (const { id } of [...ASSORTED, ...CUBEMODS, ...BANDAGED, ...PRISMS, ...GRID_MODS, ...SHAPE_MODS, ...REMOLDS]) expect(PUZZLE_LIBRARY.some((e) => e.id === id), id).toBe(true);
     // Shown in the top bar under the puzzle's name.
@@ -364,6 +364,7 @@ describe('searchable puzzle library', () => {
     expect(found('witeden super', 'cuboids')).toHaveLength(9);
     expect(found('calvin super', 'cuboids', 'Super Cuboids (Turning Circles)')).toHaveLength(9);
     expect(found('octahedral mixup')).toEqual(expect.arrayContaining(['octahedral-mixup-1', 'mike-armbrust-octahedral-mixup', 'octahedral-mixup-30deg']));
+    expect(found('limcube mixup ultimate')).toEqual(['limcube-3x3-mixup-ultimate']);
     expect(found('master mixup vii')).toEqual(['limcube-master-mixup-vii']);
     expect(found('tuttminx')).toEqual(expect.arrayContaining(['verypuzzle-classical-tuttminx', 'verypuzzle-lovebird']));
     expect(found('son-mum armbrust').sort()).toEqual(['3x3-son-mum-v1', 'son-mum-v2']);

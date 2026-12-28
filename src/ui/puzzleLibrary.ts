@@ -1402,6 +1402,8 @@ function buildAllEntries(): readonly LibraryEntry[] {
     const brandSearch =
       spec.family === 'limcube4v4'
         ? `limcube fangshi master mixup ${spec.id === 'limcube-4x4-mixup-i' ? 'i 1' : spec.id === 'limcube-4x4-mixup-ii' ? 'ii 2' : 'iv 4'}`
+        : spec.id === 'limcube-3x3-mixup-ultimate'
+        ? 'limcube fangshi guan yang super 3x3x3 24 pieces'
         : spec.family === 'limcube-master'
         ? `limcube fangshi guan yang master mixup ${spec.id.split('-').pop()}`
         : spec.family.startsWith('sonmum')
