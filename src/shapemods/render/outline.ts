@@ -2,7 +2,8 @@
 
 import type { CrossSection, ManifoldToplevel } from 'manifold-3d';
 import { type Vec3, dot, scale, sub } from '../../puzzle/vec';
-import { type Model, type Piece, holeOf } from '../model';
+import { type Model, type Piece, bodyOf, holeOf } from '../model';
+import { patchesOf } from '../parts';
 import { type Chart, type Surf, chartOf, gap, normalAt } from '../surface';
 
 export type P2 = [number, number];
@@ -11,6 +12,10 @@ const FAR = 8;
 export interface Outline {
   readonly chart: Chart;
   readonly loops: readonly P2[][];
+}
+/** One colour of a sticker. */
+export interface Shape extends Outline {
+  readonly paint: number;
 }
 
 /** The inside of a surface on a flat face as a polygon in the face's frame; 'all' or 'none' if it does not cross it; null if it has no simple trace. */
@@ -38,6 +43,39 @@ function trace(chart: Chart, s: Surf): P2[] | 'all' | 'none' | null {
 /** Smaller than this a sticker would not be there. */
 const LEAST = 0.0012;
 
+/** The outlines of a face's colours: the sticker, divided along the lines where one ends. */
+export function stickerShapes(wasm: ManifoldToplevel, model: Model, piece: Piece, face: number): Shape[] {
+  const { chart, loops } = stickerOutline(wasm, model, piece, face);
+  const patches = patchesOf(model.spec, face);
+  if (patches.length === 1) return [{ chart, loops, paint: patches[0].paint }];
+  const owned: CrossSection[] = [];
+  const keep = (c: CrossSection) => {
+    owned.push(c);
+    return c;
+  };
+  try {
+    let left = keep(new wasm.CrossSection(loops as P2[][], 'NonZero'));
+    return patches.flatMap(({ part, paint }): Shape[] => {
+      let area = left;
+      for (const [s, side] of part!.on) {
+        const t = trace(chart, s);
+        if (t === null) throw new Error('A colour ends on a surface that has no simple trace');
+        if (typeof t === 'string') {
+          if ((t === 'all') !== side < 0) return [];
+          continue;
+        }
+        const c = keep(new wasm.CrossSection([t], 'NonZero'));
+        area = keep(side < 0 ? area.intersect(c) : area.subtract(c));
+      }
+      left = keep(left.subtract(area));
+      const own = area.toPolygons().map((q) => q.map((p): P2 => [p[0], p[1]])).filter((q) => q.length > 2 && size(q) > LEAST / 4);
+      return own.length ? [{ chart, loops: own, paint }] : [];
+    });
+  } finally {
+    owned.forEach((c) => c.delete());
+  }
+}
+
 export function stickerOutline(wasm: ManifoldToplevel, model: Model, piece: Piece, face: number): Outline {
   const { border, corner } = model.spec.look;
   // The smallest triangles have sharper corners, and at last a narrower border.
@@ -45,11 +83,12 @@ export function stickerOutline(wasm: ManifoldToplevel, model: Model, piece: Piec
     const o = outlineAt(wasm, model, piece, face, border * b, corner * c);
     if (o.loops.length) return o;
   }
-  return { chart: chartOf(model.spec.body[face].s, piece.center), loops: [] };
+  return { chart: chartOf(bodyOf(model.spec, piece)[face].s, piece.center), loops: [] };
 }
 
 function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: number, border: number, corner: number): Outline {
-  const { body, cuts, middle } = model.spec;
+  const { cuts, middle } = model.spec;
+  const body = bodyOf(model.spec, piece);
   const own = piece.spots.filter((s) => s.face === face);
   const mean = scale(own.reduce((a, s): Vec3 => [a[0] + s.p[0], a[1] + s.p[1], a[2] + s.p[2]], [0, 0, 0]), 1 / own.length);
   const { s } = body[face];
@@ -61,7 +100,7 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
   ];
   // The hole ends on the top and bottom only, whose stickers go round it.
   const hole = holeOf(model.spec, piece);
-  if (hole && s.kind === 'plane' && Math.abs(s.n[1]) > 0.999) round.push([hole, 1]);
+  if (hole && (model.spec.bores || (s.kind === 'plane' && Math.abs(s.n[1]) > 0.999))) round.push([hole, 1]);
   const owned: CrossSection[] = [];
   const keep = (c: CrossSection) => {
     owned.push(c);

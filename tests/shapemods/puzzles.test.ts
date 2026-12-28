@@ -34,13 +34,22 @@ const FACTS: Record<ShapeModId, readonly [pieces: number, free: string]> = {
   'kanyon-2x3-square-1': [14, 'U D /'],
   'kanyon-2x2-constrained-square-1': [14, 'U D'],
   'kanyon-bandaged-circle-square-1': [32, 'U D /'],
+  'ge-square-8-3-layers': [76, 'U D / \\'],
+  'ge-square-5-5-layers': [98, 'U D u d /'],
+  'ge-square-5-plus': [38, 'U D / \\'],
+  'ge-ghost-square-5-plus': [38, '/ s'],
+  'ji-sq1-time-machine': [34, 'U D / u d'],
+  'aj-dino-square-1': [10, 'U D /'],
+  'ji-ghost-square-golden-egg': [18, '/ s'],
 };
 
 const run = (model: Model, state: State, turns: readonly Turn[]) => turns.forEach((t) => expect(state.apply(t), formatTurn(model, t)).toBe(true));
 
 describe.each(SHAPE_MODS.map((p) => [p.id] as const))('%s', (id) => {
   const model = new Model(specOf(id));
-  const { grips, circle } = model.spec;
+  const { grips, circle, loose } = model.spec;
+  /** Of the three slices one or two always meet a wide wedge. */
+  const shut = id === 'ge-square-5-plus' ? 1 : id === 'ge-ghost-square-5-plus' ? 2 : 0;
   // Here half a step frees the slice; and the fused corners hold both circles.
   const lead = id === 'kanyon-2x2-constrained-square-1' ? ['(0,-0.5)'] : model.spec.lead;
 
@@ -55,7 +64,7 @@ describe.each(SHAPE_MODS.map((p) => [p.id] as const))('%s', (id) => {
   it('lets everything turn once the solved shape is lined up', () => {
     const state = State.solved(model);
     run(model, state, lead.flatMap((n) => parseTurns(model, n)));
-    expect(state.free().size).toBe(circle ? 3 : grips.length);
+    expect(state.free().size).toBe(circle && !loose ? 3 : grips.length - shut);
   });
 
   it('comes round after whole turns, and undoes every scramble', () => {

@@ -7,6 +7,7 @@ import { type Mat3, type Vec3, axisAngleMat3, dot, length, mat3Mul, mat3Vec, nor
 import type { ShapeModId } from './ids';
 import type { Cut, Face, Grip, Look, LookFrom, Side, Spec } from './spec';
 import { BOX_VIEWS, D, LAYER_GROUP, ODD_GROUP, SQ1, SQ2, X, Y, Z, box, layerGrips, look, neg, oddSlice, sliceGrip, spoke, squareCuts } from './squareParts';
+import { BIG_SQUARES } from './bigSquares';
 import { SQUARES } from './squares';
 import { ball, cylinder, plane } from './surface';
 
@@ -58,6 +59,7 @@ const mirrorOne: Omit<Spec, 'id'> = {
 const mirrorTwo: Omit<Spec, 'id'> = {
   ...mirrorOne,
   name: 'Lee Mirror Square-2',
+  bare: 4,
   kind: 'Square-2',
   meta: 'Lee · 72 mm',
   about: 'A Square-2 has twelve wedges of 30° in each layer, so every turn of a layer leaves the slice free. This one has its middle off the middle of the cube and only one colour: it is solved by shape. Two of the cuts pass just beside an edge of the cube and leave thin strips there.',
@@ -399,6 +401,7 @@ function golden(): Omit<Spec, 'id'> {
   });
   return {
     name: 'Tony Fisher Golden Dodecahedron',
+    bare: 8,
     kind: 'Ghost Skewb',
     meta: "Tony Fisher, Meffert's · 194 g",
     about: 'A Skewb hidden in a dodecahedron: tilted, off its centre, and with one half of the solved shape turned by 60°. Nothing but that half can move until it has been lined up (a). Every piece has its own shape and all stickers are gold, so it is solved by shape.',
@@ -464,6 +467,7 @@ const MAKE: Record<ShapeModId, () => Omit<Spec, 'id'>> = {
   'pillowed-hexaminx': hexaminx,
   'qiyi-ivy-mastermorphix': ivy,
   ...SQUARES,
+  ...BIG_SQUARES,
 };
 
 export const specOf = (id: ShapeModId): Spec => ({ id, ...MAKE[id]() });

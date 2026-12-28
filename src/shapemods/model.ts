@@ -2,7 +2,8 @@
 
 import { forPuzzle, stored } from '../render/modelStore';
 import { type Vec3, add, dot, length, normalize, scale } from '../puzzle/vec';
-import type { Side, Spec } from './spec';
+import { patchCount } from './parts';
+import type { Face, Side, Spec } from './spec';
 import { type Surf, cylinder, gap, reach } from './surface';
 
 export interface Spot {
@@ -23,7 +24,16 @@ export interface Piece {
 }
 
 /** The hole down the middle of the outer layers, if the piece is in one of them. */
-export const holeOf = ({ hole }: Spec, piece: Piece): Surf | null => (hole && (piece.sides[0] === 1 || piece.sides[1] === -1) ? cylinder([0, 0, 0], [0, 1, 0], hole) : null);
+export const holeOf = ({ hole, bores }: Spec, piece: Piece): Surf | null => bores?.find((b) => b.within.every(([j, side]) => piece.sides[j] === side))?.s ?? (hole && (piece.sides[0] === 1 || piece.sides[1] === -1) ? cylinder([0, 0, 0], [0, 1, 0], hole) : null);
+
+/** Whether a piece belongs to the circle in the middle of an outer layer. */
+const inCircle = ({ circle }: Spec, piece: Piece): boolean => !!circle && (piece.sides[0] === 1 || piece.sides[1] === -1) && Math.hypot(piece.center[0], piece.center[2]) < circle;
+
+/** The faces that bound a piece: a sunken circle has its own top and bottom. */
+export const bodyOf = (spec: Spec, piece: Piece): readonly Face[] => {
+  const { sunk, body } = spec;
+  return sunk && inCircle(spec, piece) ? body.map((f) => (f.s.kind === 'plane' && Math.abs(f.s.n[1]) > 0.999 ? { ...f, s: { ...f.s, d: f.s.d - sunk } } : f)) : body;
+};
 
 /** Points closer to a cut than this belong to no piece. */
 export const MARGIN = 2e-3;
@@ -137,7 +147,9 @@ export class Model {
   }
 
   get stickerCount(): number {
-    return this.spec.look.skin ? 0 : this.pieces.reduce((n, p) => n + p.faces.length, 0);
+    const { look, body, bare = 0 } = this.spec;
+    if (look.skin) return 0;
+    return this.pieces.reduce((n, p) => n + p.faces.reduce((k, f) => k + patchCount(body[f], p.spots.flatMap((s) => (s.face === f ? [s.p] : []))), 0), -bare);
   }
 }
 

@@ -1,8 +1,9 @@
 # HKNowStore puzzles that are not in the app
 
 [HKNowStore](https://www.hknowstore.com) lists **3,746 products**. That counts every colour, box and accessory, so the number of different puzzles is far smaller.
-**153 puzzles in 30 chunks** are worth adding: 93 with a new mechanism (chunks 1 to 20) and 60 that put a known mechanism in a new shape.
+**146 puzzles in 29 chunks** are worth adding: 86 with a new mechanism (chunks 1 to 20) and 60 that put a known mechanism in a new shape.
 Collected on 2026-12-27 and compared with the 875 library entries on `main` (38f6198).
+Built since then and taken off the list: chunk 5, the large Square-1 relatives ([big-squares.md](big-squares.md)).
 
 **How to use it:** give one chunk to one agent. Its puzzles share a mechanism, so the agent researches it once. An agent should first look at photos of every puzzle in its chunk,
 drop any that turns out to have the same pieces and turns as a puzzle in the app, and then start from the code named under "Start from".
@@ -20,7 +21,6 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 | 2 | Crossing circles, second half | 7 |
 | 3 | Bermuda Megaminxes | 8 |
 | 4 | Fenz's Bermuda shapes | 2 |
-| 5 | Large Square-1 relatives | 7 |
 | 6 | Duo cubes | 5 |
 | 7 | Super Fishers | 4 |
 | 8 | Oskar's Sloppy Cube | 1 |
@@ -112,22 +112,6 @@ These have axes, cuts, blocks or stops that no puzzle in the app has. Some have 
 |---|---|---|
 | [Fenz Bermuda Pyraminx](https://www.hknowstore.com/locale/en-US/category/Others)\* | CB4221 | sold in planet versions as well; look at photos first |
 | [Fenz Bermuda Flower](https://www.hknowstore.com/locale/en-US/category/Others)\* | CB4223 | as above |
-
-### Chunk 5: Large Square-1 relatives (7)
-
-**Turns:** Layers of wedges with a slice through them, but with other wedge angles or more layers than anything in the app.
-
-**Start from:** `src/shapemods/squares.ts` and `mixing.ts`, docs/squares.md. The app has the 3-layer Square-5 and the 2×2 Time Machine to start from.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Square-8, 3 layers (Ge)](https://www.hknowstore.com/locale/en-US/product/3-Layers-Square-8-Cube-Black-Body-Ge-mod-NS-CB5853) | CB5853 | finer wedges than Square-5 |
-| [Square-5, 5 layers (Ge)](https://www.hknowstore.com/locale/en-US/product/5-Layers-Square-5-Cube-Black-Body-Ge-mod-NS-CB5779) | CB5779 | the app's Square-5 with two more layers |
-| [Square-5 Plus (Ge)](https://www.hknowstore.com/locale/en-US/category/Hand%20Mod%20Puzzle)\* |  | name seen in the store's list; look at photos |
-| [Ghost Square-5 Plus (Ge)](https://www.hknowstore.com/locale/en-US/category/Hand%20Mod%20Puzzle)\* | CB5866 | the same, tilted, one colour |
-| [SQ1 Time Machine (Ji)](https://www.hknowstore.com/locale/en-US/product/SQ1-Time-Machine-Cube-Black-Body-Ji-mod-NS-CB5905) | CB5905 | Square-1 core inside the Time Machine's wheels |
-| [Dino Square-1 (AJ)](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=N&itemid=42ad865c-f04e-496d-9ae1-8c609ff6f599) |  | Square-1 core, cut like a Dino Cube outside |
-| [Ghost Square Golden Egg (Ji)](https://www.hknowstore.com/locale/en-US/product/Ghost-Square-Golden-Egg-Ji-mod-NS-CB5750) | CB5750 | an egg; Ji's Ghost Square is a Square-0, so probably the same core |
 
 ### Chunk 6: Duo cubes (5)
 
