@@ -61,6 +61,8 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
     ...(body[face].only ?? []).map((o): [Surf, number] => [o, -1]),
     ...wallsOf(spec, piece.block).map((w): [Surf, number] => [{ kind: 'plane', ...w }, -1]),
   ];
+  const edges = body.filter((f) => f.s !== s).length;
+  const rim = Math.max(0, (spec.look.rim ?? border) - border);
   const owned: CrossSection[] = [];
   const keep = (c: CrossSection) => {
     owned.push(c);
@@ -89,7 +91,10 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
         const p = chart.from(x, y, 0);
         const n = normalAt(s, p);
         let least = Infinity;
-        for (const [r, side] of round) least = Math.min(least, (gap(r, p) * side) / Math.sqrt(Math.max(1e-4, 1 - dot(normalAt(r, p), n) ** 2)));
+        round.forEach(([r, side], i) => {
+          const away = (gap(r, p) * side) / Math.sqrt(Math.max(1e-4, 1 - dot(normalAt(r, p), n) ** 2));
+          least = Math.min(least, i < edges ? away - rim : away);
+        });
         return least - border - corner;
       });
       if (!loops.length) return { chart, loops: [] };

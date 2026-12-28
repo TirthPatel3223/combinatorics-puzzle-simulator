@@ -1177,5 +1177,194 @@
 800,
 800
 ]
+],
+"fanxin-1": [
+"solids10/photos/fanxin-1.jpg",
+[
+435,
+145,
+880,
+515
+]
+],
+"fanxin-2": [
+"solids10/photos/cb-oct-1.jpg",
+[
+70,
+85,
+650,
+750
+]
+],
+"diamond-1": [
+"solids10/photos/diamond-1.jpg",
+[
+435,
+80,
+795,
+440
+]
+],
+"diamond-2": [
+"solids10/photos/rd3-1.jpg",
+[
+70,
+105,
+770,
+730
+]
+],
+"diamond-3": [
+"solids10/photos/rd3-w.webp",
+[
+80,
+80,
+700,
+690
+]
+],
+"rhombic-1": [
+"solids10/photos/rhombic-1.jpg",
+[
+45,
+60,
+290,
+315
+]
+],
+"rhombic-2": [
+"solids10/photos/rd4-1.jpg",
+[
+65,
+75,
+740,
+745
+]
+],
+"ufo-1": [
+"solids10/photos/ufo-1.jpg",
+[
+8,
+15,
+342,
+305
+]
+],
+"ufo-2": [
+"solids10/photos/ufo-1.jpg",
+[
+372,
+20,
+735,
+305
+]
+],
+"ufo-3": [
+"solids10/photos/hr-ufo-1.png",
+[
+125,
+70,
+915,
+700
+]
+],
+"ddr-1": [
+"solids10/photos/cb-ddr-5.jpg",
+[
+40,
+190,
+730,
+640
+]
+],
+"ddr-2": [
+"solids10/photos/cb-ddr-1.jpg",
+[
+35,
+140,
+770,
+660
+]
+],
+"ddr-3": [
+"solids10/photos/cb-ddr.jpg",
+[
+35,
+125,
+750,
+630
+]
+],
+"ddr-4": [
+"solids10/photos/ddr-1.jpg",
+[
+460,
+190,
+765,
+440
+]
+],
+"penrose-1": [
+"solids10/photos/penrose-1.jpg",
+[
+460,
+140,
+865,
+540
+]
+],
+"penrose-2": [
+"solids10/photos/scs-penrose-0.jpg",
+[
+560,
+110,
+960,
+580
+]
+],
+"yj-1": [
+"solids10/photos/yj-1.jpg",
+[
+345,
+110,
+595,
+390
+]
+],
+"phoenix-1": [
+"solids10/photos/phoenix-1.jpg",
+[
+500,
+140,
+840,
+495
+]
+],
+"maru-1": [
+"solids10/photos/maru-2.jpg",
+[
+560,
+45,
+860,
+430
+]
+],
+"rhombic-3": [
+"solids10/photos/rhombic-1.jpg",
+[
+325,
+65,
+565,
+315
+]
+],
+"maru-2": [
+"solids10/photos/maru-2.jpg",
+[
+70,
+210,
+380,
+475
+]
 ]
 }

@@ -9,6 +9,7 @@ import { State, type Turn, invertTurn, stepsOf } from '../../src/remold/state';
 /** Pieces, those that can be seen, stickers (0 on puzzles of coloured plastic), and the turns that are free in the solved puzzle. */
 const FACTS: Record<RemoldId, readonly [pieces: number, outside: number, stickers: number, free: string]> = {
   'qj-skewb-diamond': [14, 14, 32, 'all'],
+  'qj-tetrakaidecahedron': [14, 14, 38, 'all'],
   'qj-skewb-ultimate': [14, 14, 48, 'all'],
   'mefferts-skewb-xtreme': [14, 14, 102, 'all'],
   'qiyi-twisty-skewb': [14, 14, 34, 'all'],

@@ -48,6 +48,13 @@ export function touching(s: Surf): Plane[] {
       return { n: scale(g, 1 / l), d: 1 / l };
     });
   }
+  if (s.kind === 'bend') {
+    return Array.from({ length: 17 }, (_, i): Plane => {
+      const t = (i * Math.PI) / 32;
+      const n = add(scale(s.u, Math.cos(t)), scale(s.w, Math.sin(t)));
+      return { n, d: (s.d - s.r) * (Math.cos(t) + Math.sin(t)) + s.r };
+    });
+  }
   if (s.kind === 'outline' || s.kind === 'roof') throw new Error('An outline need not be convex: see solidsOf');
   const u = normalAt(s, add(s.q, Math.abs(s.a[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
   return Array.from({ length: 72 }, (_, i): Plane => {
@@ -137,6 +144,8 @@ export function partsOf(spec: Spec, body: number, facet: { readonly tag: Tag; re
 
 /** Smaller parts of a face than this are the rounding of numbers. */
 const SPECK = 2e-5;
+/** The same on a ball or pillow, which is cut out of many small planes here. */
+const CURVED_SPECK = 3e-4;
 
 export class Model {
   readonly pieces: readonly Piece[];
@@ -167,7 +176,7 @@ export class Model {
           }
         }
       }
-      const faces = [...area].filter(([, a]) => a > SPECK).map(([f]) => f).sort((a, b) => a - b);
+      const faces = [...area].filter(([f, a]) => a > (own[f].s.kind === 'ball' || own[f].s.kind === 'puffed' ? CURVED_SPECK : SPECK)).map(([f]) => f).sort((a, b) => a - b);
       // Blocks wholly inside belong to the core.
       if (!faces.length) return [];
       const hull = cornersOf(solid);

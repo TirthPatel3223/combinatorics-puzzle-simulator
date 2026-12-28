@@ -74,9 +74,9 @@
   "puppet.scrambles": "fd2d4265a96c",
   "quantum4": "3191cb8dc2e3",
   "quantum4.scrambles": "995c3176dfdc",
-  "remold": "a6a48713313a",
+  "remold": "9fc6cb843936",
   "remold.model": "f19ec4c30b04",
-  "remold.scrambles": "faef6e768388",
+  "remold.scrambles": "c2df9d0e915b",
   "rounds": "d6a86a6c4574",
   "rounds.scrambles": "9134fb238b31",
   "shapemods": "a6eb0be8361a",
@@ -251,7 +251,8 @@
   "bump-meson-cube-6x6-xu-mod.scrambles": [
    "gridmods.scrambles",
    "e2581473",
-   "015f057d"
+   "015f057d",
+   "3ede5307"
   ],
   "calvins-3x3x5-fisher-barrel-cuboid": [
    "gridmods",
@@ -979,6 +980,10 @@
    "gridmods",
    "00b2dfbe"
   ],
+  "diansheng-ufo-cube": [
+   "gridmods",
+   "18f0c4cb"
+  ],
   "diansheng-x2-cube": [
    "assorted",
    "d0cc9f50"
@@ -1203,6 +1208,10 @@
    "assorted.model",
    "ed79bd40"
   ],
+  "fanxin-3x3-octahedron": [
+   "gridmods",
+   "e4f29242"
+  ],
   "fanxin-pyraminx-v1": [
    "remold",
    "e543cc78"
@@ -1317,7 +1326,11 @@
   ],
   "ghost-gigaminx.scrambles": [
    "remold.scrambles",
-   "b64410f5"
+   "6c810c8a"
+  ],
+  "ghost-hand-phoenix-3x3": [
+   "gridmods",
+   "7a3b2ec2"
   ],
   "ghost-megaminx": [
    "remold",
@@ -1559,6 +1572,10 @@
    "assorted.model",
    "81fcbef1"
   ],
+  "lanlan-3x3-diamond": [
+   "gridmods",
+   "80a14492"
+  ],
   "lanlan-4-corners": [
    "remold",
    "e3a793c2"
@@ -1569,7 +1586,7 @@
   ],
   "lanlan-4-corners.scrambles": [
    "remold.scrambles",
-   "996af2a1"
+   "cc7664a4"
   ],
   "lanlan-4x4-octahedron.model": [
    "octahedra.model",
@@ -1628,6 +1645,10 @@
   "lanlan-curvy-windmill-cube.model": [
    "assorted.model",
    "7357a412"
+  ],
+  "lanlan-ddr-pillowed-3x3-rhombohedron": [
+   "gridmods",
+   "1bb95f38"
   ],
   "lanlan-edge-turning-octahedron.scrambles": [
    "eto.scrambles",
@@ -1724,6 +1745,10 @@
   "lanlan-rex-cube.model": [
    "remold.model",
    "6ea503a3"
+  ],
+  "lanlan-rhombic-dodecahedron": [
+   "gridmods",
+   "892e781a"
   ],
   "lanlan-scopperil": [
    "assorted",
@@ -2206,6 +2231,10 @@
    "74da0679",
    "2a74db09",
    "5c384ed1"
+  ],
+  "maru-octagonal-prism": [
+   "gridmods",
+   "75985421"
   ],
   "master-kilominx": [
    "masterkilominx",
@@ -3480,7 +3509,7 @@
   ],
   "pitcher-4-corner.scrambles": [
    "remold.scrambles",
-   "4cc00dfb"
+   "8fa7549a"
   ],
   "pitcher-octo-star": [
    "remold",
@@ -3492,7 +3521,7 @@
   ],
   "pitcher-octo-star.scrambles": [
    "remold.scrambles",
-   "f5aa687b"
+   "dae2eb83"
   ],
   "pyraminx-crystal": [
    "dodeca",
@@ -3640,7 +3669,7 @@
   ],
   "qiyi-pentacle.scrambles": [
    "remold.scrambles",
-   "341fe902"
+   "1989d1d9"
   ],
   "qiyi-pyramorphix": [
    "assorted",
@@ -3769,6 +3798,14 @@
   "qj-skewb-ultimate.model": [
    "remold.model",
    "6f226286"
+  ],
+  "qj-tetrakaidecahedron": [
+   "remold",
+   "7e820020"
+  ],
+  "qj-tetrakaidecahedron.model": [
+   "remold.model",
+   "cc16c4dc"
   ],
   "rhomdo-plus": [
    "prisms",
@@ -4115,7 +4152,8 @@
   "sidgman-2x4x6-fisher-spiral-cube.scrambles": [
    "gridmods.scrambles",
    "847e64c1",
-   "a1a1d6dd"
+   "a1a1d6dd",
+   "fa9dbc8f"
   ],
   "slim-pyraminx": [
    "shapemods",
@@ -4466,6 +4504,10 @@
    "tuttstarminx.scrambles",
    "fb87921a"
   ],
+  "yj-diamond-cube": [
+   "gridmods",
+   "35118b59"
+  ],
   "yj-fisher-cube": [
    "gridmods",
    "47e6b233"
@@ -4630,6 +4672,10 @@
   "z-helicopter-cube.model": [
    "assorted.model",
    "0d05966d"
+  ],
+  "z-penrose-3x3": [
+   "gridmods",
+   "d093d6a1"
   ],
   "z-pillowed-skewb": [
    "remold",
@@ -5007,6 +5053,7 @@
   "diansheng-galaxy-penrose-2x2",
   "diansheng-galaxy-squished-2x2",
   "diansheng-galaxy-squished-4x4",
+  "diansheng-ufo-cube",
   "diansheng-x2-cube",
   "double-megaminx",
   "double-pyraminx-v1",
@@ -5035,6 +5082,7 @@
   "fangshi-limcube-3x3-dreidel-v2",
   "fangshi-limcube-venom-cube",
   "fangshi-limcube-void-star-wheel",
+  "fanxin-3x3-octahedron",
   "fanxin-pyraminx-v1",
   "fanxin-pyraminx-v2",
   "fanxin-pyraminx-v3",
@@ -5054,6 +5102,7 @@
   "gear-lanlan-gear-tetrakaidecahedron",
   "gear-shift",
   "geared-mixup",
+  "ghost-hand-phoenix-3x3",
   "ghost-megaminx",
   "gigaminx",
   "glubicle-double-2x2",
@@ -5089,10 +5138,12 @@
   "kilominx",
   "kilominx-8x8",
   "lanlan-2x2-dodecahedron",
+  "lanlan-3x3-diamond",
   "lanlan-4x4-octahedron",
   "lanlan-cane-ball",
   "lanlan-curvy-rhombohedron",
   "lanlan-curvy-windmill-cube",
+  "lanlan-ddr-pillowed-3x3-rhombohedron",
   "lanlan-five-star",
   "lanlan-gear-honey-copter",
   "lanlan-gear-megaminx",
@@ -5104,6 +5155,7 @@
   "lanlan-nested-cube",
   "lanlan-phoenix-eyes",
   "lanlan-rex-cube",
+  "lanlan-rhombic-dodecahedron",
   "lanlan-scopperil",
   "lanlan-squished-skewb",
   "lanlan-wolf-tooth-cube",
@@ -5160,6 +5212,7 @@
   "limcube-trefoil-3",
   "limcube-wonderz",
   "maltese-gear-cube",
+  "maru-octagonal-prism",
   "master-cto",
   "master-fto",
   "master-kilominx",
@@ -5308,6 +5361,7 @@
   "qj-skewb-dodecahedron",
   "qj-skewb-megaminx",
   "qj-skewb-ultimate",
+  "qj-tetrakaidecahedron",
   "sam-gear-orbit-city-cube",
   "sam-gear-orbit-cube",
   "shattered-eye-cube",
@@ -5399,6 +5453,7 @@
   "witeden-roadblock-1",
   "witeden-roadblock-2",
   "xinglun-star-2x2",
+  "yj-diamond-cube",
   "yj-fisher-cube",
   "yj-mastermorphix",
   "yj-petal-pyraminx",
@@ -5422,6 +5477,7 @@
   "z-corner-cut-helicopter-cube",
   "z-hawkeye-cube",
   "z-helicopter-cube",
+  "z-penrose-3x3",
   "z-pillowed-skewb",
   "ze-circle-compy",
   "ze-domino-skewb",

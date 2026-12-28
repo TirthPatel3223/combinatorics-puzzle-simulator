@@ -10,6 +10,7 @@ import { BOX_VIEWS, CALVIN, COLOR, type Cuts, D, type Draft, FISHER, LEADS, SHOP
 import type { Block, Body, Face, Spec, Triple } from './spec';
 import { type Surf, ball, cylinder, plane, puffed } from './surface';
 import { THREES } from './threes';
+import { SOLIDS } from './solids';
 import { TWOS } from './twos';
 
 // ---------------------------------------------------------------------------------------------------- puzzle by puzzle
@@ -174,6 +175,7 @@ const OCTIC_SEAM = 0.03;
 const DRAFTS: Record<GridModId, () => Draft> = {
   ...TWOS,
   ...THREES,
+  ...SOLIDS,
   'cubestyle-4x4-axis-cube': () => {
     const { axes } = settled(about([-1, -1, 1], 60), cube(4, 1), 1, [0, 0, 0, 0]);
     return {

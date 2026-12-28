@@ -86,6 +86,15 @@ export const GRID_MODS = [
   { id: 'z-barrel-cube', title: 'Z Barrel Cube', subtitle: 'A stickerless 3×3 as an eight-sided barrel · changes shape', ...FISHER, badge: 'Barrel' },
   { id: 'z-3x3-cylinder', title: 'Z 3×3 Cylinder', subtitle: 'A stickerless 3×3 as a round cylinder · changes shape', ...FISHER, badge: 'Cylinder' },
   { id: 'yj-star-cube', title: 'YJ Star Cube', subtitle: 'One colour, a 3×3 as a five-pointed star · solved by shape', ...MIRROR, badge: 'Star' },
+  { id: 'maru-octagonal-prism', title: 'Maru Octagonal Prism', subtitle: 'A 3×3 with its upright edges cut away · ten colours, changes shape', ...FISHER, badge: 'Prism' },
+  { id: 'fanxin-3x3-octahedron', title: 'FanXin 3×3 Octahedron', subtitle: 'A 3×3 with eight triangular faces · keeps its shape', kind: 'Octahedron', badge: '8 faces' },
+  { id: 'lanlan-3x3-diamond', title: 'LanLan 3×3 Diamond', subtitle: 'A 3×3 as a rhombic dodecahedron in six colours · keeps its shape', kind: 'Rhombic dodecahedron', badge: '12 faces' },
+  { id: 'yj-diamond-cube', title: 'YJ Diamond Cube', subtitle: 'A see-through 3×3 set with cut stones', ...SAIL, badge: 'Stones' },
+  { id: 'diansheng-ufo-cube', title: 'DianSheng UFO Cube', subtitle: 'A 3×3 as a flying saucer with 14 sides · changes shape', ...FISHER, badge: '14 sides' },
+  { id: 'lanlan-rhombic-dodecahedron', title: 'LanLan Rhombic Dodecahedron', subtitle: 'A 4×4 as a rhombic dodecahedron in twelve colours · keeps its shape', kind: 'Rhombic dodecahedron', badge: '4×4' },
+  { id: 'lanlan-ddr-pillowed-3x3-rhombohedron', title: 'LanLan DDR Pillowed 3×3 Rhombohedron', subtitle: 'A 3×3 with six bulging sides and two sharp ends · changes shape', ...FISHER, badge: 'Pillowed' },
+  { id: 'z-penrose-3x3', title: 'Z Penrose 3×3', subtitle: 'A 3×3 with three rounded edges and three colours · changes shape', ...FISHER, badge: 'Penrose' },
+  { id: 'ghost-hand-phoenix-3x3', title: 'Ghost Hand Phoenix 3×3', subtitle: 'A stickered 3×3 speed cube with bowl-shaped stickers', ...SAIL, badge: '3×3' },
 ] as const satisfies readonly GridModEntry[];
 
 export type GridModId = (typeof GRID_MODS)[number]['id'];

@@ -1,7 +1,7 @@
 # Forty-six N×N mods from TheCubicle
 
 4×4 to 10×10 cubes and cuboids in another body. One engine draws them all: [`src/gridmods`](../src/gridmods).
-Eleven 2×2s run on it too: [gridmods-2x2.md](gridmods-2x2.md), and eight 3×3s: [gridmods-3x3.md](gridmods-3x3.md).
+Eleven 2×2s run on it too: [gridmods-2x2.md](gridmods-2x2.md), eight 3×3s: [gridmods-3x3.md](gridmods-3x3.md), and nine 3×3 and 4×4 solids: [gridmods-solids.md](gridmods-solids.md).
 
 | Puzzle | `?puzzle=` | What it is | Pieces |
 |---|---|---|---|

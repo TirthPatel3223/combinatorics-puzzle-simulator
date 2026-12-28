@@ -4,7 +4,8 @@ Puzzles that turn like a Skewb, Megaminx, Kilominx, Gigaminx, Pyraminx, Dino Cub
 [`src/remold`](../src/remold). A puzzle is a body (planes, balls, cylinders, cones, domes, twisted sides), cuts, and the layers that turn; `specs.ts` holds
 the thirty, and every measured size is in `config.ts` with a note.
 
-Thirty-four more puzzles run on it: Skewbs, Dino, Redi, Ivy and Rex Cubes and the jumbling 4-Corner Cubes. They have their own page, [remold-cubes.md](remold-cubes.md).
+Thirty-four more puzzles run on it: Skewbs, Dino, Redi, Ivy and Rex Cubes and the jumbling 4-Corner Cubes. They have their own page, [remold-cubes.md](remold-cubes.md). The QJ Tetrakaidecahedron, a Skewb in a
+truncated octahedron, is on the page of the [3×3 solids](gridmods-solids.md).
 
 | Puzzle | `?puzzle=` | Mechanism | Turns | Pieces seen |
 |---|---|---|---|---|

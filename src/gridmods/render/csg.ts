@@ -49,6 +49,11 @@ function solidOf(wasm: ManifoldToplevel, s: Surf, keep: Keep): Manifold {
   }
   if (s.kind === 'outline') return keep(M.extrude([polygonOf(s, 720)], 12)).translate([0, 0, -6]);
   if (s.kind === 'roof') return keep(keep(new M(roofMesh(wasm, s))).refineToLength(0.07)).warp((v) => void (v[2] *= heightOf(s, v[0], v[1])));
+  if (s.kind === 'bend') {
+    const c = s.d - s.r;
+    const arc = Array.from({ length: 49 }, (_, i): [number, number] => [c + s.r * Math.cos((i * Math.PI) / 96), c + s.r * Math.sin((i * Math.PI) / 96)]);
+    return keep(keep(M.extrude([[[-6, -6], [s.d, -6], ...arc, [-6, s.d]]], 12)).translate([0, 0, -6])).transform([...s.u, 0, ...s.w, 0, ...cross(s.u, s.w), 0, 0, 0, 0, 1]);
+  }
   const [a, at] = s.kind === 'plane' ? [s.n, scale(s.n, s.d)] : [s.a, s.q];
   const [u, w] = frameOf(a);
   const raw = keep(s.kind === 'plane' ? M.cube([12, 12, 6]) : M.cylinder(12, s.r * fair, s.r * fair, SEGS));
@@ -57,7 +62,7 @@ function solidOf(wasm: ManifoldToplevel, s: Surf, keep: Keep): Manifold {
 }
 
 const surfaceOf = (s: Surf, sign: number, outer: boolean, group: number): Surface => ({
-  kind: s.kind === 'puffed' || s.kind === 'outline' || s.kind === 'roof' ? 'ball' : s.kind,
+  kind: s.kind === 'puffed' || s.kind === 'outline' || s.kind === 'roof' || s.kind === 'bend' ? 'ball' : s.kind,
   g: (p) => sign * gap(s, p),
   n: (p) => scale(normalAt(s, p), sign),
   outer,
@@ -150,6 +155,7 @@ function symmetries({ spec }: Model): Symmetry[] {
         if (a.kind === 'plane' && b.kind === 'plane') return near(turn(a.n), b.n) && Math.abs(a.d - b.d) < 1e-6;
         if (a.kind === 'ball' && b.kind === 'ball') return near(turn(a.c), b.c) && Math.abs(a.r - b.r) < 1e-6;
         if (a.kind === 'puffed' && b.kind === 'puffed') return a.m === b.m && a.ball === b.ball && a.n.every((n) => b.n.some((o) => near(turn(n), o)));
+        if (a.kind === 'bend' && b.kind === 'bend') return a.d === b.d && a.r === b.r && [[b.u, b.w], [b.w, b.u]].some(([u, w]) => near(turn(a.u), u) && near(turn(a.w), w));
         return a.kind === 'cylinder' && b.kind === 'cylinder' && Math.abs(a.r - b.r) < 1e-6 && length(cross(turn(a.a), b.a)) < 1e-6 && length(cross(sub(turn(a.q), b.q), b.a)) < 1e-6;
       };
       const parts = (h: Face, o: Face) => (h.only ?? []).every((p) => (o.only ?? []).some((q) => onto(p, q)));

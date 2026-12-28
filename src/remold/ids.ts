@@ -72,6 +72,7 @@ export const REMOLDS = [
   { id: 'pitcher-4-corner', title: 'LanLan Pitcher 4-Corner Cube', subtitle: 'LanLan · David Pitcher · only every other corner moves · jumbles', badge: 'Jumbling' },
   { id: 'pitcher-octo-star', title: 'Pitcher Octo-Star Cube', subtitle: 'David Pitcher · faces stop every 45°, a star on each · changes shape', badge: 'Jumbling' },
   { id: 'qiyi-pentacle', title: 'QiYi Pentacle Cube', subtitle: 'QiYi · 3×3×3 with a turning pentagram in every face', badge: 'Bandages itself' },
+  { id: 'qj-tetrakaidecahedron', title: 'QJ Tetrakaidecahedron', subtitle: 'QJ · Skewb as a truncated octahedron with 14 sides · 14 pieces, keeps its shape', badge: '14 sides' },
 ] as const satisfies readonly RemoldEntry[];
 
 export type RemoldId = (typeof REMOLDS)[number]['id'];

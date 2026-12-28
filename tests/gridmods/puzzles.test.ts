@@ -77,6 +77,15 @@ const FACTS: Record<GridModId, readonly [pieces: number, free: number]> = {
   'z-barrel-cube': [26, 9],
   'z-3x3-cylinder': [26, 9],
   'yj-star-cube': [26, 9],
+  'maru-octagonal-prism': [26, 9],
+  'fanxin-3x3-octahedron': [26, 9],
+  'lanlan-3x3-diamond': [26, 9],
+  'yj-diamond-cube': [26, 9],
+  'diansheng-ufo-cube': [26, 9],
+  'lanlan-rhombic-dodecahedron': [56, 12],
+  'lanlan-ddr-pillowed-3x3-rhombohedron': [26, 9],
+  'z-penrose-3x3': [26, 9],
+  'ghost-hand-phoenix-3x3': [26, 9],
 };
 /** The share of neighbouring pieces that a scramble may leave together: the Meson Cube is mostly joints. */
 const JOINED: Partial<Record<GridModId, number>> = { 'bump-meson-cube-6x6-xu-mod': 0.36 };

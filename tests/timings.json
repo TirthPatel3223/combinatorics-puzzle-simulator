@@ -279,5 +279,6 @@
  "tests/voidpent/mesh.test.ts": 5.7,
  "tests/gridmods/twos.test.ts": 3,
  "tests/gridmods/bodies5.test.ts": 6,
- "tests/gridmods/threes.test.ts": 9
+ "tests/gridmods/threes.test.ts": 9,
+ "tests/gridmods/solids.test.ts": 8.4
 }

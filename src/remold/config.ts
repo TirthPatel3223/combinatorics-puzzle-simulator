@@ -143,4 +143,6 @@ export const FIT = {
   fourCorner: { c: 0.68, r: 1.592, border: 0.051 },
   /** c and r as above (its own fit gave 0.675 and 1.594); for the four plain corners c2(1, 1, 1) and r2, fitted. */
   fourCorners: { c: 0.68, r: 1.592, c2: 0.666, r2: 0.821, border: 0.05 },
+  /** How far the squares lie from the middle; the hexagons lie at 1. All edges are alike: two photos give 1.149 and 1.147, and 2/√3 is 1.155. */
+  tetrakaidecahedron: { square: 2 / Math.sqrt(3), border: 0.06 },
 } as const;
