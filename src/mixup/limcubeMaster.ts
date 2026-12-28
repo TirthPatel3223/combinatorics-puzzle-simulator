@@ -1,7 +1,7 @@
 import { type Plane, halfSpace } from '../puzzle/planes';
 import { polyhedronFromPlanes } from '../puzzle/polyhedron';
 import { type MixupId, type MixupSpec } from './catalog';
-import { type FaceId, SQRT3, STICKER_INSET_MM, T_LIM4 } from './config';
+import { type FaceId, SQRT3, STICKER_INSET_MM } from './config';
 import { FACES } from './geometry';
 import { buildSolidPoly, type PieceDef, type PieceKind } from './pieces';
 
@@ -27,6 +27,7 @@ export interface MasterMixupLayout {
 }
 
 export const MASTER_MIXUP_LAYOUTS: Readonly<Partial<Record<MixupId, MasterMixupLayout>>> = {
+  'limcube-3x3-mixup-ultimate': { halved: false, centreSplit: false, innerSplit: false },
   'limcube-master-mixup-0': { halved: false, centreSplit: false, innerSplit: false },
   'limcube-master-mixup-i': { halved: true, centreSplit: true, innerSplit: true },
   'limcube-master-mixup-ii': { halved: true, centreSplit: false, innerSplit: true },
@@ -47,7 +48,6 @@ export function buildLimCubeMasterPieces(spec: MixupSpec, gapUnit = 0.12 / 33.0)
   const layout = MASTER_MIXUP_LAYOUTS[spec.id];
   const T = spec.tCut;
   if (!layout) throw new Error(`${spec.id} is not a Master Mixup`);
-  if (Math.abs(T - T_LIM4) > 1e-9) throw new Error(`${spec.id} must use tCut = T_LIM4`);
 
   const pieces: PieceDef[] = [];
   const add = (kind: PieceKind, label: string, planes: readonly Plane[], faces: readonly FaceId[]): void => {

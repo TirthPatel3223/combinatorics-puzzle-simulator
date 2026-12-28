@@ -131,4 +131,14 @@ export const FACE_COLORS: Record<FaceId, number> = {
   L: 0xff6200,
 };
 
+/** LimCube 3x3 Mixup Ultimate: pink opposite red, grey opposite yellow, blue opposite green (shop and owner's photos). */
+export const ULTIMATE_COLORS: Record<FaceId, number> = {
+  U: 0xf7a8cf,
+  D: 0xf4331f,
+  F: 0xb4b8bc,
+  B: 0xf2e600,
+  R: 0x1f78d1,
+  L: 0x4fd61f,
+};
+
 export const AXIS_NAMES: readonly ['X', 'Y', 'Z'] = ['X', 'Y', 'Z'];

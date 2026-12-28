@@ -206,7 +206,7 @@ export const CLASSIFICATION = [
       { name: 'Mixup Cubes', puzzles: mixups('3x3-mixup', '3x3x4-mixup', '4x4x3-mixup', '4x4-mixup', '3x3-mixup-30deg') },
       { name: 'Mixup Plus', puzzles: mixups('3x3-mixup-plus', '3x3x4-mixup-plus', '4x4x3-mixup-plus', '4x4-mixup-plus', 'witeden-wormhole-i') },
       { name: 'Mixup With Split Edges', puzzles: mixups('3x3-mixup-edge-split', '3x3x4-mixup-edge-split', '4x4x3-mixup-edge-split', '4x4-mixup-edge-split') },
-      { name: 'LimCube Mixups', puzzles: mixups('limcube-master-mixup-0', 'limcube-master-mixup-i', 'limcube-master-mixup-ii', 'limcube-master-mixup-iii', 'limcube-master-mixup-vii', 'limcube-4x4-mixup-i', 'limcube-4x4-mixup-ii', 'limcube-4x4-mixup-iv') },
+      { name: 'LimCube Mixups', puzzles: mixups('limcube-3x3-mixup-ultimate', 'limcube-master-mixup-0', 'limcube-master-mixup-i', 'limcube-master-mixup-ii', 'limcube-master-mixup-iii', 'limcube-master-mixup-vii', 'limcube-4x4-mixup-i', 'limcube-4x4-mixup-ii', 'limcube-4x4-mixup-iv') },
       { name: 'Son-Mum Cubes', puzzles: mixups('3x3-son-mum-v1', 'son-mum-v2', '4x4-son-mum-v1', '4x4-son-mum-v2', '4x4-son-mum-v3', 'son-mum-hybrid') },
       { name: 'Octahedral & Icosahedral Mixups', puzzles: mixups('octahedral-mixup-1', 'octahedral-mixup-1-plus', 'octahedral-mixup-2', 'mike-armbrust-octahedral-mixup', 'octahedral-mixup-3', 'octahedral-mixup-4', 'octahedral-mixup-30deg', 'icosahedral-mixup') },
       { name: 'Faces That Stop at 45°', puzzles: ['mf8-sun-cube', 'mf8-sun-cube-bandaged', 'dayan-bagua-cube', 'dayan-gem-6', 'pitcher-octo-star', 'limcube-crucis-mixup-cube'] },

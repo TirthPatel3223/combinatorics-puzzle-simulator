@@ -14,10 +14,6 @@ one product; other makers may sell the same puzzle.
 
 ## Part 1: different mechanisms
 
-### Mixups (1)
-
-- [LimCube 3x3 Mixup Ultimate](https://www.thecubicle.com/products/fangshi-limcube-3x3-mixup)
-
 ### Square-1 family and discs (2)
 
 - [Kanyon 2x2 Constrained Square-1](https://www.thecubicle.com/products/kanyon-2x2-constrained-sq-1)

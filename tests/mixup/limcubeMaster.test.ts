@@ -4,6 +4,7 @@ import { C1_LIM4, C2_LIM4, C3_LIM4, T_LIM4 } from '../../src/mixup/config';
 import { FACES, type SliceId } from '../../src/mixup/geometry';
 import { mixing, neighboursOf } from '../../src/mixup/mixing';
 import { formatMoves, invertMoves, parseMoves } from '../../src/mixup/notation';
+import { rotateVec3 } from '../../src/mixup/orient';
 import { scrambleMixup } from '../../src/mixup/scramble';
 import { SlabTables } from '../../src/mixup/slabTables';
 import { MixupState } from '../../src/mixup/state';
@@ -128,6 +129,69 @@ describe('LimCube Master Mixups', () => {
       }
     }
   }, 120_000);
+});
+
+describe('LimCube 3x3 Mixup Ultimate', () => {
+  const spec = getMixupSpec('limcube-3x3-mixup-ultimate');
+  const fresh = () => MixupState.solved(spec);
+  /** The kinds of the pieces that are not in their place. */
+  const movedKinds = (s: MixupState) => [...new Set(s.pieces.filter((_, i) => s.getOrientationIndex(i) !== 0).map((p) => p.kind))].sort();
+  /** How many pieces of one kind lie exactly where the solved cube has one of the other. */
+  const inPlaceOf = (s: MixupState, kind: string, other: string) => {
+    const homes = s.pieces.filter((p) => p.kind === other).map((p) => p.poly.centroid);
+    return s.pieces.filter((p, i) => {
+      if (p.kind !== kind) return false;
+      const c = rotateVec3(s.getPieceMatrix(i), p.poly.centroid);
+      return homes.some((h) => (h[0] * c[0] + h[1] * c[1] + h[2] * c[2]) / Math.hypot(...h) / Math.hypot(...c) > 0.9995);
+    }).length;
+  };
+
+  it('has 74 pieces, 17 stickers a face and 24 pieces round every ring', () => {
+    const s = fresh();
+    expect(['corner', 'center', 'edge', 'strip30-inner', 'strip30-med'].map((k) => count(s, k))).toEqual([8, 6, 12, 24, 24]);
+    expect(s.pieces.filter((p) => p.kind === 'edge').every((p) => p.stickers.length === 2)).toBe(true);
+    for (const f of ['U', 'D', 'F', 'B', 'L', 'R']) expect(s.pieces.flatMap((p) => p.stickers).filter((x) => x.face === f)).toHaveLength(17);
+    for (const ring of ['M', 'E', 'S'] as const) {
+      const t = s.checkTurn(ring, 1);
+      expect(t.ok && t.movingIndices.length, ring).toBe(24);
+    }
+  });
+
+  it('puts blocks into the centre places and edges into the strips with a 30° turn, and keeps every layer free', () => {
+    const s = fresh();
+    s.turn('E', 1);
+    expect(inPlaceOf(s, 'strip30-med', 'center')).toBe(4);
+    expect(inPlaceOf(s, 'edge', 'strip30-inner')).toBe(4);
+    expect(s.legalSlices()).toHaveLength(9);
+  });
+
+  it("cycles only edges and strips with the owners' eight turns (E R2 E' L2) x 2", () => {
+    const s = fresh();
+    for (const m of parseMoves("E R2 E' L2 E R2 E' L2", s.sliceMap)) s.turn(m.slice, m.steps);
+    expect(movedKinds(s)).toEqual(['edge', 'strip30-inner']);
+  });
+
+  it('scrambles pull every strip off its block, which plain turns of the outer layers never do', () => {
+    const outer = fresh();
+    const rng = mulberry32(3);
+    for (let i = 0; i < 60; i++) outer.turn((['U', 'D', 'L', 'R', 'F', 'B'] as const)[Math.floor(rng() * 6)], 1 + Math.floor(rng() * 3));
+    const strips = neighboursOf(outer).filter((n) => [n.a, n.b].some((i) => outer.pieces[i].kind === 'strip30-med') && [n.a, n.b].every((i) => outer.pieces[i].kind !== 'corner'));
+    const together = (s: MixupState) => strips.filter((n) => s.getOrientationIndex(n.a) === s.getOrientationIndex(n.b)).length;
+    expect(together(outer)).toBe(strips.length);
+    for (const seed of [3, 41, 99]) {
+      const s = fresh();
+      const moves = scrambleMixup(s, undefined, seed);
+      expect(together(s)).toBeLessThanOrEqual(2);
+      expect(mixing(s).joined).toBeLessThan(0.04);
+      expect(mixing(s).chunk).toBeLessThan(0.35);
+      expect(mixing(s).calmestFace).toBeLessThan(0.36);
+      expect(formatMoves(moves, s.sliceMap)).toBe(formatMoves(scrambleMixup(fresh(), undefined, seed), s.sliceMap));
+      const again = fresh();
+      for (const x of parseMoves(formatMoves(moves, again.sliceMap), again.sliceMap)) again.turn(x.slice, x.steps);
+      for (const x of invertMoves(moves)) again.turn(x.slice, x.steps);
+      expect(again.isSolved().solved).toBe(true);
+    }
+  });
 });
 
 describe('MF8 Son-Mum Hybrid 4x4+3x3', () => {
