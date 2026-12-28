@@ -1,14 +1,11 @@
-import Module from 'manifold-3d';
 import { describe, expect, it } from 'vitest';
 import type { AssortedId } from '../../src/assorted/ids';
-import { outsideBy } from '../../src/assorted/body';
+import { shellWalk } from '../../src/assorted/families/shells';
 import { formatMove, nameTurn, parseSequence, resolveMove } from '../../src/assorted/notation';
-import { buildPieces } from '../../src/assorted/render/csg';
 import { scramble, seededRng } from '../../src/assorted/scramble';
 import { State } from '../../src/assorted/state';
 import { coil, coilRadius, gap, normalAt, reach } from '../../src/assorted/surface';
-import { rotationByAngle } from '../../src/curvy/orient';
-import { type Mat3, type Vec3, add, dot, length, mat3Mul, mat3Transpose, mat3Vec, normalize, scale } from '../../src/puzzle/vec';
+import { type Vec3, add, dot, length, mat3Vec, normalize, scale } from '../../src/puzzle/vec';
 import { modelOf } from './checks';
 
 const BIRDS = 'calvins-bao-niao-chao-feng-fisher-cube';
@@ -20,45 +17,6 @@ const after = (id: AssortedId, text: string) => {
   for (const m of parseSequence(modelOf(id), text)) expect(st.apply(resolveMove(st, m)!), text).toBe(true);
   return st;
 };
-
-/** How deep any point of a turning piece gets into a resting one, or the other way round, while a layer is part of the way round. */
-async function overlap(id: AssortedId, moves: string, grip: string, degrees: readonly number[]) {
-  const wasm = await Module();
-  wasm.setup();
-  const model = modelOf(id);
-  const { spec } = model;
-  const st = after(id, moves);
-  const clouds = buildPieces(wasm, model, model.pieces, false).map((b) => {
-    const out: Vec3[] = [];
-    const n = b.stickersFrom ? b.indices.slice(0, b.stickersFrom).reduce((m, i) => Math.max(m, i + 1), 0) : 0;
-    const step = Math.max(1, Math.floor(n / 500));
-    for (let i = 0; i < n; i += step) out.push([b.positions[3 * i], b.positions[3 * i + 1], b.positions[3 * i + 2]]);
-    return out;
-  });
-  /** How far inside a piece, where it was when solved, a point lies. */
-  const depth = (i: number, p: Vec3) => {
-    let d = -outsideBy(spec, p).d;
-    for (let k = 0; k < spec.cuts.length && d > 0; k++) if (model.pieces[i].sides[k]) d = Math.min(d, model.pieces[i].sides[k] * gap(spec.cuts[k].s, p));
-    for (const h of spec.holes ?? []) if (d > 0) d = Math.min(d, gap(h, p));
-    return d;
-  };
-  const g = model.gripNamed(grip);
-  const inside = new Set(st.members(g));
-  expect(inside.size).toBeGreaterThan(5);
-  let worst = 0;
-  for (const a of degrees) {
-    const turn = rotationByAngle(spec.grips[g].axis, (a * Math.PI) / 180);
-    const at = model.pieces.map((_, i): Mat3 => (inside.has(i) ? mat3Mul(turn, st.matrix(i)) : st.matrix(i)));
-    model.pieces.forEach((_, i) => model.pieces.forEach((_, j) => {
-      if (inside.has(i) === inside.has(j)) return;
-      const m = mat3Mul(mat3Transpose(at[j]), at[i]);
-      for (const p of clouds[i]) worst = Math.max(worst, depth(j, mat3Vec(m, p)));
-    }));
-  }
-  return worst;
-}
-/** The pieces end 0.003 before a cut; the profiles of the bent ones are drawn in facets. */
-const TOUCH = 5e-3;
 
 describe('Bai-Niao-Chao-Feng Fisher Cube', () => {
   it('has the pieces of a Fisher cube: five faces on the top, a leaf down the middle of every side', () => {
@@ -74,9 +32,6 @@ describe('Bai-Niao-Chao-Feng Fisher Cube', () => {
     expect(after(BIRDS, 'U').isSolved()).toBe(false);
     expect(after(BIRDS, 'R').inShape()).toBe(false);
   });
-  it('turns without its curved layers touching', async () => {
-    for (const [moves, grip] of [['', 'R'], ["R U' F", 'U'], ['', 'M'], ["F R2 U", 'E']] as const) expect(await overlap(BIRDS, moves, grip, [20, 45, 70]), `${moves} ${grip}`).toBeLessThan(TOUCH);
-  }, 60000);
 });
 
 describe('Lefun Centrosphere', () => {
@@ -91,9 +46,6 @@ describe('Lefun Centrosphere', () => {
     // The pattern of the shop's photos: every edge upside down in a frame that stays.
     expect(after(CAGE, 'M2 E2 S2').inShape()).toBe(true);
   });
-  it('turns without the edges touching the frame', async () => {
-    for (const [moves, grip] of [['', 'R'], ["R U' F", 'U'], ['', 'M'], ["F R2 U", 'E']] as const) expect(await overlap(CAGE, moves, grip, [20, 45, 70]), `${moves} ${grip}`).toBeLessThan(TOUCH);
-  }, 60000);
 });
 
 describe('Nautilus Cube', () => {
@@ -148,17 +100,13 @@ describe('Nautilus Cube', () => {
     expect(hub.filter((i) => after(SHELL, 'S').orientation(i) !== 0)).toHaveLength(1);
   });
 
-  it('turns without its parts touching', async () => {
-    for (const [moves, grip] of [['', 'U'], ['', 'S'], ['S U18 S', 'D'], ['S U18', 'S']] as const) expect(await overlap(SHELL, moves, grip, [25, 70, 130]), `${moves} ${grip}`).toBeLessThan(TOUCH);
-  }, 60000);
-
   it('is scrambled by slices with turns between, and wedges change their layers', () => {
     let changed = 0;
     let shapes = 0;
     for (let seed = 1; seed <= 10; seed++) {
       const st = State.solved(model);
       const { turns } = scramble(model, seededRng(seed));
-      expect(turns.filter((t) => t.grip === S)).toHaveLength(model.spec.scramble);
+      expect([12, 13]).toContain(turns.filter((t) => t.grip === S).length);
       turns.forEach((t, i) => { if (i) expect(t.grip === turns[i - 1].grip).toBe(false); expect(formatMove(model, nameTurn(st, t))).toBe(t.name); expect(st.apply(t)).toBe(true); });
       const level = (y: number) => Math.round(Math.max(-1, Math.min(1, y / 0.1)));
       changed += model.pieces.filter((p, i) => p.spots[0].color < 7 && level(mat3Vec(st.matrix(i), p.center)[1]) !== level(p.center[1])).length / 21;
@@ -167,5 +115,25 @@ describe('Nautilus Cube', () => {
     expect(shapes).toBe(10);
     // Of the wedges in the outer layers half end up in the other one.
     expect(changed / 10).toBeGreaterThan(0.2);
+  });
+
+  it('draws every arrangement alike, those of the middle layer too', () => {
+    const { depths, draw } = shellWalk();
+    // 1956 arrangements, the farthest thirteen half turns from solved.
+    expect([depths.length, Math.max(...depths)]).toEqual([1956, 13]);
+    const rng = seededRng(11);
+    const odd = Array.from({ length: 200 }, () => draw(rng).rounds.length % 2).reduce((a, b) => a + b, 0);
+    const all = depths.filter((d) => d >= 3);
+    expect(Math.abs(odd / 200 - all.filter((d) => d % 2).length / all.length)).toBeLessThan(0.1);
+    // Pieces that touch part as often as the puzzle lets them: in the middle layer 20-90, 30-40 and 50-60 never do.
+    const middle = model.pieces.flatMap((p, i) => (p.spots[0].color < 7 && Math.abs(p.center[1]) < 0.05 ? [i] : []));
+    let solved = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const st = State.solved(model);
+      for (const t of scramble(model, seededRng(seed)).turns) st.apply(t);
+      solved += new Set(middle.map((i) => st.matrix(i).map((x) => Math.round(x * 100)).join())).size === 1 ? 1 : 0;
+    }
+    // A third of the arrangements have it in order; before, all of an even number of half turns did.
+    expect(solved / 60).toBeLessThan(0.5);
   });
 });

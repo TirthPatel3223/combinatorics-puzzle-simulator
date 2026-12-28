@@ -186,6 +186,8 @@ export interface Spec {
   readonly swaps?: boolean;
   /** A Square-1: the grip of this name turns half the puzzle over, where the cuts of all layers line up. */
   readonly slice?: string;
+  /** Draws a scramble of a puzzle with a `slice`: for every turn of the slice how many steps the other parts turn before it, in the order of the grips, and how many after the last. */
+  readonly draw?: (rng: () => number) => { readonly rounds: readonly (readonly number[])[]; readonly end: readonly number[] };
   /** Some plain turns change the shape. */
   readonly shifts?: boolean;
   /** Not every layer is always free. */

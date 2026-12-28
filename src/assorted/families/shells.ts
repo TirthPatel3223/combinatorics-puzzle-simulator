@@ -7,6 +7,7 @@
 import type { Vec3 } from '../../puzzle/vec';
 import { D, type Draft, type Family, Y, Z, aim, grip, neg } from '../kit';
 import type { Cut, Grip, Look } from '../spec';
+import { type CoilWalk, coilWalk } from './coilwalk';
 import { type Part, type Surf, allOf, anyOf, coil, coilTurn, plane } from '../surface';
 
 /** How wide the wedges are, from the mouth on, and their colours. */
@@ -22,9 +23,12 @@ export const SHELL_SIZES = {
   look: { plastic: '#19191b', border: 0, corner: 0, round: 0.016, ridge: 0.016, inner: 0.01, skin: 'paint', through: true } as Look,
 };
 const flat = (n: Vec3, d: number) => ({ kind: 'plane', n, d }) as const;
-/** Where the mouth is, in degrees from the front: the slice stands from the front to the back. */
-const MOUTH = 270;
+/** Where the mouth is, in degrees from the front: it opens towards the front, and the slice stands from the front to the back. */
+const MOUTH = 90;
 const HUB = WEDGES.length;
+/** A clockwise turn of the top lowers the angle, one of the other two layers raises it. Twelve half turns or thirteen: no arrangement is farther away. */
+let walk: CoilWalk | undefined;
+export const shellWalk = () => (walk ??= coilWalk([...WEDGES].reverse().map((w) => w / 10), (MOUTH - 360) / 10, [-1, 1, 1], 12));
 
 function nautilus(): Draft {
   const { tall, level, hub, cap, look } = SHELL_SIZES;
@@ -68,10 +72,11 @@ function nautilus(): Draft {
     slice: 'S',
     group: [[1, 0, 0, 0, 1, 0, 0, 0, 1]],
     look,
-    views: { corner: { dir: aim(-32, 48), up: Y }, face: { dir: Y, up: neg(Z) }, edge: { dir: aim(-60, 8), up: Y } },
+    views: { corner: { dir: aim(38, 42), up: Y }, face: { dir: Y, up: neg(Z) }, edge: { dir: aim(45), up: Y } },
     bandaged: true,
     shifts: true,
-    scramble: 14,
+    scramble: 12,
+    draw: (rng) => shellWalk().draw(rng),
     example: 'S U18 S U18',
   };
 }
