@@ -252,7 +252,8 @@
    "gridmods.scrambles",
    "e2581473",
    "015f057d",
-   "3ede5307"
+   "3ede5307",
+   "3db9b2e4"
   ],
   "calvins-3x3x5-fisher-barrel-cuboid": [
    "gridmods",
@@ -346,6 +347,10 @@
    "assorted.model",
    "63ccb815"
   ],
+  "calvins-inverted-house-cube": [
+   "gridmods",
+   "de6c8c6e"
+  ],
   "calvins-mirror-2-layer-cheese": [
    "shapemods",
    "976e9777"
@@ -369,6 +374,10 @@
   "calvins-mirror-square-1.model": [
    "shapemods.model",
    "e6684e8c"
+  ],
+  "calvins-monster-house-cube": [
+   "gridmods",
+   "271000f5"
   ],
   "calvins-pyraminx-star-2x2": [
    "assorted",
@@ -912,6 +921,14 @@
    "assorted.model",
    "c34a3cff"
   ],
+  "diansheng-3x3-4-corner-hexagonal-dipyramid": [
+   "gridmods",
+   "4cf6aa26"
+  ],
+  "diansheng-3x3-hexagonal-dipyramid": [
+   "gridmods",
+   "c396ea21"
+  ],
   "diansheng-4x4-hexagonal-dipyramid": [
    "gridmods",
    "f428c53c"
@@ -1092,6 +1109,18 @@
    "remold.model",
    "b4d03ab1"
   ],
+  "fangcun-house-cube-i": [
+   "gridmods",
+   "f3e859ab"
+  ],
+  "fangcun-house-cube-ii": [
+   "gridmods",
+   "8b103ca0"
+  ],
+  "fangcun-house-cube-iii": [
+   "gridmods",
+   "25ad66fa"
+  ],
   "fangshi-kaleidoscope-hex-prism": [
    "assorted",
    "74edbe9e"
@@ -1211,6 +1240,10 @@
   "fanxin-3x3-octahedron": [
    "gridmods",
    "e4f29242"
+  ],
+  "fanxin-hexagonal-prism": [
+   "gridmods",
+   "e5309214"
   ],
   "fanxin-pyraminx-v1": [
    "remold",
@@ -4153,7 +4186,8 @@
    "gridmods.scrambles",
    "847e64c1",
    "a1a1d6dd",
-   "fa9dbc8f"
+   "fa9dbc8f",
+   "f6ff264c"
   ],
   "slim-pyraminx": [
    "shapemods",
@@ -4939,10 +4973,12 @@
   "calvins-full-function-crazy-tetrahedron",
   "calvins-ghost-heart-2x2",
   "calvins-horror-mirror-2x2",
+  "calvins-inverted-house-cube",
   "calvins-maze-300-cube",
   "calvins-mirror-2-layer-cheese",
   "calvins-mirror-2-layer-super-square-1",
   "calvins-mirror-square-1",
+  "calvins-monster-house-cube",
   "calvins-padlock-cube",
   "calvins-pyraminx-star-2x2",
   "calvins-square-2",
@@ -5043,6 +5079,8 @@
   "devil-twin-5x5",
   "diansheng-2-layer-super-square-star",
   "diansheng-2x2-house-circus",
+  "diansheng-3x3-4-corner-hexagonal-dipyramid",
+  "diansheng-3x3-hexagonal-dipyramid",
   "diansheng-4x4-hexagonal-dipyramid",
   "diansheng-carnation-tetrahedron",
   "diansheng-corner-turning-3x3",
@@ -5075,6 +5113,9 @@
   "evgeniy-spiral-4x4",
   "evgeniy-void-dino",
   "fangcun-ghost-skewb",
+  "fangcun-house-cube-i",
+  "fangcun-house-cube-ii",
+  "fangcun-house-cube-iii",
   "fangshi-kaleidoscope-hex-prism",
   "fangshi-limcube-2x2-ghost-cube-v1",
   "fangshi-limcube-2x2-ghost-cube-v2",
@@ -5083,6 +5124,7 @@
   "fangshi-limcube-venom-cube",
   "fangshi-limcube-void-star-wheel",
   "fanxin-3x3-octahedron",
+  "fanxin-hexagonal-prism",
   "fanxin-pyraminx-v1",
   "fanxin-pyraminx-v2",
   "fanxin-pyraminx-v3",

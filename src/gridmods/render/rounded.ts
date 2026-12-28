@@ -1,8 +1,8 @@
 /** Flat-faced pieces with rounded edges, and their stickers: exact, and quick enough for the largest puzzles. */
 
 import { type Vec3, add, cross, dot, length, normalize, scale, sub } from '../../puzzle/vec';
-import { type Solid, areaOf, clipPolygon, cornersOf } from '../convex';
-import { type Piece, type Tag, partsOf, solidOf } from '../model';
+import { type Plane, type Solid, areaOf, clipPolygon, cornersOf } from '../convex';
+import { LEAST, type Piece, type Tag, partsOf, solidOf, wallsOf } from '../model';
 import type { Spec } from '../spec';
 import { colourThrough } from '../../render/through';
 import { gap } from '../surface';
@@ -58,14 +58,20 @@ function arc(a: Vec3, b: Vec3, step: number): Vec3[] {
 
 const STEP = Math.PI / 8;
 
-/** The body of a piece: its flat faces moved in by the radius, and a ball rolled round what is left. */
-function roundedBody(mesh: Mesh, spec: Spec, piece: Piece, painted: boolean): void {
+/** A piece's flat faces moved in by the radius of its edges; that is smaller for a piece too thin for it. */
+function coreOf(spec: Spec, piece: Piece): { core: Solid<Tag>; r: number } {
   let r = spec.look.round;
   let core: Solid<Tag> = [];
   for (; r > 1e-4; r /= 2) {
     core = solidOf(spec, piece.block, GAP + r, r);
     if (core.length > 3) break;
   }
+  return { core, r };
+}
+
+/** The body of a piece: its flat faces moved in by the radius, and a ball rolled round what is left. */
+function roundedBody(mesh: Mesh, spec: Spec, piece: Piece, painted: boolean): void {
+  const { core, r } = coreOf(spec, piece);
   if (core.length < 4) return;
   const { body } = piece.block;
   const colorOf = (facet: Solid<Tag>[number]): number => ('face' in facet.tag && painted ? spec.bodies[body].faces[facet.tag.face].color : -1);
@@ -174,8 +180,47 @@ function gem(mesh: Mesh, girdle: readonly Vec3[], n: Vec3, paint: number, lift: 
   });
 }
 
-/** Smaller than this a sticker would not be there. */
-const LEAST = 0.0009;
+/**
+ * The same with a radius for every corner: `inner` where two of the piece's cuts meet, `corner` elsewhere. A round corner
+ * takes at most half of the shorter side beside it. `more` widens the border along a side.
+ */
+export function stickerAtCrossings(pts: readonly Vec3[], n: Vec3, border: number, corner: number, inner: number, walls: readonly Plane[], more: (a: Vec3, b: Vec3) => number = () => 0): Vec3[] {
+  const onCut = (p: Vec3, q: Vec3) => walls.some((w) => Math.abs(dot(w.n, p) - w.d) < 1e-6 && Math.abs(dot(w.n, q) - w.d) < 1e-6);
+  const sides: { out: Vec3; cut: boolean }[] = [];
+  let left = [...pts];
+  pts.forEach((a, i) => {
+    const b = pts[(i + 1) % pts.length];
+    if (length(sub(b, a)) < 1e-6 || left.length < 3) return;
+    const out = normalize(cross(sub(b, a), n));
+    sides.push({ out, cut: onCut(a, b) });
+    left = clipPolygon(left, { n: out, d: dot(out, a) - border - more(a, b) });
+  });
+  if (left.length < 3) return [];
+  const own = left.map((p, i) => {
+    const out = normalize(cross(sub(left[(i + 1) % left.length], p), n));
+    return { out, long: length(sub(left[(i + 1) % left.length], p)), cut: sides.some((s) => s.cut && dot(s.out, out) > 1 - 1e-9) };
+  });
+  return left.flatMap((p, i) => {
+    const [a, b] = [own[(i + own.length - 1) % own.length], own[i]];
+    const k = Math.sqrt(Math.max(0, (1 - dot(a.out, b.out)) / (1 + dot(a.out, b.out))));
+    const r = Math.min(a.cut && b.cut ? inner : corner, (0.49 * Math.min(a.long, b.long)) / Math.max(k, 1e-6));
+    const c = sub(p, scale(add(a.out, b.out), r / (1 + dot(a.out, b.out))));
+    return arc(a.out, b.out, Math.PI / 24).map((d) => add(c, scale(d, r)));
+  });
+}
+
+/**
+ * How much of a face the rounding of a sharp edge takes away, more than at a right angle: seen from the front the piece
+ * ends there so much earlier, and the border would look narrower than on the other sides.
+ */
+function lost(core: Solid<Tag>, facet: Plane, round: number): (a: Vec3, b: Vec3) => number {
+  const flat = core.find((f) => dot(f.n, facet.n) > 1 - 1e-9)?.pts ?? [];
+  return (a, b) => {
+    if (!flat.length) return 0;
+    const out = normalize(cross(sub(b, a), facet.n));
+    return Math.max(0, dot(out, a) - GAP - round - Math.max(...flat.map((p) => dot(out, p))));
+  };
+}
 
 /** Lays a sticker with a flat top on a face. */
 export function lay(mesh: Mesh, outline: readonly Vec3[], n: Vec3, paint: number, lift: number): void {
@@ -203,10 +248,13 @@ export function buildFlat(spec: Spec, piece: Piece): BuiltPiece {
     return { positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices), paint: new Int8Array(paint), stickersFrom: indices.length, faults: 0 };
   }
   const from = mesh.indices.length;
-  const { border, corner, lift = LIFT, gem: stone, bowl, rim = border } = spec.look;
+  const { border, corner, inner, lift = LIFT, gem: stone, bowl, rim = border } = spec.look;
   const inside = (p: Vec3, face: number) => spec.bodies[body].faces.every((f, i) => i === face || gap(f.s, p) < -0.01);
+  const walls = inner ? wallsOf(spec, piece.block) : [];
+  const rounded = inner ? coreOf(spec, piece) : undefined;
   const seen = new Set<number>();
   for (const facet of piece.solid) {
+    const more = rounded && lost(rounded.core, facet, rounded.r);
     for (const { face, pts } of partsOf(spec, body, facet)) {
       if (!piece.faces.includes(face)) continue;
       const { color } = spec.bodies[body].faces[face];
@@ -223,7 +271,7 @@ export function buildFlat(spec: Spec, piece: Piece): BuiltPiece {
       }
       // The smallest triangles have sharper corners, and at last a narrower border.
       for (const [b, c] of [[1, 1], [1, 0.3], [0.7, 0.3], [0.45, 0.2], ...(spec.look.slivers ? [[0.15, 0.1]] : [])]) {
-        const outline = sticker(pts, facet.n, border * b, corner * c);
+        const outline = inner ? stickerAtCrossings(pts, facet.n, border * b, corner * c, inner * c, walls, more) : sticker(pts, facet.n, border * b, corner * c);
         if (outline.length < 3 || areaOf(outline) < (b < 0.3 ? LEAST / 2 : LEAST)) continue;
         lay(mesh, outline, facet.n, color, lift);
         seen.add(face);

@@ -1,6 +1,6 @@
 /** The pieces of a puzzle: every block of the mechanism cut out of its body. */
 
-import { type Mat3, type Vec3, add, axisAngleMat3, dot, length, mat3Vec, normalize, scale, sub } from '../puzzle/vec';
+import { type Mat3, type Vec3, add, axisAngleMat3, cross, dot, length, mat3Vec, normalize, scale, sub } from '../puzzle/vec';
 import { type Surf, gap, normalAt, polygonOf, roofAt, swell } from './surface';
 import { type Plane, type Solid, areaOf, box, clip, clipPolygon, cornersOf, middleOf } from './convex';
 import type { Block, Spec } from './spec';
@@ -147,6 +147,22 @@ const SPECK = 2e-5;
 /** The same on a ball or pillow, which is cut out of many small planes here. */
 const CURVED_SPECK = 3e-4;
 
+/** Smaller than this a sticker would not be there. */
+export const LEAST = 0.0009;
+/** Whether a part of a flat face has room for a sticker, with the narrowest border one gets. */
+function holdsSticker(pts: readonly Vec3[], border: number): boolean {
+  const n = pts.reduce((s: Vec3, p, i) => add(s, cross(sub(p, pts[0]), sub(pts[(i + 1) % pts.length], pts[0]))), [0, 0, 0]);
+  if (length(n) < 1e-9) return false;
+  let left = [...pts];
+  pts.forEach((a, i) => {
+    const side = sub(pts[(i + 1) % pts.length], a);
+    if (length(side) < 1e-6 || left.length < 3) return;
+    const out = normalize(cross(side, n));
+    left = clipPolygon(left, { n: out, d: dot(out, a) - 0.45 * border });
+  });
+  return left.length > 2 && areaOf(left) > LEAST;
+}
+
 export class Model {
   readonly pieces: readonly Piece[];
   /** The body lies within this of its middle. */
@@ -155,6 +171,8 @@ export class Model {
   readonly ends: ReadonlyArray<{ readonly axis: Vec3; readonly grips: readonly number[] }>;
   /** Radius of the ball that fills the inside. */
   readonly core: number;
+  /** Faces too small for a sticker. */
+  private slivers = 0;
 
   constructor(readonly spec: Spec) {
     this.pieces = spec.blocks.flatMap((block): Piece[] => {
@@ -177,6 +195,11 @@ export class Model {
         }
       }
       const faces = [...area].filter(([f, a]) => a > (own[f].s.kind === 'ball' || own[f].s.kind === 'puffed' ? CURVED_SPECK : SPECK)).map(([f]) => f).sort((a, b) => a - b);
+      // Counted for the flat puzzles whose stickers keep an even border (`inner`), where it is exactly what is drawn.
+      if (spec.look.inner) {
+        const parts = solid.flatMap((f) => partsOf(spec, block.body, f));
+        this.slivers += faces.filter((f) => !parts.some((q) => q.face === f && holdsSticker(q.pts, spec.look.border))).length;
+      }
       // Blocks wholly inside belong to the core.
       if (!faces.length) return [];
       const hull = cornersOf(solid);
@@ -201,7 +224,7 @@ const inner = Math.min(...spec.cuts.map((c) => (c.length ? Math.min(Math.abs(c[0
   }
 
   get stickerCount(): number {
-    return this.pieces.reduce((n, p) => n + ((this.spec.bodies[p.block.body].skin ?? this.spec.look.skin) === 'paint' ? 0 : p.faces.length), 0);
+    return this.pieces.reduce((n, p) => n + ((this.spec.bodies[p.block.body].skin ?? this.spec.look.skin) === 'paint' ? 0 : p.faces.length), 0) - this.slivers;
   }
 }
 

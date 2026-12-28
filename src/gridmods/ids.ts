@@ -15,6 +15,7 @@ const MORPHIX = { kind: 'Domed tetrahedron' } as const;
 const BUILD = { kind: 'Two puzzles in one' } as const;
 const CUBOID = { kind: 'Shape-shifting cuboid' } as const;
 const TETRAHEDRON = { kind: 'Tetrahedron' } as const;
+const HOUSE = { kind: 'House' } as const;
 const SAIL = { kind: 'Speedcube' } as const;
 
 export const GRID_MODS = [
@@ -95,6 +96,14 @@ export const GRID_MODS = [
   { id: 'lanlan-ddr-pillowed-3x3-rhombohedron', title: 'LanLan DDR Pillowed 3×3 Rhombohedron', subtitle: 'A 3×3 with six bulging sides and two sharp ends · changes shape', ...FISHER, badge: 'Pillowed' },
   { id: 'z-penrose-3x3', title: 'Z Penrose 3×3', subtitle: 'A 3×3 with three rounded edges and three colours · changes shape', ...FISHER, badge: 'Penrose' },
   { id: 'ghost-hand-phoenix-3x3', title: 'Ghost Hand Phoenix 3×3', subtitle: 'A stickered 3×3 speed cube with bowl-shaped stickers', ...SAIL, badge: '3×3' },
+  { id: 'fangcun-house-cube-i', title: 'FangCun House Cube I', subtitle: 'A 3×3 under a gable roof, without a chimney · changes shape', ...HOUSE, badge: 'House' },
+  { id: 'fangcun-house-cube-ii', title: 'FangCun House Cube II', subtitle: 'A 3×3 under a gable roof with one chimney · changes shape', ...HOUSE, badge: 'House' },
+  { id: 'fangcun-house-cube-iii', title: 'FangCun House Cube III', subtitle: 'A 3×3 under a gable roof with two chimneys · changes shape', ...HOUSE, badge: 'House' },
+  { id: 'calvins-inverted-house-cube', title: "Calvin's Inverted House Cube", subtitle: 'Roof of a plain 3×3, walls of a Fisher cube, and a chimney', ...HOUSE, badge: 'House' },
+  { id: 'calvins-monster-house-cube', title: "Calvin's Monster House Cube", subtitle: 'Plain 3×3 pieces on windmill pieces: something like a house', ...HOUSE, badge: 'House' },
+  { id: 'fanxin-hexagonal-prism', title: 'FanXin Hexagonal Prism', subtitle: 'A 3×3 on its corner in a six-sided prism · changes shape', ...FISHER, badge: '6 sides' },
+  { id: 'diansheng-3x3-hexagonal-dipyramid', title: 'DianSheng 3×3 Hexagonal Dipyramid', subtitle: 'A 3×3 with twelve faces: two six-sided pyramids base to base', ...FISHER, badge: '12 sides' },
+  { id: 'diansheng-3x3-4-corner-hexagonal-dipyramid', title: 'DianSheng 3×3 4-Corner Hexagonal Dipyramid', subtitle: 'A 3×3 with four sharp corners and four cut away · changes shape', ...FISHER, badge: '4 corners' },
 ] as const satisfies readonly GridModEntry[];
 
 export type GridModId = (typeof GRID_MODS)[number]['id'];

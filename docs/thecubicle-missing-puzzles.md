@@ -42,14 +42,6 @@ These turn like a simpler puzzle but look different and usually change shape.
 
 ### 3x3 shape mods (59)
 
-- [FangCun House Cube I](https://www.thecubicle.com/products/fangcun-house-cube-i)
-- [FangCun House Cube II](https://www.thecubicle.com/products/fangcun-house-cube-ii)
-- [FangCun House Cube III](https://www.thecubicle.com/products/fangcun-house-cube-iii)
-- [Calvin's Inverted House Cube](https://www.thecubicle.com/products/calvins-inverted-house-cube)
-- [Calvin's Monster House Cube](https://www.thecubicle.com/products/calvins-monster-house-cube)
-- [FanXin Hexagonal Prism](https://www.thecubicle.com/products/fanxin-hexagonal-prism)
-- [DianSheng 3x3 Hexagonal Dipyramid](https://www.thecubicle.com/products/diansheng-3x3-hexagonal-dipyramid)
-- [DianSheng 3x3 4-Corner Hexagonal Dipyramid](https://www.thecubicle.com/products/diansheng-3x3-4-corner-hexagonal-dipyramid)
 - [QiYi Sail 3x3](https://www.thecubicle.com/products/qiyi-sail-3x3)
 - [Z Wave 3x3](https://www.thecubicle.com/products/z-wave-3x3)
 - [DianSheng Spiral 3x3](https://www.thecubicle.com/products/diansheng-spiral-3x3)
