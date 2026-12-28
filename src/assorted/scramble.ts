@@ -390,7 +390,16 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
     used.set(kindOf(g), (used.get(kindOf(g)) ?? 0) + 1);
     const n = cycleOf(grips[g]);
     // Halfway between two places of its axis a layer brings other cuts into line, which part the split pieces.
-    const k = halves.length && n === 6 ? 1 + 2 * Math.floor(rng() * 3) : 1 + Math.floor(rng() * (n - 1));
+    let k = halves.length && n === 6 ? 1 + 2 * Math.floor(rng() * 3) : 1 + Math.floor(rng() * (n - 1));
+    if (spec.bandaged && !steps && !halves.length) {
+      // Where nothing else could turn next, the same layer would have to go again: only the stops that free another one count.
+      const good = Array.from({ length: n - 1 }, (_, i) => i + 1).filter((j) => {
+        const to = state.clone();
+        to.apply(state.step(g, 2 * j > n ? j - n : j), false);
+        return own.some((i) => !last.includes(i) && to.canTurn(i));
+      });
+      if (good.length && !good.includes(k)) k = pick(good, rng);
+    }
     play(state.step(g, steps || (2 * k > n ? k - n : k)));
   }
   const mixed = turns.length;

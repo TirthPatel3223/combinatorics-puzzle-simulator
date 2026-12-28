@@ -46,12 +46,13 @@ New in the engine: a face that runs on over several parts of the body (`Face.sam
 
 ## Scrambles
 
-Real turns only, each listed and played: 30 on the Pyraminxes, 40 on the Flowers, or up to two more. Plain turns reach everything here, so no algorithms are needed. Over 30 scrambles a puzzle:
+Real turns only, each listed and played: 30 on the Pyraminxes, 40 on the Flowers, or up to two more. No layer turns twice in a row: where a stop would leave nothing else free, another stop is taken (new in the
+engine, for every bandaged puzzle). Plain turns alone mix these well, so there are no algorithms. Over 40 scrambles a puzzle:
 
 | | Pieces at home | Neighbours still together |
 |---|---|---|
-| Pyraminxes | 11 to 18% | 3 to 5% |
-| Flowers (the core is always at home: 6%) | 12 to 15% | 4 to 8% |
+| Pyraminxes | 10 to 17% | 3 to 6% |
+| Flowers (the core is always at home: 6%) | 11 to 15% | 4 to 5% |
 
 ## Layover
 

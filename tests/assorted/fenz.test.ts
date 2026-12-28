@@ -58,6 +58,15 @@ describe("Fenz's Bermudas", () => {
     }
   });
 
+  it('never turn a layer twice in a row in a scramble, though other layers are often held', () => {
+    for (const id of IDS) {
+      for (let seed = 1; seed <= 5; seed++) {
+        const { turns } = scramble(modelOf(id), seededRng(seed));
+        expect(turns.filter((t, i) => i > 0 && t.grip === turns[i - 1].grip), `${id} ${seed}`).toHaveLength(0);
+      }
+    }
+  });
+
   it('keep the middle of the Flower still while everything round it is mixed', () => {
     const model = modelOf('fenz-bermuda-flower-earth');
     // Three stickers in the pit at the back, three beside the notches.
