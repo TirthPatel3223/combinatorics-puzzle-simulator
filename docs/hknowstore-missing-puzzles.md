@@ -1,8 +1,8 @@
 # HKNowStore puzzles that are not in the app
 
 [HKNowStore](https://www.hknowstore.com) lists **3,746 products**. That counts every colour, box and accessory, so the number of different puzzles is far smaller.
-**153 puzzles in 30 chunks** are worth adding: 93 with a new mechanism (chunks 1 to 20) and 60 that put a known mechanism in a new shape.
-Collected on 2026-12-27 and compared with the 875 library entries on `main` (38f6198).
+**147 puzzles in 29 chunks** are worth adding: 87 with a new mechanism (chunks 2 to 20) and 60 that put a known mechanism in a new shape.
+Collected on 2026-12-27 and compared with the 875 library entries on `main` (38f6198). Chunk 1 (four Arecibos, Pyramium, Algol) has been built since: see [rounds.md](rounds.md).
 
 **How to use it:** give one chunk to one agent. Its puzzles share a mechanism, so the agent researches it once. An agent should first look at photos of every puzzle in its chunk,
 drop any that turns out to have the same pieces and turns as a puzzle in the app, and then start from the code named under "Start from".
@@ -16,8 +16,7 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 
 | Chunk | New mechanisms | Puzzles |
 |---|---|---|
-| 1 | Crossing circles, first half | 6 |
-| 2 | Crossing circles, second half | 7 |
+| 2 | Crossing circles | 7 |
 | 3 | Bermuda Megaminxes | 8 |
 | 4 | Fenz's Bermuda shapes | 2 |
 | 5 | Large Square-1 relatives | 7 |
@@ -54,26 +53,11 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 
 These have axes, cuts, blocks or stops that no puzzle in the app has. Some have a smaller or simpler relative there. Build these first.
 
-### Chunk 1: Crossing circles, first half (6)
+### Chunk 2: Crossing circles (7)
 
 **Turns:** Flat puzzles: two or more circles that share pieces. A turn is blocked while a piece lies across a rim.
 
-**Start from:** `src/rounds` (Geraniums, Hex Shaper, Eliac), docs/rounds.md. Only new cut patterns are needed.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Arecibo](https://www.hknowstore.com/locale/en-US/product/Arecibo-Puzzle-2-circle-3D-printing-Mod-NS-CB5344) | CB5344 | 2 circles, stops every 120°, 69 pieces in the RingTwist simulator |
-| [Arecibo Plus](https://www.hknowstore.com/locale/en-US/product/Arecibo-Plus-Puzzle-3-circle-3D-printing-Mod-NS-CB5345) | CB5345 | 3 circles |
-| [Rainbow Arecibo](https://www.hknowstore.com/locale/en-US/product/Rainbow-Arecibo-Puzzle-6-circle-3D-printing-Mod-NS-CB5346) | CB5346 | 6 circles |
-| [Rainbow Arecibo Plus](https://www.hknowstore.com/locale/en-US/product/Rainbow-Arecibo-Plus-Puzzle-6-circle-3D-printing-Mod-NS-CB5347) | CB5347 | 6 circles, probably with more cuts |
-| [Pyramium](https://www.hknowstore.com/locale/en-US/product/Pyramium-Puzzle-6-circle-3D-printing-Mod-NS-CB5172) | CB5172 | 6 circles |
-| [VeryPuzzle Algol](https://www.hknowstore.com/locale/en-US/product/VeryPuzzle-Algol-Intersecting-Circles-Puzzle-limited-edition-NS-CB5196) | CB5196 | crossing circles, limited edition |
-
-### Chunk 2: Crossing circles, second half (7)
-
-**Turns:** As chunk 1.
-
-**Start from:** As chunk 1.
+**Start from:** `src/rounds` (Geraniums, Arecibos, Eliac), docs/rounds.md. Only new cut patterns are needed.
 
 | Puzzle | Code | What is known |
 |---|---|---|
