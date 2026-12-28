@@ -124,6 +124,7 @@ function template(model: Model): string {
     <p class="status" data-ref="status" role="status">Building the pieces…</p>
     <p class="hint">Click a piece to turn the ${first.label} it is nearest to clockwise, Shift-click or right-click for
       anticlockwise. Drag to rotate, pinch to zoom.</p>
+    ${spec.rings ? `<p class="hint">Six parts do not fit five edges: an edge turns only when a cut of both pentagons beside it lines up with it. “Next stop” turns a pentagon by ${360 / (spec.rings.order * 5)}°, to where the next one does.</p>` : ''}
   </section>
 
   <div class="actions">
@@ -133,7 +134,7 @@ function template(model: Model): string {
     <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
   </div>
 
-  ${scrambleCard(spec.jumbles && spec.scramble.jumble ? 'Mixing turns · jumbling walk' : 'Random turns')}
+  ${scrambleCard(spec.jumbles && spec.scramble.jumble ? 'Mixing turns · jumbling walk' : spec.rings ? 'Pentagons lined up · edge turns' : 'Random turns')}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -279,7 +280,7 @@ export function createPanel(host: HTMLElement, model: Model, h: PanelHandlers): 
         : r.solved
           ? 'Solved'
           : r.inShape
-            ? `Scrambled${model.spec.jumbles ? ' · in shape, everything can turn' : ''}`
+            ? `Scrambled${model.spec.rings ? ` · ${r.free.size}/${total} can turn` : model.spec.jumbles ? ' · in shape, everything can turn' : ''}`
             : `Shape-shifted (${r.outOfShape} pieces out) · ${r.free.size}/${total} can turn`;
       if (!statusEl.classList.contains('is-flash')) statusEl.textContent = statusText;
       paintAxisButtons();

@@ -26,6 +26,10 @@ FILES = {'witeden-black': (W1, (105, 130, 452, 500), 85), 'witeden-clear': (W1, 
 USE['verypuzzle-lovebird'] = ['love1', 'love6', 'love8']; USE['verypuzzle-wandering-tuttminx'] += ['wander1']; USE['verypuzzle-void-tuttminx'] += ['voidtutt2', 'voidtutt4']
 USE['verypuzzle-void-truncated-icosidodecahedron'] += ['voidtid2', 'voidtid3']; USE['verypuzzle-truncated-icosidodecahedron'] += ['tid2']; USE['zepuzzles-hexecontaminx'] += ['hexe4']
 USE['icosahedral-mixup'] = ['witeden-black', 'witeden-clear']
+# VeryPuzzle's balls and the two-layer Tuttminx: their poses come from ball.py (`ball.py start <photo>`)
+for i, ks in {'verypuzzle-rhombic-tuttminx': '63-0 63-1 63-2 63-5', 'verypuzzle-rhombic-tuttminx-f1': '65-0 65-2 65-5', 'verypuzzle-rhombic-tuttminx-f2': '85-0 85-2 85-1', 'verypuzzle-rhombic-tuttminx-66': '71-0 71-1',
+              'verypuzzle-giga-rhombic-tuttminx': '75-0 75-1', 'verypuzzle-tuttminx-f2': '89-0 89-1', 'verypuzzle-gigatuttminx': '61-0'}.items():
+    USE[i] = ['vp' + k for k in ks.split()]; FILES.update({'vp' + k: (f'fit-out/rhombic/plain/vp{k}.png', None, 85) for k in ks.split()})
 PLAIN = ('shengshou', 'yuxin-petal')          # no stickers: a groove is a shade of its own face
 OF = {k: i for i, ks in USE.items() for k in ks}
 unit = lambda v: v / np.linalg.norm(v)
@@ -135,9 +139,19 @@ def score(m, img, x, fixed=None):
         if np.count_nonzero(B & z) > 300: fam[q] = round(dice(A & z, B & z), 3)
     ov = big.copy(); cs, _ = cv2.findContours(B.astype(np.uint8), cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE); cv2.drawContours(ov, cs, -1, (255, 0, 255), 1)
     df = np.full_like(big, 60); df[ok & A & B] = 205; df[ok & A & ~B] = (0, 0, 255); df[ok & B & ~A] = (255, 120, 0); return dict(dice=round(dice(A & see, B & see), 3), all=round(dice(A & ok, B & ok), 3), families=fam, cam=x.tolist()), np.hstack([big, ov, df]), (A, ok)
+def line_up(m, img, x):
+    """The 66's pentagon parts stop every 12 degrees, and no photo shows them as the model has them: each turned to the stop that fits best."""
+    import geom; s = 500 / max(img.shape[:2]); im = cv2.resize(img, None, fx=s, fy=s, interpolation=cv2.INTER_AREA); y = np.r_[x[:3], (x[3:5] + .5) * s - .5, x[5] * s, x[6:]]; first = np.cumsum([0] + [len(L) for _, _, L in m.st])
+    for v in geom.V:
+        if v @ eye(y) / np.linalg.norm(eye(y)) < .3: continue
+        own = [i for i, (_, _, L) in enumerate(m.st) if min((unit(l.mean(0)) @ v for l in L)) > np.cos(np.radians(21)) and max(np.degrees(np.arccos(np.clip(l @ v / np.linalg.norm(l, axis=1), -1, 1))).max() for l in L) < 23.2]
+        at = np.concatenate([np.arange(m.at[first[i]], m.at[first[i + 1]]) for i in own]); old = m.pts[at].copy(); best = []
+        for k in range(5):
+            m.pts[at] = old @ Rot.from_rotvec(v * np.radians(12 * k)).as_matrix().T; lab, fm, f = render(m, y, im.shape[:2], True); A, ok, _ = photo_mask(im, lab, fm, m, y[5]); p = project(v[None], y)[0]; yy, xx = np.mgrid[:im.shape[0], :im.shape[1]]; z = ok & (np.hypot(xx - p[0], yy - p[1]) < .3 * y[5]); best.append(dice(A & z, (lab > 0) & z))
+        k = int(np.argmax(best)); m.pts[at] = old @ Rot.from_rotvec(v * np.radians(12 * k)).as_matrix().T
 def job(key):
     cv2.setNumThreads(1); id = OF[key]; d = json.load(open(f'fit-out/icosa/mesh/{id}.json')); img = picture(key); x0 = start(key); out = {}; pics = []; fixed = None
-    for w in ('right', 'wrong'): m = Mesh(d[w], d['axes']); m.id = id; m.open = id.startswith('verypuzzle-void'); x0 = refine(m, img, x0, fixed=fixed); out[w], pic, fixed = score(m, img, x0, fixed); pics.append(pic)
+    for w in ('right', 'wrong'): m = Mesh(d[w], d['axes']); m.id = id; m.open = id.startswith('verypuzzle-void'); line_up(m, img, x0) if id.endswith('-66') else None; x0 = refine(m, img, x0, fixed=fixed); out[w], pic, fixed = score(m, img, x0, fixed); pics.append(pic)
     os.makedirs(f'fit-out/{id}', exist_ok=True); cv2.imwrite(f'fit-out/{id}/{key}.png', np.vstack(pics)); return key, out
 def search(key, seeds=1500):
     """Many poses against 'brighter than the plastic' at a small size, the best refined."""
