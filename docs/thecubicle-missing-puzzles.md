@@ -24,23 +24,6 @@ one product; other makers may sell the same puzzle.
 - [QiYi Sandwich Void Cube 3x3](https://www.thecubicle.com/products/qiyi-sandwich-void-cube-3x3)
 - [Meffert's Void Skewb Xtreme](https://www.thecubicle.com/products/mefferts-void-skewb-xtreme)
 
-### Flat turning puzzles (14)
-
-- [VeryPuzzle Mini Geranium](https://www.thecubicle.com/products/verypuzzle-mini-geranium)
-- [VeryPuzzle Pocket Geranium](https://www.thecubicle.com/products/verypuzzle-pocket-geranium)
-- [VeryPuzzle Geranium Puzzle](https://www.thecubicle.com/products/verypuzzle-geranium-puzzle)
-- [VeryPuzzle Geranium Plus](https://www.thecubicle.com/products/verypuzzle-geranium-plus)
-- [VeryPuzzle Geranium V](https://www.thecubicle.com/products/verypuzzle-geranium-v)
-- [VeryPuzzle Geranium W](https://www.thecubicle.com/products/verypuzzle-geranium-w)
-- [VeryPuzzle Olympic Geranium](https://www.thecubicle.com/products/verypuzzle-olympic-geranium)
-- [VeryPuzzle Butterfly Geranium](https://www.thecubicle.com/products/verypuzzle-butterfly-geranium)
-- [VeryPuzzle Super Geranium](https://www.thecubicle.com/products/verypuzzle-super-geranium)
-- [VeryPuzzle Super Geranium Plus](https://www.thecubicle.com/products/verypuzzle-super-geranium-plus)
-- [VeryPuzzle Hex Shaper Puzzle](https://www.thecubicle.com/products/verypuzzle-hex-shaper-puzzle)
-- [VeryPuzzle Eliac Puzzle](https://www.thecubicle.com/products/verypuzzle-eliac-puzzle)
-- [VeryPuzzle Snow Mystery](https://www.thecubicle.com/products/verypuzzle-snow-mystery)
-- [VeryPuzzle Super Star](https://www.thecubicle.com/products/verypuzzle-super-star)
-
 ### Other movers (6)
 
 - [QiYi O2 Cube](https://www.thecubicle.com/products/qiyi-o2-cube)

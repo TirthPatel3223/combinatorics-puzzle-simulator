@@ -41,7 +41,9 @@ def render(mesh, cam, size, k, turn):
         for i in range(0, len(ids), max(1, 3000000 // side ** 2)):
             t = ids[i:i + max(1, 3000000 // side ** 2)]; A0, B0, C0 = q[t, 0], q[t, 1], q[t, 2]; x = lo[t, 0:1] + gx; y = lo[t, 1:2] + gy; e, f2 = B0 - A0, C0 - A0; D = e[:, 0] * f2[:, 1] - e[:, 1] * f2[:, 0]; D = np.where(np.abs(D) < 1e-9, np.nan, D)[:, None]; X, Y = x - A0[:, :1], y - A0[:, 1:]
             m, n = (X * f2[:, 1:] - Y * f2[:, :1]) / D, (Y * e[:, :1] - X * e[:, 1:]) / D; iz = 1 / z[t]; d = 1 / (iz[:, :1] + m * (iz[:, 1:2] - iz[:, :1]) + n * (iz[:, 2:] - iz[:, :1])); hit = (m >= -1e-6) & (n >= -1e-6) & (m + n <= 1 + 1e-6) & (x < W) & (y < H)
-            r, c = np.where(hit); at = (y[r, c] * W + x[r, c]); dd = d[r, c]; o = np.lexsort((dd, at)); at, dd, tt = at[o], dd[o], t[r[o]]; first = np.r_[True, at[1:] != at[:-1]]; at, dd, tt = at[first], dd[first], tt[first]; win = dd < Z[at]; Z[at[win]] = dd[win]; best[at[win]] = tt[win]
+            r, c = np.where(hit)
+            if not len(r): continue
+            at = (y[r, c] * W + x[r, c]); dd = d[r, c]; o = np.lexsort((dd, at)); at, dd, tt = at[o], dd[o], t[r[o]]; first = np.r_[True, at[1:] != at[:-1]]; at, dd, tt = at[first], dd[first], tt[first]; win = dd < Z[at]; Z[at[win]] = dd[win]; best[at[win]] = tt[win]
         side *= 2
     on = best >= 0; return np.where(on, tag[best], -2).reshape(H, W), np.where(on, who[best], -1).reshape(H, W)
 def hull_of(path, im):

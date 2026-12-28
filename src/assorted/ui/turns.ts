@@ -5,7 +5,7 @@ import { type Grip, type Spec, cycleOf } from '../spec';
 /** What the panel tells about a puzzle; other engines have one of their own. */
 export interface PanelModel {
   readonly count: number;
-  readonly spec: Pick<Spec, 'kind' | 'name' | 'meta' | 'about' | 'example' | 'jumbles' | 'algorithms' | 'opening' | 'slice' | 'wheels' | 'bandaged'> & { readonly grips: readonly Pick<Grip, 'name' | 'label' | 'group' | 'degrees' | 'cycle' | 'drags'>[] };
+  readonly spec: Pick<Spec, 'kind' | 'name' | 'meta' | 'about' | 'example' | 'jumbles' | 'algorithms' | 'opening' | 'slice' | 'wheels' | 'bandaged'> & { readonly legend?: string; readonly switched?: boolean; readonly grips: readonly Pick<Grip, 'name' | 'label' | 'group' | 'degrees' | 'cycle' | 'drags'>[] };
 }
 
 /** 51.4° for a seventh of a circle. */
@@ -39,7 +39,7 @@ export function turnLayout(model: PanelModel): TurnLayout {
     const own = grips.flatMap((g, i) => (g.group === name ? [i] : []));
     return { name, grips: own, degrees: grips[own[0]].degrees, half: cycleOf(grips[own[0]]) === 2 };
   });
-  return { groups, switched: groups.reduce((n, g) => n + rowsOf(g), 0) > MAX_ROWS };
+  return { groups, switched: model.spec.switched ?? groups.reduce((n, g) => n + rowsOf(g), 0) > MAX_ROWS };
 }
 
 /** The buttons of one group: clockwise turns, then the same anticlockwise unless the turn is a half turn. */
@@ -62,7 +62,9 @@ export function groupHtml(model: PanelModel, group: TurnGroup): string {
     return `<div class="edge-grid">${rows.join('')}</div>`;
   }
   const grid = n === 1 ? 'btn-row' : n === 2 || n === 4 ? 'face-grid face-grid--4' : 'face-grid';
-  return `<div class="${grid}">${ways.flatMap((way) => group.grips.map((i) => button(i, way))).join('')}</div>`;
+  // Fives get rows of their own instead of running on over rows of six.
+  const five = n % 5 === 0 ? ' style="grid-template-columns:repeat(5,1fr)"' : '';
+  return `<div class="${grid}"${five}>${ways.flatMap((way) => group.grips.map((i) => button(i, way))).join('')}</div>`;
 }
 
 /** Whether a key has this name: Shift reverses a turn, so u cannot stand beside U. */

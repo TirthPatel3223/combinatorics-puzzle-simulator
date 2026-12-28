@@ -77,7 +77,8 @@
   "remold": "a6a48713313a",
   "remold.model": "f19ec4c30b04",
   "remold.scrambles": "faef6e768388",
-  "rounds": "5748b4b78586",
+  "rounds": "d6a86a6c4574",
+  "rounds.scrambles": "9134fb238b31",
   "shapemods": "a6eb0be8361a",
   "shapemods.model": "ddad244a6175",
   "shapemods.scrambles": "ef1309330f9f",
@@ -4221,6 +4222,14 @@
    "remold.model",
    "0e0492c0"
   ],
+  "verypuzzle-butterfly-geranium": [
+   "rounds",
+   "6067c6e2"
+  ],
+  "verypuzzle-butterfly-geranium.scrambles": [
+   "rounds.scrambles",
+   "2a3e5d9f"
+  ],
   "verypuzzle-classical-tuttminx": [
    "icosa",
    "e7b5633e"
@@ -4261,6 +4270,46 @@
    "cloveroctahedron.scrambles",
    "b5173d75"
   ],
+  "verypuzzle-eliac": [
+   "rounds",
+   "d5767370"
+  ],
+  "verypuzzle-geranium": [
+   "rounds",
+   "0b7e09dc"
+  ],
+  "verypuzzle-geranium-plus": [
+   "rounds",
+   "c5b7be62"
+  ],
+  "verypuzzle-geranium-plus.scrambles": [
+   "rounds.scrambles",
+   "d3b70fdd"
+  ],
+  "verypuzzle-geranium-v": [
+   "rounds",
+   "bac5992e"
+  ],
+  "verypuzzle-geranium-v.scrambles": [
+   "rounds.scrambles",
+   "f4d1e07a"
+  ],
+  "verypuzzle-geranium-w": [
+   "rounds",
+   "73cb0bb7"
+  ],
+  "verypuzzle-geranium-w.scrambles": [
+   "rounds.scrambles",
+   "3810ea5c"
+  ],
+  "verypuzzle-geranium.scrambles": [
+   "rounds.scrambles",
+   "8f89f781"
+  ],
+  "verypuzzle-hex-shaper": [
+   "rounds",
+   "f0b1ac78"
+  ],
   "verypuzzle-lovebird": [
    "icosa",
    "9b3ffd2e"
@@ -4269,9 +4318,29 @@
    "icosa.model",
    "aa266e45"
   ],
+  "verypuzzle-mini-geranium": [
+   "rounds",
+   "f4c8a126"
+  ],
+  "verypuzzle-olympic-geranium": [
+   "rounds",
+   "24878cd2"
+  ],
+  "verypuzzle-olympic-geranium.scrambles": [
+   "rounds.scrambles",
+   "546639a4"
+  ],
+  "verypuzzle-pocket-geranium": [
+   "rounds",
+   "2cdb166f"
+  ],
   "verypuzzle-seven-star-ufo": [
    "rounds",
    "68a03cb0"
+  ],
+  "verypuzzle-snow-mystery": [
+   "rounds",
+   "f11f8540"
   ],
   "verypuzzle-speed-tuttminx": [
    "icosa",
@@ -4280,6 +4349,26 @@
   "verypuzzle-speed-tuttminx.model": [
    "icosa.model",
    "0289d911"
+  ],
+  "verypuzzle-super-geranium": [
+   "rounds",
+   "5d9eaba5"
+  ],
+  "verypuzzle-super-geranium-plus": [
+   "rounds",
+   "3f3498f8"
+  ],
+  "verypuzzle-super-geranium-plus.scrambles": [
+   "rounds.scrambles",
+   "59fd8589"
+  ],
+  "verypuzzle-super-geranium.scrambles": [
+   "rounds.scrambles",
+   "02bc042f"
+  ],
+  "verypuzzle-super-star": [
+   "rounds",
+   "1297f0f5"
   ],
   "verypuzzle-truncated-icosidodecahedron": [
    "icosa",
@@ -5248,10 +5337,16 @@
   "troy-3d-star",
   "troy-truncated-3d-star",
   "verypuzzle-classical-tuttminx",
+  "verypuzzle-eliac",
+  "verypuzzle-hex-shaper",
   "verypuzzle-lovebird",
+  "verypuzzle-mini-geranium",
+  "verypuzzle-pocket-geranium",
   "verypuzzle-seven-star-ufo",
   "verypuzzle-slip-3x3",
+  "verypuzzle-snow-mystery",
   "verypuzzle-speed-tuttminx",
+  "verypuzzle-super-star",
   "verypuzzle-truncated-icosidodecahedron",
   "verypuzzle-void-truncated-icosidodecahedron",
   "verypuzzle-void-tuttminx",

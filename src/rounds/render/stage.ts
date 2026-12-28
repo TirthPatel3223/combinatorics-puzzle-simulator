@@ -1,6 +1,7 @@
 /** Names that float over the turning parts, and what lies under the pointer. */
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { length, sub } from '../../puzzle/vec';
 import type { Stage } from '../../render/scene';
 import type { Model, State } from '../state';
 import { type SceneAssets, STAGE_RADIUS } from './meshes';
@@ -68,10 +69,15 @@ export class Picker {
     this.raycaster.setFromCamera(this.ndc, this.stage.camera);
     this.stage.root.updateMatrixWorld();
     const hit = this.raycaster.intersectObjects([...this.assets.solids], false)[0];
-    const piece = hit?.object.userData.piece as number | undefined;
-    if (!hit || piece === undefined) return null;
+    if (!hit) return null;
     const p = this.assets.root.worldToLocal(hit.point.clone());
     const { spec } = state.model;
-    return state.model.gripNamed(spec.click(spec.parts[piece], state.center(piece), [p.x, p.y, p.z]));
+    let piece = hit.object.userData.piece as number | undefined;
+    if (piece === undefined) {
+      if (!spec.core) return null;
+      const far = spec.parts.map((_, i) => length(sub(state.center(i), [p.x, p.y, p.z])));
+      piece = far.indexOf(Math.min(...far));
+    }
+    return state.model.gripNamed(spec.click(spec.parts[piece], state.center(piece), [p.x, p.y, p.z], (name) => state.canTurn(state.model.gripNamed(name))));
   }
 }
