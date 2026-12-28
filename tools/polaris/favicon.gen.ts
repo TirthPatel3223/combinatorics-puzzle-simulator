@@ -33,8 +33,6 @@ it('generates the MFJS MeiLong Polaris Cube favicon', async () => {
   root.add(buildCore());
   for (const v of visuals) {
     for (const child of [...v.group.children]) if (!v.meshes.includes(child as THREE.Mesh)) v.group.remove(child);
-    // svgRaster uses vertexColors verbatim when enabled, ignoring mat.color; disable it so plastic colors render!
-    for (const mat of v.materials) mat.vertexColors = false;
     setPieceTransform(v, state.matrix(v.pieceId));
     root.add(v.group);
   }
