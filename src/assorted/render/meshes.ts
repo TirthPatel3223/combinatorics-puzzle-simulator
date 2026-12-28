@@ -43,14 +43,20 @@ export function buildVisuals(model: Model, built: readonly BuiltPiece[]): SceneA
   const inks = colors.map((c) => new THREE.Color(c));
   const starColor = new THREE.Color(star?.color ?? look.plastic);
   const colorOf = (tag: number) => (tag < 0 ? plastic : tag === STAR ? starColor : tag >= INK ? inks[tag - INK] : inks[body[tag].color]);
-  const bodyLook: THREE.MeshPhysicalMaterialParameters = { vertexColors: true, roughness: 0.45, metalness: 0, specularIntensity: 0.42, clearcoat: 0.25, clearcoatRoughness: 0.3, envMapIntensity: 0.85 };
+  const bodyLook: THREE.MeshPhysicalMaterialParameters = { vertexColors: true, roughness: 0.45, metalness: 0, specularIntensity: 0.42, clearcoat: 0.25, clearcoatRoughness: 0.3, envMapIntensity: 0.85, ...(look.metal ? { roughness: 0.2, metalness: 0.85, clearcoat: 0.6, clearcoatRoughness: 0.12, envMapIntensity: 1.3 } : {}) };
+  const fade = look.fade?.map(([y, c]) => ({ y, color: new THREE.Color(c) }));
+  const faded = (y: number): THREE.Color => {
+    const i = Math.max(1, fade!.findIndex((f, k) => k > 0 && (y < f.y || k === fade!.length - 1)));
+    const [a, b] = [fade![i - 1], fade![i]];
+    return a.color.clone().lerp(b.color, Math.min(1, Math.max(0, (y - a.y) / (b.y - a.y))));
+  };
   
   const meshes = built.map((b) => {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(b.positions, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(b.normals, 3));
     const color = new Float32Array(b.positions.length);
-    b.paint.forEach((face, i) => colorOf(face).toArray(color, 3 * i));
+    b.paint.forEach((face, i) => (fade ? faded(b.positions[3 * i + 1]) : colorOf(face)).toArray(color, 3 * i));
     g.setAttribute('color', new THREE.BufferAttribute(color, 3));
     g.setIndex(new THREE.BufferAttribute(b.indices, 1));
     g.addGroup(0, b.stickersFrom, 0);

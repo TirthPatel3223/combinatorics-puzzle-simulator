@@ -53,7 +53,7 @@ function solidOf(M: ManifoldToplevel['Manifold'], s: Surf, keep: Keep): Manifold
       const [nx, nz] = [(1 - y) / l, (1 + y) / l];
       const out = (1 + y * y) / l + s.by + back;
       const p = add(scale(s.x, nx * out + nz * t), scale(s.z, nz * out - nx * t));
-      [v[0], v[1], v[2]] = [p[0], y, p[2]];
+      [v[0], v[1], v[2]] = [p[0], y + s.up, p[2]];
     });
   }
   if (s.kind === 'bend') {
@@ -181,6 +181,7 @@ function onto(m: Mat3, a: Surf, b: Surf): boolean {
   if (a.kind === 'plane' && b.kind === 'plane') return near(mat3Vec(m, a.n), b.n) && Math.abs(a.d - b.d) < 1e-6;
   if (a.kind === 'cylinder' && b.kind === 'cylinder') return Math.abs(a.r - b.r) < 1e-6 && near(mat3Vec(m, a.q), b.q) && Math.abs(dot(mat3Vec(m, a.a), b.a)) > 1 - 1e-9;
   if (a.kind === 'twist' && b.kind === 'twist') {
+    if (Math.abs(b.up - m[4] * a.up) > 1e-6) return false;
     // Upside down the twist's right and front change places.
     const [x, z] = m[4] > 0 ? [b.x, b.z] : [b.z, b.x];
     return near(mat3Vec(m, a.x), x) && near(mat3Vec(m, a.z), z);

@@ -88,6 +88,10 @@ export interface Look {
   readonly pin?: { readonly r: number; readonly y: number };
   /** Radius of the edges between a level cut and an upright one, if it is not `inner`. */
   readonly foot?: number;
+  /** Shiny metal instead of plastic. */
+  readonly metal?: boolean;
+  /** With a painted skin: colours that run into each other over the height of the solved puzzle, from the lowest up, instead of the faces' own. */
+  readonly fade?: ReadonlyArray<readonly [height: number, color: string]>;
   /** Radius of the upright edges at a hole, if it is not `inner`. */
   readonly tip?: number;
 }

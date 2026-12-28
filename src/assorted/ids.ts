@@ -172,6 +172,12 @@ export const ASSORTED = [
   { id: 'calvins-horror-mirror-2x2', title: "Calvin's Horror Mirror 2×2", subtitle: 'Solve it by shape or by colour, never both · changes shape', badge: 'Mirror' },
   { id: 'witeden-2x2-megaminx', title: 'WitEden 2×2 Megaminx', subtitle: 'A Megaminx that also turns as a 2×2 · changes shape', badge: '12 sides' },
   { id: 'lanlan-2x2-dodecahedron', title: 'LanLan 2×2 Dodecahedron', subtitle: 'A 2×2 in twelve colours · changes shape', badge: '12 sides' },
+  { id: 'eitans-twist-cube', title: "Eitan's Twist Cube", subtitle: '3×3 twisted by a quarter turn · stickers', badge: 'Shape-shifting' },
+  { id: 'eitans-fishertwist-cube', title: "Eitan's FisherTwist Cube", subtitle: 'Fisher Cube twisted by a quarter turn', badge: 'Shape-shifting' },
+  { id: 'lanlan-curvy-windmill-cube', title: 'LanLan Curvy Windmill Cube', subtitle: 'Spax Cube · an Axis Cube with round cuts', badge: 'Shape-shifting' },
+  { id: 'mfjs-dna-3x3', title: 'MFJS DNA 3×3', subtitle: 'Twisted 3×3 in shaded metal · uneven layers', badge: 'Shape-shifting' },
+  { id: 'mfjs-fisher-dna-cube', title: 'MFJS Fisher DNA Cube', subtitle: 'Twisted Fisher Cube in blue metal · uneven layers', badge: 'Shape-shifting' },
+  { id: 'mfjs-windmill-dna-cube', title: 'MFJS Windmill DNA Cube', subtitle: 'Twisted Windmill Cube in red metal · uneven layers', badge: 'Shape-shifting' },
 ] as const satisfies readonly AssortedEntry[];
 
 export type AssortedId = (typeof ASSORTED)[number]['id'];

@@ -39,7 +39,7 @@ function trace(chart: Chart, s: Surf): P2[] | 'all' | 'none' | null {
     return Math.abs(away) < s.r ? circle(chart.to(s.c), Math.sqrt(s.r * s.r - away * away)) : 'none';
   }
   // The ends of a twisted tower are squares.
-  if (s.kind === 'twist' && Math.abs(f.n[1]) > 1 - 1e-9 && Math.abs(f.d - 1) < 1e-9) return trace(chart, { kind: 'plane', n: f.n[1] > 0 ? s.z : s.x, d: 1 + s.by });
+  if (s.kind === 'twist' && Math.abs(f.n[1]) > 1 - 1e-9 && Math.abs(Math.abs(f.n[1] * f.d - s.up) - 1) < 1e-9) return trace(chart, { kind: 'plane', n: f.n[1] * f.d > s.up ? s.z : s.x, d: 1 + s.by });
   if (s.kind === 'lathe' && s.line.length === 2 && !s.by && s.line[0][0] === 0 && s.line[0][1] === 0) {
     // A straight cone from the centre: across a face square to its axis it leaves a circle.
     const along = dot(s.a, f.n);

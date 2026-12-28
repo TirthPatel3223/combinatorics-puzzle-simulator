@@ -30,6 +30,25 @@ export function ghost(n: string, rotation: Triple, c: Triple, cuts: Cuts, turns:
   };
 }
 
+/** Adam Cowan's 3×3 ghosts: tilt, cuts and the angle of every layer, fitted to photos from all round (dev notes in docs/twists.md). */
+export const GHOSTS = {
+  cube: { tilt: [1.0245, -1.5649, -0.1758], cut: 0.34, turns: [0.146, -0.3373, 0.6128], border: 0.07 },
+  barrel: { tilt: [-0.3654, 0.696, -2.2732], cut: 0.329, turns: [0.4469, -0.122, -0.6701], high: 60 / 59, border: 0.042 },
+} as const;
+/**
+ * The Ninja's stickers (orange, magenta, green, blue, smoke; right, left, up, down, front, back) for every block, along the
+ * front axis first. The shop's photo shows those on the right, on top and in front; the others are filled in so that
+ * neighbours differ.
+ */
+const NINJA = '-o---s -g-b-m -s-g-- -m---g -b-o-- -o-sg- -gs--b -bm--- -s---- s----b b--s-g ---o-- --b--m ------ ---mb- --b--- -mo-s- -g-mo- o-m--s g----- o--bm- s-g--o g-o--- m---o- o-m-b- b-s-g- ----m-'.split(' ');
+/** Tony Fisher's Pineapple: the thickness of a layer and the radius of the ball. */
+export const PINEAPPLE = { u: 0.3267, ball: 0.991 };
+
+function ghost3({ tilt, cut, turns }: { readonly tilt: Triple; readonly cut: number; readonly turns: Triple }) {
+  const s = settled(rotated(tilt), [[-cut, cut], [-cut, cut], [-cut, cut]], 1, turns.map((t) => -t / D));
+  return askew(s.axes, s.cuts, s.main, s.turns);
+}
+
 /** Hunter's 2×4×6: its two wide layers are twice as thick as the others. The half sizes and the roundness are fitted. */
 export function pillowed(half: Triple, m: number, border: number, corner = 0.04): Draft {
   const u = 0.5;
@@ -544,6 +563,47 @@ const DRAFTS: Record<GridModId, () => Draft> = {
   'qiyi-sail-4x4': () => sail(4, 0.05, 0.5, ['#1f5fe0', '#17a338', COLOR.white, '#c5e02a', '#b3202a', '#f2701f']),
   'qiyi-sail-5x5': () => sail(5, 0.027, 0.5415, ['#d6202c', '#f2701f', '#2448d8', '#17a338', COLOR.white, COLOR.yellow]),
   'qiyi-sail-7x7': () => sail(7, 0.031, 0.607, ['#f47a4a', '#d6202c', '#23cf33', '#2448d8', COLOR.white, COLOR.yellow]),
+  'ninja-ghost-cube': () => {
+    const own = ghost3(GHOSTS.cube);
+    return {
+      ...own,
+      blocks: own.blocks.map((b, body) => ({ ...b, body })),
+      meta: 'Adam G. Cowan · Ninja',
+      about: `Adam Cowan's Ghost Cube: a 3×3×3 tilted inside a cube, its three layers standing at angles of their own. ${LEADS} The clear Ninja has coloured stickers that follow no sides: it is solved by shape. The three sides that the shop does not show are coloured by guess.`,
+      bodies: NINJA.map((row) => ({ faces: boxBody([1, 1, 1], [...row].map((c) => 'omgbs'.indexOf(c))), clear: true, plastic: '#7f8b97' })),
+      colors: ['#dd7a1b', '#b5318f', '#1b8f30', '#2159b8', '#6f766f'],
+      look: sticker(GHOSTS.cube.border, 0.04, 0.03),
+      example: `${own.lead.join(' ')} [R, U]`,
+    };
+  },
+  'mefferts-ghost-hedgehog': () => {
+    const own = ghost3(GHOSTS.barrel);
+    const { high } = GHOSTS.barrel;
+    return {
+      ...own,
+      meta: "Benjy Oliver · Adam G. Cowan · Meffert's",
+      about: `Benjy Oliver's round Ghost Cube: a 3×3×3 tilted inside a barrel, its three layers standing at angles of their own. ${LEADS} One colour: solved by shape.`,
+      bodies: [{ faces: [{ s: cylinder([0, 0, 0], Y, 1), color: 0 }, { s: plane(Y, high), color: 0 }, { s: plane(neg(Y), high), color: 0 }] }],
+      colors: ['#f2c414'],
+      look: sticker(GHOSTS.barrel.border, 0.03, 0.03),
+      example: `${own.lead.join(' ')} [R, U]`,
+    };
+  },
+  'tony-pineapple-cube': () => {
+    const { u, ball: r } = PINEAPPLE;
+    const cuts = cube(5, u);
+    const outer = (i: number) => Number(i === 0 || i === 4);
+    return {
+      ...plain(STRAIGHT, cuts),
+      blocks: cells(cuts, (x, y, z) => (outer(x) + outer(y) + outer(z) > 1 ? 1 : 0)),
+      meta: "Tony Fisher · Calvin's Puzzle",
+      about: 'A 5×5 whose corners and edges make a ball, while the 3×3 centres of all six sides stand out of it as blocks. Any turn of an inner layer changes the shape, yet nothing ever blocks. Pieces of the ball that lie between two sides have the colours of both.',
+      bodies: [{ faces: boxBody([1, 1, 1], SIX) }, { faces: shared(ball([0, 0, 0], r), SIDES, SIX) }],
+      colors: ['#1d6796', '#2fbf4a', '#f4672a', '#d01f33', '#dcdce0', '#f0c419'],
+      look: bare(0.034),
+      example: '[2R, 2U]',
+    };
+  },
 };
 
 /** The four sides of a Fisher cube that lies along the front axis: upper right, upper left, lower left, lower right. */

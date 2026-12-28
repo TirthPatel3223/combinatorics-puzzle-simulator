@@ -12,4 +12,5 @@ checkBodies([
   'calvins-4x4x5-fisher-cuboid-center-shifted',
   'sidgman-2x4x6-fisher-spiral-cube',
   'qiyi-sail-4x4',
+  'tony-pineapple-cube',
 ]);
