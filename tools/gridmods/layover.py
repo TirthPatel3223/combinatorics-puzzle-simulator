@@ -93,7 +93,7 @@ def classify_free(L, r, col, bg, least=2, reach=None):
         for i, f in enumerate(fs):
             if f > 1: D[..., i + 1][cv2.distanceTransform((r != f).astype(np.uint8), cv2.DIST_L2, 5) > reach] = 1e9
     # A side as white as the background: the background is only what lies outside.
-    pale = np.min([np.linalg.norm(col[f] - bg) for f in fs if f > 1]) < 14
+    pale = min((np.linalg.norm(col[f] - bg) for f in fs if f > 1), default=99) < 14
     if pale: D[..., 0][lone] = 1e9
     return np.where(di(r > 0, 25), np.array([0] + fs)[D.argmin(-1)], 0)
 paint_of = lambda a: np.where(a > 1, (a - 2) % 32 + 2, a)
