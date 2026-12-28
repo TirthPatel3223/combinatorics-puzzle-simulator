@@ -90,7 +90,7 @@ function template(model: Model): string {
   return /* html */ `
   <header class="panel__header">
     <p class="eyebrow eyebrow--brand">${ICON.solid}<span>${spec.kind}</span></p>
-    <h1 class="brand__title">${spec.name}</h1>
+    <h1 class="brand__title">${spec.name.replace(/ (\S{1,2})$/, '&nbsp;$1')}</h1>
     <p class="brand__meta">${spec.meta} · ${model.pieces.length} pieces${stickers}</p>
   </header>
 

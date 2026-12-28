@@ -127,6 +127,10 @@ export const GRID_MODS = [
   { id: 'mfjs-geo-cube-c', title: 'MFJS Geo Cube C', subtitle: 'A see-through 3×3 with a 2×2×2 block left out', ...GLASS, badge: 'Geo C' },
   { id: 'ziina-mirror-illusion-3x3', title: 'Ziina Mirror Illusion 3×3', subtitle: 'A silver 2×2×2 grows out of a golden mirror cube · changes shape', ...MIRROR, badge: 'Mirror' },
   { id: 'calvins-horror-mirror-3x3x3-cube', title: "Calvin's Horror Mirror 3×3 Cube", subtitle: 'Mirror cube with two solutions: by shape or by colour', ...MIRROR, badge: 'Mirror' },
+  { id: 'super-fisher-3x3-cube', title: 'Super Fisher 3×3', subtitle: 'A 3×3 turned by 45° in its cube, twice over · changes shape', ...FISHER, badge: 'Fisher' },
+  { id: 'calvins-lite-super-fisher-cube-v1', title: 'Lite-Super Fisher, Type 1', subtitle: 'Fisher cube in supercube stickers on all sides · changes shape', ...FISHER, badge: 'Supercube' },
+  { id: 'calvins-lite-super-fisher-cube-v2', title: 'Lite-Super Fisher, Type 2', subtitle: 'Fisher cube with coloured bands on top and bottom · changes shape', ...FISHER, badge: 'Fisher' },
+  { id: 'calvins-lite-super-star-cube', title: 'Lite-Super Star Cube', subtitle: 'A 3×3 as an eight-pointed star with coloured bands · changes shape', ...FISHER, badge: 'Star' },
 ] as const satisfies readonly GridModEntry[];
 
 export type GridModId = (typeof GRID_MODS)[number]['id'];
