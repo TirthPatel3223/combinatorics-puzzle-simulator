@@ -33,6 +33,24 @@ def lens():
         flip = np.diag([1, -1, -1.]); K = np.array([[f, 0, mid[0]], [0, f, mid[1]], [0, 0, 1]]); K2 = np.array([[F, 0, S / 2], [0, F, S / 2], [0, 0, 1]]); M = K2 @ flip @ R @ flip @ np.linalg.inv(K); name = f'dev-assets/bermudaminx/photos/pm-set-{p}.png'
         cv2.imwrite(name, cv2.warpPerspective(im, M, (S, S), flags=cv2.INTER_CUBIC)); q = np.c_[C[p][1], np.ones(len(C[p][1]))] @ M.T; out[p] = (p, name, cv2.imread(name), C[p][0], q[:, :2] / q[:, 2:])
     return out
+# Frame at 0:52 of the review of all versions by R de rubik (youtube.com/watch?v=xKqUTpuQezk), 1920 x 1080.
+MERCURY = {'52s': 'U-F-R 210,294 U-F-L 639,216 U-BL-L 798,555 U-BR-BL 591,846 U-R-BR 174,705 L-F-DL 735,66 BL-L-DBL 990,540 R-BR-DBR 99,720 F-R-DR 126,264'}
+def face(im, f, c, P, q, name):
+    """The picture as the same camera would see it, turned towards the puzzle that stands at c."""
+    H, W = im.shape[:2]; mid = np.array([W / 2, H / 2]); to = U(np.array([c[3], c[4], -np.exp(c[5])])); x = U(np.cross([0, 1, 0], -to)); R = np.array([x, np.cross(-to, x), -to]); S = 700; F = .36 * S * np.exp(c[5]) / 1.25
+    flip = np.diag([1, -1, -1.]); K = np.array([[f, 0, mid[0]], [0, f, mid[1]], [0, 0, 1]]); M = np.array([[F, 0, S / 2], [0, F, S / 2], [0, 0, 1]]) @ flip @ R @ flip @ np.linalg.inv(K)
+    cv2.imwrite(name, cv2.warpPerspective(im, M, (S, S), flags=cv2.INTER_CUBIC)); q = np.c_[q, np.ones(len(q))] @ M.T; return cv2.imread(name), q[:, :2] / q[:, 2:]
+def mercury(at):
+    """The puzzle stands at the frame's rim too, and alone: the focal length whose grooves come out darkest and stickers brightest is taken."""
+    im = cv2.imread(f'dev-assets/bermudaminx/photos/yt-mercury-{at}.png'); P, q = marks(MERCURY[at]); H, W = im.shape[:2]; mid = np.array([W / 2, H / 2]); tried = []
+    for f in (1000, 1300, 1600, 2000, 2600):
+        view = lambda c: (lambda Q, z: mid + f * np.c_[(Q[:, 0] + c[3]) / z, -(Q[:, 1] + c[4]) / z])(Rot.from_rotvec(c[:3]).apply(P), np.exp(c[5]) - Rot.from_rotvec(c[:3]).apply(P)[:, 2]); d0 = f * 2.5 / 850; t = (q.mean(0) - mid) / f * d0
+        g = min((least_squares(lambda c: (view(c) - q).ravel(), np.r_[turn.as_rotvec(), t[0], -t[1], np.log(d0)], loss='soft_l1', f_scale=5, x_scale=[.1, .1, .1, .3, .3, .1]) for turn in Rot.random(40, random_state=1)), key=lambda g: g.cost)
+        name = f'dev-assets/bermudaminx/photos/yt-mercury-{at}-{f}.png'; m, xy = face(im, f, g.x, P, q, name); job = ('mercury', name, m, P, xy); r = fit(job); tried.append((r[6], job)); print('   mercury', at, 'focal length', f, 'marks off %.1f' % np.abs(g.fun).mean(), r[4], 'score %.4f' % r[6])
+    best = min(tried, key=lambda t: t[0])[1]
+    for _, j in tried:
+        if j[1] != best[1]: os.remove(j[1])
+    return best
 def venus():
     f = SET.replace('pm-Bermudaminx_set_of_8', 'pm-Bermuda_Megaminx_Venus'); im = cv2.imread(f); H, W = im.shape[:2]; P, q = marks(VENUS); return 'venus', f, im, P, (q - [600, 0]) * H / 600
 def proj(cam, P, w, h): q = project(cam, P, w); return q + [0, (h - w) / 2]
@@ -58,15 +76,15 @@ def fit(a):
     for q in proj(cam, pts, w, h) * k: cv2.circle(o, tuple(int(v) for v in q.round()), 1, (0, 255, 0), -1)
     for q in proj(cam, ep, w, h) * k: cv2.circle(o, tuple(int(v) for v in q.round()), 1, (255, 255, 0), -1)
     hull = cv2.convexHull(proj(cam, np.array(CORNERS), w, h).astype(np.float32))[:, 0] / [w, h]
-    return p, f, cam, hull, 'marks off %.1f px, grey %.3f, stickers %.3f, log distance %.2f' % (off, look(d, proj(cam, pts, w, h)).mean(), look(d, proj(cam, mid, w, h)).mean(), cam[5]), cv2.copyMakeBorder(o, 0, max(0, 760 - o.shape[0]), 0, 0, cv2.BORDER_CONSTANT)[:760]
+    return p, f, cam, hull, 'marks off %.1f px, grey %.3f, stickers %.3f, log distance %.2f' % (off, look(d, proj(cam, pts, w, h)).mean(), look(d, proj(cam, mid, w, h)).mean(), cam[5]), cv2.copyMakeBorder(o, 0, max(0, 760 - o.shape[0]), 0, 0, cv2.BORDER_CONSTANT)[:760], look(d, proj(cam, pts, w, h)).mean() - look(d, proj(cam, mid, w, h)).mean()
 if __name__ == '__main__':
     from concurrent.futures import ProcessPoolExecutor
     cams = json.load(open('fit-out/bermudaminx/cams-ball.json'))['cams']
-    jobs = [(p, 'dev-assets/bermudaminx/photos/zii-mfo-%02d.jpg' % PHOTO[p], load(p), None, np.array(cams[p])) for p in PHOTO] + [venus(), *lens().values()]
+    jobs = [(p, 'dev-assets/bermudaminx/photos/zii-mfo-%02d.jpg' % PHOTO[p], load(p), None, np.array(cams[p])) for p in PHOTO] + [venus(), *map(mercury, MERCURY), *lens().values()]
     J = json.load(open('tools/assorted/photos.json', encoding='utf8')); rows = {p: [] for p in PHOTO}; tiles = []
     with ProcessPoolExecutor(6) as pool:
-        for p, f, cam, hull, text, o in pool.map(fit, jobs):
-            print(p, text); tiles.append(o); rows[p].append(f + '!cam=' + ','.join('%.5f' % v for v in cam) + ('!hull=' + ';'.join('%.3f,%.3f' % tuple(q) for q in hull) if 'pm-' in f else ''))
+        for p, f, cam, hull, text, o, _ in pool.map(fit, jobs):
+            print(p, text); tiles.append(o); rows[p].append(f + '!cam=' + ','.join('%.5f' % v for v in cam) + ('!hull=' + ';'.join('%.3f,%.3f' % tuple(q) for q in hull) if 'zii' not in f else ''))
     for p in rows: J['dayan-bermuda-megaminx-' + p] = rows[p]
     open('tools/assorted/photos.json', 'w', encoding='utf8', newline='\n').write(json.dumps(J, indent=1, ensure_ascii=False) + '\n')
-    t = tiles[8:] + [np.zeros_like(tiles[0])]; cv2.imwrite('fit-out/bermudaminx/second.png', cv2.resize(np.vstack([np.hstack(t[:4]), np.hstack(t[4:8])]), None, fx=.62, fy=.62, interpolation=cv2.INTER_AREA))
+    t = tiles[8:16]; cv2.imwrite('fit-out/bermudaminx/second.png', cv2.resize(np.vstack([np.hstack(t[:4]), np.hstack(t[4:8])]), None, fx=.62, fy=.62, interpolation=cv2.INTER_AREA))

@@ -4,14 +4,14 @@ Eight Megaminxes named after the planets, made by mf8 with DaYan in 2013 (80 mm,
 
 | Puzzle | `?puzzle=` | Turned pentagons | Rhombi | Trapezoids | Sides free when solved |
 |---|---|---|---|---|---|
-| Mercury | `dayan-bermuda-megaminx-mercury` | F D | R BR | BL L | F D |
-| Venus | `dayan-bermuda-megaminx-venus` | DBR DBL | @venus | @venus2 | U DBR DBL |
-| Earth | `dayan-bermuda-megaminx-earth` | | @earth | @earth2 | U BR BL D |
-| Mars | `dayan-bermuda-megaminx-mars` | U D | @mars | @mars2 | U D |
-| Jupiter | `dayan-bermuda-megaminx-jupiter` | R D | @jupiter | @jupiter2 | R D |
-| Saturn | `dayan-bermuda-megaminx-saturn` | B | @saturn | @saturn2 | U R DR B DL |
-| Uranus | `dayan-bermuda-megaminx-uranus` | | @uranus | @uranus2 | U BR BL D |
-| Neptune | `dayan-bermuda-megaminx-neptune` | U D | @neptune | @neptune2 | U D |
+| Mercury | `dayan-bermuda-megaminx-mercury` | F D | R BL | BR L | F D |
+| Venus | `dayan-bermuda-megaminx-venus` | DBR DBL | U | DR | U DBR DBL |
+| Earth | `dayan-bermuda-megaminx-earth` | | BR DL | U D | U BR BL D |
+| Mars | `dayan-bermuda-megaminx-mars` | U D | BL DR | R DBL | U D |
+| Jupiter | `dayan-bermuda-megaminx-jupiter` | R D | DL B | L DR | R D |
+| Saturn | `dayan-bermuda-megaminx-saturn` | B | U | DL | U R DR B DL |
+| Uranus | `dayan-bermuda-megaminx-uranus` | | BR D | U DBR | U BR BL D |
+| Neptune | `dayan-bermuda-megaminx-neptune` | U D | BL DR | L DBR | U D |
 
 The other sides have the middle of a Megaminx. White is U, green F, red R, blue BR, yellow BL, purple L, grey D, cream DR, pink DBR, light green B, orange DBL, light blue DL.
 
@@ -19,6 +19,7 @@ The other sides have the middle of a Megaminx. White is U, green F, red R, blue 
 
 - [ZiiCube's product page](https://www.ziicube.com/mf8-BermudaMinx): mf8's printed nets of all eight, a photo of each from straight above the white side, size and weight.
 - [PuzzleMad, "Gone to Bermuda"](https://www.puzzlemad.co.uk/2016/04/gone-to-bermuda.html): how they turn (sides block each other, a rhombus looks the same after 180° and hides that it is the wrong way round), a photo of the whole set and four of Venus.
+- [Video review of all eight by R de rubik](https://www.youtube.com/watch?v=xKqUTpuQezk): Mercury from the side.
 - HKNowStore lists them ([chunk 3](hknowstore-missing-puzzles.md)). Its text speaks of large triangles; neither the nets nor the photos show any.
 
 ## How they work
@@ -43,13 +44,22 @@ A ball has two numbers. One is not free: straight and turned lines meet an edge 
 
 Final meshes over photos (`tools/bermudaminx/cams.py` for the cameras, `tools/assorted/lay.py` for the scores). Dice of the stickers; "moved" is the same puzzle with all cuts moved by 0.05.
 
-@TABLE
+| Puzzle | ZiiCube photo | moved | Second photo | moved |
+|---|---|---|---|---|
+| Mercury | 0.880 | 0.774 | 0.852 (video, 0:52) | 0.744 |
+| Venus | 0.890 | 0.770 | 0.855 (PuzzleMad) | 0.729 |
+| Earth | 0.883 | 0.777 | 0.905 (group photo) | 0.761 |
+| Mars | 0.883 | 0.780 | 0.907 (group photo) | 0.748 |
+| Jupiter | 0.894 | 0.771 | 0.902 (group photo) | 0.773 |
+| Saturn | 0.865 | 0.769 | 0.880 (group photo) | 0.750 |
+| Uranus | 0.884 | 0.774 | 0.915 (group photo) | 0.768 |
+| Neptune | 0.860 | 0.778 | 0.904 (group photo) | 0.752 |
 
-The ZiiCube photos were used to fit the bend. PuzzleMad's were not. In the group photo the puzzles near the rim look slanted, because the lens is wide, so its pictures were first turned to face each puzzle (a pure turn of the camera, focal length found from all six).
+The ZiiCube photos were used to fit the bend. PuzzleMad's and the video were not. In the group photo the puzzles near the rim look slanted, because the lens is wide, so its pictures were first turned to face each puzzle (a pure turn of the camera, focal length found from all six).
 
 ## Guesses and limits
 
-- @MERC
+- Mercury's second picture is a video frame. The camera is not known, so of five focal lengths the one that fits best was taken. The frame at 0:54, with the blue side in shadow, scored lower: 0.81 to 0.85, depending on the focal length and brightness used.
 - The shades of the six colours the photos do not show from above were taken from the nets and PuzzleMad's photos.
 - The planet's name on the white middle is left out, as are logos on the other puzzles.
 - There is no solver.
