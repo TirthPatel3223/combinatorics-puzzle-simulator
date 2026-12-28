@@ -78,9 +78,9 @@
   "remold.model": "f19ec4c30b04",
   "remold.scrambles": "faef6e768388",
   "rounds": "5748b4b78586",
-  "shapemods": "4bab41c08893",
+  "shapemods": "a6eb0be8361a",
   "shapemods.model": "ddad244a6175",
-  "shapemods.scrambles": "2dbdfb43eaf9",
+  "shapemods.scrambles": "ef1309330f9f",
   "shuangfeiyan": "f54b2ae135a4",
   "shuangfeiyan.scrambles": "e540cf1d16f2",
   "skewbmixup1": "a9b95218966d",
@@ -1394,6 +1394,14 @@
    "rounds",
    "f3dff5d4"
   ],
+  "kanyon-2x2-constrained-square-1": [
+   "shapemods",
+   "01fc7081"
+  ],
+  "kanyon-2x2-constrained-square-1.model": [
+   "shapemods.model",
+   "26ce77ae"
+  ],
   "kanyon-2x3-square-1": [
    "shapemods",
    "78b0b368"
@@ -1401,6 +1409,14 @@
   "kanyon-2x3-square-1.model": [
    "shapemods.model",
    "0ba09ff7"
+  ],
+  "kanyon-bandaged-circle-square-1": [
+   "shapemods",
+   "1047ed18"
+  ],
+  "kanyon-bandaged-circle-square-1.model": [
+   "shapemods.model",
+   "37b7bb94"
   ],
   "kanyon-curvy-pentagon-1": [
    "assorted",
@@ -1520,7 +1536,7 @@
   ],
   "lam-curvy-square-5.scrambles": [
    "shapemods.scrambles",
-   "18084939"
+   "f0487f0f"
   ],
   "lanlan-12-axis-dodecahedron": [
    "dodeca",
@@ -4130,7 +4146,7 @@
   ],
   "square-5-cube-3-layers.scrambles": [
    "shapemods.scrambles",
-   "72b33ada"
+   "e96dcd3d"
   ],
   "square-wheel-2x2-ji-mod": [
    "assorted",
@@ -4376,10 +4392,6 @@
   "ylogic-square-4.model": [
    "shapemods.model",
    "0855c4a4"
-  ],
-  "ylogic-square-4.scrambles": [
-   "shapemods.scrambles",
-   "4f1096a3"
   ],
   "yuxin-20-axis-soccer-cube": [
    "icosa",
@@ -4929,7 +4941,9 @@
   "jumble-prism-2",
   "justin-pocket-change",
   "kanyon-2-circle-puzzle",
+  "kanyon-2x2-constrained-square-1",
   "kanyon-2x3-square-1",
+  "kanyon-bandaged-circle-square-1",
   "kanyon-curvy-pentagon-1",
   "kanyon-fot-face-obstructed-tetrahedron",
   "kanyon-ghost-square-1",
@@ -5251,6 +5265,7 @@
   "witeden-roadblock-2",
   "xinglun-star-2x2",
   "yj-petal-pyraminx",
+  "ylogic-square-4",
   "yuxin-20-axis-soccer-cube",
   "yuxin-5x5-pyraminx",
   "yuxin-8-petals",

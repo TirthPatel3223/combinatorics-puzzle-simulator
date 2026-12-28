@@ -2,7 +2,7 @@
 
 import type { Model } from './model';
 import { parseTurns } from './notation';
-import { State, type Turn, stepsOf } from './state';
+import { State, type Turn, reduce, stepsOf } from './state';
 
 export type Rng = () => number;
 
@@ -30,11 +30,12 @@ export function openSteps(state: State, grip: number): number[] {
   });
 }
 
-/** How far to turn an outer layer to the next place where it leaves the slice free. */
+/** How far to turn an outer layer to the next place where it leaves the slice free; one step if there is no such place. */
 export function nextCut(state: State, grip: number, anticlockwise: boolean): number {
   const n = stepsOf(state.model.spec.grips[grip]);
   const way = anticlockwise ? -1 : 1;
-  return way * Math.min(n, ...openSteps(state, grip).map((k) => (((k * way - 1) % n) + n) % n + 1));
+  const stops = openSteps(state, grip).map((k) => (((k * way - 1) % n) + n) % n + 1);
+  return way * (stops.length ? Math.min(...stops) : 1);
 }
 
 export function scramble(model: Model, rng: Rng = Math.random): Turn[] {
@@ -47,6 +48,19 @@ export function scramble(model: Model, rng: Rng = Math.random): Turn[] {
   };
   for (const name of spec.lead) parseTurns(model, name).forEach(play);
   const pick = <T>(list: readonly T[]): T => list[Math.floor(rng() * list.length)];
+
+  if (spec.mix) {
+    // The layers and their circles turn about the same axis, so their order does not matter.
+    for (const s of spec.mix(rng)) {
+      for (const [name, by] of [['U', s.x * (spec.unit ?? 1)], ['D', s.y * (spec.unit ?? 1)], ['u', s.u ?? 0], ['d', s.d ?? 0]] as const) {
+        const grip = model.gripNamed(name);
+        const steps = grip < 0 ? 0 : reduce(spec.grips[grip], by);
+        if (steps) play({ grip, steps });
+      }
+      if (s.slice) play({ grip: model.gripNamed('/'), steps: 1 });
+    }
+    return out;
+  }
 
   if (spec.square) {
     const [up, down, slice] = ['U', 'D', '/'].map((n) => model.gripNamed(n));

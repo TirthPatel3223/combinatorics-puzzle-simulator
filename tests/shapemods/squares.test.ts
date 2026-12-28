@@ -19,7 +19,7 @@ const at = (id: ShapeModId, alg = '') => {
 /** How wide each piece of the top (1) or bottom (-1) layer is, in degrees, from its share of the points on the outside. */
 const wedges = (id: ShapeModId, side: 1 | -1): number[] => {
   const spec = specOf(id);
-  const rays = spec.cuts.flatMap((c) => (c.within?.length === 1 && c.within[0][1] === side ? [Math.atan2((c.s as { n: Vec3 }).n[0], (c.s as { n: Vec3 }).n[2]) * (180 / Math.PI)] : []));
+  const rays = spec.cuts.flatMap((c) => (c.s.kind === 'plane' && c.within?.length === 1 && c.within[0][1] === side ? [Math.atan2((c.s as { n: Vec3 }).n[0], (c.s as { n: Vec3 }).n[2]) * (180 / Math.PI)] : []));
   const all = rays.flatMap((a) => [((a % 360) + 360) % 360, (((a + 180) % 360) + 360) % 360]).sort((a, b) => a - b);
   return all.map((a, i) => Math.round((((all[(i + 1) % all.length] - a + 360) % 360) || 360) * 10) / 10).sort((a, b) => a - b);
 };
@@ -40,6 +40,8 @@ describe('the plain Squares', () => {
       'lam-curvy-square-5': [five, five],
       'kanyon-square-equal': [times([8, 45]), times([8, 45])],
       'kanyon-2x3-square-1': [times([2, 36], [4, 72]), times([2, 36], [4, 72])],
+      'kanyon-2x2-constrained-square-1': [one, times([4, 90])],
+      'kanyon-bandaged-circle-square-1': [one, one],
     };
     for (const id of IDS) expect([wedges(id, 1), wedges(id, -1)], id).toEqual(want[id]);
   });
@@ -57,6 +59,8 @@ describe('the plain Squares', () => {
     expect(open('calvins-square-3-plus-v2')).toEqual([12, 8, 12]);
     expect(open('square-5-cube-3-layers')).toEqual([24, 24, 40]);
     expect(open('kanyon-2x3-square-1')).toEqual([6, 6, 10]);
+    expect(open('kanyon-2x2-constrained-square-1')).toEqual([8, 4, 24]);
+    expect(open('kanyon-bandaged-circle-square-1')).toEqual([8, 8, 12]);
   });
 
   it('turn on to the next cut', () => {

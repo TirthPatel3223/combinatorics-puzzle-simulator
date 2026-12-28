@@ -32,6 +32,8 @@ export const SHAPE_MODS = [
   { id: 'lam-curvy-square-5', title: 'Lam Curvy Square-5 (Ge Mod)', subtitle: 'Lam and Ge · golden pillow round an off-centre Square-5 · one colour, solved by shape', badge: 'Mirror' },
   { id: 'kanyon-square-equal', title: 'Kanyon Square-Equal', subtitle: 'Kanyon · Proportional Square-1 · corners and edges both 45°, so the slice is never blocked', badge: 'Shape shift' },
   { id: 'kanyon-2x3-square-1', title: 'Kanyon 2×3 Square-1', subtitle: 'Kanyon · brick with four corners of 72° and two edges of 36° a layer', badge: 'Shape shift' },
+  { id: 'kanyon-2x2-constrained-square-1', title: 'Kanyon 2×2 Constrained Square-1', subtitle: 'Kanyon · Square-1 above, 2×2 below · wide corners block the slice, so the shapes form a maze', badge: 'Bandaged' },
+  { id: 'kanyon-bandaged-circle-square-1', title: 'Kanyon Bandaged Circle Square-1', subtitle: 'Kanyon · circle Square-1 with one corner of each layer fused to its circle · 32 pieces', badge: 'Bandaged' },
 ] as const satisfies readonly ShapeModEntry[];
 
 export type ShapeModId = (typeof SHAPE_MODS)[number]['id'];

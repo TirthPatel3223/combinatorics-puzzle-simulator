@@ -1,7 +1,7 @@
 /** Where every piece is: one rotation about the mechanism's centre each. */
 
 import { OrientationTable } from '../curvy/orient';
-import { type Mat3, type Vec3, axisAngleMat3, mat3Transpose, mat3Vec } from '../puzzle/vec';
+import { type Mat3, type Vec3, axisAngleMat3, length, mat3Transpose, mat3Vec, sub } from '../puzzle/vec';
 import type { Model, Piece } from './model';
 import type { Grip } from './spec';
 import { gap } from './surface';
@@ -106,6 +106,11 @@ export class State {
   /** The rotation of the whole puzzle after which every piece's outside lies on the body (with the right colours), or null. */
   private rest(colors: boolean): Mat3 | null {
     const { spec, pieces } = this.model;
+    // The wedges of a circle are all of one colour, so a circle that is a step off would pass by its colours alone.
+    const placed = (inv: Mat3, piece: Piece, m: Mat3): boolean => {
+      const q = mat3Vec(inv, mat3Vec(m, piece.center));
+      return pieces.some((p) => length(sub(p.center, q)) < 0.06);
+    };
     const fits = (inv: Mat3, piece: Piece, m: Mat3): boolean =>
       piece.spots.every(({ p, face }) => {
         const q: Vec3 = mat3Vec(inv, mat3Vec(m, p));
@@ -122,7 +127,7 @@ export class State {
       if (tried.has(id)) continue;
       tried.add(id);
       const inv = mat3Transpose(this.table.get(id));
-      if (pieces.every((piece, i) => fits(inv, piece, this.matrix(i)))) return inv;
+      if (pieces.every((piece, i) => fits(inv, piece, this.matrix(i)) && (!colors || !spec.circle || placed(inv, piece, this.matrix(i))))) return inv;
     }
     return null;
   }

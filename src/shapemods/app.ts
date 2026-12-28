@@ -161,7 +161,10 @@ export async function start(ctx: AppContext, id: ShapeModId): Promise<void> {
   });
 
   report();
-  bindKeyboard({ onUndo: undo, onRedo: redo, onKey: spec.rows ? (name, anticlockwise) => turnGrip(model.gripNamed(name), anticlockwise) : undefined });
+  bindKeyboard({ onUndo: undo, onRedo: redo, onKey: spec.rows ? (name, anticlockwise) => {
+    const grip = model.gripNamed(name);
+    if (grip >= 0) turnGrip(grip, anticlockwise);
+  } : undefined });
 
   const under = (x: number, y: number) => (animator && picker ? picker.gripUnder(x, y, animator.visualState) : null);
   new GestureControls(stage.renderer.domElement, stage, {

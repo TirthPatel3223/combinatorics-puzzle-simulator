@@ -16,8 +16,6 @@ one product; other makers may sell the same puzzle.
 
 ### Square-1 family and discs (2)
 
-- [Kanyon 2x2 Constrained Square-1](https://www.thecubicle.com/products/kanyon-2x2-constrained-sq-1)
-- [Kanyon Bandaged Circle Square-1](https://www.thecubicle.com/products/kanyon-bandaged-circle-square-1)
 
 ### Void (4)
 
