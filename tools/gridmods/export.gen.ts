@@ -13,10 +13,12 @@ import { GRID_MODS, type GridModId } from '../../src/gridmods/ids';
 import { Model } from '../../src/gridmods/model';
 import { parseTurns } from '../../src/gridmods/notation';
 import { pieceBuilder } from '../../src/gridmods/render/csg';
+import type { Draft } from '../../src/gridmods/kit';
 import type { Spec, Triple } from '../../src/gridmods/spec';
 import { finish, ghost, pillowed, specOf } from '../../src/gridmods/specs';
 import { State } from '../../src/gridmods/state';
 import { type Surf, gap, normalAt } from '../../src/gridmods/surface';
+import { heart, leeGhost, limcube, mirrorTwo, windmillTwo } from '../../src/gridmods/twos';
 import { type Vec3, dot, mat3Vec, scale } from '../../src/puzzle/vec';
 import { loadManifoldKernel } from '../../src/render/manifold';
 
@@ -44,6 +46,7 @@ function changed(spec: Spec, c: Change): Spec {
     if (s.kind === 'plane') hit = { ...s, d: set ?? s.d * size + dot(s.n, body) };
     else if (s.kind === 'ball') hit = { ...s, r: set ?? s.r * size };
     else if (s.kind === 'cylinder') hit = { ...s, r: set ?? s.r * size };
+    else if (s.kind === 'outline') hit = { ...s, knots: s.knots.map(([a, r]) => [a, r * size] as const) };
     else hit = { ...s, n: s.n.map((n) => scale(n, 1 / (size * (c.h ?? 1)))), m: s.m * (c.m ?? 1), ball: s.ball * size * (c.ball ?? 1) };
     seen.set(s, hit);
     return hit;
@@ -59,13 +62,21 @@ function changed(spec: Spec, c: Change): Spec {
   };
 }
 
+/** "two": [name, ...arguments] builds a 2x2 from other numbers. */
+const TWO = { heart, leeGhost, limcube, mirrorTwo, windmillTwo } as Record<string, (...args: any[]) => Draft>;
+const base = (id: GridModId, c: Change): Spec => {
+  if (c.two) return finish(id, TWO[c.two[0]](...c.two.slice(1)));
+  if (c.ghost) return finish(id, ghost(...(c.ghost as Parameters<typeof ghost>)));
+  return c.pillowed ? finish(id, pillowed(...(c.pillowed as Parameters<typeof pillowed>))) : specOf(id);
+};
+
 const wasm = await loadManifoldKernel();
 mkdirSync('fit-out/gridmods/mesh', { recursive: true });
 for (const [name, c] of Object.entries(jobs)) {
   for (const id of (which === 'all' ? GRID_MODS.map((p) => p.id) : which.split(',')) as GridModId[]) {
     try {
       const t0 = performance.now();
-      const spec = changed(c.ghost ? finish(id, ghost(...(c.ghost as Parameters<typeof ghost>))) : c.pillowed ? finish(id, pillowed(...(c.pillowed as Parameters<typeof pillowed>))) : specOf(id), c);
+      const spec = changed(base(id, c), c);
       const model = new Model(spec);
       const state = State.solved(model);
       if (c.moves) for (const t of parseTurns(model, c.moves)) if (!state.apply(t)) throw new Error('blocked');

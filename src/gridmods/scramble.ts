@@ -60,13 +60,15 @@ function attempt(model: Model, rng: Rng): Turn[] {
   const pick = <T>(list: readonly T[]): T => list[Math.floor(rng() * list.length)];
   const main = grips.flatMap((g, i) => (g.odd ? [] : [i]));
   let stretch: number[] = [];
+  // Where every axis has two layers, turning the other one is the same turn with the whole puzzle held differently.
+  const halves = spec.cuts.every((c) => c.length === 1);
   /** Random legal turns. Layers of one axis commute, so none comes twice before another axis turns. */
   const wander = (count: number): Turn[] => {
     const made: Turn[] = [];
     for (let guard = 0; made.length < count && guard < 60 * count; guard++) {
       const grip = pick(main);
       const same = stretch.length > 0 && grips[grip].k === grips[stretch[0]].k;
-      if ((same && stretch.includes(grip)) || !state.canTurn(grip)) continue;
+      if ((same && (halves || stretch.includes(grip))) || !state.canTurn(grip)) continue;
       const t = { grip, steps: reduce(grips[grip], 1 + Math.floor(rng() * (stepsOf(grips[grip]) - 1))) };
       play(t);
       made.push(t);
@@ -75,6 +77,7 @@ function attempt(model: Model, rng: Rng): Turn[] {
     return made;
   };
   for (const name of spec.lead) parseTurns(model, name).forEach(play);
+  if (halves && spec.lead.length) stretch = main.filter((g) => grips[g].k === spec.main);
   const { recipe } = spec;
   if (!recipe) {
     wander(spec.scramble);

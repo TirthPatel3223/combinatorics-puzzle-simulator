@@ -55,6 +55,17 @@ const FACTS: Record<GridModId, readonly [pieces: number, free: number]> = {
   'qiyi-sail-4x4': [56, 12],
   'qiyi-sail-5x5': [98, 15],
   'qiyi-sail-7x7': [218, 21],
+  'qiyi-2x2-mirror-cube': [8, 6],
+  'fangshi-limcube-2x2-ghost-cube-v1': [8, 3],
+  'fangshi-limcube-2x2-ghost-cube-v2': [8, 6],
+  'limcube-2x2-ghost-cube': [8, 3],
+  'lee-ghost-fisher-2x2': [8, 3],
+  'lee-ghost-windmill-2x2': [8, 3],
+  'calvins-ghost-heart-2x2': [8, 3],
+  'lee-2x2-axis-cube-1': [8, 6],
+  'lee-2x2-fisher-cube-1': [8, 6],
+  'lee-dual-fisher-2x2': [8, 6],
+  'lee-2x2-windmill-cube': [8, 6],
 };
 /** The share of neighbouring pieces that a scramble may leave together: the Meson Cube is mostly joints. */
 const JOINED: Partial<Record<GridModId, number>> = { 'bump-meson-cube-6x6-xu-mod': 0.36 };

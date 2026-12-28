@@ -4,8 +4,9 @@ import type { Manifold, ManifoldToplevel } from 'manifold-3d';
 import { type Mat3, type Vec3, add, cross, dot, length, mat3Vec, scale, sub } from '../../puzzle/vec';
 import { type FilletOptions, type Surface, bodyData, creaseRemovers, findCreases } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
-import { type Surf, frameOf, gap, normalAt, swell } from '../surface';
+import { type Surf, frameOf, gap, normalAt, polygonOf, swell } from '../surface';
 import { type Model, type Piece, wallsOf } from '../model';
+import type { Body, Face } from '../spec';
 import { stickerOutline } from './outline';
 import { paintOutside } from './paint';
 import { type BuiltPiece, GAP, LIFT, SUNK, buildFlat } from './rounded';
@@ -25,6 +26,7 @@ function solidOf(M: ManifoldToplevel['Manifold'], s: Surf, keep: Keep): Manifold
       for (let i = 0; i < 3; i++) v[i] *= fair / f;
     });
   }
+  if (s.kind === 'outline') return keep(M.extrude([polygonOf(s, 720)], 12)).translate([0, 0, -6]);
   const [a, at] = s.kind === 'plane' ? [s.n, scale(s.n, s.d)] : [s.a, s.q];
   const [u, w] = frameOf(a);
   const raw = keep(s.kind === 'plane' ? M.cube([12, 12, 6]) : M.cylinder(12, s.r * fair, s.r * fair, SEGS));
@@ -33,7 +35,7 @@ function solidOf(M: ManifoldToplevel['Manifold'], s: Surf, keep: Keep): Manifold
 }
 
 const surfaceOf = (s: Surf, sign: number, outer: boolean, group: number): Surface => ({
-  kind: s.kind === 'puffed' ? 'ball' : s.kind,
+  kind: s.kind === 'puffed' || s.kind === 'outline' ? 'ball' : s.kind,
   g: (p) => sign * gap(s, p),
   n: (p) => scale(normalAt(s, p), sign),
   outer,
@@ -97,8 +99,10 @@ function symmetries({ spec }: Model): Symmetry[] {
         if (a.kind === 'puffed' && b.kind === 'puffed') return a.m === b.m && a.ball === b.ball && a.n.every((n) => b.n.some((o) => near(turn(n), o)));
         return a.kind === 'cylinder' && b.kind === 'cylinder' && Math.abs(a.r - b.r) < 1e-6 && length(cross(turn(a.a), b.a)) < 1e-6 && length(cross(sub(turn(a.q), b.q), b.a)) < 1e-6;
       };
-      const colors = spec.bodies.map((b) => new Map(b.faces.map((h) => [h.color, b.faces.find((o) => onto(h.s, o.s) && (!h.to || (!!o.to && near(turn(h.to), o.to))))?.color ?? -1])));
-      return colors.some((c) => [...c.values()].includes(-1)) ? [] : [{ m, to: [x, y, z], colors }];
+      const image = (b: Body, h: Face) => b.faces.find((o) => onto(h.s, o.s) && (!h.to || (!!o.to && near(turn(h.to), o.to))));
+      // Every face must have one, also where several share a colour.
+      if (spec.bodies.some((b) => b.faces.some((h) => !image(b, h)))) return [];
+      return [{ m, to: [x, y, z], colors: spec.bodies.map((b) => new Map(b.faces.map((h) => [h.color, image(b, h)!.color]))) }];
     }),
   );
 }

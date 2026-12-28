@@ -1,6 +1,7 @@
 # Forty-six N×N mods from TheCubicle
 
 4×4 to 10×10 cubes and cuboids in another body. One engine draws them all: [`src/gridmods`](../src/gridmods).
+Eleven 2×2s run on it too: [gridmods-2x2.md](gridmods-2x2.md).
 
 | Puzzle | `?puzzle=` | What it is | Pieces |
 |---|---|---|---|
@@ -81,7 +82,7 @@ Every scramble is a list of legal turns played from solved; undoing them solves 
 
 The final meshes of the app over the photos; only the camera is fitted. Dice compares the stickers of the model with those in the photo (1 is a perfect match). "Moved"
 is the same model with every cut 0.08 units off (half the cube is 1), to show that the number tells right from wrong. For stickerless puzzles Dice sees only the
-colours of the sides, so the seam says more: how far, in % of the picture, the photo's dark lines are from the model's grooves.
+colours of the sides (and it counts every pixel under the model, so it misses one that is too large; `silhouette.py` compares outlines strictly), so the seam says more: how far, in % of the picture, the photo's dark lines are from the model's grooves.
 
 | Puzzle | Photo | Dice | Moved | Seam | Moved |
 |---|---|---|---|---|---|
