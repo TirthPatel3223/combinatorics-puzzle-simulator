@@ -1,44 +1,13 @@
 # TheCubicle puzzles that are not in the app
 
-**110 puzzles are still to be built.** The list was collected on 2026-12-24 from the product sitemap of
+**No puzzle is left on the list.** It was collected on 2026-12-24 from the product sitemap of
 [thecubicle.com](https://www.thecubicle.com) (4,819 products, sold-out and discontinued ones included). It was last checked against the app on
-2026-12-27, when the library had 775 entries; everything already built was taken off, and ten more puzzles by choice.
+2026-12-27, when the library had 875 entries; everything already built was taken off, and twenty more puzzles by choice.
+
+The last ten of those are not in the app: Z Void Cube, LanLan Edges-Only Void Cube, QiYi Sandwich Void Cube 3x3, Meffert's Void Skewb Xtreme, QiYi O2 Cube,
+MoYu Q-Babylon Tower, YLogic Cracked Egg Puzzle (5-Layer), Vladi's Seed, Vladi's Evil Seed and Vladi's Evil Seed II.
 
 LanLan's FTO is off the list because the app's Face-Turning Octahedron is the same puzzle.
 
 **Left out:** the same puzzle from another maker, recoloured or printed cubes (calendar, sudoku, mosaic), size variants, pillowed and novelty-shaped cubes,
 accessories, and puzzles that do not twist (Klotski, Tower of Hanoi, Rubik's Magic, snakes, burr and Luban locks, Hanayama, mazes).
-
-**How sure this is:** the groups come mostly from the product names; about 80 product pages were read. A few puzzles may be in the wrong group. Each link is
-one product; other makers may sell the same puzzle.
-
-## Part 1: different mechanisms
-
-### Square-1 family and discs (2)
-
-
-### Void (4)
-
-- [Z Void Cube](https://www.thecubicle.com/products/z-void-cube)
-- [LanLan Edges-Only Void Cube](https://www.thecubicle.com/products/lanlan-edges-only-void-cube)
-- [QiYi Sandwich Void Cube 3x3](https://www.thecubicle.com/products/qiyi-sandwich-void-cube-3x3)
-- [Meffert's Void Skewb Xtreme](https://www.thecubicle.com/products/mefferts-void-skewb-xtreme)
-
-### Other movers (6)
-
-- [QiYi O2 Cube](https://www.thecubicle.com/products/qiyi-o2-cube)
-- [MoYu Q-Babylon Tower](https://www.thecubicle.com/products/moyu-q-babylon-tower)
-- [YLogic Cracked Egg Puzzle (5-Layer)](https://www.thecubicle.com/products/ylogic-cracked-egg-puzzle-5-layer)
-- [Vladi's Seed](https://www.thecubicle.com/products/vladis-seed)
-- [Vladi's Evil Seed](https://www.thecubicle.com/products/vladis-evil-seed)
-- [Vladi's Evil Seed II](https://www.thecubicle.com/products/vladis-evil-seed-ii)
-
-## Part 2: shape mods
-
-These turn like a simpler puzzle but look different and usually change shape.
-
-### 2x2 shape mods (24)
-
-
-### 3x3 shape mods (59)
-
