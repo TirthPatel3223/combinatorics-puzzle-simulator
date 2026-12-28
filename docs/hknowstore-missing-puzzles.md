@@ -1,8 +1,9 @@
 # HKNowStore puzzles that are not in the app
 
 [HKNowStore](https://www.hknowstore.com) lists **3,746 products**. That counts every colour, box and accessory, so the number of different puzzles is far smaller.
-**153 puzzles in 30 chunks** are worth adding: 93 with a new mechanism (chunks 1 to 20) and 60 that put a known mechanism in a new shape.
+**149 puzzles in 29 chunks** are worth adding: 89 with a new mechanism (chunks 1 to 20) and 60 that put a known mechanism in a new shape.
 Collected on 2026-12-27 and compared with the 875 library entries on `main` (38f6198).
+Built since then and taken off the list: chunk 7, the Super Fishers ([super-fishers.md](super-fishers.md)).
 
 **How to use it:** give one chunk to one agent. Its puzzles share a mechanism, so the agent researches it once. An agent should first look at photos of every puzzle in its chunk,
 drop any that turns out to have the same pieces and turns as a puzzle in the app, and then start from the code named under "Start from".
@@ -22,7 +23,6 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 | 4 | Fenz's Bermuda shapes | 2 |
 | 5 | Large Square-1 relatives | 7 |
 | 6 | Duo cubes | 5 |
-| 7 | Super Fishers | 4 |
 | 8 | Oskar's Sloppy Cube | 1 |
 | 9 | Drum octahedra | 3 |
 | 10 | Rhombic Tuttminxes and their relatives | 7 |
@@ -142,19 +142,6 @@ These have axes, cuts, blocks or stops that no puzzle in the app has. Some have 
 | [Duo Slice (Wu)](https://www.hknowstore.com/locale/en-US/product/Duo-Slice-Cube-Primary-Body-Wu-mod-NS-CB5781) | CB5781 | core not stated |
 | [Duo Hexagonal Cylinder (Wu)](https://www.hknowstore.com/locale/en-US/category/Hand%20Mod%20Puzzle)\* | CB5787 | a cylinder instead of a cube |
 | [Duo Ghost Cube (AJ)](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=4c838f1d-8e9f-490a-be0f-fda8675b7ca4) |  | 3×3×5 core, made from a scrambled state |
-
-### Chunk 7: Super Fishers (4)
-
-**Turns:** A Fisher Cube with extra deep cuts, so its sides turn as on a Fisher Cube and also as on a Ghost Cube. Calvin's Lite-Super cubes are probably simpler relatives; the store does not say how they are cut.
-
-**Start from:** `src/gridmods` for the Fisher shell, `src/cuboids` (super cuboids) for the extra turning parts.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Super Fisher 3×3](https://www.hknowstore.com/locale/en-US/product/Super-Fisher-3x3x3-Cube-Black-Body-6-color-stickers-NS-CB5336) | CB5336 | top and bottom are plain Fisher faces, the sides have the deep cuts |
-| [Lite-Super Fisher](https://www.hknowstore.com/locale/en-US/product/Calvin-Lite-Super-Fisher-Cube-Black-Body-NS-CB3539S) | CB3539S | 57 mm, changes shape; read its cuts off the photos |
-| [Lite-Super Fisher, Type 2](https://www.hknowstore.com/locale/en-US/product/Calvin-Lite-Super-Fisher-Cube-Type-2-Black-Body-NS-CB3539S2) | CB3539S2 | the difference from the first is not described |
-| [Lite-Super Star](https://www.hknowstore.com/locale/en-US/category/Calvin's%20Puzzles)\* |  | the same on the Star Cube |
 
 ### Chunk 8: Oskar's Sloppy Cube (1)
 

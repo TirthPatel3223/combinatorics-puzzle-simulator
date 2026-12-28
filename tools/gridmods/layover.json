@@ -239,5 +239,11 @@
  "hollow-xo-1": {"puzzle": "limcube-hollow-xo-cube", "cam": [-0.42697, 1.55345, 2.06436, 0.07388, 0.09756, 14.28987, 2.19756], "inks": true},
  "hollow-xo-2": {"puzzle": "limcube-hollow-xo-cube", "cam": [0.68515, -0.72508, -0.25006, 0.01876, 0.10337, 6.81134, 1.41314], "inks": true},
  "super-triangle-3": {"puzzle": "super-triangle-cube-3x3", "inks": true, "blank": [[[0, 218], [120, 228], [380, 228], [380, 235], [0, 235]], [[300, 75], [380, 50], [380, 235], [290, 235]], [[0, 0], [108, 0], [115, 235], [0, 235]], [[0, 0], [380, 0], [380, 25], [110, 54], [0, 54]]], "cam": [0.109, -2.71988, -0.17498, 0.04874, -0.32801, 59.10285, 3.74332]},
- "shengshou-phoenix-1": {"puzzle": "shengshou-phoenix-cube", "cam": [0.56939, -0.77249, -0.19355, 0.03774, 0.2034, 4.8585, 1.12686], "free": true}
+ "shengshou-phoenix-1": {"puzzle": "shengshou-phoenix-cube", "cam": [0.56939, -0.77249, -0.19355, 0.03774, 0.2034, 4.8585, 1.12686], "free": true},
+ "super-fisher-3x3-cube-1": {"puzzle": "super-fisher-3x3-cube", "cam": [0.19876, -0.62522, -0.1116, -0.00378, 0.13611, 11.44205, 2.02744], "light": true},
+ "super-fisher-3x3-cube-2": {"puzzle": "super-fisher-3x3-cube", "cam": [0.24996, -0.44221, -0.09596, 0.03814, 0.20044, 11.07845, 2.06342], "light": true},
+ "super-fisher-3x3-cube-3": {"puzzle": "super-fisher-3x3-cube", "cam": [0.24826, -0.41074, -0.08482, 0.04984, 0.20799, 10.96057, 2.07348], "light": true},
+ "calvins-lite-super-fisher-cube-v1-1": {"puzzle": "calvins-lite-super-fisher-cube-v1", "cam": [0.19233, -0.52984, -0.0661, 0.00297, 0.10785, 11.92883, 2.12415]},
+ "calvins-lite-super-fisher-cube-v2-1": {"puzzle": "calvins-lite-super-fisher-cube-v2", "cam": [1.66929, -0.61306, 0.47761, -0.02015, 0.15383, 12.99154, 2.15893]},
+ "calvins-lite-super-star-cube-1": {"puzzle": "calvins-lite-super-star-cube", "cam": [1.7209, 0.15485, 0.49535, 0.08744, 0.10188, 12.39257, 2.06114]}
 }
