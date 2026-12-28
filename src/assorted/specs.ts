@@ -1,6 +1,7 @@
 /** Every puzzle's description, from its family's list. A cube is [-1, 1]^3: one unit is half an edge. */
 
 import { BERMUDA } from './families/bermuda';
+import { BERMUDA_MINXES } from './families/bermudaminx';
 import { BIRDS } from './families/birds';
 import { CAGES } from './families/cage';
 import { CRAZY_TETRAS } from './families/crazytetra';
@@ -31,7 +32,7 @@ import type { AssortedId } from './ids';
 import type { Family } from './kit';
 import type { Spec } from './spec';
 
-export const FAMILIES: readonly Family[] = [BERMUDA, WHEELS, TIME_WHEELS, SOLIDS, SHAPES, HEXADECAGONS, WISDOM, HOLLOW, DEEP, POLYGONS, CRAZY_OCTA, CRAZY_PENTA, CRAZY_SOLIDS, CRAZY_SHAPED_CUBES, CRAZY, COPTERS, HEART_CUBES, MORPHOS, CHEESES, CRAZY_TETRAS, POCKET, TWOS, TWISTED, BIRDS, CAGES, SHELLS, ODDITIES];
+export const FAMILIES: readonly Family[] = [BERMUDA, BERMUDA_MINXES, WHEELS, TIME_WHEELS, SOLIDS, SHAPES, HEXADECAGONS, WISDOM, HOLLOW, DEEP, POLYGONS, CRAZY_OCTA, CRAZY_PENTA, CRAZY_SOLIDS, CRAZY_SHAPED_CUBES, CRAZY, COPTERS, HEART_CUBES, MORPHOS, CHEESES, CRAZY_TETRAS, POCKET, TWOS, TWISTED, BIRDS, CAGES, SHELLS, ODDITIES];
 
 const known = new Map<AssortedId, Spec>();
 export function specOf(id: AssortedId): Spec {
