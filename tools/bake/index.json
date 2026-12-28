@@ -4,9 +4,9 @@
   "ajmorphix.scrambles": "b9fe0506c515",
   "andromeda": "10d67351b533",
   "andromeda.scrambles": "95be5d218500",
-  "assorted": "d88525e5e375",
-  "assorted.model": "37ad70ff048e",
-  "assorted.scrambles": "1f82edb2893c",
+  "assorted": "8c49e8acdac1",
+  "assorted.model": "6156392abf9f",
+  "assorted.scrambles": "015c9bb147ca",
   "bagua.scrambles": "35c7629ed708",
   "bandaged.scrambles": "b03e52a9a6d9",
   "bauhinia2": "9bbf7a8421dd",
@@ -29,7 +29,7 @@
   "curvy.scrambles": "8e21f1396a52",
   "curvydino4": "93693fb84fb8",
   "david": "e1ac1bff6b50",
-  "discretepyraminx.scrambles": "cdfd702f2ed9",
+  "discretepyraminx.scrambles": "344f351c5e77",
   "dodeca": "6152e0c20b31",
   "dodeca.model": "7aaf4f04344a",
   "dodeca.scrambles": "6a284433983a",
@@ -359,6 +359,14 @@
    "shapemods.model",
    "e6684e8c"
   ],
+  "calvins-pyraminx-star-2x2": [
+   "assorted",
+   "5590d015"
+  ],
+  "calvins-pyraminx-star-2x2.model": [
+   "assorted.model",
+   "abed3e34"
+  ],
   "calvins-square-2": [
    "shapemods",
    "7df760a5"
@@ -394,6 +402,14 @@
   "calvins-time-wheel-pyraminx.model": [
    "tetra.model",
    "ace41fd3"
+  ],
+  "calvins-twisted-2x2": [
+   "assorted",
+   "7396aaa5"
+  ],
+  "calvins-twisted-2x2.model": [
+   "assorted.model",
+   "5691cc07"
   ],
   "carls-bubbloid-4x4x5": [
    "bubbloid4x4x5",
@@ -473,7 +489,7 @@
   ],
   "dayan-12-axis-hexadecagon.scrambles": [
    "assorted.scrambles",
-   "2585d50a"
+   "8d2d2ebf"
   ],
   "dayan-12-axis-puzzle-ball": [
    "assorted",
@@ -493,7 +509,7 @@
   ],
   "dayan-16-axis-hexadecagon.scrambles": [
    "assorted.scrambles",
-   "287a9bad"
+   "063d33fb"
   ],
   "dayan-30-axis-hexadecagon": [
    "assorted",
@@ -505,7 +521,7 @@
   ],
   "dayan-30-axis-hexadecagon.scrambles": [
    "assorted.scrambles",
-   "e90973bc"
+   "50cdddf7"
   ],
   "dayan-30-axis-wheels-of-wisdom": [
    "assorted",
@@ -517,7 +533,7 @@
   ],
   "dayan-30-axis-wheels-of-wisdom.scrambles": [
    "assorted.scrambles",
-   "5e8ca0ad"
+   "5278d499"
   ],
   "dayan-bagua-cube.scrambles": [
    "bagua.scrambles",
@@ -911,9 +927,41 @@
    "assorted.model",
    "e00a1df1"
   ],
+  "diansheng-galaxy-barrel-2x2": [
+   "assorted",
+   "29588684"
+  ],
+  "diansheng-galaxy-barrel-2x2.model": [
+   "assorted.model",
+   "7b066dae"
+  ],
+  "diansheng-galaxy-penrose-2x2": [
+   "assorted",
+   "6d2bde97"
+  ],
+  "diansheng-galaxy-penrose-2x2.model": [
+   "assorted.model",
+   "531b611c"
+  ],
+  "diansheng-galaxy-squished-2x2": [
+   "assorted",
+   "d49f70b0"
+  ],
+  "diansheng-galaxy-squished-2x2.model": [
+   "assorted.model",
+   "128b888f"
+  ],
   "diansheng-galaxy-squished-4x4": [
    "gridmods",
    "00b2dfbe"
+  ],
+  "diansheng-x2-cube": [
+   "assorted",
+   "d0cc9f50"
+  ],
+  "diansheng-x2-cube.model": [
+   "assorted.model",
+   "eec91b95"
   ],
   "double-pyraminx-v2.scrambles": [
    "bandaged.scrambles",
@@ -1007,6 +1055,18 @@
    "assorted.model",
    "309cc20e"
   ],
+  "fangshi-limcube-2x2-frame-pyraminx": [
+   "assorted",
+   "bfd05e73"
+  ],
+  "fangshi-limcube-2x2-frame-pyraminx.model": [
+   "assorted.model",
+   "65ced62b"
+  ],
+  "fangshi-limcube-2x2-frame-pyraminx.scrambles": [
+   "assorted.scrambles",
+   "4f73f1c8"
+  ],
   "fangshi-limcube-2x2-ghost-cube-v1": [
    "gridmods",
    "edeea999"
@@ -1014,6 +1074,14 @@
   "fangshi-limcube-2x2-ghost-cube-v2": [
    "gridmods",
    "91c5bf70"
+  ],
+  "fangshi-limcube-2x2-transform-pyraminx": [
+   "assorted",
+   "06384268"
+  ],
+  "fangshi-limcube-2x2-transform-pyraminx.model": [
+   "assorted.model",
+   "b4de7669"
   ],
   "fangshi-limcube-3x3-dreidel-v2": [
    "assorted",
@@ -1033,7 +1101,7 @@
   ],
   "fangshi-limcube-morpho-deidamia.scrambles": [
    "assorted.scrambles",
-   "1ea8971e"
+   "53bd26fa"
   ],
   "fangshi-limcube-morpho-helena": [
    "assorted",
@@ -1045,7 +1113,7 @@
   ],
   "fangshi-limcube-morpho-helena.scrambles": [
    "assorted.scrambles",
-   "ba856621"
+   "aba79ad5"
   ],
   "fangshi-limcube-morpho-helenor-octavia": [
    "assorted",
@@ -1057,7 +1125,7 @@
   ],
   "fangshi-limcube-morpho-helenor-octavia.scrambles": [
    "assorted.scrambles",
-   "1e22a9bc"
+   "eb35e41b"
   ],
   "fangshi-limcube-morpho-marinita": [
    "assorted",
@@ -1069,7 +1137,7 @@
   ],
   "fangshi-limcube-morpho-marinita.scrambles": [
    "assorted.scrambles",
-   "de0c235b"
+   "eda276a6"
   ],
   "fangshi-limcube-venom-cube": [
    "assorted",
@@ -1469,7 +1537,7 @@
   ],
   "lanlan-clover-octahedron-cube.scrambles": [
    "assorted.scrambles",
-   "5c454709"
+   "ec3c788a"
   ],
   "lanlan-curvy-rhombohedron": [
    "remold",
@@ -1637,7 +1705,7 @@
   ],
   "lantern-wheel-cube.scrambles": [
    "assorted.scrambles",
-   "dc48dcf9"
+   "34157a77"
   ],
   "lee-2x2-axis-cube-1": [
    "gridmods",
@@ -1835,6 +1903,14 @@
    "cubemods.model",
    "1fe55e2f"
   ],
+  "limcube-2x2-transform-rhombohedron-ii": [
+   "assorted",
+   "fc602edc"
+  ],
+  "limcube-2x2-transform-rhombohedron-ii.model": [
+   "assorted.model",
+   "f006c761"
+  ],
   "limcube-3x3-dreidel": [
    "dreidel",
    "a602b2ed"
@@ -1921,7 +1997,7 @@
   ],
   "limcube-discrete-pyraminx.scrambles": [
    "discretepyraminx.scrambles",
-   "5d561057"
+   "c1c2283f"
   ],
   "limcube-fission-skewb": [
    "cubemods",
@@ -1975,6 +2051,14 @@
    "cubemods.scrambles",
    "08089369"
   ],
+  "limcube-rhombohedron-iii": [
+   "assorted",
+   "8d34f898"
+  ],
+  "limcube-rhombohedron-iii.model": [
+   "assorted.model",
+   "539db46e"
+  ],
   "limcube-skewby-copter-extreme": [
    "skewbyextreme",
    "cfdb1c67"
@@ -2013,7 +2097,7 @@
   ],
   "manish-cubo-copter-plus.scrambles": [
    "assorted.scrambles",
-   "346d69bb"
+   "fde9acc6"
   ],
   "manish-hexacopter": [
    "assorted",
@@ -2025,7 +2109,7 @@
   ],
   "manish-hexacopter.scrambles": [
    "assorted.scrambles",
-   "6b9de95f"
+   "74da0679"
   ],
   "master-kilominx": [
    "masterkilominx",
@@ -2054,6 +2138,22 @@
   "mefferts-professor-pyraminx.model": [
    "tetra.model",
    "6d53cdc7"
+  ],
+  "mefferts-pyraminx-diamond": [
+   "assorted",
+   "fed14cee"
+  ],
+  "mefferts-pyraminx-diamond.model": [
+   "assorted.model",
+   "ef81a2f9"
+  ],
+  "mefferts-pyrastar": [
+   "assorted",
+   "5590d015"
+  ],
+  "mefferts-pyrastar.model": [
+   "assorted.model",
+   "abed3e34"
   ],
   "mefferts-skewb-xtreme": [
    "remold",
@@ -2117,7 +2217,7 @@
   ],
   "mf8-3x3-curvy-copter.scrambles": [
    "assorted.scrambles",
-   "e9919ce4"
+   "d8c79494"
   ],
   "mf8-5-layer-pentahedron": [
    "prisms",
@@ -2313,7 +2413,7 @@
   ],
   "mf8-crazy-pyraminx-crystal.scrambles": [
    "assorted.scrambles",
-   "5ee78e92"
+   "adacc351"
   ],
   "mf8-crazy-rhomdo-plus": [
    "assorted",
@@ -2325,7 +2425,7 @@
   ],
   "mf8-crazy-rhomdo-plus.scrambles": [
    "assorted.scrambles",
-   "3eceda26"
+   "18a731d1"
   ],
   "mf8-crazy-tetrahedron-plus-earth": [
    "assorted",
@@ -2401,7 +2501,7 @@
   ],
   "mf8-crystal-dreidel": [
    "assorted",
-   "1d6f1489"
+   "a5c7a005"
   ],
   "mf8-crystal-dreidel.model": [
    "assorted.model",
@@ -2421,7 +2521,7 @@
   ],
   "mf8-curvy-copter-iii.scrambles": [
    "assorted.scrambles",
-   "789c259d"
+   "70a0e392"
   ],
   "mf8-curvy-starminx": [
    "dodeca",
@@ -2457,7 +2557,7 @@
   ],
   "mf8-double-crazy-cube.scrambles": [
    "assorted.scrambles",
-   "48c9d280"
+   "296347d0"
   ],
   "mf8-eitans-star": [
    "icosa",
@@ -2537,7 +2637,7 @@
   ],
   "mf8-multi-crazy-pyraminx-crystal.scrambles": [
    "assorted.scrambles",
-   "9ed136b9"
+   "ffcb02b6"
   ],
   "mf8-multi-dodecahedron": [
    "dodeca",
@@ -3195,6 +3295,14 @@
    "tetra.model",
    "2b2e7d75"
   ],
+  "mozhi-pyramorphinx": [
+   "assorted",
+   "e2fdbd3f"
+  ],
+  "mozhi-pyramorphinx.model": [
+   "assorted.model",
+   "fa528a33"
+  ],
   "multi-star-wheel-cube": [
    "assorted",
    "7abdb106"
@@ -3378,6 +3486,14 @@
   "qiyi-pentacle.scrambles": [
    "remold.scrambles",
    "341fe902"
+  ],
+  "qiyi-pyramorphix": [
+   "assorted",
+   "b6e0126b"
+  ],
+  "qiyi-pyramorphix.model": [
+   "assorted.model",
+   "fa528a33"
   ],
   "qiyi-sail-4x4": [
    "gridmods",
@@ -3701,7 +3817,7 @@
   ],
   "shengshou-crazy-5x5-v3.scrambles": [
    "assorted.scrambles",
-   "3d19dcea"
+   "bc646214"
   ],
   "shengshou-crazy-5x5-v4": [
    "assorted",
@@ -3713,7 +3829,7 @@
   ],
   "shengshou-crazy-5x5-v4.scrambles": [
    "assorted.scrambles",
-   "e174280f"
+   "b3bddde7"
   ],
   "shengshou-crazy-magic-tower": [
    "assorted",
@@ -3741,7 +3857,7 @@
   ],
   "shengshou-crazy-mirror-3x3.scrambles": [
    "assorted.scrambles",
-   "336a8ee3"
+   "76654c37"
   ],
   "shengshou-crazy-tower": [
    "assorted",
@@ -3847,10 +3963,6 @@
    "assorted.model",
    "c05d9bea"
   ],
-  "smaz-2x2-curvy-chop-cube.scrambles": [
-   "assorted.scrambles",
-   "aa4903cc"
-  ],
   "square-1.scrambles": [
    "square1.scrambles",
    "a2787eb5"
@@ -3917,7 +4029,7 @@
   ],
   "tornado-wheel-cube.scrambles": [
    "assorted.scrambles",
-   "9ef28eb2"
+   "b8e1b7b2"
   ],
   "traiphums-dinomorphix": [
    "remold",
@@ -4117,7 +4229,7 @@
   ],
   "yuxin-corner-helicopter-2x2.scrambles": [
    "assorted.scrambles",
-   "e855d1bb"
+   "5676f039"
   ],
   "yuxin-multi-skewb-cube": [
    "multiskewb",
@@ -4190,10 +4302,6 @@
   "z-helicopter-cube.model": [
    "assorted.model",
    "0d05966d"
-  ],
-  "z-helicopter-cube.scrambles": [
-   "assorted.scrambles",
-   "8f7b2809"
   ],
   "z-pillowed-skewb": [
    "remold",
@@ -4453,11 +4561,13 @@
   "calvins-mirror-2-layer-super-square-1",
   "calvins-mirror-square-1",
   "calvins-padlock-cube",
+  "calvins-pyraminx-star-2x2",
   "calvins-square-2",
   "calvins-square-3-plus-v1",
   "calvins-square-3-plus-v2",
   "calvins-sydney-opera-house-4x4-i",
   "calvins-time-wheel-pyraminx",
+  "calvins-twisted-2x2",
   "carls-bubbloid-4x4x5",
   "carls-bubbloid-5x5x4",
   "chester-4x4-halfish-cube",
@@ -4553,7 +4663,11 @@
   "diansheng-crazy-3x3x2",
   "diansheng-dual-octahedron",
   "diansheng-galaxy-2x2-magic-wheel",
+  "diansheng-galaxy-barrel-2x2",
+  "diansheng-galaxy-penrose-2x2",
+  "diansheng-galaxy-squished-2x2",
   "diansheng-galaxy-squished-4x4",
+  "diansheng-x2-cube",
   "double-megaminx",
   "double-pyraminx-v1",
   "eitans-tricube",
@@ -4575,6 +4689,7 @@
   "fangshi-kaleidoscope-hex-prism",
   "fangshi-limcube-2x2-ghost-cube-v1",
   "fangshi-limcube-2x2-ghost-cube-v2",
+  "fangshi-limcube-2x2-transform-pyraminx",
   "fangshi-limcube-3x3-dreidel-v2",
   "fangshi-limcube-venom-cube",
   "fangshi-limcube-void-star-wheel",
@@ -4681,6 +4796,7 @@
   "lefun-megamorphix",
   "limcube-2x2-ghost-cube",
   "limcube-2x2-maple-leaf-cube",
+  "limcube-2x2-transform-rhombohedron-ii",
   "limcube-cakez",
   "limcube-circle-pyramorphix-i",
   "limcube-circle-pyramorphix-ii",
@@ -4690,6 +4806,7 @@
   "limcube-ghostz-cube",
   "limcube-hexagram-octahedron",
   "limcube-hyperv",
+  "limcube-rhombohedron-iii",
   "limcube-superz",
   "limcube-trefoil-1",
   "limcube-trefoil-2",
@@ -4704,6 +4821,8 @@
   "mefferts-flat-jing-pyraminx",
   "mefferts-pillowed-pyraminx",
   "mefferts-professor-pyraminx",
+  "mefferts-pyraminx-diamond",
+  "mefferts-pyrastar",
   "mefferts-skewb-xtreme",
   "mefferts-tetraminx-mod",
   "mefferts-vulcano",
@@ -4789,6 +4908,7 @@
   "moyu-triangle-pyraminx",
   "moyu-wheel-of-time",
   "moyu-windmill-pyraminx",
+  "mozhi-pyramorphinx",
   "multi-star-wheel-cube",
   "okamoto-latch-cube",
   "okamoto-latch-cube-2",
@@ -4815,6 +4935,7 @@
   "qiyi-ivy-mastermorphix",
   "qiyi-magnetic-clock",
   "qiyi-pentagram-clock",
+  "qiyi-pyramorphix",
   "qiyi-sail-4x4",
   "qiyi-sail-5x5",
   "qiyi-sail-7x7",
@@ -4875,6 +4996,7 @@
   "sidgman-2x4x6-fisher-brick-wall-cube",
   "sidgman-2x4x6-fisher-cuboid",
   "slim-pyraminx",
+  "smaz-2x2-curvy-chop-cube",
   "super-crazy-2x2",
   "super-gem-iii-cube-tetradecaminx",
   "tangram-cube",
@@ -4923,6 +5045,7 @@
   "z-bandaged-cube-c",
   "z-corner-cut-helicopter-cube",
   "z-hawkeye-cube",
+  "z-helicopter-cube",
   "z-pillowed-skewb",
   "ze-circle-compy",
   "ze-domino-skewb",

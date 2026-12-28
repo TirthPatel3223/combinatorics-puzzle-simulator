@@ -38,6 +38,8 @@ function trace(chart: Chart, s: Surf): P2[] | 'all' | 'none' | null {
     const away = dot(s.c, f.n) - f.d;
     return Math.abs(away) < s.r ? circle(chart.to(s.c), Math.sqrt(s.r * s.r - away * away)) : 'none';
   }
+  // The ends of a twisted tower are squares.
+  if (s.kind === 'twist' && Math.abs(f.n[1]) > 1 - 1e-9 && Math.abs(f.d - 1) < 1e-9) return trace(chart, { kind: 'plane', n: f.n[1] > 0 ? s.z : s.x, d: 1 + s.by });
   if (s.kind === 'lathe' && s.line.length === 2 && !s.by && s.line[0][0] === 0 && s.line[0][1] === 0) {
     // A straight cone from the centre: across a face square to its axis it leaves a circle.
     const along = dot(s.a, f.n);
@@ -130,11 +132,10 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
       area = keep(area.offset(-(border + corner), 'Miter', 4, 48));
     } else {
       const at = own.map((o) => chart.to(o.p));
-      const reach = model.spec.shell ? 0.12 : 0.4;
-      const span = (k: 0 | 1): P2 => [Math.min(...at.map((q) => q[k])) - reach, Math.max(...at.map((q) => q[k])) + reach];
+      const span = (k: 0 | 1, reach: number): P2 => [Math.min(...at.map((q) => q[k])) - reach, Math.max(...at.map((q) => q[k])) + reach];
       // Under a shell the cuts run on close below a face: only their traces on the face count, and the border is taken off afterwards.
       const isTraced = !!model.spec.shell && s.kind === 'plane';
-      const loops = contour(span(0), span(1), isTraced ? 0.006 : 0.01, (x, y) => {
+      const inside = (x: number, y: number): number => {
         const p = chart.from(x, y, 0);
         const gaps = round.map(([r, side]) => gap(r, p) * side);
         const deepest = Math.min(...gaps);
@@ -149,7 +150,15 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
         });
         for (const part of others) least = Math.min(least, Math.max(...part.map((r) => gap(r, p))));
         return least - border - corner;
+      };
+      const [wide, high] = [span(0, 0.12), span(1, 0.12)];
+      /** Whether the sticker goes on beyond the narrow box that does for most puzzles with a shell. */
+      const isCut = () => Array.from({ length: 101 }, (_, i) => i / 100).some((t) => {
+        const [x, y] = [wide[0] + t * (wide[1] - wide[0]), high[0] + t * (high[1] - high[0])];
+        return inside(x, high[0]) > 0 || inside(x, high[1]) > 0 || inside(wide[0], y) > 0 || inside(wide[1], y) > 0;
       });
+      const reach = model.spec.shell && !isCut() ? 0.12 : 0.4;
+      const loops = contour(span(0, reach), span(1, reach), isTraced ? 0.006 : 0.01, inside);
       if (!loops.length) return { chart, loops: [] };
       area = keep(new wasm.CrossSection(loops, 'NonZero'));
       if (isTraced) area = keep(area.offset(-(border + corner), 'Miter', 4, 48));

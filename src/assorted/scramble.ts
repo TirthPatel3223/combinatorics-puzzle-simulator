@@ -9,6 +9,8 @@
 
 import { ChunkMeter, type StopTurn, intactness, jumbleWalk, stopRules } from '../puzzle/jumble';
 import { type Mat3, type Vec3, dot, length, mat3Vec, sub } from '../puzzle/vec';
+import { linedUp, outOfShape, planLayout } from '../discretepyraminx/bars';
+import type { Bars } from './bars';
 import type { Model } from './model';
 import { type Move, formatMove, nameTurn, parseSequence, resolveMove } from './notation';
 import { cycleOf } from './spec';
@@ -109,6 +111,7 @@ export function stillest(state: State): number {
 /** A scramble; of a jumbling puzzle the best of a few, the one that leaves no side of the solid in shape, and of one with split pieces the one that leaves the fewest whole. */
 export function scramble(model: Model, rng: () => number = Math.random): Scramble {
   if (model.spec.slice) return sliceScramble(model, rng);
+  if (model.bars) return barScramble(model, model.bars, rng);
   let best: Scramble | null = null;
   let most = -Infinity;
   const split = !!model.spec.bandaged && halvesOf(model).length > 0;
@@ -158,6 +161,43 @@ function sliceScramble(model: Model, rng: () => number): Scramble {
     }
     play(state.step(cut, 1));
   }
+  return { turns, mixed: turns.length };
+}
+
+/**
+ * A scramble where bars stand in each other's way (the Frame Pyraminx): random turns would hardly ever free a half of the
+ * middle. Every round takes a way past each other that lines up the four bars beside a random axis, turns some bars end for
+ * end, so that every half bar gets everywhere, and then a half. In the end the bars leave the outline of the solid.
+ */
+function barScramble(model: Model, bars: Bars, rng: () => number): Scramble {
+  const state = State.solved(model);
+  const turns: NamedTurn[] = [];
+  const play = (turn: Turn) => {
+    turns.push({ ...turn, name: formatMove(model, nameTurn(state, turn)) });
+    state.apply(turn, false);
+  };
+  const follow = (goal: Parameters<typeof planLayout>[1]) => {
+    // Its steps count anticlockwise, those of a layer clockwise.
+    for (const { face, steps } of planLayout(bars.layout(state), goal, rng, bars.hits) ?? []) play(state.step(bars.gripOf(face), -steps));
+  };
+  const halves = model.spec.grips.flatMap((g, i) => (g.middle ? [] : [i]));
+  const upright = (g: number) => model.spec.grips[g].axis.findIndex((x) => Math.abs(x) > 0.5);
+  let last = -1;
+  for (let round = 0; round < model.spec.scramble; round++) {
+    const half = pick(halves.filter((g) => upright(g) !== last), rng);
+    last = upright(half);
+    follow(linedUp(last));
+    // One step of the plan and a flip of the same bar would be two turns in a row: the flip joins the other bars.
+    const before = turns.length ? turns[turns.length - 1].grip : -1;
+    for (const [g, grip] of model.spec.grips.entries()) {
+      if (!grip.middle || g === before || rng() < 0.6) continue;
+      const way = rng() < 0.5 ? 4 : -4;
+      const steps = [way, -way].find((k) => bars.clears(state, g, k));
+      if (steps) play(state.step(g, steps));
+    }
+    play(state.step(half, pick([1, -1, 2], rng)));
+  }
+  follow(outOfShape);
   return { turns, mixed: turns.length };
 }
 

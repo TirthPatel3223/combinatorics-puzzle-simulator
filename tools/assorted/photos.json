@@ -567,5 +567,59 @@
  "kanyon-octagon-1": [
   "../polygon8/photos/octagon-1-3.png!mono",
   "../polygon8/photos/octagon-1-1.png!mono"
+ ],
+ "qiyi-pyramorphix": [
+  "../two14/photos/qiyi-pyramorphix-1.jpg@0.5278,0.3037,0.9222,0.9363!mono!hull=.54,.035;.02,.50;.02,.54;.47,.985;.50,.985;.978,.56;.975,.53;.56,.04"
+ ],
+ "mozhi-pyramorphinx": [
+  "../two14/photos/mozhi-pyramorphinx-1.jpg",
+  "../two14/photos/mozhi-pyramorphinx-3.jpg!pale!hull=0.4375,0.0707;0.4575,0.0707;0.6562,0.3112;0.8500,0.5347;0.8450,0.5601;0.6188,0.7327;0.3438,0.9378;0.3225,0.9264;0.2450,0.6648;0.1613,0.4243;0.1700,0.3989"
+ ],
+ "mefferts-pyraminx-diamond": [
+  "../two14/more/eridian-1.jpg",
+  "../two14/photos/mefferts-pyraminx-diamond-1.jpg@0.0,0.0,0.4813,1.0!pale=161618"
+ ],
+ "calvins-pyraminx-star-2x2": [
+  "../two14/photos/calvins-pyraminx-star-2x2-1.jpg@0.5056,0.1583,0.9444,0.8583",
+  "../two14/photos/calvins-pyraminx-star-2x2-2.jpg@0.5111,0.1967,0.9556,0.8800!pale"
+ ],
+ "mefferts-pyrastar": [
+  "../two14/photos/mefferts-pyrastar-1.jpg@0.2278,0.0250,0.8000,0.9833"
+ ],
+ "fangshi-limcube-2x2-transform-pyraminx": [
+  "../two14/more/limcube-2x2x2-transform-pyraminx-series-cubes-14.jpg!mono",
+  "../two14/photos/fangshi-limcube-2x2-transform-pyraminx-1.jpg@0.5200,0.1664,0.9889,0.9651!mono"
+ ],
+ "limcube-2x2-transform-rhombohedron-ii": [
+  "../two14/more/cubezz-6119-1.jpg!mono",
+  "../two14/photos/limcube-2x2-transform-rhombohedron-ii-1.jpg@0.4833,0.4750,0.9722,0.8667!mono"
+ ],
+ "limcube-rhombohedron-iii": [
+  "../two14/more/lc-trefoil-tetrahedron-7.jpg@0.0000,0.2375,1.0000,0.8000!mono",
+  "../two14/more/lc-trefoil-tetrahedron-8.jpg@0.0000,0.2375,1.0000,0.7750!mono"
+ ],
+ "fangshi-limcube-2x2-frame-pyraminx": [
+  "../two14/more/limcube-framework-pyraminx-hollow-cube-1.jpg!mono!cam=-4.1387,1.0973,2.0264,0.0113,-0.0039,2.9204,1.6823",
+  "../two14/more/limcube-framework-pyraminx-hollow-cube-8.jpg!mono!cam=2.7228,1.5158,-0.4407,0.0059,-0.0039,3.1685,2.0188"
+ ],
+ "diansheng-galaxy-penrose-2x2": [
+  "../two14/photos/diansheng-galaxy-penrose-2x2-1.jpg@0.0350,0.0200,0.4188,0.6750!mono",
+  "../two14/photos/diansheng-galaxy-penrose-2x2-1.jpg@0.7600,0.6133,0.9900,0.9767!mono"
+ ],
+ "calvins-twisted-2x2": [
+  "../two14/photos/calvins-twisted-2x2-2.jpg",
+  "../two14/photos/calvins-twisted-2x2-4.jpg"
+ ],
+ "diansheng-galaxy-squished-2x2": [
+  "../two14/photos/diansheng-galaxy-squished-2x2-1.jpg@0.0225,0.2333,0.4775,0.8033!mono",
+  "../two14/photos/diansheng-galaxy-squished-2x2-3.jpg@0.2625,0.6,0.55,0.8875!mono!hull=0.5967,0.0283;0.8967,0.3967;0.9261,0.7500;0.4185,0.9587;0.0522,0.5565;0.1391,0.2065"
+ ],
+ "diansheng-galaxy-barrel-2x2": [
+  "../two14/photos/diansheng-galaxy-barrel-2x2-1.jpg@0.0750,0.2750,0.4188,0.8333!mono",
+  "../two14/photos/diansheng-galaxy-barrel-2x2-3.jpg@0.08,0.25,0.44,0.83!mono!cam=0.2957,0.2355,0.0308,-0.0001,0.0039,2.6201,1.8341!hull=0.8958,0.8621;0.8021,0.9167;0.6493,0.9454;0.5521,0.9511;0.4444,0.9511;0.3333,0.9425;0.2674,0.9339;0.2222,0.9224;0.1285,0.8879;0.0556,0.8305;0.0556,0.1236;0.0590,0.1149;0.0833,0.0948;0.1389,0.0747;0.2639,0.0575;0.4062,0.0489;0.6424,0.0517;0.7465,0.0632;0.8646,0.0862;0.9132,0.1034;0.9271,0.1149;0.9340,0.1264;0.9306,0.8103;0.9201,0.8333"
+ ],
+ "diansheng-x2-cube": [
+  "../two14/photos/diansheng-x2-cube-1.jpg@0.4813,0.2333,0.9025,0.8700!mono!hull=0.0543,0.1048;0.6874,0.0350;1.0138,0.3054;0.9327,0.8639;0.2769,0.9686;0.2551,0.9642;0.0296,0.6632;0.0464,0.1135",
+  "../two14/photos/diansheng-x2-cube-2.jpg@0.5250,0.3275,0.9625,0.8063!mono"
  ]
 }

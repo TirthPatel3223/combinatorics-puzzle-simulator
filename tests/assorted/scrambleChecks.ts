@@ -13,7 +13,7 @@ const mean = (a: readonly number[]) => a.reduce((x, y) => x + y, 0) / a.length;
  * Middles that never leave their places keep these a little fuller of pieces at home, as do corners that only turn on the spot; on
  * the Clover Octahedron one kind of piece leaves its place only once the shape is gone, in the walk.
  */
-const HOME: Partial<Record<AssortedId, number>> = { 'lanlan-five-star': 0.7, 'witeden-rainbow-cube': 0.6, 'lanlan-honey-copter': 0.55, 'lanlan-clover-octahedron-cube': 0.65 };
+const HOME: Partial<Record<AssortedId, number>> = { 'lanlan-five-star': 0.7, 'witeden-rainbow-cube': 0.6, 'lanlan-honey-copter': 0.55, 'lanlan-clover-octahedron-cube': 0.65, 'mefferts-pyraminx-diamond': 0.6 };
 
 export function checkScrambles(share: number, of: number): void {
 describe.each(ASSORTED.map((p) => [p.id] as const).filter((_, i) => i % of === share))('scrambles of %s', (id) => {
@@ -49,8 +49,8 @@ describe.each(ASSORTED.map((p) => [p.id] as const).filter((_, i) => i % of === s
       expect(st.isSolved()).toBe(true);
     }
     expect(mean(home)).toBeLessThan(HOME[id] ?? 0.45);
-    // The Hydrangea's petals do not touch as pieces of other puzzles do.
-    if (id !== 'dayan-hydrangea') expect(mean(together)).toBeLessThan(0.4);
+    // The Hydrangea's petals do not touch as pieces of other puzzles do, and the middles of the barrel's are far apart.
+    if (id !== 'dayan-hydrangea' && id !== 'diansheng-galaxy-barrel-2x2') expect(mean(together)).toBeLessThan(0.4);
   });
 
   it('reach the page from the worker unchanged', () => {

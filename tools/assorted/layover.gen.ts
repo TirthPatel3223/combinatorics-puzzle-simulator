@@ -21,6 +21,7 @@ import { RAINBOW_PLAIN } from '../../src/assorted/families/solids';
 import { BALL_SIZES, HEART_SIZES, PETAL_SIZES } from '../../src/assorted/families/hollow';
 import { CRYSTAL_SIZES, GEM_SIZES, KALEIDO_SIZES } from '../../src/assorted/families/deep';
 import { SIZES as SHAPE_SIZES } from '../../src/assorted/families/shapes';
+import { POCKET_SIZES } from '../../src/assorted/families/pocket';
 import { CUBE_SIZES } from '../../src/assorted/families/crazycubes';
 import { OCTA_SIZES } from '../../src/assorted/families/crazyocta';
 import { PENTA_SIZES } from '../../src/assorted/families/crazypenta';
@@ -58,16 +59,18 @@ function posed(model: Model, text: string): number[][] {
   }
   return at.map((m) => [...m]);
 }
+const POCKET_WRONG: Record<string, number> = Object.fromEntries(['qiyi-pyramorphix', 'mozhi-pyramorphinx', 'calvins-pyraminx-star-2x2', 'mefferts-pyrastar', 'calvins-twisted-2x2', 'diansheng-galaxy-penrose-2x2', 'diansheng-galaxy-squished-2x2', 'diansheng-galaxy-barrel-2x2', 'diansheng-x2-cube'].map((i) => [i, 0.15]));
 const PHOTOS = JSON.parse(readFileSync('tools/assorted/photos.json', 'utf8')) as Record<string, string[]>;
 // Where all cuts go through the middle, the second part of the body is made smaller as well.
-const wrong = (s: Spec, by = 0.05): Spec => ({ ...s, body: s.id === 'lanlan-wolf-tooth-cube' ? s.body.map((f) => (f.part ? { ...f, s: grown(f.s, -0.08) } : f)) : s.body, cuts: s.cuts.map((c) => ({ ...c, s: grown(c.s, by) })) });
+// The halves of the pocket puzzles are the only cut they have: they move further.
+const wrong = (s: Spec, by = s.id in POCKET_WRONG ? POCKET_WRONG[s.id] : 0.05): Spec => ({ ...s, body: s.id === 'lanlan-wolf-tooth-cube' ? s.body.map((f) => (f.part ? { ...f, s: grown(f.s, -0.08) } : f)) : s.body, cuts: s.cuts.map((c) => ({ ...c, s: grown(c.s, by) })) });
 mkdirSync(env.MESH ?? 'fit-out/assorted/mesh', { recursive: true });
 it.each(ASSORTED.filter((p) => !env.ONLY || env.ONLY.split(',').includes(p.id)).map((p) => [p.id] as const))('%s', async (id) => {
   const put = async (name: string, s: Spec, moved: boolean) => writeFileSync(`${env.MESH ?? 'fit-out/assorted/mesh'}/${name}.json`, JSON.stringify({
     poses: Object.fromEntries((PHOTOS[id] ?? []).flatMap((a) => { const after = /!after=([^!]*)/.exec(a)?.[1]; return after ? [[a, posed(new Model(s), after)]] : []; })),
     group: s.group, colors: [...s.body.map((f) => s.colors[f.color]), ...s.colors], kinds: kindsOf(new Model(s)), right: await dump(s), wrong: moved ? await dump(wrong(s)).catch(() => dump(wrong(s, -0.05)).catch(() => null)) : null,
   }));
-  const SIZES: Record<string, object> = { ...SHAPE_SIZES, ...CRAZY_SIZES, 'dayan-12-axis-puzzle-ball': BALL_SIZES, 'dayan-hydrangea': PETAL_SIZES, 'fangshi-limcube-void-star-wheel': HEART_SIZES, 'super-gem-iii-cube-tetradecaminx': GEM_SIZES, 'kanyon-kaleidoscope-cuboctahedron': KALEIDO_SIZES, 'mf8-crystal-dreidel': CRYSTAL_SIZES,
+  const SIZES: Record<string, object> = { ...SHAPE_SIZES, ...POCKET_SIZES, ...CRAZY_SIZES, 'dayan-12-axis-puzzle-ball': BALL_SIZES, 'dayan-hydrangea': PETAL_SIZES, 'fangshi-limcube-void-star-wheel': HEART_SIZES, 'super-gem-iii-cube-tetradecaminx': GEM_SIZES, 'kanyon-kaleidoscope-cuboctahedron': KALEIDO_SIZES, 'mf8-crystal-dreidel': CRYSTAL_SIZES,
     ...Object.fromEntries(ASSORTED.flatMap(({ id: i }) => (i.includes('octahedron-plus') ? [[i, OCTA_SIZES.plus]] : i.includes('crazy-pentahedron') ? [[i, PENTA_SIZES.planets]] : []))),
     'mf8-crazy-octahedron-i': OCTA_SIZES.i, 'mf8-crazy-octahedron-ii': OCTA_SIZES.ii, 'mf8-crazy-octahedron-iii': OCTA_SIZES.iii, 'mf8-crazy-5-layer-pentahedron': PENTA_SIZES.five,
     'mf8-crazy-rhomdo-plus': SOLID_SIZES.rhomdo, 'mf8-crazy-pyraminx-crystal': SOLID_SIZES.crystal, 'mf8-multi-crazy-pyraminx-crystal': SOLID_SIZES.multi, 'shengshou-crazy-magic-tower': SOLID_SIZES.magicTower, 'shengshou-crazy-tower': SOLID_SIZES.tower,

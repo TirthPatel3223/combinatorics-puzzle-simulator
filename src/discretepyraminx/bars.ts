@@ -54,8 +54,7 @@ export function layoutOf(st: DiscreteState): number[] | null {
 }
 
 /** Can the bar on `face` turn `steps` x 45 degrees (positive = anticlockwise from outside) in this layout? */
-export function barTurnFree(layout: Layout, face: number, steps: number): boolean {
-  const t = table();
+export function barTurnFree(layout: Layout, face: number, steps: number, t: readonly boolean[][][][][] = table()): boolean {
   const sense = steps > 0 ? 0 : 1;
   for (let k = 0; k < Math.abs(steps); k++) {
     const d = mod(layout[face] + Math.sign(steps) * k, 4);
@@ -71,9 +70,9 @@ const encode = (l: Layout) => l.reduce((acc, d, i) => acc | (d << (2 * i)), 0);
 
 /**
  * The fewest bar turns taking `start` to a layout that satisfies `goal`, as (face, anticlockwise steps) pairs, or
- * null if none exists. Ties are broken by `rng`, so repeated plans vary.
+ * null if none exists. Ties are broken by `rng`, so repeated plans vary. `hits`: the table of other bars than ours.
  */
-export function planLayout(start: Layout, goal: (l: Layout) => boolean, rng: () => number = Math.random): { face: number; steps: number }[] | null {
+export function planLayout(start: Layout, goal: (l: Layout) => boolean, rng: () => number = Math.random, hits?: readonly boolean[][][][][]): { face: number; steps: number }[] | null {
   if (goal(start)) return [];
   const prev = new Map<number, { from: number; face: number; steps: number }>();
   const startKey = encode(start);
@@ -93,7 +92,7 @@ export function planLayout(start: Layout, goal: (l: Layout) => boolean, rng: () 
         const n = [...l];
         n[f] = mod(n[f] + s, 4);
         const nk = encode(n);
-        if (prev.has(nk) || !barTurnFree(l, f, s)) continue;
+        if (prev.has(nk) || !barTurnFree(l, f, s, hits)) continue;
         prev.set(nk, { from: key, face: f, steps: s });
         if (goal(n)) {
           const path: { face: number; steps: number }[] = [];

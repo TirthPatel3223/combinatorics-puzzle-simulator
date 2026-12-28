@@ -46,6 +46,8 @@ export interface Grip {
   readonly hold?: ReadonlyArray<readonly [s: Surf, side: Side]>;
   /** A plain turn; 0 where a layer only has stops. */
   readonly degrees: number;
+  /** The middle of a piece alone tells whether it is in the layer: its ends may reach beyond it. */
+  readonly middle?: boolean;
   /** A layer in the middle: it is named from one side only. */
   readonly slice?: boolean;
   /** What a scramble counts it among, if not its group: seldom free layers get their turn too. */
@@ -184,6 +186,11 @@ export interface Spec {
   readonly swaps?: boolean;
   /** A Square-1: the grip of this name turns half the puzzle over, where the cuts of all layers line up. */
   readonly slice?: string;
+  /**
+   * Six bars on the sides of a cube, each of two halves, that turn by 45 degrees and can run into each other (bars.ts). A half
+   * lies along the ridge of a tetrahedron and ends `foot` of the way from the middle of a side to a tip.
+   */
+  readonly bars?: { readonly foot: number };
   /** Some plain turns change the shape. */
   readonly shifts?: boolean;
   /** Not every layer is always free. */

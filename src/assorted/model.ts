@@ -5,6 +5,7 @@ import { OrientationTable, aligningTurn, rotationByAngle } from '../curvy/orient
 import { type Mat3, type Vec3, add, dot, length, mat3Mul, mat3Transpose, mat3Vec, normalize, scale, solve3, sub } from '../puzzle/vec';
 import type { Grip, Side, Spec } from './spec';
 import { inHole, outsideBy, partsOf } from './body';
+import { Bars } from './bars';
 import { Carrier } from './carry';
 import { type Surf, type Track, gap, leavesOf, reach, tracksOf } from './surface';
 
@@ -88,13 +89,15 @@ export class Model {
   /** Per grip: its axis and all other grips. */
   readonly gripInfo: readonly { readonly axis: Vec3; readonly others: readonly number[] }[];
   /** The grips, then the layers that hidden gears move along with some of them. */
-  readonly layers: readonly Pick<Grip, 'axis' | 'region' | 'hold'>[];
+  readonly layers: readonly Pick<Grip, 'axis' | 'region' | 'hold' | 'middle'>[];
   /** Per grip: the layer that goes along with it, if any. */
   readonly along: readonly (number | null)[];
   /** Every cut that ends a layer. */
   private readonly tracks: readonly Track[];
   /** The pieces of Spec.bonds. */
   readonly tagged: readonly number[];
+  /** Which bar runs into which, where there are bars. */
+  readonly bars: Bars | null;
   /** What decides the pieces of a half, where the cuts alone do not. */
   readonly carrier: Carrier | null;
   private readonly sideMemo: Map<number, Int8Array>[];
@@ -108,6 +111,7 @@ export class Model {
     ({ radius: this.radius, core: this.core, pieces: this.pieces } = isWhole ? stored('pieces', () => this.findPieces()) : this.findPieces());
     this.tracks = distinct(spec.grips.flatMap((g) => g.region.flatMap(([s]) => tracksOf(s))));
     this.tagged = (spec.bonds?.at ?? []).map((v) => this.pieces.reduce((best, p, i) => (dot(outward(p.center), outward(v)) > dot(outward(this.pieces[best].center), outward(v)) ? i : best), 0));
+    this.bars = spec.bars ? new Bars(this, spec.bars.foot) : null;
     this.carrier = spec.carry ? new Carrier(this, spec.carry) : null;
     this.sideMemo = this.pieces.map(() => new Map());
     this.besideMemo = this.pieces.map(() => new Map());
@@ -315,7 +319,8 @@ export class Model {
 
   /** `at` = the middle of a piece, then its corners. */
   private layerOf(grip: number, at: readonly Vec3[]): number {
-    const { region: whole, hold: region = whole } = this.layers[grip];
+    const { region: whole, hold: region = whole, middle } = this.layers[grip];
+    if (middle) return region.every(([s, side]) => gap(s, at[0]) * side > 1e-6) ? 1 : -1;
     let isIn = false;
     let isOut = false;
     if (region.length > 1 && region.every(([s]) => s.kind === 'plane')) {

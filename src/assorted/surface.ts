@@ -14,6 +14,8 @@ export type Surf =
   | { readonly kind: 'lathe'; readonly a: Vec3; readonly line: readonly P2[]; readonly by: number }
   /** The side of a square tower twisted by a quarter turn from y = 1 down to y = -1: at every height the line between its two straight edges. `x` and `z` point where the side's right and front would. `by` moves it outwards. */
   | { readonly kind: 'twist'; readonly x: Vec3; readonly z: Vec3; readonly by: number }
+  /** Two faces of a cube, square to `u` and `w` and 1 from the centre, that run into each other over a quarter of a cylinder with the radius `r`. */
+  | { readonly kind: 'bend'; readonly u: Vec3; readonly w: Vec3; readonly r: number; readonly by: number }
   /** Where all of its parts hold, or any of them: a part holds beyond its surface (1) or before it (-1). */
   | { readonly kind: 'join'; readonly all: boolean; readonly parts: readonly Part[] };
 export type Part = readonly [s: Surf, side: 1 | -1];
@@ -28,6 +30,13 @@ function twisted(s: Extract<Surf, { kind: 'twist' }>, p: Vec3): { readonly f: nu
   const [x, y, z] = [dot(p, s.x), p[1], dot(p, s.z)];
   return { f: (1 - y) * x + (1 + y) * z - 1 - y * y, n: add(add(scale(s.x, 1 - y), scale(s.z, 1 + y)), [0, z - x - 2 * y, 0]) };
 }
+
+export const bend = (u: Vec3, w: Vec3, r: number): Surf => ({ kind: 'bend', u, w, r, by: 0 });
+/** The outline of a bend across its axis: how far along u and w, and whether that is on its round part. */
+const bent = (s: Extract<Surf, { kind: 'bend' }>, p: Vec3): { readonly a: number; readonly b: number; readonly isRound: boolean } => {
+  const [a, b] = [dot(p, s.u) - 1 + s.r, dot(p, s.w) - 1 + s.r];
+  return { a, b, isRound: a > 0 && b > 0 };
+};
 
 export const allOf = (...parts: Part[]): Surf => ({ kind: 'join', all: true, parts });
 export const anyOf = (...parts: Part[]): Surf => ({ kind: 'join', all: false, parts });
@@ -139,6 +148,10 @@ export function gap(s: Surf, p: Vec3): number {
     const { f, n } = twisted(s, p);
     return f / length(n) - s.by;
   }
+  if (s.kind === 'bend') {
+    const { a, b, isRound } = bent(s, p);
+    return (isRound ? Math.hypot(a, b) : Math.max(a, b)) - s.r - s.by;
+  }
   const h = dot(p, s.a);
   return besideLine(s.line, Math.sqrt(Math.max(0, dot(p, p) - h * h)), h) - s.by;
 }
@@ -152,6 +165,10 @@ export function normalAt(s: Surf, p: Vec3): Vec3 {
     return scale(normalAt(q, p), -side);
   }
   if (s.kind === 'twist') return normalize(twisted(s, p).n);
+  if (s.kind === 'bend') {
+    const { a, b, isRound } = bent(s, p);
+    return isRound ? normalize(add(scale(s.u, a), scale(s.w, b))) : a > b ? s.u : s.w;
+  }
   const h = dot(p, s.a);
   const out = sub(p, scale(s.a, h));
   const rho = length(out);
@@ -163,7 +180,7 @@ export function normalAt(s: Surf, p: Vec3): Vec3 {
 export function grown(s: Surf, by: number): Surf {
   if (s.kind === 'plane') return { ...s, d: s.d + by };
   if (s.kind === 'join') return { ...s, parts: s.parts.map(([q, side]) => [grown(q, -side * by), side] as const) };
-  return s.kind === 'lathe' || s.kind === 'twist' ? { ...s, by: s.by + by } : { ...s, r: s.r + by };
+  return s.kind === 'lathe' || s.kind === 'twist' || s.kind === 'bend' ? { ...s, by: s.by + by } : { ...s, r: s.r + by };
 }
 
 /** Two unit vectors square to a and to each other, with u × w = a. */
@@ -188,6 +205,15 @@ export function reach(s: Surf, p: Vec3, d: Vec3): number {
     // The nearer of the crossings ahead: 2 / (b + root) or 2 / (b - root).
     const ahead = [b + Math.sqrt(disc), b - Math.sqrt(disc)].filter((q) => q > 1e-12).map((q) => 2 / q);
     return ahead.length ? Math.min(...ahead) : Infinity;
+  }
+  if (s.kind === 'bend') {
+    const flat = Math.min(...[s.u, s.w].map((n) => (dot(d, n) > 1e-12 ? 1 / dot(d, n) : Infinity)));
+    const q = scale(d, flat);
+    if (flat === Infinity || !bent(s, q).isRound) return flat;
+    // Only asked from the centre: across the axis a ray to a circle round (1 - r, 1 - r).
+    const [x, y, c] = [dot(d, s.u), dot(d, s.w), 1 - s.r];
+    const [a, b] = [x * x + y * y, (x + y) * c];
+    return (b + Math.sqrt(b * b - a * (2 * c * c - s.r * s.r))) / a;
   }
   if (s.kind === 'lathe' || s.kind === 'join') throw new Error('A body has no turned faces');
   const [v, e] = s.kind === 'ball' ? [sub(p, s.c), d] : [spoke(s, p), sub(d, scale(s.a, dot(d, s.a)))];
@@ -227,7 +253,26 @@ export function chartOf(s: Surf, middle: Vec3): Chart {
       },
     };
   }
-  if (s.kind !== 'ball') throw new Error('Stickers lie on planes, cylinders and balls');
+  if (s.kind === 'twist') {
+    // At every height a side of the tower is a straight line: how far along that line, and the height.
+    const at = (y: number) => {
+      const l = Math.sqrt(2 + 2 * y * y);
+      return { nx: (1 - y) / l, nz: (1 + y) / l, out: (1 + y * y) / l };
+    };
+    return {
+      s,
+      to: (p) => {
+        const { nx, nz } = at(p[1]);
+        return [dot(p, s.x) * nz - dot(p, s.z) * nx, p[1]];
+      },
+      from: (x, y, lift) => {
+        const { nx, nz, out } = at(y);
+        const p = add(add(scale(s.x, nx * out + nz * x), scale(s.z, nz * out - nx * x)), [0, y, 0]);
+        return add(p, scale(normalAt(s, p), lift));
+      },
+    };
+  }
+  if (s.kind !== 'ball') throw new Error('Stickers lie on planes, cylinders, balls and twisted sides');
   const n = normalize(sub(middle, s.c));
   const [u, w] = frameOf(n);
   return {
