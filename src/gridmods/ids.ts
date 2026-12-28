@@ -19,6 +19,7 @@ const WALL = { kind: 'Two puzzles in one' } as const;
 const HOUSE = { kind: 'House' } as const;
 const SAIL = { kind: 'Speedcube' } as const;
 const GLASS = { kind: 'See-through cube' } as const;
+const DUO = { kind: 'Shape-shifting 3×3×5' } as const;
 const BODY = { kind: '3×3 in another body' } as const;
 
 export const GRID_MODS = [
@@ -127,6 +128,11 @@ export const GRID_MODS = [
   { id: 'mfjs-geo-cube-c', title: 'MFJS Geo Cube C', subtitle: 'A see-through 3×3 with a 2×2×2 block left out', ...GLASS, badge: 'Geo C' },
   { id: 'ziina-mirror-illusion-3x3', title: 'Ziina Mirror Illusion 3×3', subtitle: 'A silver 2×2×2 grows out of a golden mirror cube · changes shape', ...MIRROR, badge: 'Mirror' },
   { id: 'calvins-horror-mirror-3x3x3-cube', title: "Calvin's Horror Mirror 3×3 Cube", subtitle: 'Mirror cube with two solutions: by shape or by colour', ...MIRROR, badge: 'Mirror' },
+  { id: 'wu-duo-axis-cube-ii', title: 'Duo Axis Cube II', subtitle: 'Wu Zhe · an Axis Cube with a 3×3×5 inside · halves turn on their own', ...DUO, badge: 'Duo' },
+  { id: 'wu-duo-trapezoid-edge-cube', title: 'Duo Trapezoid Edge Cube', subtitle: 'Wu Zhe · a Fisher Cube with a 3×3×5 inside, its middle layer at 45°', ...DUO, badge: 'Duo' },
+  { id: 'wu-duo-slice-cube', title: 'Duo Slice Cube', subtitle: 'Wu Zhe · a leaning 3×3×5 whose half layers start out shut', ...DUO, badge: 'Duo' },
+  { id: 'wu-duo-hexagonal-cylinder', title: 'Duo Hexagonal Cylinder', subtitle: 'Wu Zhe · a 3×3×5 on its corner in a cylinder, two colours', ...DUO, badge: 'Duo' },
+  { id: 'aj-duo-ghost-cube', title: 'Duo Ghost Cube', subtitle: 'A J Lu · a 3×3×5 caught in mid-turn · one colour, solved by shape', ...DUO, badge: 'Ghost' },
 ] as const satisfies readonly GridModEntry[];
 
 export type GridModId = (typeof GRID_MODS)[number]['id'];

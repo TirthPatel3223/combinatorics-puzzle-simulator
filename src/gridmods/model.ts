@@ -19,6 +19,8 @@ export interface Piece {
   readonly solid: Solid<Tag>;
   /** Its corners (of a close flat copy, if the piece is curved). */
   readonly hull: readonly Vec3[];
+  /** What must not lie across a cut that opens: its corners, or those of its box if the core goes by that. */
+  readonly reach: readonly Vec3[];
   /** Points on the outside of the puzzle. */
   readonly spots: readonly Spot[];
   readonly center: Vec3;
@@ -122,6 +124,14 @@ export function solidOf(spec: Spec, block: Block, inset = 0, sunk = 0, within: r
   return solid;
 }
 
+/** The corners of a block, its open sides drawn out as far as those of a piece inside a cube. */
+function boxOf(spec: Spec, { lo, hi, turn }: Block): Vec3[] {
+  const f = frameOf(spec, turn);
+  const ends = f.map((_, k) => [Math.max(lo[k], -OUT), Math.min(hi[k], OUT)]);
+  return ends[0].flatMap((x) => ends[1].flatMap((y) => ends[2].map((z) => add(add(scale(f[0], x), scale(f[1], y)), scale(f[2], z)))));
+}
+const OUT = 1.5;
+
 /** A piece as convex solids: one, or thin slices of a body with an outline. */
 function solidsOf(spec: Spec, block: Block): Solid<Tag>[] {
   const round = spec.bodies[block.body].faces.find((f) => f.s.kind === 'outline')?.s;
@@ -213,7 +223,7 @@ export class Model {
       // Blocks wholly inside belong to the core.
       if (!faces.length) return [];
       const hull = cornersOf(solid);
-      return [{ block, solid, hull, spots: thin(spots.filter((s) => faces.includes(s.face)), 24), center: middleOf(hull), faces, curved: carved || !!spec.look.cross || own.some((f) => f.s.kind !== 'plane' || (f.only && !f.split)) }];
+      return [{ block, solid, hull, reach: spec.thin ? boxOf(spec, block) : hull, spots: thin(spots.filter((s) => faces.includes(s.face)), 24), center: middleOf(hull), faces, curved: carved || !!spec.look.cross || own.some((f) => f.s.kind !== 'plane' || (f.only && !f.split)) }];
     });
     this.radius = this.pieces.reduce((m, p) => Math.max(m, ...p.hull.map((q) => length(sub(q, spec.middle)))), 0);
     const inner = Math.min(...spec.cuts.map((c) => (c.length ? Math.min(Math.abs(c[0]), Math.abs(c[c.length - 1])) : Infinity)));

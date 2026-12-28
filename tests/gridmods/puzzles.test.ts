@@ -114,6 +114,11 @@ const FACTS: Record<GridModId, readonly [pieces: number, free: number]> = {
   'mfjs-geo-cube-c': [26, 9],
   'ziina-mirror-illusion-3x3': [26, 9],
   'calvins-horror-mirror-3x3x3-cube': [26, 9],
+  'wu-duo-axis-cube-ii': [42, 13],
+  'wu-duo-trapezoid-edge-cube': [42, 4],
+  'wu-duo-slice-cube': [42, 9],
+  'wu-duo-hexagonal-cylinder': [42, 13],
+  'aj-duo-ghost-cube': [42, 5],
 };
 /** The share of neighbouring pieces that a scramble may leave together: the Meson Cube is mostly joints. */
 const JOINED: Partial<Record<GridModId, number>> = { 'bump-meson-cube-6x6-xu-mod': 0.36 };
@@ -141,7 +146,8 @@ describe.each(GRID_MODS.map((p) => [p.id] as const))('%s', (id) => {
     const state = State.solved(model);
     expect(state.free().size).toBe(free);
     expect(state.isSolved()).toBe(true);
-    if (lead.length) expect(lined().free().size).toBe(grips.length);
+    // The half layers of a Duo cube may still be shut then.
+    if (lead.length) expect(lined().free().size).toBe(grips.length - (model.spec.thin ? 4 : 0));
   });
 
   it('comes round after whole turns, and refuses a blocked one without moving anything', () => {
