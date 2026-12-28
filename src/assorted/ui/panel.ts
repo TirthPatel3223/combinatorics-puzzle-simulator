@@ -86,7 +86,7 @@ function template(model: PanelModel): string {
   const layout = turnLayout(model);
   const groups = layout.groups
     .map((g, k) => {
-      const head = layout.switched ? '' : `<div class="field-label">${g.name} <span class="tag" data-degrees="${roundDegrees(g.degrees)}">${roundDegrees(g.degrees)}°</span></div>`;
+      const head = layout.switched ? '' : `<div class="field-label">${g.name} <span class="tag" data-steps="${g.steps}">${g.steps}</span></div>`;
       return `<div class="move-group" data-group="${k}"${layout.switched && k ? ' hidden' : ''}>${head}${groupHtml(model, g)}</div>`;
     })
     .join('');
@@ -229,7 +229,7 @@ export function createPanel(host: HTMLElement, model: PanelModel, h: PanelHandle
   const setMode = (on: boolean) => {
     jumble = on;
     all('[data-mode]').forEach((b) => b.classList.toggle('is-on', (b.dataset.mode === 'jumble') === on));
-    host.querySelectorAll<HTMLElement>('[data-degrees]').forEach((el) => (el.textContent = on ? 'next stop' : `${el.dataset.degrees}°`));
+    host.querySelectorAll<HTMLElement>('[data-steps]').forEach((el) => (el.textContent = on ? 'next stop' : el.dataset.steps!));
     ref('modeNote').textContent = MODE_NOTES[on ? 'jumble' : 'full'];
     h.onStops(on);
   };

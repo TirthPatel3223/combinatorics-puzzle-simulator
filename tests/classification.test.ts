@@ -120,7 +120,8 @@ describe('a puzzle belongs where its mechanism does', () => {
     corners: { fits: (l) => l.length === 4 && l.every((o) => o === 3), but: ['ze-circle-compy'] },
     // One layer thick: its corners can only flip over.
     pyraminxes: { fits: (l) => l.length === 4 && l.filter((o) => o % 3 === 0).length >= 3, but: ['slim-pyraminx'] },
-    megaminxes: { fits: (l) => l.length === 6 && l.filter((o) => o === 5).length >= 3 },
+    // The odd sides of the Bermuda Megaminxes turn in tenths.
+    megaminxes: { fits: (l) => l.length === 6 && l.filter((o) => o === 5 || o === 10).length >= 3 },
     icosahedra: { fits: (l) => l.length >= 10 && l.filter((o) => o === 3).length === 10 },
     // Half a Curvy Copter: only the four edges round its white side turn.
     edges: { fits: (l) => l.filter((o) => o <= 2).length >= 6, but: ['smaz-2x2-curvy-chop-cube'] },

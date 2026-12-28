@@ -1,7 +1,7 @@
 # HKNowStore puzzles that are not in the app
 
 [HKNowStore](https://www.hknowstore.com) lists **3,746 products**. That counts every colour, box and accessory, so the number of different puzzles is far smaller.
-**153 puzzles in 30 chunks** are worth adding: 93 with a new mechanism (chunks 1 to 20) and 60 that put a known mechanism in a new shape.
+**145 puzzles in 29 chunks** are worth adding: 85 with a new mechanism (chunks 1 to 20, without 3, which is built) and 60 that put a known mechanism in a new shape.
 Collected on 2026-12-27 and compared with the 875 library entries on `main` (38f6198).
 
 **How to use it:** give one chunk to one agent. Its puzzles share a mechanism, so the agent researches it once. An agent should first look at photos of every puzzle in its chunk,
@@ -85,22 +85,9 @@ These have axes, cuts, blocks or stops that no puzzle in the app has. Some have 
 | [9P-ring](https://www.hknowstore.com/locale/en-US/product/9P-ring-Puzzle-9-circle-3D-printing-Mod-NS-CB5310) | CB5310 | 9 circles |
 | [Oskar Screw-Enigma](https://www.hknowstore.com/locale/en-US/product/Oskar-Screw-Enigma-Puzzle-3D-printing-Mod-NS-CB5600) | CB5600 | 2 circles as in Engel's Enigma, but a circle climbs 1 mm for every 60°, so height is part of the state |
 
-### Chunk 3: Bermuda Megaminxes (8)
+### Chunk 3: Bermuda Megaminxes (built)
 
-**Turns:** The Megaminx version of the Bermuda Cubes: large triangle, rhombus and trapezoid middles, so some faces turn by smaller steps. The eight planets differ in which faces have which middle.
-
-**Start from:** The Bermuda Cubes in `src/assorted` (docs/assorted.md) for the idea, `src/dodeca` for the twelve axes. One spec with a table of faces should give all eight.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Venus](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=b6bc2b83-26bb-4ef5-854b-0930cb043b5c) |  | own product page |
-| [Uranus](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=47479a84-91e7-4f03-a9dc-c7cbda5daf0f) |  | own product page |
-| [Mercury](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=b6bc2b83-26bb-4ef5-854b-0930cb043b5c) |  | sold in the same set of eight; no page of its own turned up |
-| [Earth](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=b6bc2b83-26bb-4ef5-854b-0930cb043b5c) |  | sold in the same set of eight; no page of its own turned up |
-| [Mars](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=b6bc2b83-26bb-4ef5-854b-0930cb043b5c) |  | sold in the same set of eight; no page of its own turned up |
-| [Jupiter](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=b6bc2b83-26bb-4ef5-854b-0930cb043b5c) |  | sold in the same set of eight; no page of its own turned up |
-| [Saturn](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=b6bc2b83-26bb-4ef5-854b-0930cb043b5c) |  | sold in the same set of eight; no page of its own turned up |
-| [Neptune](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=b6bc2b83-26bb-4ef5-854b-0930cb043b5c) |  | sold in the same set of eight; no page of its own turned up |
+All eight are in the app: [bermuda-megaminx.md](bermuda-megaminx.md). They have no triangular middles, only turned pentagons, rhombi and trapezoids.
 
 ### Chunk 4: Fenz's Bermuda shapes (2)
 

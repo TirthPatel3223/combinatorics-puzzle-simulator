@@ -89,7 +89,7 @@ function planet(name: string, plan: Plan, meta: string, example: string): Draft 
     group: [IDENTITY3],
     views: { corner: { dir: normalize([0.34, 0.62, 1]), up: Y }, face: { dir: axisOf('F'), up: Y }, edge: { dir: normalize(add(axisOf('U'), axisOf('F'))), up: Y } },
     cuts: cutsFor(plan),
-    grips: DODECA.map(({ name: side, n }) => grip(side, `${HUES[ORDER.indexOf(side)]} side`, 'Sides', n, [[layer(n), -1]], plan[side] ? 36 : 72)),
+    grips: DODECA.map(({ name: side, n }) => grip(side, `${HUES[ORDER.indexOf(side)]} side, ${plan[side] ? 36 : 72}°`, 'Sides', n, [[layer(n), -1]], plan[side] ? 36 : 72)),
     look: { plastic: BLACK, border: 0.03, corner: 0.03, round: 0.014, ridge: 0.026 },
     // Several lines meet in one point of an edge and part again just round it; the specks between them (at most 5 of 24000 rays) are no pieces.
     bandaged: true, shifts: true, crumb: 4e-4, scramble: 80, spread: true,
@@ -103,7 +103,7 @@ export const BERMUDA_MINXES: Family = {
   'dayan-bermuda-megaminx-earth': () => planet('Earth', { U: 'F/L BL BR R', BR: 'B/DBR DBR/R U BL', D: 'DBL/DL DR DBR B', DL: 'D DBL L/F F/DR' }, '4 odd middles', 'U D'),
   'dayan-bermuda-megaminx-mars': () => planet('Mars', { U: 'F/L L/BL BL/BR BR/R R/F', R: 'BR/DBR DR F U', BL: 'BR U L/DBL DBL/B', D: 'DBL/DL DL/DR DR/DBR DBR/B B/DBL', DR: 'R/DBR D DL F/R', DBL: 'D B BL L/DL' }, '6 odd middles', 'U D'),
   'dayan-bermuda-megaminx-jupiter': () => planet('Jupiter', { R: 'BR/DBR DBR/DR DR/F F/U U/BR', L: 'BL/U F DL DBL', D: 'DBL/DL DL/DR DR/DBR DBR/B B/DBL', DR: 'R DBR D DL/F', B: 'DBR BR/BL BL/DBL D', DL: 'DR D DBL/L L/F' }, '6 odd middles', 'R D'),
-  'dayan-bermuda-megaminx-saturn': () => planet('Saturn', { U: 'F/L L/BL BR R', B: 'DBR/BR BR/BL BL/DBL DBL/D D/DBR', DL: 'DR D/DBL DBL/L L/F' }, '3 odd middles', 'U R'),
-  'dayan-bermuda-megaminx-uranus': () => planet('Uranus', { U: 'F/L BL BR R', BR: 'B/DBR DBR/R U BL', D: 'DBL/DL DR DBR B/DBL', DBR: 'BR B D DR/R' }, '4 odd middles', 'U BR'),
+  'dayan-bermuda-megaminx-saturn': () => planet('Saturn', { U: 'F/L L/BL BR R', B: 'DBR/BR BR/BL BL/DBL DBL/D D/DBR', DL: 'DR D/DBL DBL/L L/F' }, '3 odd middles', 'R U'),
+  'dayan-bermuda-megaminx-uranus': () => planet('Uranus', { U: 'F/L BL BR R', BR: 'B/DBR DBR/R U BL', D: 'DBL/DL DR DBR B/DBL', DBR: 'BR B D DR/R' }, '4 odd middles', 'BL U'),
   'dayan-bermuda-megaminx-neptune': () => planet('Neptune', { U: 'F/L L/BL BL/BR BR/R R/F', BL: 'BR U L/DBL DBL/B', L: 'BL U F/DL DBL', D: 'DBL/DL DL/DR DR/DBR DBR/B B/DBL', DR: 'DBR D DL/F F/R', DBR: 'R/BR B D DR' }, '6 odd middles', 'U D'),
 };
