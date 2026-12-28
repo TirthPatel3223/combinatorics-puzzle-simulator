@@ -8,8 +8,12 @@ import { CIRCLE, TILES, wave } from '../../src/rounds/puzzles/circles';
 import { BALLS, EIGHTHS, ballAt, frameOf } from '../../src/rounds/puzzles/ufo';
 import { ELIAC } from '../../src/rounds/puzzles/eliac';
 import { HEX_TILES } from '../../src/rounds/puzzles/hexshaper';
+import { PRINTS, type PrintId, prints } from '../../src/rounds/puzzles/rings';
+import { CLIMB, SCREW } from '../../src/rounds/puzzles/screw';
+import type { P2, Tile } from '../../src/rounds/puzzles/flat';
 import { SHARDS, STARS } from '../../src/rounds/puzzles/superstar';
 import { buildParts } from '../../src/rounds/render/csg';
+import { inside, rays } from '../../src/rounds/render/flat';
 import { specOf } from '../../src/rounds/specs';
 import { Model, State, invertTurn, place } from '../../src/rounds/state';
 
@@ -30,13 +34,14 @@ const PIECES: Record<RoundId, number> = {
   'verypuzzle-mini-geranium': 46, 'verypuzzle-pocket-geranium': 60, 'verypuzzle-geranium': 71, 'verypuzzle-geranium-plus': 86, 'verypuzzle-geranium-v': 116, 'verypuzzle-geranium-w': 279,
   'verypuzzle-olympic-geranium': 106, 'verypuzzle-butterfly-geranium': 146, 'verypuzzle-super-geranium': 156, 'verypuzzle-super-geranium-plus': 186,
   'verypuzzle-hex-shaper': 31, 'verypuzzle-eliac': 55, 'verypuzzle-snow-mystery': 14, 'verypuzzle-super-star': 90,
+  'pocket-quatrium': 35, 'pocket-tritium': 48, '9p-ring': 109, bauhinium: 28, 'bauhinium-plus': 34, curvystar: 73, 'oskar-screw-enigma': 23,
 };
 const UFO = 'verypuzzle-seven-star-ufo';
 
 describe.each(IDS)('%s', (id) => {
   it('has the pieces of the real puzzle', () => expect(new Model(specOf(id)).count).toBe(PIECES[id]));
 
-  it.skipIf(specOf(id).blocks)('every turn takes places to places, and enough of them lead back', () => {
+  it.skipIf(specOf(id).blocks || id === 'oskar-screw-enigma')('every turn takes places to places, and enough of them lead back', () => {
     const model = new Model(specOf(id));
     const homes = model.spec.parts.map((p) => p.center);
     model.spec.grips.forEach(({ degrees, name }, g) => {
@@ -327,5 +332,106 @@ describe('the Super Star', () => {
   it('a star turns with exactly the pieces that end in it', () => {
     const st = State.solved(new Model(specOf('verypuzzle-super-star')));
     STARS.forEach((_, k) => expect(st.members(k)).toEqual(SHARDS.flatMap((p, i) => (p.ends.includes(k) ? [i] : []))));
+  });
+});
+
+describe('the printed circles', () => {
+  const ids = Object.keys(PRINTS) as PrintId[];
+
+  it.each(ids)('%s: no wall of a piece crosses a rim, so no turn is ever blocked', (id) => {
+    for (const { corners, walls, middle } of prints[id].parts as readonly Tile[]) for (const { at, r } of PRINTS[id].discs) {
+      const off = corners.map((p) => Math.hypot(p[0] - at[0], p[1] - at[1]) - r);
+      const inside = Math.hypot(middle[0] - at[0], middle[1] - at[1]) < r;
+      expect(inside ? Math.max(...off) : -Math.min(...off)).toBeLessThan(1e-4);
+      expect(walls.length).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it.each(ids)('%s: the outlines drawn lie side by side: none overlap, and together they fill the circles', (id) => {
+    const outlines = (prints[id].parts as readonly Tile[]).map((t) => inside(t, rays(t, 16), 0, 1e-4));
+    const area = (at: readonly P2[]) => at.reduce((sum, p, i) => sum + (p[0] * at[(i + 1) % at.length][1] - at[(i + 1) % at.length][0] * p[1]) / 2, 0);
+    const holds = (at: readonly P2[], x: number, y: number) => at.reduce((odd, p, i) => {
+      const q = at[(i + 1) % at.length];
+      return p[1] > y !== q[1] > y && x < p[0] + ((y - p[1]) * (q[0] - p[0])) / (q[1] - p[1]) ? !odd : odd;
+    }, false);
+    const n = 160;
+    const [w, h] = [0, 1].map((k) => Math.max(...PRINTS[id].discs.map((d) => Math.abs(d.at[k]) + d.r)));
+    let [covered, twice, bare] = [0, 0, 0];
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const [x, y] = [w * ((2 * i + 1.013) / n - 1), h * ((2 * j + 1.017) / n - 1)];
+      const k = outlines.filter((at) => holds(at, x, y)).length;
+      // How far inside the circles the point lies.
+      const deep = Math.max(...PRINTS[id].discs.map((d) => d.r - Math.hypot(x - d.at[0], y - d.at[1])));
+      if (deep > 0) covered++;
+      if (k > 1) twice++;
+      if (k === 0 && deep > 0.02) bare++;
+    }
+    // A point may fall right on a cut.
+    expect(twice).toBeLessThan(covered * 0.004);
+    expect(bare).toBeLessThan(covered * 0.004);
+    const whole = outlines.reduce((sum, at) => sum + Math.abs(area(at)), 0);
+    expect(whole / ((covered * 4 * w * h) / (n * n))).toBeCloseTo(1, 1.7);
+  });
+
+  it('a circle turned by itself is not solved, and like pieces may stand for each other', () => {
+    for (const id of ids) {
+      const st = State.solved(new Model(specOf(id)));
+      run(st, st.model.spec.grips[0].name);
+      expect(st.isSolved(), id).toBe(false);
+    }
+  });
+});
+
+describe('the Screw-Enigma', () => {
+  const start = () => State.solved(new Model(specOf('oskar-screw-enigma')));
+  const height = (st: State, i: number) => st.center(i)[1] - st.model.spec.parts[i].center[1];
+
+  it('has two middles, eleven edges and ten corners with 54 stickers', () => {
+    const count = (kind: string) => SCREW.filter((t) => t.kind === kind).length;
+    expect([count('middle'), count('edge'), count('corner')]).toEqual([2, 11, 10]);
+    expect(SCREW.flatMap((t) => t.patches)).toHaveLength(2 + 22 + 30);
+  });
+
+  it('a turn lifts its thirteen pieces by a step, and after six the circle is six steps lower, not back', () => {
+    const st = start();
+    const [l] = ['L', 'R'].map((n) => st.model.gripNamed(n));
+    expect(st.members(l)).toHaveLength(13);
+    run(st, "L'");
+    for (const i of st.members(l)) expect(height(st, i)).toBeCloseTo(CLIMB, 9);
+    run(st, 'L L6');
+    for (const i of st.members(l)) expect(height(st, i)).toBeCloseTo(-6 * CLIMB, 9);
+    expect(st.isSolved()).toBe(false);
+    run(st, "L6'");
+    expect(st.isSolved()).toBe(true);
+  });
+
+  it('pieces the circles share carry their height across, and the thread ends', () => {
+    const st = start();
+    const [l, r] = ['L', 'R'].map((n) => st.model.gripNamed(n));
+    const shared = st.members(l).filter((i) => st.members(r).includes(i));
+    expect(shared).toHaveLength(3);
+    run(st, "R2' L'");
+    expect(new Set(st.members(l).map((i) => Math.round(height(st, i) / CLIMB)))).toEqual(new Set([1, 3]));
+    // On and on one way: at some point it stops, and the other way is still free.
+    let n = 0;
+    while (st.inThread(l, -1) && n < 50) {
+      st.apply(st.step(l, -1));
+      n++;
+    }
+    expect(n).toBeGreaterThan(2);
+    expect(n).toBeLessThan(12);
+    expect(st.free().has(l)).toBe(true);
+    expect(st.inThread(l, 1)).toBe(true);
+  });
+
+  it('a scramble never leaves the thread', () => {
+    const model = new Model(specOf('oskar-screw-enigma'));
+    for (const seed of [1, 2, 3, 4]) {
+      const st = State.solved(model);
+      for (const m of parseSequence(model, model.spec.scramble(seeded(seed * 7919), model).join(' '))) {
+        expect(st.inThread(m.grip, -m.dir * m.steps)).toBe(true);
+        st.apply(st.step(m.grip, -m.dir * m.steps));
+      }
+    }
   });
 });

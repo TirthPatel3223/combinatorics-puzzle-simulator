@@ -81,6 +81,10 @@ export async function start(ctx: AppContext, id: RoundId): Promise<void> {
       return;
     }
     const steps = spec.blocks ? (state.stops(g, !anticlockwise)[0] ?? 1) : 1;
+    if (!state.inThread(g, anticlockwise ? -steps : steps)) {
+      panel.flash(`End of the thread: ${spec.grips[g].name}${anticlockwise ? "'" : ''} would screw a piece out`);
+      return;
+    }
     const n = cycleOf(spec.grips[g]);
     // Named the short way round, played the way it was asked for.
     play(2 * steps > n ? { grip: g, steps: n - steps, stop: 0, dir: anticlockwise ? -1 : 1 } : { grip: g, steps, stop: 0, dir: anticlockwise ? 1 : -1 }, false, TURN_MS, (anticlockwise ? 1 : -1) * steps);
@@ -132,6 +136,7 @@ export async function start(ctx: AppContext, id: RoundId): Promise<void> {
       const ahead = state.clone();
       for (const move of seq) {
         if (!ahead.canTurn(move.grip)) return `${formatMove(model, move)} is blocked there: a piece lies across the rim of ${spec.grips[move.grip].name}`;
+        if (!ahead.inThread(move.grip, -move.dir * move.steps)) return `${formatMove(model, move)} goes past the end of the thread there`;
         ahead.apply(ahead.step(move.grip, -move.dir * move.steps));
       }
       for (const move of seq) play(move, true);

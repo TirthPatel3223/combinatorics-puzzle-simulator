@@ -1,8 +1,10 @@
 # HKNowStore puzzles that are not in the app
 
 [HKNowStore](https://www.hknowstore.com) lists **3,746 products**. That counts every colour, box and accessory, so the number of different puzzles is far smaller.
-**153 puzzles in 30 chunks** are worth adding: 93 with a new mechanism (chunks 1 to 20) and 60 that put a known mechanism in a new shape.
+**146 puzzles in 29 chunks** are worth adding: 86 with a new mechanism (chunks 1 to 20) and 60 that put a known mechanism in a new shape.
 Collected on 2026-12-27 and compared with the 875 library entries on `main` (38f6198).
+
+Chunk 2 (seven puzzles of crossing circles) has been built since and is gone from the list: [docs/rounds.md](rounds.md). The other chunks keep their numbers.
 
 **How to use it:** give one chunk to one agent. Its puzzles share a mechanism, so the agent researches it once. An agent should first look at photos of every puzzle in its chunk,
 drop any that turns out to have the same pieces and turns as a puzzle in the app, and then start from the code named under "Start from".
@@ -17,7 +19,6 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 | Chunk | New mechanisms | Puzzles |
 |---|---|---|
 | 1 | Crossing circles, first half | 6 |
-| 2 | Crossing circles, second half | 7 |
 | 3 | Bermuda Megaminxes | 8 |
 | 4 | Fenz's Bermuda shapes | 2 |
 | 5 | Large Square-1 relatives | 7 |
@@ -68,22 +69,6 @@ These have axes, cuts, blocks or stops that no puzzle in the app has. Some have 
 | [Rainbow Arecibo Plus](https://www.hknowstore.com/locale/en-US/product/Rainbow-Arecibo-Plus-Puzzle-6-circle-3D-printing-Mod-NS-CB5347) | CB5347 | 6 circles, probably with more cuts |
 | [Pyramium](https://www.hknowstore.com/locale/en-US/product/Pyramium-Puzzle-6-circle-3D-printing-Mod-NS-CB5172) | CB5172 | 6 circles |
 | [VeryPuzzle Algol](https://www.hknowstore.com/locale/en-US/product/VeryPuzzle-Algol-Intersecting-Circles-Puzzle-limited-edition-NS-CB5196) | CB5196 | crossing circles, limited edition |
-
-### Chunk 2: Crossing circles, second half (7)
-
-**Turns:** As chunk 1.
-
-**Start from:** As chunk 1.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Pocket Tritium](https://www.hknowstore.com/locale/en-US/product/Pocket-Tritium-Puzzle-3-circle-3D-printing-Mod-NS-CB5068) | CB5068 | 3 circles |
-| [Pocket Quatrium](https://www.hknowstore.com/locale/en-US/product/Pocket-Quatrium-Puzzle-2-circle-3D-printing-Mod-NS-CB5066) | CB5066 | 2 circles, stops every 90°, 35 pieces in RingTwist |
-| [Bauhinium](https://www.hknowstore.com/locale/en-US/product/Bauhinium-Puzzle-2-circle-3D-printing-Mod-NS-CB5173) | CB5173 | 2 circles, stops at 72° and 180°, 28 pieces in RingTwist |
-| [Bauhinium Plus](https://www.hknowstore.com/product/Bauhinium-Plus-Puzzle-3-circle-3D-printing-Mod-NS-CB5174) | CB5174 | 3 circles |
-| [Curvystar (Mimosa)](https://www.hknowstore.com/locale/en-US/product/Curvystar-Mimosa-Puzzle-2-circle-3D-printing-Mod-NS-CB5575) | CB5575 | 2 circles |
-| [9P-ring](https://www.hknowstore.com/locale/en-US/product/9P-ring-Puzzle-9-circle-3D-printing-Mod-NS-CB5310) | CB5310 | 9 circles |
-| [Oskar Screw-Enigma](https://www.hknowstore.com/locale/en-US/product/Oskar-Screw-Enigma-Puzzle-3D-printing-Mod-NS-CB5600) | CB5600 | 2 circles as in Engel's Enigma, but a circle climbs 1 mm for every 60°, so height is part of the state |
 
 ### Chunk 3: Bermuda Megaminxes (8)
 

@@ -27,7 +27,7 @@ def classes(im, look):
 def look_up(A, xy): return cv2.remap(A, xy[:, 0].astype(np.float32).reshape(-1, 1), xy[:, 1].astype(np.float32).reshape(-1, 1), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)[:, 0]
 
 def one(job):
-    name, k, p, kind = job; cv2.setNumThreads(1); f, _, b = p['photo'].partition('@'); full = load(next(q for q in (f'{ROOT}/rounds/{f}', f'{ROOT}/vpcircles/{f}') if os.path.exists(q)), [float(x) for x in b.split(',')] if b else None)
+    name, k, p, kind = job; cv2.setNumThreads(1); f, _, b = p['photo'].partition('@'); full = load(next(q for q in (f'{ROOT}/rounds/{f}', f'{ROOT}/vpcircles/{f}', f'{ROOT}/hkcircles7/{f}') if os.path.exists(q)), [float(x) for x in b.split(',')] if b else None)
     M = json.load(open(f'fit-out/assorted/mesh/{name}.json')); mesh = M[kind]; pose = M['poses'].get(p.get('pose')); mesh = mesh if pose is None else [dict(b, p=(np.array(b['p']).reshape(-1, 3) @ np.array(pose[k][:9]).reshape(3, 3).T + pose[k][9:]).ravel()) if k < len(pose) else b for k, b in enumerate(mesh)]; look = p['look']; of = np.array([look.index(p['as'][c]) if c in p['as'] else 0 for c in M['colors']] + [0]); of = np.array([1] * len(M['colors']) + [0]) if p.get('two') else of
     def scene(cam, im):
         h, w = im.shape[:2]; tag, who = render(mesh, cam, (w, h), 1, lambda q: q); m = np.where(who < 0, -1, np.where(tag >= 0, of[tag], of[-1]))
