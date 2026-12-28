@@ -4,6 +4,8 @@
 **153 puzzles in 30 chunks** are worth adding: 93 with a new mechanism (chunks 1 to 20) and 60 that put a known mechanism in a new shape.
 Collected on 2026-12-27 and compared with the 875 library entries on `main` (38f6198).
 
+**Built since then**, and no longer listed: chunk 8, Oskar's Sloppy Cube ([oskar-sloppy-cube.md](oskar-sloppy-cube.md)), and chunk 9, the three War Drums ([war-drums.md](war-drums.md)).
+
 **How to use it:** give one chunk to one agent. Its puzzles share a mechanism, so the agent researches it once. An agent should first look at photos of every puzzle in its chunk,
 drop any that turns out to have the same pieces and turns as a puzzle in the app, and then start from the code named under "Start from".
 
@@ -23,8 +25,6 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 | 5 | Large Square-1 relatives | 7 |
 | 6 | Duo cubes | 5 |
 | 7 | Super Fishers | 4 |
-| 8 | Oskar's Sloppy Cube | 1 |
-| 9 | Drum octahedra | 3 |
 | 10 | Rhombic Tuttminxes and their relatives | 7 |
 | 11 | Big Stingray group | 6 |
 | 12 | Balls with a cube's axes | 5 |
@@ -155,28 +155,6 @@ These have axes, cuts, blocks or stops that no puzzle in the app has. Some have 
 | [Lite-Super Fisher](https://www.hknowstore.com/locale/en-US/product/Calvin-Lite-Super-Fisher-Cube-Black-Body-NS-CB3539S) | CB3539S | 57 mm, changes shape; read its cuts off the photos |
 | [Lite-Super Fisher, Type 2](https://www.hknowstore.com/locale/en-US/product/Calvin-Lite-Super-Fisher-Cube-Type-2-Black-Body-NS-CB3539S2) | CB3539S2 | the difference from the first is not described |
 | [Lite-Super Star](https://www.hknowstore.com/locale/en-US/category/Calvin's%20Puzzles)\* |  | the same on the Star Cube |
-
-### Chunk 8: Oskar's Sloppy Cube (1)
-
-**Turns:** A 3×3×3 whose axes meet at about 87° instead of 90° (the cubic form of Melty D). All six sides look alike, yet the layers never line up exactly.
-
-**Start from:** `src/assorted` with tilted axes, or the Insanity Cube engine. Nothing in the app has nearly-square axes.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Sloppy 3×3×3](https://www.hknowstore.com/locale/en-US/product/Oskar-Sloppy-3x3x3-Cube-Black-Body-with-6-Color-Frosted-Tiles-NS-CB5280) | CB5280 | changes shape a little with every turn |
-
-### Chunk 9: Drum octahedra (3)
-
-**Turns:** A truncated tetrahedron (4 triangles, 4 hexagons) that turns by 120° about eight half-axes. The 3-layer one is the Hanoiminx, which the app has.
-
-**Start from:** `hanoiminx` in `src/dodeca` (docs/dodecahedra-27.md), pyramid towers in `src/tetra` for the higher layer counts.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [War-Drum, 2 layers](https://www.hknowstore.com/locale/en-US/product/SengSo-2-Layer-War-Drum-Octahedron-Puzzle-NS-CB5917) | CB5917 | 39 mm edge |
-| [War-Drum, 4 layers](https://www.hknowstore.com/locale/en-US/category/SengSo)\* | CB5892 |  |
-| [War-Drum, 5 layers](https://www.hknowstore.com/locale/en-US/product/SengSo-5-Layer-War-Drum-Octahedron-Puzzle-NS-CB5893) | CB5893 | 57 mm, stickerless |
 
 ### Chunk 10: Rhombic Tuttminxes and their relatives (7)
 

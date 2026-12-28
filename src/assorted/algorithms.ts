@@ -36,3 +36,6 @@ export const DEIDAMIA_ALGORITHMS: readonly string[] = ['UF+ UFR UBR UB2+'];
 export const HELENA_ALGORITHMS: readonly string[] = ['UF- DFR DL- DFR DL+ UF+', 'UF+ UFR UBR UB4+'];
 export const MARINITA_ALGORITHMS: readonly string[] = ["UF- UBR' BL- UBR' BL+ UF+", "UF+ DBR' DBL UF4+"];
 export const OCTAVIA_ALGORITHMS: readonly string[] = ['UF4- DB4- R2 DB4+ UF4+', 'UF- DB- R2 DB4- UF4-'];
+
+/** Oskar's Sloppy Cube: no single turn lines up. In shape its middles and the three edges at the wide angles stay together; only the jumbling at the end parts them. */
+export const SLOPPY_ALGORITHMS: readonly string[] = ['U2- L2- D2+ L- U2+ L2- D2-', 'U2- L2+ U2+ L- F2- L3+ F2+ L+', 'U- B2- U3- B2+ U2+ R2+ U2+ L- R2- L+', 'U2- L2+ U2+ R- U2+ L2- U2- L- R+ L+'];

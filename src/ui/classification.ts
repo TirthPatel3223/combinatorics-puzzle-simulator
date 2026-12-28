@@ -145,7 +145,7 @@ export const CLASSIFICATION = [
       { name: 'Crazy Tetrahedra (Turning Faces With Circles)', puzzles: ['mf8-crazy-tetrahedron-plus-mercury', 'mf8-crazy-tetrahedron-plus-venus', 'mf8-crazy-tetrahedron-plus-earth', 'mf8-crazy-tetrahedron-plus-mars', 'mf8-crazy-tetrahedron-plus-jupiter', 'mf8-crazy-tetrahedron-plus-saturn', 'mf8-crazy-tetrahedron-plus-uranus', 'mf8-crazy-tetrahedron-plus-neptune', 'calvins-full-function-crazy-tetrahedron', 'aj-double-crazy-pyramid'] },
       { name: 'Crazy Towers (Turning Faces With Circles)', puzzles: ['shengshou-crazy-magic-tower', 'shengshou-crazy-tower'] },
       { name: 'Corners by a Sixth, Faces by a Third', puzzles: ['shengshou-q-platypus-3', 'diansheng-carnation-tetrahedron'] },
-      { name: 'Truncated Tetrahedra', puzzles: ['hanoiminx', 'void-hanoiminx', 'dayan-gem-8'] },
+      { name: 'Truncated Tetrahedra', puzzles: ['sengso-war-drum-2', 'hanoiminx', 'void-hanoiminx', 'sengso-war-drum-4', 'sengso-war-drum-5', 'dayan-gem-8'] },
     ],
   },
   {
@@ -226,7 +226,7 @@ export const CLASSIFICATION = [
     label: 'Tilted-Axis Jumblers',
     turns: 'The axes lean away from the faces, edges and corners. Hardly any turn brings the shape back.',
     sections: [
-      { name: 'Leaning Cubes', puzzles: ['pitcher-insanity-cube', 'lanlan-4-corners', 'pitcher-4-corner'] },
+      { name: 'Leaning Cubes', puzzles: ['oskar-sloppy-3x3x3', 'pitcher-insanity-cube', 'lanlan-4-corners', 'pitcher-4-corner'] },
       { name: 'Andromeda (Whirled Axes)', puzzles: ['lanlan-andromeda-cube', 'andromeda-dodecahedron', 'andromeda-dodecahedron-plus'] },
       { name: 'DaYan Hexadecagons', puzzles: ['dayan-12-axis-hexadecagon', 'dayan-16-axis-hexadecagon', 'dayan-30-axis-hexadecagon', 'dayan-30-axis-wheels-of-wisdom'] },
       { name: 'Many-Axis Tetrahedra', puzzles: ['dayan-shuangfeiyan', 'dayan-biyiniao', 'lanlan-star-pyraminx'] },
