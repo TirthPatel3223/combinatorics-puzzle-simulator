@@ -36,6 +36,7 @@ export const CLASSIFICATION = [
       { name: '8×8×8 to 13×13×13', puzzles: cubes(8, 13) },
       { name: '14×14×14 to 21×21×21', puzzles: cubes(14, 21) },
       { name: 'Special Builds', puzzles: ['qiyi-sail-3x3', 'qiyi-sail-4x4', 'qiyi-sail-5x5', 'qiyi-sail-7x7', 'meilong-clover-3x3', 'david-tricky-cube'] },
+      { name: '3×3×3 With Special Stickers or Cuts', puzzles: ['super-triangle-cube-3x3', 'vk-3x3-sloping-frame-cube-2-solutions', 'grey-matter-3x3-bastinazo-cube', 'mfjs-pandora-cube', 'mefferts-venus-cube'] },
       { name: 'Cubes With Extra Turning Parts', puzzles: ['time-machine', 'qiyi-pentacle', 'verypuzzle-slip-3x3', 'moyu-wheel-of-time', 'moyu-axis-time-wheel', 'moyu-fisher-time-wheel', 'diansheng-galaxy-2x2-magic-wheel', 'dayan-wheels-of-wisdom', 'mf8-double-crazy-cube'] },
       { name: 'Crazy Cubes (Circles That Stay): 2×2×2 and 3×3×3', puzzles: ['mf8-crazy-2x2-plus-type-000', 'mf8-crazy-2x2-plus-type-001', 'mf8-crazy-2x2-plus-type-011', 'shengshou-crazy-2x2', 'shengshou-full-function-crazy-2x2', 'super-crazy-2x2', 'dayan-mf8-crazy-3x3-2-faces', 'dayan-mf8-crazy-3x3-4-faces', 'shengshou-crazy-3x3', 'calvins-full-function-crazy-3x3-center-locking'] },
       { name: 'Crazy 3×3×3 Plus: the Eight Planets', puzzles: ['dayan-mf8-crazy-3x3-plus-mercury', 'dayan-mf8-crazy-3x3-plus-venus', 'dayan-mf8-crazy-3x3-plus-earth', 'dayan-mf8-crazy-3x3-plus-mars', 'dayan-mf8-crazy-3x3-plus-jupiter', 'dayan-mf8-crazy-3x3-plus-saturn', 'dayan-mf8-crazy-3x3-plus-uranus', 'dayan-mf8-crazy-3x3-plus-neptune'] },
@@ -48,7 +49,7 @@ export const CLASSIFICATION = [
     turns: 'Boxes and prisms with unequal sides. Some layers take only half turns.',
     sections: [
       { name: 'Floppies (1×N×M)', puzzles: cuboids('1x1x2', '1x1x3', '1x1x4', '1x2x3', '2x2x1', '1x3x3', '1x3x3-super', '1x4x4', '1x5x5', '1x6x6', '1x7x7') },
-      { name: 'Dominoes & Flats', puzzles: [...cuboids('3x3x2', '4x4x2', '4x4x3', '5x5x3', '5x5x4'), 'diansheng-crazy-3x3x2'] },
+      { name: 'Dominoes & Flats', puzzles: [...cuboids('3x3x2', '4x4x2', '4x4x3', '5x5x3', '5x5x4'), 'diansheng-crazy-3x3x2', 'z-christmas-tree-3x2x1'] },
       { name: '2×2×N Towers', puzzles: cuboids('2x2x3', '2x2x4', '2x2x5', '2x2x6', '2x2x7') },
       {
         name: '3×3×N Towers',
@@ -73,9 +74,9 @@ export const CLASSIFICATION = [
     label: 'Cube Shape Mods',
     turns: 'The turns of a cube or cuboid inside another body.',
     sections: [
-      { name: 'Mirror Cubes', puzzles: ['qiyi-2x2-mirror-cube', 'calvins-irregular-cube', 'yj-inequilateral-3x3', 'mfjs-asymmetric-cube', 'lee-mirror-4x4x4-cube', 'lee-mirror-5x5x5-magnetic-cube', 'lee-mirror-7x7-cube', 'lee-3x3x2-split-mirror-cube', 'bump-meson-cube-6x6-xu-mod', 'lee-crazy-mirror-2x2', 'shengshou-crazy-mirror-3x3'] },
+      { name: 'Mirror Cubes', puzzles: ['qiyi-2x2-mirror-cube', 'calvins-irregular-cube', 'yj-inequilateral-3x3', 'mfjs-asymmetric-cube', 'lee-mirror-4x4x4-cube', 'lee-mirror-5x5x5-magnetic-cube', 'lee-mirror-7x7-cube', 'lee-3x3x2-split-mirror-cube', 'bump-meson-cube-6x6-xu-mod', 'lee-crazy-mirror-2x2', 'shengshou-crazy-mirror-3x3', 'ziina-mirror-illusion-3x3', 'calvins-horror-mirror-3x3x3-cube'] },
       { name: 'Ghost Cubes', puzzles: ['fangshi-limcube-2x2-ghost-cube-v1', 'fangshi-limcube-2x2-ghost-cube-v2', 'limcube-2x2-ghost-cube', 'lee-ghost-fisher-2x2', 'lee-ghost-windmill-2x2', 'calvins-ghost-heart-2x2', 'lee-ghost-cube-3x3x2', 'lee-ghost-cube-4x4', 'lee-ghost-cube-5x5', 'lee-ghost-cube-6x6', 'lee-ghost-cube-7x7'] },
-      { name: 'Fisher Cubes', puzzles: ['lee-2x2-fisher-cube-1', 'lee-dual-fisher-2x2', 'calvins-4x4-fisher-cube', 'lee-5x5x5-fisher-cuboid-tiled', 'chester-4x4-halfish-cube', 'chester-4x4-halfish-cube-ii', 'moyu-crazy-fisher-cube', 'lee-crazy-fisher-2x2', 'zepuzzles-crazy-fisher-2x3x3-tiled'] },
+      { name: 'Fisher Cubes', puzzles: ['lee-2x2-fisher-cube-1', 'lee-dual-fisher-2x2', 'calvins-4x4-fisher-cube', 'lee-5x5x5-fisher-cuboid-tiled', 'chester-4x4-halfish-cube', 'chester-4x4-halfish-cube-ii', 'moyu-crazy-fisher-cube', 'lee-crazy-fisher-2x2', 'zepuzzles-crazy-fisher-2x3x3-tiled', 'shengshou-phoenix-cube'] },
       { name: 'Windmill Cubes', puzzles: ['lee-2x2-windmill-cube', 'lefun-4x4-windmill-cube', 'chester-4x4-windmill-ultimate-cube', 'calvins-4x4-windmill-cube-extreme', 'moyu-crazy-windmill-cube', 'lee-crazy-windmill-2x2'] },
       { name: 'Axis Cubes', puzzles: ['lee-2x2-axis-cube-1', 'cubestyle-4x4-axis-cube', 'mf8-duo-axis-cube', 'diansheng-galaxy-squished-3x3', 'diansheng-galaxy-squished-4x4', 'diansheng-4x4-hexagonal-dipyramid'] },
       { name: 'Mastermorphixes', puzzles: ['lefun-megamorphix', 'shengshou-gigamorphix', 'shengshou-6x6-mastermorphix', 'shengshou-7x7-mastermorphix', 'shengshou-8x8-mastermorphix', 'shengshou-9x9-mastermorphix', 'shengshou-10x10-mastermorphix'] },
@@ -106,7 +107,7 @@ export const CLASSIFICATION = [
     sections: [
       { name: 'Skewb Cubes', puzzles: ['qiyi-skewb', 'qiyi-sail-skewb', 'qiyi-dimension-skewb', 'z-pillowed-skewb', 'mefferts-skewb-xtreme', 'mfjs-maple-leaf-skewb', 'mfjs-double-skewb', 'lanlan-phoenix-eyes'] },
       { name: 'Master, Elite & 7×7 Skewbs', puzzles: ['lanlan-master-skewb', 'yuxin-multi-skewb-cube', 'dayan-dino-skewb', 'dayan-master-f-skewb', 'mf8-elite-skewb-cube', 'dayan-7x7-skewb'] },
-      { name: 'Skewbs Inside Another Body', puzzles: ['qj-skewb-diamond', 'qj-skewb-ultimate', 'qj-skewb-dodecahedron', 'golden-dodecahedron', 'qiyi-corner-mastermorphix', 'lee-pyraminx-2', 'lanlan-curvy-rhombohedron', 'mfjs-container-cube'] },
+      { name: 'Skewbs Inside Another Body', puzzles: ['qj-skewb-diamond', 'qj-skewb-ultimate', 'qj-skewb-dodecahedron', 'golden-dodecahedron', 'qiyi-corner-mastermorphix', 'lee-pyraminx-2', 'lanlan-curvy-rhombohedron', 'mfjs-container-cube', 'lee-pyramid-pentahedron-tower-3x3'] },
       { name: 'Skewb Cubes That Change Shape', puzzles: ['moyu-fisher-skewb', 'qiyi-twisty-skewb', 'mf8-skewskewb', 'lee-mirror-skewb', 'fangcun-ghost-skewb', 'lanlan-squished-skewb', 'lanlan-x-skewb', 'lanlan-grid-skewb', 'lanlan-nested-cube'] },
       { name: 'Mixup Skewbs', puzzles: ['mfjs-meilong-polaris', 'mfjs-meilong-skewb-mixup-1', 'mfjs-meilong-skewb-mixup-2', 'mfjs-meilong-skewb-mixup-3', 'ze-domino-skewb', 'limcube-mixup-skewb-prism'] },
       { name: 'Face-Turning Octahedra', puzzles: ['fto', 'master-fto', 'dayan-gem-4', 'dayan-gem-5'] },
@@ -118,7 +119,7 @@ export const CLASSIFICATION = [
     label: 'Corner-Turning Cubes',
     turns: 'Single corners of a cube turn by a third. The cuts stay clear of the middle.',
     sections: [
-      { name: 'Dino Cubes', puzzles: ['mf8-dino-cube', 'calvins-flat-dino', 'evgeniy-pillow-dino', 'evgeniy-void-dino', 'mf8-dino-cylinder', 'traiphums-dinomorphix', 'witeden-rainbow-cube', 'dayan-hydrangea'] },
+      { name: 'Dino Cubes', puzzles: ['mf8-dino-cube', 'calvins-flat-dino', 'evgeniy-pillow-dino', 'evgeniy-void-dino', 'mf8-dino-cylinder', 'traiphums-dinomorphix', 'witeden-rainbow-cube', 'dayan-hydrangea', 'limcube-hollow-xo-cube'] },
       { name: 'Redi & Compy Cubes', puzzles: ['moyu-redi-cube', 'lanlan-honey-copter', 'mfjs-barrel-redi', 'yuxin-8-petals', 'evgeniy-curvy-dino', 'ze-circle-compy'] },
       { name: 'Several Layers at Each Corner', puzzles: ['okamoto-lattice-cube', 'aj-red-cotton', 'lanlan-mosaic-cube', 'carls-bubbloid-5x5x4', 'carls-bubbloid-4x4x5', 'kanyon-kaleidoscope-cuboctahedron'] },
       { name: 'Rex Cubes (Eight Round Corners)', puzzles: ['lanlan-rex-cube', 'qiyi-super-ivy', 'limcube-rexo-cube'] },

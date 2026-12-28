@@ -1051,5 +1051,175 @@
 480,
 579
 ]
+],
+"super-triangle-1": [
+"oddities11/photos/triangle1.jpg",
+[
+360,
+120,
+815,
+560
+]
+],
+"super-triangle-2": [
+"oddities11/photos/trianglecube.jpg",
+[
+395,
+120,
+850,
+560
+]
+],
+"lee-pyramid-1": [
+"oddities11/photos/tower1.jpg",
+[
+180,
+20,
+760,
+590
+]
+],
+"lee-pyramid-2": [
+"oddities11/photos/mus-10441-01.jpg",
+null
+],
+"pandora-1": [
+"oddities11/photos/pandora2.jpg",
+[
+40,
+85,
+450,
+565
+]
+],
+"pandora-2": [
+"oddities11/photos/scs-moyu-pandora-cube-black.jpg",
+[
+260,
+0,
+760,
+625
+]
+],
+"pandora-3": [
+"oddities11/photos/pandora2.jpg",
+[
+448,
+85,
+870,
+565
+]
+],
+"bastinazo-1": [
+"oddities11/photos/bastinazo2.jpg",
+[
+470,
+130,
+850,
+510
+]
+],
+"bastinazo-2": [
+"oddities11/photos/mus-08981-03.jpg",
+null
+],
+"sloping-frame-1": [
+"oddities11/photos/sloping1.jpg",
+[
+372,
+150,
+820,
+530
+]
+],
+"sloping-frame-2": [
+"oddities11/photos/sloping3.jpg",
+[
+372,
+150,
+820,
+530
+]
+],
+"venus-1": [
+"oddities11/photos/venus1.jpg",
+[
+8,
+20,
+385,
+440
+]
+],
+"venus-3": [
+"oddities11/photos/venus1.jpg",
+[
+418,
+20,
+795,
+440
+]
+],
+"mirror-illusion-1": [
+"oddities11/photos/illusion1.png",
+[
+400,
+280,
+800,
+600
+]
+],
+"mirror-illusion-2": [
+"oddities11/photos/illusion2.jpg",
+null
+],
+"horror-1": [
+"oddities11/photos/scs-Calvins-Horror-Mirror-3x3x3-Cube-2.jpg",
+null
+],
+"horror-2": [
+"oddities11/photos/scs-Calvins-Horror-Mirror-3x3x3-Cube-4.jpg",
+null
+],
+"phoenix-1": [
+"oddities11/photos/mus-07813-04.jpg",
+null
+],
+"phoenix-2": [
+"oddities11/photos/mus-07813-08.jpg",
+null
+],
+"christmas-tree-1": [
+"oddities11/photos/scs-Z-Christmas-Tree-3x.jpg",
+null
+],
+"christmas-tree-2": [
+"oddities11/photos/mus-06259-03.jpg",
+null
+],
+"venus-2": [
+"oddities11/photos/mus-02121-05.jpg",
+null
+],
+"hollow-xo-1": [
+"oddities11/photos/xo1.jpg",
+[
+430,
+100,
+900,
+570
+]
+],
+"hollow-xo-2": [
+"oddities11/photos/mus-09598-01.jpg",
+null
+],
+"super-triangle-3": [
+"oddities11/photos/triangle1.jpg",
+[
+80,
+85,
+460,
+320
+]
 ]
 }
