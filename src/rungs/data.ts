@@ -114,6 +114,7 @@ export const WITHOUT_LADDER: ReadonlySet<string> = new Set<string>([
   'dayan-gem-8',
   'dayan-gem-9',
   'dayan-gem-10',
+  'masterball',
   'ji-2x2x6-sq2',
   ...[
     '1x1x4',

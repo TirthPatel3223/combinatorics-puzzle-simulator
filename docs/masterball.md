@@ -103,3 +103,5 @@ What these numbers do not show:
 - The inside is simplified to a dark ball under the grooves; it cannot be seen.
 
 Other colourings of the ball, such as the Duomaster, were not built.
+
+The solving pipeline has no ladder for it yet (`WITHOUT_LADDER` in `src/rungs/data.ts`), so its page has no "Solver rungs" button.
