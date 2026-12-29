@@ -6,9 +6,30 @@ import type { AssortedId } from '../../src/assorted/ids';
 import { Model } from '../../src/assorted/model';
 import { parseSequence, resolveMove } from '../../src/assorted/notation';
 import { INK, buildPieces } from '../../src/assorted/render/csg';
+import type { Spec } from '../../src/assorted/spec';
 import { specOf } from '../../src/assorted/specs';
 import { State } from '../../src/assorted/state';
-import { mat3Vec } from '../../src/puzzle/vec';
+import { plane } from '../../src/assorted/surface';
+import { type Vec3, mat3Vec } from '../../src/puzzle/vec';
+
+/** A deliberately wrong model, to see what the layover makes of it: SLANT=<degrees from the horizontal, not 60>, CAP=<height of the ring, not 0.5>. */
+function altered(spec: Spec): Spec {
+  const [slant, cap] = [env.SLANT, env.CAP].map((x) => (x ? Number(x) : 0));
+  if (!slant && !cap) return spec;
+  const cuts = spec.cuts.map((c) => {
+    if (c.s.kind !== 'plane') return c;
+    const n = [...c.s.n];
+    const big = n.findIndex((x) => Math.abs(Math.abs(x) - Math.sqrt(0.75)) < 1e-6);
+    const small = n.findIndex((x) => Math.abs(Math.abs(x) - 0.5) < 1e-6);
+    if (slant && big >= 0 && small >= 0) {
+      const a = (slant * Math.PI) / 180;
+      [n[big], n[small]] = [Math.sign(n[big]) * Math.sin(a), Math.sign(n[small]) * Math.cos(a)];
+      return { ...c, s: plane(n as unknown as Vec3, 0) };
+    }
+    return cap && c.s.d > 0 ? { ...c, s: plane(c.s.n, cap) } : c;
+  });
+  return { ...spec, cuts };
+}
 
 const out = env.OUT ?? 'fit-out/newbodies/mesh';
 mkdirSync(out, { recursive: true });
@@ -16,7 +37,7 @@ const wasm = await Module();
 wasm.setup();
 for (const id of env.IDS!.split(',') as AssortedId[]) {
   const t0 = Date.now();
-  const model = new Model(specOf(id));
+  const model = new Model(altered(specOf(id)));
   const { spec } = model;
   const st = State.solved(model);
   console.log(id, 'pieces', model.pieces.length, 'core', !!model.core, 'group', spec.group.length, 'free', st.free().map((g) => spec.grips[g].name).join(' '), Date.now() - t0, 'ms');

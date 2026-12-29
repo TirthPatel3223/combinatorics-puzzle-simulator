@@ -1,0 +1,60 @@
+# X-2×2 V2 and V3, SQ224 Plus and the two Devil Fruits
+
+Five puzzles from chunk 30 of the HKNowStore list: small mechanisms in new bodies. They run on the generic engine
+[`src/assorted`](../src/assorted) ([assorted.md](assorted.md)), in [`families/newbodies.ts`](../src/assorted/families/newbodies.ts),
+[`families/fruits.ts`](../src/assorted/families/fruits.ts) and [`families/fruitshapes.ts`](../src/assorted/families/fruitshapes.ts).
+
+| Puzzle | `?puzzle=` | What it is | Pieces |
+|---|---|---|---|
+| [X-2×2 V2](https://strefa-kostek.pl/lee-x-cube-ii-7868.html) (Lee, sold as Lee X-Cube II) | `calvins-x-2x2-v2` | Twelve wedges, the lower half set a quarter turn round | 12 |
+| [X-2×2 V3](https://strefa-kostek.pl/lee-x-cube-iii-7867.html) (Lee X-Cube III) | `calvins-x-2x2-v3` | Twelve wedges in two layers, the back one set a quarter turn round | 12 |
+| [SQ224 Plus](https://www.speedcubeshop.com/products/sq224-plus-cube-ji-mod) (Ji) | `sq224-plus` | 2×2×2 whose corners are a cap and four wedges | 40 |
+| [Devil Fruit 2×2 V1](https://globalcube.store) (ZePuzzles) | `zepuzzles-devil-fruit-2x2-v1` | 2×2×2 in a purple fruit covered in swirls | 8 |
+| [Devil Fruit 2×2 V2](https://globalcube.store) (ZePuzzles) | `zepuzzles-devil-fruit-2x2-v2` | 2×2×2 in a pink fruit of spotted petals | 8 |
+
+**Left out: X-2×2 V1** (Lee X-Cube I). Two layers of six 60° wedges in a cube, layers in sixths, halves that turn over: the pieces and
+turns of the Kanyon Square Honeycomb (`kanyon-square-honeycomb`), which is only a little lower. The lines on its face-on photo stand
+at 60.6°. None of the three has the cut of the DianSheng X2 Cube, a 2×2×2 set at 45° with 8 pieces.
+
+## Mechanisms
+
+- **X-2×2 V3.** The V1 with its back layer turned by 90° when solved. As the wedges repeat every 60°, that is 30° out of step: no cut
+  runs through, so only `F` and `B` turn. A half turns over when both layers are an even number of sixths apart.
+- **X-2×2 V2.** The V1 with its lower half turned by 90° when solved. Only `U` and `D` turn. After a quarter turn all wedges point the
+  same way: two layers across from each other turn in sixths and two slanted halves turn over.
+- **SQ224 Plus.** The mechanism of the WitEden SQ224 in a cube. A ManQube tutorial of that puzzle (`jZu9-DmcoQY`) shows a ring turning by
+  itself (0:38 to 0:52) and halves turning by quarters, out of shape (0:54 to 1:04, 2:25 to 2:54). That the Plus shares it is read from the same lines on
+  its stickers and from the shop's photo with turned layers. The ring's 32 wedges are 22.5° wide each; the corners of the cube are split along the diagonal.
+- **Devil Fruits.** A small Eastsheen 2×2×2 with printed shells glued on, 52 mm, 50 g, says the shop.
+
+## Moves
+
+| Puzzle | Layers | Halves |
+|---|---|---|
+| X-2×2 V3 | `F B`, 30° (three make a quarter turn) | `U UUR URR R DRR DDR`, 180°, named by where they point, like the hours from 12 to 5 |
+| X-2×2 V2 | `F B R L`, 60° | `U D`, 90°; `UR UL UF UB`, 180°, slanting 60° |
+| SQ224 Plus | rings `u d f b r l`, 22.5° | `U D F B R L`, 90° |
+| Devil Fruits | | `U D F B R L`, 90° |
+
+A layer that is held up has a red button.
+
+## Solved
+
+- X-2×2s and SQ224 Plus: every side in one colour, whichever way round the wedges were swapped.
+- Devil Fruits: every place on the shell looks different, so a corner turned on the spot counts as unsolved.
+
+## The fruits' shells
+
+The camera of each photo was fitted to the cut lines, their crossings and the stem (to within 1 to 2% of the radius). Then the photos were laid out on a
+ball and the shell traced by hand: the grooves of the V1 on the six sides of a cube round it, the petals of the V2 on a flat map about each flower.
+`render/sculpt.ts` builds them: the V1 as a height over a ball, the V2 as separate thin petals, cut and joined.
+
+The stem stands in the middle of one corner. On the V2 the two flowers lie across from each other on the same cut, 45° from two crossings.
+
+## Guesses
+
+- **V1 shell:** the lower left and back, about a third of it, are on no photo. The swirls there (`SWIRLS`) are made up.
+- **V2 shell:** two rows of petals lie under all the traced ones and show where no photo does (`ROWS`). They are made up, and so is how far the petals stand off.
+- **V2 stem:** the shops disagree. At Cubein the curl points one way, at Globalcube the other, with a brighter green. Cubein's is built.
+- Inside: a black cube half as wide as the fruit.
+- **SQ224 Plus:** the rings are as high as the caps (0.5 of a half edge).
