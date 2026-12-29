@@ -56,7 +56,7 @@ The stem stands in the middle of one corner. On the V2 the two flowers lie acros
 - **V1 shell:** the lower left and back, about a third of it, are on no photo. The swirls there (`SWIRLS`) are made up.
 - **V2 shell:** two rows of petals lie under all the traced ones and show where no photo does (`ROWS`). They are made up, and so is how far the petals stand off.
 - **V2 stem:** the shops disagree. At Cubein the curl points one way, at Globalcube the other, with a brighter green. Cubein's is built.
-- Inside: a black cube half as wide as the fruit.
+- Inside the fruits: a black cube half as wide as the fruit, and a black ball just under the shell so that the cuts show as dark lines.
 - **SQ224 Plus:** the rings are as high as the caps (0.5 of a half edge).
 
 ## Scrambles
