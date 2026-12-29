@@ -254,6 +254,7 @@ export const CLASSIFICATION = [
       { name: 'Square-2', puzzles: ['calvins-square-2', 'lee-mirror-square-2', 'lee-square-2-barrel', 'lee-square-2-shift-cube', 'ji-2x2x6-sq2'] },
       { name: 'Square-3 to Square-5', puzzles: ['calvins-square-3-plus-v1', 'calvins-square-3-plus-v2', 'ylogic-square-4', 'square-5-cube-3-layers', 'lam-curvy-square-5'] },
       { name: 'Cheeses', puzzles: ['lefun-2-layered-cheese-puzzle', 'ayi-3-layered-cheese-puzzle', 'calvins-mirror-2-layer-cheese', 'kanyon-square-honeycomb', 'diansheng-2-layer-super-square-star', 'lefun-2x2-dart', 'lee-3-axis-mutabilis-pyraminx'] },
+      { name: 'Balls With Eight Segments', puzzles: ['masterball'] },
     ],
   },
   {

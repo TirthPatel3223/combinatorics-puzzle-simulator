@@ -116,7 +116,7 @@ function template(model: PanelModel): string {
     }
     ${chooser}${groups}
     <p class="status" data-ref="status" role="status">Building the pieces…</p>
-    <p class="hint">Click a piece to turn its part clockwise, Shift-click or right-click for anticlockwise.
+    <p class="hint">${spec.clickHint ?? 'Click a piece to turn its part clockwise'}, Shift-click or right-click for anticlockwise.
       Drag or two-finger swipe to rotate the view, pinch to zoom. ${keysHint(model, layout)}</p>
   </section>
 

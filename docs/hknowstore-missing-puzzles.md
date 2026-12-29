@@ -34,7 +34,6 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 | 16 | Bandaged Gear Orbits | 2 |
 | 17 | Camouflage and stealth cuboids | 7 |
 | 18 | OS Cube | 1 |
-| 19 | Masterball | 1 |
 | 20 | Hungarian Rings | 1 |
 
 | Chunk | New shapes | Puzzles |
@@ -306,16 +305,6 @@ These have axes, cuts, blocks or stops that no puzzle in the app has. Some have 
 | Puzzle | Code | What is known |
 |---|---|---|
 | [OS Cube](https://www.hknowstore.com/product/OS-Cube-by-Ilya-Osipov-black-body--6-color-stickers-NS-CB5338) | CB5338 | two solved states |
-
-### Chunk 19: Masterball (1)
-
-**Turns:** A ball in four layers across and eight segments round. The layers turn by 45°, and half the ball flips over by 180°.
-
-**Start from:** No close engine. The nearest are the Cheeses in the Square-1 family, which also flip half the puzzle. The store's other two Masterballs are the same with other pictures.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Masterball](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=N&itemid=9ba6cd6e-e858-4f6a-8087-105af11835b6) |  | 32 pieces, always a ball |
 
 ### Chunk 20: Hungarian Rings (1)
 

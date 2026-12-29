@@ -27,6 +27,7 @@ type FamilyId = GemId | IcosaId | TetraId | BigminxId | DodecaId | PrismId | Clo
  */
 const APPS: Record<Exclude<PuzzleTabId, FamilyId>, Load> = {
   'square-1': (ctx) => import('../square1/app').then((m) => m.start(ctx)),
+  masterball: (ctx) => import('../masterball/app').then((m) => m.start(ctx)),
   'ji-2x2x6-sq2': (ctx) => import('../camosq2/app').then((m) => m.start(ctx)),
   kilominx: (ctx) => import('../kilominx/app').then((m) => m.start(ctx)),
   'master-kilominx': (ctx) => import('../masterkilominx/app').then((m) => m.start(ctx)),

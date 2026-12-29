@@ -1176,6 +1176,13 @@ const NON_CUBOID_ENTRIES: readonly ListedEntry[] = [
     badge: 'Shape-shifting',
   },
   {
+    id: 'masterball',
+    tabId: 'masterball',
+    title: 'Masterball',
+    subtitle: 'Géza Gyovai · a ball of eight rainbow segments in four layers · 45° layers, half the ball flips over · Rainbow Masterball, Geomaster',
+    badge: 'Ball',
+  },
+  {
     id: 'ji-2x2x6-sq2',
     tabId: 'ji-2x2x6-sq2',
     title: 'Ji Camouflage 2×2×6 SQ2',
