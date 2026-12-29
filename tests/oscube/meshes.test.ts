@@ -64,9 +64,15 @@ describe('solids of the OS Cube', () => {
     expect(SHAPE.popOut).toBeLessThan(SHAPE.tileThickness);
     // The deepest point of a pocket stays outside the pocket of the face beside it.
     expect(1 - SHAPE.tileThickness - 0.003).toBeGreaterThan(1 - SHAPE.outer + SHAPE.clearance);
-    // The ball stays clear of the rounded inner tip of every corner, in any turn.
-    const tip = (SHAPE.gap + SHAPE.innerRadius) * Math.sqrt(3) - SHAPE.innerRadius;
-    expect(SHAPE.core).toBeLessThan(tip);
+  });
+
+  it('lets no light through the openings in the middle of the faces', () => {
+    // Two corners curve away from their cut towards the middle. Where the ball ends, the slit between them is next to nothing.
+    const { innerRadius: r, gap, core } = SHAPE;
+    const slit = 2 * (gap + r - Math.sqrt(r * r - Math.max(0, gap + r - core) ** 2));
+    expect(slit).toBeLessThan(0.002);
+    // And the ball stays far from the pockets.
+    expect(core).toBeLessThan(1 - SHAPE.tileThickness - 0.1);
   });
 
   it('leave the same rim round a sticker on every side of its tile', () => {

@@ -54,8 +54,8 @@ export const SHAPE = {
   innerRadius: 0.2,
   /** Half the space between two neighbouring corners. */
   gap: 0.0005,
-  /** The ball that holds the corners, as large as they leave room for. */
-  core: 0.14,
+  /** Radius of the dark ball in the middle. It reaches into the rounded inner ends of the corners, unseen, so that no light comes through the openings. */
+  core: 0.19,
   /** Black rim of a tile round its sticker, the same on every side. */
   stickerMargin: 0.012,
   stickerLift: 0.0015,
