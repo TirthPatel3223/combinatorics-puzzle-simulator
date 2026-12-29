@@ -22,7 +22,7 @@ describe('what is joined', () => {
       for (const id of halves(k)) {
         const { m, at = [0, 0, 0] } = k.place(k.solved(), id);
         // two points of the edge of the half along its slit
-        const p = ([[0.2, 0.398, 1], [0.6, 0.398, 1]] as Vec3[]).map((v) => mat3Vec(m, v).map((x, i) => x + at[i]));
+        const p = ([[0.2, 0.386, 1], [0.6, 0.386, 1]] as Vec3[]).map((v) => mat3Vec(m, v).map((x, i) => x + at[i]));
         expect(Math.abs(p[0][along] - p[1][along])).toBeCloseTo(0.4, 6);
       }
   });
@@ -72,7 +72,7 @@ describe.each(Object.keys(CUBES) as (keyof typeof CUBES)[])('%s', (name) => {
       return [...m, ...at].map((x) => Math.round(x * 100) + 0).join();
     };
     /** A point in the middle of the piece, to tell the place from the way the piece lies in it. */
-    const MIDDLE: Record<string, Vec3> = { corner: [1, 1, 1], edge: [0, 1, 1], centre: [0, 0, 1], quarter: [0.5, 0.5, 1], half: [0.398, 0.5, 1] };
+    const MIDDLE: Record<string, Vec3> = { corner: [1, 1, 1], edge: [0, 1, 1], centre: [0, 0, 1], quarter: [0.5, 0.5, 1], half: [0.386, 0.5, 1] };
     const where = (s: State, i: number): string => {
       const { m, at = [0, 0, 0] } = k.place(s, i);
       return `${k.bodies[i].part}|${mat3Vec(m, MIDDLE[k.bodies[i].part]).map((x, c) => Math.round((x + at[c]) * 100) + 0).join()}`;

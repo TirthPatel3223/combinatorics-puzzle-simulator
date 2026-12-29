@@ -10,7 +10,7 @@ import { type Mat3, type Vec3, IDENTITY3, dot, mat3Mul, mat3Transpose, mat3Vec, 
 import { type BodyData, type FilletOptions, type MeshData, bodyData, creaseRemovers, findCreases, meshData } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
 import { PIECES } from '../gearcube';
-import { CUT } from '../orbit';
+import { CUT as ORBIT_CUT } from '../orbit';
 import { OUTLINES, type OutlineId } from '../outlines';
 import type { GearworkSpec } from '../specs';
 import { BALL, type Keep, type P2, Shape, disc, frameAt, inset, mat4, ring } from './shape';
@@ -272,24 +272,26 @@ class Maker {
     return out;
   }
 
-  orbit(towers: boolean, halves: boolean): Record<string, Part> {
+  /** `size`: of the pattern on the faces, against that of the Gear Orbit. */
+  orbit(towers: boolean, halves: boolean, size = 1): Record<string, Part> {
     const { keep, wasm, spec } = this;
     const { edge } = spec.look;
-    const o = ORBIT;
+    const CUT = ORBIT_CUT * size;
+    const [disc0, hole, sticker0, cap0, frameIn, capIn, cross0, rim, ring0, in0] = [ORBIT.disc, ORBIT.hole, ORBIT.sticker, ORBIT.cap, ORBIT.frameIn, ORBIT.capIn, ORBIT.cross, 0.056, 0.298, 0.04].map((x) => x * size);
+    const o = { ...ORBIT, disc: disc0, hole, sticker: sticker0, cap: cap0, frameIn, capIn, cross: cross0, frame: ORBIT.frame.map((x) => x * size) };
     const out: Record<string, Part> = {};
     const signs = [1, -1].flatMap((x) => [1, -1].map((y): P2 => [x, y]));
     const discs = (r: number): CrossSection => keep(wasm.CrossSection.union(signs.map(([x, y]) => disc(wasm, keep, r, x * CUT, y * CUT))));
     const box = (x0: number, x1: number, y0: number, y1: number): CrossSection => ring(wasm, keep, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
-    const rim = 0.056;
     for (const kind of ['corner', 'edge', 'centre'] as const) {
       const { sh, solid: whole, faces } = this.cubie(kind, CUT, o.gap);
       let solid = whole;
       for (const f of faces) for (const [x, y] of signs) solid = keep(solid.subtract(sh.hole(f, x * CUT, y * CUT, o.hole, 1 - o.depth)));
       const e = 1 - edge;
-      const r = keep(discs(0.298));
+      const r = keep(discs(ring0));
       const stickers = faces.flatMap((f) => {
         if (kind === 'centre') {
-          const frame = keep(keep(keep(box(-CUT + 0.04, CUT - 0.04, -CUT + 0.04, CUT - 0.04).subtract(discs(o.frame[1]))).subtract(keep(box(-o.frameIn, o.frameIn, -o.frameIn, o.frameIn).subtract(discs(o.frame[0]))))).simplify(0.0005));
+          const frame = keep(keep(keep(box(-CUT + in0, CUT - in0, -CUT + in0, CUT - in0).subtract(discs(o.frame[1]))).subtract(keep(box(-o.frameIn, o.frameIn, -o.frameIn, o.frameIn).subtract(discs(o.frame[0]))))).simplify(0.0005));
           const cap = keep(box(-o.capIn, o.capIn, -o.capIn, o.capIn).subtract(discs(o.cap)));
           return [this.flat(frame, f), this.flat(inset(keep, cap, 0, 0.01), f)];
         }
@@ -327,7 +329,7 @@ export function buildParts(wasm: ManifoldToplevel, keepEach: Keep, spec: Gearwor
   const keep: Keep = (m) => (seen.has(m) ? m : (seen.add(m), keepEach(m)));
   const make = new Maker(wasm, keep, spec);
   const b = spec.body;
-  const parts = b.kind === 'cones' ? make.cones(b) : b.kind === 'shift' ? make.shift(b) : b.kind === 'timur' ? make.timur() : b.kind === 'geary' ? make.geary() : make.orbit(b.towers, !!b.halves);
+  const parts = b.kind === 'cones' ? make.cones(b) : b.kind === 'shift' ? make.shift(b) : b.kind === 'timur' ? make.timur() : b.kind === 'geary' ? make.geary() : make.orbit(b.towers, !!b.halves, b.pattern);
   return parts;
 }
 

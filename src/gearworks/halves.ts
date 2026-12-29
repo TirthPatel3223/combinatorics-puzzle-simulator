@@ -7,7 +7,7 @@
 import type { Face } from '../gear3/geometry';
 import { mat3Vec } from '../puzzle/vec';
 import type { Machine, Move, State } from './machine';
-import { orbit } from './orbit';
+import { CUT, orbit } from './orbit';
 
 export interface Joins {
   /** Faces with half discs, and the axis (0 = x, 1 = y, 2 = z) that the two halves of a disc lie apart on. */
@@ -19,6 +19,11 @@ export interface Joins {
   /** Turns in a scramble. */
   readonly length: number;
 }
+/**
+ * The pattern on the faces against that of the Gear Orbit. In 11 photos of three faces each, the faces stand 1.026 to 1.035 of the Gear Orbit's
+ * pattern away from the middle, 1.030 on average (tools/gearworks/halves_layover.py lift).
+ */
+export const PATTERN = 1 / 1.03;
 /** Read from photos of all six faces (docs/gearworks.md). */
 export const JOINS = {
   /** Orange and red in halves, slits from white to yellow. */
@@ -28,7 +33,7 @@ export const JOINS = {
 } as const satisfies Record<string, Joins>;
 
 export function bandagedOrbit(joins: Joins): Machine {
-  const k = orbit({ halves: joins.halves });
+  const k = orbit({ halves: joins.halves, cut: CUT * PATTERN });
   const turning: readonly Face[] = [...joins.quarter, ...joins.half];
   const dead = (f: string): boolean => !(turning as readonly string[]).includes(f);
   const home = k.solved();

@@ -18,12 +18,13 @@ export interface OrbitSpec {
   readonly towers?: Face;
   /** Faces whose discs are flat halves, with the axis (0 = x, 1 = y, 2 = z) that the two halves of a disc lie apart on. */
   readonly halves?: Partial<Record<Face, 0 | 1 | 2>>;
+  /** Distance of the cuts from the middle, where it is not CUT. */
+  readonly cut?: number;
 }
 const G = CUBE_GROUP.elements;
 const N = PIECES.length;
 const Z: Vec3 = [0, 0, 1];
 const quarter = (j: number): Mat3 => axisAngleMat3(Z, (j * Math.PI) / 2);
-const DISC: Vec3 = [CUT, CUT, 0];
 const same = (a: Vec3, b: Vec3): boolean => dot(sub(a, b), sub(a, b)) < 1e-6;
 /** The quarter j of the disc g: where it is on the cube. */
 const spot = (g: number, j: number): Vec3 => {
@@ -45,6 +46,8 @@ const NEXT = Object.fromEntries(FACES.map((f) => [f, [1, -1].map((d) => SPOTS.ma
 }))])) as unknown as Record<Face, readonly (readonly number[])[]>;
 
 export function orbit(spec: OrbitSpec = {}): Machine {
+  const cut = spec.cut ?? CUT;
+  const DISC: Vec3 = [cut, cut, 0];
   const bodies: Body[] = PIECES.map((p, i) => ({ id: i, part: p.kind }));
   const START: number[] = [];
   /** Quarters in a body: 2 for the halves of a tower. */

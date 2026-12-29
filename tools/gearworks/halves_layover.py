@@ -4,7 +4,7 @@ the half discs turned by a quarter, and all stickers of a face turned by 7.5° a
 import json, os, cv2, numpy as np
 from scipy.optimize import least_squares, minimize
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
-A = os.path.join(ROOT, 'dev-assets', 'bandaged-orbit', 'photos'); OUT = os.path.join(ROOT, 'fit-out', 'gearworks'); CUT = .398
+A = os.path.join(ROOT, 'dev-assets', 'bandaged-orbit', 'photos'); OUT = os.path.join(ROOT, 'fit-out', 'gearworks'); CUT = .398 / 1.03
 TWO, FOUR = 'sam-gear-orbit-bandaged-2', 'sam-gear-orbit-bandaged-4'
 # corners in the order: near top, near bottom, left top, left bottom, right top, right bottom, far top
 def corners(up, left, right):
