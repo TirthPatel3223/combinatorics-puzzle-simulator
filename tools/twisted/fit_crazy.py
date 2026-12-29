@@ -47,14 +47,14 @@ def start(P):
     best = min((least_squares(res, [*np.random.default_rng(k).normal(0, .3, 3), 0, 0, 0, .3, a]) for k in range(6) for a in (-1, -.5, 0, .5, 1)), key=lambda b: b.cost)
     print('start', best.x.round(3), 'off by', np.abs(best.fun).max().round(3), 'askew by', np.degrees(best.x[7]).round(1)); return best.x
 if __name__ == '__main__':
-    job = sys.argv[1]
+    job = sys.argv[1]; hold = [0] * 14
     if job == 'ghost':
-        P = [Photo(k, marks=m) for k, m in GHOST.items()]; s = start(P); t0 = np.r_[s[:7], 2.4 * s[6], s[7], .035, .035, .04, 1, 1]; free = [*range(14)]
+        P = [Photo(k, marks=m) for k, m in GHOST.items()]; s = start(P); t0 = np.r_[s[:7], 2.4 * s[6], s[7], .035, .038, .058, .96, 1.04]; free = [*range(14)]
     else:
         # The solved photo: its near corner is (1, h, 1). The middle is where the cells of the top meet.
         P = [Photo('m332/cubein-2.jpg', marks=[((40,295),(-1,.68,1)), ((445,540),(1,.68,1)), ((382,55),(-1,.68,-1)), ((765,235),(1,.68,-1)), ((112,512),(-1,-.68,1)), ((448,755),(1,-.68,1)), ((728,460),(1,-.68,-1))])]
-        t0 = np.array([0, 0, 0, .1, -.1, -.1, .22, .56, 0, .035, .035, .045, .68, 1.]); free = [3, 4, 5, 6, 7, 9, 10, 11, 12, 13]
+        t0 = np.array([0, 0, 0, .13, -.1, -.04, .25, .58, 0, .035, .035, .045, .68, 1.]); free = [3, 4, 5, 6, 7, 9, 10, 11, 12, 13]; hold[12], hold[4] = 30, 10
     draw(P, model(t0), f'crazy-{job}-start.jpg', 800)
-    t, V = fit(P, model, t0, reach=(.02, .012, .007, .005), rounds=6, free=free)
+    t, V = fit(P, model, t0, reach=(.025, .02, .012, .007, .005) if job == 'ghost' else (.012, .008, .006, .004), rounds=6, free=free, hold=hold, soft=.5)
     print('tilt', t[:3].round(4), 'middle', t[3:6].round(4), 'cut', t[6].round(4), 'radius', t[7].round(4), 'askew', np.degrees(t[8]).round(2), 'borders', t[9:12].round(4), 'half sizes', t[12:].round(4)); print('axes', rot(t[:3]).T.round(4).tolist())
     draw(P, model(t), f'crazy-{job}.jpg', 800); json.dump({'t': t.tolist(), 'cams': {p.name: [p.cam.tolist(), p.turn.tolist()] for p in P}}, open(OUT + f'crazy-{job}.json', 'w'))

@@ -60,8 +60,8 @@ def match(ph, M, r):
         v = np.clip((ph.at(q[:, None] + s[None, :, None] * g[:, None]) - B) @ d, -.3, 1.3); k = max(1, int(round(1.2 / (s[1] - s[0])))); slope = np.zeros_like(v); slope[:, k:-k] = v[:, :-2 * k] - v[:, 2 * k:]
         j = (slope - .3 * np.abs(s) / w).argmax(1); out.append((np.concatenate([np.full(len(M[i][0]), i) for i in ids]), np.concatenate([np.arange(len(M[i][0])) for i in ids]), q, g, s[j], slope[np.arange(len(P)), j] > .3))
     return [np.concatenate(c) for c in zip(*out)]
-def fit(photos, model, theta, reach=(.014, .008, .005), rounds=9, hold=None, log=True, free=None):
-    """model(theta) -> list of (points, normals, side normal, polygon). hold: weights that keep theta near its start; free: which of theta move."""
+def fit(photos, model, theta, reach=(.014, .008, .005), rounds=9, hold=None, log=True, free=None, soft=0):
+    """model(theta) -> list of (points, normals, side normal, polygon). hold: weights that keep theta near its start; free: which of theta move; soft: how much of the reach an edge may be off before it counts for less."""
     t = np.array(theta, float); t0 = t.copy(); free = list(range(len(t))) if free is None else list(free); hold = np.zeros(len(t)) if hold is None else np.array(hold, float); nt = len(free)
     for r in reach:
         for _ in range(rounds):
@@ -73,7 +73,7 @@ def fit(photos, model, theta, reach=(.014, .008, .005), rounds=9, hold=None, log
                 for a in range(nt):
                     Pa = np.array([V[a][o][0][b] if len(V[a][o][0]) > b else M[o][0][b] for o, b in zip(own, at)]); J[:, a] = ((ph.px(ph.cam, Pa) - q) * g).sum(1) / 1e-4 * k
                 for a in range(7): c = ph.cam.copy(); c[a] += 1e-5; J[:, nt + 7 * i + a] = ((ph.px(c, P) - q) * g).sum(1) / 1e-5 * k
-                e = off * k; W = ok / (1 + (e / 2) ** 2); A += (J * W[:, None]).T @ J; y += J.T @ (W * e); errs.append(np.abs(e[ok]))
+                e = off * k; W = ok / (1 + (e / max(2, soft * r * 1000)) ** 2); A += (J * W[:, None]).T @ J; y += J.T @ (W * e); errs.append(np.abs(e[ok]))
             d = np.linalg.solve(A, y); t[free] += d[:nt]
             for i, ph in enumerate(photos): ph.cam = ph.cam + d[nt + 7 * i:nt + 7 * i + 7]
         if log: print(f'reach {r}: ' + '  '.join(f'{p.name.split("/")[-1]} median {np.median(e):.2f} 90% {np.percentile(e, 90):.2f} of {len(e)}' for p, e in zip(photos, errs)), flush=True)

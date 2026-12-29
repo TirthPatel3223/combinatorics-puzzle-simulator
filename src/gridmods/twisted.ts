@@ -19,7 +19,8 @@ export const SIZES = {
   burr4: { c: [0.043, 0.198, 0.126], u: 0.363 },
   burr5: { c: [-0.068, 0.163, -0.127], u: 0.24 },
   ai: { c: [-0.162, -0.1, -0.047], u: 0.373 },
-  penrose: { c: [-0.16, -0.2, -0.12], u: 0.37, round: 0.55 },
+  /** `round`: the radii of the edges along x, y and z. */
+  penrose: { c: [-0.219, 0.074, 0.152], u: 0.351, round: [0.81, 0.45, 0.82] },
   curvy: { c: [-0.2, -0.063, -0.135], u: 0.331, arc: 2.47, dent: 0.78 },
   /** `thin`: the hidden middle layer of the 7×7 core; `u` is two of its layers. */
   super: { c: [0.172, 0.032, -0.099], thin: 0.18, u: 0.202 * 2 },
@@ -141,15 +142,15 @@ function superMirror({ c, thin, u }: typeof SIZES.super): Draft {
 
 function penroseMirror({ c, u, round }: typeof SIZES.penrose): Draft {
   // Three edges that never meet are round, and each colour runs over one of them.
-  const over = (a: Vec3, b: Vec3): Face['s'] => bend(a, b, 1 - dot(a, c), round, 1 - dot(b, c));
+  const over = (a: Vec3, b: Vec3, r: number): Face['s'] => bend(a, b, 1 - dot(a, c), r, 1 - dot(b, c));
   return {
     ...plain(STRAIGHT, cube(4, u)),
     meta: 'Manqube · 8.5 cm',
     about: 'A 4×4 mirror cube with three of its twelve edges rounded, no two of which meet. Each of the three colours runs over a round edge from one side to the next. The shape tells where a piece belongs, so the pieces that the colours alone would leave alike are easy to tell apart. Any turn is always possible.',
     source: FROM.manqube('thedesignerpuzzles.com/product/4x4x4-penrose-mirror-cube/'),
-    bodies: [{ faces: [{ s: over(Y, neg(Z)), color: 0 }, { s: over(Z, neg(X)), color: 1 }, { s: over(X, neg(Y)), color: 2 }] }],
+    bodies: [{ faces: [{ s: over(Y, neg(Z), round[0]), color: 0 }, { s: over(Z, neg(X), round[1]), color: 1 }, { s: over(X, neg(Y), round[2]), color: 2 }] }],
     colors: ['#f4dc18', '#ee5a20', '#0fa04a'],
-    look: sticker(0.045, 0.04, 0.03),
+    look: sticker(0.04, 0.04, 0.03),
     middle: neg(c),
     example: '[R, 2U]',
   };
@@ -165,19 +166,21 @@ function curvyMirror({ c, u, arc, dent }: typeof SIZES.curvy): Draft {
   const at = neg(c);
   const strips = EDGES.map((e) => ({ ...e, s: scoop(e.a, e.u, at, arc, dent) }));
   const outer = (i: number) => i === 0 || i === 3;
-  // A strip has its colour only near the corners, in the outer layers; its middle is bare.
+  // The strips are black on the corners and, as the photos show, on five of the pieces beside them: a small triangle each. Those of
+  // (0, 1, 0) and (1, 3, 0) are in no photo and left bare.
+  const black = new Set(['0,3,1', '1,0,0', '1,3,3', '3,0,1', '3,1,0']);
   const bodies = Array.from({ length: 8 }, (_, bits): Body => ({ faces: [...boxBody([1, 1, 1], undefined, c), ...strips.map(({ s, k }): Face => ({ s, color: (bits >> k) & 1 ? 0 : -1 }))] }));
   return {
     axes: STRAIGHT,
     cuts,
-    blocks: cells(cuts, (...i) => i.reduce((b, x, k) => b + (outer(x) ? 1 << k : 0), 0)),
+    blocks: cells(cuts, (...i) => (i.every(outer) || black.has(i.join()) ? i.reduce((b, x, k) => b + (outer(x) ? 1 << k : 0), 0) : 0)),
     grips: gripsOf(STRAIGHT, cuts),
     meta: 'Manqube · 9 cm',
     about: 'A 4×4 mirror cube with twisted sides: each is flat only inside four long arcs, and along every edge a hollow strip winds from one side to the next, so that the corners stand out. One colour, solved by shape. Any turn is always possible.',
     source: FROM.manqube('thedesignerpuzzles.com/product/4x4x4-curvy-mirror-cube/'),
     bodies,
     colors: ['#15181a'],
-    look: { ...sticker(0.041, 0.02, 0.014), plastic: '#f3e443' },
+    look: { ...sticker(0.036, 0.02, 0.014), plastic: '#f3e443' },
     middle: neg(c),
     example: '[R, 2U]',
   };
