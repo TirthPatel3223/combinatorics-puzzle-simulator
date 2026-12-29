@@ -6,7 +6,7 @@ which also give the length of its lens."""
 import itertools, json, os, sys
 
 import numpy as np
-from scipy.optimize import least_squares
+from scipy.optimize import least_squares, minimize
 from scipy.spatial.transform import Rotation as Rot
 
 sys.path.insert(0, 'tools/bandaged')
@@ -54,6 +54,12 @@ NORMAL = dict(U=(0, 1, 0), D=(0, -1, 0), R=(1, 0, 0), L=(-1, 0, 0), F=(0, 0, 1),
 # The second 6x6x6 photo is the white-bodied cube in a hand: white plastic (the model's body, -1, takes the white face's colour),
 # the colours of two faces the other way round, the cube's outline traced and the thumb left out.
 MORE = {
+    # The automatic cut-out loses the lower right white plate against the white background: the outline is traced instead.
+    'burr5-2': dict(
+        outline=[[x * 1400 / 640, y * 1400 / 640] for x, y in (
+            (355, 0), (383, 0), (620, 122), (617, 150), (603, 360), (593, 487), (543, 504), (420, 562), (245, 640), (236, 640),
+            (60, 440), (28, 402), (22, 93), (40, 70), (62, 60), (300, 5))],
+    ),
     'ai6-calvin-white2': dict(
         swap={-1: 0, 0: 5, 5: 0},
         outline=[[x * 1.75, y * 1.75] for x, y in ((437, 158), (689, 232), (668, 538), (415, 678), (221, 527), (188, 237))],
@@ -197,6 +203,33 @@ def pose(n, photo):
     return [float(v) for v in best.x]
 
 
+def polish(n, r):
+    """For the photos of CENTRES, whose colour fit drifts off the marked plates: the camera searched on the score itself, from the
+    best one found, for the right model and in the same way for the wrong one. Writes the sheet again."""
+    name, path, box, yaw, pitch, more = layover.P[n]
+    im, fg, ok, bx = layover.prepare(path, box, more)
+    step = np.array([.012, .012, .012, 1.5, 1.5, .012, .03, .03, .03])
+    start = np.array(r['cam'])
+    for key, wrong in (('right', False), ('wrong', True)):
+        m = layover.Mesh(name, wrong)
+
+        def off(x):
+            return -layover.score(m, start + step * x, im, fg, ok, path)[0]
+
+        x = np.zeros(len(step))
+        for size in (2.0, .7):
+            simplex = np.vstack([x, x + size * np.eye(len(step))])
+            found = minimize(off, x, method='Nelder-Mead', options=dict(initial_simplex=simplex, maxfev=600, xatol=.05, fatol=1e-4))
+            x = found.x
+            print(f'{n:2d} {key}: searched camera, dice {-found.fun:.4f}', flush=True)
+        if -found.fun > r[key]:
+            r[key] = round(float(-found.fun), 4)
+        if not wrong:
+            c = start + step * x
+            r['cam'] = [round(float(v), 4) for v in c]
+            layover.cv2.imwrite(layover.OUT + f'{n:02d}.png', layover.score(m, c, im, fg, ok, path)[2])
+
+
 if __name__ == '__main__':
     layover.cv2.setNumThreads(1)
     path = layover.OUT + 'scores.json'
@@ -208,6 +241,8 @@ if __name__ == '__main__':
         if photo in CORNERS:
             layover.OLD[f'{shot[1]}|{shot[0]}|0'] = dict(cam=pose(n, photo), v=0)
         r = layover.one(n)
+        if photo in CENTRES:
+            polish(n, r)
         done[r['key']] = r
         json.dump(list(done.values()), open(path, 'w'))
         print(f"{n:2d} {r['name'][:32]:32s} {r['photo'][-24:]:24s} dice {r['right']:.3f} wrong {r['wrong']:.3f} outline {r['outline']:.3f}"
