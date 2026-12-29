@@ -1,4 +1,4 @@
-/** Scrambles of the WitEden 2x2 Megaminx measured, the way of docs/twos.md before it had a search of its own beside the one it has now: SEEDS=n */
+/** Scrambles of the WitEden 2x2 Megaminx measured: the old way (line up, then turn) beside its own search. SEEDS=n npx vitest run --config tools/assorted/vitest.config.ts --disableConsoleIntercept tools/assorted/minxbase.gen.ts */
 import { env } from 'node:process';
 import { it } from 'vitest';
 import { innerShare, solidShare, wholeShare } from '../../src/assorted/halving';
