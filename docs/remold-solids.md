@@ -21,7 +21,7 @@ error, so a longer scramble would mix no better.
 | Icosahedron Skewb | 14 | 7.6 ± 0.4 % | 8.0 ± 0.4 % |
 | Curvy Octahedron Megaminx | 70 | 2.0 ± 0.1 % | 1.8 ± 0.1 % |
 | Rhombic Dodecahedron Kilominx | 40 | 2.0 ± 0.2 % | 1.9 ± 0.2 % |
-| Pyramid tower | 14 | 7.7 ± 0.4 % | 7.8 ± 0.4 % |
+| Pyramid tower | 14 | 7.7 ± 0.4 % | 7.9 ± 0.4 % |
 
 **Faces without a sticker.** Four outsides of the icosahedron and twelve of the Kilominx are too thin for one (at most 0.03 wide). They stay bare, and the panel does not count them (`BARE` in `src/remold/ids.ts`).
 The icosahedron has a narrow border, 0.028, so that the small yellow corners and the long thin tiles of the real puzzle keep theirs.
@@ -72,4 +72,9 @@ Built both ways in the engine, they have the same 14 pieces and the same three t
 | Curvy Octahedron Megaminx | ocd4 | 0.928 | 0.789 |
 | Curvy Octahedron Megaminx | ocm1 | 0.927 | 0.795 |
 | Curvy Octahedron Megaminx | ocm2 | 0.945 | 0.821 |
-LAYOVER
+| Rhombic Dodecahedron Kilominx | rhd1 | 0.908 | 0.722 |
+| Rhombic Dodecahedron Kilominx | rhd3 | 0.911 | 0.762 |
+| Pyramid tower | pyr1 | 0.939 | 0.848 |
+| Pyramid tower | pyr4 | 0.933 | 0.853 |
+
+The black star of the Kilominx is masked in its photos, because the open core would count as a sticker. The tower's wrong model comes close because its tiles are large: 0.08 moves little of them.
