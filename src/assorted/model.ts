@@ -32,6 +32,8 @@ export interface Piece {
   /** Points on the outside of the puzzle. */
   readonly spots: readonly Spot[];
   readonly center: Vec3;
+  /** Its middle on the regular puzzle under a mirror puzzle, if there is one (Spec.under). */
+  readonly seat?: Vec3;
   /** Body faces it shows. */
   readonly faces: readonly number[];
   /** Part of the mechanism that shows through the slits. */
@@ -261,11 +263,11 @@ export class Model {
     if (spec.jumbles) pieces = alike(pieces, spec.group, dirs);
     if (spec.under) {
       const plain = new Model({ ...spec, ...spec.under, under: undefined }, false);
-      const twin = new Map(plain.pieces.map((p) => [p.sides.join(), p.hull]));
+      const twin = new Map(plain.pieces.map((p) => [p.sides.join(), p]));
       pieces = pieces.map((p) => {
-        const hull = twin.get(p.sides.join());
-        if (!hull) throw new Error(`${spec.id}: a piece at ${p.center.map((x) => x.toFixed(2)).join()} is not on the puzzle under it`);
-        return { ...p, hull };
+        const even = twin.get(p.sides.join());
+        if (!even) throw new Error(`${spec.id}: a piece at ${p.center.map((x) => x.toFixed(2)).join()} is not on the puzzle under it`);
+        return { ...p, hull: even.hull, seat: even.center };
       });
     }
     return { radius, core, pieces };

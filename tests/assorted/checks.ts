@@ -111,6 +111,8 @@ const PIECES: Record<AssortedId, number> = {
   'shengshou-crazy-3x3': 50,
   'calvins-full-function-crazy-3x3-center-locking': 50,
   'diansheng-crazy-3x3x2': 34,
+  'lee-mirror-crazy-3x3x2': 34,
+  'lee-ghost-crazy-3x3x2': 34,
   'shengshou-crazy-4x4': 80,
   'shengshou-crazy-4x4-v2': 104,
   'shengshou-crazy-4x4-v3': 128,
