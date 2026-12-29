@@ -239,8 +239,8 @@ export function checkPuzzles(share: number, of: number): void {
         for (const t of turns) {
           const st = solved.clone();
           expect(st.apply(t)).toBe(true);
-          // A level layer of the Phoenix has one colour and looks the same after a quarter turn.
-          if (!UNSEEN.includes(id)) expect(st.isSolved()).toBe(id === 'shengshou-phoenix-cube' && ['U', 'D', 'E'].includes(grip.name));
+          // A level layer of the Phoenix has one colour and looks the same after a quarter turn. So does an edge of CORD after a half turn.
+          if (!UNSEEN.includes(id)) expect(st.isSolved()).toBe((id === 'shengshou-phoenix-cube' && ['U', 'D', 'E'].includes(grip.name)) || (id === 'verypuzzle-cord' && grip.degrees === 180));
           st.apply(invertTurn(model, t));
           expect(st.isSolved()).toBe(true);
         }
