@@ -127,6 +127,11 @@ export const GRID_MODS = [
   { id: 'mfjs-geo-cube-c', title: 'MFJS Geo Cube C', subtitle: 'A see-through 3×3 with a 2×2×2 block left out', ...GLASS, badge: 'Geo C' },
   { id: 'ziina-mirror-illusion-3x3', title: 'Ziina Mirror Illusion 3×3', subtitle: 'A silver 2×2×2 grows out of a golden mirror cube · changes shape', ...MIRROR, badge: 'Mirror' },
   { id: 'calvins-horror-mirror-3x3x3-cube', title: "Calvin's Horror Mirror 3×3 Cube", subtitle: 'Mirror cube with two solutions: by shape or by colour', ...MIRROR, badge: 'Mirror' },
+  { id: 'lee-axis-cube-5x5', title: 'Lee Axis Cube 5×5', subtitle: 'A 5×5 turned 60° about a corner inside its cube · changes shape', ...FISHER, badge: 'Axis' },
+  { id: 'lee-axis-cube-6x6', title: 'Lee Axis Cube 6×6', subtitle: 'A 6×6 turned 60° about a corner inside its cube · changes shape', ...FISHER, badge: 'Axis' },
+  { id: 'lee-dual-fisher-5x5', title: 'Lee Dual Fisher 5×5', subtitle: 'A 5×5 turned like a Fisher cube about two lines · changes shape', ...FISHER, badge: 'Fisher' },
+  { id: 'lee-dual-fisher-6x6', title: 'Lee Dual Fisher 6×6', subtitle: 'A 6×6 turned like a Fisher cube about two lines · changes shape', ...FISHER, badge: 'Fisher' },
+  { id: 'lee-6x6-fisher-cuboid', title: 'Lee 6×6 Fisher Cuboid', subtitle: 'A 6×6 cut at 45° to its sides · changes shape', ...FISHER, badge: 'Fisher' },
 ] as const satisfies readonly GridModEntry[];
 
 export type GridModId = (typeof GRID_MODS)[number]['id'];

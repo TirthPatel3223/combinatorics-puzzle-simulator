@@ -5,6 +5,7 @@
 
 import { type Vec3, dot, length, normalize, scale, sub } from '../puzzle/vec';
 import { recipeFor } from './algorithms';
+import { BIG_MODS, BIG_SOURCES } from './bignxn';
 import { GRID_MODS, type GridModId } from './ids';
 import { BOX_VIEWS, CALVIN, COLOR, type Cuts, D, type Draft, FISHER, LEADS, SHOP, SIDES, SIX, STRAIGHT, TALL_VIEWS, TETRA, type Turning, type Views, X, Y, Z, about, askew, bare, boxBody, cells, cube, even, foil, gripsOf, look, morphix, neg, plain, rotated, settled, shared, slabs, sticker, times } from './kit';
 import { HOUSES } from './houses';
@@ -184,6 +185,7 @@ const DRAFTS: Record<GridModId, () => Draft> = {
   ...WALLS,
   ...WARPS,
   ...MIRRORS,
+  ...BIG_MODS,
   'cubestyle-4x4-axis-cube': () => {
     const { axes } = settled(about([-1, -1, 1], 60), cube(4, 1), 1, [0, 0, 0, 0]);
     return {
@@ -647,7 +649,7 @@ export function finish(id: GridModId, d: Draft): Spec {
     id,
     name: entry.title,
     kind: entry.kind,
-    about: `${d.about} ${SHOP(id)}`,
+    about: `${d.about} ${BIG_SOURCES[id] ?? SHOP(id)}`,
     recipe: recipeFor(id),
   };
 }
