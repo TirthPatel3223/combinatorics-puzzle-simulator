@@ -10,7 +10,7 @@ import { type Mat3, type Vec3, IDENTITY3, dot, mat3Mul, mat3Transpose, mat3Vec, 
 import { type BodyData, type FilletOptions, type MeshData, bodyData, creaseRemovers, findCreases, meshData } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
 import { PIECES } from '../gearcube';
-import { CUT as ORBIT_CUT } from '../orbit';
+import { CUT, PATTERN } from '../orbit';
 import { OUTLINES, type OutlineId } from '../outlines';
 import type { GearworkSpec } from '../specs';
 import { BALL, type Keep, type P2, Shape, disc, frameAt, inset, mat4, ring } from './shape';
@@ -43,7 +43,7 @@ const zOf = (f: Mat3): Vec3 => [f[2], f[5], f[8]];
 const SQUARE: readonly P2[] = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 const square = (wasm: ManifoldToplevel, keep: Keep, a: number): CrossSection => ring(wasm, keep, SQUARE.map(([x, y]): P2 => [x * a, y * a]));
 
-/** Discs of the Orbit: radius of the plastic, depth, height of the towers above the face, half the gap between pieces. */
+/** Discs of the Orbit: radius of the plastic, depth, height of the towers above the face, half the gap between pieces. What lies in the face is as first measured: orbit() takes it times PATTERN. */
 export const ORBIT = { disc: 0.245, depth: 0.24, tower: 0.33, towerRadius: 0.214, sticker: 0.202, gap: 0.004, hole: 0.252, cap: 0.4, frame: [0.33, 0.29], frameIn: 0.315, capIn: 0.245, cross: 0.038 } as const;
 /** The posts of Timur's cube: distance of the hexagon's sides from the diagonal, and of the end faces from the middle. */
 export const POST = { apothem: 0.18, top: 1.17 } as const;
@@ -272,13 +272,11 @@ class Maker {
     return out;
   }
 
-  /** `size`: of the pattern on the faces, against that of the Gear Orbit. */
-  orbit(towers: boolean, halves: boolean, size = 1): Record<string, Part> {
+  orbit(towers: boolean, halves: boolean): Record<string, Part> {
     const { keep, wasm, spec } = this;
     const { edge } = spec.look;
-    const CUT = ORBIT_CUT * size;
-    const [disc0, hole, sticker0, cap0, frameIn, capIn, cross0, rim, ring0, in0] = [ORBIT.disc, ORBIT.hole, ORBIT.sticker, ORBIT.cap, ORBIT.frameIn, ORBIT.capIn, ORBIT.cross, 0.056, 0.298, 0.04].map((x) => x * size);
-    const o = { ...ORBIT, disc: disc0, hole, sticker: sticker0, cap: cap0, frameIn, capIn, cross: cross0, frame: ORBIT.frame.map((x) => x * size) };
+    const [disc0, hole, sticker0, cap0, frameIn, capIn, cross0, rim, ring0, in0] = [ORBIT.disc, ORBIT.hole, ORBIT.sticker, ORBIT.cap, ORBIT.frameIn, ORBIT.capIn, ORBIT.cross, 0.056, 0.298, 0.04].map((x) => x * PATTERN);
+    const o = { ...ORBIT, disc: disc0, hole, sticker: sticker0, cap: cap0, frameIn, capIn, cross: cross0, frame: ORBIT.frame.map((x) => x * PATTERN) };
     const out: Record<string, Part> = {};
     const signs = [1, -1].flatMap((x) => [1, -1].map((y): P2 => [x, y]));
     const discs = (r: number): CrossSection => keep(wasm.CrossSection.union(signs.map(([x, y]) => disc(wasm, keep, r, x * CUT, y * CUT))));
@@ -316,7 +314,7 @@ class Maker {
       return { solid, shape: sh, stickers: [this.flat(inset(keep, keep(disc(wasm, keep, sticker, CUT, CUT).intersect(top)), 0, 0.01), IDENTITY3, z1)] };
     };
     out.quarter = piece(false, 1);
-    if (towers) out.tower = piece(true, 1 + o.tower, o.towerRadius, o.towerRadius - 0.018);
+    if (towers) out.tower = piece(true, 1 + o.tower, o.towerRadius * PATTERN, o.towerRadius * PATTERN - 0.018);
     if (halves) out.half = piece(true, 1);
     return out;
   }
@@ -329,7 +327,7 @@ export function buildParts(wasm: ManifoldToplevel, keepEach: Keep, spec: Gearwor
   const keep: Keep = (m) => (seen.has(m) ? m : (seen.add(m), keepEach(m)));
   const make = new Maker(wasm, keep, spec);
   const b = spec.body;
-  const parts = b.kind === 'cones' ? make.cones(b) : b.kind === 'shift' ? make.shift(b) : b.kind === 'timur' ? make.timur() : b.kind === 'geary' ? make.geary() : make.orbit(b.towers, !!b.halves, b.pattern);
+  const parts = b.kind === 'cones' ? make.cones(b) : b.kind === 'shift' ? make.shift(b) : b.kind === 'timur' ? make.timur() : b.kind === 'geary' ? make.geary() : make.orbit(b.towers, !!b.halves);
   return parts;
 }
 

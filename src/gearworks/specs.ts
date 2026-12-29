@@ -1,6 +1,6 @@
 import { type Mat3, type Vec3, axisAngleMat3 } from '../puzzle/vec';
 import { gearCube } from './gearcube';
-import { JOINS, PATTERN, bandagedOrbit } from './halves';
+import { JOINS, bandagedOrbit } from './halves';
 import { GEARWORKS, type GearworkId } from './ids';
 import type { Machine } from './machine';
 import type { OutlineId } from './outlines';
@@ -40,7 +40,7 @@ export interface GearworkSpec {
     | { readonly kind: 'shift'; readonly large: OutlineId; readonly small: OutlineId; readonly ball?: boolean }
     | { readonly kind: 'timur' }
     | { readonly kind: 'geary' }
-    | { readonly kind: 'orbit'; readonly towers: boolean; readonly halves?: boolean; readonly pattern?: number };
+    | { readonly kind: 'orbit'; readonly towers: boolean; readonly halves?: boolean };
 }
 
 const C = { white: 0xf3f5f7, yellow: 0xf7d31c, red: 0xd0202c, orange: 0xf4711f, green: 0x13a04c, blue: 0x1758c9, sky: 0x1b9be3, lime: 0x4fae1a, rose: 0xe2324c };
@@ -116,7 +116,7 @@ const SPECS: Record<GearworkId, Omit<GearworkSpec, 'id' | 'title'>> = {
     about: 'A 3×3×3 with four discs on every face, where the cuts cross. When a face turns by 90°, its four discs turn by another 90° in it, so each disc passes its quarters on and all 96 quarters travel over the cube.',
     hint: CLICK, example: "R U R' U'",
     machine: () => orbit(),
-    look: { ...LOOK, rim: 0.053, edge: 0.052, inner: 0.4, colours: cube('white', 'yellow', 'orange', 'red', 'blue', 'green') },
+    look: { ...LOOK, rim: 0.053, edge: 0.05, inner: 0.4, colours: cube('white', 'yellow', 'orange', 'red', 'blue', 'green') },
     body: { kind: 'orbit', towers: false },
   },
   'sam-gear-orbit-city-cube': {
@@ -124,7 +124,7 @@ const SPECS: Record<GearworkId, Omit<GearworkSpec, 'id' | 'title'>> = {
     about: 'The Gear Orbit with four towers in place of the discs of one face. A tower is split only once, so a half that stands across a cut blocks that turn. The slits always stay in line with the right and left faces, which therefore never lock; the other four lock while a tower stands on a face beside them.',
     hint: `${CLICK} Turns that a tower blocks are greyed out.`, example: "R2 U R2' U'",
     machine: () => orbit({ towers: 'U' }),
-    look: { ...LOOK, rim: 0.053, edge: 0.052, inner: 0.4, scale: 0.98, colours: cube('white', 'yellow', 'orange', 'red', 'blue', 'green') },
+    look: { ...LOOK, rim: 0.053, edge: 0.05, inner: 0.4, scale: 0.98, colours: cube('white', 'yellow', 'orange', 'red', 'blue', 'green') },
     body: { kind: 'orbit', towers: true },
   },
   'sam-gear-orbit-bandaged-2': {
@@ -133,7 +133,7 @@ const SPECS: Record<GearworkId, Omit<GearworkSpec, 'id' | 'title'>> = {
     hint: `${CLICK} Turns that a half disc blocks are greyed out; the white and the yellow face (F and B) never turn.`, example: "R2 U R2' U'",
     machine: () => bandagedOrbit(JOINS.two),
     look: { ...LOOK, rim: 0.053, edge: 0.05, inner: 0.4, colours: cube('white', 'yellow', 'orange', 'red', 'blue', 'green') },
-    body: { kind: 'orbit', towers: false, halves: true, pattern: PATTERN },
+    body: { kind: 'orbit', towers: false, halves: true },
   },
   'sam-gear-orbit-bandaged-4': {
     maker: "Sam Jiang · Calvin's Puzzle", mm: 57, meta: '26 pieces of a 3×3×3, 32 quarters and 32 halves of discs',
@@ -141,7 +141,7 @@ const SPECS: Record<GearworkId, Omit<GearworkSpec, 'id' | 'title'>> = {
     hint: `${CLICK} Turns that a half disc blocks are greyed out; the orange and the red face (U and D) never turn.`, example: "R2 F2 R2' F2'",
     machine: () => bandagedOrbit(JOINS.four),
     look: { ...LOOK, rim: 0.053, edge: 0.05, inner: 0.4, colours: cube('white', 'yellow', 'orange', 'red', 'blue', 'green') },
-    body: { kind: 'orbit', towers: false, halves: true, pattern: PATTERN },
+    body: { kind: 'orbit', towers: false, halves: true },
   },
 };
 

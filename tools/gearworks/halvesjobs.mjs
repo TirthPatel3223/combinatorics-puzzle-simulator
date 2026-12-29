@@ -1,4 +1,4 @@
-// Uses everything on the pages of the Bandaged Gear Orbits, for tools/clocks/shot.mjs: node halvesjobs.mjs <out dir> - writes two.json and four.json
+// Uses everything on the pages of the Gear Orbits, for tools/clocks/shot.mjs: node halvesjobs.mjs <out dir> - writes two.json, four.json, orbit.json and city.json
 import { writeFileSync } from 'node:fs';
 const check = `(async () => {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), $ = (s) => document.querySelector(s), out = {};
@@ -21,7 +21,7 @@ const check = `(async () => {
   await alg('(' + ex + ')8'); out.long = text('count'); return out; })()`;
 const over = `JSON.stringify([document.documentElement.scrollWidth, innerWidth, ...[...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(), p = e.parentElement?.getBoundingClientRect(), s = getComputedStyle(e); if (!r.width || s.visibility === 'hidden' || s.position === 'absolute' || s.position === 'fixed') return false; return (e.scrollWidth > e.clientWidth + 1 && !/auto|scroll/.test(s.overflowX) && s.display !== 'inline') || (p && (r.right > p.right + 1 || r.left < p.left - 1)); }).map(e => (e.className?.baseVal ?? e.className) || e.tagName).slice(0, 12)])`;
 const view = (v) => `document.querySelector('[data-view="${v}"]').click(); 1`;
-for (const [n, id, mid] of [['two', 'sam-gear-orbit-bandaged-2', 'U'], ['four', 'sam-gear-orbit-bandaged-4', 'F']]) writeFileSync(`${process.argv[2]}/${n}.json`, JSON.stringify([
+for (const [n, id, mid] of [['two', 'sam-gear-orbit-bandaged-2', 'U'], ['four', 'sam-gear-orbit-bandaged-4', 'F'], ['orbit', 'sam-gear-orbit-cube', 'F'], ['city', 'sam-gear-orbit-city-cube', 'U']]) writeFileSync(`${process.argv[2]}/${n}.json`, JSON.stringify([
   { url: `/?puzzle=${id}`, w: 1366, h: 900, load: 1500, steps: [
     { js: check }, { js: over }, { shot: `${n}-scrambled.png` },
     { js: `document.querySelector('.panel, #panel').scrollTo?.(0, 9999); document.querySelector('[data-ref="history"]').scrollIntoView(); 1` }, { wait: 300 }, { shot: `${n}-lower.png` },

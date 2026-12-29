@@ -11,15 +11,18 @@ import { type Mat3, type Vec3, axisAngleMat3, dot, mat3Equal, mat3Mul, mat3Vec, 
 import { PIECES } from './gearcube';
 import { type Body, type Machine, type Move, type State, short, way } from './machine';
 
+/**
+ * The pattern on the faces was first measured on photos of one face, which made it 3% too large for the cube. Photos of three faces show how far
+ * the faces stand from the middle: 1.03 to 1.04 of that pattern, on all four Gear Orbits (tools/gearworks/orbit_layover.py lift, docs/gearworks.md).
+ */
+export const PATTERN = 1 / 1.03;
 /** Distance of the cuts from the middle, which is where the discs stand. */
-export const CUT = 0.398;
+export const CUT = 0.398 * PATTERN;
 export interface OrbitSpec {
   /** The face whose discs are towers in halves. */
   readonly towers?: Face;
   /** Faces whose discs are flat halves, with the axis (0 = x, 1 = y, 2 = z) that the two halves of a disc lie apart on. */
   readonly halves?: Partial<Record<Face, 0 | 1 | 2>>;
-  /** Distance of the cuts from the middle, where it is not CUT. */
-  readonly cut?: number;
 }
 const G = CUBE_GROUP.elements;
 const N = PIECES.length;
@@ -45,9 +48,8 @@ const NEXT = Object.fromEntries(FACES.map((f) => [f, [1, -1].map((d) => SPOTS.ma
   return SPOTS.findIndex((q) => same(q, to));
 }))])) as unknown as Record<Face, readonly (readonly number[])[]>;
 
+const DISC: Vec3 = [CUT, CUT, 0];
 export function orbit(spec: OrbitSpec = {}): Machine {
-  const cut = spec.cut ?? CUT;
-  const DISC: Vec3 = [cut, cut, 0];
   const bodies: Body[] = PIECES.map((p, i) => ({ id: i, part: p.kind }));
   const START: number[] = [];
   /** Quarters in a body: 2 for the halves of a tower. */

@@ -76,9 +76,9 @@ The positions were counted a second time by a separate model in Python (`tools/g
 
 The quarters score lowest where the face with them is the flat, shiny top one: there they are a few pixels wide.
 
-**Size of the pattern.** With the measures of the Gear Orbit, the three faces of every photo came out too close together. Fitted along with the camera, the faces stand 1.026 to 1.035 of that pattern from the middle in all 11 photos, 1.030 on average, so the pattern is drawn smaller by that much here (`PATTERN` in `halves.ts`): cuts at 0.386 of half an edge instead of 0.398. The same mould was probably used for the Gear Orbit and the City Cube, whose pages keep the old measure.
+**Size of the pattern.** It is the same on all four Gear Orbits: see [below](#size-of-the-gear-orbits-pattern).
 
-**Guesses.** The border at the edge of the cube is wider on the real one (0.08 of half an edge, with a rounded edge); here it is 0.05 all round, like the border at the cuts. Edge length 57 mm is taken over from the Gear Orbit. The insides are the Gear Orbit's. The printed logos are left out.
+**Guesses.** The border at the edge of the cube is wider on the real one (0.07 to 0.08 of half an edge, with a rounded edge); here it is 0.05 all round, like the border at the cuts. Edge length 57 mm is taken over from the Gear Orbit. The insides are the Gear Orbit's. The printed logos are left out.
 
 ## Geometry
 
@@ -99,10 +99,40 @@ Overlap (Dice, 1 is perfect) of the stickers of the final meshes with those in a
 | Timur Gear Cube Extreme | 0.90 · 0.93 | 0.74 · 0.73 |
 | 2×2 Gear Cube | 0.96 · 0.97 (two faces of one photo) | 0.86 · 0.88 |
 | 2×2 Gear Ball | 0.89 · 0.89 · 0.88 · 0.88 | 0.58 · 0.57 · 0.65 · 0.58 |
-| Gear Orbit | 0.97 · 0.89 | 0.81 · 0.81 |
-| Gear Orbit City | 0.96 · 0.95 · 0.85 | 0.81 · 0.80 · 0.76 |
+| Gear Orbit | 0.95 · 0.91 | 0.81 · 0.81 |
+| Gear Orbit City | 0.94 · 0.93 · 0.84 | 0.80 · 0.80 · 0.77 |
 
 The outlines were traced from the same photos, so these scores show that the final meshes match them, not that the shapes were predicted.
+
+### Size of the Gear Orbits' pattern
+
+The pattern on the faces was first measured on photos of single faces, with the cuts at 0.398 of half an edge. That fits a face, but makes the pattern too large for the cube: in photos that show three faces, the model's faces came out too close together. `tools/gearworks/orbit_layover.py lift` fits the camera, the distance of the faces from the middle and the border at the edge of the cube together (the border has to be fitted as well, or a wrong one passes for a wrong size):
+
+| cube | photos | faces, in units of the old pattern | border at the edge |
+|---|---|---|---|
+| Gear Orbit | 3 (StrefaKostek, TheCubicle, museum 05) | 1.041 · 1.031 · 1.029 | 0.070 to 0.081 |
+| City Cube | 8 (3 StrefaKostek, 5 TheCubicle) | 1.035 to 1.042, one 1.059 | 0.066 to 0.080 |
+| Bandaged-2 and -4 | 7 | 1.039 to 1.050 | 0.067 to 0.078 |
+
+So all four have the smaller pattern, which fits one mould for all. Drawn with the even border of 0.05 that the app uses, 1.03 fits better than 1.04 or as well on all 11 photos of the Gear Orbit and the City Cube, so the cuts are at 0.398 / 1.03 = 0.386 (`PATTERN` in `orbit.ts`). The size is good to about 0.01 of half an edge (0.3 mm).
+
+Dice before and after, over photos of three faces (on the City Cube without the face with the towers, which hide most of it):
+
+| photo | all, before → after | quarters, before → after | all, faces turned by 7.5° |
+|---|---|---|---|
+| Gear Orbit, StrefaKostek | 0.892 → 0.901 | 0.800 → 0.843 | 0.727 |
+| Gear Orbit, TheCubicle | 0.913 → 0.906 | 0.841 → 0.846 | 0.731 |
+| Gear Orbit, museum 05 | 0.897 → 0.905 | 0.784 → 0.830 | 0.733 |
+| City Cube, StrefaKostek 36495 | 0.898 → 0.906 | 0.786 → 0.824 | 0.716 |
+| City Cube, StrefaKostek 36494 | 0.923 → 0.929 | 0.844 → 0.891 | 0.716 |
+| City Cube, StrefaKostek 36490 | 0.890 → 0.900 | 0.774 → 0.804 | 0.718 |
+| City Cube, TheCubicle 4 | 0.888 → 0.898 | 0.738 → 0.826 | 0.717 |
+| City Cube, TheCubicle 5 | 0.897 → 0.901 | 0.805 → 0.837 | 0.720 |
+| City Cube, TheCubicle 6 | 0.879 → 0.886 | 0.802 → 0.820 | 0.699 |
+| City Cube, TheCubicle 11 | 0.883 → 0.891 | 0.772 → 0.796 | 0.730 |
+| City Cube, TheCubicle 12 | 0.911 → 0.910 | 0.840 → 0.874 | 0.716 |
+
+On single faces (the table above) the scores went the other way: Gear Orbit 0.97 → 0.95 and 0.89 → 0.91, City Cube 0.96 → 0.94, 0.95 → 0.93 and 0.85 → 0.84. A single face cannot show the size, and the old measures had copied its wide border at the edge; the even border does not.
 
 ## Guesses
 
