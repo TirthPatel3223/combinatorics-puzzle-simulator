@@ -170,7 +170,7 @@ export const CLASSIFICATION = [
     turns: 'Twenty axes with thirds of a turn. The footballs add twelve axes with fifths.',
     sections: [
       { name: 'Corner-Turning Dodecahedra', puzzles: ['mf8-starminx-1', 'meilong-rediminx', 'mf8-bauhinia-rex-dodecahedron', 'mf8-bauhinia-ball', 'aj-bauhinia-dodecahedron-ii', 'aj-4x4-curvy-dinominx', 'mf8-vergo-pentagram', 'fangshi-limcube-void-star-wheel'] },
-      { name: 'Face-Turning Icosahedra', puzzles: ['mf8-radiolarian', 'mf8-eitans-star', 'mf8-oskars-icosaix', 'aj-clover-icosahedron-12-color', 'verypuzzle-icosahedron-chaotic', 'verypuzzle-icosahedron-77'] },
+      { name: 'Face-Turning Icosahedra', puzzles: ['mf8-radiolarian', 'mf8-eitans-star', 'mf8-oskars-icosaix', 'aj-clover-icosahedron-12-color', 'verypuzzle-icosahedron-chaotic'] },
       { name: 'Footballs With Turning Hexagons', puzzles: ['yuxin-20-axis-soccer-cube', 'xj-tutt-starminx'] },
       { name: 'Tuttminxes (Hexagons & Pentagons)', puzzles: ['verypuzzle-classical-tuttminx', 'verypuzzle-speed-tuttminx', 'verypuzzle-void-tuttminx', 'verypuzzle-wandering-tuttminx', 'verypuzzle-lovebird', 'zepuzzles-hexecontaminx', 'verypuzzle-tuttminx-f2', 'verypuzzle-gigatuttminx'] },
       { name: 'Sixty-Two Axes', puzzles: ['verypuzzle-truncated-icosidodecahedron', 'verypuzzle-void-truncated-icosidodecahedron'] },
@@ -196,6 +196,7 @@ export const CLASSIFICATION = [
     sections: [
       { name: 'Rhombic Tuttminxes (Pentagons & Edges)', puzzles: ['verypuzzle-rhombic-tuttminx', 'verypuzzle-rhombic-tuttminx-f1', 'verypuzzle-rhombic-tuttminx-f2', 'verypuzzle-rhombic-tuttminx-66', 'verypuzzle-giga-rhombic-tuttminx'] },
       { name: 'Big Stingrays (Hexagons & Edges)', puzzles: ['verypuzzle-big-stingray', 'verypuzzle-big-stingray-f1', 'verypuzzle-big-stingray-f2'] },
+      { name: 'Icosahedra Cut in Seven (Heptagons & Hexagons)', puzzles: ['verypuzzle-icosahedron-77'] },
       { name: '3×3×3 + Corners', puzzles: ['diansheng-corner-turning-3x3', 'mf8-unicorn-cube', 'shattered-eye-cube', 'mf8-grilles-2', 'limcube-3x3-dreidel', 'mf8-grilles-i', 'fangshi-limcube-3x3-dreidel-v2', 'mf8-crazy-unicorn-cube', 'mf8-crazy-grilles-i'] },
       { name: '3×3×3 + Skewb', puzzles: ['limcube-crucis-cube-v1', 'limcube-crucis-cube-v2', 'limcube-crucis-cube-v3', 'limcube-crucis-cube-v4', 'limcube-hexagram-octahedron', 'dayan-gem-3', 'super-gem-iii-cube-tetradecaminx'] },
       { name: '2×2×2 + Skewb', puzzles: ['limcube-superz', 'limcube-wonderz', 'limcube-hyperv', 'limcube-cakez', 'limcube-ghostz-cube', 'limcube-2x2-maple-leaf-cube', 'mf8-skewby-2x2-octahedron', 'fangshi-kaleidoscope-hex-prism'] },
