@@ -33,7 +33,6 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 | 15 | Bandaged 4×4 to 6×6 | 10 |
 | 16 | Bandaged Gear Orbits | 2 |
 | 17 | Camouflage and stealth cuboids | 7 |
-| 18 | OS Cube | 1 |
 | 19 | Masterball | 1 |
 | 20 | Hungarian Rings | 1 |
 
@@ -296,16 +295,6 @@ These have axes, cuts, blocks or stops that no puzzle in the app has. Some have 
 | [Stealth 4×4×4 (Xu)](https://www.hknowstore.com/locale/en-US/product/Stealth-4%C3%974%C3%974-Cube-Black-Body-Xu-Mod-NS-CB5156) | CB5156 | 5×5×5 core |
 | [Stealth 3×4×5 (Xu)](https://www.hknowstore.com/locale/en-US/product/Stealth-3%C3%974%C3%975-Cube-Black-Body-Xu-Mod-NS-CB5155) | CB5155 | 5×5×5 core |
 | [Camouflage Mirror 4×4×4 (Lee)](https://www.hknowstore.com/product/Camouflage-Mirror-4x4x4-Cube-Black-Body-with-Silver-Label-4x4x5-core-cube-Lee-Mod-NS-CB4876) | CB4876 | 4×4×5 core |
-
-### Chunk 18: OS Cube (1)
-
-**Turns:** A 2×2×2 whose eight parts are rings with magnets: a turn makes tiles pull in or push out. Solved when every tile is out, or every tile is in.
-
-**Start from:** A 2×2×2 for the turns; the push and pull of the magnets is new. Designed by Ilya Osipov, prize at the 2021 Nob Yoshigahara competition.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [OS Cube](https://www.hknowstore.com/product/OS-Cube-by-Ilya-Osipov-black-body--6-color-stickers-NS-CB5338) | CB5338 | two solved states |
 
 ### Chunk 19: Masterball (1)
 
