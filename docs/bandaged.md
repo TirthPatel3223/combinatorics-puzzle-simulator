@@ -118,10 +118,15 @@ face seen at a slant hide the gaps between them.
 | --- | --- | --- |
 | Wall Cube | 0.095 | 0.03 |
 | Dia-Cube 4×4 | 0.155 | 0.08 |
-| Burr-Cube-5 | 0.10 | 0.11 |
+| Burr-Cube-5 | 0.12 | 0.08 |
 | Master 6×6×6 AI Bandage | 0.085 | 0.03 |
 
 The four B-cubes have the app's usual stickers, the Revenge the usual Calvin plates.
+
+**Outer layers.** On the real 5×5×5 and 6×6×6 the corners and edges are thicker than the inner layers, and so they are drawn (`outer`
+in `specs/big.ts`, an inner layer being 1): 1.12 on the Burr-Cube-5, as on the app's own 5×5×5 (the flattened faces of its photos give
+about 1.11 to 1.15), and 1.2 on the 6×6×6 (about 1.17 to 1.26; the app's plain 6×6×6 has 1.33). The cuts stay one cubie apart, so
+the turns do not change. The 4×4×4s have equal layers.
 
 ## What the photos settle, and what is a guess
 

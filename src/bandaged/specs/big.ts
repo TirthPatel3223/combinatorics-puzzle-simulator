@@ -15,10 +15,13 @@ interface Big {
   readonly look?: Look;
   readonly grips?: readonly Grip[];
   readonly example: string;
+  /** How thick the outer layers are, where an inner layer is 1: on the real 5×5×5 and 6×6×6 the corners and edges are bigger. */
+  readonly outer?: number;
 }
 
-function big({ n, name, about, tiles, blocks, colors, look = TILES, grips = cubeGrips(n), example }: Big): Draft {
-  const s = even(n);
+function big({ n, name, about, tiles, blocks, colors, look = TILES, grips = cubeGrips(n), example, outer = 1 }: Big): Draft {
+  // The cuts stay one cubie apart; only the outside moves out, so the turns are the same.
+  const s = even(n).map((x, i) => (i === 0 || i === n ? Math.sign(x) * (n / 2 - 1 + outer) : x));
   return {
     name, kind: `Bandaged ${n}×${n}×${n}`, about, colors, look, views: CUBE_VIEWS,
     pieces: gridPieces({ at: [s, s, s], tiles, blocks }),
@@ -45,6 +48,7 @@ export const master6 = () => big({
   // The plates fill more of each cubie here than on the smaller Calvin cubes (measured on the photos).
   look: { ...TILES, border: 0.085, corner: 0.16, radius: 0.12 },
   grips: grips6(),
+  outer: 1.2,
   example: "3Rw 3Uw 3Rw'",
 });
 
@@ -57,8 +61,9 @@ export const burr5 = () => big({
     R: 'abcde afcge hfigj kflgm knlom', L: 'abcde afcge hfigj kflgm knlom',
   },
   colors: [RED, BLUE, YELLOW, ORANGE, GREEN, WHITE],
-  // Thick plates that stand well proud of the cubies (measured on the photos).
-  look: { ...TILES, border: 0.1, lift: 0.11 },
+  // Thick plates that stand proud of the cubies, as on the photos; no taller, so that the black stays visible between them.
+  look: { ...TILES, border: 0.12, lift: 0.08 },
+  outer: 1.12,
   example: "2F 2B R",
 });
 

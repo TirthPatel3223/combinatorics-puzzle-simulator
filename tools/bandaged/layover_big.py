@@ -36,7 +36,7 @@ CORNERS = {
     '04682-04': ('UFR', dict(T=(174, -3), L=(8, 99), C=(192, 226), R=(341, 92), BL=(51, 240), B=(194, 350), BR=(309, 231))),
     '04682-05': ('DLB', dict(T=(171, -2), L=(8, 105), C=(196, 235), R=(341, 96), BL=(49, 240), B=(193, 350), BR=(303, 230))),
     'burr5-1': ('UFR', dict(T=(299, 4), L=(29, 120), C=(356, 231), R=(608, 95), BL=(48, 469), B=(353, 640), BR=(592, 425))),
-    'burr5-2': ('DLB', dict(T=(355, 0), L=(22, 93), C=(241, 257), R=(618, 124), BL=(28, 401), B=(238, 640), BR=(587, 484))),
+    'burr5-2': ('DLB', dict(T=(355, 0), L=(22, 93), C=(243, 222), R=(618, 124), BL=(28, 401), B=(238, 640), BR=(587, 484))),
     'ai6-calvin-white': ('RUF', dict(T=(395, 138), L=(121, 230), C=(375, 345), R=(663, 225), BL=(163, 543), B=(393, 703), BR=(633, 543))),
     'ai6-calvin-white2': ('LUB', dict(T=(437, 158), L=(188, 237), C=(403, 333), R=(689, 232), B=(415, 678), BR=(668, 538))),
 }
@@ -56,6 +56,32 @@ layover.P[:] = [(name, f'../bandaged-big/photos/{photo}.jpg', None, yaw, pitch, 
 THICK = ('calvins-dia-cube-4x4', 'calvins-burr-cube-5')
 
 
+def view(m, c, size, k=1, flat=False):
+    """layover.view, and with c[7:9]: how far the middle of the puzzle stands off the camera's axis. A photo cropped off centre
+    needs it (the vanishing points of the Burr-Cube-5's photos put the axis at their top edge). These puzzles have no loose layers,
+    which would use the same places of c."""
+    q = m.p @ Rot.from_rotvec(c[:3]).as_matrix().T
+    if len(c) > 7:
+        q = q + (c[7], c[8], 0)
+    z = np.exp(c[5]) - q[:, 2]
+    x = np.stack([c[3] + np.exp(c[6]) * q[:, 0] / z, c[4] - np.exp(c[6]) * q[:, 1] / z], 1) * k
+    return layover.raster(x.reshape(-1, 3, 2), (1 / z).reshape(-1, 3), np.arange(len(m.c)), size[0] * k, size[1] * k)
+
+
+layover.view = view
+
+
+class Mesh(layover.Mesh):
+    """With two places of c taken for the shift: layover.py makes c as long as 7 and the loose layers ask."""
+
+    def __init__(s, *a, **k):
+        super().__init__(*a, **k)
+        s.loose = [None, None]
+
+
+layover.Mesh = Mesh
+
+
 def pose(n, photo):
     """The camera that lays the marked corners of the cube on the marked pixels, in the pixels of layover's working image."""
     name, path, box, yaw, pitch, more = layover.P[n]
@@ -70,24 +96,41 @@ def pose(n, photo):
     t, l, r = (np.array(NORMAL[c]) for c in view)
     assert np.dot(np.cross(t, l), r) == 1, 'not a right-handed corner: ' + view
     at = dict(C=t + l + r, T=t - l - r, L=t + l - r, R=t + r - l, BL=l - t - r, B=l + r - t, BR=r - t - l)
-    A = np.array([at[q] for q in marks], float) * layover.Mesh(name).h
+    mesh = layover.Mesh(name)
+    A = np.array([at[q] for q in marks], float) * mesh.h
     B = (np.array(list(marks.values()), float) - (a, b)) * k
     F0 = 3.4 * layover.S
 
     def off(c):
-        q = A @ Rot.from_rotvec(c[:3]).as_matrix().T
+        q = A @ Rot.from_rotvec(c[:3]).as_matrix().T + (c[7], c[8], 0)
         z = np.exp(c[5]) - q[:, 2]
-        return np.r_[c[3] + np.exp(c[6]) * q[:, 0] / z - B[:, 0], c[4] - np.exp(c[6]) * q[:, 1] / z - B[:, 1], 3 * (c[6] - np.log(F0))]
+        return np.r_[c[3] + np.exp(c[6]) * q[:, 0] / z - B[:, 0], c[4] - np.exp(c[6]) * q[:, 1] / z - B[:, 1], 3 * (c[6] - np.log(F0)), c[7:9]]
 
     far = np.log(F0 * np.ptp(A[:, 0]) * 1.6 / max(np.ptp(B, axis=0)))
-    starts = [np.r_[(layover.base(yaw, 30) * turn).as_rotvec(), B.mean(0), far, np.log(F0)] for turn, yaw in itertools.product(layover.TURNS, (-45, 45))]
+    starts = [np.r_[(layover.base(yaw, 30) * turn).as_rotvec(), B.mean(0), far, np.log(F0), 0, 0] for turn, yaw in itertools.product(layover.TURNS, (-45, 45))]
     best = min((least_squares(off, s) for s in starts), key=lambda q: q.cost)
+    # Thick tiles stand in from the edges, so the cube's mathematical corner is nowhere on the puzzle. Each mark of the outline is
+    # moved to the point of the mesh that sticks out that way, and the middle one (C) to the corner of the cube without tiles.
+    half = np.abs(mesh.p.reshape(-1, 3, 3)[mesh.c == -1]).max()
+    for _ in range(4):
+        c = best.x
+        lens = lambda q: c[3:5] + np.exp(c[6]) * ((q[:, :2] + c[7:9]) * (1, -1)) / (np.exp(c[5]) - q[:, 2])[:, None]
+        turn = Rot.from_rotvec(c[:3]).as_matrix().T
+        for i, q in enumerate(marks):
+            if q == 'C':
+                A[i] = at[q] * half
+                continue
+            near = mesh.p[np.linalg.norm(mesh.p - at[q] * half, axis=1) < 0.9]
+            middle = lens(np.zeros((1, 3)))[0]
+            out = B[i] - middle
+            A[i] = near[np.argmax((lens(near @ turn) - middle) @ (out / np.linalg.norm(out)))]
+        best = least_squares(off, c)
     # Close-up photos converge more than layover's usual lens allows: hold the fit to the lens that the corners give.
     more['near'] = float(np.exp(best.x[6]) / F0)
     # Thick tiles show shaded sides: sort the photo's pixels by the colours found on it, as for the joined puzzles.
     if name in THICK:
         more['at'] = True
-    print(f'{photo}: marked corners off by at most {np.abs(best.fun[:-1]).max() / k:.1f} photo px, lens {more["near"]:.2f} of the usual', flush=True)
+    print(f'{photo}: marked corners off by at most {np.abs(best.fun[:2 * len(A)]).max() / k:.1f} photo px, lens {more["near"]:.2f} of the usual', flush=True)
     return [float(v) for v in best.x]
 
 
