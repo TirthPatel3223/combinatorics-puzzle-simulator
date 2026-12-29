@@ -49,11 +49,11 @@ def start(P):
 if __name__ == '__main__':
     job = sys.argv[1]
     if job == 'ghost':
-        P = [Photo(k, marks=m) for k, m in GHOST.items()]; s = start(P); t0 = np.r_[s[:7], 2.4 * s[6], s[7], .035, .035, .04, 1, 1]; free = [*range(12)]
+        P = [Photo(k, marks=m) for k, m in GHOST.items()]; s = start(P); t0 = np.r_[s[:7], 2.4 * s[6], s[7], .035, .035, .04, 1, 1]; free = [*range(14)]
     else:
         # The solved photo: its near corner is (1, h, 1). The middle is where the cells of the top meet.
-        P = [Photo('m332/cubein-2.jpg', marks=[((40,295),(-1,.81,1)), ((445,540),(1,.81,1)), ((382,55),(-1,.81,-1)), ((765,235),(1,.81,-1)), ((112,512),(-1,-.81,1)), ((448,755),(1,-.81,1)), ((728,460),(1,-.81,-1))])]
-        t0 = np.array([0, 0, 0, .1, -.1, -.1, .22, .56, 0, .035, .035, .045, .81, 1.]); free = [3, 4, 5, 6, 7, 9, 10, 11, 12, 13]
+        P = [Photo('m332/cubein-2.jpg', marks=[((40,295),(-1,.68,1)), ((445,540),(1,.68,1)), ((382,55),(-1,.68,-1)), ((765,235),(1,.68,-1)), ((112,512),(-1,-.68,1)), ((448,755),(1,-.68,1)), ((728,460),(1,-.68,-1))])]
+        t0 = np.array([0, 0, 0, .1, -.1, -.1, .22, .56, 0, .035, .035, .045, .68, 1.]); free = [3, 4, 5, 6, 7, 9, 10, 11, 12, 13]
     draw(P, model(t0), f'crazy-{job}-start.jpg', 800)
     t, V = fit(P, model, t0, reach=(.02, .012, .007, .005), rounds=6, free=free)
     print('tilt', t[:3].round(4), 'middle', t[3:6].round(4), 'cut', t[6].round(4), 'radius', t[7].round(4), 'askew', np.degrees(t[8]).round(2), 'borders', t[9:12].round(4), 'half sizes', t[12:].round(4)); print('axes', rot(t[:3]).T.round(4).tolist())

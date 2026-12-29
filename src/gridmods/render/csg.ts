@@ -38,7 +38,7 @@ function roofMesh({ Mesh }: ManifoldToplevel, s: Roof): InstanceType<ManifoldTop
 
 /** What a hollow strip takes away: rows of points across the edge, joined into a tube that reaches out of the cube. */
 function scoopMesh({ Mesh }: ManifoldToplevel, s: Scoop): InstanceType<ManifoldToplevel['Mesh']> {
-  const [rows, fine, out, end] = [96, 24, 0.3, 1.03];
+  const [rows, fine, out, end] = [64, 16, 0.3, 1.03];
   const verts: number[] = [];
   const m = fine + 4;
   for (let i = 0; i <= rows; i++) {
@@ -63,6 +63,20 @@ function scoopMesh({ Mesh }: ManifoldToplevel, s: Scoop): InstanceType<ManifoldT
   // Which way round depends on the frame: outwards for a, u, w right-handed.
   for (let i = 0; i < tris.length; i += 3) [tris[i + 1], tris[i + 2]] = [tris[i + 2], tris[i + 1]];
   return new Mesh({ numProp: 3, vertProperties: new Float32Array(verts), triVerts: new Uint32Array(tris) });
+}
+
+/** Whether a hollow strip takes anything away from a piece: its blocks lie along the edges. */
+function meets(s: Scoop, spec: Spec, { block }: Piece): boolean {
+  const reach = (n: Vec3): number => {
+    const k = spec.axes.findIndex((a) => Math.abs(dot(a, n)) > 0.9);
+    return (dot(spec.axes[k], n) > 0 ? block.hi[k] : -block.lo[k]) - dot(n, s.at);
+  };
+  const [from, to] = [Math.max(-1, -reach(scale(s.a, -1))), Math.min(1, reach(s.a))];
+  for (let i = 0; i <= 16; i++) {
+    const along = from + ((to - from) * i) / 16;
+    if (reach(s.u) > 1 - dip(s.r, along)[0] - 0.01 && reach(s.w) > 1 - dip(s.r, -along)[0] - 0.01) return true;
+  }
+  return false;
 }
 
 /** The inside of a surface as a solid, large enough to cut any body. */
@@ -297,6 +311,7 @@ function buildCurved(wasm: ManifoldToplevel, model: Model, piece: Piece): BuiltP
       solid = solid ? keep(solid.intersect(prim)) : prim;
     };
     faces.forEach(({ s }, i) => {
+      if (s.kind === 'scoop' && !meets(s, spec, piece)) return;
       if (faces.findIndex((f) => f.s === s) === i) cut(s, true);
     });
     if (look.cross) {

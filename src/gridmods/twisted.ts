@@ -20,7 +20,7 @@ export const SIZES = {
   burr5: { c: [-0.068, 0.163, -0.127], u: 0.24 },
   ai: { c: [-0.162, -0.1, -0.047], u: 0.373 },
   penrose: { c: [-0.16, -0.2, -0.12], u: 0.37, round: 0.55 },
-  curvy: { c: [-0.2, -0.067, -0.141], u: 0.334, arc: 2.45, dent: 0.78 },
+  curvy: { c: [-0.2, -0.063, -0.135], u: 0.331, arc: 2.47, dent: 0.78 },
   /** `thin`: the hidden middle layer of the 7×7 core; `u` is two of its layers. */
   super: { c: [0.172, 0.032, -0.099], thin: 0.18, u: 0.202 * 2 },
 } as const satisfies Record<string, Size & Record<string, unknown>>;
@@ -85,7 +85,7 @@ function burr(n: 4 | 5, { c, u }: Size, sides: Bricks, colors: readonly [foil: s
     colors: [colors[0]],
     look: { ...foil(n === 4 ? 0.038 : 0.036, 0.035, 0.026), plastic: colors[1] },
     middle: neg(c),
-    example: '',
+    example: n === 4 ? '[U 2D F2, U2]' : '[2U 2D R2, E2]',
   };
 }
 
@@ -108,7 +108,7 @@ function ai({ c, u }: Size): Draft {
     colors: [COLOR.silver],
     look: foil(0.046, 0.035, 0.026),
     middle: neg(c),
-    example: '',
+    example: "[2Uw2, 2Rw' 2Lw']",
   };
 }
 
@@ -133,7 +133,7 @@ function superMirror({ c, thin, u }: typeof SIZES.super): Draft {
     colors: [COLOR.silver],
     look: foil(0.046, 0.035, 0.026),
     middle: neg(c),
-    example: '',
+    example: "[2U, 2R']",
   };
 }
 

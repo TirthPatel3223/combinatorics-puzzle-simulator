@@ -128,7 +128,9 @@ def patch(n, d, parts, corner=.05, K=9, dense=240):
             u = np.cross(ax, [0, 0, 1.] if abs(ax[2]) < .9 else [1., 0, 0]); u /= np.linalg.norm(u); v = np.cross(ax, u); th = np.linspace(0, 2 * np.pi, 720, endpoint=False)[:, None]; k = np.cos(th) * u + np.sin(th) * v
             p = q0 + b * k; p = p + ((d - p @ n) / an)[:, None] * ax; m = k - (k @ n)[:, None] * n; m /= np.linalg.norm(m, axis=1, keepdims=True); curves.append((p - sg * w * m, sg * m)); continue
         if kind == 'line':
-            m = a - np.dot(a, n) * n; l = np.linalg.norm(m); m = m / l; e = (b - np.dot(a, n) * d) / l - w; t = np.cross(n, m); fs.append(lambda p, m=m, e=e: p @ m - e); s = np.linspace(-1.6, 1.6, dense)[:, None]; curves.append((n * d + e * m + s * t, np.tile(m, (dense, 1))))
+            m = a - np.dot(a, n) * n; l = np.linalg.norm(m)
+            if l < 1e-9: fs.append(lambda p, g=np.dot(a, n) * d - b: np.full(p.shape[:-1], g)); curves.append((np.zeros((0, 3)), np.zeros((0, 3)))); continue
+            m = m / l; e = (b - np.dot(a, n) * d) / l - w; t = np.cross(n, m); fs.append(lambda p, m=m, e=e: p @ m - e); s = np.linspace(-1.6, 1.6, dense)[:, None]; curves.append((n * d + e * m + s * t, np.tile(m, (dense, 1))))
         else:
             only = None
             if isinstance(kind, tuple): only = kind; kind = 'in'   # a round corner: the circle counts between two directions only

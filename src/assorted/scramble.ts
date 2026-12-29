@@ -445,6 +445,8 @@ function wayTo(from: State, own: readonly number[], last: readonly number[], wan
 /** Whether one plain turn of a layer leaves the solved puzzle in shape. */
 function keeps(model: Model, grip: number): boolean {
   const st = State.solved(model);
+  // Seen from where the cuts line up: askew ones would hold back the slices that stand on end.
+  for (const m of model.spec.opening ? parseSequence(model, model.spec.opening) : []) st.apply(resolveMove(st, m)!, false);
   st.apply(st.step(grip, 1));
   return (!model.spec.jumbles || st.inShape()) && !model.carrier?.stands(st);
 }

@@ -81,7 +81,7 @@ const ghost = (): Draft => {
   const [name, degrees] = ['d', Math.abs(askew)];
   const view = (dir: Vec3, up: Vec3) => ({ dir: own(dir), up: own(up) });
   return {
-    name: 'Lee Ghost Crazy 3×3×2', kind: 'Crazy ghost cube', meta: 'Lee · JuMo · 8 cm', example: `d${askew < 0 ? '' : "'"} R2 U R2`,
+    name: 'Lee Ghost Crazy 3×3×2', kind: 'Crazy ghost cube', meta: 'Lee · JuMo · 8 cm', example: `d${askew < 0 ? '' : "'"} R U R`,
     about: `A cube in six colours round a crazy 3×3×2 that is tilted and stands off its middle. The outer parts of the lower layer are turned away from the rest, so at first only the big layers move: turn the lower one by ${degrees}° (d) and all cuts line up. The two circles go with the upper layer, which holds one glued corner. The pieces all differ, so the shape tells where each belongs.`,
     body: FACES.map(({ n }, i) => ({ s: plane(own(n), 1 - dot(n, m)), color: i })),
     colors: [WHITE, YELLOW, ORANGE, RED, GREEN, BLUE],
@@ -92,7 +92,7 @@ const ghost = (): Draft => {
     under: plain(cuts),
     carry: { corner: at('UBL'), still: 'all' },
     look: { plastic: BLACK, border: 0.035, corner: 0.025, round: 0.022, ridge: 0.036 },
-    shifts: true, bandaged: true, scramble: 30, phrases: PARTING, rounds: 8,
+    shifts: true, scramble: 30, phrases: PARTING, rounds: 8,
     opening: askew < 0 ? 'd' : "d'",
     views: { corner: view(CUBE_VIEWS.corner.dir, Y), face: view(Z, Y), edge: view(CUBE_VIEWS.edge.dir, Y) },
   };
