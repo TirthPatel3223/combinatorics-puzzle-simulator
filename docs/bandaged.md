@@ -118,7 +118,7 @@ face seen at a slant hide the gaps between them.
 | --- | --- | --- |
 | Wall Cube | 0.095 | 0.03 |
 | Dia-Cube 4×4 | 0.155 | 0.08 |
-| Burr-Cube-5 | 0.12 | 0.08 |
+| Burr-Cube-5 | 0.10 | 0.08 |
 | Master 6×6×6 AI Bandage | 0.085 | 0.03 |
 
 The four B-cubes have the app's usual stickers, the Revenge the usual Calvin plates.

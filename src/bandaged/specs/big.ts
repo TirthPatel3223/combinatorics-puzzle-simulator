@@ -62,7 +62,7 @@ export const burr5 = () => big({
   },
   colors: [RED, BLUE, YELLOW, ORANGE, GREEN, WHITE],
   // Thick plates that stand proud of the cubies, as on the photos; no taller, so that the black stays visible between them.
-  look: { ...TILES, border: 0.12, lift: 0.08 },
+  look: { ...TILES, border: 0.1, lift: 0.08 },
   outer: 1.12,
   example: "2F 2B R",
 });
