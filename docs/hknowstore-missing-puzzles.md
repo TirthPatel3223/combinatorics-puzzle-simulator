@@ -35,7 +35,6 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 | 17 | Camouflage and stealth cuboids | 7 |
 | 18 | OS Cube | 1 |
 | 19 | Masterball | 1 |
-| 20 | Hungarian Rings | 1 |
 
 | Chunk | New shapes | Puzzles |
 |---|---|---|
@@ -316,16 +315,6 @@ These have axes, cuts, blocks or stops that no puzzle in the app has. Some have 
 | Puzzle | Code | What is known |
 |---|---|---|
 | [Masterball](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=N&itemid=9ba6cd6e-e858-4f6a-8087-105af11835b6) |  | 32 pieces, always a ball |
-
-### Chunk 20: Hungarian Rings (1)
-
-**Turns:** Two rings of coloured balls that cross in two places and slide through each other.
-
-**Start from:** `src/rounds` for the page; the balls move as two crossing cycles, nothing blocks.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Hungarian Rings](https://www.hknowstore.com/locale/en-US/Item.aspx?itemid=8614AD02-05A2-4FE0-86AE-3B49A56C6AF1) | CB320 | made in Hungary, 1982. The store's "Vintage Double Rings" (CB412) is probably the same puzzle |
 
 ## Part 2: new shapes on a mechanism the app has
 

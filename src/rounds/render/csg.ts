@@ -8,6 +8,7 @@ import { GERANIUM_OF, type GeraniumId, geraniums, middleOf } from '../puzzles/ge
 import { buildCircles } from './circles';
 import { FLAT_FOOT, FLAT_TOP, flatPiece, plate } from './flat';
 import { buildHexShaper } from './hexshaper';
+import { buildHungarian } from './hungarian';
 import type { BuiltPart } from './mesh';
 import { buildSnow } from './snow';
 import { buildSuperStar } from './superstar';
@@ -25,6 +26,8 @@ export async function buildParts(id: RoundId, kernel: () => Promise<ManifoldTopl
       return buildCircles(id === 'kanyon-wavy-2-circle-puzzle');
     case 'verypuzzle-seven-star-ufo':
       return buildUfo(await kernel());
+    case 'hungarian-rings':
+      return buildHungarian(await kernel());
     case 'verypuzzle-hex-shaper':
       return buildHexShaper();
     case 'verypuzzle-snow-mystery':

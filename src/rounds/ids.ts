@@ -17,6 +17,7 @@ export const ROUNDS = [
   { id: 'verypuzzle-eliac', title: 'VeryPuzzle Eliac', subtitle: 'Two circles, one turning by 90°, one by 180° · 55 pieces', badge: '2 circles' },
   { id: 'verypuzzle-snow-mystery', title: 'VeryPuzzle Snow Mystery', subtitle: 'A two-layer snowflake whose arms flip over between the layers', badge: '2 layers' },
   { id: 'verypuzzle-super-star', title: 'VeryPuzzle Super Star', subtitle: 'Twelve five-pointed and twenty six-pointed stars · 90 pieces', badge: '32 stars' },
+  { id: 'hungarian-rings', title: 'Hungarian Rings', subtitle: 'Endre Pap · two rings of 38 balls that cross in two places and pass balls to each other', badge: '38 balls' },
 ] as const;
 
 export type RoundId = (typeof ROUNDS)[number]['id'];
