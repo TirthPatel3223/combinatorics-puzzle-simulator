@@ -256,4 +256,6 @@ export interface Spec {
   readonly walk?: number;
   /** An example for the algorithm field. */
   readonly example: string;
+  /** What the names mean, under the algorithm field (HTML), where the text made from the grips would be hard to read. */
+  readonly legend?: string;
 }
