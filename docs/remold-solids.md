@@ -57,4 +57,18 @@ Built both ways in the engine, they have the same 14 pieces and the same three t
 - **Inside.** The flat part of the octahedron's cut over the core, and the size of the Kilominx's black ball (taken from the Lee Mirror Kilominx).
 - **Tower.** The photos are of Lee's 95 mm version; the large one is taken to have the same proportions.
 
+## Layover
+
+`tools/remold/layover.py` draws the final model over each photo and gives the Dice score of the stickers. The wrong model is the same one with every cut 0.08 further out.
+
+| Puzzle | Photo | Right | Wrong |
+|---|---|---|---|
+| Icosahedron Skewb | icd1 | 0.905 | 0.816 |
+| Icosahedron Skewb | icd2 | 0.920 | 0.828 |
+| Icosahedron Skewb | icd3 | 0.915 | 0.816 |
+| Icosahedron Skewb | icd4 | 0.916 | 0.830 |
+| Curvy Octahedron Megaminx | ocd3 | 0.947 | 0.772 |
+| Curvy Octahedron Megaminx | ocd4 | 0.928 | 0.789 |
+| Curvy Octahedron Megaminx | ocm1 | 0.927 | 0.795 |
+| Curvy Octahedron Megaminx | ocm2 | 0.945 | 0.821 |
 LAYOVER
