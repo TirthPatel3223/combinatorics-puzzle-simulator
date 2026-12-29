@@ -40,6 +40,16 @@ CORNERS = {
     'ai6-calvin-white': ('RUF', dict(T=(395, 138), L=(121, 230), C=(375, 345), R=(663, 225), BL=(163, 543), B=(393, 703), BR=(633, 543))),
     'ai6-calvin-white2': ('LUB', dict(T=(437, 158), L=(188, 237), C=(403, 333), R=(689, 232), B=(415, 678), BR=(668, 538))),
 }
+# Where the corners alone leave the camera off (the second Burr-Cube-5 photo, cut off at two edges): the middles of the plates, as
+# marked on the photo, under the number of the face whose colour they have. The camera is then fitted to these.
+CENTRES = {
+    'burr5-2': {
+        3: [(255, 184), (405, 148), (549, 110), (85, 70)],
+        4: [(39, 161), (71, 152), (110, 220), (156, 215), (201, 295)],
+        5: [(444, 218), (368, 402), (445, 374), (514, 352), (584, 215), (579, 325), (571, 428), (286, 304), (286, 430), (282, 542),
+            (433, 524)],
+    },
+}
 NORMAL = dict(U=(0, 1, 0), D=(0, -1, 0), R=(1, 0, 0), L=(-1, 0, 0), F=(0, 0, 1), B=(0, 0, -1))
 # The second 6x6x6 photo is the white-bodied cube in a hand: white plastic (the model's body, -1, takes the white face's colour),
 # the colours of two faces the other way round, the cube's outline traced and the thumb left out.
@@ -80,6 +90,55 @@ class Mesh(layover.Mesh):
 
 
 layover.Mesh = Mesh
+
+
+def plates(name):
+    """Of each plate of a mesh: the face whose colour it has, the middle of its top and the way the top looks."""
+    J = json.load(open(f'fit-out/bandaged/mesh/{name}.json'))
+    tri = (np.array(J['p']).reshape(-1, 3) - J['middle']).reshape(-1, 3, 3)
+    cross = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+    area = np.linalg.norm(cross, axis=1)
+    unit = cross / np.maximum(area, 1e-12)[:, None]
+    groups = {}
+    for i, key in enumerate(zip(J['piece'], J['c'])):
+        if key[1] >= 0 and np.abs(unit[i]).max() > .99 and area[i] > 1e-9:
+            groups.setdefault(key, []).append(i)
+    out = []
+    for (_, colour), ids in groups.items():
+        ids = np.array(ids)
+        way = np.round(unit[ids[np.argmax(area[ids])]])
+        height = tri[ids].mean(1) @ way
+        top = ids[(height > height.max() - 1e-3) & (unit[ids] @ way > .99)]
+        out.append((colour, (tri[top].mean(1) * area[top][:, None]).sum(0) / area[top].sum(), way))
+    return out
+
+
+def on_centres(name, marks, c, a, b, k, F0):
+    """The camera c fitted again to the marked middles of plates: each mark takes the nearest plate of its colour that shows."""
+    all_ = plates(name)
+    found = {colour: (np.array([q for q in all_ if q[0] == colour], dtype=object)) for colour in marks}
+    for _ in range(6):
+        turn = Rot.from_rotvec(c[:3]).as_matrix().T
+        A, B = [], []
+        for colour, at in marks.items():
+            mids = np.array([q[1] for q in found[colour] if (q[2] @ turn)[2] > 0])
+            q = mids @ turn + (c[7], c[8], 0)
+            x = c[3:5] + np.exp(c[6]) * (q[:, :2] * (1, -1)) / (np.exp(c[5]) - q[:, 2])[:, None]
+            for m in at:
+                mark = (np.array(m) - (a, b)) * k
+                A.append(mids[np.argmin(((x - mark) ** 2).sum(1))])
+                B.append(mark)
+        A, B = np.array(A), np.array(B)
+
+        def off(c):
+            q = A @ Rot.from_rotvec(c[:3]).as_matrix().T + (c[7], c[8], 0)
+            z = np.exp(c[5]) - q[:, 2]
+            return np.r_[c[3] + np.exp(c[6]) * q[:, 0] / z - B[:, 0], c[4] - np.exp(c[6]) * q[:, 1] / z - B[:, 1],
+                         3 * (c[6] - np.log(F0)), c[7:9]]
+
+        fit = least_squares(off, c, loss='soft_l1', f_scale=2)
+        c = fit.x
+    return c, np.hypot(fit.fun[:len(A)], fit.fun[len(A):2 * len(A)]) / k
 
 
 def pose(n, photo):
@@ -125,6 +184,10 @@ def pose(n, photo):
             out = B[i] - middle
             A[i] = near[np.argmax((lens(near @ turn) - middle) @ (out / np.linalg.norm(out)))]
         best = least_squares(off, c)
+    if photo in CENTRES:
+        c, off_by = on_centres(name, CENTRES[photo], best.x, a, b, k, F0)
+        best.x = c
+        print(f'{photo}: {len(off_by)} plate middles off by {np.median(off_by):.1f} photo px (median), {off_by.max():.1f} at most', flush=True)
     # Close-up photos converge more than layover's usual lens allows: hold the fit to the lens that the corners give.
     more['near'] = float(np.exp(best.x[6]) / F0)
     # Thick tiles show shaded sides: sort the photo's pixels by the colours found on it, as for the joined puzzles.

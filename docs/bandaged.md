@@ -305,6 +305,28 @@ How far the scores can be trusted:
 - **Roadblock I in its box** could not be fitted (0.42) and proves nothing.
 - The **Evil Twin** mid-turn photo separates the two directions clearly: 0.88 for `U'`, 0.31 for `U`.
 
+### The nine big cubes
+
+`python tools/bandaged/layover_big.py` (after `layover.gen.ts`) does the same for these, one photo after another; sheets go to
+`fit-out/bandaged-big/layover/`, the photos are in `dev-assets/bandaged-big/photos/` (not in the repository). Its camera starts from the
+cube's corners as marked on each photo. A shop photo may be cropped off centre, so the camera's axis need not pass through the middle of
+the cube. The second Burr-Cube-5 photo is cut off at two edges, and there the camera starts from the marked middles of twenty plates.
+
+| Puzzle | Photo 1 (right / wrong) | Photo 2 (right / wrong) |
+| --- | --- | --- |
+| CubeTwist Wall Cube 4×4 | 0.88 / 0.83 | 0.89 / 0.86 |
+| CubeTwist Bandaged 4×4 B234 | 0.93 / 0.90 | 0.93 / 0.89 |
+| CubeTwist Bandaged 4×4 B334 | 0.93 / 0.87 | 0.89 / 0.85 |
+| CubeTwist Bandaged 4×4 B443A | 0.92 / 0.87 | 0.91 / 0.86 |
+| CubeTwist Bandaged 4×4 B244 | 0.91 / 0.88 | 0.93 / 0.89 |
+| CubeTwist Bandaged Revenge #3 | 0.90 / 0.88 | 0.90 / 0.87 |
+| Calvin's Dia-Cube 4×4 | 0.85 / 0.78 | 0.87 / 0.81 |
+| Calvin's Burr-Cube-5 | 0.87 / 0.83 | BURR2 |
+| Calvin's Master 6×6×6 AI Bandage | 0.88 / 0.86 | 0.91 / 0.88 |
+
+The second 6×6×6 photo is the white-bodied cube in a hand: it is laid over the model with white plastic, two colours the other way
+round, and the thumb left out.
+
 ## Limits
 
 - There is no solver ladder for these puzzles.
