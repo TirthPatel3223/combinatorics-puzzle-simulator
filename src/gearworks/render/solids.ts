@@ -272,7 +272,7 @@ class Maker {
     return out;
   }
 
-  orbit(towers: boolean): Record<string, Part> {
+  orbit(towers: boolean, halves: boolean): Record<string, Part> {
     const { keep, wasm, spec } = this;
     const { edge } = spec.look;
     const o = ORBIT;
@@ -303,18 +303,19 @@ class Maker {
       out[kind] = { solid, shape: sh, stickers };
     }
     // Quarter 0 of the disc at the upper right of the front face: the one at the cube's corner. A half has quarters 0 and 1.
-    const piece = (half: boolean, z1: number): Part => {
+    const piece = (half: boolean, z1: number, radius: number = o.disc, sticker: number = o.sticker): Part => {
       const sh = new Shape(wasm, keep);
       const g = o.gap;
       const wedge = half ? box(CUT - 1, CUT + 1, CUT + g, CUT + 1) : box(CUT + g, CUT + 1, CUT + g, CUT + 1);
       const c = o.cross;
       const top = half ? box(CUT - 1, CUT + 1, CUT + c, CUT + 1) : box(CUT + c, CUT + 1, CUT + c, CUT + 1);
-      const region = keep(disc(wasm, keep, half ? o.towerRadius : o.disc, CUT, CUT).intersect(wedge));
+      const region = keep(disc(wasm, keep, radius, CUT, CUT).intersect(wedge));
       const solid = keep(sh.prism(IDENTITY3, region, 1 - o.depth + 0.006, z1 + 0.5).intersect(sh.halfSpace(N.z, z1, 1)));
-      return { solid, shape: sh, stickers: [this.flat(inset(keep, keep(disc(wasm, keep, half ? o.towerRadius - 0.018 : o.sticker, CUT, CUT).intersect(top)), 0, 0.01), IDENTITY3, z1)] };
+      return { solid, shape: sh, stickers: [this.flat(inset(keep, keep(disc(wasm, keep, sticker, CUT, CUT).intersect(top)), 0, 0.01), IDENTITY3, z1)] };
     };
     out.quarter = piece(false, 1);
-    if (towers) out.tower = piece(true, 1 + o.tower);
+    if (towers) out.tower = piece(true, 1 + o.tower, o.towerRadius, o.towerRadius - 0.018);
+    if (halves) out.half = piece(true, 1);
     return out;
   }
 }
@@ -326,7 +327,7 @@ export function buildParts(wasm: ManifoldToplevel, keepEach: Keep, spec: Gearwor
   const keep: Keep = (m) => (seen.has(m) ? m : (seen.add(m), keepEach(m)));
   const make = new Maker(wasm, keep, spec);
   const b = spec.body;
-  const parts = b.kind === 'cones' ? make.cones(b) : b.kind === 'shift' ? make.shift(b) : b.kind === 'timur' ? make.timur() : b.kind === 'geary' ? make.geary() : make.orbit(b.towers);
+  const parts = b.kind === 'cones' ? make.cones(b) : b.kind === 'shift' ? make.shift(b) : b.kind === 'timur' ? make.timur() : b.kind === 'geary' ? make.geary() : make.orbit(b.towers, !!b.halves);
   return parts;
 }
 

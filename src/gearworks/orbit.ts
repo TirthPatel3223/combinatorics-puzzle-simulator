@@ -16,6 +16,8 @@ export const CUT = 0.398;
 export interface OrbitSpec {
   /** The face whose discs are towers in halves. */
   readonly towers?: Face;
+  /** Faces whose discs are flat halves, with the axis (0 = x, 1 = y, 2 = z) that the two halves of a disc lie apart on. */
+  readonly halves?: Partial<Record<Face, 0 | 1 | 2>>;
 }
 const G = CUBE_GROUP.elements;
 const N = PIECES.length;
@@ -49,14 +51,15 @@ export function orbit(spec: OrbitSpec = {}): Machine {
   const span: number[] = [];
   for (let x = 0; x < 96; x++) {
     const tower = spec.towers && same(faceOf(x), FACE_NORMAL[spec.towers]);
-    if (tower) {
-      // The slits of the solved City Cube run along z: a half has two quarters on the same side in x.
+    // The slits of the solved City Cube run along z: a half has two quarters on the same side in x.
+    const apart = tower ? 0 : spec.halves?.[FACES.find((f) => same(faceOf(x), FACE_NORMAL[f]))!];
+    if (apart !== undefined) {
       const next = SPOTS[4 * (x >> 2) + ((x + 1) & 3)];
-      if ((SPOTS[x][0] > 0 ? 1 : -1) !== (next[0] > 0 ? 1 : -1) || Math.abs(SPOTS[x][0] - next[0]) > 1e-6) continue;
+      if (Math.abs(SPOTS[x][apart] - next[apart]) > 1e-6) continue;
     }
-    bodies.push({ id: bodies.length, part: tower ? 'tower' : 'quarter' });
+    bodies.push({ id: bodies.length, part: tower ? 'tower' : apart === undefined ? 'quarter' : 'half' });
     START.push(x);
-    span.push(tower ? 2 : 1);
+    span.push(apart === undefined ? 1 : 2);
   }
   const quartersOf = (s: State, k: number): number[] => {
     const x = s[N + k];
@@ -66,7 +69,7 @@ export function orbit(spec: OrbitSpec = {}): Machine {
     for (let k = 0; k < START.length; k++) {
       if (span[k] === 1) continue;
       const [a, b] = quartersOf(s, k);
-      if (inLayer(SPOTS[a], m.name as Face) !== inLayer(SPOTS[b], m.name as Face)) return `${m.name} is blocked: a tower stands across the cut.`;
+      if (inLayer(SPOTS[a], m.name as Face) !== inLayer(SPOTS[b], m.name as Face)) return `${m.name} is blocked: a ${spec.towers ? 'tower stands' : 'half disc lies'} across the cut.`;
     }
     return null;
   };
@@ -118,7 +121,7 @@ export function orbit(spec: OrbitSpec = {}): Machine {
     status(s) {
       const stuck = FACES.filter((f) => blocked(s, { name: f, n: 1 }));
       const away = START.filter((x, k) => !same(faceOf(s[N + k]), faceOf(x))).length;
-      return stuck.length ? `${stuck.join(', ')} blocked by the towers` : `${away} disc pieces on another face`;
+      return stuck.length ? `${stuck.join(', ')} blocked by the ${spec.towers ? 'towers' : 'half discs'}` : `${away} disc pieces on another face`;
     },
     format: (m) => `${m.name}${Math.abs(m.n) === 1 ? '' : Math.abs(m.n)}${way(m.n)}`,
     effort: (m) => 0.4 + 0.4 * Math.abs(m.n),

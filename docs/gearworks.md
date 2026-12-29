@@ -1,6 +1,6 @@
-# Nine gear puzzles
+# Eleven gear puzzles
 
-Nine gear puzzles sold by TheCubicle, on one engine, `src/gearworks/`. The tabs are `?puzzle=<id>` with the ids in `src/gearworks/ids.ts`.
+Nine gear puzzles sold by TheCubicle and the two Bandaged Gear Orbits from HKNowStore's list, on one engine, `src/gearworks/`. The tabs are `?puzzle=<id>` with the ids in `src/gearworks/ids.ts`.
 
 | puzzle | tab | positions |
 |---|---|---|
@@ -13,6 +13,8 @@ Nine gear puzzles sold by TheCubicle, on one engine, `src/gearworks/`. The tabs 
 | [QiYi 2×2 Gear Ball](https://www.thecubicle.com/products/qiyi-gear-ball) | `qiyi-gear-ball` | 6,561 |
 | [Sam Gear Orbit Cube](https://www.thecubicle.com/products/sam-gear-orbit-cube) | `sam-gear-orbit-cube` | not counted |
 | [Sam Gear Orbit City Cube (½ Turn)](https://www.thecubicle.com/products/sam-gear-orbit-city-cube-1-2-turn) | `sam-gear-orbit-city-cube` | not counted |
+| [Sam Gear Orbit Bandaged-2](https://twistypuzzles.com/app/museum/museum_showitem.php?pkey=7054) | `sam-gear-orbit-bandaged-2` | 19,647,216,558,549,292,708,265,396,797,440,000,000,000 with every piece told apart |
+| [Sam Gear Orbit Bandaged-4](https://twistypuzzles.com/app/museum/museum_showitem.php?pkey=7054) | `sam-gear-orbit-bandaged-4` | 248,832 that look different; 3,981,312 with every piece told apart |
 
 The tests count the first, fourth, sixth and seventh by visiting every position. Timur's is 12!/2 · 8¹² · 9⁸, checked with a group program (`tools/gearworks/count.py`).
 
@@ -28,6 +30,35 @@ The tests count the first, fourth, sixth and seventh by visiting every position.
 **2×2 gears** (`shift.ts`). The corners never leave their places. Closed, all eight run together (`G`). Pulled apart along an axis, the four gears of one half run alone (`U`, `R3'` ...). One unit is one tooth: 40° for a large gear, 60° for a small one.
 
 **Gear Orbits** (`orbit.ts`). A 3×3×3 with four discs on each face, each cut in quarters by the two cuts that cross in it. When a face turns by 90°, its discs turn another 90° the same way. On the City Cube the discs of the orange face are towers that are split once only: a half that stands across a cut blocks that turn. R and L never block.
+
+**Bandaged Gear Orbits** (`halves.ts`). See the next section.
+
+## The Bandaged Gear Orbits
+
+Designed by Sam Jiang, made by Calvin's Puzzle, 2023. They are the Gear Orbit with the quarters of some discs joined in pairs, so that such a disc is two halves with one slit.
+
+**What is joined** can be read from photos of all six faces of both cubes, and three sources agree (below).
+
+| | faces with halves | the slits run | faces with quarters | pieces |
+|---|---|---|---|---|
+| Bandaged-2 | orange, red | from white to yellow | white, yellow, blue, green | 16 halves, 64 quarters |
+| Bandaged-4 | white, green, yellow, blue | from orange to red | orange, red | 32 halves, 32 quarters |
+
+**What still turns.** A half that lies across a cut blocks that turn, like the towers of the City Cube. `tools/gearworks/halves.gen.ts` visits every arrangement of the halves that can be reached. There are only 4 on the Bandaged-2 and 7 on the Bandaged-4:
+- The faces at both ends of the slits **never turn**: white and yellow on the Bandaged-2, orange and red on the Bandaged-4. They have no buttons; a click on them says why.
+- Orange and red of the Bandaged-2 turn by 90°.
+- Blue and green of the Bandaged-2, and all four free faces of the Bandaged-4, can stop after 90°, but then only they and the opposite face go on. The rest is free again after 180°. So, apart from such a stop in between, they make half turns.
+- The eight inner quarters on the two faces that never turn stay where they are.
+
+A photo from Los Mundos de Rubik shows both cubes in a pattern. The Bandaged-2 has a checkerboard on white and yellow, but only stripes on the other four faces; the Bandaged-4 has it on orange and red. That is what `R2 L2 U2 D2` and `R2 L2 F2 B2` give, and what is left of the usual checkerboard when two faces do not turn. The model shows the colour of every sticker in that photo.
+
+**Scrambles.** Since the free faces only make these turns, random turns reach everything: 30 on the Bandaged-2 (blue and green by 180°) and 20 half turns on the Bandaged-4. No further algorithms are needed: the search leaves no other turn to find. Every group of pieces that can change places is turned in every scramble. Over 400 scrambles, the share of pieces away from home stops rising after about 20 turns on the first (corners 0.88, edges 0.75, quarters 0.82, halves 0.88) and 12 on the second (0.75, 0.59, 0.59, 0.75). It cannot be higher: some groups are pairs of edges or quarters that a half turn swaps, and these are at home half the time.
+
+The positions were counted a second time by a separate model in Python (`tools/gearworks/halves_count.py`). They leave out the stops after 90°.
+
+**Sources:** the [Twisty Puzzles museum](https://twistypuzzles.com/app/museum/museum_showitem.php?pkey=7054) ("eight sets (on two sides) of pieces are bandaged into half circles", images 11 to 14), [StrefaKostek](https://strefa-kostek.pl/calvins-puzzle-sam-gear-orbit-bandaged-4-cube-7473.html) (with a photo half way through a turn: the slits stand at 45°, as in the model), [Los Mundos de Rubik](https://www.losmundosderubik.es/en/cubo-3x3-engranajes/1645-calvin-sam-gear-orbit-cube-bandaged-2-y-4.html). No video of either cube turned up.
+
+LAYOVER_TABLE
 
 ## Geometry
 

@@ -43,6 +43,8 @@ const TURNS: Record<GearworkId, readonly (readonly [string, string])[]> = {
   'qiyi-gear-ball': [['', 'G'], ['U2', "R3'"]],
   'sam-gear-orbit-cube': [['', 'F'], ['R U', 'F']],
   'sam-gear-orbit-city-cube': [['', 'U'], ['U R', 'L']],
+  'sam-gear-orbit-bandaged-2': [['', 'U'], ['U R2', "R'"]],
+  'sam-gear-orbit-bandaged-4': [['', 'F'], ['F2 R2', 'L']],
 };
 const SAMPLES = 13;
 

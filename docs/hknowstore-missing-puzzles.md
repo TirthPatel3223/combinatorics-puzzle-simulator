@@ -31,7 +31,6 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 | 13 | Megaminx balls that do not fit | 2 |
 | 14 | Constrained and one-way 3×3s | 8 |
 | 15 | Bandaged 4×4 to 6×6 | 10 |
-| 16 | Bandaged Gear Orbits | 2 |
 | 17 | Camouflage and stealth cuboids | 7 |
 | 18 | OS Cube | 1 |
 | 19 | Masterball | 1 |
@@ -269,17 +268,6 @@ These have axes, cuts, blocks or stops that no puzzle in the app has. Some have 
 | [CT 4×4 Bandaged Revenge](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=e837385a-7cc9-445b-8a2a-8b30614caa2f) |  |  |
 | [CT 4×4 Wall Cube](https://www.hknowstore.com/locale/en-US/Item.aspx?itemid=4964BB4B-5A16-4ECB-8B88-44B6DFD2981A) |  |  |
 | [Evgeniy Dia-Cube-4](https://www.hknowstore.com/locale/en-US/product/Evgeniy-Dia-Cube-4-Bandaged-4x4x4-Black-Body-NS-CB4783) | CB4783 | 4×4×4 |
-
-### Chunk 16: Bandaged Gear Orbits (2)
-
-**Turns:** Sam Jiang's Gear Orbit, with some pieces joined.
-
-**Start from:** `src/gearworks` (`sam-gear-orbit-cube`), docs/gearworks.md.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Gear Orbit Bandaged-2](https://www.hknowstore.com/locale/en-US/product/Sam-Gear-Orbit-Bandaged-2-Cube-Black-Body-NS-CB5571B2) | CB5571B2 | the store does not say what is joined |
-| [Gear Orbit Bandaged-4](https://www.hknowstore.com/locale/en-US/category/Gear%20Series)\* |  | as above |
 
 ### Chunk 17: Camouflage and stealth cuboids (7)
 

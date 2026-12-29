@@ -1,5 +1,6 @@
 import { type Mat3, type Vec3, axisAngleMat3 } from '../puzzle/vec';
 import { gearCube } from './gearcube';
+import { JOINS, bandagedOrbit } from './halves';
 import { GEARWORKS, type GearworkId } from './ids';
 import type { Machine } from './machine';
 import type { OutlineId } from './outlines';
@@ -39,7 +40,7 @@ export interface GearworkSpec {
     | { readonly kind: 'shift'; readonly large: OutlineId; readonly small: OutlineId; readonly ball?: boolean }
     | { readonly kind: 'timur' }
     | { readonly kind: 'geary' }
-    | { readonly kind: 'orbit'; readonly towers: boolean };
+    | { readonly kind: 'orbit'; readonly towers: boolean; readonly halves?: boolean };
 }
 
 const C = { white: 0xf3f5f7, yellow: 0xf7d31c, red: 0xd0202c, orange: 0xf4711f, green: 0x13a04c, blue: 0x1758c9, sky: 0x1b9be3, lime: 0x4fae1a, rose: 0xe2324c };
@@ -125,6 +126,22 @@ const SPECS: Record<GearworkId, Omit<GearworkSpec, 'id' | 'title'>> = {
     machine: () => orbit({ towers: 'U' }),
     look: { ...LOOK, rim: 0.053, edge: 0.052, inner: 0.4, scale: 0.98, colours: cube('white', 'yellow', 'orange', 'red', 'blue', 'green') },
     body: { kind: 'orbit', towers: true },
+  },
+  'sam-gear-orbit-bandaged-2': {
+    maker: "Sam Jiang · Calvin's Puzzle", mm: 57, meta: '26 pieces of a 3×3×3, 64 quarters and 16 halves of discs',
+    about: 'The Gear Orbit with the discs of the orange and the red face in halves instead of quarters. Halves always lie across the cuts of the white and the yellow face, so these two never turn. Blue and green lock everything else after a quarter turn and set it free after a half turn; orange and red turn by 90°.',
+    hint: `${CLICK} Turns that a half disc blocks are greyed out; the white and the yellow face (F and B) never turn.`, example: "R2 U R2' U'",
+    machine: () => bandagedOrbit(JOINS.two),
+    look: { ...LOOK, rim: 0.053, edge: 0.052, inner: 0.4, colours: cube('white', 'yellow', 'orange', 'red', 'blue', 'green') },
+    body: { kind: 'orbit', towers: false, halves: true },
+  },
+  'sam-gear-orbit-bandaged-4': {
+    maker: "Sam Jiang · Calvin's Puzzle", mm: 57, meta: '26 pieces of a 3×3×3, 32 quarters and 32 halves of discs',
+    about: 'The Gear Orbit with the discs of the white, green, yellow and blue face in halves instead of quarters. Halves always lie across the cuts of the orange and the red face, so these two never turn. Each of the other four locks its neighbours after a quarter turn and sets them free after a half turn.',
+    hint: `${CLICK} Turns that a half disc blocks are greyed out; the orange and the red face (U and D) never turn.`, example: "R2 F2 R2' F2'",
+    machine: () => bandagedOrbit(JOINS.four),
+    look: { ...LOOK, rim: 0.053, edge: 0.052, inner: 0.4, colours: cube('white', 'yellow', 'orange', 'red', 'blue', 'green') },
+    body: { kind: 'orbit', towers: false, halves: true },
   },
 };
 
