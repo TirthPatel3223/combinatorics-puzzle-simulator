@@ -44,6 +44,15 @@ const COUNTS: Record<IcosaId, { axes: number; pieces: number; stickers: number }
   'verypuzzle-giga-rhombic-tuttminx': { axes: 42, pieces: 962, stickers: 1232 },
   'verypuzzle-tuttminx-f2': { axes: 32, pieces: 362, stickers: 492 },
   'verypuzzle-gigatuttminx': { axes: 32, pieces: 722, stickers: 1112 },
+  // The maker's cards again (docs/big-stingrays.md).
+  'verypuzzle-big-stingray': { axes: 50, pieces: 122, stickers: 360 },
+  'verypuzzle-big-stingray-f1': { axes: 50, pieces: 302, stickers: 390 },
+  'verypuzzle-big-stingray-f2': { axes: 50, pieces: 302, stickers: 380 },
+  'verypuzzle-rhombic-triacontahedron-f1': { axes: 30, pieces: 182, stickers: 332 },
+  // Its middles have two stickers to a colour, which makes the 312 of the card.
+  'verypuzzle-icosahedron-chaotic': { axes: 20, pieces: 182, stickers: 252 },
+  // The card says 202 pieces; its own photos and its 270 stickers give 206.
+  'verypuzzle-icosahedron-77': { axes: 20, pieces: 206, stickers: 270 },
 };
 
 describe('the icosahedral puzzles', () => {
@@ -58,13 +67,14 @@ describe('the icosahedral puzzles', () => {
     expect({ axes: m.axes.length, pieces: m.visibleCount, stickers: m.stickerCount }).toEqual(COUNTS[id]);
     // The solid has all sixty rotations, and the pieces keep them.
     expect(GROUP).toHaveLength(60);
-    for (const s of m.shapes) expect(60 % s.count, s.name).toBe(0);
+    // Where parts carry rings of their own the pieces of all rings are alike, however many that makes.
+    if (!m.spec.petals) for (const s of m.shapes) expect(60 % s.count, s.name).toBe(0);
     const s = State.solved(m);
     expect(s.isSolved()).toBe(true);
     m.axes.forEach((x, axis) =>
       x.cuts.forEach((_, layer) => {
-        // Of the 66's edges only those turn that both rings beside them are in line with.
-        if (m.spec.rings && !s.canTurn(axis, layer)) return;
+        // Of the 66's edges only those turn that both rings beside them are in line with; the 77 is much the same.
+        if ((m.spec.rings || m.spec.petals) && !s.canTurn(axis, layer)) return;
         expect(s.canTurn(axis, layer)).toBe(true);
         expect(s.members(axis, layer).length).toBeGreaterThan(0);
         const n = m.spec.families[x.family].order;
@@ -120,6 +130,57 @@ describe('the Rhombic Tuttminxes', () => {
     expect(s.isSolved()).toBe(false);
     s.apply(s.step(e, 0, 1));
     expect(s.isSolved()).toBe(true);
+  });
+});
+
+describe('the balls whose parts do not fit each other', () => {
+  const degrees = (s: State, axis: number) => s.stops(axis).map((x) => Math.round((x.angle * 1800) / Math.PI) / 10);
+
+  it('turn a hexagon of the Chaotic by a sixth only while all three overlaps beside it have its own cuts', () => {
+    const m = modelOf('verypuzzle-icosahedron-chaotic');
+    const s = State.solved(m);
+    const sixth = () => m.axes.flatMap((_, i) => (degrees(s, i).includes(60) ? [i] : []));
+    expect(s.free()).toHaveLength(20);
+    expect(sixth()).toHaveLength(8);
+    // Two of them are never side by side.
+    for (const i of sixth()) for (const j of sixth()) if (i !== j) expect(m.axes[i].a.reduce((n, v, k) => n + v * m.axes[j].a[k], 0)).toBeLessThan(0.5);
+    const [first] = sixth();
+    s.apply(s.stops(first)[0].turn);
+    expect(s.isSolved()).toBe(false);
+    // Every hexagon still turns by thirds.
+    expect(s.free()).toHaveLength(20);
+    m.axes.forEach((_, i) => expect(degrees(s, i)).toEqual(expect.arrayContaining([120, 240])));
+  });
+
+  it('line a heptagon of the 77 up with one neighbour at a time', () => {
+    const m = modelOf('verypuzzle-icosahedron-77');
+    const s = State.solved(m);
+    // One heptagon of each pair, and the two hexagons that have all three heptagons beside them in line.
+    const free = s.free().map(gripAxis);
+    expect(free.filter((i) => m.axes[i].family === 0)).toHaveLength(6);
+    expect(free.filter((i) => m.axes[i].family === 1)).toHaveLength(2);
+    const [seven] = free;
+    expect(degrees(s, seven)).toEqual(Array.from({ length: 20 }, (_, k) => Math.round((3600 * (k + 1)) / 21) / 10));
+    // A whole seventh changes nothing that can be seen: the ring looks as before.
+    const before = s.free();
+    s.apply(s.step(seven, 0, 1));
+    expect(s.free()).toEqual(before);
+    expect(s.isSolved()).toBe(true);
+    // Fewer pieces are in a hexagon's way once the heptagons round it are turned towards it.
+    const six = m.axes.findIndex((x, i) => x.family === 1 && !free.includes(i));
+    const dot = (a: readonly number[], b: readonly number[]) => a.reduce((n, v, k) => n + v * b[k], 0);
+    const crossing = (t: State) => m.pieces.filter((_, i) => t.relation(i).across[six >> 5] & (1 << (six & 31))).length;
+    m.axes.forEach((x, i) => {
+      if (x.family || dot(x.a, m.axes[six].a) < 0.7) return;
+      const best = [null, ...s.stops(i).map((q) => q.turn)].map((turn) => {
+        const t = s.clone();
+        if (turn) t.apply(turn);
+        return { turn, n: crossing(t) };
+      });
+      const least = best.reduce((a, b) => (b.n < a.n ? b : a));
+      if (least.turn) s.apply(least.turn);
+    });
+    expect(crossing(s)).toBeLessThan(crossing(State.solved(m)));
   });
 });
 

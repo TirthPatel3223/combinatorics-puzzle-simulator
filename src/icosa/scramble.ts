@@ -10,6 +10,7 @@ import { ChunkMeter, type StopTurn, intactness, jumbleWalk } from '../puzzle/jum
 import { type Mat3, type Vec3, dot, length, mat3Vec, sub } from '../puzzle/vec';
 import { GROUP } from './frame';
 import type { Model } from './model';
+import { petalTurns } from './petals';
 import { formatMove, nameTurn, parseSequence, resolveMove } from './notation';
 import { State, type Turn, type TurnDir, grip, gripAxis, gripLayer, invertTurn, stepsIn } from './state';
 
@@ -122,8 +123,8 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
     turns.push({ ...turn, name: formatMove(model, nameTurn(state, turn, dir)) });
     state.apply(turn, false);
   };
-  if (spec.rings) {
-    ringTurns(state, rng, play);
+  if (spec.rings || spec.petals) {
+    (spec.petals ? petalTurns : ringTurns)(state, rng, play);
     return { turns, mixed: turns.length, state };
   }
   // Axes whose own symmetry keeps the shape.

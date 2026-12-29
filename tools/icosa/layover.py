@@ -30,6 +30,9 @@ USE['icosahedral-mixup'] = ['witeden-black', 'witeden-clear']
 for i, ks in {'verypuzzle-rhombic-tuttminx': '63-0 63-1 63-2 63-5', 'verypuzzle-rhombic-tuttminx-f1': '65-0 65-2 65-5', 'verypuzzle-rhombic-tuttminx-f2': '85-0 85-2 85-1', 'verypuzzle-rhombic-tuttminx-66': '71-0 71-1',
               'verypuzzle-giga-rhombic-tuttminx': '75-0 75-1', 'verypuzzle-tuttminx-f2': '89-0 89-1', 'verypuzzle-gigatuttminx': '61-0'}.items():
     USE[i] = ['vp' + k for k in ks.split()]; FILES.update({'vp' + k: (f'fit-out/rhombic/plain/vp{k}.png', None, 85) for k in ks.split()})
+# The Big Stingray and its relatives: poses from stingray.py and seven.py (`stingray.py start <photo>`)
+for i, ks in {'big-stingray': '81-1 81-2', 'big-stingray-f1': '82-1 82-2', 'big-stingray-f2': '83-1 83-2 83-3', 'rhombic-triacontahedron-f1': '64-1 64-2', 'icosahedron-chaotic': '67-1 67-2', 'icosahedron-77': '68-2 68-4 68-5'}.items():
+    USE['verypuzzle-' + i] = ['vp' + k for k in ks.split()]; FILES.update({'vp' + k: (f'fit-out/stingray/plain/vp{k}.png', None, 85) for k in ks.split()})
 PLAIN = ('shengshou', 'yuxin-petal')          # no stickers: a groove is a shade of its own face
 OF = {k: i for i, ks in USE.items() for k in ks}
 unit = lambda v: v / np.linalg.norm(v)
@@ -48,8 +51,9 @@ def flat_flower(a, P, on, N=360):
 class Mesh:
     def __init__(s, d, axes):
         import geom; w = min(range(12), key=lambda i: abs(geom.V[i] @ geom.V[0] - 5 ** -.5)); A = np.array(axes); j = min(range(12), key=lambda i: abs(A[i] @ A[0] - 5 ** -.5))
-        M = frame(geom.V[0], geom.V[w]) @ frame(A[0], A[j]).T; T = lambda p: np.asarray(p, float) @ M.T      # from the app's frame into the photo tools'
-        s.n = T([f['n'] for f in d['faces']]); s.d = np.array([f['d'] for f in d['faces']]); s.mid = s.n * s.d[:, None]; s.corners = [T(f['corners']) for f in d['faces']]
+        r = [np.linalg.norm(l, axis=1) for x in d['stickers'] for l in x['loops'] if l]; lo, hi = min(map(min, r)), max(map(max, r)); s.ball = lo > .99 * hi; size = hi if s.ball else 1.      # the poses are for balls of radius 1
+        M = frame(geom.V[0], geom.V[w]) @ frame(A[0], A[j]).T / size; T = lambda p: np.asarray(p, float) @ M.T      # from the app's frame into the photo tools'
+        s.n = T([f['n'] for f in d['faces']]) * size; s.d = np.array([f['d'] for f in d['faces']]) / size; s.mid = s.n * s.d[:, None]; s.corners = [T(f['corners']) for f in d['faces']]
         s.st = [(x['face'], x['family'], [T(l) for l in x['loops']]) for x in d['stickers'] if x['loops']]; s.pts = np.concatenate([l for _, _, L in s.st for l in L]); s.at = np.cumsum([0] + [len(l) for _, _, L in s.st for l in L])
         s.R = max(np.linalg.norm(c, axis=1).max() for c in s.corners); s.tall = []
         if d['cap']:   # caps on the corners, in the way of what lies behind them
@@ -57,6 +61,7 @@ class Mesh:
             for p in T(d['corners']):
                 a = unit(p); u = unit(np.cross(a, [.3, .5, .81])); w = np.cross(a, u); t = np.linspace(0, 2 * np.pi, 40, endpoint=False)[:, None]; ring = lambda r, h: p + a * h + r * (np.cos(t) * u + np.sin(t) * w)
                 s.tall.append((p + a * c['height'], np.concatenate([ring(c['r'], c['height']), ring(c['r'], c['height'] - .036)]), ring(c['stem'], 0), None))
+        s.at0 = np.array([np.concatenate(L).mean(0) for _, _, L in s.st]) if s.ball else None
         s.grip = d['grip']; s.open = d.get('open', False); s.id = ''; s.paint = d.get('paint', False)
         s.flower = [flat_flower(T([f['a']])[0], T(np.array([t['p'] for t in f['tri']]).reshape(-1, 3)), np.array([t['on'] for t in f['tri']])) for f in d['flowers']]
 def project(P, c): X = P @ Rot.from_rotvec(c[:3]).as_matrix().T; ox, oy, D = -c[7] * c[6], -c[8] * c[6], c[6]; k = D / (D - X[:, 2]); return np.stack([c[3] + c[5] * (ox + (X[:, 0] - ox) * k), c[4] - c[5] * (oy + (X[:, 1] - oy) * k)], 1)
@@ -67,12 +72,12 @@ def render(m, c, shape, faces=False):
     e = eye(c); v = e - m.mid; f = np.einsum('ij,ij->i', m.n, v) / np.linalg.norm(v, axis=1); out = np.zeros(shape, np.int32); p = project(m.pts, c); q = 0
     todo = list(range(len(m.st)))
     if m.paint: far = np.array([np.linalg.norm(e - k.mean(0)) for k in m.corners]); todo.sort(key=lambda i: -far[m.st[i][0]])      # not convex: the nearer faces over the farther ones
-    first = np.cumsum([0] + [len(L) for _, _, L in m.st])
+    first = np.cumsum([0] + [len(L) for _, _, L in m.st]); front = (m.at0 @ e > 1.02) if m.ball else None
     for i in todo:
         face, _, L = m.st[i]; q = first[i]
         if m.paint and f[face] > 0: cv2.fillConvexPoly(out, cv2.convexHull(I8(project(m.corners[face], c))), 0, cv2.LINE_8, 4)
         ls = [I8(p[m.at[q + k]:m.at[q + k + 1]]) for k in range(len(L))]; q += len(L)
-        if f[face] > .02:
+        if front[i] if m.ball else f[face] > .02:
             if len(ls) > 1 and m.tall: ls = ls[:1]
             if len(ls) > 1 and m.grip:   # a star standing on the face: its walls in black, its top in the face's colour
                 big = max(range(len(ls)), key=lambda k: abs(cv2.contourArea(ls[k]))); cv2.fillPoly(out, [ls[big]], i + 1, cv2.LINE_8, 4)
@@ -149,9 +154,24 @@ def line_up(m, img, x):
         for k in range(5):
             m.pts[at] = old @ Rot.from_rotvec(v * np.radians(12 * k)).as_matrix().T; lab, fm, f = render(m, y, im.shape[:2], True); A, ok, _ = photo_mask(im, lab, fm, m, y[5]); p = project(v[None], y)[0]; yy, xx = np.mgrid[:im.shape[0], :im.shape[1]]; z = ok & (np.hypot(xx - p[0], yy - p[1]) < .3 * y[5]); best.append(dice(A & z, (lab > 0) & z))
         k = int(np.argmax(best)); m.pts[at] = old @ Rot.from_rotvec(v * np.radians(12 * k)).as_matrix().T
+# A round part of these may stand turned by steps that keep its colours right, and some do on the photos: axes, how wide, steps.
+TURNED = {'verypuzzle-big-stingray-f1': ('E', 15.5, (0, 90)), 'verypuzzle-big-stingray-f2': ('F', 17.7, (0, 60)), 'verypuzzle-icosahedron-chaotic': ('V', 16, (0, 72, 144, 216, 288))}
+def turn_parts(m, img, x):
+    """Each round part turned to the one of its steps that fits best, and which ones that were."""
+    import geom; axes, wide, steps = TURNED[m.id]; s = 700 / max(img.shape[:2]); im = cv2.resize(img, None, fx=s, fy=s, interpolation=cv2.INTER_AREA); y = np.r_[x[:3], (x[3:5] + .5) * s - .5, x[5] * s, x[6:]]; first = np.cumsum([0] + [len(L) for _, _, L in m.st]); moved = []
+    for j, v in enumerate(getattr(geom, axes)):
+        if v @ eye(y) / np.linalg.norm(eye(y)) < .45: continue
+        own = [i for i, (_, _, L) in enumerate(m.st) if max(np.degrees(np.arccos(np.clip(l @ v / np.linalg.norm(l, axis=1), -1, 1))).max() for l in L) < wide]
+        if not own: continue
+        at = np.concatenate([np.arange(m.at[first[i]], m.at[first[i + 1]]) for i in own]); old = m.pts[at].copy(); best = []
+        for a in steps:
+            m.pts[at] = old @ Rot.from_rotvec(v * np.radians(a)).as_matrix().T; lab, fm, f = render(m, y, im.shape[:2], True); A, ok, _ = photo_mask(im, lab, fm, m, y[5]); p = project(v[None], y)[0]; yy, xx = np.mgrid[:im.shape[0], :im.shape[1]]; z = ok & (np.hypot(xx - p[0], yy - p[1]) < np.sin(np.radians(wide)) * y[5]); best.append(dice(A & z, (lab > 0) & z))
+        k = int(np.argmax(best)); k = k if best[k] > best[0] + .03 else 0; m.pts[at] = old @ Rot.from_rotvec(v * np.radians(steps[k])).as_matrix().T
+        if k: moved.append((axes + str(j), steps[k], round(best[0], 2), round(best[k], 2)))
+    print(m.id, 'parts that stand turned:', moved, flush=True)
 def job(key):
     cv2.setNumThreads(1); id = OF[key]; d = json.load(open(f'fit-out/icosa/mesh/{id}.json')); img = picture(key); x0 = start(key); out = {}; pics = []; fixed = None
-    for w in ('right', 'wrong'): m = Mesh(d[w], d['axes']); m.id = id; m.open = id.startswith('verypuzzle-void'); line_up(m, img, x0) if id.endswith('-66') else None; x0 = refine(m, img, x0, fixed=fixed); out[w], pic, fixed = score(m, img, x0, fixed); pics.append(pic)
+    for w in ('right', 'wrong'): m = Mesh(d[w], d['axes']); m.id = id; m.open = id.startswith('verypuzzle-void'); line_up(m, img, x0) if id.endswith('-66') else turn_parts(m, img, x0) if id in TURNED else None; x0 = refine(m, img, x0, fixed=fixed); out[w], pic, fixed = score(m, img, x0, fixed); pics.append(pic)
     os.makedirs(f'fit-out/{id}', exist_ok=True); cv2.imwrite(f'fit-out/{id}/{key}.png', np.vstack(pics)); return key, out
 def search(key, seeds=1500):
     """Many poses against 'brighter than the plastic' at a small size, the best refined."""

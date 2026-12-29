@@ -6,6 +6,7 @@
 import type { CrossSection, Manifold, ManifoldToplevel } from 'manifold-3d';
 import { type Vec3, add, cross, dot, length, normalize, scale, sub } from '../../puzzle/vec';
 import { type Model, type Shape, basis } from '../model';
+import { drawn } from './art';
 import { type P2, nearest } from './outline';
 import type { RoundBody } from './body';
 
@@ -55,11 +56,12 @@ export function ballSticker(wasm: ManifoldToplevel, model: Model, shape: Shape, 
   };
   const field = shape.faces[k];
   const { corners } = solid.faces[field];
-  const sides = corners.map((p, i) => normalize(cross(p, corners[(i + 1) % corners.length])));
+  // Where a part has one colour throughout, its fields' borders do not count.
+  const sides = model.isWhole(shape.inside) ? [] : corners.map((p, i) => normalize(cross(p, corners[(i + 1) % corners.length])));
   /** What is left with this much taken off for the border, and corners this round. */
   const outline = (corner: number): P2[][] => {
     const inset = look.border + corner;
-    let area = disc(sides[0], Math.PI / 2 - inset)!;
+    let area = sides.length ? disc(sides[0], Math.PI / 2 - inset)! : disc(c, 1.2)!;
     for (const m of sides.slice(1)) area = keep(area.intersect(disc(m, Math.PI / 2 - inset)!));
     for (const i of [...shape.inside, ...shape.outside]) {
       const { a, surface } = model.walls[i];
@@ -80,23 +82,29 @@ export function ballSticker(wasm: ManifoldToplevel, model: Model, shape: Shape, 
   const layers = model.spec.families.flatMap((f, family) => f.cuts.map((_, layer) => [family, layer]));
   const within = layers.map(([family, layer]) => shape.inside.filter((i) => model.walls[i].family === family && model.walls[i].layer === layer).length);
   const kind = frames?.on(within, field) ?? null;
+  const spots = (frames?.spots?.at ?? []).filter((p) => dot(p, c) > 0.5);
   return mine.map((loop) => {
-    if (!kind) return { loops: [loop], at };
-    const own = keep(new C([loop.map((p): [number, number] => [p[0], p[1]])], 'NonZero'));
+    if (!kind && !spots.length) return { loops: [loop], at };
+    let own = keep(new C([loop.map((p): [number, number] => [p[0], p[1]])], 'NonZero'));
+    for (const p of spots) own = keep(own.subtract(disc(p, frames!.spots!.r)!));
+    if (spots.length) own = keep(keep(keep(own.offset(-0.004, 'Round', 2, 32)).offset(0.004, 'Round', 2, 32)).simplify(2e-5));
+    if (!kind) return { loops: own.toPolygons().map((q) => q.map((p): P2 => [p[0], p[1]])), at };
     const { rim } = frames!;
     let cut: CrossSection;
-    if (kind === 'rim') {
+    if (kind && kind !== 'rim' && kind !== 'star') cut = drawn(wasm, keep, kind, own, model, shape, field, flat);
+    else if (kind === 'rim') {
       const r = look.corner * 0.7;
       cut = keep(own.subtract(keep(keep(own.offset(-rim - r, 'Miter', 4, 32)).offset(r, 'Round', 2, 32))));
     } else {
       // A star with an arm to every corner of the piece, and round notches between them.
-      const tips = model.walls.filter((q) => q.axis < 0 && q.within === shape.inside[0]).map((q) => flat(q.a)).map(([x, y]) => Math.atan2(y, x) + Math.PI / 6);
+      const arms = model.walls.filter((q) => q.axis < 0 && q.within === shape.inside[0]);
+      const tips = arms.map((q) => flat(q.a)).map(([x, y]) => Math.atan2(y, x) + Math.PI / arms.length);
       const reach = Math.max(...loop.map(([x, y]) => Math.hypot(x, y)));
-      const arm = 0.155 * reach;
+      const arm = 0.107 * reach;
       const bars = tips.map((t): Ring => [[0, -arm], [reach, -arm], [reach, arm], [0, arm]].map(([x, y]) => [x * Math.cos(t) - y * Math.sin(t), x * Math.sin(t) + y * Math.cos(t)]));
-      const middle = Array.from({ length: 48 }, (_, i): [number, number] => [0.4 * reach * Math.cos((i * Math.PI) / 24), 0.4 * reach * Math.sin((i * Math.PI) / 24)]);
+      const middle = Array.from({ length: 48 }, (_, i): [number, number] => [0.33 * reach * Math.cos((i * Math.PI) / 24), 0.33 * reach * Math.sin((i * Math.PI) / 24)]);
       const star = keep(keep(new C([middle, ...bars], 'NonZero')).intersect(own));
-      const r = 0.1 * reach;
+      const r = 0.08 * reach;
       cut = keep(keep(keep(star.offset(r, 'Round', 2, 40)).offset(-1.9 * r, 'Round', 2, 40)).offset(0.9 * r, 'Round', 2, 40));
     }
     return { loops: cut.toPolygons().map((q) => q.map((p): P2 => [p[0], p[1]])), at };

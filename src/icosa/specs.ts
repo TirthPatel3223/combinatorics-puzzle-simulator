@@ -2,6 +2,7 @@
 
 import { type Vec3, add, cross, dot, length, normalize, scale, sub } from '../puzzle/vec';
 import { BALL_SPECS } from './balls';
+import { STINGRAY_SPECS } from './stingrays';
 import { THIRTY_TWO, TWELVE, TWENTY } from './colors';
 import { type Axis, E, F, V, discs } from './frame';
 import { BIRD, CLAWS, EYE } from './lovebird';
@@ -501,6 +502,7 @@ export const SPECS: readonly PuzzleSpec[] = [
     scramble: { mix: 150 },
   },
   ...BALL_SPECS,
+  ...STINGRAY_SPECS,
 ];
 
 export const specOf = (id: string): PuzzleSpec => {
