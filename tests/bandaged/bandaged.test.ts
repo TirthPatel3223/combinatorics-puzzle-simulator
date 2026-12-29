@@ -59,8 +59,8 @@ const GROWN: readonly BandagedId[] = ['calvins-evil-twin-4x4', 'devil-twin-5x5',
 const JOINED = BANDAGED.map((p) => p.id).filter((id) => PLACEMENTS.get(id)?.category === 'joined' && !GROWN.includes(id));
 
 describe('bandaged puzzles', () => {
-  it('has 43 bandaged and 23 joined ones, each with its own id', () => {
-    expect(new Set(IDS).size).toBe(66);
+  it('has 43 bandaged, 23 joined and 7 hidden-layer ones, each with its own id', () => {
+    expect(new Set(IDS).size).toBe(73);
     expect(JOINED).toHaveLength(23);
   });
 
