@@ -108,7 +108,7 @@ if __name__ == '__main__':
             if one.sum() < 12: continue
             v, c = np.unique(s.cl[one], return_counts=True); n += 1; got = v[c.argmax()]; want = HUE[q['c']]; ok += got == want
             if got != want: miss.append(f"{q['part']} {want}>{got}")
-        print(f'  | colours {ok}/{n}', *miss[:6], flush=True)
+        print(f'  | colours {ok}/{n}, not seen {sum(m[-1] == "-" for m in miss)}, wrong', *[m for m in miss if m[-1] != '-'], flush=True)
         L = s.im.copy(); cv2.drawContours(L, cv2.findContours(M, 1, 1)[0], -1, (255, 0, 255), 1); R = s.im * 0
         for q in s.st: R[s.draw(s.x, [q]) > 0] = [(q['c'] >> b) & 255 for b in (0, 8, 16)]
         p = proj(s.obj, s.x, s.c); p = np.clip(p, 0, (s.im.shape[1], s.im.shape[0])); x0, y0 = np.maximum(p.min(0) - 12, 0).astype(int); x1, y1 = (p.max(0) + 12).astype(int); cv2.imwrite(os.path.join(OUT, f'halves-{key}.png'), np.hstack([i[y0:y1, x0:x1] for i in (s.im, R, cv2.addWeighted(s.im, .5, R, .5, 0), L)]))

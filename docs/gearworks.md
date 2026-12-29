@@ -58,7 +58,27 @@ The positions were counted a second time by a separate model in Python (`tools/g
 
 **Sources:** the [Twisty Puzzles museum](https://twistypuzzles.com/app/museum/museum_showitem.php?pkey=7054) ("eight sets (on two sides) of pieces are bandaged into half circles", images 11 to 14), [StrefaKostek](https://strefa-kostek.pl/calvins-puzzle-sam-gear-orbit-bandaged-4-cube-7473.html) (with a photo half way through a turn: the slits stand at 45°, as in the model), [Los Mundos de Rubik](https://www.losmundosderubik.es/en/cubo-3x3-engranajes/1645-calvin-sam-gear-orbit-cube-bandaged-2-y-4.html). No video of either cube turned up.
 
-LAYOVER_TABLE
+**Compared with photos.** The stickers of the final meshes over photos that show three faces each (`tools/gearworks/halves_layover.py`, sheets in `fit-out/gearworks/halves-*.png`). Only the camera is fitted, by the middles of the stickers. Dice per kind of piece, and for two models that are wrong on purpose: half discs with their slits turned by 90°, and whole faces turned by 7.5°.
+
+| photo | all | 3×3×3 pieces | quarters | halves | halves, wrong slits | all, faces turned |
+|---|---|---|---|---|---|---|
+| Bandaged-2, museum 11 | 0.93 | 0.94 | 0.86 | 0.87 | 0.74 | 0.73 |
+| Bandaged-2, Los Mundos 4967 | 0.91 | 0.92 | 0.86 | 0.81 | 0.73 | 0.74 |
+| Bandaged-2, Los Mundos 4968 | 0.92 | 0.93 | 0.87 | 0.80 | 0.72 | 0.74 |
+| Bandaged-2, Kostek 32605 | 0.90 | 0.92 | 0.72 | 0.89 | 0.69 | 0.72 |
+| Bandaged-2, Kostek 32606 | 0.90 | 0.92 | 0.74 | 0.89 | 0.72 | 0.72 |
+| Bandaged-2 after R2 L2 U2 D2, Los Mundos 4969 | 0.92 | 0.93 | 0.84 | 0.84 | 0.74 | 0.73 |
+| Bandaged-4, museum 13 | 0.93 | 0.93 | 0.86 | 0.90 | 0.70 | 0.73 |
+| Bandaged-4, Los Mundos 4967 | 0.87 | 0.88 | 0.68 | 0.88 | 0.70 | 0.71 |
+| Bandaged-4, Los Mundos 4968 | 0.91 | 0.92 | 0.72 | 0.89 | 0.73 | 0.74 |
+| Bandaged-4, Kostek 33590 | 0.91 | 0.92 | 0.79 | 0.87 | 0.71 | 0.73 |
+| Bandaged-4 after R2 L2 F2 B2, Los Mundos 4969 | 0.88 | 0.88 | 0.71 | 0.87 | 0.68 | 0.70 |
+
+The quarters score lowest where the face with them is the flat, shiny top one: there they are a few pixels wide.
+
+**Size of the pattern.** With the measures of the Gear Orbit, the three faces of every photo came out too close together. Fitted along with the camera, the faces stand 1.026 to 1.035 of that pattern from the middle in all 11 photos, 1.030 on average, so the pattern is drawn smaller by that much here (`PATTERN` in `halves.ts`): cuts at 0.386 of half an edge instead of 0.398. The same mould was probably used for the Gear Orbit and the City Cube, whose pages keep the old measure.
+
+**Guesses.** The border at the edge of the cube is wider on the real one (0.08 of half an edge, with a rounded edge); here it is 0.05 all round, like the border at the cuts. Edge length 57 mm is taken over from the Gear Orbit. The insides are the Gear Orbit's. The printed logos are left out.
 
 ## Geometry
 
