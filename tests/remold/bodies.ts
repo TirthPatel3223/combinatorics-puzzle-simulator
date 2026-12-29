@@ -1,7 +1,7 @@
 import Module from 'manifold-3d';
 import { describe, expect, it } from 'vitest';
 import { dot, mat3Vec, type Vec3 } from '../../src/puzzle/vec';
-import type { RemoldId } from '../../src/remold/ids';
+import { BARE, type RemoldId } from '../../src/remold/ids';
 import { Model } from '../../src/remold/model';
 import { mulberry32, scramble } from '../../src/remold/scramble';
 import { specOf } from '../../src/remold/specs';
@@ -15,7 +15,7 @@ import { buildPieces } from '../../src/remold/render/csg';
  * discs of the Pentacle Cube, on the ghosts and on shifted or turned mechanisms some pieces show a sliver too thin for a sticker.
  */
 const SPLIT: Partial<Record<RemoldId, number>> = { 'lee-mirror-skewb': 4, 'fangcun-ghost-skewb': 5, 'z-pillowed-skewb': 6, 'ghost-megaminx': 19, 'calvins-bai-niao': 10, 'lefun-ghost-pyraminx': 1, 'traiphums-dinomorphix': 12,
-  'lanlan-squished-skewb': 2, 'dayan-master-f-skewb': 83, 'qiyi-pentacle': 12, 'pitcher-4-corner': 1 };
+  'lanlan-squished-skewb': 2, 'dayan-master-f-skewb': 83, 'qiyi-pentacle': 12, 'pitcher-4-corner': 1, 'manqube-icosahedron-skewb': 2, 'manqube-rhombic-kilominx': 6 };
 
 /**
  * Builds the final meshes of some puzzles (every `step`-th piece) and checks that they are whole, stay in the body, carry stickers in one
@@ -48,6 +48,7 @@ export function checkBodies(ids: readonly RemoldId[], step = 1): void {
         expect(Math.max(...list.map((p) => model.under(p).h)), `piece ${chosen[k]}`).toBeLessThan(0.012);
         return list;
       });
+      if (step === 1 && BARE[id]) expect(built.flatMap((b) => b.parts).filter((n) => n === 0).length).toBe(BARE[id]);
       if (step === 1) expect(built.filter((b) => b.parts.some((n) => n !== 1)).length).toBe(SPLIT[id] ?? 0);
       for (const seed of [1, 2]) {
         const state = State.solved(model);

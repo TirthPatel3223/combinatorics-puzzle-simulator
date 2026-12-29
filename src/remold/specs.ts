@@ -9,6 +9,7 @@ import {
 } from './frames';
 import type { RemoldId } from './ids';
 import type { Face, Look, PreTurn, Side, Site, Spec } from './spec';
+import { SOLIDS } from './solids';
 import { type Profile, type Surf, along, ball, cone, cylinder, dome, gap, lathe, normalAt, plane, polar, spin, wedge } from './surface';
 
 type Rest = Omit<Spec, 'id'>;
@@ -752,6 +753,7 @@ const SPECS: Readonly<Record<RemoldId, () => Rest>> = {
   'fanxin-pyraminx-v3': coin,
   ...CUBES,
   ...CUBES2,
+  ...SOLIDS,
 };
 
 export const specOf = (id: RemoldId): Spec => ({ id, ...SPECS[id]() });
