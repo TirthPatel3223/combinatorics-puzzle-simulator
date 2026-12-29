@@ -28,9 +28,10 @@ Lengths are in radii of a ring, taken to the middle of its balls (about 32 mm). 
 | What | Value | How it was found |
 |---|---|---|
 | Rings apart | √2 | counts of balls; checked by the camera fit |
-| Ball radius | 0.148 | the photos; neighbours are 0.313 apart, and a ball of the other ring is 0.307 from a moving ring's middle line, so nothing can collide |
-| Body | stadium, 1.235 from either middle, 0.40 thick | photos, checked by the layover; the thickness from Storer's half inch |
-| Grooves, walls, dish, lip | see `PLASTIC` | read off the photos by eye and checked by the layover: **estimates** |
+| Ball radius | 0.152 | fitted over the photos; neighbours are 0.313 apart, and a ball of the other ring is 0.307 from a moving ring's middle line, so nothing can collide (two balls would touch at 0.304) |
+| Body | stadium, 1.215 from either middle, 0.37 from the top of the rim down | fitted over the photos; with the balls it comes near Storer's half inch |
+| Walls, lip | 0.095 wide, 0.03 above the middle of the balls | fitted over the photos by [`sweep.py`](../tools/hungarian/sweep.py): **estimates** |
+| Grooves, dish, edge bevel | see `PLASTIC` | read off the photos by eye: **estimates** |
 
 The plastic is the stadium with a groove cut round each ring; the rim, the two wedges, the walls and the lens in the middle are what is left. The left ring has a sunken dish inside, the right one a hole.
 
@@ -58,7 +59,18 @@ A random shuffle gives 2.6%, 45% and 23%, so more than 40 turns add nothing. Pla
 
 ## Layover
 
-LAYOVER_TABLE
+The app's own meshes are drawn through a camera fitted to each photo (ball centres only, [`fit.py`](../tools/hungarian/fit.py)); photo and drawing are sorted into colour classes and compared by Dice ([`layover.py`](../tools/hungarian/layover.py)). "Moved" is a deliberately wrong model, balls 0.07 out and plastic 6% larger.
+
+| Photo | Camera rms | Mean Dice | Moved | Plastic | Red | Black | Yellow | Blue or green | Silhouette |
+|---|---|---|---|---|---|---|---|---|---|
+| Museum, from above (350 px) | 1.5 px of 350 | **0.852** | 0.667 | 0.890 | 0.920 | 0.675 | 0.888 | 0.889 | 0.990 |
+| Storer, blue set | 8.1 px of 1489 | **0.890** | 0.714 | 0.915 | 0.919 | 0.835 | 0.919 | 0.861 | 0.986 |
+| Storer, green set | 9.7 px of 1586 | **0.873** | 0.697 | 0.904 | 0.894 | 0.803 | 0.917 | 0.846 | 0.983 |
+
+Black is the weak class. In the small museum photo the shadow down in the grooves is as dark as a black ball and is sorted with it, so the photo's black fills the whole groove while the drawing's is the balls alone; in Storer's photos the same happens to a smaller degree.
+The plastic sizes were fitted over these three photos, so the table shows how well the model can match them, not a test on a photo held back.
+
+Run again with `npx vitest run --config tools/hungarian/vitest.config.ts`, then `fit.py` and `layover.py`; the sheets land in `fit-out/hungarian-rings/`. The photos are not in the repository (their addresses are in [`picks.py`](../tools/hungarian/picks.py)).
 
 ## Known limits and guesses
 
