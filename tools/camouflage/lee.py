@@ -24,24 +24,30 @@ def photo(name, box):
     path = '../camo/photos/' + name + '.jpg'; im, fg, ok, bx = L.prepare(path, box, dict(hollow=1)); return path, im, fg, ok, bx
 def value(m, c, ph): path, im, fg, ok, bx = ph; d, sil, pic = L.score(m, c, im, fg, ok, path); return d + .5 * sil + .01 * L.cuts(m, c, im), d, sil, pic
 def camera(m, ph, start=None): path, im, fg, ok, bx = ph; return L.fit(m, im, fg, ok, bx, -30, 28, dict(near=3, hold='UF', hollow=1), start, 1.5, path)
-def layers(ph, free=(1, 2, 3), y=(0, 0, 0, 0)):
-    y = list(y); c = camera(state(y), ph); best = value(state(y), c, ph)[0]
-    for sweep in range(3):
-        old = list(y)
-        for q in itertools.product((0, 90, 180, -90), repeat=len(free)):
-            t = list(y)
-            for k, a in zip(free, q): t[k] = a
-            v = value(state(t), c, ph)[0]
-            if v > best: best, y = v, t
-        c = camera(state(y), ph, c); best = value(state(y), c, ph)[0]; print(' ', y, round(best, 3), flush=True)
-        if y == old: break
-    return y, c
+def layers(ph, keep=10):
+    """All 256 ways the four layers can stand, from one rough camera; the best get a camera of their own, and then single layers are tried again."""
+    c0 = camera(state((0, 0, 0, 0)), ph); every = list(itertools.product((0, 90, 180, -90), repeat=4))
+    first = sorted(every, key=lambda y: -value(state(y), c0, ph)[0])[:keep]
+    # The bottom layer shows three thin columns and a thick one, so it has made a quarter turn against the top: such ones are always tried.
+    first += [y for y in ((0, a, b, c) for a in (90, -90, 180) for b in (90, -90, 180) for c in (90, -90))]; best = []
+    for y in dict.fromkeys(first):
+        c = camera(state(y), ph); best.append((value(state(y), c, ph)[0], y, c))
+    best.sort(key=lambda r: -r[0]); print('  from', [(r[1], round(float(r[0]), 3)) for r in best[:4]], flush=True); out = []
+    for v, y, c in best[:3]:
+        for sweep in range(3):
+            near = [tuple(a if k == j else q for j, q in enumerate(y)) for k in range(4) for a in (0, 90, 180, -90)]; t = max(near, key=lambda q: value(state(q), c, ph)[0])
+            if t == y: break
+            ct = camera(state(t), ph, c); vt = value(state(t), ct, ph)[0]
+            if vt <= v: break
+            v, y, c = vt, t, ct
+        out.append((v, y, c)); print(' ', y, round(float(v), 3), flush=True)
+    v, y, c = max(out, key=lambda r: r[0]); return list(y), c
 p3 = photo('tlee4x4x4camouflagemirrorcu-3', (.03, .12, .92, .9)); y, c = layers(p3); v = value(state(y), c, p3); cv2.imwrite(OUT + 'lee-3.png', v[3]); print('photo 3: layers', y, 'dice %.3f outline %.3f' % v[1:3])
 json.dump(dict(y=y, dice=float(v[1])), open('fit-out/camouflage/lee.json', 'w'))
 p2 = photo('tlee4x4x4camouflagemirrorcu-2', (.08, .13, .92, .87)); rows = []
 for h in (0, 1, 2):
     for a, side in ((0, 1), (0, -1)):
-        for deg in (-30, -20, -10, 10, 20, 30):
+        for deg in (-35, -25, -15, 15, 25, 35):
             m = state(y, (a, side, deg, h)); cc = camera(m, p2, c); w = value(m, cc, p2); rows.append((w[0], w[1], w[2], h, a, side, deg, cc))
 rows.sort(key=lambda r: -r[0])
 for h in (0, 1, 2): r = next(r for r in rows if r[3] == h); print('axis at', h, 'best', [round(float(x), 3) for x in r[:3]], r[3:7]); cv2.imwrite(OUT + f'lee-2-axis{h}.png', value(state(y, (r[4], r[5], r[6], h)), r[7], p2)[3])

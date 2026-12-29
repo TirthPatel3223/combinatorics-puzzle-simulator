@@ -83,6 +83,10 @@ describe('boxes with hidden layers', () => {
     expect(moved.size).toBeGreaterThanOrEqual(model.visible - 1);
   });
 
+  it.each(IDS)('%s: the example in the algorithm box can be played', (id) => {
+    expect(after(id, modelOf(id).spec.example).isSolved()).toBe(false);
+  });
+
   it('opens a hidden cut only when no piece lies across it, and shuts another', () => {
     // Turned a quarter, the right half of the 2x2x3 lies on its side: its short edge is now across the top.
     const s = after('witeden-camouflage-2x2x3-1', 'Rw');

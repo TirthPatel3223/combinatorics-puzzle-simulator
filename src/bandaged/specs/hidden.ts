@@ -44,7 +44,7 @@ export function camouflage223i(): Draft {
     name: 'WitEden Camouflage 2×2×3 I', kind: 'Camouflage cuboid', meta: 'Hidden 4×4×4',
     about: 'Looks like a 2×2×3 with a thin middle layer. Inside is a 4×4×4 turning about a point on the edge of that layer. A quarter turn of a side brings its hidden cuts out and leaves pieces across others. Designed by Guan Yang, made by WitEden in 2013.',
     colors: WITEDEN, look: LOOK, pieces: gridPieces({ at: [[-2, 0, 2], [-3, -1, 0, 2], [-2, 0, 2]] }), grips: four(),
-    example: "Rw U Rw'", views: CUBE_VIEWS, middle: [0, -0.5, 0],
+    example: 'D Rw2 Dw', views: CUBE_VIEWS, middle: [0, -0.5, 0],
   };
 }
 
@@ -99,7 +99,7 @@ export function camouflage223ii(): Draft {
     about: 'The Camouflage 2×2×3 with its thin middle layer cut into a ring of twelve. The ring also stops at 27°, where other lines between its pieces meet the cuts. Turn a side there and the small pieces change partners. Designed by Guan Yang, made by WitEden in 2013.',
     colors: WITEDEN, look: LOOK, pieces: [...big, ...ringPieces()],
     grips: four().map((g) => (g.name[0] === '2' ? { ...g, angles: RING_STOPS, click: 3 } : g)), rule: ringRule,
-    example: "2D Rw U Rw' 2D'", views: CUBE_VIEWS, middle: [0, -0.5, 0],
+    example: "2D Rw2 Fw2 Rw2 2D'", views: CUBE_VIEWS, middle: [0, -0.5, 0],
   };
 }
 
@@ -108,7 +108,7 @@ export function camouflage334(): Draft {
     name: 'WitEden Camouflage 3×3×4', kind: 'Camouflage cuboid', meta: 'Hidden 4×4×4',
     about: 'A 4×4×4 that shows only three layers from the front and from the side. Its axes run along one face of the thin upright layers, not through their middle, so side turns leave steps. Designed by Guan Yang, made by WitEden in 2013.',
     colors: WITEDEN, look: LOOK, pieces: gridPieces({ at: [[-3, -1, 0, 2], [-3, -1, 0, 1, 3], [-2, 0, 1, 3]] }), grips: four(),
-    example: "Rw U Rw'", views: CUBE_VIEWS, middle: [-0.5, 0, 0.5],
+    example: 'Uw2 Dw R', views: CUBE_VIEWS, middle: [-0.5, 0, 0.5],
   };
 }
 
@@ -125,7 +125,7 @@ export function stealth444(): Draft {
     about: 'It looks like a 4×4×4, but turns like nothing of the kind: inside is a 5×5×5, and on every axis one of its four cuts is glued. The axes pass through the middle of a thin layer. Handmade by Xu with printed extensions, after Justin Eplett\'s Stealth Cube.',
     colors: ['#6cc3ea', '#d8393c', '#f4f4f1', '#55b51f', '#fb7a22', '#f6e524'], look: STEALTH_444_LOOK,
     pieces: gridPieces({ at: [near, [-0.5 - STEALTH, -0.5, 0.5, 1.5, 1.5 + STEALTH], near] }), grips: five(),
-    example: "Rw L Rw'", views: CUBE_VIEWS, middle: [-0.5, 0.5, -0.5],
+    example: 'E2 Uw Dw2 R', views: CUBE_VIEWS, middle: [-0.5, 0.5, -0.5],
   };
 }
 
@@ -136,7 +136,7 @@ export function stealth345(): Draft {
     about: 'A 5×5×5 dressed up as a 3×4×5. All its cuts show along the longest edge, three along the next and two along the shortest; quarter turns bring out the rest. Mohammad Badir\'s design of 2017, handmade by Xu with printed extensions.',
     colors: ['#3dbd8e', '#f4f4f1', '#c51f3c', '#5a9ede', '#f5d90f', '#ff5a3c'], look: STEALTH_LOOK,
     pieces: gridPieces({ at: [[-1.5 - b, -1.5, -0.5, 0.5, 1.5, 1.5 + b], [-0.5 - b, -0.5, 0.5, 0.5 + b], [-1.5 - b, -1.5, -0.5, 0.5, 0.5 + b]] }), grips: five(),
-    example: "R Uw R'", views: CUBE_VIEWS, middle: [0, 0, -0.5],
+    example: 'E Uw Dw F', views: CUBE_VIEWS, middle: [0, 0, -0.5],
   };
 }
 
@@ -153,7 +153,7 @@ export function mirror234(): Draft {
     about: 'A cube in silver whose cuts all lie off centre: two layers one way, three the next, four the last. Inside is the 4×4×4 of the Camouflage 2×3×4, so the thick layers hide more cuts. Shape is the only guide. Handmade by Xu.',
     colors: SILVER, look: MIRROR_LOOK,
     pieces: gridPieces({ at: [[-e.L, 0, e.R], [-1 - e.D, -1, 0, 1, 1 + e.U], [-e.B, 0, 1, 1 + e.F]], color: () => 0 }), grips: four(),
-    example: "R U R'", views: CUBE_VIEWS, middle: [(e.R - e.L) / 2, (e.U - e.D) / 2, (1 + e.F - e.B) / 2],
+    example: 'Fw Bw R', views: CUBE_VIEWS, middle: [(e.R - e.L) / 2, (e.U - e.D) / 2, (1 + e.F - e.B) / 2],
   };
 }
 

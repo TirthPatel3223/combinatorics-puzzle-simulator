@@ -61,6 +61,53 @@ and its pieces run to the middle like slices of a cake. That they do so inside i
 The fifth layer sits on the 4×4×4 and is held by the layer under it. It turns alone (`Uc`), or stays while that layer turns (`Ui`), only when all 16 of its cells
 are there and nothing sticks out of the core into it. The rule is the one of the CrazyBad 4×4×5 in this app.
 
+## Photo layovers
+
+`tools/camouflage/layover.py` finds the camera of each photo and lays the model over it. The score is how well stickers and black gaps match (1 = all). "Wrong" is the
+same model with every cut moved by 7% of half the puzzle, with a camera of its own: it should score less. For turned photos every likely state was tried, and the best is given.
+
+| Puzzle | Photo | Turned | Score | Outline | Wrong |
+| --- | --- | --- | --- | --- | --- |
+| 2×2×3 I | CubeIn, photo 2 |  | 0.93 | 0.99 | 0.93 |
+| 2×2×3 I | museum 3846, photo 1 |  | 0.90 | 0.98 | 0.90 |
+| 2×2×3 I | CubeIn |  | 0.89 | 0.94 | 0.88 |
+| 2×2×3 I | museum 3846, photo 3 | yes | 0.90 | 0.97 | 0.87 |
+| 2×2×3 II | museum 3847, photo 1 |  | 0.93 | 0.99 | 0.92 |
+| 2×2×3 II | museum 3847, photo 4 | yes | 0.85 | 0.97 | 0.83 |
+| 3×3×4 | museum 3852, photo 1 |  | 0.95 | 0.99 | 0.89 |
+| 3×3×4 | CubeIn, photo 1 |  | 0.93 | 0.98 | 0.89 |
+| 3×3×4 | CubeIn |  | 0.90 | 0.96 | 0.86 |
+| 3×3×4 | museum 3852, photo 5 | yes | 0.91 | 0.99 | 0.87 |
+| 3×3×4 | museum 3852, photo 2 | yes | 0.80 | 0.96 | 0.79 |
+| 3×3×4 | museum 3852, photo 3 | yes | 0.77 | 0.96 | 0.76 |
+| Xu mirror 2×3×4 | CubeIn, photo 2 |  | 0.91 | 0.98 | 0.86 |
+| Xu mirror 2×3×4 | CubeIn, photo 5 |  | 0.89 | 0.97 | 0.86 |
+| Xu mirror 2×3×4 | CubeIn, photo 1 |  | 0.84 | 0.94 | 0.83 |
+| Stealth 4×4×4 | tribox, photo 1 |  | 0.91 | 0.99 | 0.81 |
+| Stealth 4×4×4 | CubeIn, photo 6 |  | 0.89 | 0.99 | 0.82 |
+| Stealth 4×4×4 | CubeIn, photo 2 |  | 0.85 | 0.93 | 0.74 |
+| Stealth 4×4×4 | CubeIn, photo 1 |  | 0.84 | 0.98 | 0.77 |
+| Stealth 4×4×4 | CubeIn, photo 5 | yes | 0.90 | 0.98 | 0.85 |
+| Stealth 4×4×4 | tribox, photo 2 | yes | 0.89 | 0.98 | 0.83 |
+| Stealth 4×4×4 | tribox, photo 4 | yes | 0.88 | 0.95 | 0.80 |
+| Stealth 4×4×4 | tribox, photo 3 | yes | 0.87 | 0.97 | 0.81 |
+| Stealth 4×4×4 | CubeIn, photo 3 | yes | 0.50 | 0.94 | 0.59 |
+| Stealth 3×4×5 | CubeIn, photo 5 |  | 0.93 | 0.99 | 0.86 |
+| Stealth 3×4×5 | CubeIn, photo 6 |  | 0.91 | 0.99 | 0.86 |
+| Stealth 3×4×5 | museum 6553, photo 1 |  | 0.86 | 0.98 | 0.82 |
+| Stealth 3×4×5 | museum 6553, photo 2 | yes | 0.82 | 0.96 | 0.80 |
+| Stealth 3×4×5 | museum 6553, photo 3 | yes | 0.81 | 0.97 | 0.75 |
+| Lee mirror 4×4×4 | tribox, photo 1 |  | 0.92 | 0.99 | 0.86 |
+| Lee mirror 4×4×4 | TheCubicle |  | 0.84 | 0.98 | 0.77 |
+
+What the numbers do not show well:
+
+- Scores of the first five puzzles' solved photos hang on the borders too; for the 2×2×3s the wrong model scores nearly the same, because so few cuts are there to be moved.
+  Their sizes come from the published millimetres.
+- 3×3×4, photos 2 and 3 of the museum are taken mid-turn at an angle that was only guessed (65° and 25°). They serve to tell the sides apart: 0.80 against 0.78, and 0.77 against 0.75. Weak.
+- Stealth 4×4×4, CubeIn photo 3: LAYOVER PENDING.
+- Stealth 3×4×5: the two turned museum photos (0.81, 0.82) show Badir's original, whose stickers are cut differently. Turned the other way they score 0.55.
+
 ## Which cuts open, and when
 
 - 2×2×3 I and II: every shape was visited (5,670 and 17,010). The hidden cuts of the sides only ever open when the whole puzzle has been turned over by its
