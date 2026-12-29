@@ -83,7 +83,7 @@ The colours are Brando's. On the maker's own pictures the ten colours lie in ano
 ## 5. Scramble
 
 Most faces are blocked most of the time: about three of twelve are free. Plain random turns run to and fro, and after 300 of them
-0.41 of the neighbours within a hexagon had never been parted. A row of three can only leave a hexagon through the one pentagon in line
+0.41 of the neighbours within a hexagon are still, or again, side by side. A row of three can only leave a hexagon through the one pentagon in line
 with it. So a scramble is 300 legal turns, each drawn from all that are possible, weighted by how many faces it opens up, how
 seldom those have turned, how many neighbours in the hexagons it parts, and whether the next turn could part some.
 
