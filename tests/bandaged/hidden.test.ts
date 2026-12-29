@@ -30,7 +30,7 @@ const SHAPE: Readonly<Record<HiddenId, { readonly layers: readonly [number, numb
   'xu-mirror-camouflage-2x3x4': { layers: [2, 4, 3], shut: 'R L 2R 2L B 2B' },
   'xu-stealth-4x4x4': { layers: [4, 4, 4], shut: 'R 2R D 2D F 2F' },
   'xu-stealth-3x4x5': { layers: [5, 3, 4], shut: 'U D 2U 2D F 2F' },
-  'lee-camouflage-mirror-4x4x4': { layers: [4, 4, 4], shut: 'D 2D Rc Lc Dc Fc Bc Ri Li Di Fi Bi' },
+  'lee-camouflage-mirror-4x4x4': { layers: [4, 4, 4], shut: 'B 2B Rc Lc Uc Dc Bc Ri Li Ui Di Bi' },
 };
 
 /**
@@ -40,7 +40,7 @@ const SHAPE: Readonly<Record<HiddenId, { readonly layers: readonly [number, numb
 const HELD: Partial<Record<HiddenId, string>> = {
   'witeden-camouflage-2x2x3-1': SHAPE['witeden-camouflage-2x2x3-1'].shut,
   'witeden-camouflage-2x2x3-2': SHAPE['witeden-camouflage-2x2x3-2'].shut,
-  'lee-camouflage-mirror-4x4x4': 'Rc Lc Dc Fc Bc Ri Li Di Fi Bi',
+  'lee-camouflage-mirror-4x4x4': 'Rc Lc Uc Dc Bc Ri Li Ui Di Bi',
 };
 
 describe('boxes with hidden layers', () => {
@@ -126,12 +126,12 @@ describe('boxes with hidden layers', () => {
 
   it('turns the cap of the Lee cube, or the layers under it, only when the cap is whole', () => {
     const id = 'lee-camouflage-mirror-4x4x4';
-    expect(free(State.solved(modelOf(id)))).toContain('Uc');
-    const s = after(id, 'F');
-    expect(free(s)).not.toContain('Uc');
-    expect(free(s)).not.toContain('Ui');
-    expect(free(after(id, "F F'"))).toContain('Uc');
+    expect(free(State.solved(modelOf(id)))).toContain('Fc');
+    const s = after(id, 'D');
+    expect(free(s)).not.toContain('Fc');
+    expect(free(s)).not.toContain('Fi');
+    expect(free(after(id, "D D'"))).toContain('Fc');
     // All four slices turned alike is the whole cube turned: the cap is on the right.
-    expect(free(after(id, 'Fw Bw\''))).toContain('Rc');
+    expect(free(after(id, "Dw Uw'"))).toContain('Rc');
   });
 });

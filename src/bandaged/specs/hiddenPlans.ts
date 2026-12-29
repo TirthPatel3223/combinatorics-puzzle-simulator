@@ -153,15 +153,15 @@ export const HIDDEN_PLANS: Readonly<Record<string, Partial<ScramblePlan>>> = {
     single: 6,
     rounds: 6,
     algorithms: [
-      '2L2 2B2 2L2 2R2 2B2 2R2',
-      "2B2 2R2 2B R 2B' 2R2 2B R 2R2 R2 2B R 2B' 2R2 2B R'",
-      '2B2 2R2 2F2 2B2 2R2 2F2',
+      '2L2 2U2 2L2 2R2 2U2 2R2',
+      "2U2 2R2 2U R 2U' 2R2 2U R 2R2 R2 2U R 2U' 2R2 2U R'",
+      '2U2 2R2 2D2 2U2 2R2 2D2',
     ],
     openers: [
-      'Rw Lw D',
-      'Rw Lw2 D',
-      'Rw Lw 2D',
-      'Rw Lw2 2D',
+      'Rw Lw B',
+      'Rw Lw2 B',
+      'Rw Lw 2B',
+      'Rw Lw2 2B',
     ],
   },
 };

@@ -158,7 +158,7 @@ export function mirror234(): Draft {
 }
 
 export const LEE_444 = { R: 1.64, L: 1.39, F: 1.1, B: 1.93, U: 1.25, D: 1.78 };
-/** The layer on top of the 4×4×4 is held by the one under it, so it only turns, or stays behind, when all of it is there. */
+/** The layer in front of the 4×4×4 is held by the one behind it, so it only turns, or stays behind, when all of it is there. */
 const CAP = 2;
 const OUTSIDE = 'c';
 const UNDER = 'i';
@@ -168,12 +168,12 @@ export function leeMirror444(): Draft {
   const under = ORDER.map((f) => layer(f, 1, `${f}${UNDER}`, `${FACE_NAME[f]} layer without its cap`, 'Outer layers without cap', 2.5, CAP));
   return {
     name: 'Lee Camouflage Mirror 4×4×4', kind: 'Mirror cube', meta: 'Hidden 4×4×5',
-    about: 'A silver mirror 4×4×4 on the core of a centre-shifted 4×4×5: four layers turn about their middle, and a fifth one sits on top as a cap. The thick layer at the bottom is two in one. Handmade by Lee.',
+    about: 'A silver mirror 4×4×4 on the core of a centre-shifted 4×4×5: four layers turn about their middle, and a fifth one sits on the front as a cap. The thick layer at the back is two in one. Handmade by Lee.',
     colors: SILVER, look: LEE_LOOK,
-    pieces: gridPieces({ at: [[-1 - e.L, -1, 0, 1, 1 + e.R], [-e.D, 0, 1, CAP, CAP + e.U], [-1 - e.B, -1, 0, 1, 1 + e.F]], color: () => 0 }),
+    pieces: gridPieces({ at: [[-1 - e.L, -1, 0, 1, 1 + e.R], [-1 - e.D, -1, 0, 1, 1 + e.U], [-e.B, 0, 1, CAP, CAP + e.F]], color: () => 0 }),
     grips: [...four(), ...caps, ...under],
     rule: capRule,
-    example: "Uc F Uw F'", views: CUBE_VIEWS, middle: [(e.R - e.L) / 2, (CAP + e.U - e.D) / 2, (e.F - e.B) / 2],
+    example: "Fc D Fw D'", views: CUBE_VIEWS, middle: [(e.R - e.L) / 2, (e.U - e.D) / 2, (CAP + e.F - e.B) / 2],
   };
 }
 

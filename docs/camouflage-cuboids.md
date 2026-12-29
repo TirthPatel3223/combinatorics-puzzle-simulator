@@ -26,7 +26,7 @@ Lengths are in layers of the core. "Cuts" are the ones that show in the solved p
 | Xu Mirror Camouflage 2×3×4 | 4×4×4 | 14.9 mm | 0 / -1, 0, 1 / 0, 1 | -2.30 … 2.68 / -2.77 … 2.21 / -2.38 … 2.60 |
 | Xu Stealth Cube 4×4×4 | 5×5×5 | 12.6 mm | -1.5, -0.5, 0.5 / -0.5, 0.5, 1.5 / -1.5, -0.5, 0.5 | -3.75 … 2.75 / -2.75 … 3.75 / -3.75 … 2.75 |
 | Xu Stealth Cube 3×4×5 | 5×5×5 | 12.3 mm | ±0.5, ±1.5 / ±0.5 / -1.5, -0.5, 0.5 | ±3.75 / ±2.75 / -3.75 … 2.75 |
-| Lee Camouflage Mirror 4×4×4 | 4×4×5 | 16.3 mm | -1, 0, 1 / 0, 1, 2 / -1, 0, 1 | -2.39 … 2.64 / -1.78 … 3.25 / -2.93 … 2.10 |
+| Lee Camouflage Mirror 4×4×4 | 4×4×5 | 16.3 mm | -1, 0, 1 / -1, 0, 1 / 0, 1, 2 | -2.39 … 2.64 / -2.78 … 2.25 / -1.93 … 3.10 |
 
 None of them has the same pieces and turns as an older puzzle of the app. The 2×2×3 (Shifted), 2×3×4 and 3×4×5 there have layers of one
 thickness and no hidden cuts, and the last two allow only half turns on two of their axes.
@@ -56,10 +56,17 @@ But in the museum's scrambled puzzle (m03847-05) green and blue tiles sit side b
 where the line between the third and fourth tile of a side lies on the middle cut, and a side is turned from there. So the ring stops at 0°, 26.6°, 63.4° and 90° in every quarter,
 and its pieces run to the middle like slices of a cake. That they do so inside is a guess; the stops are not.
 
+### Which way the core of the Lee cube lies
+
+The solved cube does not tell which of its six thick sides is the one that hides a cut. A photo at tribox (photo 2) does: half of the cube is swung round there.
+`tools/camouflage/lee_axis.py` takes 22 corner points of the two halves and works out the axis. It lies at the middle cut in height (1.0 ± 0.1 layers above the lowest one) and
+at the last cut from front to back (1.2 ± 0.1 layers behind the middle one). Of the nine places next to each other this one fits best: 6.5 px, the others 9 to 47.
+The bottom layer in that photo says the same: it has made a quarter turn and is split three to one. So the thick layer at the back is two in one, and the fifth layer is in front.
+
 ### The cap of the Lee cube
 
-The fifth layer sits on the 4×4×4 and is held by the layer under it. It turns alone (`Uc`), or stays while that layer turns (`Ui`), only when all 16 of its cells
-are there and nothing sticks out of the core into it. The rule is the one of the CrazyBad 4×4×5 in this app.
+The fifth layer sits in front of the 4×4×4 and is held by the layer behind it. It turns alone (`Fc`), or stays while that layer turns (`Fi`), only when all 16 of its cells
+are there. The rule is the one of the CrazyBad 4×4×5 in this app.
 
 ## Photo layovers
 
@@ -91,7 +98,7 @@ same model with every cut moved by 7% of half the puzzle, with a camera of its o
 | Stealth 4×4×4 | tribox, photo 2 | yes | 0.89 | 0.98 | 0.83 |
 | Stealth 4×4×4 | tribox, photo 4 | yes | 0.88 | 0.95 | 0.80 |
 | Stealth 4×4×4 | tribox, photo 3 | yes | 0.87 | 0.97 | 0.81 |
-| Stealth 4×4×4 | CubeIn, photo 3 | yes | 0.50 | 0.94 | 0.59 |
+| Stealth 4×4×4 | CubeIn, photo 3 | yes | 0.66 | 0.93 | 0.66 |
 | Stealth 3×4×5 | CubeIn, photo 5 |  | 0.93 | 0.99 | 0.86 |
 | Stealth 3×4×5 | CubeIn, photo 6 |  | 0.91 | 0.99 | 0.86 |
 | Stealth 3×4×5 | museum 6553, photo 1 |  | 0.86 | 0.98 | 0.82 |
@@ -105,14 +112,15 @@ What the numbers do not show well:
 - Scores of the first five puzzles' solved photos hang on the borders too; for the 2×2×3s the wrong model scores nearly the same, because so few cuts are there to be moved.
   Their sizes come from the published millimetres.
 - 3×3×4, photos 2 and 3 of the museum are taken mid-turn at an angle that was only guessed (65° and 25°). They serve to tell the sides apart: 0.80 against 0.78, and 0.77 against 0.75. Weak.
-- Stealth 4×4×4, CubeIn photo 3: LAYOVER PENDING.
+- Stealth 4×4×4, CubeIn photo 3: the camera fit did not settle (0.66 at best), so it proves nothing. CubeIn's photo 5 fits, but only with left and right swapped (0.90 against 0.65):
+  that copy hides its left-right cut on the other side than the one at tribox, which the model follows.
 - Stealth 3×4×5: the two turned museum photos (0.81, 0.82) show Badir's original, whose stickers are cut differently. Turned the other way they score 0.55.
 
 ## Which cuts open, and when
 
 - 2×2×3 I and II: every shape was visited (5,670 and 17,010). The hidden cuts of the sides only ever open when the whole puzzle has been turned over by its
   halves, so that the old bottom lies there. They still matter: they stop `D`, `2D` and the halves when a turned half lies across them.
-- Lee: the same goes for the caps and the layers under them, except on top. `D` and `2D` open otherwise too.
+- Lee: the same goes for the caps and the layers under them, except in front. `B` and `2B` open otherwise too.
 - The other puzzles have real openings: for example `Rw Lw` frees `F` or `B`, and a middle layer turned against its neighbours frees the Stealth ones.
 
 ## Scrambles
@@ -141,7 +149,7 @@ sit side by side as in the solved puzzle; every piece moved in most scrambles.
 
 ## Guesses
 
-- Stealth: handmade copies differ. The 4×4×4 follows the copy at tribox (three turned photos); CubeIn's copy hides its cuts on other sides. On the 3×4×5 the hidden cut
+- Stealth: handmade copies differ. The 4×4×4 follows the copy at tribox (three turned photos); CubeIn's copy has left and right swapped. On the 3×4×5 the hidden cut
   lies as on Badir's original; on which side Xu's copy has it is not shown.
 - 2×2×3 II: the inside of the ring.
-- Lee: that the cap is held by the layer under it is taken from the CrazyBad 4×4×5, the same kind of core.
+- Lee: that the cap is held by the layer behind it is taken from the CrazyBad 4×4×5, the same kind of core.
