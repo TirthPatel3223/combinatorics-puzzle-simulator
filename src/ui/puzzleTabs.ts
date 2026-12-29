@@ -205,6 +205,7 @@ export type PuzzleTabId =
   | 'andromeda-dodecahedron-plus'
   | 'lanlan-12-axis-dodecahedron'
   | 'square-1'
+  | 'masterball'
   | 'ji-2x2x6-sq2'
   | 'time-machine'
   | 'cuboids'
@@ -395,6 +396,7 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'andromeda-dodecahedron-plus', label: 'Andromeda Dodecahedron Plus' },
   { id: 'lanlan-12-axis-dodecahedron', label: 'LanLan 12-Axis Dodecahedron' },
   { id: 'square-1', label: 'Square-1' },
+  { id: 'masterball', label: 'Masterball' },
   { id: 'ji-2x2x6-sq2', label: 'Ji Camouflage 2×2×6 SQ2' },
   { id: 'time-machine', label: '2×2 Time Machine' },
   ...ICOSA_PUZZLES.map((p) => ({ id: p.id, label: p.title })),
