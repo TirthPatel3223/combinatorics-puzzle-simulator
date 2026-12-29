@@ -39,7 +39,8 @@ its shift, where that was in doubt), scored by how well the cuts fall on the dar
   about (1, 1, 1) from the usual cube-in-a-dodecahedron position. With the angle held at 34, 36, 37.76, 39, 40.3, 42, 44.5 and 47°, the error of the fit is smallest at 37.76°. The five-fold axes then
   stand 17.4° off the corners where four rhombs meet, which is where the photos show the star-shaped holes. The cones are those of any [Kilominx](kilominx.md): half-angle atan φ. Photos of the maker's
   2025 "Rhomdo Kilominx" show another position and were left out.
-- **Pyramid tower.** The four cuts run through one point above the middle of the base, at 0.541 of half an edge; the pyramid is 2.273 high in the same unit. The Skewb is turned by 45° against the one in the
+- **Pyramid tower.** The four cuts run through one point above the middle of the base, half of half an edge up (a quarter of the edge); the pyramid is 2.273 high in the same unit. The marked corners alone gave 0.541 for that point, with room for error;
+  the layovers of both photos are best at 0.50 (tried from 0.45 to 0.57). The Skewb is turned by 45° against the one in the
   app's [3×3 based tower](cubicle-3x3-oddities.md), whose cuts are the same four planes seen across the edges. The shop's size, 135 × 135 × 155 mm, gives a height of 2.30.
   Benjy Oliver's first one (2012) has the same cuts at a slightly different height, so its photos were not used for the sizes.
 

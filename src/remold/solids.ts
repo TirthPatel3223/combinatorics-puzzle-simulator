@@ -13,7 +13,7 @@ export const SEAT = {
   /** Turned cuts: height on the axis over the distance from it. The photos show it from 0.84 to 1.16; the flat stretch over the core is a guess and stays inside. */
   octahedron: { curve: [[0, 0.46], [0.45, 0.465], [0.68, 0.485], [0.82, 0.577], [0.96, 0.749], [1.1, 0.919], [1.25, 1.04], [1.45, 1.198]] as Profile },
   /** The pyramid's height, and that of the point where the cuts meet. */
-  tower: { height: 2.273, middle: 0.541 },
+  tower: { height: 2.273, middle: 0.5 },
 };
 
 const S3 = Math.sqrt(1 / 3);
@@ -118,7 +118,7 @@ const rhombic = (): Rest => {
     colors: RHOMBS.map(([, c]) => c),
     hollow: (sides) => sides.filter((s) => s > 0).length < 3,
     core: { r: 0.66, color: '#0c0d0f' },
-    look: { plastic: '#f1f1ec', border: 0.045, corner: 0.05, round: 0.04 },
+    look: { plastic: '#f1f1ec', border: 0.036, corner: 0.012, round: 0.04 },
     lead: [],
     scramble: 40,
     example: "R U R' U'",
