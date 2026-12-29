@@ -1,5 +1,6 @@
 import type { BandagedId } from '../ids';
 import type { ScramblePlan, Spec } from '../spec';
+import * as big from './big';
 import * as boxes from './boxes';
 import type { Draft } from './common';
 import * as fused from './fused';
@@ -42,6 +43,15 @@ const MAKE: Readonly<Record<BandagedId, (pattern?: string | null) => Draft>> = {
   'chimera-5x5-asymmetric': tiled.chimera5,
   'harley-jammed-512': tiled.harley512,
   'justin-pocket-change': tiled.pocketChange,
+  'cubetwist-4x4-wall-cube': big.wall4,
+  'cubetwist-4x4-b234': big.b234,
+  'cubetwist-4x4-b334': big.b334,
+  'cubetwist-4x4-b443a': big.b443a,
+  'cubetwist-4x4-b244': big.b244,
+  'cubetwist-bandaged-revenge-3': big.revenge3,
+  'calvins-dia-cube-4x4': big.dia4,
+  'calvins-burr-cube-5': big.burr5,
+  'calvins-master-6x6-ai-bandage': big.master6,
   'cubetwist-bandaged-pyraminx': shapes.pyraminx,
   'okamoto-lattice-cube': shapes.lattice,
   'eitans-tricube': shapes.triCube,

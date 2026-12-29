@@ -30,7 +30,6 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 | 12 | Balls with a cube's axes | 5 |
 | 13 | Megaminx balls that do not fit | 2 |
 | 14 | Constrained and one-way 3×3s | 8 |
-| 15 | Bandaged 4×4 to 6×6 | 10 |
 | 16 | Bandaged Gear Orbits | 2 |
 | 17 | Camouflage and stealth cuboids | 7 |
 | 18 | OS Cube | 1 |
@@ -250,25 +249,6 @@ These have axes, cuts, blocks or stops that no puzzle in the app has. Some have 
 | [Evgeniy Corner-Road](https://www.hknowstore.com/locale/en-US/category/Bandaged%20Series)\* |  | one face with a road |
 | [Evgeniy Belt-Road](https://www.hknowstore.com/locale/en-US/category/Bandaged%20Series)\* |  | one face with a road |
 | [Latch Cube, 4 latch faces](https://www.hknowstore.com/product/Latch-Cube-III-4-Latch-Faces-Blue-Body-Mod-NS-CB4749) | CB4749 | the app has the ones with 2 and with 6 |
-
-### Chunk 15: Bandaged 4×4 to 6×6 (10)
-
-**Turns:** Large cubes with cubies joined into fixed blocks.
-
-**Start from:** `src/bandaged` (Bricks 4×4, Fence 4×4, AI Bandaged Cube). Read each block pattern off the photos.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Master 6×6 AI Bandage](https://www.hknowstore.com/locale/en-US/product/Master-6x6x6-AI-Bandage-Cube-Black-Body-NS-CB5496) | CB5496 | the app's 4×4 AI Bandaged Cube, two sizes up |
-| [Burr-Cube-5](https://www.hknowstore.com/locale/en-US/product/Burr-Cube-5-Bandaged-5x5x5-Black-Body-NS-CB4962) | CB4962 | 5×5×5 |
-| [CT 4×4 Burr](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=N&itemid=f70d23ae-9e24-4c65-8129-8cc1f1fb43c5) |  |  |
-| [CT 4×4 B234](https://www.hknowstore.com/product/4x4x4-B234-Bandage-Cube-Black-Body-NS-CB659) | CB659 |  |
-| [CT 4×4 B334](https://www.hknowstore.com/locale/en-US/category/Bandaged%20Series)\* | CB658 |  |
-| [CT 4×4 B443A](https://www.hknowstore.com/item.aspx?itemid=9301c364-b815-4fb1-a3f9-263d92076b1e) | CB736 |  |
-| [CT 4×4 B244](https://www.hknowstore.com/locale/en-US/category/Bandaged%20Series)\* |  |  |
-| [CT 4×4 Bandaged Revenge](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=e837385a-7cc9-445b-8a2a-8b30614caa2f) |  |  |
-| [CT 4×4 Wall Cube](https://www.hknowstore.com/locale/en-US/Item.aspx?itemid=4964BB4B-5A16-4ECB-8B88-44B6DFD2981A) |  |  |
-| [Evgeniy Dia-Cube-4](https://www.hknowstore.com/locale/en-US/product/Evgeniy-Dia-Cube-4-Bandaged-4x4x4-Black-Body-NS-CB4783) | CB4783 | 4×4×4 |
 
 ### Chunk 16: Bandaged Gear Orbits (2)
 

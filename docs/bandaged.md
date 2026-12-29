@@ -1,11 +1,11 @@
-# Bandaged, constrained and fused cubes (43 puzzles)
+# Bandaged, constrained and fused cubes (52 puzzles)
 
-All 43 run on one engine, `src/bandaged/`. A puzzle is a list of cuts, the parts that turn about them, and what holds pieces together
+All 52 run on one engine, `src/bandaged/`. A puzzle is a list of cuts, the parts that turn about them, and what holds pieces together
 (tiles, blocks, a shackle, a printed arrow). Everything else (which turns are blocked, jumbling stops, undo, scrambles, the panel) follows from that.
 
 | Part | File |
 | --- | --- |
-| Definitions | `src/bandaged/specs/` (`rules` for arrows, limits and buttons, `tiled` for bandaged grids, `fused`, `boxes`, `shapes`) |
+| Definitions | `src/bandaged/specs/` (`rules` for arrows, limits and buttons, `tiled` and `big` for bandaged grids, `fused`, `boxes`, `shapes`) |
 | Turns, blocking, stops, undo | `state.ts`, `model.ts`, `grids.ts`, `geom.ts` |
 | Notation | `notation.ts` |
 | Scrambles | `scramble.ts`, `specs/scrambles.ts` |
@@ -77,6 +77,51 @@ The twistypuzzles.com museum refuses automated visits, so it was not used.
 | [WitEden Roadblock II](https://www.thecubicle.com/products/witeden-roadblock-ii) | `witeden-roadblock-2` |
 | [Troy 3D-Star](https://www.thecubicle.com/products/troy-3d-star) | `troy-3d-star` |
 | [Troy Truncated 3D-Star](https://www.thecubicle.com/products/calvins-troy-truncated-3d-star) | `troy-truncated-3d-star` |
+
+## Nine big cubes from HKNowStore
+
+The bandaged 4×4×4 to 6×6×6 of chunk 15 in [the missing list](hknowstore-missing-puzzles.md), in `specs/big.ts`. Ten were listed and
+nine are built: **CT 4×4 Burr is the Wall Cube** with its bricks in another position
+([Twisty Puzzles on the Wall Cube](https://twistypuzzles.com/cgi-bin/puzzle.cgi?pkey=612)), and on the engine the Wall Cube reaches the
+top face of the photo of the Burr Cube. CubeTwist's B234, which looks a likely second copy, is not one: it has 2×2 blocks, and no two
+bricks of the Wall Cube stay together (`tools/bandaged/same.gen.ts`).
+
+The photos come from the Twisty Puzzles museum (read on 2026-12-29), PuzzleMaster and SpeedCubeShop. hknowstore.com was not opened.
+
+| Puzzle | Tab id | Photos | Faces read |
+| --- | --- | --- | --- |
+| CubeTwist Wall Cube 4×4 | `cubetwist-4x4-wall-cube` | [museum 612](https://twistypuzzles.com/cgi-bin/puzzle.cgi?pkey=612) | all six |
+| CubeTwist Bandaged 4×4 B234 | `cubetwist-4x4-b234` | [museum 538](https://twistypuzzles.com/cgi-bin/puzzle.cgi?pkey=538) | all six |
+| CubeTwist Bandaged 4×4 B334 | `cubetwist-4x4-b334` | [museum 530](https://twistypuzzles.com/cgi-bin/puzzle.cgi?pkey=530) | all six |
+| CubeTwist Bandaged 4×4 B443A | `cubetwist-4x4-b443a` | [museum 550](https://twistypuzzles.com/cgi-bin/puzzle.cgi?pkey=550) | all six |
+| CubeTwist Bandaged 4×4 B244 | `cubetwist-4x4-b244` | [museum 600](https://twistypuzzles.com/cgi-bin/puzzle.cgi?pkey=600) | all six |
+| CubeTwist Bandaged Revenge #3 | `cubetwist-bandaged-revenge-3` | [museum 599](https://twistypuzzles.com/cgi-bin/puzzle.cgi?pkey=599) | all six |
+| Calvin's Dia-Cube 4×4 | `calvins-dia-cube-4x4` | [museum 4682](https://twistypuzzles.com/cgi-bin/puzzle.cgi?pkey=4682) | all six |
+| Calvin's Burr-Cube-5 | `calvins-burr-cube-5` | [PuzzleMaster](https://www.puzzlemaster.ca/browse/cubepuzzle/otherrubiks/16087-burr-cube-5-bandaged-5x5x5-black-body) | all six |
+| Calvin's Master 6×6×6 AI Bandage | `calvins-master-6x6-ai-bandage` | [SpeedCubeShop](https://speedcubeshop.com/collections/bandaged), black and white bodies | five |
+
+Turns: face turns, inner layers and two layers together, on the 6×6×6 also the third layer and three layers together. Blocking is the
+engine's: a layer turns when no piece lies across its cut. All are quarter turns, also on the four B-cubes, whose blocks stand like the
+cubies of a cuboid.
+
+**Guesses and assumptions**
+
+- The B-cubes are drawn with stickers as on the museum's specimens; HKNowStore may sell them with tiles.
+- The 6×6×6: the hidden sixth face and the far corner follow from the symmetry of the four blocks.
+- The colours are those of the specimen on the photos.
+
+**Tiles** (constants in `specs/big.ts`, in cubie widths). The border is what shows of the black cubie round a plate, the height how far
+a plate stands above the cube's face. Both were chosen by laying meshes over the photos; a border under about 0.09 lets the plates of a
+face seen at a slant hide the gaps between them.
+
+| Puzzle | Border | Height |
+| --- | --- | --- |
+| Wall Cube | 0.095 | 0.03 |
+| Dia-Cube 4×4 | 0.155 | 0.08 |
+| Burr-Cube-5 | 0.10 | 0.11 |
+| Master 6×6×6 AI Bandage | 0.085 | 0.03 |
+
+The four B-cubes have the app's usual stickers, the Revenge the usual Calvin plates.
 
 ## What the photos settle, and what is a guess
 
@@ -172,10 +217,21 @@ Measured over 60 scrambles per puzzle (`bash tools/bandaged/mix.sh`), beside wal
 | WitEden Roadblock II | 10 | 104/114/123 | 0.89 (0.89) | 0.11 (0.15) |
 | Troy 3D-Star | random turns only | 35/35/35 | 0.70 (0.69) | 0.00 (0.05) |
 | Troy Truncated 3D-Star | 6 | 77/84/93 | 0.70 (0.69) | 0.00 (0.05) |
+| CubeTwist Wall Cube 4×4 | 6 | 105/112/123 | 0.95 (0.95) | 0.01 (0.04) |
+| CubeTwist Bandaged 4×4 B234 | 6 | 81/88/96 | 0.95 (0.95) | 0.05 (0.10) |
+| CubeTwist Bandaged 4×4 B334 | 8 | 81/86/91 | 0.87 (0.84) | 0.01 (0.10) |
+| CubeTwist Bandaged 4×4 B443A | 10 | 91/98/102 | 0.94 (0.95) | 0.01 (0.05) |
+| CubeTwist Bandaged 4×4 B244 | 7 | 92/101/104 | 0.96 (0.96) | 0.02 (0.06) |
+| CubeTwist Bandaged Revenge #3 | random turns only | 40/40/40 | 0.87 (0.89) | 0.01 (0.16) |
+| Calvin's Dia-Cube 4×4 | 6 | 165/172/179 | 0.94 (0.94) | 0.15 (0.14) |
+| Calvin's Burr-Cube-5 | 9 | 154/165/184 | 0.94 (0.95) | 0.01 (0.04) |
+| Calvin's Master 6×6×6 AI Bandage | 11 | 134/141/148 | 0.94 (0.95) | 0.11 (0.07) |
 
 - **Harley Jammed 512** mixes slowest of all: 0.28 together, against 0.17 for a very long walk. More rounds or a longer walk (up to 300 moves) brought it to 0.22 at best.
 - **Cross-Road Cube** keeps about a quarter of its neighbours together however long it is turned: the signs leave few roads open.
 - **3×3×2** has few places for its pieces, and half turns hardly part them.
+- **The nine big cubes** were also checked for reach over 40 scrambles each (`tools/bandaged/bigreach.gen.ts`; the B234 and Burr-Cube-5 over
+  150): every piece that a walk of 20,000 free turns moves is moved by the scrambles, and every turn the walk uses is played.
 
 ## Photo layovers
 

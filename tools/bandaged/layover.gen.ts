@@ -24,9 +24,9 @@ const EXTRA: Record<string, [string, string, string?]> = {
 mkdirSync(`fit-out/bandaged/mesh${env.SUFFIX ?? ''}`, { recursive: true });
 const all: [string, string, string, string?][] = [...BANDAGED.map((p): [string, string, string] => [p.id, p.id, '']), ...Object.entries(EXTRA).map(([k, v]): [string, string, string, string?] => [k, ...v])];
 it.each(all.filter((p) => !env.ONLY || env.ONLY.split(',').includes(p[1])))('%s', (name, id, alg, pattern) => {
-  // BORDER and CORNER try other stickers, SUFFIX keeps those meshes apart.
+  // BORDER, CORNER and LIFT try other stickers, SUFFIX keeps those meshes apart.
   const spec = specOf(id as (typeof BANDAGED)[number]['id'], pattern);
-  const look = { ...spec.look, ...(env.BORDER ? { border: spec.look.border + Number(env.BORDER) } : {}), ...(env.CORNER ? { corner: spec.look.corner + Number(env.CORNER) } : {}) };
+  const look = { ...spec.look, ...(env.BORDER ? { border: spec.look.border + Number(env.BORDER) } : {}), ...(env.CORNER ? { corner: spec.look.corner + Number(env.CORNER) } : {}), ...(env.LIFT ? { lift: spec.look.lift + Number(env.LIFT) } : {}) };
   const model = new Model({ ...spec, look });
   const s = State.solved(model);
   for (const t of parseTurns(model, alg)) if (!s.apply(t)) throw new Error('blocked');

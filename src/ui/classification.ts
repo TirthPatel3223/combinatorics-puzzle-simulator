@@ -101,7 +101,7 @@ export const CLASSIFICATION = [
     turns: 'Cubes with pieces joined together, or with stops, so that some turns are blocked.',
     sections: [
       { name: 'Bandaged 2×2×2 and 3×3×3', puzzles: ['cubetwist-bandaged-kit', 'z-bandaged-cube-a', 'z-bandaged-cube-b', 'z-bandaged-cube-c', 'calvins-padlock-cube', 'calvins-maze-300-cube', 'evgeniy-spiral-3x3', 'calvins-bandaged-2x2-symmetric', 'calvins-bandaged-2x2-asymmetric', 'calvins-bandaged-2x2-latch'] },
-      { name: 'Bandaged 4×4×4 and 5×5×5', puzzles: ['calvins-4x4-challenger', 'evgeniy-bricks-4x4', 'evgeniy-fence-4x4', 'evgeniy-spiral-4x4', 'witeden-ai-bandaged-cube', 'evgeniy-spiral-5x5', 'chimera-5x5-asymmetric', 'harley-jammed-512', 'justin-pocket-change'] },
+      { name: 'Bandaged 4×4×4 to 6×6×6', puzzles: ['calvins-4x4-challenger', 'evgeniy-bricks-4x4', 'evgeniy-fence-4x4', 'evgeniy-spiral-4x4', 'witeden-ai-bandaged-cube', 'evgeniy-spiral-5x5', 'chimera-5x5-asymmetric', 'harley-jammed-512', 'justin-pocket-change', 'cubetwist-4x4-wall-cube', 'cubetwist-4x4-b234', 'cubetwist-4x4-b334', 'cubetwist-4x4-b443a', 'cubetwist-4x4-b244', 'cubetwist-bandaged-revenge-3', 'calvins-dia-cube-4x4', 'calvins-burr-cube-5', 'calvins-master-6x6-ai-bandage'] },
       { name: 'Constrained Turns', puzzles: ['tomz-constrained-cube-90', 'tomz-constrained-cube-180', 'tomz-constrained-cube-270', 'tomz-constrained-cube-ultimate', 'okamoto-quarter-turn-cube', 'okamoto-latch-cube', 'okamoto-latch-cube-2', 'evgeniy-cross-road-cube', 'tim-button-cube', 'cubestyle-constrained-3x3x2'] },
       { name: 'Puppet Cubes', puzzles: ['moyu-puppet-cube-1', 'moyu-puppet-cube-2'] },
     ],
