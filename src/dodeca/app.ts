@@ -40,7 +40,7 @@ export async function start(ctx: AppContext, id: DodecaId): Promise<void> {
   const history = new MoveHistory<Turn>(invertTurn);
   /** The state after every queued turn. */
   let logical = DodecaState.solved(model);
-  const halves = spec.jumbles && model.grips[0].order > 1;
+  const halves = (spec.jumbles && model.grips[0].order > 1) || model.grips.some((g) => g.stops);
   let mode: ClickMode | null = halves ? 'step' : null;
   const scrambler = new Scrambler(id);
   /** Counts up whenever the puzzle is put back, so that a scramble that comes too late is dropped. */
@@ -137,7 +137,7 @@ export async function start(ctx: AppContext, id: DodecaId): Promise<void> {
 
   function nextTurn(state: DodecaState, g: Grip, alternate: boolean): Turn | null {
     const dir = alternate ? -1 : 1;
-    if (spec.jumbles && mode !== 'step') return state.stops(g.index, dir)[0] ?? null;
+    if ((spec.jumbles || g.stops) && mode !== 'step') return state.stops(g.index, dir)[0] ?? null;
     return state.stepTurn(g.index, dir);
   }
 

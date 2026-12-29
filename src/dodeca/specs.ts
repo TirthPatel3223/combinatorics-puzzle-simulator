@@ -3,6 +3,7 @@ import type { Face, Solid } from './cells';
 import { FIT } from './config';
 import { AJ_DOUBLE, FULL_FUNCTION, PLANETS, PLANET_NAMES, PLANET_TURNS, type Planet, TRIPLE, circleCorner, crazy, planetId, randomTurns } from './crazy';
 import { type Axis, CUBE_EDGES, CUBE_FACES, CUBE_GROUP, FIVE_GROUP, HANOI_GROUP, HANOI_HEXAGONS, HANOI_TRIANGLES, DODECA_CORNERS, DODECA_EDGES, DODECA_FACES, DODECA_GROUP, alongEdges, roundFaces } from './frames';
+import { HEXBALL } from './hexball';
 import type { DodecaId } from './ids';
 import type { Region } from './region';
 
@@ -22,6 +23,8 @@ export interface GripSpec {
   readonly holding?: readonly Takes[];
   /** Free only when the pieces happen to line up. */
   readonly rare?: boolean;
+  /** Places in a full turn where it comes to rest, if there are more of them than `order`. */
+  readonly stops?: number;
   /** Crazy puzzles: what becomes of the circles when it turns, src/dodeca/crazy.ts. */
   readonly code?: string;
   /** Heading of its buttons in the panel, when there are several kinds. */
@@ -52,6 +55,10 @@ export interface Look {
   /** Stickerless: how much darker the bottom of a seam is, 0 to 1. */
   readonly seam?: number;
   readonly edge: number;
+  /** Distance from the middle of a sticker to its bays (`DodecaSpec.bays`), their depth and half their width at that depth. */
+  readonly bay?: readonly [number, number, number];
+  /** Radius of a round black hub on a ball, in the middle of pieces that lie in one cut only. */
+  readonly hub?: number;
   /** Corner pieces that lie `low` under the middles of the faces, with an edge and a black rim of their own. */
   readonly corners?: { readonly low: number; readonly edge: number; readonly rim: number };
 }
@@ -84,6 +91,8 @@ export interface DodecaSpec {
   readonly lines?: (inside: ReadonlySet<string>) => readonly Vec3[];
   /** Every face stops this many steps either side of its solved place. */
   readonly limit?: number;
+  /** Bays in the edge of a sticker on a ball, towards these points, for the piece in these cuts: how near they come to its middle and how wide they are at the edge, `look.bay`. */
+  readonly bays?: (inside: ReadonlySet<string>) => readonly Vec3[];
   /** How many times a scramble brings the pieces round a face into line, so that its half layers come free, and turns one. */
   readonly unlock?: number;
   /** Every turn takes half of the puzzle, so turning the opposite half is the same turn seen from the other side. */
@@ -391,6 +400,11 @@ const list: DodecaSpec[] = [
     ...CORNER_TURN, id: 'mf8-bauhinia-ball', name: 'Bauhinia Ball', maker: 'mf8', year: 2022, example: "UFR UFL' UFR+ UFR-", shape: 'ball', size: '75 mm', sizeMm: 75, unit: 2, solid: { faces: [], ball: 1 }, zones: FACES, group: DODECA_GROUP,
     colours: CLASSIC, grips: turning(DODECA_CORNERS, 3), cut: flat(FIT.bauhiniaBall), jumbles: true, grid: 0.022, look: stickered(0.03, 0.03, { corner: 0.025, groove: 0.02 }),
     about: 'The Bauhinia cuts on a ball: 20 axes under the corners of a dodecahedron, flat cuts, and the same stops part way through a turn. The twelve colours lie round the middles of its faces.',
+  },
+  {
+    ...HEXBALL, id: 'verypuzzle-megaminx-ball-c1', name: 'Megaminx Ball C1', maker: 'VeryPuzzle', year: 2020, shape: 'ball', size: '95 mm', sizeMm: 95, unit: 2, solid: { faces: [], ball: 1 },
+    ...FACE_TURN, axisWord: 'Faces', example: 'F2 U+3 BR2 U-3 F2', jumbles: false, grid: 0.022, look: stickered(0.027, 0.021, { corner: 0.02, groove: 0.02, bay: [0.172, 0.148, 0.09], hub: 0.078 }),
+    about: 'A round Megaminx on which two opposite faces, the hexagons U and D, are cut in sixths, while five neighbours still stand round each of them. A hexagon is in line with one neighbour at a time and only that one can turn. It turns by sixths, and every 12° it is in line with the next neighbour. Three pieces of a hexagon move as one row; in a pentagon they block the faces at both their ends.',
   },
   {
     ...DODECA, ...EDGE_TURN, id: 'mf8-helicopter-dodecahedron', name: 'Helicopter Dodecahedron', maker: 'mf8', year: 2011, size: 'edge 35 mm',

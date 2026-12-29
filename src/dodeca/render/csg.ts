@@ -336,7 +336,13 @@ function stickersOf(wasm: ManifoldToplevel, model: DodecaModel, kind: Kind, soli
     return walls.flatMap((w) => flatStickers(wasm, { faces: [{ n: scale(w.n, -1), d: -w.d }, ...walls.filter((o) => o !== w)] }, 0, shape, { ...look, border: 0, rim: 0.042, small: 1, corner: 0.012 }, keep).map((s) => ({ ...s, zone: kind.faces[0] })));
   }
   if (solid.dots) return dotStickers(wasm, model, kind, solid, look, keep);
-  if (solid.ball) return ballStickers(wasm, model, [0, 0, 0], solid.ball, null, [], exact, look, keep);
+  if (solid.ball) {
+    // A colour area that is all of one cut leaves the pieces in it whole.
+    const own = kind.inside.map((c) => model.spec.zones.findIndex((z) => z.cap && dot(z.n, model.caps[c].n) > 1 - 1e-9 && !model.caps[c].id.includes('~'))).find((z) => z >= 0);
+    const bays = model.spec.bays?.(new Set(kind.inside.map((i) => model.caps[i].id))) ?? [];
+    const hub = model.spec.look.hub && own === undefined && kind.inside.length === 1 ? model.caps[kind.inside[0]].n : null;
+    return ballStickers(wasm, model, [0, 0, 0], solid.ball, own ?? null, [], exact, look, keep, bays, hub);
+  }
   const inside = new Set(kind.inside.map((i) => model.caps[i].id));
   const lines = model.spec.lines?.(inside) ?? [];
   return kind.faces.filter((f) => !model.spec.blank?.(inside, f)).flatMap((zone) => {
@@ -400,7 +406,7 @@ function flatStickers(wasm: ManifoldToplevel, { faces, hollow }: Solid, only: nu
  * On a ball a tile has one outline, `border` in from its cuts, and its colours meet inside it: side by side, or `rim` in
  * from the line between them. Outlines are worked out on a map that keeps angles.
  */
-function ballStickers(wasm: ManifoldToplevel, model: DodecaModel, centre: Vec3, R: number, only: number | null, lines: readonly Vec3[], exact: Manifold, look: StickerLook, keep: Keep): PieceSolid['stickers'] {
+function ballStickers(wasm: ManifoldToplevel, model: DodecaModel, centre: Vec3, R: number, only: number | null, lines: readonly Vec3[], exact: Manifold, look: StickerLook, keep: Keep, bays: readonly Vec3[] = [], hub: Vec3 | null = null): PieceSolid['stickers'] {
   const { zones } = model.spec;
   const mesh = keep(exact.translate(scale(centre, -1) as [number, number, number])).getMesh();
   const P = mesh.numProp;
@@ -447,9 +453,23 @@ function ballStickers(wasm: ManifoldToplevel, model: DodecaModel, centre: Vec3, 
   };
   const outline = keep(wasm.CrossSection.ofPolygons(rings, 'Positive'));
   look = fitted(outline, look, keep);
-  const whole = keep(outline.offset(-look.border, 'Miter', 4));
+  const inset = keep(outline.offset(-look.border, 'Miter', 4));
+  const whole = hub ? keep(inset.subtract(keep(keep(wasm.CrossSection.circle(model.spec.look.hub!, 48)).translate(flat(scale(hub, R)))))) : inset;
   if (only !== null) {
     let sheet = whole;
+    for (const p of bays) {
+      const [x, y] = flat(scale(p, R));
+      const l = Math.hypot(x, y);
+      const [ux, uy] = [x / l, y / l];
+      const [from, deep, wide] = model.spec.look.bay!;
+      // A parabola, open to the outside.
+      const side = (s: number) => Array.from({ length: 25 }, (_, i): [number, number] => {
+        const t = (s > 0 ? 24 - i : i) / 24;
+        const [a, b] = [from + 1.6 * deep * t * t, s * wide * Math.sqrt(1.6) * t];
+        return [a * ux - b * uy, a * uy + b * ux];
+      });
+      sheet = keep(sheet.subtract(keep(wasm.CrossSection.ofPolygons([[...side(-1), ...side(1).slice(0, -1)]], 'NonZero'))));
+    }
     for (const p of lines) {
       const [x, y] = flat(scale(normalize(sub(p, centre)), R));
       const l = Math.hypot(x, y);
@@ -463,7 +483,7 @@ function ballStickers(wasm: ManifoldToplevel, model: DodecaModel, centre: Vec3, 
   }
   const soft = look.rim > 0 ? whole : rounded(whole, look.corner, keep);
   return zones.flatMap((z, zone) => {
-    if (dot(z.n, c) < -0.3) return [];
+    if (z.cap || dot(z.n, c) < -0.3) return [];
     // The outline of the colour's area, met along great circles from its middle.
     const [a, b] = basis(z.n);
     const area = Array.from({ length: 1440 }, (_, i): [number, number] => {
@@ -471,7 +491,7 @@ function ballStickers(wasm: ManifoldToplevel, model: DodecaModel, centre: Vec3, 
       let t = Math.PI;
       zones.forEach((o, j) => {
         const m = sub(z.n, o.n);
-        if (j !== zone && dot(d, m) < -1e-9) t = Math.min(t, Math.atan2(dot(z.n, m), -dot(d, m)));
+        if (j !== zone && !o.cap && dot(d, m) < -1e-9) t = Math.min(t, Math.atan2(dot(z.n, m), -dot(d, m)));
       });
       return flat(scale(add(scale(z.n, Math.cos(t)), scale(d, Math.sin(t))), R));
     });

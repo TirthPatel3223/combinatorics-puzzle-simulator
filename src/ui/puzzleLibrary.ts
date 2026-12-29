@@ -644,6 +644,13 @@ const NON_CUBOID_ENTRIES: readonly ListedEntry[] = [
     badge: 'Round cuts',
   },
   {
+    id: 'verypuzzle-megaminx-ball-c1',
+    tabId: 'verypuzzle-megaminx-ball-c1',
+    title: 'VeryPuzzle Megaminx Ball C1',
+    subtitle: 'VeryPuzzle #60, Megaminx Ball V1.0 · Megaminx as a ball with two hexagons that are in line with one neighbour at a time · 66 pieces',
+    badge: '72° and 60° turns',
+  },
+  {
     id: 'mf8-bauhinia-ball',
     tabId: 'mf8-bauhinia-ball',
     title: 'MF8 Bauhinia Ball',

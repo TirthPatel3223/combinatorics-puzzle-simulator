@@ -212,6 +212,7 @@ describe('puzzle selector', () => {
       'MFJS MeiLong Rediminx',
       'MF8 Bauhinia Rex Dodecahedron',
       'MF8 Bauhinia Ball',
+      'VeryPuzzle Megaminx Ball C1',
       'MF8 Helicopter Dodecahedron',
       'MF8 Helicopter Ball',
       'YuXin Petal Dodecahedron',
@@ -340,7 +341,7 @@ describe('searchable puzzle library', () => {
   const found = (query: string, category?: Parameters<typeof filterPuzzleLibrary>[1], section?: string) => filterPuzzleLibrary(query, category, section).map((e) => e.mixupId ?? e.cuboidId ?? e.gear3Id ?? e.id);
 
   it('indexes every puzzle once', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(875);
+    expect(PUZZLE_LIBRARY.length).toBe(876);
     expect(new Set(PUZZLE_LIBRARY.map((e) => e.id)).size).toBe(PUZZLE_LIBRARY.length);
     for (const { id } of [...ASSORTED, ...CUBEMODS, ...BANDAGED, ...PRISMS, ...GRID_MODS, ...SHAPE_MODS, ...REMOLDS]) expect(PUZZLE_LIBRARY.some((e) => e.id === id), id).toBe(true);
     // Shown in the top bar under the puzzle's name.

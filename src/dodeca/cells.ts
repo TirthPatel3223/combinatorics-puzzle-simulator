@@ -27,6 +27,8 @@ export interface Face {
   readonly n: Vec3;
   readonly d: number;
   readonly r?: number;
+  /** A colour area on a ball that is all of this region; the others share out the rest. */
+  readonly cap?: Region;
 }
 /** How far a point lies outside a face. */
 export const faceDistance = (f: Face, p: Vec3): number => (f.r ? length(sub(p, scale(f.n, f.d - f.r))) - f.r : dot(f.n, p) - f.d);
