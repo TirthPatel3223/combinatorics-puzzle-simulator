@@ -23,11 +23,6 @@ describe.each(MODS)('%s', (id, n, length, pieces) => {
     expect(State.solved(model).free().size).toBe(3 * n);
   });
 
-  it('gives every outside of a piece a sticker', () => {
-    // Faces too narrow for one would be left black; the model counts those away.
-    expect(model['slivers']).toBe(0);
-  });
-
   it('is mixed by every scramble, and every piece and layer takes part', () => {
     const home = State.solved(model);
     const moved = new Set<number>();

@@ -3,10 +3,12 @@
   python -I tools/gridmods/big_fit.py <photo dir> <hex.json> <out.json> <photo> [<photo> ...]
 
 For every photo and every choice of axes: the camera starts from the six outline corners; then camera, the two cut
-depths, the centre and the groove width are fitted so that the predicted grooves lie on the photo's black plastic.
+depths, the centre and the groove width are fitted so that the predicted grooves lie on the photo's black plastic,
+many guesses at once on the graphics card.
 Writes its results to out.json after every photo and skips what is already there."""
 import json, math, os, sys
 import cv2, numpy as np
+import torch
 from scipy.optimize import least_squares, minimize
 from scipy.spatial.transform import Rotation as Rn
 
@@ -15,7 +17,7 @@ SIDE = {'red': (1, 0, 0), 'orange': (-1, 0, 0), 'blue': (0, 1, 0), 'green': (0, 
 # What each photo shows: the left, the right and the top side.
 PHOTOS = {
     'kostek-ax5-31393.jpg': ('ax5', 'white', 'red', 'blue'), 'kostek-ax5-31394.jpg': ('ax5', 'orange', 'yellow', 'green'),
-    'kostek-df5-32735.jpg': ('df5', 'white', 'red', 'blue'),
+    'kostek-df5-32735.jpg': ('df5', 'white', 'red', 'blue'), 'kostek-df5-32584.jpg': ('df5', 'white', 'red', 'blue'),
     'cubein-ax66-1.jpg': ('ax6', 'green', 'orange', 'yellow'), 'cubein-ax66-2.jpg': ('ax6', 'white', 'orange', 'green'), 'cubein-ax66-3.jpg': ('ax6', 'red', 'yellow', 'blue'),
     'cubein-df66-1.jpg': ('df6', 'green', 'orange', 'yellow'), 'cubein-df66-2.jpg': ('df6', 'red', 'green', 'yellow'), 'cubein-df66-4.jpg': ('df6', 'orange', 'white', 'blue'),
     'cubein-jm66fs-1.jpg': ('fs6', 'white', 'orange', 'green'), 'cubein-jm66fs-2.jpg': ('fs6', 'orange', 'blue', 'yellow'), 'cubein-jm66fs-3.jpg': ('fs6', 'green', 'red', 'white'), 'cubein-jm66fs-6.jpg': ('fs6', 'red', 'green', 'yellow'),
@@ -119,40 +121,93 @@ def score(x, faces, A, N, dark, c0, tau, q):
     return tot / 3 + 3 * float(centre @ centre) + 0.02 * float(np.mean((off / 8) ** 2))
 
 STEP = np.array([0.02, 0.02, 0.02, 0.02, 0.02, 0.03, 0.02, 0.012, 0.015, 0.008, 0.008, 0.008, 0.003])
+DEVICE = 'cuda' if torch.cuda.is_available() else 'cpu'
 
-def nelder(f, x0, step, it):
-    n = len(x0)
-    r = minimize(lambda d: f(x0 + d * step), np.zeros(n), method='Nelder-Mead',
-                 options=dict(initial_simplex=np.vstack([np.zeros(n), np.eye(n)]), maxiter=it, xatol=0.02, fatol=1e-7, adaptive=True))
-    return x0 + r.x * step, r.fun
+def tensor(a):
+    return torch.tensor(np.asarray(a), dtype=torch.float32, device=DEVICE)
+
+class Card:
+    """What score() needs, on the card: one photo, one choice of axes, one grid of points."""
+    def __init__(self, faces, A, N, dark, c0, q):
+        self.P, self.Q, self.edge = tensor(faces.P), tensor(faces.Q), tensor(faces.edge)
+        self.A, self.N, self.m = tensor(A), N, faces.n * faces.n
+        self.s = torch.sqrt(torch.clamp(1 - (tensor(faces.N) @ self.A.T) ** 2, min=1e-6))
+        self.dark, self.h, self.w = tensor(dark).ravel(), dark.shape[0], dark.shape[1]
+        self.c0, self.q, self.corners = tensor(c0), tensor(q), tensor(CORNERS)
+
+def project_card(cam, P, c0):
+    k = cam[:, :3]
+    zero = torch.zeros_like(k[:, 0])
+    skew = torch.stack([zero, -k[:, 2], k[:, 1], k[:, 2], zero, -k[:, 0], -k[:, 1], k[:, 0], zero], 1).reshape(-1, 3, 3)
+    Q = torch.einsum('mj,bij->bmi', P, torch.linalg.matrix_exp(skew))
+    z = torch.exp(cam[:, 5:6]) - Q[..., 2]
+    f = torch.exp(cam[:, 6:7]) * 1000
+    return f * (Q[..., 0] + cam[:, 3:4]) / z + c0[0], -f * (Q[..., 1] + cam[:, 4:5]) / z + c0[1]
+
+def score_card(x, t, tau):
+    """score() for a batch of guesses x (B, 13)."""
+    cam, a, b, centre, w = x[:, :7], x[:, 7], x[:, 8], x[:, 9:12], x[:, 12]
+    px, py = project_card(cam, t.P, t.c0)
+    px = px.clamp(0, t.w - 1.001); py = py.clamp(0, t.h - 1.001)
+    i = px.detach().floor().long(); j = py.detach().floor().long(); u = px - i; v = py - j
+    k = j * t.w + i
+    d = t.dark
+    img = (d[k] * (1 - u) + d[k + 1] * u) * (1 - v) + (d[k + t.w] * (1 - u) + d[k + t.w + 1] * u) * v
+    q = (t.Q[None] - centre[:, None]) @ t.A.T
+    cuts = torch.stack([-b, -a, torch.zeros_like(a), a, b] if t.N == 6 else [-b, -a, a, b], 1)
+    far = (q[..., None] - cuts[:, None, None, :]).abs().amin(-1) / t.s[None]
+    far = torch.where(t.s[None] < 0.05, torch.full_like(far, 9.0), far)
+    dist = torch.minimum(t.edge[None], far.amin(-1))
+    pred = torch.sigmoid((w[:, None] - dist) / tau)
+    p = pred.reshape(len(x), 3, t.m); g = img.reshape(len(x), 3, t.m)
+    p = p - p.mean(2, keepdim=True); g = g - g.mean(2, keepdim=True)
+    miss = (1 - (p * g).sum(2) / (p.norm(dim=2) * g.norm(dim=2) + 1e-9)).mean(1)
+    cx, cy = project_card(cam, t.corners, t.c0)
+    off = torch.hypot(cx - t.q[None, :, 0], cy - t.q[None, :, 1])
+    return miss + 3 * (centre ** 2).sum(1) + 0.02 * ((off / 8) ** 2).mean(1)
+
+def inside(x):
+    """The limits of score(): 0.02 < a < b - 0.05, b < 0.95, 0.006 < w < 0.035."""
+    b = x[:, 8].clamp(0.08, 0.95)
+    a = torch.minimum(x[:, 7].clamp(min=0.02), b - 0.05)
+    return torch.cat([x[:, :7], a[:, None], b[:, None], x[:, 9:12], x[:, 12:13].clamp(0.006, 0.035)], 1)
+
+def descend(x0, t, tau, steps, rate):
+    """Adam on every guess of the batch by itself, in units of STEP, the rate falling to a tenth."""
+    step = tensor(STEP)
+    u = torch.zeros_like(x0, requires_grad=True)
+    opt = torch.optim.Adam([u], lr=rate)
+    best, at = torch.full((len(x0),), 9.0, device=DEVICE), x0.clone()
+    for n in range(steps):
+        opt.param_groups[0]['lr'] = rate * 0.1 ** (n / steps)
+        x = inside(x0 + u * step)
+        v = score_card(x, t, tau)
+        with torch.no_grad():
+            better = v < best
+            best = torch.where(better, v, best); at[better] = x[better]
+        opt.zero_grad(); v.sum().backward(); opt.step()
+    return at, best
 
 def fit(kind, photo, M, A, im, corners):
+    torch.manual_seed(1)
     N = int(kind[-1])
     h, w_ = im.shape[:2]; c0 = np.array([w_ / 2, h / 2])
     q = np.array(corners, float)
     cam, err = camera(q, c0)
     dark = darkness(im)
-    soft = cv2.GaussianBlur(dark, (0, 0), 3.0)
-    coarse = Faces(M, 70)
-    # A first look over the depths, with the camera from the corners.
+    coarse = Card(Faces(M, 70), A, N, cv2.GaussianBlur(dark, (0, 0), 3.0), c0, q)
+    # A first look over the depths, with the camera from the corners; the best go on together.
     a_list = np.arange(0.07, 0.30, 0.012) if N == 6 else np.arange(0.07, 0.24, 0.01)
-    best = []
-    for a in a_list:
-        for gap in np.arange(0.14, 0.34, 0.012):
-            x = np.r_[cam, a, a + gap, 0, 0, 0, 0.022]
-            best.append((score(x, coarse, A, N, soft, c0, 0.015, q), x))
-    best.sort(key=lambda t: t[0])
-    got = []
-    for _, x in best[:4]:
-        x, v = nelder(lambda y: score(y, coarse, A, N, soft, c0, 0.015, q), x, STEP * 2, 900)
-        got.append((v, x))
-    got.sort(key=lambda t: t[0])
-    fine = Faces(M, 150)
-    sharp = cv2.GaussianBlur(dark, (0, 0), 1.0)
-    x = got[0][1]
-    for tau, it in ((0.008, 1500), (0.006, 1200)):
-        x, v = nelder(lambda y: score(y, fine, A, N, sharp, c0, tau, q), x, STEP, it)
-    return dict(score=round(float(v), 4), a=round(float(x[7]), 4), b=round(float(x[8]), 4), centre=[round(float(c), 4) for c in x[9:12]], w=round(float(x[12]), 4),
+    grid = tensor([np.r_[cam, a, a + gap, 0, 0, 0, 0.022] for a in a_list for gap in np.arange(0.14, 0.34, 0.012)])
+    with torch.no_grad():
+        v = torch.cat([score_card(part, coarse, 0.015) for part in grid.split(64)])
+    x, v = descend(grid[v.argsort()[:48]], coarse, 0.015, 500, 0.6)
+    fine = Card(Faces(M, 150), A, N, cv2.GaussianBlur(dark, (0, 0), 1.0), c0, q)
+    x = x[v.argsort()[:8]]
+    for tau, rate in ((0.008, 0.3), (0.006, 0.15)):
+        x, v = descend(x, fine, tau, 350, rate)
+    k = int(v.argmin()); x, v = x[k].double().cpu().numpy(), float(v[k])
+    return dict(score=round(v, 4), a=round(float(x[7]), 4), b=round(float(x[8]), 4), centre=[round(float(c), 4) for c in x[9:12]], w=round(float(x[12]), 4),
                 cam=[round(float(c), 5) for c in x[:7]], corner_err=round(float(err.max()), 1))
 
 def overlay(path, im, M, A, N, res):
@@ -174,10 +229,7 @@ def main():
         M = np.array([SIDE[right], SIDE[top], SIDE[left]], float).T     # photo frame -> puzzle frame
         assert abs(np.linalg.det(M) - 1) < 1e-6, (name, 'colours are mirrored')
         im = cv2.imread(photo_dir + '/' + name)
-        # The choice that another photo of this puzzle settled comes first; the others only if it does badly here.
-        good = [k.split('|')[1] for k, v in done.items() if PHOTOS[k.split('|')[0]][0] == kind and v['score'] < 0.45]
-        for label, A in sorted(choices(kind), key=lambda c: c[0] not in good):
-            if good and label not in good and done.get(f'{name}|{good[0]}', {}).get('score', 9) < 0.45: break
+        for label, A in choices(kind):
             key = f'{name}|{label}'
             if key in done: continue
             res = fit(kind, name, M, A, im, hexes[name])

@@ -17,7 +17,7 @@ const COLOURS = [COLOR.red, COLOR.orange, COLOR.blue, COLOR.green, COLOR.white, 
 
 /** No layer stands askew: one zero for each layer. */
 const still = (cuts: Cuts): number[] => [0, ...cuts[1].map(() => 0)];
-/** A frame turned by 60° about one of the long diagonals: the Axis Cube. */
+/** A frame turned by 60° about one of the long diagonals: the Axis Cube. Which diagonal differs between the two, as their photos show. */
 const axisFrame = (diagonal: Vec3, cuts: Cuts): Frame => settled(about(diagonal, 60), cuts, 1, still(cuts)).axes;
 /** Turned by 45° twice, about two lines: the frame of the Dual Fisher 2×2. */
 const R = Math.SQRT1_2;
@@ -52,16 +52,19 @@ function mod(n: 5 | 6, a: number, b: number, frameOf: (cuts: Cuts) => Frame, { b
 
 const TURNS = 'Every layer always turns, and every turn changes the shape.';
 
-/** Cut depths in units of half the cube, fitted to the photos; the borders are read off them. */
-const AXIS5 = { a: 0.13, b: 0.39, look: { border: 0.02, corner: 0.012, round: 0.018 } };
-const AXIS6 = { a: 0.2, b: 0.4, look: { border: 0.017, corner: 0.01, round: 0.015 } };
-const DUAL5 = { a: 0.13, b: 0.39, look: { border: 0.02, corner: 0.012, round: 0.018 } };
-const DUAL6 = { a: 0.2, b: 0.4, look: { border: 0.017, corner: 0.01, round: 0.015 } };
-const FISHER6 = { a: 0.2, b: 0.4, look: { border: 0.017, corner: 0.01, round: 0.015 } };
+/**
+ * Cut depths in units of half the cube: the mean of the fits to two or three photos each, which agree within 0.008
+ * (tools/gridmods/big_fit.py). All came out with the inner layers of one thickness. The borders are read off the photos.
+ */
+const AXIS5 = { a: 0.137, b: 0.405, look: { border: 0.02, corner: 0.012, round: 0.018 } };
+const AXIS6 = { a: 0.214, b: 0.426, look: { border: 0.017, corner: 0.01, round: 0.015 } };
+const DUAL5 = { a: 0.138, b: 0.411, look: { border: 0.02, corner: 0.012, round: 0.018 } };
+const DUAL6 = { a: 0.214, b: 0.429, look: { border: 0.017, corner: 0.01, round: 0.015 } };
+const FISHER6 = { a: 0.236, b: 0.469, look: { border: 0.017, corner: 0.01, round: 0.015 } };
 
 export const BIG_MODS = {
   'lee-axis-cube-5x5': () =>
-    mod(5, AXIS5.a, AXIS5.b, (cuts) => axisFrame([-1, -1, 1], cuts), AXIS5.look, `A 5×5 turned by 60° about one of its long diagonals inside the cube. ${TURNS}`),
+    mod(5, AXIS5.a, AXIS5.b, (cuts) => axisFrame([1, 1, 1], cuts), AXIS5.look, `A 5×5 turned by 60° about one of its long diagonals inside the cube. ${TURNS}`),
   'lee-axis-cube-6x6': () =>
     mod(6, AXIS6.a, AXIS6.b, (cuts) => axisFrame([-1, -1, 1], cuts), AXIS6.look, `A 6×6 turned by 60° about one of its long diagonals inside the cube. ${TURNS}`),
   'lee-dual-fisher-5x5': () =>
