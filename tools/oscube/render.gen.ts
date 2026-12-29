@@ -26,7 +26,7 @@ it('writes the triangles', () => {
       // 0 the body, 1 a tile, 2 a sticker
       const kind = o.name === 'sticker' ? 2 : o.parent?.name.startsWith('tile') ? 1 : 0;
       const colour = (o.material as THREE.MeshPhysicalMaterial).color.getHex();
-      const p = o.geometry.getAttribute('position');
+      const p = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry).getAttribute('position');
       for (let i = 0; i < p.count; i += 3) {
         const at = [0, 1, 2].flatMap((k) => v.fromBufferAttribute(p, i + k).applyMatrix4(o.matrixWorld).toArray());
         tris.push([kind, colour, ...at.map((x) => Math.round(x * 1e5) / 1e5)]);

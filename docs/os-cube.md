@@ -9,7 +9,7 @@ Nothing in the app has its pieces: a 2×2×2 whose 24 tiles also stand in one of
   2022 ([the inventor's page](https://ilyaos.com/oscube.html)). Calvin's Puzzle makes the one with stickers.
 - Two editions with the same mechanism: QiYi's (coloured tiles, no stickers) and Calvin's (black, a sticker on each tile). The app has
   Calvin's with six colours, as in photos 7 to 11 of the [Twisty Puzzles museum](https://twistypuzzles.com/app/museum/museum_showitem.php?pkey=7945).
-- Size 65 mm ([Puzzle Master](https://www.puzzlemaster.ca/browse/cubepuzzle/other/17614-os-cube)); the museum says 66 mm.
+- Size 65 mm ([Puzzle Master](https://www.puzzlemaster.ca/browse/cubepuzzle/17614-os-cube-by-ilya-osipov-black-body-white-stickers/quicklook)); the museum says 66 mm.
 - hknowstore.com was not opened. Its text comes from the list in `hknowstore-missing-puzzles.md`.
 
 ## The rule
@@ -66,7 +66,24 @@ tiles, then the tiles.
 
 The four corners of a face leave a star-shaped opening in the middle, as in the photos.
 
-LAYOVER
+## Photo layover
+
+`tools/oscube/layover.py` lays the app's own meshes over the photos (sheets in `fit-out/oscube/`). The camera comes from the outline of
+the cube and the symmetry of each face, so the size and place of the tiles are tested. On QiYi's cube the whole tile is coloured, on Calvin's
+the sticker. The last three columns are the Dice of models made wrong on purpose.
+
+| photo | edition | used for the shape | front | right | up | Dice | IoU | tiles 5% too small | tiles moved by 0.04 | square corners |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Cuboss 1 | QiYi | yes | 0.978 | 0.981 | 0.976 | **0.978** | 0.957 | 0.937 | 0.902 | 0.976 |
+| Cuboss orange | QiYi | no | 0.975 | 0.977 | 0.973 | **0.975** | 0.951 | 0.936 | 0.904 | 0.973 |
+| Cuboss blue | QiYi | no | 0.978 | 0.978 | 0.975 | **0.977** | 0.955 | 0.937 | 0.904 | 0.975 |
+| museum 9 | Calvin's | yes | 0.963 | 0.971 | 0.968 | **0.968** | 0.937 | 0.932 | 0.915 | 0.967 |
+| museum 7 | Calvin's, white stickers | no | 0.975 | 0.965 | 0.981 | **0.974** | 0.949 | 0.937 | 0.910 | 0.973 |
+
+Dice hardly sees the corner radii; those come from the fit of the outlines. The render has four tiles on every face, like the photos.
+
+Museum photo 10, scrambled, is drawn through its own camera after `R' F'`: Dice 0.964, IoU 0.931, with every one of the 12 tiles in or out as
+in the photo. Its camera and the 0.124 for the height come from this photo, so it tests the rule and not the height.
 
 ## Guesses and limits
 
