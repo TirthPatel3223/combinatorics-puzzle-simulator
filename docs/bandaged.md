@@ -321,12 +321,15 @@ the cube. The second Burr-Cube-5 photo is cut off at two edges, and there the ca
 | CubeTwist Bandaged 4×4 B244 | 0.91 / 0.88 | 0.93 / 0.89 |
 | CubeTwist Bandaged Revenge #3 | 0.90 / 0.88 | 0.90 / 0.87 |
 | Calvin's Dia-Cube 4×4 | 0.85 / 0.78 | 0.87 / 0.81 |
-| Calvin's Burr-Cube-5 | 0.88 / 0.85 | 0.84 / 0.82 |
+| Calvin's Burr-Cube-5 | 0.879 / 0.848 | 0.849 / 0.828 |
 | Calvin's Master 6×6×6 AI Bandage | 0.88 / 0.86 | 0.91 / 0.88 |
 
 On the second Burr-Cube-5 photo the outline is traced too, since the automatic cut-out loses a white plate against the white
 background. The second 6×6×6 photo is the white-bodied cube in a hand: it is laid over the model with white plastic, two colours the other way
 round, and the thumb left out.
+
+**17 of the 18 photos reach 0.85**; the second Burr-Cube-5 photo stops at 0.849. There the colour fit drifts off the marked plates, so
+the camera is then searched on the score itself, for the right and the wrong model alike.
 
 ## Limits
 
