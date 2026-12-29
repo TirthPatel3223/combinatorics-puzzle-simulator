@@ -52,7 +52,7 @@ Every hexagon part is cut like a flower with six petals. Two neighbours overlap 
 - Twelve of the twenty axes carry **heptagons**: seven lines, 51.4° apart. The neighbours stand 120° apart, so a heptagon is in line with only one of them at a time. The next neighbour comes into line every 17.1°, and those are its stops.
 - The other eight, at a cube's corners, carry **hexagons**. They turn by 120°, once all three heptagons beside them are in line.
 - The heptagons stand in pairs that overlap. One of the two keeps its pattern in the overlap, in its own colour; the other one is in line with it.
-- Which one keeps it, and where it points, was read off the maker's photos 2, 4 and 5 (`tools/icosa/seven.py`): the three heptagons round the hexagon in the middle of photo 4 keep theirs, and all three are in line with that hexagon. So this hexagon can turn from solved, and the others on that side cannot. The app has the same round the opposite hexagon, which no photo shows.
+- Which one keeps it, and where it points, was read off the maker's photos 2, 4 and 5 (`tools/icosa/seven.py`): the three heptagons round the hexagon in the middle of photo 4 keep theirs, and all three are in line with that hexagon. So this hexagon can turn from solved, and the others on that side cannot. Photo 4 shows just that: it was taken with this hexagon about 20° into a turn. The app has the same round the opposite hexagon, which no photo shows.
 - Photo 3 shows the ball after one stop of the green heptagon: it is now in line with its partner, and the partner with its other neighbour. That is what the model does too.
 - A heptagon counts as solved in any position in which its colours are right, since they look the same.
 
@@ -86,12 +86,31 @@ Left out of the last column are pieces that only turn on the spot: the middle of
 
 ## Checked against photos
 
-@@LAYOVER@@
+`tools/icosa/layover.py` lays the app's own sticker outlines over the photos. 1 is a perfect match; "wrong" is the same puzzle with its cuts moved by about 3° on purpose.
+
+| No. | Photos | Match | Wrong |
+|---|---|---|---|
+| 81 | 2 | 0.90, 0.91 | 0.76–0.77 |
+| 82 | 2 | 0.85, 0.82 | 0.61–0.64 |
+| 83 | 3 | 0.84, 0.84, 0.82 | 0.64–0.66 |
+| 64 | 2 | 0.91, 0.89 | 0.77–0.77 |
+| 67 | 2 | 0.92, 0.88 | 0.73–0.74 |
+| 68 | 3 | 0.86, 0.90, 0.89 | 0.58–0.63 |
+
+The goal of 0.85 on two photos is met by 81, 64, 67 and 68. The 82 meets it on one photo and the 83 on none. Three things hold those two down, as their sheets show:
+
+- One round part stands turned on the photos, and not by a whole step, while the model has every part at home.
+- The thin frames round the black fields count for much, and the bare plastic in them shines on the photos.
+- Where two colours meet on one piece, the real gap is narrower than elsewhere. The app has the same border on every side.
+
+The comparison allows for two things that are not errors of the model: the crosses of the 67 may stand in any of their five ways, and the hexagon that photo 4 of the 68 shows in the middle of a turn is turned with it (0.90 for that photo, and 0.80 without). The same is allowed to the wrong model.
+
+Photo 3 of the 82 and photo 3 of the 68 show a turned layer and were not used. The second photo of the 81 is a shop's; all others are the maker's.
 
 ## Guesses
 
 - **67:** which of two hexagons wins on the side that no photo shows (three of the six pairs).
-- **68:** which heptagons keep the shared part on the far side, and that they point to the opposite hexagon. Whether a solved 68 leaves the maker like this is not said anywhere; it is how it lies on three of his photos.
+- **68:** which heptagons keep the shared part on the far side, and that they point to the opposite hexagon. Whether a solved 68 leaves the maker like this is not said anywhere; it is how it lies on three of the maker's photos.
 - **68:** 206 pieces, against 202 on the card.
 - **All six:** which colour lies where on the far side. The colours are the app's own, only the pattern of fields is the maker's.
 - **67:** the cross on a pentagon may stand in any of five ways; on the photos they differ.

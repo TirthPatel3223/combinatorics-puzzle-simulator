@@ -155,7 +155,8 @@ def line_up(m, img, x):
             m.pts[at] = old @ Rot.from_rotvec(v * np.radians(12 * k)).as_matrix().T; lab, fm, f = render(m, y, im.shape[:2], True); A, ok, _ = photo_mask(im, lab, fm, m, y[5]); p = project(v[None], y)[0]; yy, xx = np.mgrid[:im.shape[0], :im.shape[1]]; z = ok & (np.hypot(xx - p[0], yy - p[1]) < .3 * y[5]); best.append(dice(A & z, (lab > 0) & z))
         k = int(np.argmax(best)); m.pts[at] = old @ Rot.from_rotvec(v * np.radians(12 * k)).as_matrix().T
 # A round part of these may stand turned by steps that keep its colours right, and some do on the photos: axes, how wide, steps.
-TURNED = {'verypuzzle-big-stingray-f1': ('E', 15.5, (0, 90)), 'verypuzzle-big-stingray-f2': ('F', 17.7, (0, 60)), 'verypuzzle-icosahedron-chaotic': ('V', 16, (0, 72, 144, 216, 288))}
+TURNED = {'verypuzzle-big-stingray-f1': ('E', 15.5, (0, 90)), 'verypuzzle-big-stingray-f2': ('F', 17.7, (0, 60)), 'verypuzzle-icosahedron-chaotic': ('V', 16, (0, 72, 144, 216, 288)),
+          'verypuzzle-icosahedron-77': ('F', 27.6, (0, *range(12, 31, 2), *range(-30, -11, 2)))}      # photo 4 was taken in the middle of a turn
 def turn_parts(m, img, x):
     """Each round part turned to the one of its steps that fits best, and which ones that were."""
     import geom; axes, wide, steps = TURNED[m.id]; s = 700 / max(img.shape[:2]); im = cv2.resize(img, None, fx=s, fy=s, interpolation=cv2.INTER_AREA); y = np.r_[x[:3], (x[3:5] + .5) * s - .5, x[5] * s, x[6:]]; first = np.cumsum([0] + [len(L) for _, _, L in m.st]); moved = []
