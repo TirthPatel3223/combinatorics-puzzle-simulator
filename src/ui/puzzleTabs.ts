@@ -197,6 +197,7 @@ export type PuzzleTabId =
   | 'meilong-rediminx'
   | 'mf8-bauhinia-rex-dodecahedron'
   | 'mf8-bauhinia-ball'
+  | 'verypuzzle-megaminx-ball-c1'
   | 'mf8-helicopter-dodecahedron'
   | 'mf8-helicopter-ball'
   | 'yuxin-petal-dodecahedron'
@@ -387,6 +388,7 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'meilong-rediminx', label: 'MFJS MeiLong Rediminx' },
   { id: 'mf8-bauhinia-rex-dodecahedron', label: 'MF8 Bauhinia Rex Dodecahedron' },
   { id: 'mf8-bauhinia-ball', label: 'MF8 Bauhinia Ball' },
+  { id: 'verypuzzle-megaminx-ball-c1', label: 'VeryPuzzle Megaminx Ball C1' },
   { id: 'mf8-helicopter-dodecahedron', label: 'MF8 Helicopter Dodecahedron' },
   { id: 'mf8-helicopter-ball', label: 'MF8 Helicopter Ball' },
   { id: 'yuxin-petal-dodecahedron', label: 'YuXin Petal Dodecahedron' },

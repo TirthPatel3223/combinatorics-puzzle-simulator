@@ -170,6 +170,13 @@ export class DodecaState {
     const g = model.grips[grip];
     const check = this.check(grip);
     if (!check.ok) return [];
+    if (g.stops) {
+      const per = g.stops / g.order;
+      return Array.from({ length: Math.floor(g.stops / 2) }, (_, i) => {
+        const k = i + 1;
+        return { grip, angle: (dir * k * 2 * Math.PI) / g.stops!, label: k % per ? `${g.id}${dir > 0 ? '+' : '-'}${i ? k : ''}` : stepLabel(g, (dir * k) / per) };
+      });
+    }
     if (!model.spec.jumbles) return Array.from({ length: Math.floor(g.order / 2) }, (_, i) => ({ grip, angle: dir * (i + 1) * g.step, label: stepLabel(g, dir * (i + 1)) }));
     const surface = check.moving.filter((i) => i < model.surface);
     const turning = new Uint8Array(model.surface);

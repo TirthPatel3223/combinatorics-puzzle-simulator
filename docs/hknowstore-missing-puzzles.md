@@ -28,7 +28,6 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 | 10 | Rhombic Tuttminxes and their relatives | 7 |
 | 11 | Big Stingray group | 6 |
 | 12 | Balls with a cube's axes | 5 |
-| 13 | Megaminx balls that do not fit | 2 |
 | 14 | Constrained and one-way 3×3s | 8 |
 | 15 | Bandaged 4×4 to 6×6 | 10 |
 | 16 | Bandaged Gear Orbits | 2 |
@@ -222,17 +221,6 @@ These have axes, cuts, blocks or stops that no puzzle in the app has. Some have 
 | [Stingray (#76)](https://www.hknowstore.com/locale/en-US/product/Very-Puzzle-Stingray-DIY-Box-Kit-76-NS-CB4725) | CB4725 | edges + corners |
 | [C1O3-M5 (#86)](https://www.hknowstore.com/locale/en-US/product/VP-C1O3-M5-DIY-Box-Kit-86-95mm-Dia.-NS-CB4722) | CB4722 | faces + corners |
 | [CORD V1.0 (#77)](https://www.hknowstore.com/locale/en-US/category/Very%20Puzzles)\* | CB4724 | the name suggests all three families; not confirmed |
-
-### Chunk 13: Megaminx balls that do not fit (2)
-
-**Turns:** A Megaminx ball where some pentagons are hexagons, so the puzzle only closes approximately.
-
-**Start from:** `src/dodeca`, ball shape. Needs a rule for pieces that nearly fit.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Megaminx Ball V1.0 Plus (#60)](https://www.hknowstore.com/product/Very-Puzzle-Megaminx-Ball-V1.0-Plus-DIY-Box-Kit-60-NS-CB4711) | CB4711 | two opposite pentagons are hexagons |
-| [9th Megaminx Ball, D9 (#73)](https://www.hknowstore.com/locale/en-US/product/VP-9th-Megaminx-Ball-D9-DIY-Box-Kit-73-95mm-Dia.-NS-CB5016) | CB5016 | no description found; look at photos |
 
 ### Chunk 14: Constrained and one-way 3×3s (8)
 

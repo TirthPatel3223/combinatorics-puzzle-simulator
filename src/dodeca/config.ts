@@ -70,6 +70,8 @@ export const FIT = {
     curvy: { d: 0.361, bend: 0.692, radii: [0.4155] },
     triple: { d: 0.361, bend: 0.692, radii: [0.3301, 0.4203, 0.5144] },
   },
+  /** Megaminx Ball C1: angles from the axis to the cuts round the pentagons and round the hexagons (tools/dodeca/c1fit.py). */
+  hexball: { pentagon: 0.7535, hexagon: 0.7535 },
 } as const;
 
 /** Physical look in millimetres, where a puzzle does not say otherwise. */
