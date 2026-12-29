@@ -1,0 +1,42 @@
+/** Pictures and numbers without a browser: OUT/<id>-<view>.svg-like PNG dumps are drawn by quicklook.py. IDS=a,b OUT=dir npx vite-node tools/assorted/quicklook.gen.ts */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { env } from 'node:process';
+import Module from 'manifold-3d';
+import type { AssortedId } from '../../src/assorted/ids';
+import { Model } from '../../src/assorted/model';
+import { parseSequence, resolveMove } from '../../src/assorted/notation';
+import { INK, buildPieces } from '../../src/assorted/render/csg';
+import { specOf } from '../../src/assorted/specs';
+import { State } from '../../src/assorted/state';
+import { mat3Vec } from '../../src/puzzle/vec';
+
+const out = env.OUT ?? 'fit-out/newbodies/mesh';
+mkdirSync(out, { recursive: true });
+const wasm = await Module();
+wasm.setup();
+for (const id of env.IDS!.split(',') as AssortedId[]) {
+  const t0 = Date.now();
+  const model = new Model(specOf(id));
+  const { spec } = model;
+  const st = State.solved(model);
+  console.log(id, 'pieces', model.pieces.length, 'core', !!model.core, 'group', spec.group.length, 'free', st.free().map((g) => spec.grips[g].name).join(' '), Date.now() - t0, 'ms');
+  for (const m of parseSequence(model, env.SEQ ?? '')) if (!st.apply(resolveMove(st, m)!)) throw new Error('blocked');
+  const rgb = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+  const built = buildPieces(wasm, model, model.pieces);
+  const [v, n, c, f]: number[][] = [[], [], [], []];
+  built.forEach((b, i) => {
+    const base = v.length / 3;
+    const m = st.matrix(i);
+    for (let k = 0; k < b.paint.length; k++) {
+      v.push(...mat3Vec(m, [b.positions[3 * k], b.positions[3 * k + 1], b.positions[3 * k + 2]]));
+      n.push(...mat3Vec(m, [b.normals[3 * k], b.normals[3 * k + 1], b.normals[3 * k + 2]]));
+      const p = b.paint[k];
+      c.push(...rgb(p < 0 ? spec.look.plastic : p >= INK ? spec.colors[p - INK] : spec.colors[spec.body[p].color]));
+    }
+    for (const x of b.indices) f.push(x + base);
+  });
+  const name = `${out}/${id}${env.TAG ?? ''}`;
+  const all = Buffer.concat([Buffer.from(new Int32Array([v.length / 3, f.length / 3]).buffer), Buffer.from(Float32Array.from(v).buffer), Buffer.from(Float32Array.from(n).buffer), Buffer.from(Uint8Array.from(c).buffer), Buffer.from(Uint32Array.from(f).buffer)]);
+  writeFileSync(`${name}.mesh`, all);
+  console.log('  built', Date.now() - t0, 'ms', v.length / 3, 'vertices', f.length / 3, 'triangles', 'faults', built.filter((b) => b.faults).length);
+}
