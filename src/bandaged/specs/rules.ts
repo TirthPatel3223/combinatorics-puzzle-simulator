@@ -78,14 +78,14 @@ export function constrained(id: string, limits: Readonly<Record<FaceId, number>>
     kind: 'tooth', cells: [], tiles: [], reach: [[0, 0, 0]], hidden: true,
     arts: [drawn(f, 1.5, [0, 0], [...arc(GROOVE[1], rad(-TOOTH / 2), rad(TOOTH / 2), 8).reverse(), ...arc(0.2, rad(-TOOTH / 2), rad(TOOTH / 2), 8)], FACES.indexOf(f), 3), drawn(f, 1.5, [0, 0], disc(GROOVE[0] - 0.012), FACES.indexOf(f), 2)],
   }));
-  return { ...own, name: `TomZ Constrained Cube ${id}`, kind: 'Constrained 3×3×3', meta: '3×3×3', about, colors, look: SOLID, pieces: [...pieces, ...teeth], example: id === 'Ultimate' ? "R F R' F'" : "R U R' U'", views: CUBE_VIEWS };
+  return { ...own, name: `TomZ Constrained Cube ${id}`, kind: 'Constrained 3×3×3', meta: '3×3×3', about, colors, look: SOLID, pieces: [...pieces, ...teeth], example: id === 'Ultimate' ? "R B R' B'" : "R U R' U'", views: CUBE_VIEWS };
 }
 
 const same = (n: number): Record<FaceId, number> => ({ U: n, R: n, F: n, D: n, L: n, B: n });
 export const constrained90 = () => constrained('90', same(90), 'TomZ\'s 3×3×3 whose faces stop after a quarter turn. The groove in each centre is as long as the face can go: once clockwise, then only back.');
 export const constrained180 = () => constrained('180', same(180), 'TomZ\'s 3×3×3 whose faces stop after half a turn. The groove in each centre is as long as the face can go.');
 export const constrained270 = () => constrained('270', same(270), 'TomZ\'s 3×3×3 whose faces stop after three quarters of a turn. Every position of a face can be reached, but never straight on round.');
-export const constrainedUltimate = () => constrained('Ultimate', { U: 90, F: 0, R: 180, D: 90, B: 0, L: 180 }, 'TomZ\'s 3×3×3 with a different stop on different faces. White is locked, orange turns by a quarter, blue by half a turn, as the grooves on the photos show. The three faces across from them are taken to be the same.', ['#ff8c1f', '#1a4db8', '#f3f2ee', '#c3202a', '#1c8a45', '#f4d51c']);
+export const constrainedUltimate = () => constrained('Ultimate', { U: 90, F: 0, R: 180, D: 90, B: FREE, L: 180 }, 'TomZ\'s 3×3×3 with a different stop on different faces. White is locked and yellow, with its plain centre, turns all the way round; orange and red turn by a quarter, blue and green by half a turn.', ['#ff8c1f', '#1a4db8', '#f3f2ee', '#c3202a', '#1c8a45', '#f4d51c']);
 
 export function quarterTurn(): Draft {
   const own = limited(same(90));

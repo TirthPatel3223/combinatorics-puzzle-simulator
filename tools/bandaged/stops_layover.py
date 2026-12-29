@@ -14,6 +14,8 @@ ROAD = {'belt': ('06319', 1, 2), 'corner': ('06321', 1, 2), 'edge': ('06324', 2,
 FRONT, BACK = ((0.5, 0.5, 1), (0, 1, 0)), ((-1, -0.6, -1), (0, -1, 0))
 MINE = [(f'evgeniy-{k}-road-cube', AT + f'road/{n}-0{i}.jpg', None, 0, 0, dict(at=at, hollow=1)) for k, (n, *two) in ROAD.items() for i, at in zip(two, (FRONT, BACK))]
 MINE += [('tomz-constrained-180-hybrid', AT + f'hyb180/{n}.jpg', None, -40, 25) for n in (33595, 33596)]
+# The museum's unboxed Ultimate from both sides: white, blue and orange; yellow, red and green.
+MINE += [('tomz-constrained-cube-ultimate', AT + f'constrained/1691-0{i}.jpg', None, 0, 0, dict(at=at)) for i, at in ((5, ((1, 1, 1), (0, 0, 1))), (6, ((-1, -1, -1), (0, 0, -1))))]
 MINE += [('okamoto-latch-cube-3', AT + f'latch4/kk-{n}.jpg', None, -45, 28, dict(swap={})) for n in (26176, 26177)]
 
 photos.P[:] = MINE

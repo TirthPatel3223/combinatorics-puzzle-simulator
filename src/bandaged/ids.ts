@@ -12,7 +12,7 @@ export const BANDAGED = [
   { id: 'tomz-constrained-cube-90', title: 'TomZ Constrained Cube 90', subtitle: 'TomZ · every face turns a quarter turn and back, no further', badge: '90° limit' },
   { id: 'tomz-constrained-cube-180', title: 'TomZ Constrained Cube 180', subtitle: 'TomZ · every face turns up to half a turn and back', badge: '180° limit' },
   { id: 'tomz-constrained-cube-270', title: 'TomZ Constrained Cube 270', subtitle: 'TomZ · every face turns up to three quarters and back', badge: '270° limit' },
-  { id: 'tomz-constrained-cube-ultimate', title: 'TomZ Constrained Cube Ultimate', subtitle: 'TomZ · faces that stop at 0°, 90° or 180°', badge: 'Mixed limits' },
+  { id: 'tomz-constrained-cube-ultimate', title: 'TomZ Constrained Cube Ultimate', subtitle: 'TomZ · one face locked, one free, four that stop', badge: 'Mixed limits' },
   { id: 'okamoto-quarter-turn-cube', title: 'Okamoto Quarter-Turn Cube', subtitle: 'Katsuhiko Okamoto · each face goes a quarter clockwise, then only back', badge: '90° limit' },
   { id: 'okamoto-latch-cube', title: 'Okamoto Latch Cube', subtitle: 'Katsuhiko Okamoto · the arrows on a face say which way it may turn', badge: 'Latches' },
   { id: 'okamoto-latch-cube-2', title: 'Okamoto Latch Cube II (2 Latch Faces)', subtitle: 'Katsuhiko Okamoto · four one-way arrows, on two opposite faces', badge: 'Latches' },

@@ -1,4 +1,4 @@
-/** The 3×3×3s with stops of HKNowStore chunk 14 (src/bandaged/specs/stops.ts). */
+/** The 3×3×3s with stops of HKNowStore chunk 14 (src/bandaged/specs/stops.ts), and TomZ's Ultimate, corrected along with them. */
 
 import { describe, expect, it } from 'vitest';
 import type { BandagedId } from '../../src/bandaged/ids';
@@ -10,7 +10,7 @@ import { State, type Turn } from '../../src/bandaged/state';
 
 const IDS: readonly BandagedId[] = [
   'tomz-constrained-cube-mix-1', 'tomz-constrained-cube-mix-2', 'tomz-constrained-cube-mix-3', 'tomz-constrained-180-hybrid',
-  'evgeniy-edge-road-cube', 'evgeniy-corner-road-cube', 'evgeniy-belt-road-cube', 'okamoto-latch-cube-3',
+  'evgeniy-edge-road-cube', 'evgeniy-corner-road-cube', 'evgeniy-belt-road-cube', 'okamoto-latch-cube-3', 'tomz-constrained-cube-ultimate',
 ];
 const models = new Map<BandagedId, Model>();
 const modelOf = (id: BandagedId) => {
@@ -31,6 +31,7 @@ const LIMITS: Partial<Record<BandagedId, readonly number[]>> = {
   'tomz-constrained-cube-mix-2': [3, 1, 3, 1, 3, 1],
   'tomz-constrained-cube-mix-3': [2, 3, 2, 3, 2, 3],
   'tomz-constrained-180-hybrid': [2, 4, 4, 2, 4, 4],
+  'tomz-constrained-cube-ultimate': [1, 2, 0, 1, 2, 4],
 };
 
 /*
@@ -48,15 +49,18 @@ describe('stops of chunk 14', () => {
         expect(after(id, `${f}' ${f}`).isSolved()).toBe(true);
         return;
       }
-      after(id, `${f}${n === 1 ? '' : n}`);
-      expect(() => after(id, `${f}${n === 1 ? '' : n} ${f}`)).toThrow();
+      if (n) {
+        after(id, `${f}${n === 1 ? '' : n}`);
+        expect(() => after(id, `${f}${n === 1 ? '' : n} ${f}`)).toThrow();
+      } else expect(() => after(id, f)).toThrow();
       expect(() => after(id, `${f}'`)).toThrow();
     });
   });
 
   it('draws a groove only in a face with a stop', () => {
     const teeth = (id: BandagedId) => modelOf(id).pieces.filter((p) => p.kind === 'tooth').length;
-    expect([teeth('tomz-constrained-cube-mix-1'), teeth('tomz-constrained-180-hybrid')]).toEqual([6, 2]);
+    // The Ultimate's yellow face is free: plain, with no disc under it.
+    expect([teeth('tomz-constrained-cube-mix-1'), teeth('tomz-constrained-180-hybrid'), teeth('tomz-constrained-cube-ultimate')]).toEqual([6, 2, 5]);
   });
 
   it.each(['evgeniy-edge-road-cube', 'evgeniy-corner-road-cube', 'evgeniy-belt-road-cube'] as const)('%s: only the blue face is locked at first, and a sign locks the face it is led to', (id) => {
@@ -109,7 +113,8 @@ describe('stops of chunk 14', () => {
       for (const t of done.reverse()) expect(s.apply(s.inverse(t))).toBe(true);
       expect(s.isSolved()).toBe(true);
     }
-    expect([...turned].sort().join('')).toBe('BDFLRU');
+    // The Ultimate's white face is locked for good.
+    expect([...turned].sort().join('')).toBe(id === 'tomz-constrained-cube-ultimate' ? 'BDLRU' : 'BDFLRU');
     expect(parted.size).toBe(pairs.length - (TIED[id] ?? 0));
     // All but the centres leave home; a centre only spins.
     expect(model.pieces.filter((p, i) => (p.kind === 'corner' || p.kind === 'edge') && !moved.has(i))).toEqual([]);

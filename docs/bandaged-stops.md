@@ -89,7 +89,17 @@ Camera fit, then the share of sticker area in the same colour (Dice), against th
 - Logos and the maker's print on the stickers are left out.
 - The three Mix cubes have no usable photo of the real puzzle, so they have no layover. Their cuts and look are those of the other TomZ cubes, which were fitted to photos.
 
-## Noticed, not changed
+## Changed in an older puzzle: TomZ Constrained Cube Ultimate
 
-The app's **TomZ Constrained Cube Ultimate** (from an earlier batch) locks both white and yellow. The museum's photo of the yellow face
-shows a plain centre, and its text says the Ultimate has a face that turns freely, so yellow is probably free on the real one.
+It locked both white and yellow: the three faces across from the ones on the shop's photo were taken to have the same stops. Photos 05 and 06 of the
+[museum page](https://www.twistypuzzles.com/cgi-bin/puzzle.cgi?pkey=1691) show one unboxed Ultimate from both sides, so all six centres: the
+yellow one is plain, without a groove, and the face turns all the way round. The other five were right. Web search extracts agree: one free face, one
+locked, two at 90° and two at 180°, and the same colour for each in the extract of a [Japanese wiki](https://wikiwiki.jp/rubik/Constrained%20Cube)
+(page not opened). Its example algorithm used the locked face and could not be played; it is now `R B R' B'`.
+
+Its scramble keeps the old algorithms, which are still legal; the free turns after them now use yellow too (measured over 60 scrambles in
+[bandaged.md](bandaged.md)). Over photos 05 and 06 the model scores 0.919 and 0.977 (Dice; the wrong model 0.915 and 0.977, as for the other solid
+cubes), and the yellow side lies on the photo, plain centre included.
+
+Not changed: on every TomZ cube in the app each groove starts from the top of its face. On these photos some of the teeth sit elsewhere round
+their centre. The lengths of the grooves, and so the stops, agree.
