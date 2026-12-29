@@ -4,7 +4,7 @@
  */
 
 import { axisAngleMat3, normalize } from '../../puzzle/vec';
-import { type Draft, type Family, BLACK, BLUE, COLORS, CUBE, CUBE_GROUP, D, FACES, GREEN, HALVES, ORANGE, RED, STICKERS, WHITE, X, Y, YELLOW, Z, aim, cubeBody, grip, groupOf, keptBy, neg } from '../kit';
+import { type Draft, type Family, BLACK, BLUE, CUBE, CUBE_GROUP, D, FACES, GREEN, HALVES, ORANGE, RED, STICKERS, WHITE, X, Y, YELLOW, Z, aim, cubeBody, grip, groupOf, keptBy, neg } from '../kit';
 import type { Cut, Grip, Side } from '../spec';
 import { type Surf, plane } from '../surface';
 
