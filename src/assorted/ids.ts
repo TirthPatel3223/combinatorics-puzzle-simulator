@@ -190,6 +190,10 @@ export const ASSORTED = [
   { id: 'shengshou-phoenix-cube', title: 'ShengShou Phoenix Cube', subtitle: 'Curved Fisher Cube in three colours · changes shape', badge: 'Fisher' },
   { id: 'limcube-hollow-xo-cube', title: 'LimCube Hollow XO Cube', subtitle: 'A Dino Cube inside a cube with round holes', badge: 'Dino' },
   { id: 'mefferts-venus-cube', title: 'Meffert’s Venus Cube', subtitle: 'Puffed-up 3×3 with wavy cuts · the Fluffy Cube', badge: '3×3' },
+  { id: 'verypuzzle-stingray', title: 'VeryPuzzle Stingray', subtitle: 'Ball · corners and edges turn · 24 colours', badge: 'Ball' },
+  { id: 'verypuzzle-cord', title: 'VeryPuzzle CORD V1.0', subtitle: 'Ball · faces, corners and edges turn', badge: 'Ball' },
+  { id: 'verypuzzle-crazy-chopper', title: 'VeryPuzzle Crazy Chopper', subtitle: 'Ball · faces and edges turn · changes shape', badge: 'Ball' },
+  { id: 'verypuzzle-crazy-chopper-f1', title: 'VeryPuzzle Crazy Chopper F1', subtitle: 'The Crazy Chopper with 48 more pieces · changes shape', badge: 'Ball' },
 ] as const satisfies readonly AssortedEntry[];
 
 export type AssortedId = (typeof ASSORTED)[number]['id'];

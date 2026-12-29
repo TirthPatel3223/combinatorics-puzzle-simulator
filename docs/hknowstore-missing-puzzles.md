@@ -27,7 +27,6 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 | 9 | Drum octahedra | 3 |
 | 10 | Rhombic Tuttminxes and their relatives | 7 |
 | 11 | Big Stingray group | 6 |
-| 12 | Balls with a cube's axes | 5 |
 | 13 | Megaminx balls that do not fit | 2 |
 | 14 | Constrained and one-way 3×3s | 8 |
 | 15 | Bandaged 4×4 to 6×6 | 10 |
@@ -208,20 +207,6 @@ These have axes, cuts, blocks or stops that no puzzle in the app has. Some have 
 | [Icosahedron Chaotic (#67)](https://www.hknowstore.com/locale/en-US/category/Very%20Puzzles)\* | CB5015 | 20 axes, three extra cuts on every hexagon; the pentagons cannot turn |
 | [Icosahedron 77 (#68)](https://www.hknowstore.com/locale/en-US/category/Very%20Puzzles)\* | CB5450 | no description found; look at photos |
 | [Rhombic Triacontahedron V1.0 F1 (#64)](https://www.hknowstore.com/locale/en-US/category/Very%20Puzzles)\* | CB5448 | 30 axes with extra cuts |
-
-### Chunk 12: Balls with a cube's axes (5)
-
-**Turns:** Two or three of a cube's axis families turn on one ball: faces (6), corners (8), edges (12).
-
-**Start from:** `src/assorted` or `src/cubemods`, the Helicopter Ball in `src/dodeca` for the ball shape. **Compare the cut depths** with the Clover Cube Plus, the Tangram Cube, the Unicorn and the YuXin Corner Helicopter 2×2 first: a ball with the same pieces should be dropped.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Crazy Chopper (#78)](https://www.hknowstore.com/locale/en-US/category/Very%20Puzzles)\* | CB4723 | faces + edges, 18 axes, 92 moving pieces |
-| [Crazy Chopper F1 (#79)](https://www.hknowstore.com/locale/en-US/product/VP-Crazy-Chopper-F1-DIY-Box-Kit-79-115mm-Dia.-NS-CB5017) | CB5017 | the same with extra cuts |
-| [Stingray (#76)](https://www.hknowstore.com/locale/en-US/product/Very-Puzzle-Stingray-DIY-Box-Kit-76-NS-CB4725) | CB4725 | edges + corners |
-| [C1O3-M5 (#86)](https://www.hknowstore.com/locale/en-US/product/VP-C1O3-M5-DIY-Box-Kit-86-95mm-Dia.-NS-CB4722) | CB4722 | faces + corners |
-| [CORD V1.0 (#77)](https://www.hknowstore.com/locale/en-US/category/Very%20Puzzles)\* | CB4724 | the name suggests all three families; not confirmed |
 
 ### Chunk 13: Megaminx balls that do not fit (2)
 

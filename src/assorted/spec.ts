@@ -117,6 +117,10 @@ export interface InkCell {
   readonly crop?: ReadonlyArray<readonly [s: Surf, side: Side]>;
   /** Radius of its corners, if it is not the look's. */
   readonly corner?: number;
+  /** An outline of its own, on the outside and anticlockwise seen from there, whatever the cuts would leave. */
+  readonly traced?: readonly Vec3[];
+  /** Only a rim this wide: the plastic shows in its middle. */
+  readonly ring?: number;
 }
 
 /** Something printed or cut into a sticker: a round-ended bar (half its length along `dir`), a disc or a polygon. */

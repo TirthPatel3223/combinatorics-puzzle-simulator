@@ -12,7 +12,7 @@ A puzzle page used to cut its pieces with mesh booleans, find its cells by sampl
 
 ## When to run it
 
-Run `npm run bake` after a change to an engine or for a new puzzle, and commit `public/geometry` and `tools/bake/index.json`. It redoes only what is out of date. `-- <engine or puzzle>`, `-- --all`, `-- --models` and `-- --scrambles` choose something else.
+Run `npm run bake` after a change to an engine or for a new puzzle, and commit `public/geometry` and `tools/bake/index.json`. It redoes only what is out of date. `-- <engine or puzzle>`, `-- --all`, `-- --models` and `-- --scrambles` choose something else. `BAKE_PAGES=2` opens fewer pages at once, for when memory is short.
 
 Nothing breaks without it: files of changed code are left out of the build, and the page works everything out itself, as slowly as before. `tests/baked.test.ts` fails then, so a deploy does not go out like that.
 
