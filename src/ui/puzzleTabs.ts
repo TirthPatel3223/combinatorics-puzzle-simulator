@@ -207,6 +207,7 @@ export type PuzzleTabId =
   | 'square-1'
   | 'ji-2x2x6-sq2'
   | 'time-machine'
+  | 'os-cube'
   | 'cuboids'
   | 'mixup';
 
@@ -397,6 +398,7 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'square-1', label: 'Square-1' },
   { id: 'ji-2x2x6-sq2', label: 'Ji Camouflage 2×2×6 SQ2' },
   { id: 'time-machine', label: '2×2 Time Machine' },
+  { id: 'os-cube', label: 'OS Cube' },
   ...ICOSA_PUZZLES.map((p) => ({ id: p.id, label: p.title })),
   ...PRISMS.map((p) => ({ id: p.id, label: p.title })),
   ...CLOCKS.map((c) => ({ id: c.id, label: c.title })),

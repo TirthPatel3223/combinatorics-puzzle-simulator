@@ -222,6 +222,7 @@ describe('puzzle selector', () => {
       'Square-1',
       'Ji Camouflage 2×2×6 SQ2',
       '2×2 Time Machine',
+      'OS Cube',
       'MF8 Icosaminx',
       'MF8 Icosamate',
       'MF8 Regular Astrominx',
@@ -340,7 +341,7 @@ describe('searchable puzzle library', () => {
   const found = (query: string, category?: Parameters<typeof filterPuzzleLibrary>[1], section?: string) => filterPuzzleLibrary(query, category, section).map((e) => e.mixupId ?? e.cuboidId ?? e.gear3Id ?? e.id);
 
   it('indexes every puzzle once', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(875);
+    expect(PUZZLE_LIBRARY.length).toBe(876);
     expect(new Set(PUZZLE_LIBRARY.map((e) => e.id)).size).toBe(PUZZLE_LIBRARY.length);
     for (const { id } of [...ASSORTED, ...CUBEMODS, ...BANDAGED, ...PRISMS, ...GRID_MODS, ...SHAPE_MODS, ...REMOLDS]) expect(PUZZLE_LIBRARY.some((e) => e.id === id), id).toBe(true);
     // Shown in the top bar under the puzzle's name.

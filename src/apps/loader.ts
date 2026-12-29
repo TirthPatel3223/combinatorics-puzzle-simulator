@@ -43,6 +43,7 @@ const APPS: Record<Exclude<PuzzleTabId, FamilyId>, Load> = {
   'mefferts-4d8': (ctx) => import('../mefferts4d8/app').then((m) => m.start(ctx)),
   pyraminx: (ctx) => import('../pyraminx/app').then((m) => m.start(ctx)),
   'master-pyraminx': (ctx) => import('../masterpyraminx/app').then((m) => m.start(ctx)),
+  'os-cube': (ctx) => import('../oscube/app').then((m) => m.start(ctx)),
   'time-machine': (ctx) => import('../timemachine/app').then((m) => m.start(ctx)),
   'tangram-cube-extreme': (ctx) => import('./tangram').then((m) => m.start(ctx, 'extreme')),
   'tangram-cube': (ctx) => import('./tangram').then((m) => m.start(ctx, 'original')),
