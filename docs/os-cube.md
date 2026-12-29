@@ -39,6 +39,13 @@ Nothing in the app has its pieces: a 2×2×2 whose 24 tiles also stand in one of
 
 The colours are a second thing to solve: the tiles can lie flat with the colours mixed. The status line says both.
 
+## Scramble
+
+20 random turns, never two in a row about the same axis, all listed and played from solved. A turn is never blocked, so nothing has to be searched
+for. `tests/oscube/scramble.test.ts` measures it over 1500 scrambles of that length against 60 turns: as many tiles are out on average (within
+0.4 of a tile), each of the 24 tiles is out in 42% to 58% of them, and more than 6.55 of 7 corners are out of place against the eighth. A scramble with fewer than
+6 tiles out or fewer than 6 in is drawn again, so neither solution shows. Undoing all moves gives the solved cube.
+
 ## Which corner has which poles
 
 The corner twists of the magnets have a sum that turns never change, so there are three kinds of OS Cube
