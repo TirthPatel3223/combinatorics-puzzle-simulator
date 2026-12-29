@@ -40,6 +40,12 @@ export const ICOSA_PUZZLES = [
   { id: 'verypuzzle-giga-rhombic-tuttminx', title: 'VeryPuzzle Giga Rhombic Tuttminx', subtitle: 'Two layers at every pentagon and every edge · jumbles · 962 pieces, 1232 stickers', badge: '2 layers' },
   { id: 'verypuzzle-tuttminx-f2', title: 'VeryPuzzle Tuttminx F2', subtitle: 'Round Tuttminx in 12 colours whose hexagons also turn by a sixth · 362 pieces, 492 stickers', badge: 'Jumbles' },
   { id: 'verypuzzle-gigatuttminx', title: 'Rayminx (Gigatuttminx)', subtitle: 'Ray Bruner · Tuttminx with two layers to a face · 722 pieces, 1112 stickers', badge: '2 layers' },
+  { id: 'verypuzzle-big-stingray', title: 'VeryPuzzle Big Stingray', subtitle: 'Ball with 20 turning hexagons and 30 turning edges · sixty rays in sixty colours · 122 pieces, 360 stickers', badge: '50 axes' },
+  { id: 'verypuzzle-big-stingray-f1', title: 'VeryPuzzle Big Stingray F1', subtitle: 'The Big Stingray with extra cuts: edges turn by quarters · 30 colours · 302 pieces, 390 stickers', badge: '50 axes' },
+  { id: 'verypuzzle-big-stingray-f2', title: 'VeryPuzzle Big Stingray F2', subtitle: 'The Big Stingray with extra cuts: hexagons turn by sixths · 20 colours · 302 pieces, 380 stickers', badge: '50 axes' },
+  { id: 'verypuzzle-rhombic-triacontahedron-f1', title: 'VeryPuzzle Rhombic Triacontahedron F1', subtitle: 'Ball with 30 turning edges and two extra cuts between neighbours · 32 colours · jumbles · 182 pieces', badge: 'Jumbles' },
+  { id: 'verypuzzle-icosahedron-chaotic', title: 'VeryPuzzle Icosahedron Chaotic', subtitle: 'Hexagons cut in six that do not fit each other: arrows show whose cuts go on · 182 pieces, 312 stickers', badge: 'Sixfold' },
+  { id: 'verypuzzle-icosahedron-77', title: 'VeryPuzzle Icosahedron 77', subtitle: 'Twelve heptagons and eight hexagons on an icosahedron: seven parts never fit three neighbours · 12 colours', badge: 'Sevenfold' },
 ] as const satisfies readonly IcosaEntry[];
 
 export type IcosaId = (typeof ICOSA_PUZZLES)[number]['id'];

@@ -254,6 +254,12 @@ describe('puzzle selector', () => {
       'VeryPuzzle Giga Rhombic Tuttminx',
       'VeryPuzzle Tuttminx F2',
       'Rayminx (Gigatuttminx)',
+      'VeryPuzzle Big Stingray',
+      'VeryPuzzle Big Stingray F1',
+      'VeryPuzzle Big Stingray F2',
+      'VeryPuzzle Rhombic Triacontahedron F1',
+      'VeryPuzzle Icosahedron Chaotic',
+      'VeryPuzzle Icosahedron 77',
       ...PRISMS.map((p) => p.title),
       'QiYi Magnetic Clock',
       'Cube4You 4×4 Clock',
@@ -347,7 +353,7 @@ describe('searchable puzzle library', () => {
   const found = (query: string, category?: Parameters<typeof filterPuzzleLibrary>[1], section?: string) => filterPuzzleLibrary(query, category, section).map((e) => e.mixupId ?? e.cuboidId ?? e.gear3Id ?? e.id);
 
   it('indexes every puzzle once', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(882);
+    expect(PUZZLE_LIBRARY.length).toBe(888);
     expect(new Set(PUZZLE_LIBRARY.map((e) => e.id)).size).toBe(PUZZLE_LIBRARY.length);
     for (const { id } of [...ASSORTED, ...CUBEMODS, ...BANDAGED, ...PRISMS, ...GRID_MODS, ...SHAPE_MODS, ...REMOLDS]) expect(PUZZLE_LIBRARY.some((e) => e.id === id), id).toBe(true);
     // Shown in the top bar under the puzzle's name.

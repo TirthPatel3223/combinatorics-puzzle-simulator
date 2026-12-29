@@ -1,8 +1,27 @@
-import type { Vec3 } from '../../puzzle/vec';
+import { dot, type Vec3 } from '../../puzzle/vec';
 import { DISCLAIMER_HTML } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import type { Model } from '../model';
-import { grip, stepsIn } from '../state';
+import { parseSequence, resolveMove } from '../notation';
+import type { Family } from '../spec';
+import { grip, State, stepsIn } from '../state';
+
+/** Two axes side by side for the example `a+ b a-`: the second and third if the solved puzzle allows it, else the first two that work. */
+function jumbleExample(model: Model): [number, number] {
+  const works = (a: number, b: number): boolean => {
+    const s = State.solved(model);
+    return parseSequence(model, `${model.axes[a].name}+ ${model.axes[b].name} ${model.axes[a].name}-`).every((move) => {
+      const turn = resolveMove(s, move);
+      return !!turn && s.apply(turn, false);
+    }) && !s.isSolved();
+  };
+  if (works(1, 2)) return [1, 2];
+  for (let a = 0; a < model.axes.length; a++) {
+    const beside = model.axes.map((x, i) => ({ i, d: dot(x.a, model.axes[a].a) })).filter((x) => x.i !== a && x.d > 0);
+    for (const { i } of beside.sort((p, q) => q.d - p.d)) if (works(a, i)) return [a, i];
+  }
+  return [1, 2];
+}
 
 export type View = 'corner' | 'face' | 'edge';
 
@@ -57,6 +76,9 @@ const ICON = {
 const pretty = (move: string) => move.replace(/'/g, '′');
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
+/** One step of a family's own symmetry, in degrees to one decimal: a seventh of a turn is none too even. */
+const stepDegrees = (f: Family): number => Math.round(3600 / Math.max(2, f.order)) / 10;
+
 /** The axes of a family in rings from top to bottom, each from the front round to the right. */
 function rings(model: Model, family: number): number[][] {
   const at = model.axes.flatMap((x, i) => (x.family === family ? [i] : []));
@@ -98,23 +120,23 @@ function template(model: Model): string {
         .map((n, i) => `<button type="button" class="${i ? '' : 'is-on'}" data-layer="${i}" aria-pressed="${!i}">${n}</button>`)
         .join('')}</div>`
     : '';
-  const degrees = [...new Set(spec.families.map((f) => 360 / Math.max(2, f.order)))].map((d) => `${d}°`).join(' or ');
+  const degrees = [...new Set(spec.families.map(stepDegrees))].map((d) => `${d}°`).join(' or ');
   const steps = spec.jumbles
     ? `<div class="seg seg--sm seg--depth" role="group" aria-label="How far a click turns">
       <button type="button" class="is-on" data-stops="0" aria-pressed="true">${degrees}</button>
       <button type="button" data-stops="1" aria-pressed="false">Next stop</button>
     </div>`
     : '';
-  const [a, b] = [model.axes[1].name, model.axes[2].name];
+  const [a, b] = (spec.jumbles ? jumbleExample(model) : [1, 2]).map((i) => model.axes[i].name);
   const n = stepsIn(model, 1, 0);
   const examples = spec.jumbles ? `${a}+ ${b} ${a}-` : `(${a} ${b}${n > 2 ? "'" : ''}) X 3`;
-  const whole = spec.families.map((f) => `<code>${model.axes.find((x) => x.family === spec.families.indexOf(f))!.name}</code> = ${360 / Math.max(2, f.order)}° clockwise`).join(', ');
+  const whole = spec.families.map((f) => `<code>${model.axes.find((x) => x.family === spec.families.indexOf(f))!.name}</code> = ${stepDegrees(f)}° clockwise`).join(', ');
 
   return /* html */ `
   <header class="panel__header">
-    <p class="eyebrow eyebrow--brand">${ICON.solid}<span>${spec.kind}${spec.jumbles ? ' · jumbling' : ''}</span></p>
+    <p class="eyebrow eyebrow--brand">${ICON.solid}<span>${spec.kind}${spec.petals ? ' · parts that do not fit' : spec.jumbles ? ' · jumbling' : ''}</span></p>
     <h1 class="brand__title">${spec.name}</h1>
-    <p class="brand__meta">${spec.meta} · ${model.visibleCount} pieces · ${model.stickerCount} stickers</p>
+    <p class="brand__meta">${spec.meta} · ${model.visibleCount} pieces · ${spec.stickers ?? model.stickerCount} stickers</p>
   </header>
 
   <section class="card" aria-labelledby="h-turn">
@@ -125,6 +147,7 @@ function template(model: Model): string {
     <p class="hint">Click a piece to turn the ${first.label} it is nearest to clockwise, Shift-click or right-click for
       anticlockwise. Drag to rotate, pinch to zoom.</p>
     ${spec.rings ? `<p class="hint">Six parts do not fit five edges: an edge turns only when a cut of both pentagons beside it lines up with it. “Next stop” turns a pentagon by ${360 / (spec.rings.order * 5)}°, to where the next one does.</p>` : ''}
+    ${spec.petals ? `<p class="hint">${spec.petals.hint}</p>` : ''}
   </section>
 
   <div class="actions">
@@ -134,7 +157,7 @@ function template(model: Model): string {
     <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
   </div>
 
-  ${scrambleCard(spec.jumbles && spec.scramble.jumble ? 'Mixing turns · jumbling walk' : spec.rings ? 'Pentagons lined up · edge turns' : 'Random turns')}
+  ${scrambleCard(spec.jumbles && spec.scramble.jumble ? 'Mixing turns · jumbling walk' : spec.rings ? 'Pentagons lined up · edge turns' : spec.petals ? 'Neighbours lined up · any stop' : 'Random turns')}
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -280,7 +303,7 @@ export function createPanel(host: HTMLElement, model: Model, h: PanelHandlers): 
         : r.solved
           ? 'Solved'
           : r.inShape
-            ? `Scrambled${model.spec.rings ? ` · ${r.free.size}/${total} can turn` : model.spec.jumbles ? ' · in shape, everything can turn' : ''}`
+            ? `Scrambled${model.spec.rings || model.spec.petals ? ` · ${r.free.size}/${total} can turn` : model.spec.jumbles ? ' · in shape, everything can turn' : ''}`
             : `Shape-shifted (${r.outOfShape} pieces out) · ${r.free.size}/${total} can turn`;
       if (!statusEl.classList.contains('is-flash')) statusEl.textContent = statusText;
       paintAxisButtons();

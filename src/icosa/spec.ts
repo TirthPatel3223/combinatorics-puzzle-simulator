@@ -2,6 +2,7 @@
 
 import type { Vec3 } from '../puzzle/vec';
 import type { Axis } from './frame';
+import type { ArtKind } from './render/art';
 import type { Solid, Surface } from './solid';
 
 /** Axes of one kind, all cut alike. */
@@ -48,12 +49,35 @@ export interface Rings {
   readonly lined: (a: Vec3) => Vec3;
 }
 
-/** Stickers of a ball that are not whole: a rim with plastic showing in the middle, or a star. */
+/**
+ * Parts that each carry a ring of cuts of their own, `order` times round, although their neighbours stand only three times round
+ * them (Icosahedron Chaotic and 77). Where two such parts overlap only one ring can go on: whose, `owner` says for the solved
+ * puzzle. The other part then has pieces of a strange cut in it, and those keep some neighbours from turning.
+ */
+export interface Petals {
+  readonly family: number;
+  readonly order: number;
+  /** For an axis of `family`, the neighbour its ring is in line with. */
+  readonly lined: (a: Vec3) => Vec3;
+  /** Of two overlapping parts, whether the first one's ring goes on. */
+  readonly owner: (a: Vec3, b: Vec3) => boolean;
+  /** Everything in such a part has the colour of its middle, whatever field it reaches into. */
+  readonly whole?: boolean;
+  /** A turn stops only where all neighbours can turn, as the maker asks. Otherwise one that can is enough. */
+  readonly strict?: boolean;
+  /** The rule in a sentence or two, for the panel. */
+  readonly hint: string;
+}
+
+/** Stickers of a ball that are not whole, or drawn (render/art.ts). */
+export type Art = 'rim' | 'star' | ArtKind;
 export interface Frames {
   /** The width of the rim. */
   readonly rim: number;
   /** Whether a piece's sticker is one: from the number of axes of each family whose part it is in, and its colour field. */
-  readonly on: (within: readonly number[], field: number) => 'rim' | 'star' | null;
+  readonly on: (within: readonly number[], field: number) => Art | null;
+  /** Round spots of bare plastic at these places, and how large, in radians. */
+  readonly spots?: { readonly at: readonly Vec3[]; readonly r: number };
 }
 
 export interface Look {
@@ -161,7 +185,10 @@ export interface PuzzleSpec {
   readonly flowers?: Flowers;
   readonly traced?: TracedOutlines;
   readonly rings?: Rings;
+  readonly petals?: Petals;
   readonly frames?: Frames;
+  /** How many stickers there are, where a piece has several of one colour. */
+  readonly stickers?: number;
   /** The part inside this radius never shows. */
   readonly core: number;
   readonly colors: readonly number[];

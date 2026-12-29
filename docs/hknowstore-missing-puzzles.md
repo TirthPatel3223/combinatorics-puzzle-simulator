@@ -26,7 +26,6 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 | 8 | Oskar's Sloppy Cube | 1 |
 | 9 | Drum octahedra | 3 |
 | 10 | Rhombic Tuttminxes and their relatives | built |
-| 11 | Big Stingray group | 6 |
 | 12 | Balls with a cube's axes | 5 |
 | 13 | Megaminx balls that do not fit | 2 |
 | 14 | Constrained and one-way 3×3s | 8 |
@@ -181,21 +180,6 @@ These have axes, cuts, blocks or stops that no puzzle in the app has. Some have 
 ### Chunk 10: Rhombic Tuttminxes and their relatives (built)
 
 All seven are in the app: [rhombic-tuttminx.md](rhombic-tuttminx.md).
-
-### Chunk 11: Big Stingray group (6)
-
-**Turns:** Balls with 20 hexagon axes and 30 square axes (icosahedron + edges), and two icosahedron balls with extra cuts.
-
-**Start from:** `src/icosa`, after chunk 10. The app's Truncated Icosidodecahedron has these axes plus twelve more.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Big Stingray / IRT V1.0 (#81)](https://www.hknowstore.com/locale/en-US/category/Very%20Puzzles)\* | CB5018 | 20 + 30 axes: build it first |
-| [IRT V1 F1 (#82)](https://www.hknowstore.com/locale/en-US/product/Very-Puzzle-IRT-V1-F1-DIY-Box-Kit-82-195mm-Dia.-NS-CB5582) | CB5582 | extra cuts on the squares |
-| [IRT V1 F2 (#83)](https://www.hknowstore.com/locale/en-US/category/Very%20Puzzles)\* | CB5583 | extra cuts on the hexagons |
-| [Icosahedron Chaotic (#67)](https://www.hknowstore.com/locale/en-US/category/Very%20Puzzles)\* | CB5015 | 20 axes, three extra cuts on every hexagon; the pentagons cannot turn |
-| [Icosahedron 77 (#68)](https://www.hknowstore.com/locale/en-US/category/Very%20Puzzles)\* | CB5450 | no description found; look at photos |
-| [Rhombic Triacontahedron V1.0 F1 (#64)](https://www.hknowstore.com/locale/en-US/category/Very%20Puzzles)\* | CB5448 | 30 axes with extra cuts |
 
 ### Chunk 12: Balls with a cube's axes (5)
 
