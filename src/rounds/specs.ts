@@ -3,6 +3,7 @@ import { twoCircles, wavyCircles } from './puzzles/circles';
 import { eliac } from './puzzles/eliac';
 import { geraniums } from './puzzles/geranium';
 import { hexShaper } from './puzzles/hexshaper';
+import { hungarianRings } from './puzzles/hungarian';
 import { snowMystery } from './puzzles/snow';
 import { superStar } from './puzzles/superstar';
 import { ufo } from './puzzles/ufo';
@@ -26,5 +27,6 @@ const ALL: Readonly<Record<RoundId, Omit<Spec, 'id'>>> = {
   'verypuzzle-eliac': eliac,
   'verypuzzle-snow-mystery': snowMystery,
   'verypuzzle-super-star': superStar,
+  'hungarian-rings': hungarianRings,
 };
 export const specOf = (id: RoundId): Spec => ({ id, ...ALL[id] });

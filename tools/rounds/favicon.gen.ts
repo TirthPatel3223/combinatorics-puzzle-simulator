@@ -24,7 +24,7 @@ it.each(ROUNDS.map((p) => [p.id, p.title] as const))('favicon of %s', async (id,
   }));
   // In an icon the grooves between the tiles would not show, nor would the balls in their windows: tiles with black walls, larger balls.
   // The other puzzles show their black grooves by themselves.
-  const plain = !id.startsWith('kanyon') && id !== 'verypuzzle-seven-star-ufo';
+  const plain = !id.startsWith('kanyon') && id !== 'verypuzzle-seven-star-ufo' && id !== 'hungarian-rings';
   for (const { id: k, mesh } of plain ? [] : visuals) {
     if (model.spec.parts[k].housing) continue;
     mesh.geometry.computeBoundingBox();
