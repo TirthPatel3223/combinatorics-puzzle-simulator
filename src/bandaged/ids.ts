@@ -75,6 +75,10 @@ export const BANDAGED = [
   { id: 'siamese-mirror-cube-1', title: 'CubeTwist Siamese Mirror Cube I', subtitle: 'CubeTwist · two mirror cubes grown together in a thin layer', badge: '2 × Mirror' },
   { id: 'siamese-mirror-cube-2', title: 'CubeTwist Siamese Mirror Cube II', subtitle: 'CubeTwist · two mirror cubes grown together in a thick layer', badge: '2 × Mirror' },
   { id: 'tony-overlapping-cube', title: 'Tony Overlapping Cube', subtitle: 'Tony Fisher · the edges of a 4×4×4 round the centres of a 3×3×3', badge: '4×4 + 3×3' },
+  { id: 'tony-ball-in-cube', title: 'Tony Ball-in-Cube', subtitle: 'Tony Fisher · a 5×5×5 ball inside the edges of a 4×4×4', badge: 'Ball + 4×4' },
+  { id: 'tony-v-dome-cube', title: 'Tony V-Dome Cube', subtitle: 'Tony Fisher · a 5×5×5 ball standing in the bottom layer of a 4×4×4', badge: 'Ball + base' },
+  { id: 'tony-v-robot-cube', title: 'Tony V-Robot Cube', subtitle: 'Tony Fisher · a cube with the cap of a 5×5×5 ball for a head', badge: 'Ball + 5×5' },
+  { id: 'tony-trophy-infinity-cube', title: 'Tony Trophy Infinity Cube', subtitle: 'Tony Fisher · a 5×5×5 ball in a stand with four pillars', badge: 'Ball + stand' },
 ] as const satisfies readonly BandagedEntry[];
 
 export type BandagedId = (typeof BANDAGED)[number]['id'];

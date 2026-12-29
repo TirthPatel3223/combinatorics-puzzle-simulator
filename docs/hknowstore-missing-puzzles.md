@@ -47,7 +47,6 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 | 26 | Mirror cubes with a twist | 8 |
 | 27 | AJ's prisms and pyramids | 8 |
 | 28 | Calvin's houses | 5 |
-| 29 | Tony Fisher's overlapping family | 4 |
 | 30 | 2×2 cores in new bodies | 6 |
 
 ## Part 1: new mechanisms
@@ -452,19 +451,6 @@ The turns are known; the body is new. They are no copies of an app puzzle, but i
 | [Sydney Opera House 3×3 V2](https://www.hknowstore.com/locale/en-US/product/Sydney-Opera-House-3x3x3-Cube-V2-limited-edition-NS-CB5800) | CB5800 | roof on two layers |
 | [Inverted Glassy House V3, Slim Tower](https://www.hknowstore.com/locale/en-US/product/Calvins-4x4x4-Inverted-Glassy-House-Cube-V3-Slim-Tower-NS-CB4871H3) | CB4871H3 |  |
 | [Inverted Glassy House V4, Green House](https://www.hknowstore.com/locale/en-US/product/Calvins-4x4x4-Inverted-Glassy-House-Cube-V4-Green-House-Glassy-Roof-NS-CB4872H4) | CB4872H4 | drop it if only the colours differ from the app's |
-
-### Chunk 29: Tony Fisher's overlapping family (4)
-
-**Turns:** Pieces of a 4×4×4, a 5×5×5 ball and a 5×5×5 joined in different ways.
-
-**Start from:** `tony-overlapping-cube` in `src/bandaged` and the UFO and Pineapple Cubes in `src/gridmods`. The core parts are the same.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Ball-in-Cube](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=1a6dc77f-47ee-4853-bca3-e7e6c38b76e9) |  |  |
-| [V-Dome](https://www.hknowstore.com/product/Tony-V-Dome-Cube-Stickerless-in-Small-Clear-Box-NS-CB4948) | CB4948 |  |
-| [V-Robot](https://www.hknowstore.com/locale/en-US/product/Tony-V-Robot-Cube-Stickerless-in-Small-Clear-Box-NS-CB4949) | CB4949 | there is also a V2 |
-| [Trophy Infinity](https://www.hknowstore.com/locale/en-US/product/Tony-Trophy-Infinity-Cube-Yellow-Body-limited-edition-NS-CB4950Y) | CB4950Y |  |
 
 ### Chunk 30: 2×2 cores in new bodies (6)
 
