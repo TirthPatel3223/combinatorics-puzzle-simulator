@@ -36,7 +36,7 @@ function family(partOf: (c: Cell) => Part, ball: number, color?: (f: FaceId, c: 
       // Past the ball the box goes on, so that only the ball bounds it there.
       const lo = c.map((x) => (x === 0 ? -3 : LINE[x])) as unknown as Vec3;
       const hi = c.map((x) => (x === 4 ? 3 : LINE[x + 1])) as unknown as Vec3;
-      return { ...plain, kind: `ball ${kind}`, ghost: true, solid: (m: Mesher) => roundedBallCell(m, lo, hi, ball, LOOK) };
+      return { ...plain, kind: `ball ${kind}`, ghost: true, solid: (m: Mesher, look) => roundedBallCell(m, lo, hi, ball, look) };
     }
     if (n !== 2) return plain;
     return { ...plain, cells: hollowEdge(c, WEDGES).cells, hull: cornersOf(p.cells[0]) };
