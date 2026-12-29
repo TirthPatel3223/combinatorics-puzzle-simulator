@@ -30,7 +30,8 @@ function through(points: readonly Vec3[], k: number): Vec3[] {
   return [...out, points[points.length - 1]];
 }
 
-const SHADES = 24;
+/** The first colours of a shell are its shades, from light to dark. */
+export const SHADES = 24;
 /** A T: a foot, and a bar across its top with a curl at one end and a blunt other end. `curl` and `blunt` are (up the stem, along the arm). */
 function stem(foot: Vec3, arm: Vec3, height: number, curl: Point, blunt: Point, color: number): Sculpt['tubes'] {
   const up = normalize(foot);
