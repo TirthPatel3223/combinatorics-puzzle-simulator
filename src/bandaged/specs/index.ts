@@ -8,6 +8,7 @@ import * as joinedShapes from './joinedShapes';
 import * as rules from './rules';
 import { PLANS } from './scrambles';
 import * as shapes from './shapes';
+import * as stops from './stops';
 import * as tiled from './tiled';
 
 const MAKE: Readonly<Record<BandagedId, (pattern?: string | null) => Draft>> = {
@@ -19,6 +20,14 @@ const MAKE: Readonly<Record<BandagedId, (pattern?: string | null) => Draft>> = {
   'okamoto-latch-cube': rules.latchCube,
   'okamoto-latch-cube-2': rules.latchCube2,
   'evgeniy-cross-road-cube': rules.crossRoad,
+  'evgeniy-edge-road-cube': stops.edgeRoad,
+  'evgeniy-corner-road-cube': stops.cornerRoad,
+  'evgeniy-belt-road-cube': stops.beltRoad,
+  'tomz-constrained-cube-mix-1': stops.mix1,
+  'tomz-constrained-cube-mix-2': stops.mix2,
+  'tomz-constrained-cube-mix-3': stops.mix3,
+  'tomz-constrained-180-hybrid': stops.hybrid180,
+  'okamoto-latch-cube-3': stops.latchCube3,
   'tim-button-cube': rules.buttonCube,
   'cubestyle-constrained-3x3x2': rules.constrained332,
   'verypuzzle-slip-3x3': rules.slip,

@@ -102,7 +102,7 @@ export const CLASSIFICATION = [
     sections: [
       { name: 'Bandaged 2×2×2 and 3×3×3', puzzles: ['cubetwist-bandaged-kit', 'z-bandaged-cube-a', 'z-bandaged-cube-b', 'z-bandaged-cube-c', 'calvins-padlock-cube', 'calvins-maze-300-cube', 'evgeniy-spiral-3x3', 'calvins-bandaged-2x2-symmetric', 'calvins-bandaged-2x2-asymmetric', 'calvins-bandaged-2x2-latch'] },
       { name: 'Bandaged 4×4×4 and 5×5×5', puzzles: ['calvins-4x4-challenger', 'evgeniy-bricks-4x4', 'evgeniy-fence-4x4', 'evgeniy-spiral-4x4', 'witeden-ai-bandaged-cube', 'evgeniy-spiral-5x5', 'chimera-5x5-asymmetric', 'harley-jammed-512', 'justin-pocket-change'] },
-      { name: 'Constrained Turns', puzzles: ['tomz-constrained-cube-90', 'tomz-constrained-cube-180', 'tomz-constrained-cube-270', 'tomz-constrained-cube-ultimate', 'okamoto-quarter-turn-cube', 'okamoto-latch-cube', 'okamoto-latch-cube-2', 'evgeniy-cross-road-cube', 'tim-button-cube', 'cubestyle-constrained-3x3x2'] },
+      { name: 'Constrained Turns', puzzles: ['tomz-constrained-cube-90', 'tomz-constrained-cube-180', 'tomz-constrained-cube-270', 'tomz-constrained-cube-ultimate', 'tomz-constrained-cube-mix-1', 'tomz-constrained-cube-mix-2', 'tomz-constrained-cube-mix-3', 'tomz-constrained-180-hybrid', 'okamoto-quarter-turn-cube', 'okamoto-latch-cube', 'okamoto-latch-cube-2', 'okamoto-latch-cube-3', 'evgeniy-cross-road-cube', 'evgeniy-edge-road-cube', 'evgeniy-corner-road-cube', 'evgeniy-belt-road-cube', 'tim-button-cube', 'cubestyle-constrained-3x3x2'] },
       { name: 'Puppet Cubes', puzzles: ['moyu-puppet-cube-1', 'moyu-puppet-cube-2'] },
     ],
   },

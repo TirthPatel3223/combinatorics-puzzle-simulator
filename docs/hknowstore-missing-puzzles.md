@@ -29,7 +29,6 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 | 11 | Big Stingray group | 6 |
 | 12 | Balls with a cube's axes | 5 |
 | 13 | Megaminx balls that do not fit | 2 |
-| 14 | Constrained and one-way 3×3s | 8 |
 | 15 | Bandaged 4×4 to 6×6 | 10 |
 | 16 | Bandaged Gear Orbits | 2 |
 | 17 | Camouflage and stealth cuboids | 7 |
@@ -233,23 +232,6 @@ These have axes, cuts, blocks or stops that no puzzle in the app has. Some have 
 |---|---|---|
 | [Megaminx Ball V1.0 Plus (#60)](https://www.hknowstore.com/product/Very-Puzzle-Megaminx-Ball-V1.0-Plus-DIY-Box-Kit-60-NS-CB4711) | CB4711 | two opposite pentagons are hexagons |
 | [9th Megaminx Ball, D9 (#73)](https://www.hknowstore.com/locale/en-US/product/VP-9th-Megaminx-Ball-D9-DIY-Box-Kit-73-95mm-Dia.-NS-CB5016) | CB5016 | no description found; look at photos |
-
-### Chunk 14: Constrained and one-way 3×3s (8)
-
-**Turns:** A 3×3×3 whose faces have stops. The puzzles differ only in which face has which stop.
-
-**Start from:** `src/bandaged` (Constrained Cubes, Cross-Road, Latch Cubes), docs/bandaged.md. Mostly new rows in a table: a cheap chunk.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [TomZ Constrained Mix I](https://www.hknowstore.com/locale/en-US/Item.aspx?itemid=4A3A0EF4-B170-48C1-B3B4-DD60EE7E9EDD) |  | three 90° faces, three 180° faces |
-| [TomZ Constrained Mix II](https://www.hknowstore.com/locale/en-US/category/Calvin's%20Puzzles)\* |  | three 90° faces, three 270° faces |
-| [TomZ Constrained Mix III](https://www.hknowstore.com/locale/en-US/product/TomZ-Constrained-Cube-Mix-III-180--270-in-small-clear-box-%E7%B4%B0%E7%9B%92%E8%A3%9D-NS-CB1547) | CB1547 | three 180° faces, three 270° faces |
-| [TomZ Constrained 180 & 333 Hybrid](https://www.hknowstore.com/locale/en-US/product/TomZ-Constrained-Cube-180--333-Hybrid-in-small-clear-box-NS-CB5043) | CB5043 | 180° stops mixed with free faces; check which |
-| [Evgeniy Edge-Road](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=N&itemid=305742b0-3623-4cad-a89e-f80a569083cd) |  | one face with a road; Cross-Road (in the app) has three |
-| [Evgeniy Corner-Road](https://www.hknowstore.com/locale/en-US/category/Bandaged%20Series)\* |  | one face with a road |
-| [Evgeniy Belt-Road](https://www.hknowstore.com/locale/en-US/category/Bandaged%20Series)\* |  | one face with a road |
-| [Latch Cube, 4 latch faces](https://www.hknowstore.com/product/Latch-Cube-III-4-Latch-Faces-Blue-Body-Mod-NS-CB4749) | CB4749 | the app has the ones with 2 and with 6 |
 
 ### Chunk 15: Bandaged 4×4 to 6×6 (10)
 

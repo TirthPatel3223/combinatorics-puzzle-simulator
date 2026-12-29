@@ -27,8 +27,11 @@ const freeNames = (s: State) => [...s.free()].map((g) => s.model.spec.grips[g]).
 
 /** Parts that can turn in the solved puzzle, from the photos and shop texts. */
 const FREE: Partial<Record<BandagedId, string>> = {
-  'tomz-constrained-cube-ultimate': 'R L U D',
+  'tomz-constrained-cube-ultimate': 'R L U D B',
   'evgeniy-cross-road-cube': 'R U B',
+  'evgeniy-edge-road-cube': 'R L U D B',
+  'evgeniy-corner-road-cube': 'R L U D B',
+  'evgeniy-belt-road-cube': 'R L U D B',
   'tim-button-cube': 'R L',
   'cubestyle-constrained-3x3x2': 'R L F B M S',
   'calvins-padlock-cube': 'R L U D M E',
@@ -59,8 +62,8 @@ const GROWN: readonly BandagedId[] = ['calvins-evil-twin-4x4', 'devil-twin-5x5',
 const JOINED = BANDAGED.map((p) => p.id).filter((id) => PLACEMENTS.get(id)?.category === 'joined' && !GROWN.includes(id));
 
 describe('bandaged puzzles', () => {
-  it('has 43 bandaged and 23 joined ones, each with its own id', () => {
-    expect(new Set(IDS).size).toBe(66);
+  it('has 51 bandaged and 23 joined ones, each with its own id', () => {
+    expect(new Set(IDS).size).toBe(74);
     expect(JOINED).toHaveLength(23);
   });
 
@@ -140,6 +143,10 @@ describe('the rules of the constrained cubes', () => {
     expect(() => after('tomz-constrained-cube-ultimate', 'F')).toThrow();
     expect(() => after('tomz-constrained-cube-ultimate', 'U2')).toThrow();
     after('tomz-constrained-cube-ultimate', 'R2 U');
+    // Red, green and yellow, the faces across: a quarter, half a turn, and no stop at all.
+    expect(() => after('tomz-constrained-cube-ultimate', 'D2')).toThrow();
+    expect(() => after('tomz-constrained-cube-ultimate', 'L3')).toThrow();
+    expect(after('tomz-constrained-cube-ultimate', "B B B B B' B").isSolved()).toBe(true);
   });
 
   it('lets latched faces turn one way only, and undoes a turn by going on round', () => {
