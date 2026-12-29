@@ -58,3 +58,34 @@ The stem stands in the middle of one corner. On the V2 the two flowers lie acros
 - **V2 stem:** the shops disagree. At Cubein the curl points one way, at Globalcube the other, with a brighter green. Cubein's is built.
 - Inside: a black cube half as wide as the fruit.
 - **SQ224 Plus:** the rings are as high as the caps (0.5 of a half edge).
+
+## Scrambles
+
+Every turn is a real one, listed and played from solved; undo takes it all back. Over 12 seeds (SQ224 Plus 6), measured with `tools/assorted/mixlook.gen.ts`:
+
+| Puzzle | Method | Turns | Pieces at home, mean (worst) | Neighbours still together |
+|---|---|---|---|---|
+| X-2×2 V2 | Two layers are turned until their cuts line up, then a half; 14 rounds | 28 to 33 | 0.05 (0.17) | 0.05 |
+| X-2×2 V3 | The same, 12 rounds | 31 to 34 | 0.03 (0.17) | 0.04 |
+| SQ224 Plus | Halves, and a short search for the way that brings four caps to one side, which frees a ring | 60 to 61 | 0.01 (0.03) | 0.08 |
+| Devil Fruits | Random halves | 20 | 0.11 (0.38) | 0.04 |
+
+Every layer and half of each puzzle came into play, on the SQ224 Plus all six rings. The X-2×2s and the SQ224 Plus always ended out of shape. No drawn piece
+reaches over a cut in any turn of three scrambles each (`meshclash.gen.ts`).
+
+## Layover
+
+The final meshes, seen through a camera fitted to the photo's corners and refined on its outline (`tools/assorted/bodyfit.py`). Dice of the outline and of all stickers;
+"wrong" is the same photo with a wrong model: slants at 52° instead of 60°, or the ring's edge at 0.44 instead of 0.5.
+
+| Puzzle | Photo | Outline | Stickers | Wrong |
+|---|---|---|---|---|
+| X-2×2 V2 | `ccc-i-2` (CCCstore) | 0.992 | 0.937 | 0.865 |
+| X-2×2 V2 | `sk-ii-35546` (Strefa Kostek) | 0.996 | 0.931 | 0.845 |
+| X-2×2 V3 | `ccc-i-3` (CCCstore) | 0.993 | 0.930 | 0.840 |
+| X-2×2 V3 | `sk-iii-35545`, face-on | 0.979 | 0.955 | 0.837 |
+| SQ224 Plus | `sq224-plus-cube-ji-mod-1` | 0.991 | 0.913 | 0.897 |
+| SQ224 Plus | `sq224-plus-cube-ji-mod-2` | 0.994 | 0.921 | not tried |
+
+The height of the ring is weakly held: 0.47 scores 0.907 and 0.53 scores 0.911.
+

@@ -22,6 +22,7 @@ function xThree(): Draft {
   const layer = (name: string, label: string, side: Side): Grip => ({ ...grip(name, label, MID, side > 0 ? Z : neg(Z), [[front, side]], 30, 2), cycle: 12 });
   return {
     name: 'X-2×2 V3', kind: 'Cheese', meta: 'Lee · Calvin’s',
+    legend: "<code>F</code>, <code>B</code> = 30° clockwise. <code>U</code>, <code>UUR</code>, <code>URR</code>, <code>R</code>, <code>DRR</code>, <code>DDR</code> = 180°. <code>'</code> = anticlockwise.",
     about: 'Two layers of six wedges, one behind the other. Three cuts, 60° apart, part each layer, but those behind stand a quarter turn round from those in front: no cut goes right through the solved cube, and only the two layers turn. Once their cuts line up, half the cube turns over along any of them and swaps wedges between the layers.',
     body: cubeBody, colors: X_COLORS,
     cuts: [{ s: front }, ...[0, 60, 120].map(on(1)), ...[30, 90, 150].map(on(-1))],
@@ -32,7 +33,7 @@ function xThree(): Draft {
     ],
     group: groupOf([axisAngleMat3(Z, 180 * D), axisAngleMat3(normalize([1, 1, 0]), 180 * D)]),
     views: CUBE.views, look: X_LOOK,
-    shifts: true, bandaged: true, wheels: MID, scramble: 12, example: "F R B' UUR F2 DRR",
+    shifts: true, bandaged: true, wheels: MID, scramble: 12, example: "F UUR DDR B' F URR",
   };
 }
 
@@ -48,7 +49,8 @@ function xTwo(): Draft {
   const half = (name: string, label: string, n: typeof X) => grip(name, label, 'Slanted halves', n, [[plane(n, 0), 1]], 180, 1);
   return {
     name: 'X-2×2 V2', kind: 'Cheese', meta: 'Lee · Calvin’s',
-    about: 'The twelve wedges of the X-2×2 V1 with the lower half set a quarter turn round: the wedges on top fan out as seen from the front, those below as seen from the right. Only the top and the bottom half turn when it is solved. After a quarter turn the cuts line up: then two layers turn in sixths, and slanted halves turn over.',
+    legend: "<code>F</code>, <code>B</code>, <code>R</code>, <code>L</code> = 60° clockwise. <code>U</code>, <code>D</code> = 90° clockwise. <code>UR</code>, <code>UL</code>, <code>UF</code>, <code>UB</code> = 180°. <code>'</code> = anticlockwise.",
+    about: 'The twelve wedges of the Kanyon Square Honeycomb in a cube, with the lower half set a quarter turn round: the wedges on top fan out as seen from the front, those below as seen from the right. Only the top and the bottom half turn when it is solved. After a quarter turn the cuts line up: then two layers turn in sixths, and slanted halves turn over.',
     body: cubeBody, colors: [RED, ORANGE, WHITE, YELLOW, GREEN, BLUE],
     cuts: [{ s: level }, ...fan(Z, 1), ...fan(X, -1)],
     grips: [
@@ -61,7 +63,7 @@ function xTwo(): Draft {
     ],
     group: groupOf([axisAngleMat3(Y, 180 * D), axisAngleMat3(normalize([1, 0, 1]), 180 * D)]),
     views: CUBE.views, look: X_LOOK,
-    shifts: true, bandaged: true, wheels: MID, scramble: 14, example: "U F R2 UF D' UR",
+    shifts: true, bandaged: true, wheels: MID, scramble: 14, example: "D' UL F2 UR U' D",
   };
 }
 

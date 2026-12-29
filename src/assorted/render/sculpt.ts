@@ -12,6 +12,9 @@ const ROUND = 0.016;
 /** The small cube the shell is glued to, half as long as this from the middle. */
 const CORE = 0.5;
 const AROUND = 14;
+/** A black ball under the shell, whole across the cuts: what shows in the gaps between the eighths, instead of the daylight behind. */
+const LINER = 0.895;
+const LINER_STEPS = 16;
 
 /** From 0 at the cut to 1, with more steps beside the cut, where the edge is rounded. */
 const spaced = (steps: number): number[] => Array.from({ length: steps + 1 }, (_, i) => {
@@ -137,6 +140,20 @@ function sculptPiece(wasm: ManifoldToplevel, sculpt: Sculpt, piece: Piece): Buil
       for (let b = 0; b < STEPS; b++) {
         face(grid[a][b], grid[a + 1][b], grid[a + 1][b + 1]);
         face(grid[a][b], grid[a + 1][b + 1], grid[a][b + 1]);
+      }
+    }
+    const liner = Array.from({ length: LINER_STEPS + 1 }, (_, a) =>
+      Array.from({ length: LINER_STEPS + 1 }, (_, b) => {
+        const q = [0, 0, 0];
+        [q[k], q[i], q[j]] = [signs[k], (signs[i] * a) / LINER_STEPS, (signs[j] * b) / LINER_STEPS];
+        const d = normalize(q as unknown as Vec3);
+        return put(sub(scale(d, LINER), shift), d, -1);
+      }),
+    );
+    for (let a = 0; a < LINER_STEPS; a++) {
+      for (let b = 0; b < LINER_STEPS; b++) {
+        face(liner[a][b], liner[a + 1][b], liner[a + 1][b + 1]);
+        face(liner[a][b], liner[a + 1][b + 1], liner[a][b + 1]);
       }
     }
     // The flat wall on the cut across axis k: the small black cube in the middle, the shell's own colour round it.

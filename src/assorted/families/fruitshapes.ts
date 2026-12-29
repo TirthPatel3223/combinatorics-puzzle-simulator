@@ -160,7 +160,7 @@ export function swirled(): Sculpt {
     at: (d) => {
       const far = near(d);
       const swell = 1 - Math.exp(-((far / 0.075) ** 2));
-      return { r: 0.965 + 0.06 * swell, color: Math.round((SHADES - 1) * (1 - smooth((far - 0.016) / 0.022))) };
+      return { r: 0.965 + 0.06 * swell, color: Math.round((SHADES - 1) * (1 - smooth((far - 0.023) / 0.022))) };
     },
     tubes: stem([0.61, 0.667, 0.428], [0.55, 0.03, -0.834], 1.45, [1.29, -0.66], [1.72, 0.79], GREEN),
   };

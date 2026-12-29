@@ -20,6 +20,10 @@ const after = (id: AssortedId, text: string) => {
 const free = (id: AssortedId, text: string) => after(id, text).free().map((g) => model(id).spec.grips[g].name).sort();
 const FRUITS = ['zepuzzles-devil-fruit-2x2-v1', 'zepuzzles-devil-fruit-2x2-v2'] as const;
 
+it.each(['calvins-x-2x2-v2', 'calvins-x-2x2-v3', 'sq224-plus', ...FRUITS] as const)('%s: its example can be played', (id) => {
+  expect(after(id, specOf(id).example).isSolved()).toBe(false);
+});
+
 describe('X-2x2 V2 and V3', () => {
   it('V3: only its two layers turn when solved; once they line up three halves do', () => {
     const id = 'calvins-x-2x2-v3';
