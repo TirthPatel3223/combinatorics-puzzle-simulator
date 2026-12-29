@@ -201,6 +201,11 @@ const PIECES: Record<AssortedId, number> = {
   'shengshou-phoenix-cube': 26,
   'limcube-hollow-xo-cube': 13,
   'mefferts-venus-cube': 26,
+  'verypuzzle-stingray': 50,
+  'verypuzzle-cord': 146,
+  // The maker counts 92 without the six middles of the faces, and 146 with them.
+  'verypuzzle-crazy-chopper': 98,
+  'verypuzzle-crazy-chopper-f1': 146,
 };
 
 /** Puzzles with a layer that only carries one colour round, as a wheel of one colour: its turn shows no change. The DNA cubes are square on every level. */
