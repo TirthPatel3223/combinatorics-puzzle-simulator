@@ -6,7 +6,7 @@
 import { type Vec3, IDENTITY3, add, axisAngleMat3, cross, dot, normalize, scale, sub } from '../../puzzle/vec';
 import { BLACK, BLUE, CUBE, CUBE_GROUP, D, type Draft, FACES, type Family, GREEN, HALVES, ORANGE, RED, SKEWBS, STICKERS, WHITE, X, Y, YELLOW, Z, aim, cutsOf, grip, groupOf, neg } from '../kit';
 import type { Cut, Face, Grip, InkCell, Mark, Side, Spec } from '../spec';
-import { type P2, type Surf, ball, cylinder, plane } from '../surface';
+import { type P2, type Surf, allOf, ball, cylinder, gap, plane } from '../surface';
 
 const THREE = [plane(X, 0), plane(Y, 0), plane(Z, 0)] as const;
 /** A ball in the middle, and cuts that end at it. */
@@ -332,11 +332,17 @@ function lanlan(): Draft {
   };
 }
 
-/** How far from the middle the twelve sides are cut off, where they lie at 1, and the radius of the ring on every centre. */
-export const MINX = { cut: 0.694, ring: 0.148 };
+/** How far from the middle the twelve sides are cut off, where they lie at 1, and the radius of the disc in every centre. */
+export const MINX = { cut: 0.694, disc: 0.148 };
+/**
+ * Inside is a 2x2x2 whose eight corners each carry three half discs, one in the middle of every side it reaches. A side turns
+ * around its disc, which stays: half a centre is a half disc on the 2x2x2 and half a pentagon round it that turns with the side.
+ */
 function witeden(): Draft {
-  const { cut, ring } = MINX;
-  const caps = SIDES.map((n) => plane(n, cut));
+  const { cut, disc } = MINX;
+  const O: Vec3 = [0, 0, 0];
+  const capOf = (n: Vec3) => allOf([plane(n, cut), 1], [cylinder(O, n, disc), 1]);
+  const caps = SIDES.map(capOf);
   /** The fifteen mirror planes of the solid: through the middle, square to the line between two sides that touch, or along it. */
   const mirrors: Vec3[] = [];
   SIDES.forEach((a, i) => SIDES.slice(i + 1).forEach((b) => {
@@ -344,40 +350,30 @@ function witeden(): Draft {
     const n = normalize(sub(a, b));
     if (!mirrors.some((m) => Math.abs(dot(m, n)) > 0.9999)) mirrors.push(n);
   }));
-  const over = (p: Vec3) => SIDES.reduce((k, n) => k + (dot(n, p) > cut ? 1 : 0), 0);
-  // Corners and edges are cut by every mirror plane that meets them, a centre only by the one of the 2x2x2.
-  const where = (n: Vec3) => (p: Vec3): boolean => {
-    const k = over(p);
-    if (k > 1) return true;
-    return k === 1 && [X, Y, Z].some((a) => Math.abs(dot(a, n)) > 0.9999 && Math.abs(dot(a, SIDES.find((s) => dot(s, p) > cut)!)) < 1e-6);
+  const over = (p: Vec3) => caps.reduce((k, s) => k + (gap(s, p) < 0 ? 1 : 0), 0);
+  // Corners and edges are cut by every mirror plane that meets them, a centre only by the one of the 2x2x2 that halves it, and the
+  // 2x2x2 by its own three.
+  const where = (n: Vec3) => {
+    const isOwn = [X, Y, Z].some((a) => Math.abs(dot(a, n)) > 0.9999);
+    return (p: Vec3): boolean => {
+      const k = over(p);
+      return k > 1 || (isOwn && (!k || Math.abs(dot(n, SIDES[caps.findIndex((s) => gap(s, p) < 0)])) < 1e-6));
+    };
   };
   const colors = ['#1a7a2e', '#1f86d6', '#7a2fa6', '#f1f2f0', '#c01818', '#f3df3a', '#686c70', '#f2571c', '#fbb80c', '#1c35a8', '#f48fd0', '#5fcf2a'];
-  const shade = (hex: string) => `#${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.72).toString(16).padStart(2, '0')).join('')}`;
-  // The ring moulded round the middle of every side, half of it on each half of the centre.
-  const rings = SIDES.flatMap((n, i): Mark[] => {
-    const line = [X, Y, Z].find((a) => Math.abs(dot(a, n)) < 1e-6)!;
-    const w = cross(n, line);
-    const thick = 0.008;
-    return [0, 180].flatMap((from) => Array.from({ length: 14 }, (_, k): Mark => {
-      const at = (t: number, r: number): P2 => [r * Math.cos(t * D), r * Math.sin(t * D)];
-      const [a, b] = [from - 87 + (174 * k) / 14, from - 87 + (174 * (k + 1)) / 14];
-      const quad = [at(a, ring - thick), at(a, ring + thick), at(b, ring + thick), at(b, ring - thick)];
-      const [mx, my] = at((a + b) / 2, ring);
-      return { at: add(scale(n, 1), add(scale(line, mx), scale(w, my))), dir: line, up: w, half: 0, r: 0, color: 12 + i, poly: quad.map(([x, y]): P2 => [x - mx, y - my]) };
-    }));
-  });
   return {
     name: 'WitEden 2×2 Megaminx', kind: 'Megaminx + 2×2×2', meta: 'WitEden · after Greg’s and Felix’s 2×2 Megaminx · stickerless',
-    about: 'A Megaminx that is also a 2×2×2 Dodecahedron. Its twelve sides turn by 72°, and half the puzzle turns by 90° along any of three cuts, as long as the lines on the centres it runs through match up. For that every corner is cut into six pieces and every edge into four, while each centre has just one line. A quarter turn of a half leaves the dodecahedron out of shape, and only the sides that do not reach across it can still turn.',
-    body: SIDES.map((n, color) => ({ s: plane(n, 1), color })), colors: [...colors, ...colors.map(shade)], marks: rings,
+    about: 'A Megaminx built round a 2×2×2. Its twelve sides turn by 72°, but the round disc in the middle of each stays where it is: the discs belong to the 2×2×2 inside. Half the puzzle turns along any of three cuts as long as the lines on the four centres it runs through match those on their discs. For that every corner is cut into six pieces and every edge into four, while each centre is only halved. A half can also stop where two halves of different sides meet; that mixed side then turns by 180° and swaps its halves.',
+    body: SIDES.map((n, color) => ({ s: plane(n, 1), color })), colors,
+    // Inside a join is where its parts do not all hold: beyond the cap and round the disc is before this cut.
     cuts: [...caps.map((s): Cut => ({ s })), ...mirrors.map((n): Cut => ({ s: plane(n, 0), where: where(n) }))],
     grips: [
-      ...HALVES.map((g) => ({ ...g, rank: 1 })),
-      ...PLACES.map(({ name, label, n }) => grip(name, label, 'Sides', n, [[plane(n, cut), 1]], 72, 2)),
+      ...HALVES.map((g) => ({ ...g, rank: 1, meets: true })),
+      ...PLACES.map(({ name, label, n }) => grip(name, label, 'Sides', n, [[capOf(n), -1]], 72, 2)),
     ],
     group: MINX_GROUP, views: MINX_VIEWS(SIDES[0], normalize([1, 0.12, 0])),
     look: { plastic: BLACK, border: 0, corner: 0, round: 0.018, ridge: 0.02, inner: 0.012, skin: 'paint', through: true },
-    shifts: true, bandaged: true, wheels: 'Sides', scramble: 24, example: "R RU R' UR FU2",
+    exact: true, jumbles: true, shifts: true, bandaged: true, halving: 'Sides', scramble: 24, example: "R RU R' UR FU2",
   };
 }
 /**

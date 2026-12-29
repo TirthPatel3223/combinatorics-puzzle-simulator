@@ -54,6 +54,8 @@ export interface Grip {
   readonly slice?: boolean;
   /** What a scramble counts it among, if not its group: seldom free layers get their turn too. */
   readonly among?: string;
+  /** Stops only where all of another layer is in line, not just the part that turned. */
+  readonly meets?: boolean;
   /** A click on a piece in several layers turns the one with the highest rank. */
   readonly rank: number;
   /** Hidden gears: another layer goes along, `ratio` times as far about its own axis. */
@@ -178,6 +180,8 @@ export interface Spec {
   readonly shell?: Surf;
   /** Which points of a piece decide what holds it; else all of them. */
   readonly hub?: (p: Vec3) => boolean;
+  /** The body is flat, and so are all cuts but round parts of joins: pieces those do not cut have exact corners, not sampled ones. */
+  readonly exact?: boolean;
   /** Pieces sit in places all alike to the mechanism: only the direction of a piece's middle counts. */
   readonly slots?: boolean;
   readonly bonds?: Bonds;
@@ -213,6 +217,8 @@ export interface Spec {
   readonly bars?: { readonly foot: number };
   /** The group of the layers whose pieces lie across the other cuts: a scramble turns them until their cuts line up with one of those, then turns that half. */
   readonly wheels?: string;
+  /** The group of the sides of a Megaminx round a 2x2x2: a scramble searches for turns that part its split pieces (halving.ts). */
+  readonly halving?: string;
   /** Draws a scramble of a puzzle with a `slice`: for every turn of the slice how many steps the other parts turn before it, in the order of the grips, and how many after the last. */
   readonly draw?: (rng: () => number) => { readonly rounds: readonly (readonly number[])[]; readonly end: readonly number[] };
   /** Some plain turns change the shape. */

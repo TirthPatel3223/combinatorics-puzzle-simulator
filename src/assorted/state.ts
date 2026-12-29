@@ -130,8 +130,10 @@ export class State {
         const rotId = model.table.intern(rotation(axis, c, s));
         const then = moving.map((i) => model.mul(rotId, this.at[i]));
         const after = moving.map((i, k) => model.sidesAt(i, then[k]));
+        // Where half the puzzle turns, a layer is only free if the other half has the rest of it.
+        const hasRest = (h: number) => !model.spec.grips[grip].meets || this.at.every((o, i) => this.sides(i)[grip] === 1 || model.sidesAt(i, o)[h]);
         // A stop frees a layer that is not free just beside it as well.
-        return others.some((h) => after.every((x) => x[h]) && moving.some((i, k) => !model.besideAt(i, then[k], grip, h))) ? [{ turn: { grip, angle: dir * along, rotId }, angle: along }] : [];
+        return others.some((h) => after.every((x) => x[h]) && hasRest(h) && moving.some((i, k) => !model.besideAt(i, then[k], grip, h))) ? [{ turn: { grip, angle: dir * along, rotId }, angle: along }] : [];
       });
   }
 
@@ -175,7 +177,10 @@ export class State {
   }
 
   isSolved(): boolean {
-    return this.at.every((x) => x === this.at[0]) || this.rests(true);
+    if (this.at.every((x) => x === this.at[0])) return true;
+    // A ring whose line does not match that of its disc still has the right colour.
+    const { halving, grips } = this.model.spec;
+    return this.rests(true) && (!halving || grips.every((g, i) => g.group === halving || this.canTurn(i)));
   }
 
   /** In the shape of the solved puzzle, whatever the colours. */
