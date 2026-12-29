@@ -8,7 +8,7 @@ import type { State } from '../state';
 import { CALVIN, type Draft, SOLID, STICKERS } from './common';
 
 const s3 = even(3);
-const three = (c = 0.5) => gridPieces({ at: [1, 2, 3].map(() => [-1.5, -c, c, 1.5]) as unknown as [number[], number[], number[]] });
+export const three = (c = 0.5) => gridPieces({ at: [1, 2, 3].map(() => [-1.5, -c, c, 1.5]) as unknown as [number[], number[], number[]] });
 const DARK = -3;
 
 const arc = (r: number, from: number, to: number, n = 24): P2[] => Array.from({ length: n + 1 }, (_, i) => {
@@ -18,7 +18,7 @@ const arc = (r: number, from: number, to: number, n = 24): P2[] => Array.from({ 
 });
 /** Part of a ring, clockwise from `from` to `to` in radians, as one outline anticlockwise. */
 const sector = (r0: number, r1: number, from: number, to: number): P2[] => [...arc(r0, from, to), ...arc(r1, from, to).reverse()];
-const disc = (r: number, n = 40): P2[] => arc(r, 0, -2 * Math.PI, n).slice(1);
+export const disc = (r: number, n = 40): P2[] => arc(r, 0, -2 * Math.PI, n).slice(1);
 const rad = (deg: number) => (deg * Math.PI) / 180;
 
 /** Quarters clockwise that a centre has turned from home. */
@@ -30,6 +30,10 @@ function dial(state: State, piece: number, f: FaceId): number {
 
 const centreOf = (pieces: readonly GridPiece[], f: FaceId) => pieces.findIndex((p) => p.own.length === 1 && p.own[0].join() === cellAt(f, 1, 1, [3, 3, 3]).join());
 
+/** A limit of a face that has none. */
+export const FREE = 360;
+const stopped = (limit: number) => limit > 0 && limit < FREE;
+
 /** Every face turns clockwise from home up to its limit, and back. */
 function limited(limits: Readonly<Record<FaceId, number>>, cut = 0.5): Pick<Spec, 'rule' | 'oneWay' | 'grips' | 'trace'> & { pieces: Piece[] } {
   const pieces = three(cut);
@@ -37,40 +41,40 @@ function limited(limits: Readonly<Record<FaceId, number>>, cut = 0.5): Pick<Spec
   const grips = faceGrips(cut);
   return {
     grips, oneWay: true,
-    trace: (i) => FACES.filter((f) => centres[f] === i && limits[f] > 0).map((f) => UP[f]),
+    trace: (i) => FACES.filter((f) => centres[f] === i && stopped(limits[f])).map((f) => UP[f]),
     rule: (state, grip, steps) => {
       const f = grips[grip].name as FaceId;
       const now = dial(state, centres[f], f);
       const to = now + steps;
-      if (to >= 0 && to <= limits[f] / 90) return null;
+      if (limits[f] >= FREE || (to >= 0 && to <= limits[f] / 90)) return null;
       return limits[f] === 0 ? `${f} is locked for good` : steps > 0 ? `${f} is at its stop: it only turns back` : `${f} is home: it only turns clockwise`;
     },
     pieces: pieces.map((p, i) => {
       const f = FACES.find((q) => centres[q] === i);
-      return f ? { ...p, marks: limits[f] ? [add(scale(NORMAL[f], 1.5), scale(UP[f], 0.3))] : [] } : p;
+      return f ? { ...p, marks: stopped(limits[f]) ? [add(scale(NORMAL[f], 1.5), scale(UP[f], 0.3))] : [] } : p;
     }),
   };
 }
 
-const TOMZ = ['#1a4fc0', '#c3202a', '#f3f2ee', '#1c8a45', '#f07a1c', '#f4d51c'];
+export const TOMZ = ['#1a4fc0', '#c3202a', '#f3f2ee', '#1c8a45', '#f07a1c', '#f4d51c'];
 /** Half the width of their middle layers, from the photos. */
 export const TOMZ_CUT = 0.61;
 /** Degrees of the tooth, and the ring it runs in. */
 const TOOTH = 34;
 const GROOVE = [0.315, 0.4] as const;
 
-function constrained(id: string, limits: Readonly<Record<FaceId, number>>, about: string, colors: readonly string[] = TOMZ): Draft {
+export function constrained(id: string, limits: Readonly<Record<FaceId, number>>, about: string, colors: readonly string[] = TOMZ): Draft {
   const own = limited(limits, TOMZ_CUT);
   const pieces = own.pieces.map((p): Piece => {
     const f = FACES.find((q) => p.kind === 'centre' && p.tiles[0]?.color === FACES.indexOf(q));
-    if (!f) return p;
+    if (!f || limits[f] >= FREE) return p;
     // A groove in the centre as long as the face can turn, open at the tooth of the disc inside it.
     const [from, to] = [rad(-TOOTH / 2), rad(limits[f] + TOOTH / 2)];
     const groove = sector(GROOVE[0], GROOVE[1], -to, -from);
     return { ...p, arts: [drawn(f, 1.5, [0, 0], sector(GROOVE[0] - 0.012, GROOVE[0] + 0.002, 0, 2 * Math.PI - 1e-3), DARK, 0), ...(limits[f] ? [drawn(f, 1.5, [0, 0], groove, DARK, 1)] : [])] };
   });
   // The disc with its tooth belongs to the core and never turns.
-  const teeth = FACES.map((f): Piece => ({
+  const teeth = FACES.filter((f) => limits[f] < FREE).map((f): Piece => ({
     kind: 'tooth', cells: [], tiles: [], reach: [[0, 0, 0]], hidden: true,
     arts: [drawn(f, 1.5, [0, 0], [...arc(GROOVE[1], rad(-TOOTH / 2), rad(TOOTH / 2), 8).reverse(), ...arc(0.2, rad(-TOOTH / 2), rad(TOOTH / 2), 8)], FACES.indexOf(f), 3), drawn(f, 1.5, [0, 0], disc(GROOVE[0] - 0.012), FACES.indexOf(f), 2)],
   }));
@@ -108,9 +112,9 @@ export function quarterTurn(): Draft {
 const LATCH = { ...STICKERS };
 
 /** One-way arrows: which face they start on, on which side of it, and which way they point. */
-type Arrow = readonly [face: FaceId, side: FaceId, way: 1 | -1];
+export type Arrow = readonly [face: FaceId, side: FaceId, way: 1 | -1];
 
-function latches(arrows: readonly Arrow[], ink: (f: FaceId) => number, shade: (f: FaceId) => number): { pieces: Piece[]; rule: NonNullable<Spec['rule']>; trace: NonNullable<Spec['trace']>; grips: Grip[]; oneWay: true } {
+export function latches(arrows: readonly Arrow[], ink: (f: FaceId) => number, shade: (f: FaceId) => number): { pieces: Piece[]; rule: NonNullable<Spec['rule']>; trace: NonNullable<Spec['trace']>; grips: Grip[]; oneWay: true } {
   const pieces = three();
   const grips = faceGrips(0.5);
   const at = arrows.map(([f, side, way]) => {
@@ -170,7 +174,7 @@ function latches(arrows: readonly Arrow[], ink: (f: FaceId) => number, shade: (f
     },
   };
 }
-const mean = (pts: readonly P2[]): P2 => [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
+export const mean = (pts: readonly P2[]): P2 => [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
 
 export const latchCube = (): Draft => ({
   ...latches([['U', 'F', -1], ['U', 'B', -1], ['L', 'U', -1], ['L', 'D', -1], ['B', 'L', -1], ['B', 'R', -1], ['F', 'L', 1], ['F', 'R', 1], ['R', 'U', 1], ['R', 'D', 1], ['D', 'F', 1], ['D', 'B', 1]], (f) => ('ULB'.includes(f) ? 6 : 7), (f) => 8 + FACES.indexOf(f)),
