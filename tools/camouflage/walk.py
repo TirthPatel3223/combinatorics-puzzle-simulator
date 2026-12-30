@@ -21,7 +21,7 @@ for i in IDS:
 if(b.classList.contains('is-blocked')){b.click();if(!q('[data-action=undo]').disabled)bad.push(n+' turned though shut');if(!q('[data-ref=status]').classList.contains('is-flash'))bad.push(n+' shut without a word');
  for(const w of ways){if(alg(w)){continue}const k=w.split(' ').length;await until(()=>count()===k);await nap(60);if(!b.classList.contains('is-blocked')){way=w;k0=k;break}await reset()}
  if(!way){bad.push(n+' never opened');continue}opened.push(n+' after '+way)}
-const c=count();b.click();await nap(120);if(count()!==c)bad.push(n+' is in the Moves card');const u=await undos();if(u!==k0+1||!st().startsWith('Solved'))bad.push(n+' undone in '+u+', '+st());else ok++;await reset()}
+const c=count();b.click();await nap(120);if(count()!==c)bad.push(n+' is in the Moves card');const u=await undos();/* the word that a part is blocked may still stand there */await until(()=>!q('[data-ref=status]').classList.contains('is-flash'),2500);if(u!==k0+1||!st().startsWith('Solved'))bad.push(n+' undone in '+u+', '+st());else ok++;await reset()}
 return ['buttons',all('[data-grip]').length,'ok',ok,'bad',bad,'opened',opened]""" % json.dumps(ways))
     jobs.append({'url': '/?puzzle=' + i, 'w': 1280, 'h': 900, 'load': 1500, 'steps': [
         {'js': F("await until(()=>!st().startsWith('Building'),15000);await nap(600);const l=q('link[rel~=icon]').href;return [q('.brand__title').textContent,q('.brand__meta').textContent,st(),'views',all('[data-view]').map(b=>b.textContent).join(),'spill',spill(),'icon',l.split('/').pop(),(await fetch(l)).status]")},
