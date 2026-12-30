@@ -37,7 +37,6 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 |---|---|---|
 | 21 | Ghosts and an octahedron on 3×3 and 4×4 cores | 8 |
 | 22 | Ghosts and mirrors on other cores | 7 |
-| 23 | Skewb and Megaminx in other solids | 5 |
 | 24 | Large Axis and Fisher cubes | 5 |
 | 25 | 3×5×7 mods | 4 |
 | 26 | Mirror cubes with a twist | 8 |
@@ -265,20 +264,6 @@ The turns are known; the body is new. They are no copies of an app puzzle, but i
 | [Curvy Copter Mirror](https://www.hknowstore.com/locale/en-US/product/Curvy-Copter-Mirror-Cube-Purple-Body-with-Black-stickers-Manqube-Mod-NS-CB5581) | CB5581 |  |
 | [Rhomdo Ghost Skewb](https://www.hknowstore.com/locale/en-US/category/Hand%20Mod%20Puzzle)\* | CB5963 | by its name, a Skewb in a rhombic dodecahedron |
 | [Ghost FTO Dodecahedron (Ji)](https://www.hknowstore.com/locale/en-US/product/Ghost-FTO-Dodecahedron-black-body-with-Silver-LabelJi-mod-NS-CB5708) | CB5708 | face-turning octahedron in a dodecahedron |
-
-### Chunk 23: Skewb and Megaminx in other solids (5)
-
-**Turns:** A Skewb, Kilominx or Megaminx core in a body the app does not have. Coloured, solved by colour.
-
-**Start from:** `src/remold`, docs/remold.md.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Icosahedron Skewb](https://www.hknowstore.com/locale/en-US/product/Icosahedron-Skewb-Cube-Black-Body-Manqube-Mod-NS-CB5445) | CB5445 |  |
-| [Curvy Octahedron Megaminx](https://www.hknowstore.com/locale/en-US/product/Curvy-Octahedron-Megaminx-Black-body-with-Classic-stickers-Manqube-Mod-NS-CB5633) | CB5633 |  |
-| [Rhombic Dodecahedron Kilominx](https://www.hknowstore.com/locale/en-US/product/Rhombic-Dodecahedron-Kilominx-White-Body-with-Classic-Stickers-Manqube-Mod-NS-CB5668) | CB5668 |  |
-| [Tony Fisher Golden Cube](https://www.hknowstore.com/locale/en-US/Item.aspx?itemid=16D069E5-7BB4-495D-8CC6-259818E4A3CD) |  | Skewb set askew in a cube, one colour |
-| [Large Pyramid Pentahedron Tower, Fisher based (Lee)](https://www.hknowstore.com/locale/en-US/product/Large-Pyramid-Pentahedron-Tower-fisher-based-Black-Body-Lee-Mod-NS-CB5270B) | CB5270B | the app has the "3×3 based" one; also a Skewb inside |
 
 ### Chunk 24: Large Axis and Fisher cubes (5)
 

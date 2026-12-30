@@ -74,9 +74,9 @@
   "puppet.scrambles": "fd2d4265a96c",
   "quantum4": "3191cb8dc2e3",
   "quantum4.scrambles": "995c3176dfdc",
-  "remold": "9fc6cb843936",
-  "remold.model": "f19ec4c30b04",
-  "remold.scrambles": "c2df9d0e915b",
+  "remold": "3ac2d0cff44d",
+  "remold.model": "019b27ef5fb8",
+  "remold.scrambles": "344d20ed54b4",
   "rounds": "fbb832916364",
   "rounds.scrambles": "a3d89a35bf04",
   "shapemods": "3a9d191b5fab",
@@ -1402,7 +1402,7 @@
   ],
   "ghost-gigaminx.scrambles": [
    "remold.scrambles",
-   "6c810c8a"
+   "0b98e932"
   ],
   "ghost-hand-phoenix-3x3": [
    "gridmods",
@@ -1662,7 +1662,7 @@
   ],
   "lanlan-4-corners.scrambles": [
    "remold.scrambles",
-   "cc7664a4"
+   "d5095802"
   ],
   "lanlan-4x4-octahedron.model": [
    "octahedra.model",
@@ -3630,7 +3630,7 @@
   ],
   "pitcher-4-corner.scrambles": [
    "remold.scrambles",
-   "8fa7549a"
+   "ca046b85"
   ],
   "pitcher-octo-star": [
    "remold",
@@ -3642,7 +3642,7 @@
   ],
   "pitcher-octo-star.scrambles": [
    "remold.scrambles",
-   "dae2eb83"
+   "6dedbb3b"
   ],
   "pyraminx-crystal": [
    "dodeca",
@@ -3790,7 +3790,7 @@
   ],
   "qiyi-pentacle.scrambles": [
    "remold.scrambles",
-   "1989d1d9"
+   "6cfc9d99"
   ],
   "qiyi-pyramorphix": [
    "assorted",
@@ -5579,6 +5579,38 @@
   "hungarian-rings": [
    "rounds",
    "e5657ec2"
+  ],
+  "lee-pyramid-pentahedron-tower-fisher": [
+   "remold",
+   "8da96cc7"
+  ],
+  "lee-pyramid-pentahedron-tower-fisher.model": [
+   "remold.model",
+   "0f549bc3"
+  ],
+  "manqube-curvy-octahedron-megaminx": [
+   "remold",
+   "e50272fd"
+  ],
+  "manqube-curvy-octahedron-megaminx.model": [
+   "remold.model",
+   "7ddaff14"
+  ],
+  "manqube-icosahedron-skewb": [
+   "remold",
+   "a72326dd"
+  ],
+  "manqube-icosahedron-skewb.model": [
+   "remold.model",
+   "01dc8ef0"
+  ],
+  "manqube-rhombic-kilominx": [
+   "remold",
+   "ef1bb338"
+  ],
+  "manqube-rhombic-kilominx.model": [
+   "remold.model",
+   "a14aba3f"
   ]
  },
  "plain": [

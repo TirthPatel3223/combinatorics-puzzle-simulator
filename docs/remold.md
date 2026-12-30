@@ -5,7 +5,7 @@ Puzzles that turn like a Skewb, Megaminx, Kilominx, Gigaminx, Pyraminx, Dino Cub
 the thirty, and every measured size is in `config.ts` with a note.
 
 Thirty-four more puzzles run on it: Skewbs, Dino, Redi, Ivy and Rex Cubes and the jumbling 4-Corner Cubes. They have their own page, [remold-cubes.md](remold-cubes.md). The QJ Tetrakaidecahedron, a Skewb in a
-truncated octahedron, is on the page of the [3×3 solids](gridmods-solids.md).
+truncated octahedron, is on the page of the [3×3 solids](gridmods-solids.md). Four more cores in other solids are in [remold-solids.md](remold-solids.md).
 
 | Puzzle | `?puzzle=` | Mechanism | Turns | Pieces seen |
 |---|---|---|---|---|

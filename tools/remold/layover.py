@@ -128,7 +128,7 @@ def run(a):
     res['faces'] = len(clear); ov = p.copy(); ov[e] = (255, 0, 255); ov[~ok] //= 2; diff = np.zeros_like(p); diff[same] = 200; diff[A & ~B] = (0, 0, 255); diff[B & ~A] = (255, 120, 0); diff[A & B & (q != r)] = (0, 200, 255); res['s'] = round(time.time() - t0, 1); return key, which, res, np.hstack([p, ov, diff]) if which != 'wrong' else np.hstack([ov, diff])
 if __name__ == '__main__':
     args = sys.argv[1:]; save = '--save' in args; names = args[args.index('--vary') + 1].split(',') if '--vary' in args else ['right', 'wrong']; keys = [k for k in USE if any(a in (k, USE[k]['puzzle'], 'all') for a in args)]; raster(np.zeros((3, 3)), np.zeros(1, np.int64), 4, 4); quick = '--quick' in args; jobs = [(k, w, quick) for k in keys for w in names if os.path.exists(f"fit-out/remold/mesh/{USE[k]['puzzle']}.{file_of(USE[k], w)}.bin")]; got = {}
-    with ProcessPoolExecutor(4) as ex:
+    with ProcessPoolExecutor(int(os.environ.get('JOBS', 4))) as ex:
         for k, w, res, pic in ex.map(run, jobs):
             id = USE[k]['puzzle']; os.makedirs(f'fit-out/{id}', exist_ok=True); cv2.imwrite(f'fit-out/{id}/{k}.{w}.png', pic); got.setdefault(k, {})[w] = res; print(f"{k:9} {id:26} {w:8}", ' '.join(f'{a} {res[a]}' for a in ('dice', 'line', 'seam', 'loss', 'faces', 's') if a in res), flush=True)
     for k, r in got.items():
