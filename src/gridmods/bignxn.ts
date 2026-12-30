@@ -54,15 +54,15 @@ function mod(n: 5 | 6, a: number, b: number, frameOf: (cuts: Cuts) => Frame, { b
 const TURNS = 'Every layer always turns, and every turn changes the shape.';
 
 /**
- * Cut depths in units of half the cube: the mean of the fits to two or three photos each, which agree within 0.008
- * (tools/gridmods/big_fit.py). All came out with the inner layers of one thickness. The borders are those with which the
- * app's meshes lie best over the photos (big_layover.py).
+ * Cut depths in units of half the cube, fitted to two or three photos each (tools/gridmods/big_fit.py); on the 6×6s the
+ * meshes lie better over the photos with both a little smaller. All came out with the inner layers of one thickness.
+ * The borders are those with which the app's meshes lie best over the photos (big_layover.py).
  */
 const AXIS5 = { a: 0.137, b: 0.405, look: { border: 0.036, corner: 0.018, round: 0.018 } };
-const AXIS6 = { a: 0.214, b: 0.426, look: { border: 0.031, corner: 0.015, round: 0.015 } };
+const AXIS6 = { a: 0.208, b: 0.415, look: { border: 0.031, corner: 0.015, round: 0.015 } };
 const DUAL5 = { a: 0.138, b: 0.411, look: { border: 0.036, corner: 0.018, round: 0.018 } };
-const DUAL6 = { a: 0.214, b: 0.429, look: { border: 0.031, corner: 0.015, round: 0.015 } };
-const FISHER6 = { a: 0.236, b: 0.469, look: { border: 0.031, corner: 0.015, round: 0.015 } };
+const DUAL6 = { a: 0.208, b: 0.418, look: { border: 0.031, corner: 0.015, round: 0.015 } };
+const FISHER6 = { a: 0.224, b: 0.453, look: { border: 0.028, corner: 0.014, round: 0.015 } };
 
 export const BIG_MODS = {
   'lee-axis-cube-5x5': () =>
