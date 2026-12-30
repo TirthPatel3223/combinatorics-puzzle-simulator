@@ -1,6 +1,7 @@
 /** Sticker outlines: the part of a face that belongs to a piece, with the same border taken off on every side. */
 
 import type { CrossSection, ManifoldToplevel } from 'manifold-3d';
+import { type EdgeLook, crispCorner, edgeLoss, turnOf } from '../../render/crisp';
 import { type Vec3, dot, scale, sub } from '../../puzzle/vec';
 import { type Model, type Piece, bodyOf, holeOf } from '../model';
 import { patchesOf } from '../parts';
@@ -77,7 +78,8 @@ export function stickerShapes(wasm: ManifoldToplevel, model: Model, piece: Piece
 }
 
 export function stickerOutline(wasm: ManifoldToplevel, model: Model, piece: Piece, face: number): Outline {
-  const { border, corner } = model.spec.look;
+  const { border } = model.spec.look;
+  const corner = crispCorner(border, model.spec.look.corner);
   // The smallest triangles have sharper corners, and at last a narrower border.
   for (const [b, c] of [[1, 1], [1, 0.3], [0.7, 0.3]]) {
     const o = outlineAt(wasm, model, piece, face, border * b, corner * c);
@@ -86,8 +88,18 @@ export function stickerOutline(wasm: ManifoldToplevel, model: Model, piece: Piec
   return { chart: chartOf(bodyOf(model.spec, piece)[face].s, piece.center), loops: [] };
 }
 
+/** A surface moved into a flat face by what its edge loses to the rounding. */
+function moved(r: Surf, side: number, face: Surf, look: EdgeLook, isRidge: boolean): Surf {
+  if (face.kind !== 'plane') return r;
+  if (r.kind === 'plane') {
+    const cos = dot(r.n, face.n);
+    return { ...r, d: r.d + side * edgeLoss(look, turnOf(cos, side), isRidge) * Math.sqrt(Math.max(0, 1 - cos * cos)) };
+  }
+  return r.kind === 'cylinder' && Math.abs(dot(r.a, face.n)) > 1 - 1e-9 ? { ...r, r: r.r + side * edgeLoss(look, Math.PI / 2, isRidge) } : r;
+}
+
 function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: number, border: number, corner: number): Outline {
-  const { cuts, middle } = model.spec;
+  const { cuts, middle, look } = model.spec;
   const body = bodyOf(model.spec, piece);
   const own = piece.spots.filter((s) => s.face === face);
   const mean = scale(own.reduce((a, s): Vec3 => [a[0] + s.p[0], a[1] + s.p[1], a[2] + s.p[2]], [0, 0, 0]), 1 / own.length);
@@ -101,6 +113,7 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
   // The hole ends on the top and bottom only, whose stickers go round it.
   const hole = holeOf(model.spec, piece);
   if (hole && (model.spec.bores || (s.kind === 'plane' && Math.abs(s.n[1]) > 0.999))) round.push([hole, 1]);
+  const ends = body.length - 1;
   const owned: CrossSection[] = [];
   const keep = (c: CrossSection) => {
     owned.push(c);
@@ -108,7 +121,7 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
   };
   try {
     let area: CrossSection | null = null;
-    const traces = s.kind === 'plane' ? round.map(([r]) => trace(chart, r)) : [null];
+    const traces = s.kind === 'plane' ? round.map(([r, side], i) => trace(chart, moved(r, side, s, look, i < ends))) : [null];
     if (!traces.includes(null)) {
       area = keep(new wasm.CrossSection([[[-FAR, -FAR], [FAR, -FAR], [FAR, FAR], [-FAR, FAR]]], 'NonZero'));
       for (let i = 0; i < round.length; i++) {
@@ -129,7 +142,10 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
         const p = chart.from(x, y, 0);
         const n = normalAt(s, p);
         let least = Infinity;
-        for (const [r, side] of round) least = Math.min(least, (gap(r, p) * side) / Math.sqrt(Math.max(1e-4, 1 - dot(normalAt(r, p), n) ** 2)));
+        round.forEach(([r, side], i) => {
+          const cos = dot(normalAt(r, p), n);
+          least = Math.min(least, (gap(r, p) * side) / Math.sqrt(Math.max(1e-4, 1 - cos ** 2)) - edgeLoss(look, turnOf(cos, side), i < ends));
+        });
         return least - border - corner;
       });
       if (!loops.length) return { chart, loops: [] };

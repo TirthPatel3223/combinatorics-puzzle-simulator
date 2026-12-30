@@ -77,7 +77,7 @@ export const LOOK = {
   /** Rounding of the outer pieces where cuts meet faces and each other. */
   cutRoundMm: CUT_ROUND_MM,
   stickerMarginMm: STICKER_MARGIN_MM,
-  stickerCornerMm: 0.6,
+  stickerCornerMm: 0.4,
   stickerLiftMm: 0.08,
   /** The black margin on the ball, as an angle from the cut cone; the small centre square needs less. */
   ballMarginDeg: 2.8,

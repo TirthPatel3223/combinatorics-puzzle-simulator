@@ -51,7 +51,7 @@ export const LOOK = {
   outerEdgeBevelMm: 0.98,
   /** Uniform inset from each filleted piece's flat top plateau (centres every sticker cleanly). */
   stickerInsetMm: 0.82,
-  stickerCornerMm: 0.85,
+  stickerCornerMm: 0.3,
   stickerLiftMm: 0.08,
 } as const;
 

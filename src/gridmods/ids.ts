@@ -126,7 +126,7 @@ export const GRID_MODS = [
   { id: 'z-wave-3x3', title: 'Z-Cube Wave 3×3', subtitle: 'A 3×3 shaped like a cloud, with bulging edges and hollow corners', ...BODY, badge: 'Wave' },
   { id: 'diansheng-spiral-3x3', title: 'DianSheng Spiral 3×3', subtitle: 'A 3×3 of 26 ridged balls', ...BODY, badge: 'Balls' },
   { id: 'diansheng-galaxy-squished-3x3', title: 'DianSheng Galaxy Squished 3×3', subtitle: 'A 3×3 whose cube was pressed along a diagonal · changes shape', ...FISHER, badge: 'Squished' },
-  { id: 'mfjs-asymmetric-cube', title: 'MFJS Asymmetric Cube', subtitle: 'Six colours, layers of three thicknesses · changes shape', ...FISHER, badge: 'Asymmetric' },
+  { id: 'mfjs-asymmetric-cube', title: 'MFJS Asymmetric Cube', subtitle: 'One colour, layers of three thicknesses · solved by shape', ...FISHER, badge: 'Asymmetric' },
   { id: 'yj-inequilateral-3x3', title: 'YJ Inequilateral 3×3', subtitle: 'One colour, thin top and thick bottom · solved by shape', ...FISHER, badge: 'Mirror' },
   { id: 'calvins-irregular-cube', title: "Calvin's Irregular Cube", subtitle: 'One colour, thin top and thick bottom · solved by shape', ...MIRROR, badge: 'Mirror' },
   { id: 'mfjs-geo-cube-a', title: 'MFJS Geo Cube A', subtitle: 'A see-through 3×3 with only a ring of twelve pieces left', ...GLASS, badge: 'Geo A' },

@@ -62,16 +62,16 @@ export const LOOK = {
   bevelOuterMm: 0.35,
   bevelInnerMm: 0.12,
   /** Black from an ideal cut line to the tile. */
-  stickerMarginMm: 1.15,
+  stickerMarginMm: 1.0,
   /** Black from the octahedron's sharp outer edge to the tile. */
-  stickerRimMm: 1.85,
+  stickerRimMm: 1.0,
   /** Radius of the rounded outer edges and vertices (chunky PETG 3D-printed body). */
-  edgeRadiusMm: 2.0,
-  vertexRadiusMm: 3.0,
+  edgeRadiusMm: 1.0,
+  vertexRadiusMm: 1.5,
   /** Tile corner radius. */
-  stickerRadiusMm: 1.3,
+  stickerRadiusMm: 0.4,
   /** Tile corner radius next to an octahedron vertex. */
-  apexRadiusMm: 1.85,
+  apexRadiusMm: 0.9,
   stickerLiftMm: 0.06,
 } as const;
 

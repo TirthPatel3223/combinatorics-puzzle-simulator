@@ -87,7 +87,7 @@ export const LOOK = {
   stickerLiftMm: 0.14,
   stickerFlatOuterMm: 0.9,
   stickerFlatCutMm: 0.55,
-  stickerCornerMm: 0.5,
+  stickerCornerMm: 0.3,
 } as const;
 
 export const TIMING = {

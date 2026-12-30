@@ -2,6 +2,7 @@
 
 import type { Manifold, ManifoldToplevel } from 'manifold-3d';
 import { type Vec3, add, cross, dot, length, mat3Vec, normalize, scale, sub } from '../../puzzle/vec';
+import { crispCorner } from '../../render/crisp';
 import { type BodyData, type FilletOptions, type Surface, bodyData, creaseRemovers, findCreases } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
 import { F, GROUP, V } from '../frame';
@@ -235,7 +236,7 @@ export function buildShape(wasm: ManifoldToplevel, model: Model, shape: Shape, r
         return [from, positions.length / 3];
       }
       if (f.dish) {
-        const own = dishOutline(wasm, model, shape, face, look.border, look.corner);
+        const own = dishOutline(wasm, model, shape, face, look.border, crispCorner(look.border, look.corner));
         if (own.length !== 1) faults++;
         const c = scale(f.n, f.dish.c);
         for (const loop of own) {
@@ -261,7 +262,7 @@ export function buildShape(wasm: ManifoldToplevel, model: Model, shape: Shape, r
         }
         return [from, positions.length / 3];
       }
-      const loops = stickerOutline(wasm, model, shape, face, look.border, look.corner);
+      const loops = stickerOutline(wasm, model, shape, face, look.border, crispCorner(look.border, look.corner));
       if (loops.length !== 1) faults++;
       for (const loop of loops) plate(f, loop, f.d + look.lift, f.d - 0.004, false);
       if (star) plate(f, star.outline(look.border), f.d + spec.grip!.height + look.lift, f.d + spec.grip!.height - 0.004, false);

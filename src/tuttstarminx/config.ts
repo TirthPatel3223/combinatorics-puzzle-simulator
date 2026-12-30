@@ -68,7 +68,7 @@ export const LOOK = {
   edgeRoundMm: 0.6,
   /** Black from a cut line to the sticker. */
   stickerMarginMm: 1.1,
-  stickerRadiusMm: 0.6,
+  stickerRadiusMm: 0.35,
   stickerLiftMm: 0.05,
 } as const;
 

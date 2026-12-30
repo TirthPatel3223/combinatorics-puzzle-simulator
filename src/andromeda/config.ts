@@ -66,7 +66,7 @@ export const LOOK = {
   gapMm: 0.3, // gap between neighbouring pieces
   stickerOuterMarginMm: 1.0, // from the cube's edge to the sticker
   stickerCutMarginMm: 1.5, // from a cut line to the sticker
-  stickerCornerMm: 0.8, // sticker corner rounding
+  stickerCornerMm: 0.4, // sticker corner rounding
   stickerLiftMm: 0.06,
   edgeRoundMm: 0.4, // where a cut meets a face, and the cube's own edges
   cutRoundMm: 0.22, // where two cuts (or a cut and the core) meet

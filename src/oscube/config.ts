@@ -33,23 +33,26 @@ export const POLES: Readonly<Record<string, readonly [1 | -1, 1 | -1, 1 | -1]>> 
   '-1,-1,-1': [1, -1, 1],
 };
 
-/** Fitted to five shop photos by tools/oscube/fit.py; the radii of the body are those of figure 4 of US 12,109,502. */
+/**
+ * After five shop photos (tools/oscube/fit.py). The real cube's frame is wider beside the cube's edges (0.142) than along the
+ * cuts (0.074) and its edges rounder (0.085): here the tiles are centred, with about the same black on every side.
+ */
 export const SHAPE = {
   /** From the cube's edge to a tile, and from a cut to a tile. */
-  outer: 0.142,
-  inner: 0.074,
+  outer: 0.108,
+  inner: 0.084,
   /** Corners of a tile: three small ones, and a large one next to the face's centre. */
   tileRadius: 0.035,
   tileInnerRadius: 0.133,
   /** How far a tile stands out (tools/oscube/pop.py: 0.09 and 0.12 on two photos). */
-  popOut: 0.11,
-  /** A tile is as thick as its pocket is deep. Deeper than 0.13, the pockets of two faces would run into each other. */
-  tileThickness: 0.122,
+  popOut: 0.09,
+  /** A tile is as thick as its pocket is deep. Deeper than 0.096, the pockets of two faces would run into each other. */
+  tileThickness: 0.092,
   /** Space round a tile in its pocket. */
   clearance: 0.012,
   tileBevel: 0.008,
   /** Rounding of the cube's edges, of the edges along the cuts, and of the edges that meet at the centre. */
-  edgeRadius: 0.085,
+  edgeRadius: 0.055,
   cutBevel: 0.018,
   innerRadius: 0.2,
   /** Half the space between two neighbouring corners. */

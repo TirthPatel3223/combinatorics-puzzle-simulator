@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { type Ladder, WITHOUT_LADDER, hasLadder, ladderId } from '../src/rungs/data';
 import { PIECE_TYPES, affectsText, exampleText, hiddenText, placeText, positionsText, rungNames, seriesText, sharedRungs, solvesText } from '../src/rungs/text';
-import { PUZZLE_LIBRARY } from '../src/ui/puzzleLibrary';
+import { ALL_PUZZLES } from '../src/ui/puzzleLibrary';
 
 const FILES = import.meta.glob<string>('../public/rungs/*.json', { query: '?raw', import: 'default', eager: true });
 const files = Object.keys(FILES).map((f) => f.replace(/^.*\/|\.json$/g, ''));
@@ -18,8 +18,8 @@ function move(m: readonly number[], [x, y, z]: readonly number[], shift = true):
 
 describe('solver rungs', () => {
   it('has a ladder for every puzzle of the library but the listed ones, and no other', () => {
-    // Every model of an entry counts by itself.
-    const library = PUZZLE_LIBRARY.flatMap((e) => (e.models ? e.models.map((tabId) => ({ ...e, tabId })) : [e]));
+    // The variants of a puzzle count too.
+    const library = ALL_PUZZLES;
     expect([...new Set(library.filter(hasLadder).map(ladderId))].sort()).toEqual([...files].sort());
     // Every name on the list is a puzzle's, and none has a file after all.
     expect(library.map(ladderId).filter((id) => WITHOUT_LADDER.has(id)).sort()).toEqual([...WITHOUT_LADDER].sort());

@@ -42,7 +42,7 @@ export function flatPiece(t: Tile, top: Height, foot: Height, both = false): Bui
   const out = new MeshBuilder();
   const angles = rays(t, 10);
   const small = Math.min(...t.corners.map(([x, y]) => Math.hypot(x - t.middle[0], y - t.middle[1])));
-  const round = Math.min(0.05, small * 0.4);
+  const round = Math.min(0.02, small * 0.2);
   const ring = (at: readonly P2[], h: Height, lift = 0): Vec3[] => at.map((p) => lay(p, h(p) + lift));
   const toMiddle = (at: readonly P2[], s: number): P2[] => at.map(([x, y]) => [t.middle[0] + s * (x - t.middle[0]), t.middle[1] + s * (y - t.middle[1])]);
   const wall = inside(t, angles, 0.006, round * 0.5);

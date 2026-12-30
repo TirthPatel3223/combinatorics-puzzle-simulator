@@ -47,7 +47,7 @@ export const LOOK = {
    * well rounded: the flat of a face stops this far in, less the same flat border as along the cuts.
    */
   stickerEdgeMarginMm: 2.3,
-  stickerRadiusMm: 1.7,
+  stickerRadiusMm: 0.5,
   /** The small triangles take a tighter corner, or they would turn into dots. */
   triangleRadiusMm: 1,
   stickerLiftMm: 0.06,

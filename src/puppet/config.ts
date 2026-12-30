@@ -110,11 +110,11 @@ export const LOOK: PuppetLookDims = {
   gapMm: 0.36,
   bevelOuterMm: 0.65,
   bevelCutMm: 0.38,
-  stickerOuterMarginMm: 1.45,
-  stickerCutMarginMm: 0.85,
-  stickerInnerMarginMm: 0.75,
+  stickerOuterMarginMm: 1.0,
+  stickerCutMarginMm: 0.98,
+  stickerInnerMarginMm: 0.95,
   stickerLiftMm: 0.06,
-  stickerCornerMm: 0.85,
+  stickerCornerMm: 0.35,
 };
 
 export const TIMING = {

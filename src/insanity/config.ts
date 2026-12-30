@@ -92,10 +92,10 @@ export const LOOK: InsanityLookDims = {
   coreInsetMm: 0.55,
   bevelOuterMm: 0.65,
   bevelCutMm: 0.4,
-  stickerOuterMarginMm: 1.85,
-  stickerCutMarginMm: 1.05,
+  stickerOuterMarginMm: 1.1,
+  stickerCutMarginMm: 1.15,
   stickerLiftMm: 0.06,
-  stickerCornerMm: 0.85,
+  stickerCornerMm: 0.4,
 };
 
 /** Most turns of the jumbling walk at the end of a scramble, after the cube-shape mixing algorithms. */

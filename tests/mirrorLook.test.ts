@@ -16,7 +16,7 @@ import { type FittedFace, type Growing, addStickers } from '../src/render/fitted
 import { BLACK, SILVER, silver } from '../src/render/silver';
 import { SHAPE_MODS } from '../src/shapemods/ids';
 import { specOf as shapemods } from '../src/shapemods/specs';
-import { PUZZLE_LIBRARY } from '../src/ui/puzzleLibrary';
+import { ALL_PUZZLES } from '../src/ui/puzzleLibrary';
 
 /** What the test needs to know of a spec, whatever its engine. */
 interface Dressed {
@@ -37,7 +37,7 @@ const SPECS = new Map<string, () => Dressed>([
 const NOT = new Set(['ghost-hand-phoenix-3x3']);
 /** Mirrors and ghosts whose names do not say so. */
 const ALSO = ['bump-meson-cube-6x6-xu-mod', 'calvins-irregular-cube', 'golden-dodecahedron', 'lam-curvy-square-5', 'lee-square-2-barrel', 'mfjs-asymmetric-cube', 'shengshou-crazy-tower', 'yj-inequilateral-3x3'];
-const NAMED = PUZZLE_LIBRARY.filter((p) => /ghost|mirror/i.test(p.title) && !NOT.has(p.id)).map((p) => p.id as string);
+const NAMED = ALL_PUZZLES.filter((p) => /ghost|mirror/i.test(p.title) && !NOT.has(p.id)).map((p) => p.id as string);
 
 describe('mirror and ghost puzzles', () => {
   it.each([...new Set([...NAMED, ...ALSO])])('%s is black with silver stickers', (id) => {

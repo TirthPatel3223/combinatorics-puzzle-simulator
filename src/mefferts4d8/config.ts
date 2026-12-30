@@ -30,7 +30,7 @@ export const LOOK = {
   /** Black from the edge of a tip to its three side stickers, and to the small one on its cut-off point (both fitted). */
   borderSideMm: 2.1,
   borderCapMm: 1.15,
-  stickerRadiusMm: 0.92,
+  stickerRadiusMm: 0.4,
   stickerLiftMm: 0.06,
   /** A ball inside, so no light shows through between the pieces. Never seen. */
   coreRadius: 0.55,

@@ -12,7 +12,7 @@ import { ROUNDS } from '../src/rounds/ids';
 import { ASSORTED } from '../src/assorted/ids';
 import { CUBEMODS } from '../src/cubemods/ids';
 import { CLASSIFICATION, PLACEMENTS } from '../src/ui/classification';
-import { PUZZLE_LIBRARY, activeLibraryEntry, filterPuzzleLibrary } from '../src/ui/puzzleLibrary';
+import { ALL_PUZZLES, PUZZLE_LIBRARY, activeLibraryEntry, filterPuzzleLibrary } from '../src/ui/puzzleLibrary';
 import {
   PUZZLE_TABS,
   isPuzzleTabReleased,
@@ -358,9 +358,9 @@ describe('searchable puzzle library', () => {
   const found = (query: string, category?: Parameters<typeof filterPuzzleLibrary>[1], section?: string) => filterPuzzleLibrary(query, category, section).map((e) => e.mixupId ?? e.cuboidId ?? e.gear3Id ?? e.id);
 
   it('indexes every puzzle once', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(1027);
-    expect(new Set(PUZZLE_LIBRARY.map((e) => e.id)).size).toBe(PUZZLE_LIBRARY.length);
-    for (const { id } of [...ASSORTED, ...CUBEMODS, ...BANDAGED, ...PRISMS, ...GRID_MODS, ...SHAPE_MODS, ...REMOLDS]) expect(PUZZLE_LIBRARY.some((e) => e.id === id), id).toBe(true);
+    expect(ALL_PUZZLES.length).toBe(1039);
+    expect(new Set(ALL_PUZZLES.map((e) => e.id)).size).toBe(ALL_PUZZLES.length);
+    for (const { id } of [...ASSORTED, ...CUBEMODS, ...BANDAGED, ...PRISMS, ...GRID_MODS, ...SHAPE_MODS, ...REMOLDS]) expect(ALL_PUZZLES.some((e) => e.id === id), id).toBe(true);
     // Shown in the top bar under the puzzle's name.
     expect(PUZZLE_LIBRARY.find((e) => e.id === 'mf8-deceth-cube')?.subGroup).toBe(PLACEMENTS.get('mf8-deceth-cube')?.subGroup);
   });
@@ -368,8 +368,8 @@ describe('searchable puzzle library', () => {
   it('finds puzzles by name, maker, size and mechanism', () => {
     expect(found('time machine')).toEqual(['time-machine', 'ji-sq1-time-machine']);
     expect(found('multi-skewb', 'skewbs')).toEqual(['yuxin-multi-skewb-cube']);
-    expect(found('grilles')).toEqual(['mf8-grilles-2', 'mf8-grilles-i', 'mf8-crazy-grilles-i']);
-    expect(found('master clover').sort()).toEqual(['aj-clover-mastermorphix-plus', 'lanlan-master-clover-cube']);
+    expect(found('grilles')).toEqual(['mf8-crazy-grilles-i', 'mf8-grilles-i', 'mf8-grilles-2']);
+    expect(found('master clover')).toEqual(expect.arrayContaining(['aj-clover-mastermorphix-plus', 'lanlan-master-clover-cube']));
     expect(found('aj clover')).toContain('aj-clover-mastermorphix-plus');
     expect(found('mosaic')).toEqual(['lanlan-mosaic-cube']);
     expect(found('bubbloid').sort()).toEqual(['carls-bubbloid-4x4x5', 'carls-bubbloid-5x5x4']);
@@ -379,8 +379,8 @@ describe('searchable puzzle library', () => {
     expect(found('bram 2x2', 'gears')).toEqual(['brams-gear-2x2', 'brams-gear-2x2-plus']);
     expect(found('pull-apart', 'gears')).toEqual(['gear-shift']);
     expect(found('gear 5x5', 'gears')).toEqual(['gear-5x5']);
-    expect(found('witeden super', 'cuboids')).toHaveLength(9);
-    expect(found('calvin super', 'cuboids', 'Super Cuboids (Turning Circles)')).toHaveLength(9);
+    expect(found('witeden super', 'crazy')).toHaveLength(5);
+    expect(found('calvin super', 'crazy', 'Crazy & Super Cuboids')).toHaveLength(9);
     expect(found('octahedral mixup')).toEqual(expect.arrayContaining(['octahedral-mixup-1', 'mike-armbrust-octahedral-mixup', 'octahedral-mixup-30deg']));
     expect(found('limcube mixup ultimate')).toEqual(['limcube-3x3-mixup-ultimate']);
     expect(found('master mixup vii')).toEqual(['limcube-master-mixup-vii']);
@@ -388,8 +388,7 @@ describe('searchable puzzle library', () => {
     expect(found('son-mum armbrust').sort()).toEqual(['3x3-son-mum-v1', 'son-mum-v2']);
     expect(found('son-mum 4x4').sort()).toEqual(['4x4-son-mum-v1', '4x4-son-mum-v2', '4x4-son-mum-v3', 'son-mum-hybrid']);
     expect(found('witeden edge-split')).toHaveLength(4);
-    expect(found('square-1', 'square1')).toEqual(expect.arrayContaining(['square-1', 'kanyon-ghost-square-1']));
-    expect(found('crazy megaminx mars')).toEqual(['dayan-crazy-megaminx-mercury']);
+    expect(found('square-1')).toEqual(expect.arrayContaining(['square-1', 'kanyon-ghost-square-1']));
     expect(found('crazy megaminx').length).toBeGreaterThanOrEqual(6);
     expect(found('no such puzzle')).toEqual([]);
   });
@@ -400,7 +399,7 @@ describe('searchable puzzle library', () => {
       expect(found('', c.id)).toHaveLength(c.sections.reduce((n, s) => n + s.puzzles.length, 0));
       for (const s of c.sections) expect(found('', c.id, s.name), s.name).toHaveLength(s.puzzles.length);
     }
-    expect(found('', 'cubes', '2×2×2 to 7×7×7')).toEqual(['2x2x2', '3x3x3', '4x4x4', '5x5x5', '6x6x6', '7x7x7']);
+    expect(found('', 'cubes', '2×2×2 to 21×21×21').slice(0, 6)).toEqual(['2x2x2', '3x3x3', '4x4x4', '5x5x5', '6x6x6', '7x7x7']);
   });
 
   it('resolves the active library entry from URL tab and cuboid/gear param', () => {
@@ -514,6 +513,6 @@ describe('unreleased puzzles stay off the production site', () => {
     const library = await import('../src/ui/puzzleLibrary');
     expect(tabs.PUZZLE_TABS.some((t) => t.id === CIRCUS)).toBe(false);
     expect(tabs.puzzleFromUrl(new URLSearchParams(`puzzle=${CIRCUS}`))).toBe(null);
-    expect(library.PUZZLE_LIBRARY.some((e) => e.id === CIRCUS || e.models?.includes(CIRCUS))).toBe(false);
+    expect(library.ALL_PUZZLES.some((e) => e.id === CIRCUS)).toBe(false);
   });
 });

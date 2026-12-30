@@ -221,13 +221,14 @@ export function roundRims(out: Mesher, sides: readonly Side[], r: number): void 
 export type P2 = readonly [number, number];
 
 /** A convex polygon (anticlockwise) moved inwards by `by`, or null when nothing is left. */
-export function insetConvex(poly: readonly P2[], by: number): P2[] | null {
+export function insetConvex(poly: readonly P2[], inset: number | ((a: P2, b: P2) => number)): P2[] | null {
   let out: P2[] = poly.map((p) => [...p] as P2);
   poly.forEach((a, i) => {
     const b = poly[(i + 1) % poly.length];
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
     if (l < 1e-9) return;
     const n: P2 = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l];
+    const by = typeof inset === 'number' ? inset : inset(a, b);
     const h = (p: P2) => (p[0] - a[0]) * n[0] + (p[1] - a[1]) * n[1] - by;
     const next: P2[] = [];
     out.forEach((p, k) => {

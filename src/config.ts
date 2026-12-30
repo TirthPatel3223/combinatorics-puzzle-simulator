@@ -26,7 +26,7 @@ export const LOOK = {
   bevelOuterMm: 0.55, // bevel width on the outer (sticker) faces of the plastic
   bevelInnerMm: 0.12, // bevel width on the hidden cut faces (kept small so the rim stays even)
   stickerMarginMm: 1.0, // black border around every sticker
-  stickerRadiusMm: 1.1, // sticker corner rounding
+  stickerRadiusMm: 0.35, // sticker corner rounding
   stickerLiftMm: 0.06, // stickers sit just above the plastic
 };
 

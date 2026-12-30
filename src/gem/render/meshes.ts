@@ -3,6 +3,7 @@ import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
 import { insetPlane, samePlane } from '../../puzzle/planes';
 import { type ConvexPolyhedron, polyhedronFromPlanes } from '../../puzzle/polyhedron';
 import type { Mat3, Vec3 } from '../../puzzle/vec';
+import { crispCorner } from '../../render/crisp';
 import { type P2, type PlaneBasis, insetConvex, planeBasis, roundConvex, signedArea, to2D, to3D } from '../../render/polygon2d';
 import { buildVinylStickerGeometry } from '../../render/vinylSticker';
 import { LOOK } from '../config';
@@ -46,7 +47,7 @@ export function stickerOutline(model: GemModel, body: ConvexPolyhedron, face: nu
   const cut = spec.small && signedArea(ring) < spec.small.below * mm * mm ? spec.small : spec;
   const border = cut.borderMm * mm;
   for (const [part, corner] of [[1, 1], [1, 0.5], [1, 0.2], [0.75, 0.2], [0.5, 0.1]]) {
-    const r = cut.cornerMm * corner * mm;
+    const r = crispCorner(cut.borderMm, cut.cornerMm) * corner * mm;
     const core = insetConvex(ring, border * part + r);
     if (core) return { b, outline: roundConvex(core, r, 4) };
   }

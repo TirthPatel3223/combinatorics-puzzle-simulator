@@ -72,9 +72,9 @@ export const LOOK = {
   edgeRoundMm: 0.6,
   /** Flat black plastic left around a sticker, the same on every side. */
   borderMm: 0.6,
-  stickerRadiusMm: 1.5,
+  stickerRadiusMm: 0.5,
   /** The midwing's narrow sticker takes a tighter corner, so the radius doesn't swallow it. */
-  smallRadiusMm: 1,
+  smallRadiusMm: 0.4,
   stickerLiftMm: 0.06,
   /** How far the black pieces (arms, cap) sit below the faces. */
   recessMm: 3,

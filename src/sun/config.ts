@@ -105,7 +105,7 @@ export const LOOK: SunLookDims = {
   stickerOuterMarginMm: 1.68,
   stickerCutMarginMm: 0.72,
   stickerLiftMm: 0.06,
-  stickerCornerMm: 0.52,
+  stickerCornerMm: 0.3,
 };
 
 export const TIMING = {

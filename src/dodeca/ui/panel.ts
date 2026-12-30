@@ -1,6 +1,5 @@
 import { DISCLAIMER_HTML } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
-import { modelSwitch } from '../../ui/puzzleGroups';
 import { codeText } from '../crazy';
 import { DODECA_FACES } from '../frames';
 import type { DodecaModel } from '../model';
@@ -131,7 +130,6 @@ function template(model: DodecaModel): string {
     <h1 class="brand__title">${spec.name}</h1>
     <p class="brand__meta">${[spec.shape, spec.size, `${seen} pieces`].filter(Boolean).join(' · ')}</p>
   </header>
-  ${modelSwitch(spec.id)}
 
   <section class="card" aria-labelledby="h-turn">
     <div class="card__head">

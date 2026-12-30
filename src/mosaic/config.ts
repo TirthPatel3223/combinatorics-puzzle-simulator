@@ -55,7 +55,7 @@ export const LOOK = {
   /** The same margin measured from a cut surface and from a sharp cube edge. */
   stickerCutMarginMm: GAP_MM / 2 + EDGE_ROUND_MM + STICKER_MARGIN_MM,
   stickerEdgeMarginMm: BOX_ROUND_MM + STICKER_MARGIN_MM,
-  stickerCornerMm: 1,
+  stickerCornerMm: 0.45,
   stickerLiftMm: 0.08,
   filletStepMm: 0.55,
   filletArcStepDeg: 15,

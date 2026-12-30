@@ -110,7 +110,7 @@ export function saucer(cut = 1 / 3, top = 1, far = 1, border = 0.048): Draft {
 }
 
 /** LanLan's DDR: six faces, each a part of a ball of radius r whose top lies `far` from the middle. Each leans `lean` degrees off the diagonal, away from one axis. */
-export function pillow(cut = 0.2187, lean = 71.9, far = 0.55, r = 1.459, border = 0.0353, rim = 0.054, corner = 0.025): Draft {
+export function pillow(cut = 0.2187, lean = 71.9, far = 0.55, r = 1.459, border = 0.0353, corner = 0.025): Draft {
   const [c, s] = [Math.cos((lean * Math.PI) / 180), Math.sin((lean * Math.PI) / 180)];
   const dirs = [Z, X, Y].map((n): Vec3 => sub(scale(UP, c), scale(normalize(sub(n, scale(UP, 1 / Math.sqrt(3)))), s)));
   return {
@@ -119,7 +119,7 @@ export function pillow(cut = 0.2187, lean = 71.9, far = 0.55, r = 1.459, border 
     about: `A 3×3 in a rhombohedron with bulging sides, whose two sharp ends lie over opposite corners of the cube. Every turn changes the shape; only the two end pieces are corners that can sit twisted unseen by their shape. ${ANY}`,
     bodies: [{ faces: [...dirs, ...dirs.map(neg)].map((n, i) => ({ s: ball(scale(n, far - r), r), color: i })) }],
     colors: ['#f3dc1c', '#1672d6', '#c21f2e', '#f2f1ec', '#1c9a3a', '#f0701e'],
-    look: { ...sticker(border, corner, 0.05), rim },
+    look: sticker(border, corner, 0.05),
     views: { corner: { dir: normalize(add(scale(dirs[0], 1.25), scale(UP, 0.35))), up: UP }, face: { dir: dirs[0], up: UP }, edge: { dir: normalize(sub(dirs[0], dirs[1])), up: UP } },
     example: '[R, U]',
   };
@@ -144,7 +144,7 @@ export function three(maker: string, about: string, colors: readonly string[], o
 }
 export const stones = (border = 0.0389, cut = 0.141, top = 0.62, high = 0.045): Draft =>
   three('YongJun', 'A see-through 3×3 set with 54 cut stones. The shop shows it in a chequered pattern; here it starts solved.', ['#f07a1c', '#e85cc0', '#eef0f0', '#f0dc2a', '#3aa5e8', '#7ddc22'], { ...sticker(border, 0.03, 0.02), plastic: '#33352f', lift: 0.02, gem: { cut, top, high } }, true);
-export const bowls = (border = 0.05, edge = 0.185, center = 0.183, rim = 0.0925, corner = 0.035): Draft =>
+export const bowls = (border = 0.05, edge = 0.185, center = 0.183, rim = border, corner = 0.035): Draft =>
   three('Ghost Hand', 'A stickered speed cube, called Nirvana in Chinese. The stickers follow the rounded pieces: those of the edges are bowls. The shop shows it in a chequered pattern; here it starts solved.', ['#a4242b', '#f07c1c', '#1c62c4', '#1d9548', '#f3f3f1', '#f0d010'], { ...sticker(border, corner, 0.05), rim, bowl: { edge, center } });
 
 export const SOLIDS = {

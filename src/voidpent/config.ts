@@ -57,7 +57,7 @@ export const LOOK = {
   holeBevelMm: 0.25,
   /** Black between the flat of a plastic face and its sticker, the same on every side. */
   stickerInsetMm: 0.36,
-  stickerCornerMm: 0.6,
+  stickerCornerMm: 0.3,
   stickerLiftMm: 0.06,
 } as const;
 

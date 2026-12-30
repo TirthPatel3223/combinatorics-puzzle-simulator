@@ -50,7 +50,7 @@ export const LOOK = {
   /** Radius of the rounded edges, and of the rounder vertices: stickers stop short of the rounding. */
   edgeRadiusMm: 1.7,
   vertexRadiusMm: 2.2,
-  stickerRadiusMm: 1.6,
+  stickerRadiusMm: 0.55,
   /** The sticker corner that sits at a vertex of the puzzle. */
   apexRadiusMm: 1.7,
   stickerLiftMm: 0.06,

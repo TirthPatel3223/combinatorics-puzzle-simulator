@@ -76,7 +76,7 @@ export const LOOK = {
   /** Height down to which a tile's sides are coloured. */
   skirt: 0.975,
   /** The 1x1: rounding of its edges, border of black beside them, rounding of the sticker's corners. */
-  one: { round: 0.14, border: 0.075, corner: 0.09, lift: 0.006 },
+  one: { round: 0.14, border: 0.075, corner: 0.025, lift: 0.006 },
 } as const;
 export const SCENE_SCALE = 1.2;
 export const TIMING = { turnMs: 320, scrambleMoveMs: 18 } as const;

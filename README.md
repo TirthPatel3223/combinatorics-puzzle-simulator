@@ -6,7 +6,7 @@ Interactive 3D simulators of real twisty puzzles that run in the browser. Each p
 
 ## What's in it
 
-More than 1,000 puzzles, picked from a searchable library (`/` or `Ctrl+K`). It has 17 groups, each for one kind of mechanism (`src/ui/classification.ts`). They include:
+More than 1,000 puzzles, picked from a searchable library (`/` or `Ctrl+K`). It has 23 groups, one for each family (`src/ui/classification.ts`). Puzzles that are another one with other stickers share its place; the Variants tab beside the puzzle leads to them (`src/ui/variants.ts`). They include:
 
 - **Cube variants:** Tangram Cube, Gear Cubes, Skewb variants, Mosaic, Andromeda, DeCETH, Quantum Cube, AJ Clover Mastermorphix Plus, LimCube 3x3 Dreidel, LimCube 4x4 Mixup I, II & IV, LimCube 3x3 Mixup Ultimate, LimCube Master Mixup 0, I, II, III & VII, MF8 Son-Mum Hybrid and more
 - **Cube mods:** twenty-five from TheCubicle on one engine: Clover Cubes, 2x2 + Skewb hybrids (SuperZ, WonderZ, GhostZ, CakeZ), Crucis Cubes, RexO, Fission Skewb, Mixup Skewb Prism, Six Spot, Eye and Hawkeye Cubes and more ([docs/cubemods.md](docs/cubemods.md))

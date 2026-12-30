@@ -23,15 +23,16 @@ import { ASSORTED } from '../assorted/ids';
 import { ROUNDS } from '../rounds/ids';
 import { CUBEMODS } from '../cubemods/ids';
 import { CLASSIFICATION, type LibraryCategoryId, PLACEMENTS } from './classification';
-import { puzzleGroupOf } from './puzzleGroups';
 import {
   type PuzzleTabId,
   isPuzzleTabReleased,
   puzzleHref,
 } from './puzzleTabs';
+import { familyOf, mainOf } from './variants';
 
 /**
- * The puzzle library: every puzzle once, with its texts and its place in the classification (classification.ts).
+ * The puzzle library: every puzzle once, with its texts and its place in the classification (classification.ts). Puzzles that
+ * are another one with other stickers share its entry (variants.ts); the Variants tab beside the puzzle leads to them.
  *
  * A new one-off puzzle needs one entry in `NON_CUBOID_ENTRIES`, its place in classification.ts and a lazy import in
  * src/apps/loader.ts. The window that shows the library is puzzleSwitcher.ts.
@@ -49,8 +50,8 @@ export interface LibraryEntry {
   readonly gear3Id?: string;
   /** Optional WitEden Mixup model id when `tabId === 'mixup'`. */
   readonly mixupId?: string;
-  /** The models that share this entry (puzzleGroups.ts), the one it opens first. */
-  readonly models?: readonly PuzzleTabId[];
+  /** How many versions of the puzzle there are, on the entry that stands for all of them (variants.ts). */
+  readonly versions?: number;
   readonly title: string;
   readonly subtitle: string;
   readonly category: LibraryCategoryId;
@@ -1329,9 +1330,9 @@ const MIXUP_FAMILY_LABEL = new Map<MixupFamily, string>(MIXUP_FAMILIES.map((f) =
 const categoryName = (id: LibraryCategoryId): string => LIBRARY_CATEGORIES.find((c) => c.id === id)!.label;
 const searchable = (...words: (string | undefined)[]): string => words.filter(Boolean).join(' ').toLowerCase().replace(/×/g, 'x');
 
-/** The entry in its place. `words` are found by the search besides the texts of the entry. */
+/** The entry in its place, a variant in that of its main puzzle. `words` are found by the search besides the texts of the entry. */
 function place(entry: ListedEntry & { href: string }, ...words: (string | undefined)[]): LibraryEntry {
-  const at = PLACEMENTS.get(entry.id);
+  const at = PLACEMENTS.get(mainOf(entry.id));
   if (!at) throw new Error(`src/ui/classification.ts does not say where ${entry.id} belongs`);
   return {
     ...entry,
@@ -1346,17 +1347,7 @@ function buildAllEntries(): readonly LibraryEntry[] {
 
   for (const item of NON_CUBOID_ENTRIES) {
     if (!isPuzzleTabReleased(item.tabId)) continue;
-    const group = puzzleGroupOf(item.id);
-    // The library opens the first model of a group; the others are found by their names.
-    if (group && group.models[0].id !== item.id) continue;
-    const others = NON_CUBOID_ENTRIES.filter((e) => e !== item && group?.models.some((m) => m.id === e.id) && isPuzzleTabReleased(e.tabId));
-    entries.push(
-      place(
-        { ...item, ...(group && { title: group.title, subtitle: group.subtitle, models: [item, ...others].map((e) => e.tabId) }), href: puzzleHref(item.tabId) },
-        ...(group ? [item.title, item.subtitle] : []),
-        ...others.flatMap((e) => [e.title, e.subtitle]),
-      ),
-    );
+    entries.push(place({ ...item, href: puzzleHref(item.tabId) }));
   }
 
   for (const spec of GEAR3_RELEASED_CATALOG) {
@@ -1446,37 +1437,61 @@ function buildAllEntries(): readonly LibraryEntry[] {
     );
   }
 
-  return entries.sort((a, b) => PLACEMENTS.get(a.id)!.rank - PLACEMENTS.get(b.id)!.rank);
+  const rank = (e: LibraryEntry): number => PLACEMENTS.get(mainOf(e.id))!.rank;
+  return entries.sort((a, b) => rank(a) - rank(b));
 }
 
-export const PUZZLE_LIBRARY: readonly LibraryEntry[] = buildAllEntries();
+/** Every puzzle with an address of its own, variants too, in the order of the library. */
+export const ALL_PUZZLES: readonly LibraryEntry[] = buildAllEntries();
 
-/** The puzzles that match every word of the search, of one category or of all, in the order of the library. */
+const BY_ID = new Map(ALL_PUZZLES.map((e) => [e.id, e]));
+export const puzzleById = (id: string): LibraryEntry | undefined => BY_ID.get(id);
+
+/** The other versions of the puzzles in the library, by the id of the one that stands for them. */
+const OTHERS = new Map<string, LibraryEntry[]>();
+for (const e of ALL_PUZZLES) if (mainOf(e.id) !== e.id) OTHERS.set(mainOf(e.id), [...(OTHERS.get(mainOf(e.id)) ?? []), e]);
+
+/** What the library lists: each family of variants once, by the name of the family. */
+export const PUZZLE_LIBRARY: readonly LibraryEntry[] = ALL_PUZZLES.filter((e) => mainOf(e.id) === e.id).map((e) => {
+  const others = OTHERS.get(e.id);
+  if (!others) return e;
+  const { title = e.title, subtitle = e.subtitle } = familyOf(e.id)!;
+  return { ...e, title, subtitle, versions: others.length + 1, searchText: `${e.searchText} ${searchable(title, subtitle)}` };
+});
+
+/**
+ * The puzzles that match every word of the search, of one category or of all, in the order of the library. Variants come up
+ * only when the search fits them better than the entry that stands for them, such as by the name of one of them.
+ */
 export function filterPuzzleLibrary(query: string, category: LibraryCategoryId | 'all' = 'all', subGroup?: string): LibraryEntry[] {
   const terms = searchable(query).split(/\s+/).filter(Boolean);
-  return PUZZLE_LIBRARY.filter(
-    (e) => (category === 'all' || e.category === category) && (subGroup === undefined || e.subGroup === subGroup) && terms.every((t) => e.searchText.includes(t)),
-  );
+  const all = (text: string): boolean => terms.every((t) => text.includes(t));
+  return PUZZLE_LIBRARY.filter((e) => (category === 'all' || e.category === category) && (subGroup === undefined || e.subGroup === subGroup)).flatMap((e) => {
+    const others = OTHERS.get(e.id) ?? [];
+    const title = searchable(e.title, puzzleById(e.id)!.title);
+    if (!others.length || all(title)) return all(e.searchText) ? [e] : [];
+    const named = others.filter((v) => all(searchable(v.title, e.title)));
+    if (named.length) return named;
+    return all(e.searchText) ? [e] : others.filter((v) => all(v.searchText));
+  });
 }
 
-/** Resolve the currently active library entry from URL tab + params. */
+/** The open puzzle, a variant by its own name, from the page's tab and its other parameters. */
 export function activeLibraryEntry(tabId: PuzzleTabId, params: URLSearchParams): LibraryEntry {
   if (tabId === 'cuboids') {
     const spec = getCuboidSpec(params.get('cuboid'));
     if (spec.id === '4x4x5-crazybad') {
-      return PUZZLE_LIBRARY.find((e) => e.id === 'crazybad-4x4x5')!;
+      return ALL_PUZZLES.find((e) => e.id === 'crazybad-4x4x5')!;
     }
-    return PUZZLE_LIBRARY.find((e) => e.cuboidId === spec.id) ?? PUZZLE_LIBRARY[0];
+    return ALL_PUZZLES.find((e) => e.cuboidId === spec.id) ?? ALL_PUZZLES[0];
   }
   if (tabId === 'gear-3x3') {
     const spec = getReleasedGear3Spec(params.get('gear'));
-    return PUZZLE_LIBRARY.find((e) => e.gear3Id === spec.id) ?? PUZZLE_LIBRARY[0];
+    return ALL_PUZZLES.find((e) => e.gear3Id === spec.id) ?? ALL_PUZZLES[0];
   }
   if (tabId === 'mixup') {
     const spec = getMixupSpec(params.get('mixup') ?? params.get('model'));
-    return PUZZLE_LIBRARY.find((e) => e.mixupId === spec.id) ?? PUZZLE_LIBRARY[0];
+    return ALL_PUZZLES.find((e) => e.mixupId === spec.id) ?? ALL_PUZZLES[0];
   }
-  const shared = PUZZLE_LIBRARY.find((e) => e.models?.includes(tabId));
-  if (shared) return { ...shared, tabId };
-  return PUZZLE_LIBRARY.find((e) => e.tabId === tabId) ?? PUZZLE_LIBRARY[0];
+  return ALL_PUZZLES.find((e) => e.tabId === tabId) ?? ALL_PUZZLES[0];
 }

@@ -51,17 +51,17 @@ export const SPEC = {
   centerToothTipInner: 0.334,
   centerToothTipOuter: 0.324,
   centerPadHalf: 0.161,
-  centerPadCornerR: 0.030,
+  centerPadCornerR: 0.012,
 
   /** Corner (`3`) & Midge (`4`) pads and gear crowns. */
   outerPadHalf: 0.165,
-  outerPadCornerR: 0.034,
+  outerPadCornerR: 0.012,
 
   /** X-center (`[1,1,2]`): square post & sticker pad. */
   xCenterPostHalf: 0.053,
   xCenterPostCornerR: 0.015,
   xCenterPadHalf: 0.043,
-  xCenterPadCornerR: 0.012,
+  xCenterPadCornerR: 0.008,
 
   /** T-center (`[0,1,2]`): carrier `5` + inner `53` bullets + `51` 4-petal pinion. */
   pinionOuterTipR: 0.095,

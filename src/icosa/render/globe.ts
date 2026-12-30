@@ -5,6 +5,7 @@
 
 import type { CrossSection, Manifold, ManifoldToplevel } from 'manifold-3d';
 import { type Vec3, add, cross, dot, length, normalize, scale, sub } from '../../puzzle/vec';
+import { crispCorner } from '../../render/crisp';
 import { type Model, type Shape, basis } from '../model';
 import { drawn } from './art';
 import { type P2, nearest } from './outline';
@@ -78,7 +79,7 @@ export function ballSticker(wasm: ManifoldToplevel, model: Model, shape: Shape, 
   // A narrow strip has smaller corners.
   const size = (l: readonly P2[][]) => l.reduce((sum, q) => sum + Math.abs(q.reduce((a, [x, y], i) => a + x * q[(i + 1) % q.length][1] - q[(i + 1) % q.length][0] * y, 0) / 2), 0);
   const sharp = size(outline(1e-3));
-  const mine = [1, 0.7, 0.45, 0.25, 0.1].map((f) => outline(look.corner * f)).find((l) => l.length === 1 && size(l) > 0.85 * sharp) ?? outline(1e-3);
+  const mine = [1, 0.7, 0.45, 0.25, 0.1].map((f) => outline(crispCorner(look.border, look.corner) * f)).find((l) => l.length === 1 && size(l) > 0.85 * sharp) ?? outline(1e-3);
   const layers = model.spec.families.flatMap((f, family) => f.cuts.map((_, layer) => [family, layer]));
   const within = layers.map(([family, layer]) => shape.inside.filter((i) => model.walls[i].family === family && model.walls[i].layer === layer).length);
   const kind = frames?.on(within, field) ?? null;

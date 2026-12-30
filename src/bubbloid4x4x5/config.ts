@@ -54,13 +54,13 @@ export const LOOK = {
   /** Space between neighbouring pieces (and the radial clearance of a turning corner). */
   gapMm: 0.3,
   /** Rounding of the box's own edges. */
-  boxRoundMm: 2.2,
+  boxRoundMm: 1.2,
   /** Rounding where a cut meets a face. */
   edgeRoundMm: 0.8,
   /** Rounding between two cuts. */
   cutRoundMm: 0.35,
   stickerCutMarginMm: 1.38,
-  stickerEdgeMarginMm: 3.8,
+  stickerEdgeMarginMm: 1.45,
   stickerCornerMm: 0.35,
   stickerLiftMm: 0.08,
   filletStepMm: 0.55,

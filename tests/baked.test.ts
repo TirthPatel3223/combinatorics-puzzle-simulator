@@ -12,8 +12,7 @@ import { geometryKey } from '../src/render/bakedFiles';
 import { unpackGeometry } from '../src/render/geometryFile';
 import { packGeometry } from '../src/render/geometryPack';
 import { decodeParts, encodeParts, provideModel, recordParts } from '../src/render/modelStore';
-import { PUZZLE_LIBRARY } from '../src/ui/puzzleLibrary';
-import { puzzleHref } from '../src/ui/puzzleTabs';
+import { ALL_PUZZLES } from '../src/ui/puzzleLibrary';
 import { difference } from '../tools/bake/check.mjs';
 import { readIndex, staleGroups } from '../tools/bake/plugin.mjs';
 
@@ -32,7 +31,7 @@ describe('ready-made files', () => {
   });
 
   it('cover every puzzle that cuts its pieces (a new puzzle needs npm run bake)', () => {
-    const pages = PUZZLE_LIBRARY.flatMap((e) => (e.models ? e.models.map((m) => puzzleHref(m)) : [e.href])).map((href) => new URLSearchParams(href.slice(href.indexOf('?'))));
+    const pages = ALL_PUZZLES.map(({ href }) => new URLSearchParams(href.slice(href.indexOf('?'))));
     const keys = new Set(pages.filter((q) => q.get('puzzle') !== 'cuboids').map((q) => geometryKey(q.get('puzzle')!, q)));
     const { plain, quick } = index;
     expect([...keys].filter((k) => !index.files[k] && !plain.includes(k))).toEqual([]);

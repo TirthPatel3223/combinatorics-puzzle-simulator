@@ -2,6 +2,7 @@
 
 import type { CrossSection, ManifoldToplevel } from 'manifold-3d';
 import { dot, sub } from '../../puzzle/vec';
+import { type EdgeLook, crispCorner, edgeLoss, turnOf } from '../../render/crisp';
 import type { Model, Piece } from '../model';
 import { type Chart, type Surf, along, chartOf, gap, normalAt } from '../surface';
 
@@ -36,14 +37,22 @@ function trace(chart: Chart, s: Surf): P2[] | 'all' | 'none' | null {
   return null;
 }
 
-/** An edge of a flat face moved into the face by so much. */
-const moreInside = (r: Surf, by: number, face: Surf): Surf =>
-  by && r.kind === 'plane' && face.kind === 'plane' ? { ...r, d: r.d - by * Math.sqrt(1 - dot(r.n, face.n) ** 2) } : r;
+/** A surface moved into a flat face by what its edge loses to the rounding. */
+function moved(r: Surf, side: number, face: Surf, look: EdgeLook, isRidge: boolean): Surf {
+  if (face.kind !== 'plane') return r;
+  if (r.kind === 'plane') {
+    const cos = dot(r.n, face.n);
+    return { ...r, d: r.d + side * edgeLoss(look, turnOf(cos, side), isRidge) * Math.sqrt(Math.max(0, 1 - cos * cos)) };
+  }
+  return r.kind === 'cylinder' && Math.abs(dot(r.a, face.n)) > 1 - 1e-9 ? { ...r, r: r.r + side * edgeLoss(look, Math.PI / 2, isRidge) } : r;
+}
 
 export function stickerOutline(wasm: ManifoldToplevel, model: Model, piece: Piece, site: Piece['sites'][number]): Outline {
   const { spec, faces } = model;
   const { body, notches = [] } = spec;
-  const { border, corner, trim, room, rim = 0 } = spec.look;
+  const { border, trim, room, rim = 0 } = spec.look;
+  const corner = crispCorner(border, spec.look.corner);
+  const look: EdgeLook = { border, round: spec.look.round, ridge: spec.look.ridge, level: true, ridgeReach: rim ? (border + rim) * 0.7 : undefined };
   const { face, at: mean } = site;
   const { s } = faces[face];
   const chart = chartOf(s, mean);
@@ -70,7 +79,7 @@ export function stickerOutline(wasm: ManifoldToplevel, model: Model, piece: Piec
   };
   try {
     let area: CrossSection | null = null;
-    const traces = s.kind === 'plane' && !others.length && !trim ? round.map(([r], i) => trace(chart, i < edges ? moreInside(r, rim, s) : r)) : [null];
+    const traces = s.kind === 'plane' && !others.length && !trim ? round.map(([r], i) => trace(chart, moved(r, round[i][1], s, look, i < edges))) : [null];
     if (!traces.includes(null)) {
       area = keep(new wasm.CrossSection([[[-FAR, -FAR], [FAR, -FAR], [FAR, FAR], [-FAR, FAR]]], 'NonZero'));
       for (let i = 0; i < round.length; i++) {
@@ -92,7 +101,7 @@ export function stickerOutline(wasm: ManifoldToplevel, model: Model, piece: Piec
         const n = normalAt(s, p);
         let least = Infinity;
         if (room) least = room(p, site);
-        else round.forEach(([r, side], i) => (least = Math.min(least, along(r, p, n) * side - (i < edges ? rim : 0))));
+        else round.forEach(([r, side], i) => (least = Math.min(least, along(r, p, n) * side - edgeLoss(look, turnOf(dot(normalAt(r, p), n), side), i < edges))));
         // Outside a notch is outside any one of its faces.
         for (const notch of others) least = Math.min(least, Math.max(...notch.map((r) => -along(r, p, n))));
         if (trim) least = Math.min(least, trim(p, site, least));

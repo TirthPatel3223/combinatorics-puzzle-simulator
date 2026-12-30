@@ -68,7 +68,7 @@ export const LOOK = {
   ridgeMm: 0.9,
   /** Black between a sticker and the piece's edge (cut or ridge) on every side; the photos give 0.97 at cuts and 1.22 at ridges. */
   stickerMarginMm: 1.05,
-  stickerCornerMm: 0.6,
+  stickerCornerMm: 0.35,
   stickerLiftMm: 0.06,
 } as const;
 

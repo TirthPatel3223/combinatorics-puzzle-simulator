@@ -1,5 +1,6 @@
 import type { CrossSection, Manifold, ManifoldToplevel, Mat4, Mesh } from 'manifold-3d';
 import { type Mat3, type Vec3, add, cross, dot, length, mat3Vec, normalize, scale, sub } from '../../puzzle/vec';
+import { type EdgeLook, edgeLoss, turnOf } from '../../render/crisp';
 import { type Surface, creaseRemovers, findCreases, projectPair, triangleOrigins, triangleSurface } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
 import { FACE_NORMALS } from '../directions';
@@ -189,7 +190,9 @@ export interface RoundLook {
   readonly rim: number;
   readonly inner: number;
   /** Stickers, or none. */
-  readonly sticker: { readonly border: number; readonly rim: number; readonly corner: number; readonly lift: number; readonly ring?: number } | null;
+  readonly sticker: { readonly border: number; readonly rim: number; readonly corner: number; readonly lift: number; readonly ring?: number;
+    /** Given, the border along the puzzle's own edges is as wide as along the cuts, not `rim`. */
+    readonly edges?: EdgeLook } | null;
 }
 
 /** Triangles of a piece in its first place, each marked as a coloured outside or a cut face. */
@@ -209,7 +212,7 @@ type StickerSolid = RoundSolid['stickers'][number];
 /** `body` gets the closed solid that is drawn; it is only good for the length of the call. */
 export function buildRoundSolid(wasm: ManifoldToplevel, def: RoundDef, kind: RoundKind, look: RoundLook, body?: (solid: Manifold) => void): RoundSolid {
   return scoped((keep) => {
-    const flat = look.sticker && kind.tiles.length ? stickersOf(wasm, kind, exactBody(wasm, def, kind, kind.sticker?.parts ?? kind.parts, keep), kind.sticker ? { ...look.sticker, border: 0, rim: kind.sticker.rim } : look.sticker, keep, def) : [];
+    const flat = look.sticker && kind.tiles.length ? stickersOf(wasm, kind, exactBody(wasm, def, kind, kind.sticker?.parts ?? kind.parts, keep), kind.sticker ? { ...look.sticker, border: 0, rim: kind.sticker.rim, edges: undefined } : look.sticker, keep, def) : [];
     const { outlines, ...solid } = roundBody(wasm, def, kind, look, keep, body);
     const puffed = look.sticker ? outlines.flatMap(({ region, loops }) => puffedSticker(wasm, loops, region.c, region.r, look.sticker!, keep)) : [];
     return { ...solid, stickers: [...flat, ...puffed] };
@@ -463,7 +466,7 @@ function stickersOf(wasm: ManifoldToplevel, kind: RoundKind, exact: Manifold, ba
   const faces = kind.parts.flatMap((c) => (c.outer && c.region.type === 'half' ? [c.region] : []));
   return faces.flatMap((f) => {
     const raised = def.raised?.(f.n);
-    const look = raised ? { ...base, lift: raised.lift, border: raised.border, rim: raised.border, ring: undefined } : def.cornerFrame && kind.tiles.length === 3 ? { ...base, ring: def.cornerFrame } : base;
+    const look = raised ? { ...base, lift: raised.lift, border: raised.border, rim: raised.border, ring: undefined, edges: undefined } : def.cornerFrame && kind.tiles.length === 3 ? { ...base, ring: def.cornerFrame } : base;
     const [u, w] = basis(f.n);
     // Lay the face flat: rows u, w, n.
     const flat = keep(exact.transform([u[0], w[0], f.n[0], 0, u[1], w[1], f.n[1], 0, u[2], w[2], f.n[2], 0, 0, 0, 0, 1] as unknown as Mat4));
@@ -476,7 +479,7 @@ function stickersOf(wasm: ManifoldToplevel, kind: RoundKind, exact: Manifold, ba
       const [a, b, c] = [dot(g.n, u), dot(g.n, w), dot(g.n, f.n)];
       const l = Math.hypot(a, b);
       if (l < 1e-6) continue;
-      const d = (g.d - c * f.d) / l - look.rim;
+      const d = (g.d - c * f.d) / l - (look.edges ? look.border + edgeLoss(look.edges, turnOf(c, -1), true) : look.rim);
       const [nx, ny] = [a / l, b / l];
       const corner = (s: number, back: number): [number, number] => [nx * (d - back) - ny * s, ny * (d - back) + nx * s];
       sheet = keep(sheet.intersect([[corner(BIG, 0), corner(BIG, BIG), corner(-BIG, BIG), corner(-BIG, 0)]]));

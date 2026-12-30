@@ -50,7 +50,7 @@ export const LOOK = {
   /** Radius of the rounded edges, and of the rounder vertices. The photos' outline fits about 2 mm. */
   edgeRadiusMm: 2,
   vertexRadiusMm: 2.5,
-  stickerRadiusMm: 1.6,
+  stickerRadiusMm: 0.5,
   /** The sticker corner that sits at a vertex of the puzzle. */
   apexRadiusMm: 1.8,
   stickerLiftMm: 0.06,

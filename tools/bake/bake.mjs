@@ -67,10 +67,9 @@ const server = await createServer({
 });
 await server.listen();
 const base = server.resolvedUrls.local[0];
-const { PUZZLE_LIBRARY } = await server.ssrLoadModule('/src/ui/puzzleLibrary.ts');
-const { puzzleHref } = await server.ssrLoadModule('/src/ui/puzzleTabs.ts');
+const { ALL_PUZZLES } = await server.ssrLoadModule('/src/ui/puzzleLibrary.ts');
 const { geometryKey } = await server.ssrLoadModule('/src/render/bakedFiles.ts');
-const pages = new Map(PUZZLE_LIBRARY.flatMap((e) => (e.models ? e.models.map((m) => puzzleHref(m)) : [e.href])).map((href) => {
+const pages = new Map(ALL_PUZZLES.map(({ href }) => {
   const params = new URLSearchParams(href.slice(href.indexOf('?')));
   const puzzle = params.get('puzzle');
   return [puzzle === 'cuboids' ? null : geometryKey(puzzle, params), href.slice(href.indexOf('?'))];

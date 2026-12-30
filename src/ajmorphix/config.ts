@@ -56,11 +56,11 @@ export const LOOK = {
   /** Rounding of the cut edges. */
   bevelMm: 0.45,
   /** Rounding of the ridges between two faces. */
-  outerEdgeBevelMm: 2.2,
+  outerEdgeBevelMm: 1.2,
   /** Black between a sticker and a cut, the same on every side (measured on the photos: 1.5 mm). */
   stickerCutMarginMm: 1.6,
   /** Black between a sticker and the ridge to the next face (measured: 1.9 to 2.6 mm). */
-  stickerRidgeMarginMm: 2.3,
+  stickerRidgeMarginMm: 1.75,
   stickerCornerMm: 0.45,
   stickerLiftMm: 0.06,
 } as const;

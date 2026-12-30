@@ -59,7 +59,7 @@ export const LOOK = {
   /** Bare plastic around every sticker, the same on all sides, measured from the piece's own edge. */
   stickerMarginMm: 1.3,
   stickerLiftMm: 0.06,
-  stickerCornerMm: 0.9,
+  stickerCornerMm: 0.4,
 } as const;
 
 export const TIMING = {

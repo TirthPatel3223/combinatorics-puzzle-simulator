@@ -80,7 +80,7 @@ export const SPEC = {
   /** Uniform black plastic border around every flat toothed sticker (fitted: 0.0406). */
   stickerInset: 0.0405,
   /** Corner rounding of the flat toothed stickers (fitted: 0.0368). */
-  stickerRound: 0.0365,
+  stickerRound: 0.014,
   /** Subtle lift of planar stickers above the flat cube face. */
   stickerLift: 0.0028,
   /** Rolling-ball rounding radii for glossy black plastic edges (model units; ~0.55 mm outer). */

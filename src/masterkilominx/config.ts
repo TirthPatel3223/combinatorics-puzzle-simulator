@@ -80,7 +80,7 @@ export const LOOK = {
   edgeRoundMm: 0.65,
   /** Flat black plastic left around a sticker, the same on every side. */
   borderMm: 0.75,
-  stickerRadiusMm: 1.7,
+  stickerRadiusMm: 0.5,
   stickerLiftMm: 0.06,
   /** How far the black pieces (tip, arm, cap) sit below the faces. */
   recessMm: 2.2,

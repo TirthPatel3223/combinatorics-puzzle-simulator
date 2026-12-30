@@ -6,6 +6,7 @@ import { LEAST, type Piece, type Tag, partsOf, solidOf, wallsOf } from '../model
 import type { Spec } from '../spec';
 import type { ManifoldToplevel } from 'manifold-3d';
 import { addStickers, fittedFaces } from '../../render/fitted';
+import { crispCorner, edgeLoss, turnOf } from '../../render/crisp';
 import { colourThrough } from '../../render/through';
 import { gap, normalAt } from '../surface';
 
@@ -127,13 +128,13 @@ function roundedBody(mesh: Mesh, spec: Spec, piece: Piece, painted: boolean): vo
 }
 
 /** A convex polygon with every side moved in, and then its corners rounded. */
-export function sticker(pts: readonly Vec3[], n: Vec3, border: number, corner: number): Vec3[] {
+export function sticker(pts: readonly Vec3[], n: Vec3, border: number, corner: number, more: (a: Vec3, b: Vec3) => number = () => 0): Vec3[] {
   let inner = [...pts];
   pts.forEach((a, i) => {
     const side = sub(pts[(i + 1) % pts.length], a);
     if (length(side) < 1e-6 || inner.length < 3) return;
     const out = normalize(cross(side, n));
-    inner = clipPolygon(inner, { n: out, d: dot(out, a) - border - corner });
+    inner = clipPolygon(inner, { n: out, d: dot(out, a) - border - corner - more(a, pts[(i + 1) % pts.length]) });
   });
   if (inner.length < 3) return [];
   return inner.flatMap((p, i) => {
@@ -211,29 +212,14 @@ export function stickerAtCrossings(pts: readonly Vec3[], n: Vec3, border: number
   });
 }
 
-/**
- * How much of a face the rounding of a sharp edge takes away, more than at a right angle: seen from the front the piece
- * ends there so much earlier, and the border would look narrower than on the other sides. `even`: a blunt edge takes
- * less away, and there the sticker goes so much further.
- */
-function lost(core: Solid<Tag>, facet: Plane, round: number, even = false): (a: Vec3, b: Vec3) => number {
-  const flat = core.find((f) => dot(f.n, facet.n) > 1 - 1e-9)?.pts ?? [];
-  return (a, b) => {
-    if (!flat.length) return 0;
-    const out = normalize(cross(sub(b, a), facet.n));
-    const more = dot(out, a) - GAP - round - Math.max(...flat.map((p) => dot(out, p)));
-    return even ? more : Math.max(0, more);
-  };
-}
-
 /** The same with a radius of its own for each corner of the polygon. */
-function unevenSticker(pts: readonly Vec3[], n: Vec3, border: number, radius: (corner: Vec3) => number): Vec3[] {
+function unevenSticker(pts: readonly Vec3[], n: Vec3, border: number, radius: (corner: Vec3) => number, more: (a: Vec3, b: Vec3) => number): Vec3[] {
   let inner = [...pts];
   pts.forEach((a, i) => {
     const side = sub(pts[(i + 1) % pts.length], a);
     if (length(side) < 1e-6 || inner.length < 3) return;
     const out = normalize(cross(side, n));
-    inner = clipPolygon(inner, { n: out, d: dot(out, a) - border });
+    inner = clipPolygon(inner, { n: out, d: dot(out, a) - border - more(a, pts[(i + 1) % pts.length]) });
   });
   if (inner.length < 3) return [];
   return inner.flatMap((p, i) => {
@@ -280,18 +266,24 @@ export function buildFlat(spec: Spec, piece: Piece, wasm?: ManifoldToplevel): Bu
     const laid = addStickers(wasm, mesh, { positions: mesh.positions, normals: mesh.normals, indices: mesh.indices.slice() }, fittedFaces(spec.bodies[body].faces.map(({ s, color }) => ({ s, paint: color })), gap, normalAt), spec.look);
     return mesh.done(from, piece.faces.length - [...laid.values()].reduce((a, b) => a + b, 0));
   }
-  const { border, corner, inner, lift = LIFT, gem: stone, bowl, rim = border } = spec.look;
+  const { border, inner: wanted, lift = LIFT, gem: stone, bowl, rim = border } = spec.look;
+  const corner = crispCorner(border, spec.look.corner);
+  const inner = wanted && crispCorner(border, wanted);
   const inside = (p: Vec3, face: number) => spec.bodies[body].faces.every((f, i) => i === face || gap(f.s, p) < -0.01);
   const walls = wallsOf(spec, piece.block);
-  const rounded = inner ? coreOf(spec, piece) : undefined;
-  const crossed = typeof spec.look.crossing === 'number' ? spec.look.crossing : undefined;
+  /** What an edge of the piece loses to its rounding, more or less than one at a right angle. */
+  const moreAt = (facet: Solid<Tag>[number]) => (a: Vec3, b: Vec3): number => {
+    const other = piece.solid.find((f) => f !== facet && Math.abs(dot(f.n, a) - dot(f.n, f.pts[0])) < 1e-6 && Math.abs(dot(f.n, b) - dot(f.n, f.pts[0])) < 1e-6);
+    return other ? edgeLoss({ ...spec.look, reach: Infinity }, turnOf(dot(other.n, facet.n), -1)) : 0;
+  };
+  const crossed = typeof spec.look.crossing === 'number' ? crispCorner(border, spec.look.crossing) : undefined;
   // Where two cuts cross, away from the rim of the face.
   const crossing = (p: Vec3) => walls.filter((w) => Math.abs(dot(w.n, p) - w.d) < 1e-6).length > 1;
   const { faces: all } = spec.bodies[body];
   // One sticker in several colours: cut out whole, then divided.
   const split = (facet: Solid<Tag>[number]) => {
     if (!('face' in facet.tag) || !all[facet.tag.face].split) return false;
-    const whole = unevenSticker(facet.pts, facet.n, border, (p) => (crossing(p) ? (crossed ?? corner) : corner));
+    const whole = unevenSticker(facet.pts, facet.n, border, (p) => (crossing(p) ? (crossed ?? corner) : corner), moreAt(facet));
     for (const { face } of partsOf(spec, body, facet)) {
       const part = all[face].only!.reduce<Vec3[]>((pts, o) => (pts.length && o.kind === 'plane' ? clipPolygon(pts, o) : pts), whole);
       if (part.length > 2 && areaOf(part) > 1e-6) lay(mesh, part, facet.n, all[face].color, lift);
@@ -302,7 +294,7 @@ export function buildFlat(spec: Spec, piece: Piece, wasm?: ManifoldToplevel): Bu
   };
   const seen = new Set<number>();
   for (const facet of piece.solid) {
-    const more = rounded && lost(rounded.core, facet, rounded.r, spec.look.even);
+    const more = moreAt(facet);
     if (split(facet)) continue;
     for (const { face, pts } of partsOf(spec, body, facet)) {
       if (!piece.faces.includes(face)) continue;
@@ -320,7 +312,7 @@ export function buildFlat(spec: Spec, piece: Piece, wasm?: ManifoldToplevel): Bu
       }
       // The smallest triangles have sharper corners, and at last a narrower border.
       for (const [b, c] of [[1, 1], [1, 0.3], [0.7, 0.3], [0.45, 0.2], ...(spec.look.slivers ? [[0.15, 0.1]] : [])]) {
-        const outline = inner ? stickerAtCrossings(pts, facet.n, border * b, corner * c, inner * c, walls, more) : crossed ? unevenSticker(pts, facet.n, border * b, (p) => (crossing(p) ? crossed : corner) * c) : sticker(pts, facet.n, border * b, corner * c);
+        const outline = inner ? stickerAtCrossings(pts, facet.n, border * b, corner * c, inner * c, walls, more) : crossed ? unevenSticker(pts, facet.n, border * b, (p) => (crossing(p) ? crossed : corner) * c, more) : sticker(pts, facet.n, border * b, corner * c, more);
         if (outline.length < 3 || areaOf(outline) < (b < 0.3 ? LEAST / 2 : LEAST)) continue;
         lay(mesh, outline, facet.n, color, lift);
         seen.add(face);

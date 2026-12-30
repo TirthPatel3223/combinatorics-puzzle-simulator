@@ -74,9 +74,9 @@ export const LOOK = {
   stickerMarginMm: 0.7,
   /** How far in from the dodecahedron's own edges the flat of a face stops (the edges are rounded). */
   edgeRoundMm: 0.8,
-  stickerRadiusMm: 0.9,
+  stickerRadiusMm: 0.3,
   /** Small stickers (corners, wings, X-centres) take a tighter corner. */
-  smallRadiusMm: 0.5,
+  smallRadiusMm: 0.25,
   stickerLiftMm: 0.06,
 } as const;
 

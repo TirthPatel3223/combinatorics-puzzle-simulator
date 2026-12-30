@@ -24,7 +24,7 @@ export function solidsOf(wasm: ManifoldToplevel, model: DodecaModel): PieceSolid
     rim: look.edge,
     inner: 0,
     pits: pits.length && !kind.pit ? { at: pits, r: LOOK.pitRadius, deep: LOOK.pit } : undefined,
-    sticker: look.bare || kind.pit ? null : { border: (isMiddle(model, model.kinds.indexOf(kind)) && look.middle) || look.border, rim: look.rim, corner: look.corner, lift: LOOK.stickerLiftMm * model.mm, small: look.small ?? LOOK.smallBorder },
+    sticker: look.bare || kind.pit ? null : { border: (isMiddle(model, model.kinds.indexOf(kind)) && look.middle) || look.border, rim: look.rim, edge: look.edge, corner: look.corner, lift: LOOK.stickerLiftMm * model.mm, small: look.small ?? LOOK.smallBorder },
     });
   });
 }

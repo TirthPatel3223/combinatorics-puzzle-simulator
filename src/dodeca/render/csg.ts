@@ -1,5 +1,6 @@
 import type { CrossSection, Manifold, ManifoldToplevel, Mat4 } from 'manifold-3d';
 import { type Vec3, add, cross, dot, length, normalize, scale, sub } from '../../puzzle/vec';
+import { crispCorner } from '../../render/crisp';
 import { type Surface, creaseRemovers, findCreases, triangleOrigins, triangleSurface } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
 import { type Solid, faceDistance } from '../cells';
@@ -90,6 +91,8 @@ export interface SolidLook {
   readonly pits?: { readonly at: readonly Pit[]; readonly r: number; readonly deep: number };
   /** Stickers, or none. */
   readonly sticker: { readonly border: number; readonly rim: number; readonly corner: number; readonly lift: number;
+    /** Rounding of the puzzle's own edges beside it. */
+    readonly edge?: number;
     /** Most of a tile's inner radius that its border may take. */
     readonly small: number } | null;
 }
@@ -333,7 +336,7 @@ function stickersOf(wasm: ManifoldToplevel, model: DodecaModel, kind: Kind, soli
     const { bar } = solid.sunk!;
     const shape = keep(exact.intersect(keep(wasm.Manifold.sphere(bar[1], 288))).subtract(keep(wasm.Manifold.sphere(bar[0], 288))));
     // The two balls make the long sides of a bar; its ends stay clear of the corners between the walls.
-    return walls.flatMap((w) => flatStickers(wasm, { faces: [{ n: scale(w.n, -1), d: -w.d }, ...walls.filter((o) => o !== w)] }, 0, shape, { ...look, border: 0, rim: 0.042, small: 1, corner: 0.012 }, keep).map((s) => ({ ...s, zone: kind.faces[0] })));
+    return walls.flatMap((w) => flatStickers(wasm, { faces: [{ n: scale(w.n, -1), d: -w.d }, ...walls.filter((o) => o !== w)] }, 0, shape, { ...look, border: 0, rim: 0.042, edge: undefined, small: 1, corner: 0.012 }, keep).map((s) => ({ ...s, zone: kind.faces[0] })));
   }
   if (solid.dots) return dotStickers(wasm, model, kind, solid, look, keep);
   if (solid.ball) {
@@ -383,13 +386,13 @@ function flatStickers(wasm: ManifoldToplevel, { faces, hollow }: Solid, only: nu
       const whole = keep(wasm.CrossSection.ofPolygons([rings.reduce((a, b) => (size(a) > size(b) ? a : b))], 'NonZero'));
       sheet = keep(keep(whole.offset(-look.border, 'Miter', 4)).subtract(keep(keep(whole.subtract(outline)).offset(hollow.rim, 'Miter', 4))));
     }
-    // The puzzle's own edges: `rim` from the lines where the other faces cross this one.
+    // The puzzle's own edges: the border is as wide there as along the cuts, and wider only if the rounding needs the room.
     faces.forEach((g, i) => {
       const c = dot(g.n, f.n);
       if (i === zone || c < -0.99) return;
       const [a, b] = [dot(g.n, u), dot(g.n, w)];
       const l = Math.hypot(a, b);
-      const d = (g.d - c * f.d) / l - own.rim;
+      const d = (g.d - c * f.d) / l - (own.edge === undefined ? own.rim : Math.max(own.border, own.edge * Math.tan(Math.acos(c) / 2) + 0.12 * own.border));
       if (d > 2) return;
       const [nx, ny] = [a / l, b / l];
       const corner = (s: number, back: number): [number, number] => [nx * (d - back) - ny * s, ny * (d - back) + nx * s];
@@ -510,7 +513,8 @@ function fitted(sheet: CrossSection, look: StickerLook, keep: Keep): StickerLook
     if (keep(sheet.offset(-mid, 'Miter', 4)).isEmpty()) hi = mid;
     else lo = mid;
   }
-  return { ...look, border: Math.min(look.border, look.small * lo), corner: Math.min(look.corner, 0.3 * lo), rim: Math.min(look.rim, look.small * lo) };
+  const border = Math.min(look.border, look.small * lo);
+  return { ...look, border, corner: crispCorner(border, look.corner), rim: Math.min(look.rim, look.small * lo) };
 }
 /** The outline with its corners rounded. */
 const rounded = (sheet: CrossSection, corner: number, keep: Keep): CrossSection => (corner > 0 ? keep(keep(sheet.offset(-corner, 'Round', 2, 48)).offset(corner, 'Round', 2, 48)) : sheet);
