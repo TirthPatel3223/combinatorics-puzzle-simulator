@@ -45,7 +45,7 @@
   "geared-mixup": "2ffcdf4c1cf5",
   "gearmegaminx": "f5a3ef9398e6",
   "gearocta": "ddacf40d9960",
-  "gearworks": "87bcd0cf46a7",
+  "gearworks": "dde1f3ca6749",
   "gem.scrambles": "60c379dc7ebd",
   "gridmods": "86afbf4ebe0d",
   "gridmods.scrambles": "fd5aab30205b",
@@ -3950,11 +3950,11 @@
   ],
   "sam-gear-orbit-city-cube": [
    "gearworks",
-   "9d3992fb"
+   "a56ddd04"
   ],
   "sam-gear-orbit-cube": [
    "gearworks",
-   "aabbc0ec"
+   "7fd8e528"
   ],
   "shattered-eye-cube": [
    "cubemods",
@@ -5567,6 +5567,14 @@
   "calvins-master-6x6-ai-bandage.scrambles": [
    "bandaged.scrambles",
    "72c0c348"
+  ],
+  "sam-gear-orbit-bandaged-2": [
+   "gearworks",
+   "a1f01296"
+  ],
+  "sam-gear-orbit-bandaged-4": [
+   "gearworks",
+   "a1f01296"
   ]
  },
  "plain": [

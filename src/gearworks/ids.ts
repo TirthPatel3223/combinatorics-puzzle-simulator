@@ -19,6 +19,8 @@ export const GEARWORKS = [
   e('qiyi-gear-ball', 'QiYi 2×2 Gear Ball', 'Four colours on a ball · eight gears of nine and six teeth', '2×2'),
   e('sam-gear-orbit-cube', 'Sam Gear Orbit Cube', "Calvin's Puzzle · 3×3×3 with 24 geared discs, each cut in quarters", '3×3'),
   e('sam-gear-orbit-city-cube', 'Sam Gear Orbit City Cube (½ Turn)', "Calvin's Puzzle · Gear Orbit with four split towers that block turns", '3×3'),
+  e('sam-gear-orbit-bandaged-2', 'Sam Gear Orbit Bandaged-2 Cube', "Calvin's Puzzle · Gear Orbit with the discs of two opposite faces in halves · bandaged", '3×3'),
+  e('sam-gear-orbit-bandaged-4', 'Sam Gear Orbit Bandaged-4 Cube', "Calvin's Puzzle · Gear Orbit with the discs of four faces in halves · bandaged", '3×3'),
 ] satisfies readonly GearworkEntry[];
 
 export type GearworkId = (typeof GEARWORKS)[number]['id'];
