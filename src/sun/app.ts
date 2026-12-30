@@ -192,7 +192,7 @@ export async function start(ctx: AppContext, variant: SunVariantId = 'standard')
     onReset: resetPuzzle,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => history.apply(() => {
+    onAlgorithm: (text) => {
       if (!text.trim()) {
         return variant === 'bandaged'
           ? 'Enter moves first, e.g. F+ B+ U2 D2 F- B- U2 D2.'
@@ -224,7 +224,7 @@ export async function start(ctx: AppContext, variant: SunVariantId = 'standard')
       }
       refreshPanel();
       return null;
-    }),
+    },
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);

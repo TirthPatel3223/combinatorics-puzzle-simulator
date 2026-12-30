@@ -117,7 +117,7 @@ export function start(ctx: AppContext): void {
       restart();
       scrambleList = s.turns.map((t) => t.label);
       for (const t of s.turns) {
-        history.push(t);
+        history.mix(t);
         state.apply(t);
         animator?.enqueue(t, TIMING.scrambleMoveMs / speedFactor);
       }
@@ -130,7 +130,7 @@ export function start(ctx: AppContext): void {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => history.apply(() => {
+    onAlgorithm: (text) => {
       if (loading) return 'Still building geometry…';
       if (!text.trim()) return 'Type some moves first, e.g. ufr ufl F B.';
       const parsed = parseTurns(text);
@@ -139,7 +139,7 @@ export function start(ctx: AppContext): void {
       if (!r.ok) return r.error;
       for (const t of r.turns) enqueue(t);
       return null;
-    }),
+    },
     onView: (v) => {
       stage.setView(v, true);
       panel.setView(v);

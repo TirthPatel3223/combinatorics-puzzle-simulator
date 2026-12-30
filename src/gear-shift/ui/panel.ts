@@ -80,7 +80,16 @@ function template(): string {
     <p class="brand__meta">2011 · 57.2 mm · 4 large 8-tooth + 4 small 5-tooth corner gears · 1,280,000 states</p>
   </header>
 
-  <section class="card" aria-labelledby="h-turn">
+  <div class="actions">
+    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
+    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo">${ICON.undo}</button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
+  </div>
+
+  ${scrambleCard('random pull-spin moves')}
+
+  <section class="card" aria-labelledby="h-turn" data-spins>
     <h2 id="h-turn" class="eyebrow">Pull &amp; Spin</h2>
     <p class="mode-note">Every face turn pulls the cube apart along its axis to disengage the opposite 4 gears,
       spins that face’s 2 large (+45°) and 2 small (−72°) corners in mesh, then pushes back together.
@@ -98,18 +107,19 @@ function template(): string {
       <button type="button" data-split="z">Z</button>
     </div>
     <p class="status" data-ref="status" role="status"></p>
-    <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. Click any face to split &amp; spin
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. Click any face to split &amp; spin
       (Shift-click or right-click for ′). Keys <kbd>U</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>B</kbd> <kbd>L</kbd> <kbd>R</kbd> <kbd>G</kbd>.</p>
+    </details>
   </section>
 
-  <div class="actions">
-    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
-    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo">${ICON.undo}</button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
-  </div>
-
-  ${scrambleCard('random pull-spin moves')}
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="gs-alg">Algorithm</label>
@@ -120,14 +130,6 @@ function template(): string {
     <p class="alg__error" data-ref="algError" role="alert" hidden></p>
     <p class="hint hint--tight"><code>U</code> = 1 tooth step (order 40). <code>U5</code> turns only U’s large gears;
       <code>U8</code> turns only U’s small gears; <code>G</code> spins all 8 together while closed.</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">
@@ -257,7 +259,7 @@ export function createGearShiftPanel(root: HTMLElement, handlers: GearShiftPanel
     if (view.moves.length === 0 && view.redoable.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'history__empty';
-      empty.textContent = 'No moves yet. Pull & spin a face, or type an algorithm above.';
+      empty.textContent = 'No moves yet. Pull & spin a face, or type an algorithm below.';
       historyEl.append(empty);
     } else {
       for (const m of view.moves) {

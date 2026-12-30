@@ -64,13 +64,13 @@ export function start({ stageEl, panelEl, tipEl, params }: AppContext, variant: 
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => history.apply(() => {
+    onAlgorithm: (text) => {
       if (!text.trim()) return 'Type some moves first, e.g. U F U\' R.';
       const r = parseAlgorithm(text, model.variant);
       if (!r.ok) return r.error;
       r.moves.forEach((m) => turn(m));
       return null;
-    }),
+    },
     onView: (view: ViewName) => {
       stage.setView(view);
       panel.setView(view);

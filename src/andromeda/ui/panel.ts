@@ -90,19 +90,6 @@ function template(): string {
     <p class="brand__meta">${PUZZLE_INFO.year} · ${PUZZLE_INFO.edgeMm} mm · ${PUZZLE_INFO.movingPieces} moving pieces · ${PUZZLE_INFO.axes} turning axes</p>
   </header>
 
-  <section class="card" aria-labelledby="h-turn">
-    <div class="card__head">
-      <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn to stop</h2>
-      <div class="seg seg--sm" role="group" aria-label="Stop">${stopButtons}</div>
-    </div>
-    <p class="mode-note" data-ref="stopNote"></p>
-    <div class="edge-grid">${rows.join('')}</div>
-    <p class="status" data-ref="status" role="status">Building the pieces…</p>
-    <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. Click a piece to turn the axis under
-      the pointer; Shift-click or right-click turns the other way. Keys <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>
-      <kbd>4</kbd> choose the stop.</p>
-  </section>
-
   <div class="actions">
     <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
     <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
@@ -111,6 +98,29 @@ function template(): string {
   </div>
 
   ${scrambleCard('cycles, then jumbling')}
+
+  <section class="card" aria-labelledby="h-turn">
+    <div class="card__head">
+      <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn to stop</h2>
+      <div class="seg seg--sm" role="group" aria-label="Stop">${stopButtons}</div>
+    </div>
+    <p class="mode-note" data-ref="stopNote"></p>
+    <div class="edge-grid">${rows.join('')}</div>
+    <p class="status" data-ref="status" role="status">Building the pieces…</p>
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. Click a piece to turn the axis under
+      the pointer; Shift-click or right-click turns the other way. Keys <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>
+      <kbd>4</kbd> choose the stop.</p>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -130,14 +140,6 @@ function template(): string {
       are PeteTheGeek196's. On a solved cube the first cycles a corner and two two-colour wedge pieces and
       the second twists two such wedges; all 24 axes stay free.
     </p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">
@@ -287,7 +289,7 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
       if (r.moves.length + r.redoable.length === 0) {
         const empty = document.createElement('p');
         empty.className = 'history__empty';
-        empty.textContent = 'No moves yet. Turn an axis, or type an algorithm above.';
+        empty.textContent = 'No moves yet. Turn an axis, or type an algorithm below.';
         history.append(empty);
       }
       history.scrollTop = history.scrollHeight;

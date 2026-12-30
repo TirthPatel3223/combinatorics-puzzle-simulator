@@ -70,6 +70,13 @@ export interface Stage {
   zoomBy(factor: number): void;
   /** Advance spin/transitions and render one frame. */
   frame(nowMs: number): void;
+  /** Set to draw something else than the plain scene (src/ui/turnTiles.ts); `draw` draws that. */
+  onDraw: ((draw: () => void) => void) | null;
+  /**
+   * A rotation of the puzzle on the screen for a moment, on top of how the user holds it (src/ui/turnTiles.ts). When the
+   * user turns the puzzle it becomes part of how they hold it, so the puzzle follows the hand from where it is seen.
+   */
+  readonly lean: THREE.Quaternion;
   resize(): void;
 }
 
@@ -156,7 +163,7 @@ export function createStage(
   const axis = new THREE.Vector3();
   const dq = new THREE.Quaternion();
 
-  const rotateBy = (dx: number, dy: number, radPerPx = ROTATE_PER_PX) => {
+  const turnBy = (dx: number, dy: number, radPerPx = ROTATE_PER_PX) => {
     const len = Math.hypot(dx, dy);
     if (len < 1e-9) return;
     transition = null;
@@ -164,6 +171,12 @@ export function createStage(
     axis.set(dy / len, dx / len, 0);
     dq.setFromAxisAngle(axis, len * radPerPx);
     root.quaternion.premultiply(dq).normalize();
+  };
+
+  const rotateBy = (dx: number, dy: number, radPerPx?: number) => {
+    root.quaternion.premultiply(stage.lean);
+    stage.lean.identity();
+    turnBy(dx, dy, radPerPx);
   };
 
   const fling = (vx: number, vy: number) => {
@@ -221,15 +234,23 @@ export function createStage(
       placeCamera();
       if (t >= 1) transition = null;
     } else if (spin.vx !== 0 || spin.vy !== 0) {
-      rotateBy(spin.vx * dt, spin.vy * dt);
+      turnBy(spin.vx * dt, spin.vy * dt);
       const k = Math.exp(-dt / SPIN_DECAY_MS);
       spin.vx *= k;
       spin.vy *= k;
       if (Math.hypot(spin.vx, spin.vy) < 0.003) stopMotion();
     }
-    renderer.render(scene, camera);
+    held.copy(root.quaternion);
+    root.quaternion.premultiply(stage.lean);
+    if (stage.onDraw) stage.onDraw(draw);
+    else draw();
     labelRenderer.render(scene, camera);
+    root.quaternion.copy(held);
   };
+  const draw = () => renderer.render(scene, camera);
+  const held = new THREE.Quaternion();
+
+  const stage: Stage = { renderer, labelRenderer, scene, camera, root, setView, rotateBy, fling, stopMotion, zoomBy, frame, onDraw: null, lean: new THREE.Quaternion(), resize };
 
   new ResizeObserver(resize).observe(container);
   resize();
@@ -245,7 +266,6 @@ export function createStage(
     document.addEventListener('prerenderingchange', () => clearInterval(timer), { once: true });
   }
 
-  const stage = { renderer, labelRenderer, scene, camera, root, setView, rotateBy, fling, stopMotion, zoomBy, frame, resize };
   stageHook.onStage?.(stage);
   return stage;
 }

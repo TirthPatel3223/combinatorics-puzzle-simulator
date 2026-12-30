@@ -80,6 +80,15 @@ function template(): string {
     <p class="brand__meta">2017 · ${EDGE_MM} mm · Axis Cube frame over a 3×3×5 · every corner and edge in two halves</p>
   </header>
 
+  <div class="actions">
+    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
+    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
+  </div>
+
+  ${scrambleCard('halves mixed · then 3×3 turns')}
+
   <section class="card" aria-labelledby="h-turn">
     <div class="card__head">
       <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn</h2>
@@ -93,20 +102,21 @@ function template(): string {
       <span>Half turns (180°)</span>
     </label>
     <p class="status" data-ref="status" role="status"></p>
-    <p class="hint">Drag to rotate, pinch or scroll to zoom. Click a sticker to turn the layer under it;
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Drag to rotate, pinch or scroll to zoom. Click a sticker to turn the layer under it;
       Shift-click or right-click turns counter-clockwise. Keys <kbd>U</kbd> <kbd>D</kbd> <kbd>R</kbd>
       <kbd>L</kbd> <kbd>F</kbd> <kbd>B</kbd> (add <kbd>Shift</kbd> for CCW), <kbd>M</kbd> changes layer,
       <kbd>H</kbd> toggles 180°.</p>
+    </details>
   </section>
 
-  <div class="actions">
-    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
-    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
-  </div>
-
-  ${scrambleCard('halves mixed · then 3×3 turns')}
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -118,14 +128,6 @@ function template(): string {
     <p class="hint hint--tight"><code>U D R L F B</code> turn a whole face layer. <code>1U</code> / <code>1D</code>
       turn only the thin outer layer, <code>2U</code> / <code>2D</code> only the thin inner one.
       Add <code>'</code> for counter-clockwise or <code>2</code> for 180°.</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">
@@ -298,7 +300,7 @@ export function createDuoPanel(host: HTMLElement, h: DuoPanelHandlers): DuoPanel
       if (r.moves.length + r.redoable.length === 0) {
         const empty = document.createElement('p');
         empty.className = 'history__empty';
-        empty.textContent = 'No moves yet. Turn a layer, or type an algorithm above.';
+        empty.textContent = 'No moves yet. Turn a layer, or type an algorithm below.';
         history.append(empty);
       }
       history.scrollTop = history.scrollHeight;

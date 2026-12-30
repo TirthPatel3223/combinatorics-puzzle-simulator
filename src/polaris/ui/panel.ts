@@ -86,6 +86,15 @@ const template = /* html */ `
     <p class="brand__meta">57 × 57 × 57 mm · 38 pieces · 78 stickers (13 per face)</p>
   </header>
 
+  <div class="actions">
+    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
+    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo">${ICON.undo}</button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
+  </div>
+
+  ${scrambleCard('unlock → Skewb + interleaves → 60° caps')}
+
   <section class="card" aria-labelledby="h-turn">
     <div class="card__head">
       <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn</h2>
@@ -97,29 +106,30 @@ const template = /* html */ `
     </div>
     <p class="mode-note" data-ref="modeNote"></p>
     <div class="edge-grid">
-      ${row('Cap U', TWIST_TOP)}
-      ${row('Cap D', TWIST_BOT)}
-      ${row('Skw U', SKEWB_TOP)}
-      ${row('Skw D', SKEWB_BOT)}
+      ${row('Caps U', TWIST_TOP)}
+      ${row('Caps D', TWIST_BOT)}
+      ${row('Skewb halves U', SKEWB_TOP)}
+      ${row('Skewb halves D', SKEWB_BOT)}
     </div>
     <div class="actions" style="margin-top:8px;gap:6px">
       <button type="button" class="btn btn--ghost" data-skew="skew" style="flex:1;padding:6px 8px;font-size:12px" title="Rotate unskewed corners +60° to unlock Skewb turns">Skew all 60°</button>
       <button type="button" class="btn btn--ghost" data-skew="unskew" style="flex:1;padding:6px 8px;font-size:12px" title="Bring all skewed corners back to cube alignment">Unskew all</button>
     </div>
     <p class="status" data-ref="status" role="status"></p>
-    <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. In <b>Auto</b> mode, click any corner/edge for a
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. In <b>Auto</b> mode, click any corner/edge for a
       <b>60°</b> cap twist, or click a star center quadrant for a <b>120° Skewb</b> turn; Shift-click or right-click
       reverses direction. Keys <kbd>1</kbd>–<kbd>8</kbd> turn corners, <kbd>M</kbd> cycles click mode.</p>
+    </details>
   </section>
 
-  <div class="actions">
-    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
-    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo">${ICON.undo}</button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
-  </div>
-
-  ${scrambleCard('unlock → Skewb + interleaves → 60° caps')}
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -132,14 +142,6 @@ const template = /* html */ `
     <p class="hint hint--tight"><code>ufr</code> / <code>ufr'</code> / <code>ufr2</code> = corner cap (60° / −60° / 120°),
       <code>UFR</code> / <code>UFR'</code> = 120° Skewb turn (requires 6 equatorial corners skewed 60° mod 120°).
       Supports <code>(seq)n</code> and commutators <code>[A, B]</code>.</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">
@@ -327,7 +329,7 @@ export function createPolarisPanel(host: HTMLElement, h: PolarisPanelHandlers): 
       if (v.moves.length + v.redoable.length === 0) {
         const empty = document.createElement('p');
         empty.className = 'history__empty';
-        empty.textContent = 'No moves yet. Twist a corner 60°, skew all corners to unlock Skewb, or pick an example above.';
+        empty.textContent = 'No moves yet. Twist a corner 60°, skew all corners to unlock Skewb, or pick an example below.';
         history.append(empty);
       }
       history.scrollTop = history.scrollHeight;

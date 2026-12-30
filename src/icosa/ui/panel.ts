@@ -139,17 +139,6 @@ function template(model: Model): string {
     <p class="brand__meta">${spec.meta} · ${model.visibleCount} pieces · ${spec.stickers ?? model.stickerCount} stickers</p>
   </header>
 
-  <section class="card" aria-labelledby="h-turn">
-    <h2 id="h-turn" class="eyebrow">Turn</h2>
-    ${layers}${steps}
-    ${grids}
-    <p class="status" data-ref="status" role="status">Building the pieces…</p>
-    <p class="hint">Click a piece to turn the ${first.label} it is nearest to clockwise, Shift-click or right-click for
-      anticlockwise. Drag to rotate, pinch to zoom.</p>
-    ${spec.rings ? `<p class="hint">Six parts do not fit five edges: an edge turns only when a cut of both pentagons beside it lines up with it. “Next stop” turns a pentagon by ${360 / (spec.rings.order * 5)}°, to where the next one does.</p>` : ''}
-    ${spec.petals ? `<p class="hint">${spec.petals.hint}</p>` : ''}
-  </section>
-
   <div class="actions">
     <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
     <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
@@ -158,6 +147,27 @@ function template(model: Model): string {
   </div>
 
   ${scrambleCard(spec.jumbles && spec.scramble.jumble ? 'Mixing turns · jumbling walk' : spec.rings ? 'Pentagons lined up · edge turns' : spec.petals ? 'Neighbours lined up · any stop' : 'Random turns')}
+
+  <section class="card" aria-labelledby="h-turn">
+    <h2 id="h-turn" class="eyebrow">Turn</h2>
+    ${layers}${steps}
+    ${grids}
+    <p class="status" data-ref="status" role="status">Building the pieces…</p>
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Click a piece to turn the ${first.label} it is nearest to clockwise, Shift-click or right-click for
+      anticlockwise. Drag to rotate, pinch to zoom.</p>
+    </details>
+    ${spec.rings ? `<p class="hint">Six parts do not fit five edges: an edge turns only when a cut of both pentagons beside it lines up with it. “Next stop” turns a pentagon by ${360 / (spec.rings.order * 5)}°, to where the next one does.</p>` : ''}
+    ${spec.petals ? `<p class="hint">${spec.petals.hint}</p>` : ''}
+  </section>
+
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -173,14 +183,6 @@ function template(model: Model): string {
       ${model.flowers ? `<code>g${a}</code> = the flower on that face alone.` : ''}
       Brackets group, <code>(…) X 3</code> repeats.
     </p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">

@@ -50,7 +50,7 @@ export async function start(ctx: AppContext): Promise<void> {
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => history.apply(() => {
+    onAlgorithm: (text) => {
       if (!text.trim()) return "Type some moves first, e.g. UR- UL+ FR+ FL- *UF.";
       const p = parseAlgorithm(text);
       if (!p.ok) return p.error;
@@ -63,7 +63,7 @@ export async function start(ctx: AppContext): Promise<void> {
       }
       for (const n of p.moves) enqueue(n);
       return null;
-    }),
+    },
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);
@@ -316,6 +316,7 @@ export async function start(ctx: AppContext): Promise<void> {
     if (c.reason === 'collide') {
       const parts = barNames(c.blockers, st, c.blockerWings ?? []).map((n) => `the ${n} bar`);
       if (c.blockerCells?.length) parts.push('a centre cap');
+      if (!parts.length) return 'the small wings would have no room afterwards';
       return `${list(parts)} ${parts.length > 1 ? 'are' : 'is'} in the way`;
     }
     return 'nothing to turn';

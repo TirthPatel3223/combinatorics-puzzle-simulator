@@ -75,6 +75,16 @@ function template(): string {
     <p class="brand__meta">Ilya Osipov · Calvin's Puzzle · ${PUZZLE_INFO.sizeMm} mm · 8 corners · 24 tiles that move in and out</p>
   </header>
 
+  <div class="actions">
+    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
+    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
+  </div>
+
+  ${scrambleCard('every move is played', `<code>R</code> turns the right layer a quarter clockwise, <code>R′</code> back,
+      <code>R2</code> a half.`)}
+
   <section class="card" aria-labelledby="h-turn">
     <div class="card__head">
       <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn a layer</h2>
@@ -86,21 +96,21 @@ function template(): string {
       <span class="switch__track" aria-hidden="true"></span>
       <span>Mark the north poles</span>
     </label>
-    <p class="hint">Behind every tile sits a magnet that meets the one of the tile on the opposite face. Unlike poles pull
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Behind every tile sits a magnet that meets the one of the tile on the opposite face. Unlike poles pull
       both tiles in, like poles push both out. There are two ways to solve it: every tile in, or every tile out. Click a
       layer's face to turn it (Shift-click or right-click for the other way). Drag to rotate the view, pinch to zoom. Keys
       <kbd>U</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>B</kbd> <kbd>R</kbd> <kbd>L</kbd> turn layers (Shift reverses).</p>
+    </details>
   </section>
 
-  <div class="actions">
-    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
-    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
-  </div>
-
-  ${scrambleCard('every move is played', `<code>R</code> turns the right layer a quarter clockwise, <code>R′</code> back,
-      <code>R2</code> a half.`)}
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -112,14 +122,6 @@ function template(): string {
     <div class="btn-row">
       ${EXAMPLES.map((e, i) => `<button type="button" class="btn btn--ghost" data-example="${i}">${e.name}</button>`).join('')}
     </div>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">

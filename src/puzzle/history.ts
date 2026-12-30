@@ -2,30 +2,25 @@
  * Undo/redo stack of moves made since the last scramble or reset. Generic over the move type so
  * every puzzle can use it; `invert` turns a recorded move into the move that undoes it.
  *
- * Everything can be undone, but only the moves of applied algorithms are listed on the Moves card:
- * neither a scramble (it has a card of its own) nor single turns.
+ * Everything can be undone, but the Moves card lists only what the player did (a button, a key, a click on the
+ * puzzle, an applied algorithm). A scramble has a card of its own.
  */
 export class MoveHistory<M> {
   private done: Entry<M>[] = [];
   private undone: Entry<M>[] = [];
-  private applying = false;
 
   constructor(private readonly invert: (m: M) => M) {}
 
-  /** Record a new move (drops anything that could have been redone). */
+  /** Record a move of the player's (drops anything that could have been redone). */
   push(move: M): void {
-    this.done.push({ move, listed: this.applying });
+    this.done.push({ move, listed: true });
     this.undone = [];
   }
 
-  /** Runs `play`; the moves it records are those of an applied algorithm. */
-  apply<T>(play: () => T): T {
-    this.applying = true;
-    try {
-      return play();
-    } finally {
-      this.applying = false;
-    }
+  /** Record a move of a scramble: it can be undone, but is not listed. */
+  mix(move: M): void {
+    this.done.push({ move, listed: false });
+    this.undone = [];
   }
 
   /** Returns the move that undoes the last move, or null. */
@@ -54,7 +49,7 @@ export class MoveHistory<M> {
     return this.done.map((e) => e.move);
   }
 
-  /** The moves of applied algorithms, for the Moves card. */
+  /** The player's own moves, for the Moves card. */
   get listed(): readonly M[] {
     return this.done.flatMap((e) => (e.listed ? [e.move] : []));
   }

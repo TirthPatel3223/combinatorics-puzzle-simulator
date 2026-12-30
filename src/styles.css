@@ -862,8 +862,8 @@ svg {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
-  padding: 4px 4px 10px;
+  gap: 4px;
+  padding: 2px 4px 0;
 }
 
 .eyebrow {
@@ -883,18 +883,18 @@ svg {
 }
 
 .brand__title {
-  margin: 8px 0 0;
+  margin: 4px 0 0;
   color: var(--title);
-  font-size: 36px;
+  font-size: 28px;
   font-weight: 650;
   line-height: 1.04;
   letter-spacing: -0.035em;
 }
 
 .brand__meta {
-  margin: 4px 0 12px;
+  margin: 2px 0 0;
   color: var(--ink-muted);
-  font-size: 15px;
+  font-size: 13.5px;
   letter-spacing: -0.005em;
 }
 
@@ -1072,7 +1072,6 @@ svg {
 /* ---------- Cuboids Gallery: compact title & slice grid ---------- */
 
 .brand__title--cuboid {
-  font-size: 28px;
   line-height: 1.1;
 }
 
@@ -1257,18 +1256,349 @@ kbd {
   color: var(--ink);
 }
 
+/* ---------- turn tiles: a picture of the part, where it is, a button for each way (src/ui/turnTiles.ts) ---------- */
+
+/* What the panel wrote is only the store the buttons came from. */
+.has-turns {
+  display: block;
+  margin-bottom: 0;
+}
+
+.has-turns > :not(.turns) {
+  display: none;
+}
+
+.turns__heading {
+  margin: 10px 0 6px;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.turns__heading::first-letter {
+  text-transform: uppercase;
+}
+
+.turns__heading:first-child {
+  margin-top: 0;
+}
+
+/* Many puzzles have dozens of turns, so the tiles are small: the picture tells the part, hovering tells the rest. */
+.turns__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.turns__grid--many {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.turns__grid--most {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.turns__grid--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.turns__grid--wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.turn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 3px;
+  border: 1px solid var(--glass-border);
+  border-radius: 11px;
+  background: var(--fill-subtle);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.turn.is-hovered,
+.turn.is-pointed {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+/* A part that cannot turn now, as its panel says. */
+.turn:has(.mv.is-blocked):not(:has(.mv:not(.is-blocked))) {
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+}
+
+.turn:has(.mv.is-blocked):not(:has(.mv:not(.is-blocked))) .turn__picture,
+.turn:has(.mv.is-idle) .turn__picture {
+  opacity: 0.6;
+}
+
+.turn__picture {
+  width: 54px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  cursor: pointer;
+}
+
+.turns__grid--many .turn__picture {
+  width: 48px;
+}
+
+.turns__grid--most .turn__picture {
+  width: 42px;
+}
+
+/* The name of the part, in the corner that the picture leaves free. */
+.turn__label {
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.3;
+  text-shadow:
+    0 0 2px var(--bg),
+    0 0 2px var(--bg),
+    0 0 3px var(--bg);
+  pointer-events: none;
+}
+
+:is(.turns__grid--many, .turns__grid--most) .turn__label {
+  left: 4px;
+  font-size: 10px;
+  letter-spacing: -0.02em;
+}
+
+/* Too long for the corner. */
+.turn--long .turn__label {
+  position: static;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 10px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.turn__actions {
+  display: flex;
+  gap: 3px;
+  width: 100%;
+}
+
+.turn .mv {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  height: 26px;
+  padding: 0;
+  border-radius: 8px;
+  color: var(--ink-soft);
+}
+
+.turn .mv svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.turn .mv:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: none;
+}
+
+.turn__code {
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Two arrows under a named picture need no more words; readers of the page still get them. */
+.turn:not(.turn--wide) .mv svg + .turn__code {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.turn .mv.is-blocked :is(svg, .turn__code) {
+  color: var(--danger);
+}
+
+/* One part with many amounts to turn it by. */
+.turn--wide {
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr);
+  column-gap: 8px;
+  padding: 3px 6px 3px 3px;
+}
+
+.turn--wide .turn__picture {
+  grid-row: 1 / 3;
+  width: 50px;
+}
+
+.turn--wide .turn__label {
+  position: static;
+  align-self: end;
+  font-weight: 650;
+}
+
+.turn--wide .turn__actions {
+  align-self: start;
+}
+
+.turn--wide .mv {
+  flex-direction: row;
+}
+
+.turn--wide:has(.mv:nth-child(5)) .mv {
+  gap: 1px;
+}
+
+.turn--wide:has(.mv:nth-child(5)) .mv svg {
+  width: 13px;
+  height: 13px;
+}
+
+.turn--wide:has(.mv:nth-child(5)) .turn__code {
+  font-size: 10.5px;
+  letter-spacing: -0.03em;
+}
+
+.turn .sq1-slash {
+  display: flex;
+  flex: 0 1 150px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto;
+  height: 28px;
+  margin: 0;
+  padding: 0 14px;
+}
+
+.turn .sq1-slash svg {
+  width: 16px;
+  height: 16px;
+}
+
+.turn .sq1-slash .turn__code {
+  color: inherit;
+  font-size: 12.5px;
+}
+
+div:has(> .turns > .turns__grid .sq1-slash) {
+  margin-bottom: 6px;
+}
+
+.seg + .has-turns {
+  margin-top: 10px;
+}
+
+.has-turns + .has-turns {
+  margin-top: 6px;
+}
+
+/* Fingers need more room than a mouse. */
+@media (pointer: coarse) {
+  .turn .mv {
+    height: 32px;
+  }
+}
+
+/* What a hovered tile does, in words, under the puzzle. */
+.stage__say {
+  position: absolute;
+  bottom: 74px;
+  left: 50%;
+  z-index: 3;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--label-bg);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 550;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.stage__say b {
+  margin-right: 8px;
+  color: var(--accent);
+  font-weight: 750;
+}
+
+/* While pictures are taken the names on the puzzle would flicker. */
+.stage-labels.is-probing {
+  visibility: hidden;
+}
+
+/* The keys and gestures of a puzzle, folded away. */
+.help {
+  margin-top: 12px;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.help summary {
+  width: max-content;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.help summary:hover {
+  color: var(--accent);
+}
+
+.help .hint {
+  margin-top: 8px;
+}
+
 /* ---------- buttons ---------- */
+
+/* Scramble, Reset, Undo and Redo stay in sight at the top while the panel scrolls. */
+.panel > .actions {
+  position: sticky;
+  top: -1px;
+  z-index: 3;
+  margin: 0 -4px;
+  padding: 8px 4px;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  padding: 2px 0;
+}
+
+.panel > .actions .btn--primary {
+  flex: 1 1 auto;
 }
 
 /* Narrow panel: a full-width Scramble pill, then Reset / Undo / Redo on their own row. */
-@container panel (max-width: 344px) {
+@container panel (max-width: 330px) {
   .actions .btn--primary {
     flex: 1 1 100%;
   }
@@ -1357,7 +1687,7 @@ kbd {
   user-select: all;
   /* A long scramble scrolls inside its box. */
   position: relative;
-  max-height: 9.5em;
+  max-height: 7.4em;
   overflow-y: auto;
 }
 
@@ -1525,7 +1855,8 @@ kbd {
   scrollbar-color: var(--scroll) transparent;
 }
 
-.chip {
+.chip,
+.history :is(.move, .history__move) {
   padding: 4px 10px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -1533,7 +1864,8 @@ kbd {
   font: 650 13px/1.4 var(--mono);
 }
 
-.chip--redo {
+.chip--redo,
+.history :is(.is-undone, .move--redo) {
   opacity: 0.5;
   background: transparent;
   border-style: dashed;

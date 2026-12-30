@@ -98,6 +98,17 @@ function template(): string {
     <p class="brand__meta">${PUZZLE_INFO.sizeMm} mm · ${PIECE_COUNT} pieces · ${STICKER_COUNT} stickers · 4 axes, 6 layers each</p>
   </header>
 
+  <div class="actions">
+    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
+    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
+  </div>
+
+  ${scrambleCard(`${TIMING.scrambleTurns} turns from solved`, `These turns, from solved, give exactly this position. A capital name
+      turns the half, a small one the tip; a number picks the layers (<code>2UFR</code> the ring,
+      <code>1-2UFR</code> tip and ring).`)}
+
   <section class="card" aria-labelledby="h-turn">
     <div class="card__head">
       <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn a corner</h2>
@@ -110,24 +121,23 @@ function template(): string {
       ${row('Bot ↺', 4, -1)}
     </div>
     <p class="status" data-ref="status" role="status">Building the pieces…</p>
-    <p class="hint">Click a sticker to turn the nearest corner that carries it, to the depth chosen above:
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Click a sticker to turn the nearest corner that carries it, to the depth chosen above:
       Half is the Skewb turn through the centre, Compy the shallow corner turn (tip and ring), Layer the
       thick layer between, Ring and Tip the thin outer ones. Shift-click or right-click turns it back.
       Drag or two-finger swipe to rotate the view, pinch to zoom. Keys <kbd>1</kbd>–<kbd>8</kbd> turn
       halves, <kbd>Q</kbd>–<kbd>I</kbd> Compy turns, <kbd>A</kbd>–<kbd>K</kbd> tips and <kbd>Z</kbd>–<kbd>,</kbd>
       layers, in the order of the buttons (Shift reverses).</p>
+    </details>
   </section>
 
-  <div class="actions">
-    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
-    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
-  </div>
-
-  ${scrambleCard(`${TIMING.scrambleTurns} turns from solved`, `These turns, from solved, give exactly this position. A capital name
-      turns the half, a small one the tip; a number picks the layers (<code>2UFR</code> the ring,
-      <code>1-2UFR</code> tip and ring).`)}
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -144,14 +154,6 @@ function template(): string {
       <code>UFR</code> all three (Skewb turn), <code>ufr</code> the tip, <code>1-2UFR</code> tip and ring,
       <code>2UFR</code> and <code>3UFR</code> one layer; <code>'</code> turns it back. <code>(…)2</code>
       repeats, <code>[X, Y]</code> means X Y X′ Y′.</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">

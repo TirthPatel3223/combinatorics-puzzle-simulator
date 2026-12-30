@@ -63,14 +63,14 @@ export async function start(ctx: AppContext): Promise<void> {
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => history.apply(() => {
+    onAlgorithm: (text) => {
       if (!ready) return 'Still building the gears…';
       if (!text.trim()) return `Type some moves first, e.g. ${model.spec.exampleAlg}.`;
       const p = parseAlgorithm(text, model);
       if (!p.ok) return p.error;
       for (const m of p.moves) enqueue(m);
       return null;
-    }),
+    },
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);
@@ -163,7 +163,7 @@ export async function start(ctx: AppContext): Promise<void> {
     picker.invalidate();
     history.clear();
     for (const m of moves) {
-      history.push(m); // so that undoing them all solves it
+      history.mix(m); // so that undoing them all solves it
       logical.apply(m);
       animator.enqueue(m, TIMING.scrambleMoveMs / speed);
     }

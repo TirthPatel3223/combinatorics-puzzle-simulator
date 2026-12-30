@@ -105,6 +105,15 @@ const template = /* html */ `
     <p class="brand__meta">Discrete Pyraminx, 2018 · 2×2×2 core · 6 turning edges</p>
   </header>
 
+  <div class="actions">
+    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
+    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo">${ICON.undo}</button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
+  </div>
+
+  ${scrambleCard('line up · core turn · out of shape')}
+
   <section class="card" aria-labelledby="h-edge">
     <h2 id="h-edge" class="eyebrow eyebrow--flush">Edge bars</h2>
     <p class="mode-note">Each edge is a bar of two halves. It turns in 45° steps; one click on the puzzle is +45°.</p>
@@ -120,20 +129,21 @@ const template = /* html */ `
       axis for you. Click a locked end bar or the black core to turn that half (Shift-click: back).</p>
     <div class="edge-grid">${EDGE_NAMES.map(coreRow).join('')}</div>
     <p class="status" data-ref="status" role="status"></p>
-    <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. Click a piece to turn its bar +45°
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. Click a piece to turn its bar +45°
       (Shift-click or right-click: −45°). Keys <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> turn the
       six bars 45° (Shift: back), <kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd><kbd>V</kbd><kbd>B</kbd><kbd>N</kbd> the six core halves.
       A bar can't turn through another bar's blade: such turns are blocked and shown in red.</p>
+    </details>
   </section>
 
-  <div class="actions">
-    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
-    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo">${ICON.undo}</button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
-  </div>
-
-  ${scrambleCard('line up · core turn · out of shape')}
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -145,14 +155,6 @@ const template = /* html */ `
     <p class="hint hint--tight"><code>UF</code> turns the UF edge bar 90° clockwise seen from outside, <code>UF'</code> back,
       <code>UF2</code> 180°, <code>UF+</code> / <code>UF-</code> 45°. <code>*UF</code> turns the core half holding the UF edge
       (<code>*UF'</code>, <code>*UF2</code>).</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">
@@ -333,12 +335,9 @@ export function createDiscretePanel(host: HTMLElement, h: DiscretePanelHandlers)
     },
     update(v: DiscretePanelView) {
       const free = new Set(v.status.coreFree.map((l) => l.replace(/['2]/g, '')));
-      host.querySelectorAll<HTMLElement>('[data-core-row]').forEach((row) => {
-        const ok = free.has('*' + row.dataset.coreRow);
-        row.querySelectorAll('.mv:not(.mv--lineup)').forEach((b) => b.classList.toggle('is-blocked', !ok));
-      });
+      host.querySelectorAll<HTMLElement>('[data-move^="*"]').forEach((b) => b.classList.toggle('is-blocked', !free.has(b.dataset.move!.replace(/['2]/g, ''))));
       const bars = new Set(v.status.barFree);
-      host.querySelectorAll<HTMLElement>('[data-edge-row] [data-move]').forEach((b) =>
+      host.querySelectorAll<HTMLElement>('[data-move]:not([data-move^="*"])').forEach((b) =>
         b.classList.toggle('is-blocked', !v.status.loading && !bars.has(b.dataset.move!)),
       );
       lastStatus = statusText(v.status);
@@ -355,7 +354,7 @@ export function createDiscretePanel(host: HTMLElement, h: DiscretePanelHandlers)
       if (v.moves.length + v.redoable.length === 0) {
         const empty = document.createElement('p');
         empty.className = 'history__empty';
-        empty.textContent = 'No moves yet. Turn an edge bar, or type an algorithm above.';
+        empty.textContent = 'No moves yet. Turn an edge bar, or type an algorithm below.';
         history.append(empty);
       }
       history.scrollTop = history.scrollHeight;

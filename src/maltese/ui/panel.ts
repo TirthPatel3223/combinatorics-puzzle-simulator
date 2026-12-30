@@ -69,17 +69,6 @@ function template(): string {
     <p class="brand__meta">2013 design · 60 mm · 50 pieces · 24 gears</p>
   </header>
 
-  <section class="card" aria-labelledby="h-turn">
-    <h2 id="h-turn" class="eyebrow">Turn</h2>
-    <p class="mode-note">A 90° face turn drives the middle layer 45°, and that layer's 8 gears each spin three quarters of a turn.
-      Centres and edges trade places, so edges stand proud, centres sink and gears tilt.</p>
-    <div class="face-grid">${row(false)}${row(true)}</div>
-    <p class="status" data-ref="status" role="status"></p>
-    <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. Click a piece to turn the face it is on;
-      Shift-click or right-click turns counterclockwise. Keys <kbd>U</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>B</kbd>
-      <kbd>L</kbd> <kbd>R</kbd>, add <kbd>Shift</kbd> for ′.</p>
-  </section>
-
   <div class="actions">
     <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
     <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
@@ -88,6 +77,27 @@ function template(): string {
   </div>
 
   ${scrambleCard('random face turns')}
+
+  <section class="card" aria-labelledby="h-turn">
+    <h2 id="h-turn" class="eyebrow">Turn</h2>
+    <p class="mode-note">A 90° face turn drives the middle layer 45°, and that layer's 8 gears each spin three quarters of a turn.
+      Centres and edges trade places, so edges stand proud, centres sink and gears tilt.</p>
+    <div class="face-grid">${row(false)}${row(true)}</div>
+    <p class="status" data-ref="status" role="status"></p>
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. Click a piece to turn the face it is on;
+      Shift-click or right-click turns counterclockwise. Keys <kbd>U</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>B</kbd>
+      <kbd>L</kbd> <kbd>R</kbd>, add <kbd>Shift</kbd> for ′.</p>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -99,14 +109,6 @@ function template(): string {
     <p class="hint hint--tight"><code>U</code> = top face 90° clockwise (seen from above); <code>U'</code> counterclockwise.
       A face needs 8 quarter turns to come back, so <code>U2</code> and <code>U2'</code> differ (the middle layer ends 90° one way
       or the other) and <code>U4</code> turns the middle layer half way round.</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">
@@ -208,7 +210,7 @@ export function createMaltesePanel(host: HTMLElement, h: MaltesePanelHandlers): 
       if (v.moves.length + v.redoable.length === 0) {
         const empty = document.createElement('p');
         empty.className = 'history__empty';
-        empty.textContent = 'No moves yet. Turn a face, or type an algorithm above.';
+        empty.textContent = 'No moves yet. Turn a face, or type an algorithm below.';
         history.append(empty);
       }
       history.scrollTop = history.scrollHeight;

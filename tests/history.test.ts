@@ -35,4 +35,23 @@ describe('undo / redo', () => {
     while ((m = h.undo())) st.apply(m);
     expect(st.isSolved()).toBe(true);
   });
+
+  it('lists the moves of the player and not those of a scramble, and undoes both', () => {
+    const h = new MoveHistory(invertMove);
+    const r = parseAlgorithm("U F R", VARIANTS.extreme);
+    if (!r.ok) throw new Error(r.error);
+    const [u, f, own] = r.moves;
+    h.mix(u);
+    h.mix(f);
+    expect(h.listed).toHaveLength(0);
+    h.push(own);
+    expect(formatSequence(h.listed)).toBe('R');
+    expect(formatSequence(h.moves)).toBe('U F R');
+    h.undo();
+    expect(h.listed).toHaveLength(0);
+    expect(formatSequence(h.redoableListed)).toBe('R');
+    h.undo();
+    expect(formatSequence(h.redoableListed)).toBe('R');
+    expect(h.canUndo).toBe(true);
+  });
 });

@@ -251,7 +251,7 @@ export async function start(ctx: AppContext, variant: PuppetVariantId = 'v1'): P
     onReset: resetPuzzle,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => history.apply(() => applyAlgorithmText(text)),
+    onAlgorithm: (text) => applyAlgorithmText(text),
     onView(v) {
       stage.setView(v);
       panel.setView(v);

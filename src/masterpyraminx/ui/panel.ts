@@ -78,26 +78,6 @@ function template(): string {
     <p class="brand__meta">${PUZZLE_INFO.sizeMm} mm · ${PIECE_COUNT - 4} pieces · ${STICKER_COUNT} stickers · 4 corners, third turns</p>
   </header>
 
-  <section class="card" aria-labelledby="h-turn">
-    <div class="card__head">
-      <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn a corner</h2>
-    </div>
-    <div class="edge-grid">
-      ${row('Two ↻', 2, 1)}
-      ${row('Two ↺', 2, -1)}
-      ${row('Three ↻', 3, 1)}
-      ${row('Three ↺', 3, -1)}
-      ${row('Tip ↻', 1, 1)}
-      ${row('Tip ↺', 1, -1)}
-    </div>
-    <p class="status" data-ref="status" role="status">Building the pieces…</p>
-    <p class="hint">Click a sticker to turn it a third clockwise with everything between it and the
-      nearest corner: the tip alone, two layers or three. Shift-click or right-click turns back. Drag or
-      two-finger swipe to rotate the view, pinch to zoom. Keys <kbd>U</kbd> <kbd>L</kbd> <kbd>R</kbd>
-      <kbd>B</kbd> turn two layers, <kbd>1</kbd>–<kbd>4</kbd> the tips and <kbd>5</kbd>–<kbd>8</kbd>
-      three layers, in the same order (Shift reverses).</p>
-  </section>
-
   <div class="actions">
     <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
     <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
@@ -106,6 +86,36 @@ function template(): string {
   </div>
 
   ${scrambleCard('random moves', `30 random two- and three-layer turns from solved, then the tips.`)}
+
+  <section class="card" aria-labelledby="h-turn">
+    <div class="card__head">
+      <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn a corner</h2>
+    </div>
+    <div class="edge-grid">
+      ${row('Two layers ↻', 2, 1)}
+      ${row('Two layers ↺', 2, -1)}
+      ${row('Three layers ↻', 3, 1)}
+      ${row('Three layers ↺', 3, -1)}
+      ${row('Tip ↻', 1, 1)}
+      ${row('Tip ↺', 1, -1)}
+    </div>
+    <p class="status" data-ref="status" role="status">Building the pieces…</p>
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Click a sticker to turn it a third clockwise with everything between it and the
+      nearest corner: the tip alone, two layers or three. Shift-click or right-click turns back. Drag or
+      two-finger swipe to rotate the view, pinch to zoom. Keys <kbd>U</kbd> <kbd>L</kbd> <kbd>R</kbd>
+      <kbd>B</kbd> turn two layers, <kbd>1</kbd>–<kbd>4</kbd> the tips and <kbd>5</kbd>–<kbd>8</kbd>
+      three layers, in the same order (Shift reverses).</p>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -121,14 +131,6 @@ function template(): string {
       <code>u l r b</code> only the tip, <code>2U</code> or <code>3U</code> one inner layer; clockwise seen
       from that corner, <code>'</code> turns back. <code>(…)2</code> repeats, <code>[X, Y]</code> means
       X Y X′ Y′.</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">

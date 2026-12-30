@@ -185,7 +185,7 @@ export async function start(ctx: AppContext): Promise<void> {
     onReset: resetPuzzle,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => history.apply(() => {
+    onAlgorithm: (text) => {
       if (!text.trim()) return 'Enter moves first, e.g. U+ R2 U- F\' U+ L.';
       let moves: BaguaMove[];
       try {
@@ -213,7 +213,7 @@ export async function start(ctx: AppContext): Promise<void> {
       }
       refreshPanel();
       return null;
-    }),
+    },
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);

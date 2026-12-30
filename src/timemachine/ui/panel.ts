@@ -87,6 +87,16 @@ function template(): string {
     <p class="brand__meta">Li Chung Man · SMAZ · ${PUZZLE_INFO.sizeMm} mm · 8 corners · 6 dials of 12 numbers</p>
   </header>
 
+  <div class="actions">
+    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
+    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
+  </div>
+
+  ${scrambleCard('every move is played', `<code>R</code> turns the right layer a quarter clockwise, <code>R′</code> back,
+      <code>R2</code> a half; <code>*R3</code> turns the right dial three sectors clockwise, <code>*R3′</code> the other way.`)}
+
   <section class="card" aria-labelledby="h-turn">
     <div class="card__head">
       <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn a layer</h2>
@@ -97,22 +107,22 @@ function template(): string {
     </div>
     ${grid('dial')}
     <p class="status" data-ref="status" role="status">Building the pieces…</p>
-    <p class="hint">A layer turn carries half of every side dial with it: six numbers move across to the next face.
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">A layer turn carries half of every side dial with it: six numbers move across to the next face.
       A dial turns by itself in steps of 30°. Click a number to turn its dial, or the plastic around it to turn that
       face's layer (Shift-click or right-click for the other way). Drag to rotate the view, pinch to zoom. Keys
       <kbd>U</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>B</kbd> <kbd>R</kbd> <kbd>L</kbd> turn layers and
       <kbd>1</kbd>–<kbd>6</kbd> turn the dials of U D F B R L (Shift reverses).</p>
+    </details>
   </section>
 
-  <div class="actions">
-    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
-    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
-  </div>
-
-  ${scrambleCard('every move is played', `<code>R</code> turns the right layer a quarter clockwise, <code>R′</code> back,
-      <code>R2</code> a half; <code>*R3</code> turns the right dial three sectors clockwise, <code>*R3′</code> the other way.`)}
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -124,14 +134,6 @@ function template(): string {
     <div class="btn-row">
       ${EXAMPLES.map((e, i) => `<button type="button" class="btn btn--ghost" data-example="${i}">${e.name}</button>`).join('')}
     </div>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">

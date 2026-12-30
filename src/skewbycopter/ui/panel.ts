@@ -73,6 +73,15 @@ const template = /* html */ `
     <p class="brand__meta">Skewby Copter Plus, 2017 · 128 pieces</p>
   </header>
 
+  <div class="actions">
+    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
+    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo">${ICON.undo}</button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
+  </div>
+
+  ${scrambleCard('flush turns · algorithms · shape shift')}
+
   <section class="card" aria-labelledby="h-turn">
     <div class="card__head">
       <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn</h2>
@@ -90,21 +99,22 @@ const template = /* html */ `
       ${row('', CORNERS.slice(4, 8))}
     </div>
     <p class="status" data-ref="status" role="status"></p>
-    <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. Click a piece near an edge to turn that
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. Click a piece near an edge to turn that
       edge, near a corner to turn that half; Shift-click or right-click turns anticlockwise. Keys
       <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd> · <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> ·
       <kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd><kbd>V</kbd> are the edges, <kbd>1</kbd>–<kbd>8</kbd> the corners,
       <kbd>J</kbd> toggles Jumble.</p>
+    </details>
   </section>
 
-  <div class="actions">
-    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
-    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo">${ICON.undo}</button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
-  </div>
-
-  ${scrambleCard('flush turns · algorithms · shape shift')}
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -116,14 +126,6 @@ const template = /* html */ `
     <p class="hint hint--tight"><code>UF</code> = edge 180°, <code>UFR</code> / <code>UFR'</code> = corner 120°.
       <code>+</code> clockwise, <code>-</code> anticlockwise to the next stop; add degrees for a particular stop
       (<code>UF+71</code>, <code>UFR+60</code>).</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">
@@ -266,7 +268,7 @@ export function createSkewbyPanel(host: HTMLElement, h: SkewbyPanelHandlers): Sk
       if (v.moves.length + v.redoable.length === 0) {
         const empty = document.createElement('p');
         empty.className = 'history__empty';
-        empty.textContent = 'No moves yet. Turn an edge or a corner, or type an algorithm above.';
+        empty.textContent = 'No moves yet. Turn an edge or a corner, or type an algorithm below.';
         history.append(empty);
       }
       history.scrollTop = history.scrollHeight;

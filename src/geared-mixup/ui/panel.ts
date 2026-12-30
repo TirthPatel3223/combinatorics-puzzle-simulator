@@ -67,17 +67,6 @@ function template(): string {
     <p class="brand__meta">2010 design · 60 mm · 8 geared corners · 18 four-tooth gears · 78 stickers</p>
   </header>
 
-  <section class="card" aria-labelledby="h-turn">
-    <h2 id="h-turn" class="eyebrow">Turn</h2>
-    <p class="mode-note">Every 90° face turn drives the perpendicular middle ring 45° and spins its 8 four-tooth
-      centre/edge gears 180° (16:4 bevel gearing). Centres and edges freely trade places — T-edges stand ~12 mm proud
-      in centre slots while '+' centres sink deep into edge slots.</p>
-    <div class="face-grid">${row(false)}${row(true)}</div>
-    <p class="status" data-ref="status" role="status"></p>
-    <p class="hint">Drag to rotate, scroll/pinch to zoom. Click any face to turn 90° CW (Shift-click / right-click for ′).
-      Keys <kbd>U</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>B</kbd> <kbd>L</kbd> <kbd>R</kbd>.</p>
-  </section>
-
   <div class="actions">
     <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
     <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
@@ -87,14 +76,17 @@ function template(): string {
 
   ${scrambleCard('random 90° mixup turns')}
 
-  <section class="card" aria-labelledby="h-alg">
-    <label id="h-alg" class="field-label" for="mixup-alg">Algorithm</label>
-    <form class="alg" data-ref="algForm" autocomplete="off">
-      <input id="mixup-alg" class="alg__input" data-ref="alg" type="text" spellcheck="false" placeholder="(R4 U R4 U')3" />
-      <button type="submit" class="btn btn--pill">Apply</button>
-    </form>
-    <p class="alg__error" data-ref="algError" role="alert" hidden></p>
-    <p class="hint hint--tight"><code>U</code> = 90° CW (E ring follows 45°). Order 8 per face, so <code>U2</code> and <code>U2'</code> differ and <code>U4</code> turns the ring half way round.</p>
+  <section class="card" aria-labelledby="h-turn">
+    <h2 id="h-turn" class="eyebrow">Turn</h2>
+    <p class="mode-note">Every 90° face turn drives the perpendicular middle ring 45° and spins its 8 four-tooth
+      centre/edge gears 180° (16:4 bevel gearing). Centres and edges freely trade places — T-edges stand ~12 mm proud
+      in centre slots while '+' centres sink deep into edge slots.</p>
+    <div class="face-grid">${row(false)}${row(true)}</div>
+    <p class="status" data-ref="status" role="status"></p>
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Drag to rotate, scroll/pinch to zoom. Click any face to turn 90° CW (Shift-click / right-click for ′).
+      Keys <kbd>U</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>B</kbd> <kbd>L</kbd> <kbd>R</kbd>.</p>
+    </details>
   </section>
 
   <section class="card" aria-labelledby="h-moves">
@@ -103,6 +95,16 @@ function template(): string {
       <span class="count" data-ref="count">0</span>
     </div>
     <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-alg">
+    <label id="h-alg" class="field-label" for="mixup-alg">Algorithm</label>
+    <form class="alg" data-ref="algForm" autocomplete="off">
+      <input id="mixup-alg" class="alg__input" data-ref="alg" type="text" spellcheck="false" placeholder="(R4 U R4 U')3" />
+      <button type="submit" class="btn btn--pill">Apply</button>
+    </form>
+    <p class="alg__error" data-ref="algError" role="alert" hidden></p>
+    <p class="hint hint--tight"><code>U</code> = 90° CW (E ring follows 45°). Order 8 per face, so <code>U2</code> and <code>U2'</code> differ and <code>U4</code> turns the ring half way round.</p>
   </section>
 
   <section class="card" aria-labelledby="h-view">

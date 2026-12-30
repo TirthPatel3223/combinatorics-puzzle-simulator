@@ -72,6 +72,17 @@ function template(): string {
     <p class="brand__meta">${PUZZLE_INFO.sizeMm} mm · ${PUZZLE_INFO.movingPieces} moving pieces · ${STICKER_COUNT} stickers · 8 turning corners, 2 depths</p>
   </header>
 
+  <div class="actions">
+    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
+    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
+  </div>
+
+  ${scrambleCard(`${TIMING.scrambleTurns} turns from solved`, `These turns, from solved, give exactly this position (capitals turn
+      deep, small letters turn a tip). They mix all 3<sup>8</sup> · (12!/2)<sup>3</sup> ≈
+      9.0 × 10<sup>28</sup> positions.`)}
+
   <section class="card" aria-labelledby="h-turn">
     <div class="card__head">
       <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn a corner</h2>
@@ -87,22 +98,21 @@ function template(): string {
       ${row('Bot ↺', 4, -1)}
     </div>
     <p class="status" data-ref="status" role="status">Building the pieces…</p>
-    <p class="hint">Click a corner piece to twist just its tip, or any other piece to turn the nearest
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Click a corner piece to twist just its tip, or any other piece to turn the nearest
       corner deep; Shift-click or right-click turns it back. Drag or two-finger swipe to rotate the view,
       pinch to zoom. Keys <kbd>1</kbd>–<kbd>8</kbd> turn deep and <kbd>Q</kbd>–<kbd>I</kbd> turn tips, in
       the order of the buttons (Shift reverses).</p>
+    </details>
   </section>
 
-  <div class="actions">
-    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
-    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
-  </div>
-
-  ${scrambleCard(`${TIMING.scrambleTurns} turns from solved`, `These turns, from solved, give exactly this position (capitals turn
-      deep, small letters turn a tip). They mix all 3<sup>8</sup> · (12!/2)<sup>3</sup> ≈
-      9.0 × 10<sup>28</sup> positions.`)}
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -117,14 +127,6 @@ function template(): string {
     <p class="hint hint--tight">A corner is named by its three faces and turns clockwise as seen from
       that corner: <code>UFR</code> deep, <code>ufr</code> tip only; <code>'</code> turns it back.
       <code>(…)2</code> repeats, <code>[X, Y]</code> means X Y X′ Y′.</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">

@@ -79,6 +79,16 @@ function template(): string {
     <p class="brand__meta">${PUZZLE_INFO.sizeMm} mm · 8 tips · ${STICKER_COUNT} stickers · 6 faces, quarter turns</p>
   </header>
 
+  <div class="actions">
+    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
+    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
+  </div>
+
+  ${scrambleCard('random position', `One of all 11,022,480 positions, each about as likely as the next, reached from solved by
+      11 turns of U, R and F and then the tips.`)}
+
   <section class="card" aria-labelledby="h-turn">
     <div class="card__head">
       <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn a face or a tip</h2>
@@ -93,21 +103,21 @@ function template(): string {
       ${row('', buttons(tips.slice(4), -1))}
     </div>
     <p class="status" data-ref="status" role="status">Building the pieces…</p>
-    <p class="hint">Click the small triangle on a tip's end to turn that tip a third, any other place to turn the
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Click the small triangle on a tip's end to turn that tip a third, any other place to turn the
       nearest face a quarter, clockwise; Shift-click or right-click turns it back. Drag or two-finger swipe to rotate
       the view, pinch to zoom. Keys <kbd>U</kbd> <kbd>D</kbd> <kbd>R</kbd> <kbd>L</kbd> <kbd>F</kbd> <kbd>B</kbd>
       turn the faces and <kbd>1</kbd>–<kbd>8</kbd> the tips, in the order above (Shift reverses).</p>
+    </details>
   </section>
 
-  <div class="actions">
-    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
-    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
-  </div>
-
-  ${scrambleCard('random position', `One of all 11,022,480 positions, each about as likely as the next, reached from solved by
-      11 turns of U, R and F and then the tips.`)}
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -122,14 +132,6 @@ function template(): string {
     <p class="hint hint--tight"><code>U D R L F B</code> turn a face, clockwise seen from its side, and a tip is named by
       the three faces it stands between, such as <code>ufr</code> or <code>dbl</code>; <code>'</code> turns back.
       <code>(…)2</code> repeats, <code>[X, Y]</code> means X Y X′ Y′.</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">

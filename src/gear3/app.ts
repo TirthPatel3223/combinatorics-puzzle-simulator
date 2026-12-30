@@ -103,14 +103,14 @@ export async function start(ctx: AppContext): Promise<void> {
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => history.apply(() => {
+    onAlgorithm: (text) => {
       if (!ready) return 'Still building 3D gear meshes…';
       if (!text.trim()) return `Type some moves first, e.g. ${model.spec.exampleAlg}.`;
       const p = parseAlgorithm(text, model);
       if (!p.ok) return p.error;
       for (const m of p.moves) enqueue(m);
       return null;
-    }),
+    },
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);

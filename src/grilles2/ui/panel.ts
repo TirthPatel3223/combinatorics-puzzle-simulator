@@ -83,6 +83,17 @@ function template(): string {
     <p class="brand__meta">${PUZZLE_INFO.sizeMm} mm · ${VISIBLE_PIECE_COUNT} pieces · ${STICKER_COUNT} stickers · face and corner turns</p>
   </header>
 
+  <div class="actions">
+    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
+    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
+  </div>
+
+  ${scrambleCard('', `These turns, from solved, give exactly this position. Most of
+      them are solving algorithms aimed at random places (named above as they play), the rest random turns. Capitals are face
+      turns or deep corner turns, small letters turn a corner tip.`)}
+
   <section class="card" aria-labelledby="h-turn">
     <div class="card__head">
       <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn a face</h2>
@@ -108,21 +119,20 @@ function template(): string {
       ${cornerRow('Bot ↺', 4, -1)}
     </div>
     <p class="status" data-ref="status" role="status">Building the pieces…</p>
-    <p class="hint">Click a piece to turn the face or corner nearest to it; Shift-click or right-click turns
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Click a piece to turn the face or corner nearest to it; Shift-click or right-click turns
       it back. Drag or two-finger swipe to rotate the view, pinch to zoom. Turns are clockwise as seen from
       the face or corner.</p>
+    </details>
   </section>
 
-  <div class="actions">
-    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
-    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
-  </div>
-
-  ${scrambleCard('', `These turns, from solved, give exactly this position. Most of
-      them are solving algorithms aimed at random places (named above as they play), the rest random turns. Capitals are face
-      turns or deep corner turns, small letters turn a corner tip.`)}
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -137,14 +147,6 @@ function template(): string {
     <p class="hint hint--tight">A face turn is one letter (<code>R</code>, <code>U2</code>, <code>F′</code>).
       A corner is named by its three faces (<code>UFR</code> deep, <code>ufr</code> tip). <code>(…)3</code>
       repeats, <code>[X, Y]</code> means X Y X′ Y′.</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">

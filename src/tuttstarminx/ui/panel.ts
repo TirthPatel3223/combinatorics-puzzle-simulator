@@ -79,6 +79,15 @@ const template = /* html */ `
     <p class="brand__meta">${PUZZLE_INFO.year} · ${PUZZLE_INFO.sizeMm} mm · ${COLOURED.length} pieces · ${STICKER_COUNT} stickers · ${TURN_COUNT} hexagons turn</p>
   </header>
 
+  <div class="actions">
+    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
+    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo">${ICON.undo}</button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
+  </div>
+
+  ${scrambleCard('third turns · algorithms · jumbling')}
+
   <section class="card" aria-labelledby="h-turn">
     <div class="card__head">
       <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn a hexagon</h2>
@@ -95,20 +104,21 @@ const template = /* html */ `
       ${row('Bot', 3)}
     </div>
     <p class="status" data-ref="status" role="status"></p>
-    <p class="hint">Click the puzzle to turn the hexagon nearest to that point clockwise; Shift-click or
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Click the puzzle to turn the hexagon nearest to that point clockwise; Shift-click or
       right-click turns it anticlockwise. Drag or two-finger swipe to rotate the view, pinch to zoom. Keys
       <kbd>1</kbd>–<kbd>5</kbd>, <kbd>Q</kbd>–<kbd>T</kbd>, <kbd>A</kbd>–<kbd>G</kbd> and
       <kbd>Z</kbd>–<kbd>B</kbd> are the four rows, <kbd>J</kbd> toggles Jumble.</p>
+    </details>
   </section>
 
-  <div class="actions">
-    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
-    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo">${ICON.undo}</button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
-  </div>
-
-  ${scrambleCard('third turns · algorithms · jumbling')}
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -123,14 +133,6 @@ const template = /* html */ `
     <p class="hint hint--tight"><code>A1</code> / <code>A1'</code> = a third of a turn clockwise / anticlockwise.
       <code>+</code> and <code>-</code> go to the next stop; add degrees for a particular one
       (<code>A1+44.5</code>, <code>A1-75.5</code>). A1–A5 touch the white pentagon, D1–D5 the grey one.</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">
@@ -279,7 +281,7 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
       if (v.moves.length + v.redoable.length === 0) {
         const empty = document.createElement('p');
         empty.className = 'history__empty';
-        empty.textContent = 'No moves yet. Turn a hexagon, or type an algorithm above.';
+        empty.textContent = 'No moves yet. Turn a hexagon, or type an algorithm below.';
         history.append(empty);
       }
       history.scrollTop = history.scrollHeight;

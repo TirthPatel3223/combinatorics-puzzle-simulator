@@ -100,6 +100,16 @@ function template(): string {
     <p class="brand__meta">${PUZZLE_INFO.sizeMm} mm across · ${STICKERED_COUNT} stickered pieces · ${STICKER_COUNT} stickers · 12 faces</p>
   </header>
 
+  <div class="actions">
+    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
+    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
+  </div>
+
+  ${scrambleCard(`${TIMING.scrambleLines * MOVES_PER_LINE} turns`, `Random face (<code>R</code>) and
+      slice (<code>2R</code>, <code>3R</code>) turns, played from solved, so these turns alone make this position.`)}
+
   <section class="card" aria-labelledby="h-turn">
     <div class="card__head">
       <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn a layer</h2>
@@ -116,21 +126,21 @@ function template(): string {
       ${row('Bot ↺', ROWS[1], -1)}
     </div>
     <p class="status" data-ref="status" role="status">Building the pieces…</p>
-    <p class="hint">Pick a layer, then click a sticker to turn that face's outer, second or third layer a
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Pick a layer, then click a sticker to turn that face's outer, second or third layer a
       fifth clockwise; Shift-click or right-click turns it back. Drag or two-finger swipe to rotate the
       view, pinch to zoom. Keys <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd>, <kbd>-</kbd>, <kbd>=</kbd> turn the
       faces in the order of the buttons (Shift reverses), <kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd> pick the layer.</p>
+    </details>
   </section>
 
-  <div class="actions">
-    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
-    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
-  </div>
-
-  ${scrambleCard(`${TIMING.scrambleLines * MOVES_PER_LINE} turns`, `Random face (<code>R</code>) and
-      slice (<code>2R</code>, <code>3R</code>) turns, played from solved, so these turns alone make this position.`)}
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -147,14 +157,6 @@ function template(): string {
       <code>4</code> turn it that many fifths. <code>2R</code> and <code>3R</code> are the second and third
       layers alone. Write <code>B R</code> with a space for the faces B and R.
       <code>(…)2</code> repeats, <code>[X, Y]</code> means X Y X′ Y′.</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">

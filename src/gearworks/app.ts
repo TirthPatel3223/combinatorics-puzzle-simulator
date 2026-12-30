@@ -60,7 +60,7 @@ export async function start(ctx: AppContext, id: GearworkId): Promise<void> {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => history.apply(() => {
+    onAlgorithm: (text) => {
       if (!animator) return 'The pieces are still being cut.';
       if (scrambling) return 'Wait until the scramble has been played.';
       if (!text.trim()) return `Type some moves first, e.g. ${spec.example}`;
@@ -74,7 +74,7 @@ export async function start(ctx: AppContext, id: GearworkId): Promise<void> {
       }
       for (const m of moves) play(m, moves.length > 6 ? TIMING.fastMoveMs : TIMING.moveMs);
       return null;
-    }),
+    },
     onView(view) {
       stage.setView(view);
       panel.setView(view);

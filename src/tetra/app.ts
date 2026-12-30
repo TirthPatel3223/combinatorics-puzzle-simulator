@@ -65,7 +65,7 @@ export async function start(ctx: AppContext, id: TetraId): Promise<void> {
       // The scramble is part of the history, so undoing it all leads back to solved.
       for (const t of s.turns) {
         animator.enqueue(t, TIMING.scrambleMoveMs / speed);
-        history.push(t);
+        history.mix(t);
       }
       for (const t of s.turns) logical.apply(t);
       refresh();
@@ -76,14 +76,14 @@ export async function start(ctx: AppContext, id: TetraId): Promise<void> {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => history.apply(() => {
+    onAlgorithm: (text) => {
       if (scrambling) return 'Wait until the scramble has been played.';
       if (!text.trim()) return `Type some moves first, e.g. ${spec.example}.`;
       const r = resolveAlgorithm(logical, text);
       if (r.error) return r.error;
       for (const t of r.turns) play(t, r.turns.length > 6 ? TIMING.fastMoveMs : TIMING.moveMs);
       return null;
-    }),
+    },
     onView(view) {
       stage.setView(view);
       panel.setView(view);

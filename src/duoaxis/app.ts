@@ -199,7 +199,7 @@ export async function start(ctx: AppContext): Promise<void> {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => history.apply(() => {
+    onAlgorithm: (text) => {
       if (!text.trim()) return "Enter moves first, e.g. 1U R U R' U' 1U'.";
       let moves: DuoMove[];
       try {
@@ -219,7 +219,7 @@ export async function start(ctx: AppContext): Promise<void> {
       }
       refreshPanel();
       return null;
-    }),
+    },
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);

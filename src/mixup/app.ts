@@ -232,7 +232,8 @@ export async function start(ctx: AppContext): Promise<void> {
       performTurn(slice, alternate ? -1 : 1);
     },
     onHoverSlice(slice) {
-      if (animator.busy || performance.now() < flashUntil) return;
+      // The end of a hover counts also while something turns.
+      if (slice && (animator.busy || performance.now() < flashUntil)) return;
       if (slice) picker.highlightSlice(slice, animator.visualState);
       else picker.clearHover();
       labels.setActive(slice, picker.hoveredBlocked);
@@ -248,7 +249,7 @@ export async function start(ctx: AppContext): Promise<void> {
       const play = (moves: readonly MixupMove[]): void => {
         const stepMs = Math.max(30, Math.min(80, 2800 / Math.max(moves.length, 1)));
         for (const m of moves) {
-          history.push(m);
+          history.mix(m);
           animator.enqueue(m, stepMs / speed);
         }
         scrambleList = moves.map((m) => formatMove(m, logical.sliceMap.get(m.slice)?.stepOrder));
@@ -292,7 +293,7 @@ export async function start(ctx: AppContext): Promise<void> {
       clearTipAndHover();
       performTurn(m.slice, m.steps, false);
     },
-    onAlgorithm: (text) => history.apply(() => {
+    onAlgorithm: (text) => {
       try {
         const moves = parseMoves(text, logical.sliceMap);
         if (moves.length === 0) return 'Enter one or more moves';
@@ -312,7 +313,7 @@ export async function start(ctx: AppContext): Promise<void> {
       } catch (err) {
         return err instanceof Error ? err.message : String(err);
       }
-    }),
+    },
     onView(view) {
       lastView = view;
       panel.setView(view);

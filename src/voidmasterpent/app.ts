@@ -121,7 +121,7 @@ export function start(ctx: AppContext): void {
       scrambleList = moves.map(formatMove);
       scrambling = moves.length;
       for (const m of moves) {
-        history.push(m); // so that undoing them all solves it
+        history.mix(m); // so that undoing them all solves it
         state.apply(m);
         animator?.enqueue(m, TIMING.scrambleMoveMs / speedFactor, true);
       }
@@ -138,7 +138,7 @@ export function start(ctx: AppContext): void {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => history.apply(() => {
+    onAlgorithm: (text) => {
       if (loading) return 'Still building geometry…';
       if (scrambling) return 'Wait for the scramble to finish.';
       let moves: Move[];
@@ -153,7 +153,7 @@ export function start(ctx: AppContext): void {
       }
       report();
       return null;
-    }),
+    },
     onView: (v) => {
       stage.setView(v, true);
       panel.setView(v);

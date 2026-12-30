@@ -47,8 +47,7 @@ is on its own branch (`worktree-timur-gear-skewb`) and is not in the app.
 
 ## Scrambles
 
-Every turn is a real one, listed in the Scramble card and played from solved, and undo takes it all back. The Moves card lists only the moves of applied
-algorithms, neither the scramble nor single turns.
+Every turn is a real one, listed in the Scramble card and played from solved, and undo takes it all back. The Moves card lists the moves of the player and not those of the scramble.
 
 - **Clover Cube.** Half turns of the edges leave each petal among 6 of the 24 places. Four algorithms that jumble on the way and end in shape carry petals across
   (`algorithms.ts`, found by `search.gen.ts`); six of them, 18 half turns between and then a jumbling walk of up to 24 turns make a scramble. No sequence was found that takes an edge

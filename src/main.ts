@@ -12,6 +12,7 @@ import { geometryFile, geometryKey } from './render/bakedFiles';
 import { loadScrambles } from './render/readyScrambles';
 import { activeLibraryEntry } from './ui/puzzleLibrary';
 import { mountPuzzleSwitcher } from './ui/puzzleSwitcher';
+import { mountTurnTiles } from './ui/turnTiles';
 import { mountVariantsTab } from './ui/variantsTab';
 import { cuboidFaviconHref, faviconHref, gear3FaviconHref, mixupFaviconHref, puzzleFromUrl } from './ui/puzzleTabs';
 
@@ -125,6 +126,8 @@ if (puzzle !== null) {
   if (params.get('round') !== '0') void geometryFile(key);
   void loadScrambles(key);
 }
+// The turn buttons as tiles with pictures; the panel they are in is written by the puzzle's app.
+if (puzzle !== null && !embedded && !withRungs) Object.assign(window as unknown as Record<string, unknown>, { turnTiles: mountTurnTiles(ctx.panelEl, ctx.stageEl) });
 const boot = puzzle === null ? startLanding() : startPuzzle(ctx, puzzle);
 boot.catch((err: unknown) => {
   console.error(err);
