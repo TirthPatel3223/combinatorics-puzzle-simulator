@@ -20,7 +20,7 @@ const after = (id: AssortedId, text: string) => {
 const free = (id: AssortedId, text: string) => after(id, text).free().map((g) => model(id).spec.grips[g].name).sort();
 const FRUITS = ['zepuzzles-devil-fruit-2x2-v1', 'zepuzzles-devil-fruit-2x2-v2'] as const;
 
-it.each(['calvins-x-2x2-v2', 'calvins-x-2x2-v3', 'sq224-plus', ...FRUITS] as const)('%s: its example can be played', (id) => {
+it.each(['calvins-x-2x2-v2', 'calvins-x-2x2-v3', 'witeden-sq224', 'sq224-plus', ...FRUITS] as const)('%s: its example can be played', (id) => {
   expect(after(id, specOf(id).example).isSolved()).toBe(false);
 });
 
@@ -50,14 +50,14 @@ describe('X-2x2 V2 and V3', () => {
   });
 });
 
-describe('SQ224 Plus', () => {
-  const id = 'sq224-plus';
-  it('has eight caps and two rings of sixteen wedges', () => {
+describe.each([['witeden-sq224', 12, 24], ['sq224-plus', 16, 48]] as const)('%s', (id, ring, pairs) => {
+  it('has eight caps and two rings of wedges', () => {
     const m = model(id);
     const solved = State.solved(m);
-    expect(solved.members(m.gripNamed('u'))).toHaveLength(16);
-    expect(solved.members(m.gripNamed('U'))).toHaveLength(20);
-    expect(solved.members(m.gripNamed('R'))).toHaveLength(20);
+    expect(m.pieces).toHaveLength(8 + 2 * ring);
+    expect(solved.members(m.gripNamed('u'))).toHaveLength(ring);
+    expect(solved.members(m.gripNamed('U'))).toHaveLength(ring + 4);
+    expect(solved.members(m.gripNamed('R'))).toHaveLength(ring + 4);
   });
 
   it('turns every half always, a ring only under four caps', () => {
@@ -70,11 +70,11 @@ describe('SQ224 Plus', () => {
     expect(free(id, "R L'")).toEqual([...halves, 'b', 'f'].sort());
   });
 
-  it('mixes the wedges of both rings and leaves the cube out of shape', { timeout: 60000 }, () => {
+  it('mixes the wedges of both rings and leaves the puzzle out of shape', { timeout: 60000 }, () => {
     const m = model(id);
     const wedges = m.pieces.flatMap((p, i) => (Math.abs(p.center[1]) < 0.5 ? [i] : []));
-    expect(wedges).toHaveLength(32);
-    /** Corners start with four wedges each; how many pairs of them are still together. */
+    expect(wedges).toHaveLength(2 * ring);
+    /** Corners start with their wedges together; how many pairs of them still are. */
     const corner = (i: number) => m.pieces[i].sides.slice(0, 3).join();
     for (const seed of [1, 2, 3]) {
       const st = State.solved(m);
@@ -83,9 +83,33 @@ describe('SQ224 Plus', () => {
       const now = (i: number) => mat3Vec(st.matrix(i), m.pieces[i].center).map((x) => (x > 0 ? 1 : 0)).join();
       let [together, all] = [0, 0];
       for (const a of wedges) for (const b of wedges) if (a < b && corner(a) === corner(b)) [together, all] = [together + (now(a) === now(b) ? 1 : 0), all + 1];
-      expect(all).toBe(48);
-      expect(together).toBeLessThan(24);
+      expect(all).toBe(pairs);
+      expect(together).toBeLessThan(pairs / 2);
     }
+  });
+});
+
+describe('WitEden SQ224', () => {
+  const id = 'witeden-sq224';
+  it('is half as high again as wide: a half turn keeps its shape, a quarter turn of an upright half does not', () => {
+    expect(after(id, 'U').inShape()).toBe(true);
+    expect(after(id, 'R2').inShape()).toBe(true);
+    expect(after(id, 'R').inShape()).toBe(false);
+  });
+
+  it('a ring comes round after twelve steps, in shape after every third', () => {
+    const quarter = after(id, 'u3');
+    expect(quarter.inShape()).toBe(true);
+    expect(quarter.isSolved()).toBe(false);
+    expect(after(id, 'u').inShape()).toBe(false);
+    expect(after(id, '(u3) x 4').isSolved()).toBe(true);
+    expect(after(id, 'u2 u2 u2 u2 u2 u2').isSolved()).toBe(true);
+  });
+
+  it('has a wedge round every upright edge of a ring, with both its colours', () => {
+    const wedges = model(id).pieces.filter((p) => Math.abs(p.center[1]) < 0.5);
+    const edge = wedges.filter((p) => Math.abs(Math.abs(p.center[0]) - Math.abs(p.center[2])) < 1e-3);
+    expect(edge).toHaveLength(8);
   });
 });
 

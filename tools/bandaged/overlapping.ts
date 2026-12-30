@@ -15,7 +15,6 @@ import { State, move } from '../../src/bandaged/state';
 
 /** Name of the pose, and the turns from the solved puzzle to it. */
 const POSES: readonly (readonly [BandagedId, string, string])[] = [
-  ['tony-ball-in-cube', '', ''], ['tony-ball-in-cube', '@chequer', 'M2 E2 S2'],
   ['tony-v-dome-cube', '', ''], ['tony-v-dome-cube', '@base', 'D2'],
   ['tony-v-robot-cube', '', ''], ['tony-v-robot-cube', '@head', 'U'], ['tony-v-robot-cube', '@plain', "E'"], ['tony-v-robot-cube', '@other', 'U2 E2'], ['tony-v-robot-cube', '@half', 'E'],
   ['tony-trophy-infinity-cube', '', ''],

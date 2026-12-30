@@ -49,7 +49,6 @@ const FACTS: Record<GridModId, readonly [pieces: number, free: number]> = {
   'calvins-sydney-opera-house-4x4-i': [56, 12],
   'calvins-4x4-inverted-glassy-house-cube-v3': [56, 12],
   'calvins-4x4-inverted-glassy-house-cube-v4': [56, 12],
-  'calvins-noah-ark-4x4': [56, 12],
   'calvins-sydney-opera-house-3x3-v1': [26, 9],
   'calvins-sydney-opera-house-3x3-v2': [26, 9],
   'tony-ufo-cube-5x5': [94, 20],

@@ -69,12 +69,12 @@ const FREE: Partial<Record<BandagedId, string>> = {
 /** Fused cubes that turn as one puzzle, with blocked layers: in the library among the joined ones, here among the bandaged. */
 const GROWN: readonly BandagedId[] = ['calvins-evil-twin-4x4', 'devil-twin-5x5', 'eitans-tricube', 'muscle-man'];
 /** One puzzle each, of parts of several: tests/bandaged/overlapping.test.ts. */
-const MIXED: readonly BandagedId[] = ['tony-ball-in-cube', 'tony-v-dome-cube', 'tony-v-robot-cube', 'tony-trophy-infinity-cube'];
+const MIXED: readonly BandagedId[] = ['tony-v-dome-cube', 'tony-v-robot-cube', 'tony-trophy-infinity-cube'];
 const JOINED = BANDAGED.map((p) => p.id).filter((id) => PLACEMENTS.get(id)?.category === 'joined' && !GROWN.includes(id) && !MIXED.includes(id));
 
 describe('bandaged puzzles', () => {
-  it('has 60 bandaged, 23 joined, 7 hidden-layer and 4 mixed ones, each with its own id', () => {
-    expect(new Set(IDS).size).toBe(94);
+  it('has 60 bandaged, 23 joined, 7 hidden-layer and 3 mixed ones, each with its own id', () => {
+    expect(new Set(IDS).size).toBe(93);
     expect(JOINED).toHaveLength(23);
   });
 

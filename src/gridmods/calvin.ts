@@ -3,11 +3,11 @@
  * Where the numbers come from, and what is a guess, is told in docs/calvin-houses.md.
  */
 
-import { type Vec3, normalize, scale } from '../puzzle/vec';
+import { type Vec3, normalize } from '../puzzle/vec';
 import type { GridModId } from './ids';
-import { D, type Draft, STRAIGHT, TETRA, type Views, Y, Z, boxBody, cells, cube, gripsOf, look, neg, rotated, shared, sticker, turned } from './kit';
+import { D, type Draft, STRAIGHT, type Views, Y, Z, boxBody, cells, cube, gripsOf, look, neg, rotated, sticker, turned } from './kit';
 import type { Body, Face, Triple } from './spec';
-import { plane, puffed } from './surface';
+import { plane } from './surface';
 
 // ---------------------------------------------------------------------------------------------- Sydney Opera House
 
@@ -90,39 +90,7 @@ export function glassy(version: 3 | 4, cut: number = GLASSY.cut, wall: number = 
   };
 }
 
-// ---------------------------------------------------------------------------------------------------------- Noah Ark
-
-/** The hull is the app's Megamorphix formula at this scale; the 4×4 is cut as usual. */
-export const ARK = { scale: 0.904, cut: 0.5 };
-const HULL = { h: 1.128, m: 1.8, ball: 4.48 };
-
-/**
- * A see-through 3×3×3 cabin, which is a corner block of the 4×4, in a hull of Megamorphix pieces resting on an edge.
- * The cabin's cells begin at `left` and `back`; `mirror` -1 lays the hull's keel along the other diagonal.
- */
-export function ark(size: number = ARK.scale, cut: number = ARK.cut, left = 0, back = 1, mirror: 1 | -1 = 1): Draft {
-  const cuts = cube(4, cut);
-  const dirs = TETRA.map((n): Vec3 => [mirror * n[0], n[1], n[2]]);
-  const hull = shared(puffed(dirs.map((n) => scale(n, 1 / (HULL.h * size))), HULL.m, HULL.ball * size), dirs, [6, 7, 8, 9]);
-  const cabin = (x: number, y: number, z: number) => y >= 1 && x >= left && x <= left + 2 && z >= back && z <= back + 2;
-  return {
-    axes: STRAIGHT,
-    cuts,
-    blocks: cells(cuts, (x, y, z) => (cabin(x, y, z) ? 0 : 1)),
-    grips: gripsOf(STRAIGHT, cuts),
-    meta: "Calvin's Puzzle",
-    about: 'A see-through cabin of 27 pieces on a light blue hull from a Megamorphix, both on one 4×4. Every layer turns, and the cabin soon breaks up and the hull changes shape. Only one photo of the puzzle was found, so the far side of the hull and the colours out of sight are guesses.',
-    //     the cabin: right, left, up, down, front (colourless), back; then the hull's four sides
-    bodies: [{ faces: boxBody([1, 1, 1], [0, 1, 2, 3, 4, 5]), clear: true, plastic: '#e6edf1' }, { faces: hull, plastic: '#5fb4e6' }],
-    colors: ['#27a85a', '#1374d8', '#d8202c', '#f28a1c', '#dfe6ea', '#efe320', '#c8202c', '#d9d414', '#1c8a3c', '#ecebe6'],
-    look: sticker(0.045, 0.06, 0.035),
-    views: { corner: { dir: look(-30, 16), up: Y }, face: { dir: Z, up: Y }, edge: { dir: look(-45, 4), up: Y } },
-    example: '[R, U]',
-  };
-}
-
 export const CALVIN_HOUSES = {
-  'calvins-noah-ark-4x4': () => ark(),
   'calvins-sydney-opera-house-3x3-v1': () => opera(1),
   'calvins-sydney-opera-house-3x3-v2': () => opera(2),
   'calvins-4x4-inverted-glassy-house-cube-v3': () => glassy(3),
@@ -132,7 +100,6 @@ export const CALVIN_HOUSES = {
 const MUSEUM = 'Modelled on the photos at the <a href="https://twistypuzzles.com/cgi-bin/puzzle.cgi?pkey=12281" target="_blank" rel="noopener">Twisty Puzzles museum</a>.';
 /** Where the photos are not at TheCubicle. */
 export const CALVIN_SOURCES: Partial<Record<GridModId, string>> = {
-  'calvins-noah-ark-4x4': 'Modelled on the photo at <a href="https://www.puzzlemaster.ca/browse/cubepuzzle/otherrubiks/15853-4x4x4-noah-ark-cube-icy-speices-cabin-blue-ark-body" target="_blank" rel="noopener">Puzzle Master</a>.',
   'calvins-sydney-opera-house-3x3-v1': MUSEUM,
   'calvins-sydney-opera-house-3x3-v2': MUSEUM,
 };

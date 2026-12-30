@@ -217,6 +217,7 @@ export const ASSORTED = [
   { id: 'verypuzzle-crazy-chopper-f1', title: 'VeryPuzzle Crazy Chopper F1', subtitle: 'The Crazy Chopper with 48 more pieces · changes shape', badge: 'Ball' },
   { id: 'calvins-x-2x2-v2', title: 'X-2×2 V2', subtitle: 'Lee · twelve wedges, the lower half set a quarter turn round · changes shape', badge: 'Cheese' },
   { id: 'calvins-x-2x2-v3', title: 'X-2×2 V3', subtitle: 'Lee · two layers of wedges a quarter turn apart · changes shape', badge: 'Cheese' },
+  { id: 'witeden-sq224', title: 'WitEden SQ224', subtitle: 'WitEden · a 2×2×4 crossed with a Square-1 · changes shape', badge: '2×2×4' },
   { id: 'sq224-plus', title: 'SQ224 Plus', subtitle: 'Ji · a 2×2 crossed with a Square-1 · changes shape', badge: '2×2' },
   { id: 'zepuzzles-devil-fruit-2x2-v1', title: 'Devil Fruit 2×2 V1', subtitle: 'ZePuzzles · a purple fruit full of swirls', badge: '2×2' },
   { id: 'zepuzzles-devil-fruit-2x2-v2', title: 'Devil Fruit 2×2 V2', subtitle: 'ZePuzzles · a pink fruit of spotted petals', badge: '2×2' },

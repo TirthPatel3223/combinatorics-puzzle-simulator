@@ -46,14 +46,6 @@ function family(partOf: (c: Cell) => Part, ball: number, color?: (f: FaceId, c: 
 
 const radius = (size?: string | null) => (size ? Number(size) : BALL);
 
-/** Ball-in-Cube: the frame of the Overlapping Cube round the centres of a ball. */
-export const ballInCube = (size?: string | null): Draft => ({
-  ...family((c) => (layersIn(c) > 1 ? 'frame' : 'ball'), radius(size)),
-  name: 'Tony Ball-in-Cube', meta: '4×4×4 frame round a 5×5×5 ball',
-  about: 'Tony Fisher\'s ball inside a cube, made by Calvin\'s Puzzle. The corners and edges of a 4×4×4 stand round the nine centres that every side of a 5×5×5 ball has. It turns like the Overlapping Cube: a 5×5×5 without middle edges, whose narrow middle layers move centres only.',
-  colors: [ORANGE, BLUE, WHITE, RED, GREEN, YELLOW], example: 'M2 E2 S2',
-});
-
 /** V-Dome: a ball on a base one layer high. */
 export const vDome = (size?: string | null): Draft => ({
   ...family((c) => (c[1] > 0 ? 'ball' : layersIn(c) > 1 ? 'frame' : 'flat'), radius(size)),

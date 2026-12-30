@@ -230,6 +230,7 @@ const PIECES: Record<AssortedId, number> = {
   'verypuzzle-crazy-chopper-f1': 146,
   'calvins-x-2x2-v2': 12,
   'calvins-x-2x2-v3': 12,
+  'witeden-sq224': 32,
   'sq224-plus': 40,
   'zepuzzles-devil-fruit-2x2-v1': 8,
   'zepuzzles-devil-fruit-2x2-v2': 8,

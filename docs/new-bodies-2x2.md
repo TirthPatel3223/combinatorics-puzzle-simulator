@@ -1,6 +1,6 @@
-# X-2×2 V2 and V3, SQ224 Plus and the two Devil Fruits
+# X-2×2 V2 and V3, SQ224, SQ224 Plus and the two Devil Fruits
 
-Five puzzles from chunk 30 of the HKNowStore list: small mechanisms in new bodies. They run on the generic engine
+Six puzzles from chunk 30 of the HKNowStore list: small mechanisms in new bodies. They run on the generic engine
 [`src/assorted`](../src/assorted) ([assorted.md](assorted.md)), in [`families/newbodies.ts`](../src/assorted/families/newbodies.ts),
 [`families/fruits.ts`](../src/assorted/families/fruits.ts) and [`families/fruitshapes.ts`](../src/assorted/families/fruitshapes.ts).
 
@@ -8,6 +8,7 @@ Five puzzles from chunk 30 of the HKNowStore list: small mechanisms in new bodie
 |---|---|---|---|
 | [X-2×2 V2](https://strefa-kostek.pl/lee-x-cube-ii-7868.html) (Lee, sold as Lee X-Cube II) | `calvins-x-2x2-v2` | Twelve wedges, the lower half set a quarter turn round | 12 |
 | [X-2×2 V3](https://strefa-kostek.pl/lee-x-cube-iii-7867.html) (Lee X-Cube III) | `calvins-x-2x2-v3` | Twelve wedges in two layers, the back one set a quarter turn round | 12 |
+| [WitEden SQ224](https://www.cubezz.com/Buy-3802-WitEden+SQ224+Magic+Cube+Puzzle+-+Black.html) | `witeden-sq224` | 2×2×4 whose corners are a cube and three wedges | 32 |
 | [SQ224 Plus](https://www.speedcubeshop.com/products/sq224-plus-cube-ji-mod) (Ji) | `sq224-plus` | 2×2×2 whose corners are a cap and four wedges | 40 |
 | [Devil Fruit 2×2 V1](https://globalcube.store) (ZePuzzles) | `zepuzzles-devil-fruit-2x2-v1` | 2×2×2 in a purple fruit covered in swirls | 8 |
 | [Devil Fruit 2×2 V2](https://globalcube.store) (ZePuzzles) | `zepuzzles-devil-fruit-2x2-v2` | 2×2×2 in a pink fruit of spotted petals | 8 |
@@ -22,7 +23,9 @@ at 60.6°. None of the three has the cut of the DianSheng X2 Cube, a 2×2×2 set
   runs through, so only `F` and `B` turn. A half turns over when both layers are an even number of sixths apart.
 - **X-2×2 V2.** The V1 with its lower half turned by 90° when solved. Only `U` and `D` turn. After a quarter turn all wedges point the
   same way: two layers across from each other turn in sixths and two slanted halves turn over.
-- **SQ224 Plus.** The mechanism of the WitEden SQ224 in a cube. A ManQube tutorial of that puzzle (`jZu9-DmcoQY`) shows a ring turning by
+- **WitEden SQ224.** Four cubes at either end and two flat rings between them, each of twelve wedges. On two photos the cuts of a ring lie 0.572
+  ± 0.005 of the half edge from the middle, which is 29.8°, so the wedges are 30° wide; a wedge goes round every upright edge without a seam.
+- **SQ224 Plus.** The rings of the SQ224 in a cube, but of sixteen wedges: a photo with turned rings shows the seam at the corner. A ManQube tutorial of the SQ224 (`jZu9-DmcoQY`) shows a ring turning by
   itself (0:38 to 0:52) and halves turning by quarters, out of shape (0:54 to 1:04, 2:25 to 2:54). That the Plus shares it is read from the same lines on
   its stickers and from the shop's photo with turned layers. The ring's 32 wedges are 22.5° wide each; the corners of the cube are split along the diagonal.
 - **Devil Fruits.** A small Eastsheen 2×2×2 with printed shells glued on, 52 mm, 50 g, says the shop.
@@ -33,6 +36,7 @@ at 60.6°. None of the three has the cut of the DianSheng X2 Cube, a 2×2×2 set
 |---|---|---|
 | X-2×2 V3 | `F B`, 30° (three make a quarter turn) | `U UUR URR R DRR DDR`, 180°, named by where they point, like the hours from 12 to 5 |
 | X-2×2 V2 | `F B R L`, 60° | `U D`, 90°; `UR UL UF UB`, 180°, slanting 60° |
+| WitEden SQ224 | rings `u d f b r l`, 30° | `U D F B R L`, 90° |
 | SQ224 Plus | rings `u d f b r l`, 22.5° | `U D F B R L`, 90° |
 | Devil Fruits | | `U D F B R L`, 90° |
 
@@ -40,7 +44,7 @@ A layer that is held up has a red button.
 
 ## Solved
 
-- X-2×2s and SQ224 Plus: every side in one colour, whichever way round the wedges were swapped.
+- X-2×2s, SQ224 and SQ224 Plus: every side in one colour, whichever way round the wedges were swapped.
 - Devil Fruits: every place on the shell looks different, so a corner turned on the spot counts as unsolved.
 
 ## The fruits' shells
@@ -57,6 +61,7 @@ The stem stands in the middle of one corner. On the V2 the two flowers lie acros
 - **V2 shell:** two rows of petals lie under all the traced ones and show where no photo does (`ROWS`). They are made up.
 - **V2 stem:** the shops disagree. At Cubein the curl points one way, at Globalcube the other, with a brighter green. Cubein's is built.
 - Inside the fruits: a black cube half as wide as the fruit, and a black ball just under the shell so that the cuts show as dark lines.
+- **WitEden SQ224:** that a ring can stop at every twelfth, and halves turn from there, follows from its cuts; no photo shows it. The logo on one white cube is left out.
 - **SQ224 Plus:** the rings are as high as the caps (0.5 of a half edge).
 
 ## Scrambles
@@ -67,16 +72,17 @@ Every turn is a real one, listed and played from solved; undo takes it all back.
 |---|---|---|---|---|
 | X-2×2 V2 | Two layers are turned until their cuts line up, then a half; 14 rounds | 28 to 33 | 0.05 (0.17) | 0.05 |
 | X-2×2 V3 | The same, 12 rounds | 31 to 34 | 0.03 (0.17) | 0.04 |
+| WitEden SQ224 | As the SQ224 Plus | 60 to 63 | 0.02 (0.06) | 0.04 |
 | SQ224 Plus | Halves, and a short search for the way that brings four caps to one side, which frees a ring | 60 to 61 | 0.01 (0.03) | 0.08 |
 | Devil Fruits | Random halves | 20 | 0.11 (0.38) | 0.04 |
 
-Every layer and half of each puzzle came into play, on the SQ224 Plus all six rings. The X-2×2s and the SQ224 Plus always ended out of shape. No drawn piece
+Every layer and half of each puzzle came into play, on the SQ224 and the SQ224 Plus all six rings. The X-2×2s and both SQ224s always ended out of shape. No drawn piece
 reaches over a cut in any turn of three scrambles each (`meshclash.gen.ts`).
 
 ## Layover
 
 The final meshes, seen through a camera fitted to the photo's corners and refined on its outline (`tools/assorted/bodyfit.py`). Dice of the outline and of all stickers;
-"wrong" is the same photo with a wrong model: slants at 52° instead of 60°, or the ring's edge at 0.44 instead of 0.5.
+"wrong" is the same photo with a wrong model: slants at 52° instead of 60°, or the ring's edge at 0.44 instead of 0.5 (SQ224: 0.42).
 
 | Puzzle | Photo | Outline | Stickers | Wrong |
 |---|---|---|---|---|
@@ -84,10 +90,16 @@ The final meshes, seen through a camera fitted to the photo's corners and refine
 | X-2×2 V2 | `sk-ii-35546` (Strefa Kostek) | 0.996 | 0.931 | 0.845 |
 | X-2×2 V3 | `ccc-i-3` (CCCstore) | 0.993 | 0.930 | 0.840 |
 | X-2×2 V3 | `sk-iii-35545`, face-on | 0.979 | 0.955 | 0.837 |
+| WitEden SQ224 | `cn_black` (Cube Nation), white, orange and green | 0.935 | 0.877 | 0.850 |
+| WitEden SQ224 | `3802_P_1377609775167` (Cubezz), yellow, green and orange | 0.984 | 0.930 | 0.884 |
 | SQ224 Plus | `sq224-plus-cube-ji-mod-1` | 0.991 | 0.913 | 0.897 |
 | SQ224 Plus | `sq224-plus-cube-ji-mod-2` | 0.994 | 0.921 | not tried |
 
-The height of the ring is weakly held: 0.47 scores 0.907 and 0.53 scores 0.911.
+**SQ224:** the ring's height (0.5) and the box's (1.5, or 46 × 46 × 69 mm as one shop says) beat every other tried on both photos: rings of 0.46 and 0.54
+score 0.869 and 0.865 on the first, 0.909 and 0.914 on the second; boxes of 1.42 and 1.46 score 0.853 and 0.864, 0.901 and 0.926. A shop's watermark and
+shadow touch the puzzle on the first photo, and one white sticker merges with the background there.
+
+**SQ224 Plus:** the height of the ring is weakly held: 0.47 scores 0.907 and 0.53 scores 0.911.
 
 ### The fruits
 

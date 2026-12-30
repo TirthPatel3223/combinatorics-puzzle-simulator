@@ -1,7 +1,8 @@
 # HKNowStore puzzles
 
 [HKNowStore](https://www.hknowstore.com) lists **3,746 products**. That counts every colour, box and accessory, so the number of different puzzles is far smaller.
-On 2026-12-27 its puzzles were compared with the 875 library entries the app had then. The ones worth adding were put into 30 chunks by mechanism, and all chunks are built: **153 puzzles**.
+On 2026-12-27 its puzzles were compared with the 875 library entries the app had then. The ones worth adding were put into 30 chunks by mechanism, and all chunks are built: **152 puzzles**.
+Two more were built and taken out again by choice: Calvin's Noah Ark 4×4, whose only photo it fitted too poorly, and Tony's Ball-in-Cube, which turns like the app's Overlapping Cube.
 Five of the listed puzzles turned out to have the same pieces and turns as one in the app; they are under "Left out" with their chunk.
 
 **How sure this is:** the store's robots.txt shuts out Claude, so its pages were not opened. The list came from web search results for the store: titles, links and extracts of descriptions.
@@ -39,9 +40,9 @@ Five of the listed puzzles turned out to have the same pieces and turns as one i
 | 25 | 3×5×7 mods | Manqube 3×5×7 Mirror Cube; Manqube 3×5×7 Curvy Mirror Cube; Manqube 3×5×7 Fisher Cube; Manqube 3×5×7 Axis Cube | [hknowstore-357-mods.md](hknowstore-357-mods.md) |
 | 26 | Mirror cubes with a twist | Lee Super Mirror 4×4; Xu AI Bandaged Mirror 4×4; Manqube 4×4 Burr Mirror; Manqube 5×5 Burr Mirror; Manqube 4×4 Penrose Mirror; Manqube 4×4 Curvy Mirror; Lee Mirror Crazy 3×3×2; Lee Ghost Crazy 3×3×2 | [twisted-mirrors.md](twisted-mirrors.md) |
 | 27 | AJ's prisms and pyramids | AJ Master Hexagonal Prism; AJ Master Hexagonal Prism III; AJ Pyramid; AJ Triangular Prism; AJ Master Triangular Prism; AJ Tower Triangle Prism; AJ Triangle Domino; AJ Domino Pyramid | [aj-prisms-and-pyramids.md](aj-prisms-and-pyramids.md) |
-| 28 | Calvin's houses | Calvin's 4×4 Inverted Glassy House Cube V3; Calvin's 4×4 Inverted Glassy House Cube V4; Calvin's Noah Ark 4×4; Calvin's Sydney Opera House 3×3 V1; Calvin's Sydney Opera House 3×3 V2 | [calvin-houses.md](calvin-houses.md) |
-| 29 | Tony Fisher's overlapping family | Tony Ball-in-Cube; Tony V-Dome Cube; Tony V-Robot Cube; Tony Trophy Infinity Cube | [tony-overlapping.md](tony-overlapping.md) |
-| 30 | 2×2s in new bodies | SQ224 Plus; Devil Fruit 2×2 V1; Devil Fruit 2×2 V2; X-2×2 V2; X-2×2 V3 | [new-bodies-2x2.md](new-bodies-2x2.md) |
+| 28 | Calvin's houses | Calvin's 4×4 Inverted Glassy House Cube V3; Calvin's 4×4 Inverted Glassy House Cube V4; Calvin's Sydney Opera House 3×3 V1; Calvin's Sydney Opera House 3×3 V2 | [calvin-houses.md](calvin-houses.md) |
+| 29 | Tony Fisher's overlapping family | Tony V-Dome Cube; Tony V-Robot Cube; Tony Trophy Infinity Cube | [tony-overlapping.md](tony-overlapping.md) |
+| 30 | 2×2s in new bodies | WitEden SQ224; SQ224 Plus; Devil Fruit 2×2 V1; Devil Fruit 2×2 V2; X-2×2 V2; X-2×2 V3 | [new-bodies-2x2.md](new-bodies-2x2.md) |
 
 ## Look before deciding
 
@@ -60,8 +61,6 @@ These may be new, but the store's text does not say enough. One look at photos s
 | Glassy House 4×4 II (Calvin) | Whether it differs from the app's Glassy House I in more than colour |
 | [Shape Shift 3×3×5](https://www.hknowstore.com/product/Shape-Shift-3x3x5-Black-Body-NS-CB1183) | Whether it is a plain 3×3×5 |
 | [Flame Mirror](https://www.hknowstore.com/locale/en-US/product/Flame-Mirror-White-Body-NS-CB1292), [Flame Pyraminx](https://www.hknowstore.com/locale/en-US/product/Flame-Pyraminx-Black-Body-NS-CB1289) | Whether only the outline of the tiles differs |
-
-**WitEden SQ224:** left out at first as a 2×2×4. Chunk 30 built its successor, the SQ224 Plus, and found that the SQ224 has a mechanism of its own, so it may be worth adding.
 
 ## Left out
 

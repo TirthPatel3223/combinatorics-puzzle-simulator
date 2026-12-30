@@ -12,7 +12,6 @@ import { BALL } from '../../src/bandaged/specs/overlapping';
 import { State, move } from '../../src/bandaged/state';
 
 const COUNTS: Readonly<Partial<Record<BandagedId, Record<string, number>>>> = {
-  'tony-ball-in-cube': { corner: 8, edge: 24, 'ball centre': 54 },
   'tony-v-dome-cube': { corner: 4, edge: 8, centre: 9, 'ball corner': 4, 'ball edge': 16, 'ball middle edge': 8, 'ball centre': 45 },
   'tony-v-robot-cube': { corner: 4, edge: 16, centre: 45, 'ball corner': 4, 'ball edge': 8, 'ball middle edge': 4, 'ball centre': 9 },
   'tony-trophy-infinity-cube': { corner: 4, edge: 16, centre: 9, 'ball corner': 4, 'ball edge': 8, 'ball middle edge': 4, 'ball centre': 45 },

@@ -58,7 +58,6 @@ export const GRID_MODS = [
   { id: 'calvins-sydney-opera-house-4x4-i', title: "Calvin's Sydney Opera House 4×4 I", subtitle: 'Half a 4×4 axis cube on half a plain 4×4', ...BUILD, badge: 'Half axis' },
   { id: 'calvins-4x4-inverted-glassy-house-cube-v3', title: "Calvin's 4×4 Inverted Glassy House Cube V3", subtitle: 'A tall see-through roof on walls of 4×4 Fisher pieces · the Slim Tower', ...BUILD, badge: 'House' },
   { id: 'calvins-4x4-inverted-glassy-house-cube-v4', title: "Calvin's 4×4 Inverted Glassy House Cube V4", subtitle: 'A thin see-through roof that stands out over walls of 4×4 Fisher pieces', ...BUILD, badge: 'House' },
-  { id: 'calvins-noah-ark-4x4', title: "Calvin's Noah Ark 4×4", subtitle: 'A see-through cabin in a hull of Megamorphix pieces · changes shape', ...BUILD, badge: 'Ark' },
   { id: 'calvins-sydney-opera-house-3x3-v1', title: "Calvin's Sydney Opera House 3×3 V1", subtitle: 'One layer of a turned 3×3 on two of a plain one · changes shape', ...BUILD, badge: 'Sails' },
   { id: 'calvins-sydney-opera-house-3x3-v2', title: "Calvin's Sydney Opera House 3×3 V2", subtitle: 'Two layers of a turned 3×3 on one of a plain one · changes shape', ...BUILD, badge: 'Sails' },
   { id: 'tony-ufo-cube-5x5', title: 'Tony UFO Cube 5×5', subtitle: 'Parts of a 4×4, a 5×5 and a 5×5 ball · bandaged corners', ...BUILD, badge: 'Bandaged' },

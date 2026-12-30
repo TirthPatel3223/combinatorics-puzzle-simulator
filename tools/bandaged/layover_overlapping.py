@@ -12,8 +12,6 @@ cv2.setNumThreads(1)
 UP = (0, 1, 0); D = '../tony29/photos/'
 def ph(mesh, photo, box, at, **more): return (mesh, D + photo, box, 0, 0, {'at': (at, UP), 'hollow': 1, **more})
 MINE = [
-    ph('tony-ball-in-cube', 'lm_bic_2545.jpg', (.144, .125, .875, .875), (-.12, .45, 1)),
-    ph('tony-ball-in-cube@chequer', 'tony-ball-in-cube_0.jpg', (.505, .19, .975, .885), (1, .7, 1)),
     ph('tony-v-dome-cube', 'lm_dome_4450.jpg', (.087, .055, .923, .955), (-.5, .35, 1)),
     ph('tony-v-dome-cube@base', 'tony-v-dome-cube_0.jpg', (.522, .245, .963, .875), (1, .5, 1)),
     ph('tony-v-robot-cube@head', 'tony-v-robot-cube_0.jpg', (.515, .245, .953, .85), (1, .5, 1)),

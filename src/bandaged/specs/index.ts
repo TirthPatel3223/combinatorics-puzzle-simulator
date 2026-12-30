@@ -99,7 +99,6 @@ const MAKE: Readonly<Record<BandagedId, (pattern?: string | null) => Draft>> = {
   'siamese-mirror-cube-2': joinedShapes.siameseMirror2,
   'tony-overlapping-cube': joinedShapes.overlappingCube,
   ...hidden.HIDDEN_MAKE,
-  'tony-ball-in-cube': overlapping.ballInCube,
   'tony-v-dome-cube': overlapping.vDome,
   'tony-v-robot-cube': overlapping.vRobot,
   'tony-trophy-infinity-cube': overlapping.trophyInfinity,

@@ -1,6 +1,7 @@
 /**
  * Little mechanisms that solve into the wrong-looking place: the Square Honeycomb's twelve wedges with one half of them set a quarter
- * turn round (X-2x2 V2 and V3), and a 2x2x2 whose corners are caps with the wedges of a 16-part ring under them (SQ224 Plus).
+ * turn round (X-2x2 V2 and V3), and a 2x2x2 whose corners are caps with the wedges of a 16-part ring under them (SQ224 Plus),
+ * or of a 12-part ring in a taller box (SQ224).
  */
 
 import { axisAngleMat3, normalize } from '../../puzzle/vec';
@@ -67,25 +68,46 @@ function xTwo(): Draft {
   };
 }
 
-/** Half the height of the ring under the caps. */
+/** Half the height of the two rings between the caps. */
 export const RING = 0.5;
-function sq224(): Draft {
+/** Half the height of the box of the SQ224, whose caps are cubes. */
+export const TALL = 1.5;
+
+/** Halves that always turn, and under each side a ring of wedges `step` degrees wide. */
+function ringed(step: number): Pick<Draft, 'cuts' | 'grips'> {
   const caps: readonly Surf[] = [plane(Y, RING), plane(neg(Y), RING)];
-  /** Every other wedge of the ring lies along a diagonal's side: all are 22.5° wide. */
-  const spokes = [22.5, 45, 67.5, 112.5, 135, 157.5].map((a): Cut => ({ s: plane(aim(a), 0), within: [[3, -1], [4, -1]] }));
-  const cuts: Cut[] = [plane(X, 0), plane(Y, 0), plane(Z, 0), ...caps].map((s): Cut => ({ s })).concat(spokes);
+  const spokes = Array.from({ length: 180 / step }, (_, i) => i * step).filter((a) => a % 90).map((a): Cut => ({ s: plane(aim(a), 0), within: [[3, -1], [4, -1]] }));
+  return {
+    cuts: [plane(X, 0), plane(Y, 0), plane(Z, 0), ...caps].map((s): Cut => ({ s })).concat(spokes),
+    grips: [
+      ...HALVES,
+      ...FACES.map(({ name, label, n }) => grip(name.toLowerCase(), `ring under the ${label}`, 'Rings', n, [[plane(n, 0), 1], [plane(n, RING), -1]], step, 3)),
+    ],
+  };
+}
+
+function sq224(): Draft {
+  const { cuts, grips } = ringed(30);
+  return {
+    name: 'WitEden SQ224', kind: '2×2×4', meta: 'WitEden',
+    about: 'A 2×2×4 crossed with a Square-1. Four cubes lie at either end, and between them two flat rings of twelve wedges, 30° wide each: every corner has a wedge on both its sides and one round its edge. The halves always turn, also out of shape. The ring under a side turns by itself in twelfths, but only while all four cubes of that half are on that side.',
+    body: FACES.map(({ n }, i) => ({ s: plane(n, n[1] ? TALL : 1), color: i })), colors: [WHITE, YELLOW, GREEN, BLUE, RED, ORANGE], cuts, grips,
+    group: keptBy(groupOf([axisAngleMat3(Y, 90 * D), axisAngleMat3(X, 180 * D)]), cuts), views: CUBE.views,
+    look: { plastic: BLACK, border: 0.05, corner: 0.09, round: 0.026, ridge: 0.045 },
+    shifts: true, bandaged: true, scramble: 60, example: "u3 R2 d2 F2 U' R",
+  };
+}
+
+function sq224Plus(): Draft {
+  const { cuts, grips } = ringed(22.5);
   return {
     name: 'SQ224 Plus', kind: '2×2 mod', meta: 'Ji',
     about: 'A 2×2×2 crossed with a Square-1. Every corner is a cap with four wedges under it, 22.5° wide each. The halves always turn. The ring of 16 wedges under a side turns by itself in sixteenths, but only while all four caps of that half are on that side.',
-    body: cubeBody, colors: [WHITE, YELLOW, ORANGE, RED, GREEN, BLUE], cuts,
-    grips: [
-      ...HALVES,
-      ...FACES.map(({ name, label, n }) => grip(name.toLowerCase(), `ring under the ${label}`, 'Rings', n, [[plane(n, 0), 1], [plane(n, RING), -1]], 22.5, 3)),
-    ],
+    body: cubeBody, colors: [WHITE, YELLOW, ORANGE, RED, GREEN, BLUE], cuts, grips,
     group: keptBy(CUBE_GROUP, cuts), views: CUBE.views,
     look: { plastic: BLACK, border: 0.034, corner: 0.03, round: 0.024, ridge: 0.045 },
     shifts: true, bandaged: true, scramble: 60, example: "u3 R2 d5 F2 U' R",
   };
 }
 
-export const NEW_BODIES: Family = { 'calvins-x-2x2-v2': xTwo, 'calvins-x-2x2-v3': xThree, 'sq224-plus': sq224 };
+export const NEW_BODIES: Family = { 'calvins-x-2x2-v2': xTwo, 'calvins-x-2x2-v3': xThree, 'witeden-sq224': sq224, 'sq224-plus': sq224Plus };

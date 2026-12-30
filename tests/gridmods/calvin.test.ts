@@ -13,8 +13,6 @@ const BODIES: Record<string, readonly number[]> = {
   // see-through cube, black Fisher cube
   'calvins-4x4-inverted-glassy-house-cube-v3': [28, 28],
   'calvins-4x4-inverted-glassy-house-cube-v4': [28, 28],
-  // cabin, hull: the cabin's middle piece has no outside
-  'calvins-noah-ark-4x4': [19, 37],
   // plain cube, turned cube
   'calvins-sydney-opera-house-3x3-v1': [17, 9],
   'calvins-sydney-opera-house-3x3-v2': [9, 17],
