@@ -33,6 +33,8 @@ export interface Cut {
   readonly within?: ReadonlyArray<readonly [cut: number, side: Side]>;
   /** Or only where this holds; the edges of that region must be cuts themselves. */
   readonly where?: (p: Vec3) => boolean;
+  /** Hollows a piece from behind and nowhere reaches its outside: stickers do not mind it. */
+  readonly behind?: boolean;
 }
 
 /** One layer and the way it turns. */

@@ -157,6 +157,12 @@ export const GRID_MODS = [
   { id: 'manqube-3x5x7-axis-cube', title: 'Manqube 3×5×7 Axis Cube', subtitle: 'A 3×5×7 turned 60° about a corner inside a cube · changes shape', ...FISHER, badge: '3×5×7' },
   { id: 'manqube-3x5x7-mirror-cube', title: 'Manqube 3×5×7 Mirror Cube', subtitle: 'A 3×5×7 in a cube of one colour, its outer layers all different · solved by shape', ...MIRROR, badge: '3×5×7' },
   { id: 'manqube-3x5x7-curvy-mirror-cube', title: 'Manqube 3×5×7 Curvy Mirror Cube', subtitle: 'A 3×5×7 as a mirror cube with twisted sides · one colour', ...MIRROR, badge: '3×5×7' },
+  { id: 'manqube-3x3-hexagonal-ghost', title: 'Manqube 3×3 Hexagonal Ghost', subtitle: 'A 3×3 tilted in a six-sided prism, layers askew · line them up first · one colour', ...MIRROR, badge: 'Ghost' },
+  { id: 'manqube-3x3-hexagonal-bipyramid-ghost', title: 'Manqube 3×3 Hexagonal Bipyramid Ghost', subtitle: 'A 3×3 tilted in a six-sided double pyramid, layers askew · line them up first · one colour', ...MIRROR, badge: 'Ghost' },
+  { id: 'manqube-4x4-hexagonal-bipyramid-ghost', title: 'Manqube 4×4 Hexagonal Bipyramid Ghost', subtitle: 'A 4×4 tilted in a six-sided double pyramid, layers askew · line them up first · one colour', ...MIRROR, badge: 'Ghost' },
+  { id: 'manqube-4x4-octahedron-ghost', title: 'Manqube 4×4 Octahedron Ghost', subtitle: 'A 4×4 tilted in an octahedron, layers askew · line them up first · one colour', ...MIRROR, badge: 'Ghost' },
+  { id: 'manqube-4x4-dodecahedron-ghost', title: 'Manqube 4×4 Dodecahedron Ghost', subtitle: 'A 4×4 tilted in a dodecahedron, layers askew · line them up first · one colour', ...MIRROR, badge: 'Ghost' },
+  { id: 'manqube-4x4-icosahedron-ghost', title: 'Manqube 4×4 Icosahedron Ghost', subtitle: 'A 4×4 tilted in an icosahedron, layers askew · line them up first · one colour', ...MIRROR, badge: 'Ghost' },
 ] as const satisfies readonly GridModEntry[];
 
 export type GridModId = (typeof GRID_MODS)[number]['id'];
@@ -174,6 +180,12 @@ export const BARE: Partial<Record<GridModId, number>> = {
   'lee-ghost-cube-6x6': 12,
   'lee-ghost-cube-7x7': 10,
   'manqube-4x4-curvy-mirror': 6,
+  'manqube-3x3-hexagonal-bipyramid-ghost': 6,
+  'manqube-3x3-hexagonal-ghost': 3,
+  'manqube-4x4-dodecahedron-ghost': 9,
+  'manqube-4x4-hexagonal-bipyramid-ghost': 10,
+  'manqube-4x4-icosahedron-ghost': 27,
+  'manqube-4x4-octahedron-ghost': 7,
   'mefferts-ghost-hedgehog': 3,
   'ninja-ghost-cube': 3,
   'yj-windmill-cube': 12,

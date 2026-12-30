@@ -220,6 +220,7 @@ export const ASSORTED = [
   { id: 'sq224-plus', title: 'SQ224 Plus', subtitle: 'Ji · a 2×2 crossed with a Square-1 · changes shape', badge: '2×2' },
   { id: 'zepuzzles-devil-fruit-2x2-v1', title: 'Devil Fruit 2×2 V1', subtitle: 'ZePuzzles · a purple fruit full of swirls', badge: '2×2' },
   { id: 'zepuzzles-devil-fruit-2x2-v2', title: 'Devil Fruit 2×2 V2', subtitle: 'ZePuzzles · a pink fruit of spotted petals', badge: '2×2' },
+  { id: 'ji-dia-in-dia-octahedron', title: 'Ji Dia-in-Dia Octahedron', subtitle: 'A 3×3 as an octahedron whose tips reach the middles of its edges · keeps its shape', badge: '3×3' },
 ] as const satisfies readonly AssortedEntry[];
 
 export type AssortedId = (typeof ASSORTED)[number]['id'];

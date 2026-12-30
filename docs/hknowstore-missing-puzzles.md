@@ -35,7 +35,6 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 
 | Chunk | New shapes | Puzzles |
 |---|---|---|
-| 21 | Ghosts and an octahedron on 3×3 and 4×4 cores | 8 |
 | 22 | Ghosts and mirrors on other cores | 7 |
 | 24 | Large Axis and Fisher cubes | 5 |
 | 25 | 3×5×7 mods | 4 |
@@ -228,23 +227,6 @@ All seven are in the app: [rhombic-tuttminx.md](rhombic-tuttminx.md).
 ## Part 2: new shapes on a mechanism the app has
 
 The turns are known; the body is new. They are no copies of an app puzzle, but if you only want new mechanisms, skip this part.
-
-### Chunk 21: Ghosts and an octahedron on 3×3 and 4×4 cores (8)
-
-**Turns:** A 3×3×3 or 4×4×4 tilted inside another solid, some layers a few degrees askew. One colour, solved by shape. The last one is a plain shape mod.
-
-**Start from:** The ghost cubes in `src/gridmods` and `solids.ts`, `houses.ts` for the hexagon bodies.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [3×3 Hexagonal Ghost](https://www.hknowstore.com/locale/en-US/product/3x3x3-Hexagonal-Ghost-Cube-Blue-Body-Manqube-Mod-NS-CB5512) | CB5512 | hexagonal prism |
-| [3×3 Hexagonal Bipyramid Ghost](https://www.hknowstore.com/locale/en-US/product/3x3-Hexagonal-Bipyramid-Ghost-cube-Black-Body-Manqube-Mod-NS-CB5498) | CB5498 |  |
-| [4×4 Hexagonal Bipyramid Ghost](https://www.hknowstore.com/locale/en-US/product/4x4-Hexagonal-Bipyramid-Ghost-Cube-Blue-Body-with-Orange-Stickers-Manqube-Mod-NS-CB5554) | CB5554 |  |
-| [3×3 Octahedron Ghost](https://www.hknowstore.com/locale/en-US/product/3x3-Octahedron-Ghost-cube-Blue-body-with-yellow-stickers-Manqube-Mod-NS-CB5618) | CB5618 |  |
-| [4×4 Octahedron Ghost](https://www.hknowstore.com/locale/en-US/category/Hand%20Mod%20Puzzle)\* |  | name seen in the store's list |
-| [4×4 Dodecahedron Ghost](https://www.hknowstore.com/locale/en-US/product/4x4x4-Dodecahedron-Ghost-Cube-Black-Body-with-Blue-Sticker-Manqube-Mod-NS-CB5439) | CB5439 |  |
-| [4×4 Icosahedron Ghost](https://www.hknowstore.com/locale/en-US/product/4x4-Icosahedron-Ghost-Cube-Black-body-with-Green-Stickers-Manqube-Mod-NS-CB5530) | CB5530 |  |
-| [Dia-in-Dia Octahedron (Ji)](https://www.hknowstore.com/locale/en-US/product/Dia-in-Dia-Octahedron-Black-Body-Ji-mod-NS-CB5815) | CB5815 | 3×3×3 core, an octahedron standing in another |
 
 ### Chunk 22: Ghosts and mirrors on other cores (7)
 

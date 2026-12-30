@@ -9,6 +9,12 @@ import { length, sub } from '../../src/puzzle/vec';
 
 /** Pieces, and how many layers are free in the solved puzzle. */
 const FACTS: Record<GridModId, readonly [pieces: number, free: number]> = {
+  'manqube-3x3-hexagonal-ghost': [26, 5],
+  'manqube-3x3-hexagonal-bipyramid-ghost': [26, 5],
+  'manqube-4x4-hexagonal-bipyramid-ghost': [56, 7],
+  'manqube-4x4-octahedron-ghost': [56, 7],
+  'manqube-4x4-dodecahedron-ghost': [56, 7],
+  'manqube-4x4-icosahedron-ghost': [56, 7],
   'cubestyle-4x4-axis-cube': [56, 12],
   'calvins-4x4-fisher-cube': [56, 12],
   'lefun-4x4-windmill-cube': [56, 12],

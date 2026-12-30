@@ -10,6 +10,7 @@ import { GRID_MODS, type GridModId } from './ids';
 import { BOX_VIEWS, CALVIN, COLOR, type Cuts, D, type Draft, FISHER, LEADS, SHOP, SIDES, SIX, STRAIGHT, TALL_VIEWS, TETRA, type Turning, type Views, X, Y, Z, about, askew, bare, boxBody, cells, cube, even, foil, gripsOf, look, morphix, neg, plain, rotated, settled, shared, slabs, sticker, times } from './kit';
 import { DUOS } from './duos';
 import { CALVIN_HOUSES, CALVIN_SOURCES } from './calvin';
+import { GHOSTS_IN_SOLIDS } from './ghostSolids';
 import { HOUSES } from './houses';
 import type { Block, Body, Face, Spec, Triple } from './spec';
 import { type Surf, ball, cylinder, plane, puffed } from './surface';
@@ -190,6 +191,7 @@ const DRAFTS: Record<GridModId, () => Draft> = {
   ...HOUSES,
   ...CALVIN_HOUSES,
   ...WALLS,
+  ...GHOSTS_IN_SOLIDS,
   ...WARPS,
   ...MIRRORS,
   ...SUPERS,

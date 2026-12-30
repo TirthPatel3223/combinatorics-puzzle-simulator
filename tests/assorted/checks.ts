@@ -233,6 +233,7 @@ const PIECES: Record<AssortedId, number> = {
   'sq224-plus': 40,
   'zepuzzles-devil-fruit-2x2-v1': 8,
   'zepuzzles-devil-fruit-2x2-v2': 8,
+  'ji-dia-in-dia-octahedron': 26,
 };
 
 /** Puzzles with a layer that only carries one colour round, as a wheel of one colour: its turn shows no change. The DNA cubes are square on every level. */
