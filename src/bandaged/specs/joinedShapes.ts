@@ -3,8 +3,9 @@
 import { type Mat3, type Vec3, add, cross, dot, mat3Mul, mat3Transpose, mat3Vec, normalize, scale, sub } from '../../puzzle/vec';
 import { type BodyPlan, type Joint, join, layersOf, looseCube } from '../bodies';
 import { clear } from '../collide';
-import { CUT, JOIN, type Mesher, SEAM, type Poly, between, box, clip, cornersOf, middleOf, roundedPoly, split } from '../geom';
+import { CUT, type Mesher, type Poly, between, box, clip, cornersOf, middleOf, split } from '../geom';
 import { CUBE_VIEWS, type Cell, FACES, type FaceId, NORMAL, gridPieces } from '../grids';
+import { notchedBar } from '../notch';
 import type { Grip, Half, Piece, Tile } from '../spec';
 import type { Draft } from './common';
 import { SOLID, STICKERS } from './common';
@@ -323,35 +324,23 @@ export const layersIn = (c: Cell): number => c.filter((x) => x === 0 || x === 4)
 export const outsideOnly = (p: Poly): Poly => p.map((f) => (f.tag >= 0 && Math.abs(f.d - 2) > 1e-6 ? { ...f, tag: CUT } : f));
 
 /**
- * An edge as long as those of a 4×4×4: it reaches to the middle of its side. There its back is hollow, clear of the middle layer
- * when that one turns. The hollow is made of flat wedges.
+ * An edge as long as those of a 4×4×4: it reaches to the middle of its side. It is solid right up to the centres, and only the part over
+ * the middle layer is notched, so that the centres can turn behind its lip.
  */
-export function hollowEdge(c: Cell, wedges: number): { readonly cells: readonly Poly[]; readonly web: Poly | null } {
+export function longEdge(c: Cell): Pick<Piece, 'cells' | 'ghost' | 'solid'> {
   const line = OVERLAP_LINE;
   const a = c.findIndex((x) => x === 1 || x === 3);
   const sign = c[a] === 3 ? 1 : -1;
   const lo = c.map((x, i) => (i === a ? (sign > 0 ? 0 : -1) : line[x])) as unknown as Vec3;
   const hi = c.map((x, i) => (i === a ? (sign > 0 ? 1 : 0) : line[x + 1])) as unknown as Vec3;
   const whole = box(lo, hi, (['R', 'L', 'U', 'D', 'F', 'B'] as const).map((f) => (c.some((x, i) => i !== a && NORMAL[f][i] === (x === 4 ? 1 : -1)) ? FACES.indexOf(f) : CUT)));
-  const out = [0, 1, 2].map((i) => (i === a ? 0 : c[i] === 4 ? 1 : -1)) as unknown as Vec3;
-  const along = [0, 1, 2].map((i) => (i === a ? sign : 0)) as unknown as Vec3;
-  const back = clip(clip(whole, scale(out, R2), 3 * R2, JOIN)!, scale(along, -1), -THIRD)!.map((f) => (f.tag >= 0 ? { ...f, tag: CUT } : f));
-  // In front it lies outside the circle that the corners of the centres sweep. A few wedges about the axis
-  // follow that circle, the outer ones right from the edge of the centres.
-  const [p1, p2] = [0, 1, 2].filter((i) => i !== a).map((i) => [0, 1, 2].map((k) => (k === i ? out[i] : 0)) as unknown as Vec3);
-  const at = (angle: number, turn = 0): Vec3 => add(scale(p1, Math.cos(angle + turn)), scale(p2, Math.sin(angle + turn)));
-  const from = Math.atan(0.5);
-  const wide = (Math.PI / 2 - 2 * from) / wedges;
-  const front = Array.from({ length: wedges }, (_, k) => {
-    const [lo, hi] = [from + k * wide, from + (k + 1) * wide];
-    let cell: Poly | null = clip(clip(whole, scale(out, -R2), -3 * R2, JOIN)!, scale(at(k < wedges / 2 ? lo : hi), -1), -Math.sqrt(5), CUT);
-    if (cell && k > 0) cell = clip(cell, at(lo, -Math.PI / 2), 0, SEAM);
-    if (cell && k < wedges - 1) cell = clip(cell, at(hi, Math.PI / 2), 0, SEAM);
-    return cell;
-  }).filter((c) => c !== null);
-  // A thin web that closes the hollow.
-  const web = [[scale(out, R2), 3 * R2 + 0.03], [p1, 1.94], [p2, 1.94]].reduce<Poly | null>((q, [n, d]) => q && clip(q, n as Vec3, d as number), clip(whole, scale(out, -R2), -3 * R2));
-  return { cells: [...front, back], web };
+  const unit = (i: number, d: number) => [0, 1, 2].map((k) => (k === i ? d : 0)) as unknown as Vec3;
+  const [p1, p2] = [0, 1, 2].filter((i) => i !== a).map((i) => unit(i, c[i] === 4 ? 1 : -1));
+  const bar = { out: [p1, p2], along: unit(a, sign), near: 1, far: 2, notch: THIRD, length: 1 } as const;
+  // For the cuts, colours and collisions: the bar, and the corner that the turning centres (√5 from the axis) leave of the lip.
+  const bulk = clip(whole, scale(bar.along, -1), -THIRD)!;
+  const lip = clip(clip(whole, bar.along, THIRD)!, scale(add(p1, p2), -R2), -Math.sqrt(5))!;
+  return { cells: [bulk, lip], ghost: true, solid: (m: Mesher, look) => notchedBar(m, bar, look) };
 }
 
 /** Every layer by itself: faces, inner layers and middle layers. */
@@ -372,10 +361,7 @@ export function overlappingCube(): Draft {
     const n = layersIn(p.own[0]);
     const kind = ['inside', 'centre', 'edge', 'corner'][n];
     if (n !== 2) return { ...p, kind, hidden: !n, tiles: [], cells: p.cells.map(outsideOnly) };
-    const { cells, web } = hollowEdge(p.own[0], 4);
-    // The web is only drawn, so that no light falls through.
-    const solid = (m: Mesher) => web && roundedPoly(m, web, { gap: 0.002, radius: 0.002 }, () => -1);
-    return { kind, solid, tiles: [], cells, hull: cornersOf(p.cells[0]), own: p.own } as Piece;
+    return { kind, tiles: [], ...longEdge(p.own[0]), hull: cornersOf(p.cells[0]) };
   });
   const grips = overlapGrips();
   return {

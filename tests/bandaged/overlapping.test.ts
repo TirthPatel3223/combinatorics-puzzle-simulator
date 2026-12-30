@@ -12,6 +12,7 @@ import { BALL } from '../../src/bandaged/specs/overlapping';
 import { State, move } from '../../src/bandaged/state';
 
 const COUNTS: Readonly<Partial<Record<BandagedId, Record<string, number>>>> = {
+  'tony-overlapping-cube': { corner: 8, edge: 24, centre: 54 },
   'tony-v-dome-cube': { corner: 4, edge: 8, centre: 9, 'ball corner': 4, 'ball edge': 16, 'ball middle edge': 8, 'ball centre': 45 },
   'tony-v-robot-cube': { corner: 4, edge: 16, centre: 45, 'ball corner': 4, 'ball edge': 8, 'ball middle edge': 4, 'ball centre': 9 },
   'tony-trophy-infinity-cube': { corner: 4, edge: 16, centre: 9, 'ball corner': 4, 'ball edge': 8, 'ball middle edge': 4, 'ball centre': 45 },
@@ -167,6 +168,32 @@ describe.each(IDS)('%s', (id) => {
     for (const g of modelOf(id).spec.grips) expect(after(id, `(${g.name})4`).isSolved()).toBe(true);
     expect(after(id, "(R U R' U')6").isSolved()).toBe(true);
     expect(after(id, "R U R' U'").isSolved()).toBe(false);
+  });
+});
+
+describe('the long edges', () => {
+  it('come as close to the centres as any two parts do, in every section, and so does their lip', () => {
+    // An edge with its notch towards the middle: what lies nearest to the centres of the front, at each place along it.
+    for (const id of IDS) {
+      const model = modelOf(id);
+      const { gap, radius } = model.spec.look;
+      model.pieces.forEach((p, i) => {
+        if (p.kind !== 'edge') return;
+        const { positions } = meshesOf(id)[i];
+        const all = Array.from({ length: positions.length / 3 }, (_, v): Vec3 => [positions[3 * v], positions[3 * v + 1], positions[3 * v + 2]]);
+        const far = [0, 1, 2].filter((a) => all.every((q) => Math.abs(q[a]) > 0.9));
+        expect(far.length).toBe(2);
+        const along = [0, 1, 2].find((a) => !far.includes(a))!;
+        for (const [a, b] of [far, [far[1], far[0]]]) {
+          const lip = all.filter((q) => Math.abs(q[along]) < 1 / 3 && Math.abs(q[b]) > 2 - radius - 1e-6);
+          const bar = all.filter((q) => Math.abs(q[along]) > 1 / 3 && Math.abs(q[b]) > 2 - radius - 1e-6);
+          const nearest = (list: Vec3[]) => Math.min(...list.map((q) => Math.abs(q[a])));
+          expect(nearest(bar)).toBeCloseTo(1 + gap, 5);
+          expect(nearest(lip)).toBeGreaterThan(1 + gap - 1e-6);
+          expect(nearest(lip)).toBeLessThan(1 + gap + 0.02);
+        }
+      });
+    }
   });
 });
 

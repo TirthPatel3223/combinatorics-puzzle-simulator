@@ -6,6 +6,7 @@ import { writeFileSync } from 'node:fs';
 import { env } from 'node:process';
 import { it } from 'vitest';
 import { BANDAGED } from '../../src/bandaged/ids';
+import { cornersOf } from '../../src/bandaged/geom';
 import { Model } from '../../src/bandaged/model';
 import { type BuiltPiece, buildPieces } from '../../src/bandaged/render/build';
 import { buildVisuals } from '../../src/bandaged/render/meshes';
@@ -16,13 +17,17 @@ import { renderCornerFaviconSvg } from '../favicons/svgRaster';
 
 const only = env.ONLY?.split(',');
 
-const hasBall = (model: Model) => model.pieces.some((p) => p.ghost && !p.hidden);
-/** Puzzles with parts of a ball: walls of a cut are painted through, so in the icon those with another part right in front go dark. */
+/** Puzzles with parts of a ball or notched edges. */
+const isCarved = (model: Model) => model.pieces.some((p) => p.ghost && !p.hidden);
+/** There the walls of a cut are painted through, so in the icon those with another part right in front go dark. A notch counts as filled. */
 function darkCuts(model: Model, built: readonly BuiltPiece[]): BuiltPiece[] {
-  if (!hasBall(model)) return [...built];
+  if (!isCarved(model)) return [...built];
+  const isBall = (i: number) => model.pieces[i].kind.startsWith('ball');
+  const boxes = model.pieces.map(({ cells }) => [0, 1, 2].map((a) => cells.flatMap(cornersOf).map((p) => p[a])).map((x) => [Math.min(...x), Math.max(...x)]));
   const inside = (i: number, q: readonly number[]) => {
     const p = model.pieces[i];
-    return !p.hidden && (!p.ghost || Math.hypot(...q) < BALL) && p.cells.some((c) => c.every(({ n, d }) => n[0] * q[0] + n[1] * q[1] + n[2] * q[2] < d));
+    if (p.ghost && !isBall(i)) return boxes[i].every(([lo, hi], a) => q[a] > lo && q[a] < hi);
+    return !p.hidden && (!isBall(i) || Math.hypot(...q) < BALL) && p.cells.some((c) => c.every(({ n, d }) => n[0] * q[0] + n[1] * q[1] + n[2] * q[2] < d));
   };
   return built.map((b, i) => {
     if (model.pieces[i].hidden) return b;
@@ -39,9 +44,9 @@ function darkCuts(model: Model, built: readonly BuiltPiece[]): BuiltPiece[] {
 }
 it.each(BANDAGED.filter((q) => !only || only.includes(q.id)).map((q) => [q.id, q.title] as const))('favicon of %s', (id, title) => {
   const own = specOf(id);
-  const ball = hasBall(new Model(own));
+  const carved = isCarved(new Model(own));
   // In the icon the cuts of coloured plastic have to show.
-  const spec = own.look.paint ? { ...own, look: { ...own.look, gap: Math.max(own.look.gap, ball ? 0.045 : 0.035), radius: ball ? 0.008 : own.look.radius, plastic: '#141416' } } : own;
+  const spec = own.look.paint ? { ...own, look: { ...own.look, gap: Math.max(own.look.gap, carved ? 0.045 : 0.035), radius: carved ? 0.008 : own.look.radius, plastic: '#141416' } } : own;
   const model = new Model(spec);
   const { root, visuals } = buildVisuals(model, darkCuts(model, buildPieces(model)));
   // The drawing tool knows one material a mesh; the colours are in the vertices.
