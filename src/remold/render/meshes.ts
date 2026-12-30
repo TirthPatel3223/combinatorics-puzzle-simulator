@@ -2,7 +2,7 @@
 
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import * as THREE from 'three';
-import type { Mat3 } from '../../puzzle/vec';
+import { type Mat3, type Vec3, dot, length } from '../../puzzle/vec';
 import { colourBall } from '../../render/colourBall';
 import { loadManifoldKernel } from '../../render/manifold';
 import type { RemoldId } from '../ids';
@@ -77,6 +77,21 @@ export async function loadPieces(model: Model, onProgress: (share: number) => vo
   }
 }
 
+/** An octahedron round the middle, each side in the colour of the piece straight above it. */
+function octahedron(model: Model, r: number, palette: readonly THREE.Color[]): THREE.BufferGeometry {
+  const g = new THREE.OctahedronGeometry(r);
+  const at = g.getAttribute('position');
+  const color = new Float32Array(3 * at.count);
+  for (let i = 0; i < at.count; i += 3) {
+    const out = [0, 1, 2].map((k) => at.getComponent(i, k) + at.getComponent(i + 1, k) + at.getComponent(i + 2, k)) as unknown as Vec3;
+    const above = (c: Vec3) => dot(out, c) / length(c);
+    const piece = model.pieces.reduce((a, b) => (above(b.center) > above(a.center) ? b : a));
+    for (let k = 0; k < 3; k++) palette[piece.sites[0].color].toArray(color, 3 * (i + k));
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(color, 3));
+  return g;
+}
+
 export function buildVisuals(model: Model, built: readonly BuiltPiece[]): SceneAssets {
   const { look, colors, middle, core, body } = model.spec;
   const root = new THREE.Group();
@@ -105,7 +120,8 @@ export function buildVisuals(model: Model, built: readonly BuiltPiece[]): SceneA
     root.add(mesh);
     return { id, mesh };
   });
-  if (core && look.paint && !core.shape) root.add(colourBall(core.r, body.filter((f) => f.color >= 0).map((f) => ({ color: colors[f.color], depth: (p) => gap(f.s, p) - Math.max(0, ...(f.only ?? []).map(([s]) => gap(s, p))) })), body.some((f) => f.s.kind !== 'plane' || f.only), bodyLook));
-  else if (core) root.add(new THREE.Mesh(core.shape ? new THREE.OctahedronGeometry(core.r) : new THREE.SphereGeometry(core.r, 64, 40), new THREE.MeshPhysicalMaterial({ ...bodyLook, vertexColors: false, color: core.color })));
+  if (core && 'shape' in core) root.add(new THREE.Mesh(octahedron(model, core.r, palette), new THREE.MeshPhysicalMaterial(bodyLook)));
+  else if (core && look.paint) root.add(colourBall(core.r, body.filter((f) => f.color >= 0).map((f) => ({ color: colors[f.color], depth: (p) => gap(f.s, p) - Math.max(0, ...(f.only ?? []).map(([s]) => gap(s, p))) })), body.some((f) => f.s.kind !== 'plane' || f.only), bodyLook));
+  else if (core) root.add(new THREE.Mesh(new THREE.SphereGeometry(core.r, 64, 40), new THREE.MeshPhysicalMaterial({ ...bodyLook, vertexColors: false, color: core.color })));
   return { root, visuals };
 }

@@ -54,7 +54,7 @@ function drum(name: string, d: Drum, meta: string, about: string, example: strin
     cuts: faces.flatMap(({ list, cut }) => list.flatMap(({ n }) => d.hexagon.map((_, k) => ({ s: cut(n, k) })))),
     grips: [...outer, ...second],
     group: HANOI_GROUP,
-    look: { ...PLAIN, through: true, round: 0.024, ridge: 0.03, inner: 0.016 },
+    look: { ...PLAIN, round: 0.024, ridge: 0.03, inner: 0.016 },
     views: { corner: { dir: aim(32, 32), up: Y }, face: { dir: HANOI_HEXAGONS[0].n, up: Y }, edge: { dir: aim(60, 30), up: Y } },
     // Between two cones that touch there is a slit on either side of the line where they do: no piece reaches into it.
     ...(d.touching ? { empty: (p: Vec3) => HANOI_HEXAGONS.filter(({ n }) => dot(n, p) > d.hexagon[d.hexagon.length - 1]).length > 1 && HANOI_TRIANGLES.every(({ n }) => gap(small(n, d.small.length - 1), p) < 0) } : {}),

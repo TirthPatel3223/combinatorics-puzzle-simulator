@@ -60,7 +60,7 @@ The stem stands in the middle of one corner. On the V2 the two flowers lie acros
 - **V1 shell:** the lower left and back, about a third of it, are on no photo. The swirls there (`SWIRLS`) are made up.
 - **V2 shell:** two rows of petals lie under all the traced ones and show where no photo does (`ROWS`). They are made up.
 - **V2 stem:** the shops disagree. At Cubein the curl points one way, at Globalcube the other, with a brighter green. Cubein's is built.
-- Inside the fruits: a black cube half as wide as the fruit, and a black ball just under the shell so that the cuts show as dark lines.
+- Inside the fruits: the real ones sit on a small black 2×2×2. Here they have the fruit's own colour to the middle, as every stickerless puzzle does.
 - **WitEden SQ224:** that a ring can stop at every twelfth, and halves turn from there, follows from its cuts; no photo shows it. The logo on one white cube is left out.
 - **SQ224 Plus:** the rings are as high as the caps (0.5 of a half edge).
 

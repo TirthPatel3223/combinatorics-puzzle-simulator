@@ -49,7 +49,7 @@ const eitans = (id: 'eitans-twist-cube' | 'eitans-fishertwist-cube', name: strin
 /** Solved by shape alone. */
 const dna = (id: 'mfjs-dna-3x3' | 'mfjs-fisher-dna-cube' | 'mfjs-windmill-dna-cube', name: string, about: string, color: string, fade?: Look['fade']): Draft => ({
   name, meta: 'MoYu · MFJS', about: `${about} Its layers are of three thicknesses, so all pieces differ and every turn of a side changes the shape. In one ${fade ? 'run of colours' : 'colour'}: it is solved by shape${fade ? ' and shade' : ''}.`,
-  ...tower(TWISTS[id], [0, 0, 0, 0, 0, 0]), colors: [color], look: { ...PLAIN, round: 0.022, ridge: 0.035, through: true, metal: true, ...(fade ? { fade } : {}) },
+  ...tower(TWISTS[id], [0, 0, 0, 0, 0, 0]), colors: [color], look: { ...PLAIN, round: 0.022, ridge: 0.035, metal: true, ...(fade ? { fade } : {}) },
 });
 
 /** From the thick layer at the bottom to the thin one on top. */

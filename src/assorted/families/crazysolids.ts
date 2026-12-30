@@ -135,7 +135,7 @@ const magicTower = (): Draft => {
     about: 'A domed tetrahedron whose four sides turn, like Jing’s Pyraminx, with a circle on every side. A circle stays behind when its own side turns, so it goes with the opposite tip.',
     body: T_FACES.map(({ n }, i) => ({ s: ball(scale(n, 1 - 1 / bend), 1 / bend), color: i })), colors: ['#3fce35', '#1c74c4', '#dc2028', '#f5df1a'],
     cuts: ringed(sides), grips: towerGrips(sides), group: T_GROUP, views: T_VIEWS,
-    look: { ...PLAIN, through: true, round: 0.03, ridge: 0.06, inner: 0.02 }, crumb: 3e-3, scramble: 30,
+    look: { ...PLAIN, round: 0.03, ridge: 0.06, inner: 0.02 }, crumb: 3e-3, scramble: 30,
   };
 };
 
