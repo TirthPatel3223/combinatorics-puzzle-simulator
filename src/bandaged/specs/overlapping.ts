@@ -15,8 +15,8 @@ import { OVERLAP_LINE as LINE, layersIn, hollowEdge, outsideOnly, overlapGrips }
 
 type Part = 'frame' | 'flat' | 'ball';
 
-/** Radius of the ball, where the cube's faces lie at 2. Fitted: tools/bandaged/ball_radius.py, docs/siamese.md. */
-export const BALL = 1.93;
+/** Radius of the ball, where the cube's faces lie at 2. Fitted on ten photos: tools/bandaged/layover_overlapping.py, docs/tony-overlapping.md. */
+export const BALL = 2.05;
 /** Wedges in the hollow of a frame edge; here it is open to view. */
 const WEDGES = 8;
 const LOOK = { ...SOLID, plastic: '#1c1d20', radius: 0.05, gap: 0.006 };

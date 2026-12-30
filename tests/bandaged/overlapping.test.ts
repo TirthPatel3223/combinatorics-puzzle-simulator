@@ -52,8 +52,8 @@ describe('cells of a ball', () => {
       expect(openEdges(m.positions, m.indices)).toBe(0);
       const n = 60;
       let inside = 0;
-      const top = hi.map((x) => Math.min(x, 2));
-      const low = lo.map((x) => Math.max(x, -2));
+      const top = hi.map((x) => Math.min(x, BALL));
+      const low = lo.map((x) => Math.max(x, -BALL));
       for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) {
         const p = [i, j, k].map((x, a) => low[a] + ((x + 0.5) / n) * (top[a] - low[a]));
         if (Math.hypot(...p) < BALL) inside++;
@@ -191,7 +191,7 @@ describe('the V-Robot', () => {
 
 describe('the ball', () => {
   it('keeps its corners, and lies about as far out as the faces of the cube', () => {
-    expect(BALL).toBeGreaterThan(Math.sqrt(3));
-    expect(BALL).toBeLessThan(2.05);
+    expect(BALL).toBeGreaterThan(1.95);
+    expect(BALL).toBeLessThan(2.15);
   });
 });
