@@ -279,5 +279,20 @@
  "duo-ghost-01": {"puzzle": "aj-duo-ghost-cube", "cam": [-0.04858, -1.06132, 1.15889, -0.02734, 0.10212, 6.10381, 1.28866]},
  "duo-hexcyl-00": {"puzzle": "wu-duo-hexagonal-cylinder", "cam": [0.77715, 1.16491, 0.52397, -0.00852, -0.02705, 5.76156, 1.33947], "light": true},
  "duo-hexcyl-01": {"puzzle": "wu-duo-hexagonal-cylinder", "cam": [-1.49093, -1.28816, -1.90804, 0.04017, 0.01976, 6.81506, 1.44478], "light": true},
- "duo-hexcyl-02": {"puzzle": "wu-duo-hexagonal-cylinder", "cam": [0.117, -2.76844, -1.30047, 0.04243, -0.04629, 5.34512, 1.2676], "light": true}
+ "duo-hexcyl-02": {"puzzle": "wu-duo-hexagonal-cylinder", "cam": [0.117, -2.76844, -1.30047, 0.04243, -0.04629, 5.34512, 1.2676], "light": true},
+ "drum2-1": {"puzzle": "sengso-war-drum-2", "cam": [0.58368, -1.1516, -0.31671, -0.0687, 0.00839, 11.6287, 1.94229], "free": true},
+ "drum2-2": {"puzzle": "sengso-war-drum-2", "cam": [0.87966, -0.9483, -0.59297, 0.06347, 0.10081, 5.82243, 1.30168], "free": true},
+ "drum2-3": {"puzzle": "sengso-war-drum-2", "cam": [0.25488, -1.04537, -0.1463, -0.01189, -0.06422, 13.73578, 2.05092], "free": true},
+ "drum4-1": {"puzzle": "sengso-war-drum-4", "cam": [0.58747, -0.25663, -0.00305, 0.13508, -0.07602, 15.51758, 2.16926], "free": true},
+ "drum4-2": {"puzzle": "sengso-war-drum-4", "cam": [0.78846, -0.60235, -0.22159, 0.13609, -0.00708, 4.93324, 1.16125], "free": true},
+ "drum4-3": {"puzzle": "sengso-war-drum-4", "cam": [-0.38873, 0.05192, 0.15137, 0.00627, -0.03793, 5.62508, 1.25825], "free": true},
+ "drum4-4": {"puzzle": "sengso-war-drum-4", "cam": [0.24345, -1.03459, -0.1305, -0.01363, -0.02435, 16.95721, 2.02198], "free": true},
+ "drum5-1": {"puzzle": "sengso-war-drum-5", "cam": [0.62028, -0.60891, -0.09229, 0.11855, 0.01611, 9.56905, 1.79462], "free": true},
+ "drum5-2": {"puzzle": "sengso-war-drum-5", "cam": [0.60305, -0.75711, -0.17884, 0.04762, 0.05792, 12.17127, 1.9746], "free": true},
+ "drum5-3": {"puzzle": "sengso-war-drum-5", "cam": [0.68127, -1.23611, -0.48362, -0.0193, -0.00075, 4.66903, 1.14428], "free": true},
+ "drum5-4": {"puzzle": "sengso-war-drum-5", "cam": [0.82623, -0.69994, -0.27844, 0.0844, -0.00532, 4.81287, 1.19471], "free": true},
+ "drum5-5": {"puzzle": "sengso-war-drum-5", "cam": [0.24902, -1.036, -0.12467, -0.01372, -0.02014, 15.12954, 1.93074], "free": true},
+ "sloppy-1": {"puzzle": "oskar-sloppy-3x3x3", "inks": true, "cam": [1.25259, 0.07496, 1.71293, 0.0442, 0.04499, 6.09257, 1.23745]},
+ "sloppy-2": {"puzzle": "oskar-sloppy-3x3x3", "inks": true, "cam": [-1.23153, 1.74556, -0.02265, 0.00599, 0.05991, 5.6153, 1.13598]},
+ "sloppy-3": {"puzzle": "oskar-sloppy-3x3x3", "inks": true, "cam": [-0.47448, -1.04757, -2.16843, -0.01792, 0.08737, 7.62557, 1.54206]}
 }

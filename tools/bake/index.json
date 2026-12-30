@@ -5399,6 +5399,50 @@
   "wu-duo-trapezoid-edge-cube": [
    "gridmods",
    "b62003c4"
+  ],
+  "oskar-sloppy-3x3x3": [
+   "assorted",
+   "31a8bdd7"
+  ],
+  "oskar-sloppy-3x3x3.model": [
+   "assorted.model",
+   "dd4a00e4"
+  ],
+  "oskar-sloppy-3x3x3.scrambles": [
+   "assorted.scrambles",
+   "d317b906"
+  ],
+  "sengso-war-drum-2": [
+   "assorted",
+   "0f4db501"
+  ],
+  "sengso-war-drum-2.model": [
+   "assorted.model",
+   "b9d3deed"
+  ],
+  "sengso-war-drum-4": [
+   "assorted",
+   "5b2cd874"
+  ],
+  "sengso-war-drum-4.model": [
+   "assorted.model",
+   "1a2a14b4"
+  ],
+  "sengso-war-drum-4.scrambles": [
+   "assorted.scrambles",
+   "9c2bbee8"
+  ],
+  "sengso-war-drum-5": [
+   "assorted",
+   "45745611"
+  ],
+  "sengso-war-drum-5.model": [
+   "assorted.model",
+   "e7fc6fce"
+  ],
+  "yuxin-corner-helicopter-2x2.scrambles": [
+   "assorted.scrambles",
+   "0b601c29"
   ]
  },
  "plain": [

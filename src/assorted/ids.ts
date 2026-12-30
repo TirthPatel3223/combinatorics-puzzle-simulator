@@ -205,6 +205,10 @@ export const ASSORTED = [
   { id: 'fenz-bermuda-flower-venus', title: 'Fenz Bermuda Flower - Venus', subtitle: 'Turns by a seventh · all three faces start turned', badge: 'Shape-shifting' },
   { id: 'fenz-bermuda-flower-mars', title: 'Fenz Bermuda Flower - Mars', subtitle: 'Turns by a seventh · two faces start turned', badge: 'Shape-shifting' },
   { id: 'fenz-bermuda-flower-mercury', title: 'Fenz Bermuda Flower - Mercury', subtitle: 'Turns by a seventh · one face starts turned', badge: 'Shape-shifting' },
+  { id: 'sengso-war-drum-2', title: 'SengSo War Drum 2-Layer', subtitle: 'A Hanoiminx without edges · four hexagons, four triangles', badge: 'Drum' },
+  { id: 'sengso-war-drum-4', title: 'SengSo War Drum 4-Layer', subtitle: 'Truncated tetrahedron with second layers under all eight faces', badge: 'Drum' },
+  { id: 'sengso-war-drum-5', title: 'SengSo War Drum 5-Layer', subtitle: 'The biggest drum · a Hanoiminx with second layers', badge: 'Drum' },
+  { id: 'oskar-sloppy-3x3x3', title: 'Oskar’s Sloppy 3×3×3', subtitle: 'Axes at 87° instead of 90° · no turn quite lines up · changes shape', badge: '3×3' },
 ] as const satisfies readonly AssortedEntry[];
 
 export type AssortedId = (typeof ASSORTED)[number]['id'];

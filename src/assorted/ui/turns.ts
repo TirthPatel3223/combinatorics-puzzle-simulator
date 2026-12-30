@@ -44,6 +44,9 @@ export function turnLayout(model: PanelModel): TurnLayout {
   return { groups, switched: model.spec.switched ?? groups.reduce((n, g) => n + rowsOf(g), 0) > MAX_ROWS };
 }
 
+/** Whether a click can make a whole turn or go to the next stop: where no layer has plain turns there is nothing to choose. */
+export const hasModes = (model: PanelModel): boolean => !!model.spec.jumbles && model.spec.grips.some((g) => g.degrees > 0);
+
 /** The buttons of one group: clockwise turns, then the same anticlockwise unless the turn is a half turn. */
 export function groupHtml(model: PanelModel, group: TurnGroup): string {
   const { grips } = model.spec;
@@ -91,7 +94,7 @@ const kbd = (k: string) => `<kbd>${k}</kbd>`;
 
 /** The sentence that tells which keys turn what. */
 export function keysHint(model: PanelModel, layout: TurnLayout): string {
-  const { grips, jumbles, strides } = model.spec;
+  const { grips, strides } = model.spec;
   const parts: string[] = [];
   const letters = layout.switched ? [] : grips.filter((g) => isLetter(g.name)).map((g) => kbd(g.name));
   if (letters.length) parts.push(`${letters.join(' ')} turn the layers of that name`);
@@ -99,5 +102,5 @@ export function keysHint(model: PanelModel, layout: TurnLayout): string {
   if (edges && !letters.length) parts.push(`${['QWER', 'ASDF', 'ZXCV'].map((r) => [...r].map(kbd).join('')).join(' · ')} turn the edges`);
   const numbered = numberedGroup(model, layout, 0);
   if (numbered) parts.push(`${kbd('1')}${numbered.grips.length > 1 ? `–${kbd(String(numbered.grips.length))}` : ''} turn the ${layout.switched ? 'layers shown' : numbered.name.toLowerCase()} in the order of the buttons`);
-  return `Keys ${parts.join(', ')} (Shift reverses)${jumbles ? `; ${kbd('J')} toggles Full / Jumble` : strides ? `; ${kbd('J')} toggles ${strides.map((n) => `${roundDegrees(n * grips[0].degrees)}°`).join(' / ')}` : ''}.`;
+  return `Keys ${parts.join(', ')} (Shift reverses)${hasModes(model) ? `; ${kbd('J')} toggles Full / Jumble` : strides ? `; ${kbd('J')} toggles ${strides.map((n) => `${roundDegrees(n * grips[0].degrees)}°`).join(' / ')}` : ''}.`;
 }

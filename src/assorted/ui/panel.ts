@@ -1,6 +1,6 @@
 import { DISCLAIMER_HTML } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
-import { type PanelModel, groupHtml, keysHint, roundDegrees, turnKeys, turnLayout } from './turns';
+import { type PanelModel, groupHtml, hasModes, keysHint, roundDegrees, turnKeys, turnLayout } from './turns';
 
 export type View = 'corner' | 'face' | 'edge';
 
@@ -73,12 +73,14 @@ export function modesOf({ jumbles, strides, grips }: PanelModel['spec']): { read
       jumble: { name: by[1], title: `Turns of ${by[1]} (J)`, note: `Every click turns by ${by[1]}, or on to the next angle at which another circle comes free. Circles beside it may be stuck then.`, tag: () => by[1] },
     };
   }
-  if (!jumbles) return null;
+  if (!jumbles || !grips.some((g) => g.degrees > 0)) return null;
   return {
     full: { name: 'Full', title: 'Whole turns (J)', note: 'Full: every click makes the whole turn.', tag: (steps) => steps },
     jumble: { name: 'Jumble', title: 'Each turn goes to the next stop (J)', note: 'Jumble: every click turns to the next angle where a cut lines up.', tag: () => 'next stop' },
   };
 }
+/** Where no layer has plain turns there is nothing to choose. */
+const STOPS_NOTE = 'Every click turns to the next angle where a cut lines up.';
 
 function legend(model: PanelModel): string {
   if (model.spec.legend) return model.spec.legend;
@@ -105,12 +107,12 @@ function template(model: PanelModel): string {
   const modes = modesOf(spec);
   const groups = layout.groups
     .map((g, k) => {
-      const head = layout.switched ? '' : `<div class="field-label">${g.name} <span class="tag" data-steps="${g.steps}">${g.steps}</span></div>`;
+      const head = layout.switched ? '' : `<div class="field-label">${g.name} <span class="tag"${g.degrees ? ` data-steps="${g.steps}"` : ''}>${g.degrees ? g.steps : 'next stop'}</span></div>`;
       return `<div class="move-group" data-group="${k}"${layout.switched && k ? ' hidden' : ''}>${head}${groupHtml(model, g)}</div>`;
     })
     .join('');
   const chooser = layout.switched
-    ? `<div class="seg seg--five seg--depth" role="group" aria-label="Which layers">${layout.groups.map((g, k) => `<button type="button"${k ? '' : ' class="is-on"'} data-show="${k}" title="${roundDegrees(g.degrees)}° turns">${g.name}</button>`).join('')}</div>`
+    ? `<div class="seg seg--five seg--depth" role="group" aria-label="Which layers">${layout.groups.map((g, k) => `<button type="button"${k ? '' : ' class="is-on"'} data-show="${k}" title="${g.degrees ? `${roundDegrees(g.degrees)}° turns` : 'Turns to stops'}">${g.name}</button>`).join('')}</div>`
     : '';
   const tag = spec.jumbles ? (spec.algorithms ? 'Algorithms, then jumbling' : 'Random turns, then jumbling') : spec.opening ? `${spec.opening} first, then random turns` : spec.slice ? 'Random layers, then the slice' : spec.wheels ? 'Lines up the cuts, then turns a half' : spec.bandaged ? 'Turns that free the seldom layers' : 'Random turns';
   return /* html */ `
@@ -131,7 +133,8 @@ function template(model: PanelModel): string {
       </div>
     </div>
     <p class="mode-note" data-ref="modeNote">${modes[spec.strides ? 'full' : 'jumble'].note}</p>`
-        : '<h2 id="h-turn" class="eyebrow">Turn</h2>'
+        : `<h2 id="h-turn" class="eyebrow">Turn</h2>${spec.jumbles ? `
+    <p class="mode-note">${STOPS_NOTE}</p>` : ''}`
     }
     ${chooser}${groups}
     <p class="status" data-ref="status" role="status">Building the pieces…</p>
@@ -245,7 +248,7 @@ export function createPanel(host: HTMLElement, model: PanelModel, h: PanelHandle
   all('[data-show]').forEach((b) => b.addEventListener('click', () => show(Number(b.dataset.show))));
 
   const modes = modesOf(model.spec);
-  let jumble = !!model.spec.jumbles;
+  let jumble = hasModes(model);
   const setMode = (on: boolean) => {
     if (!modes) return;
     jumble = on;
