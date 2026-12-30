@@ -1,4 +1,3 @@
-import Module from 'manifold-3d';
 import { describe, expect, it } from 'vitest';
 import { TWOS } from '../../src/assorted/families/twos';
 import type { AssortedId } from '../../src/assorted/ids';
@@ -8,6 +7,7 @@ import { innerShare, solidShare, wholeShare } from '../../src/assorted/halving';
 import { scramble, seededRng, stillest } from '../../src/assorted/scramble';
 import { State } from '../../src/assorted/state';
 import { dot, normalize } from '../../src/puzzle/vec';
+import { readyPieces } from '../ready';
 import { modelOf } from './checks';
 
 /** The state after some moves, all of which must be possible. */
@@ -172,11 +172,9 @@ describe('the Dart', () => {
 
 describe('what the stickerless ones show', () => {
   it.each(['xinglun-star-2x2', 'lefun-2x2-dart', 'witeden-2x2-megaminx'] as const)('%s: every piece only has its own colours, all the way through', async (id) => {
-    const wasm = await Module();
-    wasm.setup();
     const m = modelOf(id);
     const some = m.pieces.filter((_, i) => i % Math.ceil(m.pieces.length / 24) === 0);
-    buildPieces(wasm, m, some).forEach((b, i) => {
+    (await readyPieces(m, (wasm) => buildPieces(wasm, m, some), some.map((p) => m.pieces.indexOf(p)))).forEach((b, i) => {
       const shown = new Set(Array.from(b.paint).filter((f) => f < INK).map((f) => (f < 0 ? 'plastic' : m.spec.colors[m.spec.body[f].color])));
       expect([...shown].sort()).toEqual([...new Set(some[i].spots.map((s) => m.spec.colors[s.color]))].sort());
     });

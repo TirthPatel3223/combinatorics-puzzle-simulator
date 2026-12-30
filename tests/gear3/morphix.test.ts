@@ -1,4 +1,3 @@
-import type { Manifold, Mat4 } from 'manifold-3d';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { getGear3Spec } from '../../src/gear3/catalog';
 import { CUBE_GROUP, FACE_NORMAL, UF_FRAME, rotAxisAngle } from '../../src/gear3/geometry';
@@ -11,31 +10,29 @@ import { buildGear3Geometry, buildGear3Solids } from '../../src/gear3/render/pie
 import { generateGear3Scramble } from '../../src/gear3/scramble';
 import { Gear3State } from '../../src/gear3/state';
 import { mulberry32 } from '../../src/puzzle/moves';
-import { type Mat3, type Vec3, dot, mat3Mul, mat3Transpose, mat3Vec } from '../../src/puzzle/vec';
+import { IDENTITY3, type Mat3, type Vec3, dot, mat3Mul, mat3Transpose, mat3Vec } from '../../src/puzzle/vec';
 import { loadManifoldKernel, scoped } from '../../src/render/manifold';
+import { Overlaps, type Placed, mat4Of } from '../../tools/test/overlap';
 
 let wasm: Awaited<ReturnType<typeof loadManifoldKernel>>;
 beforeAll(async () => {
   wasm = await loadManifoldKernel();
 }, 30_000);
 
-const toMat4 = (m: Mat3): Mat4 => [m[0], m[3], m[6], 0, m[1], m[4], m[7], 0, m[2], m[5], m[8], 0, 0, 0, 0, 1];
 /** Largest overlap allowed between two parts, in model units³ (1 unit = 30 mm): nothing but rounding noise. */
 const LIMIT = 1e-8;
 
-interface Item { m: Manifold; owner: string }
+interface Item extends Placed {
+  readonly owner: string;
+}
 
-function worstOverlap(items: readonly Item[]): { vol: number; pair: string } {
-  const boxes = items.map((i) => i.m.boundingBox());
+function worstOverlap(items: readonly Item[], overlaps: Overlaps): { vol: number; pair: string } {
   let vol = 0;
   let pair = '';
   for (let i = 0; i < items.length; i++) {
     for (let j = i + 1; j < items.length; j++) {
       if (items[i].owner === items[j].owner) continue; // a sticker lies on its own body
-      if ([0, 1, 2].some((k) => boxes[i].max[k] < boxes[j].min[k] || boxes[j].max[k] < boxes[i].min[k])) continue;
-      const x = items[i].m.intersect(items[j].m);
-      const v = x.volume();
-      x.delete();
+      const v = overlaps.volume(items[i], items[j]);
       if (v > vol) {
         vol = v;
         pair = `${items[i].owner} x ${items[j].owner}`;
@@ -127,6 +124,7 @@ describe('Gear Mastermorphix — photo-fitted geometry', () => {
   it('every piece is one solid, and no part ever passes through another (solved, one move, scrambled, mid-turn)', () => {
     scoped((keep) => {
       const solids = buildGear3Solids(wasm, keep, model);
+      const overlaps = new Overlaps();
       const vinyl = buildMorphixStickerSolids(wasm, keep, model);
       for (const s of [...solids.parts, ...solids.cogs]) {
         const list = s!.decompose();
@@ -137,10 +135,10 @@ describe('Gear Mastermorphix — photo-fitted geometry', () => {
         const p = model.pieces[id];
         const owner = gear ? `${p.name}.gear` : p.name;
         const body = gear ? solids.cogs[p.edgeIndex]! : solids.parts[id];
-        for (const m of [body, ...(gear ? vinyl.cogs[p.edgeIndex] : vinyl.parts[id])]) out.push({ m: keep(m.transform(toMat4(d))), owner });
+        for (const m of [body, ...(gear ? vinyl.cogs[p.edgeIndex] : vinyl.parts[id])]) out.push({ shape: m, at: mat4Of(d), owner });
       };
       const pose = (st: Gear3State): Item[] => {
-        const out: Item[] = [{ m: solids.core, owner: 'core' }];
+        const out: Item[] = [{ shape: solids.core, at: mat4Of(IDENTITY3), owner: 'core' }];
         for (const p of model.pieces) {
           const back = mat3Transpose(CUBE_GROUP.elements[p.homeOri]);
           place(out, p.id, false, mat3Mul(st.baseMatrix(p.id), back));
@@ -149,7 +147,7 @@ describe('Gear Mastermorphix — photo-fitted geometry', () => {
         return out;
       };
       const check = (items: Item[], what: string): void => {
-        const o = worstOverlap(items);
+        const o = worstOverlap(items, overlaps);
         expect(o.vol, `${what} ${o.pair}`).toBeLessThan(LIMIT);
       };
       check(pose(Gear3State.solved(model)), 'solved');
@@ -166,7 +164,7 @@ describe('Gear Mastermorphix — photo-fitted geometry', () => {
         const middle = rotAxisAngle(axis, -QUARTER_RAD * 2 * SLICE_RATIO * t);
         const [c, s] = [Math.cos(GEAR_SPIN_PER_HALF_RAD * t), Math.sin(GEAR_SPIN_PER_HALF_RAD * t)];
         const spin = mat3Mul(mat3Mul(UF_FRAME, [c, -s, 0, s, c, 0, 0, 0, 1]), mat3Transpose(UF_FRAME));
-        const out: Item[] = [{ m: solids.core, owner: 'core' }];
+        const out: Item[] = [{ shape: solids.core, at: mat4Of(IDENTITY3), owner: 'core' }];
         for (const p of model.pieces) {
           const home = CUBE_GROUP.elements[p.homeOri];
           const m: Mat3 = layer.includes(p.id) ? outer : slice.includes(p.id) ? middle : [1, 0, 0, 0, 1, 0, 0, 0, 1];

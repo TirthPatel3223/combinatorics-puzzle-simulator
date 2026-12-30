@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import type { IcosaId } from '../../src/icosa/ids';
-import { Model } from '../../src/icosa/model';
+import { modelOf } from '../../src/icosa/model';
 import { parseSequence, resolveMove } from '../../src/icosa/notation';
 import { calmestSide, pairShares, placedShares, scramble, seededRng } from '../../src/icosa/scramble';
 import { specOf } from '../../src/icosa/specs';
@@ -9,7 +9,7 @@ import { State, invertTurn } from '../../src/icosa/state';
 /** One scramble of each puzzle, played, undone, and played again from its text. In several files, which run side by side. */
 export function checkScrambles(ids: readonly IcosaId[]): void {
   it.each(ids)('%s: scrambles are legal, listed, mixed, and undo to solved', (id) => {
-    const m = new Model(specOf(id));
+    const m = modelOf(specOf(id));
     const { turns } = scramble(m, seededRng(7));
     const s = State.solved(m);
     for (const t of turns) {

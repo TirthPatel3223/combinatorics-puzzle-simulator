@@ -1,7 +1,7 @@
 import type { Manifold, ManifoldToplevel, Mat4 } from 'manifold-3d';
 import { beforeAll, describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { type Mat3, type Vec3, axisAngleMat3, dot, length } from '../../src/puzzle/vec';
+import { type Vec3, IDENTITY3, axisAngleMat3, dot, length } from '../../src/puzzle/vec';
 import { loadManifoldKernel } from '../../src/render/manifold';
 import { CORE_RADIUS, LOOK, MM } from '../../src/masterkilominx/config';
 import { FACES, GROUP, type Move } from '../../src/masterkilominx/geometry';
@@ -12,6 +12,7 @@ import { MasterKilominxAnimator } from '../../src/masterkilominx/render/animator
 import { type BuiltShape, PROTOTYPES, buildPieceSolid, buildShapes } from '../../src/masterkilominx/render/csg';
 import { buildVisuals, groupPlacement, placement } from '../../src/masterkilominx/render/meshes';
 import { MasterKilominxState } from '../../src/masterkilominx/state';
+import { Overlaps, type Placed, mat4Of, turned } from '../../tools/test/overlap';
 
 /** A volume of 0.01 mm³ in model units: the most two pieces may share. */
 const CONTACT = 0.01 * MM ** 3;
@@ -20,29 +21,20 @@ let wasm: ManifoldToplevel;
 let shapes: Record<PieceKind, BuiltShape>;
 /** Every piece's exact solid in its solved place. */
 let solids: Manifold[];
+/** The same as a kind of piece and where it goes. */
+let homes: Placed[];
 let prototypes: Record<PieceKind, Manifold>;
-
-const mat4 = (m: Mat3): Mat4 => [m[0], m[3], m[6], 0, m[1], m[4], m[7], 0, m[2], m[5], m[8], 0, 0, 0, 0, 1];
 
 beforeAll(async () => {
   wasm = await loadManifoldKernel();
   shapes = buildShapes(wasm);
   prototypes = Object.fromEntries(PIECE_KINDS.map((k) => [k, buildPieceSolid(wasm, PROTOTYPES[k])])) as Record<PieceKind, Manifold>;
-  solids = PIECES.map((p) => prototypes[p.kind].transform(mat4(GROUP[placement(p)])));
+  homes = PIECES.map((p) => ({ shape: prototypes[p.kind], at: mat4Of(GROUP[placement(p)]) }));
+  solids = homes.map(({ shape, at }) => shape.transform(at as Mat4));
 }, 120_000);
 
-const boxesMeet = (a: Manifold, b: Manifold): boolean => {
-  const [x, y] = [a.boundingBox(), b.boundingBox()];
-  return [0, 1, 2].every((i) => x.min[i] < y.max[i] && y.min[i] < x.max[i]);
-};
-
-function shared(a: Manifold, b: Manifold): number {
-  if (!boxesMeet(a, b)) return 0;
-  const both = a.intersect(b);
-  const v = both.volume();
-  both.delete();
-  return v;
-}
+const overlaps = new Overlaps();
+const shared = (a: Placed, b: Placed): number => overlaps.volume(a, b);
 
 describe('solids', () => {
   it('are one watertight part each', () => {
@@ -63,7 +55,7 @@ describe('solids', () => {
       const i = PIECES.map((p) => p.kind).lastIndexOf(kind);
       const built = buildPieceSolid(wasm, PIECES[i]);
       expect(solids[i].volume() / built.volume(), kind).toBeCloseTo(1, 2);
-      expect(shared(solids[i], built) / built.volume(), kind).toBeGreaterThan(0.98);
+      expect(shared({ shape: solids[i], at: mat4Of(IDENTITY3) }, { shape: built, at: mat4Of(IDENTITY3) }) / built.volume(), kind).toBeGreaterThan(0.98);
       built.delete();
     }
   });
@@ -86,7 +78,7 @@ describe('solids', () => {
   it('do not overlap at rest', () => {
     let worst = 0;
     for (let i = 0; i < solids.length; i++) {
-      for (let j = i + 1; j < solids.length; j++) worst = Math.max(worst, shared(solids[i], solids[j]));
+      for (let j = i + 1; j < solids.length; j++) worst = Math.max(worst, shared(homes[i], homes[j]));
     }
     expect(worst).toBeLessThan(CONTACT);
   }, 120_000);
@@ -96,24 +88,22 @@ describe('solids', () => {
     const scrambled = MasterKilominxState.solved();
     for (const m of scrambleMoves(seeded(9))) scrambled.apply(m);
     for (const state of [MasterKilominxState.solved(), scrambled]) {
-      const posed = solids.map((m, i) => m.transform(mat4(state.pose(i))));
+      const posed = homes.map((p, i) => turned(p, state.pose(i)));
       for (const layer of [0, 1]) {
         const face = 2;
         const moving = state.members({ face, layer });
         const set = new Set(moving);
         const still = PIECES.map((_, i) => i).filter((i) => !set.has(i));
         for (const degrees of [13, 36, 59]) {
-          const turn = mat4(axisAngleMat3(FACES[face].n, (degrees * Math.PI) / 180));
+          const turn = axisAngleMat3(FACES[face].n, (degrees * Math.PI) / 180);
           let worst = 0;
           for (const i of moving) {
-            const turned = posed[i].transform(turn);
-            for (const j of still) worst = Math.max(worst, shared(turned, posed[j]));
-            turned.delete();
+            const moved = turned(posed[i], turn);
+            for (const j of still) worst = Math.max(worst, shared(moved, posed[j]));
           }
           expect(worst, `${layer ? '2' : ''}${FACES[face].name} ${degrees}°`).toBeLessThan(CONTACT);
         }
       }
-      posed.forEach((m) => m.delete());
     }
   }, 600_000);
 });

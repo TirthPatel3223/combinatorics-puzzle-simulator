@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CUBEMODS } from '../../src/cubemods/ids';
-import { Model } from '../../src/cubemods/model';
+import { modelOf } from '../../src/cubemods/model';
 import { parseSequence, resolveMove } from '../../src/cubemods/notation';
 import { calmestSide, halvesOf, homeShare, hydrateScramble, intact, pairShares, scramble, scramblePortable, seededRng } from '../../src/cubemods/scramble';
 import { specOf } from '../../src/cubemods/specs';
@@ -10,7 +10,7 @@ import { type Vec3, length, mat3Vec, sub } from '../../src/puzzle/vec';
 const mean = (a: readonly number[]) => a.reduce((x, y) => x + y, 0) / a.length;
 
 describe.each(CUBEMODS.map((p) => [p.id] as const))('scrambles of %s', (id) => {
-  const model = new Model(specOf(id));
+  const model = modelOf(specOf(id));
   const seeds = model.spec.jumbles ? [1, 2, 3, 4, 5, 6] : Array.from({ length: id === 'limcube-mixup-skewb-prism' ? 10 : 20 }, (_, i) => i + 1);
 
   it('are real turns, listed by name, that undo back to solved, and mix every kind of piece', () => {
@@ -54,7 +54,7 @@ describe.each(CUBEMODS.map((p) => [p.id] as const))('scrambles of %s', (id) => {
 
   it('reach the page from the worker unchanged', () => {
     if (!model.spec.jumbles) return;
-    const other = new Model(specOf(id));
+    const other = modelOf(specOf(id));
     const s = hydrateScramble(other, structuredClone(scramblePortable(model, 11)));
     const st = State.solved(other);
     for (const t of s.turns) expect(st.apply(t)).toBe(true);
@@ -64,7 +64,7 @@ describe.each(CUBEMODS.map((p) => [p.id] as const))('scrambles of %s', (id) => {
 
 describe('algorithms of the Clover Cube', () => {
   it('end in shape with a few pieces moved, petals to places half turns never take them', () => {
-    const model = new Model(specOf('qiyi-clover-cube'));
+    const model = modelOf(specOf('qiyi-clover-cube'));
     /** The six places half turns of the edges take each place to. */
     const reach = model.pieces.map((p) => {
       const place = (v: Vec3) => v.map((x) => (Math.abs(x) < 5e-4 ? 0 : x).toFixed(3)).join();

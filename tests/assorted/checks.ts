@@ -1,18 +1,19 @@
 /** What every one of the assorted puzzles must do; the test files share the puzzles out so that they run side by side. */
-import Module from 'manifold-3d';
 import { describe, expect, it } from 'vitest';
 import { ASSORTED, type AssortedId } from '../../src/assorted/ids';
-import { Model } from '../../src/assorted/model';
+import { type Model, modelOf as storedModelOf } from '../../src/assorted/model';
 import { formatMove, nameTurn, parseSequence, resolveMove } from '../../src/assorted/notation';
 import { buildPieces } from '../../src/assorted/render/csg';
 import { cycleOf } from '../../src/assorted/spec';
 import { specOf } from '../../src/assorted/specs';
 import { State, invertTurn } from '../../src/assorted/state';
 import { dot, mat3Vec } from '../../src/puzzle/vec';
+import { loadManifoldKernel } from '../../src/render/manifold';
+import { ready } from '../ready';
 
 const models = new Map<AssortedId, Model>();
 export const modelOf = (id: AssortedId) => {
-  if (!models.has(id)) models.set(id, new Model(specOf(id)));
+  if (!models.has(id)) models.set(id, storedModelOf(specOf(id)));
   return models.get(id)!;
 };
 
@@ -301,10 +302,9 @@ export function checkPuzzles(share: number, of: number): void {
     });
 
     it('fills the whole body with its pieces', async () => {
-      const wasm = await Module();
-      wasm.setup();
       const model = modelOf(id);
-      const built = buildPieces(wasm, model, model.pieces);
+      const all = await ready(id, async () => buildPieces(await loadManifoldKernel(), model, model.core ? [...model.pieces, model.core] : model.pieces));
+      const built = all.slice(0, model.pieces.length);
       // One face of a Wolf Tooth piece is three stickers, round the tooth that stands on it; the base of the Curvy Chop shows two on each side; on the Ghost Crazy 3x3x2 the circle runs over an edge and leaves a piece two tips.
       const parted = id === 'lanlan-wolf-tooth-cube' || id === 'smaz-2x2-curvy-chop-cube' || id === 'lee-ghost-crazy-3x3x2';
       expect(built.filter((b) => (!parted && b.faults) || !b.indices.length)).toEqual([]);
@@ -314,7 +314,7 @@ export function checkPuzzles(share: number, of: number): void {
       if (look.skin) {
         const parts = model.core && look.through !== 'pieces' ? [...model.pieces, model.core] : model.pieces;
         const isBlack = ({ spots }: (typeof parts)[number]) => spots.length > 0 && spots.every((s) => colors[s.color] === look.plastic);
-        const meshes = parts === model.pieces ? built : [...built, ...buildPieces(wasm, model, [model.core!])];
+        const meshes = all;
         expect(parts.flatMap((p, i) => (meshes[i].paint.some((c) => c < 0) && !isBlack(p) ? [i] : []))).toEqual([]);
       }
       // Each point of a piece's mesh lies on that piece's side of every cut, but for the thickness of a sticker.

@@ -15,6 +15,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],
+    setupFiles: ['tests/setup.ts'],
     // The whole suite runs on a 2-core CI runner, where heavy engine tests take longer than vitest's 5 s
     // default. Tests that need more still set their own timeout.
     testTimeout: 180_000,

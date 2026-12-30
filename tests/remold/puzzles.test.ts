@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { REMOLDS, type RemoldId } from '../../src/remold/ids';
-import { Model } from '../../src/remold/model';
+import { type Model, modelOf } from '../../src/remold/model';
 import { formatTurn, parseTurns } from '../../src/remold/notation';
 import { mulberry32, scramble } from '../../src/remold/scramble';
 import { specOf } from '../../src/remold/specs';
@@ -97,7 +97,7 @@ const run = (model: Model, state: State, turns: readonly Turn[]) => {
 };
 
 describe.each(REMOLDS.map((p) => [p.id] as const))('%s', (id) => {
-  const model = new Model(specOf(id));
+  const model = modelOf(specOf(id));
   const { grips, lead } = model.spec;
 
   it('has its pieces and starts with the right turns free', () => {

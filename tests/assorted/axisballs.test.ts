@@ -9,6 +9,7 @@ import { halvesOf, kindsOf, pairShares, scramble, seededRng } from '../../src/as
 import { State, invertTurn } from '../../src/assorted/state';
 import { gap } from '../../src/assorted/surface';
 import { type Vec3, dot, length, mat3Vec, sub } from '../../src/puzzle/vec';
+import { readyPieces } from '../ready';
 import { modelOf } from './checks';
 
 const STINGRAY = 'verypuzzle-stingray';
@@ -82,13 +83,11 @@ describe("VeryPuzzle's balls with a cube's axes", () => {
   });
 
   it('keep every sticker clear of the cuts beside it', async () => {
-    const wasm = await Module();
-    wasm.setup();
     for (const id of ALL) {
       const model = modelOf(id);
       const { border } = model.spec.look;
       const shown: number[] = [];
-      buildPieces(wasm, model, model.pieces).forEach((b, i) => {
+      (await readyPieces(model, (wasm) => buildPieces(wasm, model, model.pieces))).forEach((b, i) => {
         const points = new Set(b.indices.slice(b.stickersFrom));
         const least = Math.min(...model.pieces[i].sides.flatMap((side, k) => (side ? [Math.min(...[...points].map((v) => gap(model.spec.cuts[k].s, [b.positions[3 * v], b.positions[3 * v + 1], b.positions[3 * v + 2]]) * side))] : [])));
         shown.push(least);

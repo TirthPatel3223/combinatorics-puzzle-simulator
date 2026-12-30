@@ -1,4 +1,3 @@
-import Module from 'manifold-3d';
 import { describe, expect, it } from 'vitest';
 import { BASTINAZO, ODDITIES, TOWER, TREE, XO } from '../../src/assorted/families/oddities';
 import type { AssortedId } from '../../src/assorted/ids';
@@ -7,6 +6,7 @@ import { INK, buildPieces } from '../../src/assorted/render/csg';
 import { scramble, seededRng } from '../../src/assorted/scramble';
 import { State } from '../../src/assorted/state';
 import { dot, length } from '../../src/puzzle/vec';
+import { readyPieces } from '../ready';
 import { modelOf } from './checks';
 
 const after = (id: AssortedId, text: string) => {
@@ -14,12 +14,7 @@ const after = (id: AssortedId, text: string) => {
   for (const m of parseSequence(modelOf(id), text)) expect(st.apply(resolveMove(st, m)!), `${id} ${text}`).toBe(true);
   return st;
 };
-const kernel = async () => {
-  const wasm = await Module();
-  wasm.setup();
-  return wasm;
-};
-const build = async (id: AssortedId) => buildPieces(await kernel(), modelOf(id), modelOf(id).pieces);
+const build = (id: AssortedId) => readyPieces(modelOf(id), (wasm) => buildPieces(wasm, modelOf(id), modelOf(id).pieces));
 const CUBES = ['mfjs-pandora-cube', 'super-triangle-cube-3x3', 'vk-3x3-sloping-frame-cube-2-solutions', 'grey-matter-3x3-bastinazo-cube', 'shengshou-phoenix-cube', 'mefferts-venus-cube'] as const;
 
 describe('odd 3×3s', () => {

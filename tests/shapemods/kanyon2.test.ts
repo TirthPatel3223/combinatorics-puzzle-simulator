@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ShapeModId } from '../../src/shapemods/ids';
 import { ORDERS, PARITY, SQUARE_SHAPE, joined, mixCircle, mixConstrained, play, shapeMap, solvedCircles, stretches, wayTo } from '../../src/shapemods/mixing';
-import { type Piece, Model } from '../../src/shapemods/model';
+import { type Piece, Model, modelOf } from '../../src/shapemods/model';
 import { formatTurn, parseTurns } from '../../src/shapemods/notation';
 import { mulberry32, nextCut, scramble } from '../../src/shapemods/scramble';
 import { specOf } from '../../src/shapemods/specs';
@@ -11,7 +11,7 @@ import { cylinder } from '../../src/shapemods/surface';
 import { mat3Vec } from '../../src/puzzle/vec';
 
 const at = (id: ShapeModId, alg = '') => {
-  const model = new Model(specOf(id));
+  const model = modelOf(specOf(id));
   const state = State.solved(model);
   const run = (text: string) => {
     for (const t of parseTurns(model, text)) expect(state.apply(t), `${formatTurn(model, t)} in ${text}`).toBe(true);
@@ -187,7 +187,7 @@ describe('Kanyon Bandaged Circle Square-1', () => {
   });
 
   it('is modelled the same way by the scrambler', () => {
-    const model = new Model(specOf(CIRCLE));
+    const model = modelOf(specOf(CIRCLE));
     for (let seed = 1; seed <= 6; seed++) {
       let plain = solvedCircles();
       for (const s of mixCircle(mulberry32(seed))) plain = play(plain, s)!;

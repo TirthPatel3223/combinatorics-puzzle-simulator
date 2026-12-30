@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ShapeModId } from '../../src/shapemods/ids';
-import { Model } from '../../src/shapemods/model';
+import { modelOf } from '../../src/shapemods/model';
 import { parseTurns } from '../../src/shapemods/notation';
 import { mulberry32, nextCut, openSteps, scramble } from '../../src/shapemods/scramble';
 import { specOf } from '../../src/shapemods/specs';
@@ -11,7 +11,7 @@ import { type Vec3, add, length, normalize, scale, sub } from '../../src/puzzle/
 
 const IDS = Object.keys(SQUARES) as (keyof typeof SQUARES)[];
 const at = (id: ShapeModId, alg = '') => {
-  const model = new Model(specOf(id));
+  const model = modelOf(specOf(id));
   const state = State.solved(model);
   for (const t of parseTurns(model, alg)) expect(state.apply(t), alg).toBe(true);
   return { model, state };
@@ -81,7 +81,7 @@ describe('the plain Squares', () => {
 
   it('trade pieces between the layers in a scramble, and come back', () => {
     for (const id of IDS) {
-      const model = new Model(specOf(id));
+      const model = modelOf(specOf(id));
       const top = model.pieces.flatMap((p, i) => (p.sides[0] === 1 ? [i] : []));
       let [away, shifted, turned] = [0, 0, 0];
       for (let seed = 1; seed <= 10; seed++) {

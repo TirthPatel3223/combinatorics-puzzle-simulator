@@ -1,16 +1,16 @@
-import Module from 'manifold-3d';
 import { describe, expect, it } from 'vitest';
 import { PRISMS, type PrismId } from '../../src/prisms/ids';
-import { Model } from '../../src/prisms/model';
+import { type Model, modelOf as storedModelOf } from '../../src/prisms/model';
 import { formatMove, nameTurn, parseSequence, resolveMove } from '../../src/prisms/notation';
 import { buildPieces } from '../../src/prisms/render/csg';
 import { specOf } from '../../src/prisms/specs';
 import { State, type TurnDir, invertTurn } from '../../src/prisms/state';
 import { dot, mat3Vec } from '../../src/puzzle/vec';
+import { readyPieces } from '../ready';
 
 const models = new Map<PrismId, Model>();
 const modelOf = (id: PrismId) => {
-  if (!models.has(id)) models.set(id, new Model(specOf(id)));
+  if (!models.has(id)) models.set(id, storedModelOf(specOf(id)));
   return models.get(id)!;
 };
 const ids = PRISMS.map((p) => p.id);
@@ -88,10 +88,8 @@ describe.each(ids.map((id) => [id] as const))('%s', (id) => {
   });
 
   it('fills the whole body with its pieces', async () => {
-    const wasm = await Module();
-    wasm.setup();
     const model = modelOf(id);
-    const built = buildPieces(wasm, model, model.pieces);
+    const built = await readyPieces(model, (wasm) => buildPieces(wasm, model, model.pieces));
     expect(built.filter((b) => b.faults || !b.indices.length)).toEqual([]);
     if (!model.spec.look.skin) for (const b of built) expect(b.stickersFrom).toBeLessThan(b.indices.length);
     // Each point of a piece's mesh lies on that piece's side of every cut.

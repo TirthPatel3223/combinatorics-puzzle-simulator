@@ -1,4 +1,3 @@
-import Module from 'manifold-3d';
 import { describe, expect, it } from 'vitest';
 import type { GridModId } from '../../src/gridmods/ids';
 import { Model } from '../../src/gridmods/model';
@@ -10,6 +9,7 @@ import { State } from '../../src/gridmods/state';
 import { gap, normalAt, outline, polygonOf, reach } from '../../src/gridmods/surface';
 import { TWOS } from '../../src/gridmods/twos';
 import { type Vec3, dot } from '../../src/puzzle/vec';
+import { readyPieces } from '../ready';
 
 const IDS = Object.keys(TWOS) as GridModId[];
 /** The ghosts whose halves stand askew, and the turn that lines them up. */
@@ -72,10 +72,8 @@ describe.each(IDS)('%s', (id) => {
   });
 
   it('draws every piece where the model has it', async () => {
-    const wasm = await Module();
-    wasm.setup();
     let i = 0;
-    for (const b of pieceBuilder(wasm, model, model.pieces)) {
+    for (const b of await readyPieces(model, (wasm) => pieceBuilder(wasm, model, model.pieces))) {
       const { hull } = model.pieces[i++];
       for (const a of [[1, 0, 0], [0, 1, 0], [0, 0, 1], [-1, 0, 0], [0, -1, 0], [0, 0, -1]] as Vec3[]) {
         let most = -Infinity;

@@ -1,7 +1,7 @@
 /** What every scramble must be; the test files share the puzzles out. */
 import { describe, expect, it } from 'vitest';
 import { ASSORTED, type AssortedId } from '../../src/assorted/ids';
-import { Model } from '../../src/assorted/model';
+import { modelOf } from '../../src/assorted/model';
 import { parseSequence, resolveMove } from '../../src/assorted/notation';
 import { homeShare, hydrateScramble, intact, pairShares, scramble, scramblePortable, seededRng } from '../../src/assorted/scramble';
 import { specOf } from '../../src/assorted/specs';
@@ -18,7 +18,7 @@ const HOME: Partial<Record<AssortedId, number>> = { 'lanlan-five-star': 0.7, 'wi
 
 export function checkScrambles(share: number, of: number): void {
 describe.each(ASSORTED.map((p) => [p.id] as const).filter((_, i) => i % of === share))('scrambles of %s', (id) => {
-  const model = new Model(specOf(id));
+  const model = modelOf(specOf(id));
   const seeds = model.spec.jumbles ? [1, 2] : model.count > 120 || id === 'fangshi-limcube-3x3-dreidel-v2' ? [1, 2, 3, 4] : Array.from({ length: 12 }, (_, i) => i + 1);
 
   it('are real turns, listed by name, that undo back to solved, and mix every kind of piece', () => {
@@ -56,7 +56,7 @@ describe.each(ASSORTED.map((p) => [p.id] as const).filter((_, i) => i % of === s
 
   it('reach the page from the worker unchanged', () => {
     if (!model.spec.jumbles) return;
-    const other = new Model(specOf(id));
+    const other = modelOf(specOf(id));
     const s = hydrateScramble(other, structuredClone(scramblePortable(model, 11)));
     const st = State.solved(other);
     for (const t of s.turns) expect(st.apply(t)).toBe(true);

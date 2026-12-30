@@ -19,6 +19,7 @@ import {
 import { BramGear2State } from '../../src/bram-gear2/state';
 import { type Mat3, type Vec3, axisAngleMat3, mat3Mul } from '../../src/puzzle/vec';
 import { loadManifoldKernel, scoped } from '../../src/render/manifold';
+import { Overlaps } from '../../tools/test/overlap';
 
 function mat3ToMat4(m: Mat3): Mat4 {
   return [
@@ -80,7 +81,7 @@ describe('Bram & Oskar Gear 2x2 / Plus 3D geometry & zero-overlap verification',
         const coreSolid = buildCoreSolid(wasm, keep, spec);
 
         const placeScene = (state: BramGear2State, move: Move | null, frac: number) => {
-          const items: { name: string; solid: Manifold }[] = [{ name: 'core', solid: coreSolid }];
+          const items: { name: string; shape: Manifold; at: Mat4 }[] = [{ name: 'core', shape: coreSolid, at: mat3ToMat4([1, 0, 0, 0, 1, 0, 0, 0, 1]) }];
 
           for (const c of state.corners) {
             let m = c.ori;
@@ -89,7 +90,7 @@ describe('Bram & Oskar Gear 2x2 / Plus 3D geometry & zero-overlap verification',
               const rot = axisAngleMat3(n as Vec3, -move.amount * (Math.PI / 2) * frac);
               m = mat3Mul(rot, m);
             }
-            items.push({ name: `C${c.pieceId}`, solid: keep(cornerProto.transform(mat3ToMat4(m))) });
+            items.push({ name: `C${c.pieceId}`, shape: cornerProto, at: mat3ToMat4(m) });
           }
 
           for (const g of state.gears) {
@@ -115,19 +116,20 @@ describe('Bram & Oskar Gear 2x2 / Plus 3D geometry & zero-overlap verification',
             }
 
             const gearMat = mat3Mul(carrier, rotZMat3(wheelAngle));
-            items.push({ name: `G${g.pieceId}`, solid: keep(gearProto.transform(mat3ToMat4(gearMat))) });
+            items.push({ name: `G${g.pieceId}`, shape: gearProto, at: mat3ToMat4(gearMat) });
             if (sliderProto) {
-              items.push({ name: `S${g.pieceId}`, solid: keep(sliderProto.transform(mat3ToMat4(carrier))) });
+              items.push({ name: `S${g.pieceId}`, shape: sliderProto, at: mat3ToMat4(carrier) });
             }
           }
           return items;
         };
 
+        const overlaps = new Overlaps();
         const assertNoOverlap = (label: string, state: BramGear2State, move: Move | null, frac: number) => {
           const items = placeScene(state, move, frac);
           for (let i = 0; i < items.length; i++) {
             for (let j = i + 1; j < items.length; j++) {
-              const ov = keep(items[i]!.solid.intersect(items[j]!.solid)).volume();
+              const ov = overlaps.volume(items[i]!, items[j]!);
               if (ov > 1e-5) {
                 throw new Error(
                   `[${variant}] ${label}: overlap ${ov.toFixed(6)} between ${items[i]!.name} and ${items[j]!.name}`,

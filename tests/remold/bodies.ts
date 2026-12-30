@@ -1,13 +1,13 @@
-import Module from 'manifold-3d';
 import { describe, expect, it } from 'vitest';
 import { dot, mat3Vec, type Vec3 } from '../../src/puzzle/vec';
 import { BARE, type RemoldId } from '../../src/remold/ids';
-import { Model } from '../../src/remold/model';
+import { modelOf } from '../../src/remold/model';
 import { mulberry32, scramble } from '../../src/remold/scramble';
 import { specOf } from '../../src/remold/specs';
 import { State } from '../../src/remold/state';
 import { gap } from '../../src/remold/surface';
 import { buildPieces } from '../../src/remold/render/csg';
+import { readyPieces } from '../ready';
 
 /**
  * Pieces with a sticker in several parts or without one: a Pillowed Skewb's centre wears five parts and a Dinomorphix corner a ring and a
@@ -40,12 +40,10 @@ const SPLIT: Partial<Record<RemoldId, number>> = {
 export function checkBodies(ids: readonly RemoldId[], step = 1): void {
   describe('bodies', () => {
     it.each(ids.map((id) => [id] as const))('%s has whole meshes that clear each other', { timeout: 240_000 }, async (id) => {
-      const wasm = await Module();
-      wasm.setup();
-      const model = new Model(specOf(id));
+      const model = modelOf(specOf(id));
       const { spec } = model;
       const chosen = [...model.pieces.keys()].filter((i) => i % step === 0);
-      const built = buildPieces(wasm, model, chosen.map((i) => model.pieces[i]));
+      const built = await readyPieces(model, (wasm) => buildPieces(wasm, model, chosen.map((i) => model.pieces[i])), chosen);
       const points = built.map((b, k): Vec3[] => {
         expect(b.indices.length, `piece ${chosen[k]}`).toBeGreaterThanOrEqual(12);
         expect(b.paint.length * 3).toBe(b.positions.length);
