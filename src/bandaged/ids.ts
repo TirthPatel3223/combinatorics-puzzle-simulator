@@ -1,3 +1,5 @@
+import { HIDDEN } from './hiddenIds';
+
 /** The puzzles of this engine as the library lists them. Kept apart from the specs, which only load with a puzzle. */
 
 export interface BandagedEntry {
@@ -92,6 +94,7 @@ export const BANDAGED = [
   { id: 'siamese-mirror-cube-1', title: 'CubeTwist Siamese Mirror Cube I', subtitle: 'CubeTwist · two mirror cubes grown together in a thin layer', badge: '2 × Mirror' },
   { id: 'siamese-mirror-cube-2', title: 'CubeTwist Siamese Mirror Cube II', subtitle: 'CubeTwist · two mirror cubes grown together in a thick layer', badge: '2 × Mirror' },
   { id: 'tony-overlapping-cube', title: 'Tony Overlapping Cube', subtitle: 'Tony Fisher · the edges of a 4×4×4 round the centres of a 3×3×3', badge: '4×4 + 3×3' },
+  ...HIDDEN,
 ] as const satisfies readonly BandagedEntry[];
 
 export type BandagedId = (typeof BANDAGED)[number]['id'];

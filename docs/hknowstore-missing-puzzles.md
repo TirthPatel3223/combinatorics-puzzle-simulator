@@ -30,7 +30,6 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 | 12 | Balls with a cube's axes | 5 |
 | 14 | Constrained and one-way 3×3s | 8 |
 | 16 | Bandaged Gear Orbits | 2 |
-| 17 | Camouflage and stealth cuboids | 7 |
 | 18 | OS Cube | 1 |
 | 19 | Masterball | 1 |
 | 20 | Hungarian Rings | 1 |
@@ -210,22 +209,6 @@ All seven are in the app: [rhombic-tuttminx.md](rhombic-tuttminx.md).
 |---|---|---|
 | [Gear Orbit Bandaged-2](https://www.hknowstore.com/locale/en-US/product/Sam-Gear-Orbit-Bandaged-2-Cube-Black-Body-NS-CB5571B2) | CB5571B2 | the store does not say what is joined |
 | [Gear Orbit Bandaged-4](https://www.hknowstore.com/locale/en-US/category/Gear%20Series)\* |  | as above |
-
-### Chunk 17: Camouflage and stealth cuboids (7)
-
-**Turns:** A cuboid with more layers than it shows: some cuts only appear after a turn.
-
-**Start from:** The camouflage and roadblock cuboids in `src/cuboids`, docs/cuboids.md.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [WitEden Camouflage 2×2×3 I](https://www.hknowstore.com/item.aspx?itemid=a359e148-50ef-4333-86b1-07d20223b3f7) |  |  |
-| [WitEden Camouflage 2×2×3 II](https://www.hknowstore.com/locale/en-US/category/WitEden)\* |  |  |
-| [WitEden Camouflage 3×3×4](https://www.hknowstore.com/locale/en-US/category/WitEden)\* |  |  |
-| [Mirror Camouflage 2×3×4 (Xu)](https://www.hknowstore.com/locale/en-US/product/Mirror-Camouflage-2x3x4-Cube-Black-Body-with-Silver-Label-Xu-Mod-NS-CB5023) | CB5023 | camouflage 2×3×4 joined with a mirror 3×3×3 |
-| [Stealth 4×4×4 (Xu)](https://www.hknowstore.com/locale/en-US/product/Stealth-4%C3%974%C3%974-Cube-Black-Body-Xu-Mod-NS-CB5156) | CB5156 | 5×5×5 core |
-| [Stealth 3×4×5 (Xu)](https://www.hknowstore.com/locale/en-US/product/Stealth-3%C3%974%C3%975-Cube-Black-Body-Xu-Mod-NS-CB5155) | CB5155 | 5×5×5 core |
-| [Camouflage Mirror 4×4×4 (Lee)](https://www.hknowstore.com/product/Camouflage-Mirror-4x4x4-Cube-Black-Body-with-Silver-Label-4x4x5-core-cube-Lee-Mod-NS-CB4876) | CB4876 | 4×4×5 core |
 
 ### Chunk 18: OS Cube (1)
 

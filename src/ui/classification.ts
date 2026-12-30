@@ -59,6 +59,7 @@ export const CLASSIFICATION = [
       { name: 'Bricks With Three Different Sides', puzzles: cuboids('2x3x4', '2x3x5', '2x4x6', '3x4x5', '4x5x6', '3x5x7-extended') },
       { name: 'Centre-Shifted (i-Cubes)', puzzles: [...cuboids('2x2x3-shifted', '2x2x5-shifted', '2x2x6-shifted', '2x2x7-shifted', '3x3x4-icube', '3x3x5-shifted', '3x3x6-shifted'), 'crazybad-4x4x5'] },
       { name: 'Roadblock & Camouflage', puzzles: [...cuboids('3x3x5-roadblock-v1', '3x3x5-roadblock-v2', '3x3x7-roadblock-v1', '3x3x7-roadblock-v2'), 'witeden-roadblock-1', 'witeden-roadblock-2', ...cuboids('3x3x2-camouflage', '4x4x2-camouflage'), 'witeden-camouflage-3x3x3'] },
+      { name: 'Hidden Layers', puzzles: ['witeden-camouflage-2x2x3-1', 'witeden-camouflage-2x2x3-2', 'witeden-camouflage-3x3x4', 'xu-mirror-camouflage-2x3x4', 'lee-camouflage-mirror-4x4x4', 'xu-stealth-3x4x5', 'xu-stealth-4x4x4'] },
       { name: 'Crosses & Capped 3×3×5s', puzzles: ['x-cube-master', ...cuboids('3x3x5-l-cube', '3x3x5-t-cube', '3x3x5-trio', '3x3x5-crossoid', '3x3x5-temple', '3x3x5-cross')] },
       {
         name: 'Super Cuboids (Turning Circles)',

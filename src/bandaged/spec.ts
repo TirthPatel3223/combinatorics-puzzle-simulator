@@ -159,6 +159,10 @@ export interface ScramblePlan {
   readonly walks?: number;
   /** Only this many turns at the end of the walk may stop part-way (uneven stops); the ones before go right round, so that few pieces stand between two places. */
   readonly loose?: number;
+  /** Turns that open a part which a walk would hardly ever find free, and then turn it. One of them is played before the walk. */
+  readonly openers?: readonly string[];
+  /** How much more often the walk takes a single layer than a wide part when both are free: 1 unless given. */
+  readonly single?: number;
   /** Grips that a random walk leaves out. */
   readonly skip?: readonly string[];
 }

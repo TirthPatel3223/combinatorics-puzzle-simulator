@@ -4,6 +4,7 @@ import * as big from './big';
 import * as boxes from './boxes';
 import type { Draft } from './common';
 import * as fused from './fused';
+import * as hidden from './hidden';
 import * as joined from './joined';
 import * as joinedShapes from './joinedShapes';
 import * as rules from './rules';
@@ -96,6 +97,7 @@ const MAKE: Readonly<Record<BandagedId, (pattern?: string | null) => Draft>> = {
   'siamese-mirror-cube-1': joinedShapes.siameseMirror1,
   'siamese-mirror-cube-2': joinedShapes.siameseMirror2,
   'tony-overlapping-cube': joinedShapes.overlappingCube,
+  ...hidden.HIDDEN_MAKE,
 };
 
 const PLAN: ScramblePlan = { moves: 40 };

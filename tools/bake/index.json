@@ -8,7 +8,7 @@
   "assorted.model": "642e808aff46",
   "assorted.scrambles": "a12543d6d3f2",
   "bagua.scrambles": "35c7629ed708",
-  "bandaged.scrambles": "b03e52a9a6d9",
+  "bandaged.scrambles": "9f27cd3b6c0a",
   "bauhinia2": "9bbf7a8421dd",
   "bauhinia2.scrambles": "9500c0a585a6",
   "biyiniao": "19f06d069b93",
@@ -110,11 +110,11 @@
  "files": {
   "4x4-double-cube.scrambles": [
    "bandaged.scrambles",
-   "251be7f2"
+   "04849192"
   ],
   "5x5-double-cube.scrambles": [
    "bandaged.scrambles",
-   "ae8dbb6b"
+   "ac0d3489"
   ],
   "ahsoka-megaminx-ball": [
    "remold",
@@ -1058,7 +1058,7 @@
   ],
   "double-pyraminx-v2.scrambles": [
    "bandaged.scrambles",
-   "0f1d986a"
+   "b6236958"
   ],
   "eitans-fishertwist-cube": [
    "assorted",
@@ -1138,7 +1138,7 @@
   ],
   "evgeniy-spiral-5x5.scrambles": [
    "bandaged.scrambles",
-   "d117b100"
+   "49cecdd1"
   ],
   "evgeniy-void-dino": [
    "remold",
@@ -1418,7 +1418,7 @@
   ],
   "glubicle-double-3x3.scrambles": [
    "bandaged.scrambles",
-   "59d2b7ee"
+   "1d648cc2"
   ],
   "golden-dodecahedron": [
    "shapemods",
@@ -1443,10 +1443,6 @@
   "hanoiminx.model": [
    "dodeca.model",
    "6bd87b60"
-  ],
-  "harley-jammed-512.scrambles": [
-   "bandaged.scrambles",
-   "653d90ca"
   ],
   "hellocube-gear-cube-extreme": [
    "gearworks",
@@ -3610,7 +3606,7 @@
   ],
   "muscle-man.scrambles": [
    "bandaged.scrambles",
-   "8f3b7136"
+   "0be7d343"
   ],
   "ninja-ghost-cube": [
    "gridmods",
@@ -4250,15 +4246,15 @@
   ],
   "siamese-mirror-cube-1.scrambles": [
    "bandaged.scrambles",
-   "7cd6874e"
+   "a36ac00b"
   ],
   "siamese-mirror-cube-2.scrambles": [
    "bandaged.scrambles",
-   "eb8b72aa"
+   "5a70af48"
   ],
   "siamese-octagon-cube-octagon.scrambles": [
    "bandaged.scrambles",
-   "0ce97905"
+   "66a5c234"
   ],
   "sidgman-2x4x6-fisher-brick-wall-cube": [
    "gridmods",
@@ -4690,7 +4686,7 @@
   ],
   "x-cube-master.scrambles": [
    "bandaged.scrambles",
-   "8f8767a6"
+   "fc9dafd9"
   ],
   "xinglun-star-2x2": [
    "assorted",
@@ -5575,6 +5571,10 @@
   "sam-gear-orbit-bandaged-4": [
    "gearworks",
    "a1f01296"
+  ],
+  "lee-camouflage-mirror-4x4x4.scrambles": [
+   "bandaged.scrambles",
+   "71906d55"
   ]
  },
  "plain": [
