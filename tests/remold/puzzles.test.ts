@@ -73,6 +73,10 @@ const FACTS: Record<RemoldId, readonly [pieces: number, outside: number, sticker
   'pitcher-4-corner': [35, 35, 60, 'all'],
   'pitcher-octo-star': [87, 86, 114, 'all'],
   'qiyi-pentacle': [93, 86, 114, 'U Ro Lo Uo Do Fo Bo'],
+  'manqube-icosahedron-skewb': [14, 14, 66, 'all'],
+  'manqube-curvy-octahedron-megaminx': [63, 62, 104, 'all'],
+  'manqube-rhombic-kilominx': [20, 20, 36, 'all'],
+  'lee-pyramid-pentahedron-tower-fisher': [14, 14, 33, 'all'],
 };
 
 /** Puzzles whose layers block each other at times. All others never jam, whatever is turned. */

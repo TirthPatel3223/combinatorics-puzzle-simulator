@@ -73,9 +73,16 @@ export const REMOLDS = [
   { id: 'pitcher-octo-star', title: 'Pitcher Octo-Star Cube', subtitle: 'David Pitcher · faces stop every 45°, a star on each · changes shape', badge: 'Jumbling' },
   { id: 'qiyi-pentacle', title: 'QiYi Pentacle Cube', subtitle: 'QiYi · 3×3×3 with a turning pentagram in every face', badge: 'Bandages itself' },
   { id: 'qj-tetrakaidecahedron', title: 'QJ Tetrakaidecahedron', subtitle: 'QJ · Skewb as a truncated octahedron with 14 sides · 14 pieces, keeps its shape', badge: '14 sides' },
+  { id: 'manqube-icosahedron-skewb', title: 'Icosahedron Skewb', subtitle: 'Manqube · Skewb in a solid with 20 faces, standing on a corner · changes shape', badge: 'Shape shift' },
+  { id: 'manqube-curvy-octahedron-megaminx', title: 'Curvy Octahedron Megaminx', subtitle: 'Manqube · Megaminx with round cuts in an octahedron · changes shape', badge: 'Shape shift' },
+  { id: 'manqube-rhombic-kilominx', title: 'Rhombic Dodecahedron Kilominx', subtitle: 'Manqube · Kilominx askew in a solid of twelve rhombs, open at the core · changes shape', badge: 'Shape shift' },
+  { id: 'lee-pyramid-pentahedron-tower-fisher', title: 'Lee Pyramid Pentahedron Tower (Fisher)', subtitle: 'Lee · Skewb turned by 45° in a square pyramid, like a Fisher Cube · changes shape', badge: 'Shape shift' },
 ] as const satisfies readonly RemoldEntry[];
 
 export type RemoldId = (typeof REMOLDS)[number]['id'];
+
+/** Outsides of pieces so narrow that no sticker with a border fits on them: the panel leaves them out of its count. Tested against the meshes. */
+export const BARE: Partial<Record<RemoldId, number>> = { 'manqube-icosahedron-skewb': 4, 'manqube-rhombic-kilominx': 12 };
 
 export const REMOLD_IDS: readonly RemoldId[] = REMOLDS.map((p) => p.id);
 export const isRemoldId = (id: string | null): id is RemoldId => REMOLDS.some((p) => p.id === id);

@@ -2,6 +2,7 @@
 
 import { forPuzzle, stored } from '../render/modelStore';
 import { IDENTITY3, type Mat3, type Vec3, add, axisAngleMat3, dot, mat3Mul, mat3Transpose, mat3Vec, scale } from '../puzzle/vec';
+import { BARE, type RemoldId } from './ids';
 import { type Face, type Grip, type Post, type Region, type Side, type Spec } from './spec';
 import { type Surf, gap, moved } from './surface';
 
@@ -250,7 +251,7 @@ export class Model {
   }
 
   get stickerCount(): number {
-    return this.spec.look.paint ? 0 : this.pieces.reduce((n, p) => n + p.sites.length, 0);
+    return this.spec.look.paint ? 0 : this.pieces.reduce((n, p) => n + p.sites.length, -(BARE[this.spec.id as RemoldId] ?? 0));
   }
 }
 
