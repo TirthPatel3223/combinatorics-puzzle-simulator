@@ -1,7 +1,7 @@
 /** The pieces of a puzzle: every block of the mechanism cut out of its body. */
 
 import { type Mat3, type Vec3, add, axisAngleMat3, cross, dot, length, mat3Vec, normalize, scale, sub } from '../puzzle/vec';
-import { type Surf, gap, normalAt, polygonOf, roofAt, swell } from './surface';
+import { type Scoop, type Surf, across, dip, gap, normalAt, polygonOf, roofAt, swell } from './surface';
 import { type Plane, type Solid, areaOf, box, clip, clipPolygon, cornersOf, middleOf } from './convex';
 import type { Block, Spec } from './spec';
 
@@ -60,9 +60,11 @@ export function touching(s: Surf): Plane[] {
     return Array.from({ length: 17 }, (_, i): Plane => {
       const t = (i * Math.PI) / 32;
       const n = add(scale(s.u, Math.cos(t)), scale(s.w, Math.sin(t)));
-      return { n, d: (s.d - s.r) * (Math.cos(t) + Math.sin(t)) + s.r };
+      return { n, d: (s.d - s.r) * Math.cos(t) + ((s.e ?? s.d) - s.r) * Math.sin(t) + s.r };
     });
   }
+  // Hollowed out of the body: no plane touches it from outside.
+  if (s.kind === 'scoop') return [];
   if (s.kind === 'outline' || s.kind === 'roof') throw new Error('An outline need not be convex: see solidsOf');
   const u = normalAt(s, add(s.q, Math.abs(s.a[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
   return Array.from({ length: 72 }, (_, i): Plane => {
@@ -145,6 +147,29 @@ function solidsOf(spec: Spec, block: Block): Solid<Tag>[] {
   });
 }
 
+/** The part of a hollow strip that a block shows, by its size and some points on it. */
+function stripOf(spec: Spec, block: Block, s: Scoop): { area: number; points: Vec3[] } {
+  const walls = wallsOf(spec, block);
+  const others = spec.bodies[block.body].faces.filter((f) => f.s !== s && f.s.kind !== 'scoop');
+  const [n, m] = [100, 24];
+  const points: Vec3[] = [];
+  let area = 0;
+  for (let i = 0; i < n; i++) {
+    const along = (2 * (i + 0.5)) / n - 1;
+    const [x, y] = [dip(s.r, along)[0], dip(s.r, -along)[0]];
+    for (let j = 0; j < m; j++) {
+      const t = (j + 0.5) / m;
+      const p = add(s.at, add(scale(s.a, along), add(scale(s.u, 1 - x * across(s.dent, t)), scale(s.w, 1 - y * t))));
+      if (walls.some((w) => dot(w.n, p) > w.d) || others.some((f) => gap(f.s, p) > 1e-9)) continue;
+      // Another strip may have taken this part away.
+      if (spec.bodies[block.body].faces.some((f) => f.s !== s && f.s.kind === 'scoop' && gap(f.s, p) > 0)) continue;
+      area += ((2 / n) * Math.hypot(x, y)) / m;
+      points.push(p);
+    }
+  }
+  return { area, points };
+}
+
 /** The parts of a facet that belong to the faces with its surface. */
 export function partsOf(spec: Spec, body: number, facet: { readonly tag: Tag; readonly pts: readonly Vec3[] }): { face: number; pts: Vec3[] }[] {
   if (!('face' in facet.tag)) return [];
@@ -214,6 +239,13 @@ export class Model {
           }
         }
       }
+      own.forEach(({ s, color }, face) => {
+        if (s.kind !== 'scoop' || color < 0) return;
+        const strip = stripOf(spec, block, s);
+        if (strip.area < LEAST) return;
+        area.set(face, strip.area);
+        spots.push(...strip.points.map((p) => ({ p, face })));
+      });
       const faces = [...area].filter(([f, a]) => a > (own[f].s.kind === 'ball' || own[f].s.kind === 'puffed' ? CURVED_SPECK : SPECK)).map(([f]) => f).sort((a, b) => a - b);
       // Counted for the flat puzzles whose stickers keep an even border (`inner`), where it is exactly what is drawn.
       if (spec.look.inner) {
@@ -223,7 +255,7 @@ export class Model {
       // Blocks wholly inside belong to the core.
       if (!faces.length) return [];
       const hull = cornersOf(solid);
-      return [{ block, solid, hull, reach: spec.thin ? boxOf(spec, block) : hull, spots: thin(spots.filter((s) => faces.includes(s.face)), 24), center: middleOf(hull), faces, curved: carved || !!spec.look.cross || own.some((f) => f.s.kind !== 'plane' || (f.only && !f.split)) }];
+      return [{ block, solid, hull, reach: spec.thin ? boxOf(spec, block) : hull, spots: own.some((f) => f.s.kind === 'scoop') ? faces.flatMap((f) => thin(spots.filter((s) => s.face === f), 12)) : thin(spots.filter((s) => faces.includes(s.face)), 24), center: middleOf(hull), faces, curved: carved || !!spec.look.cross || own.some((f) => f.s.kind !== 'plane' || (f.only && !f.split)) }];
     });
     this.radius = this.pieces.reduce((m, p) => Math.max(m, ...p.hull.map((q) => length(sub(q, spec.middle)))), 0);
     const inner = Math.min(...spec.cuts.map((c) => (c.length ? Math.min(Math.abs(c[0]), Math.abs(c[c.length - 1])) : Infinity)));

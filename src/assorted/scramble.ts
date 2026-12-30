@@ -299,7 +299,8 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
     state.apply(turn, false);
   };
   const algorithms = algorithmsOf(model);
-  const rounds = algorithms.length ? (spec.rounds ?? 0) : 0;
+  const phrases = (spec.phrases ?? []).map((text) => parseSequence(model, text));
+  const rounds = algorithms.length || phrases.length ? (spec.rounds ?? 0) : 0;
   const halves = halvesOf(model);
   // How often an algorithm has moved each piece: the next one goes where that was least.
   const reached = model.pieces.map(() => 0);
@@ -339,7 +340,8 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
   const completes = (i: number) => last.length > 0 && alike(i, last[0]) && last.length + 1 === grips.filter((_, h) => alike(i, h)).length;
   for (let whole = 0; whole < spec.scramble || played < rounds; ) {
     if (rounds && played * spec.scramble <= whole * rounds) {
-      algorithm();
+      if (phrases.length) for (const m of pick(phrases, rng)) play(resolveMove(state, m)!, m.dir);
+      else algorithm();
       played++;
       last = [];
     }
@@ -458,6 +460,8 @@ function wayTo(from: State, own: readonly number[], last: readonly number[], wan
 /** Whether one plain turn of a layer leaves the solved puzzle in shape. */
 function keeps(model: Model, grip: number): boolean {
   const st = State.solved(model);
+  // Seen from where the cuts line up: askew ones would hold back the slices that stand on end.
+  for (const m of model.spec.opening ? parseSequence(model, model.spec.opening) : []) st.apply(resolveMove(st, m)!, false);
   st.apply(st.step(grip, 1));
   return (!model.spec.jumbles || st.inShape()) && !model.carrier?.stands(st);
 }

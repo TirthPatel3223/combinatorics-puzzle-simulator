@@ -101,6 +101,8 @@ export const ASSORTED = [
   { id: 'shengshou-crazy-3x3', title: 'ShengShou Crazy 3×3', subtitle: 'Puffed-up 3×3×3 with six rings that stay behind', badge: '3×3' },
   { id: 'calvins-full-function-crazy-3x3-center-locking', title: 'Calvin’s Crazy 3×3 (Centre-Locking)', subtitle: 'Full-function · six circles that never turn with their faces', badge: '3×3' },
   { id: 'diansheng-crazy-3x3x2', title: 'DianSheng Crazy 3×3×2', subtitle: 'A circle through both big faces · changes shape by a slice', badge: '3×3×2' },
+  { id: 'lee-mirror-crazy-3x3x2', title: 'Lee Mirror Crazy 3×3×2', subtitle: 'JuMo · one colour, shifted middle and a circle through both big faces', badge: '3×3×2' },
+  { id: 'lee-ghost-crazy-3x3x2', title: 'Lee Ghost Crazy 3×3×2', subtitle: 'JuMo · a tilted crazy 3×3×2 inside a cube · line it up first', badge: '3×3×2' },
   { id: 'shengshou-crazy-4x4', title: 'ShengShou Crazy 4×4', subtitle: 'Circles of 4 parts · a 2×2×2 inside a 4×4×4', badge: '4×4' },
   { id: 'shengshou-crazy-4x4-v2', title: 'ShengShou Crazy 4×4 V2', subtitle: 'Puffed-up · circles of 12 parts', badge: '4×4' },
   { id: 'shengshou-crazy-4x4-v3', title: 'ShengShou Crazy 4×4 V3', subtitle: 'Puffed-up · circles of 16 parts, through the corners', badge: '4×4' },

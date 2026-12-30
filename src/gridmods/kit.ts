@@ -191,7 +191,7 @@ export const bare = (round = 0.035): Look => ({ plastic: '#23252a', border: 0, c
 export type Draft = Omit<Spec, 'id' | 'name' | 'recipe' | 'kind' | 'views' | 'scramble' | 'lead' | 'middle' | 'main' | 'axes'> & Partial<Pick<Spec, 'views' | 'scramble' | 'lead' | 'middle' | 'main' | 'axes'>> & {
   /** Where the photos are, if not at TheCubicle. */
   readonly source?: string;
-};
+} & { /** Where its photos are from, if not TheCubicle. */ readonly source?: string };
 
 export const LEADS = 'In the solved shape the layers stand askew, so nothing else can turn until the small letters have lined them up.';
 export const SHOP = (handle: string, name = 'TheCubicle') => `Modelled on the photo${name === 'TheCubicle' ? '' : 's'} at <a href="https://www.thecubicle.com/products/${handle}" target="_blank" rel="noopener">TheCubicle</a>.`;

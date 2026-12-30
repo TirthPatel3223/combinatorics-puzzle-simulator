@@ -4170,7 +4170,7 @@
   ],
   "shengshou-crazy-mirror-3x3.model": [
    "assorted.model",
-   "786ff1c4"
+   "13af6af2"
   ],
   "shengshou-crazy-tower": [
    "assorted",
@@ -4178,7 +4178,7 @@
   ],
   "shengshou-crazy-tower.model": [
    "assorted.model",
-   "fd65595e"
+   "d673bc48"
   ],
   "shengshou-eye-cube": [
    "cubemods",
@@ -5631,6 +5631,58 @@
   "lee-dual-fisher-6x6": [
    "gridmods",
    "ae5d8165"
+  ],
+  "lee-ghost-crazy-3x3x2": [
+   "assorted",
+   "3f8173c5"
+  ],
+  "lee-ghost-crazy-3x3x2.model": [
+   "assorted.model",
+   "c551f8a0"
+  ],
+  "lee-mirror-crazy-3x3x2": [
+   "assorted",
+   "a5dcbeee"
+  ],
+  "lee-mirror-crazy-3x3x2.model": [
+   "assorted.model",
+   "6ed8a0ba"
+  ],
+  "lee-super-mirror-4x4": [
+   "gridmods",
+   "1f50608d"
+  ],
+  "lee-super-mirror-4x4.scrambles": [
+   "gridmods.scrambles",
+   "a2e02493"
+  ],
+  "manqube-4x4-burr-mirror": [
+   "gridmods",
+   "f87aeeb5"
+  ],
+  "manqube-4x4-curvy-mirror": [
+   "gridmods",
+   "346a2c94"
+  ],
+  "manqube-4x4-penrose-mirror": [
+   "gridmods",
+   "fc9de4a5"
+  ],
+  "manqube-5x5-burr-mirror": [
+   "gridmods",
+   "8a4210e2"
+  ],
+  "manqube-5x5-burr-mirror.scrambles": [
+   "gridmods.scrambles",
+   "76566398"
+  ],
+  "xu-ai-bandaged-mirror-4x4": [
+   "gridmods",
+   "968c0228"
+  ],
+  "xu-ai-bandaged-mirror-4x4.scrambles": [
+   "gridmods.scrambles",
+   "a98e33f2"
   ]
  },
  "plain": [

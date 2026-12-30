@@ -15,6 +15,7 @@ import { type Surf, ball, cylinder, plane, puffed } from './surface';
 import { THREES } from './threes';
 import { SOLIDS } from './solids';
 import { MIRRORS } from './mirrors';
+import { TWISTED } from './twisted';
 import { TWOS } from './twos';
 import { WALLS } from './walls';
 import { SUPERS } from './supers';
@@ -190,6 +191,7 @@ const DRAFTS: Record<GridModId, () => Draft> = {
   ...MIRRORS,
   ...SUPERS,
   ...BIG_MODS,
+  ...TWISTED,
   'cubestyle-4x4-axis-cube': () => {
     const { axes } = settled(about([-1, -1, 1], 60), cube(4, 1), 1, [0, 0, 0, 0]);
     return {
@@ -653,7 +655,7 @@ export function finish(id: GridModId, { source, ...d }: Draft): Spec {
     id,
     name: entry.title,
     kind: entry.kind,
-    about: `${d.about} ${source ?? BIG_SOURCES[id] ?? SHOP(id)}`,
+    about: `${d.about} ${source ?? BIG_SOURCES[id] ?? d.source ?? SHOP(id)}`,
     recipe: recipeFor(id),
   };
 }

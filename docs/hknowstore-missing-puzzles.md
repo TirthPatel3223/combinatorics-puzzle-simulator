@@ -39,7 +39,6 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 | 22 | Ghosts and mirrors on other cores | 7 |
 | 24 | Large Axis and Fisher cubes | 5 |
 | 25 | 3×5×7 mods | 4 |
-| 26 | Mirror cubes with a twist | 8 |
 | 27 | AJ's prisms and pyramids | 8 |
 | 28 | Calvin's houses | 5 |
 | 29 | Tony Fisher's overlapping family | 4 |
@@ -291,23 +290,6 @@ The turns are known; the body is new. They are no copies of an app puzzle, but i
 | [3×5×7 Fisher](https://www.hknowstore.com/locale/en-US/product/3x5x7-Fisher-Cube-Black-Body-Manqube-Mod-NS-CB5513) | CB5513 |  |
 | [3×5×7 Mirror](https://www.hknowstore.com/locale/en-US/product/3x5x7-Mirror-Cube-Black-Body-with-Pink-Sticker-Manqube-Mod-NS-CB5428) | CB5428 |  |
 | [3×5×7 Curvy Mirror](https://www.hknowstore.com/locale/en-US/product/3x5x7-Curvy-Mirror-Cube-Black-Body-with-Yellow-Stickers-Manqube-Mod-NS-CB5669) | CB5669 | mirror with curved outer faces |
-
-### Chunk 26: Mirror cubes with a twist (8)
-
-**Turns:** Mirror cubes that differ in their cuts or outline from the plain ones in the app.
-
-**Start from:** `src/gridmods` (the plain mirrors are in `specs.ts`); the 3×3×2 pair also needs the crazy circles in `src/assorted/families/crazy.ts`.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [4×4 Burr Mirror](https://www.hknowstore.com/locale/en-US/product/4x4x4-Burr-Mirror-Cube-Grey-body-with-Blue-stickers-Manqube-Mod-NS-CB5643) | CB5643 | outline of a burr puzzle |
-| [5×5 Burr Mirror](https://www.hknowstore.com/locale/en-US/product/5x5x5-Burr-Mirror-Cube-Pink-body-with-purple-stickers-Manqube-Mod-NS-CB5608) | CB5608 | the same on a 5×5 |
-| [4×4 Curvy Mirror](https://www.hknowstore.com/locale/en-US/product/4x4-Curvy-Mirror-Cube-Bright-Yellow-body-with-Black-Stickers-Manqube-Mod-NS-CB5529) | CB5529 |  |
-| [4×4 Penrose Mirror](https://www.hknowstore.com/locale/en-US/product/4x4x4-Penrose-Mirror-Cube-Black-Body-with-3-Color-Sticker-Manqube-Mod-NS-CB5440) | CB5440 |  |
-| [Super Mirror 4×4 (Lee)](https://www.hknowstore.com/locale/en-US/product/Super-Mirror-4x4x4-Cube-Black-Body-with-Silver-Label-Lee-Mod-NS-CB5394) | CB5394 | 7×7×7 core although it shows 4×4 |
-| [AI Bandaged Mirror 4×4 (Xu)](https://www.hknowstore.com/locale/en-US/product/AI-Bandaged-Mirror-4x4x4-Cube-Black-Body-with-Silver-Label-Xu-Mod-NS-CB4621) | CB4621 | the app's AI Bandaged Cube, one colour |
-| [Mirror Crazy 3×3×2 (Lee)](https://www.hknowstore.com/locale/en-US/category/Hand%20Mod%20Puzzle)\* | CB5700 | the app's Crazy 3×3×2 with shifted centres |
-| [Ghost Crazy 3×3×2 (Lee)](https://www.hknowstore.com/locale/en-US/product/Ghost-Crazy-3x3x2-cube-Black-Body-with-6-Color-Label-Lee-Mod-NS-CB5717) | CB5717 | the same, tilted |
 
 ### Chunk 27: AJ's prisms and pyramids (8)
 
