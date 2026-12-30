@@ -2,7 +2,13 @@ import type { GridModId } from './ids';
 import type { Recipe } from './spec';
 
 const R = (algorithms: readonly string[], rounds: number, runs: number, deep?: number, parts?: boolean): Recipe => ({ algorithms, rounds, runs, deep, parts });
+/** The four 3×5×7 mods block alike. Found by tools/gridmods/search.gen.ts: between them they part every pair of neighbours. */
+const MODS_357 = { ...R(['[2R2, 2F2]', '[R2, 3F2]', '[2R2, B2]', '[L2, 2B2]', '[2L2, 3B2]', '[U D, 2L2]', '[U2, F2]', '[D2, 3B2]', '[U2, 2R2]', '[R2, 2F2]', '[R2, 3B2]', '[2R2, F2]', '[U2, B2]'], 8, 24, undefined, true), tidy: true, open: 6 };
 const RECIPES: Partial<Record<GridModId, Recipe>> = {
+  'manqube-3x5x7-axis-cube': MODS_357,
+  'manqube-3x5x7-fisher-cube': MODS_357,
+  'manqube-3x5x7-mirror-cube': MODS_357,
+  'manqube-3x5x7-curvy-mirror-cube': MODS_357,
   'lee-3x3x2-split-mirror-cube': R(["[F' D2, R2]", "[U' D', F2]", '[R L, F2]', "[L2, B']", '[U2, F]'], 5, 20),
   'bump-meson-cube-6x6-xu-mod': R([], 0, 10, 6),
   'tony-ufo-cube-5x5': R([], 0, 40),
