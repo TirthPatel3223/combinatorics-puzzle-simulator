@@ -62,7 +62,7 @@ The twistypuzzles.com museum refuses automated visits, so it was not used.
 
 - **What blocks what** on the mirror cubes and Double Pyraminx V2 follows from the shapes. Photos of turned mirror cubes agree with it: the layers across the box are turned, the side layers only when the partner is out of the way.
 - **Colours of sides that no photo shows** follow the usual scheme of each maker.
-- **The backs of the Overlapping Cube's edges** are hollow in a round shape, because the centres could not pass otherwise. A thin web inside, which is only drawn, keeps light from falling through.
+- **The notches in the Overlapping Cube's edges** are round, because the centres could not pass otherwise. The edges are solid beside them, see [tony-overlapping.md](tony-overlapping.md#the-long-edges).
 
 ## Scrambles
 
@@ -104,7 +104,7 @@ The model is rendered over each photo with the best camera and compared by stick
 **The goal was two photos at 0.85 or more. 19 of 23 meet it.** The other four:
 
 - **Glubicle Double 2×2 and 3×3:** 0.95 and 0.93, but only one photo of each was found.
-- **Tony Overlapping Cube:** 0.90 on the one bare cube. The other cube in the same photo sits in its box, and the reflections make it unusable (0.72, and the wrong model does as well).
+- **Tony Overlapping Cube:** 0.90 on the one bare cube of this shop, measured before its edges were rebuilt on 2026-12-29; a photo of another shop now gives 0.987 ([tony-overlapping.md](tony-overlapping.md#layover-on-the-photos)). The other cube in the same photo sits in its box, and the reflections make it unusable (0.72, and the wrong model does as well).
 - **Triple Megaminx:** 0.72 on the only photo found. The outline agrees (0.99) and the wrong model is far off (0.41), but the photo is taken from close by with blurred outer faces and thin borders.
 
 How far the scores can be trusted:

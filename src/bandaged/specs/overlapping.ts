@@ -1,7 +1,7 @@
 /**
  * The other puzzles of Tony Fisher's Overlapping Cube family, made by Calvin's Puzzle. All of them are a 5×5×5 that mixes three
  * sets of parts: the long edges and the corners of the Overlapping Cube (the frame, as on a 4×4×4), its flat centres, and the
- * parts of a 5×5×5 ball. A frame edge fills half the gap of a missing middle edge, hollow behind so that the middle layer passes.
+ * parts of a 5×5×5 ball. A frame edge fills half the gap of a missing middle edge, notched behind so that the middle layer passes.
  */
 
 import { roundedBallCell } from '../ball';
@@ -11,14 +11,12 @@ import { CUBE_VIEWS, type Cell, FACES, type FaceId, NORMAL, gridPieces } from '.
 import type { Piece } from '../spec';
 import type { Vec3 } from '../../puzzle/vec';
 import { type Draft, SOLID } from './common';
-import { OVERLAP_LINE as LINE, layersIn, hollowEdge, outsideOnly, overlapGrips } from './joinedShapes';
+import { OVERLAP_LINE as LINE, layersIn, longEdge, outsideOnly, overlapGrips } from './joinedShapes';
 
 type Part = 'frame' | 'flat' | 'ball';
 
 /** Radius of the ball, where the cube's faces lie at 2. Fitted on ten photos: tools/bandaged/layover_overlapping.py, docs/tony-overlapping.md. */
 export const BALL = 2.05;
-/** Wedges in the hollow of a frame edge; here it is open to view. */
-const WEDGES = 8;
 const LOOK = { ...SOLID, plastic: '#1c1d20', radius: 0.05, gap: 0.006 };
 
 const [GREEN, WHITE, YELLOW, ORANGE, RED, BLUE] = ['#2fc648', '#f2f0ec', '#f7dc12', '#fb8a1e', '#e5333a', '#1f7fd6'];
@@ -39,7 +37,7 @@ function family(partOf: (c: Cell) => Part, ball: number, color?: (f: FaceId, c: 
       return { ...plain, kind: `ball ${kind}`, ghost: true, solid: (m: Mesher, look) => roundedBallCell(m, lo, hi, ball, look) };
     }
     if (n !== 2) return plain;
-    return { ...plain, cells: hollowEdge(c, WEDGES).cells, hull: cornersOf(p.cells[0]) };
+    return { ...plain, ...longEdge(c), hull: cornersOf(p.cells[0]) };
   });
   return { kind: 'Overlapping cube family', pieces, grips: overlapGrips(), look: LOOK, views: CUBE_VIEWS };
 }

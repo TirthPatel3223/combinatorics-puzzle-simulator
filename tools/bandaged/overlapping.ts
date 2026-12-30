@@ -18,6 +18,7 @@ const POSES: readonly (readonly [BandagedId, string, string])[] = [
   ['tony-v-dome-cube', '', ''], ['tony-v-dome-cube', '@base', 'D2'],
   ['tony-v-robot-cube', '', ''], ['tony-v-robot-cube', '@head', 'U'], ['tony-v-robot-cube', '@plain', "E'"], ['tony-v-robot-cube', '@other', 'U2 E2'], ['tony-v-robot-cube', '@half', 'E'],
   ['tony-trophy-infinity-cube', '', ''],
+  ['tony-overlapping-cube', '', ''],
 ];
 const out = 'fit-out/bandaged/mesh/';
 mkdirSync(out, { recursive: true });
@@ -31,7 +32,7 @@ for (const size of sizes.length ? sizes : [null]) for (const id of new Set(POSES
   built.forEach((b, i) => {
     if (model.pieces[i].hidden) return;
     least = Math.min(least, volumeOf(b.positions, b.indices));
-    if (!model.pieces[i].kind.startsWith('ball')) return;
+    if (!model.pieces[i].ghost) return;
     // Every edge of a closed solid is walked once each way, by place.
     const edges = new Map<string, number>();
     const at = (v: number) => [0, 1, 2].map((a) => Math.round(b.positions[3 * v + a] * 1e4)).join();
@@ -43,7 +44,7 @@ for (const size of sizes.length ? sizes : [null]) for (const id of new Set(POSES
     }
     if ([...edges.values()].some((x) => x !== 0)) open++;
   });
-  console.log(id, size ?? 'own', 'pieces', model.visible, 'triangles', built.reduce((n, b) => n + b.indices.length / 3, 0), 'least volume', least.toFixed(4), 'ball parts that do not close', open);
+  console.log(id, size ?? 'own', 'pieces', model.visible, 'triangles', built.reduce((n, b) => n + b.indices.length / 3, 0), 'least volume', least.toFixed(4), 'rounded parts that do not close', open);
   for (const [, pose, alg] of POSES.filter((p) => p[0] === id)) {
     const s = State.solved(model);
     for (const t of parseTurns(model, alg)) if (!s.apply(t)) throw new Error('blocked');
