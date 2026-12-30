@@ -72,7 +72,7 @@ colour from another, and a wrong pose then scores as well as the right one. Ever
 | Triangle Domino | a turned state | 0.90 |
 | Triangular Prism | solved | 0.95 |
 | Master Triangular Prism | one frame of the video | 0.89 |
-| Master Hexagonal Prism | two museum photos | being refitted |
+| Master Hexagonal Prism | two museum photos | 0.85, 0.86 |
 | Master Hexagonal Prism III | three photos | 0.89, 0.87, 0.97 |
 | Domino Pyramid | a side, the base | 0.91, 0.95 |
 | AJ Pyramid | two photos | 0.93, 0.90 |
@@ -100,7 +100,9 @@ colours side by side, and together they give green, purple, red, blue, pink, bro
 - **AJ Pyramid:** which axis has the thin layers. A 3×3×5 has them on one axis only, and the solved puzzle does not show
   which; x was taken, the axis along which most corners are halved. The centres of the other two axes are taken as whole.
 - **Triangular Prism:** the colour of the lower end (blue).
-- **Master Hexagonal Prism III:** the purple side, which no photo shows, placed as the one colour and side left over.
+- **Master Hexagonal Prism III:** part of the order of the colours round the prism. The photos show red, green and gray side
+  by side, and maroon beside orange. Where that pair sits among the other three places, and so where the purple side
+  (on no photo) goes, is a choice.
 - **Tower Triangle Prism:** the colour of the third side (red), which no photo shows.
 - **Domino Pyramid:** measured on small video frames, so its base and height are less exact than the others'.
 - **Sticker borders** are even, as wide as the grooves of the photos suggest; they were not fitted to the pixel.
