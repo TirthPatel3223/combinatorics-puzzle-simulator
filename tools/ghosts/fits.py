@@ -64,7 +64,7 @@ def blank(p, *polys):
     for q in polys: cv2.fillPoly(p.weight, [np.array([(x * p.S / 1000, y * p.S / 1000) for x, y in q], np.int32)], 0)
     p.c = {}; return p
 def photo_of(k):
-    p = shot(k); M = {'hexa016': [((640, 310), (800, 310), (1000, 300), (1000, 530), (640, 530))], 'hexa102': [((655, 395), (1000, 395), (1000, 530), (655, 530)), ((485, 250), (500, 250), (500, 285), (485, 285))], 'hexa098': [((650, 190), (1000, 190), (1000, 530), (740, 530), (700, 290)), ((670, 0), (1000, 0), (1000, 200), (735, 160), (670, 60))], 'hexa020': [((0, 420), (1000, 420), (1000, 530), (0, 530))], 'hexa010': [((680, 250), (1000, 250), (1000, 440), (740, 370))]}
+    p = shot(k); M = {'hexa016': [((640, 310), (800, 310), (1000, 300), (1000, 530), (640, 530))], 'hexa102': [((655, 395), (1000, 395), (1000, 530), (655, 530)), ((485, 250), (500, 250), (500, 285), (485, 285))], 'hexa053': [((750, 0), (1000, 0), (1000, 300), (860, 260), (760, 160), (735, 60))], 'hexa014': [((700, 150), (800, 110), (1000, 110), (1000, 530), (740, 530), (755, 340), (700, 270))], 'hexa140': [((705, 110), (1000, 110), (1000, 230), (815, 230), (760, 240), (705, 180))], 'hexa020': [((0, 420), (1000, 420), (1000, 530), (0, 530))], 'hexa010': [((680, 250), (1000, 250), (1000, 440), (740, 370))]}
     return blank(p, *M.get(k, []))
 def mega(): p = photo_of('mega1'); find('mega', p, DODB, DODECA, random(360, c=.35, w=(45, 80), p=(0, .4), turn=False), plastic, [np.eye(3)], frozen=('r',))
 def kilo(way=1):
@@ -90,7 +90,7 @@ def ftok(k=0): t = np.load(OUT + 'fto0.npy', allow_pickle=True)[k]; kinks('fto',
 SETS = {   # photos, body, its rotations, axes, where the profile's points lie (None: flat cuts)
  'mega': (['mega1', 'mega2', 'mega3'], DODB, G60, DODECA, [.35, .6, .85, 1.1]),
  'kilo': (['kilo1', 'kilo2', 'kilo3', 'kilo4'], CUBB, G24, DODECA, [.4, .7, 1., 1.3]),
- 'hexa': (['hexa102', 'hexa016', 'hexa098', 'hexa020'], CUBB, G24, DODECA, [.35, .6, .85, 1.1]),
+ 'hexa': (['hexa102', 'hexa016', 'hexa020', 'hexa140', 'hexa014', 'hexa010', 'hexa053'], CUBB, G24, DODECA, [.35, .6, .85, 1.1]),
  'cghost': (['cgh2', 'cgh1', 'cgh3'], CUBB, G24, EDGE, [.35, .65, .95, 1.25]),
  'cmirror': (['cmi1', 'cmi2', 'cmi3'], CUBB, G24, EDGE, [.35, .65, .95, 1.25]),
  'rhomdo': (['rho1', 'rho2', 'rho3'], TRDB, group([n for n in TRD if n[2] != 0]) , OCTA, None),

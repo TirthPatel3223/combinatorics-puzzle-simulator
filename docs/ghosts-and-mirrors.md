@@ -12,7 +12,7 @@ All seven wear one colour and are solved by shape.
 |---|---|---|---|---|---|
 | Manish Megaminx Mirror | `manish-megaminx-mirror` | Curvy Megaminx in a dodecahedron | middle moved by 0.163 towards an edge | layers 72° | 62 |
 | Manish Kilohexaminx Mirror | `manish-kilohexaminx-mirror` | Kilominx in a cube | tilted, middle moved by 0.158 | layers 72° | 20 |
-| Manish Hexaminx Ghost | `manish-hexaminx-ghost` | Curvy Megaminx in a cube | tilted; two layers askew, 13° and 45° | layers 72°, line-up `d l` | 62 |
+| Manish Hexaminx Ghost | `manish-hexaminx-ghost` | Curvy Megaminx in a cube | tilted; two layers askew, 12° and 45° | layers 72°, line-up `d l` | 62 |
 | Manish Curvy Copter Mirror | `manish-curvy-copter-mirror` | Curvy Copter in a cube | middle moved by 0.187 | edges 180° and the stops between; **jumbles** | 44 |
 | Manish Curvy Copter Ghost | `manish-curvy-copter-ghost` | Curvy Copter in a cube | not tilted; two edges across from each other askew by 29° | the same, line-up `dl ur` | 44 |
 | Manish Rhomdo Ghost Skewb | `manish-rhomdo-ghost-skewb` | Skewb in a trapezo-rhombic dodecahedron | turned by 60° about one of its lines; one half askew by 60° | halves 120°, line-up `dbl` | 14 |
@@ -55,6 +55,7 @@ What came out, and how sure it is:
 - **Rhomdo.** Fitted freely, one line of the Skewb lay 0.13° from a threefold line of the body and the odd turn was 59.2°. So the exact values are used: that line, a sixth of a turn round it, and 60°.
 - **Copter Ghost.** The fit gave a tilt of 0.7° and edges askew by 28.5° and 29.5°. The app has no tilt and 29° for both.
 - **Copter cuts.** Both copters were fitted on their own, and their curves differ by at most 0.02 on the visible part.
+- **Hexaminx.** Seven frames of the video show all six sides. Each frame fits in one of the 24 ways to hold a cube and is clearly worse in all others, and together they give 12.0° and 44.9°. No third layer makes it better. In the video one layer stands out a little, so the cube bulges on one side; the app's is flush.
 - **Megaminx Mirror.** The middle moved straight towards an edge of the dodecahedron (to 0.5°).
 - **Curves near the axis.** No photo shows a cut nearer to its axis than about 0.7. There the curves are drawn so that only the layers cross that should, which leaves no scraps inside. That part is a guess.
 
@@ -77,3 +78,28 @@ over each other there is nothing. `hollow` in the spec says which parts are miss
 
 - **The twin.** A cut that opens round the axis of its layer does not care what body it cuts. So the scramble is worked out on a regular Curvy Copter with the same cuts (`twin` in the spec), and played on the mirror as it is and on the
   ghost after its line-up turns. A test plays every turn on the real model and undoes it.
+
+## Laid over the photos
+
+[`laid.py`](../tools/ghosts/laid.py) renders the app's own meshes with each photo's camera and compares them with the photo. *Wrong* is the same model with its cuts moved by 0.08. The sheets go to `fit-out/<id>/sheet.jpg` (not in git).
+
+| Puzzle | Photos | Dice | Wrong |
+|---|---|---|---|
+| Megaminx Mirror | 3 | 0.917, 0.916, 0.911 | 0.797–0.813 |
+| Kilohexaminx Mirror | 4 | 0.950, 0.941, 0.942, 0.948 | 0.783–0.825 |
+| Hexaminx Ghost | 7 | 0.936, 0.940, 0.962, 0.933, 0.913, 0.908, 0.946 | 0.755–0.789 |
+| Curvy Copter Mirror | 3 | 0.909, 0.910, 0.893 | 0.762–0.771 |
+| Curvy Copter Ghost | 3 | 0.903, 0.899, 0.892 | 0.789–0.808 |
+| Rhomdo Ghost Skewb | 3 | 0.937, 0.940, 0.932 | 0.875–0.883 |
+| Ghost FTO | 6 | 0.959, 0.950, 0.943, 0.931, 0.945, 0.923 | 0.839–0.882 |
+
+These are the photos the shapes were fitted on; there are no others that show the whole puzzle solved. The makers' sticker logos count against the score.
+
+## Guesses
+
+- The curves of the cuts near their axes, and so everything inside; the size of the dark ball in the Kilohexaminx and the Copters.
+- No photo shows the sides L and B of the Copter Ghost. That no third edge (BL) is askew there is an inference: the two known ones lie across from each other. The maker's M lands on the same spot in both photos that show it, so the photos are put together right.
+- Colours, rounding of edges and corners, and the silver of the FTO, by eye.
+- That Ji is Xi, and that the FTO sold by the store is CubeIn's puzzle down to the odd turns.
+- The Hexaminx Ghost is measured on frames of one compressed video, with hands in front of it.
+- On some tiny tips of pieces the real puzzle has a sticker of a millimetre or two and the app has bare plastic: 14 pieces of the Copter Mirror, 14 of the FTO and one of the Rhomdo.

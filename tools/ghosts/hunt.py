@@ -115,7 +115,7 @@ def go_cghost():
     join(v, [view(k, CUBB, plastic) for k in ('cgh1', 'cgh3')], G24, EDGE, best[1], best[2], 'copter'); grow('cghost', v, EDGE, [best], range(-78, 79, 12), ('c',), 'copter')
 def go_hexa():
     v = [view('hexa102', CUBB, gold)]; q = begin('hexa', v, DODECA, rand(5000, 0, (40, 90), (0, .5)), G60, ('c',), k=5, chunk=96); best = grow('hexa', v, DODECA, [(0, (), t[1]) for t in q], range(-32, 33, 8), ('c',), wide=5)
-    join(v, [view(k, CUBB, gold) for k in ('hexa016', 'hexa098', 'hexa020')], G24, DODECA, best[1], best[2], None); grow('hexa', v, DODECA, [best], range(-32, 33, 8), ('c',))
+    join(v, [view(k, CUBB, gold) for k in ('hexa016', 'hexa020', 'hexa140', 'hexa014', 'hexa010', 'hexa053')], G24, DODECA, best[1], best[2], None); grow('hexa', v, DODECA, [best], range(-32, 33, 8), ('c',))
 def odd_one(name, views, v, G, axes, pre, x, holes, angles, fixed, b=.04):
     """A photo that does not fit in any of the body's rotations: tries all of them, each with one more turned layer."""
     ang = np.radians(angles); got = []; best = None
@@ -139,9 +139,16 @@ def settle(name, good, odd, axes, holes, dark, angles, G):
     v = view(odd, CUBB, dark); m = mech(axes, pre, holes); n = [None]
     s, x = climb(views, m, {k: np.asarray(w)[None] for k, w in x.items()}, ('c',), 50, 140, 1.6, .02, .04, .008)[0]; print(name, 'without', odd, say(s, x, pre), flush=True); X = {k: T(np.asarray(w, np.float32))[None] for k, w in x.items()}
     with torch.no_grad(): c = [v.score(m, X, 200, 1.5, .04, .02, T(np.asarray(g, np.float32))).item() for g in G]
-    o = np.argsort(c)[::-1]; print('  ', odd, 'as it is', [(int(k), round(c[k], 3)) for k in o[:5]], 'used', round(v.score(m, X, 200, 1.5, .04, .02, T(np.array(d['turns'][odd], np.float32))).item(), 3), flush=True)
-    s, q, z = odd_one(name, views, v, G, axes, pre, x, holes, angles, ('c',)); keep(name + 'x', views, q, z, s, holes, axes)
-def go_settle(): settle('cghost', ('cgh2', 'cgh3'), 'cgh1', EDGE, 'copter', plastic, range(-84, 85, 6), G24); settle('hexa', ('hexa102', 'hexa016', 'hexa020'), 'hexa098', DODECA, None, gold, range(-36, 36, 4), G24)
+    o = np.argsort(c)[::-1]; print('  ', odd, 'as it is', [(int(k), round(c[k], 3)) for k in o[:5]], flush=True)
+    s, q, z = odd_one(name, views, v, G, axes, pre, x, holes, angles, ('c',)); keep(name + 'x', views, q, z, s, holes, axes); return views, s, q, z
+def go_settle(): settle('cghost', ('cgh2', 'cgh3'), 'cgh1', EDGE, 'copter', plastic, range(-84, 85, 6), G24)
+def go_seats():
+    """Which sides of the cube the frames show, and how well each fits in every seat."""
+    d = json.load(open(OUT + 'hexah.json')); i = [k for k, a in enumerate(d['x']['a']) if abs(a) > .1]; pre = tuple(d['pre'][k] for k in i); x = {k: np.array(v) for k, v in d['x'].items()}; x['a'] = x['a'][i]; m = mech(DODECA, pre, None); X = {k: T(np.asarray(w, np.float32))[None] for k, w in x.items()}
+    for k in ('hexa102', 'hexa016', 'hexa020', 'hexa140', 'hexa014', 'hexa010', 'hexa053'):
+        v = view(k, CUBB, gold)
+        with torch.no_grad(): c = [v.score(m, X, 200, 1.5, .04, .02, T(np.asarray(g, np.float32))).item() for g in G24]
+        o = np.argsort(c)[::-1]; print(k, 'known', np.array(d['turns'].get(k, 0)).astype(int).tolist()); [print('   seat', int(n), round(c[n], 3), np.round(G24[n]).astype(int).tolist()) for n in o[:4]]
 if __name__ == '__main__':
     import time, traceback
     for a in sys.argv[1:]:
