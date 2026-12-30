@@ -6,7 +6,7 @@
 
 import { type Vec3, normalize } from '../puzzle/vec';
 import type { GridModId } from './ids';
-import { D, type Draft, LEADS, type Views, Y, Z, askew, look, neg, rotated, settled } from './kit';
+import { D, type Draft, type Views, Y, Z, askew, look, neg, rotated, settled } from './kit';
 import type { Triple } from './spec';
 import { plane } from './surface';
 
@@ -64,7 +64,7 @@ export function solidGhost(g: SolidGhost): Draft {
   return {
     ...own,
     meta: 'Manish Rathod · Manqube',
-    about: `${g.about} ${LEADS} After that every layer always turns, and every turn changes the shape. One colour: solved by shape. The tilt, the cuts and the angles are fitted to the maker's photos.`,
+    about: `${g.about} In the solved shape the layers of one stack stand askew, so only they can turn until the small letters have lined them up. After that every layer always turns, and every turn changes the shape. One colour: solved by shape. The tilt, the cuts and the angles are fitted to the maker's photos.`,
     source: g.source,
     bodies: [{ faces: SOLIDS[g.solid](g.high ?? 1).map(([n, d]) => ({ s: plane(n, d - n[0] * c[0] - n[1] * c[1] - n[2] * c[2]), color: 0 })) }],
     colors: [g.sticker],
@@ -78,7 +78,7 @@ export function solidGhost(g: SolidGhost): Draft {
 const MANQUBE = (page: string) => `Modelled on the photos of its maker, <a href="https://${page}" target="_blank" rel="noopener">Manqube</a>.`;
 const PRISM_VIEWS: Views = { corner: { dir: look(20, 30), up: Y }, face: { dir: Z, up: Y }, edge: { dir: look(30, 0), up: Y } };
 const pyramidViews = (high: number): Views => ({ corner: { dir: look(14, 20), up: Y }, face: { dir: SOLIDS.dipyramid(high)[0][0], up: Y }, edge: { dir: Z, up: Y } });
-const OCTA_VIEWS: Views = { corner: { dir: look(28, 24), up: Y }, face: { dir: normalize([1, 1, 1]), up: Y }, edge: { dir: look(45, 0), up: Y } };
+const octaViews = (high: number): Views => ({ corner: { dir: look(28, 24), up: Y }, face: { dir: normalize([1, 1 / high, 1]), up: Y }, edge: { dir: look(45, 0), up: Y } });
 const DODECA_VIEWS: Views = { corner: { dir: look(12, 24), up: Y }, face: { dir: normalize([1, 0, PHI]), up: Y }, edge: { dir: Z, up: Y } };
 const ICOSA_VIEWS: Views = { corner: { dir: look(12, 24), up: Y }, face: { dir: normalize([1 / PHI, 0, PHI]), up: Y }, edge: { dir: Z, up: Y } };
 
@@ -93,7 +93,7 @@ export const GHOST_SOLIDS = {
     about: 'A 3×3×3 tilted inside a six-sided double pyramid.', source: MANQUBE('thedesignerpuzzles.com/product/3x3x3-hexagonal-bipyramid-ghost-cube/'),
   },
   'manqube-4x4-octahedron-ghost': {
-    solid: 'octahedron', tilt: [-0.8706, 1.1885, 2.3218], middle: [-0.0025, 0.002, -0.0032], u: 0.3231, turns: [56.68, 10.85, 41.38, 55.89], border: 0.043, plastic: '#eef0ec', sticker: '#d8202a', views: OCTA_VIEWS,
+    solid: 'octahedron', tilt: [-0.8706, 1.1885, 2.3218], middle: [-0.0025, 0.002, -0.0032], u: 0.3231, turns: [56.68, 10.85, 41.38, 55.89], border: 0.043, plastic: '#eef0ec', sticker: '#d8202a', views: octaViews(1),
     about: 'A 4×4×4 tilted inside an octahedron.', source: MANQUBE('thedesignerpuzzles.com/product/4x4x4-octahedron-ghost-cube-manqube/'),
   },
   'manqube-4x4-dodecahedron-ghost': {
@@ -107,6 +107,10 @@ export const GHOST_SOLIDS = {
   'manqube-4x4-hexagonal-bipyramid-ghost': {
     solid: 'dipyramid', high: 1.23, tilt: [-2.0611, 0.4947, 1.2262], middle: [-0.0224, -0.0163, -0.0146], u: 0.2827, turns: [46.88, 81.71, 22.2, 67.79], border: 0.032, plastic: '#2b2fc0', sticker: '#fb5a12', views: pyramidViews(1.23),
     about: 'A 4×4×4 tilted inside a six-sided double pyramid.', source: MANQUBE('manqube.com/puzzles/4x4x4-hexagonal-bipyramid-ghost/'),
+  },
+  'manqube-3x3-octahedron-ghost': {
+    solid: 'octahedron', high: 0.836, tilt: [-0.6478, -1.7086, -1.3267], middle: [-0.0036, -0.0056, -0.0008], u: 0.4036, turns: [33.63, 85.55, 19.23], border: 0.032, plastic: '#1a30c8', sticker: '#eda514', views: octaViews(0.836),
+    about: 'A 3×3×3 tilted inside an octahedron pressed in between two tips.', source: MANQUBE('manqube.com/puzzles/3x3x3-octahedron-ghost/'),
   },
 } satisfies Partial<Record<GridModId, SolidGhost>>;
 
