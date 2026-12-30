@@ -47,7 +47,7 @@ function road(title: string, signs: readonly Sign[], about: string, scramble: Dr
   const where = pieces.flatMap((p, i) => (sign(p) ? [i] : []));
   return {
     name: title, kind: 'Constrained 3×3×3', meta: '3×3×3', about,
-    colors: ROAD, look: { ...BOX, border: 0.09 }, grips,
+    colors: ROAD, look: BOX, grips,
     pieces: pieces.map((p): Piece => {
       const s = sign(p);
       const tiles: Tile[] = [];

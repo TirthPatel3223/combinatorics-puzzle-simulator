@@ -1,4 +1,4 @@
-import { CIRCLE_LOOK, CIRCLE_STICKER_RADIUS, LOOK } from '../config';
+import { CIRCLE_STICKER_RADIUS, type CuboidLook, LOOK, stickerCorner, stickerMarginOf } from '../config';
 import { type PrismPart, sideAxes } from '../circles';
 import { FACE_AXIS, FACE_NORMAL, FACES, type FaceId, type Vec3, boxCenter, boxSize } from '../geometry';
 import { type CuboidModel, type CuboidPieceDef, drawnBox } from '../model';
@@ -53,6 +53,7 @@ export interface CuboidGeometry {
   readonly cubiePitch: number;
   readonly cornerRadius: number;
   readonly stickerMargin: number;
+  /** The most a corner is rounded. */
   readonly stickerRadius: number;
   readonly stickerLift: number;
 }
@@ -238,7 +239,7 @@ export function buildRoundedSticker(
 
   const su = Math.max(pu - marginFromPitch, pu * 0.35);
   const sv = Math.max(pv - marginFromPitch, pv * 0.35);
-  const r = Math.min(stickerRadius, Math.min(su, sv) * 0.48);
+  const r = stickerCorner(2 * su, 2 * sv, stickerRadius);
   const iu = su - r;
   const iv = sv - r;
 
@@ -333,7 +334,7 @@ export function buildRoundedStickerSheet(
   const { u, v, n } = FACE_BASIS[face];
   const su = axisExtent(u, px, py, pz) - margin;
   const sv = axisExtent(v, px, py, pz) - margin;
-  const r = Math.min(radius, Math.min(su, sv) * 0.48);
+  const r = stickerCorner(2 * su, 2 * sv, radius);
   const hn = axisExtent(n, hx, hy, hz);
 
   // Outline: every corner's arc, then points along the straight side to the next corner.
@@ -390,13 +391,17 @@ export function buildRoundedStickerSheet(
   return { positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices) };
 }
 
+/** Border beside the stickers of a puzzle, in cubies. */
+export const marginOf = ({ spec }: CuboidModel): number =>
+  stickerMarginOf(Math.max(...Object.values(spec.widths).map((w) => w.reduce((a, b) => a + b, 0))));
+
 export function buildCuboidGeometry(model: CuboidModel, rounded = true): CuboidGeometry {
   const halfUnit = model.halfUnitScale;
   const cubiePitch = halfUnit * 2;
   const gap = LOOK.cubieGap * cubiePitch;
-  const look = { ...LOOK, ...(model.spec.circles ? CIRCLE_LOOK : {}), ...model.spec.look };
+  const look: CuboidLook = { ...LOOK, ...model.spec.look };
   const cornerRadius = (rounded ? look.cornerRadius : 0.015) * cubiePitch;
-  const stickerMargin = look.stickerMargin * cubiePitch;
+  const stickerMargin = (look.stickerMargin ?? marginOf(model)) * cubiePitch;
   const stickerRadius = look.stickerRadius * cubiePitch;
   const stickerLift = LOOK.stickerLift * cubiePitch;
 

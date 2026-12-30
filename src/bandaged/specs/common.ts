@@ -15,8 +15,8 @@ export type Draft = Omit<Spec, 'id' | 'scramble'> & { readonly scramble?: Partia
 
 /**
  * Cubes and cuboids: crisp edges, only softened, as on the plain ones (src/cuboids). The real puzzles are often rounder; the sharper
- * look is wanted here.
+ * look is wanted here. The stickers nearly fill their pieces, and their corners are rounded in proportion, so that thin ones stay rectangles.
  */
-export const BOX: Look = { ...STICKERS, radius: 0.04 };
+export const BOX: Look = { ...STICKERS, radius: 0.04, border: 0.065, corner: { share: 0.07, most: 0.1 } };
 /** Without stickers only the rounding shows where the cuts are, so it is a little wider. */
 export const SOLID_BOX: Look = { ...SOLID, radius: 0.05 };

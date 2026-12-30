@@ -324,7 +324,7 @@ export const CUBOID_CATALOG: readonly CuboidSpec[] = [
     rule: 'domino',
     widths: { X: [2, 2, 2], Y: [1, 2, 2, 1], Z: [2, 2, 2] },
     // A cubie is two units wide here.
-    look: { stickerMargin: 0.2, cornerRadius: 0.08, stickerRadius: 0.16 },
+    look: { stickerMargin: 0.12, cornerRadius: 0.08, stickerRadius: 0.2 },
     designer: 'Cube4You',
     summary:
       'A 3×3×4 in the shape of a cube: the top and bottom layers are half as thick as the two in the middle. The sides turn 180° only, so the shape never changes.',

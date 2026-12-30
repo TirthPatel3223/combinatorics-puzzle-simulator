@@ -92,7 +92,7 @@ export function quarterTurn(): Draft {
   return {
     ...own, name: 'Okamoto Quarter-Turn Cube', kind: 'Constrained 3×3×3', meta: '3×3×3',
     about: 'Katsuhiko Okamoto\'s cube, also called Latch Cube II: every face turns a quarter clockwise from home and then only back. The slit in the black dial of each centre shows which way the face stands.',
-    colors: ['#f3f3f0', '#1b3fa8', '#d4232c', '#17814a', '#f0862a', '#f4d51c'], look: { ...BOX, border: 0.085 },
+    colors: ['#f3f3f0', '#1b3fa8', '#d4232c', '#17814a', '#f0862a', '#f4d51c'], look: BOX,
     pieces: own.pieces.map((p): Piece => {
       const f = FACES.find((q) => p.kind === 'centre' && p.tiles[0]?.color === FACES.indexOf(q));
       if (!f) return p;
@@ -109,7 +109,7 @@ export function quarterTurn(): Draft {
   };
 }
 
-const LATCH = BOX;
+const LATCH = { ...BOX, corner: 0.06 };
 
 /** One-way arrows: which face they start on, on which side of it, and which way they point. */
 export type Arrow = readonly [face: FaceId, side: FaceId, way: 1 | -1];
@@ -203,7 +203,7 @@ export function crossRoad(): Draft {
   return {
     name: 'Evgeniy Cross-Road Bandage Cube', kind: 'Constrained 3×3×3', meta: '3×3×3',
     about: 'Evgeniy Grigoriev\'s Latch Cube with no-entry signs instead of arrows. A face that shows a sign is locked, so the signs have to be led round the roads that are still open.',
-    colors: ['#ee6a2c', '#0b84d6', '#ecdd2f', '#c9202f', '#1c9c66', '#f3f3f0', '#26282c'], look: { ...BOX, border: 0.09 },
+    colors: ['#ee6a2c', '#0b84d6', '#ecdd2f', '#c9202f', '#1c9c66', '#f3f3f0', '#26282c'], look: BOX,
     grips,
     pieces: pieces.map((p): Piece => {
       const tiles: Tile[] = [];
@@ -270,7 +270,7 @@ export function buttonCube(): Draft {
   return {
     name: 'Tim Button Cube (1 Hole, 1/2)', kind: 'Constrained 3×3×3', meta: '3×3×3',
     about: 'Tim Selkirk\'s 3×3×3 with one button per face, each split into halves that go with the cubies they stand on. A cut is free only when every button on it is split along it. A whole button twists by itself; half a one holds its two cubies together.',
-    colors: CALVIN, look: { ...BOX, border: 0.09 }, pieces: [...cube, ...halves],
+    colors: CALVIN, look: BOX, pieces: [...cube, ...halves],
     grips: [...faceGrips(c), ...twist], example: 'fur R fur U', views: { ...CUBE_VIEWS, corner: { dir: [0.62, 0.5, 1.1], up: [0, 1, 0] } }, spins: 'Buttons',
   };
 }
@@ -404,7 +404,7 @@ export function tricky(): Draft {
   return {
     name: 'David Tricky Cube V1', kind: 'Picture 3×3×3', meta: '3×3×3',
     about: 'David\'s 3×3×3 without a colour per face. Circles sit where four cubies meet, some of them joined by ribbons that run over the edges. Every quarter circle has to find its circle again, and the plain tiles have to stay out of the way.',
-    colors: ['#403c41', '#403c41', '#403c41', '#403c41', '#403c41', '#403c41', '#e8442f', '#f5e31c', '#14a9ea'], look: { ...BOX, plastic: '#141517', border: 0.05, corner: 0.12 },
+    colors: ['#403c41', '#403c41', '#403c41', '#403c41', '#403c41', '#403c41', '#e8442f', '#f5e31c', '#14a9ea'], look: { ...BOX, plastic: '#141517', border: 0.055 },
     pieces: pieces.map((p): Piece => {
       const arts: Art[] = [];
       for (const t of p.tiles) {

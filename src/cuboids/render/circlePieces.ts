@@ -7,6 +7,7 @@
  */
 import { ShapeUtils, Vector2 } from 'three';
 import { type PrismPart, sideAxes } from '../circles';
+import { stickerCorner } from '../config';
 import { AXIS_INDEX, FACE_AXIS, FACE_NORMAL, type FaceId, type Vec3 } from '../geometry';
 import type { BodyMeshData, PickMeshData, StickerMeshData } from './pieces';
 
@@ -297,10 +298,11 @@ interface SquareLook {
 }
 
 /** Outline of a sticker that fills a side of a piece, about its middle, and where its sides are. */
-function square(face: FaceId, half: Vec3, { margin, radius, seg }: SquareLook) {
+function square(face: FaceId, half: Vec3, { margin, radius: most, seg }: SquareLook) {
   const [ui, vi] = sideAxes(face);
   const su = half[ui] - margin;
   const sv = half[vi] - margin;
+  const radius = stickerCorner(2 * su, 2 * sv, most);
   const row = samples(outline([-su + radius, su - radius, -sv + radius, sv - radius], undefined, 0, [1, 1, 1, 1], 1), seg);
   return {
     whole: row.map((s): P2 => [s.p[0] + radius * s.n[0], s.p[1] + radius * s.n[1]]),

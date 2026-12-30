@@ -77,12 +77,21 @@ export const STICKER_PALETTES: Readonly<Record<PaletteId, Readonly<Record<FaceId
 
 export interface CuboidLook {
   readonly cornerRadius: number;
-  readonly stickerMargin: number;
+  /** Border beside the stickers. Without one it follows from the size of the puzzle (`stickerMarginOf`). */
+  readonly stickerMargin?: number;
+  /** The most a sticker's corner is rounded. */
   readonly stickerRadius: number;
 }
 
-/** The pieces round a circle are thin, and the photographs show narrower borders: one margin, on the straight sides and on the arcs. */
-export const CIRCLE_LOOK: CuboidLook = { cornerRadius: 0.04, stickerMargin: 0.1, stickerRadius: 0.11 };
+/**
+ * Border beside the stickers in cubies, for a puzzle that is `layers` cubies long. It grows a little with the puzzle, whose cubies
+ * are drawn smaller, so that the black lines stay narrow on the small ones and do not vanish on the big ones.
+ */
+export const stickerMarginOf = (layers: number): number => Math.min(0.1, Math.max(0.06, 0.045 + 0.005 * layers));
+
+/** Rounding of a sticker's corners: a share of its shorter side, so that narrow stickers stay rectangles, and no more than `most`. */
+export const stickerCorner = (width: number, height: number, most: number): number => Math.min(most, 0.07 * Math.min(width, height));
+
 /** Rounding of the stickers beside and inside a circle, which are too narrow for more. */
 export const CIRCLE_STICKER_RADIUS = 0.045;
 
@@ -97,10 +106,8 @@ export const LOOK = {
   cubieGap: 0.022,
   /** Rounding of the plastic's edges and corners in cubie units: crisp edges, only softened. The real puzzles are often rounder. */
   cornerRadius: 0.04,
-  /** Uniform black margin from cubie pitch edge to sticker edge in cubie units. */
-  stickerMargin: 0.132,
-  /** Rounded sticker corner radius in cubie units. */
-  stickerRadius: 0.11,
+  /** The most a sticker's corner is rounded, in cubie units; see `stickerCorner`. */
+  stickerRadius: 0.1,
   /** Sticker relief lift above flat plastic face in cubie units. */
   stickerLift: 0.015,
 
