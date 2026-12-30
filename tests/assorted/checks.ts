@@ -190,7 +190,7 @@ const PIECES: Record<AssortedId, number> = {
   'diansheng-2x2-house-circus': 8,
   'lefun-2x2-dart': 14,
   'calvins-horror-mirror-2x2': 8,
-  'witeden-2x2-megaminx': 264,
+  'witeden-2x2-megaminx': 272,
   'lanlan-2x2-dodecahedron': 8,
   'eitans-twist-cube': 26,
   'eitans-fishertwist-cube': 26,

@@ -5,13 +5,15 @@
  * bandaged ones) a short search first finds the turns that free it. On the jumbling ones plain turns do not reach every place, so
  * algorithms do that first (algorithms.ts), anywhere on the puzzle; then the walk shared by all jumbling puzzles
  * (puzzle/jumble.ts) leaves it out of shape. The GhostZ starts with the one turn that lets the others go. Where wheels lie across
- * the halves, every half turn waits until the wheels have been turned so that their cuts line up with it.
+ * the halves, every half turn waits until the wheels have been turned so that their cuts line up with it. A Megaminx round a 2x2x2
+ * has a search of its own (halving.ts).
  */
 
 import { ChunkMeter, type StopTurn, intactness, jumbleWalk, stopRules } from '../puzzle/jumble';
 import { type Mat3, type Vec3, dot, length, mat3Vec, sub } from '../puzzle/vec';
 import { linedUp, outOfShape, planLayout } from '../discretepyraminx/bars';
 import type { Bars } from './bars';
+import { halvingScramble } from './halving';
 import type { Model } from './model';
 import { type Move, formatMove, nameTurn, parseSequence, resolveMove } from './notation';
 import { cycleOf } from './spec';
@@ -113,6 +115,11 @@ export function stillest(state: State): number {
 export function scramble(model: Model, rng: () => number = Math.random): Scramble {
   if (model.spec.slice) return sliceScramble(model, rng);
   if (model.bars) return barScramble(model, model.bars, rng);
+  if (model.spec.halving) {
+    const { turns, mixed } = halvingScramble(model, rng);
+    const st = State.solved(model);
+    return { turns: turns.map((t) => { const name = formatMove(model, nameTurn(st, t)); st.apply(t, false); return { ...t, name }; }), mixed };
+  }
   if (model.spec.wheels) {
     // Some ways end where nothing but the last turn's inverse is free, a few in the solid's own shape: another one is taken.
     for (let k = 0; k < 40; k++) {

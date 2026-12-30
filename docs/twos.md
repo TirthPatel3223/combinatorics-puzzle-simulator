@@ -15,7 +15,7 @@ The House (Circus) is finished but hidden from the production build (`UNRELEASED
 | [DianSheng 2×2 House (Circus)](https://www.thecubicle.com/products/diansheng-2x2-house-circus) | `diansheng-2x2-house-circus` | A house whose walls are cut 45° away from its roof | 8 | yes |
 | [Lefun 2×2 Dart](https://www.thecubicle.com/products/lefun-2x2-dart) | `lefun-2x2-dart` | A two-layer cheese as a six-pointed star, round a split disc | 14 | no |
 | [Calvin's Horror Mirror 2×2](https://www.thecubicle.com/products/calvins-horror-mirror-2x2) | `calvins-horror-mirror-2x2` | A mirror cube with the stickers of a 2×2×2 on the wrong corners (sold elsewhere as SuperSede) | 8 | yes |
-| [WitEden 2×2 Megaminx](https://www.thecubicle.com/products/witeden-2x2-megaminx) | `witeden-2x2-megaminx` | A Megaminx whose halves also turn like a 2×2×2 | 264 | yes |
+| [WitEden 2×2 Megaminx](https://www.thecubicle.com/products/witeden-2x2-megaminx) | `witeden-2x2-megaminx` | A Megaminx round a 2×2×2, whose discs stay put when a side turns | 272 | yes |
 | [LanLan 2×2 Dodecahedron](https://www.thecubicle.com/products/lanlan-2x2-dodecahedron) | `lanlan-2x2-dodecahedron` | A 2×2×2 in a dodecahedron | 8 | yes |
 
 ## Moves
@@ -25,8 +25,8 @@ The House (Circus) is finished but hidden from the production build (`UNRELEASED
 - **House:** `d` turns the walls by 45° under the roof. The shop says it "needs to be offset to be fully functional". In the solved house only `U`, `D` and `d` are free; after `d` all six halves are.
 - **Square Wheel:** `wU` and so on turn a Square-1 layer by 15°. In the solved puzzle an edge of every layer lies across a cut, so no half can turn. A half is free once the four layers it cuts are each
   turned to a place where a cut lies along it, as the shop says ("offset each square one layer slightly to make a single turn").
-- **WitEden Megaminx:** 24 names of two letters turn a side by 72°. The solid has twelve sides, but a quarter turn of a half puts sides in twelve other places, so there are 24 (`UR` leans from up towards right, `RU` from right towards
-  up). Every side is halved by one cut of the 2×2×2, so a half can turn as long as "the lines on the center pieces match up", and a side can turn while it is whole.
+- **WitEden Megaminx:** 24 names of two letters turn a side by 72°. The solid has twelve sides, but a quarter turn of a half puts sides in twelve other places, so there are 24 (`UR` leans from up towards right, `RU` from right towards up).
+  It also jumbles: `R+` and `FU5+` turn to the next, or fifth, stop. Its own section is below.
 - **Dart:** `U` and `D` turn a ring of six points by 60° and leave the disc behind; `/` turns half the star over, only along the split of the disc.
 
 The app shows blocked turns in red and refuses them. **Check of the drawn pieces:** `tools/assorted/meshclash.gen.ts` plays three scrambles of each puzzle with all vertices of the meshes and looks whether a piece reaches across the cut it has to slide
@@ -37,8 +37,8 @@ along. In 878 turns none did.
 Every scramble starts from solved, and lists and plays each turn; undo takes it back to solved. Random turns alone do not work on four of them:
 
 - **House:** `d` first, then 14 halves. It never uses the 45° turn again, so it always ends out of shape.
-- **Square Wheel and WitEden: line up, then turn.** The scramble picks a half, turns each layer that crosses its cut to a random place where it no longer does, then turns the half, and looks one step ahead so that another half can be
-  freed afterwards. A way that ends with nothing free but the last turn's inverse is thrown away, and so is one that ends in the solid's own shape. 12 halves on the Wheel, 24 on the WitEden.
+- **Square Wheel: line up, then turn.** The scramble picks a half, turns each layer that crosses its cut to a random place where it no longer does, then turns the half, and looks one step ahead so that another half can be
+  freed afterwards. A way that ends with nothing free but the last turn's inverse is thrown away, and so is one that ends in the solid's own shape. 12 halves. The WitEden had this scramble too, until 2026-12-28.
 - **Dart:** both rings by random steps, then `/`, 13 times. The disc is only split along one line, so nothing else would reach the pieces beside it.
 
 40 scrambles each. "At home" is the share of pieces in their place, "together" the share of neighbours that still belong together.
@@ -53,10 +53,50 @@ Every scramble starts from solved, and lists and plays each turn; undo takes it 
 | House | 15 | 0.03 | 0.01 |
 | Dart | 35 | 0.20 | 0.08 |
 | Horror Mirror | 14 | 0.05 | 0.06 |
-| WitEden Megaminx | 92 | 0.01 | 0.09 |
+| WitEden Megaminx | 175 | 0.01 | 0.01 |
 | LanLan Dodecahedron | 14 | 0.14 | 0.04 |
 
 Random places would leave 1 of 8 corners at home (0.125).
+
+## The WitEden 2×2 Megaminx
+
+The first version (2026-12-26) turned a whole centre with its side. That was wrong: the round disc in the middle does not turn. Corrected on 2026-12-28 from two videos of the real puzzle and the solving thread on the Twisty Puzzles forum.
+
+**What it is made of.** Inside is a 2×2×2. Each of its eight corners carries three half discs, one in the middle of every side it reaches (8 pieces). Round each disc lies a pentagon with a round hole, cut into two along one line, which
+turns with the side (24). The edges are cut into four (120), the corners into six (120).
+
+| Evidence | What it shows |
+|---|---|
+| [Unboxing by twistypuzzling](https://www.youtube.com/watch?v=c9zhvzeQKzM), 5:21 | The green side has turned by 144°. The line of its ring went along; that of its disc still points at the dark blue side, as in the solved puzzle |
+| [Unboxing by martywolfman](https://www.youtube.com/watch?v=wGC3FU6kyxc), 17:08 | "matching up the outer centers with the inner centers": what a half needs before it can turn |
+| The same, 11:10 to 12:15 | A half turned part way, a side of two colours turned by 180°, the half turned back: the rings have changed halves, the discs have not |
+| [Forum thread](https://twistypuzzles.com/forum/viewtopic.php?t=31229) | Halves have twelve stops and sides ten. The model has the same: a half stops at every 90° and 26.6° either side of it, a mixed side every 36° |
+| The same, "Rotating centers", 24 turns | Played on the model it turns one ring by itself and moves nothing else. This checks the other cuts; a disc that is one with its ring would pass it too |
+
+**When a half can turn:** when on each of the four sides it runs through the line of the ring matches that of the disc, straight or upside down (a side turned by 180°).
+**Stops offered.** From the solved puzzle a half stops at 63.4°, 90°, 116.6° and 180°. At 26.6° nothing new can turn until quarter turns have mixed the 2×2×2; the app offers that stop only where it frees something.
+**Left out:** while a half stands part way, the sides that lie wholly in it could turn as well. They are in none of the 24 places then and have no button.
+
+**Why random turns do not scramble it.** Side turns move corners and edges whole. Only a half parts them, and only the four corners and four edges that lie across its cut at that moment; a corner needs three different cuts. The old scramble, 93 turns
+on average, left 43 % of the pieces that belong to one corner, edge or centre beside each other. It also never jumbled: halves only turned by 90°,
+as the app had none of the stops above.
+
+**The scramble now** ([`halving.ts`](../src/assorted/halving.ts)) searches anew each time:
+
+1. Quarter turns of halves mix the 2×2×2 with its discs and end in the shape of the solid.
+2. A beam search. In that shape every turn is a permutation of places, so some 450 sequences are compared each round. One is a few side turns that bring whole corners and edges onto a cut, turns that match its four lines, and then the half: turned over
+   (`R2`), or `R+ FU5+ R-`, which swaps half of one side with half of another (`R+ FU5+ BD5+ R-` does two such pairs at once). The five best go on, until no pair is left.
+3. A walk over all stops, judged by how much of the outside still belongs to one dodecahedron. It does not bring pairs back together.
+
+| 24 scrambles | Before | Now |
+|---|---|---|
+| Pieces of one corner, edge or centre still together | 43 % (worst 63 %) | 0.0 % (worst 0.4 %) |
+| Edge halves on one side still together | 53 % | 0 % |
+| Neighbours in the 2×2×2 still together | 6 % | 0.3 % |
+| Sum of squared shares of the outside that is still one dodecahedron | 0.54 | 0.23 |
+| Turns | 93 | 175 |
+
+`tools/assorted/minxbase.gen.ts` measures both. In 518 turns of three scrambles no drawn piece reached across a cut.
 
 ## Fit and layover
 
@@ -90,6 +130,7 @@ lines that have one in the other picture close by. Sheets: `fit-out/<puzzle>/lay
 
 - **Sail, Square Wheel and Dart have only one photo** that could be used, so they miss the goal of two.
 - **Star and Dart:** whole faces barely tell the right model from the wrong one; the lines do.
+- **WitEden:** measured in the first version, which had the same outside; the shop photos were not at hand to lay the new one over them. The size of the disc (0.148) also fits a frame of the video below (0.143).
 - **WitEden, first photo:** neither number tells them apart, and the wrong model even has the better lines. The size of its sides rests on the marked corners. The second photo shows a half in mid-turn. The model was
   given the same turn, `U` by 121° (tried in steps of 7°), and shows the same colours in the same places.
 - LanLan's third photo is low because a pale sticker melts into the background.

@@ -5,7 +5,7 @@ import { type Grip, type Spec, cycleOf } from '../spec';
 /** What the panel tells about a puzzle; other engines have one of their own. */
 export interface PanelModel {
   readonly count: number;
-  readonly spec: Pick<Spec, 'kind' | 'name' | 'meta' | 'about' | 'example' | 'jumbles' | 'algorithms' | 'opening' | 'slice' | 'wheels' | 'bandaged'> & { readonly legend?: string; readonly switched?: boolean; readonly strides?: readonly [number, 1]; readonly clickHint?: string; readonly grips: readonly Pick<Grip, 'name' | 'label' | 'group' | 'degrees' | 'cycle' | 'drags'>[] };
+  readonly spec: Pick<Spec, 'kind' | 'name' | 'meta' | 'about' | 'example' | 'jumbles' | 'halving' | 'algorithms' | 'opening' | 'slice' | 'wheels' | 'bandaged'> & { readonly legend?: string; readonly switched?: boolean; readonly strides?: readonly [number, 1]; readonly clickHint?: string; readonly grips: readonly Pick<Grip, 'name' | 'label' | 'group' | 'degrees' | 'cycle' | 'drags'>[] };
 }
 
 /** 51.4° for a seventh of a circle. */

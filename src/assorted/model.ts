@@ -44,6 +44,8 @@ export interface Piece {
   readonly inner: boolean;
   /** No face shows it. */
   readonly hidden: boolean;
+  /** With Spec.exact: its corners are worked out, not sampled. */
+  readonly isFlat?: boolean;
 }
 
 /** Points closer to a cut than this belong to no piece. */
@@ -215,11 +217,18 @@ export class Model {
     const seen = rays.length;
     const cells = [...found.values()].filter(({ spots }) => !spec.crumb || !spots.length || spots.length > spec.crumb * seen).filter(({ spots }) => !spec.empty || !spots.length || spots.filter((s) => spec.empty!(s.p)).length < spots.length / 2);
     const all = cells.map(({ sides, points, spots }): Piece => {
-      const bounds = spec.cuts.flatMap((c, i): [Plane, Side][] => (sides[i] && c.s.kind === 'plane' ? [[c.s, sides[i] as Side]] : []));
-      const hull = flat
+      // A join of flat and round parts bounds a piece like its flat ones, if the piece is all on one side of each of those.
+      const leaves = spec.exact ? spec.cuts.flatMap((c, i) => (sides[i] && c.s.kind === 'join' ? leavesOf(c.s).filter((s) => s.kind === 'plane') : [])) : [];
+      const isBeyond = leaves.map((s) => points.map((p) => gap(s, p) > 0)).map((on) => (on.every((x) => x) ? 1 : on.some((x) => x) ? 0 : -1));
+      const isFlat = flat || (!!spec.exact && isBeyond.every((x) => x));
+      const bounds = [
+        ...spec.cuts.flatMap((c, i): [Plane, Side][] => (sides[i] && c.s.kind === 'plane' ? [[c.s, sides[i] as Side]] : [])),
+        ...(isFlat ? leaves.map((s, i): [Plane, Side] => [s, isBeyond[i] as Side]) : []),
+      ];
+      const hull = isFlat
         ? partsOf(spec.body).flatMap((part) => cornersOf([...bounds, ...part.map((i): [Plane, Side] => [spec.body[i].s as Plane, -1])]))
         : [...new Set([...dirs.map((d) => points.reduce((a, b) => (dot(b, d) > dot(a, d) ? b : a))), ...thin(points, 160)])];
-      const c = (flat ? hull : points).reduce((a, b) => add(a, b), [0, 0, 0] as Vec3);
+      const c = (isFlat ? hull : points).reduce((a, b) => add(a, b), [0, 0, 0] as Vec3);
       const count = new Map<number, number>();
       for (const s of spots) count.set(s.face, (count.get(s.face) ?? 0) + 1);
       const stickers = new Set(spots.map((s) => spec.ink?.findIndex((c) => c.face === s.face && c.sides.every(([q, side]) => gap(q, s.p) * side > 0)))).size;
@@ -228,14 +237,15 @@ export class Model {
         hull,
         // Every sticker of a piece that has many of them needs some.
         spots: withAll(spec, spots, thin(spots, stickers > 6 ? 30 * stickers : 60)),
-        center: scale(c, 1 / (flat ? hull : points).length),
+        center: scale(c, 1 / (isFlat ? hull : points).length),
         faces: [...count.keys()].sort((a, b) => a - b),
         star: !!spec.star?.cuts.every((i) => sides[i] === 1),
-        walls: flat
+        walls: isFlat
           ? bounds.flatMap(([s]) => (hull.filter((p) => Math.abs(gap(s, p)) < 1e-5).length > 2 ? tracksOf(s) : []))
           : spec.jumbles ? distinct(spec.cuts.flatMap((c, i) => (sides[i] ? leavesOf(c.s).flatMap((s) => (points.some((p) => Math.abs(gap(s, p)) < 0.05) ? tracksOf(s) : [])) : []))) : [],
         inner: !!spec.shell && gap(spec.shell, points[0]) < 0,
         hidden: !spots.length,
+        ...(spec.exact && isFlat ? { isFlat } : {}),
       };
     });
     // A part no face shows belongs to the mechanism: the one around its centre is drawn, pockets behind the pieces stay empty.
@@ -442,7 +452,7 @@ function alike(pieces: readonly Piece[], group: readonly Mat3[], dirs: readonly 
   const out = [...pieces];
   const done = new Set<number>();
   pieces.forEach((first, i) => {
-    if (done.has(i)) return;
+    if (done.has(i) || first.isFlat) return;
     const copies = group.flatMap((g) => {
       const there = mat3Vec(g, first.center);
       const to = pieces.findIndex((p) => length(sub(p.center, there)) < 1e-6);
