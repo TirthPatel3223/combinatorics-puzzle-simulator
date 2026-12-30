@@ -186,7 +186,10 @@ export const sticker = (border: number, corner = 0.035, round = 0.026): Look => 
 export const foil = (border: number, corner = 0.03, round = 0.022): Look => ({ ...sticker(border, corner, round), metal: true });
 export const bare = (round = 0.035): Look => ({ plastic: '#23252a', border: 0, corner: 0, round, skin: 'paint' });
 
-export type Draft = Omit<Spec, 'id' | 'name' | 'recipe' | 'kind' | 'views' | 'scramble' | 'lead' | 'middle' | 'main' | 'axes'> & Partial<Pick<Spec, 'views' | 'scramble' | 'lead' | 'middle' | 'main' | 'axes'>>;
+export type Draft = Omit<Spec, 'id' | 'name' | 'recipe' | 'kind' | 'views' | 'scramble' | 'lead' | 'middle' | 'main' | 'axes'> & Partial<Pick<Spec, 'views' | 'scramble' | 'lead' | 'middle' | 'main' | 'axes'>> & {
+  /** Where the model comes from, for one that was not measured on a photo at TheCubicle. */
+  readonly source?: string;
+};
 
 export const LEADS = 'In the solved shape the layers stand askew, so nothing else can turn until the small letters have lined them up.';
 export const SHOP = (handle: string, name = 'TheCubicle') => `Modelled on the photo${name === 'TheCubicle' ? '' : 's'} at <a href="https://www.thecubicle.com/products/${handle}" target="_blank" rel="noopener">TheCubicle</a>.`;
