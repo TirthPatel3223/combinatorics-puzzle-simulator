@@ -2,7 +2,8 @@ import { DISCLAIMER_HTML } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import { type PanelModel, groupHtml, hasModes, keysHint, roundDegrees, turnKeys, turnLayout } from './turns';
 
-export type View = 'corner' | 'face' | 'edge';
+export type View = 'corner' | 'face' | 'edge' | 'front';
+const VIEW_NAMES: Readonly<Record<View, string>> = { corner: 'Corner', face: 'Face-on', edge: 'Edge', front: 'Front' };
 
 export interface PanelReport {
   readonly loading: boolean;
@@ -101,7 +102,7 @@ function legend(model: PanelModel): string {
   return parts.join(' ');
 }
 
-function template(model: PanelModel): string {
+function template(model: PanelModel, views: readonly View[]): string {
   const { spec } = model;
   const layout = turnLayout(model);
   const modes = modesOf(spec);
@@ -172,9 +173,7 @@ function template(model: PanelModel): string {
   <section class="card" aria-labelledby="h-view">
     <h2 id="h-view" class="eyebrow">View</h2>
     <div class="seg" role="group" aria-label="Camera">
-      <button type="button" class="is-on" data-view="corner">Corner</button>
-      <button type="button" data-view="face">Face-on</button>
-      <button type="button" data-view="edge">Edge</button>
+      ${views.map((v, i) => `<button type="button"${i ? '' : ' class="is-on"'} data-view="${v}">${VIEW_NAMES[v]}</button>`).join('')}
     </div>
     <label class="switch">
       <input type="checkbox" data-ref="labels" />
@@ -189,8 +188,9 @@ function template(model: PanelModel): string {
 `;
 }
 
-export function createPanel(host: HTMLElement, model: PanelModel, h: PanelHandlers): Panel {
-  host.innerHTML = template(model);
+/** `views` are the views to choose from; the page opens with the first. */
+export function createPanel(host: HTMLElement, model: PanelModel, h: PanelHandlers, views: readonly View[] = ['corner', 'face', 'edge']): Panel {
+  host.innerHTML = template(model, views);
   const ref = <T extends HTMLElement>(name: string) => host.querySelector<T>(`[data-ref="${name}"]`)!;
   const all = (selector: string) => [...host.querySelectorAll<HTMLButtonElement>(selector)];
 
