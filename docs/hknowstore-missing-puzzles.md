@@ -45,7 +45,6 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 | 24 | Large Axis and Fisher cubes | 5 |
 | 25 | 3×5×7 mods | 4 |
 | 26 | Mirror cubes with a twist | 8 |
-| 27 | AJ's prisms and pyramids | 8 |
 | 28 | Calvin's houses | 5 |
 | 29 | Tony Fisher's overlapping family | 4 |
 | 30 | 2×2 cores in new bodies | 6 |
@@ -421,23 +420,6 @@ The turns are known; the body is new. They are no copies of an app puzzle, but i
 | [AI Bandaged Mirror 4×4 (Xu)](https://www.hknowstore.com/locale/en-US/product/AI-Bandaged-Mirror-4x4x4-Cube-Black-Body-with-Silver-Label-Xu-Mod-NS-CB4621) | CB4621 | the app's AI Bandaged Cube, one colour |
 | [Mirror Crazy 3×3×2 (Lee)](https://www.hknowstore.com/locale/en-US/category/Hand%20Mod%20Puzzle)\* | CB5700 | the app's Crazy 3×3×2 with shifted centres |
 | [Ghost Crazy 3×3×2 (Lee)](https://www.hknowstore.com/locale/en-US/product/Ghost-Crazy-3x3x2-cube-Black-Body-with-6-Color-Label-Lee-Mod-NS-CB5717) | CB5717 | the same, tilted |
-
-### Chunk 27: AJ's prisms and pyramids (8)
-
-**Turns:** Cuboid and N×N cores inside triangular and hexagonal prisms and pyramids.
-
-**Start from:** `src/prisms`, and `houses.ts` in `src/gridmods` for the hexagonal prism.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Tower Triangle Prism](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=58c63756-57d3-40aa-b09c-d208ef420d7a) |  | 2×2×3 core |
-| [Triangle Domino](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=50755eee-b627-4336-a814-c134f24429c8) |  | a flat triangular prism |
-| [Domino Pyramid](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=72d1ccab-b3b4-4b0c-a478-f7ab33651922) |  | a 3×3×2 in a pyramid |
-| [Triangular Prism](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=N&itemid=fe786cca-600e-409f-a715-7275c1dd6787) |  | 3×3×3 core |
-| [Master Triangular Prism](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=ddb33deb-22f0-4459-826f-89eb01bdc347) |  | 4×4×4 core |
-| [Master Hexagonal Prism](https://www.hknowstore.com/item.aspx?itemid=2f836201-dd10-4589-8524-fc56e5c24997) |  | 4×4×4 in the app's hexagonal prism |
-| [Master Hexagonal Prism III](https://www.hknowstore.com/locale/en-US/product/Master-Hexagonal-Prism-III-AJ-MOD-NS-CB5536) | CB5536 | the difference from the first is not described |
-| [AJ Pyramid](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=7b9dbfae-bfaa-4309-a5fd-29795234422f) |  | core not stated |
 
 ### Chunk 28: Calvin's houses (5)
 

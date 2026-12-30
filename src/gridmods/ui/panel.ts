@@ -1,5 +1,6 @@
 import { DISCLAIMER_HTML } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
+import { recipeFor } from '../algorithms';
 import { BARE, type GridModId } from '../ids';
 import type { Model } from '../model';
 import { stepsOf } from '../state';
@@ -86,7 +87,7 @@ function template(model: Model): string {
     .join('');
   const count = model.stickerCount && model.stickerCount - (BARE[spec.id as GridModId] ?? 0);
   const stickers = count ? ` · ${count} stickers` : '';
-  const tag = spec.lead.length ? 'Lines up, then turns' : 'Random turns';
+  const tag = spec.lead.length ? 'Lines up, then turns' : recipeFor(spec.id as GridModId) ? 'Algorithms and turns' : 'Random turns';
   return /* html */ `
   <header class="panel__header">
     <p class="eyebrow eyebrow--brand">${ICON.solid}<span>${spec.kind}</span></p>
