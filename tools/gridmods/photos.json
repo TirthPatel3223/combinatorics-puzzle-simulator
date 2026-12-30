@@ -2163,5 +2163,59 @@ null
 "fenz-flower-earth4": [
 "fenz/raw/flower_earth4.jpg",
 null
+],
+"super-fisher-3x3-cube-1": [
+"superfisher4/photos/tc-super-silver.jpg",
+[
+400,
+135,
+895,
+580
+]
+],
+"super-fisher-3x3-cube-2": [
+"superfisher4/photos/tc-super-gold.jpg",
+[
+395,
+135,
+885,
+580
+]
+],
+"super-fisher-3x3-cube-3": [
+"superfisher4/photos/tc-super-blue.jpg",
+[
+385,
+130,
+880,
+590
+]
+],
+"calvins-lite-super-fisher-cube-v1-1": [
+"superfisher4/photos/tc-lite1.jpg",
+[
+385,
+155,
+835,
+560
+]
+],
+"calvins-lite-super-fisher-cube-v2-1": [
+"superfisher4/photos/tc-lite2.jpg",
+[
+355,
+150,
+800,
+540
+]
+],
+"calvins-lite-super-star-cube-1": [
+"superfisher4/photos/tc-star.jpg",
+[
+375,
+105,
+810,
+555
+]
 ]
 }

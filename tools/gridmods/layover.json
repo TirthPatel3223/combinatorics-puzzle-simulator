@@ -258,5 +258,11 @@
  "fenz-pyraminx-mercury2": {"puzzle": "fenz-bermuda-pyraminx-mercury", "cam": [0.69219, -0.96632, -0.34328, 0.07094, 0.23533, 11.53407, 1.29917]},
  "fenz-pyraminx-venus1": {"puzzle": "fenz-bermuda-pyraminx-venus", "cam": [0.60552, 0.94298, 0.33384, -0.09257, 0.09243, 11.46642, 1.2995]},
  "fenz-pyraminx-venus2": {"puzzle": "fenz-bermuda-pyraminx-venus", "cam": [-1.59397, -1.15913, -0.46843, -0.17102, 0.12672, 12.32569, 1.39256]},
- "fenz-flower-earth4": {"puzzle": "fenz-bermuda-flower-earth", "cam": [0.48425, 2.06181, 1.83313, -0.23191, 0.03325, 24.30231, 2.37875]}
+ "fenz-flower-earth4": {"puzzle": "fenz-bermuda-flower-earth", "cam": [0.48425, 2.06181, 1.83313, -0.23191, 0.03325, 24.30231, 2.37875]},
+ "super-fisher-3x3-cube-1": {"puzzle": "super-fisher-3x3-cube", "cam": [0.19876, -0.62522, -0.1116, -0.00378, 0.13611, 11.44205, 2.02744], "light": true},
+ "super-fisher-3x3-cube-2": {"puzzle": "super-fisher-3x3-cube", "cam": [0.24996, -0.44221, -0.09596, 0.03814, 0.20044, 11.07845, 2.06342], "light": true},
+ "super-fisher-3x3-cube-3": {"puzzle": "super-fisher-3x3-cube", "cam": [0.24826, -0.41074, -0.08482, 0.04984, 0.20799, 10.96057, 2.07348], "light": true},
+ "calvins-lite-super-fisher-cube-v1-1": {"puzzle": "calvins-lite-super-fisher-cube-v1", "cam": [0.19233, -0.52984, -0.0661, 0.00297, 0.10785, 11.92883, 2.12415]},
+ "calvins-lite-super-fisher-cube-v2-1": {"puzzle": "calvins-lite-super-fisher-cube-v2", "cam": [1.66929, -0.61306, 0.47761, -0.02015, 0.15383, 12.99154, 2.15893]},
+ "calvins-lite-super-star-cube-1": {"puzzle": "calvins-lite-super-star-cube", "cam": [1.7209, 0.15485, 0.49535, 0.08744, 0.10188, 12.39257, 2.06114]}
 }

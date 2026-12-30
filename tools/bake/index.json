@@ -47,8 +47,8 @@
   "gearocta": "ddacf40d9960",
   "gearworks": "87bcd0cf46a7",
   "gem.scrambles": "60c379dc7ebd",
-  "gridmods": "e639fadc48f0",
-  "gridmods.scrambles": "cd033f7a2560",
+  "gridmods": "86afbf4ebe0d",
+  "gridmods.scrambles": "fd5aab30205b",
   "grilles2": "60f7676a3ebc",
   "hexastar.scrambles": "4a43f8d6d5ce",
   "icosa": "fd7cf84aeba0",
@@ -250,7 +250,7 @@
   ],
   "bump-meson-cube-6x6-xu-mod.scrambles": [
    "gridmods.scrambles",
-   "60ad0e8b"
+   "f9773b17"
   ],
   "calvins-3x3x5-fisher-barrel-cuboid": [
    "gridmods",
@@ -4278,7 +4278,7 @@
   ],
   "sidgman-2x4x6-fisher-spiral-cube.scrambles": [
    "gridmods.scrambles",
-   "c092cf98"
+   "a93b209c"
   ],
   "slim-pyraminx": [
    "shapemods",
@@ -5363,6 +5363,22 @@
   "fenz-bermuda-pyraminx-venus.model": [
    "assorted.model",
    "a77a2318"
+  ],
+  "calvins-lite-super-fisher-cube-v1": [
+   "gridmods",
+   "78c1b0de"
+  ],
+  "calvins-lite-super-fisher-cube-v2": [
+   "gridmods",
+   "21e3d90a"
+  ],
+  "calvins-lite-super-star-cube": [
+   "gridmods",
+   "758357de"
+  ],
+  "super-fisher-3x3-cube": [
+   "gridmods",
+   "a8b6247c"
   ]
  },
  "plain": [
