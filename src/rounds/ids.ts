@@ -30,6 +30,7 @@ export const ROUNDS = [
   { id: 'rainbow-arecibo-plus', title: 'Rainbow Arecibo Plus', subtitle: 'Seven circles, 60° turns, never blocked · 301 pieces', badge: '7 circles' },
   { id: 'pyramium', title: 'Pyramium', subtitle: 'Six circles piled up one on two on three · 90° turns, 83 pieces', badge: '6 circles' },
   { id: 'verypuzzle-algol', title: 'VeryPuzzle Algol', subtitle: 'Two circles of four shapes that jumble · 35 pieces', badge: '2 circles' },
+  { id: 'hungarian-rings', title: 'Hungarian Rings', subtitle: 'Endre Pap · 38 balls on two rings that cross in two places and pass balls to each other', badge: '38 balls' },
 ] as const;
 
 export type RoundId = (typeof ROUNDS)[number]['id'];

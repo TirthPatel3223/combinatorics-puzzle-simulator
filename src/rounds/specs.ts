@@ -6,6 +6,7 @@ import { geraniums } from './puzzles/geranium';
 import { hexShaper } from './puzzles/hexshaper';
 import { prints } from './puzzles/rings';
 import { screwEnigma } from './puzzles/screw';
+import { hungarianRings } from './puzzles/hungarian';
 import { snowMystery } from './puzzles/snow';
 import { superStar } from './puzzles/superstar';
 import { ufo } from './puzzles/ufo';
@@ -37,5 +38,6 @@ const ALL: Readonly<Record<RoundId, Omit<Spec, 'id'>>> = {
   'rainbow-arecibo-plus': crossings['rainbow-arecibo-plus'],
   pyramium: crossings.pyramium,
   'verypuzzle-algol': crossings.algol,
+  'hungarian-rings': hungarianRings,
 };
 export const specOf = (id: RoundId): Spec => ({ id, ...ALL[id] });

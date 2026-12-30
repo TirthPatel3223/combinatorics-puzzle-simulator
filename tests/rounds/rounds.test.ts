@@ -39,6 +39,7 @@ const PIECES: Record<RoundId, number> = {
   'verypuzzle-hex-shaper': 31, 'verypuzzle-eliac': 55, 'verypuzzle-snow-mystery': 14, 'verypuzzle-super-star': 90,
   'pocket-quatrium': 35, 'pocket-tritium': 48, '9p-ring': 109, bauhinium: 28, 'bauhinium-plus': 34, curvystar: 73, 'oskar-screw-enigma': 23,
   arecibo: 69, 'arecibo-plus': 112, 'rainbow-arecibo': 139, 'rainbow-arecibo-plus': 301, pyramium: 83, 'verypuzzle-algol': 35,
+  'hungarian-rings': 38,
 };
 const UFO = 'verypuzzle-seven-star-ufo';
 
@@ -94,7 +95,8 @@ describe.each(IDS)('%s', (id) => {
       expect(model.spec.parts.every((_, i) => st.poseId(i) === 0)).toBe(true);
     }
     // Poses that come back are found again.
-    expect(model.poses.size).toBeLessThan(model.spec.blocks ? 25000 : 2500);
+    // A ball of the Hungarian Rings can stand on 38 places in 20 directions, so there are far more poses than pieces and grips would give.
+    expect(model.poses.size).toBeLessThan(model.spec.blocks ? 25000 : id === 'hungarian-rings' ? 38 * 38 * 20 : 2500);
   });
 
   it('has a button for every turn, in styled rows', () => {
