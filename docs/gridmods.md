@@ -59,6 +59,7 @@ and eight 3×3 houses, prisms and double pyramids: [house-and-hexagon-mods.md](h
   cylinder, and the *puffed* surface of the Mastermorphixes and the pillowed cuboid). `specs.ts` holds the 46; the numbers in it are fitted to photos.
 - **A turn is legal** when no piece lies across the edge of the layer that turns. That one rule gives the bandaging of the UFO, Meson, split mirror and brick wall
   cubes and the blocking of the shape-shifting cuboids. Blocked layers are greyed out.
+- **Borders of the windmill Ultimate and Extreme.** `even` in the look gives a sticker the same flat plastic on every side. A sharp 30° edge loses more to its rounding than a blunt one, and the stickers used to hang over it.
 - **Line-up turns.** The layers of the windmill Ultimate and Extreme, the halfish cubes, the ghosts and the brick wall and spiral cuboids do not line up in the solved
   shape. Lower-case buttons turn a layer by its odd angle; scrambles start with them.
 - **Solved** means that every coloured spot lies on the body again with its own colour, however the puzzle is held. One-colour puzzles are solved by shape alone.

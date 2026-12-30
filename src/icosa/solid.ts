@@ -24,6 +24,22 @@ export interface Solid {
   readonly faces: readonly Face[];
   /** Radius of the ball round the whole solid. */
   readonly radius: number;
+  /** The puzzle is that ball, and the faces are its colour fields, drawn on it from the middle. */
+  readonly ball?: boolean;
+}
+
+/** A ball of radius 1 with colour fields between the points of `hull` (planes through them): cuts are cones from its middle. */
+export const ballOf = (planes: ReadonlyArray<{ readonly n: Vec3; readonly d: number }>): Solid => ({ ...solidOf(planes), ball: true });
+
+/** The colour field a direction lies in. */
+export function fieldAt(s: Solid, p: Vec3): number {
+  let best = 0;
+  let most = -Infinity;
+  s.faces.forEach((f, i) => {
+    const h = dot(f.n, p) / f.d;
+    if (h > most) [best, most] = [i, h];
+  });
+  return best;
 }
 
 const BIG = 20;
@@ -54,6 +70,7 @@ export function solidOf(planes: ReadonlyArray<{ readonly n: Vec3; readonly d: nu
 
 /** How far out a point is, as a share: 1 on the surface, less inside. */
 export function depth(s: Solid, p: Vec3): number {
+  if (s.ball) return length(p) / s.radius;
   let most = 0;
   for (const f of s.faces) most = Math.max(most, dot(f.n, p) / f.d);
   return most;

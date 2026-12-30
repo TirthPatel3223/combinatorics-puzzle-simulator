@@ -5,16 +5,24 @@
 
 import { type Vec3, dot, length, normalize, scale, sub } from '../puzzle/vec';
 import { recipeFor } from './algorithms';
+import { BIG_MODS, BIG_SOURCES } from './bignxn';
 import { GRID_MODS, type GridModId } from './ids';
 import { BOX_VIEWS, CALVIN, COLOR, type Cuts, D, type Draft, FISHER, LEADS, SHOP, SIDES, SIX, STRAIGHT, TALL_VIEWS, TETRA, type Turning, type Views, X, Y, Z, about, askew, bare, boxBody, cells, cube, even, foil, gripsOf, look, morphix, neg, plain, rotated, settled, shared, slabs, sticker, times } from './kit';
+import { DUOS } from './duos';
+import { CALVIN_HOUSES, CALVIN_SOURCES } from './calvin';
+import { GHOSTS_IN_SOLIDS } from './ghostSolids';
 import { HOUSES } from './houses';
+import { AJ } from './aj';
 import type { Block, Body, Face, Spec, Triple } from './spec';
 import { type Surf, ball, cylinder, plane, puffed } from './surface';
 import { THREES } from './threes';
 import { SOLIDS } from './solids';
 import { MIRRORS } from './mirrors';
+import { TWISTED } from './twisted';
+import { MODS_357 } from './mods357';
 import { TWOS } from './twos';
 import { WALLS } from './walls';
+import { SUPERS } from './supers';
 import { WARPS } from './warps';
 
 // ---------------------------------------------------------------------------------------------------- puzzle by puzzle
@@ -101,7 +109,7 @@ function dome(n: number, maker: string, shape: typeof LEFUN, colors: readonly st
 /** Layers of a 4×4 that lean by 30° one way or the other, seen from the back forward. */
 function windmill(about: string, turns: readonly number[]): Draft {
   const own = askew(STRAIGHT, cube(4, 0.5095), 2, turns);
-  return { ...own, meta: "Calvin's Puzzle", about: `${about} ${LEADS}`, bodies: [{ faces: boxBody([1, 1, 1], SIX) }], colors: [COLOR.red, COLOR.orange, COLOR.blue, COLOR.green, COLOR.white, COLOR.yellow], look: sticker(0.05), example: `${own.lead.join(' ')} [R, U]` };
+  return { ...own, meta: "Calvin's Puzzle", about: `${about} ${LEADS}`, bodies: [{ faces: boxBody([1, 1, 1], SIX) }], colors: [COLOR.red, COLOR.orange, COLOR.blue, COLOR.green, COLOR.white, COLOR.yellow], look: { ...sticker(0.05), inner: 0.035, even: true }, example: `${own.lead.join(' ')} [R, U]` };
 }
 const OVERHANG = 0.036;
 function halfish(top: string, turns: readonly number[]): Draft {
@@ -177,13 +185,21 @@ const OCTIC_B = 2.857 * OCTIC_A;
 const OCTIC_SEAM = 0.03;
 
 const DRAFTS: Record<GridModId, () => Draft> = {
+  ...DUOS,
   ...TWOS,
   ...THREES,
   ...SOLIDS,
   ...HOUSES,
+  ...CALVIN_HOUSES,
+  ...AJ,
   ...WALLS,
+  ...GHOSTS_IN_SOLIDS,
   ...WARPS,
   ...MIRRORS,
+  ...SUPERS,
+  ...BIG_MODS,
+  ...TWISTED,
+  ...MODS_357,
   'cubestyle-4x4-axis-cube': () => {
     const { axes } = settled(about([-1, -1, 1], 60), cube(4, 1), 1, [0, 0, 0, 0]);
     return {
@@ -633,7 +649,7 @@ export function specOf(id: GridModId): Spec {
   return spec;
 }
 
-export function finish(id: GridModId, d: Draft): Spec {
+export function finish(id: GridModId, { source, ...d }: Draft): Spec {
   const entry = GRID_MODS.find((p) => p.id === id)!;
   const layers = Math.max(...d.cuts.map((c) => c.length + 1));
   return {
@@ -647,7 +663,7 @@ export function finish(id: GridModId, d: Draft): Spec {
     id,
     name: entry.title,
     kind: entry.kind,
-    about: `${d.about} ${SHOP(id)}`,
+    about: `${d.about} ${source ?? BIG_SOURCES[id] ?? CALVIN_SOURCES[id] ?? SHOP(id)}`,
     recipe: recipeFor(id),
   };
 }

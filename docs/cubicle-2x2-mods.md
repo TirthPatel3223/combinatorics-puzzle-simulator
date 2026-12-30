@@ -35,7 +35,7 @@ All proportions are in `POCKET_SIZES`. A cube is [-1, 1]³; a tetrahedron has it
 - **Squished.** Shortened to 0.53 along the diagonal through the white-blue-red corner. The cuts stay square to each other, so they run askew over the sides.
 - **Twisted.** The four upright sides are ruled surfaces between the turned top and bottom edges.
 - **Barrel.** Radius 1, half height 0.98.
-- **Pyraminx Diamond.** Holes 0.2 and triangles 0.225 of a side's height from its edges; the triangles lie 0.05 deep and the arms of the tips pass above them.
+- **Pyraminx Diamond.** Holes 0.2 and triangles 0.225 of a side's height from its edges, both with round corners. The triangles are level with the sides. Each tip is one piece: `stops` in its look ends the rounding of an edge at the inside corners of a hole, where it would run on as a groove across the tip.
 
 ## Moves
 
@@ -80,8 +80,8 @@ stickers that of the coloured faces, and the cut lines are scored alone. "Wrong"
 | QiYi Pyramorphix | `qiyi-pyramorphix-1.jpg` | 0.971 | 0.976 (faces) | 0.976 (faces) | 0.355 / 0.095 |
 | MoZhi Pyramorphinx | `mozhi-pyramorphinx-1.jpg` | 0.968 | 0.931 | 0.754 | 0.938 / 0.546 |
 | MoZhi Pyramorphinx | `mozhi-pyramorphinx-3.jpg` | 0.97 | 0.922 | 0.766 | 0.917 / 0.549 |
-| Meffert's Pyraminx Diamond | `eridian-1.jpg` | 0.942 | 0.878 | 0.774 | 0.874 / 0.696 |
-| Meffert's Pyraminx Diamond | `mefferts-pyraminx-diamond-1.jpg` | 0.961 | 0.895 | 0.781 | 0.937 / 0.745 |
+| Meffert's Pyraminx Diamond | `eridian-1.jpg` | 0.94 | 0.887 | 0.792 | 0.885 / 0.719 |
+| Meffert's Pyraminx Diamond | `mefferts-pyraminx-diamond-1.jpg` | 0.96 | 0.903 | 0.794 | 0.946 / 0.757 |
 | Calvin's Pyraminx Star 2×2 | `calvins-pyraminx-star-2x2-1.jpg` | 0.984 | 0.915 | 0.798 | 0.889 / 0.767 |
 | Calvin's Pyraminx Star 2×2 | `calvins-pyraminx-star-2x2-2.jpg` | 0.983 | 0.932 | 0.863 | 0.917 / 0.822 |
 | Meffert's PyraStar | `mefferts-pyrastar-1.jpg` | 0.971 | 0.905 | 0.795 | 0.82 / 0.712 |

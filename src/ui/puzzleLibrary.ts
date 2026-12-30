@@ -644,6 +644,13 @@ const NON_CUBOID_ENTRIES: readonly ListedEntry[] = [
     badge: 'Round cuts',
   },
   {
+    id: 'verypuzzle-megaminx-ball-c1',
+    tabId: 'verypuzzle-megaminx-ball-c1',
+    title: 'VeryPuzzle Megaminx Ball C1',
+    subtitle: 'VeryPuzzle #60, Megaminx Ball V1.0 · Megaminx as a ball with two hexagons that are in line with one neighbour at a time · 66 pieces',
+    badge: '72° and 60° turns',
+  },
+  {
     id: 'mf8-bauhinia-ball',
     tabId: 'mf8-bauhinia-ball',
     title: 'MF8 Bauhinia Ball',
@@ -973,6 +980,13 @@ const NON_CUBOID_ENTRIES: readonly ListedEntry[] = [
     badge: 'Dials',
   },
   {
+    id: 'os-cube',
+    tabId: 'os-cube',
+    title: 'OS Cube',
+    subtitle: "Ilya Osipov · Calvin's Puzzle · 2×2×2 whose 24 tiles are pushed out or pulled in by magnets · solved with all in or all out · QiYi OS Cube",
+    badge: 'Magnets',
+  },
+  {
     id: 'dayan-gem-2',
     tabId: 'dayan-gem-2',
     title: 'DaYan Gem Cube II',
@@ -1174,6 +1188,13 @@ const NON_CUBOID_ENTRIES: readonly ListedEntry[] = [
     title: 'Square-1',
     subtitle: 'Karel Hršel & Vojtěch Kopský · shape-shifting 30° and 60° pieces, WCA scrambles · Back to Square One, Cube 21',
     badge: 'Shape-shifting',
+  },
+  {
+    id: 'masterball',
+    tabId: 'masterball',
+    title: 'Masterball',
+    subtitle: 'Géza Gyovai · a ball of eight rainbow segments in four layers · 45° layers, half the ball flips over · Rainbow Masterball, Geomaster',
+    badge: 'Ball',
   },
   {
     id: 'ji-2x2x6-sq2',

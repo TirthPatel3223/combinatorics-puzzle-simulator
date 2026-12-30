@@ -4,7 +4,7 @@
  * not mix this way have a recipe (recipes.ts).
  */
 
-import type { Model } from './model';
+import { Model } from './model';
 import { parseTurns } from './notation';
 import { cook } from './recipes';
 import { State, type Turn, stepsOf } from './state';
@@ -25,8 +25,18 @@ export function mulberry32(seed: number): Rng {
 /** The layers that hold a corner's tip alone. */
 export const TIPS = 'Tips';
 
+const twins = new WeakMap<Model, Model>();
+/** The regular puzzle with the same mechanism; its layers have the same numbers. */
+export function twinOf(model: Model): Model {
+  let twin = twins.get(model);
+  if (!twin) twins.set(model, (twin = new Model(model.spec.twin!())));
+  return twin;
+}
+const onTwin = (model: Model, rng: Rng): Turn[] => cook(twinOf(model), twinOf(model).spec.recipe!, rng);
+
 export function scramble(model: Model, rng: Rng = Math.random): Turn[] {
   const { spec } = model;
+  if (spec.twin) return [...spec.lead.flatMap((name) => parseTurns(model, name)), ...onTwin(model, rng)];
   if (spec.recipe) return cook(model, spec.recipe, rng);
   const state = State.solved(model);
   const out: Turn[] = [];

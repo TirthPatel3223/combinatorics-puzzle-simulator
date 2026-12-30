@@ -78,8 +78,8 @@ function rowsHtml(model: DodecaModel): string {
     const own = grips.filter((g) => g.group === name);
     return /* html */ `
     <div class="slice-group">
-      <div class="slice-group__head"><span class="edge-row__label">${name}</span><span class="tag tag--muted">${own[0].rare ? 'when they line up' : spec.turnWord}</span></div>
-      <div class="face-grid cuboid-slice-grid">${own.map((g) => button(g.id)).join('')}</div>
+      <div class="slice-group__head"><span class="edge-row__label">${name}</span><span class="tag tag--muted">${own[0].rare ? 'when they line up' : own[0].stops ? `${degrees(own[0].order)} or ${degrees(own[0].stops)}` : spec.grips.some((g) => g.stops) ? degrees(own[0].order) : spec.turnWord}</span></div>
+      <div class="face-grid cuboid-slice-grid${own.length === 10 ? ' dodeca-grid dodeca-grid--5' : ''}">${own.map((g) => button(g.id)).join('')}</div>
     </div>`;
   }).join('');
   return /* html */ `
@@ -105,16 +105,23 @@ function crazyHtml({ spec, grips }: DodecaModel): string {
     ${key}`;
 }
 
+const degrees = (parts: number) => `${360 / parts}°`;
 function template(model: DodecaModel): string {
   const { spec } = model;
-  const stops = spec.jumbles && model.grips[0].order > 1;
+  /** A part that comes to rest in more places than it has steps. */
+  const fine = model.grips.find((g) => g.stops);
+  const stops = (spec.jumbles && model.grips[0].order > 1) || !!fine;
   const [step, stepOf] = model.grips[0].order === 2 ? ['Half', 'half a turn'] : ['Third', 'a third of a turn'];
-  const modes = stops
+  const modes = fine
+    ? `<div class="seg seg--sm" role="group" aria-label="How far a click turns a hexagon"><button type="button" data-mode="step" title="A click turns a hexagon by a sixth, back in line with the same neighbour">${degrees(fine.order)}</button><button type="button" data-mode="stop" title="A click turns a hexagon on until it is in line with another neighbour">${degrees(fine.stops!)}</button></div>`
+    : stops
     ? `<div class="seg seg--sm" role="group" aria-label="How far a click turns"><button type="button" data-mode="step" title="${stepOf[0].toUpperCase()}${stepOf.slice(1)}, which keeps the shape">${step}</button><button type="button" data-mode="stop" title="On to the next place where cuts line up">Jumble</button></div>`
     : '';
-  const keys = spec.group.length === 60 && spec.axisWord === 'Faces' ? ' Keys <kbd>U</kbd> <kbd>F</kbd> <kbd>R</kbd> <kbd>L</kbd> <kbd>D</kbd> <kbd>B</kbd> turn those faces.' : '';
+  const keys = (spec.group.length === 60 || fine) && spec.axisWord === 'Faces' ? ' Keys <kbd>U</kbd> <kbd>F</kbd> <kbd>R</kbd> <kbd>L</kbd> <kbd>D</kbd> <kbd>B</kbd> turn those faces.' : '';
   const seen = model.pieces.slice(0, model.surface).filter((p) => model.kinds[p.kind].faces.length && !model.kinds[p.kind].pit).length;
-  const notation = spec.jumbles
+  const notation = fine
+    ? `<code>F</code> clockwise seen from outside, <code>F'</code> anticlockwise, <code>F2</code> two steps. <code>${fine.id}</code> is a sixth of a turn; <code>${fine.id}+</code> <code>${fine.id}-</code> go on by ${degrees(fine.stops!)}, <code>${fine.id}+7</code> by seven times that.`
+    : spec.jumbles
     ? `<code>${spec.grips[0].id}+</code> <code>${spec.grips[0].id}-</code> on to the next stop, clockwise or anticlockwise; <code>${spec.grips[0].id}+2</code> to the second one.${stops ? ` <code>${spec.grips[0].id}</code> is ${stepOf}.` : ''}`
     : `<code>${spec.grips[0].id}</code> clockwise seen from outside, <code>${spec.grips[0].id}'</code> anticlockwise${spec.grips[0].order > 3 ? `, <code>${spec.grips[0].id}2</code> two steps` : ''}.`;
   const limit = spec.limit ? ` Every face stops ${spec.limit} step${spec.limit > 1 ? 's' : ''} either side of its place.` : '';

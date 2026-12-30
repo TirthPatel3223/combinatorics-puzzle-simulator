@@ -114,7 +114,9 @@ export const WITHOUT_LADDER: ReadonlySet<string> = new Set<string>([
   'dayan-gem-8',
   'dayan-gem-9',
   'dayan-gem-10',
+  'masterball',
   'ji-2x2x6-sq2',
+  'os-cube',
   ...[
     '1x1x4',
     '3x3x4-cubic',
@@ -246,6 +248,7 @@ export const WITHOUT_LADDER: ReadonlySet<string> = new Set<string>([
   'meilong-rediminx',
   'mf8-bauhinia-rex-dodecahedron',
   'mf8-bauhinia-ball',
+  'verypuzzle-megaminx-ball-c1',
   'mf8-helicopter-dodecahedron',
   'mf8-helicopter-ball',
   'yuxin-petal-dodecahedron',

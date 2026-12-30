@@ -21,4 +21,4 @@ const HANOI: Record<DodecaView, ViewPreset> = {
   face: { rows: ROWS, azimuth: 0, elevation: deg(Math.asin(1 / 3)) },
   edge: { rows: ROWS, azimuth: 60, elevation: 30 },
 };
-export const viewsOf = (spec: DodecaSpec): Record<DodecaView, ViewPreset> => (spec.group.length % 5 === 0 ? DODECA : spec.group.length === 12 ? HANOI : CUBE);
+export const viewsOf = (spec: DodecaSpec): Record<DodecaView, ViewPreset> => (spec.group.length % 5 === 0 || spec.grips.some((g) => g.stops) ? DODECA : spec.group.length === 12 ? HANOI : CUBE);

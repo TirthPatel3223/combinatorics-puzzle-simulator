@@ -143,9 +143,12 @@ export function standsOut(model: DodecaModel, piece: Piece, m: Mat3): number {
 }
 /** The colour zone of a spot on the outside: the face it lies on, or on a ball the nearest face. */
 export function zoneAt(spec: DodecaSpec, p: Vec3): number {
+  const whole = spec.zones.findIndex((z) => z.cap && distanceTo(z.cap, p) < 0);
+  if (whole >= 0) return whole;
   let best = 0;
   let top = -Infinity;
   spec.zones.forEach((z, i) => {
+    if (z.cap) return;
     const s = z.r ? faceDistance(z, p) : spec.solid.faces.some((f) => f.r) ? dot(z.n, p) - z.d : dot(z.n, p) / z.d;
     if (s > top) [top, best] = [s, i];
   });

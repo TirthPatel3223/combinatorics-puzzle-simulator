@@ -10,6 +10,7 @@ import { type Face, cutDistance, cutNormal, grown } from '../solid';
 import type { Grip } from '../spec';
 import { type RoundBody, roundBody } from './body';
 import { pegOf } from './flower';
+import { ballSticker, globe, plateOnBall } from './globe';
 import { tracedOf } from './traced';
 import { dishOutline, inDish, stickerOutline } from './outline';
 
@@ -218,6 +219,21 @@ export function buildShape(wasm: ManifoldToplevel, model: Model, shape: Shape, r
         for (const p of traced.stickers(face)) patch(f, p, f.d + look.lift, f.d - 0.004);
         return [from, positions.length / 3];
       }
+      if (spec.solid.ball) {
+        const patches = ballSticker(wasm, model, shape, shape.faces.indexOf(face), keep);
+        if (patches.length !== 1) faults++;
+        for (const p of patches) {
+          const mesh = plateOnBall(wasm, p, spec.solid.radius - 0.004, spec.solid.radius + look.lift, keep).getMesh();
+          const base = positions.length / 3;
+          for (let i = 0; i < mesh.vertProperties.length; i += mesh.numProp) {
+            const q: Vec3 = [mesh.vertProperties[i], mesh.vertProperties[i + 1], mesh.vertProperties[i + 2]];
+            positions.push(...q);
+            normals.push(...normalize(q));
+          }
+          for (const t of mesh.triVerts) indices.push(base + t);
+        }
+        return [from, positions.length / 3];
+      }
       if (f.dish) {
         const own = dishOutline(wasm, model, shape, face, look.border, look.corner);
         if (own.length !== 1) faults++;
@@ -318,6 +334,7 @@ export function buildCore(wasm: ManifoldToplevel, model: Model): BuiltCore | nul
 }
 
 export function buildShapes(wasm: ManifoldToplevel, model: Model, fillet = true): BuiltShape[] {
-  const round = roundBody(model.spec.solid, model.spec.look.ridge);
+  const { solid } = model.spec;
+  const round = solid.ball ? globe(solid.radius) : roundBody(solid, model.spec.look.ridge);
   return model.shapes.map((s) => buildShape(wasm, model, s, round, fillet));
 }

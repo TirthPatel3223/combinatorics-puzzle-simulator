@@ -35,7 +35,7 @@ function eared(profile: readonly (readonly [degrees: number, r: number])[], fold
   return smooth(Array.from({ length: folds }, (_, k) => one.map(([d, r]) => polar(r, first + 2 * half * k + d))).flat(), 4);
 }
 /** The outline of circles of radius `r`, the notches between them rounded by `fillet`. */
-function scallops(centres: readonly P2[], r: number, fillet: number): P2[] {
+export function scallops(centres: readonly P2[], r: number, fillet: number): P2[] {
   const big = r + fillet;
   // Grown by the fillet, then shrunk back: the points of the grown outline, pushed inwards along its normals.
   return rim(centres, big, 0.02).map(({ p, n }): P2 => [p[0] - fillet * n[0], p[1] - fillet * n[1]]).flatMap((p, i, all) => {

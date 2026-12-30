@@ -26,6 +26,14 @@ const PIECES: Record<AssortedId, number> = {
   'dayan-bermuda-cube-saturn': 26,
   'dayan-bermuda-cube-uranus': 26,
   'dayan-bermuda-cube-neptune': 26,
+  'dayan-bermuda-megaminx-mercury': 62,
+  'dayan-bermuda-megaminx-venus': 62,
+  'dayan-bermuda-megaminx-earth': 62,
+  'dayan-bermuda-megaminx-mars': 62,
+  'dayan-bermuda-megaminx-jupiter': 62,
+  'dayan-bermuda-megaminx-saturn': 62,
+  'dayan-bermuda-megaminx-uranus': 62,
+  'dayan-bermuda-megaminx-neptune': 62,
   'dayan-bermuda-barrel': 26,
   'dayan-bermuda-house-i': 26,
   'dayan-bermuda-house-ii': 26,
@@ -111,6 +119,8 @@ const PIECES: Record<AssortedId, number> = {
   'shengshou-crazy-3x3': 50,
   'calvins-full-function-crazy-3x3-center-locking': 50,
   'diansheng-crazy-3x3x2': 34,
+  'lee-mirror-crazy-3x3x2': 34,
+  'lee-ghost-crazy-3x3x2': 34,
   'shengshou-crazy-4x4': 80,
   'shengshou-crazy-4x4-v2': 104,
   'shengshou-crazy-4x4-v3': 128,
@@ -201,6 +211,30 @@ const PIECES: Record<AssortedId, number> = {
   'shengshou-phoenix-cube': 26,
   'limcube-hollow-xo-cube': 13,
   'mefferts-venus-cube': 26,
+  'fenz-bermuda-pyraminx-earth': 14,
+  'fenz-bermuda-pyraminx-venus': 14,
+  'fenz-bermuda-pyraminx-mercury': 14,
+  // Sixteen that turn and the fixed middle, which shows at the back.
+  'fenz-bermuda-flower-earth': 17,
+  'fenz-bermuda-flower-venus': 17,
+  'fenz-bermuda-flower-mars': 17,
+  'fenz-bermuda-flower-mercury': 17,
+  'sengso-war-drum-2': 32,
+  'sengso-war-drum-4': 128,
+  'sengso-war-drum-5': 146,
+  'oskar-sloppy-3x3x3': 26,
+  'verypuzzle-stingray': 50,
+  'verypuzzle-cord': 146,
+  // The maker counts 92 without the six middles of the faces, and 146 with them.
+  'verypuzzle-crazy-chopper': 98,
+  'verypuzzle-crazy-chopper-f1': 146,
+  'calvins-x-2x2-v2': 12,
+  'calvins-x-2x2-v3': 12,
+  'witeden-sq224': 32,
+  'sq224-plus': 40,
+  'zepuzzles-devil-fruit-2x2-v1': 8,
+  'zepuzzles-devil-fruit-2x2-v2': 8,
+  'ji-dia-in-dia-octahedron': 26,
 };
 
 /** Puzzles with a layer that only carries one colour round, as a wheel of one colour: its turn shows no change. The DNA cubes are square on every level. */
@@ -226,7 +260,8 @@ export function checkPuzzles(share: number, of: number): void {
     it('turns every layer that is free when solved, and back', () => {
       const model = modelOf(id);
       const solved = State.solved(model);
-      if (!model.spec.bandaged) expect(solved.free()).toHaveLength(model.spec.grips.length);
+      // The Ghost Crazy 3x3x2 has to be lined up before its sides and slices turn.
+      if (!model.spec.bandaged && !(model.spec.opening && model.spec.carry)) expect(solved.free()).toHaveLength(model.spec.grips.length);
       model.spec.grips.forEach((grip, g) => {
         if (!solved.canTurn(g)) return;
         const turns = grip.degrees ? [solved.step(g, 1)] : solved.stops(g, 1).map((s) => s.turn);
@@ -234,8 +269,8 @@ export function checkPuzzles(share: number, of: number): void {
         for (const t of turns) {
           const st = solved.clone();
           expect(st.apply(t)).toBe(true);
-          // A level layer of the Phoenix has one colour and looks the same after a quarter turn.
-          if (!UNSEEN.includes(id)) expect(st.isSolved()).toBe(id === 'shengshou-phoenix-cube' && ['U', 'D', 'E'].includes(grip.name));
+          // A level layer of the Phoenix has one colour and looks the same after a quarter turn. So does an edge of CORD after a half turn.
+          if (!UNSEEN.includes(id)) expect(st.isSolved()).toBe((id === 'shengshou-phoenix-cube' && ['U', 'D', 'E'].includes(grip.name)) || (id === 'verypuzzle-cord' && grip.degrees === 180));
           st.apply(invertTurn(model, t));
           expect(st.isSolved()).toBe(true);
         }
@@ -270,8 +305,8 @@ export function checkPuzzles(share: number, of: number): void {
       wasm.setup();
       const model = modelOf(id);
       const built = buildPieces(wasm, model, model.pieces);
-      // One face of a Wolf Tooth piece is three stickers, round the tooth that stands on it; the base of the Curvy Chop shows two on each side.
-      const parted = id === 'lanlan-wolf-tooth-cube' || id === 'smaz-2x2-curvy-chop-cube';
+      // One face of a Wolf Tooth piece is three stickers, round the tooth that stands on it; the base of the Curvy Chop shows two on each side; on the Ghost Crazy 3x3x2 the circle runs over an edge and leaves a piece two tips.
+      const parted = id === 'lanlan-wolf-tooth-cube' || id === 'smaz-2x2-curvy-chop-cube' || id === 'lee-ghost-crazy-3x3x2';
       expect(built.filter((b) => (!parted && b.faults) || !b.indices.length)).toEqual([]);
       if (!model.spec.look.skin) expect(model.pieces.filter((p, i) => !p.hidden && built[i].stickersFrom >= built[i].indices.length)).toHaveLength(BARE[id] ?? 0);
       // Each point of a piece's mesh lies on that piece's side of every cut, but for the thickness of a sticker.

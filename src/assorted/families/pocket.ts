@@ -26,8 +26,8 @@ export const POCKET_SIZES = {
   'diansheng-galaxy-squished-2x2': { flat: 0.53 },
   /** Half the height, where the radius is 1. */
   'diansheng-galaxy-barrel-2x2': { high: 0.98 },
-  /** How far the holes and the triangles in them are from the edges of a side (its height is 1), how deep the triangles lie and how thick the arms over them are. */
-  'mefferts-pyraminx-diamond': { hole: 0.2, tri: 0.225, deep: 0.05, arm: 0.14 },
+  /** How far the holes and the triangles in them are from the edges of a side (its height is 1), how thick the arms of the tips are, and the radius of the holes' corners and of the triangles' points. */
+  'mefferts-pyraminx-diamond': { hole: 0.2, tri: 0.225, arm: 0.14, bend: 0.05, point: 0.05 },
 };
 
 const ZERO = [X, Y, Z].map((n) => plane(n, 0));
@@ -252,24 +252,44 @@ const HIGH = 1.5;
 /** Clockwise round the top from the front right, then the same below. */
 const DIAMOND: readonly (readonly [string, string])[] = [['UFR', '#8fd400'], ['UFL', '#ffdc1e'], ['UBL', RED], ['UBR', '#1c3fae'], ['DFR', '#5b2a86'], ['DFL', '#1f9ae8'], ['DBL', ORANGE], ['DBR', WHITE]];
 const diamond = (): Draft => {
-  const { hole, tri, deep, arm } = POCKET_SIZES['mefferts-pyraminx-diamond'];
+  const { hole, tri, arm, bend: turn, point } = POCKET_SIZES['mefferts-pyraminx-diamond'];
   const wedge = (v: Vec3, d: number): Part[] => [X, Y, Z].map((a) => [plane(scale(a, dot(a, v)), d * HIGH), 1]);
+  /** The hole in a side, its three corners rounded. */
+  const opening = (v: Vec3): Part[] => [...wedge(v, hole), ...[0, 1, 2].map((k): Part => {
+    const from = (hole + turn) * HIGH;
+    const axis = [X, Y, Z][k];
+    const beyond = [X, Y, Z].filter((_, i) => i !== k).map((a): Part => [plane(scale(a, dot(a, v)), from), 1]);
+    return [anyOf(...beyond, [cylinder([0, 1, 2].map((i) => (i === k ? 0 : v[i] * from)) as unknown as Vec3, axis, turn * HIGH), -1]), -1];
+  })];
   const under = allOf(...CORNERS.map((c): Part => [plane(at(c), ((1 - arm) * HIGH) / S3), -1]), ...FACES.map(({ n }): Part => [plane(n, 0.62 * HIGH), -1]));
   // Inside: a ball in eight parts with a triangle on each, that pass below the arms. Outside: the six tips.
-  const shell = anyOf([under, -1], ...DIAMOND.map(([c]): Part => [allOf(...wedge(at(c), hole)), -1]));
+  const shell = anyOf([under, -1], ...DIAMOND.map(([c]): Part => [allOf(...opening(at(c))), -1]));
   const plastic = DIAMOND.length;
   const triangles = DIAMOND.flatMap(([c], i): Face[] => {
     const v = at(c);
-    const low = (tri - deep / 3) * HIGH;
-    const far = (1 - deep) * HIGH - 2 * low;
+    const low = tri * HIGH;
+    const far = HIGH - 2 * low;
     const from = scale(v, -0.04 * HIGH);
     const tips = [0, 1, 2].map((k): Vec3 => [0, 1, 2].map((q) => v[q] * (q === k ? far : low)) as unknown as Vec3);
+    /** A side of the triangle, down to where all of them meet. */
+    const side = (a: Vec3, b: Vec3): Face => {
+      const m = normalize(cross(sub(a, from), sub(b, from)));
+      const n = dot(m, sub(scale(v, HIGH / 3), from)) > 0 ? neg(m) : m;
+      return { s: plane(n, dot(n, from)), color: plastic, part: 1 + i, inner: true, bare: true };
+    };
     return [
-      { s: plane(v, ((1 - deep) * HIGH) / S3), color: i, part: 1 + i, inner: true },
-      ...tips.map((t, k): Face => {
-        const m = normalize(cross(sub(t, from), sub(tips[(k + 1) % 3], from)));
-        const n = dot(m, sub(tips[(k + 2) % 3], from)) > 0 ? neg(m) : m;
-        return { s: plane(n, dot(n, from)), color: plastic, part: 1 + i, inner: true, bare: true };
+      { s: plane(v, HIGH / S3), color: i, part: 1 + i, inner: true },
+      ...tips.map((t, k) => side(t, tips[(k + 1) % 3])),
+      // Its points are round, as far from the sticker as its sides.
+      ...tips.flatMap((t) => {
+        const out = normalize(sub(t, scale(v, HIGH / 3)));
+        const along = normalize(cross(v, out));
+        const middle = sub(t, scale(out, 2 * point));
+        return [-30, 0, 30].map((a) => {
+          const [c, s] = [Math.cos(a * D), Math.sin(a * D)];
+          const q = add(middle, add(scale(out, point * c), scale(along, point * s)));
+          return side(q, add(q, sub(scale(along, c), scale(out, s))));
+        });
       }),
     ];
   });
@@ -280,7 +300,7 @@ const diamond = (): Draft => {
     cuts: [{ s: shell }, ...ZERO.map((s): Cut => ({ s, within: [[0, -1]] })), ...([[0, 1, 2], [1, 2, 0], [2, 0, 1]] as const).flatMap(([i, j, k]) => [1, -1].map((s): Cut => ({ s: plane([0, 1, 2].map((q) => (q === i ? 1 : q === j ? -s : 0)) as unknown as Vec3, 0), within: [[0, 1]], where: (p) => Math.abs(p[k]) < Math.max(Math.abs(p[i]), Math.abs(p[j])) })))],
     grips: FACES.map(({ name, label, n }): Grip => ({ ...grip(name, `${label} tip`, 'Tips', n, [[plane(n, 0), 1]], 90), middle: true })),
     views: { corner: { dir: aim(28, 24), up: Y }, face: { dir: at('UFR'), up: Y }, edge: { dir: aim(45), up: Y } } satisfies Spec['views'],
-    look: { ...STICKERS, border: 0.05, corner: 0.02, round: 0.03, ridge: 0.06 }, scramble: 25,
+    look: { ...STICKERS, border: 0.05, corner: 0.02, round: 0.03, ridge: 0.06, stops: true }, scramble: 25,
   };
 };
 

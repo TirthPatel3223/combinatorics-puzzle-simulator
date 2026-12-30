@@ -212,6 +212,7 @@ describe('puzzle selector', () => {
       'MFJS MeiLong Rediminx',
       'MF8 Bauhinia Rex Dodecahedron',
       'MF8 Bauhinia Ball',
+      'VeryPuzzle Megaminx Ball C1',
       'MF8 Helicopter Dodecahedron',
       'MF8 Helicopter Ball',
       'YuXin Petal Dodecahedron',
@@ -220,8 +221,10 @@ describe('puzzle selector', () => {
       'Andromeda Dodecahedron Plus',
       'LanLan 12-Axis Dodecahedron',
       'Square-1',
+      'Masterball',
       'Ji Camouflage 2×2×6 SQ2',
       '2×2 Time Machine',
+      'OS Cube',
       'MF8 Icosaminx',
       'MF8 Icosamate',
       'MF8 Regular Astrominx',
@@ -247,6 +250,19 @@ describe('puzzle selector', () => {
       'VeryPuzzle Truncated Icosidodecahedron',
       'VeryPuzzle Void Truncated Icosidodecahedron',
       'ZePuzzles Hexecontaminx',
+      'VeryPuzzle Rhombic Tuttminx',
+      'VeryPuzzle Rhombic Tuttminx F1',
+      'VeryPuzzle Rhombic Tuttminx F2',
+      'VeryPuzzle Rhombic Tuttminx 66',
+      'VeryPuzzle Giga Rhombic Tuttminx',
+      'VeryPuzzle Tuttminx F2',
+      'Rayminx (Gigatuttminx)',
+      'VeryPuzzle Big Stingray',
+      'VeryPuzzle Big Stingray F1',
+      'VeryPuzzle Big Stingray F2',
+      'VeryPuzzle Rhombic Triacontahedron F1',
+      'VeryPuzzle Icosahedron Chaotic',
+      'VeryPuzzle Icosahedron 77',
       ...PRISMS.map((p) => p.title),
       'QiYi Magnetic Clock',
       'Cube4You 4×4 Clock',
@@ -281,6 +297,8 @@ describe('puzzle selector', () => {
       'QiYi 2×2 Gear Ball',
       'Sam Gear Orbit Cube',
       'Sam Gear Orbit City Cube (½ Turn)',
+      'Sam Gear Orbit Bandaged-2 Cube',
+      'Sam Gear Orbit Bandaged-4 Cube',
       ...BANDAGED.map((p) => p.title),
       ...SHAPE_MODS.map((p) => p.title),
       ...GRID_MODS.map((p) => p.title),
@@ -340,7 +358,7 @@ describe('searchable puzzle library', () => {
   const found = (query: string, category?: Parameters<typeof filterPuzzleLibrary>[1], section?: string) => filterPuzzleLibrary(query, category, section).map((e) => e.mixupId ?? e.cuboidId ?? e.gear3Id ?? e.id);
 
   it('indexes every puzzle once', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(875);
+    expect(PUZZLE_LIBRARY.length).toBe(1027);
     expect(new Set(PUZZLE_LIBRARY.map((e) => e.id)).size).toBe(PUZZLE_LIBRARY.length);
     for (const { id } of [...ASSORTED, ...CUBEMODS, ...BANDAGED, ...PRISMS, ...GRID_MODS, ...SHAPE_MODS, ...REMOLDS]) expect(PUZZLE_LIBRARY.some((e) => e.id === id), id).toBe(true);
     // Shown in the top bar under the puzzle's name.
@@ -348,7 +366,7 @@ describe('searchable puzzle library', () => {
   });
 
   it('finds puzzles by name, maker, size and mechanism', () => {
-    expect(found('time machine')).toEqual(['time-machine']);
+    expect(found('time machine')).toEqual(['time-machine', 'ji-sq1-time-machine']);
     expect(found('multi-skewb', 'skewbs')).toEqual(['yuxin-multi-skewb-cube']);
     expect(found('grilles')).toEqual(['mf8-grilles-2', 'mf8-grilles-i', 'mf8-crazy-grilles-i']);
     expect(found('master clover').sort()).toEqual(['aj-clover-mastermorphix-plus', 'lanlan-master-clover-cube']);
@@ -485,5 +503,17 @@ describe('unreleased puzzles stay off the production site', () => {
     const library = await import('../src/ui/puzzleLibrary');
     expect(tabs.PUZZLE_TABS.some((t) => t.id === AJ)).toBe(true);
     expect(library.PUZZLE_LIBRARY.some((e) => e.tabId === AJ)).toBe(true);
+  });
+
+  it('hides the Circus House from a production build only', async () => {
+    const CIRCUS = 'diansheng-2x2-house-circus';
+    expect(PUZZLE_TABS.some((t) => t.id === CIRCUS)).toBe(true);
+    vi.stubEnv('PROD', true);
+    vi.resetModules();
+    const tabs = await import('../src/ui/puzzleTabs');
+    const library = await import('../src/ui/puzzleLibrary');
+    expect(tabs.PUZZLE_TABS.some((t) => t.id === CIRCUS)).toBe(false);
+    expect(tabs.puzzleFromUrl(new URLSearchParams(`puzzle=${CIRCUS}`))).toBe(null);
+    expect(library.PUZZLE_LIBRARY.some((e) => e.id === CIRCUS || e.models?.includes(CIRCUS))).toBe(false);
   });
 });

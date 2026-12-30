@@ -14,7 +14,9 @@ export function checkBodies(ids: readonly ShapeModId[]): void {
       const model = new Model(specOf(id));
       const reach = model.radius + 0.01;
       const [x, y, z] = model.spec.middle ?? [0, 0, 0];
+      let stickers = 0;
       buildPieces(wasm, model, model.pieces).forEach((b, i) => {
+        stickers += new Set(b.paint.filter((p) => p >= 0)).size;
         expect(b.indices.length, `piece ${i}`).toBeGreaterThan(30);
         expect(b.faults, `piece ${i}`).toBe(0);
         expect(b.paint.length * 3).toBe(b.positions.length);
@@ -25,6 +27,7 @@ export function checkBodies(ids: readonly ShapeModId[]): void {
           if (!(far <= reach)) expect(far, `piece ${i}`).toBeLessThanOrEqual(reach);
         }
       });
+      if (!model.spec.look.skin) expect(stickers).toBe(model.stickerCount);
     });
   });
 }

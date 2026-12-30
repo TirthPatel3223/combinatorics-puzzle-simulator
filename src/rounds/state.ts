@@ -1,6 +1,6 @@
 /** Where every piece is: each has the id of a pose, a rotation with a shift. */
 import { rotationByAngle } from '../curvy/orient';
-import { type Mat3, type Vec3, IDENTITY3, add, length, mat3Mul, mat3Vec, sub } from '../puzzle/vec';
+import { type Mat3, type Vec3, IDENTITY3, add, dot, length, mat3Mul, mat3Vec, scale, sub } from '../puzzle/vec';
 import type { Spec } from './spec';
 
 export interface Pose {
@@ -13,6 +13,8 @@ export interface Turn {
   readonly grip: number;
   /** Signed; positive is anticlockwise seen from the end of the axis. */
   readonly angle: number;
+  /** How far the pieces move along the axis meanwhile. */
+  readonly rise: number;
   readonly pose: number;
 }
 
@@ -126,8 +128,18 @@ export class State {
   canTurn(grip: number): boolean {
     return this.at.every((pose, i) => this.model.heldAt(i, pose)[grip] !== 2);
   }
+  /** Whether so many plain turns, clockwise if positive, leave every piece on its thread. */
+  inThread(grip: number, steps: number): boolean {
+    const { grips, parts } = this.model.spec;
+    const { axis, rise } = grips[grip];
+    return !rise || this.members(grip).every((i) => {
+      const { travel, center } = parts[i];
+      const up = dot(axis, sub(this.center(i), center)) + steps * rise;
+      return !travel || (up > travel[0] - 1e-6 && up < travel[1] + 1e-6);
+    });
+  }
   free(): Set<number> {
-    return new Set([...this.model.spec.grips.keys()].filter((g) => this.canTurn(g)));
+    return new Set([...this.model.spec.grips.keys()].filter((g) => this.canTurn(g) && (this.inThread(g, 1) || this.inThread(g, -1))));
   }
   /** After how many plain turns one way another circle can be turned that shares pieces with this one. */
   stops(grip: number, clockwise: boolean): number[] {
@@ -145,10 +157,11 @@ export class State {
   }
   /** Some plain turns, clockwise if positive. */
   step(grip: number, steps: number): Turn {
-    const { axis, at, degrees } = this.model.spec.grips[grip];
+    const { axis, at, degrees, rise: each = 0 } = this.model.spec.grips[grip];
     const angle = (-steps * degrees * Math.PI) / 180;
+    const rise = steps * each;
     const m = rotationByAngle(axis, angle);
-    return { grip, angle, pose: this.model.poses.intern({ m, t: sub(at, mat3Vec(m, at)) }) };
+    return { grip, angle, rise, pose: this.model.poses.intern({ m, t: add(sub(at, mat3Vec(m, at)), scale(axis, rise)) }) };
   }
   apply(t: Turn): void {
     for (const i of this.members(t.grip)) this.at[i] = this.model.poses.mul(t.pose, this.at[i]);

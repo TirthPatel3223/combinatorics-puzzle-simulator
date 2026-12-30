@@ -62,7 +62,7 @@ export function parseTurns(model: Model, input: string): Turn[] {
         continue;
       }
       const name = names.find((n) => rest.startsWith(n)) ?? fail();
-      const tail = /^(\d)?(')?/.exec(rest.slice(name.length))!;
+      const tail = /^(\d{1,2})?(')?/.exec(rest.slice(name.length))!;
       const after = rest[name.length + tail[0].length];
       if (after !== undefined && /[A-Za-z0-9]/.test(after)) fail();
       pos += name.length + tail[0].length;

@@ -50,7 +50,7 @@ export function buildPieces(model: Model): BuiltPiece[] {
   return model.pieces.map((piece): BuiltPiece => {
     const shape = new Mesher();
     if (!piece.ghost) for (const c of piece.cells) roundedPoly(shape, c, { gap, radius, sink }, (f) => (look.paint && f.tag >= 0 ? f.tag : -1));
-    piece.solid?.(shape);
+    piece.solid?.(shape, look);
     const { colors: paint, ...rest } = shape;
     const own = look.paint ? facesOf([piece]) : [];
     const body = look.paint ? colourThrough({ ...rest, paint }, own.length ? own : all) : { ...rest, paint };

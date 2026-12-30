@@ -36,3 +36,13 @@ export const DEIDAMIA_ALGORITHMS: readonly string[] = ['UF+ UFR UBR UB2+'];
 export const HELENA_ALGORITHMS: readonly string[] = ['UF- DFR DL- DFR DL+ UF+', 'UF+ UFR UBR UB4+'];
 export const MARINITA_ALGORITHMS: readonly string[] = ["UF- UBR' BL- UBR' BL+ UF+", "UF+ DBR' DBL UF4+"];
 export const OCTAVIA_ALGORITHMS: readonly string[] = ['UF4- DB4- R2 DB4+ UF4+', 'UF- DB- R2 DB4- UF4-'];
+
+/** Oskar's Sloppy Cube: no single turn lines up. In shape its middles and the three edges at the wide angles stay together; only the jumbling at the end parts them. */
+export const SLOPPY_ALGORITHMS: readonly string[] = ['U2- L2- D2+ L- U2+ L2- D2-', 'U2- L2+ U2+ L- F2- L3+ F2+ L+', 'U- B2- U3- B2+ U2+ R2+ U2+ L- R2- L+', 'U2- L2+ U2+ R- U2+ L2- U2- L- R+ L+'];
+
+/** The Crazy Choppers. Plain turns leave the parts where two edges overlap outside the faces in four sets of six; the first of these joins them. */
+export const CHOPPER_ALGORITHMS: readonly string[] = ['UF+ BL2- UL BL- D UF2+', 'UF+ UB DF R UF2+'];
+/** The F1. All three join those sets as well, and part the slices of an overlap: the first along one extra cut, the second along the other, the third along both. */
+export const CHOPPER_F1_ALGORITHMS: readonly string[] = [
+  'UF- UR+ FL+ UF FL- UR- UF+', 'DR- UL- UR+ DL+ UF DF F2 DF UF DL- UR- UL+ DR+', 'BR2- BL2- DR2+ UL2+ UF DF F2 DF UF UL2- DR2- BL2+ BR2+',
+];

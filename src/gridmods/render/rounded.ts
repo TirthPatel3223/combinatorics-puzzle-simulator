@@ -211,14 +211,16 @@ export function stickerAtCrossings(pts: readonly Vec3[], n: Vec3, border: number
 
 /**
  * How much of a face the rounding of a sharp edge takes away, more than at a right angle: seen from the front the piece
- * ends there so much earlier, and the border would look narrower than on the other sides.
+ * ends there so much earlier, and the border would look narrower than on the other sides. `even`: a blunt edge takes
+ * less away, and there the sticker goes so much further.
  */
-function lost(core: Solid<Tag>, facet: Plane, round: number): (a: Vec3, b: Vec3) => number {
+function lost(core: Solid<Tag>, facet: Plane, round: number, even = false): (a: Vec3, b: Vec3) => number {
   const flat = core.find((f) => dot(f.n, facet.n) > 1 - 1e-9)?.pts ?? [];
   return (a, b) => {
     if (!flat.length) return 0;
     const out = normalize(cross(sub(b, a), facet.n));
-    return Math.max(0, dot(out, a) - GAP - round - Math.max(...flat.map((p) => dot(out, p))));
+    const more = dot(out, a) - GAP - round - Math.max(...flat.map((p) => dot(out, p)));
+    return even ? more : Math.max(0, more);
   };
 }
 
@@ -293,7 +295,7 @@ export function buildFlat(spec: Spec, piece: Piece): BuiltPiece {
   };
   const seen = new Set<number>();
   for (const facet of piece.solid) {
-    const more = rounded && lost(rounded.core, facet, rounded.r);
+    const more = rounded && lost(rounded.core, facet, rounded.r, spec.look.even);
     if (split(facet)) continue;
     for (const { face, pts } of partsOf(spec, body, facet)) {
       if (!piece.faces.includes(face)) continue;

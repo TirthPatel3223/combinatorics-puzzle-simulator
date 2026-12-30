@@ -19,7 +19,10 @@ const WALL = { kind: 'Two puzzles in one' } as const;
 const HOUSE = { kind: 'House' } as const;
 const SAIL = { kind: 'Speedcube' } as const;
 const GLASS = { kind: 'See-through cube' } as const;
+const DUO = { kind: 'Shape-shifting 3×3×5' } as const;
 const BODY = { kind: '3×3 in another body' } as const;
+const PRISM = { kind: 'Prism' } as const;
+const PYRAMID = { kind: 'Pyramid' } as const;
 
 export const GRID_MODS = [
   { id: 'cubestyle-4x4-axis-cube', title: 'CubeStyle 4×4 Axis Cube', subtitle: 'A 4×4 turned 60° about a corner inside its cube · changes shape', ...FISHER, badge: 'Axis' },
@@ -53,6 +56,10 @@ export const GRID_MODS = [
   { id: 'calvins-4x4-glassy-house-cube-i', title: "Calvin's 4×4 Glassy House Cube I", subtitle: 'A see-through 4×4 with a roof of 4×4 Fisher pieces', ...BUILD, badge: 'House' },
   { id: 'calvins-4x4-inverted-glassy-house-cube-i', title: "Calvin's 4×4 Inverted Glassy House Cube I", subtitle: 'A see-through 4×4 on top of 4×4 Fisher pieces', ...BUILD, badge: 'House' },
   { id: 'calvins-sydney-opera-house-4x4-i', title: "Calvin's Sydney Opera House 4×4 I", subtitle: 'Half a 4×4 axis cube on half a plain 4×4', ...BUILD, badge: 'Half axis' },
+  { id: 'calvins-4x4-inverted-glassy-house-cube-v3', title: "Calvin's 4×4 Inverted Glassy House Cube V3", subtitle: 'A tall see-through roof on walls of 4×4 Fisher pieces · the Slim Tower', ...BUILD, badge: 'House' },
+  { id: 'calvins-4x4-inverted-glassy-house-cube-v4', title: "Calvin's 4×4 Inverted Glassy House Cube V4", subtitle: 'A thin see-through roof that stands out over walls of 4×4 Fisher pieces', ...BUILD, badge: 'House' },
+  { id: 'calvins-sydney-opera-house-3x3-v1', title: "Calvin's Sydney Opera House 3×3 V1", subtitle: 'One layer of a turned 3×3 on two of a plain one · changes shape', ...BUILD, badge: 'Sails' },
+  { id: 'calvins-sydney-opera-house-3x3-v2', title: "Calvin's Sydney Opera House 3×3 V2", subtitle: 'Two layers of a turned 3×3 on one of a plain one · changes shape', ...BUILD, badge: 'Sails' },
   { id: 'tony-ufo-cube-5x5', title: 'Tony UFO Cube 5×5', subtitle: 'Parts of a 4×4, a 5×5 and a 5×5 ball · bandaged corners', ...BUILD, badge: 'Bandaged' },
   { id: 'calvins-3x3x5-fisher-barrel-cuboid', title: "Calvin's 3×3×5 Fisher Barrel Cuboid", subtitle: 'A 3×3×5 as a tall eight-sided barrel · changes shape', ...CUBOID, badge: '3×3×5' },
   { id: 'calvins-3x3x5-fisher-rocket-v1', title: "Calvin's 3×3×5 Fisher Rocket V1", subtitle: 'Three layers of the barrel on two layers of the Fisher cuboid', ...CUBOID, badge: '3×3×5' },
@@ -127,6 +134,46 @@ export const GRID_MODS = [
   { id: 'mfjs-geo-cube-c', title: 'MFJS Geo Cube C', subtitle: 'A see-through 3×3 with a 2×2×2 block left out', ...GLASS, badge: 'Geo C' },
   { id: 'ziina-mirror-illusion-3x3', title: 'Ziina Mirror Illusion 3×3', subtitle: 'A silver 2×2×2 grows out of a golden mirror cube · changes shape', ...MIRROR, badge: 'Mirror' },
   { id: 'calvins-horror-mirror-3x3x3-cube', title: "Calvin's Horror Mirror 3×3 Cube", subtitle: 'Mirror cube with two solutions: by shape or by colour', ...MIRROR, badge: 'Mirror' },
+  { id: 'super-fisher-3x3-cube', title: 'Super Fisher 3×3', subtitle: 'A 3×3 turned by 45° in its cube, twice over · changes shape', ...FISHER, badge: 'Fisher' },
+  { id: 'calvins-lite-super-fisher-cube-v1', title: 'Lite-Super Fisher, Type 1', subtitle: 'Fisher cube in supercube stickers on all sides · changes shape', ...FISHER, badge: 'Supercube' },
+  { id: 'calvins-lite-super-fisher-cube-v2', title: 'Lite-Super Fisher, Type 2', subtitle: 'Fisher cube with coloured bands on top and bottom · changes shape', ...FISHER, badge: 'Fisher' },
+  { id: 'calvins-lite-super-star-cube', title: 'Lite-Super Star Cube', subtitle: 'A 3×3 as an eight-pointed star with coloured bands · changes shape', ...FISHER, badge: 'Star' },
+  { id: 'wu-duo-axis-cube-ii', title: 'Duo Axis Cube II', subtitle: 'Wu Zhe · an Axis Cube with a 3×3×5 inside · halves turn on their own', ...DUO, badge: 'Duo' },
+  { id: 'wu-duo-trapezoid-edge-cube', title: 'Duo Trapezoid Edge Cube', subtitle: 'Wu Zhe · a Fisher Cube with a 3×3×5 inside, its middle layer at 45°', ...DUO, badge: 'Duo' },
+  { id: 'wu-duo-slice-cube', title: 'Duo Slice Cube', subtitle: 'Wu Zhe · a leaning 3×3×5 whose half layers start out shut', ...DUO, badge: 'Duo' },
+  { id: 'wu-duo-hexagonal-cylinder', title: 'Duo Hexagonal Cylinder', subtitle: 'Wu Zhe · a 3×3×5 on its corner in a cylinder, two colours', ...DUO, badge: 'Duo' },
+  { id: 'aj-duo-ghost-cube', title: 'Duo Ghost Cube', subtitle: 'A J Lu · a 3×3×5 caught in mid-turn · one colour, solved by shape', ...DUO, badge: 'Ghost' },
+  { id: 'lee-axis-cube-5x5', title: 'Lee Axis Cube 5×5', subtitle: 'A 5×5 turned 60° about a corner inside its cube · changes shape', ...FISHER, badge: 'Axis' },
+  { id: 'lee-axis-cube-6x6', title: 'Lee Axis Cube 6×6', subtitle: 'A 6×6 turned 60° about a corner inside its cube · changes shape', ...FISHER, badge: 'Axis' },
+  { id: 'lee-dual-fisher-5x5', title: 'Lee Dual Fisher 5×5', subtitle: 'A 5×5 turned like a Fisher cube about two lines · changes shape', ...FISHER, badge: 'Fisher' },
+  { id: 'lee-dual-fisher-6x6', title: 'Lee Dual Fisher 6×6', subtitle: 'A 6×6 turned like a Fisher cube about two lines · changes shape', ...FISHER, badge: 'Fisher' },
+  { id: 'lee-6x6-fisher-cuboid', title: 'Lee 6×6 Fisher Cuboid', subtitle: 'A 6×6 cut at 45° to its sides · changes shape', ...FISHER, badge: 'Fisher' },
+  { id: 'manqube-4x4-burr-mirror', title: 'Manqube 4×4 Burr Mirror', subtitle: 'A 4×4 mirror cube glued into 28 bricks that block each other', ...MIRROR, badge: 'Burr' },
+  { id: 'manqube-5x5-burr-mirror', title: 'Manqube 5×5 Burr Mirror', subtitle: 'A 5×5 mirror cube glued into bricks and bars that block each other', ...MIRROR, badge: 'Burr' },
+  { id: 'manqube-4x4-curvy-mirror', title: 'Manqube 4×4 Curvy Mirror', subtitle: 'A 4×4 mirror cube with twisted sides and hollow edges', ...MIRROR, badge: 'Curvy' },
+  { id: 'manqube-4x4-penrose-mirror', title: 'Manqube 4×4 Penrose Mirror', subtitle: 'A 4×4 mirror cube whose three colours run over round edges', ...MIRROR, badge: 'Penrose' },
+  { id: 'lee-super-mirror-4x4', title: 'Lee Super Mirror 4×4', subtitle: 'JuMo · looks like a 4×4, turns like a 7×7 with hidden cuts', ...MIRROR, badge: 'Super' },
+  { id: 'xu-ai-bandaged-mirror-4x4', title: 'Xu AI Bandaged Mirror 4×4', subtitle: 'A 4×4 mirror cube with four corners grown to 2×2×2 blocks', ...MIRROR, badge: 'AI' },
+  { id: 'manqube-3x5x7-fisher-cube', title: 'Manqube 3×5×7 Fisher Cube', subtitle: 'A 3×5×7 with its upright cuts at 45° to the sides · changes shape', ...FISHER, badge: '3×5×7' },
+  { id: 'manqube-3x5x7-axis-cube', title: 'Manqube 3×5×7 Axis Cube', subtitle: 'A 3×5×7 turned 60° about a corner inside a cube · changes shape', ...FISHER, badge: '3×5×7' },
+  { id: 'manqube-3x5x7-mirror-cube', title: 'Manqube 3×5×7 Mirror Cube', subtitle: 'A 3×5×7 in a cube of one colour, its outer layers all different · solved by shape', ...MIRROR, badge: '3×5×7' },
+  { id: 'manqube-3x5x7-curvy-mirror-cube', title: 'Manqube 3×5×7 Curvy Mirror Cube', subtitle: 'A 3×5×7 as a mirror cube with twisted sides · one colour', ...MIRROR, badge: '3×5×7' },
+  { id: 'manqube-3x3-hexagonal-ghost', title: 'Manqube 3×3 Hexagonal Ghost', subtitle: 'A 3×3 tilted in a six-sided prism, layers askew · line them up first · one colour', ...MIRROR, badge: 'Ghost' },
+  { id: 'manqube-3x3-hexagonal-bipyramid-ghost', title: 'Manqube 3×3 Hexagonal Bipyramid Ghost', subtitle: 'A 3×3 tilted in a six-sided double pyramid, layers askew · line them up first · one colour', ...MIRROR, badge: 'Ghost' },
+  { id: 'manqube-4x4-hexagonal-bipyramid-ghost', title: 'Manqube 4×4 Hexagonal Bipyramid Ghost', subtitle: 'A 4×4 tilted in a six-sided double pyramid, layers askew · line them up first · one colour', ...MIRROR, badge: 'Ghost' },
+  { id: 'manqube-3x3-octahedron-ghost', title: 'Manqube 3×3 Octahedron Ghost', subtitle: 'A 3×3 tilted in an octahedron, layers askew · line them up first · one colour', ...MIRROR, badge: 'Ghost' },
+  { id: 'manqube-4x4-octahedron-ghost', title: 'Manqube 4×4 Octahedron Ghost', subtitle: 'A 4×4 tilted in an octahedron, layers askew · line them up first · one colour', ...MIRROR, badge: 'Ghost' },
+  { id: 'manqube-4x4-dodecahedron-ghost', title: 'Manqube 4×4 Dodecahedron Ghost', subtitle: 'A 4×4 tilted in a dodecahedron, layers askew · line them up first · one colour', ...MIRROR, badge: 'Ghost' },
+  { id: 'manqube-4x4-icosahedron-ghost', title: 'Manqube 4×4 Icosahedron Ghost', subtitle: 'A 4×4 tilted in an icosahedron, layers askew · line them up first · one colour', ...MIRROR, badge: 'Ghost' },
+  // AJ's prisms and pyramids.
+  { id: 'aj-tower-triangle-prism', title: 'AJ Tower Triangle Prism', subtitle: 'A 2×2×3 in a triangular prism · changes shape', ...PRISM, badge: '2×2×3' },
+  { id: 'aj-triangle-domino', title: 'AJ Triangle Domino', subtitle: 'A 3×3×2 in a flat triangular prism · changes shape', ...PRISM, badge: '3×3×2' },
+  { id: 'aj-triangular-prism', title: 'AJ Triangular Prism', subtitle: 'A 3×3 on its corner in a triangular prism · changes shape', ...PRISM, badge: '3×3' },
+  { id: 'aj-master-triangular-prism', title: 'AJ Master Triangular Prism', subtitle: 'A 4×4 on its corner in a triangular prism · changes shape', ...PRISM, badge: '4×4' },
+  { id: 'aj-master-hexagonal-prism', title: 'AJ Master Hexagonal Prism', subtitle: 'A 4×4 on its corner in a six-sided prism · changes shape', ...PRISM, badge: '4×4' },
+  { id: 'aj-master-hexagonal-prism-iii', title: 'AJ Master Hexagonal Prism III', subtitle: 'A 4×4 in a long six-sided prism: four pieces show on each end · changes shape', ...PRISM, badge: '4×4' },
+  { id: 'aj-domino-pyramid', title: 'AJ Domino Pyramid', subtitle: 'A 3×3×2 in a square pyramid · the sides turn half round and change the shape', ...PYRAMID, badge: '3×3×2' },
+  { id: 'aj-pyramid', title: 'AJ Pyramid', subtitle: 'The Duo Axis mechanism in a tetrahedron · changes shape', ...PYRAMID, badge: 'Bandaged' },
 ] as const satisfies readonly GridModEntry[];
 
 export type GridModId = (typeof GRID_MODS)[number]['id'];
@@ -143,6 +190,14 @@ export const BARE: Partial<Record<GridModId, number>> = {
   'lee-ghost-cube-5x5': 14,
   'lee-ghost-cube-6x6': 12,
   'lee-ghost-cube-7x7': 10,
+  'manqube-4x4-curvy-mirror': 5,
+  'manqube-3x3-hexagonal-bipyramid-ghost': 6,
+  'manqube-3x3-hexagonal-ghost': 3,
+  'manqube-3x3-octahedron-ghost': 4,
+  'manqube-4x4-dodecahedron-ghost': 9,
+  'manqube-4x4-hexagonal-bipyramid-ghost': 10,
+  'manqube-4x4-icosahedron-ghost': 27,
+  'manqube-4x4-octahedron-ghost': 7,
   'mefferts-ghost-hedgehog': 3,
   'ninja-ghost-cube': 3,
   'yj-windmill-cube': 12,

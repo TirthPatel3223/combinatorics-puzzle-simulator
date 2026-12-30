@@ -4,16 +4,17 @@ import type { Manifold, ManifoldToplevel } from 'manifold-3d';
 import { type Mat3, type Vec3, cross, dot, length, mat3Vec, scale, sub } from '../../puzzle/vec';
 import { type FilletOptions, type Surface, bodyData, creaseRemovers, findCreases } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
-import { type Model, type Piece, holeOf } from '../model';
-import { type Surf, frameOf, gap, grown, normalAt, pillowAt } from '../surface';
-import { stickerOutline } from './outline';
+import { type Model, type Piece, bodyOf, holeOf } from '../model';
+import type { Face } from '../spec';
+import { type Surf, frameOf, gap, grown, levelAt, normalAt } from '../surface';
+import { stickerShapes } from './outline';
 import { paintOutside } from './paint';
 
 export interface BuiltPiece {
   readonly positions: Float32Array;
   readonly normals: Float32Array;
   readonly indices: Uint32Array;
-  /** The body face whose colour a vertex has, or -1 for the plastic. */
+  /** The body face, or part of one (parts.ts), whose colour a vertex has, or -1 for the plastic. */
   readonly paint: Int8Array;
   /** Where the stickers start in the indices. */
   readonly stickersFrom: number;
@@ -34,10 +35,10 @@ function solidOf(M: ManifoldToplevel['Manifold'], s: Surf, keep: Keep): Manifold
   // Facets on the true surface at their middles as much as at their corners.
   const fair = 2 / (1 + Math.cos(Math.PI / SEGS));
   if (s.kind === 'ball') return M.sphere(s.r * fair, s.r > 3 ? 144 : 128).translate([s.c[0], s.c[1], s.c[2]]);
-  if (s.kind === 'pillow') {
+  if (s.kind === 'pillow' || s.kind === 'egg') {
     return keep(M.sphere(1, 176)).warp((v) => {
       const p: Vec3 = [v[0] + s.c[0], v[1] + s.c[1], v[2] + s.c[2]];
-      const [n] = pillowAt(s, p);
+      const [n] = levelAt(s, p);
       for (let i = 0; i < 3; i++) v[i] = v[i] / n + s.c[i];
     });
   }
@@ -58,17 +59,30 @@ const surfaceOf = (s: Surf, sign: number, outer: boolean, group: number): Surfac
 
 export function buildPieces(wasm: ManifoldToplevel, model: Model, pieces: readonly Piece[], fillet = true): BuiltPiece[] {
   const { Manifold: M } = wasm;
-  const { body } = model.spec;
   return scoped((keep) => {
-    const surfaces: Surface[] = [];
-    const prims = new Map<number, readonly number[]>();
-    let whole: Manifold | null = null;
-    body.forEach((f, i) => {
-      const prim = keep(keep(solidOf(M, f.s, keep)).asOriginal());
-      surfaces.push(surfaceOf(f.s, 1, true, i));
-      prims.set(prim.originalID(), [i]);
-      whole = whole ? keep(whole.intersect(prim)) : prim;
-    });
+    interface Whole {
+      readonly solid: Manifold;
+      readonly surfaces: Surface[];
+      readonly prims: Map<number, readonly number[]>;
+    }
+    const wholes = new Map<string, Whole>();
+    /** The uncut body; the pieces of a sunken circle come from a lower one. */
+    const wholeOf = (body: readonly Face[]): Whole => {
+      const key = body.map((f) => (f.s.kind === 'plane' ? f.s.d : 0)).join();
+      let it = wholes.get(key);
+      if (it) return it;
+      const surfaces: Surface[] = [];
+      const prims = new Map<number, readonly number[]>();
+      let solid: Manifold | null = null;
+      body.forEach((f, i) => {
+        const prim = keep(keep(solidOf(M, f.s, keep)).asOriginal());
+        surfaces.push(surfaceOf(f.s, 1, true, i));
+        prims.set(prim.originalID(), [i]);
+        solid = solid ? keep(solid.intersect(prim)) : prim;
+      });
+      wholes.set(key, (it = { solid: solid!, surfaces, prims }));
+      return it;
+    };
     // A piece that is another one turned round is not built again.
     const same = symmetries(model);
     const done: { readonly piece: Piece; readonly built: BuiltPiece }[] = [];
@@ -77,7 +91,8 @@ export function buildPieces(wasm: ManifoldToplevel, model: Model, pieces: readon
         const by = same.find((q) => d.piece.sides.every((side, i) => q.cuts[i][1] * side === piece.sides[q.cuts[i][0]]));
         if (by && (d.piece === model.core) === (piece === model.core)) return turned(d.built, by);
       }
-      const built = buildPiece(wasm, model, piece, whole!, surfaces, prims, fillet);
+      const { solid, surfaces, prims } = wholeOf(bodyOf(model.spec, piece));
+      const built = buildPiece(wasm, model, piece, solid, surfaces, prims, fillet);
       done.push({ piece, built });
       return built;
     });
@@ -176,8 +191,7 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
     const stickersFrom = indices.length;
     let faults = 0;
     if (!look.skin && piece !== model.core) {
-      for (const face of piece.faces) {
-        const { chart, loops } = stickerOutline(wasm, model, piece, face);
+      for (const { chart, loops, paint: face } of piece.faces.flatMap((f) => stickerShapes(wasm, model, piece, f))) {
         if (loops.length > 1) faults++;
         for (const loop of loops) {
           if (chart.s.kind === 'plane') {

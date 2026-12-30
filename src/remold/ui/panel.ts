@@ -29,6 +29,8 @@ export interface PanelHandlers {
   onView(view: View): void;
   onLabels(on: boolean): void;
   onSpeed(factor: number): void;
+  /** On a puzzle with stops between its plain turns: whether a click goes to the next one. */
+  onStops(on: boolean): void;
 }
 
 export interface Panel {
@@ -52,6 +54,10 @@ const ICON = {
 };
 
 const pretty = (move: string) => move.replace(/'/g, '′');
+const MODE_NOTES = {
+  full: 'Full: every click makes the whole turn.',
+  jumble: 'Jumble: every click turns to the next angle where a cut lines up.',
+};
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 function legend(model: Model): string {
@@ -64,6 +70,7 @@ function legend(model: Model): string {
     const names = own.length > 4 ? `${code(own[0].name)}, ${code(own[1].name)} …` : own.map((g) => code(g.name)).join(' ');
     parts.push(own[0].degrees ? `${names} = ${group.toLowerCase()}, ${own[0].degrees}° clockwise.` : `${code(`${own[0].name}+`)}, ${code(`${own[1].name}+`)} … = ${group.toLowerCase()}, clockwise to where the next cuts line up, ${code(`${own[0].name}2+`)} to the second place, ${code(`${own[0].name}-`)} anticlockwise.`);
   }
+  if (model.spec.jumbles) parts.push(`${code(`${plain[0].name}+`)} ${code(`${plain[0].name}-`)} = clockwise or anticlockwise to the next angle where a cut lines up, ${code(`${plain[1].name}2+`)} = to the second one.`);
   const odd = grips.filter((g) => g.odd);
   if (odd.length) parts.push(`${odd.map((g) => code(g.name)).join(' ')} = the angle${odd.length > 1 ? 's' : ''} at which the solved shape hides ${odd.length > 1 ? 'these layers' : 'this layer'} (${odd.map((g) => `${Math.round(g.degrees * 10) / 10}°`).join(', ')}).`);
   if (note) parts.push(note);
@@ -85,7 +92,7 @@ function template(model: Model): string {
     .join('');
   const stickers = model.stickerCount ? ` · ${model.stickerCount} stickers` : '';
   const { recipe } = spec;
-  const tag = spec.lead.length ? 'Lines up, then turns' : recipe?.algorithms ? 'Algorithms, then jumbling' : recipe?.stages?.some((s) => s.align) ? 'Lines up, then turns' : recipe ? 'In stages' : 'Random turns';
+  const tag = spec.jumbles ? (spec.lead.length ? 'Lines up, algorithms, jumbling' : 'Algorithms, then jumbling') : spec.lead.length ? 'Lines up, then turns' : recipe?.algorithms ? 'Algorithms, then jumbling' : recipe?.stages?.some((s) => s.align) ? 'Lines up, then turns' : recipe ? 'In stages' : 'Random turns';
   return /* html */ `
   <header class="panel__header">
     <p class="eyebrow eyebrow--brand">${ICON.solid}<span>${spec.kind}</span></p>
@@ -94,7 +101,18 @@ function template(model: Model): string {
   </header>
 
   <section class="card" aria-labelledby="h-turn">
-    <h2 id="h-turn" class="eyebrow">Turn</h2>
+    ${
+      spec.jumbles
+        ? `<div class="card__head">
+      <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn</h2>
+      <div class="seg seg--sm" role="group" aria-label="Turn mode">
+        <button type="button" data-mode="full" title="Whole turns">Full</button>
+        <button type="button" class="is-on" data-mode="jumble" title="Each turn goes to the next stop">Jumble</button>
+      </div>
+    </div>
+    <p class="mode-note" data-ref="modeNote">${MODE_NOTES.jumble}</p>`
+        : '<h2 id="h-turn" class="eyebrow">Turn</h2>'
+    }
     ${groups}
     <p class="status" data-ref="status" role="status">Building the pieces…</p>
     <p class="hint">Click a piece to turn its part clockwise, Shift-click or right-click for anticlockwise.
@@ -165,6 +183,15 @@ export function createPanel(host: HTMLElement, model: Model, h: PanelHandlers): 
   const { grips } = model.spec;
   const plain = grips.flatMap((g, i) => (g.odd ? [] : [i]));
 
+  let jumble = !!model.spec.jumbles;
+  const setMode = (on: boolean) => {
+    jumble = on;
+    all('[data-mode]').forEach((b) => b.classList.toggle('is-on', (b.dataset.mode === 'jumble') === on));
+    ref('modeNote').textContent = MODE_NOTES[on ? 'jumble' : 'full'];
+    h.onStops(on);
+  };
+  all('[data-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode === 'jumble')));
+
   let flashTimer = 0;
   let statusText = statusEl.textContent ?? '';
 
@@ -173,7 +200,7 @@ export function createPanel(host: HTMLElement, model: Model, h: PanelHandlers): 
     b.addEventListener('click', (e) => h.onGrip(grip, e.shiftKey));
     b.addEventListener('contextmenu', (e) => {
       e.preventDefault();
-      h.onGrip(grip, stepsOf(grips[grip]) !== 2);
+      h.onGrip(grip, jumble || stepsOf(grips[grip]) !== 2);
     });
     for (const type of ['pointerenter', 'focus'] as const) b.addEventListener(type, () => h.onHoverGrip(grip));
     for (const type of ['pointerleave', 'blur'] as const) b.addEventListener(type, () => h.onHoverGrip(null));

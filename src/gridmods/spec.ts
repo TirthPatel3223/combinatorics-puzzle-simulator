@@ -76,6 +76,8 @@ export interface Look {
    * their border from the edge one sees: further in along a sharp edge, of which the rounding takes more away.
    */
   readonly inner?: number;
+  /** With `inner`: as much flat plastic shows round a sticker on every side, beside blunt edges too. */
+  readonly even?: boolean;
   /** Radius of the corners where two cuts cross, if they are rounder than those at the rim of a face; on painted pieces those of centres, edges and corners may differ. */
   readonly crossing?: number | Triple;
   /** Radius of the rounded edges. */
@@ -129,6 +131,8 @@ export interface Spec {
   readonly scramble: number;
   /** Sequences that a scramble weaves in where random turns alone would leave pieces together (algorithms.ts). */
   readonly recipe?: Recipe;
+  /** A 3×3×3 whose two outer layers on an axis are cut again at this height. Its core, not only its shape, says when they turn. */
+  readonly thin?: { readonly k: 0 | 1 | 2; readonly cut: number };
   readonly example: string;
 }
 
@@ -143,4 +147,8 @@ export interface Recipe {
   readonly deep?: number;
   /** Some pieces only part from the one beside them in the same layer by a rare sequence of turns: scrambles are made until none, or next to none, of these pairs is left whole. */
   readonly parts?: boolean;
+  /** Turns about one axis commute: those of one layer that only such turns part are listed as one. */
+  readonly tidy?: boolean;
+  /** The short runs rather end where at least so many layers are free: a scramble should not end almost shut. */
+  readonly open?: number;
 }

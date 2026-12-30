@@ -1,6 +1,9 @@
 /** The puzzles built on this engine. Cut depths, borders and sizes are fitted to photos; docs/icosahedra.md says how. */
 
 import { type Vec3, add, cross, dot, length, normalize, scale, sub } from '../puzzle/vec';
+import { BALL_SPECS } from './balls';
+import { STINGRAY_SPECS } from './stingrays';
+import { THIRTY_TWO, TWELVE, TWENTY } from './colors';
 import { type Axis, E, F, V, discs } from './frame';
 import { BIRD, CLAWS, EYE } from './lovebird';
 import { type Solid, type Surface, solidOf } from './solid';
@@ -13,18 +16,6 @@ const cone = (w: number, t: number): Surface => ({ kind: 'cone', w, t });
 const marked = (mark: string, axes: readonly Axis[]): readonly Axis[] => axes.map((x) => ({ name: mark + x.name, a: x.a }));
 
 export const ICOSAHEDRON: Solid = solidOf(F.map((f) => ({ n: f.a, d: 1 })));
-
-/** Twenty colours in the order of the faces of `F`: neighbours differ clearly, as far as twenty can. */
-export const TWENTY: readonly number[] = [
-  0xb59be0, 0x6b7a2a, 0xf07818, 0xf4f4f2, 0xd9232e, 0x5cc9a7, 0x8c1c3c, 0x1560c8, 0x0e6b5c, 0x8bc53f, 0x7b4a22, 0xf5c400, 0x9aa0a6, 0xe5538f, 0x7a3fb0, 0xf49ac1, 0x2b2f7f, 0x1f8a3b, 0xd2ab72, 0x35b5d8,
-];
-
-/** Twelve colours in the order of the corners. */
-export const TWELVE: readonly number[] = [
-  0xf5c400, 0xf4f4f2, 0x7a3fb0, 0xd9232e, 0x9aa0a6, 0x1560c8, 0xf49ac1, 0x8c5a2b, 0x35b5d8, 0x8bc53f, 0xf07818, 0x1f8a3b,
-];
-/** The twenty faces' colours, then twelve for the corners' faces. */
-export const THIRTY_TWO: readonly number[] = [...TWENTY, 0x5d6b7a, 0x4a90e2, 0xffe08a, 0xa5d6a7, 0xff8a65, 0x6d4c9f, 0xdedede, 0x00a693, 0xb03a5b, 0xffb3c6, 0x3d5a40, 0x8d6e63];
 
 const SQUARE_TONES = [0xf4f4f2, 0x9aa0a6, 0xf5c400, 0x5cc9a7, 0xf49ac1, 0x4a90e2];
 /** The thirty squares between them: greys and washed-out tones, apart from the big faces round them. */
@@ -278,7 +269,7 @@ export const SPECS: readonly PuzzleSpec[] = [
     core: 0.9,
     colors: TWENTY,
     look: look(108 / EDGE, 0.018),
-    scramble: { mix: 40, algorithms: PARTING, rounds: 30, parts: [1, 3], jumble: 80, jumbleMin: 30, minFree: 3 },
+    scramble: { mix: 40, algorithms: PARTING, rounds: 30, parts: [[1, 3]], jumble: 80, jumbleMin: 30, minFree: 3 },
   },
   {
     id: 'shengshou-3-layer-helicopter-icosahedron',
@@ -309,7 +300,7 @@ export const SPECS: readonly PuzzleSpec[] = [
     core: 0.9,
     colors: TWENTY,
     look: look(52 / EDGE, 0.02),
-    scramble: { mix: 40, algorithms: PARTING, rounds: 30, parts: [1, 2], jumble: 80, jumbleMin: 30, minFree: 3 },
+    scramble: { mix: 40, algorithms: PARTING, rounds: 30, parts: [[1, 2]], jumble: 80, jumbleMin: 30, minFree: 3 },
   },
   {
     id: 'aj-clover-icosahedron-12-color',
@@ -339,7 +330,7 @@ export const SPECS: readonly PuzzleSpec[] = [
     core: 0.9,
     colors: THIRTY_TWO,
     look: look(45, 0.02),
-    scramble: { mix: 40, algorithms: ['UF3- UR3+ UF6+ UL3- UF UL3+ UF6- UR3- UF3+'], rounds: 30, parts: [1, 3], jumble: 80, jumbleMin: 30, minFree: 3 },
+    scramble: { mix: 40, algorithms: ['UF3- UR3+ UF6+ UL3- UF UL3+ UF6- UR3- UF3+'], rounds: 30, parts: [[1, 3]], jumble: 80, jumbleMin: 30, minFree: 3 },
   },
   {
     id: 'verypuzzle-clover-icosahedron-d1',
@@ -510,6 +501,8 @@ export const SPECS: readonly PuzzleSpec[] = [
     look: look(50, 0.017),
     scramble: { mix: 150 },
   },
+  ...BALL_SPECS,
+  ...STINGRAY_SPECS,
 ];
 
 export const specOf = (id: string): PuzzleSpec => {

@@ -1,8 +1,11 @@
 /** Scrambles: the turns that line the solved shape's cuts up, then random turns the puzzle allows at that moment. */
 
+import { type Vec3, axisAngleMat3, mat3Vec } from '../puzzle/vec';
 import type { Model } from './model';
 import { parseTurns } from './notation';
-import { State, type Turn, reduce, stepsOf } from './state';
+import { isSlice } from './squareParts';
+import { EPS, State, type Turn, angleOf, reduce, stepsOf } from './state';
+import { type Surf, gap, plane } from './surface';
 
 export type Rng = () => number;
 
@@ -17,16 +20,38 @@ export function mulberry32(seed: number): Rng {
   };
 }
 
-/** The steps of an outer layer, of all its steps, after which none of its own pieces lies across the slice. */
-export function openSteps(state: State, grip: number): number[] {
+/** The grips that turn half the puzzle over. */
+export const slicesOf = ({ spec }: Model): number[] => spec.grips.flatMap((g, i) => (isSlice(g) ? [i] : []));
+
+/**
+ * The steps of a layer, of all its steps, after which none of its pieces lies across the slice; with several slices, across
+ * all of them. `own` may name some of the pieces that turn with it.
+ */
+export function openSteps(state: State, grip: number, slices: readonly number[] = slicesOf(state.model), own: readonly number[] = state.members(grip) ?? []): number[] {
   const { model } = state;
-  const slice = model.gripNamed('/');
-  const n = stepsOf(model.spec.grips[grip]);
-  const own = new Set(state.members(grip));
+  const g = model.spec.grips[grip];
+  const n = stepsOf(g);
+  const hulls = own.map((i) => model.pieces[i].hull.map((p) => mat3Vec(state.matrix(i), p)));
+  /** Whether a piece reaches to both sides of the plane that is the slice once the layer has turned. */
+  const across = (hull: readonly Vec3[], slice: Surf): boolean => {
+    let isIn = false;
+    let isOut = false;
+    for (const p of hull) {
+      const d = gap(slice, p);
+      if (d > EPS) isIn = true;
+      else if (d < -EPS) isOut = true;
+      if (isIn && isOut) return true;
+    }
+    return false;
+  };
   return Array.from({ length: n }, (_, i) => i - Math.floor((n - 1) / 2)).filter((steps) => {
-    const next = state.clone();
-    if (steps) next.apply({ grip, steps });
-    return !next.blockers(slice).some((i) => own.has(i));
+    // The slice turned back is the same as the layer turned on.
+    const back = axisAngleMat3(g.axis, -angleOf(g, steps));
+    return slices.some((s) => {
+      const cut = model.spec.grips[s].region[0][0] as Extract<Surf, { kind: 'plane' }>;
+      const turned = plane(mat3Vec(back, cut.n), cut.d);
+      return !hulls.some((h) => across(h, turned));
+    });
   });
 }
 
@@ -63,16 +88,32 @@ export function scramble(model: Model, rng: Rng = Math.random): Turn[] {
   }
 
   if (spec.square) {
-    const [up, down, slice] = ['U', 'D', '/'].map((n) => model.gripNamed(n));
+    const slices = slicesOf(model);
+    const layers = spec.grips.flatMap((g, i) => (g.odd || slices.includes(i) ? [] : [i]));
+    const ring = spec.circle ? layers.filter((i) => spec.grips[i].name === spec.grips[i].name.toUpperCase()) : layers;
+    let before = -1;
     for (let i = 0; i < spec.scramble; i++) {
-      const [a, b] = [openSteps(state, up), openSteps(state, down)];
-      let [x, y] = [0, 0];
-      // The slice twice in a row does nothing.
-      do [x, y] = [pick(a), pick(b)];
-      while (x === 0 && y === 0 && a.length * b.length > 1);
-      if (x) play({ grip: up, steps: x });
-      if (y) play({ grip: down, steps: y });
+      const slice = pick(slices);
+      /** Every layer with the steps that open this slice; a loose circle turns with its layer and then on by itself. */
+      const open = ring.map((g) => {
+        if (!spec.circle) return { g, steps: openSteps(state, g, [slice]) };
+        const c = model.gripNamed(spec.grips[g].name.toLowerCase());
+        const inner = state.members(c)!;
+        const outer = state.members(g)!.filter((id) => !inner.includes(id));
+        return { g, steps: openSteps(state, g, [slice], outer), c, all: openSteps(state, g, [slice], inner) };
+      });
+      let turns: Turn[];
+      const still = open.every(({ steps, all }) => steps.length * (all?.length ?? 1) === 1);
+      do {
+        turns = open.flatMap(({ g, steps, c, all }) => {
+          const by = pick(steps);
+          return [{ grip: g, steps: by }, ...(c === undefined ? [] : [{ grip: c, steps: reduce(spec.grips[c], pick(all!) - by) }])].filter((t) => t.steps);
+        });
+        // The same slice twice in a row does nothing.
+      } while (!turns.length && slice === before && !still);
+      turns.forEach(play);
       play({ grip: slice, steps: 1 });
+      before = slice;
     }
     return out;
   }

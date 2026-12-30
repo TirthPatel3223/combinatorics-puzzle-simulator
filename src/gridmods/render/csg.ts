@@ -4,7 +4,7 @@ import type { Manifold, ManifoldToplevel } from 'manifold-3d';
 import { type Mat3, type Vec3, add, cross, dot, length, mat3Vec, normalize, scale, sub } from '../../puzzle/vec';
 import { type FilletOptions, type Surface, bodyData, creaseRemovers, findCreases } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
-import { type Roof, type Surf, frameOf, gap, normalAt, heightOf, polygonOf, swell, wave } from '../surface';
+import { type Roof, type Scoop, type Surf, across, dip, frameOf, gap, normalAt, heightOf, polygonOf, swell, wave } from '../surface';
 import { type Model, type Piece, frameOf as turnedAxes, wallsOf } from '../model';
 import type { Body, Face, Spec, Triple } from '../spec';
 import { stickerOutline } from './outline';
@@ -36,6 +36,49 @@ function roofMesh({ Mesh }: ManifoldToplevel, s: Roof): InstanceType<ManifoldTop
   return new Mesh({ numProp: 3, vertProperties: new Float32Array(verts), triVerts: new Uint32Array(tris.flat()) });
 }
 
+/** What a hollow strip takes away: rows of points across the edge, joined into a tube that reaches out of the cube. */
+function scoopMesh({ Mesh }: ManifoldToplevel, s: Scoop): InstanceType<ManifoldToplevel['Mesh']> {
+  const [rows, fine, out, end] = [128, 40, 0.3, 1.03];
+  const verts: number[] = [];
+  const m = fine + 4;
+  for (let i = 0; i <= rows; i++) {
+    const along = (2 * i * end) / rows - end;
+    const [x, y] = [dip(s.r, along)[0], dip(s.r, -along)[0]];
+    const ring: [number, number][] = Array.from({ length: fine + 1 }, (_, j) => {
+      const t = (1 - Math.cos((j * Math.PI) / fine)) / 2;
+      return [x * across(s.dent, t), y * t];
+    });
+    ring.push([-out, y], [-out, -out], [x, -out]);
+    for (const [du, dw] of ring) verts.push(...add(s.at, add(scale(s.a, along), add(scale(s.u, 1 - du), scale(s.w, 1 - dw)))));
+  }
+  const tris: number[] = [];
+  const at = (i: number, j: number) => i * m + (j % m);
+  for (let i = 0; i < rows; i++) for (let j = 0; j < m; j++) tris.push(at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j), at(i + 1, j + 1), at(i, j + 1));
+  // The ends, as fans from the outer corner, from which every point of the ring is seen.
+  const hub = fine + 2;
+  for (let j = 0; j < m; j++) {
+    const k = (j + 1) % m;
+    if (j !== hub && k !== hub) tris.push(at(0, hub), at(0, j), at(0, k), at(rows, hub), at(rows, k), at(rows, j));
+  }
+  // Which way round depends on the frame: outwards for a, u, w right-handed.
+  for (let i = 0; i < tris.length; i += 3) [tris[i + 1], tris[i + 2]] = [tris[i + 2], tris[i + 1]];
+  return new Mesh({ numProp: 3, vertProperties: new Float32Array(verts), triVerts: new Uint32Array(tris) });
+}
+
+/** Whether a hollow strip takes anything away from a piece: its blocks lie along the edges. */
+function meets(s: Scoop, spec: Spec, { block }: Piece): boolean {
+  const reach = (n: Vec3): number => {
+    const k = spec.axes.findIndex((a) => Math.abs(dot(a, n)) > 0.9);
+    return (dot(spec.axes[k], n) > 0 ? block.hi[k] : -block.lo[k]) - dot(n, s.at);
+  };
+  const [from, to] = [Math.max(-1, -reach(scale(s.a, -1))), Math.min(1, reach(s.a))];
+  for (let i = 0; i <= 16; i++) {
+    const along = from + ((to - from) * i) / 16;
+    if (reach(s.u) > 1 - dip(s.r, along)[0] - 0.01 && reach(s.w) > 1 - dip(s.r, -along)[0] - 0.01) return true;
+  }
+  return false;
+}
+
 /** The inside of a surface as a solid, large enough to cut any body. */
 function solidOf(wasm: ManifoldToplevel, s: Surf, keep: Keep): Manifold {
   const { Manifold: M } = wasm;
@@ -51,20 +94,20 @@ function solidOf(wasm: ManifoldToplevel, s: Surf, keep: Keep): Manifold {
   if (s.kind === 'ridged') throw new Error('Ridged balls are built by ridged.ts');
   if (s.kind === 'wavy') {
     const [low, wide] = [1.2, 1.25];
-    const block = keep(keep(M.cube([2 * wide, 2 * wide, 1])).refine(44)).warp((v) => {
+    return keep(keep(M.cube([2 * wide, 2 * wide, 1])).refine(44)).warp((v) => {
       const [x, y] = [v[0] - wide, v[1] - wide];
-      const z = v[2] * (wave(s, x, y)[0] + low) - low;
+      const z = v[2] * (wave(s, s.side * x, y)[0] + low) - low;
       // Turned over for the opposite side.
       [v[s.k], v[(s.k + 1) % 3], v[(s.k + 2) % 3]] = [s.side * z, s.side * x, y];
     });
-    return block;
   }
+  if (s.kind === 'scoop') return keep(M.cube([12, 12, 12], true)).subtract(keep(new M(scoopMesh(wasm, s))));
   if (s.kind === 'outline') return keep(M.extrude([polygonOf(s, 720)], 12)).translate([0, 0, -6]);
   if (s.kind === 'roof') return keep(keep(new M(roofMesh(wasm, s))).refineToLength(0.07)).warp((v) => void (v[2] *= heightOf(s, v[0], v[1])));
   if (s.kind === 'bend') {
-    const c = s.d - s.r;
-    const arc = Array.from({ length: 49 }, (_, i): [number, number] => [c + s.r * Math.cos((i * Math.PI) / 96), c + s.r * Math.sin((i * Math.PI) / 96)]);
-    return keep(keep(M.extrude([[[-6, -6], [s.d, -6], ...arc, [-6, s.d]]], 12)).translate([0, 0, -6])).transform([...s.u, 0, ...s.w, 0, ...cross(s.u, s.w), 0, 0, 0, 0, 1]);
+    const e = s.e ?? s.d;
+    const arc = Array.from({ length: 49 }, (_, i): [number, number] => [s.d - s.r + s.r * Math.cos((i * Math.PI) / 96), e - s.r + s.r * Math.sin((i * Math.PI) / 96)]);
+    return keep(keep(M.extrude([[[-6, -6], [s.d, -6], ...arc, [-6, e]]], 12)).translate([0, 0, -6])).transform([...s.u, 0, ...s.w, 0, ...cross(s.u, s.w), 0, 0, 0, 0, 1]);
   }
   const [a, at] = s.kind === 'plane' ? [s.n, scale(s.n, s.d)] : [s.a, s.q];
   const [u, w] = frameOf(a);
@@ -173,7 +216,7 @@ function symmetries({ spec }: Model): Symmetry[] {
         if (a.kind === 'plane' && b.kind === 'plane') return near(turn(a.n), b.n) && Math.abs(a.d - b.d) < 1e-6;
         if (a.kind === 'ball' && b.kind === 'ball') return near(turn(a.c), b.c) && Math.abs(a.r - b.r) < 1e-6;
         if (a.kind === 'puffed' && b.kind === 'puffed') return a.m === b.m && a.ball === b.ball && a.n.every((n) => b.n.some((o) => near(turn(n), o)));
-        if (a.kind === 'bend' && b.kind === 'bend') return a.d === b.d && a.r === b.r && [[b.u, b.w], [b.w, b.u]].some(([u, w]) => near(turn(a.u), u) && near(turn(a.w), w));
+        if (a.kind === 'bend' && b.kind === 'bend') return a.d === b.d && a.r === b.r && a.e === undefined && b.e === undefined && [[b.u, b.w], [b.w, b.u]].some(([u, w]) => near(turn(a.u), u) && near(turn(a.w), w));
         if (a.kind === 'wavy' && b.kind === 'wavy') return near(turn(sideOf(a)), sideOf(b)) && a.f.every((x, i) => x === b.f[i]);
         return a.kind === 'cylinder' && b.kind === 'cylinder' && Math.abs(a.r - b.r) < 1e-6 && length(cross(turn(a.a), b.a)) < 1e-6 && length(cross(sub(turn(a.q), b.q), b.a)) < 1e-6;
       };
@@ -267,6 +310,7 @@ function buildCurved(wasm: ManifoldToplevel, model: Model, piece: Piece): BuiltP
       solid = solid ? keep(solid.intersect(prim)) : prim;
     };
     faces.forEach(({ s }, i) => {
+      if (s.kind === 'scoop' && !meets(s, spec, piece)) return;
       if (faces.findIndex((f) => f.s === s) === i) cut(s, true);
     });
     if (look.cross) {
@@ -286,12 +330,14 @@ function buildCurved(wasm: ManifoldToplevel, model: Model, piece: Piece): BuiltP
     } else for (const w of wallsOf(spec, piece.block, GAP)) cut({ kind: 'plane', ...w }, false);
     let whole = solid!;
     {
-      const opts: FilletOptions = { outerRadius: look.round, innerRadius: 0.008, step: 0.04, arcStep: Math.PI / 6, maxReach: skin === 'paint' ? undefined : look.border * 0.62, maxTurn: Math.PI / 12 };
+      // A strip bends within a few radii of its rounded edges: long steps would leave nicks along them.
+      const twisted = faces.some((f) => f.s.kind === 'scoop');
+      const opts: FilletOptions = { outerRadius: look.round, innerRadius: 0.008, step: 0.04, arcStep: Math.PI / 6, maxReach: skin === 'paint' ? undefined : look.border * 0.62, maxTurn: twisted ? Math.PI / 60 : Math.PI / 12 };
       const removers = findCreases(whole.getMesh(), surfaces, prims).flatMap((c) =>
         creaseRemovers(wasm, surfaces[c.a], surfaces[c.b], c.points, {
           ...opts,
-          // A straight crease needs no profiles between its ends.
-          step: surfaces[c.a].kind === 'plane' && surfaces[c.b].kind === 'plane' ? 0.4 : 0.08,
+          // A straight crease needs no profiles between its ends; but a step also is how far it runs on past them, where a strip may lie just below.
+          step: twisted ? 0.03 : surfaces[c.a].kind === 'plane' && surfaces[c.b].kind === 'plane' ? 0.4 : 0.08,
         }).map(keep),
       );
       if (removers.length) whole = keep(M.difference([whole, ...removers]));
@@ -328,9 +374,9 @@ function buildCurved(wasm: ManifoldToplevel, model: Model, piece: Piece): BuiltP
           }
           // A flat plate, divided finely and laid on the curved face.
           // The outline comes in steps far finer than it bends.
-          const flat = keep(keep(keep(new wasm.CrossSection([loop], 'NonZero')).simplify(0.0008)).extrude(0.06));
+          const flat = keep(keep(keep(new wasm.CrossSection([loop], 'NonZero')).simplify(chart.s.kind === 'scoop' ? 1e-4 : 0.0008)).extrude(0.06));
           const laid = keep(
-            keep(flat.refineToLength(0.07)).warp((v) => {
+            keep(flat.refineToLength(chart.s.kind === 'scoop' ? 0.03 : 0.07)).warp((v) => {
               const p = chart.from(v[0], v[1], v[2] > 0.03 ? LIFT : SUNK);
               [v[0], v[1], v[2]] = p;
             }),

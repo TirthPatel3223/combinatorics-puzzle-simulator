@@ -1,15 +1,18 @@
 /** The 2x2x2 shape mods of src/assorted/families/pocket.ts: what sets each of them apart. */
+import Module from 'manifold-3d';
 import { describe, expect, it } from 'vitest';
 import { HOME } from '../../src/assorted/bars';
 import type { AssortedId } from '../../src/assorted/ids';
 import { Model } from '../../src/assorted/model';
 import { parseSequence, resolveMove } from '../../src/assorted/notation';
+import { buildPieces } from '../../src/assorted/render/csg';
 import { homeShare, scramble, seededRng } from '../../src/assorted/scramble';
 import { specOf } from '../../src/assorted/specs';
 import { State, invertTurn } from '../../src/assorted/state';
 import { keysHint, turnKeys, turnLayout } from '../../src/assorted/ui/turns';
 import { bend, gap } from '../../src/assorted/surface';
 import { linedUp, outOfShape } from '../../src/discretepyraminx/bars';
+import { type Vec3, cross, dot, length, sub } from '../../src/puzzle/vec';
 
 const play = (model: Model, text: string, state = State.solved(model)): State | null => {
   for (const m of parseSequence(model, text)) {
@@ -53,6 +56,33 @@ describe('2x2x2 shape mods', () => {
     const state = State.solved(model);
     expect(model.spec.grips.map((_, g) => state.members(g).length)).toEqual([5, 5, 5, 5, 5, 5]);
     expect(play(model, "R U R' U' R U R' U' R U R' U' R U R' U' R U R' U' R U R' U'")!.isSolved()).toBe(true);
+  });
+  it('the Pyraminx Diamond: triangles level with the sides, and no grooves across the tips', async () => {
+    const wasm = await Module();
+    wasm.setup();
+    const model = new Model(specOf('mefferts-pyraminx-diamond'));
+    const { body } = model.spec;
+    const level = (body[0].s as { d: number }).d;
+    for (const f of body.filter((b) => !b.bare)) expect((f.s as { d: number }).d).toBeCloseTo(level, 9);
+    const tip = model.pieces.find((p) => !p.inner)!;
+    const built = buildPieces(wasm, model, [tip])[0];
+    const under = built.indices.slice(built.stickersFrom);
+    const plastic = built.indices.slice(0, built.stickersFrom);
+    const at = (i: number) => [0, 1, 2].map((k) => built.positions[3 * i + k]) as unknown as Vec3;
+    // Under every sticker the plastic is flat: as much of it lies in the side as the sticker covers, and more.
+    const area = (list: Uint32Array, n: Vec3, from: number, to: number) => {
+      let sum = 0;
+      for (let i = 0; i < list.length; i += 3) {
+        const [a, b, c] = [at(list[i]), at(list[i + 1]), at(list[i + 2])];
+        if ([a, b, c].every((p) => dot(p, n) > from && dot(p, n) < to)) sum += length(cross(sub(b, a), sub(c, a))) / 2;
+      }
+      return sum;
+    };
+    for (const face of tip.faces) {
+      const { n } = body[face].s as { n: Vec3 };
+      expect(area(plastic, n, level - 1e-4, level + 1e-4)).toBeGreaterThan(area(under, n, level + 1e-3, level + 1e-2));
+    }
+    expect(built.faults).toBe(0);
   });
   it('the tips of the Rhombohedron III lock six corners until a half turns', () => {
     const model = new Model(specOf('limcube-rhombohedron-iii'));

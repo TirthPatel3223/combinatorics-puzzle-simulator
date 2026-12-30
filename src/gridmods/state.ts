@@ -88,7 +88,7 @@ class Shared {
     if (hit) return hit;
     const m = this.table.get(at);
     const out = new Float64Array([Infinity, -Infinity, Infinity, -Infinity, Infinity, -Infinity]);
-    for (const p of this.model.pieces[piece].hull) {
+    for (const p of this.model.pieces[piece].reach) {
       const q = mat3Vec(m, p);
       this.model.spec.axes.forEach((a, k) => {
         const h = dot(a, q);

@@ -11,6 +11,8 @@ export const Z: Vec3 = [0, 0, 1];
 export const SIDES: readonly Vec3[] = [X, [-1, 0, 0], Y, [0, -1, 0], Z, [0, 0, -1]];
 export const D = Math.PI / 180;
 export const neg = (v: Vec3): Vec3 => scale(v, -1);
+/** The twelve edges of a cube: along `a`, the k-th axis, between the sides `u` and a × u. */
+export const EDGES: readonly { readonly a: Vec3; readonly u: Vec3; readonly k: number }[] = [X, Y, Z].flatMap((a, k, all) => all.filter((_, i) => i !== k).flatMap((v) => [v, neg(v)]).map((u) => ({ a, u, k })));
 export const turned = (axis: Vec3, degrees: number, v: Vec3): Vec3 => mat3Vec(axisAngleMat3(normalize(axis), degrees * D), v);
 /** The direction at an azimuth from the front round to the right, and a height. */
 export const look = (azimuth: number, elevation: number): Vec3 => [Math.sin(azimuth * D) * Math.cos(elevation * D), Math.sin(elevation * D), Math.cos(azimuth * D) * Math.cos(elevation * D)];
@@ -60,6 +62,8 @@ export const LETTERS = [['L', 'R'], ['D', 'U'], ['B', 'F']] as const;
 export const MIDDLES = ['M', 'E', 'S'] as const;
 export const SIDE_NAMES = [['left', 'right'], ['bottom', 'top'], ['back', 'front']] as const;
 export const GROUPS = ['Left & right', 'Up & down', 'Front & back'] as const;
+/** The heading over the turns of half a layer (duos.ts). */
+export const HALF_LAYERS = 'Half layers';
 export const nth = (i: number): string => ['', '2nd ', '3rd ', '4th ', '5th '][i];
 
 /** The layers between two cuts of an axis, from the lowest up. */
@@ -186,7 +190,10 @@ export const sticker = (border: number, corner = 0.035, round = 0.026): Look => 
 export const foil = (border: number, corner = 0.03, round = 0.022): Look => ({ ...sticker(border, corner, round), metal: true });
 export const bare = (round = 0.035): Look => ({ plastic: '#23252a', border: 0, corner: 0, round, skin: 'paint' });
 
-export type Draft = Omit<Spec, 'id' | 'name' | 'recipe' | 'kind' | 'views' | 'scramble' | 'lead' | 'middle' | 'main' | 'axes'> & Partial<Pick<Spec, 'views' | 'scramble' | 'lead' | 'middle' | 'main' | 'axes'>>;
+export type Draft = Omit<Spec, 'id' | 'name' | 'recipe' | 'kind' | 'views' | 'scramble' | 'lead' | 'middle' | 'main' | 'axes'> & Partial<Pick<Spec, 'views' | 'scramble' | 'lead' | 'middle' | 'main' | 'axes'>> & {
+  /** Where the photos are, if not at TheCubicle. */
+  readonly source?: string;
+};
 
 export const LEADS = 'In the solved shape the layers stand askew, so nothing else can turn until the small letters have lined them up.';
 export const SHOP = (handle: string, name = 'TheCubicle') => `Modelled on the photo${name === 'TheCubicle' ? '' : 's'} at <a href="https://www.thecubicle.com/products/${handle}" target="_blank" rel="noopener">TheCubicle</a>.`;
