@@ -221,6 +221,7 @@ describe('puzzle selector', () => {
       'Andromeda Dodecahedron Plus',
       'LanLan 12-Axis Dodecahedron',
       'Square-1',
+      'Masterball',
       'Ji Camouflage 2×2×6 SQ2',
       '2×2 Time Machine',
       'OS Cube',
@@ -357,7 +358,7 @@ describe('searchable puzzle library', () => {
   const found = (query: string, category?: Parameters<typeof filterPuzzleLibrary>[1], section?: string) => filterPuzzleLibrary(query, category, section).map((e) => e.mixupId ?? e.cuboidId ?? e.gear3Id ?? e.id);
 
   it('indexes every puzzle once', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(961);
+    expect(PUZZLE_LIBRARY.length).toBe(962);
     expect(new Set(PUZZLE_LIBRARY.map((e) => e.id)).size).toBe(PUZZLE_LIBRARY.length);
     for (const { id } of [...ASSORTED, ...CUBEMODS, ...BANDAGED, ...PRISMS, ...GRID_MODS, ...SHAPE_MODS, ...REMOLDS]) expect(PUZZLE_LIBRARY.some((e) => e.id === id), id).toBe(true);
     // Shown in the top bar under the puzzle's name.
