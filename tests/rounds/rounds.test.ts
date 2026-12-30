@@ -8,7 +8,6 @@ import { CIRCLE, TILES, wave } from '../../src/rounds/puzzles/circles';
 import { BALLS, EIGHTHS, ballAt, frameOf } from '../../src/rounds/puzzles/ufo';
 import { modesOf } from '../../src/assorted/ui/panel';
 import { CROSSING_OF, circlesOf } from '../../src/rounds/puzzles/arecibo';
-import type { Tile } from '../../src/rounds/puzzles/flat';
 import { ELIAC } from '../../src/rounds/puzzles/eliac';
 import { HEX_TILES } from '../../src/rounds/puzzles/hexshaper';
 import { PRINTS, type PrintId, prints } from '../../src/rounds/puzzles/rings';
