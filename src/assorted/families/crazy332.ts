@@ -93,6 +93,7 @@ const ghost = (): Draft => {
     carry: { corner: at('UBL'), still: 'all' },
     look: { plastic: BLACK, border: 0.035, corner: 0.025, round: 0.022, ridge: 0.036 },
     shifts: true, scramble: 30, phrases: PARTING, rounds: 8,
+    tips: true,
     opening: askew < 0 ? 'd' : "d'",
     views: { corner: view(CUBE_VIEWS.corner.dir, Y), face: view(Z, Y), edge: view(CUBE_VIEWS.edge.dir, Y) },
   };

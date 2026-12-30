@@ -228,7 +228,8 @@ export function checkPuzzles(share: number, of: number): void {
     it('turns every layer that is free when solved, and back', () => {
       const model = modelOf(id);
       const solved = State.solved(model);
-      if (!model.spec.bandaged) expect(solved.free()).toHaveLength(model.spec.grips.length);
+      // The Ghost Crazy 3x3x2 has to be lined up before its sides and slices turn.
+      if (!model.spec.bandaged && !(model.spec.opening && model.spec.carry)) expect(solved.free()).toHaveLength(model.spec.grips.length);
       model.spec.grips.forEach((grip, g) => {
         if (!solved.canTurn(g)) return;
         const turns = grip.degrees ? [solved.step(g, 1)] : solved.stops(g, 1).map((s) => s.turn);
@@ -272,8 +273,8 @@ export function checkPuzzles(share: number, of: number): void {
       wasm.setup();
       const model = modelOf(id);
       const built = buildPieces(wasm, model, model.pieces);
-      // One face of a Wolf Tooth piece is three stickers, round the tooth that stands on it; the base of the Curvy Chop shows two on each side.
-      const parted = id === 'lanlan-wolf-tooth-cube' || id === 'smaz-2x2-curvy-chop-cube';
+      // One face of a Wolf Tooth piece is three stickers, round the tooth that stands on it; the base of the Curvy Chop shows two on each side; on the Ghost Crazy 3x3x2 the circle runs over an edge and leaves a piece two tips.
+      const parted = id === 'lanlan-wolf-tooth-cube' || id === 'smaz-2x2-curvy-chop-cube' || id === 'lee-ghost-crazy-3x3x2';
       expect(built.filter((b) => (!parted && b.faults) || !b.indices.length)).toEqual([]);
       if (!model.spec.look.skin) expect(model.pieces.filter((p, i) => !p.hidden && built[i].stickersFrom >= built[i].indices.length)).toHaveLength(BARE[id] ?? 0);
       // Each point of a piece's mesh lies on that piece's side of every cut, but for the thickness of a sticker.

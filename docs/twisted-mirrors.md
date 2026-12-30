@@ -62,11 +62,28 @@ Neighbours still together after a scramble, over 60 seeds (Curvy and Penrose 30)
 | Super | 9.4 % | 45 % | 124 |
 | Curvy | 4.3 % | 13 % | 60 |
 | Penrose | 4.4 % | 20 % | 60 |
-MIX332
+| Mirror Crazy | 22 % | 33 % | 54 |
+| Ghost Crazy | 17 % | 35 % | 55 |
+
+Of the Crazy pair the glued corner and the piece of the circle it holds are left out of the worst pair: they are one block. More turns do not lower the rest (82 turns: 22 % and 16 %), so they are as mixed as they get.
 
 ## Layover
 
-LAYOVER
+The meshes of the app over photos that were taken from different sides, by `tools/gridmods/layover.py`: Dice of the stickers with their colours, in brackets for a wrong model (every upright cut 0.08 off). The cameras are in `tools/gridmods/layover.json`, the sheets land in `fit-out/gridmods/layover/<id>/`.
+
+| Puzzle | Photos | Right | Wrong |
+|---|---|---|---|
+| 4×4 Burr | 3 | 0.935, 0.940, 0.929 | 0.862, 0.877, 0.765 |
+| 5×5 Burr | 4 | 0.918, 0.938, 0.937, 0.929 | 0.840, 0.910, 0.854, 0.833 |
+| AI Bandaged | 2 | 0.947, 0.936 | 0.866, 0.914 |
+| Super | 6 | 0.940, 0.919, 0.943, 0.945, 0.941, 0.907 | 0.856, 0.832, 0.822, 0.870, 0.815, 0.818 |
+| Curvy | 4 | 0.847, 0.836, 0.869, 0.879 | 0.605, 0.728, 0.679, 0.701 |
+| Penrose | 2 | 0.940, 0.912 | 0.871, 0.864 |
+| Mirror Crazy | 2 | 0.947, 0.940 | 0.842, 0.837 |
+| Ghost Crazy | 4 | 0.923, 0.925, 0.937, 0.919 | 0.853, 0.844, 0.837, 0.845 |
+
+- Curvy: black on yellow, so only dark and light are told apart, with one threshold for the right model and the wrong one.
+- Mirror Crazy: the second photo shows a layer turned by 26°; the mesh is turned with it.
 
 ## Guesses and limits
 

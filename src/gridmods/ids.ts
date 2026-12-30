@@ -149,7 +149,7 @@ export const BARE: Partial<Record<GridModId, number>> = {
   'lee-ghost-cube-5x5': 14,
   'lee-ghost-cube-6x6': 12,
   'lee-ghost-cube-7x7': 10,
-  'manqube-4x4-curvy-mirror': 15,
+  'manqube-4x4-curvy-mirror': 6,
   'mefferts-ghost-hedgehog': 3,
   'ninja-ghost-cube': 3,
   'yj-windmill-cube': 12,

@@ -193,6 +193,8 @@ export interface Spec {
   readonly hidden?: boolean | ((center: Vec3) => boolean);
   /** Those parts never stand in the way of a turn: the real ones are hollowed. */
   readonly yields?: boolean;
+  /** Pieces may show no more than a tip on a side: it still gets its sticker. */
+  readonly tips?: boolean;
   /** Cells that show less than this share of the outside are left out: the real pieces end before them. */
   readonly crumb?: number;
   /** Where the cuts leave specks that belong to no piece: points there are not looked at. */

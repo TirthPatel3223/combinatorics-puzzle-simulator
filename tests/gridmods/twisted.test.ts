@@ -123,7 +123,8 @@ describe('Penrose and Curvy Mirror', () => {
     // On the top, half way to the round edge at the back, and on the arc itself.
     const top: Vec3 = [0 - c[0], 1 - c[1], 0 - c[2]];
     expect(gap(faces[0].s, top)).toBeCloseTo(0);
-    const m = 1 - round + round * Math.SQRT1_2;
+    const [r] = round;
+    const m = 1 - r + r * Math.SQRT1_2;
     expect(gap(faces[0].s, [0 - c[0], m - c[1], -m - c[2]])).toBeCloseTo(0);
   });
   it('Curvy: the strips run from corner to corner, end in the arcs of both sides, and turn with the cube', () => {
