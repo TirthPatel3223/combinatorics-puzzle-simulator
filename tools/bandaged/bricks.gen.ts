@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs';
 import { it } from 'vitest';
 import { CUBE_VIEWS, cubeGrips, even, gridPieces } from '../../src/bandaged/grids';
 import { Model } from '../../src/bandaged/model';
-import { TILES, CALVIN } from '../../src/bandaged/specs/common';
+import { CALVIN, bandagedLook } from '../../src/bandaged/specs/common';
 import { State } from '../../src/bandaged/state';
 import { shapeOf } from './shape';
 it('x', () => {
@@ -17,7 +17,7 @@ it('x', () => {
   const Ds = [['o..r', 'o..r', 'o..r'], ['offr', 'offr', 'o..r'], ['o..r', 'offr', 'offr'], ['offr', 'offr', 'offr'], ['offr', 'o..r', 'o..r'], ['o..r', 'offr', 'o..r'], ['ofgr', 'ofgr', 'ofgr']];
   for (const t of tops) for (const [low, back] of [...lows, ...mixed]) for (const d of Ds) {
     const pieces = gridPieces({ at: [s, s, s], tiles: { U: 'a..d aeed aeed .ee.', F: '.ii. .... o..r o..r', R: '.vvv .vvv xxx. xxx.', L: 'aaa. aaa. .ooo .ooo', B: grid([...t, ...low]), D: grid([...d, back]) } });
-    const model = new Model({ id: 'evgeniy-bricks-4x4', name: '', kind: '', meta: '', about: '', example: '', colors: CALVIN, look: TILES, pieces, grips: cubeGrips(4), views: CUBE_VIEWS, scramble: { moves: 1 } });
+    const model = new Model({ id: 'evgeniy-bricks-4x4', name: '', kind: '', meta: '', about: '', example: '', colors: CALVIN, look: bandagedLook(4), pieces, grips: cubeGrips(4), views: CUBE_VIEWS, scramble: { moves: 1 } });
     const home = State.solved(model);
     const free = [...home.free()].map((g) => model.spec.grips[g].name).join('');
     if (free !== 'UwDw') continue;
