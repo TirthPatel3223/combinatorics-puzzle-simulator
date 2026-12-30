@@ -62,7 +62,7 @@ interface Mode {
   readonly title: string;
   readonly note: string;
   /** What stands beside the heading of the buttons. */
-  readonly tag: (degrees: string) => string;
+  readonly tag: (steps: string) => string;
 }
 /** Two ways a click can turn: whole turns or the next stop; on a puzzle with `strides` so many plain turns or one. */
 export function modesOf({ jumbles, strides, grips }: PanelModel['spec']): { readonly full: Mode; readonly jumble: Mode } | null {
@@ -75,7 +75,7 @@ export function modesOf({ jumbles, strides, grips }: PanelModel['spec']): { read
   }
   if (!jumbles) return null;
   return {
-    full: { name: 'Full', title: 'Whole turns (J)', note: 'Full: every click makes the whole turn.', tag: (d) => `${d}°` },
+    full: { name: 'Full', title: 'Whole turns (J)', note: 'Full: every click makes the whole turn.', tag: (steps) => steps },
     jumble: { name: 'Jumble', title: 'Each turn goes to the next stop (J)', note: 'Jumble: every click turns to the next angle where a cut lines up.', tag: () => 'next stop' },
   };
 }
@@ -105,7 +105,7 @@ function template(model: PanelModel): string {
   const modes = modesOf(spec);
   const groups = layout.groups
     .map((g, k) => {
-      const head = layout.switched ? '' : `<div class="field-label">${g.name} <span class="tag" data-degrees="${roundDegrees(g.degrees)}">${roundDegrees(g.degrees)}°</span></div>`;
+      const head = layout.switched ? '' : `<div class="field-label">${g.name} <span class="tag" data-steps="${g.steps}">${g.steps}</span></div>`;
       return `<div class="move-group" data-group="${k}"${layout.switched && k ? ' hidden' : ''}>${head}${groupHtml(model, g)}</div>`;
     })
     .join('');
@@ -251,7 +251,7 @@ export function createPanel(host: HTMLElement, model: PanelModel, h: PanelHandle
     jumble = on;
     const mode = modes[on ? 'jumble' : 'full'];
     all('[data-mode]').forEach((b) => b.classList.toggle('is-on', (b.dataset.mode === 'jumble') === on));
-    host.querySelectorAll<HTMLElement>('[data-degrees]').forEach((el) => (el.textContent = mode.tag(el.dataset.degrees!)));
+    host.querySelectorAll<HTMLElement>('[data-steps]').forEach((el) => (el.textContent = mode.tag(el.dataset.steps!)));
     ref('modeNote').textContent = mode.note;
     h.onStops(on);
   };

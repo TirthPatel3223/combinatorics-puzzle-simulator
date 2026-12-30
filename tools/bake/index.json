@@ -4,7 +4,7 @@
   "ajmorphix.scrambles": "b9fe0506c515",
   "andromeda": "10d67351b533",
   "andromeda.scrambles": "95be5d218500",
-  "assorted": "06d04cd899fd",
+  "assorted": "0eb1563bf9ce",
   "assorted.model": "d8740e85eb1b",
   "assorted.scrambles": "a12543d6d3f2",
   "bagua.scrambles": "35c7629ed708",
@@ -5159,6 +5159,102 @@
   "verypuzzle-algol": [
    "rounds",
    "8e8e9947"
+  ],
+  "dayan-bermuda-megaminx-earth": [
+   "assorted",
+   "d2b4f732"
+  ],
+  "dayan-bermuda-megaminx-earth.model": [
+   "assorted.model",
+   "411e4ffe"
+  ],
+  "dayan-bermuda-megaminx-earth.scrambles": [
+   "assorted.scrambles",
+   "b4f3b010"
+  ],
+  "dayan-bermuda-megaminx-jupiter": [
+   "assorted",
+   "2a3e259c"
+  ],
+  "dayan-bermuda-megaminx-jupiter.model": [
+   "assorted.model",
+   "fd560044"
+  ],
+  "dayan-bermuda-megaminx-jupiter.scrambles": [
+   "assorted.scrambles",
+   "693e2896"
+  ],
+  "dayan-bermuda-megaminx-mars": [
+   "assorted",
+   "a41baf25"
+  ],
+  "dayan-bermuda-megaminx-mars.model": [
+   "assorted.model",
+   "1709850d"
+  ],
+  "dayan-bermuda-megaminx-mars.scrambles": [
+   "assorted.scrambles",
+   "c4b1af71"
+  ],
+  "dayan-bermuda-megaminx-mercury": [
+   "assorted",
+   "d25fcd8f"
+  ],
+  "dayan-bermuda-megaminx-mercury.model": [
+   "assorted.model",
+   "052e658a"
+  ],
+  "dayan-bermuda-megaminx-mercury.scrambles": [
+   "assorted.scrambles",
+   "535260a0"
+  ],
+  "dayan-bermuda-megaminx-neptune": [
+   "assorted",
+   "bae04d2c"
+  ],
+  "dayan-bermuda-megaminx-neptune.model": [
+   "assorted.model",
+   "77976d54"
+  ],
+  "dayan-bermuda-megaminx-neptune.scrambles": [
+   "assorted.scrambles",
+   "bfad310a"
+  ],
+  "dayan-bermuda-megaminx-saturn": [
+   "assorted",
+   "c49da41c"
+  ],
+  "dayan-bermuda-megaminx-saturn.model": [
+   "assorted.model",
+   "92bd4b7c"
+  ],
+  "dayan-bermuda-megaminx-saturn.scrambles": [
+   "assorted.scrambles",
+   "5891e422"
+  ],
+  "dayan-bermuda-megaminx-uranus": [
+   "assorted",
+   "6109db9b"
+  ],
+  "dayan-bermuda-megaminx-uranus.model": [
+   "assorted.model",
+   "c97a8db5"
+  ],
+  "dayan-bermuda-megaminx-uranus.scrambles": [
+   "assorted.scrambles",
+   "8a5beec7"
+  ],
+  "dayan-bermuda-megaminx-venus": [
+   "assorted",
+   "7d2e01e7"
+  ],
+  "dayan-bermuda-megaminx-venus.model": [
+   "assorted.model",
+   "2e318d5a"
+  ],
+  "dayan-bermuda-megaminx-venus.scrambles": [
+   "assorted.scrambles",
+   "3e2997f5"
   ]
  },
  "plain": [

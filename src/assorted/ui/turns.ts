@@ -19,6 +19,8 @@ export interface TurnGroup {
   readonly name: string;
   readonly grips: readonly number[];
   readonly degrees: number;
+  /** For the badge: `72°`, or `36° or 72°` where its layers differ. */
+  readonly steps: string;
   /** Turning it twice brings all back, so one button does. */
   readonly half: boolean;
 }
@@ -37,7 +39,7 @@ export function turnLayout(model: PanelModel): TurnLayout {
   const { grips } = model.spec;
   const groups = [...new Set(grips.map((g) => g.group))].map((name): TurnGroup => {
     const own = grips.flatMap((g, i) => (g.group === name ? [i] : []));
-    return { name, grips: own, degrees: grips[own[0]].degrees, half: cycleOf(grips[own[0]]) === 2 };
+    return { name, grips: own, degrees: grips[own[0]].degrees, steps: [...new Set(own.map((i) => roundDegrees(grips[i].degrees)))].sort((a, b) => a - b).map((d) => `${d}°`).join(' or '), half: cycleOf(grips[own[0]]) === 2 };
   });
   return { groups, switched: model.spec.switched ?? groups.reduce((n, g) => n + rowsOf(g), 0) > MAX_ROWS };
 }

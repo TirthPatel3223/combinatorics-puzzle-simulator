@@ -126,6 +126,10 @@ export function scramble(model: Model, rng: () => number = Math.random): Scrambl
   const split = !!model.spec.bandaged && halvesOf(model).length > 0;
   for (let k = 0; k < 4; k++) {
     const { state, home, ...s } = once(model, rng);
+    if (model.spec.spread) {
+      if (-home > most) [best, most] = [s, -home];
+      continue;
+    }
     if (!model.spec.jumbles && !split) {
       // A puzzle of few states can come back to where it began.
       if (!state.isSolved() && !(model.spec.shifts && state.inShape())) return s;
@@ -318,7 +322,9 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
   for (const m of opening) play(resolveMove(state, m)!, m.dir);
   // Turns that keep the shape: all of them on most puzzles, on the jumbling ones those of the solid's own axes.
   /** Layers of one kind take turns; where all are alike every layer is its own kind. */
-  const kindOf = (i: number) => grips[i].among ?? (new Set(grips.map((g) => g.group)).size > 1 ? grips[i].group : grips[i].name);
+  const groups = new Set(grips.map((g) => g.group)).size;
+  const kindNames = grips.map((g) => g.among ?? (groups > 1 ? g.group : g.name));
+  const kindOf = (i: number) => kindNames[i];
   const own = grips.flatMap((g, i) => (g.degrees && !opening.some((m) => m.grip === i) && (!(spec.jumbles || spec.carry) || keeps(model, i)) ? [i] : []));
   /** The layers turned since the last turn about another axis: turning one of them again would only add to it. */
   let last: number[] = [];
@@ -407,6 +413,8 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
 function wayTo(from: State, own: readonly number[], last: readonly number[], wanted: (state: State, grip: number) => boolean, rng: () => number): Turn[] | null {
   const { spec, pieces } = from.model;
   const key = (s: State) => pieces.map((_, i) => s.orientation(i)).join();
+  /** Every plain turn of every layer, worked out once. */
+  const plain = new Map(own.map((i) => [i, Array.from({ length: cycleOf(spec.grips[i]) - 1 }, (_, k) => from.step(i, 2 * (k + 1) > cycleOf(spec.grips[i]) ? k + 1 - cycleOf(spec.grips[i]) : k + 1))]));
   const seen = new Set([key(from)]);
   let level: { s: State; way: Turn[] }[] = [{ s: from, way: [] }];
   for (let depth = 0; depth < 6; depth++) {
@@ -417,15 +425,13 @@ function wayTo(from: State, own: readonly number[], last: readonly number[], wan
       for (const i of order) {
         if (way.length ? way[way.length - 1].grip === i : last.includes(i)) continue;
         if (!s.canTurn(i)) continue;
-        const n = cycleOf(spec.grips[i]);
-        for (let k = 1; k < n; k++) {
-          const t = s.step(i, 2 * k > n ? k - n : k);
+        for (const t of plain.get(i)!) {
           const to = s.clone();
           to.apply(t, false);
           const name = key(to);
           if (seen.has(name)) continue;
           seen.add(name);
-          if (own.some((h) => h !== i && to.canTurn(h) && wanted(to, h))) return [...way, t];
+          if (own.some((h) => h !== i && wanted(to, h) && to.canTurn(h))) return [...way, t];
           next.push({ s: to, way: [...way, t] });
         }
       }
