@@ -221,6 +221,11 @@ const PIECES: Record<AssortedId, number> = {
   'sengso-war-drum-4': 128,
   'sengso-war-drum-5': 146,
   'oskar-sloppy-3x3x3': 26,
+  'verypuzzle-stingray': 50,
+  'verypuzzle-cord': 146,
+  // The maker counts 92 without the six middles of the faces, and 146 with them.
+  'verypuzzle-crazy-chopper': 98,
+  'verypuzzle-crazy-chopper-f1': 146,
 };
 
 /** Puzzles with a layer that only carries one colour round, as a wheel of one colour: its turn shows no change. The DNA cubes are square on every level. */
@@ -254,8 +259,8 @@ export function checkPuzzles(share: number, of: number): void {
         for (const t of turns) {
           const st = solved.clone();
           expect(st.apply(t)).toBe(true);
-          // A level layer of the Phoenix has one colour and looks the same after a quarter turn.
-          if (!UNSEEN.includes(id)) expect(st.isSolved()).toBe(id === 'shengshou-phoenix-cube' && ['U', 'D', 'E'].includes(grip.name));
+          // A level layer of the Phoenix has one colour and looks the same after a quarter turn. So does an edge of CORD after a half turn.
+          if (!UNSEEN.includes(id)) expect(st.isSolved()).toBe((id === 'shengshou-phoenix-cube' && ['U', 'D', 'E'].includes(grip.name)) || (id === 'verypuzzle-cord' && grip.degrees === 180));
           st.apply(invertTurn(model, t));
           expect(st.isSolved()).toBe(true);
         }

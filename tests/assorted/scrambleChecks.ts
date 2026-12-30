@@ -11,9 +11,10 @@ const mean = (a: readonly number[]) => a.reduce((x, y) => x + y, 0) / a.length;
 
 /**
  * Middles that never leave their places keep these a little fuller of pieces at home, as do corners that only turn on the spot; on
- * the Clover Octahedron one kind of piece leaves its place only once the shape is gone, in the walk. So do three edges of the Sloppy Cube.
+ * the Clover Octahedron one kind of piece leaves its place only once the shape is gone, in the walk. So do three edges of the Sloppy Cube. On the Stingray 26 of the 50
+ * lie on the axes, and only the 24 petals travel.
  */
-const HOME: Partial<Record<AssortedId, number>> = { 'lanlan-five-star': 0.7, 'witeden-rainbow-cube': 0.6, 'lanlan-honey-copter': 0.55, 'lanlan-clover-octahedron-cube': 0.65, 'mefferts-pyraminx-diamond': 0.6, 'oskar-sloppy-3x3x3': 0.6 };
+const HOME: Partial<Record<AssortedId, number>> = { 'lanlan-five-star': 0.7, 'witeden-rainbow-cube': 0.6, 'lanlan-honey-copter': 0.55, 'lanlan-clover-octahedron-cube': 0.65, 'mefferts-pyraminx-diamond': 0.6, 'oskar-sloppy-3x3x3': 0.6, 'verypuzzle-stingray': 0.65 };
 
 export function checkScrambles(share: number, of: number): void {
 describe.each(ASSORTED.map((p) => [p.id] as const).filter((_, i) => i % of === share))('scrambles of %s', (id) => {

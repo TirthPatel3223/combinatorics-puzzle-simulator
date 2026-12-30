@@ -71,7 +71,26 @@ export function stickerOutlines(wasm: ManifoldToplevel, model: Model, piece: Pie
   if (!ink) return [{ ...stickerOutline(wasm, model, piece, face, []), tag: face, level: 0 }];
   return ink
     .filter((c) => c.face === face && piece.spots.some((s) => s.face === face && c.sides.every(([q, side]) => gap(q, s.p) * side > 0)))
-    .map((c) => ({ ...stickerOutline(wasm, model, piece, face, c.sides, c.drawn, c.corner, c.crop), tag: c.color === undefined ? face : INK + c.color, level: c.level ?? 0 }));
+    .map((c) => ({ ...(c.traced ? tracedOutline(model, face, c.traced) : hollowed(wasm, stickerOutline(wasm, model, piece, face, c.sides, c.drawn, c.corner, c.crop), c.ring)), tag: c.color === undefined ? face : INK + c.color, level: c.level ?? 0 }));
+}
+
+function tracedOutline(model: Model, face: number, points: readonly Vec3[]): Bare {
+  const chart = chartOf(model.spec.body[face].s, scale(points.reduce((a, b): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]]), 1 / points.length));
+  return { chart, loops: [points.map((p): P2 => [...chart.to(p)])] };
+}
+
+/** Only the rim of a sticker, `ring` wide; its middle is a loop the other way round. */
+function hollowed(wasm: ManifoldToplevel, o: Bare, ring?: number): Bare {
+  if (!ring || !o.loops.length) return o;
+  const whole = new wasm.CrossSection(o.loops as P2[][], 'NonZero');
+  const shrunk = whole.offset(-1.25 * ring, 'Miter', 4, 48);
+  const middle = shrunk.offset(0.25 * ring, 'Round', 2, 48);
+  const rim = whole.subtract(middle);
+  try {
+    return { ...o, loops: rim.toPolygons().map((q) => q.map((p): P2 => [p[0], p[1]])) };
+  } finally {
+    for (const c of [whole, shrunk, middle, rim]) c.delete();
+  }
 }
 
 type Sides = ReadonlyArray<readonly [s: Surf, side: number]>;

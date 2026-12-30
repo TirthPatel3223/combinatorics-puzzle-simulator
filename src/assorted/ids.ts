@@ -209,6 +209,10 @@ export const ASSORTED = [
   { id: 'sengso-war-drum-4', title: 'SengSo War Drum 4-Layer', subtitle: 'Truncated tetrahedron with second layers under all eight faces', badge: 'Drum' },
   { id: 'sengso-war-drum-5', title: 'SengSo War Drum 5-Layer', subtitle: 'The biggest drum · a Hanoiminx with second layers', badge: 'Drum' },
   { id: 'oskar-sloppy-3x3x3', title: 'Oskar’s Sloppy 3×3×3', subtitle: 'Axes at 87° instead of 90° · no turn quite lines up · changes shape', badge: '3×3' },
+  { id: 'verypuzzle-stingray', title: 'VeryPuzzle Stingray', subtitle: 'Ball · corners and edges turn · 24 colours', badge: 'Ball' },
+  { id: 'verypuzzle-cord', title: 'VeryPuzzle CORD V1.0', subtitle: 'Ball · faces, corners and edges turn', badge: 'Ball' },
+  { id: 'verypuzzle-crazy-chopper', title: 'VeryPuzzle Crazy Chopper', subtitle: 'Ball · faces and edges turn · changes shape', badge: 'Ball' },
+  { id: 'verypuzzle-crazy-chopper-f1', title: 'VeryPuzzle Crazy Chopper F1', subtitle: 'The Crazy Chopper with 48 more pieces · changes shape', badge: 'Ball' },
 ] as const satisfies readonly AssortedEntry[];
 
 export type AssortedId = (typeof ASSORTED)[number]['id'];

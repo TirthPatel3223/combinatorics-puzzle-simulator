@@ -293,7 +293,8 @@ function stickered(wasm: ManifoldToplevel, model: Model, piece: Piece, bare: Bui
           for (const t of wasm.triangulate(loops as [number, number][][])) indices.push(base + t[0], base + t[1], base + t[2]);
           continue;
         }
-        for (const loop of loops) {
+        const isRim = loops.some((l) => around(l) < 0);
+        for (const [k, loop] of loops.entries()) {
           if (chart.s.kind === 'plane') {
             const base = paint.length;
             const n = normalAt(chart.s, [0, 0, 0]);
@@ -308,10 +309,11 @@ function stickered(wasm: ManifoldToplevel, model: Model, piece: Piece, bare: Bui
             continue;
           }
           // A flat plate, divided finely and laid on the curved face.
-          const flat = keep(keep(new wasm.CrossSection([loop], 'NonZero')).extrude(1));
+          if (isRim && k) break;
+          const flat = keep(keep(new wasm.CrossSection(isRim ? (loops as [number, number][][]) : [loop], 'NonZero')).extrude(1));
           const laid = keep(
             keep(flat.refineToLength((chart.s.kind === 'ball' || chart.s.kind === 'cylinder' ? chart.s.r : 1) > 2 ? 0.11 : 0.07)).warp((v) => {
-              const p = chart.from(v[0], v[1], v[2] > 0.5 ? LIFT : SUNK);
+              const p = chart.from(v[0], v[1], v[2] > 0.5 ? LIFT + 0.0012 * level : SUNK);
               [v[0], v[1], v[2]] = p;
             }),
           );

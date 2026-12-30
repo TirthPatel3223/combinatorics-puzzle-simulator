@@ -34,7 +34,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** BAKE=1 (2, ...) takes other ports, to bake while another checkout does. */
 const SHIFT = Number(process.env.BAKE ?? 0);
 const PORT = 9393 + SHIFT;
-const PAGES = Math.max(2, Math.min(6, Math.floor(availableParallelism() / 3)));
+/** BAKE_PAGES=2 opens so many pages at once, where memory is short. */
+const PAGES = Number(process.env.BAKE_PAGES) || Math.max(2, Math.min(6, Math.floor(availableParallelism() / 3)));
 /** So many scrambles are stored of a puzzle, if finding one takes longer than this, ms. */
 const STORED = 24;
 const QUICK = 20;
