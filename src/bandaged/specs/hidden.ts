@@ -9,7 +9,7 @@ import { CUT, type Poly, box, clip } from '../geom';
 import { CUBE_VIEWS, type FaceId, FACE_NAME, NORMAL, beyond, gridPieces } from '../grids';
 import type { Grip, Half, Piece, Tile } from '../spec';
 import { type State, move } from '../state';
-import { type Draft, STICKERS } from './common';
+import { BOX, type Draft } from './common';
 import { HIDDEN_PLANS } from './hiddenPlans';
 
 const ORDER: readonly FaceId[] = ['R', 'L', 'U', 'D', 'F', 'B'];
@@ -36,7 +36,7 @@ const five = (): Grip[] => [
 
 
 const WITEDEN = ['#f4f4f1', '#a2263a', '#1b8a3e', '#e3cf1f', '#f06f1e', '#1f9be8'];
-const LOOK = { ...STICKERS, radius: 0.1, border: 0.1, corner: 0.2 };
+const LOOK = { ...BOX, border: 0.1, corner: 0.2 };
 
 /** Big layers are two cells thick, thin ones one: 23 and 11.5 mm. */
 export function camouflage223i(): Draft {
@@ -114,7 +114,7 @@ export function camouflage334(): Draft {
 
 /** Thick layers of the Stealth Cubes in layers of the 5×5×5: 2.2 to 2.3 in the photos (tools/camouflage/measure.py), and 68 × 80 × 92 mm. */
 export const STEALTH = 2.25;
-const STEALTH_LOOK = { ...STICKERS, radius: 0.07, border: 0.085, corner: 0.1 };
+const STEALTH_LOOK = { ...BOX, border: 0.085, corner: 0.1 };
 /** Smaller stickers on the 4×4×4. */
 const STEALTH_444_LOOK = { ...STEALTH_LOOK, border: 0.125 };
 
@@ -141,7 +141,7 @@ export function stealth345(): Draft {
 }
 
 const SILVER = ['#c9ccd2'];
-const MIRROR_LOOK = { ...STICKERS, radius: 0.08, border: 0.09, corner: 0.13 };
+const MIRROR_LOOK = { ...BOX, border: 0.09, corner: 0.13 };
 const LEE_LOOK = { ...MIRROR_LOOK, border: 0.13, corner: 0.17 };
 
 /** Outer layers as measured in the photos (tools/camouflage/joint.py), in layers of the core. */

@@ -82,7 +82,7 @@ export interface CuboidLook {
 }
 
 /** The pieces round a circle are thin, and the photographs show narrower borders: one margin, on the straight sides and on the arcs. */
-export const CIRCLE_LOOK: CuboidLook = { cornerRadius: 0.075, stickerMargin: 0.1, stickerRadius: 0.11 };
+export const CIRCLE_LOOK: CuboidLook = { cornerRadius: 0.04, stickerMargin: 0.1, stickerRadius: 0.11 };
 /** Rounding of the stickers beside and inside a circle, which are too narrow for more. */
 export const CIRCLE_STICKER_RADIUS = 0.045;
 
@@ -95,8 +95,8 @@ export const FRAME_STRIP = 0.19;
 export const LOOK = {
   /** Base unit cubie spacing (in abstract cubie units = 1.0 before model auto-scaling). */
   cubieGap: 0.022,
-  /** Rounded plastic body edge/corner fillet radius in cubie units. */
-  cornerRadius: 0.115,
+  /** Rounding of the plastic's edges and corners in cubie units: crisp edges, only softened. The real puzzles are often rounder. */
+  cornerRadius: 0.04,
   /** Uniform black margin from cubie pitch edge to sticker edge in cubie units. */
   stickerMargin: 0.132,
   /** Rounded sticker corner radius in cubie units. */

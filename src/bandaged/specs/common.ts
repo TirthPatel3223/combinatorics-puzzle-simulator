@@ -12,3 +12,11 @@ export const CALVIN = ['#f2622a', '#0b84d6', '#f3f3f0', '#c9202f', '#1c9c66', '#
 export const [ORANGE, BLUE, WHITE, RED, GREEN, YELLOW] = CALVIN;
 
 export type Draft = Omit<Spec, 'id' | 'scramble'> & { readonly scramble?: Partial<ScramblePlan> };
+
+/**
+ * Cubes and cuboids: crisp edges, only softened, as on the plain ones (src/cuboids). The real puzzles are often rounder; the sharper
+ * look is wanted here.
+ */
+export const BOX: Look = { ...STICKERS, radius: 0.04 };
+/** Without stickers only the rounding shows where the cuts are, so it is a little wider. */
+export const SOLID_BOX: Look = { ...SOLID, radius: 0.05 };

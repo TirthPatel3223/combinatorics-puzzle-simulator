@@ -4,7 +4,7 @@ import { dot, mat3Vec } from '../../puzzle/vec';
 import type { P2 } from '../geom';
 import { type Cell, CUBE_VIEWS, FACES, type FaceId, type GridPiece, NORMAL, faceGrips } from '../grids';
 import type { Art, Piece, Tile } from '../spec';
-import { type Draft, STICKERS } from './common';
+import { BOX, type Draft } from './common';
 import { FREE, constrained, disc, latches, mean, three } from './rules';
 
 /*
@@ -47,7 +47,7 @@ function road(title: string, signs: readonly Sign[], about: string, scramble: Dr
   const where = pieces.flatMap((p, i) => (sign(p) ? [i] : []));
   return {
     name: title, kind: 'Constrained 3×3×3', meta: '3×3×3', about,
-    colors: ROAD, look: { ...STICKERS, border: 0.09 }, grips,
+    colors: ROAD, look: { ...BOX, border: 0.09 }, grips,
     pieces: pieces.map((p): Piece => {
       const s = sign(p);
       const tiles: Tile[] = [];
@@ -87,6 +87,6 @@ export const latchCube3 = (): Draft => ({
   about: 'The Latch Cube with latches on four faces: the green and blue faces carry no arrows. A face only turns the way the arrows on it point, turns freely without any, and is locked when they disagree. Undoing a turn means going on round.',
   colors: ['#e9e9e6', '#1f8fdc', '#d02a30', '#45484f', '#38a84a', '#f0d32a', '#17181b', '#f6f6f4', '#c9cacc', '#1a4f8c', '#b02026', '#202124', '#3b8632', '#c2ab30'],
   // Its body is blue.
-  look: { ...STICKERS, plastic: '#1a2f8c' },
+  look: { ...BOX, plastic: '#1a2f8c' },
   example: "F3 L' U'", views: CUBE_VIEWS, scramble: PLAN.latch,
 });

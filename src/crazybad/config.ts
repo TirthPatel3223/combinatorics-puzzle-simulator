@@ -39,9 +39,9 @@ export const CUBIE_UNIT = CUBIE_MM * MM_TO_UNIT; // 0.45
  * close-ups of the real CrazyBad 4×4×5:
  *   - pitch: 15.0 mm
  *   - inter-cubie gap: 0.30 mm (body width 14.70 mm, half-width 7.35 mm)
- *   - edge/corner rounding radius: 1.15 mm (flat plateau half-width 6.20 mm)
+ *   - edge/corner rounding radius: 0.6 mm (crisper than the real one's 1.15 mm, to match the other cuboids)
  *   - sticker width: 11.30 mm (~75.3% of pitch, matching the 73–75% photo measurement;
- *     0.55 mm flat plastic rim outside every sticker before the bevel begins)
+ *     1.10 mm flat plastic rim outside every sticker before the bevel begins)
  *   - sticker corner radius: 1.55 mm
  *   - sticker thickness/lift: 0.08 mm above the flat plastic face
  */
@@ -49,7 +49,7 @@ export const LOOK = {
   bodyColor: '#141416',
   coreColor: '#0b0b0d',
   gapMm: 0.3,
-  cornerRadiusMm: 1.15,
+  cornerRadiusMm: 0.6,
   stickerMarginFromPitchMm: 1.85, // (15.0 - 2*1.85) = 11.30 mm sticker width
   stickerRadiusMm: 1.55,
   stickerLiftMm: 0.08,
