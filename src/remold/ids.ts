@@ -1,5 +1,7 @@
 /** The puzzles of this engine as the library lists them. Kept apart from specs.ts, which only loads with a puzzle. */
 
+import { GHOSTS } from './ghostIds';
+
 export interface RemoldEntry {
   readonly id: string;
   readonly title: string;
@@ -73,6 +75,7 @@ export const REMOLDS = [
   { id: 'pitcher-octo-star', title: 'Pitcher Octo-Star Cube', subtitle: 'David Pitcher · faces stop every 45°, a star on each · changes shape', badge: 'Jumbling' },
   { id: 'qiyi-pentacle', title: 'QiYi Pentacle Cube', subtitle: 'QiYi · 3×3×3 with a turning pentagram in every face', badge: 'Bandages itself' },
   { id: 'qj-tetrakaidecahedron', title: 'QJ Tetrakaidecahedron', subtitle: 'QJ · Skewb as a truncated octahedron with 14 sides · 14 pieces, keeps its shape', badge: '14 sides' },
+  ...GHOSTS,
 ] as const satisfies readonly RemoldEntry[];
 
 export type RemoldId = (typeof REMOLDS)[number]['id'];

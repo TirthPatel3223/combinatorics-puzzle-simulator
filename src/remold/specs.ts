@@ -7,6 +7,7 @@ import { CUBES2 } from './cubes2';
 import {
   BOX_VIEWS, CUBE, D, FROM_FIT, MINX, MINX_VIEWS, O, TETRA, TETRA_FACES, TETRA_VIEWS, X, Y, Z, hidden, look, minx, minxOf, neg, pre, rotvec, seen, skewb, solid, tetra, turnFromFit,
 } from './frames';
+import { GHOST_SPECS } from './ghosts';
 import type { RemoldId } from './ids';
 import type { Face, Look, PreTurn, Side, Site, Spec } from './spec';
 import { type Profile, type Surf, along, ball, cone, cylinder, dome, gap, lathe, normalAt, plane, polar, spin, wedge } from './surface';
@@ -752,6 +753,7 @@ const SPECS: Readonly<Record<RemoldId, () => Rest>> = {
   'fanxin-pyraminx-v3': coin,
   ...CUBES,
   ...CUBES2,
+  ...GHOST_SPECS,
 };
 
 export const specOf = (id: RemoldId): Spec => ({ id, ...SPECS[id]() });

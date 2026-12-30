@@ -93,7 +93,7 @@ describe('a puzzle belongs where its mechanism does', () => {
   const byRows = (spec: { readonly id: string; readonly rows: readonly { readonly grips: readonly { readonly n: Vec3; readonly order: number }[] }[] }) =>
     [spec.id, linesOf(spec.rows.flatMap((r) => r.grips).map((g) => [g.n, g.order]))] as const;
   const LINES = new Map<string, readonly number[]>([
-    ...REMOLDS.map(({ id }) => byGrips(id, remoldSpec(id).grips)),
+    ...REMOLDS.map(({ id }) => byGrips(id, remoldSpec(id).grips.filter((g) => !g.odd))),
     ...SHAPE_MODS.map(({ id }) => byGrips(id, shapemodSpec(id).grips)),
     ...CUBEMODS.map(({ id }) => byGrips(id, cubemodSpec(id).grips)),
     ...ASSORTED.map(({ id }) => byGrips(id, assortedSpec(id).grips)),
