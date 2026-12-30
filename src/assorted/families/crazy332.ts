@@ -15,8 +15,8 @@ import { cylinder, plane } from '../surface';
  * rotation in the body, an axis times radians; `askew`: how far the lower layer has to turn before its cuts meet the others, in degrees.
  */
 export const CRAZY_332 = {
-  mirror: { cut: 0.22, r: 0.56, middle: [0.1, -0.1, -0.1] as readonly number[], half: [1, 0.81, 1] as readonly number[] },
-  ghost: { cut: 0.26, r: 0.62, middle: [0, 0, 0] as readonly number[], tilt: [0, 0, 0] as readonly number[], askew: 30 },
+  mirror: { cut: 0.263, r: 0.596, middle: [0.119, -0.09, -0.055] as readonly number[], half: [1, 0.663, 1.01] as readonly number[] },
+  ghost: { cut: 0.247, r: 0.578, middle: [0.06, -0.08, 0.029] as readonly number[], tilt: [0.2536, 0.0173, -0.4019] as readonly number[], askew: -21 },
 };
 const vec = (v: readonly number[]): Vec3 => [v[0], v[1], v[2]];
 const ONE: readonly Mat3[] = [[1, 0, 0, 0, 1, 0, 0, 0, 1]];

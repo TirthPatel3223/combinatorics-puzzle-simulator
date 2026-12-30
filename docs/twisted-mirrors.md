@@ -11,7 +11,7 @@ Six run on [`src/gridmods`](../src/gridmods) (`twisted.ts`), the two crazy ones 
 | 4×4 Penrose Mirror | `manqube-4x4-penrose-mirror` | Manqube, 85 mm | 56 | a 4×4 mirror in three colours that run over round edges |
 | Super Mirror 4×4 | `lee-super-mirror-4x4` | Lee (JuMo), 9 cm | 56 | a 7×7 with extensions, some of its cuts hidden |
 | AI Bandaged Mirror 4×4 | `xu-ai-bandaged-mirror-4x4` | Xu, 80 mm | 32 | a 4×4 mirror with four corners grown to 2×2×2 |
-| Mirror Crazy 3×3×2 | `lee-mirror-crazy-3x3x2` | Lee (JuMo), 7.1 × 7.1 × 5.75 cm | 34 | the Crazy 3×3×2 in one colour, its middle shifted |
+| Mirror Crazy 3×3×2 | `lee-mirror-crazy-3x3x2` | Lee (JuMo), 7.1 × 7.1 × 5.75 cm by its shop | 34 | the Crazy 3×3×2 in one colour, its middle shifted |
 | Ghost Crazy 3×3×2 | `lee-ghost-crazy-3x3x2` | Lee (JuMo), 80 mm | 34 | the Crazy 3×3×2 tilted inside a cube of six colours |
 
 Sources:
@@ -24,11 +24,45 @@ None of the eight was in the app: a mirror version has the same mechanism as a p
 
 ## Geometry
 
-GEOMETRY
+All sizes are in halves of the body's width and seen from the body's middle. They are free parameters in one constant each: `SIZES` in `twisted.ts`, `CRAZY_332` in `families/crazy332.ts`.
+
+| Puzzle | Middle of the mechanism (x, y, z) | Inner layer | More |
+|---|---|---|---|
+| 4×4 Burr | 0.043, 0.198, 0.126 | 0.363 | bricks in `BURR4` |
+| 5×5 Burr | −0.068, 0.163, −0.127 | 0.24 | bricks in `BURR5` |
+| AI Bandaged | −0.162, −0.1, −0.047 | 0.373 | four corners of 2×2×2 |
+| Super | 0.172, 0.032, −0.099 | 0.202 (two of them to a visible layer) | hidden middle layer 0.18 |
+| Curvy | −0.2, −0.063, −0.135 | 0.331 | hollow strips along the edges: radius 2.47, dent 0.78 |
+| Penrose | −0.219, 0.074, 0.152 | 0.351 | round edges along x, y, z: radius 0.81, 0.45, 0.82 |
+| Mirror Crazy | 0.119, −0.09, −0.055 | half 0.263 | circle 0.596; half the body 1 × 0.663 × 1.01 |
+| Ghost Crazy | 0.06, −0.08, 0.029 | half 0.247 | circle 0.578; tilt (0.254, 0.017, −0.402) rad; lower layer askew by 21° |
+
+How they were fitted (`tools/twisted`):
+- Burrs, AI, Super, Curvy: a camera for every photo and the sizes at once, on the edges of the stickers (`edgefit.py`, `fit_*.py`).
+- Penrose and Mirror Crazy: on crossings read off the photos by hand, with the lens's middle free as well (`points2.py`, `turned.py`). A finer fit on the edges (`refine.py`) ran off to wrong lines on both and was thrown away.
+- Ghost Crazy: the crossings read by hand (`points.py`) and the finer fit on the edges agree within 0.015, but for the height of its middle (−0.05 and −0.11). The model takes the mean.
+
+The Mirror Crazy is flatter in its photos than its shop says: 7.1 × 7.1 × 4.7 cm if the width is right, against 5.75 cm in the text. A solved photo and one with a layer turned give the same height, so the model follows them.
 
 ## Scrambles
 
-SCRAMBLES
+Every scramble is played from solved with real turns, each listed.
+
+- **Glued and bandaged ones** (both Burrs, AI, Super): from solved most layers are held up, and random turns only wander among a few states. A search on the engine (`tools/gridmods/search.gen.ts`) found short commutators that part what plain turns leave together. The recipes are in `src/gridmods/algorithms.ts`.
+- **Curvy, Penrose**: every layer always turns, random turns are enough.
+- **The Crazy pair**: the circles go with one layer, so plain turns never part them. With a middle slice on end a big layer still makes half a turn (`M U2 M'`): that parts the two circles, and these phrases are strewn into the scramble. The Ghost's first turn lines up its cuts (`d`, 21°).
+
+Neighbours still together after a scramble, over 60 seeds (Curvy and Penrose 30):
+
+| Puzzle | Mean | Worst pair | Turns |
+|---|---|---|---|
+| 4×4 Burr | 1.1 % | 8 % | 146 |
+| 5×5 Burr | 2.9 % | 20 % | 137 |
+| AI Bandaged | 0.3 % | 2 % | 123 |
+| Super | 9.4 % | 45 % | 124 |
+| Curvy | 4.3 % | 13 % | 60 |
+| Penrose | 4.4 % | 20 % | 60 |
+MIX332
 
 ## Layover
 
@@ -36,4 +70,9 @@ LAYOVER
 
 ## Guesses and limits
 
-GUESSES
+- **4×4 and 5×5 Burr**: the bricks of the back and the left side are not read off photos. Each repeats the side opposite to it, as seen from outside.
+- **Curvy**: small black triangles beside the corners are there on five pieces in the photos. Two more pieces, (0, 1, 0) and (1, 3, 0), are in no photo: left bare.
+- **Mirror Crazy, Ghost Crazy**: which corner is glued to the circles. The photos show with which layer the circles go, not the corner.
+- **Ghost Crazy**: the 21° are rounded to a whole degree (fits: 20.8° and 21.3°).
+- **Super**: which hidden cuts of the 7×7 are open is taken from TheCubicle's text and the photos of turned layers. One pair of neighbours still stays together in 45 % of the scrambles.
+- **Curvy**: two of its four photos reach a Dice of 0.85 and two stay just under it (0.847, 0.836): the black goes a little nearer to the sharp outer edges than an even border does.

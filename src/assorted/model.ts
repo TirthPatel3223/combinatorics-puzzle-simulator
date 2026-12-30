@@ -425,9 +425,13 @@ const key = (c: Vec3): number => Math.round(c[1] * 50) * 1e6 + Math.round(c[2] *
 
 const thin = <T>(list: readonly T[], most: number): T[] => (list.length <= most ? [...list] : Array.from({ length: most }, (_, i) => list[Math.floor((i * list.length) / most)]));
 
-/** The chosen spots, and some for every small part of a sticker that has none among them. */
-function withAll({ ink }: Spec, all: readonly Spot[], some: Spot[]): Spot[] {
-  if (!ink || some.length === all.length) return some;
+/** The chosen spots, and some for every side and every small part of a sticker that has none among them. */
+function withAll({ ink }: Spec, all: readonly Spot[], few: Spot[]): Spot[] {
+  if (few.length === all.length) return few;
+  // A piece may show only a tip on one of its sides.
+  const lost = [...new Set(all.map((s) => s.face))].filter((face) => !few.some((s) => s.face === face));
+  const some = [...few, ...lost.flatMap((face) => thin(all.filter((s) => s.face === face), 4))];
+  if (!ink) return some;
   const isIn = ({ p }: Spot, c: InkCell) => c.sides.every(([q, side]) => gap(q, p) * side > 0);
   const faces = new Set(all.map((s) => s.face));
   return [...some, ...ink.filter((c) => faces.has(c.face)).flatMap((c) => (some.some((s) => s.face === c.face && isIn(s, c)) ? [] : thin(all.filter((s) => s.face === c.face && isIn(s, c)), 4)))];
