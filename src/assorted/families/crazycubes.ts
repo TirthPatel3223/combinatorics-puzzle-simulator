@@ -8,7 +8,8 @@
  */
 
 import { type Mat3, type Vec3, axisAngleMat3, dot, length, mat3Vec, normalize, scale } from '../../puzzle/vec';
-import { type Draft, type Family, COLORS, CORNERS, CUBE, CUBE_GROUP, D, FACES, PLAIN, STICKERS, TETRA_GROUP, X, Y, Z, at, cutsOf, grip, keptBy, neg, word } from '../kit';
+import { SILVER, silver } from '../../render/silver';
+import { type Draft, type Family, COLORS, CORNERS, CUBE, CUBE_GROUP, D, FACES, STICKERS, TETRA_GROUP, X, Y, Z, at, cutsOf, grip, keptBy, neg, word } from '../kit';
 import type { Cut, Grip, Look } from '../spec';
 import { type Part, type Surf, allOf, anyOf, ball, cone, plane } from '../surface';
 import { type Turner, funnel, rimAt, ringed, slab, turning } from './crazykit';
@@ -98,10 +99,10 @@ const keptBox: readonly Mat3[] = [[1, 0, 0, 0, 1, 0, 0, 0, 1], [1, 0, 0, 0, -1, 
 // ---------------------------------------------------------------- mirror cubes
 
 const ONE = [[1, 0, 0, 0, 1, 0, 0, 0, 1]] as readonly Mat3[];
-/** A cube with its middle at `shift`, all sides of one colour. */
-const shifted = (shift: readonly number[], color: string | null) => ({
-  body: FACES.map(({ n }, i) => ({ s: plane(n, 1 + dot(n, vec(shift))), color: color ? 0 : i })),
-  colors: color ? [color] : COLORS,
+/** A cube with its middle at `shift`, all sides silver or, for `coloured`, in six colours. */
+const shifted = (shift: readonly number[], coloured = false) => ({
+  body: FACES.map(({ n }, i) => ({ s: plane(n, 1 + dot(n, vec(shift))), color: coloured ? i : 0 })),
+  colors: coloured ? COLORS : [SILVER],
   offset: neg(vec(shift)),
 });
 
@@ -114,12 +115,12 @@ const mirror2 = (): Draft => {
   // Where the large corner is, the mechanism holds it: the circles of the three thinner sides stay with it.
   const corner = vec([0, 1, 2].map((k) => (shift[k] < 0 ? -1 : 1)));
   return {
-    ...CUBE, ...shifted(shift, '#cfd1d3'), group: ONE, name: 'Lee Crazy Mirror 2×2', kind: 'Crazy mirror cube', meta: 'Lee · 7.2 cm', example: "R U R' F2",
+    ...CUBE, ...shifted(shift), group: ONE, name: 'Lee Crazy Mirror 2×2', kind: 'Crazy mirror cube', meta: 'Lee · 7.2 cm', example: "R U R' F2",
     about: 'A 2×2×2 in one colour whose axes meet beside its middle, with a circle on every side. Three circles go along when their sides turn, three stay behind. One corner is glued to the mechanism and decides which: the circles across from it are the ones that stay. Only the shape tells when it is solved.',
     cuts: [{ s: plane(Y, 0) }, { s: plane(Z, 0) }, { s: plane(X, 0) }, ...FACES.map(({ n }): Cut => ({ s: ring(n), within: [[[Y, Z, X].findIndex((a) => Math.abs(dot(a, n)) > 0.5), n[0] + n[1] + n[2] > 0 ? 1 : -1]] }))],
     grips: FACES.map(({ name, label, n }) => grip(name, `${label} half`, 'Halves', n, [[plane(n, 0), 1]], 90, 2)),
     carry: { corner, still: FACES.map(({ n }) => n as Vec3).filter((n) => dot(n, corner) < 0) },
-    look: { ...STICKERS, border: 0.05, corner: 0.03 }, shifts: true, scramble: 30,
+    look: silver(0.045), shifts: true, scramble: 30,
   };
 };
 
@@ -128,7 +129,7 @@ const mirror3 = (): Draft => {
   const sides = FACES.map(({ n }): Turner => ({ n, layer: plane(n, cut), ring: funnel(n, r, nearest(shift)), still: true }));
   const layer = (n: Vec3) => slab([[plane(n, cut), -1], [plane(neg(n), cut), -1]], sides.filter((s) => Math.abs(dot(s.n, n)) > 0.5));
   return {
-    ...CUBE, ...shifted(shift, '#39b3ea'), group: ONE, name: 'ShengShou Crazy Mirror 3×3', kind: 'Crazy mirror cube', meta: 'ShengShou', example: "R U R' F2",
+    ...CUBE, ...shifted(shift), group: ONE, name: 'ShengShou Crazy Mirror 3×3', kind: 'Crazy mirror cube', meta: 'ShengShou', example: "R U R' F2",
     about: 'A 3×3×3 in one colour whose axes meet beside its middle, with a circle on every side. The circles stay behind when their sides turn, so a circle’s parts stand higher or lower than what is round them. Only the shape tells when it is solved.',
     cuts: ringed(sides), under: { body: CUBE.body, cuts: ringed(sides) },
     grips: [
@@ -136,7 +137,7 @@ const mirror3 = (): Draft => {
       ...([['M', 'left', X], ['E', 'bottom', Y], ['S', 'front', Z]] as const).map(([name, side, n]) =>
         grip(name, `middle layer, turning like the ${side}`, 'Middle layers', name === 'S' ? n : neg(n), layer(n), 90, 1)),
     ],
-    look: { ...PLAIN, plastic: '#39b3ea', round: 0.035, inner: 0.02 }, crumb: 3e-3, shifts: true, scramble: 45,
+    look: { ...silver(0.045), inner: 0.02 }, crumb: 3e-3, shifts: true, scramble: 45,
   };
 };
 
@@ -168,7 +169,7 @@ function tilted(size: Tilted, kind: '2' | '3' | '233', texts: Pick<Draft, 'name'
         ...axes.slice(2).map(({ name, label, n }) => grip(name, `${label} side`, 'Sides', n, [[plane(n, size.cut), 1]], 180, 2)),
         ...slices(180, ['M', 'S']),
       ];
-  return { ...CUBE, ...shifted(size.shift, null), group: length(vec(size.shift)) < 1e-9 ? keptBy(CUBE_GROUP, cuts) : ONE, cuts, grips, look, shifts: true, scramble: kind === '2' ? 25 : 40, ...texts };
+  return { ...CUBE, ...shifted(size.shift, true), group: length(vec(size.shift)) < 1e-9 ? keptBy(CUBE_GROUP, cuts) : ONE, cuts, grips, look, shifts: true, scramble: kind === '2' ? 25 : 40, ...texts };
 }
 
 export const CRAZY_SHAPED_CUBES: Family = {

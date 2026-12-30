@@ -4,12 +4,13 @@
  * the piece off, so nothing here says which turns are allowed. One is a layer of the core. docs/camouflage-cuboids.md has the sources.
  */
 
+import { BLACK, SILVER } from '../../render/silver';
 import { type Vec3, dot, scale } from '../../puzzle/vec';
 import { CUT, type Poly, box, clip } from '../geom';
 import { CUBE_VIEWS, type FaceId, FACE_NAME, NORMAL, beyond, gridPieces } from '../grids';
 import type { Grip, Half, Piece, Tile } from '../spec';
 import { type State, move } from '../state';
-import { BOX, type Draft } from './common';
+import { BOX, type Draft, STICKERS } from './common';
 import { HIDDEN_PLANS } from './hiddenPlans';
 
 const ORDER: readonly FaceId[] = ['R', 'L', 'U', 'D', 'F', 'B'];
@@ -135,7 +136,8 @@ export function stealth345(): Draft {
   };
 }
 
-const SILVER = ['#c9ccd2'];
+const MIRROR_LOOK = { ...STICKERS, plastic: BLACK, radius: 0.04, border: 0.09, corner: 0.02, silver: true } as const;
+const LEE_LOOK = { ...MIRROR_LOOK, border: 0.11 };
 
 /** Outer layers as measured in the photos (tools/camouflage/joint.py), in layers of the core. */
 export const XU_234 = { R: 2.68, L: 2.3, F: 1.6, B: 2.38, U: 1.21, D: 1.77 };
@@ -144,7 +146,7 @@ export function mirror234(): Draft {
   return {
     name: 'Xu Mirror Camouflage 2×3×4', kind: 'Mirror cuboid', meta: 'Hidden 4×4×4',
     about: 'A cube in silver whose cuts all lie off centre: two layers one way, three the next, four the last. Inside is the 4×4×4 of the Camouflage 2×3×4, so the thick layers hide more cuts. Shape is the only guide. Handmade by Xu.',
-    colors: SILVER, look: BOX,
+    colors: [SILVER], look: MIRROR_LOOK,
     pieces: gridPieces({ at: [[-e.L, 0, e.R], [-1 - e.D, -1, 0, 1, 1 + e.U], [-e.B, 0, 1, 1 + e.F]], color: () => 0 }), grips: four(),
     example: 'Fw Bw R', views: CUBE_VIEWS, middle: [(e.R - e.L) / 2, (e.U - e.D) / 2, (1 + e.F - e.B) / 2],
   };
@@ -162,7 +164,7 @@ export function leeMirror444(): Draft {
   return {
     name: 'Lee Camouflage Mirror 4×4×4', kind: 'Mirror cube', meta: 'Hidden 4×4×5',
     about: 'A silver mirror 4×4×4 on the core of a centre-shifted 4×4×5: four layers turn about their middle, and a fifth one sits on the front as a cap. The thick layer at the back is two in one. Handmade by Lee.',
-    colors: SILVER, look: BOX,
+    colors: [SILVER], look: LEE_LOOK,
     pieces: gridPieces({ at: [[-1 - e.L, -1, 0, 1, 1 + e.R], [-1 - e.D, -1, 0, 1, 1 + e.U], [-e.B, 0, 1, CAP, CAP + e.F]], color: () => 0 }),
     grips: [...four(), ...caps, ...under],
     rule: capRule,

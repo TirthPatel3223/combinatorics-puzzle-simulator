@@ -92,9 +92,9 @@ The app's final meshes over the photos; only the camera is fitted. "Moved" is th
 
 ## Guesses
 
-- **Ninja Ghost Cube:** the shop shows three sides. The stickers on the other three are coloured so that neighbours differ. The museum's photo of Meffert's fixes their shapes.
+- **Ninja Ghost Cube:** the shop shows three sides, in clear plastic with coloured stickers; the model is black and silver. The museum's photo of Meffert's fixes their shapes.
 - **Curvy Windmill:** the colours of the three sides out of sight (orange, white, green) follow the usual scheme.
-- **Ghost Hedgehog:** the shop sold several colours; the model is the yellow one on black.
+- **Ghost Hedgehog:** the shop sold several colours; the model is silver on black.
 - **DNA 3x3:** the run of colours is matched by eye.
 
 ## Limits

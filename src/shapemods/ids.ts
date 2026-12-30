@@ -29,7 +29,7 @@ export const SHAPE_MODS = [
   { id: 'calvins-square-3-plus-v2', title: "Calvin's Square-3 Plus V2", subtitle: 'W-SQ1, Y-SQ2 · Square-2 on the yellow side, Square-1 on the white side', badge: 'Shape shift' },
   { id: 'ylogic-square-4', title: 'YLogic Square-4', subtitle: 'Eighteen wedges of 20° a layer · SQ4, tiled', badge: 'Shape shift' },
   { id: 'square-5-cube-3-layers', title: 'Ge Square-5 (3 Layers)', subtitle: "Ge, Calvin's Puzzle · 24 wedges of 9°, 18° and 27° a layer, turned in 9° steps · SQ5", badge: 'Shape shift' },
-  { id: 'lam-curvy-square-5', title: 'Lam Curvy Square-5 (Ge Mod)', subtitle: 'Lam and Ge · golden pillow round an off-centre Square-5 · one colour, solved by shape', badge: 'Mirror' },
+  { id: 'lam-curvy-square-5', title: 'Lam Curvy Square-5 (Ge Mod)', subtitle: 'Lam and Ge · pillow round an off-centre Square-5 · one colour, solved by shape', badge: 'Mirror' },
   { id: 'kanyon-square-equal', title: 'Kanyon Square-Equal', subtitle: 'Kanyon · Proportional Square-1 · corners and edges both 45°, so the slice is never blocked', badge: 'Shape shift' },
   { id: 'kanyon-2x3-square-1', title: 'Kanyon 2×3 Square-1', subtitle: 'Kanyon · brick with four corners of 72° and two edges of 36° a layer', badge: 'Shape shift' },
   { id: 'kanyon-2x2-constrained-square-1', title: 'Kanyon 2×2 Constrained Square-1', subtitle: 'Kanyon · Square-1 above, 2×2 below · wide corners block the slice, so the shapes form a maze', badge: 'Bandaged' },
@@ -37,10 +37,10 @@ export const SHAPE_MODS = [
   { id: 'ge-square-8-3-layers', title: 'Ge Square-8 (3 Layers)', subtitle: 'Gecube SQ-8 · 36 wedges of 6°, 12° and 18° a layer, two slices that cross · SQ8', badge: 'Shape shift' },
   { id: 'ge-square-5-5-layers', title: 'Ge Square-5 (5 Layers)', subtitle: 'Gecube SQ-5 · four layers of 24 wedges, each turned by itself, round one slice · SQ5', badge: 'Shape shift' },
   { id: 'ge-square-5-plus', title: 'Ge Square-5 Plus', subtitle: 'Gecube SQ-5 V3 · 16 wedges of 15° and 30° a layer, three slices 60° apart', badge: 'Shape shift' },
-  { id: 'ge-ghost-square-5-plus', title: 'Ge Ghost Square-5 Plus', subtitle: 'Gecube Ghost SQ-5 · Square-5 Plus tilted inside a silver cube, one half turned · solved by shape', badge: 'Ghost' },
+  { id: 'ge-ghost-square-5-plus', title: 'Ge Ghost Square-5 Plus', subtitle: 'Gecube Ghost SQ-5 · Square-5 Plus tilted inside a cube, one half turned · solved by shape', badge: 'Ghost' },
   { id: 'ji-sq1-time-machine', title: 'Ji SQ1 Time Machine', subtitle: 'Square-1 with a free circle in both outer layers, ringed in the colours of the sides', badge: 'Shape shift' },
   { id: 'aj-dino-square-1', title: 'AJ Dino Square-1', subtitle: 'AJ · four quarters a layer in the four colours of a Dino Cube · always a cube', badge: 'Half turns' },
-  { id: 'ji-ghost-square-golden-egg', title: 'Ji Ghost Square Golden Egg', subtitle: 'Ji · Square-1 inside a golden egg, one half a quarter turn round · solved by shape', badge: 'Ghost' },
+  { id: 'ji-ghost-square-golden-egg', title: 'Ji Ghost Square Golden Egg', subtitle: 'Ji · Square-1 inside an egg, one half a quarter turn round · solved by shape', badge: 'Ghost' },
 ] as const satisfies readonly ShapeModEntry[];
 
 export type ShapeModId = (typeof SHAPE_MODS)[number]['id'];

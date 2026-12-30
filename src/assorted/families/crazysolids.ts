@@ -11,6 +11,7 @@
 import { type Vec3, add, cross, dot, normalize, scale, sub } from '../../puzzle/vec';
 import { PRISM_GROUP, RHOMDO, RHOMDO_DEPTH, rhomdoSplits } from '../../prisms/specs';
 import { RHOMDO_ALGORITHMS } from '../../prisms/algorithms';
+import { SILVER, silver } from '../../render/silver';
 import { type Draft, type Family, BLACK, D, PLAIN, Y, Z, aim, cutsOf, grip, groupOf, neg } from '../kit';
 import type { Cut, Face, Mark } from '../spec';
 import { type Part, type Surf, allOf, anyOf, ball, cone, cylinder, plane } from '../surface';
@@ -147,9 +148,9 @@ const mirrorTower = (): Draft => {
   return {
     name: 'ShengShou Crazy Tower', kind: 'Crazy tetrahedron', meta: 'ShengShou · 10.6 cm', example: "F R' F' R",
     about: 'The Crazy Magic Tower as a mirror puzzle: a flat tetrahedron in one colour whose axes meet beside its middle. All pieces differ in size, so every turn changes the shape, and only the shape tells when it is solved.',
-    body: T_FACES.map(({ n }) => ({ s: plane(n, 1 + dot(n, middle)), color: 0 })), colors: ['#35b4ea'], offset: neg(middle),
+    body: T_FACES.map(({ n }) => ({ s: plane(n, 1 + dot(n, middle)), color: 0 })), colors: [SILVER], offset: neg(middle),
     cuts, grips: towerGrips(sides), under: { body: T_FACES.map(({ n }) => ({ s: plane(n, 1), color: 0 })), cuts }, group: T_GROUP.slice(0, 1), views: T_VIEWS,
-    look: { ...PLAIN, plastic: '#35b4ea', round: 0.03, ridge: 0.04, inner: 0.02 }, crumb: 3e-3, shifts: true, scramble: 30,
+    look: { ...silver(0.045), inner: 0.02 }, crumb: 3e-3, shifts: true, scramble: 30,
   };
 };
 

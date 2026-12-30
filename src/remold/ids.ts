@@ -85,7 +85,18 @@ export const REMOLDS = [
 export type RemoldId = (typeof REMOLDS)[number]['id'];
 
 /** Outsides of pieces so narrow that no sticker with a border fits on them: the panel leaves them out of its count. Tested against the meshes. */
-export const BARE: Partial<Record<RemoldId, number>> = { 'manqube-icosahedron-skewb': 4, 'manqube-rhombic-kilominx': 12 };
+export const BARE: Partial<Record<RemoldId, number>> = {
+  'manqube-icosahedron-skewb': 4,
+  'manqube-rhombic-kilominx': 12,
+  'ghost-gigaminx': 18,
+  'ghost-megaminx': 7,
+  'ji-ghost-fto': 3,
+  'lee-mirror-skewb': 3,
+  'lefun-ghost-pyraminx': 1,
+  'manish-curvy-copter-mirror': 8,
+  'manish-hexaminx-ghost': 2,
+  'manish-rhomdo-ghost-skewb': 2,
+};
 
 export const REMOLD_IDS: readonly RemoldId[] = REMOLDS.map((p) => p.id);
 export const isRemoldId = (id: string | null): id is RemoldId => REMOLDS.some((p) => p.id === id);

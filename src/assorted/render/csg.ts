@@ -4,6 +4,7 @@ import type { Manifold, ManifoldToplevel } from 'manifold-3d';
 import { type Mat3, type Vec3, cross, dot, length, normalize, add, mat3Vec, scale, sub } from '../../puzzle/vec';
 import { type Crease, type FilletOptions, type Surface, bodyData, creaseRemovers, findCreases } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
+import { addStickers, fittedFaces } from '../../render/fitted';
 import { type OwnFace, colourThrough } from '../../render/through';
 import type { Model, Piece } from '../model';
 import { type Surf, coilRadius, cylinder, frameOf, gap, grown, normalAt, plane } from '../surface';
@@ -284,7 +285,9 @@ function stickered(wasm: ManifoldToplevel, model: Model, piece: Piece, bare: Bui
   return scoped((keep) => {
     const [positions, normals, paint, indices] = [[...bare.positions], [...bare.normals], [...bare.paint], [...bare.indices]];
     let faults = 0;
-      for (const face of piece.faces) {
+    const { body, look, colors } = model.spec;
+    if (look.silver) addStickers(wasm, { positions, normals, paint, indices }, bare, fittedFaces(body.map(({ s, color }, i) => ({ s, paint: colors[color] ? i : -1 })), gap, normalAt), look);
+      for (const face of look.silver ? [] : piece.faces) {
         for (const { chart, loops, tag, level } of stickerOutlines(wasm, model, piece, face)) {
         // A window in a sticker is a loop the other way round.
         if (loops.filter((l) => around(l) > 0).length > 1) faults++;

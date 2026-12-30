@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import type { Mat3 } from '../../puzzle/vec';
 import { baked } from '../../render/baked';
 import { loadManifoldKernel } from '../../render/manifold';
+import { SILVER_STICKER } from '../../render/silver';
 import type { Model } from '../model';
 import { paletteOf } from '../parts';
 import { type BuiltPiece, buildPieces } from './csg';
@@ -45,7 +46,7 @@ export function buildVisuals(model: Model, built: readonly BuiltPiece[]): SceneA
   const plastic = new THREE.Color(look.plastic);
   const palette = paletteOf(model.spec).map((c) => new THREE.Color(c));
   const bodyLook: THREE.MeshPhysicalMaterialParameters = { vertexColors: true, roughness: 0.45, metalness: 0, specularIntensity: 0.42, clearcoat: 0.25, clearcoatRoughness: 0.3, envMapIntensity: 0.85 };
-  const stickerLook: THREE.MeshPhysicalMaterialParameters = look.metal ? { vertexColors: true, roughness: 0.32, metalness: 0.35, envMapIntensity: 1.1 } : bodyLook;
+  const stickerLook: THREE.MeshPhysicalMaterialParameters = look.silver ? SILVER_STICKER : look.metal ? { vertexColors: true, roughness: 0.32, metalness: 0.35, envMapIntensity: 1.1 } : bodyLook;
 
   const meshes = built.map((b) => {
     const g = new THREE.BufferGeometry();

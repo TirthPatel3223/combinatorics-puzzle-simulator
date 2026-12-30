@@ -5,6 +5,7 @@ import type { Model } from '../model';
 import type { Spec } from '../spec';
 import type { Motion } from '../state';
 import type { BuiltPiece } from './build';
+import { SILVER_STICKER } from '../../render/silver';
 
 /** Radius of every puzzle on the stage. */
 export const STAGE_RADIUS = 1.62;
@@ -48,7 +49,7 @@ export function buildVisuals(model: Model, built: readonly BuiltPiece[]): SceneA
     g.setIndex(new THREE.BufferAttribute(b.indices, 1));
     g.addGroup(0, b.stickersFrom, 0);
     if (b.stickersFrom < b.indices.length) g.addGroup(b.stickersFrom, b.indices.length - b.stickersFrom, 1);
-    const mesh = new THREE.Mesh(g, [new THREE.MeshPhysicalMaterial(look.metal ? metal : matte), new THREE.MeshPhysicalMaterial(matte)]);
+    const mesh = new THREE.Mesh(g, [new THREE.MeshPhysicalMaterial(look.metal ? metal : matte), new THREE.MeshPhysicalMaterial(look.silver ? SILVER_STICKER : matte)]);
     mesh.userData.piece = id;
     root.add(mesh);
     return { id, mesh };

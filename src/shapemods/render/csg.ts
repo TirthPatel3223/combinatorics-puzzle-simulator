@@ -4,6 +4,7 @@ import type { Manifold, ManifoldToplevel } from 'manifold-3d';
 import { type Mat3, type Vec3, cross, dot, length, mat3Vec, scale, sub } from '../../puzzle/vec';
 import { type FilletOptions, type Surface, bodyData, creaseRemovers, findCreases } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
+import { addStickers, fittedFaces } from '../../render/fitted';
 import { type Model, type Piece, bodyOf, holeOf } from '../model';
 import type { Face } from '../spec';
 import { type Surf, frameOf, gap, grown, levelAt, normalAt } from '../surface';
@@ -190,7 +191,9 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
         : { positions: [...data.positions], normals: [...data.normals], paint: new Array<number>(data.positions.length / 3).fill(-1), indices: [...data.indices] };
     const stickersFrom = indices.length;
     let faults = 0;
-    if (!look.skin && piece !== model.core) {
+    if (look.silver && piece !== model.core) {
+      addStickers(wasm, { positions, normals, paint, indices }, data, fittedFaces(bodyOf(model.spec, piece).map(({ s }, i) => ({ s, paint: i })), gap, normalAt), look);
+    } else if (!look.skin && piece !== model.core) {
       for (const { chart, loops, paint: face } of piece.faces.flatMap((f) => stickerShapes(wasm, model, piece, f))) {
         if (loops.length > 1) faults++;
         for (const loop of loops) {

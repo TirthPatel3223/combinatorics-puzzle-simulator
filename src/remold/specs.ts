@@ -11,14 +11,13 @@ import { GHOST_SPECS } from './ghosts';
 import type { RemoldId } from './ids';
 import type { Face, Look, PreTurn, Side, Site, Spec } from './spec';
 import { SOLIDS } from './solids';
+import { SILVER, silver } from '../render/silver';
 import { type Profile, type Surf, along, ball, cone, cylinder, dome, gap, lathe, normalAt, plane, polar, spin, wedge } from './surface';
 
 type Rest = Omit<Spec, 'id'>;
 
 const BLACK = '#15161a';
 const TILES: Look = { plastic: BLACK, border: 0.05, corner: 0.05, round: 0.03 };
-const FOIL: Look = { plastic: BLACK, border: 0.042, corner: 0.045, round: 0.028, metal: true };
-const SILVER = '#c6c9ce';
 const bare = (round: number, gap = 0.004): Look => ({ plastic: '#23252a', border: 0, corner: 0, round, gap, paint: true });
 
 const SKEWB_LEGEND = 'A corner’s name turns the half of the puzzle round it.';
@@ -125,11 +124,11 @@ const mirrorSkewb = (): Rest => {
     ...skewbRest, ...skewb(),
     name: 'Lee Mirror Skewb',
     meta: 'Lee · one colour',
-    about: 'A Skewb whose middle lies off the middle of the cube, so that no two pieces have the same size. All its tiles are black: it is solved by shape. The offset is measured on photos.',
+    about: 'A Skewb whose middle lies off the middle of the cube, so that no two pieces have the same size. It has one colour: it is solved by shape. The offset is measured on photos.',
     body: solid(CUBE, null, c),
     middle: neg(c),
-    colors: ['#26272b'],
-    look: { plastic: '#eceae4', border: 0.036, corner: 0.02, round: 0.02 },
+    colors: [SILVER],
+    look: silver(0.04),
     views: { ...BOX_VIEWS, corner: { dir: look(40, 28), up: Y } },
   };
 };
@@ -149,7 +148,7 @@ const ghostSkewb = (): Rest => {
     body: solid(CUBE),
     colors: [SILVER],
     pre: [pre(half.axis, FIT.ghostSkewb.pre, [[i, 1]])],
-    look: { ...FOIL, border: 0.055, corner: 0.05 },
+    look: silver(0.05),
     lead: [odd.lead],
     example: `${odd.lead} UFR DFL'`,
   };
@@ -286,7 +285,7 @@ const ghostMegaminx = (): Rest => {
     body: solid(minxNormals),
     colors: [SILVER],
     pre: turned.map((t) => t.turn),
-    look: { ...FOIL, border: 0.024, corner: 0.022, round: 0.016 },
+    look: silver(0.026),
     views: seen(mat3Vec(FROM_FIT, [0.35, 0.5, 0.8]), MINX_VIEWS),
     lead,
     example: `${lead.join(' ')} R U`,
@@ -322,7 +321,7 @@ const ghostGigaminx = (): Rest => {
     body: solid(minxNormals),
     colors: [SILVER],
     pre: made,
-    look: { ...FOIL, border: 0.013, corner: 0.011, round: 0.009, gap: 0.002 },
+    look: { ...silver(0.015), gap: 0.002 },
     views: seen(mat3Vec(FROM_FIT, [0.35, 0.5, 0.8]), MINX_VIEWS),
     lead,
     scramble: 150,
@@ -349,7 +348,7 @@ const mirrorKilominx = (): Rest => {
     colors: [SILVER],
     hollow: threeLayers,
     core: { r: 0.66, color: '#0c0d0f' },
-    look: { ...FOIL, border: 0.04, corner: 0.05, round: 0.045 },
+    look: silver(0.045),
     scramble: 40,
   };
 };
@@ -564,9 +563,9 @@ const ghostPyraminx = (): Rest => {
     about: `A tetrahedron with four cuts through one point, a Halpern-Meier pyramid, that was tilted, shifted, given one odd turn of ${degrees}° and then cut down to a tetrahedron again. In the solved shape only that half can turn (${odd.lead}); once it stands right, everything does. It has one colour and is solved by shape.`,
     body: solid(TETRA_FACES, null, c),
     middle: neg(c),
-    colors: ['#2b2d33'],
+    colors: [SILVER],
     pre: [pre(base.grips[0].axis, degrees, [[0, 1]])],
-    look: { plastic: '#1fa3dc', border: 0.07, corner: 0.04, round: 0.05 },
+    look: silver(0.06),
     lead: [odd.lead],
     example: `${odd.lead} U L' R`,
   };
@@ -586,7 +585,7 @@ const mirrorPyraminx = (): Rest => {
     body: solid(TETRA_FACES, null, c),
     middle: neg(c),
     colors: [SILVER],
-    look: { ...FOIL, border: 0.07, corner: 0.045, round: 0.05 },
+    look: silver(0.06),
   };
 };
 

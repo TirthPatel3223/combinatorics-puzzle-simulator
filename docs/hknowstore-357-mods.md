@@ -40,7 +40,7 @@ constants at the top of each body in `mods357.ts`.
   strip per edge leads from side to side, so each side meets the next in a sharp edge along the shallower arc.
   **Guesses:** the shape of the strip's cross-section (taken from the maker's 4×4 Curvy Mirror, which has the same
   body, as measured for chunk 26), and the sixth side, which is in no photo. The maker's M is left out.
-- **Colours:** the usual six on the Axis and the Fisher, one yellow on the Curvy Mirror, silver foil on the Mirror as in
+- **Colours:** the usual six on the Axis and the Fisher, silver on both mirrors (the Curvy Mirror of the photos is yellow) as in
   the maker's photos (HKNowStore's listing names a pink sticker on the same cube).
 
 ### The Curvy Mirror's body and stickers

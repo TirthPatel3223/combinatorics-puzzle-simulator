@@ -37,17 +37,6 @@ describe('puzzles that turn like a 2x2x2', () => {
     expect(after('calvins-horror-mirror-2x2', 'R2').inShape()).toBe(false);
   });
 
-  it('the Horror Mirror has four stickers of every colour, on the corners of a common 2x2x2', () => {
-    const m = modelOf('calvins-horror-mirror-2x2');
-    const count = new Map<number, number>();
-    const corners = m.pieces.map((p) => [...new Set(p.spots.map((s) => s.color))].sort().join(''));
-    for (const c of corners) for (const x of c) count.set(+x, (count.get(+x) ?? 0) + 1);
-    expect([...count.values()]).toEqual([4, 4, 4, 4, 4, 4]);
-    // White faces yellow, green blue and red orange; no corner is there twice.
-    expect(new Set(corners).size).toBe(8);
-    for (const c of corners) for (const pair of ['01', '23', '45']) expect(c.includes(pair[0]) && c.includes(pair[1]), c).toBe(false);
-  });
-
   it('the 2x2 FTO turns like a Skewb', () => {
     const st = after('qiyi-2x2-fto', 'UFR');
     // Half of it: three points and four triangles.

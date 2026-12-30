@@ -4,6 +4,7 @@ import type { CrossSection, Manifold, ManifoldToplevel } from 'manifold-3d';
 import { type Vec3, add, cross, dot, length, normalize, scale, sub } from '../../puzzle/vec';
 import { type Crease, type FilletOptions, type Surface, bodyData, creaseRemovers, findCreases } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
+import { addStickers, fittedFaces } from '../../render/fitted';
 import { colourThrough } from '../../render/through';
 import type { Model, Piece } from '../model';
 import type { Post } from '../spec';
@@ -449,7 +450,16 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
     for (const post of piece.posts) addPost(post, positions, normals, paint, indices);
     const stickersFrom = indices.length;
     const sticks: number[] = [];
-    for (const site of look.paint ? [] : piece.sites) {
+    if (look.silver) {
+      const laid = addStickers(wasm, { positions, normals, paint, indices }, data, fittedFaces(faces.map(({ s, color }) => ({ s, paint: color })), gap, normalAt), look);
+      for (const { face } of piece.sites) {
+        sticks.push(laid.get(face) ?? 0);
+        laid.delete(face);
+      }
+      // Faces of which the model has seen nothing, for a sliver.
+      sticks.push(...[...laid.values()].filter((n) => n));
+    }
+    for (const site of look.paint || look.silver ? [] : piece.sites) {
       const { chart, loops, parts: count } = stickerOutline(wasm, model, piece, site);
       sticks.push(count);
       if (!loops.length) continue;

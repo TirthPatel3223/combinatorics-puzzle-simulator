@@ -4,16 +4,15 @@
  */
 
 import { type Mat3, type Vec3, axisAngleMat3, dot, length, mat3Mul, mat3Vec, normalize, scale, sub } from '../puzzle/vec';
+import { SILVER, silver } from '../render/silver';
 import type { ShapeModId } from './ids';
-import type { Cut, Face, Grip, Look, LookFrom, Side, Spec } from './spec';
+import type { Cut, Face, Grip, LookFrom, Side, Spec } from './spec';
 import { BOX_VIEWS, D, LAYER_GROUP, ODD_GROUP, SQ1, SQ2, X, Y, Z, box, layerGrips, look, neg, oddSlice, sliceGrip, spoke, squareCuts } from './squareParts';
 import { BIG_SQUARES } from './bigSquares';
 import { SQUARES } from './squares';
 import { ball, cylinder, plane } from './surface';
 
 const rotvec = (x: number, y: number, z: number): Mat3 => axisAngleMat3(normalize([x, y, z]), length([x, y, z]));
-const SILVER = '#c3c6cb';
-const FOIL: Look = { plastic: '#17181b', border: 0.042, corner: 0.05, round: 0.026, metal: true };
 
 // ------------------------------------------------------------------------------------------------------------ Square-1
 
@@ -48,7 +47,7 @@ const mirrorOne: Omit<Spec, 'id'> = {
   colors: [SILVER],
   cuts: squareCuts(0.21, SQ1, 15),
   grips: [...layerGrips(0.21, 30), sliceGrip(spoke(15))],
-  look: FOIL,
+  look: silver(0.042),
   views: { ...BOX_VIEWS, corner: { dir: look(38, 24), up: Y } },
   square: true,
   lead: [],
@@ -67,7 +66,7 @@ const mirrorTwo: Omit<Spec, 'id'> = {
   middle: [-0.054, -0.121, 0.111],
   cuts: squareCuts(0.266, SQ2, 105),
   grips: [...layerGrips(0.266, 30), sliceGrip(spoke(105))],
-  look: { ...FOIL, border: 0.038 },
+  look: silver(0.038),
   views: { ...BOX_VIEWS, corner: { dir: look(40, 22), up: Y } },
   example: '(1,0) / (3,-2) /',
 };
@@ -102,7 +101,7 @@ const barrel: Omit<Spec, 'id'> = {
   colors: [SILVER],
   cuts: shiftedCuts(0.195),
   grips: shiftedGrips(0.195),
-  look: { ...FOIL, border: 0.033, corner: 0.04 },
+  look: silver(0.035),
   views: { corner: { dir: look(35, 24), up: Y }, face: { dir: Z, up: Y }, edge: { dir: X, up: Y } },
 };
 
@@ -127,7 +126,7 @@ function ghostZero(): Omit<Spec, 'id'> {
     about: 'A Square-0 has four quarters in each outer layer and a middle layer in two halves. Here it stands tilted inside a cube, and in the solved cube the top layer is 45° and the bottom layer 10° away from the slice. Both have to be lined up (u and d′) before the slice can turn. One colour, solved by shape.',
     body: shiftedBox(c),
     middle: neg(c),
-    colors: ['#eeece6'],
+    colors: [SILVER],
     cuts: [
       { s: plane(up, h) },
       { s: plane(up, -h) },
@@ -138,7 +137,7 @@ function ghostZero(): Omit<Spec, 'id'> {
       { s: at(slice + 100), within: [[1, -1]] },
     ],
     grips: [...grips, sliceGrip(s), odd(grips[0], 'u', 45), odd(grips[1], 'd', 10)],
-    look: { plastic: '#17181b', border: 0.051, corner: 0.055, round: 0.03 },
+    look: silver(0.047),
     views: { ...BOX_VIEWS, corner: { dir: look(40, 32), up: Y } },
     square: true,
     lead: ['u', "d'"],
@@ -173,7 +172,7 @@ function ghostOne(): Omit<Spec, 'id'> {
     colors: [SILVER],
     cuts: [{ s }, ...half(R, 1, 1), ...half(L, -1, 9)],
     grips: [...layerGrips(h, 30, mat3Vec(R, Y)), sliceGrip(s), oddSlice(s, twist)],
-    look: FOIL,
+    look: silver(0.042),
     views: { ...BOX_VIEWS, corner: { dir: look(28, 20), up: Y } },
     square: true,
     lead: ["s'"],
@@ -206,7 +205,7 @@ function superOne(): Omit<Spec, 'id'> {
       { name: 'D', label: 'back ring', group: LAYER_GROUP, axis: neg(Y), region: ring(-1), degrees: 30, rank: 2 },
       sliceGrip(s),
     ],
-    look: { ...FOIL, border: 0.047 },
+    look: silver(0.045),
     views: { ...DISC_VIEWS, corner: { dir: normalize([-0.4, 1, -0.16]), up: neg(Z) } },
     square: true,
     lead: [],
@@ -235,7 +234,7 @@ function cheese(): Omit<Spec, 'id'> {
       { name: 'D', label: 'back layer', group: LAYER_GROUP, axis: neg(Y), region: [[plane(Y), -1]], degrees: 60, rank: 2 },
       ...at.map((a, i): Grip => ({ name: 'RSL'[i], label: 'half', group: 'Halves', axis: (spoke(a) as { n: Vec3 }).n, region: [[spoke(a), 1]], degrees: 180, rank: 1 })),
     ],
-    look: { ...FOIL, border: 0.03, corner: 0.045 },
+    look: silver(0.035),
     views: { ...DISC_VIEWS, corner: { dir: normalize([-0.5, 1, 0.12]), up: neg(Z) } },
     lead: [],
     scramble: 30,
@@ -401,20 +400,20 @@ function golden(): Omit<Spec, 'id'> {
   });
   return {
     name: 'Tony Fisher Golden Dodecahedron',
-    bare: 8,
+    bare: 4,
     kind: 'Ghost Skewb',
     meta: "Tony Fisher, Meffert's · 194 g",
-    about: 'A Skewb hidden in a dodecahedron: tilted, off its centre, and with one half of the solved shape turned by 60°. Nothing but that half can move until it has been lined up (a). Every piece has its own shape and all stickers are gold, so it is solved by shape.',
+    about: 'A Skewb hidden in a dodecahedron: tilted, off its centre, and with one half of the solved shape turned by 60°. Nothing but that half can move until it has been lined up (a). Every piece has its own shape and all stickers have one colour, so it is solved by shape. The one in the shop is gold.',
     body: faces.map((n) => ({ s: plane(n, 1 - dot(n, c)), color: 0 })),
     middle: neg(c),
-    colors: ['#c48a4a'],
+    colors: [SILVER],
     cuts: [
       { s: plane(q[0]) },
       ...q.slice(1).map((n): Cut => ({ s: plane(n), within: [[0, 1]] })),
       ...q.slice(1).map((n): Cut => ({ s: plane(mat3Vec(T, n)), within: [[0, -1]] })),
     ],
     grips: [...'ABCD'].map((n, k) => half(n, k, false)).concat([...'ABCD'].map((n, k) => half(n, k, true))),
-    look: { plastic: '#141416', border: 0.041, corner: 0.045, round: 0.03, metal: true },
+    look: silver(0.041),
     views,
     lead: ['a'],
     scramble: 14,

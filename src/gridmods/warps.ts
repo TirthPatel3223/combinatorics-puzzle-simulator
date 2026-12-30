@@ -5,8 +5,9 @@
  */
 
 import { type Vec3, dot, length, normalize, scale } from '../puzzle/vec';
+import { SILVER, silver } from '../render/silver';
 import type { GridModId } from './ids';
-import { COLOR, D, type Draft, SIDES, STRAIGHT, TALL_VIEWS, Y, Z, bare, boxBody, cells, cube, foil, gripsOf, look, neg, plain, shared, sticker } from './kit';
+import { COLOR, D, type Draft, SIDES, STRAIGHT, TALL_VIEWS, Y, Z, bare, boxBody, cells, cube, gripsOf, look, neg, plain, shared, sticker } from './kit';
 import type { Body, Face } from './spec';
 import { ball, plane, ridged, wavy } from './surface';
 
@@ -21,10 +22,10 @@ export function irregular(up = 0.197, u = U): Draft {
   return {
     ...raised(up, u),
     meta: "Calvin's Puzzle",
-    about: `A mirror cube whose layers differ in thickness only from top to bottom: the top looks like an ordinary 3×3. All stickers are the same silver foil, so it is solved by shape. ${ANY}`,
+    about: `A mirror cube whose layers differ in thickness only from top to bottom: the top looks like an ordinary 3×3. All stickers are the same silver, so it is solved by shape. ${ANY}`,
     bodies: [{ faces: boxBody([1, 1, 1], undefined, [0, up, 0]) }],
-    colors: [COLOR.foil],
-    look: { ...foil(0.05, 0.025, 0.04), crossing: 0.12 },
+    colors: [SILVER],
+    look: silver(0.05),
     example: '[R, F]',
   };
 }
@@ -33,41 +34,22 @@ export function asymmetric(up = 0.2415, u = 0.34): Draft {
   return {
     ...raised(up, u),
     meta: 'MFJS · MoFang JiaoShi',
-    about: `A stickerless 3×3 in six colours with a thin top, a thicker middle and a thick bottom layer. Side turns change the shape. ${ANY}`,
-    bodies: [{ faces: boxBody([1, 1, 1], [0, 1, 2, 3, 4, 5], [0, up, 0]) }],
-    colors: ['#f58a00', '#e02a2a', '#f3f1e4', '#f2d21c', '#0a9fd4', '#4cb82e'],
-    look: { ...bare(0.03), crossing: 0.09 },
+    about: `A 3×3 with a thin top, a thicker middle and a thick bottom layer. Side turns change the shape. One colour: solved by shape. ${ANY}`,
+    bodies: [{ faces: boxBody([1, 1, 1], undefined, [0, up, 0]) }],
+    colors: [SILVER],
+    look: silver(0.05),
     example: '[R, F]',
   };
 }
 
-/**
- * The rainbow stickers: on each side the colour changes along lines at 45°, a sixth of its diagonal apart, so that every
- * sticker is divided. All the colours start at the two red corners: right-top-front and left-bottom-back.
- */
 export function inequilateral(up = 0.2175, u = U): Draft {
-  const TOP = [0, 1, 2, 3, 4, 5];
-  const BOTTOM = [0, 1, 2, 5, 4, 3];
-  const faces = SIDES.flatMap((n, i): Face[] => {
-    const plus = i % 2 === 0;
-    const s = plane(n, 1 - dot(n, [0, up, 0]));
-    // Along the side's diagonal, seen from the middle of the cube.
-    const along = [0, 1, 2].map((k) => (k === i >> 1 ? 0 : plus ? 1 : -1)) as unknown as Vec3;
-    const line = (step: number, sign: 1 | -1) => plane(scale(along, sign), (sign * ((step * 2) / 3 - dot(along, [0, up, 0]))) / Math.SQRT2);
-    return (plus ? TOP : BOTTOM).map((color, band): Face => ({
-      s,
-      color,
-      split: true,
-      only: [...(band > 0 ? [line(3 - band, 1)] : []), ...(band < 5 ? [line(2 - band, -1)] : [])],
-    }));
-  });
   return {
     ...raised(up, u),
     meta: 'YJ · MoYu',
-    about: `A mirror cube in rainbow stickers: every sticker is divided along a slanted line, and red, orange, yellow, green, blue and purple run in bands from two opposite red corners. The layers differ in thickness from top to bottom, so side turns change the shape. ${ANY} The bottom is worked out from a photo of the scrambled cube.`,
-    bodies: [{ faces }],
-    colors: ['#d3202a', '#f77f1b', '#f7dc12', '#35b83a', '#0f6fd0', '#7a3cc0'],
-    look: { ...sticker(0.052, 0.02, 0.04), crossing: 0.12 },
+    about: `A mirror cube whose layers differ in thickness from top to bottom, so side turns change the shape. One colour: solved by shape. ${ANY} The bottom is worked out from a photo of the scrambled cube.`,
+    bodies: [{ faces: boxBody([1, 1, 1], undefined, [0, up, 0]) }],
+    colors: [SILVER],
+    look: silver(0.05),
     example: '[R, F]',
   };
 }

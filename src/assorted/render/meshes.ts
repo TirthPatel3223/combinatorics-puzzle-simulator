@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import type { Mat3 } from '../../puzzle/vec';
 import { baked } from '../../render/baked';
 import { loadManifoldKernel } from '../../render/manifold';
+import { SILVER_STICKER } from '../../render/silver';
 import type { Model } from '../model';
 import { type BuiltPiece, INK, STAR, buildPieces } from './csg';
 
@@ -61,7 +62,7 @@ export function buildVisuals(model: Model, built: readonly BuiltPiece[]): SceneA
     g.setIndex(new THREE.BufferAttribute(b.indices, 1));
     g.addGroup(0, b.stickersFrom, 0);
     if (b.stickersFrom < b.indices.length) g.addGroup(b.stickersFrom, b.indices.length - b.stickersFrom, 1);
-    const mesh = new THREE.Mesh(g, [new THREE.MeshPhysicalMaterial(bodyLook), new THREE.MeshPhysicalMaterial(bodyLook)]);
+    const mesh = new THREE.Mesh(g, [new THREE.MeshPhysicalMaterial(bodyLook), new THREE.MeshPhysicalMaterial(look.silver ? SILVER_STICKER : bodyLook)]);
     root.add(mesh);
     return mesh;
   });

@@ -111,7 +111,7 @@ How far the scores can be trusted:
 
 - On **stickerless** cubes (Double II, both Triples, 4×4, 5×5, Overlapping) the wrong model comes close, on one photo of Triple I to the same 0.87, because large plain faces look alike. There the cut lines decide, and they favour the right model every time.
 - **Double Megaminx** meets the goal on the two photos of the stickerless version; its stickered photos score 0.77 to 0.82. On one of the two, yellow and orange plastic can hardly be told apart and count as one colour, and two layers of the real puzzle were allowed to sit askew (they came out at 2° to 3°).
-- For some mirror cubes the photo is of an all-gold specimen; then both cubes count as gold.
+- The shop's Siamese mirrors are gold, or gold and silver. The models are black with silver stickers, like all mirror cubes ([why](mirror-and-ghost-look.md)).
 - Cameras, and for a few photos hand-traced outlines, are fitted; sizes are not fitted per photo.
 
 ## Limits

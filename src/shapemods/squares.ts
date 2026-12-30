@@ -3,6 +3,7 @@
  * tells where the numbers come from, and tools/shapemods/squares.py, lam.py and kanyon2.py measure them on the photos.
  */
 
+import { SILVER, silver } from '../render/silver';
 import type { ShapeModId } from './ids';
 import type { Face, Look, Spec } from './spec';
 import { mixCircle, mixConstrained } from './mixing';
@@ -124,14 +125,14 @@ const five: Square = {
 const lam: Square = {
   ...five,
   name: 'Lam Curvy Square-5 (Ge Mod)',
-  meta: "Lam and Ge, Calvin's Puzzle · gold · 3D printed",
-  about: 'The Square-5 mechanism inside a golden pillow, with its middle off the middle of the body, so that no two pieces of a kind are alike. There is one colour, and it is solved by shape. The pillow is a rounded box fitted to the outline of the shop’s photo, which it follows to half a pixel.',
+  meta: "Lam and Ge, Calvin's Puzzle · 3D printed",
+  about: 'The Square-5 mechanism inside a pillow, with its middle off the middle of the body, so that no two pieces of a kind are alike. There is one colour, and it is solved by shape. The pillow is a rounded box fitted to the outline of the shop’s photo, which it follows to half a pixel.',
   body: [{ s: pillow([0.0754, -0.1374, -0.0443], [1, 0.9824, 1], 3.289, 3.664), color: 0 }],
   middle: [0.0754, -0.1374, -0.0443],
-  colors: ['#e2ac12'],
+  colors: [SILVER],
   cuts: squareCuts(0.309, FIVE, 76.5),
   grips: [...layerGrips(0.309, 9), sliceGrip(spoke(76.5))],
-  look: { plastic: '#e2ac12', border: 0, corner: 0, round: 0.016, inner: 0.02, skin: 'none', metal: true },
+  look: { ...silver(0.03), inner: 0.02 },
   views: { ...BOX_VIEWS, corner: { dir: look(-25, 16), up: Y } },
   hole: 0.13,
 };

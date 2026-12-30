@@ -4,8 +4,9 @@
  */
 
 import { add, scale } from '../puzzle/vec';
+import { SILVER, silver } from '../render/silver';
 import type { GridModId } from './ids';
-import { COLOR, type Cuts, type Draft, EDGES, FISHER, type Frame, SIX, STRAIGHT, about, boxBody, cells, foil, gripsOf, neg, sticker } from './kit';
+import { COLOR, type Cuts, type Draft, EDGES, FISHER, type Frame, SIX, STRAIGHT, about, boxBody, cells, gripsOf, neg, sticker } from './kit';
 import type { Face, Triple } from './spec';
 import { scoop } from './surface';
 
@@ -39,8 +40,8 @@ export function mirror(p: typeof MIRROR357 = MIRROR357): Draft {
     about: `A 3×5×7 in one colour, every outer layer of another thickness, so that it is solved by shape. ${BANDAGED}`,
     source: source('3x5x7-mirror-cube'),
     bodies: [{ faces: boxBody([1, 1, 1], undefined, neg(p.middle)) }],
-    colors: [COLOR.silver],
-    look: foil(0.034, 0.02, 0.012),
+    colors: [SILVER],
+    look: silver(0.034),
     middle: p.middle,
     example: "R U2 R' U2",
   };
@@ -131,8 +132,8 @@ export function curvy(p: typeof CURVY = CURVY): Draft {
     about: `A 3×5×7 as a mirror cube with curved sides: one colour, every side flat in the middle and twisted away towards the edges, so that the corners stand out. ${BANDAGED}`,
     source: source('3x5x7-twisty-mirror-cube'),
     bodies,
-    colors: ['#f4cd12'],
-    look: sticker(0.027, 0.022, 0.012),
+    colors: [SILVER],
+    look: silver(0.03),
     middle: p.middle,
     example: "R U2 R' U2",
   };
