@@ -116,7 +116,7 @@ export function buildVisuals(model: Model, built: readonly BuiltPiece[]): SceneA
     root.add(ball);
   } else if (model.core > 0.05) {
     const bare = bodies.find((x) => (x.skin ?? look.skin) === 'paint');
-    root.add(bare && look.border === 0
+    root.add(bare && (bare.skin || look.border === 0)
       ? colourBall(model.core - 0.01, bare.faces.map((f) => ({ color: colors[f.color], depth: (p) => gap(f.s, p) })), bare.faces.some((f) => f.s.kind !== 'plane'), bodyLook)
       : new THREE.Mesh(new THREE.SphereGeometry(model.core - 0.01, 64, 40), new THREE.MeshPhysicalMaterial({ ...bodyLook, vertexColors: false, color: bodies.every((x) => x.clear) ? bodies[0].plastic : bodies.some((x) => x.clear) ? '#1c1f24' : look.plastic })));
   }

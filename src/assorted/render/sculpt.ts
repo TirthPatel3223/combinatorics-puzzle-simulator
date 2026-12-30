@@ -10,8 +10,6 @@ import { type BuiltPiece, GAP, INK } from './csg';
 
 /** Radius of the edges beside a cut. */
 const ROUND = 0.016;
-/** The small cube the shell is glued to, half as long as this from the middle. */
-const CORE = 0.5;
 const AROUND = 14;
 /** Shades that make one band, see `banded`. */
 const BAND = 4;
@@ -49,7 +47,7 @@ function banded(positions: number[], normals: number[], paint: number[], indices
     }
   }
 }
-/** A black ball under the shell, whole across the cuts: what shows in the gaps between the eighths, instead of the daylight behind. */
+/** A ball under the shell in the colour of its walls, whole across the cuts: what shows in the gaps between the eighths, instead of the daylight behind. */
 const LINER = 0.895;
 const LINER_STEPS = 16;
 
@@ -184,7 +182,7 @@ function sculptPiece(wasm: ManifoldToplevel, sculpt: Sculpt, piece: Piece): Buil
         const q = [0, 0, 0];
         [q[k], q[i], q[j]] = [signs[k], (signs[i] * a) / LINER_STEPS, (signs[j] * b) / LINER_STEPS];
         const d = normalize(q as unknown as Vec3);
-        return put(sub(scale(d, LINER), shift), d, -1);
+        return put(sub(scale(d, LINER), shift), d, sculpt.wall);
       }),
     );
     for (let a = 0; a < LINER_STEPS; a++) {
@@ -193,7 +191,7 @@ function sculptPiece(wasm: ManifoldToplevel, sculpt: Sculpt, piece: Piece): Buil
         face(liner[a][b], liner[a + 1][b + 1], liner[a][b + 1]);
       }
     }
-    // The flat wall on the cut across axis k: the small black cube in the middle, the shell's own colour round it.
+    // The flat wall on the cut across axis k: in the fruit's own colour as far as the middle.
     const n: Vec3 = [0, 0, 0].map((_, x) => (x === k ? -signs[k] : 0)) as unknown as Vec3;
     const rim: Vec3[] = [];
     for (let s = 0; s <= 2 * STEPS; s++) {
@@ -202,17 +200,9 @@ function sculptPiece(wasm: ManifoldToplevel, sculpt: Sculpt, piece: Piece): Buil
       const d = normalize(q as unknown as Vec3);
       rim.push(scale(d, radius(d)));
     }
-    const middle = put([0, 0, 0], n, -1);
-    const rows = rim.map((p) => {
-      const small = scale(p, CORE / Math.max(...p.map(Math.abs)));
-      return [put(small, n, -1), put(small, n, sculpt.wall), put(p, n, sculpt.wall)];
-    });
-    rows.slice(1).forEach((q, s) => {
-      const o = rows[s];
-      face(middle, o[0], q[0]);
-      face(o[1], o[2], q[2]);
-      face(o[1], q[2], q[1]);
-    });
+    const middle = put([0, 0, 0], n, sculpt.wall);
+    const edge = rim.map((p) => put(p, n, sculpt.wall));
+    edge.slice(1).forEach((q, s) => face(middle, edge[s], q));
   }
   if (sculpt.leaves) leavesOn(wasm, sculpt.leaves, signs, sculpt.at(signs).r, put, sculpt.wall, indices);
   for (const tube of sculpt.tubes) if (tube.path.every((p) => p.every((x, a) => x * signs[a] > 0))) addTube(tube);

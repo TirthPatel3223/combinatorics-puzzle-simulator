@@ -372,7 +372,7 @@ const pillowDino = (hole: boolean): Rest => {
     ...(hole ? { notches: CUBE.map((n) => squareHole(n, w)) } : {}),
     colors: ['#1fa04a', '#2f8fd8', '#f5782a', RED, '#f2dc1f', WHITE],
     look: { plastic: hole ? '#c9b26a' : '#1a1b1f', border, corner: 0.04, rim: 0.02, round: 0.03, ridge: 0.05, ...(hole ? { trim: (p: Vec3, site: Site, room: number) => Math.min(room, length(sub(p, scale(CUBE[site.face], dot(p, CUBE[site.face])))) - ring) } : {}) },
-    core: hole ? { r: 0.34, color: '#3a3428' } : undefined,
+    core: hole ? { r: 0.34, color: '#c9b26a' } : undefined,
   } as Rest;
 };
 /** A square shaft into a face, its corners on the cuts. */
@@ -450,7 +450,7 @@ const barrelRedi = (): Rest => {
       inner: (sides) => (layersOf(sides) > 1 ? 0.04 : 0.016), segs: 288, solid: true },
     // What no corner takes along is the core. It shows only through the small holes in the middle of the faces.
     hollow: (sides) => !layersOf(sides),
-    core: { r: core, color: '#1c1d20', shape: 'octahedron' },
+    core: { r: core, shape: 'octahedron' },
     views: { corner: { dir: look(35, 28), up: Y }, face: { dir: look(45, 0), up: Y }, edge: { dir: look(0, 0), up: Y } },
   }, collar(bend, flare));
 };

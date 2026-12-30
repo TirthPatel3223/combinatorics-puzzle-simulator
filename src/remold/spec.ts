@@ -153,8 +153,8 @@ export interface Spec {
   readonly hollow?: (sides: readonly Side[]) => boolean;
   /** What a piece has besides its part of the body. */
   readonly posts?: (sides: readonly Side[]) => readonly Post[];
-  /** Radius and colour of a ball in the middle, seen through the holes, or of an octahedron with a tip under the middle of each face. */
-  readonly core?: { readonly r: number; readonly color: string; readonly shape?: 'octahedron' };
+  /** Radius and colour of a ball in the middle, seen through the holes, or an octahedron with a tip under the middle of each face, its sides in the colours of the pieces over them. */
+  readonly core?: { readonly r: number; readonly color: string } | { readonly r: number; readonly shape: 'octahedron' };
   readonly look: Look;
   readonly views: Readonly<Record<'corner' | 'face' | 'edge', LookFrom>>;
   /** Turns that undo the ones in the solved shape, before anything else can move freely. */
