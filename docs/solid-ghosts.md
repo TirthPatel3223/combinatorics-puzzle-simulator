@@ -1,12 +1,13 @@
 # Ghosts in solids, and a Dia-in-Dia
 
-Six Ghost Cubes in bodies other than a cube, all by Manish Rathod (Manqube, India), and Ji's Dia-in-Dia Octahedron. The ghosts run on the engine of the
+Seven Ghost Cubes in bodies other than a cube, all by Manish Rathod (Manqube, India), and Ji's Dia-in-Dia Octahedron. The ghosts run on the engine of the
 [N×N mods](gridmods.md), `src/gridmods`; their numbers are in `ghostSolids.ts`. The Dia-in-Dia runs on `src/assorted`, in `families/diamond.ts`.
 
 | Puzzle | `?puzzle=` | Store code | Plastic, stickers | Pieces |
 |---|---|---|---|---|
 | [3×3 Hexagonal Ghost](https://manqube.com/puzzles/3x3x3-hexagonal-ghost/) | `manqube-3x3-hexagonal-ghost` | CB5512 | blue, white | 26 |
 | [3×3 Hexagonal Bipyramid Ghost](https://thedesignerpuzzles.com/product/3x3x3-hexagonal-bipyramid-ghost-cube/) | `manqube-3x3-hexagonal-bipyramid-ghost` | CB5498 | black, silver | 26 |
+| [3×3 Octahedron Ghost](https://manqube.com/puzzles/3x3x3-octahedron-ghost/) | `manqube-3x3-octahedron-ghost` | CB5618 | blue, golden yellow | 26 |
 | [4×4 Hexagonal Bipyramid Ghost](https://manqube.com/puzzles/4x4x4-hexagonal-bipyramid-ghost/) | `manqube-4x4-hexagonal-bipyramid-ghost` | CB5554 | blue, orange | 56 |
 | [4×4 Octahedron Ghost](https://thedesignerpuzzles.com/product/4x4x4-octahedron-ghost-cube-manqube/) | `manqube-4x4-octahedron-ghost` | none found | white, red | 56 |
 | [4×4 Dodecahedron Ghost](https://manqube.com/puzzles/4x4x4-dodecahedron-ghost-cube/) | `manqube-4x4-dodecahedron-ghost` | CB5439 | black, cyan | 56 |
@@ -31,14 +32,17 @@ A side of the body is 1 from the middle. `off` is 1 minus the correlation, so 0 
 |---|---|---|---|---|---|---|
 | 3×3 Hexagonal | six-sided prism, half height 0.94 | 0.426 | 83.2°, 22.3°, 67.9° | 0.035 | 0.12, 0.11 | 0.11 |
 | 3×3 Hexagonal Bipyramid | six-sided double pyramid, tips at 1.13 | 0.406 | 16.6°, 60.7°, 43.6° | 0.022 | 0.20 | 0.22 |
+| 3×3 Octahedron | octahedron, 0.84 times as high as a regular one | 0.404 | 33.6°, 85.5°, 19.2° | 0.007 | 0.16, 0.14, 0.09, 0.09 | 0.29 |
 | 4×4 Hexagonal Bipyramid | six-sided double pyramid, tips at 1.23 | 0.283 | 46.9°, 81.7°, 22.2°, 67.8° | 0.031 | 0.24, 0.23 | 0.39 |
 | 4×4 Octahedron | regular octahedron | 0.323 | 56.7°, 10.8°, 41.4°, 55.9° | 0.004 | 0.16, 0.10 | 0.08 |
 | 4×4 Dodecahedron | regular dodecahedron | 0.303 | 8.9°, 48.1°, 13.3°, 88.3° | 0.019 | 0.18, 0.10, 0.12, 0.16 | 0.19 |
 | 4×4 Icosahedron | regular icosahedron | 0.312 | 72.8°, 22.6°, 64.9°, 17.4° | 0.023 | 0.15, 0.20 | 0.21 |
 
-- **The layers are stacked along an axis of the body itself:** square to a side in the 4×4 Octahedron, through a corner in the Dodecahedron and the Icosahedron, nearly square to a side in
+- **In five of the seven the layers are stacked along an axis of the body itself:** square to a side in the 4×4 Octahedron, through a corner in the Dodecahedron and the Icosahedron, nearly square to a side in
   the bipyramids. The fit did not demand this; it only tried those axes among its starts.
-- **4×4 Hexagonal Bipyramid:** the least certain of the six. The pattern is right on all three photos, but the held-out one shows cuts some pixels off along the rim. Its height is 1.23 by the fit
+- **3×3 Octahedron:** its body is not regular. Seen from the corners alone a regular one seemed to fit, but then the cuts that should be parallel are not. Pressed in along one
+  diagonal, all of them fit together.
+- **4×4 Hexagonal Bipyramid:** the least certain of the seven. The pattern is right on all three photos, but the held-out one shows cuts some pixels off along the rim. Its height is 1.23 by the fit
   and 1.05 to 1.1 by the marked corners alone.
 - **4×4 Icosahedron:** two more photos could not be used. Outer layers stand turned in them.
 - **3×3 Hexagonal:** one photo was left out, because its corners could not be placed.
@@ -46,7 +50,7 @@ A side of the body is 1 from the middle. `off` is 1 minus the correlation, so 0 
 **Dia-in-Dia:** a tip ends halfway from the corner to the middle and a layer at a quarter, which three photos agree with. Under the tips there is room for the neighbouring layers to turn; its form is worked out,
 not seen.
 
-**Guesses:** the blue, white and pink sides of the Dia-in-Dia, which are in no photo; the insides of all seven puzzles; how round the edges of the pieces are; and the exact shades.
+**Guesses:** the blue, white and pink sides of the Dia-in-Dia, which are in no photo; the insides of all eight puzzles; how round the edges of the pieces are; and the exact shades.
 
 ## Does every piece have its own shape?
 
@@ -57,6 +61,7 @@ measures how far its outside would stick out or fall short. 0.01 is about 0.4 mm
 |---|---|---|---|---|
 | 3×3 Hexagonal | 0.018 | 0.050 | 0.055 | 2 centres in 1 group |
 | 3×3 Hexagonal Bipyramid | 0.011 | 0.067 | 0.110 | 2 centres in their own place, turned |
+| 3×3 Octahedron | 0.015 | 0.049 | 0.122 | 2 centres in 1 group |
 | 4×4 Hexagonal Bipyramid | 0.002 | 0.039 | 0.059 | 9 centres in 3 groups |
 | 4×4 Octahedron | 0.003 | 0.006 | 0.014 | 24 centres in 9 groups; 18 edges in 9 groups; 4 corners in 2 groups |
 | 4×4 Dodecahedron | 0.006 | 0.022 | 0.075 | 8 centres in 3 groups |
@@ -75,6 +80,7 @@ Share of neighbouring pieces still joined as they were (`mixing.gen.ts`, 200 scr
 |---|---|---|
 | 3×3 Hexagonal | 2.7% | 2.5% |
 | 3×3 Hexagonal Bipyramid | 2.8% | 2.5% |
+| 3×3 Octahedron | 2.6% | 2.4% |
 | 4×4 Hexagonal Bipyramid | 2.7% | 2.5% |
 | 4×4 Octahedron | 2.8% | 2.8% |
 | 4×4 Dodecahedron | 2.4% | 2.3% |
@@ -92,6 +98,11 @@ The app's meshes over the photos; only the camera is fitted. The wrong model has
 | 3×3 Hexagonal | 212708 \* | 0.930 | 0.809 |
 | 3×3 Hexagonal Bipyramid | 215620 | 0.893 | 0.806 |
 | 3×3 Hexagonal Bipyramid | 215642 \* | 0.884 | 0.802 |
+| 3×3 Octahedron | 213518 | 0.965 | 0.859 |
+| 3×3 Octahedron | 213556 | 0.963 | 0.868 |
+| 3×3 Octahedron | 213717 | 0.965 | 0.817 |
+| 3×3 Octahedron | 213733 | 0.960 | 0.897 |
+| 3×3 Octahedron | 213816 \* | 0.956 | 0.921 |
 | 4×4 Hexagonal Bipyramid | 044755 | 0.897 | 0.769 |
 | 4×4 Hexagonal Bipyramid | 044845 | 0.902 | 0.747 |
 | 4×4 Hexagonal Bipyramid | 045112 \* | 0.858 | 0.783 |

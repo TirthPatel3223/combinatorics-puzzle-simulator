@@ -12,6 +12,7 @@ const FACTS: Record<GridModId, readonly [pieces: number, free: number]> = {
   'manqube-3x3-hexagonal-ghost': [26, 5],
   'manqube-3x3-hexagonal-bipyramid-ghost': [26, 5],
   'manqube-4x4-hexagonal-bipyramid-ghost': [56, 7],
+  'manqube-3x3-octahedron-ghost': [26, 5],
   'manqube-4x4-octahedron-ghost': [56, 7],
   'manqube-4x4-dodecahedron-ghost': [56, 7],
   'manqube-4x4-icosahedron-ghost': [56, 7],
