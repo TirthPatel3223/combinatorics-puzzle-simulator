@@ -210,7 +210,7 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
       area = keep(new wasm.CrossSection(loops, 'NonZero'));
       if (isTraced) area = keep(area.offset(-(border + corner), 'Miter', 4, 48));
     }
-    let done = keep(keep(area.offset(corner, 'Round', 2, 48)).simplify(1.5e-4));
+    let done = keep(keep(area.offset(corner, 'Round', 2, 48)).simplify(look.stops ? 3e-5 : 1.5e-4));
     for (const [q, side] of crop) {
       const t = trace(chart, q);
       if (!t || typeof t === 'string') throw new Error('A sticker is cropped by a line across it');

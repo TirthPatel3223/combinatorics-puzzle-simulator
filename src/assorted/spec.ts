@@ -84,6 +84,8 @@ export interface Look {
   readonly ridge?: number;
   /** Radius of the edges that run inwards. */
   readonly inner?: number;
+  /** The rounding of an edge ends where the edge does, if the piece goes on there: at the inside corners of an opening. */
+  readonly stops?: boolean;
   /** No stickers: the outsides of the pieces are plastic in the face's colour. */
   readonly skin?: 'paint';
   /** With a painted skin: the colours of the outside run all the way through a piece, as in a stickerless puzzle, and the ball in the middle has them too unless only the 'pieces' do. */

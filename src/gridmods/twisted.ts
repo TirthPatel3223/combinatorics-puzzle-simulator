@@ -5,7 +5,7 @@
  */
 
 import type { GridModId } from './ids';
-import { COLOR, type Cuts, type Draft, STRAIGHT, X, Y, Z, boxBody, cells, cube, foil, gripsOf, neg, plain, sticker } from './kit';
+import { COLOR, type Cuts, type Draft, EDGES, STRAIGHT, X, Y, Z, boxBody, cells, cube, foil, gripsOf, neg, plain, sticker } from './kit';
 import type { Block, Body, Face, Triple } from './spec';
 import { bend, scoop } from './surface';
 import { type Vec3, dot } from '../puzzle/vec';
@@ -158,9 +158,6 @@ function penroseMirror({ c, u, round }: typeof SIZES.penrose): Draft {
 
 // -------------------------------------------------------------------------------------------------- the Curvy Mirror
 
-const AXES: readonly Vec3[] = [X, Y, Z];
-/** The twelve edges: along `a`, between the sides `u` and a × u. */
-const EDGES = AXES.flatMap((a, k) => AXES.filter((_, i) => i !== k).flatMap((v) => [v, neg(v)]).map((u) => ({ a, u, k })));
 function curvyMirror({ c, u, arc, dent }: typeof SIZES.curvy): Draft {
   const cuts = cube(4, u);
   const at = neg(c);

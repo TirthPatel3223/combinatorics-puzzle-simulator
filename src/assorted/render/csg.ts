@@ -392,12 +392,26 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
         });
         return parts.filter((q) => q.length > 1).map((points) => ({ ...c, points }));
       };
-      const removers = findCreases(solid.getMesh(), surfaces, prims).flatMap(split).flatMap((c) =>
+      /** Not two walls deep in an opening, nor the speck where a round corner runs into a wall. */
+      const isEdge = ({ a, b, points }: Crease) => (surfaces[a].outer || surfaces[b].outer) && points.some((p) => length(sub(p, points[0])) > 0.004);
+      /** A remover cut off at the ends of its crease beyond which the piece goes on: there it would cut a groove. */
+      const stopped = (m: Manifold, { a, b, points }: Crease): Manifold => [points, [...points].reverse()].reduce((left, line) => {
+        const [p] = line;
+        // The last bit of a crease may be too short to tell its direction.
+        const back = line.find((q) => length(sub(q, p)) > 0.01) ?? line[line.length - 1];
+        const along = normalize(cross(surfaces[a].n(p), surfaces[b].n(p)));
+        const out = scale(along, dot(along, sub(p, back)) < 0 ? -1 : 1);
+        const beyond = sub(add(p, scale(out, 0.03)), scale(add(surfaces[a].n(p), surfaces[b].n(p)), 0.01));
+        const isIn = spec.body.every((f) => !!f.inner !== piece.inner || gap(f.s, beyond) < 0) && model.sidesOf(beyond)?.every((x, i) => x === piece.sides[i]);
+        // A hair over, so that no film is left between two of them.
+        return isIn ? keep(left.trimByPlane(scale(out, -1) as [number, number, number], -dot(out, p) - 0.001)) : left;
+      }, m);
+      const removers = findCreases(solid.getMesh(), surfaces, prims).filter((c) => !look.stops || isEdge(c)).flatMap(split).flatMap((c) =>
         creaseRemovers(wasm, surfaces[c.a], surfaces[c.b], c.points, {
-          ...(surfaces[c.a].outer && surfaces[c.b].outer ? ridge : { ...opts, innerRadius: within(surfaces[c.a], surfaces[c.b], c.points[c.points.length >> 1]) }),
+          ...(surfaces[c.a].outer && surfaces[c.b].outer ? (look.stops && piece.inner ? { ...ridge, outerRadius: look.round } : ridge) : { ...opts, innerRadius: within(surfaces[c.a], surfaces[c.b], c.points[c.points.length >> 1]) }),
           // A straight crease needs no profiles between its ends.
           step: surfaces[c.a].kind === 'plane' && surfaces[c.b].kind === 'plane' ? 0.4 : 0.08,
-        }).map(keep),
+        }).map(keep).map((m) => (look.stops ? stopped(m, c) : m)),
       );
       if (removers.length) solid = keep(M.difference([solid, ...removers]));
     }

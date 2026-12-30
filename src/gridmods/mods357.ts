@@ -3,11 +3,11 @@
  * and pieces of the body reach past the cuts. Fitted to the maker's photos: docs/hknowstore-357-mods.md.
  */
 
-import { type Vec3, add, dot, scale } from '../puzzle/vec';
+import { add, scale } from '../puzzle/vec';
 import type { GridModId } from './ids';
-import { COLOR, type Cuts, type Draft, FISHER, type Frame, SIX, STRAIGHT, about, boxBody, cells, foil, gripsOf, neg, sticker, X, Y, Z } from './kit';
+import { COLOR, type Cuts, type Draft, EDGES, FISHER, type Frame, SIX, STRAIGHT, about, boxBody, cells, foil, gripsOf, neg, sticker } from './kit';
 import type { Face, Triple } from './spec';
-import { type Surf, region, relief } from './surface';
+import { scoop } from './surface';
 
 const source = (page: string) => `Modelled on the maker's photos at <a href="https://manqube.com/puzzles/${page}/" target="_blank" rel="noopener">Manqube</a>.`;
 
@@ -104,107 +104,35 @@ export function fisher(p: typeof FISHER357 = FISHER357): Draft {
 /**
  * Lengths in halves of the body's side. `middle`: the body's middle seen from the mechanism's. The flat part of a side
  * ends at four arcs of radius `r`, each touching an edge where it starts in a corner. Between two sides lies one twisted
- * strip per edge, dented: with u and v its depths into the two sides, each divided by the depth of that side's arc there,
- * u + v - `bend` u v = 1. The arcs were fitted to the maker's photos; `bend` was measured on the maker's 4×4 Curvy
- * Mirror, which has the same body.
+ * strip per edge, hollowed out by `dent` (surface.ts, Scoop). The arcs were fitted to the maker's photos; `dent` was
+ * measured on the maker's 4×4 Curvy Mirror, which has the same body (twisted.ts).
  */
-export const CURVY = { t: 1 / 5.879, middle: [0.091, 0.163, 0.05] as Triple, r: 2.503, bend: 0.78 };
-
-/** Right and down on a side as seen from outside. */
-const SIDE_FRAMES: readonly (readonly [n: Vec3, right: Vec3, down: Vec3])[] = [
-  [X, neg(Y), Z], [neg(X), Y, Z], [Y, X, Z], [neg(Y), neg(X), Z], [Z, neg(X), Y], [neg(Z), X, Y],
-];
-
-/** How far in from its edge an arc lies, at `s` along the edge: nothing at the corner where it starts (s = 1). */
-export function arcDepth(r: number, s: number): number {
-  const from = 1 - Math.max(-1, Math.min(1, s));
-  return r - Math.sqrt(r * r - from * from);
-}
+export const CURVY = { t: 1 / 5.879, middle: [0.091, 0.163, 0.05] as Triple, r: 2.503, dent: 0.78 };
 
 /**
- * How far below a flat side the strip along one of its edges is, at `u` towards that edge and `s` along it. A strip
- * belongs to the side whose arc is the deeper one at that place (s < 0), where it lies nearly level; the other side stays
- * flat up to its own arc, which is the sharp edge between the two.
+ * Pieces beside a corner, by their place from the left, the bottom and the back, that hold the last bit of a strip's sticker.
+ * The other eight that the photos show are left black, by no rule. (4, 2, 1) is in no photo and taken for one of these, the
+ * smaller (4, 0, 5) and (4, 2, 2) for black.
  */
-function strip(p: typeof CURVY, u: number, s: number): number {
-  const from = 1 - u;
-  // No arc is deeper than one half of the side.
-  if (s >= 0 || from >= 1) return 0;
-  const into = arcDepth(p.r, s);
-  if (from >= into) return 0;
-  const part = Math.max(0, from / into);
-  return (arcDepth(p.r, -s) * (1 - part)) / (1 - p.bend * part);
-}
-/** The deepest of the strips of a side's four edges over a point of it. */
-const depth = (p: typeof CURVY, x: number, y: number): number => Math.max(strip(p, x, y), strip(p, y, -x), strip(p, -x, -y), strip(p, -y, x));
-/** How far a point of a side is beyond the arcs: above 0 past one, below 0 inside all four. */
-function beyondArcs(p: typeof CURVY, x: number, y: number): number {
-  return Math.max(arcDepth(p.r, y) - 1 + x, arcDepth(p.r, -x) - 1 + y, arcDepth(p.r, -y) - 1 - x, arcDepth(p.r, x) - 1 - y);
-}
-
-/**
- * How far a point of a side is past where the sticker of a corner piece ends there: above 0 past it. Towards an edge
- * the sticker runs to the side's own arc where that is the sharp edge (s > 0), and to the next side where the strip is
- * its own.
- */
-function pastSticker(p: typeof CURVY, x: number, y: number): number {
-  const edge = (u: number, s: number) => u - 1 + (s > 0 ? arcDepth(p.r, s) : 0);
-  return Math.max(edge(x, y), edge(y, -x), edge(-x, -y), edge(-y, x));
-}
-
-/**
- * The six sides: flat inside the arcs, and beyond them dented towards the next side. Only the corner pieces of a side
- * (`outer`: its thick layers on both axes) have stickers beyond the arcs.
- */
-function curvyFaces(p: typeof CURVY): (outer: readonly boolean[]) => Face[] {
-  const sides = SIDE_FRAMES.map(([n, right, down]) => {
-    const k = n.findIndex((x) => x !== 0) as 0 | 1 | 2;
-    const side = n[k] as 1 | -1;
-    /** A point's coordinates on this side. */
-    const at = (q: Vec3): [number, number] => {
-      const v = add(q, scale(p.middle, -1));
-      return [dot(v, right), dot(v, down)];
-    };
-    const spot = (u: number, v: number): Vec3 => {
-      const q = [0, 0, 0];
-      [q[(k + 1) % 3], q[(k + 2) % 3]] = [u, v];
-      return q as unknown as Vec3;
-    };
-    // The dents begin at the arcs: there the side folds.
-    const s: Surf = relief(k, side, 1 + side * p.middle[k], (u, v) => 1 + side * p.middle[k] - depth(p, ...at(spot(u, v))), (u, v) => beyondArcs(p, ...at(spot(u, v))));
-    /** Above 0 beyond an arc. */
-    const past = (q: Vec3) => beyondArcs(p, ...at(q));
-    return { k, s, flat: region(past), beyond: region((q) => -past(q)), own: region((q) => pastSticker(p, ...at(q))) };
-  });
-  return (outer) =>
-    sides.flatMap(({ k, s, flat, beyond, own }): Face[] =>
-      outer[(k + 1) % 3] && outer[(k + 2) % 3]
-        ? [{ s, color: 0, only: [own] }]
-        : [
-            { s, color: 0, only: [flat] },
-            { s, color: -1, only: [beyond] },
-          ],
-    );
-}
-
-/** The eight kinds of block: which of its three layers are outermost ones. */
-const KINDS = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [(i & 4) > 0, (i & 2) > 0, (i & 1) > 0]);
-const kindOf = (cuts: Cuts) => (x: number, y: number, z: number) => [x, y, z].reduce((sum, i, k) => sum * 2 + Number(i === 0 || i === cuts[k].length), 0);
+const STRIP_ENDS = new Set(['0,0,5', '0,2,1', '1,0,0', '1,0,6', '4,0,1', '4,2,1']);
 
 export function curvy(p: typeof CURVY = CURVY): Draft {
   const cuts = cuts357(p.t);
+  const strips = EDGES.map(({ a, u, k }) => ({ k, s: scoop(a, u, p.middle, p.r, p.dent) }));
+  // A strip has a sticker of its own at each end, on the pieces in the outermost layers along its edge; in between it is bare.
+  const bodies = Array.from({ length: 8 }, (_, bits) => ({ faces: [...boxBody([1, 1, 1], undefined, neg(p.middle)), ...strips.map(({ s, k }): Face => ({ s, color: (bits >> k) & 1 ? 0 : -1 }))] }));
+  const outer = (i: number, k: number) => i === 0 || i === cuts[k].length;
   return {
     axes: STRAIGHT,
     cuts,
-    blocks: cells(cuts, kindOf(cuts)),
+    blocks: cells(cuts, (...i) => (i.every(outer) || STRIP_ENDS.has(i.join()) ? i.reduce((b, x, k) => b + (outer(x, k) ? 1 << k : 0), 0) : 0)),
     grips: grips357(cuts),
     meta: 'Manqube',
     about: `A 3×5×7 as a mirror cube with curved sides: one colour, every side flat in the middle and twisted away towards the edges, so that the corners stand out. ${BANDAGED}`,
     source: source('3x5x7-twisty-mirror-cube'),
-    bodies: KINDS.map(curvyFaces(p)).map((faces) => ({ faces })),
+    bodies,
     colors: ['#f4cd12'],
-    // Painted on the body: laid on as plates of their own, stickers would cut under the folds.
-    look: { ...sticker(0.027, 0.022, 0.012), skin: 'paint' },
+    look: sticker(0.027, 0.022, 0.012),
     middle: p.middle,
     example: "R U2 R' U2",
   };

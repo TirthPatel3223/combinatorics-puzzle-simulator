@@ -24,9 +24,7 @@ export type Surf =
   /** The front and the back of a five-pointed star: |z| below a height that falls from a flat middle towards the rim. */
   | ({ readonly kind: 'roof' } & Roof)
   /** The inside of one side of a wavy cube, across an axis; how far out it is over (u, v): f0 + f1 (u² + v²) + f2 u²v² + f3 (u⁴ + v⁴). */
-  | { readonly kind: 'wavy'; readonly k: 0 | 1 | 2; readonly side: 1 | -1; readonly f: readonly [number, number, number, number]; readonly at?: Height; readonly fold?: Height }
-  /** A part of a face, negative inside: the distance to its border, for a face's `only` list. */
-  | { readonly kind: 'region'; readonly f: (p: Vec3) => number }
+  | { readonly kind: 'wavy'; readonly k: 0 | 1 | 2; readonly side: 1 | -1; readonly f: readonly [number, number, number, number] }
   /** A ball with a cap round the end of its axis, then rings of equal angles, and grooves between them. */
   | { readonly kind: 'ridged'; readonly c: Vec3; readonly a: Vec3; readonly r: number; readonly depth: number; readonly cap: number; readonly ring: number };
 
@@ -53,27 +51,45 @@ export function dip(r: number, s: number): readonly [depth: number, slope: numbe
   // Never quite 0, or the strip would have no width at the corner.
   return [Math.max(1e-3, r - y), -x / y];
 }
-const held = (x: number) => Math.min(1, Math.max(0, x));
-/** Below 1 where the strip is hollowed out, and how fast that grows with the place along the edge and the depths below u and w. */
-function hollow({ a, u, w, at, r, dent }: Scoop, p: Vec3): { f: number; ds: number; du: number; dw: number } {
-  const q = sub(p, at);
-  const s = dot(a, q);
-  const [[da, sa], [db, sb]] = [dip(r, s), dip(r, -s)];
-  const [x, y] = [(1 - dot(u, q)) / da, (1 - dot(w, q)) / db];
-  const fx = 1 - (x > 0 && x < 1 ? dent * held(y) : 0);
-  const fy = 1 - (y > 0 && y < 1 ? dent * held(x) : 0);
-  return { f: x + y - dent * held(x) * held(y), ds: (-fx * x * sa) / da + (fy * y * sb) / db, du: fx / da, dw: fy / db };
+/** How far down the strip is, as a fraction of its depth, at a fraction y of the way to the other arc, and how fast that grows; straight on past both arcs. */
+function fall(dent: number, y: number): readonly [number, number] {
+  if (y < 0) return [1 - (1 - dent) * y, dent - 1];
+  if (y > 1) return [(1 - y) / (1 - dent), -1 / (1 - dent)];
+  return [(1 - y) / (1 - dent * y), (dent - 1) / (1 - dent * y) ** 2];
+}
+/**
+ * The signed distance to a strip, above 0 where it is hollowed out, and the normal at the nearest point of it. The strip is
+ * taken as a height over the side it is nearer to being level with: a strip can be far shallower than a rounded edge, and
+ * seen any other way it would not tell how deep below it a point is.
+ */
+function hollow({ a, u, w, at, r, dent }: Scoop, p: Vec3): { far: number; n: Vec3 } {
+  const [up, over, end] = dot(a, sub(p, at)) > 0 ? [u, w, 1] : [w, u, -1];
+  let q = p;
+  let n = up;
+  let first = 0;
+  for (let i = 0; i < 5; i++) {
+    const v = sub(q, at);
+    const s = end * dot(a, v);
+    const [[near, dn], [other, d]] = [dip(r, s), dip(r, -s)];
+    const y = (1 - dot(over, v)) / other;
+    const [h, dh] = fall(dent, y);
+    // `dip` of -s grows with s as fast as it falls with its own argument.
+    const ds = dn * h + (near * dh * y * d) / other;
+    const slope = add(up, add(scale(a, end * ds), scale(over, (-near * dh) / other)));
+    const l = length(slope);
+    const high = dot(up, v) - 1 + near * h;
+    n = scale(slope, 1 / l);
+    if (!i) first = high;
+    if (Math.abs(high) < 1e-9) break;
+    // Down along the normal, and back beside p: the nearest point is where the two agree.
+    const foot = sub(q, scale(n, high / l));
+    const off = sub(p, foot);
+    q = add(foot, sub(off, scale(n, dot(off, n))));
+  }
+  return { far: Math.sign(first) * length(sub(p, q)), n };
 }
 /** The strip across the edge as fractions of the two depths: how far below u it is at a fraction y below w. */
 export const across = (dent: number, y: number): number => (y > 1 ? (1 - y) / (1 - dent) : y < 0 ? 1 - y : (1 - y) / (1 - dent * y));
-
-/**
- * A side of a body by a height of its own over (u, v), the two coordinates after its axis; f[0] is then only the most it
- * reaches. Stickers can be laid on it.
- */
-export type Height = (u: number, v: number) => number;
-export const relief = (k: 0 | 1 | 2, side: 1 | -1, top: number, at: Height, fold?: Height): Surf => ({ kind: 'wavy', k, side, f: [top, 0, 0, 0], at, fold });
-export const region = (f: (p: Vec3) => number): Surf => ({ kind: 'region', f });
 
 /** A star with a tip at the top, measured at its sharp corners. Every tip has a long slope and two steeper ones beside it. */
 export interface Roof {
@@ -100,11 +116,7 @@ export const wavy = (k: 0 | 1 | 2, side: 1 | -1, f: readonly [number, number, nu
 export const ridged = (c: Vec3, a: Vec3, r: number, depth: number, cap: number, ring: number): Surf => ({ kind: 'ridged', c, a: normalize(a), r, depth, cap, ring });
 
 /** How far out a wavy side is over a point, and how fast that grows along the two directions in it. */
-export function wave({ f, at }: Extract<Surf, { kind: 'wavy' }>, u: number, v: number): readonly [h: number, du: number, dv: number] {
-  if (at) {
-    const e = 1e-5;
-    return [at(u, v), (at(u + e, v) - at(u - e, v)) / (2 * e), (at(u, v + e) - at(u, v - e)) / (2 * e)];
-  }
+export function wave({ f }: Extract<Surf, { kind: 'wavy' }>, u: number, v: number): readonly [h: number, du: number, dv: number] {
   const [a, b] = [u * u, v * v];
   return [f[0] + f[1] * (a + b) + f[2] * a * b + f[3] * (a * a + b * b), 2 * u * (f[1] + f[2] * b + 2 * f[3] * a), 2 * v * (f[1] + f[2] * a + 2 * f[3] * b)];
 }
@@ -247,8 +259,7 @@ export function gap(s: Surf, p: Vec3): number {
     return (a > 0 && b > 0 ? Math.hypot(a, b) : Math.max(a, b)) - s.r;
   }
   if (s.kind === 'scoop') {
-    const { f, ds, du, dw } = hollow(s, p);
-    return (1 - f) / Math.hypot(ds, du, dw);
+    return hollow(s, p).far;
   }
   if (s.kind === 'outline') {
     const [r, slope] = reach(s, Math.atan2(p[0], p[1]));
@@ -263,7 +274,6 @@ export function gap(s: Surf, p: Vec3): number {
     return (s.side * p[s.k] - h) / Math.hypot(1, du, dv);
   }
   if (s.kind === 'ridged') return length(sub(p, s.c)) - ridge(s, tilt(s, p))[0];
-  if (s.kind === 'region') return s.f(p);
   return length(spoke(s, p)) - s.r;
 }
 
@@ -281,8 +291,7 @@ export function normalAt(s: Surf, p: Vec3): Vec3 {
     return a > 0 && b > 0 ? normalize(add(scale(s.u, a), scale(s.w, b))) : a > b ? s.u : s.w;
   }
   if (s.kind === 'scoop') {
-    const { ds, du, dw } = hollow(s, p);
-    return normalize(add(scale(s.a, -ds), add(scale(s.u, du), scale(s.w, dw))));
+    return hollow(s, p).n;
   }
   if (s.kind === 'outline') {
     const angle = Math.atan2(p[0], p[1]);
@@ -299,11 +308,6 @@ export function normalAt(s: Surf, p: Vec3): Vec3 {
     const n = [0, 0, 0];
     [n[s.k], n[(s.k + 1) % 3], n[(s.k + 2) % 3]] = [s.side, -du, -dv];
     return normalize(n as unknown as Vec3);
-  }
-  if (s.kind === 'region') {
-    const e = 1e-5;
-    const along = (k: number) => s.f(p.map((x, i) => (i === k ? x + e : x)) as unknown as Vec3) - s.f(p.map((x, i) => (i === k ? x - e : x)) as unknown as Vec3);
-    return normalize([along(0), along(1), along(2)]);
   }
   // A ridged ball counts as smooth here: its rings are drawn by ridged.ts.
   return normalize(s.kind === 'ball' || s.kind === 'ridged' ? sub(p, s.c) : spoke(s, p));
@@ -403,20 +407,6 @@ export function chartOf(s: Surf, middle: Vec3): Chart {
       from: (x, y, lift) => {
         const p = over(add(scale(u, x), scale(w, y)));
         return add(p, scale(normalAt(s, p), lift));
-      },
-    };
-  }
-  if (s.kind === 'wavy' && s.at) {
-    // Seen square to the side; the two directions in this order so that x × y looks outwards.
-    const [i, j] = s.side > 0 ? [(s.k + 1) % 3, (s.k + 2) % 3] : [(s.k + 2) % 3, (s.k + 1) % 3];
-    return {
-      s,
-      to: (p) => [p[i], p[j]],
-      from: (x, y, lift) => {
-        const p = [0, 0, 0];
-        [p[i], p[j]] = [x, y];
-        p[s.k] = s.side * wave(s, p[(s.k + 1) % 3], p[(s.k + 2) % 3])[0];
-        return add(p as unknown as Vec3, scale(normalAt(s, p as unknown as Vec3), lift));
       },
     };
   }

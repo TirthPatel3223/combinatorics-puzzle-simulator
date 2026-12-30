@@ -76,6 +76,8 @@ export interface Look {
    * their border from the edge one sees: further in along a sharp edge, of which the rounding takes more away.
    */
   readonly inner?: number;
+  /** With `inner`: as much flat plastic shows round a sticker on every side, beside blunt edges too. */
+  readonly even?: boolean;
   /** Radius of the corners where two cuts cross, if they are rounder than those at the rim of a face; on painted pieces those of centres, edges and corners may differ. */
   readonly crossing?: number | Triple;
   /** Radius of the rounded edges. */

@@ -11,6 +11,8 @@ export const Z: Vec3 = [0, 0, 1];
 export const SIDES: readonly Vec3[] = [X, [-1, 0, 0], Y, [0, -1, 0], Z, [0, 0, -1]];
 export const D = Math.PI / 180;
 export const neg = (v: Vec3): Vec3 => scale(v, -1);
+/** The twelve edges of a cube: along `a`, the k-th axis, between the sides `u` and a × u. */
+export const EDGES: readonly { readonly a: Vec3; readonly u: Vec3; readonly k: number }[] = [X, Y, Z].flatMap((a, k, all) => all.filter((_, i) => i !== k).flatMap((v) => [v, neg(v)]).map((u) => ({ a, u, k })));
 export const turned = (axis: Vec3, degrees: number, v: Vec3): Vec3 => mat3Vec(axisAngleMat3(normalize(axis), degrees * D), v);
 /** The direction at an azimuth from the front round to the right, and a height. */
 export const look = (azimuth: number, elevation: number): Vec3 => [Math.sin(azimuth * D) * Math.cos(elevation * D), Math.sin(elevation * D), Math.cos(azimuth * D) * Math.cos(elevation * D)];

@@ -9,8 +9,8 @@ Four of Manqube's 3×5×7 puzzles, on the engine in `src/gridmods` (specs in `mo
 | 3×5×7 Mirror Cube | [3x5x7-mirror-cube](https://manqube.com/puzzles/3x5x7-mirror-cube/) | a cube, off the mechanism's middle |
 | 3×5×7 Curvy Mirror Cube | [3x5x7-twisty-mirror-cube](https://manqube.com/puzzles/3x5x7-twisty-mirror-cube/) | a mirror cube with twisted sides |
 
-The maker sells the last one as the Twisty Mirror Cube; HKNowStore's "Curvy Mirror" is taken to be that puzzle (same
-price and photos at other shops). The app's plain 3×5×7 (`src/cuboids`) has none of these bodies, so none was dropped.
+The maker sells the last one as the Twisty Mirror Cube; HKNowStore's "Curvy Mirror" is taken to be that puzzle: both are
+95 mm wide, black with yellow stickers. The app's plain 3×5×7 (`src/cuboids`) has none of these bodies, so none was dropped.
 
 ## Turns
 
@@ -43,10 +43,24 @@ constants at the top of each body in `mods357.ts`.
 - **Colours:** the usual six on the Axis and the Fisher, one yellow on the Curvy Mirror, silver foil on the Mirror as in
   the maker's photos (HKNowStore's listing names a pink sticker on the same cube).
 
-The Curvy Mirror's stickers are painted on the body (`skin: 'paint'`): plates laid on as pieces of their own cut under the
-folds of its sides and showed black dashes. `paint.ts` divides their borders a little more coarsely than usual to keep the
-mesh small. Its sides are a grid of their own in `csg.ts`, folded along the arcs: points near an
-arc are moved onto it and the normals beside it are taken per triangle, or the fold is drawn as a saw.
+### The Curvy Mirror's body and stickers
+
+The body is a cube with twelve hollow strips cut out (`scoop` in `surface.ts`), as on the 4×4 Curvy Mirror. It was first built
+from six sides with heights on a grid and painted stickers, which left ragged borders and torn folds. What the photos show
+and the model follows:
+
+- A black line runs along every arc: the flat part of a side and the end of a strip have a sticker each, also on one piece.
+- Beside its deep arc a strip falls away steeply, and there the maker leaves a black wedge. The sticker ends where the strip
+  gets steeper than 45° (`STEEP` in `outline.ts`).
+- In the middle the strips are black. Their ends are yellow on the corners and on some pieces beside them. Thirteen of these
+  small ends are in the photos, which agree wherever two show the same one: five are yellow, eight black (`STRIP_ENDS`). No rule was found.
+  Three are in no photo: the largest is made yellow, two small ones black. **Guess.** Six more have no room for a sticker.
+
+Two things the exact shape needs:
+
+- The distance to a strip must be true (`hollow` in `surface.ts`): near a corner a strip is shallower than the rounded edges, and a
+  distance good only close to the surface makes the rounding dig in.
+- Rounding runs on a little past the end of an edge, and a strip may lie just below: hence the short steps in `csg.ts`.
 
 ## Scrambles
 
@@ -73,7 +87,10 @@ photos each. "Wrong" is the first photo with every cut moved by 0.08 of half the
 | Axis | 0.852, 0.880, 0.863 | 0.793 |
 | Fisher | 0.899, 0.911, 0.909 | 0.846 |
 | Mirror | 0.933, 0.926, 0.897 | 0.846 |
-| Curvy Mirror | 0.894, 0.882, 0.908 | 0.787 |
+| Curvy Mirror | 0.901, 0.902, 0.913 | 0.763 |
+
+The Curvy Mirror's row is from `--quick`, which only touches up the saved cameras. Its old painted model gives 0.897, 0.881, 0.909
+that way.
 
 The photos are the maker's shop pictures, cropped, and are not committed. The borders of the Mirror and the Curvy Mirror
 were set to what the layover reads off the photos.

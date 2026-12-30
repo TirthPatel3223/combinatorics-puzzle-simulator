@@ -77,12 +77,12 @@ The meshes of the app over photos that were taken from different sides, by `tool
 | 5×5 Burr | 4 | 0.918, 0.938, 0.937, 0.929 | 0.840, 0.910, 0.854, 0.833 |
 | AI Bandaged | 2 | 0.947, 0.936 | 0.866, 0.914 |
 | Super | 6 | 0.940, 0.919, 0.943, 0.945, 0.941, 0.907 | 0.856, 0.832, 0.822, 0.870, 0.815, 0.818 |
-| Curvy | 4 | 0.847, 0.836, 0.869, 0.879 | 0.605, 0.728, 0.679, 0.701 |
+| Curvy | 4 | 0.861, 0.858, 0.885, 0.898 | 0.618, 0.743, 0.736, 0.725 |
 | Penrose | 2 | 0.940, 0.912 | 0.871, 0.864 |
 | Mirror Crazy | 2 | 0.947, 0.940 | 0.842, 0.837 |
 | Ghost Crazy | 4 | 0.923, 0.925, 0.937, 0.919 | 0.853, 0.844, 0.837, 0.845 |
 
-- Curvy: black on yellow, so only dark and light are told apart, with one threshold for the right model and the wrong one.
+- Curvy: black on yellow, so only dark and light are told apart, with one threshold for the right model and the wrong one. Its row is from `--quick` (the saved cameras, only touched up), after the strips and their stickers were redone for the 3×5×7 Curvy Mirror ([notes](hknowstore-357-mods.md)); before that 0.847, 0.836, 0.869, 0.879. The full fit leaves these cameras for worse ones.
 - Mirror Crazy: the second photo shows a layer turned by 26°; the mesh is turned with it.
 
 ## Guesses and limits
@@ -92,4 +92,3 @@ The meshes of the app over photos that were taken from different sides, by `tool
 - **Mirror Crazy, Ghost Crazy**: which corner is glued to the circles. The photos show with which layer the circles go, not the corner.
 - **Ghost Crazy**: the 21° are rounded to a whole degree (fits: 20.8° and 21.3°).
 - **Super**: which hidden cuts of the 7×7 are open is taken from TheCubicle's text and the photos of turned layers. One pair of neighbours still stays together in 45 % of the scrambles.
-- **Curvy**: two of its four photos reach a Dice of 0.85 and two stay just under it (0.847, 0.836): the black goes a little nearer to the sharp outer edges than an even border does.

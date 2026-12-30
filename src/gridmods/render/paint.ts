@@ -42,8 +42,6 @@ export function paintOutside(model: Model, piece: Piece, mesh: { readonly positi
     return { positions: Array.from(mesh.positions), normals: Array.from(mesh.normals), paint: new Array<number>(mesh.positions.length / 3).fill(body[0].color), indices: Array.from(mesh.indices) };
   }
 
-  /** Whether sides have heights of their own (the Curvy Mirrors of mods357.ts). */
-  const relieved = body.some((b) => b.s.kind === 'wavy' && b.s.at);
   /** How far inside a face; a part of a surface is left through its own bounds. */
   const inside = (p: Vec3): number[] => body.map((b) => gap(b.s, p) - Math.max(0, ...(b.only ?? []).map((o) => gap(o, p))));
   /** A plain border along every groove, with rounded corners. */
@@ -62,8 +60,7 @@ export function paintOutside(model: Model, piece: Piece, mesh: { readonly positi
     // Without borders the plastic is coloured all through: a spot inside takes the nearest of the piece's own colours.
     const g = own ? inside(p).map((x, i) => (own.has(i) ? x : -9)) : inside(p);
     const face = g.indexOf(Math.max(...g));
-    // On a relieved body a bare part is black anyway: nothing to divide there.
-    return { p, n, g, f: relieved && body[face].color < 0 ? -1 : through ? 1 : Math.min(tile(p, face), g[face] + DEEP) };
+    return { p, n, g, f: through ? 1 : Math.min(tile(p, face), g[face] + DEEP) };
   };
   const between = (a: Corner, b: Corner, t: number): Corner => {
     const mix = (x: Vec3, y: Vec3): Vec3 => [x[0] + t * (y[0] - x[0]), x[1] + t * (y[1] - x[1]), x[2] + t * (y[2] - x[2])];
@@ -75,9 +72,7 @@ export function paintOutside(model: Model, piece: Piece, mesh: { readonly positi
 
   // Between flat faces, with no border to round, every line is straight already.
   const curved = body.some((b) => b.s.kind !== 'plane' || b.only);
-  // Sides with heights of their own are all one colour, so there is no line between two faces to look for, only the borders;
-  // and they are fine already, so a coarser division of the borders keeps the mesh small.
-  const fine = relieved ? { ridge: Infinity, end: 0.065 } : border > 0 ? { ridge: FINE, end: FINE } : curved ? BARE : { ridge: Infinity, end: Infinity };
+  const fine = border > 0 ? { ridge: FINE, end: FINE } : curved ? BARE : { ridge: Infinity, end: Infinity };
 
   const out: Painted = { positions: [], normals: [], paint: [], indices: [] };
   const index = new Map<string, number>();

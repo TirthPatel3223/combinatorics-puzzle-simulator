@@ -504,4 +504,16 @@ describe('unreleased puzzles stay off the production site', () => {
     expect(tabs.PUZZLE_TABS.some((t) => t.id === AJ)).toBe(true);
     expect(library.PUZZLE_LIBRARY.some((e) => e.tabId === AJ)).toBe(true);
   });
+
+  it('hides the Circus House from a production build only', async () => {
+    const CIRCUS = 'diansheng-2x2-house-circus';
+    expect(PUZZLE_TABS.some((t) => t.id === CIRCUS)).toBe(true);
+    vi.stubEnv('PROD', true);
+    vi.resetModules();
+    const tabs = await import('../src/ui/puzzleTabs');
+    const library = await import('../src/ui/puzzleLibrary');
+    expect(tabs.PUZZLE_TABS.some((t) => t.id === CIRCUS)).toBe(false);
+    expect(tabs.puzzleFromUrl(new URLSearchParams(`puzzle=${CIRCUS}`))).toBe(null);
+    expect(library.PUZZLE_LIBRARY.some((e) => e.id === CIRCUS || e.models?.includes(CIRCUS))).toBe(false);
+  });
 });
