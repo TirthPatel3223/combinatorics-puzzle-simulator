@@ -77,10 +77,17 @@ const FACTS: Record<RemoldId, readonly [pieces: number, outside: number, sticker
   'manqube-curvy-octahedron-megaminx': [63, 62, 104, 'all'],
   'manqube-rhombic-kilominx': [20, 20, 36, 'all'],
   'lee-pyramid-pentahedron-tower-fisher': [14, 14, 33, 'all'],
+  'manish-megaminx-mirror': [63, 62, 132, 'all'],
+  'manish-kilohexaminx-mirror': [20, 20, 38, 'all'],
+  'manish-hexaminx-ghost': [63, 62, 102, 'R BR L D d l'],
+  'manish-curvy-copter-mirror': [44, 44, 96, 'all'],
+  'manish-curvy-copter-ghost': [44, 44, 80, 'UR DL dl ur'],
+  'manish-rhomdo-ghost-skewb': [14, 14, 48, 'UFR DBL dbl'],
+  'ji-ghost-fto': [58, 50, 117, 'UFR DBL 2UFR ufr dbl'],
 };
 
 /** Puzzles whose layers block each other at times. All others never jam, whatever is turned. */
-const BLOCKS: readonly RemoldId[] = ['mf8-unicorn-cube', 'mfjs-maple-leaf-skewb', 'lanlan-4-corners', 'pitcher-4-corner', 'pitcher-octo-star', 'qiyi-pentacle'];
+const BLOCKS: readonly RemoldId[] = ['mf8-unicorn-cube', 'mfjs-maple-leaf-skewb', 'lanlan-4-corners', 'pitcher-4-corner', 'pitcher-octo-star', 'qiyi-pentacle', 'manish-curvy-copter-mirror', 'manish-curvy-copter-ghost'];
 
 const run = (model: Model, state: State, turns: readonly Turn[]) => {
   for (const t of turns) {

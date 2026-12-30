@@ -5811,6 +5811,78 @@
   "manqube-3x5x7-mirror-cube.scrambles": [
    "gridmods.scrambles",
    "2deacf3b"
+  ],
+  "ji-ghost-fto": [
+   "remold",
+   "98d719d4"
+  ],
+  "ji-ghost-fto.model": [
+   "remold.model",
+   "49b742dd"
+  ],
+  "manish-curvy-copter-ghost": [
+   "remold",
+   "1778b6a1"
+  ],
+  "manish-curvy-copter-ghost.model": [
+   "remold.model",
+   "cda8213e"
+  ],
+  "manish-curvy-copter-ghost.scrambles": [
+   "remold.scrambles",
+   "c747097a"
+  ],
+  "manish-curvy-copter-mirror": [
+   "remold",
+   "ac532327"
+  ],
+  "manish-curvy-copter-mirror.model": [
+   "remold.model",
+   "913a81cb"
+  ],
+  "manish-curvy-copter-mirror.scrambles": [
+   "remold.scrambles",
+   "5f37605c"
+  ],
+  "manish-hexaminx-ghost": [
+   "remold",
+   "6d3696e8"
+  ],
+  "manish-hexaminx-ghost.model": [
+   "remold.model",
+   "ef44c284"
+  ],
+  "manish-hexaminx-ghost.scrambles": [
+   "remold.scrambles",
+   "7a262fb7"
+  ],
+  "manish-kilohexaminx-mirror": [
+   "remold",
+   "f514b4f7"
+  ],
+  "manish-kilohexaminx-mirror.model": [
+   "remold.model",
+   "7a8d3af8"
+  ],
+  "manish-megaminx-mirror": [
+   "remold",
+   "175c43a0"
+  ],
+  "manish-megaminx-mirror.model": [
+   "remold.model",
+   "854e522c"
+  ],
+  "manish-megaminx-mirror.scrambles": [
+   "remold.scrambles",
+   "bee5bdfe"
+  ],
+  "manish-rhomdo-ghost-skewb": [
+   "remold",
+   "bc17c289"
+  ],
+  "manish-rhomdo-ghost-skewb.model": [
+   "remold.model",
+   "1c9bbad9"
   ]
  },
  "plain": [

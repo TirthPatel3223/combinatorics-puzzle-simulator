@@ -26,7 +26,7 @@ PHI = (1 + 5 ** .5) / 2; DOD = np.array([v for a in (1, -1) for b in (PHI, -PHI)
 def from_fit():
     """The turn from the measuring tools' dodecahedron to the app's, as in src/remold/frames.ts."""
     y = DOD[0]; z = DOD[1] - y * (y @ DOD[1]); z /= np.linalg.norm(z); return np.stack([np.cross(y, z), y, z])
-FRAMES = {'': np.eye(3), 'minx': from_fit()}
+FRAMES = {'': np.eye(3), 'minx': from_fit(), 'trap': np.array([[1., 0, 0], [0, 0, 1], [0, -1, 0]])}
 @numba.njit(cache=True, nogil=True)
 def raster(p, keep, H, W):
     own = np.full((H, W), -1, np.int32); z = np.full((H, W), -1e9)

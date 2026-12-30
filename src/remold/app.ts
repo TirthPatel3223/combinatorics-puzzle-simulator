@@ -41,6 +41,7 @@ export async function start(ctx: AppContext, id: RemoldId): Promise<void> {
   let flashUntil = 0;
   let dirtyLight = true;
   let loading = true;
+  let toStops = !!spec.jumbles;
 
   const stage = createStage(ctx.stageEl, viewsOf(spec), 'corner');
   const labels = new AxisLabels(stage.root, model);
@@ -85,7 +86,7 @@ export async function start(ctx: AppContext, id: RemoldId): Promise<void> {
       blocked(grip);
       return;
     }
-    const turn = state.settled(spec.grips[grip].degrees ? { grip, steps: anticlockwise ? -1 : 1 } : { grip, steps: anticlockwise ? -1 : 1, angle: NaN });
+    const turn = state.settled(spec.grips[grip].degrees && (!toStops || spec.grips[grip].odd) ? { grip, steps: anticlockwise ? -1 : 1 } : { grip, steps: anticlockwise ? -1 : 1, angle: NaN });
     if (!turn) {
       blocked(grip);
       return;
@@ -163,6 +164,9 @@ export async function start(ctx: AppContext, id: RemoldId): Promise<void> {
       panel.setView(v);
     },
     onLabels: (on) => labels.setVisible(on),
+    onStops: (on) => {
+      toStops = on;
+    },
     onSpeed: (f) => {
       speed = f;
     },
