@@ -7,6 +7,7 @@ import { type Vec3, dot, length, normalize, scale, sub } from '../puzzle/vec';
 import { recipeFor } from './algorithms';
 import { GRID_MODS, type GridModId } from './ids';
 import { BOX_VIEWS, CALVIN, COLOR, type Cuts, D, type Draft, FISHER, LEADS, SHOP, SIDES, SIX, STRAIGHT, TALL_VIEWS, TETRA, type Turning, type Views, X, Y, Z, about, askew, bare, boxBody, cells, cube, even, foil, gripsOf, look, morphix, neg, plain, rotated, settled, shared, slabs, sticker, times } from './kit';
+import { CALVIN_HOUSES, CALVIN_SOURCES } from './calvin';
 import { HOUSES } from './houses';
 import type { Block, Body, Face, Spec, Triple } from './spec';
 import { type Surf, ball, cylinder, plane, puffed } from './surface';
@@ -181,6 +182,7 @@ const DRAFTS: Record<GridModId, () => Draft> = {
   ...THREES,
   ...SOLIDS,
   ...HOUSES,
+  ...CALVIN_HOUSES,
   ...WALLS,
   ...WARPS,
   ...MIRRORS,
@@ -647,7 +649,7 @@ export function finish(id: GridModId, d: Draft): Spec {
     id,
     name: entry.title,
     kind: entry.kind,
-    about: `${d.about} ${SHOP(id)}`,
+    about: `${d.about} ${CALVIN_SOURCES[id] ?? SHOP(id)}`,
     recipe: recipeFor(id),
   };
 }

@@ -2087,5 +2087,68 @@ null
 "shengshou-phoenix-1": [
 "oddities11/photos/mus-07813-04.jpg",
 null
+],
+"slim-tower": [
+"calvin28/photos/v3-cubicle.jpg",
+[
+380,
+90,
+840,
+545
+]
+],
+"green-house": [
+"calvin28/photos/v4-cubicle.jpg",
+[
+330,
+115,
+865,
+545
+]
+],
+"noah-ark": [
+"calvin28/photos/noah-pa-l.png",
+[
+0,
+0,
+1500,
+1500
+]
+],
+"opera-v1-green": [
+"calvin28/photos/m12281-02.jpg",
+[
+0,
+0,
+350,
+350
+]
+],
+"opera-v1-orange": [
+"calvin28/photos/m12281-03.jpg",
+[
+0,
+0,
+350,
+350
+]
+],
+"opera-v2-blue": [
+"calvin28/photos/m12281-06.jpg",
+[
+0,
+0,
+350,
+350
+]
+],
+"opera-v2-red": [
+"calvin28/photos/m12281-07.jpg",
+[
+0,
+0,
+350,
+350
+]
 ]
 }
