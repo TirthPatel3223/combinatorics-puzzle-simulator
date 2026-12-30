@@ -232,7 +232,8 @@ export async function start(ctx: AppContext): Promise<void> {
       performTurn(slice, alternate ? -1 : 1);
     },
     onHoverSlice(slice) {
-      if (animator.busy || performance.now() < flashUntil) return;
+      // The end of a hover counts also while something turns.
+      if (slice && (animator.busy || performance.now() < flashUntil)) return;
       if (slice) picker.highlightSlice(slice, animator.visualState);
       else picker.clearHover();
       labels.setActive(slice, picker.hoveredBlocked);

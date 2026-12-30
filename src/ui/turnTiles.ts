@@ -338,10 +338,33 @@ export function mountTurnTiles(panel: HTMLElement, stageEl: HTMLElement): TurnTi
 
   const send = (b: HTMLElement, type: 'pointerenter' | 'pointerleave') => b.dispatchEvent(new PointerEvent(type));
 
+  /** Nothing is hovered any more: the puzzle goes back to normal, also after a click. */
+  const leave = () => {
+    if (!hovered) return;
+    const { tile } = hovered;
+    hovered = null;
+    tile.el.classList.remove('is-hovered');
+    if (shown) shown.until = performance.now() + LEAN_AFTER_MS;
+    say.hidden = true;
+    send(tile.main, 'pointerleave');
+    // Out of the page a button only reaches the listeners on itself, not those on the panel.
+    if (!tile.main.isConnected && tiles.length) send(tiles[0].main, 'pointerleave');
+    // A clicked button keeps the focus, and the panels light up the part of a focused button.
+    const focus = document.activeElement;
+    if (focus instanceof HTMLElement && tile.el.contains(focus)) focus.blur();
+  };
+  // A panel that writes its buttons anew takes the tile away from under the pointer, and then no pointerleave comes.
+  document.addEventListener('pointermove', (e) => {
+    if (hovered && e.pointerType !== 'touch' && !hovered.tile.el.contains(e.target as Node)) leave();
+  }, { capture: true, passive: true });
+  document.documentElement.addEventListener('pointerleave', () => leave());
+  window.addEventListener('blur', () => leave());
+
   const listen = (tile: Tile) => {
     const over = (target: EventTarget | null) => {
       const button = (target as Element | null)?.closest<HTMLButtonElement>('.mv, .sq1-slash') ?? tile.main;
       if (hovered?.button === button) return;
+      if (hovered && hovered.tile !== tile) leave();
       stopProbe();
       const own = !button.classList.contains('turn__back');
       // The panel hears of its own buttons by itself.
@@ -362,12 +385,7 @@ export function mountTurnTiles(panel: HTMLElement, stageEl: HTMLElement): TurnTi
       tile.el.classList.add('is-hovered');
     };
     const out = () => {
-      tile.el.classList.remove('is-hovered');
-      if (hovered?.tile !== tile) return;
-      hovered = null;
-      if (shown) shown.until = performance.now() + LEAN_AFTER_MS;
-      say.hidden = true;
-      send(tile.main, 'pointerleave');
+      if (hovered?.tile === tile) leave();
     };
     tile.el.addEventListener('pointerover', (e) => {
       if (e.pointerType !== 'touch') over(e.target);
@@ -376,7 +394,10 @@ export function mountTurnTiles(panel: HTMLElement, stageEl: HTMLElement): TurnTi
     tile.el.addEventListener('focusin', (e) => {
       if ((e.target as Element).matches(':focus-visible')) over(e.target);
     });
-    tile.el.addEventListener('focusout', out);
+    tile.el.addEventListener('focusout', () => {
+      // A click on the other button of the tile moves the focus as well.
+      if (!tile.el.matches(':hover')) out();
+    });
     // A finger does not hover: the puzzle shows a part at the back while it turns.
     tile.el.addEventListener('pointerup', (e) => {
       if (e.pointerType === 'touch') shown = { direction: tile.faces, from: 0, until: performance.now() + TAP_MS };
@@ -476,6 +497,8 @@ export function mountTurnTiles(panel: HTMLElement, stageEl: HTMLElement): TurnTi
   /** Follows the goal, and the puzzle follows it: so the lean starts and ends softly. */
   let guide: Quaternion | null = null;
   let leaned = 0;
+  /** The lean as it was left in the last frame. */
+  let left: Quaternion | null = null;
   /** Moves the puzzle on towards the hidden part, or back to how the user holds it. True while it is on its way there. */
   const lean = (now: number): boolean => {
     const goal = stage!.lean.clone().identity();
@@ -483,16 +506,26 @@ export function mountTurnTiles(panel: HTMLElement, stageEl: HTMLElement): TurnTi
     const going = !!shown?.direction && now >= shown.from;
     if (going) goal.copy(spotlight!.leanTo(shown!.direction!));
     guide ??= goal.clone().identity();
+    if (left && !left.equals(stage!.lean)) {
+      // The user has taken hold of the puzzle: it stays with the hand until another part is hovered.
+      shown = null;
+      guide.identity();
+      left = null;
+      leaned = now;
+      return false;
+    }
     const step = still.matches ? 1 : 1 - Math.exp(-Math.min(64, now - leaned) / LEAN_MS);
     leaned = now;
     guide.slerp(goal, step);
     stage!.lean.slerp(guide, step);
     if (!going && stage!.lean.angleTo(goal) < 1e-3) stage!.lean.copy(guide.copy(goal));
+    left = stage!.lean.clone();
     return !!shown?.direction && stage!.lean.angleTo(going ? goal : spotlight!.leanTo(shown.direction)) > 0.08;
   };
 
   const onDraw = (draw: () => void) => {
     const s = spotlight!;
+    if (hovered && !hovered.tile.el.isConnected) leave();
     const leaning = lean(performance.now());
     const forPicture = step(performance.now());
     point();
@@ -507,7 +540,7 @@ export function mountTurnTiles(panel: HTMLElement, stageEl: HTMLElement): TurnTi
     // The nudge waits until the part is in sight.
     if (leaning || !since) since = performance.now();
     const { way, button, tile } = hovered!;
-    if (shown && shown.until === Infinity) shown.direction = s.faces(lit, knownAxis(tile));
+    if (shown?.until === Infinity) shown.direction = s.faces(lit, knownAxis(tile));
     // The colours as they are; only where a turn is blocked does the glow tell something more: which pieces are in the way.
     if (button.classList.contains('is-blocked')) return s.show(lit, null, 0);
     // In a card marked data-spins the pieces spin where they are, so nothing goes round the axis of the part.
@@ -531,6 +564,8 @@ export function mountTurnTiles(panel: HTMLElement, stageEl: HTMLElement): TurnTi
       if (!e.isTrusted) return;
       touched = performance.now();
       stopProbe();
+      // Whoever takes hold of the puzzle wants to look for themselves.
+      if (type === 'pointerdown' || type === 'wheel') shown = null;
     }, { passive: true });
   }
 

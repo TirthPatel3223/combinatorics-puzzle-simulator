@@ -83,7 +83,8 @@ export async function start(ctx: AppContext): Promise<void> {
       attemptTurn(axis, alternate);
     },
     onHoverAxis(axis) {
-      if (animator.busy) return;
+      // The end of a hover counts also while something turns.
+      if (axis && animator.busy) return;
       if (axis) picker.highlightAxis(axis, animator.visualState);
       else picker.clearHover();
     },

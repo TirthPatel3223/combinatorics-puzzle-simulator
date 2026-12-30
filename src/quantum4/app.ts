@@ -109,7 +109,8 @@ export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Pr
       attemptTurn(axis, alternate);
     },
     onHoverAxis(axis) {
-      if (animator.busy) return;
+      // The end of a hover counts also while something turns.
+      if (axis && animator.busy) return;
       if (axis) {
         picker.highlightAxis(axis, animator.visualState);
         labels.setActive(axis, picker.hoveredBlocked);
