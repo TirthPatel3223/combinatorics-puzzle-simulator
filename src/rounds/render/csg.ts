@@ -4,11 +4,14 @@ import type { RoundId } from '../ids';
 import { ELIAC, ELIAC_MIDDLE } from '../puzzles/eliac';
 import type { P2, Tile } from '../puzzles/flat';
 import { frameOf } from '../puzzles/frames';
+import { PRINTS, prints } from '../puzzles/rings';
 import { GERANIUM_OF, type GeraniumId, geraniums, middleOf } from '../puzzles/geranium';
 import { buildCircles } from './circles';
 import { FLAT_FOOT, FLAT_TOP, flatPiece, plate } from './flat';
 import { buildHexShaper } from './hexshaper';
 import type { BuiltPart } from './mesh';
+import { blackRing, ringPiece } from './rings';
+import { buildScrew } from './screw';
 import { buildSnow } from './snow';
 import { buildSuperStar } from './superstar';
 import { buildUfo } from './ufo';
@@ -33,6 +36,18 @@ export async function buildParts(id: RoundId, kernel: () => Promise<ManifoldTopl
       return buildSuperStar();
     case 'verypuzzle-eliac':
       return framed('eliac-puzzle', ELIAC, ELIAC_MIDDLE, [[-ELIAC_MIDDLE[0], 0], ELIAC_MIDDLE], 6);
+    case 'oskar-screw-enigma':
+      return buildScrew();
+    case 'pocket-quatrium':
+    case 'pocket-tritium':
+    case 'bauhinium':
+    case 'bauhinium-plus':
+    case 'curvystar':
+    case '9p-ring': {
+      const { parts, colors } = prints[id];
+      const { half } = PRINTS[id];
+      return [...(parts as readonly Tile[]).map((t) => ringPiece(t, half, colors.length / 2)), blackRing(PRINTS[id])];
+    }
     default: {
       const own = GERANIUM_OF[id];
       const { parts, grips, colors } = geraniums[own];

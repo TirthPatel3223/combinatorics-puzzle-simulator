@@ -16,6 +16,8 @@ import { HEX_TILES, dome } from '../../src/rounds/puzzles/hexshaper';
 import { outwards } from '../../src/rounds/puzzles/snow';
 import { STARS } from '../../src/rounds/puzzles/superstar';
 import { buildParts } from '../../src/rounds/render/csg';
+import { ringPiece } from '../../src/rounds/render/rings';
+import { PRINTS, type PrintId } from '../../src/rounds/puzzles/rings';
 import { FLAT_FOOT, FLAT_TOP, flatPiece } from '../../src/rounds/render/flat';
 import type { BuiltPart } from '../../src/rounds/render/mesh';
 import { type Mat3, type Vec3, add, axisAngleMat3, dot, mat3Mul, mat3Vec, normalize, scale, sub } from '../../src/puzzle/vec';
@@ -28,14 +30,16 @@ const TURNED: Record<string, Record<string, [string, number][]>> = {
   'verypuzzle-geranium': { shop: [['B', -11]] },
   'verypuzzle-hex-shaper': { turned: [['C', -120]] },
   'verypuzzle-snow-mystery': { half: [['L', 30]] },
+  // Lifted by 2 mm in every 60°; `flat` is the same without, `one` with 1 mm, as the shops say.
+  'oskar-screw-enigma': { two: [['R', -300]], three: [['R', -300], ['L', -120]] },
 };
 const posesOf = (id: RoundId) => Object.fromEntries(Object.entries(TURNED[id] ?? {}).map(([name, turns]) => {
   const { parts, grips } = specOf(id);
   const now = parts.map(({ center }) => ({ m: [1, 0, 0, 0, 1, 0, 0, 0, 1] as Mat3, t: [0, 0, 0] as Vec3, c: center }));
   for (const [grip, degrees] of turns) {
-    const { axis, at, holds } = grips.find((g) => g.name === grip)!;
+    const { axis, at, holds, rise = 0, degrees: step } = grips.find((g) => g.name === grip)!;
     const m = axisAngleMat3(axis, (-degrees * Math.PI) / 180);
-    for (const p of now) if (holds(p.c)) Object.assign(p, { m: mat3Mul(m, p.m), t: add(mat3Vec(m, sub(p.t, at)), at), c: add(mat3Vec(m, sub(p.c, at)), at) });
+    for (const p of now) if (holds(p.c)) Object.assign(p, { m: mat3Mul(m, p.m), t: add(add(mat3Vec(m, sub(p.t, at)), at), scale(axis, (rise * degrees) / step)), c: add(mat3Vec(m, sub(p.c, at)), at) });
   }
   return [name, now.map(({ m, t }) => [...m, ...t])];
 }));
@@ -57,6 +61,9 @@ it.each(ROUNDS.map((p) => [p.id] as const))('%s', async (id) => {
   const larger = (t: Tile): Tile => ({ ...t, walls: t.walls.map((w) => ({ ...w, r: 1.05 })) });
   const FIFTH = Math.cos((20 * Math.PI) / 180);
   const own = (() => {
+    if (id in PRINTS) return dump((p) => p, [...(parts as readonly Tile[]).map((t) => ringPiece({ ...t, walls: t.walls.map((w) => ({ ...w, r: 1.05 * (w.r ?? 1) })) }, PRINTS[id as PrintId].half, colors.length / 2)), ...built.slice(parts.length)]);
+    // The two circles 5% closer together: every piece moves in, the frame stays.
+    if (id === 'oskar-screw-enigma') return dump((p, k) => (k < parts.length ? [p[0] * 0.95, p[1], p[2]] : p));
     if (id === 'verypuzzle-snow-mystery') return dump((p, k) => (k < 12 ? add(p as unknown as Vec3, scale(outwards(k % 6), 0.05)) as unknown as number[] : p));
     if (id === 'verypuzzle-super-star') return dump((p) => {
       const at = p as unknown as Vec3;

@@ -17,6 +17,13 @@ export const ROUNDS = [
   { id: 'verypuzzle-eliac', title: 'VeryPuzzle Eliac', subtitle: 'Two circles, one turning by 90°, one by 180° · 55 pieces', badge: '2 circles' },
   { id: 'verypuzzle-snow-mystery', title: 'VeryPuzzle Snow Mystery', subtitle: 'A two-layer snowflake whose arms flip over between the layers', badge: '2 layers' },
   { id: 'verypuzzle-super-star', title: 'VeryPuzzle Super Star', subtitle: 'Twelve five-pointed and twenty six-pointed stars · 90 pieces', badge: '32 stars' },
+  { id: 'pocket-quatrium', title: 'Pocket Quatrium', subtitle: 'Two printed circles that share a lens of seven pieces · 90° turns', badge: '2 circles' },
+  { id: 'pocket-tritium', title: 'Pocket Tritium', subtitle: 'Three printed circles on the corners of a square, 48 pieces · 90° turns', badge: '3 circles' },
+  { id: '9p-ring', title: '9P-ring', subtitle: 'Nine printed circles in seven bands of colour, 109 pieces · 90° turns', badge: '9 circles' },
+  { id: 'bauhinium', title: 'Bauhinium', subtitle: 'A large circle turning by 180° and a small one turning by 72° · 28 pieces', badge: '2 circles' },
+  { id: 'bauhinium-plus', title: 'Bauhinium Plus', subtitle: 'Two small circles that trade pieces through a large one · 72° and 180°', badge: '3 circles' },
+  { id: 'curvystar', title: 'Curvystar (Mimosa)', subtitle: 'Two deeply crossing circles, 72° and 180° · 73 pieces of nine shapes', badge: '2 circles' },
+  { id: 'oskar-screw-enigma', title: 'Oskar Screw-Enigma', subtitle: "Engel's Enigma on a thread: every 60° turn lifts or lowers a circle by 2 mm", badge: 'Threaded' },
 ] as const;
 
 export type RoundId = (typeof ROUNDS)[number]['id'];

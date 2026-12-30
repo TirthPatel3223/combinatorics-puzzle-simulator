@@ -19,6 +19,8 @@ export interface Grip {
   readonly degrees: number;
   /** Radius of its rim, on a puzzle that `blocks`: it is stuck while a piece lies across. */
   readonly rim?: number;
+  /** On a thread: how far a plain clockwise turn lifts everything along the axis. */
+  readonly rise?: number;
   /** Whether a piece whose middle is here turns along. */
   readonly holds: (p: Vec3) => boolean;
   /** Where its name floats; none if it shares that of another. */
@@ -31,6 +33,8 @@ export interface Part {
   readonly center: Vec3;
   /** Points round its outline when solved, on a puzzle that `blocks`. */
   readonly outline?: readonly Vec3[];
+  /** On a thread: how far it may sink and rise from home before it comes out. */
+  readonly travel?: readonly [low: number, high: number];
   /** Moves no matter how it is asked: a housing. */
   readonly housing?: boolean;
 }
