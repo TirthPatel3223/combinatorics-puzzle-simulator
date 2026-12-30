@@ -46,7 +46,7 @@ const mirror = (): Draft => {
   const m = vec(middle);
   return {
     ...CUBE,
-    name: 'Lee Mirror Crazy 3×3×2', kind: 'Crazy mirror cube', meta: 'Lee · JuMo · 7.1 × 7.1 × 5.75 cm', example: "M U2 M'",
+    name: 'Lee Mirror Crazy 3×3×2', kind: 'Crazy mirror cube', meta: 'Lee · JuMo · 7.1 cm wide', example: "M U2 M'",
     about: 'A 3×3×2 in one colour whose layers all differ in thickness, with a circle through both big faces. The circles always go with the layer that holds one glued corner. With a middle slice turned up by a quarter, the top can still make half a turn: that parts the two circles. Only the shape tells when it is solved.',
     body: FACES.map(({ n }) => ({ s: plane(n, Math.abs(dot(n, vec(half))) - dot(n, m)), color: 0 })),
     colors: ['#d9a53a'],
