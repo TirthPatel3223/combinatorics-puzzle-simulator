@@ -270,7 +270,7 @@ export class RungView {
 
   /** A small picture of the puzzle as it is after a rung. What is on screen is put back before the next frame. */
   thumbnail(rung: number, size: number, restore: () => void): HTMLCanvasElement {
-    const { renderer, scene, camera, root } = this.stage;
+    const { renderer, camera, root } = this.stage;
     const kept = { q: this.q.map((q) => q.clone()), t: this.t.map((t) => t.clone()), to: this.to, travel: this.travel, from: this.from };
     const turned = root.quaternion.clone();
     const [aspect, fov, z] = [camera.aspect, camera.fov, camera.position.z];
@@ -283,7 +283,7 @@ export class RungView {
     Object.assign(camera, { aspect: 1, fov: 27 });
     camera.position.z = 9.4;
     camera.updateProjectionMatrix();
-    renderer.render(scene, camera);
+    this.stage.drawScene();
     const out = document.createElement('canvas');
     out.width = out.height = size;
     out.getContext('2d')!.drawImage(renderer.domElement, 0, 0);
@@ -300,7 +300,7 @@ export class RungView {
     this.to = kept.to;
     this.travel = kept.travel ?? { start: 0, ms: 0 };
     this.update(performance.now());
-    renderer.render(scene, camera);
+    this.stage.drawScene();
     return out;
   }
 

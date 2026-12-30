@@ -2,7 +2,7 @@
  * How long every puzzle takes to load and to scramble, measured in headless Chrome on the built site.
  *
  *   npm run build && npx vite preview --port 4199        (in another terminal)
- *   node tools/perf/bench.mjs [--out file.json] [--only text,text] [--no-scramble] [--generate-only] [--parallel n] [--url http://...]
+ *   node tools/perf/bench.mjs [--out file.json] [--only text,text] [--every n] [--no-scramble] [--generate-only] [--parallel n] [--url http://...]
  *
  * ready     from the start of the navigation to the first picture of the puzzle, in ms
  * generate  from the click on Scramble to the listed moves
@@ -42,8 +42,19 @@ const PROBE = `(() => {
   P.bindFramebuffer = function (t, f) { if (t !== this.READ_FRAMEBUFFER) this.__fb = f; return bind.call(this, t, f); };
   for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements']) {
     const o = P[n];
-    P[n] = function (...a) { if (w.ready === null && !this.__fb) w.ready = performance.now(); return o.apply(this, a); };
+    P[n] = function (...a) { if (a[1] && w.ready === null && !this.__fb) w.ready = performance.now(); return o.apply(this, a); };
   }
+  // The pieces are drawn many at a time (src/render/painter.ts), after a call that draws nothing.
+  const many = P.getExtension;
+  P.getExtension = function (n) {
+    const e = many.call(this, n);
+    if (e && n === 'WEBGL_multi_draw' && !e.__seen) {
+      e.__seen = true;
+      const o = e.multiDrawElementsWEBGL;
+      e.multiDrawElementsWEBGL = function (...a) { if (w.ready === null) w.ready = performance.now(); return o.apply(e, a); };
+    }
+    return e;
+  };
 })()`;
 
 async function openPage() {
@@ -86,7 +97,7 @@ const PLAY = (limit) => `new Promise((done) => {
   requestAnimationFrame(look);
 })`;
 
-const list = JSON.parse(readFileSync(new URL('./puzzles.json', import.meta.url), 'utf8')).filter((q) => !only.length || only.some((o) => q.includes(o)));
+const list = JSON.parse(readFileSync(new URL('./puzzles.json', import.meta.url), 'utf8')).filter((q) => !only.length || only.some((o) => q.includes(o))).filter((_, i) => i % Number(opt('every', '1')) === 0);
 const profile = mkdtempSync(join(tmpdir(), 'bench-'));
 const proc = spawn(chrome, ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, '--no-first-run', '--hide-scrollbars',
   '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--window-size=1360,850'], { stdio: 'ignore' });

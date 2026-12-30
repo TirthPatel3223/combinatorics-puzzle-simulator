@@ -348,9 +348,9 @@ export class Spotlight {
         });
       }
       const others = [...lit.copies].map(([mesh, on]) => this.only(mesh, (i) => !on.has(i)));
-      renderer.render(scene, camera);
+      this.stage.drawScene(camera);
       for (const back of others) back();
-    } else renderer.render(scene, camera);
+    } else this.stage.drawScene(camera);
     renderer.autoClear = false;
     renderer.render(this.fade.scene, this.fade.camera);
     for (const o of marked) o.layers.enable(LIT_LAYER);
@@ -362,7 +362,7 @@ export class Spotlight {
       put.push(() => mesh.matrixWorld.copy(was));
     }
     camera.layers.set(LIT_LAYER);
-    renderer.render(scene, camera);
+    this.stage.drawScene(camera);
     camera.layers.mask = mask;
     for (const back of put.reverse()) back();
     for (const o of marked) o.layers.disable(LIT_LAYER);
