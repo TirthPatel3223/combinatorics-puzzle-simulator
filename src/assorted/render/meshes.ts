@@ -37,7 +37,7 @@ export async function loadPieces(model: Model): Promise<BuiltPiece[]> {
 export function buildVisuals(model: Model, built: readonly BuiltPiece[]): SceneAssets {
   const { look, colors, body, star } = model.spec;
   const root = new THREE.Group();
-  const size = STAGE_RADIUS / model.radius;
+  const size = STAGE_RADIUS / (model.spec.sculpt?.reach ?? model.radius);
   root.scale.setScalar(size);
   const plastic = new THREE.Color(look.plastic);
   const inks = colors.map((c) => new THREE.Color(c));

@@ -17,11 +17,13 @@ import { CRAZY_SOLIDS } from './families/crazysolids';
 import { DEEP } from './families/deep';
 import { FENZ } from './families/fenz';
 import { WAR_DRUMS } from './families/drums';
+import { FRUITS } from './families/fruits';
 import { HEART_CUBES } from './families/hearts';
 import { HEXADECAGONS } from './families/hexadecagons';
 import { HOLLOW } from './families/hollow';
 import { MORPHOS } from './families/morpho';
 import { POCKET } from './families/pocket';
+import { NEW_BODIES } from './families/newbodies';
 import { ODDITIES } from './families/oddities';
 import { POLYGONS } from './families/polygons';
 import { SHAPES } from './families/shapes';
@@ -37,7 +39,7 @@ import type { AssortedId } from './ids';
 import type { Family } from './kit';
 import type { Spec } from './spec';
 
-export const FAMILIES: readonly Family[] = [BERMUDA, BERMUDA_MINXES, WHEELS, TIME_WHEELS, SOLIDS, SHAPES, HEXADECAGONS, WISDOM, HOLLOW, DEEP, POLYGONS, CRAZY_OCTA, CRAZY_PENTA, CRAZY_SOLIDS, CRAZY_SHAPED_CUBES, CRAZY_BODIES, CRAZY, COPTERS, HEART_CUBES, MORPHOS, CHEESES, CRAZY_TETRAS, POCKET, TWOS, TWISTED, BIRDS, CAGES, SHELLS, ODDITIES, FENZ, WAR_DRUMS, SLOPPY, AXIS_BALLS];
+export const FAMILIES: readonly Family[] = [BERMUDA, BERMUDA_MINXES, WHEELS, TIME_WHEELS, SOLIDS, SHAPES, HEXADECAGONS, WISDOM, HOLLOW, DEEP, POLYGONS, CRAZY_OCTA, CRAZY_PENTA, CRAZY_SOLIDS, CRAZY_SHAPED_CUBES, CRAZY_BODIES, CRAZY, COPTERS, HEART_CUBES, MORPHOS, CHEESES, CRAZY_TETRAS, POCKET, TWOS, TWISTED, BIRDS, CAGES, SHELLS, ODDITIES, FENZ, WAR_DRUMS, SLOPPY, AXIS_BALLS, NEW_BODIES, FRUITS];
 
 const known = new Map<AssortedId, Spec>();
 export function specOf(id: AssortedId): Spec {

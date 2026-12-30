@@ -156,6 +156,32 @@ export interface Bonds {
   readonly by?: string;
 }
 
+/** A thin closed plate, two grids of points of the same size on top of each other, coloured by where a point is. */
+export interface Leaf {
+  readonly top: ReadonlyArray<readonly Vec3[]>;
+  readonly under: ReadonlyArray<readonly Vec3[]>;
+  readonly color: (p: Vec3) => number;
+}
+
+/** A sculpted outside, cut by the three middle planes only: a height and a colour for every direction (render/sculpt.ts). */
+export interface Sculpt {
+  /** Become the spec's colours. */
+  readonly colors: readonly string[];
+  /** So many of them, from the first on, are one colour from light to dark. */
+  readonly shades: number;
+  readonly at: (d: Vec3) => { readonly r: number; readonly color: number };
+  /** Steps of the grid along a sixth of a great circle; plain shells need few. */
+  readonly steps: number;
+  /** What lies on the shell and is cut along with it. */
+  readonly leaves?: readonly Leaf[];
+  /** Round bars, each on the corner it lies in. */
+  readonly tubes: ReadonlyArray<{ readonly path: readonly Vec3[]; readonly r: readonly number[]; readonly color: number }>;
+  /** The colour of the walls between the pieces. */
+  readonly wall: number;
+  /** The radius the stage makes room for: the stem stands out of the ball. */
+  readonly reach: number;
+}
+
 export interface Spec {
   readonly id: AssortedId;
   readonly name: string;
@@ -179,6 +205,8 @@ export interface Spec {
   readonly ink?: readonly InkCell[];
   /** Pieces of coloured plastic all through: the colour of the piece a point of the outside belongs to. */
   readonly dye?: (p: Vec3) => number;
+  /** Drawn instead of the body, which still decides what turns; `dye` then only tells the places apart. */
+  readonly sculpt?: Sculpt;
   /** Cuts of which a part inside all is no piece but the mechanism, seen through the slits: `depth` below the surface, in its own colour. */
   readonly star?: { readonly cuts: readonly number[]; readonly depth: number; readonly color: string };
   readonly marks?: readonly Mark[];
@@ -245,4 +273,6 @@ export interface Spec {
   readonly walk?: number;
   /** An example for the algorithm field. */
   readonly example: string;
+  /** What the names mean, under the algorithm field (HTML), where the text made from the grips would be hard to read. */
+  readonly legend?: string;
 }

@@ -657,7 +657,7 @@ export function finish(id: GridModId, { source, ...d }: Draft): Spec {
     id,
     name: entry.title,
     kind: entry.kind,
-    about: `${d.about} ${source ?? BIG_SOURCES[id] ?? d.source ?? CALVIN_SOURCES[id] ?? SHOP(id)}`,
+    about: `${d.about} ${source ?? BIG_SOURCES[id] ?? CALVIN_SOURCES[id] ?? SHOP(id)}`,
     recipe: recipeFor(id),
   };
 }

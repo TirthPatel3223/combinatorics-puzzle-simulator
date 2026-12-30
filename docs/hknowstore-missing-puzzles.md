@@ -41,7 +41,6 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 | 25 | 3×5×7 mods | 4 |
 | 27 | AJ's prisms and pyramids | 8 |
 | 29 | Tony Fisher's overlapping family | 4 |
-| 30 | 2×2 cores in new bodies | 6 |
 
 ## Part 1: new mechanisms
 
@@ -319,21 +318,6 @@ The turns are known; the body is new. They are no copies of an app puzzle, but i
 | [V-Dome](https://www.hknowstore.com/product/Tony-V-Dome-Cube-Stickerless-in-Small-Clear-Box-NS-CB4948) | CB4948 |  |
 | [V-Robot](https://www.hknowstore.com/locale/en-US/product/Tony-V-Robot-Cube-Stickerless-in-Small-Clear-Box-NS-CB4949) | CB4949 | there is also a V2 |
 | [Trophy Infinity](https://www.hknowstore.com/locale/en-US/product/Tony-Trophy-Infinity-Cube-Yellow-Body-limited-edition-NS-CB4950Y) | CB4950Y |  |
-
-### Chunk 30: 2×2 cores in new bodies (6)
-
-**Turns:** 2×2×2 cubes inside 3D-printed shells.
-
-**Start from:** `src/gridmods/twos.ts` and `src/assorted/families/pocket.ts`. **Compare with the DianSheng X2 Cube first** and drop an X-2×2 that has the same cut.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [X-2×2 V1 (Lee & Calvin)](https://www.hknowstore.com/locale/en-US/category/Hand%20Mod%20Puzzle)\* | CB5931X1 | shell not described |
-| [X-2×2 V2 (Lee & Calvin)](https://www.hknowstore.com/locale/en-US/category/Hand%20Mod%20Puzzle)\* | CB5931X2 | shell not described |
-| [X-2×2 V3 (Lee & Calvin)](https://www.hknowstore.com/locale/en-US/category/Hand%20Mod%20Puzzle)\* | CB5931X3 | shell not described |
-| [SQ224 Plus (Ji)](https://www.hknowstore.com/locale/en-US/product/SQ224-Plus-Cube-Black-Body-Ji-mod-NS-CB5867) | CB5867 | 2×2×2 core, 80 mm |
-| [Devil Fruit 2×2 V1 (ZePuzzles)](https://www.hknowstore.com/locale/en-US/category/ZePuzzles)\* | CB5983 |  |
-| [Devil Fruit 2×2 V2 (ZePuzzles)](https://www.hknowstore.com/locale/en-US/category/ZePuzzles)\* |  |  |
 
 ## Look before deciding
 
