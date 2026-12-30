@@ -32,28 +32,25 @@ function through(points: readonly Vec3[], k: number): Vec3[] {
 
 /** The first colours of a shell are its shades, from light to dark. */
 export const SHADES = 24;
-/** A T: a foot, and a bar across its top with a curl at one end and a blunt other end. `curl` and `blunt` are (up the stem, along the arm). */
-function stem(foot: Vec3, arm: Vec3, height: number, curl: Point, blunt: Point, color: number): Sculpt['tubes'] {
+/** A T: a foot, and a bar across its top with a curl at one end. `bar`: its middle from the blunt end to the end of the curl, as (up the stem, along the arm). */
+function stem(foot: Vec3, arm: Vec3, bar: readonly Point[], thick: readonly [blunt: number, curl: number], color: number): Sculpt['tubes'] {
   const up = normalize(foot);
   const side = normalize(add(arm, scale(up, -dot(arm, up))));
-  const at = (y: number, x: number): Vec3 => add(scale(up, y), scale(side, x));
-  const [s, t] = [Math.sign(curl[1]), Math.sign(blunt[1])];
-  const top = height + 0.05;
-  const r = 0.17;
-  /** The middle of the curl. */
-  const [cy, cx] = [curl[0] + 0.02, curl[1] - s * r * 0.9];
-  const ring = Array.from({ length: 13 }, (_, i) => {
-    const [a, wide] = [((90 - 42 * i) * Math.PI) / 180, r * (1 - 0.055 * i)];
-    return at(cy + wide * Math.sin(a), cx + s * wide * Math.cos(a));
-  });
-  const bar = through([at(blunt[0], blunt[1]), at((blunt[0] + top) / 2 + 0.03, 0.55 * blunt[1]), at(top, t * 0.06), at((top + cy + r) / 2 + 0.03, 0.5 * (cx + 0)), ...ring], 6);
-  const post = through([at(0.9, 0), at(1.0, 0), at(1.06, 0), at(1.14, 0), at(1.28, 0), at(top, 0)], 6);
+  const at = ([y, x]: Point): Vec3 => add(scale(up, y), scale(side, x));
+  const next = bar.findIndex((p, i) => i > 0 && p[1] * bar[0][1] <= 0);
+  const [a, b] = [bar[next - 1], bar[next]];
+  const top = a[0] + ((b[0] - a[0]) * a[1]) / (a[1] - b[1]);
+  const post = through([0.9, 1.0, 1.06, 1.14, 1.28, top].map((y) => at([y, 0])), 6);
   const wide = (i: number) => { const y = 0.9 + ((top - 0.9) * i) / (post.length - 1); return 0.055 + 0.085 * (1 - smooth((y - 0.98) / 0.22)); };
+  const path = through(bar.map(at), 5);
   return [
     { path: post, r: post.map((_, i) => wide(i)), color },
-    { path: bar, r: bar.map((_, i) => 0.08 - 0.045 * (i / (bar.length - 1))), color },
+    { path, r: path.map((_, i) => { const t = i / (path.length - 1); return thick[0] + (thick[1] - thick[0]) * t * t; }), color },
   ];
 }
+/** Read off photographs laid flat on the plane of the stem, four of each fruit. */
+const PURPLE_BAR: readonly Point[] = [[1.765, 0.78], [1.665, 0.675], [1.56, 0.5], [1.505, 0.265], [1.535, 0], [1.59, -0.235], [1.625, -0.5], [1.575, -0.765], [1.46, -0.94], [1.31, -1.01], [1.175, -0.96], [1.12, -0.825], [1.14, -0.675], [1.255, -0.58], [1.37, -0.62], [1.4, -0.72], [1.33, -0.78]];
+const PINK_BAR: readonly Point[] = [[1.447, -0.79], [1.547, -0.53], [1.547, -0.32], [1.5, -0.09], [1.44, 0.12], [1.347, 0.32], [1.276, 0.53], [1.288, 0.68], [1.38, 0.79], [1.494, 0.82], [1.6, 0.765], [1.66, 0.65], [1.64, 0.54], [1.57, 0.47], [1.488, 0.5]];
 
 // ---------------------------------------------------------------- the purple one: grooves
 
@@ -160,9 +157,9 @@ export function swirled(): Sculpt {
     at: (d) => {
       const far = near(d);
       const swell = 1 - Math.exp(-((far / 0.075) ** 2));
-      return { r: 0.965 + 0.06 * swell, color: Math.round((SHADES - 1) * (1 - smooth((far - 0.023) / 0.022))) };
+      return { r: 0.98 + 0.06 * swell, color: Math.round((SHADES - 1) * (1 - smooth((far - 0.023) / 0.022))) };
     },
-    tubes: stem([0.61, 0.667, 0.428], [0.55, 0.03, -0.834], 1.45, [1.29, -0.66], [1.72, 0.79], GREEN),
+    tubes: stem([0.61, 0.667, 0.428], [0.55, 0.03, -0.834], PURPLE_BAR, [0.066, 0.03], GREEN),
   };
 }
 
@@ -229,7 +226,7 @@ export function petalled(): Sculpt {
           const q = (2 * j) / columns - 1;
           const across = q * 1.08 * wide(t);
           // Curling up towards the tip, hollow along the middle; thin at the rim.
-          const r = 0.945 - lower + 0.085 * t ** 1.7 + 0.018 * q * q * t;
+          const r = 0.945 - lower + 0.15 * t ** 1.9 + 0.02 * q * q * t;
           return lift(tx - ux * long * (1 - t) - uy * across, ty - uy * long * (1 - t) + ux * across, r - (under ? 0.006 + 0.03 * (1 - q * q) * (1 - t ** 3) : 0));
         });
       });
@@ -263,7 +260,7 @@ export function petalled(): Sculpt {
     colors: [...shades('#f2a9a2', '#cd5a83', SHADES), '#f2bf12', '#fff3c4', '#5fa877'],
     reach: 1.3, wall: PINK, steps: 20, leaves,
     at: () => ({ r: BASE, color: PINK + 9 }),
-    tubes: stem([0.784, 0.474, 0.402], [0.615, -0.682, -0.396], 1.38, [1.5, 0.61], [1.46, -0.8], GREEN),
+    tubes: stem([0.784, 0.474, 0.402], [0.615, -0.682, -0.396], PINK_BAR, [0.06, 0.028], GREEN),
   };
 }
 /** The ball the petals stand on. */

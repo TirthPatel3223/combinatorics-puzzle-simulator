@@ -23,7 +23,7 @@ for kind,mesh,keys in (('v1','zepuzzles-devil-fruit-2x2-v1',('P1','P3','G1','G4'
             m,_=parts(a,hit,kind); p,_=parts(rgb,body,kind); grow=lambda z:nd.binary_dilation(z,iterations=max(1,int(R*.012)))
             p,m=p&inner,m&inner
             return a,hit,m,p,dice(hit&near,body&near),dice(grow(m),grow(p))
-        a,hit,m,p,o,d=score(np.eye(3)); t=np.array([[0,0,1],[0,1,0],[-1,0,0]],float); wrong=[score(np.linalg.matrix_power(t,i))[5] for i in (1,2,3)]
-        print(f'{mesh} {k} {q["f"]}: ball {o:.3f} {"grooves" if kind=="v1" else "spots"} {d:.3f}; turned by quarters {" ".join(f"{x:.2f}" for x in wrong)}',flush=True)
+        green=lambda z:nd.binary_opening((z[...,1]>z[...,0]*1.12)&(z[...,1]>z[...,2]*1.08)&(z.max(2)-z.min(2)>25)); a,hit,m,p,o,d=score(np.eye(3)); st=dice(green(a)&hit,green(rgb)); t=np.array([[0,0,1],[0,1,0],[-1,0,0]],float); wrong=[score(np.linalg.matrix_power(t,i))[5] for i in (1,2,3)]
+        print(f'{mesh} {k} {q["f"]}: ball {o:.3f} {"grooves" if kind=="v1" else "spots"} {d:.3f} stem {st:.3f}; turned by quarters {" ".join(f"{x:.2f}" for x in wrong)}',flush=True)
         ov=np.stack([np.where(p,60,235),np.where(m,60,235),np.full(p.shape,235)],2)
         Image.fromarray(np.concatenate([rgb,a,(rgb+a)/2,ov],1).clip(0,255).astype(np.uint8)).save(f'fit-out/newbodies/fruit-{k}.png')
