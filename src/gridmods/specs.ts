@@ -4,10 +4,11 @@
  */
 
 import { type Vec3, dot, length, normalize, scale, sub } from '../puzzle/vec';
+import { SILVER, silver } from '../render/silver';
 import { recipeFor } from './algorithms';
 import { BIG_MODS, BIG_SOURCES } from './bignxn';
 import { GRID_MODS, type GridModId } from './ids';
-import { BOX_VIEWS, CALVIN, COLOR, type Cuts, D, type Draft, FISHER, LEADS, SHOP, SIDES, SIX, STRAIGHT, TALL_VIEWS, TETRA, type Turning, type Views, X, Y, Z, about, askew, bare, boxBody, cells, cube, even, foil, gripsOf, look, morphix, neg, plain, rotated, settled, shared, slabs, sticker, times } from './kit';
+import { BOX_VIEWS, CALVIN, COLOR, type Cuts, D, type Draft, FISHER, LEADS, SHOP, SIDES, SIX, STRAIGHT, TALL_VIEWS, TETRA, type Turning, type Views, X, Y, Z, about, askew, bare, boxBody, cells, cube, even, gripsOf, look, morphix, neg, plain, rotated, settled, shared, slabs, sticker, times } from './kit';
 import { DUOS } from './duos';
 import { CALVIN_HOUSES, CALVIN_SOURCES } from './calvin';
 import { GHOSTS_IN_SOLIDS } from './ghostSolids';
@@ -28,17 +29,17 @@ import { WARPS } from './warps';
 // ---------------------------------------------------------------------------------------------------- puzzle by puzzle
 
 /** Lee's ghosts: the fitted tilt, centre and cuts, and the angle of every layer (tools/gridmods/ghost2.py). */
-export function ghost(n: string, rotation: Triple, c: Triple, cuts: Cuts, turns: readonly number[], half: Triple, border: number, colors?: readonly string[], turning?: (main: number) => Turning): Draft {
+export function ghost(n: string, rotation: Triple, c: Triple, cuts: Cuts, turns: readonly number[], half: Triple, border: number, turning?: (main: number) => Turning): Draft {
   // The fit counts turns about its second axis clockwise.
   const s = settled(rotated(rotation), cuts, 1, turns.map((t) => -t / D));
   const own = askew(s.axes, s.cuts, s.main, s.turns, turning ? 180 : 90, turning?.(s.main));
   return {
     ...own,
     meta: 'Lee',
-    about: `A ${n} mechanism, tilted and off the middle of ${n === '3×3×2' ? 'a box' : 'a cube'}, whose layers all stand at angles of their own. ${LEADS} ${colors ? 'Six colours, but shape alone tells where a piece belongs.' : 'One colour: solved by shape.'} The tilt, the cuts and the angles are fitted to the shop's photo.`,
-    bodies: [{ faces: boxBody(half, colors ? SIX : undefined, c) }],
-    colors: colors ?? [COLOR.foil],
-    look: colors ? sticker(border, 0.03, 0.022) : foil(border),
+    about: `A ${n} mechanism, tilted and off the middle of ${n === '3×3×2' ? 'a box' : 'a cube'}, whose layers all stand at angles of their own. ${LEADS} One colour: solved by shape. The tilt, the cuts and the angles are fitted to the shop's photo.`,
+    bodies: [{ faces: boxBody(half, undefined, c) }],
+    colors: [SILVER],
+    look: silver(border),
     middle: neg(c),
     example: `${own.lead.join(' ')} [R, U]`,
   };
@@ -46,15 +47,9 @@ export function ghost(n: string, rotation: Triple, c: Triple, cuts: Cuts, turns:
 
 /** Adam Cowan's 3×3 ghosts: tilt, cuts and the angle of every layer, fitted to photos from all round (dev notes in docs/twists.md). */
 export const GHOSTS = {
-  cube: { tilt: [1.0245, -1.5649, -0.1758], cut: 0.34, turns: [0.146, -0.3373, 0.6128], border: 0.07 },
+  cube: { tilt: [1.0245, -1.5649, -0.1758], cut: 0.34, turns: [0.146, -0.3373, 0.6128], border: 0.056 },
   barrel: { tilt: [-0.3654, 0.696, -2.2732], cut: 0.329, turns: [0.4469, -0.122, -0.6701], high: 60 / 59, border: 0.042 },
 } as const;
-/**
- * The Ninja's stickers (orange, magenta, green, blue, smoke; right, left, up, down, front, back) for every block, along the
- * front axis first. The shop's photo shows those on the right, on top and in front; the others are filled in so that
- * neighbours differ.
- */
-const NINJA = '-o---s -g-b-m -s-g-- -m---g -b-o-- -o-sg- -gs--b -bm--- -s---- s----b b--s-g ---o-- --b--m ------ ---mb- --b--- -mo-s- -g-mo- o-m--s g----- o--bm- s-g--o g-o--- m---o- o-m-b- b-s-g- ----m-'.split(' ');
 /** Tony Fisher's Pineapple: the thickness of a layer and the radius of the ball. */
 export const PINEAPPLE = { u: 0.3267, ball: 0.991 };
 
@@ -124,10 +119,10 @@ function mirror(n: number, u: number, c: Triple, border: number): Draft {
   return {
     ...plain(STRAIGHT, cube(n, u)),
     meta: 'Lee',
-    about: `A ${n}×${n} with its centre shifted in all three directions, so that every outer piece has a size of its own. All stickers are the same foil: it is solved by shape alone. Any turn is always possible.`,
+    about: `A ${n}×${n} with its centre shifted in all three directions, so that every outer piece has a size of its own. All stickers are the same silver: it is solved by shape alone. Any turn is always possible.`,
     bodies: [{ faces: boxBody([1, 1, 1], undefined, c) }],
-    colors: [COLOR.foil],
-    look: foil(border),
+    colors: [SILVER],
+    look: silver(border),
     middle: neg(c),
     example: '[R, U]',
   };
@@ -277,7 +272,7 @@ const DRAFTS: Record<GridModId, () => Draft> = {
   'lee-mirror-4x4x4-cube': () => mirror(4, 0.366, [-0.054, 0.122, 0.184], 0.044),
   'lee-mirror-5x5x5-magnetic-cube': () => mirror(5, 0.3035, [0.073, 0.148, -0.005], 0.036),
   'lee-mirror-7x7-cube': () => mirror(7, 0.2127, [-0.044, 0.093, 0.13], 0.024),
-  'lee-ghost-cube-4x4': () => ghost('4×4', [-2.42804, -0.9393, 0.58724], [-0.0387, 0.0096, -0.0317], cube(4, 0.3376), [0.4725, -0.73417, -0.3976, -0.04764], [1, 1, 1], 0.0474, [COLOR.blue, COLOR.green, '#f0692f', COLOR.red, COLOR.white, COLOR.yellow]),
+  'lee-ghost-cube-4x4': () => ghost('4×4', [-2.42804, -0.9393, 0.58724], [-0.0387, 0.0096, -0.0317], cube(4, 0.3376), [0.4725, -0.73417, -0.3976, -0.04764], [1, 1, 1], 0.0474),
   'lee-ghost-cube-5x5': () => {
     const c = [-0.376, -0.1248, 0.1248, 0.376];
     return ghost('5×5', [0.59584, 0.47698, 0.68531], [-0.0747, -0.0672, -0.0406], [c, c, c], [0.10074, -0.25445, -0.04752, 0.11234, -0.40622], [1, 1, 1], 0.04);
@@ -291,7 +286,7 @@ const DRAFTS: Record<GridModId, () => Draft> = {
     return ghost('7×7', [-1.58892, 0.4384, -1.42962], [-0.0301, -0.0197, -0.0022], [c, c, c], [0.74165, -0.60654, -0.38123, -0.15756, 0.06258, 0.29288, 0.52096], [1, 1, 1], 0.019);
   },
   'lee-ghost-cube-3x3x2': () =>
-    ghost('3×3×2', [-1.79865, 0.27037, -0.98753], [-0.0529, 0.0054, -0.0764], [[-0.2627, 0.2627], [0], [-0.2627, 0.2627]], [0.59994, 0.05792], [1, 1.0486, 0.9576], 0.057, undefined, (main) => ({ degrees: [0, 1, 2].map((k) => (k === main ? 90 : 180)) as unknown as Triple })),
+    ghost('3×3×2', [-1.79865, 0.27037, -0.98753], [-0.0529, 0.0054, -0.0764], [[-0.2627, 0.2627], [0], [-0.2627, 0.2627]], [0.59994, 0.05792], [1, 1.0486, 0.9576], 0.057, (main) => ({ degrees: [0, 1, 2].map((k) => (k === main ? 90 : 180)) as unknown as Triple })),
   'lee-3x3x2-split-mirror-cube': () => {
     const u = 0.366;
     const c: Triple = [0.089, -0.096, 0.045];
@@ -307,8 +302,8 @@ const DRAFTS: Record<GridModId, () => Draft> = {
       meta: 'Lee',
       about: `A 3×3×2 made by gluing a 4×4 together, with its centre shifted. Its edges stay split in two halves, and that is what allows quarter turns of the sides: they change the shape, part the halves and block other turns. One colour, solved by shape. ${BLOCKS}`,
       bodies: [{ faces: boxBody([1, 1.107, 0.844], undefined, c) }],
-      colors: [COLOR.foil],
-      look: foil(0.037),
+      colors: [SILVER],
+      look: silver(0.037),
       middle: neg(c),
       example: '[R2, F]',
     };
@@ -325,8 +320,8 @@ const DRAFTS: Record<GridModId, () => Draft> = {
       meta: 'Evgeniy Grigoriev · Xu Mod',
       about: `A 6×6 in which layers are joined to each other: on every axis only the cuts one layer below, at, and two layers above the middle are open. Turns carry the joints elsewhere, close some cuts and open others, and change the shape. One colour, solved by shape. ${BLOCKS}`,
       bodies: [{ faces: boxBody([1, 1, 1], undefined, c) }],
-      colors: [COLOR.silver],
-      look: foil(0.042),
+      colors: [SILVER],
+      look: silver(0.042),
       middle: neg(c),
       example: '[U, 3Rw]',
     };
@@ -595,12 +590,11 @@ const DRAFTS: Record<GridModId, () => Draft> = {
     const own = ghost3(GHOSTS.cube);
     return {
       ...own,
-      blocks: own.blocks.map((b, body) => ({ ...b, body })),
       meta: 'Adam G. Cowan · Ninja',
-      about: `Adam Cowan's Ghost Cube: a 3×3×3 tilted inside a cube, its three layers standing at angles of their own. ${LEADS} The clear Ninja has coloured stickers that follow no sides: it is solved by shape. The three sides that the shop does not show are coloured by guess.`,
-      bodies: NINJA.map((row) => ({ faces: boxBody([1, 1, 1], [...row].map((c) => 'omgbs'.indexOf(c))), clear: true, plastic: '#7f8b97' })),
-      colors: ['#dd7a1b', '#b5318f', '#1b8f30', '#2159b8', '#6f766f'],
-      look: sticker(GHOSTS.cube.border, 0.04, 0.03),
+      about: `Adam Cowan's Ghost Cube: a 3×3×3 tilted inside a cube, its three layers standing at angles of their own. ${LEADS} One colour: solved by shape. Ninja also sells it in clear plastic.`,
+      bodies: [{ faces: boxBody([1, 1, 1]) }],
+      colors: [SILVER],
+      look: silver(GHOSTS.cube.border),
       example: `${own.lead.join(' ')} [R, U]`,
     };
   },
@@ -612,8 +606,8 @@ const DRAFTS: Record<GridModId, () => Draft> = {
       meta: "Benjy Oliver · Adam G. Cowan · Meffert's",
       about: `Benjy Oliver's round Ghost Cube: a 3×3×3 tilted inside a barrel, its three layers standing at angles of their own. ${LEADS} One colour: solved by shape.`,
       bodies: [{ faces: [{ s: cylinder([0, 0, 0], Y, 1), color: 0 }, { s: plane(Y, high), color: 0 }, { s: plane(neg(Y), high), color: 0 }] }],
-      colors: ['#f2c414'],
-      look: sticker(GHOSTS.barrel.border, 0.03, 0.03),
+      colors: [SILVER],
+      look: silver(GHOSTS.barrel.border),
       example: `${own.lead.join(' ')} [R, U]`,
     };
   },

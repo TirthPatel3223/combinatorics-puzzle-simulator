@@ -8,11 +8,11 @@ Six run on [`src/gridmods`](../src/gridmods) (`twisted.ts`), the two crazy ones 
 | 4×4 Burr Mirror | `manqube-4x4-burr-mirror` | Manqube, 80 mm | 28 | a 4×4 mirror glued into 1×1×2 bricks |
 | 5×5 Burr Mirror | `manqube-5x5-burr-mirror` | Manqube, 85 mm | 46 | a 5×5 mirror glued into bars of two and three and a few single pieces |
 | 4×4 Curvy Mirror | `manqube-4x4-curvy-mirror` | Manqube, 90 mm | 56 | a 4×4 mirror with twisted sides |
-| 4×4 Penrose Mirror | `manqube-4x4-penrose-mirror` | Manqube, 85 mm | 56 | a 4×4 mirror in three colours that run over round edges |
+| 4×4 Penrose Mirror | `manqube-4x4-penrose-mirror` | Manqube, 85 mm | 56 | a 4×4 mirror with three round edges |
 | Super Mirror 4×4 | `lee-super-mirror-4x4` | Lee (JuMo), 9 cm | 56 | a 7×7 with extensions, some of its cuts hidden |
 | AI Bandaged Mirror 4×4 | `xu-ai-bandaged-mirror-4x4` | Xu, 80 mm | 32 | a 4×4 mirror with four corners grown to 2×2×2 |
 | Mirror Crazy 3×3×2 | `lee-mirror-crazy-3x3x2` | Lee (JuMo), 7.1 × 7.1 × 5.75 cm by its shop | 34 | the Crazy 3×3×2 in one colour, its middle shifted |
-| Ghost Crazy 3×3×2 | `lee-ghost-crazy-3x3x2` | Lee (JuMo), 80 mm | 34 | the Crazy 3×3×2 tilted inside a cube of six colours |
+| Ghost Crazy 3×3×2 | `lee-ghost-crazy-3x3x2` | Lee (JuMo), 80 mm | 34 | the Crazy 3×3×2 tilted inside a cube |
 
 Sources:
 - Burr Mirrors: [Manqube 4×4](https://manqube.com/puzzles/4x4x4-burr-mirror-cube/), [Manqube 5×5](https://manqube.com/puzzles/5x5x5-burr-mirror/) (2023), [The Designer Puzzles 4×4](https://thedesignerpuzzles.com/product/4x4-burr-mirror-cube/) and [5×5](https://thedesignerpuzzles.com/product/5x5x5-burr-mirror-cube/); films [4×4](https://www.youtube.com/watch?v=5_HZonvBnBQ), [5×5](https://www.youtube.com/watch?v=dJud8MDEdlc).

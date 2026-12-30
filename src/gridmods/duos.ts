@@ -5,6 +5,7 @@
  */
 
 import { type Vec3, cross, dot, normalize, scale } from '../puzzle/vec';
+import { SILVER, silver } from '../render/silver';
 import type { GridModId } from './ids';
 import { COLOR, type Cuts, D, type Draft, type Frame, HALF_LAYERS, LETTERS, SIDE_NAMES, SIX, Y, boxBody, gripsOf, neg, rotated, turned } from './kit';
 import type { Block, Body, Face, Grip, Look, Triple } from './spec';
@@ -200,8 +201,8 @@ export const ghostDraft = (thin?: Axis, hidden?: Triple): Draft => ({
   ...duo(ghostPlan(thin, hidden), [{ faces: boxBody([1, 1, 1]) }]),
   meta: 'A J Lu · 2015',
   about: `A 3×3×5 was scrambled, stopped between two turns and made into a cube again: one colour, solved by shape. ${HOW} What looks solved is in mid-turn, so the small letters have to line the layers up first. Only three sides were ever photographed; how the cuts run on the other three is filled in.`,
-  colors: ['#b8242c'],
-  look: { ...LOOK, border: 0.05 },
+  colors: [SILVER],
+  look: silver(0.05),
   example: 'r l [R, U]',
   source: `Modelled on the photo at the ${LINK('https://twistypuzzles.com/app/museum/museum_showitem.php?pkey=5316', 'TwistyPuzzles museum')}.`,
 });

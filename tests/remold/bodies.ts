@@ -14,9 +14,25 @@ import { buildPieces } from '../../src/remold/render/csg';
  * panel, as the real ones do, and the core of the Pitcher 4-Corner Cube two on each face; between the uneven cuts of the Master F Skewb, round the
  * discs of the Pentacle Cube, on the ghosts and on shifted or turned mechanisms some pieces show a sliver too thin for a sticker.
  */
-const SPLIT: Partial<Record<RemoldId, number>> = { 'lee-mirror-skewb': 4, 'fangcun-ghost-skewb': 5, 'z-pillowed-skewb': 6, 'ghost-megaminx': 19, 'calvins-bai-niao': 10, 'lefun-ghost-pyraminx': 1, 'traiphums-dinomorphix': 12,
-  'lanlan-squished-skewb': 2, 'dayan-master-f-skewb': 83, 'qiyi-pentacle': 12, 'pitcher-4-corner': 1, 'manqube-icosahedron-skewb': 2, 'manqube-rhombic-kilominx': 6,
-  'manish-curvy-copter-mirror': 14, 'manish-rhomdo-ghost-skewb': 1, 'ji-ghost-fto': 14 };
+const SPLIT: Partial<Record<RemoldId, number>> = {
+  'z-pillowed-skewb': 6,
+  'calvins-bai-niao': 10,
+  'traiphums-dinomorphix': 12,
+  'lanlan-squished-skewb': 2,
+  'dayan-master-f-skewb': 83,
+  'qiyi-pentacle': 12,
+  'pitcher-4-corner': 1,
+  'manqube-icosahedron-skewb': 2,
+  'manqube-rhombic-kilominx': 6,
+  'ghost-gigaminx': 18,
+  'ghost-megaminx': 6,
+  'ji-ghost-fto': 3,
+  'lee-mirror-skewb': 3,
+  'lefun-ghost-pyraminx': 1,
+  'manish-curvy-copter-mirror': 8,
+  'manish-hexaminx-ghost': 2,
+  'manish-rhomdo-ghost-skewb': 1,
+};
 
 /**
  * Builds the final meshes of some puzzles (every `step`-th piece) and checks that they are whole, stay in the body, carry stickers in one

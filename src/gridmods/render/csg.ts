@@ -3,6 +3,7 @@
 import type { Manifold, ManifoldToplevel } from 'manifold-3d';
 import { type Mat3, type Vec3, add, cross, dot, length, mat3Vec, normalize, scale, sub } from '../../puzzle/vec';
 import { type FilletOptions, type Surface, bodyData, creaseRemovers, findCreases } from '../../render/fillet';
+import { addStickers, fittedFaces } from '../../render/fitted';
 import { scoped } from '../../render/manifold';
 import { type Roof, type Scoop, type Surf, across, dip, frameOf, gap, normalAt, heightOf, polygonOf, swell, wave } from '../surface';
 import { type Model, type Piece, frameOf as turnedAxes, wallsOf } from '../model';
@@ -161,7 +162,7 @@ export function* pieceBuilder(wasm: ManifoldToplevel, model: Model, pieces: read
   const done: { readonly piece: Piece; readonly built: BuiltPiece }[] = [];
   for (const piece of pieces) {
     if (!piece.curved) {
-      yield buildFlat(model.spec, piece);
+      yield buildFlat(model.spec, piece, wasm);
       continue;
     }
     if (model.spec.bodies[piece.block.body].foot) {
@@ -353,7 +354,10 @@ function buildCurved(wasm: ManifoldToplevel, model: Model, piece: Piece): BuiltP
         : { positions: [...data.positions], normals: [...data.normals], paint: new Array<number>(data.positions.length / 3).fill(-1), indices: [...data.indices] };
     const stickersFrom = indices.length;
     let faults = 0;
-    if (skin !== 'paint') {
+    if (look.silver) {
+      const laid = addStickers(wasm, { positions, normals, paint, indices }, data, fittedFaces(faces.map(({ s, color }) => ({ s, paint: color })), gap, normalAt), look);
+      faults = piece.faces.length - [...laid.values()].reduce((a, b) => a + b, 0);
+    } else if (skin !== 'paint') {
       for (const face of piece.faces) {
         const { chart, loops } = stickerOutline(wasm, model, piece, face);
         const { color } = faces[face];

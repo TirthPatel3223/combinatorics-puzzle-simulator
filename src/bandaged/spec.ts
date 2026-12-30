@@ -110,6 +110,8 @@ export interface Look {
   /** Coloured plastic: the outside itself is painted and there are no tiles. */
   readonly paint?: boolean;
   readonly metal?: boolean;
+  /** Black with silver stickers, as all mirror and ghost puzzles are (render/silver.ts). */
+  readonly silver?: true;
 }
 
 export interface LookFrom {

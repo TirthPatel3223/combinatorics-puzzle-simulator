@@ -88,6 +88,8 @@ export interface Look {
   readonly room?: (p: Vec3, site: Site) => number;
   /** Changes the room a sticker has at a point of its face, the distance to the nearest groove or edge: it stays where the result exceeds the border. */
   readonly trim?: (p: Vec3, site: Site, room: number) => number;
+  /** Black with silver stickers cut to the plastic of each piece: the look of every mirror and ghost (src/render/silver.ts). */
+  readonly silver?: true;
 }
 
 /** A cone with round ends that belongs to a piece, below its outside. */

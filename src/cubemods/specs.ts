@@ -4,6 +4,7 @@
  */
 
 import { type Mat3, type Vec3, IDENTITY3, add, axisAngleMat3, dot, mat3Equal, mat3Mul, mat3Vec, normalize, scale } from '../puzzle/vec';
+import { SILVER, silver } from '../render/silver';
 import { CLOVER_ALGORITHMS } from './algorithms';
 import { CUBEMODS, type CubeModId } from './ids';
 import type { Bonds, Cut, Face, Grip, InkCell, Look, Mark, Side, Spec } from './spec';
@@ -489,9 +490,9 @@ function ghostz(): Omit<Spec, 'id' | 'name'> {
   const others: Vec3[] = [Y, Z, ...['UFR', 'UFL', 'UBL', 'UBR'].map(at)];
   const half = (g: Grip): Grip => ({ ...g, axis: own(g.axis), region: [[plane(own(g.axis), 0), 1]] });
   return {
-    body: FACES.map(({ n }, i) => ({ s: plane(n, 1 - dot(n, GHOST.middle)), color: i })),
-    colors: Array.from({ length: 6 }, () => WHITE),
-    group: [IDENTITY3], views: CUBE_VIEWS, look: STICKERS,
+    body: FACES.map(({ n }) => ({ s: plane(n, 1 - dot(n, GHOST.middle)), color: 0 })),
+    colors: [SILVER],
+    group: [IDENTITY3], views: CUBE_VIEWS, look: silver(0.045),
     cuts: [{ s: plane(r) }, ...others.map((v): Cut => ({ s: plane(own(v)), within: [[0, -1]] })), ...others.map((v): Cut => ({ s: plane(twisted(v)), within: [[0, 1]] }))],
     grips: [grip('T', 'half that stands askew', 'The way in', r, [[plane(r), 1]], GHOST.twist, 4), ...HALVES.map(half), ...SKEWBS.map(half)],
     offset: GHOST.middle, shifts: true, bandaged: true, opening: 'T', scramble: 25,

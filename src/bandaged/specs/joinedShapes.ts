@@ -1,5 +1,6 @@
 /** Octagonal barrels, pyraminxes and megaminxes joined into one. */
 
+import { BLACK, SILVER } from '../../render/silver';
 import { type Mat3, type Vec3, add, cross, dot, mat3Mul, mat3Transpose, mat3Vec, normalize, scale, sub } from '../../puzzle/vec';
 import { type BodyPlan, type Joint, join, layersOf, looseCube } from '../bodies';
 import { clear } from '../collide';
@@ -291,13 +292,13 @@ function mirrors(shared: 'thin' | 'thick', size?: string | null): Pick<Draft, 'p
   };
   return join([plan('a', 'Upper cube', upper), plan('b', 'Lower cube', lower)], [
     ...looseCube(upper, 0, () => 0, ([, y, z]) => y === 0 && z === 2),
-    ...looseCube(lower, 1, () => 1, ([, y, z]) => y === 2 && z === 0),
+    ...looseCube(lower, 1, () => 0, ([, y, z]) => y === 2 && z === 0),
     joint,
   ]);
 }
 const MIRROR = {
-  kind: 'Joined mirror cubes', colors: ['#e3a72e', '#c9ccd1'], rule: clear(), oneWay: true,
-  look: { ...STICKERS, radius: 0.05, border: 0.07, corner: 0.05, metal: true },
+  kind: 'Joined mirror cubes', colors: [SILVER], rule: clear(), oneWay: true,
+  look: { ...STICKERS, plastic: BLACK, radius: 0.04, border: 0.07, corner: 0.02, silver: true },
   views: { corner: { dir: [-0.9, 0.6, 1], up: [0, 1, 0] }, face: { dir: [0, 0, 1], up: [0, 1, 0] }, edge: { dir: [-1, 0, 1], up: [0, 1, 0] } },
 } as const;
 

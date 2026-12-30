@@ -4,6 +4,7 @@
  */
 
 import { type Vec3, add, normalize, scale } from '../puzzle/vec';
+import { SILVER, silver } from '../render/silver';
 import type { GridModId } from './ids';
 import { COLOR, type Cuts, type Draft, FISHER, type Frame, SIX, STRAIGHT, TALL_VIEWS, TETRA, X, Y, Z, about, bare, boxBody, foil, look, neg, plain, settled, sticker, turned } from './kit';
 import type { Face, Look, Triple } from './spec';
@@ -21,10 +22,10 @@ export function mirrorThree(cuts: readonly (readonly [number, number])[], border
   return {
     ...plain(STRAIGHT, own),
     meta: 'Z-Cube',
-    about: 'A 3×3 whose nine layers all differ in thickness. Every sticker is the same fluorescent colour: it is solved by shape alone. Any turn is always possible.',
+    about: 'A 3×3 whose nine layers all differ in thickness. Every sticker is the same silver: it is solved by shape alone. Any turn is always possible.',
     bodies: [{ faces: boxBody([1, 1, 1], undefined, c) }],
-    colors: ['#f0641e'],
-    look: sticker(border, 0.03, 0.022),
+    colors: [SILVER],
+    look: silver(border),
     middle: neg(c),
     example: "[R, U] (R U R' U')3",
   };

@@ -4,8 +4,9 @@
  */
 
 import { type Vec3, IDENTITY3, add, axisAngleMat3, cross, dot, normalize, scale, sub } from '../../puzzle/vec';
+import { SILVER, silver } from '../../render/silver';
 import { BLACK, BLUE, CUBE, CUBE_GROUP, D, type Draft, FACES, type Family, GREEN, HALVES, ORANGE, RED, SKEWBS, STICKERS, WHITE, X, Y, YELLOW, Z, aim, cutsOf, grip, groupOf, neg } from '../kit';
-import type { Cut, Face, Grip, InkCell, Mark, Side, Spec } from '../spec';
+import type { Cut, Face, Grip, Mark, Side, Spec } from '../spec';
 import { type P2, type Surf, allOf, ball, cylinder, gap, plane } from '../surface';
 
 const THREE = [plane(X, 0), plane(Y, 0), plane(Z, 0)] as const;
@@ -288,26 +289,14 @@ function dart(): Draft {
 
 /** Where the three cuts lie, from the middle of the cube. */
 export const HORROR = [0.187, -0.09, 0.387] as const;
-/** The stickers of a common 2x2x2 on the wrong corners: per piece the colours of its top or bottom, front or back, and right or left. */
-export const HORROR_STICKERS = {
-  UFR: 'BYO', UFL: 'OWG', UBR: 'YOG', UBL: 'WBO', DFR: 'BYR', DFL: 'WRB', DBR: 'RWG', DBL: 'YGR',
-} as const;
 function horror(): Draft {
-  const letters = 'WYGBRO';
-  const ink = Object.entries(HORROR_STICKERS).flatMap(([corner, three]): InkCell[] =>
-    [...corner].map((c, i): InkCell => ({
-      face: FACES.findIndex((f) => f.name === c),
-      color: letters.indexOf(three[i]),
-      sides: [...corner].filter((_, j) => j !== i).map((o) => [plane(FACES.find((f) => f.name === o)!.n, 0), 1] as const),
-    })),
-  );
   return {
     ...CUBE, name: "Calvin's Horror Mirror 2×2", kind: 'Mirror cube', meta: "SuperSede · Calvin's Puzzle · 57 mm",
-    about: 'A mirror cube with two solutions. The three cuts miss the middle, so all eight pieces differ in size and the cube loses its shape with the first turn. It also has the six colours of a common 2×2×2, but on the wrong pieces: while the shape is a cube the colours are mixed, and while every side has one colour the shape is not a cube. The model starts, and counts as solved, as a cube.',
-    body: FACES.map(({ n }, i) => ({ s: plane(n, 1 - dot(n, HORROR)), color: i })), offset: [HORROR[0], HORROR[1], HORROR[2]],
-    colors: ['#eceef0', '#e6b800', '#12803a', '#1259c0', '#c0202a', '#f0641c'], ink,
+    about: 'The three cuts miss the middle, so all eight pieces differ in size and the cube loses its shape with the first turn. One colour: solved by shape. The one in the shop also has six colours that never agree with the shape.',
+    body: FACES.map(({ n }) => ({ s: plane(n, 1 - dot(n, HORROR)), color: 0 })), offset: [HORROR[0], HORROR[1], HORROR[2]],
+    colors: [SILVER],
     cuts: riding(0.3, THREE), grips: HALVES, group: [IDENTITY3],
-    look: { ...STICKERS, border: 0.045, corner: 0.05, round: 0.024, ridge: 0.03 },
+    look: silver(0.045),
     shifts: true, scramble: 14, example: "R U R' U'",
   };
 }

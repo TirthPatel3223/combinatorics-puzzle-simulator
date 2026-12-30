@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import type { Mat3 } from '../../puzzle/vec';
 import { colourBall } from '../../render/colourBall';
 import { loadManifoldKernel } from '../../render/manifold';
+import { SILVER_STICKER } from '../../render/silver';
 import type { RemoldId } from '../ids';
 import type { Model } from '../model';
 import { gap } from '../surface';
@@ -86,7 +87,7 @@ export function buildVisuals(model: Model, built: readonly BuiltPiece[]): SceneA
   const plastic = new THREE.Color(look.plastic);
   const palette = colors.map((c) => new THREE.Color(c));
   const bodyLook: THREE.MeshPhysicalMaterialParameters = { vertexColors: true, roughness: 0.45, metalness: 0, specularIntensity: 0.42, clearcoat: 0.25, clearcoatRoughness: 0.3, envMapIntensity: 0.85 };
-  const stickerLook: THREE.MeshPhysicalMaterialParameters = look.metal ? { vertexColors: true, roughness: 0.34, metalness: 0.82, envMapIntensity: 1.25 } : { ...bodyLook };
+  const stickerLook: THREE.MeshPhysicalMaterialParameters = look.silver ? SILVER_STICKER : look.metal ? { vertexColors: true, roughness: 0.34, metalness: 0.82, envMapIntensity: 1.25 } : { ...bodyLook };
   if (look.art) stickerLook.map = starMap();
 
   const visuals = built.map((b, id): PieceVisual => {

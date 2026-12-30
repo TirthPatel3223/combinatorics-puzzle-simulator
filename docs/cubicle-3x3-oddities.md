@@ -7,13 +7,13 @@ Cubes with curved cuts, cubes with several colours on a sticker, two mirror cube
 |---|---|---|---|---|
 | [MFJS Pandora Cube](https://www.thecubicle.com/products/mfjs-pandora-cube) | `mfjs-pandora-cube` | 3×3 with slanting cuts | 26 | – |
 | [Super Triangle Cube 3×3](https://www.thecubicle.com/products/super-triangle-cube-3x3) | `super-triangle-cube-3x3` | 3×3, two shades on a sticker; centres count | 26 | – |
-| [Ziina Mirror Illusion 3×3](https://www.thecubicle.com/products/ziina-mirror-illusion-3x3) | `ziina-mirror-illusion-3x3` | gold mirror cube with a silver block | 26 | yes |
+| [Ziina Mirror Illusion 3×3](https://www.thecubicle.com/products/ziina-mirror-illusion-3x3) | `ziina-mirror-illusion-3x3` | mirror cube with a block growing out of it | 26 | yes |
 | [VK 3×3 Sloping Frame Cube](https://www.thecubicle.com/products/vk-3x3-sloping-frame-cube-2-solutions) | `vk-3x3-sloping-frame-cube-2-solutions` | 3×3 with two solutions | 26 | – |
 | [Grey Matter 3×3 Bastinazo Cube](https://www.thecubicle.com/products/grey-matter-3x3-bastinazo-cube) | `grey-matter-3x3-bastinazo-cube` | 3×3 with coloured plastic, frames and symbols | 26 | – |
 | [Lee Pyramid Pentahedron Tower](https://www.thecubicle.com/products/lee-pyramid-pentahedron-tower-3x3) | `lee-pyramid-pentahedron-tower-3x3` | Skewb | 14 | yes |
 | [Z Christmas Tree 3×2×1](https://www.thecubicle.com/products/z-christmas-tree-3x2x1) | `z-christmas-tree-3x2x1` | 1×2×3 | 6 | yes |
 | [ShengShou Phoenix Cube](https://www.thecubicle.com/products/shengshou-phoenix-cube) | `shengshou-phoenix-cube` | Fisher Cube with curved cuts, three colours | 26 | yes |
-| [Calvin's Horror Mirror 3×3](https://www.thecubicle.com/products/calvins-horror-mirror-3x3x3-cube) | `calvins-horror-mirror-3x3x3-cube` | mirror cube with six colours that do not agree with its shape | 26 | yes |
+| [Calvin's Horror Mirror 3×3](https://www.thecubicle.com/products/calvins-horror-mirror-3x3x3-cube) | `calvins-horror-mirror-3x3x3-cube` | mirror cube, its middle shifted (the shop's also has six colours that do not agree with its shape) | 26 | yes |
 | [LimCube Hollow XO Cube](https://www.thecubicle.com/products/limcube-hollow-xo-cube) | `limcube-hollow-xo-cube` | Dino Cube inside a cube that stays | 12 + shell | – |
 | [Meffert's Venus Cube](https://www.thecubicle.com/products/mefferts-venus-cube) | `mefferts-venus-cube` | puffed-up 3×3 with wavy cuts | 26 | – |
 
@@ -33,8 +33,8 @@ Half the cube is 1 and the middle layers lie between ±1/3, unless something els
 - **Super Triangle.** The two shades meet without a border. The way they lie differs from side to side.
 - **Sloping Frame.** The frame is a square turned by 9.9°, half 0.723 outside and 0.598 inside.
 - **Bastinazo.** Stickers 0.434 wide with a disc (radius 0.123), a square (half 0.115) or a diamond (0.107 to its sides).
-- **Mirror Illusion.** Gold from the mechanism's centre: right 1.211, left 0.789, up 0.649, down 1.351, front 0.930, back 1.070. Eight silver pieces (seven that show, and the core) stand out to left 1.211, up 1.070, front 1.351.
-- **Horror Mirror.** Layers of 9, 19 and 29 mm, 13, 19 and 25, and 17, 19 and 21. The stickers were read off photos of both solutions; the test file checks that turns alone lead from one to the other.
+- **Mirror Illusion.** The cube from the mechanism's centre: right 1.211, left 0.789, up 0.649, down 1.351, front 0.930, back 1.070. Eight pieces (seven that show, and the core) stand out to left 1.211, up 1.070, front 1.351.
+- **Horror Mirror.** Layers of 9, 19 and 29 mm, 13, 19 and 25, and 17, 19 and 21. The shop's cube can also be solved by colour; turns alone lead from one solution to the other.
 - **Hollow XO.** The hollow is a ball of radius 1.268, which opens as a round hole of 0.78 in each side; the parts inside are rounded to 1.256 and their petals lie level with the sides.
 - **Pyramid.** Half a base edge is 1, the height 2.235 (95 mm to 85 mm). The four cuts stand at the angles of a cube's diagonals and meet √2/3 above the base.
 - **Tree.** Half as wide as its lowest branches is 1. Tiers from the top, half widths: 0.113 to 0.440, 0.324 to 0.681, 0.548 to 1. Half as thick: 0.4.
@@ -75,7 +75,7 @@ The app's meshes over the photos (`tools/gridmods/layover.py`): only the camera 
 | Venus | 0.919, 0.908, 0.907 | 0.321, 0.410, 0.200 |
 
 - **Phoenix:** colours change only from layer to layer, so its grooves count as well: the photo's dark lines lie 0.47% and 0.34% of the picture from the model's, against 1.22% and 1.0% from the wrong one's.
-- **Horror Mirror:** the second photo shows the cube solved by colour, posed that way for the comparison.
+- **Horror Mirror:** the model had the six colours too, until all mirror and ghost puzzles became black and silver ([look](mirror-and-ghost-look.md)). The second photo shows the cube solved by colour, posed that way for the comparison.
 - **Sloping Frame:** the photos show scrambled cubes, so only sticker against plastic counts. The second one is of the version with coloured frames (three solutions); its frames are left out.
 - **Super Triangle:** the second number is the green side of the cube in its box, seen through plastic. The third is a sister cube in other colours whose black stickers can hardly be told from the plastic; its right side runs
   the other way and is left out.

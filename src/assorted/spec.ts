@@ -106,6 +106,8 @@ export interface Look {
   readonly fade?: ReadonlyArray<readonly [height: number, color: string]>;
   /** Radius of the upright edges at a hole, if it is not `inner`. */
   readonly tip?: number;
+  /** Black with silver stickers cut to the plastic of each piece: the look of every mirror and ghost (src/render/silver.ts). */
+  readonly silver?: true;
 }
 
 export interface LookFrom {
