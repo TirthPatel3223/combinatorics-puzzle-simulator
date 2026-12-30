@@ -1,3 +1,4 @@
+import type { Quaternion, Vector3 } from 'three';
 import type { Lit, Spotlight } from '../render/spotlight';
 import type { Stage } from '../render/scene';
 import { stageHook } from '../render/stageHook';
@@ -35,6 +36,11 @@ const QUIET_MS = 350;
 /** The nudge that shows which way a part turns: how far, radians, and how long one there-and-back takes, ms. */
 const NUDGE = 0.24;
 const NUDGE_MS = 1500;
+/** The lean towards a part at the back: how fast, and how long the pointer rests on a tile, or is off all tiles, first. */
+const LEAN_MS = 75;
+const LEAN_AFTER_MS = 140;
+/** How long the puzzle leans round after a tap. */
+const TAP_MS = 1300;
 /** Frames to wait for a part to light up before going on to the next tile. */
 const PATIENCE = 5;
 
@@ -47,6 +53,8 @@ interface Tile {
   tries: number;
   /** Of a numbered layer: whether the ones outside it turn as well, as seen when its picture was taken. */
   deep: boolean;
+  /** Which way the part faces, in the frame of the puzzle; null where that does not matter. */
+  faces: Vector3 | null;
 }
 
 export interface TurnTiles {
@@ -55,6 +63,9 @@ export interface TurnTiles {
   readonly tiles: readonly { name: string; el: HTMLElement; main: HTMLButtonElement; drawn: boolean }[];
   /** The axis (in the puzzle's frame) and the way of the nudge on show. */
   readonly nudge: { axis: number[]; way: ButtonWay } | null;
+  /** How far the hovered part faces the viewer (1 straight at them, -1 away), and how far the puzzle leans for it, radians. */
+  readonly sight: number | null;
+  readonly lean: number;
 }
 
 export function mountTurnTiles(panel: HTMLElement, stageEl: HTMLElement): TurnTiles {
@@ -215,7 +226,7 @@ export function mountTurnTiles(panel: HTMLElement, stageEl: HTMLElement): TurnTi
     }
     if (own.length === 1 && ways[0] === 'cw' && !slash) actions.prepend(backOf(main, name));
     el.append(picture, label, actions);
-    const tile: Tile = { el, name, main, picture, tries: 0, deep: false };
+    const tile: Tile = { el, name, main, picture, tries: 0, deep: false, faces: null };
     listen(tile);
     return tile;
   };
@@ -336,6 +347,7 @@ export function mountTurnTiles(panel: HTMLElement, stageEl: HTMLElement): TurnTi
       // The panel hears of its own buttons by itself.
       if (!own || target === tile.picture || !(target as Element).closest('button')) send(tile.main, 'pointerenter');
       const way = (button.dataset.turns as ButtonWay | undefined) ?? null;
+      if (hovered?.tile !== tile) shown = { direction: tile.faces, from: performance.now() + (hovered || shown ? 0 : LEAN_AFTER_MS), until: Infinity };
       hovered = { tile, button, way };
       since = 0;
       const where = whereIs(tile.name, tile.deep);
@@ -353,6 +365,7 @@ export function mountTurnTiles(panel: HTMLElement, stageEl: HTMLElement): TurnTi
       tile.el.classList.remove('is-hovered');
       if (hovered?.tile !== tile) return;
       hovered = null;
+      if (shown) shown.until = performance.now() + LEAN_AFTER_MS;
       say.hidden = true;
       send(tile.main, 'pointerleave');
     };
@@ -364,6 +377,10 @@ export function mountTurnTiles(panel: HTMLElement, stageEl: HTMLElement): TurnTi
       if ((e.target as Element).matches(':focus-visible')) over(e.target);
     });
     tile.el.addEventListener('focusout', out);
+    // A finger does not hover: the puzzle shows a part at the back while it turns.
+    tile.el.addEventListener('pointerup', (e) => {
+      if (e.pointerType === 'touch') shown = { direction: tile.faces, from: 0, until: performance.now() + TAP_MS };
+    });
     // The picture is a large, easy target: it turns the part the plain way.
     tile.picture.addEventListener('click', (e) => tile.main.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: e.shiftKey })));
   };
@@ -394,7 +411,9 @@ export function mountTurnTiles(panel: HTMLElement, stageEl: HTMLElement): TurnTi
         const towards = lettered ? undefined : directionOf(tile.name);
         s.picture(lit, tile.picture, towards);
         tile.deep = !!lit && !!towards && /^\d/.test(tile.name) && s.outermost(lit, towards);
+        if (lit) tile.faces = s.faces(lit, knownAxis(tile));
         tile.el.classList.add('is-drawn');
+        tile.el.classList.toggle('is-unlit', !lit);
       } else {
         tile.tries++;
         queue.push(tile);
@@ -450,8 +469,31 @@ export function mountTurnTiles(panel: HTMLElement, stageEl: HTMLElement): TurnTi
     for (const t of tiles) t.el.classList.toggle('is-pointed', name !== null && t.name === name);
   };
 
+  // ---------- parts at the back ----------
+
+  /** The way the hovered part faces, or of a part just tapped on a touch screen; the puzzle leans round to show it. */
+  let shown: { direction: Vector3 | null; from: number; until: number } | null = null;
+  /** Follows the goal, and the puzzle follows it: so the lean starts and ends softly. */
+  let guide: Quaternion | null = null;
+  let leaned = 0;
+  /** Moves the puzzle on towards the hidden part, or back to how the user holds it. True while it is on its way there. */
+  const lean = (now: number): boolean => {
+    const goal = stage!.lean.clone().identity();
+    if (shown && now > shown.until) shown = null;
+    const going = !!shown?.direction && now >= shown.from;
+    if (going) goal.copy(spotlight!.leanTo(shown!.direction!));
+    guide ??= goal.clone().identity();
+    const step = still.matches ? 1 : 1 - Math.exp(-Math.min(64, now - leaned) / LEAN_MS);
+    leaned = now;
+    guide.slerp(goal, step);
+    stage!.lean.slerp(guide, step);
+    if (!going && stage!.lean.angleTo(goal) < 1e-3) stage!.lean.copy(guide.copy(goal));
+    return !!shown?.direction && stage!.lean.angleTo(going ? goal : spotlight!.leanTo(shown.direction)) > 0.08;
+  };
+
   const onDraw = (draw: () => void) => {
     const s = spotlight!;
+    const leaning = lean(performance.now());
     const forPicture = step(performance.now());
     point();
     nudge = null;
@@ -462,8 +504,10 @@ export function mountTurnTiles(panel: HTMLElement, stageEl: HTMLElement): TurnTi
       since = 0;
       return draw();
     }
-    since ||= performance.now();
+    // The nudge waits until the part is in sight.
+    if (leaning || !since) since = performance.now();
     const { way, button, tile } = hovered!;
+    if (shown && shown.until === Infinity) shown.direction = s.faces(lit, knownAxis(tile));
     // The colours as they are; only where a turn is blocked does the glow tell something more: which pieces are in the way.
     if (button.classList.contains('is-blocked')) return s.show(lit, null, 0);
     // In a card marked data-spins the pieces spin where they are, so nothing goes round the axis of the part.
@@ -511,6 +555,12 @@ export function mountTurnTiles(panel: HTMLElement, stageEl: HTMLElement): TurnTi
     },
     get nudge() {
       return nudge;
+    },
+    get sight() {
+      return shown?.direction && stage ? shown.direction.clone().applyQuaternion(stage.root.quaternion).applyQuaternion(stage.lean).z : null;
+    },
+    get lean() {
+      return stage && guide ? stage.lean.angleTo(guide.clone().identity()) : 0;
     },
   };
 }

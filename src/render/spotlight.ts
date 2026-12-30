@@ -7,7 +7,8 @@ import type { Stage } from './scene';
  * Every engine already lights up the pieces under a hovered control, in one of two ways: the materials of a piece get
  * an emissive colour, or, where all pieces share one instanced mesh, the piece's copy gets another colour. Both can be
  * read off the scene, so nothing here knows about any one puzzle. The lit pieces keep their own colours and the rest of
- * the puzzle pales; nothing is painted over it. In the small pictures the puzzle is turned until the part can be seen.
+ * the puzzle pales; nothing is painted over it. In the small pictures the puzzle is turned until the part can be seen, and
+ * the puzzle on the stage leans round for a part at the back.
  */
 
 /** The line that a part turns about, in the frame of the puzzle. */
@@ -28,6 +29,8 @@ const LIT_LAYER = 7;
 const FADE = 0.62;
 /** How far a part has to face the viewer in its picture: the cosine of the angle. */
 const FACING = 0.45;
+/** On the stage a part that faces the viewer less than this counts as hidden. */
+const HIDDEN = 0.3;
 /** Emissive light below this counts as none. */
 const DARK = 1e-4;
 const NOWHERE = new THREE.Matrix4().makeScale(0, 0, 0);
@@ -134,7 +137,9 @@ export class Spotlight {
     const side = Math.min(2 * out.width, source.width, source.height);
     if (side < 8) return;
     const turned = root.quaternion.clone();
-    root.quaternion.copy(this.facing(lit, towards));
+    // A flat puzzle shows all its discs as it stands.
+    const part = lit ? (this.flat(lit) ? null : this.outwards(lit)) : towards && new THREE.Vector3(...towards).normalize();
+    root.quaternion.copy(part ? this.facing(part, this.view) : this.view);
     root.updateMatrixWorld(true);
     this.aim();
     const ratio = renderer.getPixelRatio();
@@ -146,7 +151,7 @@ export class Spotlight {
     const spot = lit ? null : (this.named() ?? (towards && new THREE.Vector3(...towards).multiplyScalar(0.62 * this.ball().radius)));
     if (spot) {
       this.dot.scale.setScalar(0.13 * this.ball().radius);
-      this.dot.position.copy(spot.multiplyScalar(0.92)).applyMatrix4(root.matrixWorld);
+      this.dot.position.copy(spot.clampLength(0, 0.8 * this.ball().radius)).applyMatrix4(root.matrixWorld);
       renderer.autoClear = false;
       renderer.render(this.dot, this.eye);
       renderer.autoClear = true;
@@ -163,7 +168,7 @@ export class Spotlight {
 
   /**
    * Draws the stage with the lit pieces standing out, turned by `angle` about their axis: a small part of the turn, to
-   * show which way it goes. The rest does not pale for a part right at the back, of which there is nothing to see.
+   * show which way it goes.
    */
   show(lit: Lit, axis: Axis | null, angle: number): void {
     const { camera, root } = this.stage;
@@ -174,8 +179,7 @@ export class Spotlight {
       .multiply(new THREE.Matrix4().makeRotationAxis(axis.direction, angle))
       .multiply(new THREE.Matrix4().makeTranslation(axis.through.clone().negate()))
       .multiply(root.matrixWorld.clone().invert());
-    const behind = axis.direction.clone().applyQuaternion(root.quaternion).z < -0.8;
-    this.compose(camera, lit, turn, !behind);
+    this.compose(camera, lit, turn);
   }
 
   /**
@@ -204,19 +208,39 @@ export class Spotlight {
     return { direction, through: own.getCenter(new THREE.Vector3()).setComponent(all, 0) };
   }
 
+  /**
+   * Which way a part faces, in the frame of the puzzle. Null where that says nothing about being hidden: for a slice
+   * through the middle, which shows on every side, and for the discs of a flat puzzle.
+   */
+  faces(lit: Lit, towards?: readonly [number, number, number]): THREE.Vector3 | null {
+    const direction = this.flat(lit) ? null : this.outwards(lit, towards);
+    return direction && this.middle(lit).dot(direction) > 0.08 * this.ball().radius ? direction : null;
+  }
+
+  /** The rotation on the screen, from how the user holds the puzzle, that brings a hidden part into sight. */
+  leanTo(direction: THREE.Vector3): THREE.Quaternion {
+    const { root, lean } = this.stage;
+    const held = lean.clone().invert().multiply(root.quaternion);
+    if (direction.clone().applyQuaternion(held).z >= HIDDEN) return new THREE.Quaternion();
+    return this.facing(direction, held).multiply(held.invert());
+  }
+
   private outwards(lit: Lit, towards?: readonly [number, number, number]): THREE.Vector3 | null {
     if (towards) return new THREE.Vector3(...towards).normalize();
     const named = this.named();
     if (named && named.length() > 0.05) return named.normalize();
-    const { radius } = this.ball();
+    const middle = this.middle(lit);
+    return middle.length() > 0.12 * this.ball().radius ? middle.normalize() : null;
+  }
+
+  private middle(lit: Lit): THREE.Vector3 {
     const middle = new THREE.Vector3();
     let n = 0;
     this.eachBox(lit, (box) => {
       middle.add(box.getCenter(new THREE.Vector3()));
       n++;
     });
-    middle.divideScalar(Math.max(1, n));
-    return middle.length() > 0.12 * radius ? middle.normalize() : null;
+    return middle.divideScalar(Math.max(1, n));
   }
 
   /** Where the name of the hovered part floats, in the frame of the puzzle. */
@@ -231,22 +255,19 @@ export class Spotlight {
   }
 
   /**
-   * How to hold the puzzle for a picture of a part: as it stands when the page opens, or, for a part at the back or
-   * below, turned about its upright axis and tipped up no more than it takes to see that part.
+   * How to hold the puzzle to see a part, starting from `view`: turned about its upright axis and tipped no more than
+   * that takes, so that it never stands crooked.
    */
-  private facing(lit: Lit | null, towards?: readonly [number, number, number]): THREE.Quaternion {
-    if (lit && this.flat(lit)) return this.view;
-    const part = lit ? this.outwards(lit) : towards && new THREE.Vector3(...towards).normalize();
-    if (!part) return this.view;
-    let best = this.view;
+  private facing(part: THREE.Vector3, view: THREE.Quaternion): THREE.Quaternion {
+    let best = view;
     let least = Infinity;
     const [up, across] = [new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 0)];
     for (let round = -180; round < 180; round += 15) {
-      for (let tip = 0; tip <= 90; tip += 15) {
-        const effort = Math.abs(round) + 1.3 * tip;
+      for (let tip = -90; tip <= 90; tip += 15) {
+        const effort = Math.abs(round) + 1.3 * Math.abs(tip);
         if (effort >= least) continue;
         const held = new THREE.Quaternion().setFromAxisAngle(across, -THREE.MathUtils.degToRad(tip))
-          .multiply(this.view)
+          .multiply(view)
           .multiply(new THREE.Quaternion().setFromAxisAngle(up, THREE.MathUtils.degToRad(round)));
         if (part.clone().applyQuaternion(held).z < FACING) continue;
         best = held;
@@ -308,7 +329,7 @@ export class Spotlight {
   }
 
   /** `turn`: moves the lit pieces, in the world, for this picture only. */
-  private compose(camera: THREE.PerspectiveCamera, lit: Lit, turn?: THREE.Matrix4, pale = true): void {
+  private compose(camera: THREE.PerspectiveCamera, lit: Lit, turn?: THREE.Matrix4): void {
     const { renderer, scene } = this.stage;
     const marked = [...lit.meshes.flatMap((m) => [m, ...m.children.filter(isMesh)]), ...lit.copies.keys(), ...this.lights];
     const mask = camera.layers.mask;
@@ -331,7 +352,7 @@ export class Spotlight {
       for (const back of others) back();
     } else renderer.render(scene, camera);
     renderer.autoClear = false;
-    if (pale) renderer.render(this.fade.scene, this.fade.camera);
+    renderer.render(this.fade.scene, this.fade.camera);
     for (const o of marked) o.layers.enable(LIT_LAYER);
     for (const [mesh, on] of lit.copies) {
       put.push(this.only(mesh, (i) => on.has(i)));

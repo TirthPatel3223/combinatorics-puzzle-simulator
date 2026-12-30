@@ -178,9 +178,17 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
     const m = moveOf(e);
     if (m) h.onMove(m);
   });
-  for (const b of host.querySelectorAll('[data-move]')) {
-    for (const type of ['pointerenter', 'focus'] as const) b.addEventListener(type, (e) => h.onHover(moveOf(e)));
-    for (const type of ['pointerleave', 'blur'] as const) b.addEventListener(type, () => h.onHover(null));
+  // On the way down, as these do not bubble: the rows of the rings are drawn anew after a turn.
+  for (const type of ['pointerenter', 'focus'] as const) {
+    host.addEventListener(type, (e) => {
+      const m = moveOf(e);
+      if (m) h.onHover(m);
+    }, true);
+  }
+  for (const type of ['pointerleave', 'blur'] as const) {
+    host.addEventListener(type, (e) => {
+      if (moveOf(e)) h.onHover(null);
+    }, true);
   }
 
   const actions: Record<string, () => void> = {

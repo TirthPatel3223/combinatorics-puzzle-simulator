@@ -19,7 +19,7 @@ await eachPuzzle(names, async (p, e) => {
   if (opt('hover')) {
     const at = await p.js(`(() => { const b = [...document.querySelectorAll('#panel .turn .mv, #panel .turn .sq1-slash')][${Number(opt('hover'))}]; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
     await p.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at[0], y: at[1] });
-    await new Promise((r) => setTimeout(r, 600));
+    await new Promise((r) => setTimeout(r, 1200));
   }
   writeFileSync(join(out, `${e.id.replace(/\W+/g, '_')}.jpg`), await p.shot());
 }, { width: Number(opt('width', 1440)), height: Number(opt('height', 1000)), query: opt('theme', '') && `&theme=${opt('theme')}` });

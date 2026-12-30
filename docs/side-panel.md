@@ -20,9 +20,11 @@ A panel writes plain buttons (`.mv`) in rows or grids and lights up the pieces o
 
 `src/render/spotlight.ts` finds the lit pieces in the scene (emissive light, or the colour of a copy in an instanced mesh), so it knows no puzzle in particular. It pales the puzzle and draws the lit pieces again in their own colours, still covered by what is in front of them. For a picture of a part at the back or below, the puzzle is turned until its stickers can be seen. The pictures are taken one per frame in a corner of the stage's canvas while nobody touches the puzzle, and again after another mode is chosen. While a button is hovered the part is nudged a few degrees the way it would turn.
 
+A part that faces away from the viewer cannot be shown that way, so the puzzle on the stage leans round, upright, until the part is in sight, and goes back when the pointer leaves the tiles. After a tap it does so while the part turns. This is `lean` on the `Stage`: a rotation on top of how the user holds the puzzle, which it does not change. Slices through the middle and flat puzzles do not need it. Nothing is ever painted over the puzzle: no arrows, no tinted shapes.
+
 ## Checks
 
     node tools/panel/shots.mjs <out dir> megaminx square-1 --hover=3 --theme=dark
     node tools/panel/audit.mjs <out.json> megaminx --turns=6
 
-The audit opens puzzles in Chrome and checks that every tile has a picture, that the nudge has the axis and the way of the real turn, that a scramble leaves Moves empty, and that buttons and clicks on the puzzle fill it.
+The audit opens puzzles in Chrome and checks that every tile has a picture, that the nudge has the axis and the way of the real turn, that hovered parts at the back come into sight and the puzzle goes back after, that a scramble leaves Moves empty, and that buttons and clicks on the puzzle fill it.

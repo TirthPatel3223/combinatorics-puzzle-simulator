@@ -72,6 +72,8 @@ export interface Stage {
   frame(nowMs: number): void;
   /** Set to draw something else than the plain scene (src/ui/turnTiles.ts); `draw` draws that. */
   onDraw: ((draw: () => void) => void) | null;
+  /** A rotation of the puzzle on the screen for a moment, on top of how the user holds it (src/ui/turnTiles.ts). */
+  readonly lean: THREE.Quaternion;
   resize(): void;
 }
 
@@ -229,13 +231,17 @@ export function createStage(
       spin.vy *= k;
       if (Math.hypot(spin.vx, spin.vy) < 0.003) stopMotion();
     }
+    held.copy(root.quaternion);
+    root.quaternion.premultiply(stage.lean);
     if (stage.onDraw) stage.onDraw(draw);
     else draw();
     labelRenderer.render(scene, camera);
+    root.quaternion.copy(held);
   };
   const draw = () => renderer.render(scene, camera);
+  const held = new THREE.Quaternion();
 
-  const stage: Stage = { renderer, labelRenderer, scene, camera, root, setView, rotateBy, fling, stopMotion, zoomBy, frame, onDraw: null, resize };
+  const stage: Stage = { renderer, labelRenderer, scene, camera, root, setView, rotateBy, fling, stopMotion, zoomBy, frame, onDraw: null, lean: new THREE.Quaternion(), resize };
 
   new ResizeObserver(resize).observe(container);
   resize();

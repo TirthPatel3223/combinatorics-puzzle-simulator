@@ -2,6 +2,7 @@
  * Checks the side panel of puzzles in a real browser:
  *   - every turn tile gets its picture;
  *   - the nudge shown for a turn has the axis and the direction in which the pieces then really turn;
+ *   - a hovered part at the back comes into sight, and the puzzle goes back to where it was;
  *   - a scramble leaves the Moves card empty, and the buttons and clicks on the puzzle fill it.
  *
  *   node tools/panel/audit.mjs <out.json> [puzzle ids, * at the end for any ending] [--turns=6] [--part=1/4]
@@ -74,6 +75,18 @@ const check = async (turns) => {
       was = now;
     }
   };
+  for (let k = 0; k < seen.length; k += Math.max(1, Math.floor(seen.length / 12))) {
+    const { main, name, el } = seen[k];
+    main.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
+    main.dispatchEvent(new PointerEvent('pointerenter'));
+    await frame();
+    await frame();
+    if (!(await until(() => T.sight === null || T.sight > 0.29, 4000))) bad(`${name}: stays hidden (${T.sight.toFixed(2)})`);
+    if (T.sight !== null) report.sights = (report.sights ?? 0) + 1;
+    if (T.lean > 0.1) report.leans = (report.leans ?? 0) + 1;
+    el.dispatchEvent(new PointerEvent('pointerleave'));
+  }
+  if (!(await until(() => T.lean < 0.01, 5000))) bad('the puzzle does not go back');
   const free = seen.filter((t) => t.el.querySelector('.mv:not(.is-blocked), .sq1-slash'));
   const step = Math.max(1, Math.floor(free.length / turns));
   let listed = 0;
