@@ -10,7 +10,7 @@ import { type Mat3, type Vec3, IDENTITY3, dot, mat3Mul, mat3Transpose, mat3Vec, 
 import { type BodyData, type FilletOptions, type MeshData, bodyData, creaseRemovers, findCreases, meshData } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
 import { PIECES } from '../gearcube';
-import { CUT } from '../orbit';
+import { CUT, PATTERN } from '../orbit';
 import { OUTLINES, type OutlineId } from '../outlines';
 import type { GearworkSpec } from '../specs';
 import { BALL, type Keep, type P2, Shape, disc, frameAt, inset, mat4, ring } from './shape';
@@ -43,7 +43,7 @@ const zOf = (f: Mat3): Vec3 => [f[2], f[5], f[8]];
 const SQUARE: readonly P2[] = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 const square = (wasm: ManifoldToplevel, keep: Keep, a: number): CrossSection => ring(wasm, keep, SQUARE.map(([x, y]): P2 => [x * a, y * a]));
 
-/** Discs of the Orbit: radius of the plastic, depth, height of the towers above the face, half the gap between pieces. */
+/** Discs of the Orbit: radius of the plastic, depth, height of the towers above the face, half the gap between pieces. What lies in the face is as first measured: orbit() takes it times PATTERN. */
 export const ORBIT = { disc: 0.245, depth: 0.24, tower: 0.33, towerRadius: 0.214, sticker: 0.202, gap: 0.004, hole: 0.252, cap: 0.4, frame: [0.33, 0.29], frameIn: 0.315, capIn: 0.245, cross: 0.038 } as const;
 /** The posts of Timur's cube: distance of the hexagon's sides from the diagonal, and of the end faces from the middle. */
 export const POST = { apothem: 0.18, top: 1.17 } as const;
@@ -272,24 +272,24 @@ class Maker {
     return out;
   }
 
-  orbit(towers: boolean): Record<string, Part> {
+  orbit(towers: boolean, halves: boolean): Record<string, Part> {
     const { keep, wasm, spec } = this;
     const { edge } = spec.look;
-    const o = ORBIT;
+    const [disc0, hole, sticker0, cap0, frameIn, capIn, cross0, rim, ring0, in0] = [ORBIT.disc, ORBIT.hole, ORBIT.sticker, ORBIT.cap, ORBIT.frameIn, ORBIT.capIn, ORBIT.cross, 0.056, 0.298, 0.04].map((x) => x * PATTERN);
+    const o = { ...ORBIT, disc: disc0, hole, sticker: sticker0, cap: cap0, frameIn, capIn, cross: cross0, frame: ORBIT.frame.map((x) => x * PATTERN) };
     const out: Record<string, Part> = {};
     const signs = [1, -1].flatMap((x) => [1, -1].map((y): P2 => [x, y]));
     const discs = (r: number): CrossSection => keep(wasm.CrossSection.union(signs.map(([x, y]) => disc(wasm, keep, r, x * CUT, y * CUT))));
     const box = (x0: number, x1: number, y0: number, y1: number): CrossSection => ring(wasm, keep, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
-    const rim = 0.056;
     for (const kind of ['corner', 'edge', 'centre'] as const) {
       const { sh, solid: whole, faces } = this.cubie(kind, CUT, o.gap);
       let solid = whole;
       for (const f of faces) for (const [x, y] of signs) solid = keep(solid.subtract(sh.hole(f, x * CUT, y * CUT, o.hole, 1 - o.depth)));
       const e = 1 - edge;
-      const r = keep(discs(0.298));
+      const r = keep(discs(ring0));
       const stickers = faces.flatMap((f) => {
         if (kind === 'centre') {
-          const frame = keep(keep(keep(box(-CUT + 0.04, CUT - 0.04, -CUT + 0.04, CUT - 0.04).subtract(discs(o.frame[1]))).subtract(keep(box(-o.frameIn, o.frameIn, -o.frameIn, o.frameIn).subtract(discs(o.frame[0]))))).simplify(0.0005));
+          const frame = keep(keep(keep(box(-CUT + in0, CUT - in0, -CUT + in0, CUT - in0).subtract(discs(o.frame[1]))).subtract(keep(box(-o.frameIn, o.frameIn, -o.frameIn, o.frameIn).subtract(discs(o.frame[0]))))).simplify(0.0005));
           const cap = keep(box(-o.capIn, o.capIn, -o.capIn, o.capIn).subtract(discs(o.cap)));
           return [this.flat(frame, f), this.flat(inset(keep, cap, 0, 0.01), f)];
         }
@@ -303,18 +303,19 @@ class Maker {
       out[kind] = { solid, shape: sh, stickers };
     }
     // Quarter 0 of the disc at the upper right of the front face: the one at the cube's corner. A half has quarters 0 and 1.
-    const piece = (half: boolean, z1: number): Part => {
+    const piece = (half: boolean, z1: number, radius: number = o.disc, sticker: number = o.sticker): Part => {
       const sh = new Shape(wasm, keep);
       const g = o.gap;
       const wedge = half ? box(CUT - 1, CUT + 1, CUT + g, CUT + 1) : box(CUT + g, CUT + 1, CUT + g, CUT + 1);
       const c = o.cross;
       const top = half ? box(CUT - 1, CUT + 1, CUT + c, CUT + 1) : box(CUT + c, CUT + 1, CUT + c, CUT + 1);
-      const region = keep(disc(wasm, keep, half ? o.towerRadius : o.disc, CUT, CUT).intersect(wedge));
+      const region = keep(disc(wasm, keep, radius, CUT, CUT).intersect(wedge));
       const solid = keep(sh.prism(IDENTITY3, region, 1 - o.depth + 0.006, z1 + 0.5).intersect(sh.halfSpace(N.z, z1, 1)));
-      return { solid, shape: sh, stickers: [this.flat(inset(keep, keep(disc(wasm, keep, half ? o.towerRadius - 0.018 : o.sticker, CUT, CUT).intersect(top)), 0, 0.01), IDENTITY3, z1)] };
+      return { solid, shape: sh, stickers: [this.flat(inset(keep, keep(disc(wasm, keep, sticker, CUT, CUT).intersect(top)), 0, 0.01), IDENTITY3, z1)] };
     };
     out.quarter = piece(false, 1);
-    if (towers) out.tower = piece(true, 1 + o.tower);
+    if (towers) out.tower = piece(true, 1 + o.tower, o.towerRadius * PATTERN, o.towerRadius * PATTERN - 0.018);
+    if (halves) out.half = piece(true, 1);
     return out;
   }
 }
@@ -326,7 +327,7 @@ export function buildParts(wasm: ManifoldToplevel, keepEach: Keep, spec: Gearwor
   const keep: Keep = (m) => (seen.has(m) ? m : (seen.add(m), keepEach(m)));
   const make = new Maker(wasm, keep, spec);
   const b = spec.body;
-  const parts = b.kind === 'cones' ? make.cones(b) : b.kind === 'shift' ? make.shift(b) : b.kind === 'timur' ? make.timur() : b.kind === 'geary' ? make.geary() : make.orbit(b.towers);
+  const parts = b.kind === 'cones' ? make.cones(b) : b.kind === 'shift' ? make.shift(b) : b.kind === 'timur' ? make.timur() : b.kind === 'geary' ? make.geary() : make.orbit(b.towers, !!b.halves);
   return parts;
 }
 
