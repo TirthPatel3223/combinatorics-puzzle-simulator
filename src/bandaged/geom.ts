@@ -165,24 +165,39 @@ export function roundedPoly(out: Mesher, poly: Poly, { gap, radius, sink = 0 }: 
     if (core) break;
   }
   if (!core) return;
-  const color = core.map(paint);
+  const faces = core.map((f): Side => ({ pts: f.pts, normal: () => f.n, color: paint(f) }));
+  for (const f of faces) {
+    const n = f.normal(f.pts[0]);
+    out.fan(f.pts.map((p) => add(p, scale(n, r))), n, f.color);
+  }
+  roundRims(out, faces, r);
+}
+
+/** A side of a solid: its rim, anticlockwise from outside, and the way it looks at each point of it. */
+export interface Side {
+  readonly pts: readonly Vec3[];
+  readonly normal: (p: Vec3) => Vec3;
+  readonly color: number;
+}
+
+/** The rounded edges and corners between the sides of a convex solid, all of them moved out by r. Rims meet in the same points. */
+export function roundRims(out: Mesher, sides: readonly Side[], r: number): void {
   const at = (p: Vec3, n: Vec3) => add(p, scale(n, r));
-  const edges = new Map<string, { face: number; a: Vec3; b: Vec3 }>();
+  const edges = new Map<string, { side: number; a: Vec3; b: Vec3 }>();
   const rings = new Map<string, { p: Vec3; next: Map<number, number> }>();
-  core.forEach((f, i) => {
-    out.fan(f.pts.map((p) => at(p, f.n)), f.n, color[i]);
-    f.pts.forEach((a, k) => edges.set(`${key(a)}|${key(f.pts[(k + 1) % f.pts.length])}`, { face: i, a, b: f.pts[(k + 1) % f.pts.length] }));
+  sides.forEach((f, i) => {
+    f.pts.forEach((a, k) => edges.set(`${key(a)}|${key(f.pts[(k + 1) % f.pts.length])}`, { side: i, a, b: f.pts[(k + 1) % f.pts.length] }));
   });
-  for (const { face: i, a, b } of edges.values()) {
+  for (const { side: i, a, b } of edges.values()) {
     const other = edges.get(`${key(b)}|${key(a)}`);
     if (!other) continue;
-    const [n1, n2] = [core[i].n, core[other.face].n];
-    const m = normalize(add(n1, n2));
-    // This face's half of the rounded edge.
-    out.fan([at(a, n1), at(a, m), at(b, m), at(b, n1)], [n1, m, m, n1], color[i]);
-    // Going round corner b anticlockwise seen from outside, the other face follows this one.
+    const [na, nb] = [sides[i].normal(a), sides[i].normal(b)];
+    const [ma, mb] = [normalize(add(na, sides[other.side].normal(a))), normalize(add(nb, sides[other.side].normal(b)))];
+    // This side's half of the rounded edge.
+    out.fan([at(a, na), at(a, ma), at(b, mb), at(b, nb)], [na, ma, mb, nb], sides[i].color);
+    // Going round corner b anticlockwise seen from outside, the other side follows this one.
     const ring = rings.get(key(b)) ?? { p: b, next: new Map<number, number>() };
-    ring.next.set(i, other.face);
+    ring.next.set(i, other.side);
     rings.set(key(b), ring);
   }
   for (const { p, next } of rings.values()) {
@@ -193,12 +208,12 @@ export function roundedPoly(out: Mesher, poly: Poly, { gap, radius, sink = 0 }: 
       order.push(n);
     }
     if (order.length < 3) continue;
-    const ns = order.map((i) => core![i].n);
+    const ns = order.map((i) => sides[i].normal(p));
     const top = normalize(ns.reduce(add));
     const mids = ns.map((n, i) => normalize(add(n, ns[(i + 1) % ns.length])));
     order.forEach((i, k) => {
       const pre = mids[(k + mids.length - 1) % mids.length];
-      out.fan([at(p, top), at(p, pre), at(p, ns[k]), at(p, mids[k])], [top, pre, ns[k], mids[k]], color[i]);
+      out.fan([at(p, top), at(p, pre), at(p, ns[k]), at(p, mids[k])], [top, pre, ns[k], mids[k]], sides[i].color);
     });
   }
 }

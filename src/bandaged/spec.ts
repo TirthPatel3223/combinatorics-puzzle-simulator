@@ -68,7 +68,7 @@ export interface Piece {
   /** The cells only tell the cuts where the piece is; `solid` draws it. */
   readonly ghost?: boolean;
   /** Anything else it is made of. */
-  readonly solid?: (out: Mesher) => void;
+  readonly solid?: (out: Mesher, look: Pick<Look, 'gap' | 'radius'>) => void;
   /** Corner points of `solid`, for the cuts and for the size of the puzzle. */
   readonly reach?: readonly Vec3[];
   /** What the cuts go by instead of its corner points: a piece whose outside reaches under another layer. */

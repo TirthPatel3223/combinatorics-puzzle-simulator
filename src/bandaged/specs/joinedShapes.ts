@@ -314,55 +314,70 @@ export const siameseMirror2 = (size?: string | null): Draft => ({
 
 // ---------------------------------------------------------------- 4×4×4 with a 3×3×3 in it
 
-/** Wedges in the hollow of an edge. */
-const WEDGES = 4;
-/** Tony Fisher's Overlapping Cube: a 5×5×5 without the middle edges. Its other edges are as long as those of a 4×4×4. */
-export function overlappingCube(): Draft {
-  const t = 1 / 3;
-  const line = [-2, -1, -t, t, 1, 2];
-  const across = (c: Cell) => c.filter((x) => x === 0 || x === 4).length;
-  // Only what lies on the outside of the cube is coloured.
-  const outside = (p: Poly): Poly => p.map((f) => (f.tag >= 0 && Math.abs(f.d - 2) > 1e-6 ? { ...f, tag: CUT } : f));
-  const pieces = gridPieces({ at: [line, line, line], without: (c) => across(c) === 2 && c.includes(2) }).map((p): Piece => {
-    const c = p.own[0];
-    const n = across(c);
-    const kind = ['inside', 'centre', 'edge', 'corner'][n];
-    if (n !== 2) return { ...p, kind, hidden: !n, tiles: [], cells: p.cells.map(outside) };
-    // An edge reaches to the middle of its side. There its back is hollow, clear of the middle layer when that one turns.
-    const a = c.findIndex((x) => x === 1 || x === 3);
-    const sign = c[a] === 3 ? 1 : -1;
-    const lo = c.map((x, i) => (i === a ? (sign > 0 ? 0 : -1) : line[x])) as unknown as Vec3;
-    const hi = c.map((x, i) => (i === a ? (sign > 0 ? 1 : 0) : line[x + 1])) as unknown as Vec3;
-    const whole = box(lo, hi, (['R', 'L', 'U', 'D', 'F', 'B'] as const).map((f) => (c.some((x, i) => i !== a && NORMAL[f][i] === (x === 4 ? 1 : -1)) ? FACES.indexOf(f) : CUT)));
-    const out = [0, 1, 2].map((i) => (i === a ? 0 : c[i] === 4 ? 1 : -1)) as unknown as Vec3;
-    const along = [0, 1, 2].map((i) => (i === a ? sign : 0)) as unknown as Vec3;
-    const back = clip(clip(whole, scale(out, R2), 3 * R2, JOIN)!, scale(along, -1), -t)!.map((f) => (f.tag >= 0 ? { ...f, tag: CUT } : f));
-    // In front it lies outside the circle that the corners of the centres sweep. A few wedges about the axis
-    // follow that circle, the outer ones right from the edge of the centres.
-    const [p1, p2] = [0, 1, 2].filter((i) => i !== a).map((i) => [0, 1, 2].map((k) => (k === i ? out[i] : 0)) as unknown as Vec3);
-    const at = (angle: number, turn = 0): Vec3 => add(scale(p1, Math.cos(angle + turn)), scale(p2, Math.sin(angle + turn)));
-    const from = Math.atan(0.5);
-    const wide = (Math.PI / 2 - 2 * from) / WEDGES;
-    const front = Array.from({ length: WEDGES }, (_, k) => {
-      const [lo, hi] = [from + k * wide, from + (k + 1) * wide];
-      let cell: Poly | null = clip(clip(whole, scale(out, -R2), -3 * R2, JOIN)!, scale(at(k < WEDGES / 2 ? lo : hi), -1), -Math.sqrt(5), CUT);
-      if (cell && k > 0) cell = clip(cell, at(lo, -Math.PI / 2), 0, SEAM);
-      if (cell && k < WEDGES - 1) cell = clip(cell, at(hi, Math.PI / 2), 0, SEAM);
-      return cell;
-    }).filter((c) => c !== null);
-    // A thin web closes the hollow, so that no light falls through. It is only drawn.
-    const web = [[scale(out, R2), 3 * R2 + 0.03], [p1, 1.94], [p2, 1.94]].reduce<Poly | null>((q, [n, d]) => q && clip(q, n as Vec3, d as number), clip(whole, scale(out, -R2), -3 * R2));
-    const solid = (m: Mesher) => web && roundedPoly(m, web, { gap: 0.002, radius: 0.002 }, () => -1);
-    return { kind, solid, tiles: [], cells: [...front, back], hull: cornersOf(p.cells[0]), own: p.own } as Piece;
-  });
+/** The cuts of the Overlapping Cube, whose outside lies at 2: a 5×5×5 with outer layers half as thick again as the others. */
+const THIRD = 1 / 3;
+export const OVERLAP_LINE = [-2, -1, -THIRD, THIRD, 1, 2] as const;
+/** How many outer layers a cell lies in: 1 centre, 2 edge, 3 corner. */
+export const layersIn = (c: Cell): number => c.filter((x) => x === 0 || x === 4).length;
+/** Only what lies on the outside of the cube is coloured. */
+export const outsideOnly = (p: Poly): Poly => p.map((f) => (f.tag >= 0 && Math.abs(f.d - 2) > 1e-6 ? { ...f, tag: CUT } : f));
+
+/**
+ * An edge as long as those of a 4×4×4: it reaches to the middle of its side. There its back is hollow, clear of the middle layer
+ * when that one turns. The hollow is made of flat wedges.
+ */
+export function hollowEdge(c: Cell, wedges: number): { readonly cells: readonly Poly[]; readonly web: Poly | null } {
+  const line = OVERLAP_LINE;
+  const a = c.findIndex((x) => x === 1 || x === 3);
+  const sign = c[a] === 3 ? 1 : -1;
+  const lo = c.map((x, i) => (i === a ? (sign > 0 ? 0 : -1) : line[x])) as unknown as Vec3;
+  const hi = c.map((x, i) => (i === a ? (sign > 0 ? 1 : 0) : line[x + 1])) as unknown as Vec3;
+  const whole = box(lo, hi, (['R', 'L', 'U', 'D', 'F', 'B'] as const).map((f) => (c.some((x, i) => i !== a && NORMAL[f][i] === (x === 4 ? 1 : -1)) ? FACES.indexOf(f) : CUT)));
+  const out = [0, 1, 2].map((i) => (i === a ? 0 : c[i] === 4 ? 1 : -1)) as unknown as Vec3;
+  const along = [0, 1, 2].map((i) => (i === a ? sign : 0)) as unknown as Vec3;
+  const back = clip(clip(whole, scale(out, R2), 3 * R2, JOIN)!, scale(along, -1), -THIRD)!.map((f) => (f.tag >= 0 ? { ...f, tag: CUT } : f));
+  // In front it lies outside the circle that the corners of the centres sweep. A few wedges about the axis
+  // follow that circle, the outer ones right from the edge of the centres.
+  const [p1, p2] = [0, 1, 2].filter((i) => i !== a).map((i) => [0, 1, 2].map((k) => (k === i ? out[i] : 0)) as unknown as Vec3);
+  const at = (angle: number, turn = 0): Vec3 => add(scale(p1, Math.cos(angle + turn)), scale(p2, Math.sin(angle + turn)));
+  const from = Math.atan(0.5);
+  const wide = (Math.PI / 2 - 2 * from) / wedges;
+  const front = Array.from({ length: wedges }, (_, k) => {
+    const [lo, hi] = [from + k * wide, from + (k + 1) * wide];
+    let cell: Poly | null = clip(clip(whole, scale(out, -R2), -3 * R2, JOIN)!, scale(at(k < wedges / 2 ? lo : hi), -1), -Math.sqrt(5), CUT);
+    if (cell && k > 0) cell = clip(cell, at(lo, -Math.PI / 2), 0, SEAM);
+    if (cell && k < wedges - 1) cell = clip(cell, at(hi, Math.PI / 2), 0, SEAM);
+    return cell;
+  }).filter((c) => c !== null);
+  // A thin web that closes the hollow.
+  const web = [[scale(out, R2), 3 * R2 + 0.03], [p1, 1.94], [p2, 1.94]].reduce<Poly | null>((q, [n, d]) => q && clip(q, n as Vec3, d as number), clip(whole, scale(out, -R2), -3 * R2));
+  return { cells: [...front, back], web };
+}
+
+/** Every layer by itself: faces, inner layers and middle layers. */
+export function overlapGrips(): Grip[] {
   const half = (f: FaceId, from: number, to?: number): Half[] => [[NORMAL[f], from], ...(to === undefined ? [] : [[scale(NORMAL[f], -1), -to] as Half])];
   const side: Readonly<Record<FaceId, string>> = { R: 'right', L: 'left', U: 'top', D: 'bottom', F: 'front', B: 'back' };
   const order: readonly FaceId[] = ['R', 'L', 'U', 'D', 'F', 'B'];
-  const grips: Grip[] = [
+  return [
     ...order.map((f): Grip => ({ name: f, label: `${side[f]} face`, group: 'Faces', axis: NORMAL[f], degrees: 90, region: half(f, 1) })),
-    ...order.map((f): Grip => ({ name: `2${f}`, label: `second layer from the ${side[f]}`, group: 'Inner layers', axis: NORMAL[f], degrees: 90, region: half(f, t, 1) })),
-    ...([['M', 'L'], ['E', 'D'], ['S', 'F']] as const).map(([name, f]): Grip => ({ name, label: 'middle layer, centres only', group: 'Middle layers', axis: NORMAL[f], degrees: 90, region: half(f, -t, t) })),
+    ...order.map((f): Grip => ({ name: `2${f}`, label: `second layer from the ${side[f]}`, group: 'Inner layers', axis: NORMAL[f], degrees: 90, region: half(f, THIRD, 1) })),
+    ...([['M', 'L'], ['E', 'D'], ['S', 'F']] as const).map(([name, f]): Grip => ({ name, label: 'middle layer', group: 'Middle layers', axis: NORMAL[f], degrees: 90, region: half(f, -THIRD, THIRD) })),
   ];
+}
+
+/** Tony Fisher's Overlapping Cube: a 5×5×5 without the middle edges. Its other edges are as long as those of a 4×4×4. */
+export function overlappingCube(): Draft {
+  const pieces = gridPieces({ at: [OVERLAP_LINE, OVERLAP_LINE, OVERLAP_LINE], without: (c) => layersIn(c) === 2 && c.includes(2) }).map((p): Piece => {
+    const n = layersIn(p.own[0]);
+    const kind = ['inside', 'centre', 'edge', 'corner'][n];
+    if (n !== 2) return { ...p, kind, hidden: !n, tiles: [], cells: p.cells.map(outsideOnly) };
+    const { cells, web } = hollowEdge(p.own[0], 4);
+    // The web is only drawn, so that no light falls through.
+    const solid = (m: Mesher) => web && roundedPoly(m, web, { gap: 0.002, radius: 0.002 }, () => -1);
+    return { kind, solid, tiles: [], cells, hull: cornersOf(p.cells[0]), own: p.own } as Piece;
+  });
+  const grips = overlapGrips();
   return {
     name: 'Tony Overlapping Cube', kind: 'Overlapping cube', meta: '4×4×4 with 3×3 centres, 86 pieces',
     about: 'Tony Fisher\'s cube with the corners and edges of a 4×4×4 and nine centres on every side, as if a 3×3×3 stuck out of its middle. Inside it is a 5×5×5 without middle edges: the narrow middle layers turn centres only.',
