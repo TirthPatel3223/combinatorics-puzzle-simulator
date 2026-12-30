@@ -5,6 +5,7 @@ import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { type Plane, insetPlane, samePlane } from '../../puzzle/planes';
 import { type ConvexPolyhedron, type PolyFace, polyhedronFromPlanes } from '../../puzzle/polyhedron';
 import { type Mat3, type Vec3, add, distance, dot, mat3Vec, normalize, scale, sub } from '../../puzzle/vec';
+import { type EdgeLook, crispCorner, edgeLoss, turnOf } from '../../render/crisp';
 import { type P2, type PlaneBasis, insetConvexBy, planeBasis, roundConvex, signedArea, to2D, to3D } from '../../render/polygon2d';
 import { colourBall } from '../../render/colourBall';
 import { type Seam, type Soup, splitAt } from '../../render/split';
@@ -43,6 +44,9 @@ function rimsOf(piece: TetraPiece, body: ConvexPolyhedron, face: PolyFace): bool
   });
 }
 
+/** Rounding of the puzzle's own edges: on stickered plastic never so much that the stickers would have to give way to it. */
+const edgeOf = ({ edge, border, stickerless }: TetraModel['spec']['look']): number => (stickerless || !border ? edge : Math.min(edge, border));
+
 const ARC = 6;
 /**
  * Hull of the piece's faces, each drawn in within its own plane, so edges are bevelled and never leave the
@@ -63,7 +67,7 @@ export function bodyGeometry(model: TetraModel, piece: TetraPiece, body: ConvexP
     points.push(new THREE.Vector3(...q));
   };
   const outer = body.faces.map((f) => isOuter(piece, f.plane));
-  const r = spec.look.edge * k;
+  const r = edgeOf(spec.look) * k;
   // Distance from a rim to where the rounding starts, on both faces.
   const reach = (a: Vec3, b: Vec3) => r * Math.tan((Math.PI - Math.acos(-dot(a, b))) / 2);
   body.faces.forEach((f, at) => {
@@ -115,11 +119,19 @@ export function stickerOutline(model: TetraModel, piece: TetraPiece, body: Conve
   const b = planeBasis(body.vertices[f.verts[0]], f.plane.n);
   const ring = f.verts.map((v) => to2D(b, body.vertices[v]));
   const rims = rimsOf(piece, body, f);
-  const { border, rim, corner: round, edgeBorder } = model.spec.look;
+  const { border, edgeBorder } = model.spec.look;
+  // Along the puzzle's own edges as much black shows as along the cuts.
+  const look: EdgeLook = { border, round: LOOK.bevelOuterMm * model.mm / model.k, ridge: edgeOf(model.spec.look), reach: Infinity };
+  const beside = rims.map((is, i) => {
+    if (!is) return 0;
+    const [v, w] = [f.verts[i], f.verts[(i + 1) % f.verts.length]];
+    return edgeLoss(look, turnOf(dot(body.faces.find((g) => g !== f && g.verts.includes(v) && g.verts.includes(w))!.plane.n, f.plane.n), -1), true);
+  });
+  const round = crispCorner(border, model.spec.look.corner);
   const own = edgeBorder !== undefined && isEdgePiece(piece) ? edgeBorder : null;
   for (const [part, corner] of [[1, 1], [1, 0.5], [1, 0.2], [0.75, 0.2], [0.5, 0.1]]) {
     const r = round * corner * model.k;
-    const core = insetConvexBy(ring, (i) => (own ?? (rims[i] ? rim : border)) * part * model.k + r);
+    const core = insetConvexBy(ring, (i) => ((own ?? border) + beside[i]) * part * model.k + r);
     if (core) return { b, outline: roundConvex(core, r, 4) };
   }
   return null;
@@ -281,9 +293,10 @@ export function solidOfKind(wasm: ManifoldToplevel, model: Pick<TetraModel, 'spe
   return buildRoundSolid(wasm, round!, kind, {
     gap: (((look.stickerless ? LOOK.gapBareMm : LOOK.gapMm) / 2) * model.mm) / model.k,
     outer: look.groove ?? 0.03,
-    rim: look.edge,
+    rim: edgeOf(look),
     inner: look.inner ?? 0.02,
-    sticker: look.stickerless ? null : { border: look.border, rim: look.rim, corner: look.corner, lift, ring: look.ring },
+    sticker: look.stickerless ? null : { border: look.border, rim: look.rim, corner: crispCorner(look.border, look.corner), lift, ring: look.ring,
+      edges: look.border ? { border: look.border, round: look.groove ?? 0.03, ridge: edgeOf(look), reach: Infinity } : undefined },
   }, body);
 }
 

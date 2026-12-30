@@ -29,7 +29,7 @@ export const LOOK = {
   coreColor: '#0b0b0d',
   gapMm: 0.3, // gap between neighbouring pieces
   stickerMarginMm: 1.38, // from the cut line (and cube edge) to the sticker edge
-  stickerRadiusMm: 0.9, // sticker corner rounding
+  stickerRadiusMm: 0.4, // sticker corner rounding
   stickerLiftMm: 0.06,
   bevelOuterMm: 0.9, // rounding of edges on the cube's surface
   bevelInnerMm: 0.35, // rounding of edges between two cuts

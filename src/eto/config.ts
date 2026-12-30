@@ -40,10 +40,10 @@ export const LOOK = {
  * ones differ by kind of piece; fitted on two photos by tools/eto/fitlook.py.
  */
 export const STICKER = {
-  corner: { borderMm: 1.4, cornerMm: 1.75 },
-  wing: { borderMm: 1.7, cornerMm: 0.7 },
+  corner: { borderMm: 1.4, cornerMm: 0.45 },
+  wing: { borderMm: 1.7, cornerMm: 0.45 },
   flat: { borderMm: 1.2, cornerMm: 0.4 },
-  centre: { borderMm: 2.15, cornerMm: 1.9 },
+  centre: { borderMm: 2.15, cornerMm: 0.6 },
 } as const;
 
 export const TIMING = {

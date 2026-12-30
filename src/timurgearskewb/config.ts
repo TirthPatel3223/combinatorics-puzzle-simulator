@@ -41,7 +41,7 @@ export const TEETH_PER_TURN = 5;
 /** Plastic border around the stickers of the gears, of the tall corners, of the edge tabs and of the blocks. */
 export const MARGIN = { gear: 0.0484, cap: 0.045, tab: 0.037, block: 0.037 } as const;
 /** Radius of a sticker's corners. */
-export const STICKER_RADIUS = { gear: 0.012, cap: 0.024, tab: 0.02, block: 0.01 } as const;
+export const STICKER_RADIUS = { gear: 0.01, cap: 0.012, tab: 0.012, block: 0.01 } as const;
 
 /** Tall corner: its three sides meet a face in the line |x| + |y| = 2 - leg. */
 export const CAP_LEG = 0.437;

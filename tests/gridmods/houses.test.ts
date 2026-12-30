@@ -3,7 +3,7 @@ import { HOUSES } from '../../src/gridmods/houses';
 import type { GridModId } from '../../src/gridmods/ids';
 import { Model } from '../../src/gridmods/model';
 import { parseTurns } from '../../src/gridmods/notation';
-import { buildFlat, sticker, stickerAtCrossings } from '../../src/gridmods/render/rounded';
+import { GAP, buildFlat, sticker, stickerAtCrossings } from '../../src/gridmods/render/rounded';
 import { mulberry32, scramble } from '../../src/gridmods/scramble';
 import { specOf } from '../../src/gridmods/specs';
 import { State } from '../../src/gridmods/state';
@@ -89,10 +89,12 @@ describe.each(IDS)('%s', (id) => {
           const reach = (list: Vec3[]) => list.reduce((m, p) => Math.max(m, dot(out, p)), -Infinity);
           expect(reach(plastic) - reach(own)).toBeGreaterThan(0.45 * border - 0.004);
           const next = piece.solid.find((g) => g !== f && [a, f.pts[(i + 1) % f.pts.length]].every((p) => Math.abs(dot(g.n, p) - g.d) < 1e-6));
-          if (next && dot(next.n, f.n) > 0.3) expect(reach(own)).toBeLessThan(dot(out, a) - border + 1e-6);
+          // A blunt edge loses less to the rounding than one at a right angle: at most all that such a one loses is given back.
+          if (next && dot(next.n, f.n) > 0.3) expect(reach(own)).toBeLessThan(dot(out, a) - border + GAP + round * (1 - Math.SQRT1_2) + 1e-6);
+          // On a sharp edge the rounding takes more of the face: the sticker lies on the flat part that is left.
           if (next && dot(next.n, f.n) < -0.3) {
             const angle = Math.PI - Math.acos(dot(next.n, f.n));
-            expect(reach(own)).toBeLessThan(dot(out, a) - 0.45 * border - (round / Math.tan(angle / 2) - round) + 1e-6);
+            expect(reach(own)).toBeLessThan(dot(out, a) - round / Math.tan(angle / 2));
           }
         });
       }

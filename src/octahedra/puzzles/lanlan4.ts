@@ -23,13 +23,13 @@ export const LANLAN4: OctaSpec = {
   // Rounding and both borders fitted together on the black puzzle only (tools/octahedra/lanlan4_round.py); the
   // white one is held out. The borders are measured from the flat of a face. The small triangles have a narrower
   // one: with the large stickers' border they would all but vanish.
-  borderMm: 1.65, cornerMm: 1.8, small: { below: 100, borderMm: 0.95, cornerMm: 1.2 },
+  borderMm: 1.4, cornerMm: 1.8, small: { below: 100, borderMm: 0.95, cornerMm: 1.2 },
   faces: octahedron(COLOURS), cuts: [...planes(FACES, CUT), ...planes(['U', 'F', 'R'], 0)], localCuts: [],
   // The middle cuts go right through the puzzle; without this one sees through them edge-on. The ball is inside
   // the pieces at any radius short of the faces, and shows only in the gaps.
   coreBall: 0.95,
-  // The plastic is strongly rounded along the octahedron's edges and at its six points.
-  roundMm: 2.35,
+  // The plastic is rounded along the octahedron's edges and at its six points; less than on the real one, whose stickers sit off centre for it.
+  roundMm: 0.9,
   rows: [
     { label: 'Corners', what: 'corner layer', grips: caps(FACES, CUT, 4) },
     { label: 'Inner', what: 'inner layer', grips: inner(FACES, 0, CUT, 4) },

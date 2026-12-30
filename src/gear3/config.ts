@@ -64,7 +64,7 @@ export const GEAR_SPEC = {
   /** Slimmer sticker margin for inner edge-base stickers on Gear Cube Ultimate. */
   edgeBaseStickerMargin: 0.022,
   /** Sticker corner rounding radius (in model units: 0.022 ≈ 0.66 mm). */
-  stickerCornerR: 0.022,
+  stickerCornerR: 0.012,
   /** Sticker lift above surface (0.0025 ≈ 0.075 mm). */
   stickerLift: 0.0025,
   /** Cube outer edge bevel distance (plane x + y = 2 - bevel). */

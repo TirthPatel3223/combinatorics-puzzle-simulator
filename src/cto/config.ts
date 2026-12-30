@@ -61,14 +61,14 @@ export const LOOK = {
   /** Black from an ideal cut line to the sticker. */
   stickerMarginMm: 1.05,
   /** Black from the octahedron's sharp outer edge to the sticker. */
-  stickerRimMm: 1.5,
+  stickerRimMm: 0.98,
   /** Radius of the rounded outer edges and vertices. */
-  edgeRadiusMm: 1.4,
-  vertexRadiusMm: 1.8,
+  edgeRadiusMm: 0.9,
+  vertexRadiusMm: 1.2,
   /** Sticker corner radius. */
-  stickerRadiusMm: 1.35,
+  stickerRadiusMm: 0.4,
   /** Sticker corner radius next to an octahedron vertex. */
-  apexRadiusMm: 1.75,
+  apexRadiusMm: 0.9,
   stickerLiftMm: 0.06,
 } as const;
 

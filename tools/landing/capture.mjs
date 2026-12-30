@@ -36,6 +36,12 @@ const PUZZLES = {
   'evgeniy-fence-4x4': 'puzzle=evgeniy-fence-4x4',
   'geared-mixup': 'puzzle=geared-mixup',
   'cube4you-4x4-clock': 'puzzle=cube4you-4x4-clock',
+  'crazy-3x3-plus': 'puzzle=dayan-mf8-crazy-3x3-plus-mercury',
+  'mirror-blocks': 'puzzle=z-3x3-mirror-blocks',
+  fto: 'puzzle=fto',
+  'petal-icosahedron': 'puzzle=yuxin-petal-icosahedron',
+  'bermuda-cube': 'puzzle=dayan-bermuda-cube-earth',
+  geranium: 'puzzle=verypuzzle-geranium-plus',
 };
 const SCREENS = { 'screen-light': 'light', 'screen-dark': 'dark' };
 const SIZE = 440;

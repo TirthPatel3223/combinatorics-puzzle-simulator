@@ -67,7 +67,7 @@ export const LOOK = {
   coreColor: '#0b0b0d',
   gapMm: 0.35, // gap between neighbouring pieces
   stickerInsetMm: 2.1, // from the cut line to the sticker edge
-  stickerRadiusMm: 1.2, // sticker corner rounding
+  stickerRadiusMm: 0.6, // sticker corner rounding
   stickerLiftMm: 0.06, // stickers sit just above the plastic
   dotDiameterMm: 3.1, // the black dot on the Plus's small triangles
   coneSegments: 256, // smoothness of the curved cuts

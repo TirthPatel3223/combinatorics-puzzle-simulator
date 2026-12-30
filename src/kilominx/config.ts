@@ -61,7 +61,7 @@ export const FACE_COLORS: readonly string[] = [
 
 /**
  * A sticker's border: along a cut it is half the gap, the bevel and the flat border (1.2 mm, as fitted);
- * along the dodecahedron's own edges it is the rounded part and the same flat border (2.8 mm, as fitted).
+ * along the dodecahedron's own edges it is the rounded part and the same flat border (measured from the middle of the rounding it looks as wide as along a cut).
  */
 export const LOOK = {
   bodyColor: '#131315',
@@ -71,10 +71,10 @@ export const LOOK = {
   bevelOuterMm: 0.35,
   bevelInnerMm: 0.15,
   /** How far in from the dodecahedron's own edges the flat of a face stops (the edges are rounded). */
-  edgeRoundMm: 2.1,
+  edgeRoundMm: 0.7,
   /** Flat black plastic left around a sticker, the same on every side. */
   borderMm: 0.7,
-  stickerRadiusMm: 1.5,
+  stickerRadiusMm: 0.6,
   stickerLiftMm: 0.06,
   /** How far the edge and centre pieces sit below the faces. */
   recessMm: 2.2,

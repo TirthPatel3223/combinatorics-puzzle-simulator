@@ -104,7 +104,7 @@ function dome(n: number, maker: string, shape: typeof LEFUN, colors: readonly st
 /** Layers of a 4×4 that lean by 30° one way or the other, seen from the back forward. */
 function windmill(about: string, turns: readonly number[]): Draft {
   const own = askew(STRAIGHT, cube(4, 0.5095), 2, turns);
-  return { ...own, meta: "Calvin's Puzzle", about: `${about} ${LEADS}`, bodies: [{ faces: boxBody([1, 1, 1], SIX) }], colors: [COLOR.red, COLOR.orange, COLOR.blue, COLOR.green, COLOR.white, COLOR.yellow], look: { ...sticker(0.05), inner: 0.035, even: true }, example: `${own.lead.join(' ')} [R, U]` };
+  return { ...own, meta: "Calvin's Puzzle", about: `${about} ${LEADS}`, bodies: [{ faces: boxBody([1, 1, 1], SIX) }], colors: [COLOR.red, COLOR.orange, COLOR.blue, COLOR.green, COLOR.white, COLOR.yellow], look: { ...sticker(0.05), inner: 0.035 }, example: `${own.lead.join(' ')} [R, U]` };
 }
 const OVERHANG = 0.036;
 function halfish(top: string, turns: readonly number[]): Draft {

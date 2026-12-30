@@ -72,12 +72,9 @@ export interface Look {
   /** Radius of the stickers' corners. */
   readonly corner: number;
   /**
-   * Radius of the stickers' corners where two cuts cross; it may be rounder there than at the rim. Such stickers also keep
-   * their border from the edge one sees: further in along a sharp edge, of which the rounding takes more away.
+   * Radius of the stickers' corners where two cuts cross, if it is not that at the rim.
    */
   readonly inner?: number;
-  /** With `inner`: as much flat plastic shows round a sticker on every side, beside blunt edges too. */
-  readonly even?: boolean;
   /** Radius of the corners where two cuts cross, if they are rounder than those at the rim of a face; on painted pieces those of centres, edges and corners may differ. */
   readonly crossing?: number | Triple;
   /** Radius of the rounded edges. */

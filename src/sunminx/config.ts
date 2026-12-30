@@ -69,13 +69,13 @@ export const LOOK = {
   bevelCutMm: 0.55,
   bevelInnerMm: 0.2,
   /**
-   * Rounding of the dodecahedron's own edges: the flat stops about 1.7 mm in, so with the inset the
-   * stickers stop 2.1 mm from the edge (the layover's rim).
+   * Rounding of the dodecahedron's own edges: seen from the middle of the rounding, the black beside
+   * the stickers is as wide there as along the cuts.
    */
-  bevelEdgeMm: 2.8,
+  bevelEdgeMm: 1.1,
   /** Black between the flat of a plastic face and its sticker, the same on every side. */
   stickerInsetMm: 0.4,
-  stickerCornerMm: 0.7,
+  stickerCornerMm: 0.25,
   stickerLiftMm: 0.06,
 } as const;
 

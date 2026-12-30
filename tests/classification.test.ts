@@ -49,18 +49,28 @@ describe('the groups of the library', () => {
       expect(c.turns.length, c.id).toBeGreaterThan(30);
       for (const s of c.sections) {
         expect(s.name, c.id).not.toMatch(/^(other|others|misc.*|more.*|various)$/i);
-        expect(s.puzzles.length, s.name).toBeLessThanOrEqual(24);
+        expect(s.puzzles.length, s.name).toBeLessThanOrEqual(36);
       }
     }
   });
 });
 
-describe('a puzzle belongs where its mechanism does', () => {
-  it('keeps cubes with equal sides apart from cuboids', () => {
-    for (const e of PUZZLE_LIBRARY.filter((p) => p.tabId === 'cuboids')) {
-      const plain = /^(\d+)x\1x\1$/.test(e.cuboidId!);
-      expect(e.category === 'cubes', e.id).toBe(plain);
-      if (!plain) expect(['cuboids', 'shapemods', 'bandaged'], e.id).toContain(e.category);
+describe('a puzzle stands with its family', () => {
+  it('has all cubes with equal sides in one section, by size, and the other cuboids in theirs', () => {
+    const plain = (id = '') => /^(\d+)x\1x\1$/.test(id);
+    const cubes = PUZZLE_LIBRARY.filter((p) => p.tabId === 'cuboids' && plain(p.cuboidId));
+    expect(new Set(cubes.map((e) => `${e.category}/${e.subGroup}`)).size).toBe(1);
+    expect(cubes.map((e) => parseInt(e.cuboidId!, 10))).toEqual(cubes.map((_, i) => i + 2));
+    for (const e of PUZZLE_LIBRARY.filter((p) => p.tabId === 'cuboids' && !plain(p.cuboidId))) expect(e.category, e.id).toBe(/-super/.test(e.cuboidId!) && e.cuboidId !== '1x3x3-super' ? 'crazy' : 'cuboids');
+  });
+
+  it('keeps circles, mirrors and Bermudas in one place each', () => {
+    // A name may hold two of these words; the shape mods keep the crazy Fisher and Windmill Cubes, the gears their own.
+    for (const e of PUZZLE_LIBRARY) {
+      if (/bermuda/i.test(e.title)) expect(e.category, e.id).toBe('bermuda');
+      else if (/mirror|ghost/i.test(e.title) && !/camouflage/i.test(e.title)) expect(e.category, e.id).toBe('mirrors');
+      else if (/^(?!.*(fisher|windmill|gear|chopper|pyraminx$)).*\bcrazy\b/i.test(e.title)) expect(e.category, e.id).toBe('crazy');
+      if (/dayan gem/i.test(e.title)) expect(e.subGroup, e.id).toBe('DaYan Gem Cubes');
     }
   });
 
@@ -69,12 +79,12 @@ describe('a puzzle belongs where its mechanism does', () => {
     expect(idsIn('clocks')).toHaveLength(CLOCKS.length);
     for (const e of PUZZLE_LIBRARY.filter((p) => p.gear3Id)) expect(e.category, e.id).toBe('gears');
     expect(GEAR3_CATALOG.length).toBeGreaterThan(3);
-    for (const e of PUZZLE_LIBRARY.filter((p) => p.mixupId)) expect(['mixups', 'square1'], e.id).toContain(e.category);
+    for (const e of PUZZLE_LIBRARY.filter((p) => p.mixupId)) expect(e.category, e.id).toBe('mixups');
     expect(MIXUP_CATALOG.length).toBeGreaterThan(30);
-    // More than one body in a puzzle: joined.
+    // More than one body in a puzzle: joined, or a pair of mirrors.
     for (const { id } of BANDAGED) {
       const bodies = bandagedSpec(id, null).bodies ?? [];
-      if (bodies.length > 1) expect(categoryOf.get(id), id).toBe('joined');
+      if (bodies.length > 1) expect(['joined', 'mirrors'], id).toContain(categoryOf.get(id));
     }
   });
 
@@ -107,7 +117,7 @@ describe('a puzzle belongs where its mechanism does', () => {
     ...ICOSA_SPECS.map((s) => [s.id, linesOf(s.families.flatMap((f) => f.axes.map((a) => [a.a, f.order] as const)))] as const),
   ]);
 
-  /** What the lines of each category look like, and the puzzles that are known to be different. */
+  /** What the lines of a category look like, where one mechanism makes the family, and the puzzles that are known to be different. */
   const RULES: Partial<Record<LibraryCategoryId, { readonly fits: (lines: readonly number[]) => boolean; readonly but?: readonly string[] }>> = {
     // The slip cube also slides along its corners and edges.
     cubes: { fits: (l) => l.length === 3, but: ['verypuzzle-slip-3x3'] },
@@ -118,16 +128,12 @@ describe('a puzzle belongs where its mechanism does', () => {
     // The leaves of the Maple Leaf Skewb turn as well; the Domino Skewb is a Skewb inside a flat box.
     skewbs: { fits: (l) => l.length === 4 && l.filter((o) => o % 3 === 0).length >= 3, but: ['mfjs-maple-leaf-skewb', 'ze-domino-skewb'] },
     corners: { fits: (l) => l.length === 4 && l.every((o) => o === 3), but: ['ze-circle-compy'] },
-    // One layer thick: its corners can only flip over.
-    pyraminxes: { fits: (l) => l.length === 4 && l.filter((o) => o % 3 === 0).length >= 3, but: ['slim-pyraminx'] },
-    // The odd sides of the Bermuda Megaminxes turn in tenths.
     megaminxes: { fits: (l) => l.length === 6 && l.filter((o) => o === 5 || o === 10).length >= 3 },
-    icosahedra: { fits: (l) => l.length >= 10 && l.filter((o) => o === 3).length === 10 },
-    // Half a Curvy Copter: only the four edges round its white side turn.
-    edges: { fits: (l) => l.filter((o) => o <= 2).length >= 6, but: ['smaz-2x2-curvy-chop-cube'] },
-    hybrids: { fits: (l) => l.length >= 7 && new Set(l).size > 1 },
-    // Of the Bermuda Cubes some layers only stop at 90°. Fenz's Bermudas have the four axes of a tetrahedron, or three that turn by sevenths.
-    mixups: { fits: (l) => l.includes(8) && l.every((o) => o === 8 || o === 4), but: ASSORTED.filter((p) => p.id.startsWith('fenz-bermuda-')).map((p) => p.id) },
+    // Dodecahedra and icosahedra: their corners, edges or faces. The clovers count each side of an edge, with other turns by jumbling.
+    solids: { fits: (l) => [6, 10, 15].includes(l.length) && new Set(l).size === 1, but: ['fangshi-limcube-void-star-wheel', 'verypuzzle-clover-dodecahedron', 'verypuzzle-clover-icosahedron-d1'] },
+    // The Crazy Choppers are balls with the axes of a cube.
+    balls: { fits: (l) => l.length >= 10, but: ['verypuzzle-crazy-chopper', 'verypuzzle-crazy-chopper-f1'] },
+    mixups: { fits: (l) => l.includes(8) && l.every((o) => o === 8 || o === 4) },
     tilted: { fits: (l) => l.length >= 6 },
   };
   it.each(Object.entries(RULES))('%s', (category, { fits, but = [] }) => {

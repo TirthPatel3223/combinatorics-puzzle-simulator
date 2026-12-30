@@ -44,7 +44,7 @@ export const LOOK = {
   bevelInnerMm: 0.1,
   /** Black from the edge of the plastic to its sticker, the same on every side: stickers 2.6 mm apart. */
   stickerMarginMm: 1.1,
-  stickerRadiusMm: 1.2,
+  stickerRadiusMm: 0.4,
   stickerLiftMm: 0.06,
 } as const;
 

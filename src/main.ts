@@ -12,6 +12,7 @@ import { geometryFile, geometryKey } from './render/bakedFiles';
 import { loadScrambles } from './render/readyScrambles';
 import { activeLibraryEntry } from './ui/puzzleLibrary';
 import { mountPuzzleSwitcher } from './ui/puzzleSwitcher';
+import { mountVariantsTab } from './ui/variantsTab';
 import { cuboidFaviconHref, faviconHref, gear3FaviconHref, mixupFaviconHref, puzzleFromUrl } from './ui/puzzleTabs';
 
 // Light / dark theme: the initial value (light unless the visitor chose dark) is set by the inline
@@ -71,7 +72,10 @@ if (embedded) {
     puzzle,
     params,
     import.meta.env.BASE_URL,
+    (entry) => variants?.setActiveEntry(entry),
   );
+  // The solver rungs have a panel of their own.
+  const variants = withRungs ? null : mountVariantsTab(document.getElementById('side')!, ctx.panelEl, activeLibraryEntry(puzzle, params), puzzle, import.meta.env.BASE_URL);
   Object.assign(window as unknown as Record<string, unknown>, { puzzleSwitcher: switcher });
 }
 // Each puzzle (including every cuboid model!) has its own scrambled browser-tab icon.

@@ -1,6 +1,7 @@
 /** Sticker outlines: the part of a face that belongs to a piece, with the same border taken off on every side. */
 
 import type { CrossSection, ManifoldToplevel } from 'manifold-3d';
+import { type EdgeLook, crispCorner, edgeLoss, turnOf } from '../../render/crisp';
 import { type Vec3, dot, scale, sub } from '../../puzzle/vec';
 import type { Model, Piece } from '../model';
 import { INK } from './csg';
@@ -54,7 +55,8 @@ type Sides = ReadonlyArray<readonly [s: Surf, side: number]>;
 type Bare = Omit<Outline, 'tag'>;
 
 function stickerOutline(wasm: ManifoldToplevel, model: Model, piece: Piece, face: number, cell: Sides): Bare {
-  const { border, corner } = model.spec.look;
+  const { border } = model.spec.look;
+  const corner = crispCorner(border, model.spec.look.corner);
   // The smallest triangles have sharper corners, and at last a narrower border.
   for (const [b, c] of [[1, 1], [1, 0.3], [0.7, 0.3]]) {
     const o = outlineAt(wasm, model, piece, face, border * b, corner * c, cell);
@@ -63,18 +65,33 @@ function stickerOutline(wasm: ManifoldToplevel, model: Model, piece: Piece, face
   return { chart: chartOf(model.spec.body[face].s, piece.center), loops: [] };
 }
 
+/** A surface moved into a flat face by what its edge loses to the rounding. */
+function moved(r: Surf, side: number, face: Surf, look: EdgeLook, isRidge: boolean): Surf {
+  if (face.kind !== 'plane') return r;
+  if (r.kind === 'plane') {
+    const cos = dot(r.n, face.n);
+    return { ...r, d: r.d + side * edgeLoss(look, turnOf(cos, side), isRidge) * Math.sqrt(Math.max(0, 1 - cos * cos)) };
+  }
+  return r.kind === 'cylinder' && Math.abs(dot(r.a, face.n)) > 1 - 1e-9 ? { ...r, r: r.r + side * edgeLoss(look, Math.PI / 2, isRidge) } : r;
+}
+
 function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: number, border: number, corner: number, cell: Sides): Bare {
-  const { body, cuts } = model.spec;
+  const { body, cuts, look } = model.spec;
+  const edge: EdgeLook = { ...look, own: border };
   const own = piece.spots.filter((s) => s.face === face);
   const mean = scale(own.reduce((a, s): Vec3 => [a[0] + s.p[0], a[1] + s.p[1], a[2] + s.p[2]], [0, 0, 0]), 1 / own.length);
   const { s } = body[face];
   const chart = chartOf(s, s.kind === 'ball' ? [0, 0, 0] : mean);
   /** Every surface round the sticker, with the side it is on. */
+  const sides = body.flatMap((f, i): [Surf, number][] => (i === face || !!f.inner !== piece.inner ? [] : [[f.s, -1]]));
+  const walls = cuts.flatMap((c, i): [Surf, number][] => (piece.sides[i] ? [[c.s, piece.sides[i]]] : []));
   const round: [Surf, number][] = [
-    ...body.flatMap((f, i): [Surf, number][] => (i === face || !!f.inner !== piece.inner ? [] : [[f.s, -1]])),
-    ...cuts.flatMap((c, i): [Surf, number][] => (piece.sides[i] ? [[c.s, piece.sides[i]]] : [])),
+    ...sides,
+    ...walls,
     ...cell.map(([q, side]): [Surf, number] => [q, side]),
   ];
+  /** What the i-th of them takes from the sticker besides the border; the lines between cells are no edges. */
+  const loss = (i: number, cos: number): number => (i < sides.length + walls.length ? edgeLoss(edge, turnOf(cos, round[i][1]), i < sides.length) : 0);
   const owned: CrossSection[] = [];
   const keep = (c: CrossSection) => {
     owned.push(c);
@@ -82,7 +99,7 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
   };
   try {
     let area: CrossSection | null = null;
-    const traces = s.kind === 'plane' ? round.map(([r]) => trace(chart, r)) : [null];
+    const traces = s.kind === 'plane' ? round.map(([r, side], i) => trace(chart, i < sides.length + walls.length ? moved(r, side, s, edge, i < sides.length) : r)) : [null];
     if (!traces.includes(null)) {
       area = keep(new wasm.CrossSection([[[-FAR, -FAR], [FAR, -FAR], [FAR, FAR], [-FAR, FAR]]], 'NonZero'));
       for (let i = 0; i < round.length; i++) {
@@ -109,7 +126,9 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
         let least = Infinity;
         round.forEach(([r], i) => {
           // Along the face it is never nearer than straight through space.
-          if (gaps[i] < least) least = Math.min(least, gaps[i] / Math.sqrt(Math.max(1e-4, 1 - dot(normalAt(r, p), n) ** 2)));
+          if (gaps[i] - border > least) return;
+          const cos = dot(normalAt(r, p), n);
+          least = Math.min(least, gaps[i] / Math.sqrt(Math.max(1e-4, 1 - cos ** 2)) - loss(i, cos));
         });
         return least - border - corner;
       });

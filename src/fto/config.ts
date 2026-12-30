@@ -62,15 +62,15 @@ export const LOOK = {
   bevelInnerMm: 0.12,
   /** Black from an ideal cut line to the sticker (fitted: 0.0150 * 73.48 mm). */
   stickerMarginMm: 1.1,
-  /** Black from the octahedron's sharp outer edge to the sticker (fitted: 0.0222 * 73.48 mm). */
-  stickerRimMm: 1.63,
+  /** Black from the octahedron's sharp outer edge to the sticker: with the rounding taken off, as much as along the cuts. */
+  stickerRimMm: 1.02,
   /** Radius of the rounded outer edges and vertices. */
-  edgeRadiusMm: 1.5,
-  vertexRadiusMm: 2.0,
-  /** Sticker corner radius (fitted: 0.0199 * 73.48 mm). */
-  stickerRadiusMm: 1.46,
-  /** Sticker corner radius next to an octahedron vertex (fitted: 0.0260 * 73.48 mm). */
-  apexRadiusMm: 1.91,
+  edgeRadiusMm: 0.9,
+  vertexRadiusMm: 1.2,
+  /** Sticker corner radius. */
+  stickerRadiusMm: 0.4,
+  /** Sticker corner radius next to an octahedron vertex. */
+  apexRadiusMm: 0.9,
   stickerLiftMm: 0.06,
 } as const;
 

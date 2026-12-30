@@ -79,9 +79,9 @@ export const LOOK = {
   borderMm: 0.58,
   /** The cap's sticker is smaller than its face, on the real puzzle too. */
   capBorderMm: 1.3,
-  stickerRadiusMm: 1.3,
+  stickerRadiusMm: 0.5,
   /** The innermost column narrows towards an edge: a tighter corner lets its stickers reach the edge. */
-  smallRadiusMm: 0.35,
+  smallRadiusMm: 0.3,
   stickerLiftMm: 0.05,
   /** How far the black pieces of the star (tips and arms) sit below the faces. */
   recessMm: 1,

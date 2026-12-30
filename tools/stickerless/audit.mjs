@@ -34,10 +34,8 @@ const server = await createServer({
 });
 await server.listen();
 const base = server.resolvedUrls.local[0];
-const { PUZZLE_LIBRARY } = await server.ssrLoadModule('/src/ui/puzzleLibrary.ts');
-const { puzzleHref } = await server.ssrLoadModule('/src/ui/puzzleTabs.ts');
-let list = PUZZLE_LIBRARY.flatMap((e) => (e.models ? e.models.map((m) => ({ id: m, title: `${e.title} / ${m}`, href: puzzleHref(m) })) : [{ id: e.id, title: e.title, href: e.href }]));
-list = list.map((e) => ({ ...e, href: e.href.slice(e.href.indexOf('?')) }));
+const { ALL_PUZZLES } = await server.ssrLoadModule('/src/ui/puzzleLibrary.ts');
+let list = ALL_PUZZLES.map((e) => ({ id: e.id, title: e.title, href: e.href.slice(e.href.indexOf('?')) }));
 if (names.length) list = list.filter((e) => names.some((n) => (n.endsWith('*') ? e.id.startsWith(n.slice(0, -1)) : e.id === n)));
 
 /** Runs in the page. */

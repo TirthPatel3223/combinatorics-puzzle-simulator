@@ -8,7 +8,7 @@ export const STICKERS: Look = { plastic: '#17181b', radius: 0.07, gap: 0.008, bo
  */
 export const bandagedLook = (n: number): Look => {
   const k = Math.min(1, (n + 1) / 5);
-  return { ...STICKERS, radius: 0.03 * k, gap: 0.004 * k, border: 0.075 * k, corner: 0.07 * k };
+  return { ...STICKERS, radius: 0.03 * k, gap: 0.004 * k, border: 0.075 * k, corner: { share: 0.07, most: 0.1 } };
 };
 /** Coloured plastic without stickers. */
 export const SOLID: Look = { plastic: '#2b2d31', radius: 0.07, gap: 0.006, border: 0, corner: 0, lift: 0, paint: true };

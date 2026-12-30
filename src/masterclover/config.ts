@@ -67,7 +67,7 @@ export const LOOK = {
   outerEdgeBevelMm: 0.8,
   /** Inset of every sticker from its piece's flat top, the same on all sides. */
   stickerInsetMm: 0.75,
-  stickerCornerMm: 0.6,
+  stickerCornerMm: 0.3,
   stickerLiftMm: 0.06,
 } as const;
 

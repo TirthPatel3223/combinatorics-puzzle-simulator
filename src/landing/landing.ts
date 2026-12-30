@@ -97,7 +97,7 @@ function homeHtml(base: string): string {
     </section>
 
     <section class="lp-section" id="kinds">
-      <h2>Puzzles, sorted by how they turn</h2>
+      <h2>Puzzles, sorted by family</h2>
       <p class="lp-sub">Puzzles in the same group play alike. Pick a group to see what’s in it.</p>
       ${FAMILY_GROUPS.map(
         (g) => `<h3 class="lp-group">${g.title}</h3>

@@ -48,7 +48,7 @@ export const LOOK = {
   bevelInner: 0.006,
   /** Black from the edge of a cell to its sticker, the same on every side. */
   stickerMargin: 0.058,
-  stickerRadius: 0.022,
+  stickerRadius: 0.018,
   stickerLift: 0.002,
 } as const;
 

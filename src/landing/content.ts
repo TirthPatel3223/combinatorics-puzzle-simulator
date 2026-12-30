@@ -50,9 +50,21 @@ export const FAMILY_GROUPS: readonly FamilyGroup[] = [
         picture: 'cuboid-3x5x7',
       },
       {
+        category: 'crazy',
+        name: 'Crazy and super puzzles',
+        text: 'Circles in the faces that stay behind while the rest of the face turns round them.',
+        picture: 'crazy-3x3-plus',
+      },
+      {
+        category: 'mirrors',
+        name: 'Mirrors and ghosts',
+        text: 'One colour all over. You solve them by the shape of the pieces.',
+        picture: 'mirror-blocks',
+      },
+      {
         category: 'shapemods',
         name: 'Cube shape mods',
-        text: 'Mirror, ghost, Fisher and axis cubes: you turn them like a cube, but they change shape.',
+        text: 'Fisher, axis and windmill cubes, stars and houses: you turn them like a cube, but they change shape.',
         picture: 'diansheng-galaxy-squished-4x4',
       },
       {
@@ -74,14 +86,14 @@ export const FAMILY_GROUPS: readonly FamilyGroup[] = [
       },
       {
         category: 'corners',
-        name: 'Corner-turning cubes',
-        text: 'Dino Cubes, Rex Cubes and their relatives, where only the corners turn.',
+        name: 'Dino, Redi, Rex and Ivy cubes',
+        text: 'Cubes where only the corners turn, along flat or round cuts.',
         picture: 'lanlan-mosaic-cube',
       },
       {
         category: 'pyraminxes',
-        name: 'Pyraminxes',
-        text: 'Tetrahedra whose corners or faces turn by a third.',
+        name: 'Pyraminxes and tetrahedra',
+        text: 'Four corners or four faces that turn by a third.',
         picture: 'pyraminx',
       },
     ],
@@ -91,19 +103,31 @@ export const FAMILY_GROUPS: readonly FamilyGroup[] = [
     families: [
       {
         category: 'megaminxes',
-        name: 'Megaminxes',
-        text: 'Twelve faces that turn by a fifth, from the Kilominx to the Yottaminx.',
+        name: 'Megaminxes and Kilominxes',
+        text: 'Twelve faces that turn by a fifth, from two layers to seventeen.',
         picture: 'megaminx',
       },
       {
-        category: 'icosahedra',
-        name: 'Icosahedra and footballs',
-        text: 'Twenty axes or more, up to sixty-two on a truncated icosidodecahedron.',
+        category: 'octahedra',
+        name: 'Octahedra and Gem Cubes',
+        text: 'Octahedra that turn by their faces, corners or edges, and DaYan’s Gem Cubes.',
+        picture: 'fto',
+      },
+      {
+        category: 'solids',
+        name: 'Dodecahedra and icosahedra',
+        text: 'Big solids whose corners or edges turn, and icosahedra with turning faces.',
+        picture: 'petal-icosahedron',
+      },
+      {
+        category: 'balls',
+        name: 'Tuttminxes and puzzle balls',
+        text: 'Footballs with twenty axes or more, up to sixty-two.',
         picture: 'verypuzzle-classical-tuttminx',
       },
       {
         category: 'edges',
-        name: 'Edge turners',
+        name: 'Copters and Clover Cubes',
         text: 'Helicopters and Curvy Copters, whose edges flip along straight or curved cuts.',
         picture: 'curvy-copter-plus',
       },
@@ -115,8 +139,14 @@ export const FAMILY_GROUPS: readonly FamilyGroup[] = [
       {
         category: 'hybrids',
         name: 'Hybrids',
-        text: 'Two kinds of turn in one puzzle, such as faces and corners, or corners and edges.',
+        text: 'Two puzzles in one, such as a 3×3×3 whose corners also turn like a Skewb’s.',
         picture: 'limcube-3x3-dreidel',
+      },
+      {
+        category: 'bermuda',
+        name: 'Bermuda puzzles',
+        text: 'Triangles in the faces block some turns until they stand right.',
+        picture: 'bermuda-cube',
       },
       {
         category: 'mixups',
@@ -143,7 +173,7 @@ export const FAMILY_GROUPS: readonly FamilyGroup[] = [
       },
       {
         category: 'square1',
-        name: 'Square-1 family',
+        name: 'Square-1s and cheeses',
         text: 'Layers of uneven wedges and one slice, so a scramble changes the outline too.',
         picture: 'square-1',
       },
@@ -155,9 +185,15 @@ export const FAMILY_GROUPS: readonly FamilyGroup[] = [
       },
       {
         category: 'joined',
-        name: 'Siamese and fused',
+        name: 'Siamese puzzles',
         text: 'Two or three puzzles that share a few pieces, so turning one swings the other round.',
         picture: '3x3-double-cube-1',
+      },
+      {
+        category: 'circles',
+        name: 'Crossing circles and rings',
+        text: 'Flat discs and rings that cross and swap the pieces where they meet.',
+        picture: 'geranium',
       },
     ],
   },

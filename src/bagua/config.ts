@@ -56,11 +56,11 @@ export const LOOK: BaguaLookDims = {
   bevelOuterMm: 0.42,
   bevelCutMm: 0.28,
   bevelDepthMm: 0.32,
-  stickerOuterMarginMm: 1.42,
-  stickerCutMarginMm: 0.62,
-  stickerThinCutMarginMm: 0.44,
+  stickerOuterMarginMm: 0.72,
+  stickerCutMarginMm: 0.74,
+  stickerThinCutMarginMm: 0.6,
   stickerLiftMm: 0.06,
-  stickerCornerMm: 0.42,
+  stickerCornerMm: 0.25,
 };
 
 export const TIMING = {

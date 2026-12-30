@@ -119,10 +119,10 @@ export const LOOK = {
   bevelCutMm: 0.24,
   stickerLiftMm: 0.12,
   /** Visible flat black plastic border inside the outer cube bevel (`bevelOuterMm`). */
-  stickerFlatOuterMm: 0.72,
+  stickerFlatOuterMm: 0.5,
   /** Visible flat black plastic border inside every cut seam's beveled top plateau (`gap/sinθ + bevelOuterMm`). */
-  stickerFlatCutMm: 0.46,
-  stickerCornerMm: 0.38,
+  stickerFlatCutMm: 0.5,
+  stickerCornerMm: 0.25,
   coreRadius: 0.44,
 } as const;
 

@@ -47,11 +47,10 @@ export const LOOK = {
   /** Black from a cut line to the sticker, on every cut side alike. */
   stickerMarginMm: 0.9,
   /**
-   * Black from the cube's own edge to the sticker, as the photos show it. The real cube's edges are
-   * well rounded: the flat of a face stops this far in, less the same flat border as along the cuts.
+   * Black from the cube's own edge to the sticker: with the rounding taken off, as much as along the cuts.
    */
-  stickerEdgeMarginMm: 1.8,
-  stickerRadiusMm: 1.5,
+  stickerEdgeMarginMm: 0.95,
+  stickerRadiusMm: 0.4,
   /** The small triangles take a tighter corner, or they would turn into dots. */
   triangleRadiusMm: 1,
   stickerLiftMm: 0.06,

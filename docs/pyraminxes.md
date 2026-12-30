@@ -37,11 +37,11 @@ stop at every angle where another part comes free. The clash check (`tests/tetra
 solids of every puzzle solved, at two stages of a turn, once more after it, and after a whole scramble: no two parts share more than
 0.05 cubic millimetres. `tools/tetra/play.mjs` plays every puzzle in a browser: example, buttons, a click, scramble, undo to solved.
 
-## Shared tabs
+## Variants
 
-Some of these are one mechanism in several shells. They share an entry in the library, and a switch in the sidebar goes from one to the other
-(`src/ui/puzzleGroups.ts`); every one keeps its own link. They are the 5x5 (YuXin, Professor), the 6x6 (ShengShou, Royal), Jing's (flat, puffed)
-and the ordinary Pyraminx (with DNA and Dimension). The YuXin 5x5 and Meffert's Professor differ in the curve of the faces, the borders and the maker only.
+Some of these are one mechanism in several shells. They share an entry in the library, and the Variants tab beside the puzzle goes from one to the other
+(`src/ui/variants.ts`); every one keeps its own link. They are the 5x5 (YuXin, Professor), the 6x6 (ShengShou, Royal), Jing's (flat, puffed),
+the crazy ones with discs, the LimCube Trefoils and the ordinary Pyraminx (with DNA, Dimension, Volcano and Meffert's pillowed one). The YuXin 5x5 and Meffert's Professor differ in the curve of the faces, the borders and the maker only.
 The Volcano and the FanXin V2 are finished but hidden from the production build (`UNRELEASED_PUZZLE_TABS`).
 
 ## Photo layovers

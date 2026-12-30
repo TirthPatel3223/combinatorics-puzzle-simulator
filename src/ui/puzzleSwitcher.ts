@@ -2,12 +2,15 @@ import {
   LIBRARY_CATEGORIES,
   type LibraryCategoryId,
   type LibraryEntry,
+  ALL_PUZZLES,
   PUZZLE_LIBRARY,
   activeLibraryEntry,
   filterPuzzleLibrary,
+  puzzleById,
 } from './puzzleLibrary';
 import { packSections } from './packSections';
 import { type PuzzleTabId, cuboidFaviconHref, faviconHref, gear3FaviconHref, mixupFaviconHref } from './puzzleTabs';
+import { mainOf } from './variants';
 
 /**
  * The pill above the puzzle and the library window it opens: the categories stand in a list on the left, their puzzles
@@ -15,7 +18,7 @@ import { type PuzzleTabId, cuboidFaviconHref, faviconHref, gear3FaviconHref, mix
  * jump to. The search leaves out what does not match.
  */
 
-const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const icon = (size: number, width: number, paths: string) =>
   `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
@@ -39,14 +42,15 @@ export interface PuzzleSwitcherHandle {
 type ModelApp = { select?: (id: string) => void } | undefined;
 const modelApp = (name: string) => (window as unknown as Record<string, ModelApp>)[name];
 
-function inPlace(entry: LibraryEntry, tab: PuzzleTabId | null): (() => void) | null {
+/** Opens the entry without loading a page, if the app that is open can. */
+export function selectInPlace(entry: LibraryEntry, tab: PuzzleTabId | null): (() => void) | null {
   if (entry.tabId !== tab) return null;
   const [app, id] =
     tab === 'cuboids' ? [modelApp('cuboids'), entry.cuboidId] : tab === 'gear-3x3' ? [modelApp('gear3'), entry.gear3Id] : tab === 'mixup' ? [modelApp('mixup'), entry.mixupId] : [undefined, undefined];
   return app?.select && id ? () => app.select!(id) : null;
 }
 
-function entryIconHref(entry: LibraryEntry, base: string): string {
+export function entryIconHref(entry: LibraryEntry, base: string): string {
   if (entry.cuboidId) return cuboidFaviconHref(entry.cuboidId, base);
   if (entry.gear3Id) return gear3FaviconHref(entry.gear3Id, base);
   if (entry.mixupId) return mixupFaviconHref(entry.mixupId, base);
@@ -64,9 +68,15 @@ function groupEntries(items: readonly LibraryEntry[]): { id: LibraryCategoryId; 
 
 /**
  * Mounts the pill into `navEl` and the library window into the page. `initialTab` is null on the landing page, where no
- * puzzle is open.
+ * puzzle is open. `onChange` hears of another model that was picked without loading a page.
  */
-export function mountPuzzleSwitcher(navEl: HTMLElement, initialTab: PuzzleTabId | null, params: URLSearchParams, base = './'): PuzzleSwitcherHandle {
+export function mountPuzzleSwitcher(
+  navEl: HTMLElement,
+  initialTab: PuzzleTabId | null,
+  params: URLSearchParams,
+  base = './',
+  onChange?: (entry: LibraryEntry) => void,
+): PuzzleSwitcherHandle {
   let current: LibraryEntry | null = initialTab ? activeLibraryEntry(initialTab, params) : null;
   let query = '';
   let isOpen = false;
@@ -127,21 +137,23 @@ export function mountPuzzleSwitcher(navEl: HTMLElement, initialTab: PuzzleTabId 
   }
 
   function showDetail(entry: LibraryEntry | null): void {
-    detail.innerHTML = entry ? `<b>${esc(entry.title)}</b> ${esc(entry.subtitle)}` : 'Point at a puzzle to read what it is.';
+    const versions = entry?.versions ? ` · ${entry.versions} versions, under Variants beside the puzzle` : '';
+    detail.innerHTML = entry ? `<b>${esc(entry.title)}</b> ${esc(entry.subtitle)}${versions}` : 'Point at a puzzle to read what it is.';
   }
 
   const card = (e: LibraryEntry): string => {
-    const active = e.id === current?.id;
+    // An open variant is marked by the entry that stands for it, or by its own where the search shows it.
+    const active = e.id === current?.id || (e.versions !== undefined && e.id === mainOf(current?.id ?? ''));
     // The browser may load the page ahead while the pointer rests on the card (index.html), but not where the app switches by itself.
-    const ahead = active || inPlace(e, initialTab) ? '' : ' data-ahead';
-    return `<a class="plib__card${active ? ' is-current' : ''}" href="${esc(e.href)}" data-entry="${esc(e.id)}"${ahead}${active ? ' aria-current="page"' : ''}><img class="plib__thumb" src="${esc(entryIconHref(e, base))}" alt="" width="38" height="38" loading="lazy" decoding="async" /><span class="plib__card-title">${esc(e.title)}</span></a>`;
+    const ahead = active || selectInPlace(e, initialTab) ? '' : ' data-ahead';
+    return `<a class="plib__card${active ? ' is-current' : ''}" href="${esc(e.href)}" data-entry="${esc(e.id)}"${ahead}${active ? ' aria-current="page"' : ''}><img class="plib__thumb" src="${esc(entryIconHref(e, base))}" alt="" width="38" height="38" loading="lazy" decoding="async" /><span class="plib__card-title">${esc(e.title)}</span>${e.versions ? `<span class="plib__versions" aria-label="${e.versions} versions" title="${e.versions} versions">${e.versions}</span>` : ''}</a>`;
   };
 
   let shown: ReturnType<typeof groupEntries> = [];
 
   function render(): void {
     const items = filterPuzzleLibrary(query);
-    matchCount.textContent = items.length === total ? `${total} puzzles` : `${items.length} of ${total}`;
+    matchCount.textContent = items.length === total ? `${total} puzzles, ${ALL_PUZZLES.length - total} more as variants` : `${items.length} found`;
     showDetail(current);
     const all = groupEntries(PUZZLE_LIBRARY);
     shown = groupEntries(items);
@@ -246,7 +258,7 @@ export function mountPuzzleSwitcher(navEl: HTMLElement, initialTab: PuzzleTabId 
 
   const entryAt = (target: EventTarget | null): LibraryEntry | undefined => {
     const id = (target as Element | null)?.closest?.<HTMLElement>('[data-entry]')?.dataset.entry;
-    return id === undefined ? undefined : PUZZLE_LIBRARY.find((e) => e.id === id);
+    return id === undefined ? undefined : (PUZZLE_LIBRARY.find((e) => e.id === id) ?? puzzleById(id));
   };
   for (const event of ['pointerover', 'focusin'] as const) {
     body.addEventListener(event, (e) => {
@@ -258,7 +270,7 @@ export function mountPuzzleSwitcher(navEl: HTMLElement, initialTab: PuzzleTabId 
     // A middle click or Ctrl-click still opens a new browser tab.
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     const entry = entryAt(e.target);
-    const select = entry && inPlace(entry, initialTab);
+    const select = entry && selectInPlace(entry, initialTab);
     if (!select) return;
     e.preventDefault();
     select();
@@ -304,6 +316,7 @@ export function mountPuzzleSwitcher(navEl: HTMLElement, initialTab: PuzzleTabId 
     current = entry;
     updateTrigger();
     if (isOpen) render();
+    onChange?.(entry);
   }
   // The apps with several models say when another one is picked.
   const follow = (event: string, find: (id: string) => LibraryEntry | undefined) =>
@@ -312,9 +325,9 @@ export function mountPuzzleSwitcher(navEl: HTMLElement, initialTab: PuzzleTabId 
       const next = id ? find(id) : undefined;
       if (next) setActiveEntry(next);
     });
-  follow('cuboid-selected', (id) => PUZZLE_LIBRARY.find((e) => (id === '4x4x5-crazybad' ? e.id === 'crazybad-4x4x5' : e.cuboidId === id)));
-  follow('gear3-selected', (id) => PUZZLE_LIBRARY.find((e) => e.gear3Id === id));
-  follow('mixup-model-changed', (id) => PUZZLE_LIBRARY.find((e) => e.mixupId === id));
+  follow('cuboid-selected', (id) => ALL_PUZZLES.find((e) => (id === '4x4x5-crazybad' ? e.id === 'crazybad-4x4x5' : e.cuboidId === id)));
+  follow('gear3-selected', (id) => ALL_PUZZLES.find((e) => e.gear3Id === id));
+  follow('mixup-model-changed', (id) => ALL_PUZZLES.find((e) => e.mixupId === id));
 
   updateTrigger();
   return { open, close, setActiveEntry };

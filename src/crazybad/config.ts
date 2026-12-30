@@ -50,7 +50,7 @@ export const LOOK = {
   gapMm: 0.3,
   cornerRadiusMm: 0.6,
   stickerMarginFromPitchMm: 1.1, // (15.0 - 2*1.1) = 12.8 mm sticker width
-  stickerRadiusMm: 0.9,
+  stickerRadiusMm: 0.4,
   stickerLiftMm: 0.08,
 } as const;
 

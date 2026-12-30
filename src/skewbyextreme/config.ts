@@ -46,7 +46,7 @@ export const LOOK = {
   coreColor: '#0b0b0d',
   gapMm: 0.3,
   stickerInsetMm: 1.2,
-  stickerRadiusMm: 1.1,
+  stickerRadiusMm: 0.4,
   stickerLiftMm: 0.06,
   coneSegments: 256,
   edgeRoundMm: 0.5,

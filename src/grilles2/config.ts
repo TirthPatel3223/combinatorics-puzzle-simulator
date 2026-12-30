@@ -62,11 +62,8 @@ const BOX_ROUND_MM = 0.9;
 const EDGE_ROUND_MM = 0.35;
 /** Black plastic left around every sticker, from where the flat of the piece's face ends. */
 const STICKER_MARGIN_MM = 0.6;
-/**
- * The outer rim is wider than the black line along a cut: the photos show about 2.3 mm from a cube edge
- * to a sticker, and 1.3 mm from a cut to a sticker.
- */
-const STICKER_RIM_MM = 1.5;
+/** The same beside the cube's own edges, whose rounding is larger: with it the black looks as wide as along a cut. */
+const STICKER_RIM_MM = 0.25;
 
 export const LOOK = {
   plasticColor: '#131315',
@@ -83,7 +80,7 @@ export const LOOK = {
   /** The same margin measured from a cut surface and from a sharp cube edge. */
   stickerCutMarginMm: GAP_MM / 2 + EDGE_ROUND_MM + STICKER_MARGIN_MM,
   stickerEdgeMarginMm: BOX_ROUND_MM + STICKER_RIM_MM,
-  stickerCornerMm: 1.1,
+  stickerCornerMm: 0.45,
   stickerLiftMm: 0.08,
   filletStepMm: 0.55,
   filletArcStepDeg: 15,

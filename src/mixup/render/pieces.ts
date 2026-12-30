@@ -5,6 +5,7 @@ import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { type ConvexPolyhedron } from '../../puzzle/polyhedron';
 import { type Vec3, add, scale } from '../../puzzle/vec';
 import { scoped } from '../../render/manifold';
+import { crispCorner } from '../../render/crisp';
 import { type P2, insetConvex, planeBasis, roundConvex, signedArea, to2D, to3D } from '../../render/polygon2d';
 import { buildVinylStickerGeometry } from '../../render/vinylSticker';
 import {
@@ -230,7 +231,7 @@ function buildStickerSpecs(piece: PieceDef, octa?: OctaShape): StickerMeshSpec[]
     const raw2: P2[] = vertsScene.map((v) => to2D(b, v));
     const inr = minCentroidEdgeDist(raw2);
 
-    // Clamp inset + corner rounding proportionally so ultra-narrow 30° Mixup strips keep crisp rounded stickers.
+    // Clamp inset + corner rounding proportionally so ultra-narrow 30° Mixup strips keep crisp stickers.
     // The Son-Mum V2 wing triangles carry about 1.9 mm of plastic round them in the photos (measured on the rectified face).
     const inset =
       octa
@@ -242,7 +243,7 @@ function buildStickerSpecs(piece: PieceDef, octa?: OctaShape): StickerMeshSpec[]
           : s.color !== undefined
             ? ICOSA_INSET_MM * SCENE_MM
             : Math.min(STICKER_INSET_SCENE, inr * 0.24);
-    const cornerR = Math.min((octa ? 1.3 : 0.9) * SCENE_MM, (inr - inset) * 0.5, inr * 0.24);
+    const cornerR = Math.min(crispCorner(inset), (inr - inset) * 0.5);
     const inner = insetConvex(raw2, inset + cornerR);
     let outline: P2[];
     if (inner && signedArea(inner) > 1e-8) {

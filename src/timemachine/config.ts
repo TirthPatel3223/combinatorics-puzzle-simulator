@@ -53,7 +53,7 @@ export const LOOK = {
   bevelMm: 0.5,
   /** Black from the edge of the plastic to its sticker, the same on every side. */
   stickerMarginMm: 1.0,
-  stickerRadiusMm: 1.0,
+  stickerRadiusMm: 0.4,
   stickerLiftMm: 0.06,
   numberColor: '#101012',
 } as const;
