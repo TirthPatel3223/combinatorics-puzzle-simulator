@@ -32,8 +32,8 @@ middle of the cube. Only how it is turned in the cube differs:
 |---|---|---|---|---|
 | Axis 5×5 | turned 60° about the diagonal (1, 1, 1) | 0.137 | 0.405 | 0.036 |
 | Axis 6×6 | turned 60° about the diagonal (−1, −1, 1) | 0.208 | 0.415 | 0.031 |
-| Dual Fisher 5×5 | those of the Dual Fisher 2×2, mirrored | 0.138 | 0.411 | 0.036 |
-| Dual Fisher 6×6 | those of the Dual Fisher 2×2, mirrored | 0.208 | 0.418 | 0.031 |
+| Dual Fisher 5×5 | those of the Dual Fisher 2×2, turned 90° about the front axis | 0.138 | 0.411 | 0.036 |
+| Dual Fisher 6×6 | those of the Dual Fisher 2×2, turned 90° about the front axis | 0.208 | 0.418 | 0.031 |
 | Fisher 6×6 | turned 45° about the front axis | 0.224 | 0.453 | 0.028 |
 
 (x is to the right, y up, z to the front; red, blue and white are there in the solved cube.) The two Axis Cubes turn about different
@@ -102,7 +102,7 @@ The pictures are in `fit-out/gridmods/layover/<puzzle>/` (not committed): photo,
 - The mechanism is put exactly at the middle of the cube and the cube is exactly a cube.
 - Inside the puzzle the pieces are solid blocks cut by flat planes; the real hidden mechanism is not modelled.
 - How the real layers feel (which ones catch or lock up on a thin piece) is not known. Every layer turns.
-- The handedness of the two large Dual Fishers follows their photos. It is the mirror of the app's 2×2 Dual Fisher, which was not
-  checked again here.
+- The two large Dual Fishers have the axes of the app's 2×2 Dual Fisher turned 90° about the front axis, as their photos place them.
+  It is the same arrangement held another way, not a mirror image.
 - The photos scored for any one puzzle all come from one shop (Strefa Kostek for the 5×5s, CubeIn for the 6×6s), probably of one
   sample. The Dual Fisher 5×5's two solved photos are taken from nearly the same side.
