@@ -21,6 +21,8 @@ const SAIL = { kind: 'Speedcube' } as const;
 const GLASS = { kind: 'See-through cube' } as const;
 const DUO = { kind: 'Shape-shifting 3×3×5' } as const;
 const BODY = { kind: '3×3 in another body' } as const;
+const PRISM = { kind: 'Prism' } as const;
+const PYRAMID = { kind: 'Pyramid' } as const;
 
 export const GRID_MODS = [
   { id: 'cubestyle-4x4-axis-cube', title: 'CubeStyle 4×4 Axis Cube', subtitle: 'A 4×4 turned 60° about a corner inside its cube · changes shape', ...FISHER, badge: 'Axis' },
@@ -164,6 +166,15 @@ export const GRID_MODS = [
   { id: 'manqube-4x4-octahedron-ghost', title: 'Manqube 4×4 Octahedron Ghost', subtitle: 'A 4×4 tilted in an octahedron, layers askew · line them up first · one colour', ...MIRROR, badge: 'Ghost' },
   { id: 'manqube-4x4-dodecahedron-ghost', title: 'Manqube 4×4 Dodecahedron Ghost', subtitle: 'A 4×4 tilted in a dodecahedron, layers askew · line them up first · one colour', ...MIRROR, badge: 'Ghost' },
   { id: 'manqube-4x4-icosahedron-ghost', title: 'Manqube 4×4 Icosahedron Ghost', subtitle: 'A 4×4 tilted in an icosahedron, layers askew · line them up first · one colour', ...MIRROR, badge: 'Ghost' },
+  // AJ's prisms and pyramids.
+  { id: 'aj-tower-triangle-prism', title: 'AJ Tower Triangle Prism', subtitle: 'A 2×2×3 in a triangular prism · changes shape', ...PRISM, badge: '2×2×3' },
+  { id: 'aj-triangle-domino', title: 'AJ Triangle Domino', subtitle: 'A 3×3×2 in a flat triangular prism · changes shape', ...PRISM, badge: '3×3×2' },
+  { id: 'aj-triangular-prism', title: 'AJ Triangular Prism', subtitle: 'A 3×3 on its corner in a triangular prism · changes shape', ...PRISM, badge: '3×3' },
+  { id: 'aj-master-triangular-prism', title: 'AJ Master Triangular Prism', subtitle: 'A 4×4 on its corner in a triangular prism · changes shape', ...PRISM, badge: '4×4' },
+  { id: 'aj-master-hexagonal-prism', title: 'AJ Master Hexagonal Prism', subtitle: 'A 4×4 on its corner in a six-sided prism · changes shape', ...PRISM, badge: '4×4' },
+  { id: 'aj-master-hexagonal-prism-iii', title: 'AJ Master Hexagonal Prism III', subtitle: 'A 4×4 in a long six-sided prism: four pieces show on each end · changes shape', ...PRISM, badge: '4×4' },
+  { id: 'aj-domino-pyramid', title: 'AJ Domino Pyramid', subtitle: 'A 3×3×2 in a square pyramid · the sides turn half round and change the shape', ...PYRAMID, badge: '3×3×2' },
+  { id: 'aj-pyramid', title: 'AJ Pyramid', subtitle: 'The Duo Axis mechanism in a tetrahedron · changes shape', ...PYRAMID, badge: 'Bandaged' },
 ] as const satisfies readonly GridModEntry[];
 
 export type GridModId = (typeof GRID_MODS)[number]['id'];

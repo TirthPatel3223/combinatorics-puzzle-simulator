@@ -12,6 +12,7 @@ import { DUOS } from './duos';
 import { CALVIN_HOUSES, CALVIN_SOURCES } from './calvin';
 import { GHOSTS_IN_SOLIDS } from './ghostSolids';
 import { HOUSES } from './houses';
+import { AJ } from './aj';
 import type { Block, Body, Face, Spec, Triple } from './spec';
 import { type Surf, ball, cylinder, plane, puffed } from './surface';
 import { THREES } from './threes';
@@ -190,6 +191,7 @@ const DRAFTS: Record<GridModId, () => Draft> = {
   ...SOLIDS,
   ...HOUSES,
   ...CALVIN_HOUSES,
+  ...AJ,
   ...WALLS,
   ...GHOSTS_IN_SOLIDS,
   ...WARPS,

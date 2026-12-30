@@ -150,6 +150,14 @@ const FACTS: Record<GridModId, readonly [pieces: number, free: number]> = {
   'manqube-3x5x7-fisher-cube': [90, 12],
   'manqube-3x5x7-mirror-cube': [90, 12],
   'manqube-3x5x7-curvy-mirror-cube': [90, 12],
+  'aj-tower-triangle-prism': [12, 7],
+  'aj-triangle-domino': [18, 8],
+  'aj-triangular-prism': [26, 9],
+  'aj-master-triangular-prism': [56, 12],
+  'aj-master-hexagonal-prism': [56, 12],
+  'aj-master-hexagonal-prism-iii': [56, 12],
+  'aj-domino-pyramid': [18, 8],
+  'aj-pyramid': [46, 9],
 };
 /** The share of neighbouring pieces that a scramble may leave together: the Meson Cube is mostly joints. */
 const JOINED: Partial<Record<GridModId, number>> = { 'bump-meson-cube-6x6-xu-mod': 0.36 };
