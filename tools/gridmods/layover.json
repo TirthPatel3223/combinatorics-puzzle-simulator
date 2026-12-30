@@ -321,5 +321,12 @@
  "lee-ghost-crazy-3x3x2-1": {"puzzle": "lee-ghost-crazy-3x3x2", "cam": [-0.81614, -1.70499, 0.29728, -2.1394, 0.11312, 11.22093, 1.05267]},
  "lee-ghost-crazy-3x3x2-2": {"puzzle": "lee-ghost-crazy-3x3x2", "cam": [-1.2426, 0.89784, -2.62498, -0.0277, -0.04752, 4.52727, 0.90469]},
  "lee-ghost-crazy-3x3x2-3": {"puzzle": "lee-ghost-crazy-3x3x2", "cam": [1.23557, -0.81999, -0.76301, -0.0601, 0.03518, 4.9609, 0.99181]},
- "lee-ghost-crazy-3x3x2-4": {"puzzle": "lee-ghost-crazy-3x3x2", "cam": [1.10851, 0.73028, 1.26766, -1.19608, 0.71143, 10.76014, 1.27965]}
+ "lee-ghost-crazy-3x3x2-4": {"puzzle": "lee-ghost-crazy-3x3x2", "cam": [1.10851, 0.73028, 1.26766, -1.19608, 0.71143, 10.76014, 1.27965]},
+ "slim-tower": {"puzzle": "calvins-4x4-inverted-glassy-house-cube-v3", "cam": [0.0728, -0.398, 0.72317, 0.07517, -0.17141, 11.36067, 2.05727]},
+ "green-house": {"puzzle": "calvins-4x4-inverted-glassy-house-cube-v4", "cam": [0.04564, -0.49498, 0.73372, 0.04174, -0.15993, 14.72104, 2.10404]},
+ "noah-ark": {"puzzle": "calvins-noah-ark-4x4", "starts": 6, "cam": [-0.15097, 0.47042, -0.46324, 0.05957, -0.09906, 8.40614, 1.77214]},
+ "opera-v1-green": {"puzzle": "calvins-sydney-opera-house-3x3-v1", "cam": [0.20448, -2.61418, -0.80301, -0.18544, 0.16198, 5.64199, 1.41289], "turned": [0.333, -21.1]},
+ "opera-v1-orange": {"puzzle": "calvins-sydney-opera-house-3x3-v1", "cam": [0.53997, -0.82954, -0.29188, 0.06004, 0.0877, 5.15771, 1.15456], "turned": [0.333, -20.4]},
+ "opera-v2-blue": {"puzzle": "calvins-sydney-opera-house-3x3-v2", "cam": [0.31332, 2.47423, 0.75553, 0.16687, 0.27703, 5.56405, 1.35493], "turned": [-0.333, 18.3]},
+ "opera-v2-red": {"puzzle": "calvins-sydney-opera-house-3x3-v2", "cam": [0.52059, 1.121, 0.34162, -0.02849, 0.0769, 5.71917, 1.2935], "turned": [-0.333, 18.1]}
 }

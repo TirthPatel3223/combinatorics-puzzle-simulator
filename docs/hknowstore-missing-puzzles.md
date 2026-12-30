@@ -40,7 +40,6 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 | 24 | Large Axis and Fisher cubes | 5 |
 | 25 | 3×5×7 mods | 4 |
 | 27 | AJ's prisms and pyramids | 8 |
-| 28 | Calvin's houses | 5 |
 | 29 | Tony Fisher's overlapping family | 4 |
 | 30 | 2×2 cores in new bodies | 6 |
 
@@ -307,20 +306,6 @@ The turns are known; the body is new. They are no copies of an app puzzle, but i
 | [Master Hexagonal Prism](https://www.hknowstore.com/item.aspx?itemid=2f836201-dd10-4589-8524-fc56e5c24997) |  | 4×4×4 in the app's hexagonal prism |
 | [Master Hexagonal Prism III](https://www.hknowstore.com/locale/en-US/product/Master-Hexagonal-Prism-III-AJ-MOD-NS-CB5536) | CB5536 | the difference from the first is not described |
 | [AJ Pyramid](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=7b9dbfae-bfaa-4309-a5fd-29795234422f) |  | core not stated |
-
-### Chunk 28: Calvin's houses (5)
-
-**Turns:** A 3×3×3 or 4×4×4 with a changed roof or hull.
-
-**Start from:** `src/gridmods` (`specs.ts`, and `houses.ts` for the 3×3 houses); Sydney Opera House 4×4 and both Glassy Houses are there.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Noah Ark 4×4](https://www.hknowstore.com/product/Calvins-4x4x4-Noah-Ark-Cube-Icy-Speices-Cabin-Blue-Ark-Body-NS-CB4795) | CB4795 | a ship with a cabin; changes shape |
-| [Sydney Opera House 3×3 V1](https://www.hknowstore.com/item.aspx?locale=en-US&item=Sydney-Opera-House-3x3x3-Cube-V1-limited-edition-NS-CB5799) | CB5799 | roof on one layer |
-| [Sydney Opera House 3×3 V2](https://www.hknowstore.com/locale/en-US/product/Sydney-Opera-House-3x3x3-Cube-V2-limited-edition-NS-CB5800) | CB5800 | roof on two layers |
-| [Inverted Glassy House V3, Slim Tower](https://www.hknowstore.com/locale/en-US/product/Calvins-4x4x4-Inverted-Glassy-House-Cube-V3-Slim-Tower-NS-CB4871H3) | CB4871H3 |  |
-| [Inverted Glassy House V4, Green House](https://www.hknowstore.com/locale/en-US/product/Calvins-4x4x4-Inverted-Glassy-House-Cube-V4-Green-House-Glassy-Roof-NS-CB4872H4) | CB4872H4 | drop it if only the colours differ from the app's |
 
 ### Chunk 29: Tony Fisher's overlapping family (4)
 

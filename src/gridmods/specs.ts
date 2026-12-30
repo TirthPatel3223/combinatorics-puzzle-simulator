@@ -9,6 +9,7 @@ import { BIG_MODS, BIG_SOURCES } from './bignxn';
 import { GRID_MODS, type GridModId } from './ids';
 import { BOX_VIEWS, CALVIN, COLOR, type Cuts, D, type Draft, FISHER, LEADS, SHOP, SIDES, SIX, STRAIGHT, TALL_VIEWS, TETRA, type Turning, type Views, X, Y, Z, about, askew, bare, boxBody, cells, cube, even, foil, gripsOf, look, morphix, neg, plain, rotated, settled, shared, slabs, sticker, times } from './kit';
 import { DUOS } from './duos';
+import { CALVIN_HOUSES, CALVIN_SOURCES } from './calvin';
 import { HOUSES } from './houses';
 import type { Block, Body, Face, Spec, Triple } from './spec';
 import { type Surf, ball, cylinder, plane, puffed } from './surface';
@@ -186,6 +187,7 @@ const DRAFTS: Record<GridModId, () => Draft> = {
   ...THREES,
   ...SOLIDS,
   ...HOUSES,
+  ...CALVIN_HOUSES,
   ...WALLS,
   ...WARPS,
   ...MIRRORS,
@@ -655,7 +657,7 @@ export function finish(id: GridModId, { source, ...d }: Draft): Spec {
     id,
     name: entry.title,
     kind: entry.kind,
-    about: `${d.about} ${source ?? BIG_SOURCES[id] ?? d.source ?? SHOP(id)}`,
+    about: `${d.about} ${source ?? BIG_SOURCES[id] ?? d.source ?? CALVIN_SOURCES[id] ?? SHOP(id)}`,
     recipe: recipeFor(id),
   };
 }

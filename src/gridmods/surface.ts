@@ -359,6 +359,33 @@ export function chartOf(s: Surf, middle: Vec3): Chart {
       },
     };
   }
+  if (s.kind === 'puffed') {
+    // A dome seen square to the side that lies most towards `middle`.
+    const n = normalize(s.n.reduce((a, b) => (dot(b, middle) > dot(a, middle) ? b : a)));
+    const [u, w] = frameOf(n);
+    const depth = 1 / swell(s, n).f;
+    const over = (q: Vec3): Vec3 => {
+      // Newton's way from the dome's depth: the swelling is convex and grows outwards, so it closes in from any start.
+      for (let t = depth, i = 0; i < 40; i++) {
+        const p = add(q, scale(n, t));
+        const { f, g } = swell(s, p);
+        const rise = dot(g, n);
+        if (Math.abs(f - 1) < 1e-10) return p;
+        if (rise <= 1e-9) break;
+        t -= (f - 1) / rise;
+      }
+      // Beside the dome nothing lies over q; the nearest it has is on the way to the middle.
+      return scale(q, 1 / swell(s, q).f);
+    };
+    return {
+      s,
+      to: (p) => [dot(p, u), dot(p, w)],
+      from: (x, y, lift) => {
+        const p = over(add(scale(u, x), scale(w, y)));
+        return add(p, scale(normalAt(s, p), lift));
+      },
+    };
+  }
   if (s.kind !== 'ball') throw new Error('This body is painted');
   const n = normalize(sub(middle, s.c));
   const [u, w] = frameOf(n);
