@@ -18,6 +18,8 @@ const FACTS: Record<DodecaId, readonly [number, number, number, readonly number[
   'meilong-rediminx': [62, 132, 20, [120]],
   'mf8-bauhinia-rex-dodecahedron': [162, 192, 20, [44.48, 75.52, 120, 164.48]],
   'mf8-bauhinia-ball': [182, 252, 20, [44.48, 75.52, 120, 164.48]],
+  // Its hexagon stops every 12 degrees.
+  'verypuzzle-megaminx-ball-c1': [66, 126, 12, Array.from({ length: 15 }, (_, i) => 12 * (i + 1))],
   'mf8-helicopter-dodecahedron': [122, 192, 30, [63.43, 116.57, 180]],
   'mf8-helicopter-ball': [74, 102, 12, [70.53, 109.47, 180]],
   'yuxin-petal-dodecahedron': [122, 192, 30, [41.81, 63.43, 116.57, 138.19, 180]],

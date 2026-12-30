@@ -2,6 +2,7 @@ import { ChunkMeter, type JumbleRules, jumbleWalk } from '../puzzle/jumble';
 import { mulberry32 } from '../puzzle/moves';
 import { dot, mat3Vec } from '../puzzle/vec';
 import { ALGORITHMS } from './algorithms';
+import { hexScramble } from './hexmix';
 import type { DodecaId } from './ids';
 import { type DodecaModel, type Grip, dodecaModel } from './model';
 import { notate, resolveTurn } from './notation';
@@ -54,6 +55,7 @@ export function algorithmsOf(model: DodecaModel): Turn[][] {
 }
 
 export function generateScramble(model: DodecaModel, seed: number, options = defaultScramble(model)): Scramble {
+  if (model.grips.some((g) => g.stops)) return hexScramble(model, seed);
   const rng = mulberry32(seed);
   const { grips, spec } = model;
   const state = DodecaState.solved(model);

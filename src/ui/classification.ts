@@ -159,7 +159,7 @@ export const CLASSIFICATION = [
       { name: 'Curved, Split & Constrained', puzzles: ['evgeniy-curvy-megaminx', 'evgeniy-bubbleminx', 'aj-split-megaminx', 'mf8-constrained-megaminx'] },
       { name: 'Crazy Megaminxes (Circles)', puzzles: ['dayan-crazy-megaminx-mercury', 'shengshou-crazy-megaminx', 'calvins-crazy-megaminx', 'aj-double-crazy-megaminx', 'mf8-triple-crazy-megaminx', 'mf8-crazy-curvy-megaminx'] },
       { name: 'Bermuda Megaminxes (Turned Pentagons, Rhombi, Trapezoids)', puzzles: ['dayan-bermuda-megaminx-mercury', 'dayan-bermuda-megaminx-venus', 'dayan-bermuda-megaminx-earth', 'dayan-bermuda-megaminx-mars', 'dayan-bermuda-megaminx-jupiter', 'dayan-bermuda-megaminx-saturn', 'dayan-bermuda-megaminx-uranus', 'dayan-bermuda-megaminx-neptune'] },
-      { name: 'Megaminxes in Other Shapes', puzzles: ['pillowed-hexaminx', 'galaxy-icosaminx', 'ahsoka-megaminx-ball', 'ghost-megaminx', 'ghost-gigaminx', 'calvins-bai-niao'] },
+      { name: 'Megaminxes in Other Shapes', puzzles: ['pillowed-hexaminx', 'galaxy-icosaminx', 'ahsoka-megaminx-ball', 'verypuzzle-megaminx-ball-c1', 'ghost-megaminx', 'ghost-gigaminx', 'calvins-bai-niao'] },
       { name: 'Deep Cuts: Crystal, Starminx, Pentultimate', puzzles: ['pyraminx-crystal', 'mf8-starminx-2', 'mf8-curvy-starminx', 'mf8-void-megaminx-pentultimate', 'mf8-void-master-pentultimate', 'mf8-multi-dodecahedron', 'mf8-skewby-multi-dodecahedron', 'mf8-crystal-dreidel'] },
       { name: 'Crazy Crystals (With Circles)', puzzles: ['mf8-crazy-pyraminx-crystal', 'mf8-multi-crazy-pyraminx-crystal'] },
       { name: 'Corner-Turning Icosahedra', puzzles: ['mf8-icosaminx', 'mf8-icosamate', 'mf8-regular-astrominx', 'evgeniy-icosahedron-standard', 'evgeniy-icosahedron-dogix', 'evgeniy-icosahedron-carousel'] },

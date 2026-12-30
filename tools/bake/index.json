@@ -30,9 +30,9 @@
   "curvydino4": "93693fb84fb8",
   "david": "e1ac1bff6b50",
   "discretepyraminx.scrambles": "344f351c5e77",
-  "dodeca": "6152e0c20b31",
-  "dodeca.model": "7aaf4f04344a",
-  "dodeca.scrambles": "6a284433983a",
+  "dodeca": "e7061a507886",
+  "dodeca.model": "f3ae6c86f913",
+  "dodeca.scrambles": "d392605a7515",
   "dreidel": "de01af68c66e",
   "dreidel.scrambles": "2a033c1beca1",
   "elitekilominx": "5beb1332e880",
@@ -168,10 +168,6 @@
    "dodeca.model",
    "78cd208f"
   ],
-  "aj-double-crazy-megaminx.scrambles": [
-   "dodeca.scrambles",
-   "55def013"
-  ],
   "aj-double-crazy-pyramid": [
    "assorted",
    "974880e0"
@@ -210,7 +206,7 @@
   ],
   "andromeda-dodecahedron-plus.scrambles": [
    "dodeca.scrambles",
-   "d288f013"
+   "769360c4"
   ],
   "andromeda-dodecahedron.model": [
    "dodeca.model",
@@ -218,7 +214,7 @@
   ],
   "andromeda-dodecahedron.scrambles": [
    "dodeca.scrambles",
-   "31089cf8"
+   "57801ab0"
   ],
   "armadillo-cube": [
    "assorted",
@@ -306,7 +302,7 @@
   ],
   "calvins-crazy-megaminx": [
    "dodeca",
-   "b80f7bb7"
+   "89c446c9"
   ],
   "calvins-crazy-megaminx.model": [
    "dodeca.model",
@@ -1646,7 +1642,7 @@
   ],
   "lanlan-12-axis-dodecahedron.scrambles": [
    "dodeca.scrambles",
-   "c60b1240"
+   "f07f228c"
   ],
   "lanlan-2x2-dodecahedron": [
    "assorted",
@@ -2478,7 +2474,7 @@
   ],
   "mf8-bauhinia-ball.scrambles": [
    "dodeca.scrambles",
-   "174ae4b7"
+   "93d9e317"
   ],
   "mf8-bauhinia-rex-dodecahedron": [
    "dodeca",
@@ -2490,7 +2486,7 @@
   ],
   "mf8-bauhinia-rex-dodecahedron.scrambles": [
    "dodeca.scrambles",
-   "cd9b9811"
+   "d25e3ac3"
   ],
   "mf8-big-dipper": [
    "sunfamily",
@@ -2850,7 +2846,7 @@
   ],
   "mf8-helicopter-dodecahedron.scrambles": [
    "dodeca.scrambles",
-   "ac4fa4ce"
+   "8360e04d"
   ],
   "mf8-icosamate": [
    "icosa",
@@ -4166,7 +4162,7 @@
   ],
   "shengshou-crazy-megaminx": [
    "dodeca",
-   "579b49ba"
+   "2760b23e"
   ],
   "shengshou-crazy-megaminx.model": [
    "dodeca.model",
@@ -4414,7 +4410,7 @@
   ],
   "verypuzzle-clover-dodecahedron.scrambles": [
    "dodeca.scrambles",
-   "f671668e"
+   "10fca48e"
   ],
   "verypuzzle-clover-icosahedron-d1": [
    "icosa",
@@ -4822,7 +4818,7 @@
   ],
   "yuxin-petal-dodecahedron.scrambles": [
    "dodeca.scrambles",
-   "27c8e69c"
+   "b0e368c7"
   ],
   "yuxin-petal-icosahedron": [
    "icosa",
@@ -5547,6 +5543,18 @@
   "verypuzzle-stingray.model": [
    "assorted.model",
    "84ffbaa7"
+  ],
+  "verypuzzle-megaminx-ball-c1": [
+   "dodeca",
+   "ee1a585d"
+  ],
+  "verypuzzle-megaminx-ball-c1.model": [
+   "dodeca.model",
+   "0b9fdf46"
+  ],
+  "verypuzzle-megaminx-ball-c1.scrambles": [
+   "dodeca.scrambles",
+   "61e1867f"
   ]
  },
  "plain": [

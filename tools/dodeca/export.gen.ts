@@ -5,6 +5,7 @@
  * a wrong model from a right one.
  *
  * VARY='{"name": {"look": {...}, "cut": {...}}}' writes <id>.<name> with those sizes instead, for layover.py --vary; "crazy": {d, bend, radii} for the crazy ones.
+ * MOVES='U+2 F' AS=<name> writes <name>.right and .wrong with these moves played, for photos of a puzzle that is not at home.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { SphereGeometry } from 'three';
@@ -15,6 +16,8 @@ import type { Region } from '../../src/dodeca/region';
 import { hasLock, knobOf, padlock, solidsOf } from '../../src/dodeca/render/meshes';
 import { BIGMINX_IDS, type BigminxId } from '../../src/bigminx/ids';
 import { crazy } from '../../src/dodeca/crazy';
+import { resolveAlgorithm } from '../../src/dodeca/notation';
+import { DodecaState } from '../../src/dodeca/state';
 import { VIEW_SCALE } from '../../src/dodeca/config';
 import { bigminxModel, buildModel as buildBig } from '../../src/bigminx/model';
 import { tileGeometry } from '../../src/bigminx/render/meshes';
@@ -25,13 +28,17 @@ import { loadManifoldKernel } from '../../src/render/manifold';
 
 const wasm = await loadManifoldKernel();
 function dump(model: DodecaModel, file: string) {
+  const state = DodecaState.solved(model);
+  const moves = resolveAlgorithm(state, process.env.MOVES ?? '');
+  if (moves.error) throw new Error(moves.error);
+  moves.turns.forEach((t) => state.apply(t));
   const solids = solidsOf(wasm, model);
   const at: number[] = [];
   const tag: number[] = [];
   const add = (p: Float32Array, id: number, home: Parameters<typeof mat3Vec>[0], label: (t: number, mid: [number, number, number]) => number) => {
     for (let t = 0; t < p.length / 9; t++) {
       const q = [0, 1, 2].map((j) => mat3Vec(home, [p[9 * t + 3 * j], p[9 * t + 3 * j + 1], p[9 * t + 3 * j + 2]]));
-      at.push(...q.flat());
+      at.push(...q.flatMap((x) => mat3Vec(state.matrix(id), x)));
       tag.push(id, label(t, [0, 1, 2].map((a) => (q[0][a] + q[1][a] + q[2][a]) / 3) as [number, number, number]));
     }
   };
@@ -85,7 +92,7 @@ for (const id of process.argv[2].split(',')) {
       dump(buildModel({ ...resized(model.spec, v.ball, v.bar), look: { ...model.spec.look, ...v.look }, cut: { ...model.spec.cut, ...v.cut } as Region, ...(v.crazy && crazy({ type: 'ball', n: [0, 1, 0], c: v.crazy.d + 1 / v.crazy.bend, r: 1 / v.crazy.bend }, v.crazy.radii, model.spec.grips.map((g) => g.code!))), ...v.spec }), `fit-out/dodeca/mesh/${id}.${name}`);
     continue;
   }
-  if (which !== 'wrong') dump(model, `fit-out/dodeca/mesh/${id}.right`);
-  if (which !== 'right') dump(buildModel({ ...model.spec, cut: off(model.spec.cut), caps: model.spec.caps?.map((c) => ({ ...c, cut: off(c.cut) })) }), `fit-out/dodeca/mesh/${id}.wrong`);
+  if (which !== 'wrong') dump(model, `fit-out/dodeca/mesh/${process.env.AS ?? id}.right`);
+  if (which !== 'right') dump(buildModel({ ...model.spec, cut: off(model.spec.cut), caps: model.spec.caps?.map((c) => ({ ...c, cut: off(c.cut) })) }), `fit-out/dodeca/mesh/${process.env.AS ?? id}.wrong`);
   console.log(id, 'written');
 }

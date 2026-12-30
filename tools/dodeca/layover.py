@@ -58,7 +58,7 @@ def colours(lab_im, r, bare):
         if f == 1: px = px[px[:, 0] <= np.percentile(px[:, 0], 40)] if not USE_LIGHT[0] else px
         out[int(f)] = np.median(px, 0)
     return out
-USE_LIGHT = [False]
+USE_LIGHT = [False]; WORKERS = int(os.environ.get('WORKERS', 3))
 def classify(lab_im, r, col):
     """Each pixel to the plastic or to the colour of the face it lies on. Lightness counts half for coloured faces (shading)."""
     near = cv2.dilate((r > 0).astype(np.uint8), np.ones((3, 3))) > 0; faces = [f for f in col if f > 1]; owner = np.zeros(r.shape, np.int32); best = np.full(r.shape, 1e9)
@@ -116,10 +116,10 @@ if __name__ == '__main__':
     t0 = time.time(); os.makedirs(OUT, exist_ok=True); keys = [k for k in USE if any(a in (k, USE[k]['puzzle']) for a in sys.argv[1:])] ; raster(np.zeros((3, 3)), np.zeros(1, np.int32), np.zeros(1, np.int32), 4, 4); got = {}
     if '--vary' in sys.argv:   # variants written by export.gen.ts with VARY
         names = sys.argv[sys.argv.index('--vary') + 1].split(',')
-        with ProcessPoolExecutor(3) as ex:
+        with ProcessPoolExecutor(WORKERS) as ex:
             for k, w, res, _ in ex.map(run, [(k, w) for k in keys for w in names]): print(f'{k:10} {w:12}', {a: b for a, b in res.items() if a not in ('cam', 's')}, flush=True)
         sys.exit()
-    with ProcessPoolExecutor(3) as ex:
+    with ProcessPoolExecutor(WORKERS) as ex:
         for k, w, res, pic in ex.map(run, [(k, w) for k in keys for w in ('right', 'wrong') if os.path.exists(f"fit-out/dodeca/mesh/{USE[k]['puzzle']}.{w}")]): got.setdefault(k, {})[w] = res; cv2.imwrite(f'{OUT}/{k}{"" if w == "right" else "-wrong"}.png', pic)
     for k, r in got.items():
         json.dump(r, open(f'{OUT}/{k}.json', 'w'), indent=1); f = lambda r: ' '.join(f'{a} {r[a]}' for a in ('dice', 'seam', 'p90', 'hit', 'match') if a in r) if r else '-'
