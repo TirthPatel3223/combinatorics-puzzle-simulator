@@ -86,7 +86,7 @@ function template(model: Model): string {
     .join('');
   const count = model.stickerCount && model.stickerCount - (BARE[spec.id as GridModId] ?? 0);
   const stickers = count ? ` · ${count} stickers` : '';
-  const tag = spec.lead.length ? 'Lines up, then turns' : 'Random turns';
+  const tag = spec.thin ? 'Opens and mixes the halves' : spec.lead.length ? 'Lines up, then turns' : 'Random turns';
   return /* html */ `
   <header class="panel__header">
     <p class="eyebrow eyebrow--brand">${ICON.solid}<span>${spec.kind}</span></p>

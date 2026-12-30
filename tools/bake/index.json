@@ -5379,6 +5379,26 @@
   "super-fisher-3x3-cube": [
    "gridmods",
    "a8b6247c"
+  ],
+  "aj-duo-ghost-cube": [
+   "gridmods",
+   "a121130c"
+  ],
+  "wu-duo-axis-cube-ii": [
+   "gridmods",
+   "a4020918"
+  ],
+  "wu-duo-hexagonal-cylinder": [
+   "gridmods",
+   "d6b5c3be"
+  ],
+  "wu-duo-slice-cube": [
+   "gridmods",
+   "a90ee9d3"
+  ],
+  "wu-duo-trapezoid-edge-cube": [
+   "gridmods",
+   "b62003c4"
   ]
  },
  "plain": [

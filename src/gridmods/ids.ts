@@ -19,6 +19,7 @@ const WALL = { kind: 'Two puzzles in one' } as const;
 const HOUSE = { kind: 'House' } as const;
 const SAIL = { kind: 'Speedcube' } as const;
 const GLASS = { kind: 'See-through cube' } as const;
+const DUO = { kind: 'Shape-shifting 3×3×5' } as const;
 const BODY = { kind: '3×3 in another body' } as const;
 
 export const GRID_MODS = [
@@ -131,6 +132,11 @@ export const GRID_MODS = [
   { id: 'calvins-lite-super-fisher-cube-v1', title: 'Lite-Super Fisher, Type 1', subtitle: 'Fisher cube in supercube stickers on all sides · changes shape', ...FISHER, badge: 'Supercube' },
   { id: 'calvins-lite-super-fisher-cube-v2', title: 'Lite-Super Fisher, Type 2', subtitle: 'Fisher cube with coloured bands on top and bottom · changes shape', ...FISHER, badge: 'Fisher' },
   { id: 'calvins-lite-super-star-cube', title: 'Lite-Super Star Cube', subtitle: 'A 3×3 as an eight-pointed star with coloured bands · changes shape', ...FISHER, badge: 'Star' },
+  { id: 'wu-duo-axis-cube-ii', title: 'Duo Axis Cube II', subtitle: 'Wu Zhe · an Axis Cube with a 3×3×5 inside · halves turn on their own', ...DUO, badge: 'Duo' },
+  { id: 'wu-duo-trapezoid-edge-cube', title: 'Duo Trapezoid Edge Cube', subtitle: 'Wu Zhe · a Fisher Cube with a 3×3×5 inside, its middle layer at 45°', ...DUO, badge: 'Duo' },
+  { id: 'wu-duo-slice-cube', title: 'Duo Slice Cube', subtitle: 'Wu Zhe · a leaning 3×3×5 whose half layers start out shut', ...DUO, badge: 'Duo' },
+  { id: 'wu-duo-hexagonal-cylinder', title: 'Duo Hexagonal Cylinder', subtitle: 'Wu Zhe · a 3×3×5 on its corner in a cylinder, two colours', ...DUO, badge: 'Duo' },
+  { id: 'aj-duo-ghost-cube', title: 'Duo Ghost Cube', subtitle: 'A J Lu · a 3×3×5 caught in mid-turn · one colour, solved by shape', ...DUO, badge: 'Ghost' },
 ] as const satisfies readonly GridModEntry[];
 
 export type GridModId = (typeof GRID_MODS)[number]['id'];

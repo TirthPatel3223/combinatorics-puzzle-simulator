@@ -9,6 +9,7 @@
 import { length, sub } from '../puzzle/vec';
 import type { Model } from './model';
 import { parseTurns } from './notation';
+import { duoScramble } from './reopen';
 import { State, type Turn, invertTurn, reduce, stepsOf } from './state';
 
 export type Rng = () => number;
@@ -25,6 +26,7 @@ export function mulberry32(seed: number): Rng {
 }
 
 export function scramble(model: Model, rng: Rng = Math.random): Turn[] {
+  if (model.spec.thin) return duoScramble(model, rng);
   let turns = attempt(model, rng);
   if (!model.spec.recipe?.parts) return turns;
   const pairs = partners(model);

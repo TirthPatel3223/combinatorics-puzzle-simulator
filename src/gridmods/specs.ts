@@ -7,6 +7,7 @@ import { type Vec3, dot, length, normalize, scale, sub } from '../puzzle/vec';
 import { recipeFor } from './algorithms';
 import { GRID_MODS, type GridModId } from './ids';
 import { BOX_VIEWS, CALVIN, COLOR, type Cuts, D, type Draft, FISHER, LEADS, SHOP, SIDES, SIX, STRAIGHT, TALL_VIEWS, TETRA, type Turning, type Views, X, Y, Z, about, askew, bare, boxBody, cells, cube, even, foil, gripsOf, look, morphix, neg, plain, rotated, settled, shared, slabs, sticker, times } from './kit';
+import { DUOS } from './duos';
 import { HOUSES } from './houses';
 import type { Block, Body, Face, Spec, Triple } from './spec';
 import { type Surf, ball, cylinder, plane, puffed } from './surface';
@@ -178,6 +179,7 @@ const OCTIC_B = 2.857 * OCTIC_A;
 const OCTIC_SEAM = 0.03;
 
 const DRAFTS: Record<GridModId, () => Draft> = {
+  ...DUOS,
   ...TWOS,
   ...THREES,
   ...SOLIDS,
@@ -635,7 +637,7 @@ export function specOf(id: GridModId): Spec {
   return spec;
 }
 
-export function finish(id: GridModId, d: Draft): Spec {
+export function finish(id: GridModId, { source, ...d }: Draft): Spec {
   const entry = GRID_MODS.find((p) => p.id === id)!;
   const layers = Math.max(...d.cuts.map((c) => c.length + 1));
   return {
@@ -649,7 +651,7 @@ export function finish(id: GridModId, d: Draft): Spec {
     id,
     name: entry.title,
     kind: entry.kind,
-    about: `${d.about} ${SHOP(id)}`,
+    about: `${d.about} ${source ?? SHOP(id)}`,
     recipe: recipeFor(id),
   };
 }
