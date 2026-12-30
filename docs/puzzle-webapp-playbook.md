@@ -78,7 +78,8 @@ See §9 for handedness, hidden bevels, jumble angles and sticker-outline fitting
 ## 4. Render and stickers
 
 - Bodies: inset each face polygon in its own plane and hull it (planar), or subtract swept fillets from exact solids (curved). Matte stickers and plastic: reuse `src/render/vinylSticker.ts` and the recipe the other puzzles use; `NeutralToneMapping`.
-- **Stickers are centred with one uniform margin:** inset each sticker from the edge of the *shrunk plastic face* (not from the ideal cut line) by the same margin on every side, with rounded corners. About 2% of the edge length (1.3 mm on a 62 mm cube) reads well. Separate cut-side and outer-edge margins make stickers look off-centre.
+- **Stickers are centred with one uniform margin:** the black has to *look* equally wide on every side. One sees a piece end at the middle of its rounded edge, so a slanting cut or a rounder outer edge needs another inset than a right-angled cut: `edgeLoss` in `src/render/crisp.ts` gives the difference. Corners are cut crisp: `crispCorner(border, most)`, at most 0.3 of the border. Do not round the puzzle's own edges so much that their stickers have to keep further away than from the cuts, even if the real one does.
+- **Check every puzzle:** `node tools/stickers/audit.mjs <out> [ids]` measures the border round every sticker in the browser (margin, how lopsided, how round the corners), `--masks` draws them, and `node tools/stickers/shots.mjs <out> [ids]` photographs the puzzles on sheets.
 - Check it numerically: ray-cast the plastic rim around every sticker and report min/max width per sticker; on a fitted puzzle, also fit the margins to the photos. Test that no sticker overhangs its body and none split into islands (§9, narrow necks).
 - Interaction: fixed camera, trackball rotation of the puzzle root, click-to-turn picking the nearest handle, hover highlight.
 

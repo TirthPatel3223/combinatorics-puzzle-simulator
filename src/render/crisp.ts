@@ -11,6 +11,8 @@ export const crispCorner = (border: number, most = Infinity): number => Math.min
 /** What rounds the edges of a piece, and how far its stickers keep from them. */
 export interface EdgeLook {
   readonly border: number;
+  /** The border of this sticker, if a small piece leaves it a narrower one. */
+  readonly own?: number;
   /** Radius of the edges at a cut, and between two faces of the body if that differs. */
   readonly round: number;
   readonly ridge?: number;
@@ -33,17 +35,21 @@ const CLEAR = 0.12;
  * the same as beside an edge at a right angle: one sees a piece end at the middle of its rounded edge, and a pointed edge loses
  * more by the rounding than a blunt one, of which it is less than 0. `turn` is the angle between the outward normals.
  */
-export function edgeLoss({ border, round, ridge = round, reach = REACH * border, ridgeReach = reach, level }: EdgeLook, turn: number, isRidge = false): number {
+export function edgeLoss({ border, own = border, round, ridge = round, reach = REACH * border, ridgeReach = reach, level }: EdgeLook, turn: number, isRidge = false): number {
   // Surfaces that run on into each other have no edge.
   if (turn < 0.2) return 0;
   const half = Math.tan(Math.min(turn, 2.8) / 2);
   const wanted = isRidge ? ridge : level ? round * Math.min(1.5, 1 / half) : round;
   const radius = Math.min(wanted, (isRidge ? ridgeReach : reach) / half);
-  const gap = GAP / Math.max(0.3, Math.sin(turn));
-  const flat = gap + radius * half;
+  const flat = GAP / Math.max(0.3, Math.sin(turn)) + radius * half;
+  return lossAt(flat, radius, turn, { border, own, round: Math.min(round, reach) });
+}
+
+/** The same where it is known how far from the edge the flat part of a face ends, and by what radius it is rounded from there. */
+export function lossAt(flat: number, radius: number, turn: number, { border, own = border, round }: Pick<EdgeLook, 'border' | 'own' | 'round'>): number {
   const middle = flat - radius * Math.sin(Math.min(Math.PI / 4, turn / 2));
-  const usual = GAP + Math.min(round, reach) * (1 - Math.SQRT1_2);
-  return Math.max(middle - usual, flat + CLEAR * border - border);
+  const usual = GAP + round * (1 - Math.SQRT1_2);
+  return Math.max(middle - usual, flat + CLEAR * own - own);
 }
 
 /** The angle between the outward normals, from a face's normal, a surface's, and the side of it the piece is on. */

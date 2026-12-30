@@ -41,8 +41,10 @@ const honeyCut = (() => {
 })();
 
 const HEARTS = { ...STICKERS, border: 0.05, corner: 0.03, round: 0.024, ridge: 0.05 };
+/** The two tips that the hearts leave of the slim pieces between them stay black: they are too small for stickers. */
+const BARE_TIPS = CUBE.body.map((f) => ({ ...f, least: 0.01 }));
 const honey = (): Draft => ({
-  ...CUBE, name: 'LanLan Honey Copter', kind: 'Corner turning', meta: 'LanLan', example: "UFR UFL UFR' UFL'",
+  ...CUBE, body: BARE_TIPS, name: 'LanLan Honey Copter', kind: 'Corner turning', meta: 'LanLan', example: "UFR UFL UFR' UFL'",
   about: 'A Redi Cube in disguise, by Runchuan Lan: the eight corners turn by 120 degrees, each with the three edges beside it, and the twelve edges carry two hearts each. The hearts meet in the middle of a face, so there are no centres. Every turn is possible at any time and the shape never changes.',
   cuts: cutsOf(...CORNERS.map(honeyCut)), grips: CORNERS.map((c) => grip(c, `${word(c)} corner`, 'Corners', at(c), [[honeyCut(c), 1]], 120)),
   look: HEARTS, scramble: 25,
@@ -67,7 +69,7 @@ const geared = (): Draft => {
     return [[u, w], [w, u]].map(([a, b]) => allOf(...([[a, long], [neg(a), long], [b, wide], [neg(b), wide]] as const).map(([v, d]) => [plane(v, d), -1] as const), [plane(n, 0.6), 1]));
   });
   return {
-    ...CUBE, name: 'LanLan Gear Honey Copter', kind: '3×3 with hidden gears', meta: 'LanLan', example: "U R F'",
+    ...CUBE, body: BARE_TIPS, name: 'LanLan Gear Honey Copter', kind: '3×3 with hidden gears', meta: 'LanLan', example: "U R F'",
     about: 'Also sold as the LanLan Gear Heart Cube. It looks like the Honey Copter but turns like a gear cube: hidden gears take the middle layer along, so that a half turn of a side turns the middle beside it by a quarter. A side is back where it was after two half turns, the middle only after four.',
     cuts: cutsOf(...FACES.map(({ n }) => gearCut(n))), grips: FACES.map(turn), holes: stars,
     look: { ...HEARTS, border: 0.052, brim: 0.03 }, scramble: 20,

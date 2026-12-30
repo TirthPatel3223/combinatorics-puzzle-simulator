@@ -100,6 +100,7 @@ function moved(r: Surf, side: number, face: Surf, look: EdgeLook, isRidge: boole
 
 function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: number, border: number, corner: number): Outline {
   const { cuts, middle, look } = model.spec;
+  const edge: EdgeLook = { ...look, own: border };
   const body = bodyOf(model.spec, piece);
   const own = piece.spots.filter((s) => s.face === face);
   const mean = scale(own.reduce((a, s): Vec3 => [a[0] + s.p[0], a[1] + s.p[1], a[2] + s.p[2]], [0, 0, 0]), 1 / own.length);
@@ -121,7 +122,7 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
   };
   try {
     let area: CrossSection | null = null;
-    const traces = s.kind === 'plane' ? round.map(([r, side], i) => trace(chart, moved(r, side, s, look, i < ends))) : [null];
+    const traces = s.kind === 'plane' ? round.map(([r, side], i) => trace(chart, moved(r, side, s, edge, i < ends))) : [null];
     if (!traces.includes(null)) {
       area = keep(new wasm.CrossSection([[[-FAR, -FAR], [FAR, -FAR], [FAR, FAR], [-FAR, FAR]]], 'NonZero'));
       for (let i = 0; i < round.length; i++) {
@@ -144,7 +145,7 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
         let least = Infinity;
         round.forEach(([r, side], i) => {
           const cos = dot(normalAt(r, p), n);
-          least = Math.min(least, (gap(r, p) * side) / Math.sqrt(Math.max(1e-4, 1 - cos ** 2)) - edgeLoss(look, turnOf(cos, side), i < ends));
+          least = Math.min(least, (gap(r, p) * side) / Math.sqrt(Math.max(1e-4, 1 - cos ** 2)) - edgeLoss(edge, turnOf(cos, side), i < ends));
         });
         return least - border - corner;
       });

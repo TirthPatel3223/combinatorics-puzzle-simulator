@@ -6,7 +6,7 @@ import { LEAST, type Piece, type Tag, partsOf, solidOf, wallsOf } from '../model
 import type { Spec } from '../spec';
 import type { ManifoldToplevel } from 'manifold-3d';
 import { addStickers, fittedFaces } from '../../render/fitted';
-import { crispCorner, edgeLoss, turnOf } from '../../render/crisp';
+import { crispCorner, edgeLoss, lossAt, turnOf } from '../../render/crisp';
 import { colourThrough } from '../../render/through';
 import { gap, normalAt } from '../surface';
 
@@ -73,8 +73,7 @@ function coreOf(spec: Spec, piece: Piece): { core: Solid<Tag>; r: number } {
 }
 
 /** The body of a piece: its flat faces moved in by the radius, and a ball rolled round what is left. */
-function roundedBody(mesh: Mesh, spec: Spec, piece: Piece, painted: boolean): void {
-  const { core, r } = coreOf(spec, piece);
+function roundedBody(mesh: Mesh, spec: Spec, piece: Piece, painted: boolean, { core, r }: { core: Solid<Tag>; r: number }): void {
   if (core.length < 4) return;
   const { body } = piece.block;
   const colorOf = (facet: Solid<Tag>[number]): number => ('face' in facet.tag && painted ? spec.bodies[body].faces[facet.tag.face].color : -1);
@@ -253,7 +252,8 @@ export function buildFlat(spec: Spec, piece: Piece, wasm?: ManifoldToplevel): Bu
   const mesh = new Mesh();
   const { body } = piece.block;
   const skin = spec.bodies[body].skin ?? spec.look.skin;
-  roundedBody(mesh, spec, piece, skin === 'paint');
+  const flats = coreOf(spec, piece);
+  roundedBody(mesh, spec, piece, skin === 'paint', flats);
   if (skin === 'paint') {
     const { faces } = spec.bodies[body];
     const own = (piece.faces.length ? piece.faces : faces.map((_, i) => i)).map((i) => ({ color: faces[i].color, depth: (p: Vec3) => gap(faces[i].s, p) }));
@@ -272,9 +272,19 @@ export function buildFlat(spec: Spec, piece: Piece, wasm?: ManifoldToplevel): Bu
   const inside = (p: Vec3, face: number) => spec.bodies[body].faces.every((f, i) => i === face || gap(f.s, p) < -0.01);
   const walls = wallsOf(spec, piece.block);
   /** What an edge of the piece loses to its rounding, more or less than one at a right angle. */
-  const moreAt = (facet: Solid<Tag>[number]) => (a: Vec3, b: Vec3): number => {
+  const moreAt = (facet: Solid<Tag>[number], own = border) => (a: Vec3, b: Vec3): number => {
     const other = piece.solid.find((f) => f !== facet && Math.abs(dot(f.n, a) - dot(f.n, f.pts[0])) < 1e-6 && Math.abs(dot(f.n, b) - dot(f.n, f.pts[0])) < 1e-6);
-    return other ? edgeLoss({ ...spec.look, reach: Infinity }, turnOf(dot(other.n, facet.n), -1)) : 0;
+    if (!other) return 0;
+    const flat = flats.core.find((f) => dot(f.n, facet.n) > 1 - 1e-9);
+    if (flat && !flats.core.some((f) => dot(f.n, other.n) > 1 - 1e-9)) {
+      // The face beside this edge is so narrow that the rounding takes all of it: the piece ends at the next one.
+      const out = normalize(cross(sub(b, a), facet.n));
+      const end = Math.max(...flat.pts.map((p) => dot(out, p)));
+      const atEnd = flat.pts.filter((p) => dot(out, p) > end - 1e-6);
+      const turns = flats.core.filter((f) => f !== flat && atEnd.every((p) => Math.abs(dot(f.n, p) - dot(f.n, f.pts[0])) < 1e-6)).map((f) => turnOf(dot(f.n, facet.n), -1));
+      return lossAt(dot(out, a) - end, flats.r, Math.max(0, ...turns), { border, own, round: spec.look.round });
+    }
+    return edgeLoss({ ...spec.look, own, reach: Infinity }, turnOf(dot(other.n, facet.n), -1));
   };
   const crossed = typeof spec.look.crossing === 'number' ? crispCorner(border, spec.look.crossing) : undefined;
   // Where two cuts cross, away from the rim of the face.
@@ -294,7 +304,6 @@ export function buildFlat(spec: Spec, piece: Piece, wasm?: ManifoldToplevel): Bu
   };
   const seen = new Set<number>();
   for (const facet of piece.solid) {
-    const more = moreAt(facet);
     if (split(facet)) continue;
     for (const { face, pts } of partsOf(spec, body, facet)) {
       if (!piece.faces.includes(face)) continue;
@@ -312,6 +321,7 @@ export function buildFlat(spec: Spec, piece: Piece, wasm?: ManifoldToplevel): Bu
       }
       // The smallest triangles have sharper corners, and at last a narrower border.
       for (const [b, c] of [[1, 1], [1, 0.3], [0.7, 0.3], [0.45, 0.2], ...(spec.look.slivers ? [[0.15, 0.1]] : [])]) {
+        const more = moreAt(facet, border * b);
         const outline = inner ? stickerAtCrossings(pts, facet.n, border * b, corner * c, inner * c, walls, more) : crossed ? unevenSticker(pts, facet.n, border * b, (p) => (crossing(p) ? crossed : corner) * c, more) : sticker(pts, facet.n, border * b, corner * c, more);
         if (outline.length < 3 || areaOf(outline) < (b < 0.3 ? LEAST / 2 : LEAST)) continue;
         lay(mesh, outline, facet.n, color, lift);

@@ -77,6 +77,7 @@ function moved(r: Surf, side: number, face: Surf, look: EdgeLook, isRidge: boole
 
 function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: number, border: number, corner: number, cell: Sides): Bare {
   const { body, cuts, look } = model.spec;
+  const edge: EdgeLook = { ...look, own: border };
   const own = piece.spots.filter((s) => s.face === face);
   const mean = scale(own.reduce((a, s): Vec3 => [a[0] + s.p[0], a[1] + s.p[1], a[2] + s.p[2]], [0, 0, 0]), 1 / own.length);
   const { s } = body[face];
@@ -90,7 +91,7 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
     ...cell.map(([q, side]): [Surf, number] => [q, side]),
   ];
   /** What the i-th of them takes from the sticker besides the border; the lines between cells are no edges. */
-  const loss = (i: number, cos: number): number => (i < sides.length + walls.length ? edgeLoss(look, turnOf(cos, round[i][1]), i < sides.length) : 0);
+  const loss = (i: number, cos: number): number => (i < sides.length + walls.length ? edgeLoss(edge, turnOf(cos, round[i][1]), i < sides.length) : 0);
   const owned: CrossSection[] = [];
   const keep = (c: CrossSection) => {
     owned.push(c);
@@ -98,7 +99,7 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
   };
   try {
     let area: CrossSection | null = null;
-    const traces = s.kind === 'plane' ? round.map(([r, side], i) => trace(chart, i < sides.length + walls.length ? moved(r, side, s, look, i < sides.length) : r)) : [null];
+    const traces = s.kind === 'plane' ? round.map(([r, side], i) => trace(chart, i < sides.length + walls.length ? moved(r, side, s, edge, i < sides.length) : r)) : [null];
     if (!traces.includes(null)) {
       area = keep(new wasm.CrossSection([[[-FAR, -FAR], [FAR, -FAR], [FAR, FAR], [-FAR, FAR]]], 'NonZero'));
       for (let i = 0; i < round.length; i++) {

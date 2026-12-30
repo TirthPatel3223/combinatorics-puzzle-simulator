@@ -1,4 +1,5 @@
 import { CLASSIFICATION, PLACEMENTS } from '../../src/ui/classification';
+import { mainOf } from '../../src/ui/variants';
 import { describe, expect, it } from 'vitest';
 import { BANDAGED, type BandagedId } from '../../src/bandaged/ids';
 import { Collider } from '../../src/bandaged/collide';
@@ -70,7 +71,9 @@ const FREE: Partial<Record<BandagedId, string>> = {
 const GROWN: readonly BandagedId[] = ['calvins-evil-twin-4x4', 'devil-twin-5x5', 'eitans-tricube', 'muscle-man'];
 /** One puzzle each, of parts of several: tests/bandaged/overlapping.test.ts. */
 const MIXED: readonly BandagedId[] = ['tony-v-dome-cube', 'tony-v-robot-cube', 'tony-trophy-infinity-cube'];
-const JOINED = BANDAGED.map((p) => p.id).filter((id) => PLACEMENTS.get(id)?.category === 'joined' && !GROWN.includes(id) && !MIXED.includes(id));
+/** Joined ones that are in the library among the mirror cubes. */
+const MIRRORS: readonly BandagedId[] = ['siamese-mirror-cube-1', 'siamese-mirror-cube-2'];
+const JOINED = BANDAGED.map((p) => p.id).filter((id) => (PLACEMENTS.get(mainOf(id))?.category === 'joined' || MIRRORS.includes(id)) && !GROWN.includes(id) && !MIXED.includes(id));
 
 describe('bandaged puzzles', () => {
   it('has 60 bandaged, 23 joined, 7 hidden-layer and 3 mixed ones, each with its own id', () => {

@@ -120,6 +120,7 @@ function moved(r: Surf, side: number, face: Surf, look: EdgeLook, isRidge: boole
 
 function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: number, border: number, corner: number, cell: Sides, drawn: Sides, crop: Sides): Bare {
   const { body, cuts, look } = model.spec;
+  const edge: EdgeLook = { ...look, own: border };
   const own = piece.spots.filter((s) => s.face === face && cell.every(([q, side]) => gap(q, s.p) * side > 0));
   const mean = scale(own.reduce((a, s): Vec3 => [a[0] + s.p[0], a[1] + s.p[1], a[2] + s.p[2]], [0, 0, 0]), 1 / own.length);
   const { s } = body[face];
@@ -150,7 +151,7 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
   try {
     let area: CrossSection | null = null;
     const theirs = s.kind === 'plane' ? others.map((p) => p.map((r) => trace(chart, r))) : [];
-    const traces = s.kind === 'plane' && !carried.length ? [...round.map(([r, side], i) => trace(chart, kindOf(i) ? moved(r, side, s, look, kindOf(i) === 'ridge') : r)), ...(theirs.some((p) => p.includes(null)) ? [null] : [])] : [null];
+    const traces = s.kind === 'plane' && !carried.length ? [...round.map(([r, side], i) => trace(chart, kindOf(i) ? moved(r, side, s, edge, kindOf(i) === 'ridge') : r)), ...(theirs.some((p) => p.includes(null)) ? [null] : [])] : [null];
     if (!traces.includes(null)) {
       area = keep(new wasm.CrossSection([[[-FAR, -FAR], [FAR, -FAR], [FAR, FAR], [-FAR, FAR]]], 'NonZero'));
       for (let i = 0; i < round.length; i++) {
@@ -200,7 +201,7 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
           if (gaps[i] - border > least) return;
           const cos = dot(normalAt(r, p), n);
           const kind = kindOf(i);
-          least = Math.min(least, gaps[i] / Math.sqrt(Math.max(1e-4, 1 - cos ** 2)) - (kind ? edgeLoss(look, turnOf(cos, side), kind === 'ridge') : 0));
+          least = Math.min(least, gaps[i] / Math.sqrt(Math.max(1e-4, 1 - cos ** 2)) - (kind ? edgeLoss(edge, turnOf(cos, side), kind === 'ridge') : 0));
         });
         for (const part of others) least = Math.min(least, Math.max(...part.map((r) => gap(r, p))));
         return least - border - corner;
