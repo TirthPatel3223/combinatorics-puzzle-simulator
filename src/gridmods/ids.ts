@@ -127,6 +127,10 @@ export const GRID_MODS = [
   { id: 'mfjs-geo-cube-c', title: 'MFJS Geo Cube C', subtitle: 'A see-through 3×3 with a 2×2×2 block left out', ...GLASS, badge: 'Geo C' },
   { id: 'ziina-mirror-illusion-3x3', title: 'Ziina Mirror Illusion 3×3', subtitle: 'A silver 2×2×2 grows out of a golden mirror cube · changes shape', ...MIRROR, badge: 'Mirror' },
   { id: 'calvins-horror-mirror-3x3x3-cube', title: "Calvin's Horror Mirror 3×3 Cube", subtitle: 'Mirror cube with two solutions: by shape or by colour', ...MIRROR, badge: 'Mirror' },
+  { id: 'manqube-3x5x7-fisher-cube', title: 'Manqube 3×5×7 Fisher Cube', subtitle: 'A 3×5×7 with its upright cuts at 45° to the sides · changes shape', ...FISHER, badge: '3×5×7' },
+  { id: 'manqube-3x5x7-axis-cube', title: 'Manqube 3×5×7 Axis Cube', subtitle: 'A 3×5×7 turned 60° about a corner inside a cube · changes shape', ...FISHER, badge: '3×5×7' },
+  { id: 'manqube-3x5x7-mirror-cube', title: 'Manqube 3×5×7 Mirror Cube', subtitle: 'A 3×5×7 in a cube of one colour, its outer layers all different · solved by shape', ...MIRROR, badge: '3×5×7' },
+  { id: 'manqube-3x5x7-curvy-mirror-cube', title: 'Manqube 3×5×7 Curvy Mirror Cube', subtitle: 'A 3×5×7 as a mirror cube with twisted sides · one colour', ...MIRROR, badge: '3×5×7' },
 ] as const satisfies readonly GridModEntry[];
 
 export type GridModId = (typeof GRID_MODS)[number]['id'];

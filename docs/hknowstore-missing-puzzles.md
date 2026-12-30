@@ -43,7 +43,6 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 | 22 | Ghosts and mirrors on other cores | 7 |
 | 23 | Skewb and Megaminx in other solids | 5 |
 | 24 | Large Axis and Fisher cubes | 5 |
-| 25 | 3×5×7 mods | 4 |
 | 26 | Mirror cubes with a twist | 8 |
 | 27 | AJ's prisms and pyramids | 8 |
 | 28 | Calvin's houses | 5 |
@@ -391,19 +390,6 @@ The turns are known; the body is new. They are no copies of an app puzzle, but i
 | [Dual Fisher 5×5 (Lee)](https://www.hknowstore.com/locale/en-US/product/Dual-Fisher-5x5x5-Cube-Black-Body-Lee-MOD-NS-CB5657) | CB5657 | turned about two lines |
 | [Dual Fisher 6×6 (Lee)](https://www.hknowstore.com/locale/en-US/product/Dual-Fisher-6x6x6-Cube-Black-Body-Lee-MOD-NS-CB5683) | CB5683 | turned about two lines |
 | [Fisher Cuboid 6×6 (Lee)](https://www.hknowstore.com/locale/en-US/product/6x6x6-Fisher-Cuboid-Black-Body-Lee-Mod-NS-CB5849) | CB5849 |  |
-
-### Chunk 25: 3×5×7 mods (4)
-
-**Turns:** A 3×5×7 brick in four other bodies.
-
-**Start from:** The 3×5×7 in `src/cuboids` for the turns, `src/gridmods` for the bodies.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [3×5×7 Axis](https://www.hknowstore.com/locale/en-US/product/3x5x7-Axis-Cube-Black-Body-Manqube-Mod-NS-CB5499) | CB5499 |  |
-| [3×5×7 Fisher](https://www.hknowstore.com/locale/en-US/product/3x5x7-Fisher-Cube-Black-Body-Manqube-Mod-NS-CB5513) | CB5513 |  |
-| [3×5×7 Mirror](https://www.hknowstore.com/locale/en-US/product/3x5x7-Mirror-Cube-Black-Body-with-Pink-Sticker-Manqube-Mod-NS-CB5428) | CB5428 |  |
-| [3×5×7 Curvy Mirror](https://www.hknowstore.com/locale/en-US/product/3x5x7-Curvy-Mirror-Cube-Black-Body-with-Yellow-Stickers-Manqube-Mod-NS-CB5669) | CB5669 | mirror with curved outer faces |
 
 ### Chunk 26: Mirror cubes with a twist (8)
 

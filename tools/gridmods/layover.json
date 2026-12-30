@@ -239,5 +239,17 @@
  "hollow-xo-1": {"puzzle": "limcube-hollow-xo-cube", "cam": [-0.42697, 1.55345, 2.06436, 0.07388, 0.09756, 14.28987, 2.19756], "inks": true},
  "hollow-xo-2": {"puzzle": "limcube-hollow-xo-cube", "cam": [0.68515, -0.72508, -0.25006, 0.01876, 0.10337, 6.81134, 1.41314], "inks": true},
  "super-triangle-3": {"puzzle": "super-triangle-cube-3x3", "inks": true, "blank": [[[0, 218], [120, 228], [380, 228], [380, 235], [0, 235]], [[300, 75], [380, 50], [380, 235], [290, 235]], [[0, 0], [108, 0], [115, 235], [0, 235]], [[0, 0], [380, 0], [380, 25], [110, 54], [0, 54]]], "cam": [0.109, -2.71988, -0.17498, 0.04874, -0.32801, 59.10285, 3.74332]},
- "shengshou-phoenix-1": {"puzzle": "shengshou-phoenix-cube", "cam": [0.56939, -0.77249, -0.19355, 0.03774, 0.2034, 4.8585, 1.12686], "free": true}
+ "shengshou-phoenix-1": {"puzzle": "shengshou-phoenix-cube", "cam": [0.56939, -0.77249, -0.19355, 0.03774, 0.2034, 4.8585, 1.12686], "free": true},
+ "manqube-3x5x7-fisher-cube-1": {"puzzle": "manqube-3x5x7-fisher-cube", "cam": [-2.13091, 0.39868, -0.68892, 0.01723, 0.05582, 6.05608, 1.25779]},
+ "manqube-3x5x7-fisher-cube-2": {"puzzle": "manqube-3x5x7-fisher-cube", "cam": [-2.05982, -0.41954, 1.01228, -0.01291, 0.07609, 6.51843, 1.33647]},
+ "manqube-3x5x7-fisher-cube-3": {"puzzle": "manqube-3x5x7-fisher-cube", "cam": [0.29701, 2.34341, 0.72721, 0.02031, 0.15636, 6.03782, 1.2812]},
+ "manqube-3x5x7-mirror-cube-1": {"puzzle": "manqube-3x5x7-mirror-cube", "cam": [2.14083, -0.68205, 0.37416, 0.07229, 0.1568, 5.55921, 1.12701]},
+ "manqube-3x5x7-mirror-cube-2": {"puzzle": "manqube-3x5x7-mirror-cube", "cam": [-2.17454, -0.54491, 1.18588, 0.12611, 0.07031, 6.53701, 1.2802]},
+ "manqube-3x5x7-mirror-cube-3": {"puzzle": "manqube-3x5x7-mirror-cube", "cam": [2.23282, -1.57868, -1.50106, -0.01521, 0.08154, 6.62973, 1.27708]},
+ "manqube-3x5x7-curvy-mirror-cube-1": {"puzzle": "manqube-3x5x7-curvy-mirror-cube", "cam": [0.63655, 0.79636, 0.24976, -0.0118, 0.16192, 4.61933, 0.91062]},
+ "manqube-3x5x7-curvy-mirror-cube-2": {"puzzle": "manqube-3x5x7-curvy-mirror-cube", "cam": [2.05692, 0.77329, -0.59126, -0.09667, 0.20503, 5.00182, 1.02047]},
+ "manqube-3x5x7-curvy-mirror-cube-3": {"puzzle": "manqube-3x5x7-curvy-mirror-cube", "cam": [-2.3353, -0.11149, 1.03575, -0.11672, 0.18277, 5.23672, 1.05758]},
+ "manqube-3x5x7-axis-cube-1": {"puzzle": "manqube-3x5x7-axis-cube", "cam": [0.48909, -2.00579, -0.99846, 0.02473, 0.06292, 6.22001, 1.15812]},
+ "manqube-3x5x7-axis-cube-2": {"puzzle": "manqube-3x5x7-axis-cube", "cam": [1.30448, -0.07286, 1.67454, -0.06124, 0.047, 6.2718, 1.17976]},
+ "manqube-3x5x7-axis-cube-3": {"puzzle": "manqube-3x5x7-axis-cube", "cam": [-1.047, 1.72397, -0.04139, -0.08944, 0.0276, 6.78657, 1.28599]}
 }

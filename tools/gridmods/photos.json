@@ -2087,5 +2087,113 @@ null
 "shengshou-phoenix-1": [
 "oddities11/photos/mus-07813-04.jpg",
 null
+],
+"manqube-3x5x7-fisher-cube-1": [
+"hk357/photos/fisher/IMG_20221028_201302.jpg",
+[
+416,
+375,
+1084,
+1056
+]
+],
+"manqube-3x5x7-fisher-cube-2": [
+"hk357/photos/fisher/IMG_20221028_201312.jpg",
+[
+520,
+313,
+1154,
+959
+]
+],
+"manqube-3x5x7-fisher-cube-3": [
+"hk357/photos/fisher/IMG_20221028_201246.jpg",
+[
+418,
+178,
+1151,
+862
+]
+],
+"manqube-3x5x7-mirror-cube-1": [
+"hk357/photos/mirror/IMG_20221008_215429.jpg",
+[
+260,
+61,
+1359,
+1204
+]
+],
+"manqube-3x5x7-mirror-cube-2": [
+"hk357/photos/mirror/IMG_20221008_215350.jpg",
+[
+170,
+41,
+1406,
+1350
+]
+],
+"manqube-3x5x7-mirror-cube-3": [
+"hk357/photos/mirror/IMG_20221008_215508.jpg",
+[
+212,
+44,
+1432,
+1309
+]
+],
+"manqube-3x5x7-curvy-mirror-cube-1": [
+"hk357/photos/twisty/IMG_20230611_163956.jpg",
+[
+78,
+65,
+1518,
+1536
+]
+],
+"manqube-3x5x7-curvy-mirror-cube-2": [
+"hk357/photos/twisty/IMG_20230611_164030.jpg",
+[
+46,
+54,
+1569,
+1625
+]
+],
+"manqube-3x5x7-curvy-mirror-cube-3": [
+"hk357/photos/twisty/IMG_20230611_164117.jpg",
+[
+99,
+78,
+1518,
+1566
+]
+],
+"manqube-3x5x7-axis-cube-1": [
+"hk357/photos/axis/IMG_20221113_181147.jpg",
+[
+135,
+107,
+1436,
+1546
+]
+],
+"manqube-3x5x7-axis-cube-2": [
+"hk357/photos/axis/IMG_20221113_181211.jpg",
+[
+111,
+51,
+1544,
+1570
+]
+],
+"manqube-3x5x7-axis-cube-3": [
+"hk357/photos/axis/IMG_20221113_181301.jpg",
+[
+175,
+87,
+1493,
+1463
+]
 ]
 }

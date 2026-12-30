@@ -13,6 +13,7 @@ import { type Surf, ball, cylinder, plane, puffed } from './surface';
 import { THREES } from './threes';
 import { SOLIDS } from './solids';
 import { MIRRORS } from './mirrors';
+import { MODS_357 } from './mods357';
 import { TWOS } from './twos';
 import { WALLS } from './walls';
 import { WARPS } from './warps';
@@ -184,6 +185,7 @@ const DRAFTS: Record<GridModId, () => Draft> = {
   ...WALLS,
   ...WARPS,
   ...MIRRORS,
+  ...MODS_357,
   'cubestyle-4x4-axis-cube': () => {
     const { axes } = settled(about([-1, -1, 1], 60), cube(4, 1), 1, [0, 0, 0, 0]);
     return {
@@ -647,7 +649,7 @@ export function finish(id: GridModId, d: Draft): Spec {
     id,
     name: entry.title,
     kind: entry.kind,
-    about: `${d.about} ${SHOP(id)}`,
+    about: `${d.about} ${d.source ?? SHOP(id)}`,
     recipe: recipeFor(id),
   };
 }
