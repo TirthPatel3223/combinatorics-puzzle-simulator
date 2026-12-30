@@ -14,7 +14,9 @@ import { State, type Turn, invertTurn, stepsOf } from '../../src/remold/state';
 
 const [, , id, seconds = '60', most = '2', part = '0/1'] = process.argv;
 const [mine, of] = part.split('/').map(Number);
-const spec = specOf(id as RemoldId);
+const own = specOf(id as RemoldId);
+// Ghosts and mirrors: on the regular puzzle with the same mechanism.
+const spec = own.twin?.() ?? own;
 const model = new Model(spec);
 const { grips } = spec;
 const { group } = spec.recipe!;
@@ -46,7 +48,7 @@ function shapeOf(s: State): number {
 const solved = State.solved(model);
 const turnsOf = (s: State, g: number): Turn[] => {
   if (!s.canTurn(g)) return [];
-  if (grips[g].degrees) return Array.from({ length: stepsOf(grips[g]) - 1 }, (_, k): Turn => ({ grip: g, steps: 2 * (k + 1) > stepsOf(grips[g]) ? k + 1 - stepsOf(grips[g]) : k + 1 }));
+  if (grips[g].degrees && !spec.jumbles) return Array.from({ length: stepsOf(grips[g]) - 1 }, (_, k): Turn => ({ grip: g, steps: 2 * (k + 1) > stepsOf(grips[g]) ? k + 1 - stepsOf(grips[g]) : k + 1 }));
   return ([1, -1] as const).flatMap((dir) => s.stops(g, dir).filter((x) => x.angle <= Math.PI + 1e-6).map((x) => x.turn));
 };
 const found = new Map<string, { text: string; n: number }[]>();

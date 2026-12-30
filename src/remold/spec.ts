@@ -167,6 +167,13 @@ export interface Spec {
   readonly scramble: number;
   /** How to scramble a puzzle that random turns would lock up or not mix (recipes.ts). */
   readonly recipe?: Recipe;
+  /**
+   * The same mechanism in a regular body, for a jumbling puzzle whose own body has no two parts alike: a scramble is worked out there, where
+   * one can tell when the shape is back, and played here after the turns of `lead`.
+   */
+  readonly twin?: () => Spec;
+  /** Plain turns are possible, and so are stops between them where cuts line up: the panel lets one choose. */
+  readonly jumbles?: boolean;
   /** An example for the algorithm field. */
   readonly example: string;
   /** What to call the grips in the legend. */

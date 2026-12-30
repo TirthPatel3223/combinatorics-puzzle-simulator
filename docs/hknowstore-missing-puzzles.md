@@ -40,7 +40,6 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 | Chunk | New shapes | Puzzles |
 |---|---|---|
 | 21 | Ghosts and an octahedron on 3×3 and 4×4 cores | 8 |
-| 22 | Ghosts and mirrors on other cores | 7 |
 | 23 | Skewb and Megaminx in other solids | 5 |
 | 24 | Large Axis and Fisher cubes | 5 |
 | 25 | 3×5×7 mods | 4 |
@@ -347,22 +346,6 @@ The turns are known; the body is new. They are no copies of an app puzzle, but i
 | [4×4 Dodecahedron Ghost](https://www.hknowstore.com/locale/en-US/product/4x4x4-Dodecahedron-Ghost-Cube-Black-Body-with-Blue-Sticker-Manqube-Mod-NS-CB5439) | CB5439 |  |
 | [4×4 Icosahedron Ghost](https://www.hknowstore.com/locale/en-US/product/4x4-Icosahedron-Ghost-Cube-Black-body-with-Green-Stickers-Manqube-Mod-NS-CB5530) | CB5530 |  |
 | [Dia-in-Dia Octahedron (Ji)](https://www.hknowstore.com/locale/en-US/product/Dia-in-Dia-Octahedron-Black-Body-Ji-mod-NS-CB5815) | CB5815 | 3×3×3 core, an octahedron standing in another |
-
-### Chunk 22: Ghosts and mirrors on other cores (7)
-
-**Turns:** The same treatment for puzzles that are not N×N×N.
-
-**Start from:** Ghost Megaminx and Lee Mirror Kilominx in `src/remold`; `src/assorted` for the Curvy Copter pair.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Megaminx Mirror](https://www.hknowstore.com/locale/en-US/product/Megaminx-Mirror-Cube-Black-body-with-White-stickers-Manqube-Mod-NS-CB5551) | CB5551 | Megaminx, faces at different depths |
-| [Kilohexaminx Mirror](https://www.hknowstore.com/locale/en-US/category/Hand%20Mod%20Puzzle)\* | CB5578 | by its name, a Kilominx in a cube, mirror style |
-| [Hexaminx Ghost Curvy](https://www.hknowstore.com/locale/en-US/product/Hexaminx-Ghost-Curvy-Cube-Black-Body-with-Glittering-Golden-Stickers-Manqube-Mod-NS-CB5577) | CB5577 | Megaminx in a cube, tilted |
-| [Curvy Copter Ghost](https://www.hknowstore.com/locale/en-US/product/Curvy-Copter-Ghost-cube-Black-Body-with-White-Stickers-Manqube-Mod-NS-CB5616) | CB5616 |  |
-| [Curvy Copter Mirror](https://www.hknowstore.com/locale/en-US/product/Curvy-Copter-Mirror-Cube-Purple-Body-with-Black-stickers-Manqube-Mod-NS-CB5581) | CB5581 |  |
-| [Rhomdo Ghost Skewb](https://www.hknowstore.com/locale/en-US/category/Hand%20Mod%20Puzzle)\* | CB5963 | by its name, a Skewb in a rhombic dodecahedron |
-| [Ghost FTO Dodecahedron (Ji)](https://www.hknowstore.com/locale/en-US/product/Ghost-FTO-Dodecahedron-black-body-with-Silver-LabelJi-mod-NS-CB5708) | CB5708 | face-turning octahedron in a dodecahedron |
 
 ### Chunk 23: Skewb and Megaminx in other solids (5)
 
