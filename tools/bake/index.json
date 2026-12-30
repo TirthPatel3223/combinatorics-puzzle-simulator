@@ -5611,6 +5611,26 @@
   "manqube-rhombic-kilominx.model": [
    "remold.model",
    "a14aba3f"
+  ],
+  "lee-6x6-fisher-cuboid": [
+   "gridmods",
+   "71ccc3ce"
+  ],
+  "lee-axis-cube-5x5": [
+   "gridmods",
+   "345ec1a4"
+  ],
+  "lee-axis-cube-6x6": [
+   "gridmods",
+   "9774c3a2"
+  ],
+  "lee-dual-fisher-5x5": [
+   "gridmods",
+   "13b45ccf"
+  ],
+  "lee-dual-fisher-6x6": [
+   "gridmods",
+   "ae5d8165"
   ]
  },
  "plain": [

@@ -137,6 +137,11 @@ export const GRID_MODS = [
   { id: 'wu-duo-slice-cube', title: 'Duo Slice Cube', subtitle: 'Wu Zhe · a leaning 3×3×5 whose half layers start out shut', ...DUO, badge: 'Duo' },
   { id: 'wu-duo-hexagonal-cylinder', title: 'Duo Hexagonal Cylinder', subtitle: 'Wu Zhe · a 3×3×5 on its corner in a cylinder, two colours', ...DUO, badge: 'Duo' },
   { id: 'aj-duo-ghost-cube', title: 'Duo Ghost Cube', subtitle: 'A J Lu · a 3×3×5 caught in mid-turn · one colour, solved by shape', ...DUO, badge: 'Ghost' },
+  { id: 'lee-axis-cube-5x5', title: 'Lee Axis Cube 5×5', subtitle: 'A 5×5 turned 60° about a corner inside its cube · changes shape', ...FISHER, badge: 'Axis' },
+  { id: 'lee-axis-cube-6x6', title: 'Lee Axis Cube 6×6', subtitle: 'A 6×6 turned 60° about a corner inside its cube · changes shape', ...FISHER, badge: 'Axis' },
+  { id: 'lee-dual-fisher-5x5', title: 'Lee Dual Fisher 5×5', subtitle: 'A 5×5 turned like a Fisher cube about two lines · changes shape', ...FISHER, badge: 'Fisher' },
+  { id: 'lee-dual-fisher-6x6', title: 'Lee Dual Fisher 6×6', subtitle: 'A 6×6 turned like a Fisher cube about two lines · changes shape', ...FISHER, badge: 'Fisher' },
+  { id: 'lee-6x6-fisher-cuboid', title: 'Lee 6×6 Fisher Cuboid', subtitle: 'A 6×6 cut at 45° to its sides · changes shape', ...FISHER, badge: 'Fisher' },
 ] as const satisfies readonly GridModEntry[];
 
 export type GridModId = (typeof GRID_MODS)[number]['id'];
