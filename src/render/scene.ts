@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
+import { Painter } from './painter';
+import { quickRaycasts } from './raycast';
+import { restWhenStill, stirring } from './rest';
 import { stageHook } from './stageHook';
 
 /** Camera presets, the same three for every puzzle. Each app supplies its own `ViewPreset`s. */
@@ -68,8 +71,17 @@ export interface Stage {
   stopMotion(): void;
   /** Multiply the camera distance (factor < 1 zooms in). */
   zoomBy(factor: number): void;
-  /** Advance spin/transitions and render one frame. */
+  /** Advance spin/transitions and render one frame. What is on the canvas stays there if it is still right. */
   frame(nowMs: number): void;
+  /**
+   * Draws the scene as it is now into the canvas, for whoever needs more than the plain picture (render/spotlight.ts,
+   * rungs/view.ts). To be used in place of `renderer.render(scene, camera)`, which does hundreds of times the work.
+   */
+  drawScene(camera?: THREE.PerspectiveCamera): void;
+  /** What the canvas shows is no longer right: the next frame is drawn even if nothing in the scene has changed. */
+  repaint(): void;
+  /** For the checks. */
+  readonly painter: Painter;
   /** Set to draw something else than the plain scene (src/ui/turnTiles.ts); `draw` draws that. */
   onDraw: ((draw: () => void) => void) | null;
   /**
@@ -100,11 +112,50 @@ function presetQuaternion(p: ViewPreset): THREE.Quaternion {
   return eye.quaternion.clone().invert().multiply(model);
 }
 
+/**
+ * The browser keeps the last few pages that were left, for the Back button, and with each of them everything it had on the
+ * graphics card. After a dozen puzzles that is more than a gigabyte. So a page that is left gives its share back, and takes
+ * it again when somebody returns to it.
+ */
+function sleepWhenLeft(renderer: THREE.WebGLRenderer, wake: () => void): void {
+  const canvas = renderer.domElement;
+  let asleep = false;
+  let lost = false;
+  const restore = () => {
+    if (!asleep || !lost) return;
+    asleep = false;
+    renderer.forceContextRestore();
+  };
+  window.addEventListener('pagehide', (e) => {
+    if (!e.persisted || asleep) return;
+    asleep = true;
+    renderer.forceContextLoss();
+  });
+  let back = false;
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    back = true;
+    restore();
+  });
+  // The browser only tells of the loss once the page runs again, and before that nothing can be restored.
+  canvas.addEventListener('webglcontextlost', () => {
+    lost = true;
+    if (back) setTimeout(restore);
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    lost = false;
+    back = false;
+    wake();
+  });
+}
+
 export function createStage(
   container: HTMLElement,
   views: Readonly<Record<string, ViewPreset>> = TANGRAM_VIEWS,
   initialView = 'corner',
 ): Stage {
+  restWhenStill();
+  quickRaycasts();
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -121,10 +172,13 @@ export function createStage(
   container.appendChild(labelRenderer.domElement);
 
   const scene = new THREE.Scene();
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const light = () => {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
+  };
+  light();
   scene.environmentIntensity = 0.55;
-  pmrem.dispose();
 
   // Lights are fixed relative to the viewer, so the puzzle is lit the same way however it is turned.
   const key = new THREE.DirectionalLight(0xffffff, 1.6);
@@ -144,6 +198,8 @@ export function createStage(
     camera.lookAt(0, 0, 0);
     // The CSS halo behind the puzzle scales with the puzzle's apparent size.
     container.style.setProperty('--zoom', String(DEFAULT_DISTANCE / distance));
+    // Closer than that, the puzzle can lie behind the buttons over the stage (styles.css).
+    document.documentElement.classList.toggle('is-near', distance < 0.95 * DEFAULT_DISTANCE);
   };
   placeCamera();
 
@@ -221,6 +277,8 @@ export function createStage(
     // Keep the whole puzzle in view on narrow screens.
     camera.fov = camera.aspect < 0.85 ? (30 / Math.max(camera.aspect, 0.55)) * 0.85 : 30;
     camera.updateProjectionMatrix();
+    // A canvas is empty after its size has been set.
+    stale = true;
   };
 
   const frame = (now: number) => {
@@ -244,13 +302,43 @@ export function createStage(
     root.quaternion.premultiply(stage.lean);
     if (stage.onDraw) stage.onDraw(draw);
     else draw();
-    labelRenderer.render(scene, camera);
+    if (drawn) {
+      labelRenderer.render(scene, camera);
+      stirring();
+    }
+    drawn = false;
     root.quaternion.copy(held);
   };
-  const draw = () => renderer.render(scene, camera);
+
+  const painter = new Painter(renderer, scene);
+  /** The canvas does not show the plain scene: it is empty, or something else has been drawn on it. */
+  let stale = true;
+  /** Something has been drawn in this frame. */
+  let drawn = false;
+  const draw = () => {
+    if (!painter.look(camera) && !stale) return;
+    painter.paint(camera);
+    stale = false;
+    drawn = true;
+  };
+  const drawScene = (eye = camera) => {
+    painter.look(eye);
+    painter.paint(eye);
+    stale = true;
+    drawn = true;
+  };
+  const repaint = () => {
+    stale = true;
+  };
   const held = new THREE.Quaternion();
 
-  const stage: Stage = { renderer, labelRenderer, scene, camera, root, setView, rotateBy, fling, stopMotion, zoomBy, frame, onDraw: null, lean: new THREE.Quaternion(), resize };
+  const stage: Stage = { renderer, labelRenderer, scene, camera, root, setView, rotateBy, fling, stopMotion, zoomBy, frame, drawScene, repaint, painter, onDraw: null, lean: new THREE.Quaternion(), resize };
+  sleepWhenLeft(renderer, () => {
+    // The graphics card starts empty again.
+    painter.clear();
+    light();
+    repaint();
+  });
 
   new ResizeObserver(resize).observe(container);
   resize();
@@ -266,6 +354,9 @@ export function createStage(
     document.addEventListener('prerenderingchange', () => clearInterval(timer), { once: true });
   }
 
+  painter.warm(camera);
   stageHook.onStage?.(stage);
+  // For the checks in tools/perf.
+  Object.assign(window, { __stage: stage });
   return stage;
 }

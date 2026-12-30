@@ -34,6 +34,11 @@ export function createScrambleBox(host: HTMLElement): ScrambleBox {
   let shown: readonly string[] | null = null;
   let spans: HTMLElement[] = [];
   let played = 0;
+  // Asking the page where something stands makes it work out its whole layout, so that is asked once and not at every move.
+  let places: { height: number; tops: number[]; bottoms: number[] } | null = null;
+  let scrolled = 0;
+  list.addEventListener('scroll', () => (scrolled = list.scrollTop), { passive: true });
+  new ResizeObserver(() => (places = null)).observe(list);
 
   const setPlayed = (count: number) => {
     const next = Math.max(0, Math.min(count, spans.length));
@@ -45,10 +50,10 @@ export function createScrambleBox(host: HTMLElement): ScrambleBox {
     pace.at(played);
     // Keep the last played move in sight, unless the list is being read or scrolled by hand.
     if (!played || list.matches(':hover')) return;
-    const last = spans[played - 1];
-    const bottom = last.offsetTop + last.offsetHeight;
-    if (bottom > list.scrollTop + list.clientHeight || last.offsetTop < list.scrollTop) {
-      list.scrollTop = bottom - list.clientHeight / 2;
+    places ??= { height: list.clientHeight, tops: spans.map((s) => s.offsetTop), bottoms: spans.map((s) => s.offsetTop + s.offsetHeight) };
+    const [top, bottom] = [places.tops[played - 1], places.bottoms[played - 1]];
+    if (bottom > scrolled + places.height || top < scrolled) {
+      list.scrollTop = scrolled = Math.max(0, bottom - places.height / 2);
     }
   };
 
@@ -66,7 +71,8 @@ export function createScrambleBox(host: HTMLElement): ScrambleBox {
         list.replaceChildren(...spans.flatMap((s) => [s, document.createTextNode(' ')]));
         card.hidden = !moves;
         pace.begin(spans.length);
-        list.scrollTop = 0;
+        list.scrollTop = scrolled = 0;
+        places = null;
       }
       if (count !== undefined) setPlayed(count);
     },

@@ -50,7 +50,8 @@ export class AxisLabels {
     this.active = grip;
     for (const { el, grips } of this.items) {
       const on = grip !== null && grips.includes(grip);
-      el.textContent = this.model.spec.grips[on ? grip : grips[0]].name;
+      const text = this.model.spec.grips[on ? grip : grips[0]].name;
+      if (el.textContent !== text) el.textContent = text;
       el.classList.toggle('is-active', on);
       el.classList.toggle('is-blocked', on && blocked);
     }

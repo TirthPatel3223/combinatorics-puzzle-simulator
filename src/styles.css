@@ -904,8 +904,6 @@ svg {
   border-radius: var(--radius-card);
   padding: 18px 18px 20px;
   box-shadow: var(--shadow-card);
-  backdrop-filter: blur(18px) saturate(1.15);
-  -webkit-backdrop-filter: blur(18px) saturate(1.15);
 }
 
 .card--compact {
@@ -1702,7 +1700,8 @@ div:has(> .turns > .turns__grid .sq1-slash) {
 
 /* the moves that have not been played yet */
 .scramble__text span.is-ahead {
-  opacity: 0.35;
+  /* Not `opacity`: that gives every move a layer of its own, and the page is laid out anew whenever one is played. */
+  color: color-mix(in srgb, var(--ink) 35%, transparent);
 }
 
 /* Grilles 2: all six face turns on one row. */
@@ -2411,4 +2410,11 @@ input:focus-visible {
   flex: 1 1 0;
   min-width: 0;
   padding: 0;
+}
+
+/* The glass over the stage blurs what is behind it, which the browser works out again for every picture of the puzzle. Only when
+   somebody has zoomed in can the puzzle be there (src/render/scene.ts). */
+:root:not(.is-landing, .is-near) :is(.puzzles, .switcher__trigger, .home-link, .theme-toggle, .rungs-link) {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }

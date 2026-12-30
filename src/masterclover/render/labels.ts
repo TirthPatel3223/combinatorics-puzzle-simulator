@@ -49,7 +49,8 @@ export class AxisLabels {
     this.active = axis ?? -1;
     this.badges.forEach((el, i) => {
       const on = i === this.active;
-      el.textContent = on && wide ? `${AXIS_NAMES[i]}w` : AXIS_NAMES[i];
+      const text = on && wide ? `${AXIS_NAMES[i]}w` : AXIS_NAMES[i];
+      if (el.textContent !== text) el.textContent = text;
       el.classList.toggle('is-active', on);
       el.classList.toggle('is-blocked', on && blocked);
     });
