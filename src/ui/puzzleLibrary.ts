@@ -980,6 +980,13 @@ const NON_CUBOID_ENTRIES: readonly ListedEntry[] = [
     badge: 'Dials',
   },
   {
+    id: 'os-cube',
+    tabId: 'os-cube',
+    title: 'OS Cube',
+    subtitle: "Ilya Osipov · Calvin's Puzzle · 2×2×2 whose 24 tiles are pushed out or pulled in by magnets · solved with all in or all out · QiYi OS Cube",
+    badge: 'Magnets',
+  },
+  {
     id: 'dayan-gem-2',
     tabId: 'dayan-gem-2',
     title: 'DaYan Gem Cube II',
