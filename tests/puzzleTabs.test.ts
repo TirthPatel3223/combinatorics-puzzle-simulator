@@ -347,7 +347,7 @@ describe('searchable puzzle library', () => {
   const found = (query: string, category?: Parameters<typeof filterPuzzleLibrary>[1], section?: string) => filterPuzzleLibrary(query, category, section).map((e) => e.mixupId ?? e.cuboidId ?? e.gear3Id ?? e.id);
 
   it('indexes every puzzle once', () => {
-    expect(PUZZLE_LIBRARY.length).toBe(896);
+    expect(PUZZLE_LIBRARY.length).toBe(903);
     expect(new Set(PUZZLE_LIBRARY.map((e) => e.id)).size).toBe(PUZZLE_LIBRARY.length);
     for (const { id } of [...ASSORTED, ...CUBEMODS, ...BANDAGED, ...PRISMS, ...GRID_MODS, ...SHAPE_MODS, ...REMOLDS]) expect(PUZZLE_LIBRARY.some((e) => e.id === id), id).toBe(true);
     // Shown in the top bar under the puzzle's name.
@@ -355,7 +355,7 @@ describe('searchable puzzle library', () => {
   });
 
   it('finds puzzles by name, maker, size and mechanism', () => {
-    expect(found('time machine')).toEqual(['time-machine']);
+    expect(found('time machine')).toEqual(['time-machine', 'ji-sq1-time-machine']);
     expect(found('multi-skewb', 'skewbs')).toEqual(['yuxin-multi-skewb-cube']);
     expect(found('grilles')).toEqual(['mf8-grilles-2', 'mf8-grilles-i', 'mf8-crazy-grilles-i']);
     expect(found('master clover').sort()).toEqual(['aj-clover-mastermorphix-plus', 'lanlan-master-clover-cube']);

@@ -1,6 +1,7 @@
 import { DISCLAIMER_HTML } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import type { Model } from '../model';
+import { INNER, SLICES, isSlice } from '../squareParts';
 import { stepsOf } from '../state';
 
 export type View = 'corner' | 'face' | 'edge';
@@ -53,6 +54,10 @@ const ICON = {
 const pretty = (move: string) => move.replace(/'/g, '′');
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
+const inner = ({ spec }: Model): boolean => !spec.circle && spec.grips.some((g) => g.name === INNER[0] && !g.odd);
+const several = ({ spec }: Model): boolean => spec.grips.filter(isSlice).length > 1;
+const SLICE_KEYS: Readonly<Record<string, string>> = { '/': 'S', '|': 'W', '\\': 'A' };
+
 function legend(model: Model): string {
   const { grips, square, unit = 1, circle } = model.spec;
   const code = (s: string) => `<code>${s}</code>`;
@@ -61,9 +66,10 @@ function legend(model: Model): string {
   const parts: string[] = [];
   if (square) {
     const { degrees } = grips[model.gripNamed('U')];
-    parts.push(`${code('(1,0)')} = ${plain[0].label} by ${degrees * unit}° clockwise, ${code('(0,1)')} = ${plain[1].label}, ${code('/')} = half the puzzle over by 180°.`);
+    parts.push(`${code('(1,0)')} = ${plain[0].label} by ${degrees * unit}° clockwise, ${code('(0,1)')} = ${plain[1].label}, ${several(model) ? `${grips.filter(isSlice).map((g) => code(g.name)).join(' ')} = the slices, as they lie seen from above: half the puzzle over by 180°.` : `${code('/')} = half the puzzle over by 180°.`}`);
     if (unit > 1) parts.push(`${code('(0,0.5)')} = ${degrees}°, half a step.`);
     if (circle) parts.push(`${code('u')} ${code('d')} = only the circle in the top or bottom layer.`);
+    if (inner(model)) parts.push(`${code('u')} ${code('d')} = the inner layers below the top and above the bottom.`);
   } else {
     for (const degrees of [...new Set(plain.map((g) => g.degrees))]) {
       const own = plain.filter((g) => g.degrees === degrees);
@@ -76,10 +82,14 @@ function legend(model: Model): string {
   return parts.join(' ');
 }
 
-function squareHint({ spec }: Model): string {
-  const circles = spec.circle ? 'A circle only turns while no corner fused to it lies in its layer. ' : '';
-  const arrows = spec.rows!.more === 'cut' ? 'The plain arrows and a click turn a layer to the next place where the slice is free. ' : 'Every step of a layer leaves the slice free. ';
-  return `${circles}${arrows}Keys: <kbd>U</kbd>, <kbd>D</kbd>${spec.circle ? ', <kbd>C</kbd>, <kbd>V</kbd>' : ''} (Shift reverses) and <kbd>S</kbd>. `;
+function squareHint(model: Model): string {
+  const { spec } = model;
+  const more = several(model);
+  const slices = spec.grips.filter(isSlice);
+  const circles = spec.loose ? 'The slice needs the cuts of ring and circle in line. ' : spec.circle ? 'A circle only turns while no corner fused to it lies in its layer. ' : '';
+  const arrows = spec.rows!.more === 'cut' ? 'The plain arrows and a click turn a layer to the next place where ' + (more ? 'a' : 'the') + ' slice is free. ' : more ? 'A slice is free where a cut lies along it above and below. ' : 'Every step of a layer leaves the slice free. ';
+  const first = spec.lead.length ? `The two halves of the solved shape are out of line: turn ${spec.lead.map((n) => `<b>${pretty(n)}</b>`).join(' ')} first. ` : '';
+  return `${first}${circles}${arrows}Keys: <kbd>U</kbd>, <kbd>D</kbd>${spec.circle || inner(model) ? ', <kbd>C</kbd>, <kbd>V</kbd>' : ''} (Shift reverses) and ${slices.map((g) => `<kbd>${SLICE_KEYS[g.name]}</kbd>`).join(', ')}. `;
 }
 
 /** The Squares: a wide slice button, and arrows for each layer. */
@@ -96,7 +106,14 @@ function squareRows(model: Model): string {
     const more = rows!.more;
     return `<div class="edge-row${more === null ? ' edge-row--two' : ''}"><span class="edge-row__label">${label}</span>${more === 'cut' ? pair('cut') + pair(1) : pair(1) + (more === null ? '' : pair(more))}</div>`;
   };
-  return `<button type="button" class="btn btn--primary sq1-slash" data-grip="${model.gripNamed('/')}">Slice <kbd>S</kbd></button><div class="edge-grid">${row('U', 'Top')}${row('D', 'Bottom')}${model.spec.circle ? row('u', 'Top circle') + row('d', 'Bottom circle') : ''}</div>`;
+  const slices = SLICES.filter((n) => model.gripNamed(n) >= 0);
+  const button = (n: string) => `<button type="button" class="btn btn--primary sq1-slash" data-grip="${model.gripNamed(n)}">${slices.length > 1 ? n : 'Slice'} <kbd>${SLICE_KEYS[n]}</kbd></button>`;
+  /** The odd turn of the other half, both ways. */
+  const lineUp = grips.flatMap((g, i) => (g.odd ? [`<div class="edge-row edge-row--two"><span class="edge-row__label">Line up</span>${[-1, 1].map((dir) => {
+    const what = `${cap(g.label)} ${dir > 0 ? 'clockwise' : 'anticlockwise'} (${g.name}${dir > 0 ? '' : '′'})`;
+    return `<button type="button" class="mv mv--slice" data-grip="${i}" data-by="1" data-way="${dir}" aria-label="${what}" title="${what}">${dir > 0 ? '↻' : '↺'} ${g.name}${dir > 0 ? '' : '′'}</button>`;
+  }).join('')}</div>`] : [])).join('');
+  return `${slices.length > 1 ? `<div class="sq1-slashes">${slices.map(button).join('')}</div>` : button('/')}<div class="edge-grid">${row('U', 'Top')}${row('D', 'Bottom')}${model.spec.circle ? row('u', 'Top circle') + row('d', 'Bottom circle') : inner(model) ? row('u', 'Upper inner') + row('d', 'Lower inner') : ''}${lineUp}</div>`;
 }
 
 function template(model: Model): string {

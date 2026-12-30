@@ -1854,6 +1854,11 @@ input:focus-visible {
   opacity: 0.55;
 }
 
+.sq1-slashes {
+  display: flex;
+  gap: 8px;
+}
+
 .edge-row--two {
   grid-template-columns: 54px repeat(2, minmax(0, 1fr));
 }

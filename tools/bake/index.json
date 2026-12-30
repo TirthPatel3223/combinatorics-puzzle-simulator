@@ -79,9 +79,9 @@
   "remold.scrambles": "c2df9d0e915b",
   "rounds": "fbb832916364",
   "rounds.scrambles": "a3d89a35bf04",
-  "shapemods": "a6eb0be8361a",
-  "shapemods.model": "ddad244a6175",
-  "shapemods.scrambles": "ef1309330f9f",
+  "shapemods": "3a9d191b5fab",
+  "shapemods.model": "cd4af44bb318",
+  "shapemods.scrambles": "84c585fb38d2",
   "shuangfeiyan": "f54b2ae135a4",
   "shuangfeiyan.scrambles": "e540cf1d16f2",
   "skewbmixup1": "a9b95218966d",
@@ -1635,10 +1635,6 @@
   "lam-curvy-square-5.model": [
    "shapemods.model",
    "7da0b36f"
-  ],
-  "lam-curvy-square-5.scrambles": [
-   "shapemods.scrambles",
-   "f0487f0f"
   ],
   "lanlan-12-axis-dodecahedron": [
    "dodeca",
@@ -4312,10 +4308,6 @@
    "shapemods.model",
    "9ceb654f"
   ],
-  "square-5-cube-3-layers.scrambles": [
-   "shapemods.scrambles",
-   "e96dcd3d"
-  ],
   "square-wheel-2x2-ji-mod": [
    "assorted",
    "a2e93034"
@@ -5255,6 +5247,66 @@
   "dayan-bermuda-megaminx-venus.scrambles": [
    "assorted.scrambles",
    "3e2997f5"
+  ],
+  "aj-dino-square-1": [
+   "shapemods",
+   "fbc687d6"
+  ],
+  "aj-dino-square-1.model": [
+   "shapemods.model",
+   "22117625"
+  ],
+  "ge-ghost-square-5-plus": [
+   "shapemods",
+   "d52e0fee"
+  ],
+  "ge-ghost-square-5-plus.model": [
+   "shapemods.model",
+   "4c7cbb7c"
+  ],
+  "ge-square-5-5-layers": [
+   "shapemods",
+   "1fa3f11e"
+  ],
+  "ge-square-5-5-layers.model": [
+   "shapemods.model",
+   "cbe68e83"
+  ],
+  "ge-square-5-5-layers.scrambles": [
+   "shapemods.scrambles",
+   "2b2b17e4"
+  ],
+  "ge-square-5-plus": [
+   "shapemods",
+   "eb5e2e45"
+  ],
+  "ge-square-5-plus.model": [
+   "shapemods.model",
+   "38f1ed39"
+  ],
+  "ge-square-8-3-layers": [
+   "shapemods",
+   "32f7afd7"
+  ],
+  "ge-square-8-3-layers.model": [
+   "shapemods.model",
+   "a3304592"
+  ],
+  "ji-ghost-square-golden-egg": [
+   "shapemods",
+   "86b311f7"
+  ],
+  "ji-ghost-square-golden-egg.model": [
+   "shapemods.model",
+   "686af11b"
+  ],
+  "ji-sq1-time-machine": [
+   "shapemods",
+   "f28f4766"
+  ],
+  "ji-sq1-time-machine.model": [
+   "shapemods.model",
+   "b90fe7f1"
   ]
  },
  "plain": [

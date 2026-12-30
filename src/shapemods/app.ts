@@ -14,6 +14,7 @@ import { type SceneAssets, buildVisuals, loadPieces } from './render/meshes';
 import { Picker } from './render/picking';
 import { nextCut, scramble } from './scramble';
 import { specOf } from './specs';
+import { isSlice } from './squareParts';
 import { State, type Turn, invertTurn, reduce } from './state';
 import { bindKeyboard } from './ui/keyboard';
 import { createPanel } from './ui/panel';
@@ -85,7 +86,7 @@ export async function start(ctx: AppContext, id: ShapeModId): Promise<void> {
       return;
     }
     // On a Square with wedges of several widths a plain turn goes on to where the slice is free.
-    const cut = (by ?? spec.rows?.more) === 'cut' && spec.grips[grip].name !== '/';
+    const cut = (by ?? spec.rows?.more) === 'cut' && !isSlice(spec.grips[grip]) && !spec.grips[grip].odd;
     const steps = cut ? nextCut(state, grip, anticlockwise) : (typeof by === 'number' ? by : 1) * (anticlockwise ? -1 : 1);
     const turn: Turn = { grip, steps: reduce(spec.grips[grip], steps) };
     history.push(turn);
