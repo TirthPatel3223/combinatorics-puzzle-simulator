@@ -190,6 +190,7 @@ export const ASSORTED = [
   { id: 'shengshou-phoenix-cube', title: 'ShengShou Phoenix Cube', subtitle: 'Curved Fisher Cube in three colours · changes shape', badge: 'Fisher' },
   { id: 'limcube-hollow-xo-cube', title: 'LimCube Hollow XO Cube', subtitle: 'A Dino Cube inside a cube with round holes', badge: 'Dino' },
   { id: 'mefferts-venus-cube', title: 'Meffert’s Venus Cube', subtitle: 'Puffed-up 3×3 with wavy cuts · the Fluffy Cube', badge: '3×3' },
+  { id: 'ji-dia-in-dia-octahedron', title: 'Ji Dia-in-Dia Octahedron', subtitle: 'A 3×3 as an octahedron whose tips reach the middles of its edges · keeps its shape', badge: '3×3' },
 ] as const satisfies readonly AssortedEntry[];
 
 export type AssortedId = (typeof ASSORTED)[number]['id'];
