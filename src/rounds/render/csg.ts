@@ -1,12 +1,14 @@
 /** All the solids of a puzzle: its parts in their order, then what never moves. */
 import type { ManifoldToplevel } from 'manifold-3d';
 import type { RoundId } from '../ids';
+import { CROSSING_OF, crossings } from '../puzzles/arecibo';
 import { ELIAC, ELIAC_MIDDLE } from '../puzzles/eliac';
 import type { P2, Tile } from '../puzzles/flat';
 import { frameOf } from '../puzzles/frames';
 import { PRINTS, prints } from '../puzzles/rings';
 import { GERANIUM_OF, type GeraniumId, geraniums, middleOf } from '../puzzles/geranium';
 import { buildCircles } from './circles';
+import { buildCrossing } from './crossing';
 import { FLAT_FOOT, FLAT_TOP, flatPiece, plate } from './flat';
 import { buildHexShaper } from './hexshaper';
 import type { BuiltPart } from './mesh';
@@ -47,6 +49,15 @@ export async function buildParts(id: RoundId, kernel: () => Promise<ManifoldTopl
       const { parts, colors } = prints[id];
       const { half } = PRINTS[id];
       return [...(parts as readonly Tile[]).map((t) => ringPiece(t, half, colors.length / 2)), blackRing(PRINTS[id])];
+    }
+    case 'arecibo':
+    case 'arecibo-plus':
+    case 'rainbow-arecibo':
+    case 'rainbow-arecibo-plus':
+    case 'pyramium':
+    case 'verypuzzle-algol': {
+      const { parts, colors } = crossings[CROSSING_OF[id]];
+      return buildCrossing(CROSSING_OF[id], parts as readonly Tile[], colors.length);
     }
     default: {
       const own = GERANIUM_OF[id];

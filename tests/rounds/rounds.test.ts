@@ -6,6 +6,9 @@ import { type Vec3, add, dot, length, normalize, scale, sub } from '../../src/pu
 import { ROUNDS, type RoundId } from '../../src/rounds/ids';
 import { CIRCLE, TILES, wave } from '../../src/rounds/puzzles/circles';
 import { BALLS, EIGHTHS, ballAt, frameOf } from '../../src/rounds/puzzles/ufo';
+import { modesOf } from '../../src/assorted/ui/panel';
+import { CROSSING_OF, circlesOf } from '../../src/rounds/puzzles/arecibo';
+import type { Tile } from '../../src/rounds/puzzles/flat';
 import { ELIAC } from '../../src/rounds/puzzles/eliac';
 import { HEX_TILES } from '../../src/rounds/puzzles/hexshaper';
 import { PRINTS, type PrintId, prints } from '../../src/rounds/puzzles/rings';
@@ -35,6 +38,7 @@ const PIECES: Record<RoundId, number> = {
   'verypuzzle-olympic-geranium': 106, 'verypuzzle-butterfly-geranium': 146, 'verypuzzle-super-geranium': 156, 'verypuzzle-super-geranium-plus': 186,
   'verypuzzle-hex-shaper': 31, 'verypuzzle-eliac': 55, 'verypuzzle-snow-mystery': 14, 'verypuzzle-super-star': 90,
   'pocket-quatrium': 35, 'pocket-tritium': 48, '9p-ring': 109, bauhinium: 28, 'bauhinium-plus': 34, curvystar: 73, 'oskar-screw-enigma': 23,
+  arecibo: 69, 'arecibo-plus': 112, 'rainbow-arecibo': 139, 'rainbow-arecibo-plus': 301, pyramium: 83, 'verypuzzle-algol': 35,
 };
 const UFO = 'verypuzzle-seven-star-ufo';
 
@@ -105,7 +109,7 @@ describe.each(IDS)('%s', (id) => {
   it('builds sound solids whose pieces lie round their middles', async () => {
     const { parts, colors, radius } = specOf(id);
     const built = await buildParts(id, kernel);
-    expect(built.length).toBe(parts.length + (id === UFO || id === 'verypuzzle-snow-mystery' ? 0 : 1));
+    expect(built.length).toBe(parts.length + (id === UFO || id === 'verypuzzle-snow-mystery' ? 0 : id === 'verypuzzle-algol' ? 3 : 1));
     built.forEach((b, k) => {
       expect(b.indices.length).toBeGreaterThan(100);
       expect(b.positions.every(Number.isFinite) && b.normals.every(Number.isFinite)).toBe(true);
@@ -216,7 +220,7 @@ it.each(IDS)('%s: the example in the algorithm field can be played, and mixes', 
   expect(st.isSolved()).toBe(false);
 });
 
-describe('the Geraniums', () => {
+describe('circles that block', () => {
   const ids = IDS.filter((id) => specOf(id).blocks);
   const across = (st: State, g: number) => st.model.spec.parts.filter((_, i) => st.model.heldAt(i, st.poseId(i))[g] === 2).length;
 
@@ -240,7 +244,7 @@ describe('the Geraniums', () => {
       model.spec.grips.forEach((g, i) => expect(st.canTurn(i), `${id} ${g.name}`).toBe(g.group !== 'Hidden circles'));
     }
     const hidden = Object.fromEntries(ids.map((id) => [id, specOf(id).grips.filter((g) => g.group === 'Hidden circles').length]).filter(([, n]) => n));
-    expect(hidden).toEqual({ 'verypuzzle-geranium-v': 5, 'verypuzzle-geranium-w': 10, 'verypuzzle-butterfly-geranium': 1 });
+    expect(hidden).toEqual({ 'verypuzzle-geranium-v': 5, 'verypuzzle-geranium-w': 10, 'verypuzzle-butterfly-geranium': 1, 'rainbow-arecibo': 1 });
   });
 
   it('hidden circles come into play in a scramble', () => {
@@ -432,6 +436,108 @@ describe('the Screw-Enigma', () => {
         expect(st.inThread(m.grip, -m.dir * m.steps)).toBe(true);
         st.apply(st.step(m.grip, -m.dir * m.steps));
       }
+    }
+  });
+});
+
+describe('the Arecibos, the Pyramium and the Algol', () => {
+  const ids = Object.keys(CROSSING_OF) as (keyof typeof CROSSING_OF)[];
+  const solved = (id: RoundId) => State.solved(new Model(specOf(id)));
+  /** Signed area between the arcs of a piece's outline. */
+  const area = (t: Tile) => Math.abs(t.outline!.reduce((s, p, i, all) => s + p[0] * all[(i + 1) % all.length][2] - p[2] * all[(i + 1) % all.length][0], 0)) / 2;
+
+  it('the pieces fill their circles, and have no more shapes than the real ones', () => {
+    const shapes = { arecibo: 6, 'arecibo-plus': 6, 'rainbow-arecibo': 6, 'rainbow-arecibo-plus': 5, pyramium: 4, 'verypuzzle-algol': 5 };
+    for (const id of ids) {
+      const tiles = specOf(id).parts.filter((p) => !p.housing) as Tile[];
+      // Algol's horn comes in two hands: the four pieces of the real one lie either side up.
+      expect(new Set(tiles.map((t) => t.kind)).size, id).toBe(shapes[id]);
+      if (id === 'verypuzzle-algol') continue;
+      const circles = circlesOf(CROSSING_OF[id]);
+      let inside = 0;
+      const n = 700;
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (circles.some(([x, y]) => Math.hypot(x - (i + 0.5) * (6 / n) + 3, y - (j + 0.5) * (6 / n) + 3) < 1)) inside++;
+      expect(tiles.reduce((s, t) => s + area(t), 0) / ((inside * 36) / n / n), id).toBeCloseTo(1, 2);
+    }
+  });
+
+  it('colours: as many pieces of each as on the photos', () => {
+    const count = (id: RoundId) => {
+      const { parts } = specOf(id);
+      const n: number[] = [];
+      for (const p of parts as Tile[]) if (!p.housing) n[p.color] = (n[p.color] ?? 0) + 1;
+      return n;
+    };
+    expect(count('arecibo')).toEqual([23, 23, 23]);
+    expect(count('arecibo-plus')).toEqual([29, 29, 29, 8, 8, 8, 1]);
+    expect(count('rainbow-arecibo')).toEqual([23, 23, 23, 23, 23, 23, 1]);
+    expect(count('rainbow-arecibo-plus')).toEqual([50, 50, 50, 50, 50, 50, 1]);
+    expect(count('pyramium')).toEqual([9, 17, 17, 13, 9, 13, 5]);
+    expect(count('verypuzzle-algol')).toEqual([20, 15]);
+  });
+
+  it('turned by 120° only, no circle of the Arecibo Plus and the Rainbow Arecibo is ever stuck', () => {
+    for (const id of ['arecibo-plus', 'rainbow-arecibo'] as const) {
+      const st = solved(id);
+      const random = seeded(99);
+      const open = st.model.spec.grips.flatMap((g, i) => (g.group === 'Hidden circles' ? [] : [i]));
+      for (let k = 0; k < 120; k++) {
+        st.apply(st.step(open[Math.floor(random() * open.length)], random() < 0.5 ? 2 : -2));
+        for (const g of open) expect(st.canTurn(g), `${id} after ${k}`).toBe(true);
+      }
+    }
+  });
+
+  it('at 60° the middle circle of the Plus and the neighbours of a circle of the Rainbow, and the one across, are stuck', () => {
+    const names = (st: State) => [...st.free()].map((g) => st.model.spec.grips[g].name).join('');
+    const plus = solved('arecibo-plus');
+    run(plus, 'A');
+    expect(names(plus)).toBe('ABC');
+    const rainbow = solved('rainbow-arecibo');
+    run(rainbow, 'A');
+    expect(names(rainbow)).toBe('ACE');
+    run(rainbow, "C' E3");
+    expect(names(rainbow)).toBe('ACEM');
+    expect(rainbow.stops(rainbow.model.gripNamed('M'), true)).toEqual([2, 4]);
+  });
+
+  it('their scrambles use every circle, and the Rainbow also the hidden one', () => {
+    for (const id of ['arecibo-plus', 'rainbow-arecibo'] as const) {
+      const model = new Model(specOf(id));
+      for (const seed of [3, 4, 5]) {
+        const list = model.spec.scramble(seeded(seed * 7919), model);
+        const n = model.spec.grips.map((g) => list.filter((t) => t[0] === g.name).length);
+        model.spec.grips.forEach((g, i) => expect(n[i], `${id} ${g.name}`).toBeGreaterThan(g.group === 'Hidden circles' ? 0 : 4));
+      }
+    }
+  });
+
+  it('a scramble never turns one circle twice running', () => {
+    for (const id of ids) {
+      const model = new Model(specOf(id));
+      for (const seed of [1, 2, 3, 4]) model.spec.scramble(seeded(seed * 7919), model).forEach((t, i, all) => i && expect(t[0], `${id} ${i}`).not.toBe(all[i - 1][0]));
+    }
+  });
+
+  it('the Algol: a turn goes on until the other circle is free, and pieces change over', () => {
+    const st = solved('verypuzzle-algol');
+    const [l, r] = ['L', 'R'].map((n) => st.model.gripNamed(n));
+    expect(st.stops(l, true)).toEqual([2, 4, 5, 6, 7, 8, 9]);
+    expect(st.stops(r, true)).toEqual([4, 5, 6, 7, 9]);
+    run(st, 'L');
+    expect(st.canTurn(r)).toBe(false);
+    run(st, "L'");
+    expect(st.isSolved()).toBe(true);
+    const count = (g: number) => st.members(g).map((i) => st.model.spec.parts[i].kind).sort().join();
+    const before = count(l);
+    run(st, st.model.spec.scramble(seeded(8), st.model).join(' '));
+    expect(count(l)).not.toBe(before);
+  });
+
+  it('the panel offers 120° and 60° where both make sense', () => {
+    for (const id of ids) {
+      const modes = modesOf(specOf(id));
+      expect(modes && [modes.full.name, modes.jumble.name], id).toEqual(['arecibo-plus', 'rainbow-arecibo'].includes(id) ? ['120°', '60°'] : null);
     }
   });
 });

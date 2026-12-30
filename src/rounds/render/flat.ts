@@ -82,7 +82,7 @@ export function flatPiece(t: Tile, top: Height, foot: Height, both = false): Bui
 }
 
 /** A closed line moved inwards by `by` along its normals. */
-function shrink(line: readonly P2[], by: number): P2[] {
+export function shrink(line: readonly P2[], by: number): P2[] {
   const n = line.length;
   return line.map((p, i): P2 => {
     const [a, b] = [line[(i + n - 1) % n], line[(i + 1) % n]];
@@ -92,7 +92,7 @@ function shrink(line: readonly P2[], by: number): P2[] {
   });
 }
 /** The same line, its points evenly spaced and running anticlockwise. */
-function even(line: readonly P2[], step: number): P2[] {
+export function even(line: readonly P2[], step: number): P2[] {
   const area = line.reduce((s, p, i) => s + p[0] * line[(i + 1) % line.length][1] - p[1] * line[(i + 1) % line.length][0], 0);
   const way = area > 0 ? line : [...line].reverse();
   const out: P2[] = [];

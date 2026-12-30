@@ -5127,6 +5127,38 @@
   "z-helicopter-cube.scrambles": [
    "assorted.scrambles",
    "aaf5bc30"
+  ],
+  "arecibo": [
+   "rounds",
+   "0352694a"
+  ],
+  "arecibo-plus": [
+   "rounds",
+   "953ab2f8"
+  ],
+  "arecibo-plus.scrambles": [
+   "rounds.scrambles",
+   "89f6f4c2"
+  ],
+  "pyramium": [
+   "rounds",
+   "88bdf991"
+  ],
+  "rainbow-arecibo": [
+   "rounds",
+   "cf5023f6"
+  ],
+  "rainbow-arecibo-plus": [
+   "rounds",
+   "fdd02031"
+  ],
+  "rainbow-arecibo.scrambles": [
+   "rounds.scrambles",
+   "21036795"
+  ],
+  "verypuzzle-algol": [
+   "rounds",
+   "8e8e9947"
   ]
  },
  "plain": [

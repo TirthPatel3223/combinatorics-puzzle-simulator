@@ -56,6 +56,10 @@ export interface Spec {
   readonly core?: boolean;
   /** Its circles may be stuck, and one turn goes on until a circle beside it comes free. */
   readonly blocks?: boolean;
+  /** How many plain turns a click makes, on a puzzle that `blocks` but mostly turns by more than one: a switch in the panel, the first as a start. With 1 it goes on to where another circle comes free. */
+  readonly strides?: readonly [number, 1];
+  /** See-through plastic: how much of the light the pieces keep back, and each of the parts that never move. */
+  readonly clear?: { readonly pieces: number; readonly fixed: readonly number[] };
   /** What the panel says about the notation, if the usual words do not do. */
   readonly legend?: string;
   /** Whether the groups of buttons take turns behind a switch. */

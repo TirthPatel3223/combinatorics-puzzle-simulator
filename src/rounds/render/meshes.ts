@@ -31,12 +31,12 @@ export function settle(mesh: THREE.Object3D, { m, t }: Pose): void {
 export const loadParts = (model: Model): Promise<BuiltPart[]> => baked('rounds', model.spec.id, () => buildParts(model.spec.id, () => loadManifoldKernel(wasmUrl)));
 
 export function buildVisuals(model: Model, built: readonly BuiltPart[]): SceneAssets {
-  const { colors, plastic, parts, radius } = model.spec;
+  const { colors, plastic, parts, radius, clear } = model.spec;
   const root = new THREE.Group();
   root.scale.setScalar(STAGE_RADIUS / radius);
   const inks = colors.map((c) => new THREE.Color(c));
   const bare = new THREE.Color(plastic);
-  const meshes = built.map((b) => {
+  const meshes = built.map((b, k) => {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(b.positions, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(b.normals, 3));
@@ -45,6 +45,10 @@ export function buildVisuals(model: Model, built: readonly BuiltPart[]): SceneAs
     g.setAttribute('color', new THREE.BufferAttribute(color, 3));
     g.setIndex(new THREE.BufferAttribute(b.indices, 1));
     const mesh = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.45, metalness: 0, specularIntensity: 0.42, clearcoat: 0.25, clearcoatRoughness: 0.3, envMapIntensity: 0.85 }));
+    // How much of the light it keeps back: see-through sheets are drawn over everything else and hide nothing.
+    const keeps = !clear ? 1 : k < parts.length ? clear.pieces : clear.fixed[k - parts.length];
+    if (keeps < 1) Object.assign(mesh.material, { transparent: true, opacity: keeps, depthWrite: k < parts.length, roughness: 0.2, clearcoat: 0.6 });
+    if (k >= parts.length && keeps < 1) mesh.renderOrder = 1;
     root.add(mesh);
     return mesh;
   });
@@ -52,5 +56,6 @@ export function buildVisuals(model: Model, built: readonly BuiltPart[]): SceneAs
     meshes[id].userData.piece = id;
     return { id, mesh: meshes[id] };
   });
-  return { root, visuals, solids: meshes };
+  // Clear sheets lie over the pieces, but a click goes through them.
+  return { root, visuals, solids: clear ? meshes.slice(0, parts.length) : meshes };
 }
