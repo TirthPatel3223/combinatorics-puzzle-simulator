@@ -239,5 +239,12 @@
  "hollow-xo-1": {"puzzle": "limcube-hollow-xo-cube", "cam": [-0.42697, 1.55345, 2.06436, 0.07388, 0.09756, 14.28987, 2.19756], "inks": true},
  "hollow-xo-2": {"puzzle": "limcube-hollow-xo-cube", "cam": [0.68515, -0.72508, -0.25006, 0.01876, 0.10337, 6.81134, 1.41314], "inks": true},
  "super-triangle-3": {"puzzle": "super-triangle-cube-3x3", "inks": true, "blank": [[[0, 218], [120, 228], [380, 228], [380, 235], [0, 235]], [[300, 75], [380, 50], [380, 235], [290, 235]], [[0, 0], [108, 0], [115, 235], [0, 235]], [[0, 0], [380, 0], [380, 25], [110, 54], [0, 54]]], "cam": [0.109, -2.71988, -0.17498, 0.04874, -0.32801, 59.10285, 3.74332]},
- "shengshou-phoenix-1": {"puzzle": "shengshou-phoenix-cube", "cam": [0.56939, -0.77249, -0.19355, 0.03774, 0.2034, 4.8585, 1.12686], "free": true}
+ "shengshou-phoenix-1": {"puzzle": "shengshou-phoenix-cube", "cam": [0.56939, -0.77249, -0.19355, 0.03774, 0.2034, 4.8585, 1.12686], "free": true},
+ "slim-tower": {"puzzle": "calvins-4x4-inverted-glassy-house-cube-v3", "cam": [0.0728, -0.398, 0.72317, 0.07517, -0.17141, 11.36067, 2.05727]},
+ "green-house": {"puzzle": "calvins-4x4-inverted-glassy-house-cube-v4", "cam": [0.04564, -0.49498, 0.73372, 0.04174, -0.15993, 14.72104, 2.10404]},
+ "noah-ark": {"puzzle": "calvins-noah-ark-4x4", "starts": 6, "cam": [-0.15097, 0.47042, -0.46324, 0.05957, -0.09906, 8.40614, 1.77214]},
+ "opera-v1-green": {"puzzle": "calvins-sydney-opera-house-3x3-v1", "cam": [0.20448, -2.61418, -0.80301, -0.18544, 0.16198, 5.64199, 1.41289], "turned": [0.333, -21.1]},
+ "opera-v1-orange": {"puzzle": "calvins-sydney-opera-house-3x3-v1", "cam": [0.53997, -0.82954, -0.29188, 0.06004, 0.0877, 5.15771, 1.15456], "turned": [0.333, -20.4]},
+ "opera-v2-blue": {"puzzle": "calvins-sydney-opera-house-3x3-v2", "cam": [0.31332, 2.47423, 0.75553, 0.16687, 0.27703, 5.56405, 1.35493], "turned": [-0.333, 18.3]},
+ "opera-v2-red": {"puzzle": "calvins-sydney-opera-house-3x3-v2", "cam": [0.52059, 1.121, 0.34162, -0.02849, 0.0769, 5.71917, 1.2935], "turned": [-0.333, 18.1]}
 }

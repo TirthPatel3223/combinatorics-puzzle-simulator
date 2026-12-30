@@ -19,6 +19,7 @@ import { finish, ghost, pillowed, specOf } from '../../src/gridmods/specs';
 import { State } from '../../src/gridmods/state';
 import { type Surf, gap, normalAt } from '../../src/gridmods/surface';
 import { dipyramid, fourCorner, house, leaning, prism as hexPrism } from '../../src/gridmods/houses';
+import { ark, glassy, opera } from '../../src/gridmods/calvin';
 import { blade, shield, wall } from '../../src/gridmods/walls';
 import { heart, leeGhost, limcube, mirrorTwo, windmillTwo } from '../../src/gridmods/twos';
 import { axisThree, barrelThree, cylinderThree, fisherThree, flatMorphix, mirrorThree, star, windmillThree } from '../../src/gridmods/threes';
@@ -73,7 +74,7 @@ function changed(spec: Spec, c: Change): Spec {
 }
 
 /** "two": [name, ...arguments] builds a 2x2, a 3x3, one of solids.ts, houses.ts or walls.ts from other numbers. */
-const TWO = { dipyramid, fourCorner, house, leaning, hexPrism, blade, shield, wall, bowls, octahedron, penrose, pillow, prism, rhombicFour, rhombicThree, saucer, stones, heart, leeGhost, limcube, mirrorTwo, windmillTwo, axisThree, barrelThree, cylinderThree, fisherThree, flatMorphix, mirrorThree, star, windmillThree } as Record<string, (...args: any[]) => Draft>;
+const TWO = { ark, glassy, opera, dipyramid, fourCorner, house, leaning, hexPrism, blade, shield, wall, bowls, octahedron, penrose, pillow, prism, rhombicFour, rhombicThree, saucer, stones, heart, leeGhost, limcube, mirrorTwo, windmillTwo, axisThree, barrelThree, cylinderThree, fisherThree, flatMorphix, mirrorThree, star, windmillThree } as Record<string, (...args: any[]) => Draft>;
 const base = (id: GridModId, c: Change): Spec => {
   if (c.two) return finish(id, TWO[c.two[0]](...c.two.slice(1)));
   if (c.ghost) return finish(id, ghost(...(c.ghost as Parameters<typeof ghost>)));
