@@ -51,9 +51,9 @@
   "gridmods.scrambles": "fd5aab30205b",
   "grilles2": "60f7676a3ebc",
   "hexastar.scrambles": "4a43f8d6d5ce",
-  "icosa": "fd7cf84aeba0",
-  "icosa.model": "399c63a3f5e7",
-  "icosa.scrambles": "4612f3dbbaf0",
+  "icosa": "f968f22fecf8",
+  "icosa.model": "a0c08547e26c",
+  "icosa.scrambles": "d97bddbc16cb",
   "kilominx": "d1c31cecfe02",
   "kilominx8": "4799e3cdfb2d",
   "maltese": "72f4ded7c1f4",
@@ -2810,7 +2810,7 @@
   ],
   "mf8-eitans-star.scrambles": [
    "icosa.scrambles",
-   "b184601e"
+   "f9e69035"
   ],
   "mf8-grilles-2": [
    "grilles2",
@@ -2954,7 +2954,7 @@
   ],
   "mf8-radiolarian.scrambles": [
    "icosa.scrambles",
-   "17af79f6"
+   "93d1c46f"
   ],
   "mf8-regular-astrominx": [
    "icosa",
@@ -3990,7 +3990,7 @@
   ],
   "shengshou-3-layer-helicopter-icosahedron.scrambles": [
    "icosa.scrambles",
-   "d2b8b724"
+   "0428e86b"
   ],
   "shengshou-3-layer-pentahedron": [
    "prisms",
@@ -4026,7 +4026,7 @@
   ],
   "shengshou-5-layer-helicopter-icosahedron.scrambles": [
    "icosa.scrambles",
-   "2a41f87e"
+   "b4a006af"
   ],
   "shengshou-5-layer-pyramid-tower": [
    "prisms",
@@ -4426,7 +4426,7 @@
   ],
   "verypuzzle-clover-icosahedron-d1.scrambles": [
    "icosa.scrambles",
-   "07d09dff"
+   "1e17e7dc"
   ],
   "verypuzzle-clover-octahedron": [
    "cloveroctahedron",
@@ -4482,7 +4482,7 @@
   ],
   "verypuzzle-giga-rhombic-tuttminx.scrambles": [
    "icosa.scrambles",
-   "1a83b050"
+   "d8cf37ef"
   ],
   "verypuzzle-gigatuttminx": [
    "icosa",
@@ -4526,7 +4526,7 @@
   ],
   "verypuzzle-rhombic-tuttminx-66": [
    "icosa",
-   "a73d4962"
+   "f6c31c68"
   ],
   "verypuzzle-rhombic-tuttminx-66.model": [
    "icosa.model",
@@ -4534,7 +4534,7 @@
   ],
   "verypuzzle-rhombic-tuttminx-66.scrambles": [
    "icosa.scrambles",
-   "9655b568"
+   "41ccad6e"
   ],
   "verypuzzle-rhombic-tuttminx-f1": [
    "icosa",
@@ -4546,7 +4546,7 @@
   ],
   "verypuzzle-rhombic-tuttminx-f1.scrambles": [
    "icosa.scrambles",
-   "4b501be5"
+   "6d6604cf"
   ],
   "verypuzzle-rhombic-tuttminx-f2": [
    "icosa",
@@ -4558,7 +4558,7 @@
   ],
   "verypuzzle-rhombic-tuttminx-f2.scrambles": [
    "icosa.scrambles",
-   "36d844fd"
+   "6a8a8f41"
   ],
   "verypuzzle-rhombic-tuttminx.model": [
    "icosa.model",
@@ -4566,7 +4566,7 @@
   ],
   "verypuzzle-rhombic-tuttminx.scrambles": [
    "icosa.scrambles",
-   "5a54b80d"
+   "bea47121"
   ],
   "verypuzzle-seven-star-ufo": [
    "rounds",
@@ -4622,7 +4622,7 @@
   ],
   "verypuzzle-tuttminx-f2.scrambles": [
    "icosa.scrambles",
-   "42e8f2b4"
+   "ef25eae3"
   ],
   "verypuzzle-void-truncated-icosidodecahedron": [
    "icosa",
@@ -4714,7 +4714,7 @@
   ],
   "xj-curvy-face-turning-rhombic-triacontahedron-plus.scrambles": [
    "icosa.scrambles",
-   "0522aa90"
+   "bde45083"
   ],
   "xj-tutt-starminx.scrambles": [
    "tuttstarminx.scrambles",
@@ -4838,7 +4838,7 @@
   ],
   "yuxin-petal-icosahedron-ultimate.scrambles": [
    "icosa.scrambles",
-   "e61517d0"
+   "35c00f03"
   ],
   "yuxin-petal-icosahedron.model": [
    "icosa.model",
@@ -4846,7 +4846,7 @@
   ],
   "yuxin-petal-icosahedron.scrambles": [
    "icosa.scrambles",
-   "3ab824c4"
+   "a4649aed"
   ],
   "z-3x3-cylinder": [
    "gridmods",
@@ -5443,6 +5443,66 @@
   "yuxin-corner-helicopter-2x2.scrambles": [
    "assorted.scrambles",
    "0b601c29"
+  ],
+  "verypuzzle-big-stingray": [
+   "icosa",
+   "253b7af2"
+  ],
+  "verypuzzle-big-stingray-f1": [
+   "icosa",
+   "7868b6b1"
+  ],
+  "verypuzzle-big-stingray-f1.model": [
+   "icosa.model",
+   "2e22f96f"
+  ],
+  "verypuzzle-big-stingray-f2": [
+   "icosa",
+   "9314110d"
+  ],
+  "verypuzzle-big-stingray-f2.model": [
+   "icosa.model",
+   "9b0c8aa2"
+  ],
+  "verypuzzle-big-stingray.model": [
+   "icosa.model",
+   "e947b5c3"
+  ],
+  "verypuzzle-icosahedron-77": [
+   "icosa",
+   "bf21b46f"
+  ],
+  "verypuzzle-icosahedron-77.model": [
+   "icosa.model",
+   "6c4c5242"
+  ],
+  "verypuzzle-icosahedron-77.scrambles": [
+   "icosa.scrambles",
+   "194f0222"
+  ],
+  "verypuzzle-icosahedron-chaotic": [
+   "icosa",
+   "2b189d47"
+  ],
+  "verypuzzle-icosahedron-chaotic.model": [
+   "icosa.model",
+   "2293917c"
+  ],
+  "verypuzzle-icosahedron-chaotic.scrambles": [
+   "icosa.scrambles",
+   "f6c3d5f4"
+  ],
+  "verypuzzle-rhombic-triacontahedron-f1": [
+   "icosa",
+   "d2c24f69"
+  ],
+  "verypuzzle-rhombic-triacontahedron-f1.model": [
+   "icosa.model",
+   "d017b85e"
+  ],
+  "verypuzzle-rhombic-triacontahedron-f1.scrambles": [
+   "icosa.scrambles",
+   "c8868e12"
   ]
  },
  "plain": [
@@ -6152,6 +6212,9 @@
   "triple-megaminx",
   "troy-3d-star",
   "troy-truncated-3d-star",
+  "verypuzzle-big-stingray",
+  "verypuzzle-big-stingray-f1",
+  "verypuzzle-big-stingray-f2",
   "verypuzzle-classical-tuttminx",
   "verypuzzle-eliac",
   "verypuzzle-gigatuttminx",

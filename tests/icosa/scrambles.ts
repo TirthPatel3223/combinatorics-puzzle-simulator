@@ -17,7 +17,7 @@ export function checkScrambles(ids: readonly IcosaId[]): void {
     }
     expect(s.isSolved()).toBe(false);
     // The 66 stops everywhere but stays round and whole.
-    const jumbles = m.spec.jumbles && !m.spec.rings;
+    const jumbles = m.spec.jumbles && !m.spec.rings && !m.spec.petals;
     expect(s.inShape()).toBe(!jumbles);
     // Nothing that can move stays where it was, but for what chance leaves; middles of faces only spin.
     placedShares(s).forEach((share, k) => {
