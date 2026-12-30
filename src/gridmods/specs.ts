@@ -17,6 +17,7 @@ import { THREES } from './threes';
 import { SOLIDS } from './solids';
 import { MIRRORS } from './mirrors';
 import { TWISTED } from './twisted';
+import { MODS_357 } from './mods357';
 import { TWOS } from './twos';
 import { WALLS } from './walls';
 import { SUPERS } from './supers';
@@ -194,6 +195,7 @@ const DRAFTS: Record<GridModId, () => Draft> = {
   ...SUPERS,
   ...BIG_MODS,
   ...TWISTED,
+  ...MODS_357,
   'cubestyle-4x4-axis-cube': () => {
     const { axes } = settled(about([-1, -1, 1], 60), cube(4, 1), 1, [0, 0, 0, 0]);
     return {

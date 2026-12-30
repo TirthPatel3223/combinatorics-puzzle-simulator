@@ -27,13 +27,37 @@ export function mulberry32(seed: number): Rng {
 
 export function scramble(model: Model, rng: Rng = Math.random): Turn[] {
   if (model.spec.thin) return duoScramble(model, rng);
+  const turns = mixed(model, rng);
+  return model.spec.recipe?.tidy ? tidy(model, turns) : turns;
+}
+
+/** The same turns, with those of one layer put together where only turns about the same axis lie between them. */
+export function tidy(model: Model, turns: readonly Turn[]): Turn[] {
+  const { grips } = model.spec;
+  const out: Turn[] = [];
+  for (const t of turns) {
+    let at = out.length - 1;
+    while (at >= 0 && out[at].grip !== t.grip && grips[out[at].grip].k === grips[t.grip].k && !grips[out[at].grip].odd) at--;
+    if (at < 0 || out[at].grip !== t.grip || grips[t.grip].odd) {
+      out.push(t);
+      continue;
+    }
+    const steps = reduce(grips[t.grip], out[at].steps + t.steps);
+    if (steps) out[at] = { grip: t.grip, steps };
+    else out.splice(at, 1);
+  }
+  return out;
+}
+
+function mixed(model: Model, rng: Rng): Turn[] {
   let turns = attempt(model, rng);
   if (!model.spec.recipe?.parts) return turns;
   const pairs = partners(model);
   const whole = (list: readonly Turn[]) => {
     const state = State.solved(model);
     for (const t of list) state.apply(t);
-    return pairs.filter(([a, b]) => state.turnOf(a) === state.turnOf(b)).length;
+    const { open } = model.spec.recipe!;
+    return pairs.filter(([a, b]) => state.turnOf(a) === state.turnOf(b)).length + (open && state.free().size < open ? SHUT : 0);
   };
   let left = whole(turns);
   for (let i = 0; i < REDO && left > 0; i++) {
@@ -151,7 +175,8 @@ function attempt(model: Model, rng: Rng): Turn[] {
       }
       if (!run.length) continue;
       // Chance keeps two scrambles from settling into the same corner, and short runs are preferred.
-      const now = joined(test) + (0.5 + rng()) * run.length;
+      const shut = recipe.open && test.free().size < recipe.open ? SHUT : 0;
+      const now = joined(test) + (0.5 + rng()) * run.length + shut;
       if (now < score) [best, score] = [run, now];
     }
     best.forEach(play);
@@ -160,6 +185,8 @@ function attempt(model: Model, rng: Rng): Turn[] {
 }
 
 const TRIES = 60;
+/** Counts as so many neighbours left together: more than any run of turns parts. */
+const SHUT = 1000;
 /** At most this many more scrambles are made to part every pair. */
 const REDO = 24;
 const WIDTH = 9;

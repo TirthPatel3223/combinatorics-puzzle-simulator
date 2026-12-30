@@ -108,1424 +108,5710 @@
   "voidpent": "0f5e42be480e"
  },
  "files": {
-  "4x4-double-cube.scrambles": ["bandaged.scrambles", "04849192"],
-  "5x5-double-cube.scrambles": ["bandaged.scrambles", "ac0d3489"],
-  "9p-ring": ["rounds", "0bd08a4e"],
-  "ahsoka-megaminx-ball": ["remold", "11d4ad6c"],
-  "ahsoka-megaminx-ball.model": ["remold.model", "9ab6a816"],
-  "aj-4x4-curvy-dinominx": ["curvydino4", "21ab7393"],
-  "aj-bauhinia-dodecahedron-ii": ["bauhinia2", "31f6abb5"],
-  "aj-bauhinia-dodecahedron-ii.scrambles": ["bauhinia2.scrambles", "108ba789"],
-  "aj-bubble-skewb": ["remold", "e54fb3f9"],
-  "aj-bubble-skewb.model": ["remold.model", "ae54dd80"],
-  "aj-clover-icosahedron-12-color": ["icosa", "41ce4838"],
-  "aj-clover-icosahedron-12-color.model": ["icosa.model", "1a9b56ca"],
-  "aj-clover-mastermorphix-plus": ["ajmorphix", "0b8284f0"],
-  "aj-clover-mastermorphix-plus.scrambles": ["ajmorphix.scrambles", "602c442a"],
-  "aj-dino-square-1": ["shapemods", "fbc687d6"],
-  "aj-dino-square-1.model": ["shapemods.model", "22117625"],
-  "aj-double-crazy-megaminx": ["dodeca", "00f08bc3"],
-  "aj-double-crazy-megaminx.model": ["dodeca.model", "78cd208f"],
-  "aj-double-crazy-pyramid": ["assorted", "974880e0"],
-  "aj-double-crazy-pyramid.model": ["assorted.model", "be51dadb"],
-  "aj-duo-ghost-cube": ["gridmods", "a121130c"],
-  "aj-red-cotton": ["remold", "077e057b"],
-  "aj-red-cotton.model": ["remold.model", "c476af40"],
-  "aj-split-megaminx": ["dodeca", "f229ec8a"],
-  "aj-split-megaminx.model": ["dodeca.model", "867ad304"],
-  "andromeda-dodecahedron": ["dodeca", "d4d867ea"],
-  "andromeda-dodecahedron-plus": ["dodeca", "ebc840c6"],
-  "andromeda-dodecahedron-plus.model": ["dodeca.model", "88803d6a"],
-  "andromeda-dodecahedron-plus.scrambles": ["dodeca.scrambles", "769360c4"],
-  "andromeda-dodecahedron.model": ["dodeca.model", "9638afd4"],
-  "andromeda-dodecahedron.scrambles": ["dodeca.scrambles", "57801ab0"],
-  "arecibo": ["rounds", "0352694a"],
-  "arecibo-plus": ["rounds", "953ab2f8"],
-  "arecibo-plus.scrambles": ["rounds.scrambles", "662f8f90"],
-  "armadillo-cube": ["assorted", "ab74b9ee"],
-  "armadillo-cube.model": ["assorted.model", "994d28e3"],
-  "ayi-3-layered-cheese-puzzle": ["assorted", "54db9fdf"],
-  "ayi-3-layered-cheese-puzzle.model": ["assorted.model", "e7220506"],
-  "bauhinium": ["rounds", "2398ebbe"],
-  "bauhinium-plus": ["rounds", "bc4bc2da"],
-  "brams-gear-2x2": ["bram-gear2", "aff40225"],
-  "brams-gear-2x2-plus": ["bram-gear2", "d481c3dd"],
-  "bump-meson-cube-6x6-xu-mod": ["gridmods", "cac48336"],
-  "bump-meson-cube-6x6-xu-mod.scrambles": ["gridmods.scrambles", "f9773b17"],
-  "calvins-3x3x5-fisher-barrel-cuboid": ["gridmods", "cf8475bb"],
-  "calvins-3x3x5-fisher-rocket-v1": ["gridmods", "b1ea26cc"],
-  "calvins-3x3x5-fisher-star-cuboid": ["gridmods", "0ced4f1a"],
-  "calvins-4x4-fisher-cube": ["gridmods", "2e278e3d"],
-  "calvins-4x4-glassy-house-cube-i": ["gridmods", "b81d6155"],
-  "calvins-4x4-inverted-glassy-house-cube-i": ["gridmods", "503d56d6"],
-  "calvins-4x4-inverted-glassy-house-cube-v3": ["gridmods", "7558a3b5"],
-  "calvins-4x4-inverted-glassy-house-cube-v4": ["gridmods", "2a4f6d44"],
-  "calvins-4x4-windmill-cube-extreme": ["gridmods", "d2282e2a"],
-  "calvins-4x4x5-fisher-cuboid-center-shifted": ["gridmods", "dca13146"],
-  "calvins-bai-niao": ["remold", "a3953a8f"],
-  "calvins-bai-niao.model": ["remold.model", "b00b679e"],
-  "calvins-bao-niao-chao-feng-fisher-cube": ["assorted", "a84c2996"],
-  "calvins-bao-niao-chao-feng-fisher-cube.model": ["assorted.model", "7c5d611a"],
-  "calvins-bao-niao-chao-feng-fisher-cube.scrambles": ["assorted.scrambles", "59cd1634"],
-  "calvins-burr-cube-5.scrambles": ["bandaged.scrambles", "71c729aa"],
-  "calvins-crazy-megaminx": ["dodeca", "89c446c9"],
-  "calvins-crazy-megaminx.model": ["dodeca.model", "4c69c03d"],
-  "calvins-crazy-pyraminx": ["tetra", "7a5957cd"],
-  "calvins-crazy-pyraminx.model": ["tetra.model", "6aa6c4f4"],
-  "calvins-fisher-wall-cube-i": ["gridmods", "a882fe6b"],
-  "calvins-fisher-wall-cube-ii": ["gridmods", "1dcac049"],
-  "calvins-fisher-wall-cube-iii": ["gridmods", "cb0e5e8c"],
-  "calvins-flat-dino": ["remold", "9e01dece"],
-  "calvins-flat-dino.model": ["remold.model", "44c2f3d8"],
-  "calvins-full-function-crazy-3x3-center-locking": ["assorted", "136e1c88"],
-  "calvins-full-function-crazy-3x3-center-locking.model": ["assorted.model", "0da065c9"],
-  "calvins-full-function-crazy-3x3-center-locking.scrambles": ["assorted.scrambles", "1b7aa3df"],
-  "calvins-full-function-crazy-tetrahedron": ["assorted", "ddda6126"],
-  "calvins-full-function-crazy-tetrahedron.model": ["assorted.model", "252db926"],
-  "calvins-ghost-heart-2x2": ["gridmods", "f49c906f"],
-  "calvins-horror-mirror-2x2": ["assorted", "e311e408"],
-  "calvins-horror-mirror-2x2.model": ["assorted.model", "63ccb815"],
-  "calvins-horror-mirror-3x3x3-cube": ["gridmods", "5aa0ec88"],
-  "calvins-inverted-house-cube": ["gridmods", "de6c8c6e"],
-  "calvins-irregular-cube": ["gridmods", "bc0432db"],
-  "calvins-lite-super-fisher-cube-v1": ["gridmods", "78c1b0de"],
-  "calvins-lite-super-fisher-cube-v2": ["gridmods", "21e3d90a"],
-  "calvins-lite-super-star-cube": ["gridmods", "758357de"],
-  "calvins-master-6x6-ai-bandage.scrambles": ["bandaged.scrambles", "72c0c348"],
-  "calvins-mirror-2-layer-cheese": ["shapemods", "976e9777"],
-  "calvins-mirror-2-layer-cheese.model": ["shapemods.model", "3c17cf25"],
-  "calvins-mirror-2-layer-super-square-1": ["shapemods", "57cea27d"],
-  "calvins-mirror-2-layer-super-square-1.model": ["shapemods.model", "3d3a5871"],
-  "calvins-mirror-square-1": ["shapemods", "9e31e3e9"],
-  "calvins-mirror-square-1.model": ["shapemods.model", "e6684e8c"],
-  "calvins-monster-house-cube": ["gridmods", "271000f5"],
-  "calvins-noah-ark-4x4": ["gridmods", "1f4ddb1e"],
-  "calvins-pyraminx-star-2x2": ["assorted", "5590d015"],
-  "calvins-pyraminx-star-2x2.model": ["assorted.model", "abed3e34"],
-  "calvins-square-2": ["shapemods", "7df760a5"],
-  "calvins-square-2.model": ["shapemods.model", "dff95440"],
-  "calvins-square-3-plus-v1": ["shapemods", "c74bca14"],
-  "calvins-square-3-plus-v1.model": ["shapemods.model", "dc550395"],
-  "calvins-square-3-plus-v2": ["shapemods", "78ab8674"],
-  "calvins-square-3-plus-v2.model": ["shapemods.model", "e444bff2"],
-  "calvins-sydney-opera-house-3x3-v1": ["gridmods", "62ed527c"],
-  "calvins-sydney-opera-house-3x3-v2": ["gridmods", "d691f40a"],
-  "calvins-sydney-opera-house-4x4-i": ["gridmods", "a91e82da"],
-  "calvins-time-wheel-pyraminx": ["tetra", "ca8adcb0"],
-  "calvins-time-wheel-pyraminx.model": ["tetra.model", "ace41fd3"],
-  "calvins-twisted-2x2": ["assorted", "e5eee0c7"],
-  "calvins-twisted-2x2.model": ["assorted.model", "5691cc07"],
-  "calvins-windmill-wall-cube-i": ["gridmods", "22e79971"],
-  "calvins-windmill-wall-cube-ii": ["gridmods", "1a12dc45"],
-  "calvins-windmill-wall-cube-iii": ["gridmods", "41ce4172"],
-  "calvins-x-2x2-v2": ["assorted", "8d4fc190"],
-  "calvins-x-2x2-v2.model": ["assorted.model", "4fd83243"],
-  "calvins-x-2x2-v3": ["assorted", "a29f9053"],
-  "calvins-x-2x2-v3.model": ["assorted.model", "0226c775"],
-  "carls-bubbloid-4x4x5": ["bubbloid4x4x5", "9015a38f"],
-  "carls-bubbloid-5x5x4": ["bubbloid", "a4122804"],
-  "chester-4x4-halfish-cube": ["gridmods", "081c105c"],
-  "chester-4x4-halfish-cube-ii": ["gridmods", "df2003ae"],
-  "chester-4x4-megamorphix-in-cube": ["gridmods", "6449c20a"],
-  "chester-4x4-windmill-ultimate-cube": ["gridmods", "a09f2370"],
-  "clover-octahedron-fragmentation": ["cloveroct", "877bf038"],
-  "clover-octahedron-fragmentation.scrambles": ["cloveroct.scrambles", "ae6bf390"],
-  "conaminx": ["remold", "2cbbf440"],
-  "conaminx.model": ["remold.model", "fdd4eb5e"],
-  "crazybad-4x4x6-fisher-cuboid": ["gridmods", "bb5f0d02"],
-  "cubestyle-4x4-axis-cube": ["gridmods", "7f715fa9"],
-  "curvy-copter": ["curvy", "38a0e995"],
-  "curvy-copter-plus": ["curvy", "7739dba2"],
-  "curvy-copter-plus.scrambles": ["curvy.scrambles", "7031b862"],
-  "curvy-copter.scrambles": ["curvy.scrambles", "0d46da88"],
-  "curvystar": ["rounds", "71be100a"],
-  "davids-gear-cube": ["david", "9fc28b53"],
-  "dayan-12-axis-hexadecagon": ["assorted", "0491bf86"],
-  "dayan-12-axis-hexadecagon.model": ["assorted.model", "c9c64797"],
-  "dayan-12-axis-hexadecagon.scrambles": ["assorted.scrambles", "5350a93a"],
-  "dayan-12-axis-puzzle-ball": ["assorted", "3bd7d4e8"],
-  "dayan-12-axis-puzzle-ball.model": ["assorted.model", "6d98b12a"],
-  "dayan-12-axis-puzzle-ball.scrambles": ["assorted.scrambles", "f5772171"],
-  "dayan-16-axis-hexadecagon": ["assorted", "ed9484b5"],
-  "dayan-16-axis-hexadecagon.model": ["assorted.model", "c6628e65"],
-  "dayan-16-axis-hexadecagon.scrambles": ["assorted.scrambles", "549125a2"],
-  "dayan-30-axis-hexadecagon": ["assorted", "f755b754"],
-  "dayan-30-axis-hexadecagon.model": ["assorted.model", "b0e83fe3"],
-  "dayan-30-axis-hexadecagon.scrambles": ["assorted.scrambles", "042d0f14"],
-  "dayan-30-axis-wheels-of-wisdom": ["assorted", "1cde7598"],
-  "dayan-30-axis-wheels-of-wisdom.model": ["assorted.model", "d67e58fd"],
-  "dayan-30-axis-wheels-of-wisdom.scrambles": ["assorted.scrambles", "510ed57d"],
-  "dayan-bagua-cube.scrambles": ["bagua.scrambles", "313885ee"],
-  "dayan-bermuda-barrel": ["assorted", "a136ed27"],
-  "dayan-bermuda-barrel.model": ["assorted.model", "bb4fa01e"],
-  "dayan-bermuda-cube-earth": ["assorted", "4724cfab"],
-  "dayan-bermuda-cube-earth.model": ["assorted.model", "9d6dfcc8"],
-  "dayan-bermuda-cube-jupiter": ["assorted", "be71be57"],
-  "dayan-bermuda-cube-jupiter.model": ["assorted.model", "95fa6263"],
-  "dayan-bermuda-cube-mars": ["assorted", "639cb17e"],
-  "dayan-bermuda-cube-mars.model": ["assorted.model", "9464724a"],
-  "dayan-bermuda-cube-mars.scrambles": ["assorted.scrambles", "c387e00a"],
-  "dayan-bermuda-cube-mercury": ["assorted", "753cdfb0"],
-  "dayan-bermuda-cube-mercury.model": ["assorted.model", "a9d7ad82"],
-  "dayan-bermuda-cube-neptune": ["assorted", "e9fc128a"],
-  "dayan-bermuda-cube-neptune.model": ["assorted.model", "f12c5403"],
-  "dayan-bermuda-cube-saturn": ["assorted", "d28d8ffb"],
-  "dayan-bermuda-cube-saturn.model": ["assorted.model", "ab1d3bf3"],
-  "dayan-bermuda-cube-saturn.scrambles": ["assorted.scrambles", "2840bffd"],
-  "dayan-bermuda-cube-uranus": ["assorted", "6e077eea"],
-  "dayan-bermuda-cube-uranus.model": ["assorted.model", "40570c8c"],
-  "dayan-bermuda-cube-uranus.scrambles": ["assorted.scrambles", "c650165a"],
-  "dayan-bermuda-cube-venus": ["assorted", "e9a23f44"],
-  "dayan-bermuda-cube-venus.model": ["assorted.model", "fe380001"],
-  "dayan-bermuda-house-i": ["assorted", "45a5036d"],
-  "dayan-bermuda-house-i.model": ["assorted.model", "92eeb1c1"],
-  "dayan-bermuda-house-ii": ["assorted", "31fda394"],
-  "dayan-bermuda-house-ii.model": ["assorted.model", "4798008b"],
-  "dayan-bermuda-megaminx-earth": ["assorted", "d2b4f732"],
-  "dayan-bermuda-megaminx-earth.model": ["assorted.model", "411e4ffe"],
-  "dayan-bermuda-megaminx-earth.scrambles": ["assorted.scrambles", "e54fc00b"],
-  "dayan-bermuda-megaminx-jupiter": ["assorted", "2a3e259c"],
-  "dayan-bermuda-megaminx-jupiter.model": ["assorted.model", "fd560044"],
-  "dayan-bermuda-megaminx-jupiter.scrambles": ["assorted.scrambles", "38cd7be7"],
-  "dayan-bermuda-megaminx-mars": ["assorted", "a41baf25"],
-  "dayan-bermuda-megaminx-mars.model": ["assorted.model", "1709850d"],
-  "dayan-bermuda-megaminx-mars.scrambles": ["assorted.scrambles", "5450b95d"],
-  "dayan-bermuda-megaminx-mercury": ["assorted", "d25fcd8f"],
-  "dayan-bermuda-megaminx-mercury.model": ["assorted.model", "052e658a"],
-  "dayan-bermuda-megaminx-mercury.scrambles": ["assorted.scrambles", "de1e25e9"],
-  "dayan-bermuda-megaminx-neptune": ["assorted", "bae04d2c"],
-  "dayan-bermuda-megaminx-neptune.model": ["assorted.model", "77976d54"],
-  "dayan-bermuda-megaminx-neptune.scrambles": ["assorted.scrambles", "e89bd5bd"],
-  "dayan-bermuda-megaminx-saturn": ["assorted", "c49da41c"],
-  "dayan-bermuda-megaminx-saturn.model": ["assorted.model", "92bd4b7c"],
-  "dayan-bermuda-megaminx-saturn.scrambles": ["assorted.scrambles", "d5b8f843"],
-  "dayan-bermuda-megaminx-uranus": ["assorted", "6109db9b"],
-  "dayan-bermuda-megaminx-uranus.model": ["assorted.model", "c97a8db5"],
-  "dayan-bermuda-megaminx-uranus.scrambles": ["assorted.scrambles", "405b7a54"],
-  "dayan-bermuda-megaminx-venus": ["assorted", "7d2e01e7"],
-  "dayan-bermuda-megaminx-venus.model": ["assorted.model", "2e318d5a"],
-  "dayan-bermuda-megaminx-venus.scrambles": ["assorted.scrambles", "534f1c93"],
-  "dayan-bermuda-sunflower": ["assorted", "f50351c7"],
-  "dayan-bermuda-sunflower.model": ["assorted.model", "28c237d1"],
-  "dayan-biyiniao": ["biyiniao", "157a402d"],
-  "dayan-biyiniao.scrambles": ["biyiniao.scrambles", "3e2674d4"],
-  "dayan-crazy-megaminx-earth": ["dodeca", "42728ce3"],
-  "dayan-crazy-megaminx-earth.model": ["dodeca.model", "a6fa5e36"],
-  "dayan-crazy-megaminx-jupiter": ["dodeca", "42728ce3"],
-  "dayan-crazy-megaminx-jupiter.model": ["dodeca.model", "a6fa5e36"],
-  "dayan-crazy-megaminx-mars": ["dodeca", "42728ce3"],
-  "dayan-crazy-megaminx-mars.model": ["dodeca.model", "a6fa5e36"],
-  "dayan-crazy-megaminx-mercury": ["dodeca", "42728ce3"],
-  "dayan-crazy-megaminx-mercury.model": ["dodeca.model", "a6fa5e36"],
-  "dayan-crazy-megaminx-neptune": ["dodeca", "42728ce3"],
-  "dayan-crazy-megaminx-neptune.model": ["dodeca.model", "a6fa5e36"],
-  "dayan-crazy-megaminx-saturn": ["dodeca", "42728ce3"],
-  "dayan-crazy-megaminx-saturn.model": ["dodeca.model", "a6fa5e36"],
-  "dayan-crazy-megaminx-uranus": ["dodeca", "42728ce3"],
-  "dayan-crazy-megaminx-uranus.model": ["dodeca.model", "a6fa5e36"],
-  "dayan-crazy-megaminx-venus": ["dodeca", "42728ce3"],
-  "dayan-crazy-megaminx-venus.model": ["dodeca.model", "a6fa5e36"],
-  "dayan-dino-skewb": ["remold", "d2419904"],
-  "dayan-dino-skewb.model": ["remold.model", "e0b95265"],
-  "dayan-gem-10.scrambles": ["gem.scrambles", "7f86933a"],
-  "dayan-gem-2.scrambles": ["gem.scrambles", "49f61120"],
-  "dayan-gem-7.scrambles": ["gem.scrambles", "1a9418a9"],
-  "dayan-hydrangea": ["assorted", "e53176a0"],
-  "dayan-hydrangea.model": ["assorted.model", "e8bdca08"],
-  "dayan-master-f-skewb": ["remold", "0f99fc8e"],
-  "dayan-master-f-skewb.model": ["remold.model", "2b3425e0"],
-  "dayan-mf8-crazy-3x3-2-faces": ["assorted", "e671ce3a"],
-  "dayan-mf8-crazy-3x3-2-faces.model": ["assorted.model", "9d561791"],
-  "dayan-mf8-crazy-3x3-2-faces.scrambles": ["assorted.scrambles", "186d4eee"],
-  "dayan-mf8-crazy-3x3-4-faces": ["assorted", "d753dffc"],
-  "dayan-mf8-crazy-3x3-4-faces.model": ["assorted.model", "5ec27508"],
-  "dayan-mf8-crazy-3x3-4-faces.scrambles": ["assorted.scrambles", "c9d38fdf"],
-  "dayan-mf8-crazy-3x3-plus-earth": ["assorted", "0d4b1883"],
-  "dayan-mf8-crazy-3x3-plus-earth.model": ["assorted.model", "d5fd0b3f"],
-  "dayan-mf8-crazy-3x3-plus-earth.scrambles": ["assorted.scrambles", "454d9916"],
-  "dayan-mf8-crazy-3x3-plus-jupiter": ["assorted", "023abf87"],
-  "dayan-mf8-crazy-3x3-plus-jupiter.model": ["assorted.model", "d5fd0b3f"],
-  "dayan-mf8-crazy-3x3-plus-mars": ["assorted", "16519ea8"],
-  "dayan-mf8-crazy-3x3-plus-mars.model": ["assorted.model", "d5fd0b3f"],
-  "dayan-mf8-crazy-3x3-plus-mars.scrambles": ["assorted.scrambles", "8f945a11"],
-  "dayan-mf8-crazy-3x3-plus-mercury": ["assorted", "a465bb80"],
-  "dayan-mf8-crazy-3x3-plus-mercury.model": ["assorted.model", "d5fd0b3f"],
-  "dayan-mf8-crazy-3x3-plus-mercury.scrambles": ["assorted.scrambles", "a13a57cb"],
-  "dayan-mf8-crazy-3x3-plus-neptune": ["assorted", "b4a821c6"],
-  "dayan-mf8-crazy-3x3-plus-neptune.model": ["assorted.model", "d5fd0b3f"],
-  "dayan-mf8-crazy-3x3-plus-neptune.scrambles": ["assorted.scrambles", "e1da63d0"],
-  "dayan-mf8-crazy-3x3-plus-saturn": ["assorted", "12434d02"],
-  "dayan-mf8-crazy-3x3-plus-saturn.model": ["assorted.model", "d5fd0b3f"],
-  "dayan-mf8-crazy-3x3-plus-uranus": ["assorted", "ffdf5ce5"],
-  "dayan-mf8-crazy-3x3-plus-uranus.model": ["assorted.model", "d5fd0b3f"],
-  "dayan-mf8-crazy-3x3-plus-uranus.scrambles": ["assorted.scrambles", "c96aba42"],
-  "dayan-mf8-crazy-3x3-plus-venus": ["assorted", "a28a610a"],
-  "dayan-mf8-crazy-3x3-plus-venus.model": ["assorted.model", "d5fd0b3f"],
-  "dayan-mf8-crazy-3x3-plus-venus.scrambles": ["assorted.scrambles", "2bbfa726"],
-  "dayan-mf8-crazy-octahedron-plus-jupiter": ["assorted", "7aff16d7"],
-  "dayan-mf8-crazy-octahedron-plus-jupiter.model": ["assorted.model", "ba269b10"],
-  "dayan-mf8-crazy-octahedron-plus-mars": ["assorted", "7aff16d7"],
-  "dayan-mf8-crazy-octahedron-plus-mars.model": ["assorted.model", "ba269b10"],
-  "dayan-mf8-crazy-octahedron-plus-mercury": ["assorted", "f0caebfe"],
-  "dayan-mf8-crazy-octahedron-plus-mercury.model": ["assorted.model", "d79756de"],
-  "dayan-mf8-crazy-octahedron-plus-saturn": ["assorted", "f0caebfe"],
-  "dayan-mf8-crazy-octahedron-plus-saturn.model": ["assorted.model", "d79756de"],
-  "dayan-mf8-crazy-octahedron-plus-venus": ["assorted", "b8349fcc"],
-  "dayan-mf8-crazy-octahedron-plus-venus.model": ["assorted.model", "dc194ed1"],
-  "dayan-shuangfeiyan": ["shuangfeiyan", "bceb3431"],
-  "dayan-shuangfeiyan.scrambles": ["shuangfeiyan.scrambles", "faa50060"],
-  "dayan-wheels-of-wisdom": ["assorted", "e391a03d"],
-  "dayan-wheels-of-wisdom.model": ["assorted.model", "4de362ac"],
-  "dayan-wheels-of-wisdom.scrambles": ["assorted.scrambles", "b8289d73"],
-  "diansheng-2-layer-super-square-star": ["assorted", "60502a80"],
-  "diansheng-2-layer-super-square-star.model": ["assorted.model", "ee78ceea"],
-  "diansheng-2x2-house-circus": ["assorted", "c5acc1e4"],
-  "diansheng-2x2-house-circus.model": ["assorted.model", "c34a3cff"],
-  "diansheng-3x3-4-corner-hexagonal-dipyramid": ["gridmods", "4cf6aa26"],
-  "diansheng-3x3-hexagonal-dipyramid": ["gridmods", "c396ea21"],
-  "diansheng-4x4-hexagonal-dipyramid": ["gridmods", "f428c53c"],
-  "diansheng-blade-cube": ["gridmods", "55bcd024"],
-  "diansheng-carnation-tetrahedron": ["tetra", "aea4588b"],
-  "diansheng-carnation-tetrahedron.model": ["tetra.model", "e3a4f193"],
-  "diansheng-corner-turning-3x3": ["cubemods", "77918f76"],
-  "diansheng-corner-turning-3x3.model": ["cubemods.model", "d257c81f"],
-  "diansheng-crazy-3x3x2": ["assorted", "ed09e153"],
-  "diansheng-crazy-3x3x2.model": ["assorted.model", "14cc13f4"],
-  "diansheng-dual-octahedron.model": ["octahedra.model", "be3403dd"],
-  "diansheng-galaxy-2x2-magic-wheel": ["assorted", "fc62dbfe"],
-  "diansheng-galaxy-2x2-magic-wheel.model": ["assorted.model", "e00a1df1"],
-  "diansheng-galaxy-barrel-2x2": ["assorted", "29588684"],
-  "diansheng-galaxy-barrel-2x2.model": ["assorted.model", "7b066dae"],
-  "diansheng-galaxy-penrose-2x2": ["assorted", "6d2bde97"],
-  "diansheng-galaxy-penrose-2x2.model": ["assorted.model", "531b611c"],
-  "diansheng-galaxy-squished-2x2": ["assorted", "d49f70b0"],
-  "diansheng-galaxy-squished-2x2.model": ["assorted.model", "128b888f"],
-  "diansheng-galaxy-squished-3x3": ["gridmods", "e26e80e4"],
-  "diansheng-galaxy-squished-4x4": ["gridmods", "00b2dfbe"],
-  "diansheng-shield-cube": ["gridmods", "64883941"],
-  "diansheng-spiral-3x3": ["gridmods", "497d5688"],
-  "diansheng-ufo-cube": ["gridmods", "18f0c4cb"],
-  "diansheng-x2-cube": ["assorted", "d0cc9f50"],
-  "diansheng-x2-cube.model": ["assorted.model", "eec91b95"],
-  "double-pyraminx-v2.scrambles": ["bandaged.scrambles", "b6236958"],
-  "eitans-fishertwist-cube": ["assorted", "2cca425f"],
-  "eitans-fishertwist-cube.model": ["assorted.model", "82cbbe6a"],
-  "eitans-twist-cube": ["assorted", "8fdf02f6"],
-  "eitans-twist-cube.model": ["assorted.model", "0ac8a85a"],
-  "elite-kilominx": ["elitekilominx", "6a79e69d"],
-  "evgeniy-bubbleminx": ["remold", "6772f9cb"],
-  "evgeniy-bubbleminx.model": ["remold.model", "3c06b9af"],
-  "evgeniy-curvy-dino": ["remold", "6bfbbd72"],
-  "evgeniy-curvy-dino.model": ["remold.model", "df524259"],
-  "evgeniy-curvy-megaminx": ["dodeca", "602d01f8"],
-  "evgeniy-curvy-megaminx.model": ["dodeca.model", "d5b46f96"],
-  "evgeniy-icosahedron-carousel": ["icosa", "cf3ccfb0"],
-  "evgeniy-icosahedron-carousel.model": ["icosa.model", "d773e6dc"],
-  "evgeniy-icosahedron-dogix": ["icosa", "cf3ccfb0"],
-  "evgeniy-icosahedron-dogix.model": ["icosa.model", "22392fa9"],
-  "evgeniy-icosahedron-standard": ["icosa", "cf3ccfb0"],
-  "evgeniy-icosahedron-standard.model": ["icosa.model", "58b949ca"],
-  "evgeniy-pillow-dino": ["remold", "c884497e"],
-  "evgeniy-pillow-dino.model": ["remold.model", "597698a3"],
-  "evgeniy-spiral-5x5.scrambles": ["bandaged.scrambles", "49cecdd1"],
-  "evgeniy-void-dino": ["remold", "6bb54ddb"],
-  "evgeniy-void-dino.model": ["remold.model", "ec5c52e4"],
-  "fangcun-ghost-skewb": ["remold", "6e1195f6"],
-  "fangcun-ghost-skewb.model": ["remold.model", "b4d03ab1"],
-  "fangcun-house-cube-i": ["gridmods", "f3e859ab"],
-  "fangcun-house-cube-ii": ["gridmods", "8b103ca0"],
-  "fangcun-house-cube-iii": ["gridmods", "25ad66fa"],
-  "fangshi-kaleidoscope-hex-prism": ["assorted", "74edbe9e"],
-  "fangshi-kaleidoscope-hex-prism.model": ["assorted.model", "309cc20e"],
-  "fangshi-limcube-2x2-frame-pyraminx": ["assorted", "bfd05e73"],
-  "fangshi-limcube-2x2-frame-pyraminx.model": ["assorted.model", "65ced62b"],
-  "fangshi-limcube-2x2-frame-pyraminx.scrambles": ["assorted.scrambles", "a4d9ce63"],
-  "fangshi-limcube-2x2-ghost-cube-v1": ["gridmods", "edeea999"],
-  "fangshi-limcube-2x2-ghost-cube-v2": ["gridmods", "91c5bf70"],
-  "fangshi-limcube-2x2-transform-pyraminx": ["assorted", "06384268"],
-  "fangshi-limcube-2x2-transform-pyraminx.model": ["assorted.model", "b4de7669"],
-  "fangshi-limcube-3x3-dreidel-v2": ["assorted", "459d52d5"],
-  "fangshi-limcube-3x3-dreidel-v2.model": ["assorted.model", "6dec6cce"],
-  "fangshi-limcube-morpho-deidamia": ["assorted", "93e75c7f"],
-  "fangshi-limcube-morpho-deidamia.model": ["assorted.model", "ae3f6c59"],
-  "fangshi-limcube-morpho-deidamia.scrambles": ["assorted.scrambles", "1ee8db8f"],
-  "fangshi-limcube-morpho-helena": ["assorted", "d90b7935"],
-  "fangshi-limcube-morpho-helena.model": ["assorted.model", "a80ca7b5"],
-  "fangshi-limcube-morpho-helena.scrambles": ["assorted.scrambles", "4b370bc3"],
-  "fangshi-limcube-morpho-helenor-octavia": ["assorted", "a310b725"],
-  "fangshi-limcube-morpho-helenor-octavia.model": ["assorted.model", "1a4a81bc"],
-  "fangshi-limcube-morpho-helenor-octavia.scrambles": ["assorted.scrambles", "6b154cba"],
-  "fangshi-limcube-morpho-marinita": ["assorted", "f69b9777"],
-  "fangshi-limcube-morpho-marinita.model": ["assorted.model", "3e08cc67"],
-  "fangshi-limcube-morpho-marinita.scrambles": ["assorted.scrambles", "5a7ac601"],
-  "fangshi-limcube-venom-cube": ["assorted", "4010e9eb"],
-  "fangshi-limcube-venom-cube.model": ["assorted.model", "4efc4c92"],
-  "fangshi-limcube-void-star-wheel": ["assorted", "8e759be8"],
-  "fangshi-limcube-void-star-wheel.model": ["assorted.model", "ed79bd40"],
-  "fangshi-limcube-void-star-wheel.scrambles": ["assorted.scrambles", "0d892600"],
-  "fanxin-3x3-octahedron": ["gridmods", "e4f29242"],
-  "fanxin-hexagonal-prism": ["gridmods", "e5309214"],
-  "fanxin-nautilus-cube": ["assorted", "1a09f9cd"],
-  "fanxin-nautilus-cube.model": ["assorted.model", "373ee5fa"],
-  "fanxin-pyraminx-v1": ["remold", "e543cc78"],
-  "fanxin-pyraminx-v1.model": ["remold.model", "bbf9b7c1"],
-  "fanxin-pyraminx-v2": ["remold", "57b7c1e9"],
-  "fanxin-pyraminx-v2.model": ["remold.model", "bc47efff"],
-  "fanxin-pyraminx-v3": ["remold", "7db1f685"],
-  "fanxin-pyraminx-v3.model": ["remold.model", "dd4d803d"],
-  "fenz-bermuda-flower-earth": ["assorted", "3ef29201"],
-  "fenz-bermuda-flower-earth.model": ["assorted.model", "f9816e5b"],
-  "fenz-bermuda-flower-mars": ["assorted", "81c0f8bb"],
-  "fenz-bermuda-flower-mars.model": ["assorted.model", "5f99d729"],
-  "fenz-bermuda-flower-mercury": ["assorted", "075e137f"],
-  "fenz-bermuda-flower-mercury.model": ["assorted.model", "d72ae912"],
-  "fenz-bermuda-flower-venus": ["assorted", "e45f2d2c"],
-  "fenz-bermuda-flower-venus.model": ["assorted.model", "ed7b4caa"],
-  "fenz-bermuda-pyraminx-earth": ["assorted", "99b705be"],
-  "fenz-bermuda-pyraminx-earth.model": ["assorted.model", "bd3844ba"],
-  "fenz-bermuda-pyraminx-mercury": ["assorted", "b5741e7d"],
-  "fenz-bermuda-pyraminx-mercury.model": ["assorted.model", "d7124f85"],
-  "fenz-bermuda-pyraminx-venus": ["assorted", "7d38cf30"],
-  "fenz-bermuda-pyraminx-venus.model": ["assorted.model", "a77a2318"],
-  "four-leaf-clover-plus-6-color": ["cubemods", "19dda808"],
-  "four-leaf-clover-plus-6-color.model": ["cubemods.model", "4bc2149c"],
-  "four-leaf-clover-plus-6-color.scrambles": ["cubemods.scrambles", "aa324e89"],
-  "galaxy-hexastar-prism.scrambles": ["hexastar.scrambles", "eee4b521"],
-  "galaxy-icosaminx": ["remold", "4f73f354"],
-  "galaxy-icosaminx.model": ["remold.model", "41ce0901"],
-  "ge-ghost-square-5-plus": ["shapemods", "d52e0fee"],
-  "ge-ghost-square-5-plus.model": ["shapemods.model", "4c7cbb7c"],
-  "ge-square-5-5-layers": ["shapemods", "1fa3f11e"],
-  "ge-square-5-5-layers.model": ["shapemods.model", "cbe68e83"],
-  "ge-square-5-5-layers.scrambles": ["shapemods.scrambles", "2b2b17e4"],
-  "ge-square-5-plus": ["shapemods", "eb5e2e45"],
-  "ge-square-5-plus.model": ["shapemods.model", "38f1ed39"],
-  "ge-square-8-3-layers": ["shapemods", "32f7afd7"],
-  "ge-square-8-3-layers.model": ["shapemods.model", "a3304592"],
-  "gear-5x5": ["gear5", "fa85c9f6"],
-  "gear-gear-ball": ["gear3", "060b0a4e"],
-  "gear-gear-barrel": ["gear3", "317511f7"],
-  "gear-gear-egg": ["gear3", "f1161ae2"],
-  "gear-gear-mastermorphix": ["gear3", "96a40eb2"],
-  "gear-lanlan-gear-hexadecahedron": ["gear3", "d0cb11d6"],
-  "gear-lanlan-gear-hexagonal-dipyramid": ["gear3", "080f79dc"],
-  "gear-lanlan-gear-hexagonal-prism": ["gear3", "68ea30e1"],
-  "gear-lanlan-gear-octahedron": ["gear3", "f33174bf"],
-  "gear-lanlan-gear-rhombic-dodecahedron": ["gear3", "29875b9e"],
-  "gear-lanlan-gear-tetra-pyramid": ["gear3", "fbd33901"],
-  "gear-lanlan-gear-tetrakaidecahedron": ["gear3", "5bc6ba7b"],
-  "gear-shift": ["gear-shift", "5587ef57"],
-  "geared-mixup": ["geared-mixup", "92e87937"],
-  "ghost-gigaminx": ["remold", "cb263c84"],
-  "ghost-gigaminx.model": ["remold.model", "c040dd93"],
-  "ghost-gigaminx.scrambles": ["remold.scrambles", "0b98e932"],
-  "ghost-hand-phoenix-3x3": ["gridmods", "7a3b2ec2"],
-  "ghost-megaminx": ["remold", "152a65de"],
-  "ghost-megaminx.model": ["remold.model", "058558c9"],
-  "glubicle-double-3x3.scrambles": ["bandaged.scrambles", "1d648cc2"],
-  "golden-dodecahedron": ["shapemods", "788df54f"],
-  "golden-dodecahedron.model": ["shapemods.model", "da7a8daa"],
-  "grey-matter-3x3-bastinazo-cube": ["assorted", "98cc459f"],
-  "grey-matter-3x3-bastinazo-cube.model": ["assorted.model", "c5b72780"],
-  "hanoiminx": ["dodeca", "b00f140b"],
-  "hanoiminx.model": ["dodeca.model", "6bd87b60"],
-  "hellocube-gear-cube-extreme": ["gearworks", "866b1bb4"],
-  "heshu-gear-pyraminx": ["tetra", "1ed3b98e"],
-  "heshu-gear-pyraminx.model": ["tetra.model", "5e76e4e9"],
-  "hungarian-rings": ["rounds", "e5657ec2"],
-  "hunter-pillowed-2x4x6-cuboid": ["gridmods", "3b68361c"],
-  "j2-triangular-prism": ["prisms", "a7edea23"],
-  "j2-triangular-prism.model": ["prisms.model", "36a2c000"],
-  "ji-ghost-square-golden-egg": ["shapemods", "86b311f7"],
-  "ji-ghost-square-golden-egg.model": ["shapemods.model", "686af11b"],
-  "ji-sq1-time-machine": ["shapemods", "f28f4766"],
-  "ji-sq1-time-machine.model": ["shapemods.model", "b90fe7f1"],
-  "jumble-prism-1": ["prisms", "bb29a949"],
-  "jumble-prism-1.model": ["prisms.model", "d1169e81"],
-  "jumble-prism-2": ["prisms", "bb29a949"],
-  "jumble-prism-2.model": ["prisms.model", "d1169e81"],
-  "kanyon-2-circle-puzzle": ["rounds", "f3dff5d4"],
-  "kanyon-2x2-constrained-square-1": ["shapemods", "01fc7081"],
-  "kanyon-2x2-constrained-square-1.model": ["shapemods.model", "26ce77ae"],
-  "kanyon-2x3-square-1": ["shapemods", "78b0b368"],
-  "kanyon-2x3-square-1.model": ["shapemods.model", "0ba09ff7"],
-  "kanyon-bandaged-circle-square-1": ["shapemods", "1047ed18"],
-  "kanyon-bandaged-circle-square-1.model": ["shapemods.model", "37b7bb94"],
-  "kanyon-curvy-pentagon-1": ["assorted", "99dfda35"],
-  "kanyon-curvy-pentagon-1.model": ["assorted.model", "7b3765fe"],
-  "kanyon-fot-face-obstructed-tetrahedron": ["tetra", "8b8e962d"],
-  "kanyon-fot-face-obstructed-tetrahedron.model": ["tetra.model", "7a6252b9"],
-  "kanyon-ghost-square-1": ["shapemods", "673a1ced"],
-  "kanyon-ghost-square-1.model": ["shapemods.model", "52d2ab1a"],
-  "kanyon-heptagon-1": ["assorted", "55c2a342"],
-  "kanyon-heptagon-1.model": ["assorted.model", "9f696560"],
-  "kanyon-hexagon-0": ["assorted", "97239683"],
-  "kanyon-hexagon-0-tower": ["assorted", "e0893dac"],
-  "kanyon-hexagon-0-tower.model": ["assorted.model", "2b325692"],
-  "kanyon-hexagon-0.model": ["assorted.model", "aa882ab3"],
-  "kanyon-hexagon-1": ["assorted", "e2c55da9"],
-  "kanyon-hexagon-1.model": ["assorted.model", "5cd18fc1"],
-  "kanyon-kaleidoscope-cuboctahedron": ["assorted", "2b26c42b"],
-  "kanyon-kaleidoscope-cuboctahedron.model": ["assorted.model", "dfeccb26"],
-  "kanyon-octagon-1": ["assorted", "827caec8"],
-  "kanyon-octagon-1.model": ["assorted.model", "3b5198ff"],
-  "kanyon-square-equal": ["shapemods", "a85d702c"],
-  "kanyon-square-equal.model": ["shapemods.model", "9503968a"],
-  "kanyon-square-honeycomb": ["assorted", "775d4fc9"],
-  "kanyon-square-honeycomb.model": ["assorted.model", "43364d89"],
-  "kanyon-triangle-1": ["assorted", "f3e2b4b1"],
-  "kanyon-triangle-1.model": ["assorted.model", "c622697b"],
-  "kanyon-wavy-2-circle-puzzle": ["rounds", "1d9b44d4"],
-  "kilominx": ["kilominx", "928e35df"],
-  "kilominx-8x8": ["kilominx8", "2c23cb96"],
-  "lam-curvy-square-5": ["shapemods", "933f2e90"],
-  "lam-curvy-square-5.model": ["shapemods.model", "7da0b36f"],
-  "lanlan-12-axis-dodecahedron": ["dodeca", "15590262"],
-  "lanlan-12-axis-dodecahedron.model": ["dodeca.model", "34cd3dce"],
-  "lanlan-12-axis-dodecahedron.scrambles": ["dodeca.scrambles", "f07f228c"],
-  "lanlan-2x2-dodecahedron": ["assorted", "4b9a11fd"],
-  "lanlan-2x2-dodecahedron.model": ["assorted.model", "81fcbef1"],
-  "lanlan-3x3-diamond": ["gridmods", "80a14492"],
-  "lanlan-4-corners": ["remold", "e3a793c2"],
-  "lanlan-4-corners.model": ["remold.model", "1e8013ca"],
-  "lanlan-4-corners.scrambles": ["remold.scrambles", "d5095802"],
-  "lanlan-4x4-octahedron.model": ["octahedra.model", "b406bc33"],
-  "lanlan-andromeda-cube": ["andromeda", "30e1254c"],
-  "lanlan-andromeda-cube.scrambles": ["andromeda.scrambles", "554dfc3a"],
-  "lanlan-butterflower-cube": ["butterflower", "1712c14f"],
-  "lanlan-butterflower-cube.scrambles": ["butterflower.scrambles", "9f10d74b"],
-  "lanlan-cane-ball": ["assorted", "09e05c43"],
-  "lanlan-cane-ball.model": ["assorted.model", "8315d30b"],
-  "lanlan-clover-octahedron-cube": ["assorted", "f6260b17"],
-  "lanlan-clover-octahedron-cube.model": ["assorted.model", "a36d5203"],
-  "lanlan-clover-octahedron-cube.scrambles": ["assorted.scrambles", "8a11273f"],
-  "lanlan-curvy-rhombohedron": ["remold", "3c5bdbdf"],
-  "lanlan-curvy-rhombohedron.model": ["remold.model", "544e27e5"],
-  "lanlan-curvy-windmill-cube": ["assorted", "73a33c27"],
-  "lanlan-curvy-windmill-cube.model": ["assorted.model", "7357a412"],
-  "lanlan-ddr-pillowed-3x3-rhombohedron": ["gridmods", "45b11c48"],
-  "lanlan-edge-turning-octahedron.scrambles": ["eto.scrambles", "9a34af40"],
-  "lanlan-five-star": ["assorted", "9cdef4ee"],
-  "lanlan-five-star.model": ["assorted.model", "ff59f485"],
-  "lanlan-flower-copter": ["flowercopter", "7c6e8ef7"],
-  "lanlan-flower-copter.scrambles": ["flowercopter.scrambles", "56f5e9b8"],
-  "lanlan-gear-honey-copter": ["assorted", "d7fb82f7"],
-  "lanlan-gear-honey-copter.model": ["assorted.model", "3d296fcb"],
-  "lanlan-gear-megaminx": ["gearmegaminx", "5cf2d867"],
-  "lanlan-geary-cube": ["gearworks", "e4f7e9b5"],
-  "lanlan-grid-skewb": ["remold", "2351db9a"],
-  "lanlan-grid-skewb.model": ["remold.model", "473c63f8"],
-  "lanlan-honey-copter": ["assorted", "00a6c3f4"],
-  "lanlan-honey-copter.model": ["assorted.model", "62beeeee"],
-  "lanlan-master-clover-cube": ["masterclover", "b9811039"],
-  "lanlan-master-clover-cube.scrambles": ["masterclover.scrambles", "eae4b76f"],
-  "lanlan-master-skewb": ["remold", "a4a34fb7"],
-  "lanlan-master-skewb.model": ["remold.model", "18f8c604"],
-  "lanlan-mosaic-cube": ["mosaic", "b3e11dbc"],
-  "lanlan-nested-cube": ["remold", "8de3aebe"],
-  "lanlan-nested-cube.model": ["remold.model", "b519a1a8"],
-  "lanlan-phoenix-eyes": ["remold", "770716f1"],
-  "lanlan-phoenix-eyes.model": ["remold.model", "a7ac3d3c"],
-  "lanlan-rex-cube": ["remold", "1ba4b1fb"],
-  "lanlan-rex-cube.model": ["remold.model", "6ea503a3"],
-  "lanlan-rhombic-dodecahedron": ["gridmods", "892e781a"],
-  "lanlan-scopperil": ["assorted", "ec88e8ed"],
-  "lanlan-scopperil.model": ["assorted.model", "c472bb2e"],
-  "lanlan-squished-skewb": ["remold", "a7c7a060"],
-  "lanlan-squished-skewb.model": ["remold.model", "f2501d89"],
-  "lanlan-star-pyraminx": ["tetra", "c5d59b3f"],
-  "lanlan-star-pyraminx.model": ["tetra.model", "d93a234c"],
-  "lanlan-star-pyraminx.scrambles": ["tetra.scrambles", "3a3689cf"],
-  "lanlan-sunflower-cube": ["sunflower", "61251b70"],
-  "lanlan-sunflower-cube.scrambles": ["sunflower.scrambles", "6189db3c"],
-  "lanlan-wolf-tooth-cube": ["assorted", "416688e9"],
-  "lanlan-wolf-tooth-cube.model": ["assorted.model", "66860ade"],
-  "lanlan-x-skewb": ["remold", "c77a972e"],
-  "lanlan-x-skewb.model": ["remold.model", "4cba1b3e"],
-  "lantern-wheel-cube": ["assorted", "f0202c3e"],
-  "lantern-wheel-cube.model": ["assorted.model", "451be060"],
-  "lantern-wheel-cube.scrambles": ["assorted.scrambles", "70ec3563"],
-  "lee-2x2-axis-cube-1": ["gridmods", "9ba13560"],
-  "lee-2x2-fisher-cube-1": ["gridmods", "301fe02f"],
-  "lee-2x2-windmill-cube": ["gridmods", "b218374a"],
-  "lee-3-axis-mutabilis-pyraminx": ["tetra", "8c58ec76"],
-  "lee-3-axis-mutabilis-pyraminx.model": ["tetra.model", "2e9d2155"],
-  "lee-3x3x2-split-mirror-cube": ["gridmods", "64a4c774"],
-  "lee-5x5x5-fisher-cuboid-tiled": ["gridmods", "ce43df51"],
-  "lee-6x6-fisher-cuboid": ["gridmods", "71ccc3ce"],
-  "lee-axis-cube-5x5": ["gridmods", "345ec1a4"],
-  "lee-axis-cube-6x6": ["gridmods", "9774c3a2"],
-  "lee-camouflage-mirror-4x4x4.scrambles": ["bandaged.scrambles", "71906d55"],
-  "lee-crazy-fisher-2x2": ["assorted", "973d4cda"],
-  "lee-crazy-fisher-2x2.model": ["assorted.model", "5247b51e"],
-  "lee-crazy-mirror-2x2": ["assorted", "af55c80e"],
-  "lee-crazy-mirror-2x2.model": ["assorted.model", "b40e4aa0"],
-  "lee-crazy-windmill-2x2": ["assorted", "badf8b7e"],
-  "lee-crazy-windmill-2x2.model": ["assorted.model", "d0f36612"],
-  "lee-dual-fisher-2x2": ["gridmods", "fcdc1125"],
-  "lee-dual-fisher-5x5": ["gridmods", "13b45ccf"],
-  "lee-dual-fisher-6x6": ["gridmods", "ae5d8165"],
-  "lee-ghost-crazy-3x3x2": ["assorted", "57294b8e"],
-  "lee-ghost-crazy-3x3x2.model": ["assorted.model", "c551f8a0"],
-  "lee-ghost-cube-3x3x2": ["gridmods", "818372f6"],
-  "lee-ghost-cube-4x4": ["gridmods", "bc07d541"],
-  "lee-ghost-cube-5x5": ["gridmods", "049a216f"],
-  "lee-ghost-cube-6x6": ["gridmods", "898c44de"],
-  "lee-ghost-cube-7x7": ["gridmods", "726d5df5"],
-  "lee-ghost-fisher-2x2": ["gridmods", "315b569f"],
-  "lee-ghost-windmill-2x2": ["gridmods", "f3ad1709"],
-  "lee-mirror-4x4x4-cube": ["gridmods", "b156e4c2"],
-  "lee-mirror-5x5x5-magnetic-cube": ["gridmods", "209b7c55"],
-  "lee-mirror-7x7-cube": ["gridmods", "88309aef"],
-  "lee-mirror-crazy-3x3x2": ["assorted", "a5dcbeee"],
-  "lee-mirror-crazy-3x3x2.model": ["assorted.model", "6ed8a0ba"],
-  "lee-mirror-kilominx": ["remold", "281ad7bb"],
-  "lee-mirror-kilominx.model": ["remold.model", "f9012c14"],
-  "lee-mirror-skewb": ["remold", "c74914cb"],
-  "lee-mirror-skewb.model": ["remold.model", "dce90d50"],
-  "lee-mirror-square-2": ["shapemods", "c0a0388b"],
-  "lee-mirror-square-2.model": ["shapemods.model", "0700e309"],
-  "lee-pyramid-pentahedron-tower-3x3": ["assorted", "b502d6cb"],
-  "lee-pyramid-pentahedron-tower-3x3.model": ["assorted.model", "f91385a6"],
-  "lee-pyramid-pentahedron-tower-fisher": ["remold", "8da96cc7"],
-  "lee-pyramid-pentahedron-tower-fisher.model": ["remold.model", "0f549bc3"],
-  "lee-square-2-barrel": ["shapemods", "a6575dbc"],
-  "lee-square-2-barrel.model": ["shapemods.model", "933ed3d4"],
-  "lee-square-2-shift-cube": ["shapemods", "18706672"],
-  "lee-square-2-shift-cube.model": ["shapemods.model", "9ce44ade"],
-  "lee-super-clover-plus": ["cubemods", "24884a3e"],
-  "lee-super-clover-plus.model": ["cubemods.model", "ab18914a"],
-  "lee-super-clover-plus.scrambles": ["cubemods.scrambles", "76d801dc"],
-  "lee-super-mirror-4x4": ["gridmods", "1f50608d"],
-  "lee-super-mirror-4x4.scrambles": ["gridmods.scrambles", "a2e02493"],
-  "lefun-2-layered-cheese-puzzle": ["assorted", "38be7a5e"],
-  "lefun-2-layered-cheese-puzzle.model": ["assorted.model", "538ab026"],
-  "lefun-2x2-dart": ["assorted", "f198db36"],
-  "lefun-2x2-dart.model": ["assorted.model", "4fe72f14"],
-  "lefun-3x3x2-pie": ["gridmods", "e49b8270"],
-  "lefun-4x4-windmill-cube": ["gridmods", "5f31080d"],
-  "lefun-deformed-3x3-centrosphere": ["assorted", "826414e6"],
-  "lefun-deformed-3x3-centrosphere.model": ["assorted.model", "0adc815f"],
-  "lefun-deformed-3x3-centrosphere.scrambles": ["assorted.scrambles", "fa9056a7"],
-  "lefun-gemini-pyraminx": ["tetra", "696999dc"],
-  "lefun-gemini-pyraminx.model": ["tetra.model", "b276daa0"],
-  "lefun-ghost-pyraminx": ["remold", "1296f7ed"],
-  "lefun-ghost-pyraminx.model": ["remold.model", "96483611"],
-  "lefun-megamorphix": ["gridmods", "fa9e5f0d"],
-  "limcube-2x2-ghost-cube": ["gridmods", "751420ae"],
-  "limcube-2x2-maple-leaf-cube": ["cubemods", "08c61192"],
-  "limcube-2x2-maple-leaf-cube.model": ["cubemods.model", "1fe55e2f"],
-  "limcube-2x2-transform-rhombohedron-ii": ["assorted", "fc602edc"],
-  "limcube-2x2-transform-rhombohedron-ii.model": ["assorted.model", "f006c761"],
-  "limcube-3x3-dreidel": ["dreidel", "a602b2ed"],
-  "limcube-3x3-dreidel.scrambles": ["dreidel.scrambles", "9a13b8cc"],
-  "limcube-cakez": ["cubemods", "9d52e132"],
-  "limcube-cakez.model": ["cubemods.model", "e0e0a958"],
-  "limcube-circle-pyramorphix-i": ["assorted", "18a50872"],
-  "limcube-circle-pyramorphix-i.model": ["assorted.model", "3d323800"],
-  "limcube-circle-pyramorphix-ii": ["assorted", "4570a12f"],
-  "limcube-circle-pyramorphix-ii.model": ["assorted.model", "bd643098"],
-  "limcube-crucis-cube-v1": ["cubemods", "e6f5ac30"],
-  "limcube-crucis-cube-v1.model": ["cubemods.model", "6ab29d56"],
-  "limcube-crucis-cube-v1.scrambles": ["cubemods.scrambles", "47ab41ce"],
-  "limcube-crucis-cube-v2": ["cubemods", "e6f5ac30"],
-  "limcube-crucis-cube-v2.model": ["cubemods.model", "6ab29d56"],
-  "limcube-crucis-cube-v2.scrambles": ["cubemods.scrambles", "5dd3d7f2"],
-  "limcube-crucis-cube-v3": ["cubemods", "7bfa2c17"],
-  "limcube-crucis-cube-v3.model": ["cubemods.model", "6ab29d56"],
-  "limcube-crucis-cube-v3.scrambles": ["cubemods.scrambles", "47c11c5c"],
-  "limcube-crucis-cube-v4": ["cubemods", "3acc0ff1"],
-  "limcube-crucis-cube-v4.model": ["cubemods.model", "6ab29d56"],
-  "limcube-crucis-mixup-cube": ["cubemods", "e70a4ba5"],
-  "limcube-crucis-mixup-cube.model": ["cubemods.model", "772d49e7"],
-  "limcube-discrete-pyraminx.scrambles": ["discretepyraminx.scrambles", "c1c2283f"],
-  "limcube-fission-skewb": ["cubemods", "e85b91bc"],
-  "limcube-fission-skewb.model": ["cubemods.model", "2e6e15d1"],
-  "limcube-ghostz-cube": ["cubemods", "2d8b1e1d"],
-  "limcube-ghostz-cube.model": ["cubemods.model", "5c61f532"],
-  "limcube-hexagram-octahedron.model": ["octahedra.model", "a7623643"],
-  "limcube-hollow-xo-cube": ["assorted", "6c21ca81"],
-  "limcube-hollow-xo-cube.model": ["assorted.model", "eff1bc45"],
-  "limcube-hyperv": ["cubemods", "a80750f6"],
-  "limcube-hyperv.model": ["cubemods.model", "dd155e87"],
-  "limcube-mixup-skewb-prism": ["cubemods", "67065d1f"],
-  "limcube-mixup-skewb-prism.model": ["cubemods.model", "673c0e94"],
-  "limcube-mixup-skewb-prism.scrambles": ["cubemods.scrambles", "b4055b82"],
-  "limcube-rexo-cube": ["cubemods", "5553839f"],
-  "limcube-rexo-cube.model": ["cubemods.model", "d93ab036"],
-  "limcube-rexo-cube.scrambles": ["cubemods.scrambles", "08089369"],
-  "limcube-rhombohedron-iii": ["assorted", "8d34f898"],
-  "limcube-rhombohedron-iii.model": ["assorted.model", "539db46e"],
-  "limcube-skewby-copter-extreme": ["skewbyextreme", "cfdb1c67"],
-  "limcube-skewby-copter-extreme.scrambles": ["skewbyextreme.scrambles", "b4b381be"],
-  "limcube-superz": ["cubemods", "5315277a"],
-  "limcube-superz.model": ["cubemods.model", "bb154724"],
-  "limcube-wonderz": ["cubemods", "8de84001"],
-  "limcube-wonderz.model": ["cubemods.model", "bb154724"],
-  "maltese-gear-cube": ["maltese", "733ecb6d"],
-  "manish-cubo-copter-plus": ["assorted", "860ea6ab"],
-  "manish-cubo-copter-plus.model": ["assorted.model", "a8b0a331"],
-  "manish-cubo-copter-plus.scrambles": ["assorted.scrambles", "5de49b67"],
-  "manish-hexacopter": ["assorted", "59c29fb6"],
-  "manish-hexacopter.model": ["assorted.model", "6a0816b8"],
-  "manish-hexacopter.scrambles": ["assorted.scrambles", "3f918fa0"],
-  "manqube-4x4-burr-mirror": ["gridmods", "f87aeeb5"],
-  "manqube-4x4-curvy-mirror": ["gridmods", "346a2c94"],
-  "manqube-4x4-penrose-mirror": ["gridmods", "fc9de4a5"],
-  "manqube-5x5-burr-mirror": ["gridmods", "8a4210e2"],
-  "manqube-5x5-burr-mirror.scrambles": ["gridmods.scrambles", "76566398"],
-  "manqube-curvy-octahedron-megaminx": ["remold", "e50272fd"],
-  "manqube-curvy-octahedron-megaminx.model": ["remold.model", "7ddaff14"],
-  "manqube-icosahedron-skewb": ["remold", "a72326dd"],
-  "manqube-icosahedron-skewb.model": ["remold.model", "01dc8ef0"],
-  "manqube-rhombic-kilominx": ["remold", "ef1bb338"],
-  "manqube-rhombic-kilominx.model": ["remold.model", "a14aba3f"],
-  "maru-octagonal-prism": ["gridmods", "75985421"],
-  "master-kilominx": ["masterkilominx", "e9845530"],
-  "mefferts-flat-jing-pyraminx": ["tetra", "947876d0"],
-  "mefferts-flat-jing-pyraminx.model": ["tetra.model", "f04b5928"],
-  "mefferts-ghost-hedgehog": ["gridmods", "bdc62ee3"],
-  "mefferts-pillowed-pyraminx": ["remold", "49f8bdf2"],
-  "mefferts-pillowed-pyraminx.model": ["remold.model", "1a9033db"],
-  "mefferts-professor-pyraminx": ["tetra", "f9b8a662"],
-  "mefferts-professor-pyraminx.model": ["tetra.model", "6d53cdc7"],
-  "mefferts-pyraminx-diamond": ["assorted", "440f7fed"],
-  "mefferts-pyraminx-diamond.model": ["assorted.model", "ef81a2f9"],
-  "mefferts-pyrastar": ["assorted", "5590d015"],
-  "mefferts-pyrastar.model": ["assorted.model", "abed3e34"],
-  "mefferts-skewb-xtreme": ["remold", "ca65f89c"],
-  "mefferts-skewb-xtreme.model": ["remold.model", "ab80ecca"],
-  "mefferts-tetraminx-mod": ["tetra", "3890f47a"],
-  "mefferts-tetraminx-mod.model": ["tetra.model", "bb4d8a97"],
-  "mefferts-venus-cube": ["assorted", "d8e4824c"],
-  "mefferts-venus-cube.model": ["assorted.model", "a16e2cd6"],
-  "mefferts-venus-cube.scrambles": ["assorted.scrambles", "456eeb80"],
-  "megaminx-barrel-v1": ["remold", "195e1587"],
-  "megaminx-barrel-v1.model": ["remold.model", "9011c127"],
-  "megaminx-barrel-v2": ["remold", "437dc10c"],
-  "megaminx-barrel-v2.model": ["remold.model", "89085a63"],
-  "meilong-clover-3x3": ["cubemods", "2acfcc1a"],
-  "meilong-clover-3x3.model": ["cubemods.model", "6f9ade44"],
-  "meilong-clover-3x3.scrambles": ["cubemods.scrambles", "e1bdcb71"],
-  "meilong-rediminx": ["dodeca", "1a78230f"],
-  "meilong-rediminx.model": ["dodeca.model", "c1721861"],
-  "mf8-3x3-curvy-copter": ["assorted", "cd363e9f"],
-  "mf8-3x3-curvy-copter.model": ["assorted.model", "dce3ff9c"],
-  "mf8-3x3-curvy-copter.scrambles": ["assorted.scrambles", "8d295365"],
-  "mf8-5-layer-pentahedron": ["prisms", "e345fb53"],
-  "mf8-5-layer-pentahedron.model": ["prisms.model", "59500701"],
-  "mf8-bauhinia-ball": ["dodeca", "c4ae1944"],
-  "mf8-bauhinia-ball.model": ["dodeca.model", "bac5ee5a"],
-  "mf8-bauhinia-ball.scrambles": ["dodeca.scrambles", "93d9e317"],
-  "mf8-bauhinia-rex-dodecahedron": ["dodeca", "cedede45"],
-  "mf8-bauhinia-rex-dodecahedron.model": ["dodeca.model", "c3de74e4"],
-  "mf8-bauhinia-rex-dodecahedron.scrambles": ["dodeca.scrambles", "d25e3ac3"],
-  "mf8-big-dipper": ["sunfamily", "1c003b6a"],
-  "mf8-big-dipper.scrambles": ["sunfamily.scrambles", "f40716b9"],
-  "mf8-constrained-megaminx": ["dodeca", "3a88afee"],
-  "mf8-constrained-megaminx.model": ["dodeca.model", "8059f839"],
-  "mf8-crazy-2x2-plus-type-000": ["assorted", "f7fb326b"],
-  "mf8-crazy-2x2-plus-type-000.model": ["assorted.model", "3fe3cbb2"],
-  "mf8-crazy-2x2-plus-type-001": ["assorted", "ff98779e"],
-  "mf8-crazy-2x2-plus-type-001.model": ["assorted.model", "3fe3cbb2"],
-  "mf8-crazy-2x2-plus-type-011": ["assorted", "dd6668bc"],
-  "mf8-crazy-2x2-plus-type-011.model": ["assorted.model", "3fe3cbb2"],
-  "mf8-crazy-5-layer-pentahedron": ["assorted", "8968caf8"],
-  "mf8-crazy-5-layer-pentahedron.model": ["assorted.model", "9bd85fd6"],
-  "mf8-crazy-curvy-megaminx": ["dodeca", "cae1980b"],
-  "mf8-crazy-curvy-megaminx.model": ["dodeca.model", "7eb4c697"],
-  "mf8-crazy-grilles-i": ["assorted", "ed5c958a"],
-  "mf8-crazy-grilles-i.model": ["assorted.model", "f94b8bd3"],
-  "mf8-crazy-grilles-i.scrambles": ["assorted.scrambles", "7a55700c"],
-  "mf8-crazy-octahedron-i": ["assorted", "f59258fe"],
-  "mf8-crazy-octahedron-i.model": ["assorted.model", "061bba56"],
-  "mf8-crazy-octahedron-ii": ["assorted", "e68442ca"],
-  "mf8-crazy-octahedron-ii.model": ["assorted.model", "fa1b53ba"],
-  "mf8-crazy-octahedron-iii": ["assorted", "fd559c93"],
-  "mf8-crazy-octahedron-iii.model": ["assorted.model", "b7f131da"],
-  "mf8-crazy-pentahedron-earth": ["assorted", "13f6191a"],
-  "mf8-crazy-pentahedron-earth.model": ["assorted.model", "be759a9c"],
-  "mf8-crazy-pentahedron-jupiter": ["assorted", "33f595cc"],
-  "mf8-crazy-pentahedron-jupiter.model": ["assorted.model", "b04860a0"],
-  "mf8-crazy-pentahedron-mars": ["assorted", "13f6191a"],
-  "mf8-crazy-pentahedron-mars.model": ["assorted.model", "be759a9c"],
-  "mf8-crazy-pentahedron-mercury": ["assorted", "33f595cc"],
-  "mf8-crazy-pentahedron-mercury.model": ["assorted.model", "b04860a0"],
-  "mf8-crazy-pentahedron-neptune": ["assorted", "13f6191a"],
-  "mf8-crazy-pentahedron-neptune.model": ["assorted.model", "be759a9c"],
-  "mf8-crazy-pentahedron-saturn": ["assorted", "4d9ae723"],
-  "mf8-crazy-pentahedron-saturn.model": ["assorted.model", "24e88b3a"],
-  "mf8-crazy-pentahedron-uranus": ["assorted", "13f6191a"],
-  "mf8-crazy-pentahedron-uranus.model": ["assorted.model", "be759a9c"],
-  "mf8-crazy-pentahedron-venus": ["assorted", "4d9ae723"],
-  "mf8-crazy-pentahedron-venus.model": ["assorted.model", "24e88b3a"],
-  "mf8-crazy-pyraminx-crystal": ["assorted", "74ac7b18"],
-  "mf8-crazy-pyraminx-crystal.model": ["assorted.model", "4716c941"],
-  "mf8-crazy-pyraminx-crystal.scrambles": ["assorted.scrambles", "011d9bda"],
-  "mf8-crazy-rhomdo-plus": ["assorted", "de6eb46f"],
-  "mf8-crazy-rhomdo-plus.model": ["assorted.model", "ac7c0588"],
-  "mf8-crazy-rhomdo-plus.scrambles": ["assorted.scrambles", "8b65d2b3"],
-  "mf8-crazy-tetrahedron-plus-earth": ["assorted", "f875a877"],
-  "mf8-crazy-tetrahedron-plus-earth.model": ["assorted.model", "1f9dc72f"],
-  "mf8-crazy-tetrahedron-plus-earth.scrambles": ["assorted.scrambles", "c34df860"],
-  "mf8-crazy-tetrahedron-plus-jupiter": ["assorted", "19f9e730"],
-  "mf8-crazy-tetrahedron-plus-jupiter.model": ["assorted.model", "25e56e3b"],
-  "mf8-crazy-tetrahedron-plus-mars": ["assorted", "19f9e730"],
-  "mf8-crazy-tetrahedron-plus-mars.model": ["assorted.model", "25e56e3b"],
-  "mf8-crazy-tetrahedron-plus-mercury": ["assorted", "19f9e730"],
-  "mf8-crazy-tetrahedron-plus-mercury.model": ["assorted.model", "25e56e3b"],
-  "mf8-crazy-tetrahedron-plus-neptune": ["assorted", "787ab56d"],
-  "mf8-crazy-tetrahedron-plus-neptune.model": ["assorted.model", "5b4b069d"],
-  "mf8-crazy-tetrahedron-plus-saturn": ["assorted", "df7fad1d"],
-  "mf8-crazy-tetrahedron-plus-saturn.model": ["assorted.model", "4d47daea"],
-  "mf8-crazy-tetrahedron-plus-uranus": ["assorted", "8e00ceac"],
-  "mf8-crazy-tetrahedron-plus-uranus.model": ["assorted.model", "a8ceb2c6"],
-  "mf8-crazy-tetrahedron-plus-venus": ["assorted", "c7915bdb"],
-  "mf8-crazy-tetrahedron-plus-venus.model": ["assorted.model", "a59ed042"],
-  "mf8-crazy-tetrahedron-plus-venus.scrambles": ["assorted.scrambles", "2cd3dd3f"],
-  "mf8-crazy-unicorn-cube": ["assorted", "93f047ed"],
-  "mf8-crazy-unicorn-cube.model": ["assorted.model", "77fdefe6"],
-  "mf8-crystal-dreidel": ["assorted", "a5c7a005"],
-  "mf8-crystal-dreidel.model": ["assorted.model", "37cda92d"],
-  "mf8-crystal-dreidel.scrambles": ["assorted.scrambles", "6351e228"],
-  "mf8-cullinan-cube": ["sunfamily", "1c003b6a"],
-  "mf8-curvy-copter-iii": ["assorted", "47420b0d"],
-  "mf8-curvy-copter-iii.model": ["assorted.model", "322bb318"],
-  "mf8-curvy-copter-iii.scrambles": ["assorted.scrambles", "ed26ca4e"],
-  "mf8-curvy-starminx": ["dodeca", "3f0ffdb0"],
-  "mf8-curvy-starminx.model": ["dodeca.model", "70bec66d"],
-  "mf8-dino-cube": ["remold", "eae465cd"],
-  "mf8-dino-cube.model": ["remold.model", "44c2f3d8"],
-  "mf8-dino-cylinder": ["remold", "be600f71"],
-  "mf8-dino-cylinder.model": ["remold.model", "47fad205"],
-  "mf8-double-crazy-cube": ["assorted", "66fe2745"],
-  "mf8-double-crazy-cube.model": ["assorted.model", "9c8e15e5"],
-  "mf8-double-crazy-cube.scrambles": ["assorted.scrambles", "f245e988"],
-  "mf8-eitans-star": ["icosa", "3881bcbc"],
-  "mf8-eitans-star.model": ["icosa.model", "12df6e44"],
-  "mf8-eitans-star.scrambles": ["icosa.scrambles", "f9e69035"],
-  "mf8-grilles-2": ["grilles2", "bef34664"],
-  "mf8-grilles-i": ["assorted", "7ee6a7c1"],
-  "mf8-grilles-i.model": ["assorted.model", "32c224c2"],
-  "mf8-heavens-eyes": ["sunfamily", "1c003b6a"],
-  "mf8-heavens-eyes.scrambles": ["sunfamily.scrambles", "af31ace9"],
-  "mf8-helicopter-ball": ["dodeca", "8a373d33"],
-  "mf8-helicopter-ball.model": ["dodeca.model", "f2969be7"],
-  "mf8-helicopter-dodecahedron": ["dodeca", "d6e3928c"],
-  "mf8-helicopter-dodecahedron.model": ["dodeca.model", "f5ed3d85"],
-  "mf8-helicopter-dodecahedron.scrambles": ["dodeca.scrambles", "8360e04d"],
-  "mf8-icosamate": ["icosa", "ce724ffa"],
-  "mf8-icosamate.model": ["icosa.model", "22c74271"],
-  "mf8-icosaminx": ["icosa", "0a9652dc"],
-  "mf8-icosaminx.model": ["icosa.model", "fbf2959b"],
-  "mf8-multi-crazy-pyraminx-crystal": ["assorted", "954e9396"],
-  "mf8-multi-crazy-pyraminx-crystal.model": ["assorted.model", "4f2f06af"],
-  "mf8-multi-crazy-pyraminx-crystal.scrambles": ["assorted.scrambles", "f5872f1c"],
-  "mf8-multi-dodecahedron": ["dodeca", "952b7678"],
-  "mf8-multi-dodecahedron.model": ["dodeca.model", "8374ea74"],
-  "mf8-oskar-more-madness-pyraminx": ["tetra", "ae764635"],
-  "mf8-oskar-more-madness-pyraminx.model": ["tetra.model", "99890ec2"],
-  "mf8-oskars-icosaix": ["icosa", "c1623901"],
-  "mf8-oskars-icosaix.model": ["icosa.model", "c32343b5"],
-  "mf8-pentahedron": ["prisms", "4bbbdcef"],
-  "mf8-pentahedron.model": ["prisms.model", "64e4ac3e"],
-  "mf8-quantum-cube-v1": ["quantum4", "8e32bc32"],
-  "mf8-quantum-cube-v1.scrambles": ["quantum4.scrambles", "dfc851a9"],
-  "mf8-quantum-cube-v2": ["quantum4", "49a37388"],
-  "mf8-quantum-cube-v2.scrambles": ["quantum4.scrambles", "8c2e22d5"],
-  "mf8-quantum-cube-v3": ["quantum4", "d74d1913"],
-  "mf8-quantum-cube-v3.scrambles": ["quantum4.scrambles", "69b6b595"],
-  "mf8-quantum-cube-v4": ["quantum4", "5c201dc7"],
-  "mf8-quantum-cube-v4.scrambles": ["quantum4.scrambles", "93c9aad6"],
-  "mf8-radiolarian": ["icosa", "ead7acd3"],
-  "mf8-radiolarian.model": ["icosa.model", "e1773b92"],
-  "mf8-radiolarian.scrambles": ["icosa.scrambles", "93d1c46f"],
-  "mf8-regular-astrominx": ["icosa", "f35878e1"],
-  "mf8-regular-astrominx.model": ["icosa.model", "9905b72b"],
-  "mf8-skewby-2x2-octahedron": ["cubemods", "756d96ba"],
-  "mf8-skewby-2x2-octahedron.model": ["cubemods.model", "1e2d4c3e"],
-  "mf8-skewby-copter-plus": ["skewbycopter", "0ecf3e9e"],
-  "mf8-skewby-copter-plus.scrambles": ["skewbycopter.scrambles", "38b8c473"],
-  "mf8-skewby-multi-dodecahedron": ["dodeca", "76e10c61"],
-  "mf8-skewby-multi-dodecahedron.model": ["dodeca.model", "dda88db4"],
-  "mf8-skewskewb": ["remold", "41338452"],
-  "mf8-skewskewb.model": ["remold.model", "aee8f632"],
-  "mf8-starminx-1": ["dodeca", "f224d994"],
-  "mf8-starminx-1.model": ["dodeca.model", "700df5f0"],
-  "mf8-starminx-2": ["dodeca", "3c30a126"],
-  "mf8-starminx-2.model": ["dodeca.model", "4d405f77"],
-  "mf8-sun-cube-bandaged.scrambles": ["sun.scrambles", "ff1e5fe1"],
-  "mf8-sun-cube.scrambles": ["sun.scrambles", "15eb1262"],
-  "mf8-sunminx": ["sunminx", "1c003b6a"],
-  "mf8-sunminx.scrambles": ["sunminx.scrambles", "9b0cd024"],
-  "mf8-super-square-1": ["assorted", "e6669c37"],
-  "mf8-super-square-1.model": ["assorted.model", "c9485290"],
-  "mf8-triple-crazy-megaminx": ["dodeca", "19545e36"],
-  "mf8-triple-crazy-megaminx.model": ["dodeca.model", "bdc9f591"],
-  "mf8-twins-skewb": ["twinsskewb", "5b112161"],
-  "mf8-twins-skewb.scrambles": ["twinsskewb.scrambles", "6026dc0d"],
-  "mf8-unicorn-cube": ["remold", "f35b10a0"],
-  "mf8-unicorn-cube.model": ["remold.model", "a2859e7a"],
-  "mf8-vergo-pentagram.scrambles": ["pentagram.scrambles", "d2b85e25"],
-  "mf8-void-master-pentultimate": ["voidmasterpent", "44f45bea"],
-  "mf8-void-megaminx-pentultimate": ["voidpent", "93990b7d"],
-  "mfjs-asymmetric-cube": ["gridmods", "10a6da71"],
-  "mfjs-barrel-redi": ["remold", "94c8447f"],
-  "mfjs-barrel-redi.model": ["remold.model", "fccf86d3"],
-  "mfjs-container-cube": ["shapemods", "aab6f86b"],
-  "mfjs-container-cube.model": ["shapemods.model", "a86dde23"],
-  "mfjs-dna-3x3": ["assorted", "ee1cfc34"],
-  "mfjs-dna-3x3.model": ["assorted.model", "5fb6fff1"],
-  "mfjs-double-skewb": ["remold", "d2b70fe3"],
-  "mfjs-double-skewb.model": ["remold.model", "134ca4e4"],
-  "mfjs-fisher-dna-cube": ["assorted", "e83a1ae4"],
-  "mfjs-fisher-dna-cube.model": ["assorted.model", "3c163db8"],
-  "mfjs-geo-cube-a": ["gridmods", "ac10819b"],
-  "mfjs-geo-cube-b": ["gridmods", "7d0e00f8"],
-  "mfjs-geo-cube-c": ["gridmods", "22e0839e"],
-  "mfjs-maple-leaf-skewb": ["remold", "df85eb15"],
-  "mfjs-maple-leaf-skewb.model": ["remold.model", "543f606b"],
-  "mfjs-meilong-polaris": ["polaris", "f7677cf5"],
-  "mfjs-meilong-skewb-mixup-1": ["skewbmixup1", "09689bd0"],
-  "mfjs-meilong-skewb-mixup-2": ["skewbmixup1", "c1a12fc4"],
-  "mfjs-meilong-skewb-mixup-3": ["skewbmixup1", "532f5ccf"],
-  "mfjs-pandora-cube": ["assorted", "41348fff"],
-  "mfjs-pandora-cube.model": ["assorted.model", "096e6799"],
-  "mfjs-pandora-cube.scrambles": ["assorted.scrambles", "ec9630b3"],
-  "mfjs-windmill-dna-cube": ["assorted", "c047c3e2"],
-  "mfjs-windmill-dna-cube.model": ["assorted.model", "fb4484dd"],
-  "mixup-3x3-mixup": ["mixup", "a625143d"],
-  "mixup-3x3-mixup-30deg": ["mixup", "4734f2b3"],
-  "mixup-3x3-mixup-30deg.scrambles": ["mixup.scrambles", "0e1b9f60"],
-  "mixup-3x3-mixup-edge-split": ["mixup", "f6039d35"],
-  "mixup-3x3-mixup-edge-split.scrambles": ["mixup.scrambles", "e926d4db"],
-  "mixup-3x3-mixup-plus": ["mixup", "2c762e24"],
-  "mixup-3x3-mixup-plus.scrambles": ["mixup.scrambles", "71de4c10"],
-  "mixup-3x3-mixup.scrambles": ["mixup.scrambles", "3f1846f7"],
-  "mixup-3x3-son-mum-v1": ["mixup", "caf9a5b1"],
-  "mixup-3x3-son-mum-v1.scrambles": ["mixup.scrambles", "a9a7fb94"],
-  "mixup-3x3x4-mixup": ["mixup", "26db09af"],
-  "mixup-3x3x4-mixup-edge-split": ["mixup", "b3028770"],
-  "mixup-3x3x4-mixup-edge-split.scrambles": ["mixup.scrambles", "c86e319d"],
-  "mixup-3x3x4-mixup-plus": ["mixup", "1c3662a1"],
-  "mixup-3x3x4-mixup-plus.scrambles": ["mixup.scrambles", "08a0ff27"],
-  "mixup-3x3x4-mixup.scrambles": ["mixup.scrambles", "371ec4c2"],
-  "mixup-4x4-mixup": ["mixup", "3880cf48"],
-  "mixup-4x4-mixup-edge-split": ["mixup", "3816eb14"],
-  "mixup-4x4-mixup-edge-split.scrambles": ["mixup.scrambles", "9b507ab5"],
-  "mixup-4x4-mixup-plus": ["mixup", "1d2f2b6b"],
-  "mixup-4x4-mixup-plus.scrambles": ["mixup.scrambles", "0acbe07e"],
-  "mixup-4x4-mixup.scrambles": ["mixup.scrambles", "9ef8232c"],
-  "mixup-4x4-son-mum-v1": ["mixup", "cf034253"],
-  "mixup-4x4-son-mum-v1.scrambles": ["mixup.scrambles", "7c4db316"],
-  "mixup-4x4-son-mum-v2": ["mixup", "6f7f8f2f"],
-  "mixup-4x4-son-mum-v2.scrambles": ["mixup.scrambles", "04bacd31"],
-  "mixup-4x4-son-mum-v3": ["mixup", "54876fe5"],
-  "mixup-4x4-son-mum-v3.scrambles": ["mixup.scrambles", "5565c7f4"],
-  "mixup-4x4x3-mixup": ["mixup", "db0fbf9b"],
-  "mixup-4x4x3-mixup-edge-split": ["mixup", "deb7cd04"],
-  "mixup-4x4x3-mixup-edge-split.scrambles": ["mixup.scrambles", "7c9e33b2"],
-  "mixup-4x4x3-mixup-plus": ["mixup", "12ada1a8"],
-  "mixup-4x4x3-mixup-plus.scrambles": ["mixup.scrambles", "1f3dd86c"],
-  "mixup-4x4x3-mixup.scrambles": ["mixup.scrambles", "eb47b888"],
-  "mixup-icosahedral-mixup": ["mixup", "e2ccb3e5"],
-  "mixup-icosahedral-mixup.scrambles": ["mixup.scrambles", "e6d2ff67"],
-  "mixup-limcube-3x3-mixup-ultimate": ["mixup", "1ff297bd"],
-  "mixup-limcube-3x3-mixup-ultimate.scrambles": ["mixup.scrambles", "6c54e4b5"],
-  "mixup-limcube-4x4-mixup-i": ["mixup", "c2239af3"],
-  "mixup-limcube-4x4-mixup-i.scrambles": ["mixup.scrambles", "4cf9bad2"],
-  "mixup-limcube-4x4-mixup-ii": ["mixup", "ae814785"],
-  "mixup-limcube-4x4-mixup-ii.scrambles": ["mixup.scrambles", "5c1a8a6f"],
-  "mixup-limcube-4x4-mixup-iv": ["mixup", "8f47ae09"],
-  "mixup-limcube-4x4-mixup-iv.scrambles": ["mixup.scrambles", "b19efea4"],
-  "mixup-limcube-master-mixup-0": ["mixup", "1ff297bd"],
-  "mixup-limcube-master-mixup-0.scrambles": ["mixup.scrambles", "7f691759"],
-  "mixup-limcube-master-mixup-i": ["mixup", "5df0dc67"],
-  "mixup-limcube-master-mixup-i.scrambles": ["mixup.scrambles", "3471e4ae"],
-  "mixup-limcube-master-mixup-ii": ["mixup", "0d5d2e2d"],
-  "mixup-limcube-master-mixup-ii.scrambles": ["mixup.scrambles", "0f9a964c"],
-  "mixup-limcube-master-mixup-iii": ["mixup", "7ae5243b"],
-  "mixup-limcube-master-mixup-iii.scrambles": ["mixup.scrambles", "0dea9a57"],
-  "mixup-limcube-master-mixup-vii": ["mixup", "62051fa4"],
-  "mixup-limcube-master-mixup-vii.scrambles": ["mixup.scrambles", "e82fea37"],
-  "mixup-mike-armbrust-octahedral-mixup": ["mixup", "49cd6442"],
-  "mixup-mike-armbrust-octahedral-mixup.scrambles": ["mixup.scrambles", "72d97f82"],
-  "mixup-octahedral-mixup-1": ["mixup", "22a7339c"],
-  "mixup-octahedral-mixup-1-plus": ["mixup", "727e00cc"],
-  "mixup-octahedral-mixup-1-plus.scrambles": ["mixup.scrambles", "cfe24025"],
-  "mixup-octahedral-mixup-1.scrambles": ["mixup.scrambles", "2086118d"],
-  "mixup-octahedral-mixup-2": ["mixup", "b885f80c"],
-  "mixup-octahedral-mixup-2.scrambles": ["mixup.scrambles", "bf43aa94"],
-  "mixup-octahedral-mixup-3": ["mixup", "7daafc5e"],
-  "mixup-octahedral-mixup-3.scrambles": ["mixup.scrambles", "9124ac1a"],
-  "mixup-octahedral-mixup-30deg": ["mixup", "ae087019"],
-  "mixup-octahedral-mixup-30deg.scrambles": ["mixup.scrambles", "980ff024"],
-  "mixup-octahedral-mixup-4": ["mixup", "2650d1f8"],
-  "mixup-octahedral-mixup-4.scrambles": ["mixup.scrambles", "2883dfeb"],
-  "mixup-son-mum-hybrid": ["mixup", "b2a5be9b"],
-  "mixup-son-mum-hybrid.scrambles": ["mixup.scrambles", "5e5a908a"],
-  "mixup-son-mum-v2": ["mixup", "96435549"],
-  "mixup-son-mum-v2.scrambles": ["mixup.scrambles", "5b64b552"],
-  "mixup-witeden-wormhole-i": ["mixup", "f41a480c"],
-  "mixup-witeden-wormhole-i.scrambles": ["mixup.scrambles", "a41fdc61"],
-  "moyu-axis-time-wheel": ["assorted", "f9654cfb"],
-  "moyu-axis-time-wheel.model": ["assorted.model", "35e9801d"],
-  "moyu-axis-time-wheel.scrambles": ["assorted.scrambles", "c8b1eab0"],
-  "moyu-bead-pyraminx": ["tetra", "c3d7623b"],
-  "moyu-bead-pyraminx.model": ["tetra.model", "12d747c7"],
-  "moyu-boomerang-pyraminx": ["tetra", "d715d44d"],
-  "moyu-boomerang-pyraminx.model": ["tetra.model", "8fb53aa2"],
-  "moyu-corner-twist-pyraminx": ["tetra", "ca199513"],
-  "moyu-corner-twist-pyraminx.model": ["tetra.model", "0df04c00"],
-  "moyu-crazy-fisher-cube": ["assorted", "95e7241e"],
-  "moyu-crazy-fisher-cube.model": ["assorted.model", "6b6b9546"],
-  "moyu-crazy-windmill-cube": ["assorted", "8d9f89dc"],
-  "moyu-crazy-windmill-cube.model": ["assorted.model", "17449016"],
-  "moyu-fisher-skewb": ["remold", "7c5bc18c"],
-  "moyu-fisher-skewb.model": ["remold.model", "adc8d50d"],
-  "moyu-fisher-time-wheel": ["assorted", "2df005e0"],
-  "moyu-fisher-time-wheel.model": ["assorted.model", "31fde21c"],
-  "moyu-fisher-time-wheel.scrambles": ["assorted.scrambles", "6d4ca3ab"],
-  "moyu-maple-leaf-pyraminx": ["tetra", "2e968ede"],
-  "moyu-maple-leaf-pyraminx.model": ["tetra.model", "df10a2c2"],
-  "moyu-puppet-cube-1": ["puppet", "56a281ba"],
-  "moyu-puppet-cube-1.scrambles": ["puppet.scrambles", "969334dc"],
-  "moyu-puppet-cube-2": ["puppet", "1c5d0f88"],
-  "moyu-puppet-cube-2.scrambles": ["puppet.scrambles", "e3b05bf4"],
-  "moyu-pyraminx-duo": ["tetra", "89ba41ae"],
-  "moyu-pyraminx-duo.model": ["tetra.model", "a77f2794"],
-  "moyu-redi-cube": ["remold", "8a975e8c"],
-  "moyu-redi-cube.model": ["remold.model", "47335101"],
-  "moyu-triangle-pyraminx": ["tetra", "d0643eee"],
-  "moyu-triangle-pyraminx.model": ["tetra.model", "cb194efb"],
-  "moyu-wheel-of-time": ["assorted", "e8ba6f6d"],
-  "moyu-wheel-of-time.model": ["assorted.model", "a8273c37"],
-  "moyu-wheel-of-time.scrambles": ["assorted.scrambles", "5af7bda5"],
-  "moyu-windmill-pyraminx": ["tetra", "1f415381"],
-  "moyu-windmill-pyraminx.model": ["tetra.model", "2b2e7d75"],
-  "mozhi-pyramorphinx": ["assorted", "e2fdbd3f"],
-  "mozhi-pyramorphinx.model": ["assorted.model", "fa528a33"],
-  "multi-star-wheel-cube": ["assorted", "7abdb106"],
-  "multi-star-wheel-cube.model": ["assorted.model", "445bbe7a"],
-  "muscle-man.scrambles": ["bandaged.scrambles", "0be7d343"],
-  "ninja-ghost-cube": ["gridmods", "d1d4962c"],
-  "okamoto-latch-cube-3.scrambles": ["bandaged.scrambles", "1f3e4ae8"],
-  "oskar-screw-enigma": ["rounds", "fc3ec085"],
-  "oskar-sloppy-3x3x3": ["assorted", "31a8bdd7"],
-  "oskar-sloppy-3x3x3.model": ["assorted.model", "dd4a00e4"],
-  "oskar-sloppy-3x3x3.scrambles": ["assorted.scrambles", "c0180b9a"],
-  "pillowed-hexaminx": ["shapemods", "55395ba7"],
-  "pillowed-hexaminx.model": ["shapemods.model", "d06c2685"],
-  "pitcher-4-corner": ["remold", "43418a45"],
-  "pitcher-4-corner.model": ["remold.model", "1ccb4982"],
-  "pitcher-4-corner.scrambles": ["remold.scrambles", "ca046b85"],
-  "pitcher-octo-star": ["remold", "a6a5fcba"],
-  "pitcher-octo-star.model": ["remold.model", "a3f8b0ea"],
-  "pitcher-octo-star.scrambles": ["remold.scrambles", "6dedbb3b"],
-  "pocket-quatrium": ["rounds", "034281de"],
-  "pocket-tritium": ["rounds", "1c1defc9"],
-  "pyraminx-crystal": ["dodeca", "d0b6a30c"],
-  "pyraminx-crystal.model": ["dodeca.model", "57363b1d"],
-  "pyramium": ["rounds", "88bdf991"],
-  "pyramonx": ["shapemods", "9b8f07ad"],
-  "pyramonx.model": ["shapemods.model", "c59446ce"],
-  "qiyi-2x2-fto": ["assorted", "1c27f2e9"],
-  "qiyi-2x2-fto.model": ["assorted.model", "b8821186"],
-  "qiyi-2x2-gear-cube": ["gearworks", "fda6e155"],
-  "qiyi-2x2-mirror-cube": ["gridmods", "ab081d9d"],
-  "qiyi-clover-cube": ["cubemods", "45a252da"],
-  "qiyi-clover-cube-plus": ["cubemods", "fcba12a1"],
-  "qiyi-clover-cube-plus.model": ["cubemods.model", "73cf29a6"],
-  "qiyi-clover-cube-plus.scrambles": ["cubemods.scrambles", "4d9ac139"],
-  "qiyi-clover-cube.model": ["cubemods.model", "4e249f97"],
-  "qiyi-clover-cube.scrambles": ["cubemods.scrambles", "e7407567"],
-  "qiyi-clover-pyraminx": ["tetra", "603db632"],
-  "qiyi-clover-pyraminx.model": ["tetra.model", "aee2e028"],
-  "qiyi-coin-pyraminx": ["tetra", "7931d02d"],
-  "qiyi-coin-pyraminx.model": ["tetra.model", "13aac4c4"],
-  "qiyi-corner-mastermorphix": ["shapemods", "9c0cb0ab"],
-  "qiyi-corner-mastermorphix.model": ["shapemods.model", "842da8c7"],
-  "qiyi-crazy-gear-cube": ["gearworks", "7fcd79cd"],
-  "qiyi-dimension-ivy": ["remold", "99c0fe37"],
-  "qiyi-dimension-ivy.model": ["remold.model", "a24186ba"],
-  "qiyi-dimension-pyraminx": ["tetra", "e71e5352"],
-  "qiyi-dimension-pyraminx.model": ["tetra.model", "cb173851"],
-  "qiyi-dimension-skewb": ["remold", "beec2ffb"],
-  "qiyi-dimension-skewb.model": ["remold.model", "97a692b2"],
-  "qiyi-dna-pyraminx": ["tetra", "e6da9f38"],
-  "qiyi-dna-pyraminx.model": ["tetra.model", "174b2b9a"],
-  "qiyi-duomo-cube": ["tetra", "df27938d"],
-  "qiyi-duomo-cube.model": ["tetra.model", "f144aca9"],
-  "qiyi-gear-ball": ["gearworks", "cb177783"],
-  "qiyi-ivy-mastermorphix": ["shapemods", "7ffed125"],
-  "qiyi-ivy-mastermorphix.model": ["shapemods.model", "f510e26d"],
-  "qiyi-pentacle": ["remold", "4e438d2e"],
-  "qiyi-pentacle.model": ["remold.model", "46ad31cf"],
-  "qiyi-pentacle.scrambles": ["remold.scrambles", "6cfc9d99"],
-  "qiyi-pyramorphix": ["assorted", "b6e0126b"],
-  "qiyi-pyramorphix.model": ["assorted.model", "fa528a33"],
-  "qiyi-sail-2x2": ["assorted", "d4a2391e"],
-  "qiyi-sail-2x2.model": ["assorted.model", "385dff8d"],
-  "qiyi-sail-3x3": ["gridmods", "8c2998de"],
-  "qiyi-sail-4x4": ["gridmods", "eb40aaf0"],
-  "qiyi-sail-5x5": ["gridmods", "06f4846b"],
-  "qiyi-sail-7x7": ["gridmods", "945eb454"],
-  "qiyi-sail-skewb": ["remold", "de9a7aeb"],
-  "qiyi-sail-skewb.model": ["remold.model", "97a692b2"],
-  "qiyi-six-spot-cube": ["cubemods", "fd5f1227"],
-  "qiyi-six-spot-cube.model": ["cubemods.model", "e819e161"],
-  "qiyi-skewb": ["remold", "76902cf8"],
-  "qiyi-skewb.model": ["remold.model", "97a692b2"],
-  "qiyi-speed-gear-cube": ["gearworks", "f4b9d2fd"],
-  "qiyi-super-ivy": ["remold", "a4764cff"],
-  "qiyi-super-ivy.model": ["remold.model", "10fd3a3d"],
-  "qiyi-tori-pyraminx": ["tetra", "939a1d8b"],
-  "qiyi-tori-pyraminx.model": ["tetra.model", "ec2ab8e3"],
-  "qiyi-twisty-skewb": ["remold", "7df9b225"],
-  "qiyi-twisty-skewb.model": ["remold.model", "b07d5795"],
-  "qiyi-volcano-pyraminx": ["tetra", "4d61e5a1"],
-  "qiyi-volcano-pyraminx.model": ["tetra.model", "cb173851"],
-  "qj-jing-pyraminx": ["tetra", "9c9b74bd"],
-  "qj-jing-pyraminx.model": ["tetra.model", "fd905d89"],
-  "qj-skewb-diamond": ["remold", "af0d5a17"],
-  "qj-skewb-diamond.model": ["remold.model", "4e1b2443"],
-  "qj-skewb-dodecahedron": ["remold", "53fba918"],
-  "qj-skewb-dodecahedron.model": ["remold.model", "b019616b"],
-  "qj-skewb-megaminx": ["remold", "30dad50d"],
-  "qj-skewb-megaminx.model": ["remold.model", "cc388800"],
-  "qj-skewb-ultimate": ["remold", "0fb43f2e"],
-  "qj-skewb-ultimate.model": ["remold.model", "6f226286"],
-  "qj-tetrakaidecahedron": ["remold", "7e820020"],
-  "qj-tetrakaidecahedron.model": ["remold.model", "cc16c4dc"],
-  "rainbow-arecibo": ["rounds", "cf5023f6"],
-  "rainbow-arecibo-plus": ["rounds", "fdd02031"],
-  "rainbow-arecibo.scrambles": ["rounds.scrambles", "4e9bd281"],
-  "rhomdo-plus": ["prisms", "223b2aa8"],
-  "rhomdo-plus.model": ["prisms.model", "c5d3fc30"],
-  "rhomdo-plus.scrambles": ["prisms.scrambles", "dea9fe6c"],
-  "sam-gear-orbit-bandaged-2": ["gearworks", "a1f01296"],
-  "sam-gear-orbit-bandaged-4": ["gearworks", "a1f01296"],
-  "sam-gear-orbit-city-cube": ["gearworks", "a56ddd04"],
-  "sam-gear-orbit-cube": ["gearworks", "7fd8e528"],
-  "sengso-war-drum-2": ["assorted", "0f4db501"],
-  "sengso-war-drum-2.model": ["assorted.model", "b9d3deed"],
-  "sengso-war-drum-4": ["assorted", "5b2cd874"],
-  "sengso-war-drum-4.model": ["assorted.model", "1a2a14b4"],
-  "sengso-war-drum-4.scrambles": ["assorted.scrambles", "f9fa3c87"],
-  "sengso-war-drum-5": ["assorted", "45745611"],
-  "sengso-war-drum-5.model": ["assorted.model", "e7fc6fce"],
-  "sengso-war-drum-5.scrambles": ["assorted.scrambles", "d03c8a66"],
-  "shattered-eye-cube": ["cubemods", "11df607b"],
-  "shattered-eye-cube.model": ["cubemods.model", "ba01f331"],
-  "shengshou-10x10-mastermorphix": ["gridmods", "bc71b39a"],
-  "shengshou-2-layer-pentahedron": ["prisms", "97ef41cb"],
-  "shengshou-2-layer-pentahedron.model": ["prisms.model", "1490c83f"],
-  "shengshou-3-layer-helicopter-icosahedron": ["icosa", "066c565a"],
-  "shengshou-3-layer-helicopter-icosahedron.model": ["icosa.model", "9a001945"],
-  "shengshou-3-layer-helicopter-icosahedron.scrambles": ["icosa.scrambles", "0428e86b"],
-  "shengshou-3-layer-pentahedron": ["prisms", "a5a2a218"],
-  "shengshou-3-layer-pentahedron.model": ["prisms.model", "141fb1c2"],
-  "shengshou-4-layer-pentahedron": ["prisms", "0cc0138d"],
-  "shengshou-4-layer-pentahedron.model": ["prisms.model", "7c7c80b5"],
-  "shengshou-4-layer-pyramid-tower": ["prisms", "67000fb9"],
-  "shengshou-4-layer-pyramid-tower.model": ["prisms.model", "1cc5eed0"],
-  "shengshou-5-layer-helicopter-icosahedron": ["icosa", "9185316b"],
-  "shengshou-5-layer-helicopter-icosahedron.model": ["icosa.model", "83d3b17b"],
-  "shengshou-5-layer-helicopter-icosahedron.scrambles": ["icosa.scrambles", "b4a006af"],
-  "shengshou-5-layer-pyramid-tower": ["prisms", "0bd64d1f"],
-  "shengshou-5-layer-pyramid-tower.model": ["prisms.model", "024f64f2"],
-  "shengshou-6-layer-pyramid-tower": ["prisms", "4ab50ae0"],
-  "shengshou-6-layer-pyramid-tower.model": ["prisms.model", "4d47c4e2"],
-  "shengshou-6x6-mastermorphix": ["gridmods", "90d64caf"],
-  "shengshou-6x6-pyraminx": ["tetra", "a11e3770"],
-  "shengshou-6x6-pyraminx.model": ["tetra.model", "30d5ba28"],
-  "shengshou-7-axis-3x3-cube": ["assorted", "f6f5f5db"],
-  "shengshou-7-axis-3x3-cube.model": ["assorted.model", "d09586b5"],
-  "shengshou-7-layer-pyramid-tower": ["prisms", "de198a21"],
-  "shengshou-7-layer-pyramid-tower.model": ["prisms.model", "2e451824"],
-  "shengshou-7x7-mastermorphix": ["gridmods", "4955ab24"],
-  "shengshou-8x8-mastermorphix": ["gridmods", "d06a1eae"],
-  "shengshou-9x9-mastermorphix": ["gridmods", "f2b3ead6"],
-  "shengshou-crazy-2x2": ["assorted", "87ccfb9b"],
-  "shengshou-crazy-2x2.model": ["assorted.model", "aa7e61e8"],
-  "shengshou-crazy-3x3": ["assorted", "e40f0985"],
-  "shengshou-crazy-3x3.model": ["assorted.model", "34a82a31"],
-  "shengshou-crazy-3x3.scrambles": ["assorted.scrambles", "b64f66f7"],
-  "shengshou-crazy-4x4": ["assorted", "c8008a42"],
-  "shengshou-crazy-4x4-v2": ["assorted", "6658718e"],
-  "shengshou-crazy-4x4-v2.model": ["assorted.model", "3777c77f"],
-  "shengshou-crazy-4x4-v2.scrambles": ["assorted.scrambles", "2d39edba"],
-  "shengshou-crazy-4x4-v3": ["assorted", "0e07eb05"],
-  "shengshou-crazy-4x4-v3.model": ["assorted.model", "2df06a7d"],
-  "shengshou-crazy-4x4-v3.scrambles": ["assorted.scrambles", "053d66b6"],
-  "shengshou-crazy-4x4.model": ["assorted.model", "14ba351e"],
-  "shengshou-crazy-5x5-v1": ["assorted", "fdda8a5c"],
-  "shengshou-crazy-5x5-v1.model": ["assorted.model", "a7e119f2"],
-  "shengshou-crazy-5x5-v1.scrambles": ["assorted.scrambles", "e0ef0930"],
-  "shengshou-crazy-5x5-v2": ["assorted", "8f541c14"],
-  "shengshou-crazy-5x5-v2.model": ["assorted.model", "dadd3905"],
-  "shengshou-crazy-5x5-v2.scrambles": ["assorted.scrambles", "d2283645"],
-  "shengshou-crazy-5x5-v3": ["assorted", "4b58776d"],
-  "shengshou-crazy-5x5-v3.model": ["assorted.model", "65692678"],
-  "shengshou-crazy-5x5-v3.scrambles": ["assorted.scrambles", "b3b012b7"],
-  "shengshou-crazy-5x5-v4": ["assorted", "2cb55604"],
-  "shengshou-crazy-5x5-v4.model": ["assorted.model", "57b92462"],
-  "shengshou-crazy-5x5-v4.scrambles": ["assorted.scrambles", "692b0b7f"],
-  "shengshou-crazy-magic-tower": ["assorted", "f06c03b6"],
-  "shengshou-crazy-magic-tower.model": ["assorted.model", "02fd6880"],
-  "shengshou-crazy-megaminx": ["dodeca", "2760b23e"],
-  "shengshou-crazy-megaminx.model": ["dodeca.model", "4c69c03d"],
-  "shengshou-crazy-mirror-3x3": ["assorted", "f918d982"],
-  "shengshou-crazy-mirror-3x3.model": ["assorted.model", "13af6af2"],
-  "shengshou-crazy-mirror-3x3.scrambles": ["assorted.scrambles", "163dd48d"],
-  "shengshou-crazy-tower": ["assorted", "125ced8b"],
-  "shengshou-crazy-tower.model": ["assorted.model", "d673bc48"],
-  "shengshou-eye-cube": ["cubemods", "3c0ad848"],
-  "shengshou-eye-cube.model": ["cubemods.model", "e24e9a5e"],
-  "shengshou-full-function-crazy-2x2": ["assorted", "ecc3ddb6"],
-  "shengshou-full-function-crazy-2x2.model": ["assorted.model", "45903333"],
-  "shengshou-gigamorphix": ["gridmods", "71fc3b72"],
-  "shengshou-mirror-pyraminx": ["remold", "63b6df8d"],
-  "shengshou-mirror-pyraminx.model": ["remold.model", "3eea30c4"],
-  "shengshou-mr-m-square-0": ["shapemods", "c1b1bdc6"],
-  "shengshou-mr-m-square-0.model": ["shapemods.model", "5662089d"],
-  "shengshou-phoenix-cube": ["assorted", "8f6a7d5d"],
-  "shengshou-phoenix-cube.model": ["assorted.model", "dab11c77"],
-  "shengshou-phoenix-cube.scrambles": ["assorted.scrambles", "0d645a26"],
-  "shengshou-q-platypus-3": ["tetra", "c6fc8b37"],
-  "shengshou-q-platypus-3.model": ["tetra.model", "917f5c24"],
-  "shengshou-void-pyraminx": ["tetra", "75654ad1"],
-  "shengshou-void-pyraminx.model": ["tetra.model", "c10ddb1d"],
-  "siamese-mirror-cube-1.scrambles": ["bandaged.scrambles", "a36ac00b"],
-  "siamese-mirror-cube-2.scrambles": ["bandaged.scrambles", "5a70af48"],
-  "siamese-octagon-cube-octagon.scrambles": ["bandaged.scrambles", "66a5c234"],
-  "sidgman-2x4x6-fisher-brick-wall-cube": ["gridmods", "93b75477"],
-  "sidgman-2x4x6-fisher-cuboid": ["gridmods", "541e5a8e"],
-  "sidgman-2x4x6-fisher-spiral-cube": ["gridmods", "7cca42c4"],
-  "sidgman-2x4x6-fisher-spiral-cube.scrambles": ["gridmods.scrambles", "a93b209c"],
-  "slim-pyraminx": ["shapemods", "93e63a19"],
-  "slim-pyraminx.model": ["shapemods.model", "87693a7b"],
-  "smaz-2x2-curvy-chop-cube": ["assorted", "4ed6df6d"],
-  "smaz-2x2-curvy-chop-cube.model": ["assorted.model", "c05d9bea"],
-  "smaz-2x2-curvy-chop-cube.scrambles": ["assorted.scrambles", "d537fc5d"],
-  "sq224-plus": ["assorted", "c71ba555"],
-  "sq224-plus.model": ["assorted.model", "eccdc218"],
-  "square-1.scrambles": ["square1.scrambles", "a2787eb5"],
-  "square-5-cube-3-layers": ["shapemods", "4945cc41"],
-  "square-5-cube-3-layers.model": ["shapemods.model", "9ceb654f"],
-  "square-wheel-2x2-ji-mod": ["assorted", "a2e93034"],
-  "square-wheel-2x2-ji-mod.model": ["assorted.model", "9d680178"],
-  "super-crazy-2x2": ["assorted", "b3fd2743"],
-  "super-crazy-2x2.model": ["assorted.model", "7edb7441"],
-  "super-fisher-3x3-cube": ["gridmods", "a8b6247c"],
-  "super-gem-iii-cube-tetradecaminx": ["assorted", "82af92ed"],
-  "super-gem-iii-cube-tetradecaminx.model": ["assorted.model", "c4523060"],
-  "super-triangle-cube-3x3": ["assorted", "dc4e5270"],
-  "super-triangle-cube-3x3.model": ["assorted.model", "e3cfd503"],
-  "timur-gear-cube-extreme": ["gearworks", "738eabc7"],
-  "timur-gear-octahedron": ["gearocta", "789b8f14"],
-  "timur-gear-skewb": ["timurgearskewb", "24016558"],
-  "timur-royal-pyraminx": ["tetra", "36a26c05"],
-  "timur-royal-pyraminx.model": ["tetra.model", "1aff1e7f"],
-  "tony-pineapple-cube": ["gridmods", "442d8177"],
-  "tony-ufo-cube-5x5": ["gridmods", "5a898bdc"],
-  "tornado-wheel-cube": ["assorted", "ac623bf5"],
-  "tornado-wheel-cube.model": ["assorted.model", "adc4e9de"],
-  "tornado-wheel-cube.scrambles": ["assorted.scrambles", "00cbe760"],
-  "traiphums-dinomorphix": ["remold", "eacf58ac"],
-  "traiphums-dinomorphix.model": ["remold.model", "0e0492c0"],
-  "verypuzzle-algol": ["rounds", "8e8e9947"],
-  "verypuzzle-big-stingray": ["icosa", "253b7af2"],
-  "verypuzzle-big-stingray-f1": ["icosa", "7868b6b1"],
-  "verypuzzle-big-stingray-f1.model": ["icosa.model", "2e22f96f"],
-  "verypuzzle-big-stingray-f2": ["icosa", "9314110d"],
-  "verypuzzle-big-stingray-f2.model": ["icosa.model", "9b0c8aa2"],
-  "verypuzzle-big-stingray.model": ["icosa.model", "e947b5c3"],
-  "verypuzzle-butterfly-geranium": ["rounds", "6067c6e2"],
-  "verypuzzle-butterfly-geranium.scrambles": ["rounds.scrambles", "15548cdd"],
-  "verypuzzle-classical-tuttminx": ["icosa", "e7b5633e"],
-  "verypuzzle-classical-tuttminx.model": ["icosa.model", "327b8c0d"],
-  "verypuzzle-clover-dodecahedron": ["dodeca", "c9bebcea"],
-  "verypuzzle-clover-dodecahedron.model": ["dodeca.model", "1d199337"],
-  "verypuzzle-clover-dodecahedron.scrambles": ["dodeca.scrambles", "10fca48e"],
-  "verypuzzle-clover-icosahedron-d1": ["icosa", "09f28855"],
-  "verypuzzle-clover-icosahedron-d1.model": ["icosa.model", "8d414a5a"],
-  "verypuzzle-clover-icosahedron-d1.scrambles": ["icosa.scrambles", "1e17e7dc"],
-  "verypuzzle-clover-octahedron": ["cloveroctahedron", "f311ea2e"],
-  "verypuzzle-clover-octahedron.scrambles": ["cloveroctahedron.scrambles", "b5173d75"],
-  "verypuzzle-cord": ["assorted", "a30a9493"],
-  "verypuzzle-cord.model": ["assorted.model", "6cccf8d4"],
-  "verypuzzle-cord.scrambles": ["assorted.scrambles", "41d84bec"],
-  "verypuzzle-crazy-chopper": ["assorted", "ea2c5eac"],
-  "verypuzzle-crazy-chopper-f1": ["assorted", "5cc07cad"],
-  "verypuzzle-crazy-chopper-f1.model": ["assorted.model", "6220f46f"],
-  "verypuzzle-crazy-chopper-f1.scrambles": ["assorted.scrambles", "f831109b"],
-  "verypuzzle-crazy-chopper.model": ["assorted.model", "29311203"],
-  "verypuzzle-crazy-chopper.scrambles": ["assorted.scrambles", "d6f17a0a"],
-  "verypuzzle-eliac": ["rounds", "d5767370"],
-  "verypuzzle-geranium": ["rounds", "0b7e09dc"],
-  "verypuzzle-geranium-plus": ["rounds", "c5b7be62"],
-  "verypuzzle-geranium-plus.scrambles": ["rounds.scrambles", "85ace431"],
-  "verypuzzle-geranium-v": ["rounds", "bac5992e"],
-  "verypuzzle-geranium-v.scrambles": ["rounds.scrambles", "dfab5156"],
-  "verypuzzle-geranium-w": ["rounds", "73cb0bb7"],
-  "verypuzzle-geranium-w.scrambles": ["rounds.scrambles", "2c3df692"],
-  "verypuzzle-geranium.scrambles": ["rounds.scrambles", "de89e667"],
-  "verypuzzle-giga-rhombic-tuttminx": ["icosa", "126f3c4d"],
-  "verypuzzle-giga-rhombic-tuttminx.model": ["icosa.model", "0f922552"],
-  "verypuzzle-giga-rhombic-tuttminx.scrambles": ["icosa.scrambles", "d8cf37ef"],
-  "verypuzzle-gigatuttminx": ["icosa", "c294eff6"],
-  "verypuzzle-gigatuttminx.model": ["icosa.model", "b69bd2e8"],
-  "verypuzzle-hex-shaper": ["rounds", "f0b1ac78"],
-  "verypuzzle-icosahedron-77": ["icosa", "bf21b46f"],
-  "verypuzzle-icosahedron-77.model": ["icosa.model", "6c4c5242"],
-  "verypuzzle-icosahedron-77.scrambles": ["icosa.scrambles", "194f0222"],
-  "verypuzzle-icosahedron-chaotic": ["icosa", "2b189d47"],
-  "verypuzzle-icosahedron-chaotic.model": ["icosa.model", "2293917c"],
-  "verypuzzle-icosahedron-chaotic.scrambles": ["icosa.scrambles", "f6c3d5f4"],
-  "verypuzzle-lovebird": ["icosa", "9b3ffd2e"],
-  "verypuzzle-lovebird.model": ["icosa.model", "aa266e45"],
-  "verypuzzle-megaminx-ball-c1": ["dodeca", "ee1a585d"],
-  "verypuzzle-megaminx-ball-c1.model": ["dodeca.model", "0b9fdf46"],
-  "verypuzzle-megaminx-ball-c1.scrambles": ["dodeca.scrambles", "61e1867f"],
-  "verypuzzle-mini-geranium": ["rounds", "f4c8a126"],
-  "verypuzzle-olympic-geranium": ["rounds", "24878cd2"],
-  "verypuzzle-olympic-geranium.scrambles": ["rounds.scrambles", "d4513c85"],
-  "verypuzzle-pocket-geranium": ["rounds", "2cdb166f"],
-  "verypuzzle-rhombic-triacontahedron-f1": ["icosa", "d2c24f69"],
-  "verypuzzle-rhombic-triacontahedron-f1.model": ["icosa.model", "d017b85e"],
-  "verypuzzle-rhombic-triacontahedron-f1.scrambles": ["icosa.scrambles", "c8868e12"],
-  "verypuzzle-rhombic-tuttminx": ["icosa", "a8f987b8"],
-  "verypuzzle-rhombic-tuttminx-66": ["icosa", "f6c31c68"],
-  "verypuzzle-rhombic-tuttminx-66.model": ["icosa.model", "5a0a3646"],
-  "verypuzzle-rhombic-tuttminx-66.scrambles": ["icosa.scrambles", "41ccad6e"],
-  "verypuzzle-rhombic-tuttminx-f1": ["icosa", "dbedbe8f"],
-  "verypuzzle-rhombic-tuttminx-f1.model": ["icosa.model", "ea754904"],
-  "verypuzzle-rhombic-tuttminx-f1.scrambles": ["icosa.scrambles", "6d6604cf"],
-  "verypuzzle-rhombic-tuttminx-f2": ["icosa", "25524d30"],
-  "verypuzzle-rhombic-tuttminx-f2.model": ["icosa.model", "94ebeaac"],
-  "verypuzzle-rhombic-tuttminx-f2.scrambles": ["icosa.scrambles", "6a8a8f41"],
-  "verypuzzle-rhombic-tuttminx.model": ["icosa.model", "61bc7c12"],
-  "verypuzzle-rhombic-tuttminx.scrambles": ["icosa.scrambles", "bea47121"],
-  "verypuzzle-seven-star-ufo": ["rounds", "68a03cb0"],
-  "verypuzzle-snow-mystery": ["rounds", "f11f8540"],
-  "verypuzzle-speed-tuttminx": ["icosa", "d449e6fe"],
-  "verypuzzle-speed-tuttminx.model": ["icosa.model", "0289d911"],
-  "verypuzzle-stingray": ["assorted", "7deb6886"],
-  "verypuzzle-stingray.model": ["assorted.model", "84ffbaa7"],
-  "verypuzzle-super-geranium": ["rounds", "5d9eaba5"],
-  "verypuzzle-super-geranium-plus": ["rounds", "3f3498f8"],
-  "verypuzzle-super-geranium-plus.scrambles": ["rounds.scrambles", "eb355815"],
-  "verypuzzle-super-geranium.scrambles": ["rounds.scrambles", "31de6c5d"],
-  "verypuzzle-super-star": ["rounds", "1297f0f5"],
-  "verypuzzle-truncated-icosidodecahedron": ["icosa", "325d2229"],
-  "verypuzzle-truncated-icosidodecahedron.model": ["icosa.model", "b993aa19"],
-  "verypuzzle-tuttminx-f2": ["icosa", "9a0589d2"],
-  "verypuzzle-tuttminx-f2.model": ["icosa.model", "e03e1c89"],
-  "verypuzzle-tuttminx-f2.scrambles": ["icosa.scrambles", "ef25eae3"],
-  "verypuzzle-void-truncated-icosidodecahedron": ["icosa", "f149d645"],
-  "verypuzzle-void-truncated-icosidodecahedron.model": ["icosa.model", "dd464846"],
-  "verypuzzle-void-tuttminx": ["icosa", "20bfe76c"],
-  "verypuzzle-void-tuttminx.model": ["icosa.model", "bb6fd200"],
-  "verypuzzle-wandering-tuttminx": ["icosa", "827c5ad4"],
-  "verypuzzle-wandering-tuttminx.model": ["icosa.model", "4162c642"],
-  "vk-3x3-sloping-frame-cube-2-solutions": ["assorted", "3a6f7f7a"],
-  "vk-3x3-sloping-frame-cube-2-solutions.model": ["assorted.model", "c56ea4a0"],
-  "void-hanoiminx": ["dodeca", "a50abd38"],
-  "void-hanoiminx.model": ["dodeca.model", "89f772f1"],
-  "witeden-2x2-megaminx": ["assorted", "faea0999"],
-  "witeden-2x2-megaminx.model": ["assorted.model", "67731bf1"],
-  "witeden-2x2-megaminx.scrambles": ["assorted.scrambles", "4865ab24"],
-  "witeden-rainbow-cube": ["assorted", "a190ff82"],
-  "witeden-rainbow-cube.model": ["assorted.model", "110dc9fa"],
-  "witeden-rainbow-plus-cube": ["assorted", "c621729f"],
-  "witeden-rainbow-plus-cube.model": ["assorted.model", "c1cc7e7f"],
-  "wu-duo-axis-cube-ii": ["gridmods", "a4020918"],
-  "wu-duo-hexagonal-cylinder": ["gridmods", "d6b5c3be"],
-  "wu-duo-slice-cube": ["gridmods", "a90ee9d3"],
-  "wu-duo-trapezoid-edge-cube": ["gridmods", "b62003c4"],
-  "x-cube-master.scrambles": ["bandaged.scrambles", "fc9dafd9"],
-  "xinglun-star-2x2": ["assorted", "f4fd7a81"],
-  "xinglun-star-2x2.model": ["assorted.model", "f2e8926b"],
-  "xj-curvy-face-turning-rhombic-triacontahedron-plus": ["icosa", "0410f5ab"],
-  "xj-curvy-face-turning-rhombic-triacontahedron-plus.model": ["icosa.model", "29ca253d"],
-  "xj-curvy-face-turning-rhombic-triacontahedron-plus.scrambles": ["icosa.scrambles", "bde45083"],
-  "xj-tutt-starminx.scrambles": ["tuttstarminx.scrambles", "fb87921a"],
-  "xu-ai-bandaged-mirror-4x4": ["gridmods", "968c0228"],
-  "xu-ai-bandaged-mirror-4x4.scrambles": ["gridmods.scrambles", "a98e33f2"],
-  "yj-diamond-cube": ["gridmods", "35118b59"],
-  "yj-fisher-cube": ["gridmods", "47e6b233"],
-  "yj-inequilateral-3x3": ["gridmods", "86d81e8f"],
-  "yj-mastermorphix": ["gridmods", "df44b75e"],
-  "yj-petal-pyraminx": ["tetra", "892bd0c7"],
-  "yj-petal-pyraminx.model": ["tetra.model", "6aa6c4f4"],
-  "yj-star-barrel": ["prisms", "57286a5b"],
-  "yj-star-barrel.model": ["prisms.model", "f363ed95"],
-  "yj-star-cube": ["gridmods", "5377e289"],
-  "yj-windmill-cube": ["gridmods", "9f94ec5e"],
-  "ylogic-square-4": ["shapemods", "a5688ebd"],
-  "ylogic-square-4.model": ["shapemods.model", "0855c4a4"],
-  "yuxin-20-axis-soccer-cube": ["icosa", "e004987a"],
-  "yuxin-20-axis-soccer-cube.model": ["icosa.model", "08f156e0"],
-  "yuxin-5x5-pyraminx": ["tetra", "6fa4eaae"],
-  "yuxin-5x5-pyraminx.model": ["tetra.model", "b86efa32"],
-  "yuxin-8-petals": ["remold", "f7f3a6a8"],
-  "yuxin-8-petals.model": ["remold.model", "4a445a20"],
-  "yuxin-corner-helicopter-2x2": ["assorted", "877f3d47"],
-  "yuxin-corner-helicopter-2x2.model": ["assorted.model", "2a50603f"],
-  "yuxin-corner-helicopter-2x2.scrambles": ["assorted.scrambles", "7d369ff2"],
-  "yuxin-multi-skewb-cube": ["multiskewb", "4b70f3a9"],
-  "yuxin-penrose-pyraminx": ["remold", "546afbd5"],
-  "yuxin-penrose-pyraminx.model": ["remold.model", "a36bb713"],
-  "yuxin-petal-dodecahedron": ["dodeca", "88841341"],
-  "yuxin-petal-dodecahedron.model": ["dodeca.model", "725e2be4"],
-  "yuxin-petal-dodecahedron.scrambles": ["dodeca.scrambles", "b0e368c7"],
-  "yuxin-petal-icosahedron": ["icosa", "9a5ae771"],
-  "yuxin-petal-icosahedron-ultimate": ["icosa", "b92d0479"],
-  "yuxin-petal-icosahedron-ultimate.model": ["icosa.model", "19fb41e0"],
-  "yuxin-petal-icosahedron-ultimate.scrambles": ["icosa.scrambles", "35c00f03"],
-  "yuxin-petal-icosahedron.model": ["icosa.model", "e3b4b334"],
-  "yuxin-petal-icosahedron.scrambles": ["icosa.scrambles", "a4649aed"],
-  "z-3x3-cylinder": ["gridmods", "a2465629"],
-  "z-3x3-mirror-blocks": ["gridmods", "76051f49"],
-  "z-axis-cube": ["gridmods", "e63e04cb"],
-  "z-barrel-cube": ["gridmods", "f57041de"],
-  "z-christmas-tree-3x2x1": ["assorted", "12ae6135"],
-  "z-christmas-tree-3x2x1.model": ["assorted.model", "1810d3a1"],
-  "z-corner-cut-helicopter-cube": ["assorted", "f76e251d"],
-  "z-corner-cut-helicopter-cube.model": ["assorted.model", "41d163ad"],
-  "z-corner-cut-helicopter-cube.scrambles": ["assorted.scrambles", "a7634064"],
-  "z-hawkeye-cube": ["cubemods", "a5627457"],
-  "z-hawkeye-cube.model": ["cubemods.model", "0f0abec1"],
-  "z-helicopter-cube": ["assorted", "baf9ce2c"],
-  "z-helicopter-cube.model": ["assorted.model", "0d05966d"],
-  "z-helicopter-cube.scrambles": ["assorted.scrambles", "a9149831"],
-  "z-penrose-3x3": ["gridmods", "73f0aed5"],
-  "z-pillowed-skewb": ["remold", "0fe3f741"],
-  "z-pillowed-skewb.model": ["remold.model", "1e44c02c"],
-  "z-wave-3x3": ["gridmods", "18c7a9cb"],
-  "ze-circle-compy": ["remold", "77514d0f"],
-  "ze-circle-compy.model": ["remold.model", "53aaaf82"],
-  "ze-domino-skewb": ["remold", "16cdffc0"],
-  "ze-domino-skewb.model": ["remold.model", "eabef203"],
-  "zepuzzles-crazy-fisher-2x3x3-tiled": ["assorted", "3ad4c6f0"],
-  "zepuzzles-crazy-fisher-2x3x3-tiled.model": ["assorted.model", "da81f172"],
-  "zepuzzles-devil-fruit-2x2-v1": ["assorted", "c8d24a85"],
-  "zepuzzles-devil-fruit-2x2-v1.model": ["assorted.model", "cd6606f3"],
-  "zepuzzles-devil-fruit-2x2-v2": ["assorted", "bb42ff70"],
-  "zepuzzles-devil-fruit-2x2-v2.model": ["assorted.model", "cd6606f3"],
-  "zepuzzles-ghost-square-0": ["shapemods", "e75481f6"],
-  "zepuzzles-ghost-square-0.model": ["shapemods.model", "a22ea08f"],
-  "zepuzzles-hexecontaminx": ["icosa", "cef0abaa"],
-  "zepuzzles-hexecontaminx.model": ["icosa.model", "33987b2b"],
-  "zepuzzles-levinstone-2x2": ["assorted", "fa2441da"],
-  "zepuzzles-levinstone-2x2.model": ["assorted.model", "f133ba23"],
-  "zepuzzles-tricky-pyraminx": ["tetra", "d683c5f9"],
-  "zepuzzles-tricky-pyraminx.model": ["tetra.model", "be495f42"],
-  "ziina-mirror-illusion-3x3": ["gridmods", "da0b229d"],
-  "ziina-twisty-3x3": ["assorted", "d0b7d42a"],
-  "ziina-twisty-3x3.model": ["assorted.model", "2de9662c"],
-  "zoneden-octic": ["gridmods", "c9a91b37"]
+  "4x4-double-cube.scrambles": [
+   "bandaged.scrambles",
+   "04849192"
+  ],
+  "5x5-double-cube.scrambles": [
+   "bandaged.scrambles",
+   "ac0d3489"
+  ],
+  "9p-ring": [
+   "rounds",
+   "0bd08a4e"
+  ],
+  "ahsoka-megaminx-ball": [
+   "remold",
+   "11d4ad6c"
+  ],
+  "ahsoka-megaminx-ball.model": [
+   "remold.model",
+   "9ab6a816"
+  ],
+  "aj-4x4-curvy-dinominx": [
+   "curvydino4",
+   "21ab7393"
+  ],
+  "aj-bauhinia-dodecahedron-ii": [
+   "bauhinia2",
+   "31f6abb5"
+  ],
+  "aj-bauhinia-dodecahedron-ii.scrambles": [
+   "bauhinia2.scrambles",
+   "108ba789"
+  ],
+  "aj-bubble-skewb": [
+   "remold",
+   "e54fb3f9"
+  ],
+  "aj-bubble-skewb.model": [
+   "remold.model",
+   "ae54dd80"
+  ],
+  "aj-clover-icosahedron-12-color": [
+   "icosa",
+   "41ce4838"
+  ],
+  "aj-clover-icosahedron-12-color.model": [
+   "icosa.model",
+   "1a9b56ca"
+  ],
+  "aj-clover-mastermorphix-plus": [
+   "ajmorphix",
+   "0b8284f0"
+  ],
+  "aj-clover-mastermorphix-plus.scrambles": [
+   "ajmorphix.scrambles",
+   "602c442a"
+  ],
+  "aj-dino-square-1": [
+   "shapemods",
+   "fbc687d6"
+  ],
+  "aj-dino-square-1.model": [
+   "shapemods.model",
+   "22117625"
+  ],
+  "aj-double-crazy-megaminx": [
+   "dodeca",
+   "00f08bc3"
+  ],
+  "aj-double-crazy-megaminx.model": [
+   "dodeca.model",
+   "78cd208f"
+  ],
+  "aj-double-crazy-pyramid": [
+   "assorted",
+   "974880e0"
+  ],
+  "aj-double-crazy-pyramid.model": [
+   "assorted.model",
+   "be51dadb"
+  ],
+  "aj-duo-ghost-cube": [
+   "gridmods",
+   "a121130c"
+  ],
+  "aj-red-cotton": [
+   "remold",
+   "077e057b"
+  ],
+  "aj-red-cotton.model": [
+   "remold.model",
+   "c476af40"
+  ],
+  "aj-split-megaminx": [
+   "dodeca",
+   "f229ec8a"
+  ],
+  "aj-split-megaminx.model": [
+   "dodeca.model",
+   "867ad304"
+  ],
+  "andromeda-dodecahedron": [
+   "dodeca",
+   "d4d867ea"
+  ],
+  "andromeda-dodecahedron-plus": [
+   "dodeca",
+   "ebc840c6"
+  ],
+  "andromeda-dodecahedron-plus.model": [
+   "dodeca.model",
+   "88803d6a"
+  ],
+  "andromeda-dodecahedron-plus.scrambles": [
+   "dodeca.scrambles",
+   "769360c4"
+  ],
+  "andromeda-dodecahedron.model": [
+   "dodeca.model",
+   "9638afd4"
+  ],
+  "andromeda-dodecahedron.scrambles": [
+   "dodeca.scrambles",
+   "57801ab0"
+  ],
+  "arecibo": [
+   "rounds",
+   "0352694a"
+  ],
+  "arecibo-plus": [
+   "rounds",
+   "953ab2f8"
+  ],
+  "arecibo-plus.scrambles": [
+   "rounds.scrambles",
+   "662f8f90"
+  ],
+  "armadillo-cube": [
+   "assorted",
+   "ab74b9ee"
+  ],
+  "armadillo-cube.model": [
+   "assorted.model",
+   "994d28e3"
+  ],
+  "ayi-3-layered-cheese-puzzle": [
+   "assorted",
+   "54db9fdf"
+  ],
+  "ayi-3-layered-cheese-puzzle.model": [
+   "assorted.model",
+   "e7220506"
+  ],
+  "bauhinium": [
+   "rounds",
+   "2398ebbe"
+  ],
+  "bauhinium-plus": [
+   "rounds",
+   "bc4bc2da"
+  ],
+  "brams-gear-2x2": [
+   "bram-gear2",
+   "aff40225"
+  ],
+  "brams-gear-2x2-plus": [
+   "bram-gear2",
+   "d481c3dd"
+  ],
+  "bump-meson-cube-6x6-xu-mod": [
+   "gridmods",
+   "cac48336"
+  ],
+  "bump-meson-cube-6x6-xu-mod.scrambles": [
+   "gridmods.scrambles",
+   "f9773b17"
+  ],
+  "calvins-3x3x5-fisher-barrel-cuboid": [
+   "gridmods",
+   "cf8475bb"
+  ],
+  "calvins-3x3x5-fisher-rocket-v1": [
+   "gridmods",
+   "b1ea26cc"
+  ],
+  "calvins-3x3x5-fisher-star-cuboid": [
+   "gridmods",
+   "0ced4f1a"
+  ],
+  "calvins-4x4-fisher-cube": [
+   "gridmods",
+   "2e278e3d"
+  ],
+  "calvins-4x4-glassy-house-cube-i": [
+   "gridmods",
+   "b81d6155"
+  ],
+  "calvins-4x4-inverted-glassy-house-cube-i": [
+   "gridmods",
+   "503d56d6"
+  ],
+  "calvins-4x4-inverted-glassy-house-cube-v3": [
+   "gridmods",
+   "7558a3b5"
+  ],
+  "calvins-4x4-inverted-glassy-house-cube-v4": [
+   "gridmods",
+   "2a4f6d44"
+  ],
+  "calvins-4x4-windmill-cube-extreme": [
+   "gridmods",
+   "d2282e2a"
+  ],
+  "calvins-4x4x5-fisher-cuboid-center-shifted": [
+   "gridmods",
+   "dca13146"
+  ],
+  "calvins-bai-niao": [
+   "remold",
+   "a3953a8f"
+  ],
+  "calvins-bai-niao.model": [
+   "remold.model",
+   "b00b679e"
+  ],
+  "calvins-bao-niao-chao-feng-fisher-cube": [
+   "assorted",
+   "a84c2996"
+  ],
+  "calvins-bao-niao-chao-feng-fisher-cube.model": [
+   "assorted.model",
+   "7c5d611a"
+  ],
+  "calvins-bao-niao-chao-feng-fisher-cube.scrambles": [
+   "assorted.scrambles",
+   "59cd1634"
+  ],
+  "calvins-burr-cube-5.scrambles": [
+   "bandaged.scrambles",
+   "71c729aa"
+  ],
+  "calvins-crazy-megaminx": [
+   "dodeca",
+   "89c446c9"
+  ],
+  "calvins-crazy-megaminx.model": [
+   "dodeca.model",
+   "4c69c03d"
+  ],
+  "calvins-crazy-pyraminx": [
+   "tetra",
+   "7a5957cd"
+  ],
+  "calvins-crazy-pyraminx.model": [
+   "tetra.model",
+   "6aa6c4f4"
+  ],
+  "calvins-fisher-wall-cube-i": [
+   "gridmods",
+   "a882fe6b"
+  ],
+  "calvins-fisher-wall-cube-ii": [
+   "gridmods",
+   "1dcac049"
+  ],
+  "calvins-fisher-wall-cube-iii": [
+   "gridmods",
+   "cb0e5e8c"
+  ],
+  "calvins-flat-dino": [
+   "remold",
+   "9e01dece"
+  ],
+  "calvins-flat-dino.model": [
+   "remold.model",
+   "44c2f3d8"
+  ],
+  "calvins-full-function-crazy-3x3-center-locking": [
+   "assorted",
+   "136e1c88"
+  ],
+  "calvins-full-function-crazy-3x3-center-locking.model": [
+   "assorted.model",
+   "0da065c9"
+  ],
+  "calvins-full-function-crazy-3x3-center-locking.scrambles": [
+   "assorted.scrambles",
+   "1b7aa3df"
+  ],
+  "calvins-full-function-crazy-tetrahedron": [
+   "assorted",
+   "ddda6126"
+  ],
+  "calvins-full-function-crazy-tetrahedron.model": [
+   "assorted.model",
+   "252db926"
+  ],
+  "calvins-ghost-heart-2x2": [
+   "gridmods",
+   "f49c906f"
+  ],
+  "calvins-horror-mirror-2x2": [
+   "assorted",
+   "e311e408"
+  ],
+  "calvins-horror-mirror-2x2.model": [
+   "assorted.model",
+   "63ccb815"
+  ],
+  "calvins-horror-mirror-3x3x3-cube": [
+   "gridmods",
+   "5aa0ec88"
+  ],
+  "calvins-inverted-house-cube": [
+   "gridmods",
+   "de6c8c6e"
+  ],
+  "calvins-irregular-cube": [
+   "gridmods",
+   "bc0432db"
+  ],
+  "calvins-lite-super-fisher-cube-v1": [
+   "gridmods",
+   "78c1b0de"
+  ],
+  "calvins-lite-super-fisher-cube-v2": [
+   "gridmods",
+   "21e3d90a"
+  ],
+  "calvins-lite-super-star-cube": [
+   "gridmods",
+   "758357de"
+  ],
+  "calvins-master-6x6-ai-bandage.scrambles": [
+   "bandaged.scrambles",
+   "72c0c348"
+  ],
+  "calvins-mirror-2-layer-cheese": [
+   "shapemods",
+   "976e9777"
+  ],
+  "calvins-mirror-2-layer-cheese.model": [
+   "shapemods.model",
+   "3c17cf25"
+  ],
+  "calvins-mirror-2-layer-super-square-1": [
+   "shapemods",
+   "57cea27d"
+  ],
+  "calvins-mirror-2-layer-super-square-1.model": [
+   "shapemods.model",
+   "3d3a5871"
+  ],
+  "calvins-mirror-square-1": [
+   "shapemods",
+   "9e31e3e9"
+  ],
+  "calvins-mirror-square-1.model": [
+   "shapemods.model",
+   "e6684e8c"
+  ],
+  "calvins-monster-house-cube": [
+   "gridmods",
+   "271000f5"
+  ],
+  "calvins-noah-ark-4x4": [
+   "gridmods",
+   "1f4ddb1e"
+  ],
+  "calvins-pyraminx-star-2x2": [
+   "assorted",
+   "5590d015"
+  ],
+  "calvins-pyraminx-star-2x2.model": [
+   "assorted.model",
+   "abed3e34"
+  ],
+  "calvins-square-2": [
+   "shapemods",
+   "7df760a5"
+  ],
+  "calvins-square-2.model": [
+   "shapemods.model",
+   "dff95440"
+  ],
+  "calvins-square-3-plus-v1": [
+   "shapemods",
+   "c74bca14"
+  ],
+  "calvins-square-3-plus-v1.model": [
+   "shapemods.model",
+   "dc550395"
+  ],
+  "calvins-square-3-plus-v2": [
+   "shapemods",
+   "78ab8674"
+  ],
+  "calvins-square-3-plus-v2.model": [
+   "shapemods.model",
+   "e444bff2"
+  ],
+  "calvins-sydney-opera-house-3x3-v1": [
+   "gridmods",
+   "62ed527c"
+  ],
+  "calvins-sydney-opera-house-3x3-v2": [
+   "gridmods",
+   "d691f40a"
+  ],
+  "calvins-sydney-opera-house-4x4-i": [
+   "gridmods",
+   "a91e82da"
+  ],
+  "calvins-time-wheel-pyraminx": [
+   "tetra",
+   "ca8adcb0"
+  ],
+  "calvins-time-wheel-pyraminx.model": [
+   "tetra.model",
+   "ace41fd3"
+  ],
+  "calvins-twisted-2x2": [
+   "assorted",
+   "e5eee0c7"
+  ],
+  "calvins-twisted-2x2.model": [
+   "assorted.model",
+   "5691cc07"
+  ],
+  "calvins-windmill-wall-cube-i": [
+   "gridmods",
+   "22e79971"
+  ],
+  "calvins-windmill-wall-cube-ii": [
+   "gridmods",
+   "1a12dc45"
+  ],
+  "calvins-windmill-wall-cube-iii": [
+   "gridmods",
+   "41ce4172"
+  ],
+  "calvins-x-2x2-v2": [
+   "assorted",
+   "8d4fc190"
+  ],
+  "calvins-x-2x2-v2.model": [
+   "assorted.model",
+   "4fd83243"
+  ],
+  "calvins-x-2x2-v3": [
+   "assorted",
+   "a29f9053"
+  ],
+  "calvins-x-2x2-v3.model": [
+   "assorted.model",
+   "0226c775"
+  ],
+  "carls-bubbloid-4x4x5": [
+   "bubbloid4x4x5",
+   "9015a38f"
+  ],
+  "carls-bubbloid-5x5x4": [
+   "bubbloid",
+   "a4122804"
+  ],
+  "chester-4x4-halfish-cube": [
+   "gridmods",
+   "081c105c"
+  ],
+  "chester-4x4-halfish-cube-ii": [
+   "gridmods",
+   "df2003ae"
+  ],
+  "chester-4x4-megamorphix-in-cube": [
+   "gridmods",
+   "6449c20a"
+  ],
+  "chester-4x4-windmill-ultimate-cube": [
+   "gridmods",
+   "a09f2370"
+  ],
+  "clover-octahedron-fragmentation": [
+   "cloveroct",
+   "877bf038"
+  ],
+  "clover-octahedron-fragmentation.scrambles": [
+   "cloveroct.scrambles",
+   "ae6bf390"
+  ],
+  "conaminx": [
+   "remold",
+   "2cbbf440"
+  ],
+  "conaminx.model": [
+   "remold.model",
+   "fdd4eb5e"
+  ],
+  "crazybad-4x4x6-fisher-cuboid": [
+   "gridmods",
+   "bb5f0d02"
+  ],
+  "cubestyle-4x4-axis-cube": [
+   "gridmods",
+   "7f715fa9"
+  ],
+  "curvy-copter": [
+   "curvy",
+   "38a0e995"
+  ],
+  "curvy-copter-plus": [
+   "curvy",
+   "7739dba2"
+  ],
+  "curvy-copter-plus.scrambles": [
+   "curvy.scrambles",
+   "7031b862"
+  ],
+  "curvy-copter.scrambles": [
+   "curvy.scrambles",
+   "0d46da88"
+  ],
+  "curvystar": [
+   "rounds",
+   "71be100a"
+  ],
+  "davids-gear-cube": [
+   "david",
+   "9fc28b53"
+  ],
+  "dayan-12-axis-hexadecagon": [
+   "assorted",
+   "0491bf86"
+  ],
+  "dayan-12-axis-hexadecagon.model": [
+   "assorted.model",
+   "c9c64797"
+  ],
+  "dayan-12-axis-hexadecagon.scrambles": [
+   "assorted.scrambles",
+   "5350a93a"
+  ],
+  "dayan-12-axis-puzzle-ball": [
+   "assorted",
+   "3bd7d4e8"
+  ],
+  "dayan-12-axis-puzzle-ball.model": [
+   "assorted.model",
+   "6d98b12a"
+  ],
+  "dayan-12-axis-puzzle-ball.scrambles": [
+   "assorted.scrambles",
+   "f5772171"
+  ],
+  "dayan-16-axis-hexadecagon": [
+   "assorted",
+   "ed9484b5"
+  ],
+  "dayan-16-axis-hexadecagon.model": [
+   "assorted.model",
+   "c6628e65"
+  ],
+  "dayan-16-axis-hexadecagon.scrambles": [
+   "assorted.scrambles",
+   "549125a2"
+  ],
+  "dayan-30-axis-hexadecagon": [
+   "assorted",
+   "f755b754"
+  ],
+  "dayan-30-axis-hexadecagon.model": [
+   "assorted.model",
+   "b0e83fe3"
+  ],
+  "dayan-30-axis-hexadecagon.scrambles": [
+   "assorted.scrambles",
+   "042d0f14"
+  ],
+  "dayan-30-axis-wheels-of-wisdom": [
+   "assorted",
+   "1cde7598"
+  ],
+  "dayan-30-axis-wheels-of-wisdom.model": [
+   "assorted.model",
+   "d67e58fd"
+  ],
+  "dayan-30-axis-wheels-of-wisdom.scrambles": [
+   "assorted.scrambles",
+   "510ed57d"
+  ],
+  "dayan-bagua-cube.scrambles": [
+   "bagua.scrambles",
+   "313885ee"
+  ],
+  "dayan-bermuda-barrel": [
+   "assorted",
+   "a136ed27"
+  ],
+  "dayan-bermuda-barrel.model": [
+   "assorted.model",
+   "bb4fa01e"
+  ],
+  "dayan-bermuda-cube-earth": [
+   "assorted",
+   "4724cfab"
+  ],
+  "dayan-bermuda-cube-earth.model": [
+   "assorted.model",
+   "9d6dfcc8"
+  ],
+  "dayan-bermuda-cube-jupiter": [
+   "assorted",
+   "be71be57"
+  ],
+  "dayan-bermuda-cube-jupiter.model": [
+   "assorted.model",
+   "95fa6263"
+  ],
+  "dayan-bermuda-cube-mars": [
+   "assorted",
+   "639cb17e"
+  ],
+  "dayan-bermuda-cube-mars.model": [
+   "assorted.model",
+   "9464724a"
+  ],
+  "dayan-bermuda-cube-mars.scrambles": [
+   "assorted.scrambles",
+   "c387e00a"
+  ],
+  "dayan-bermuda-cube-mercury": [
+   "assorted",
+   "753cdfb0"
+  ],
+  "dayan-bermuda-cube-mercury.model": [
+   "assorted.model",
+   "a9d7ad82"
+  ],
+  "dayan-bermuda-cube-neptune": [
+   "assorted",
+   "e9fc128a"
+  ],
+  "dayan-bermuda-cube-neptune.model": [
+   "assorted.model",
+   "f12c5403"
+  ],
+  "dayan-bermuda-cube-saturn": [
+   "assorted",
+   "d28d8ffb"
+  ],
+  "dayan-bermuda-cube-saturn.model": [
+   "assorted.model",
+   "ab1d3bf3"
+  ],
+  "dayan-bermuda-cube-saturn.scrambles": [
+   "assorted.scrambles",
+   "2840bffd"
+  ],
+  "dayan-bermuda-cube-uranus": [
+   "assorted",
+   "6e077eea"
+  ],
+  "dayan-bermuda-cube-uranus.model": [
+   "assorted.model",
+   "40570c8c"
+  ],
+  "dayan-bermuda-cube-uranus.scrambles": [
+   "assorted.scrambles",
+   "c650165a"
+  ],
+  "dayan-bermuda-cube-venus": [
+   "assorted",
+   "e9a23f44"
+  ],
+  "dayan-bermuda-cube-venus.model": [
+   "assorted.model",
+   "fe380001"
+  ],
+  "dayan-bermuda-house-i": [
+   "assorted",
+   "45a5036d"
+  ],
+  "dayan-bermuda-house-i.model": [
+   "assorted.model",
+   "92eeb1c1"
+  ],
+  "dayan-bermuda-house-ii": [
+   "assorted",
+   "31fda394"
+  ],
+  "dayan-bermuda-house-ii.model": [
+   "assorted.model",
+   "4798008b"
+  ],
+  "dayan-bermuda-megaminx-earth": [
+   "assorted",
+   "d2b4f732"
+  ],
+  "dayan-bermuda-megaminx-earth.model": [
+   "assorted.model",
+   "411e4ffe"
+  ],
+  "dayan-bermuda-megaminx-earth.scrambles": [
+   "assorted.scrambles",
+   "e54fc00b"
+  ],
+  "dayan-bermuda-megaminx-jupiter": [
+   "assorted",
+   "2a3e259c"
+  ],
+  "dayan-bermuda-megaminx-jupiter.model": [
+   "assorted.model",
+   "fd560044"
+  ],
+  "dayan-bermuda-megaminx-jupiter.scrambles": [
+   "assorted.scrambles",
+   "38cd7be7"
+  ],
+  "dayan-bermuda-megaminx-mars": [
+   "assorted",
+   "a41baf25"
+  ],
+  "dayan-bermuda-megaminx-mars.model": [
+   "assorted.model",
+   "1709850d"
+  ],
+  "dayan-bermuda-megaminx-mars.scrambles": [
+   "assorted.scrambles",
+   "5450b95d"
+  ],
+  "dayan-bermuda-megaminx-mercury": [
+   "assorted",
+   "d25fcd8f"
+  ],
+  "dayan-bermuda-megaminx-mercury.model": [
+   "assorted.model",
+   "052e658a"
+  ],
+  "dayan-bermuda-megaminx-mercury.scrambles": [
+   "assorted.scrambles",
+   "de1e25e9"
+  ],
+  "dayan-bermuda-megaminx-neptune": [
+   "assorted",
+   "bae04d2c"
+  ],
+  "dayan-bermuda-megaminx-neptune.model": [
+   "assorted.model",
+   "77976d54"
+  ],
+  "dayan-bermuda-megaminx-neptune.scrambles": [
+   "assorted.scrambles",
+   "e89bd5bd"
+  ],
+  "dayan-bermuda-megaminx-saturn": [
+   "assorted",
+   "c49da41c"
+  ],
+  "dayan-bermuda-megaminx-saturn.model": [
+   "assorted.model",
+   "92bd4b7c"
+  ],
+  "dayan-bermuda-megaminx-saturn.scrambles": [
+   "assorted.scrambles",
+   "d5b8f843"
+  ],
+  "dayan-bermuda-megaminx-uranus": [
+   "assorted",
+   "6109db9b"
+  ],
+  "dayan-bermuda-megaminx-uranus.model": [
+   "assorted.model",
+   "c97a8db5"
+  ],
+  "dayan-bermuda-megaminx-uranus.scrambles": [
+   "assorted.scrambles",
+   "405b7a54"
+  ],
+  "dayan-bermuda-megaminx-venus": [
+   "assorted",
+   "7d2e01e7"
+  ],
+  "dayan-bermuda-megaminx-venus.model": [
+   "assorted.model",
+   "2e318d5a"
+  ],
+  "dayan-bermuda-megaminx-venus.scrambles": [
+   "assorted.scrambles",
+   "534f1c93"
+  ],
+  "dayan-bermuda-sunflower": [
+   "assorted",
+   "f50351c7"
+  ],
+  "dayan-bermuda-sunflower.model": [
+   "assorted.model",
+   "28c237d1"
+  ],
+  "dayan-biyiniao": [
+   "biyiniao",
+   "157a402d"
+  ],
+  "dayan-biyiniao.scrambles": [
+   "biyiniao.scrambles",
+   "3e2674d4"
+  ],
+  "dayan-crazy-megaminx-earth": [
+   "dodeca",
+   "42728ce3"
+  ],
+  "dayan-crazy-megaminx-earth.model": [
+   "dodeca.model",
+   "a6fa5e36"
+  ],
+  "dayan-crazy-megaminx-jupiter": [
+   "dodeca",
+   "42728ce3"
+  ],
+  "dayan-crazy-megaminx-jupiter.model": [
+   "dodeca.model",
+   "a6fa5e36"
+  ],
+  "dayan-crazy-megaminx-mars": [
+   "dodeca",
+   "42728ce3"
+  ],
+  "dayan-crazy-megaminx-mars.model": [
+   "dodeca.model",
+   "a6fa5e36"
+  ],
+  "dayan-crazy-megaminx-mercury": [
+   "dodeca",
+   "42728ce3"
+  ],
+  "dayan-crazy-megaminx-mercury.model": [
+   "dodeca.model",
+   "a6fa5e36"
+  ],
+  "dayan-crazy-megaminx-neptune": [
+   "dodeca",
+   "42728ce3"
+  ],
+  "dayan-crazy-megaminx-neptune.model": [
+   "dodeca.model",
+   "a6fa5e36"
+  ],
+  "dayan-crazy-megaminx-saturn": [
+   "dodeca",
+   "42728ce3"
+  ],
+  "dayan-crazy-megaminx-saturn.model": [
+   "dodeca.model",
+   "a6fa5e36"
+  ],
+  "dayan-crazy-megaminx-uranus": [
+   "dodeca",
+   "42728ce3"
+  ],
+  "dayan-crazy-megaminx-uranus.model": [
+   "dodeca.model",
+   "a6fa5e36"
+  ],
+  "dayan-crazy-megaminx-venus": [
+   "dodeca",
+   "42728ce3"
+  ],
+  "dayan-crazy-megaminx-venus.model": [
+   "dodeca.model",
+   "a6fa5e36"
+  ],
+  "dayan-dino-skewb": [
+   "remold",
+   "d2419904"
+  ],
+  "dayan-dino-skewb.model": [
+   "remold.model",
+   "e0b95265"
+  ],
+  "dayan-gem-10.scrambles": [
+   "gem.scrambles",
+   "7f86933a"
+  ],
+  "dayan-gem-2.scrambles": [
+   "gem.scrambles",
+   "49f61120"
+  ],
+  "dayan-gem-7.scrambles": [
+   "gem.scrambles",
+   "1a9418a9"
+  ],
+  "dayan-hydrangea": [
+   "assorted",
+   "e53176a0"
+  ],
+  "dayan-hydrangea.model": [
+   "assorted.model",
+   "e8bdca08"
+  ],
+  "dayan-master-f-skewb": [
+   "remold",
+   "0f99fc8e"
+  ],
+  "dayan-master-f-skewb.model": [
+   "remold.model",
+   "2b3425e0"
+  ],
+  "dayan-mf8-crazy-3x3-2-faces": [
+   "assorted",
+   "e671ce3a"
+  ],
+  "dayan-mf8-crazy-3x3-2-faces.model": [
+   "assorted.model",
+   "9d561791"
+  ],
+  "dayan-mf8-crazy-3x3-2-faces.scrambles": [
+   "assorted.scrambles",
+   "186d4eee"
+  ],
+  "dayan-mf8-crazy-3x3-4-faces": [
+   "assorted",
+   "d753dffc"
+  ],
+  "dayan-mf8-crazy-3x3-4-faces.model": [
+   "assorted.model",
+   "5ec27508"
+  ],
+  "dayan-mf8-crazy-3x3-4-faces.scrambles": [
+   "assorted.scrambles",
+   "c9d38fdf"
+  ],
+  "dayan-mf8-crazy-3x3-plus-earth": [
+   "assorted",
+   "0d4b1883"
+  ],
+  "dayan-mf8-crazy-3x3-plus-earth.model": [
+   "assorted.model",
+   "d5fd0b3f"
+  ],
+  "dayan-mf8-crazy-3x3-plus-earth.scrambles": [
+   "assorted.scrambles",
+   "454d9916"
+  ],
+  "dayan-mf8-crazy-3x3-plus-jupiter": [
+   "assorted",
+   "023abf87"
+  ],
+  "dayan-mf8-crazy-3x3-plus-jupiter.model": [
+   "assorted.model",
+   "d5fd0b3f"
+  ],
+  "dayan-mf8-crazy-3x3-plus-mars": [
+   "assorted",
+   "16519ea8"
+  ],
+  "dayan-mf8-crazy-3x3-plus-mars.model": [
+   "assorted.model",
+   "d5fd0b3f"
+  ],
+  "dayan-mf8-crazy-3x3-plus-mars.scrambles": [
+   "assorted.scrambles",
+   "8f945a11"
+  ],
+  "dayan-mf8-crazy-3x3-plus-mercury": [
+   "assorted",
+   "a465bb80"
+  ],
+  "dayan-mf8-crazy-3x3-plus-mercury.model": [
+   "assorted.model",
+   "d5fd0b3f"
+  ],
+  "dayan-mf8-crazy-3x3-plus-mercury.scrambles": [
+   "assorted.scrambles",
+   "a13a57cb"
+  ],
+  "dayan-mf8-crazy-3x3-plus-neptune": [
+   "assorted",
+   "b4a821c6"
+  ],
+  "dayan-mf8-crazy-3x3-plus-neptune.model": [
+   "assorted.model",
+   "d5fd0b3f"
+  ],
+  "dayan-mf8-crazy-3x3-plus-neptune.scrambles": [
+   "assorted.scrambles",
+   "e1da63d0"
+  ],
+  "dayan-mf8-crazy-3x3-plus-saturn": [
+   "assorted",
+   "12434d02"
+  ],
+  "dayan-mf8-crazy-3x3-plus-saturn.model": [
+   "assorted.model",
+   "d5fd0b3f"
+  ],
+  "dayan-mf8-crazy-3x3-plus-uranus": [
+   "assorted",
+   "ffdf5ce5"
+  ],
+  "dayan-mf8-crazy-3x3-plus-uranus.model": [
+   "assorted.model",
+   "d5fd0b3f"
+  ],
+  "dayan-mf8-crazy-3x3-plus-uranus.scrambles": [
+   "assorted.scrambles",
+   "c96aba42"
+  ],
+  "dayan-mf8-crazy-3x3-plus-venus": [
+   "assorted",
+   "a28a610a"
+  ],
+  "dayan-mf8-crazy-3x3-plus-venus.model": [
+   "assorted.model",
+   "d5fd0b3f"
+  ],
+  "dayan-mf8-crazy-3x3-plus-venus.scrambles": [
+   "assorted.scrambles",
+   "2bbfa726"
+  ],
+  "dayan-mf8-crazy-octahedron-plus-jupiter": [
+   "assorted",
+   "7aff16d7"
+  ],
+  "dayan-mf8-crazy-octahedron-plus-jupiter.model": [
+   "assorted.model",
+   "ba269b10"
+  ],
+  "dayan-mf8-crazy-octahedron-plus-mars": [
+   "assorted",
+   "7aff16d7"
+  ],
+  "dayan-mf8-crazy-octahedron-plus-mars.model": [
+   "assorted.model",
+   "ba269b10"
+  ],
+  "dayan-mf8-crazy-octahedron-plus-mercury": [
+   "assorted",
+   "f0caebfe"
+  ],
+  "dayan-mf8-crazy-octahedron-plus-mercury.model": [
+   "assorted.model",
+   "d79756de"
+  ],
+  "dayan-mf8-crazy-octahedron-plus-saturn": [
+   "assorted",
+   "f0caebfe"
+  ],
+  "dayan-mf8-crazy-octahedron-plus-saturn.model": [
+   "assorted.model",
+   "d79756de"
+  ],
+  "dayan-mf8-crazy-octahedron-plus-venus": [
+   "assorted",
+   "b8349fcc"
+  ],
+  "dayan-mf8-crazy-octahedron-plus-venus.model": [
+   "assorted.model",
+   "dc194ed1"
+  ],
+  "dayan-shuangfeiyan": [
+   "shuangfeiyan",
+   "bceb3431"
+  ],
+  "dayan-shuangfeiyan.scrambles": [
+   "shuangfeiyan.scrambles",
+   "faa50060"
+  ],
+  "dayan-wheels-of-wisdom": [
+   "assorted",
+   "e391a03d"
+  ],
+  "dayan-wheels-of-wisdom.model": [
+   "assorted.model",
+   "4de362ac"
+  ],
+  "dayan-wheels-of-wisdom.scrambles": [
+   "assorted.scrambles",
+   "b8289d73"
+  ],
+  "diansheng-2-layer-super-square-star": [
+   "assorted",
+   "60502a80"
+  ],
+  "diansheng-2-layer-super-square-star.model": [
+   "assorted.model",
+   "ee78ceea"
+  ],
+  "diansheng-2x2-house-circus": [
+   "assorted",
+   "c5acc1e4"
+  ],
+  "diansheng-2x2-house-circus.model": [
+   "assorted.model",
+   "c34a3cff"
+  ],
+  "diansheng-3x3-4-corner-hexagonal-dipyramid": [
+   "gridmods",
+   "4cf6aa26"
+  ],
+  "diansheng-3x3-hexagonal-dipyramid": [
+   "gridmods",
+   "c396ea21"
+  ],
+  "diansheng-4x4-hexagonal-dipyramid": [
+   "gridmods",
+   "f428c53c"
+  ],
+  "diansheng-blade-cube": [
+   "gridmods",
+   "55bcd024"
+  ],
+  "diansheng-carnation-tetrahedron": [
+   "tetra",
+   "aea4588b"
+  ],
+  "diansheng-carnation-tetrahedron.model": [
+   "tetra.model",
+   "e3a4f193"
+  ],
+  "diansheng-corner-turning-3x3": [
+   "cubemods",
+   "77918f76"
+  ],
+  "diansheng-corner-turning-3x3.model": [
+   "cubemods.model",
+   "d257c81f"
+  ],
+  "diansheng-crazy-3x3x2": [
+   "assorted",
+   "ed09e153"
+  ],
+  "diansheng-crazy-3x3x2.model": [
+   "assorted.model",
+   "14cc13f4"
+  ],
+  "diansheng-dual-octahedron.model": [
+   "octahedra.model",
+   "be3403dd"
+  ],
+  "diansheng-galaxy-2x2-magic-wheel": [
+   "assorted",
+   "fc62dbfe"
+  ],
+  "diansheng-galaxy-2x2-magic-wheel.model": [
+   "assorted.model",
+   "e00a1df1"
+  ],
+  "diansheng-galaxy-barrel-2x2": [
+   "assorted",
+   "29588684"
+  ],
+  "diansheng-galaxy-barrel-2x2.model": [
+   "assorted.model",
+   "7b066dae"
+  ],
+  "diansheng-galaxy-penrose-2x2": [
+   "assorted",
+   "6d2bde97"
+  ],
+  "diansheng-galaxy-penrose-2x2.model": [
+   "assorted.model",
+   "531b611c"
+  ],
+  "diansheng-galaxy-squished-2x2": [
+   "assorted",
+   "d49f70b0"
+  ],
+  "diansheng-galaxy-squished-2x2.model": [
+   "assorted.model",
+   "128b888f"
+  ],
+  "diansheng-galaxy-squished-3x3": [
+   "gridmods",
+   "e26e80e4"
+  ],
+  "diansheng-galaxy-squished-4x4": [
+   "gridmods",
+   "00b2dfbe"
+  ],
+  "diansheng-shield-cube": [
+   "gridmods",
+   "64883941"
+  ],
+  "diansheng-spiral-3x3": [
+   "gridmods",
+   "497d5688"
+  ],
+  "diansheng-ufo-cube": [
+   "gridmods",
+   "18f0c4cb"
+  ],
+  "diansheng-x2-cube": [
+   "assorted",
+   "d0cc9f50"
+  ],
+  "diansheng-x2-cube.model": [
+   "assorted.model",
+   "eec91b95"
+  ],
+  "double-pyraminx-v2.scrambles": [
+   "bandaged.scrambles",
+   "b6236958"
+  ],
+  "eitans-fishertwist-cube": [
+   "assorted",
+   "2cca425f"
+  ],
+  "eitans-fishertwist-cube.model": [
+   "assorted.model",
+   "82cbbe6a"
+  ],
+  "eitans-twist-cube": [
+   "assorted",
+   "8fdf02f6"
+  ],
+  "eitans-twist-cube.model": [
+   "assorted.model",
+   "0ac8a85a"
+  ],
+  "elite-kilominx": [
+   "elitekilominx",
+   "6a79e69d"
+  ],
+  "evgeniy-bubbleminx": [
+   "remold",
+   "6772f9cb"
+  ],
+  "evgeniy-bubbleminx.model": [
+   "remold.model",
+   "3c06b9af"
+  ],
+  "evgeniy-curvy-dino": [
+   "remold",
+   "6bfbbd72"
+  ],
+  "evgeniy-curvy-dino.model": [
+   "remold.model",
+   "df524259"
+  ],
+  "evgeniy-curvy-megaminx": [
+   "dodeca",
+   "602d01f8"
+  ],
+  "evgeniy-curvy-megaminx.model": [
+   "dodeca.model",
+   "d5b46f96"
+  ],
+  "evgeniy-icosahedron-carousel": [
+   "icosa",
+   "cf3ccfb0"
+  ],
+  "evgeniy-icosahedron-carousel.model": [
+   "icosa.model",
+   "d773e6dc"
+  ],
+  "evgeniy-icosahedron-dogix": [
+   "icosa",
+   "cf3ccfb0"
+  ],
+  "evgeniy-icosahedron-dogix.model": [
+   "icosa.model",
+   "22392fa9"
+  ],
+  "evgeniy-icosahedron-standard": [
+   "icosa",
+   "cf3ccfb0"
+  ],
+  "evgeniy-icosahedron-standard.model": [
+   "icosa.model",
+   "58b949ca"
+  ],
+  "evgeniy-pillow-dino": [
+   "remold",
+   "c884497e"
+  ],
+  "evgeniy-pillow-dino.model": [
+   "remold.model",
+   "597698a3"
+  ],
+  "evgeniy-spiral-5x5.scrambles": [
+   "bandaged.scrambles",
+   "49cecdd1"
+  ],
+  "evgeniy-void-dino": [
+   "remold",
+   "6bb54ddb"
+  ],
+  "evgeniy-void-dino.model": [
+   "remold.model",
+   "ec5c52e4"
+  ],
+  "fangcun-ghost-skewb": [
+   "remold",
+   "6e1195f6"
+  ],
+  "fangcun-ghost-skewb.model": [
+   "remold.model",
+   "b4d03ab1"
+  ],
+  "fangcun-house-cube-i": [
+   "gridmods",
+   "f3e859ab"
+  ],
+  "fangcun-house-cube-ii": [
+   "gridmods",
+   "8b103ca0"
+  ],
+  "fangcun-house-cube-iii": [
+   "gridmods",
+   "25ad66fa"
+  ],
+  "fangshi-kaleidoscope-hex-prism": [
+   "assorted",
+   "74edbe9e"
+  ],
+  "fangshi-kaleidoscope-hex-prism.model": [
+   "assorted.model",
+   "309cc20e"
+  ],
+  "fangshi-limcube-2x2-frame-pyraminx": [
+   "assorted",
+   "bfd05e73"
+  ],
+  "fangshi-limcube-2x2-frame-pyraminx.model": [
+   "assorted.model",
+   "65ced62b"
+  ],
+  "fangshi-limcube-2x2-frame-pyraminx.scrambles": [
+   "assorted.scrambles",
+   "a4d9ce63"
+  ],
+  "fangshi-limcube-2x2-ghost-cube-v1": [
+   "gridmods",
+   "edeea999"
+  ],
+  "fangshi-limcube-2x2-ghost-cube-v2": [
+   "gridmods",
+   "91c5bf70"
+  ],
+  "fangshi-limcube-2x2-transform-pyraminx": [
+   "assorted",
+   "06384268"
+  ],
+  "fangshi-limcube-2x2-transform-pyraminx.model": [
+   "assorted.model",
+   "b4de7669"
+  ],
+  "fangshi-limcube-3x3-dreidel-v2": [
+   "assorted",
+   "459d52d5"
+  ],
+  "fangshi-limcube-3x3-dreidel-v2.model": [
+   "assorted.model",
+   "6dec6cce"
+  ],
+  "fangshi-limcube-morpho-deidamia": [
+   "assorted",
+   "93e75c7f"
+  ],
+  "fangshi-limcube-morpho-deidamia.model": [
+   "assorted.model",
+   "ae3f6c59"
+  ],
+  "fangshi-limcube-morpho-deidamia.scrambles": [
+   "assorted.scrambles",
+   "1ee8db8f"
+  ],
+  "fangshi-limcube-morpho-helena": [
+   "assorted",
+   "d90b7935"
+  ],
+  "fangshi-limcube-morpho-helena.model": [
+   "assorted.model",
+   "a80ca7b5"
+  ],
+  "fangshi-limcube-morpho-helena.scrambles": [
+   "assorted.scrambles",
+   "4b370bc3"
+  ],
+  "fangshi-limcube-morpho-helenor-octavia": [
+   "assorted",
+   "a310b725"
+  ],
+  "fangshi-limcube-morpho-helenor-octavia.model": [
+   "assorted.model",
+   "1a4a81bc"
+  ],
+  "fangshi-limcube-morpho-helenor-octavia.scrambles": [
+   "assorted.scrambles",
+   "6b154cba"
+  ],
+  "fangshi-limcube-morpho-marinita": [
+   "assorted",
+   "f69b9777"
+  ],
+  "fangshi-limcube-morpho-marinita.model": [
+   "assorted.model",
+   "3e08cc67"
+  ],
+  "fangshi-limcube-morpho-marinita.scrambles": [
+   "assorted.scrambles",
+   "5a7ac601"
+  ],
+  "fangshi-limcube-venom-cube": [
+   "assorted",
+   "4010e9eb"
+  ],
+  "fangshi-limcube-venom-cube.model": [
+   "assorted.model",
+   "4efc4c92"
+  ],
+  "fangshi-limcube-void-star-wheel": [
+   "assorted",
+   "8e759be8"
+  ],
+  "fangshi-limcube-void-star-wheel.model": [
+   "assorted.model",
+   "ed79bd40"
+  ],
+  "fangshi-limcube-void-star-wheel.scrambles": [
+   "assorted.scrambles",
+   "0d892600"
+  ],
+  "fanxin-3x3-octahedron": [
+   "gridmods",
+   "e4f29242"
+  ],
+  "fanxin-hexagonal-prism": [
+   "gridmods",
+   "e5309214"
+  ],
+  "fanxin-nautilus-cube": [
+   "assorted",
+   "1a09f9cd"
+  ],
+  "fanxin-nautilus-cube.model": [
+   "assorted.model",
+   "373ee5fa"
+  ],
+  "fanxin-pyraminx-v1": [
+   "remold",
+   "e543cc78"
+  ],
+  "fanxin-pyraminx-v1.model": [
+   "remold.model",
+   "bbf9b7c1"
+  ],
+  "fanxin-pyraminx-v2": [
+   "remold",
+   "57b7c1e9"
+  ],
+  "fanxin-pyraminx-v2.model": [
+   "remold.model",
+   "bc47efff"
+  ],
+  "fanxin-pyraminx-v3": [
+   "remold",
+   "7db1f685"
+  ],
+  "fanxin-pyraminx-v3.model": [
+   "remold.model",
+   "dd4d803d"
+  ],
+  "fenz-bermuda-flower-earth": [
+   "assorted",
+   "3ef29201"
+  ],
+  "fenz-bermuda-flower-earth.model": [
+   "assorted.model",
+   "f9816e5b"
+  ],
+  "fenz-bermuda-flower-mars": [
+   "assorted",
+   "81c0f8bb"
+  ],
+  "fenz-bermuda-flower-mars.model": [
+   "assorted.model",
+   "5f99d729"
+  ],
+  "fenz-bermuda-flower-mercury": [
+   "assorted",
+   "075e137f"
+  ],
+  "fenz-bermuda-flower-mercury.model": [
+   "assorted.model",
+   "d72ae912"
+  ],
+  "fenz-bermuda-flower-venus": [
+   "assorted",
+   "e45f2d2c"
+  ],
+  "fenz-bermuda-flower-venus.model": [
+   "assorted.model",
+   "ed7b4caa"
+  ],
+  "fenz-bermuda-pyraminx-earth": [
+   "assorted",
+   "99b705be"
+  ],
+  "fenz-bermuda-pyraminx-earth.model": [
+   "assorted.model",
+   "bd3844ba"
+  ],
+  "fenz-bermuda-pyraminx-mercury": [
+   "assorted",
+   "b5741e7d"
+  ],
+  "fenz-bermuda-pyraminx-mercury.model": [
+   "assorted.model",
+   "d7124f85"
+  ],
+  "fenz-bermuda-pyraminx-venus": [
+   "assorted",
+   "7d38cf30"
+  ],
+  "fenz-bermuda-pyraminx-venus.model": [
+   "assorted.model",
+   "a77a2318"
+  ],
+  "four-leaf-clover-plus-6-color": [
+   "cubemods",
+   "19dda808"
+  ],
+  "four-leaf-clover-plus-6-color.model": [
+   "cubemods.model",
+   "4bc2149c"
+  ],
+  "four-leaf-clover-plus-6-color.scrambles": [
+   "cubemods.scrambles",
+   "aa324e89"
+  ],
+  "galaxy-hexastar-prism.scrambles": [
+   "hexastar.scrambles",
+   "eee4b521"
+  ],
+  "galaxy-icosaminx": [
+   "remold",
+   "4f73f354"
+  ],
+  "galaxy-icosaminx.model": [
+   "remold.model",
+   "41ce0901"
+  ],
+  "ge-ghost-square-5-plus": [
+   "shapemods",
+   "d52e0fee"
+  ],
+  "ge-ghost-square-5-plus.model": [
+   "shapemods.model",
+   "4c7cbb7c"
+  ],
+  "ge-square-5-5-layers": [
+   "shapemods",
+   "1fa3f11e"
+  ],
+  "ge-square-5-5-layers.model": [
+   "shapemods.model",
+   "cbe68e83"
+  ],
+  "ge-square-5-5-layers.scrambles": [
+   "shapemods.scrambles",
+   "2b2b17e4"
+  ],
+  "ge-square-5-plus": [
+   "shapemods",
+   "eb5e2e45"
+  ],
+  "ge-square-5-plus.model": [
+   "shapemods.model",
+   "38f1ed39"
+  ],
+  "ge-square-8-3-layers": [
+   "shapemods",
+   "32f7afd7"
+  ],
+  "ge-square-8-3-layers.model": [
+   "shapemods.model",
+   "a3304592"
+  ],
+  "gear-5x5": [
+   "gear5",
+   "fa85c9f6"
+  ],
+  "gear-gear-ball": [
+   "gear3",
+   "060b0a4e"
+  ],
+  "gear-gear-barrel": [
+   "gear3",
+   "317511f7"
+  ],
+  "gear-gear-egg": [
+   "gear3",
+   "f1161ae2"
+  ],
+  "gear-gear-mastermorphix": [
+   "gear3",
+   "96a40eb2"
+  ],
+  "gear-lanlan-gear-hexadecahedron": [
+   "gear3",
+   "d0cb11d6"
+  ],
+  "gear-lanlan-gear-hexagonal-dipyramid": [
+   "gear3",
+   "080f79dc"
+  ],
+  "gear-lanlan-gear-hexagonal-prism": [
+   "gear3",
+   "68ea30e1"
+  ],
+  "gear-lanlan-gear-octahedron": [
+   "gear3",
+   "f33174bf"
+  ],
+  "gear-lanlan-gear-rhombic-dodecahedron": [
+   "gear3",
+   "29875b9e"
+  ],
+  "gear-lanlan-gear-tetra-pyramid": [
+   "gear3",
+   "fbd33901"
+  ],
+  "gear-lanlan-gear-tetrakaidecahedron": [
+   "gear3",
+   "5bc6ba7b"
+  ],
+  "gear-shift": [
+   "gear-shift",
+   "5587ef57"
+  ],
+  "geared-mixup": [
+   "geared-mixup",
+   "92e87937"
+  ],
+  "ghost-gigaminx": [
+   "remold",
+   "cb263c84"
+  ],
+  "ghost-gigaminx.model": [
+   "remold.model",
+   "c040dd93"
+  ],
+  "ghost-gigaminx.scrambles": [
+   "remold.scrambles",
+   "0b98e932"
+  ],
+  "ghost-hand-phoenix-3x3": [
+   "gridmods",
+   "7a3b2ec2"
+  ],
+  "ghost-megaminx": [
+   "remold",
+   "152a65de"
+  ],
+  "ghost-megaminx.model": [
+   "remold.model",
+   "058558c9"
+  ],
+  "glubicle-double-3x3.scrambles": [
+   "bandaged.scrambles",
+   "1d648cc2"
+  ],
+  "golden-dodecahedron": [
+   "shapemods",
+   "788df54f"
+  ],
+  "golden-dodecahedron.model": [
+   "shapemods.model",
+   "da7a8daa"
+  ],
+  "grey-matter-3x3-bastinazo-cube": [
+   "assorted",
+   "98cc459f"
+  ],
+  "grey-matter-3x3-bastinazo-cube.model": [
+   "assorted.model",
+   "c5b72780"
+  ],
+  "hanoiminx": [
+   "dodeca",
+   "b00f140b"
+  ],
+  "hanoiminx.model": [
+   "dodeca.model",
+   "6bd87b60"
+  ],
+  "hellocube-gear-cube-extreme": [
+   "gearworks",
+   "866b1bb4"
+  ],
+  "heshu-gear-pyraminx": [
+   "tetra",
+   "1ed3b98e"
+  ],
+  "heshu-gear-pyraminx.model": [
+   "tetra.model",
+   "5e76e4e9"
+  ],
+  "hungarian-rings": [
+   "rounds",
+   "e5657ec2"
+  ],
+  "hunter-pillowed-2x4x6-cuboid": [
+   "gridmods",
+   "3b68361c"
+  ],
+  "j2-triangular-prism": [
+   "prisms",
+   "a7edea23"
+  ],
+  "j2-triangular-prism.model": [
+   "prisms.model",
+   "36a2c000"
+  ],
+  "ji-ghost-square-golden-egg": [
+   "shapemods",
+   "86b311f7"
+  ],
+  "ji-ghost-square-golden-egg.model": [
+   "shapemods.model",
+   "686af11b"
+  ],
+  "ji-sq1-time-machine": [
+   "shapemods",
+   "f28f4766"
+  ],
+  "ji-sq1-time-machine.model": [
+   "shapemods.model",
+   "b90fe7f1"
+  ],
+  "jumble-prism-1": [
+   "prisms",
+   "bb29a949"
+  ],
+  "jumble-prism-1.model": [
+   "prisms.model",
+   "d1169e81"
+  ],
+  "jumble-prism-2": [
+   "prisms",
+   "bb29a949"
+  ],
+  "jumble-prism-2.model": [
+   "prisms.model",
+   "d1169e81"
+  ],
+  "kanyon-2-circle-puzzle": [
+   "rounds",
+   "f3dff5d4"
+  ],
+  "kanyon-2x2-constrained-square-1": [
+   "shapemods",
+   "01fc7081"
+  ],
+  "kanyon-2x2-constrained-square-1.model": [
+   "shapemods.model",
+   "26ce77ae"
+  ],
+  "kanyon-2x3-square-1": [
+   "shapemods",
+   "78b0b368"
+  ],
+  "kanyon-2x3-square-1.model": [
+   "shapemods.model",
+   "0ba09ff7"
+  ],
+  "kanyon-bandaged-circle-square-1": [
+   "shapemods",
+   "1047ed18"
+  ],
+  "kanyon-bandaged-circle-square-1.model": [
+   "shapemods.model",
+   "37b7bb94"
+  ],
+  "kanyon-curvy-pentagon-1": [
+   "assorted",
+   "99dfda35"
+  ],
+  "kanyon-curvy-pentagon-1.model": [
+   "assorted.model",
+   "7b3765fe"
+  ],
+  "kanyon-fot-face-obstructed-tetrahedron": [
+   "tetra",
+   "8b8e962d"
+  ],
+  "kanyon-fot-face-obstructed-tetrahedron.model": [
+   "tetra.model",
+   "7a6252b9"
+  ],
+  "kanyon-ghost-square-1": [
+   "shapemods",
+   "673a1ced"
+  ],
+  "kanyon-ghost-square-1.model": [
+   "shapemods.model",
+   "52d2ab1a"
+  ],
+  "kanyon-heptagon-1": [
+   "assorted",
+   "55c2a342"
+  ],
+  "kanyon-heptagon-1.model": [
+   "assorted.model",
+   "9f696560"
+  ],
+  "kanyon-hexagon-0": [
+   "assorted",
+   "97239683"
+  ],
+  "kanyon-hexagon-0-tower": [
+   "assorted",
+   "e0893dac"
+  ],
+  "kanyon-hexagon-0-tower.model": [
+   "assorted.model",
+   "2b325692"
+  ],
+  "kanyon-hexagon-0.model": [
+   "assorted.model",
+   "aa882ab3"
+  ],
+  "kanyon-hexagon-1": [
+   "assorted",
+   "e2c55da9"
+  ],
+  "kanyon-hexagon-1.model": [
+   "assorted.model",
+   "5cd18fc1"
+  ],
+  "kanyon-kaleidoscope-cuboctahedron": [
+   "assorted",
+   "2b26c42b"
+  ],
+  "kanyon-kaleidoscope-cuboctahedron.model": [
+   "assorted.model",
+   "dfeccb26"
+  ],
+  "kanyon-octagon-1": [
+   "assorted",
+   "827caec8"
+  ],
+  "kanyon-octagon-1.model": [
+   "assorted.model",
+   "3b5198ff"
+  ],
+  "kanyon-square-equal": [
+   "shapemods",
+   "a85d702c"
+  ],
+  "kanyon-square-equal.model": [
+   "shapemods.model",
+   "9503968a"
+  ],
+  "kanyon-square-honeycomb": [
+   "assorted",
+   "775d4fc9"
+  ],
+  "kanyon-square-honeycomb.model": [
+   "assorted.model",
+   "43364d89"
+  ],
+  "kanyon-triangle-1": [
+   "assorted",
+   "f3e2b4b1"
+  ],
+  "kanyon-triangle-1.model": [
+   "assorted.model",
+   "c622697b"
+  ],
+  "kanyon-wavy-2-circle-puzzle": [
+   "rounds",
+   "1d9b44d4"
+  ],
+  "kilominx": [
+   "kilominx",
+   "928e35df"
+  ],
+  "kilominx-8x8": [
+   "kilominx8",
+   "2c23cb96"
+  ],
+  "lam-curvy-square-5": [
+   "shapemods",
+   "933f2e90"
+  ],
+  "lam-curvy-square-5.model": [
+   "shapemods.model",
+   "7da0b36f"
+  ],
+  "lanlan-12-axis-dodecahedron": [
+   "dodeca",
+   "15590262"
+  ],
+  "lanlan-12-axis-dodecahedron.model": [
+   "dodeca.model",
+   "34cd3dce"
+  ],
+  "lanlan-12-axis-dodecahedron.scrambles": [
+   "dodeca.scrambles",
+   "f07f228c"
+  ],
+  "lanlan-2x2-dodecahedron": [
+   "assorted",
+   "4b9a11fd"
+  ],
+  "lanlan-2x2-dodecahedron.model": [
+   "assorted.model",
+   "81fcbef1"
+  ],
+  "lanlan-3x3-diamond": [
+   "gridmods",
+   "80a14492"
+  ],
+  "lanlan-4-corners": [
+   "remold",
+   "e3a793c2"
+  ],
+  "lanlan-4-corners.model": [
+   "remold.model",
+   "1e8013ca"
+  ],
+  "lanlan-4-corners.scrambles": [
+   "remold.scrambles",
+   "d5095802"
+  ],
+  "lanlan-4x4-octahedron.model": [
+   "octahedra.model",
+   "b406bc33"
+  ],
+  "lanlan-andromeda-cube": [
+   "andromeda",
+   "30e1254c"
+  ],
+  "lanlan-andromeda-cube.scrambles": [
+   "andromeda.scrambles",
+   "554dfc3a"
+  ],
+  "lanlan-butterflower-cube": [
+   "butterflower",
+   "1712c14f"
+  ],
+  "lanlan-butterflower-cube.scrambles": [
+   "butterflower.scrambles",
+   "9f10d74b"
+  ],
+  "lanlan-cane-ball": [
+   "assorted",
+   "09e05c43"
+  ],
+  "lanlan-cane-ball.model": [
+   "assorted.model",
+   "8315d30b"
+  ],
+  "lanlan-clover-octahedron-cube": [
+   "assorted",
+   "f6260b17"
+  ],
+  "lanlan-clover-octahedron-cube.model": [
+   "assorted.model",
+   "a36d5203"
+  ],
+  "lanlan-clover-octahedron-cube.scrambles": [
+   "assorted.scrambles",
+   "8a11273f"
+  ],
+  "lanlan-curvy-rhombohedron": [
+   "remold",
+   "3c5bdbdf"
+  ],
+  "lanlan-curvy-rhombohedron.model": [
+   "remold.model",
+   "544e27e5"
+  ],
+  "lanlan-curvy-windmill-cube": [
+   "assorted",
+   "73a33c27"
+  ],
+  "lanlan-curvy-windmill-cube.model": [
+   "assorted.model",
+   "7357a412"
+  ],
+  "lanlan-ddr-pillowed-3x3-rhombohedron": [
+   "gridmods",
+   "45b11c48"
+  ],
+  "lanlan-edge-turning-octahedron.scrambles": [
+   "eto.scrambles",
+   "9a34af40"
+  ],
+  "lanlan-five-star": [
+   "assorted",
+   "9cdef4ee"
+  ],
+  "lanlan-five-star.model": [
+   "assorted.model",
+   "ff59f485"
+  ],
+  "lanlan-flower-copter": [
+   "flowercopter",
+   "7c6e8ef7"
+  ],
+  "lanlan-flower-copter.scrambles": [
+   "flowercopter.scrambles",
+   "56f5e9b8"
+  ],
+  "lanlan-gear-honey-copter": [
+   "assorted",
+   "d7fb82f7"
+  ],
+  "lanlan-gear-honey-copter.model": [
+   "assorted.model",
+   "3d296fcb"
+  ],
+  "lanlan-gear-megaminx": [
+   "gearmegaminx",
+   "5cf2d867"
+  ],
+  "lanlan-geary-cube": [
+   "gearworks",
+   "e4f7e9b5"
+  ],
+  "lanlan-grid-skewb": [
+   "remold",
+   "2351db9a"
+  ],
+  "lanlan-grid-skewb.model": [
+   "remold.model",
+   "473c63f8"
+  ],
+  "lanlan-honey-copter": [
+   "assorted",
+   "00a6c3f4"
+  ],
+  "lanlan-honey-copter.model": [
+   "assorted.model",
+   "62beeeee"
+  ],
+  "lanlan-master-clover-cube": [
+   "masterclover",
+   "b9811039"
+  ],
+  "lanlan-master-clover-cube.scrambles": [
+   "masterclover.scrambles",
+   "eae4b76f"
+  ],
+  "lanlan-master-skewb": [
+   "remold",
+   "a4a34fb7"
+  ],
+  "lanlan-master-skewb.model": [
+   "remold.model",
+   "18f8c604"
+  ],
+  "lanlan-mosaic-cube": [
+   "mosaic",
+   "b3e11dbc"
+  ],
+  "lanlan-nested-cube": [
+   "remold",
+   "8de3aebe"
+  ],
+  "lanlan-nested-cube.model": [
+   "remold.model",
+   "b519a1a8"
+  ],
+  "lanlan-phoenix-eyes": [
+   "remold",
+   "770716f1"
+  ],
+  "lanlan-phoenix-eyes.model": [
+   "remold.model",
+   "a7ac3d3c"
+  ],
+  "lanlan-rex-cube": [
+   "remold",
+   "1ba4b1fb"
+  ],
+  "lanlan-rex-cube.model": [
+   "remold.model",
+   "6ea503a3"
+  ],
+  "lanlan-rhombic-dodecahedron": [
+   "gridmods",
+   "892e781a"
+  ],
+  "lanlan-scopperil": [
+   "assorted",
+   "ec88e8ed"
+  ],
+  "lanlan-scopperil.model": [
+   "assorted.model",
+   "c472bb2e"
+  ],
+  "lanlan-squished-skewb": [
+   "remold",
+   "a7c7a060"
+  ],
+  "lanlan-squished-skewb.model": [
+   "remold.model",
+   "f2501d89"
+  ],
+  "lanlan-star-pyraminx": [
+   "tetra",
+   "c5d59b3f"
+  ],
+  "lanlan-star-pyraminx.model": [
+   "tetra.model",
+   "d93a234c"
+  ],
+  "lanlan-star-pyraminx.scrambles": [
+   "tetra.scrambles",
+   "3a3689cf"
+  ],
+  "lanlan-sunflower-cube": [
+   "sunflower",
+   "61251b70"
+  ],
+  "lanlan-sunflower-cube.scrambles": [
+   "sunflower.scrambles",
+   "6189db3c"
+  ],
+  "lanlan-wolf-tooth-cube": [
+   "assorted",
+   "416688e9"
+  ],
+  "lanlan-wolf-tooth-cube.model": [
+   "assorted.model",
+   "66860ade"
+  ],
+  "lanlan-x-skewb": [
+   "remold",
+   "c77a972e"
+  ],
+  "lanlan-x-skewb.model": [
+   "remold.model",
+   "4cba1b3e"
+  ],
+  "lantern-wheel-cube": [
+   "assorted",
+   "f0202c3e"
+  ],
+  "lantern-wheel-cube.model": [
+   "assorted.model",
+   "451be060"
+  ],
+  "lantern-wheel-cube.scrambles": [
+   "assorted.scrambles",
+   "70ec3563"
+  ],
+  "lee-2x2-axis-cube-1": [
+   "gridmods",
+   "9ba13560"
+  ],
+  "lee-2x2-fisher-cube-1": [
+   "gridmods",
+   "301fe02f"
+  ],
+  "lee-2x2-windmill-cube": [
+   "gridmods",
+   "b218374a"
+  ],
+  "lee-3-axis-mutabilis-pyraminx": [
+   "tetra",
+   "8c58ec76"
+  ],
+  "lee-3-axis-mutabilis-pyraminx.model": [
+   "tetra.model",
+   "2e9d2155"
+  ],
+  "lee-3x3x2-split-mirror-cube": [
+   "gridmods",
+   "64a4c774"
+  ],
+  "lee-5x5x5-fisher-cuboid-tiled": [
+   "gridmods",
+   "ce43df51"
+  ],
+  "lee-6x6-fisher-cuboid": [
+   "gridmods",
+   "71ccc3ce"
+  ],
+  "lee-axis-cube-5x5": [
+   "gridmods",
+   "345ec1a4"
+  ],
+  "lee-axis-cube-6x6": [
+   "gridmods",
+   "9774c3a2"
+  ],
+  "lee-camouflage-mirror-4x4x4.scrambles": [
+   "bandaged.scrambles",
+   "71906d55"
+  ],
+  "lee-crazy-fisher-2x2": [
+   "assorted",
+   "973d4cda"
+  ],
+  "lee-crazy-fisher-2x2.model": [
+   "assorted.model",
+   "5247b51e"
+  ],
+  "lee-crazy-mirror-2x2": [
+   "assorted",
+   "af55c80e"
+  ],
+  "lee-crazy-mirror-2x2.model": [
+   "assorted.model",
+   "b40e4aa0"
+  ],
+  "lee-crazy-windmill-2x2": [
+   "assorted",
+   "badf8b7e"
+  ],
+  "lee-crazy-windmill-2x2.model": [
+   "assorted.model",
+   "d0f36612"
+  ],
+  "lee-dual-fisher-2x2": [
+   "gridmods",
+   "fcdc1125"
+  ],
+  "lee-dual-fisher-5x5": [
+   "gridmods",
+   "13b45ccf"
+  ],
+  "lee-dual-fisher-6x6": [
+   "gridmods",
+   "ae5d8165"
+  ],
+  "lee-ghost-crazy-3x3x2": [
+   "assorted",
+   "57294b8e"
+  ],
+  "lee-ghost-crazy-3x3x2.model": [
+   "assorted.model",
+   "c551f8a0"
+  ],
+  "lee-ghost-cube-3x3x2": [
+   "gridmods",
+   "818372f6"
+  ],
+  "lee-ghost-cube-4x4": [
+   "gridmods",
+   "bc07d541"
+  ],
+  "lee-ghost-cube-5x5": [
+   "gridmods",
+   "049a216f"
+  ],
+  "lee-ghost-cube-6x6": [
+   "gridmods",
+   "898c44de"
+  ],
+  "lee-ghost-cube-7x7": [
+   "gridmods",
+   "726d5df5"
+  ],
+  "lee-ghost-fisher-2x2": [
+   "gridmods",
+   "315b569f"
+  ],
+  "lee-ghost-windmill-2x2": [
+   "gridmods",
+   "f3ad1709"
+  ],
+  "lee-mirror-4x4x4-cube": [
+   "gridmods",
+   "b156e4c2"
+  ],
+  "lee-mirror-5x5x5-magnetic-cube": [
+   "gridmods",
+   "209b7c55"
+  ],
+  "lee-mirror-7x7-cube": [
+   "gridmods",
+   "88309aef"
+  ],
+  "lee-mirror-crazy-3x3x2": [
+   "assorted",
+   "a5dcbeee"
+  ],
+  "lee-mirror-crazy-3x3x2.model": [
+   "assorted.model",
+   "6ed8a0ba"
+  ],
+  "lee-mirror-kilominx": [
+   "remold",
+   "281ad7bb"
+  ],
+  "lee-mirror-kilominx.model": [
+   "remold.model",
+   "f9012c14"
+  ],
+  "lee-mirror-skewb": [
+   "remold",
+   "c74914cb"
+  ],
+  "lee-mirror-skewb.model": [
+   "remold.model",
+   "dce90d50"
+  ],
+  "lee-mirror-square-2": [
+   "shapemods",
+   "c0a0388b"
+  ],
+  "lee-mirror-square-2.model": [
+   "shapemods.model",
+   "0700e309"
+  ],
+  "lee-pyramid-pentahedron-tower-3x3": [
+   "assorted",
+   "b502d6cb"
+  ],
+  "lee-pyramid-pentahedron-tower-3x3.model": [
+   "assorted.model",
+   "f91385a6"
+  ],
+  "lee-pyramid-pentahedron-tower-fisher": [
+   "remold",
+   "8da96cc7"
+  ],
+  "lee-pyramid-pentahedron-tower-fisher.model": [
+   "remold.model",
+   "0f549bc3"
+  ],
+  "lee-square-2-barrel": [
+   "shapemods",
+   "a6575dbc"
+  ],
+  "lee-square-2-barrel.model": [
+   "shapemods.model",
+   "933ed3d4"
+  ],
+  "lee-square-2-shift-cube": [
+   "shapemods",
+   "18706672"
+  ],
+  "lee-square-2-shift-cube.model": [
+   "shapemods.model",
+   "9ce44ade"
+  ],
+  "lee-super-clover-plus": [
+   "cubemods",
+   "24884a3e"
+  ],
+  "lee-super-clover-plus.model": [
+   "cubemods.model",
+   "ab18914a"
+  ],
+  "lee-super-clover-plus.scrambles": [
+   "cubemods.scrambles",
+   "76d801dc"
+  ],
+  "lee-super-mirror-4x4": [
+   "gridmods",
+   "1f50608d"
+  ],
+  "lee-super-mirror-4x4.scrambles": [
+   "gridmods.scrambles",
+   "a2e02493"
+  ],
+  "lefun-2-layered-cheese-puzzle": [
+   "assorted",
+   "38be7a5e"
+  ],
+  "lefun-2-layered-cheese-puzzle.model": [
+   "assorted.model",
+   "538ab026"
+  ],
+  "lefun-2x2-dart": [
+   "assorted",
+   "f198db36"
+  ],
+  "lefun-2x2-dart.model": [
+   "assorted.model",
+   "4fe72f14"
+  ],
+  "lefun-3x3x2-pie": [
+   "gridmods",
+   "e49b8270"
+  ],
+  "lefun-4x4-windmill-cube": [
+   "gridmods",
+   "5f31080d"
+  ],
+  "lefun-deformed-3x3-centrosphere": [
+   "assorted",
+   "826414e6"
+  ],
+  "lefun-deformed-3x3-centrosphere.model": [
+   "assorted.model",
+   "0adc815f"
+  ],
+  "lefun-deformed-3x3-centrosphere.scrambles": [
+   "assorted.scrambles",
+   "fa9056a7"
+  ],
+  "lefun-gemini-pyraminx": [
+   "tetra",
+   "696999dc"
+  ],
+  "lefun-gemini-pyraminx.model": [
+   "tetra.model",
+   "b276daa0"
+  ],
+  "lefun-ghost-pyraminx": [
+   "remold",
+   "1296f7ed"
+  ],
+  "lefun-ghost-pyraminx.model": [
+   "remold.model",
+   "96483611"
+  ],
+  "lefun-megamorphix": [
+   "gridmods",
+   "fa9e5f0d"
+  ],
+  "limcube-2x2-ghost-cube": [
+   "gridmods",
+   "751420ae"
+  ],
+  "limcube-2x2-maple-leaf-cube": [
+   "cubemods",
+   "08c61192"
+  ],
+  "limcube-2x2-maple-leaf-cube.model": [
+   "cubemods.model",
+   "1fe55e2f"
+  ],
+  "limcube-2x2-transform-rhombohedron-ii": [
+   "assorted",
+   "fc602edc"
+  ],
+  "limcube-2x2-transform-rhombohedron-ii.model": [
+   "assorted.model",
+   "f006c761"
+  ],
+  "limcube-3x3-dreidel": [
+   "dreidel",
+   "a602b2ed"
+  ],
+  "limcube-3x3-dreidel.scrambles": [
+   "dreidel.scrambles",
+   "9a13b8cc"
+  ],
+  "limcube-cakez": [
+   "cubemods",
+   "9d52e132"
+  ],
+  "limcube-cakez.model": [
+   "cubemods.model",
+   "e0e0a958"
+  ],
+  "limcube-circle-pyramorphix-i": [
+   "assorted",
+   "18a50872"
+  ],
+  "limcube-circle-pyramorphix-i.model": [
+   "assorted.model",
+   "3d323800"
+  ],
+  "limcube-circle-pyramorphix-ii": [
+   "assorted",
+   "4570a12f"
+  ],
+  "limcube-circle-pyramorphix-ii.model": [
+   "assorted.model",
+   "bd643098"
+  ],
+  "limcube-crucis-cube-v1": [
+   "cubemods",
+   "e6f5ac30"
+  ],
+  "limcube-crucis-cube-v1.model": [
+   "cubemods.model",
+   "6ab29d56"
+  ],
+  "limcube-crucis-cube-v1.scrambles": [
+   "cubemods.scrambles",
+   "47ab41ce"
+  ],
+  "limcube-crucis-cube-v2": [
+   "cubemods",
+   "e6f5ac30"
+  ],
+  "limcube-crucis-cube-v2.model": [
+   "cubemods.model",
+   "6ab29d56"
+  ],
+  "limcube-crucis-cube-v2.scrambles": [
+   "cubemods.scrambles",
+   "5dd3d7f2"
+  ],
+  "limcube-crucis-cube-v3": [
+   "cubemods",
+   "7bfa2c17"
+  ],
+  "limcube-crucis-cube-v3.model": [
+   "cubemods.model",
+   "6ab29d56"
+  ],
+  "limcube-crucis-cube-v3.scrambles": [
+   "cubemods.scrambles",
+   "47c11c5c"
+  ],
+  "limcube-crucis-cube-v4": [
+   "cubemods",
+   "3acc0ff1"
+  ],
+  "limcube-crucis-cube-v4.model": [
+   "cubemods.model",
+   "6ab29d56"
+  ],
+  "limcube-crucis-mixup-cube": [
+   "cubemods",
+   "e70a4ba5"
+  ],
+  "limcube-crucis-mixup-cube.model": [
+   "cubemods.model",
+   "772d49e7"
+  ],
+  "limcube-discrete-pyraminx.scrambles": [
+   "discretepyraminx.scrambles",
+   "c1c2283f"
+  ],
+  "limcube-fission-skewb": [
+   "cubemods",
+   "e85b91bc"
+  ],
+  "limcube-fission-skewb.model": [
+   "cubemods.model",
+   "2e6e15d1"
+  ],
+  "limcube-ghostz-cube": [
+   "cubemods",
+   "2d8b1e1d"
+  ],
+  "limcube-ghostz-cube.model": [
+   "cubemods.model",
+   "5c61f532"
+  ],
+  "limcube-hexagram-octahedron.model": [
+   "octahedra.model",
+   "a7623643"
+  ],
+  "limcube-hollow-xo-cube": [
+   "assorted",
+   "6c21ca81"
+  ],
+  "limcube-hollow-xo-cube.model": [
+   "assorted.model",
+   "eff1bc45"
+  ],
+  "limcube-hyperv": [
+   "cubemods",
+   "a80750f6"
+  ],
+  "limcube-hyperv.model": [
+   "cubemods.model",
+   "dd155e87"
+  ],
+  "limcube-mixup-skewb-prism": [
+   "cubemods",
+   "67065d1f"
+  ],
+  "limcube-mixup-skewb-prism.model": [
+   "cubemods.model",
+   "673c0e94"
+  ],
+  "limcube-mixup-skewb-prism.scrambles": [
+   "cubemods.scrambles",
+   "b4055b82"
+  ],
+  "limcube-rexo-cube": [
+   "cubemods",
+   "5553839f"
+  ],
+  "limcube-rexo-cube.model": [
+   "cubemods.model",
+   "d93ab036"
+  ],
+  "limcube-rexo-cube.scrambles": [
+   "cubemods.scrambles",
+   "08089369"
+  ],
+  "limcube-rhombohedron-iii": [
+   "assorted",
+   "8d34f898"
+  ],
+  "limcube-rhombohedron-iii.model": [
+   "assorted.model",
+   "539db46e"
+  ],
+  "limcube-skewby-copter-extreme": [
+   "skewbyextreme",
+   "cfdb1c67"
+  ],
+  "limcube-skewby-copter-extreme.scrambles": [
+   "skewbyextreme.scrambles",
+   "b4b381be"
+  ],
+  "limcube-superz": [
+   "cubemods",
+   "5315277a"
+  ],
+  "limcube-superz.model": [
+   "cubemods.model",
+   "bb154724"
+  ],
+  "limcube-wonderz": [
+   "cubemods",
+   "8de84001"
+  ],
+  "limcube-wonderz.model": [
+   "cubemods.model",
+   "bb154724"
+  ],
+  "maltese-gear-cube": [
+   "maltese",
+   "733ecb6d"
+  ],
+  "manish-cubo-copter-plus": [
+   "assorted",
+   "860ea6ab"
+  ],
+  "manish-cubo-copter-plus.model": [
+   "assorted.model",
+   "a8b0a331"
+  ],
+  "manish-cubo-copter-plus.scrambles": [
+   "assorted.scrambles",
+   "5de49b67"
+  ],
+  "manish-hexacopter": [
+   "assorted",
+   "59c29fb6"
+  ],
+  "manish-hexacopter.model": [
+   "assorted.model",
+   "6a0816b8"
+  ],
+  "manish-hexacopter.scrambles": [
+   "assorted.scrambles",
+   "3f918fa0"
+  ],
+  "manqube-4x4-burr-mirror": [
+   "gridmods",
+   "f87aeeb5"
+  ],
+  "manqube-4x4-curvy-mirror": [
+   "gridmods",
+   "346a2c94"
+  ],
+  "manqube-4x4-penrose-mirror": [
+   "gridmods",
+   "fc9de4a5"
+  ],
+  "manqube-5x5-burr-mirror": [
+   "gridmods",
+   "8a4210e2"
+  ],
+  "manqube-5x5-burr-mirror.scrambles": [
+   "gridmods.scrambles",
+   "76566398"
+  ],
+  "manqube-curvy-octahedron-megaminx": [
+   "remold",
+   "e50272fd"
+  ],
+  "manqube-curvy-octahedron-megaminx.model": [
+   "remold.model",
+   "7ddaff14"
+  ],
+  "manqube-icosahedron-skewb": [
+   "remold",
+   "a72326dd"
+  ],
+  "manqube-icosahedron-skewb.model": [
+   "remold.model",
+   "01dc8ef0"
+  ],
+  "manqube-rhombic-kilominx": [
+   "remold",
+   "ef1bb338"
+  ],
+  "manqube-rhombic-kilominx.model": [
+   "remold.model",
+   "a14aba3f"
+  ],
+  "maru-octagonal-prism": [
+   "gridmods",
+   "75985421"
+  ],
+  "master-kilominx": [
+   "masterkilominx",
+   "e9845530"
+  ],
+  "mefferts-flat-jing-pyraminx": [
+   "tetra",
+   "947876d0"
+  ],
+  "mefferts-flat-jing-pyraminx.model": [
+   "tetra.model",
+   "f04b5928"
+  ],
+  "mefferts-ghost-hedgehog": [
+   "gridmods",
+   "bdc62ee3"
+  ],
+  "mefferts-pillowed-pyraminx": [
+   "remold",
+   "49f8bdf2"
+  ],
+  "mefferts-pillowed-pyraminx.model": [
+   "remold.model",
+   "1a9033db"
+  ],
+  "mefferts-professor-pyraminx": [
+   "tetra",
+   "f9b8a662"
+  ],
+  "mefferts-professor-pyraminx.model": [
+   "tetra.model",
+   "6d53cdc7"
+  ],
+  "mefferts-pyraminx-diamond": [
+   "assorted",
+   "440f7fed"
+  ],
+  "mefferts-pyraminx-diamond.model": [
+   "assorted.model",
+   "ef81a2f9"
+  ],
+  "mefferts-pyrastar": [
+   "assorted",
+   "5590d015"
+  ],
+  "mefferts-pyrastar.model": [
+   "assorted.model",
+   "abed3e34"
+  ],
+  "mefferts-skewb-xtreme": [
+   "remold",
+   "ca65f89c"
+  ],
+  "mefferts-skewb-xtreme.model": [
+   "remold.model",
+   "ab80ecca"
+  ],
+  "mefferts-tetraminx-mod": [
+   "tetra",
+   "3890f47a"
+  ],
+  "mefferts-tetraminx-mod.model": [
+   "tetra.model",
+   "bb4d8a97"
+  ],
+  "mefferts-venus-cube": [
+   "assorted",
+   "d8e4824c"
+  ],
+  "mefferts-venus-cube.model": [
+   "assorted.model",
+   "a16e2cd6"
+  ],
+  "mefferts-venus-cube.scrambles": [
+   "assorted.scrambles",
+   "456eeb80"
+  ],
+  "megaminx-barrel-v1": [
+   "remold",
+   "195e1587"
+  ],
+  "megaminx-barrel-v1.model": [
+   "remold.model",
+   "9011c127"
+  ],
+  "megaminx-barrel-v2": [
+   "remold",
+   "437dc10c"
+  ],
+  "megaminx-barrel-v2.model": [
+   "remold.model",
+   "89085a63"
+  ],
+  "meilong-clover-3x3": [
+   "cubemods",
+   "2acfcc1a"
+  ],
+  "meilong-clover-3x3.model": [
+   "cubemods.model",
+   "6f9ade44"
+  ],
+  "meilong-clover-3x3.scrambles": [
+   "cubemods.scrambles",
+   "e1bdcb71"
+  ],
+  "meilong-rediminx": [
+   "dodeca",
+   "1a78230f"
+  ],
+  "meilong-rediminx.model": [
+   "dodeca.model",
+   "c1721861"
+  ],
+  "mf8-3x3-curvy-copter": [
+   "assorted",
+   "cd363e9f"
+  ],
+  "mf8-3x3-curvy-copter.model": [
+   "assorted.model",
+   "dce3ff9c"
+  ],
+  "mf8-3x3-curvy-copter.scrambles": [
+   "assorted.scrambles",
+   "8d295365"
+  ],
+  "mf8-5-layer-pentahedron": [
+   "prisms",
+   "e345fb53"
+  ],
+  "mf8-5-layer-pentahedron.model": [
+   "prisms.model",
+   "59500701"
+  ],
+  "mf8-bauhinia-ball": [
+   "dodeca",
+   "c4ae1944"
+  ],
+  "mf8-bauhinia-ball.model": [
+   "dodeca.model",
+   "bac5ee5a"
+  ],
+  "mf8-bauhinia-ball.scrambles": [
+   "dodeca.scrambles",
+   "93d9e317"
+  ],
+  "mf8-bauhinia-rex-dodecahedron": [
+   "dodeca",
+   "cedede45"
+  ],
+  "mf8-bauhinia-rex-dodecahedron.model": [
+   "dodeca.model",
+   "c3de74e4"
+  ],
+  "mf8-bauhinia-rex-dodecahedron.scrambles": [
+   "dodeca.scrambles",
+   "d25e3ac3"
+  ],
+  "mf8-big-dipper": [
+   "sunfamily",
+   "1c003b6a"
+  ],
+  "mf8-big-dipper.scrambles": [
+   "sunfamily.scrambles",
+   "f40716b9"
+  ],
+  "mf8-constrained-megaminx": [
+   "dodeca",
+   "3a88afee"
+  ],
+  "mf8-constrained-megaminx.model": [
+   "dodeca.model",
+   "8059f839"
+  ],
+  "mf8-crazy-2x2-plus-type-000": [
+   "assorted",
+   "f7fb326b"
+  ],
+  "mf8-crazy-2x2-plus-type-000.model": [
+   "assorted.model",
+   "3fe3cbb2"
+  ],
+  "mf8-crazy-2x2-plus-type-001": [
+   "assorted",
+   "ff98779e"
+  ],
+  "mf8-crazy-2x2-plus-type-001.model": [
+   "assorted.model",
+   "3fe3cbb2"
+  ],
+  "mf8-crazy-2x2-plus-type-011": [
+   "assorted",
+   "dd6668bc"
+  ],
+  "mf8-crazy-2x2-plus-type-011.model": [
+   "assorted.model",
+   "3fe3cbb2"
+  ],
+  "mf8-crazy-5-layer-pentahedron": [
+   "assorted",
+   "8968caf8"
+  ],
+  "mf8-crazy-5-layer-pentahedron.model": [
+   "assorted.model",
+   "9bd85fd6"
+  ],
+  "mf8-crazy-curvy-megaminx": [
+   "dodeca",
+   "cae1980b"
+  ],
+  "mf8-crazy-curvy-megaminx.model": [
+   "dodeca.model",
+   "7eb4c697"
+  ],
+  "mf8-crazy-grilles-i": [
+   "assorted",
+   "ed5c958a"
+  ],
+  "mf8-crazy-grilles-i.model": [
+   "assorted.model",
+   "f94b8bd3"
+  ],
+  "mf8-crazy-grilles-i.scrambles": [
+   "assorted.scrambles",
+   "7a55700c"
+  ],
+  "mf8-crazy-octahedron-i": [
+   "assorted",
+   "f59258fe"
+  ],
+  "mf8-crazy-octahedron-i.model": [
+   "assorted.model",
+   "061bba56"
+  ],
+  "mf8-crazy-octahedron-ii": [
+   "assorted",
+   "e68442ca"
+  ],
+  "mf8-crazy-octahedron-ii.model": [
+   "assorted.model",
+   "fa1b53ba"
+  ],
+  "mf8-crazy-octahedron-iii": [
+   "assorted",
+   "fd559c93"
+  ],
+  "mf8-crazy-octahedron-iii.model": [
+   "assorted.model",
+   "b7f131da"
+  ],
+  "mf8-crazy-pentahedron-earth": [
+   "assorted",
+   "13f6191a"
+  ],
+  "mf8-crazy-pentahedron-earth.model": [
+   "assorted.model",
+   "be759a9c"
+  ],
+  "mf8-crazy-pentahedron-jupiter": [
+   "assorted",
+   "33f595cc"
+  ],
+  "mf8-crazy-pentahedron-jupiter.model": [
+   "assorted.model",
+   "b04860a0"
+  ],
+  "mf8-crazy-pentahedron-mars": [
+   "assorted",
+   "13f6191a"
+  ],
+  "mf8-crazy-pentahedron-mars.model": [
+   "assorted.model",
+   "be759a9c"
+  ],
+  "mf8-crazy-pentahedron-mercury": [
+   "assorted",
+   "33f595cc"
+  ],
+  "mf8-crazy-pentahedron-mercury.model": [
+   "assorted.model",
+   "b04860a0"
+  ],
+  "mf8-crazy-pentahedron-neptune": [
+   "assorted",
+   "13f6191a"
+  ],
+  "mf8-crazy-pentahedron-neptune.model": [
+   "assorted.model",
+   "be759a9c"
+  ],
+  "mf8-crazy-pentahedron-saturn": [
+   "assorted",
+   "4d9ae723"
+  ],
+  "mf8-crazy-pentahedron-saturn.model": [
+   "assorted.model",
+   "24e88b3a"
+  ],
+  "mf8-crazy-pentahedron-uranus": [
+   "assorted",
+   "13f6191a"
+  ],
+  "mf8-crazy-pentahedron-uranus.model": [
+   "assorted.model",
+   "be759a9c"
+  ],
+  "mf8-crazy-pentahedron-venus": [
+   "assorted",
+   "4d9ae723"
+  ],
+  "mf8-crazy-pentahedron-venus.model": [
+   "assorted.model",
+   "24e88b3a"
+  ],
+  "mf8-crazy-pyraminx-crystal": [
+   "assorted",
+   "74ac7b18"
+  ],
+  "mf8-crazy-pyraminx-crystal.model": [
+   "assorted.model",
+   "4716c941"
+  ],
+  "mf8-crazy-pyraminx-crystal.scrambles": [
+   "assorted.scrambles",
+   "011d9bda"
+  ],
+  "mf8-crazy-rhomdo-plus": [
+   "assorted",
+   "de6eb46f"
+  ],
+  "mf8-crazy-rhomdo-plus.model": [
+   "assorted.model",
+   "ac7c0588"
+  ],
+  "mf8-crazy-rhomdo-plus.scrambles": [
+   "assorted.scrambles",
+   "8b65d2b3"
+  ],
+  "mf8-crazy-tetrahedron-plus-earth": [
+   "assorted",
+   "f875a877"
+  ],
+  "mf8-crazy-tetrahedron-plus-earth.model": [
+   "assorted.model",
+   "1f9dc72f"
+  ],
+  "mf8-crazy-tetrahedron-plus-earth.scrambles": [
+   "assorted.scrambles",
+   "c34df860"
+  ],
+  "mf8-crazy-tetrahedron-plus-jupiter": [
+   "assorted",
+   "19f9e730"
+  ],
+  "mf8-crazy-tetrahedron-plus-jupiter.model": [
+   "assorted.model",
+   "25e56e3b"
+  ],
+  "mf8-crazy-tetrahedron-plus-mars": [
+   "assorted",
+   "19f9e730"
+  ],
+  "mf8-crazy-tetrahedron-plus-mars.model": [
+   "assorted.model",
+   "25e56e3b"
+  ],
+  "mf8-crazy-tetrahedron-plus-mercury": [
+   "assorted",
+   "19f9e730"
+  ],
+  "mf8-crazy-tetrahedron-plus-mercury.model": [
+   "assorted.model",
+   "25e56e3b"
+  ],
+  "mf8-crazy-tetrahedron-plus-neptune": [
+   "assorted",
+   "787ab56d"
+  ],
+  "mf8-crazy-tetrahedron-plus-neptune.model": [
+   "assorted.model",
+   "5b4b069d"
+  ],
+  "mf8-crazy-tetrahedron-plus-saturn": [
+   "assorted",
+   "df7fad1d"
+  ],
+  "mf8-crazy-tetrahedron-plus-saturn.model": [
+   "assorted.model",
+   "4d47daea"
+  ],
+  "mf8-crazy-tetrahedron-plus-uranus": [
+   "assorted",
+   "8e00ceac"
+  ],
+  "mf8-crazy-tetrahedron-plus-uranus.model": [
+   "assorted.model",
+   "a8ceb2c6"
+  ],
+  "mf8-crazy-tetrahedron-plus-venus": [
+   "assorted",
+   "c7915bdb"
+  ],
+  "mf8-crazy-tetrahedron-plus-venus.model": [
+   "assorted.model",
+   "a59ed042"
+  ],
+  "mf8-crazy-tetrahedron-plus-venus.scrambles": [
+   "assorted.scrambles",
+   "2cd3dd3f"
+  ],
+  "mf8-crazy-unicorn-cube": [
+   "assorted",
+   "93f047ed"
+  ],
+  "mf8-crazy-unicorn-cube.model": [
+   "assorted.model",
+   "77fdefe6"
+  ],
+  "mf8-crystal-dreidel": [
+   "assorted",
+   "a5c7a005"
+  ],
+  "mf8-crystal-dreidel.model": [
+   "assorted.model",
+   "37cda92d"
+  ],
+  "mf8-crystal-dreidel.scrambles": [
+   "assorted.scrambles",
+   "6351e228"
+  ],
+  "mf8-cullinan-cube": [
+   "sunfamily",
+   "1c003b6a"
+  ],
+  "mf8-curvy-copter-iii": [
+   "assorted",
+   "47420b0d"
+  ],
+  "mf8-curvy-copter-iii.model": [
+   "assorted.model",
+   "322bb318"
+  ],
+  "mf8-curvy-copter-iii.scrambles": [
+   "assorted.scrambles",
+   "ed26ca4e"
+  ],
+  "mf8-curvy-starminx": [
+   "dodeca",
+   "3f0ffdb0"
+  ],
+  "mf8-curvy-starminx.model": [
+   "dodeca.model",
+   "70bec66d"
+  ],
+  "mf8-dino-cube": [
+   "remold",
+   "eae465cd"
+  ],
+  "mf8-dino-cube.model": [
+   "remold.model",
+   "44c2f3d8"
+  ],
+  "mf8-dino-cylinder": [
+   "remold",
+   "be600f71"
+  ],
+  "mf8-dino-cylinder.model": [
+   "remold.model",
+   "47fad205"
+  ],
+  "mf8-double-crazy-cube": [
+   "assorted",
+   "66fe2745"
+  ],
+  "mf8-double-crazy-cube.model": [
+   "assorted.model",
+   "9c8e15e5"
+  ],
+  "mf8-double-crazy-cube.scrambles": [
+   "assorted.scrambles",
+   "f245e988"
+  ],
+  "mf8-eitans-star": [
+   "icosa",
+   "3881bcbc"
+  ],
+  "mf8-eitans-star.model": [
+   "icosa.model",
+   "12df6e44"
+  ],
+  "mf8-eitans-star.scrambles": [
+   "icosa.scrambles",
+   "f9e69035"
+  ],
+  "mf8-grilles-2": [
+   "grilles2",
+   "bef34664"
+  ],
+  "mf8-grilles-i": [
+   "assorted",
+   "7ee6a7c1"
+  ],
+  "mf8-grilles-i.model": [
+   "assorted.model",
+   "32c224c2"
+  ],
+  "mf8-heavens-eyes": [
+   "sunfamily",
+   "1c003b6a"
+  ],
+  "mf8-heavens-eyes.scrambles": [
+   "sunfamily.scrambles",
+   "af31ace9"
+  ],
+  "mf8-helicopter-ball": [
+   "dodeca",
+   "8a373d33"
+  ],
+  "mf8-helicopter-ball.model": [
+   "dodeca.model",
+   "f2969be7"
+  ],
+  "mf8-helicopter-dodecahedron": [
+   "dodeca",
+   "d6e3928c"
+  ],
+  "mf8-helicopter-dodecahedron.model": [
+   "dodeca.model",
+   "f5ed3d85"
+  ],
+  "mf8-helicopter-dodecahedron.scrambles": [
+   "dodeca.scrambles",
+   "8360e04d"
+  ],
+  "mf8-icosamate": [
+   "icosa",
+   "ce724ffa"
+  ],
+  "mf8-icosamate.model": [
+   "icosa.model",
+   "22c74271"
+  ],
+  "mf8-icosaminx": [
+   "icosa",
+   "0a9652dc"
+  ],
+  "mf8-icosaminx.model": [
+   "icosa.model",
+   "fbf2959b"
+  ],
+  "mf8-multi-crazy-pyraminx-crystal": [
+   "assorted",
+   "954e9396"
+  ],
+  "mf8-multi-crazy-pyraminx-crystal.model": [
+   "assorted.model",
+   "4f2f06af"
+  ],
+  "mf8-multi-crazy-pyraminx-crystal.scrambles": [
+   "assorted.scrambles",
+   "f5872f1c"
+  ],
+  "mf8-multi-dodecahedron": [
+   "dodeca",
+   "952b7678"
+  ],
+  "mf8-multi-dodecahedron.model": [
+   "dodeca.model",
+   "8374ea74"
+  ],
+  "mf8-oskar-more-madness-pyraminx": [
+   "tetra",
+   "ae764635"
+  ],
+  "mf8-oskar-more-madness-pyraminx.model": [
+   "tetra.model",
+   "99890ec2"
+  ],
+  "mf8-oskars-icosaix": [
+   "icosa",
+   "c1623901"
+  ],
+  "mf8-oskars-icosaix.model": [
+   "icosa.model",
+   "c32343b5"
+  ],
+  "mf8-pentahedron": [
+   "prisms",
+   "4bbbdcef"
+  ],
+  "mf8-pentahedron.model": [
+   "prisms.model",
+   "64e4ac3e"
+  ],
+  "mf8-quantum-cube-v1": [
+   "quantum4",
+   "8e32bc32"
+  ],
+  "mf8-quantum-cube-v1.scrambles": [
+   "quantum4.scrambles",
+   "dfc851a9"
+  ],
+  "mf8-quantum-cube-v2": [
+   "quantum4",
+   "49a37388"
+  ],
+  "mf8-quantum-cube-v2.scrambles": [
+   "quantum4.scrambles",
+   "8c2e22d5"
+  ],
+  "mf8-quantum-cube-v3": [
+   "quantum4",
+   "d74d1913"
+  ],
+  "mf8-quantum-cube-v3.scrambles": [
+   "quantum4.scrambles",
+   "69b6b595"
+  ],
+  "mf8-quantum-cube-v4": [
+   "quantum4",
+   "5c201dc7"
+  ],
+  "mf8-quantum-cube-v4.scrambles": [
+   "quantum4.scrambles",
+   "93c9aad6"
+  ],
+  "mf8-radiolarian": [
+   "icosa",
+   "ead7acd3"
+  ],
+  "mf8-radiolarian.model": [
+   "icosa.model",
+   "e1773b92"
+  ],
+  "mf8-radiolarian.scrambles": [
+   "icosa.scrambles",
+   "93d1c46f"
+  ],
+  "mf8-regular-astrominx": [
+   "icosa",
+   "f35878e1"
+  ],
+  "mf8-regular-astrominx.model": [
+   "icosa.model",
+   "9905b72b"
+  ],
+  "mf8-skewby-2x2-octahedron": [
+   "cubemods",
+   "756d96ba"
+  ],
+  "mf8-skewby-2x2-octahedron.model": [
+   "cubemods.model",
+   "1e2d4c3e"
+  ],
+  "mf8-skewby-copter-plus": [
+   "skewbycopter",
+   "0ecf3e9e"
+  ],
+  "mf8-skewby-copter-plus.scrambles": [
+   "skewbycopter.scrambles",
+   "38b8c473"
+  ],
+  "mf8-skewby-multi-dodecahedron": [
+   "dodeca",
+   "76e10c61"
+  ],
+  "mf8-skewby-multi-dodecahedron.model": [
+   "dodeca.model",
+   "dda88db4"
+  ],
+  "mf8-skewskewb": [
+   "remold",
+   "41338452"
+  ],
+  "mf8-skewskewb.model": [
+   "remold.model",
+   "aee8f632"
+  ],
+  "mf8-starminx-1": [
+   "dodeca",
+   "f224d994"
+  ],
+  "mf8-starminx-1.model": [
+   "dodeca.model",
+   "700df5f0"
+  ],
+  "mf8-starminx-2": [
+   "dodeca",
+   "3c30a126"
+  ],
+  "mf8-starminx-2.model": [
+   "dodeca.model",
+   "4d405f77"
+  ],
+  "mf8-sun-cube-bandaged.scrambles": [
+   "sun.scrambles",
+   "ff1e5fe1"
+  ],
+  "mf8-sun-cube.scrambles": [
+   "sun.scrambles",
+   "15eb1262"
+  ],
+  "mf8-sunminx": [
+   "sunminx",
+   "1c003b6a"
+  ],
+  "mf8-sunminx.scrambles": [
+   "sunminx.scrambles",
+   "9b0cd024"
+  ],
+  "mf8-super-square-1": [
+   "assorted",
+   "e6669c37"
+  ],
+  "mf8-super-square-1.model": [
+   "assorted.model",
+   "c9485290"
+  ],
+  "mf8-triple-crazy-megaminx": [
+   "dodeca",
+   "19545e36"
+  ],
+  "mf8-triple-crazy-megaminx.model": [
+   "dodeca.model",
+   "bdc9f591"
+  ],
+  "mf8-twins-skewb": [
+   "twinsskewb",
+   "5b112161"
+  ],
+  "mf8-twins-skewb.scrambles": [
+   "twinsskewb.scrambles",
+   "6026dc0d"
+  ],
+  "mf8-unicorn-cube": [
+   "remold",
+   "f35b10a0"
+  ],
+  "mf8-unicorn-cube.model": [
+   "remold.model",
+   "a2859e7a"
+  ],
+  "mf8-vergo-pentagram.scrambles": [
+   "pentagram.scrambles",
+   "d2b85e25"
+  ],
+  "mf8-void-master-pentultimate": [
+   "voidmasterpent",
+   "44f45bea"
+  ],
+  "mf8-void-megaminx-pentultimate": [
+   "voidpent",
+   "93990b7d"
+  ],
+  "mfjs-asymmetric-cube": [
+   "gridmods",
+   "10a6da71"
+  ],
+  "mfjs-barrel-redi": [
+   "remold",
+   "94c8447f"
+  ],
+  "mfjs-barrel-redi.model": [
+   "remold.model",
+   "fccf86d3"
+  ],
+  "mfjs-container-cube": [
+   "shapemods",
+   "aab6f86b"
+  ],
+  "mfjs-container-cube.model": [
+   "shapemods.model",
+   "a86dde23"
+  ],
+  "mfjs-dna-3x3": [
+   "assorted",
+   "ee1cfc34"
+  ],
+  "mfjs-dna-3x3.model": [
+   "assorted.model",
+   "5fb6fff1"
+  ],
+  "mfjs-double-skewb": [
+   "remold",
+   "d2b70fe3"
+  ],
+  "mfjs-double-skewb.model": [
+   "remold.model",
+   "134ca4e4"
+  ],
+  "mfjs-fisher-dna-cube": [
+   "assorted",
+   "e83a1ae4"
+  ],
+  "mfjs-fisher-dna-cube.model": [
+   "assorted.model",
+   "3c163db8"
+  ],
+  "mfjs-geo-cube-a": [
+   "gridmods",
+   "ac10819b"
+  ],
+  "mfjs-geo-cube-b": [
+   "gridmods",
+   "7d0e00f8"
+  ],
+  "mfjs-geo-cube-c": [
+   "gridmods",
+   "22e0839e"
+  ],
+  "mfjs-maple-leaf-skewb": [
+   "remold",
+   "df85eb15"
+  ],
+  "mfjs-maple-leaf-skewb.model": [
+   "remold.model",
+   "543f606b"
+  ],
+  "mfjs-meilong-polaris": [
+   "polaris",
+   "f7677cf5"
+  ],
+  "mfjs-meilong-skewb-mixup-1": [
+   "skewbmixup1",
+   "09689bd0"
+  ],
+  "mfjs-meilong-skewb-mixup-2": [
+   "skewbmixup1",
+   "c1a12fc4"
+  ],
+  "mfjs-meilong-skewb-mixup-3": [
+   "skewbmixup1",
+   "532f5ccf"
+  ],
+  "mfjs-pandora-cube": [
+   "assorted",
+   "41348fff"
+  ],
+  "mfjs-pandora-cube.model": [
+   "assorted.model",
+   "096e6799"
+  ],
+  "mfjs-pandora-cube.scrambles": [
+   "assorted.scrambles",
+   "ec9630b3"
+  ],
+  "mfjs-windmill-dna-cube": [
+   "assorted",
+   "c047c3e2"
+  ],
+  "mfjs-windmill-dna-cube.model": [
+   "assorted.model",
+   "fb4484dd"
+  ],
+  "mixup-3x3-mixup": [
+   "mixup",
+   "a625143d"
+  ],
+  "mixup-3x3-mixup-30deg": [
+   "mixup",
+   "4734f2b3"
+  ],
+  "mixup-3x3-mixup-30deg.scrambles": [
+   "mixup.scrambles",
+   "0e1b9f60"
+  ],
+  "mixup-3x3-mixup-edge-split": [
+   "mixup",
+   "f6039d35"
+  ],
+  "mixup-3x3-mixup-edge-split.scrambles": [
+   "mixup.scrambles",
+   "e926d4db"
+  ],
+  "mixup-3x3-mixup-plus": [
+   "mixup",
+   "2c762e24"
+  ],
+  "mixup-3x3-mixup-plus.scrambles": [
+   "mixup.scrambles",
+   "71de4c10"
+  ],
+  "mixup-3x3-mixup.scrambles": [
+   "mixup.scrambles",
+   "3f1846f7"
+  ],
+  "mixup-3x3-son-mum-v1": [
+   "mixup",
+   "caf9a5b1"
+  ],
+  "mixup-3x3-son-mum-v1.scrambles": [
+   "mixup.scrambles",
+   "a9a7fb94"
+  ],
+  "mixup-3x3x4-mixup": [
+   "mixup",
+   "26db09af"
+  ],
+  "mixup-3x3x4-mixup-edge-split": [
+   "mixup",
+   "b3028770"
+  ],
+  "mixup-3x3x4-mixup-edge-split.scrambles": [
+   "mixup.scrambles",
+   "c86e319d"
+  ],
+  "mixup-3x3x4-mixup-plus": [
+   "mixup",
+   "1c3662a1"
+  ],
+  "mixup-3x3x4-mixup-plus.scrambles": [
+   "mixup.scrambles",
+   "08a0ff27"
+  ],
+  "mixup-3x3x4-mixup.scrambles": [
+   "mixup.scrambles",
+   "371ec4c2"
+  ],
+  "mixup-4x4-mixup": [
+   "mixup",
+   "3880cf48"
+  ],
+  "mixup-4x4-mixup-edge-split": [
+   "mixup",
+   "3816eb14"
+  ],
+  "mixup-4x4-mixup-edge-split.scrambles": [
+   "mixup.scrambles",
+   "9b507ab5"
+  ],
+  "mixup-4x4-mixup-plus": [
+   "mixup",
+   "1d2f2b6b"
+  ],
+  "mixup-4x4-mixup-plus.scrambles": [
+   "mixup.scrambles",
+   "0acbe07e"
+  ],
+  "mixup-4x4-mixup.scrambles": [
+   "mixup.scrambles",
+   "9ef8232c"
+  ],
+  "mixup-4x4-son-mum-v1": [
+   "mixup",
+   "cf034253"
+  ],
+  "mixup-4x4-son-mum-v1.scrambles": [
+   "mixup.scrambles",
+   "7c4db316"
+  ],
+  "mixup-4x4-son-mum-v2": [
+   "mixup",
+   "6f7f8f2f"
+  ],
+  "mixup-4x4-son-mum-v2.scrambles": [
+   "mixup.scrambles",
+   "04bacd31"
+  ],
+  "mixup-4x4-son-mum-v3": [
+   "mixup",
+   "54876fe5"
+  ],
+  "mixup-4x4-son-mum-v3.scrambles": [
+   "mixup.scrambles",
+   "5565c7f4"
+  ],
+  "mixup-4x4x3-mixup": [
+   "mixup",
+   "db0fbf9b"
+  ],
+  "mixup-4x4x3-mixup-edge-split": [
+   "mixup",
+   "deb7cd04"
+  ],
+  "mixup-4x4x3-mixup-edge-split.scrambles": [
+   "mixup.scrambles",
+   "7c9e33b2"
+  ],
+  "mixup-4x4x3-mixup-plus": [
+   "mixup",
+   "12ada1a8"
+  ],
+  "mixup-4x4x3-mixup-plus.scrambles": [
+   "mixup.scrambles",
+   "1f3dd86c"
+  ],
+  "mixup-4x4x3-mixup.scrambles": [
+   "mixup.scrambles",
+   "eb47b888"
+  ],
+  "mixup-icosahedral-mixup": [
+   "mixup",
+   "e2ccb3e5"
+  ],
+  "mixup-icosahedral-mixup.scrambles": [
+   "mixup.scrambles",
+   "e6d2ff67"
+  ],
+  "mixup-limcube-3x3-mixup-ultimate": [
+   "mixup",
+   "1ff297bd"
+  ],
+  "mixup-limcube-3x3-mixup-ultimate.scrambles": [
+   "mixup.scrambles",
+   "6c54e4b5"
+  ],
+  "mixup-limcube-4x4-mixup-i": [
+   "mixup",
+   "c2239af3"
+  ],
+  "mixup-limcube-4x4-mixup-i.scrambles": [
+   "mixup.scrambles",
+   "4cf9bad2"
+  ],
+  "mixup-limcube-4x4-mixup-ii": [
+   "mixup",
+   "ae814785"
+  ],
+  "mixup-limcube-4x4-mixup-ii.scrambles": [
+   "mixup.scrambles",
+   "5c1a8a6f"
+  ],
+  "mixup-limcube-4x4-mixup-iv": [
+   "mixup",
+   "8f47ae09"
+  ],
+  "mixup-limcube-4x4-mixup-iv.scrambles": [
+   "mixup.scrambles",
+   "b19efea4"
+  ],
+  "mixup-limcube-master-mixup-0": [
+   "mixup",
+   "1ff297bd"
+  ],
+  "mixup-limcube-master-mixup-0.scrambles": [
+   "mixup.scrambles",
+   "7f691759"
+  ],
+  "mixup-limcube-master-mixup-i": [
+   "mixup",
+   "5df0dc67"
+  ],
+  "mixup-limcube-master-mixup-i.scrambles": [
+   "mixup.scrambles",
+   "3471e4ae"
+  ],
+  "mixup-limcube-master-mixup-ii": [
+   "mixup",
+   "0d5d2e2d"
+  ],
+  "mixup-limcube-master-mixup-ii.scrambles": [
+   "mixup.scrambles",
+   "0f9a964c"
+  ],
+  "mixup-limcube-master-mixup-iii": [
+   "mixup",
+   "7ae5243b"
+  ],
+  "mixup-limcube-master-mixup-iii.scrambles": [
+   "mixup.scrambles",
+   "0dea9a57"
+  ],
+  "mixup-limcube-master-mixup-vii": [
+   "mixup",
+   "62051fa4"
+  ],
+  "mixup-limcube-master-mixup-vii.scrambles": [
+   "mixup.scrambles",
+   "e82fea37"
+  ],
+  "mixup-mike-armbrust-octahedral-mixup": [
+   "mixup",
+   "49cd6442"
+  ],
+  "mixup-mike-armbrust-octahedral-mixup.scrambles": [
+   "mixup.scrambles",
+   "72d97f82"
+  ],
+  "mixup-octahedral-mixup-1": [
+   "mixup",
+   "22a7339c"
+  ],
+  "mixup-octahedral-mixup-1-plus": [
+   "mixup",
+   "727e00cc"
+  ],
+  "mixup-octahedral-mixup-1-plus.scrambles": [
+   "mixup.scrambles",
+   "cfe24025"
+  ],
+  "mixup-octahedral-mixup-1.scrambles": [
+   "mixup.scrambles",
+   "2086118d"
+  ],
+  "mixup-octahedral-mixup-2": [
+   "mixup",
+   "b885f80c"
+  ],
+  "mixup-octahedral-mixup-2.scrambles": [
+   "mixup.scrambles",
+   "bf43aa94"
+  ],
+  "mixup-octahedral-mixup-3": [
+   "mixup",
+   "7daafc5e"
+  ],
+  "mixup-octahedral-mixup-3.scrambles": [
+   "mixup.scrambles",
+   "9124ac1a"
+  ],
+  "mixup-octahedral-mixup-30deg": [
+   "mixup",
+   "ae087019"
+  ],
+  "mixup-octahedral-mixup-30deg.scrambles": [
+   "mixup.scrambles",
+   "980ff024"
+  ],
+  "mixup-octahedral-mixup-4": [
+   "mixup",
+   "2650d1f8"
+  ],
+  "mixup-octahedral-mixup-4.scrambles": [
+   "mixup.scrambles",
+   "2883dfeb"
+  ],
+  "mixup-son-mum-hybrid": [
+   "mixup",
+   "b2a5be9b"
+  ],
+  "mixup-son-mum-hybrid.scrambles": [
+   "mixup.scrambles",
+   "5e5a908a"
+  ],
+  "mixup-son-mum-v2": [
+   "mixup",
+   "96435549"
+  ],
+  "mixup-son-mum-v2.scrambles": [
+   "mixup.scrambles",
+   "5b64b552"
+  ],
+  "mixup-witeden-wormhole-i": [
+   "mixup",
+   "f41a480c"
+  ],
+  "mixup-witeden-wormhole-i.scrambles": [
+   "mixup.scrambles",
+   "a41fdc61"
+  ],
+  "moyu-axis-time-wheel": [
+   "assorted",
+   "f9654cfb"
+  ],
+  "moyu-axis-time-wheel.model": [
+   "assorted.model",
+   "35e9801d"
+  ],
+  "moyu-axis-time-wheel.scrambles": [
+   "assorted.scrambles",
+   "c8b1eab0"
+  ],
+  "moyu-bead-pyraminx": [
+   "tetra",
+   "c3d7623b"
+  ],
+  "moyu-bead-pyraminx.model": [
+   "tetra.model",
+   "12d747c7"
+  ],
+  "moyu-boomerang-pyraminx": [
+   "tetra",
+   "d715d44d"
+  ],
+  "moyu-boomerang-pyraminx.model": [
+   "tetra.model",
+   "8fb53aa2"
+  ],
+  "moyu-corner-twist-pyraminx": [
+   "tetra",
+   "ca199513"
+  ],
+  "moyu-corner-twist-pyraminx.model": [
+   "tetra.model",
+   "0df04c00"
+  ],
+  "moyu-crazy-fisher-cube": [
+   "assorted",
+   "95e7241e"
+  ],
+  "moyu-crazy-fisher-cube.model": [
+   "assorted.model",
+   "6b6b9546"
+  ],
+  "moyu-crazy-windmill-cube": [
+   "assorted",
+   "8d9f89dc"
+  ],
+  "moyu-crazy-windmill-cube.model": [
+   "assorted.model",
+   "17449016"
+  ],
+  "moyu-fisher-skewb": [
+   "remold",
+   "7c5bc18c"
+  ],
+  "moyu-fisher-skewb.model": [
+   "remold.model",
+   "adc8d50d"
+  ],
+  "moyu-fisher-time-wheel": [
+   "assorted",
+   "2df005e0"
+  ],
+  "moyu-fisher-time-wheel.model": [
+   "assorted.model",
+   "31fde21c"
+  ],
+  "moyu-fisher-time-wheel.scrambles": [
+   "assorted.scrambles",
+   "6d4ca3ab"
+  ],
+  "moyu-maple-leaf-pyraminx": [
+   "tetra",
+   "2e968ede"
+  ],
+  "moyu-maple-leaf-pyraminx.model": [
+   "tetra.model",
+   "df10a2c2"
+  ],
+  "moyu-puppet-cube-1": [
+   "puppet",
+   "56a281ba"
+  ],
+  "moyu-puppet-cube-1.scrambles": [
+   "puppet.scrambles",
+   "969334dc"
+  ],
+  "moyu-puppet-cube-2": [
+   "puppet",
+   "1c5d0f88"
+  ],
+  "moyu-puppet-cube-2.scrambles": [
+   "puppet.scrambles",
+   "e3b05bf4"
+  ],
+  "moyu-pyraminx-duo": [
+   "tetra",
+   "89ba41ae"
+  ],
+  "moyu-pyraminx-duo.model": [
+   "tetra.model",
+   "a77f2794"
+  ],
+  "moyu-redi-cube": [
+   "remold",
+   "8a975e8c"
+  ],
+  "moyu-redi-cube.model": [
+   "remold.model",
+   "47335101"
+  ],
+  "moyu-triangle-pyraminx": [
+   "tetra",
+   "d0643eee"
+  ],
+  "moyu-triangle-pyraminx.model": [
+   "tetra.model",
+   "cb194efb"
+  ],
+  "moyu-wheel-of-time": [
+   "assorted",
+   "e8ba6f6d"
+  ],
+  "moyu-wheel-of-time.model": [
+   "assorted.model",
+   "a8273c37"
+  ],
+  "moyu-wheel-of-time.scrambles": [
+   "assorted.scrambles",
+   "5af7bda5"
+  ],
+  "moyu-windmill-pyraminx": [
+   "tetra",
+   "1f415381"
+  ],
+  "moyu-windmill-pyraminx.model": [
+   "tetra.model",
+   "2b2e7d75"
+  ],
+  "mozhi-pyramorphinx": [
+   "assorted",
+   "e2fdbd3f"
+  ],
+  "mozhi-pyramorphinx.model": [
+   "assorted.model",
+   "fa528a33"
+  ],
+  "multi-star-wheel-cube": [
+   "assorted",
+   "7abdb106"
+  ],
+  "multi-star-wheel-cube.model": [
+   "assorted.model",
+   "445bbe7a"
+  ],
+  "muscle-man.scrambles": [
+   "bandaged.scrambles",
+   "0be7d343"
+  ],
+  "ninja-ghost-cube": [
+   "gridmods",
+   "d1d4962c"
+  ],
+  "okamoto-latch-cube-3.scrambles": [
+   "bandaged.scrambles",
+   "1f3e4ae8"
+  ],
+  "oskar-screw-enigma": [
+   "rounds",
+   "fc3ec085"
+  ],
+  "oskar-sloppy-3x3x3": [
+   "assorted",
+   "31a8bdd7"
+  ],
+  "oskar-sloppy-3x3x3.model": [
+   "assorted.model",
+   "dd4a00e4"
+  ],
+  "oskar-sloppy-3x3x3.scrambles": [
+   "assorted.scrambles",
+   "c0180b9a"
+  ],
+  "pillowed-hexaminx": [
+   "shapemods",
+   "55395ba7"
+  ],
+  "pillowed-hexaminx.model": [
+   "shapemods.model",
+   "d06c2685"
+  ],
+  "pitcher-4-corner": [
+   "remold",
+   "43418a45"
+  ],
+  "pitcher-4-corner.model": [
+   "remold.model",
+   "1ccb4982"
+  ],
+  "pitcher-4-corner.scrambles": [
+   "remold.scrambles",
+   "ca046b85"
+  ],
+  "pitcher-octo-star": [
+   "remold",
+   "a6a5fcba"
+  ],
+  "pitcher-octo-star.model": [
+   "remold.model",
+   "a3f8b0ea"
+  ],
+  "pitcher-octo-star.scrambles": [
+   "remold.scrambles",
+   "6dedbb3b"
+  ],
+  "pocket-quatrium": [
+   "rounds",
+   "034281de"
+  ],
+  "pocket-tritium": [
+   "rounds",
+   "1c1defc9"
+  ],
+  "pyraminx-crystal": [
+   "dodeca",
+   "d0b6a30c"
+  ],
+  "pyraminx-crystal.model": [
+   "dodeca.model",
+   "57363b1d"
+  ],
+  "pyramium": [
+   "rounds",
+   "88bdf991"
+  ],
+  "pyramonx": [
+   "shapemods",
+   "9b8f07ad"
+  ],
+  "pyramonx.model": [
+   "shapemods.model",
+   "c59446ce"
+  ],
+  "qiyi-2x2-fto": [
+   "assorted",
+   "1c27f2e9"
+  ],
+  "qiyi-2x2-fto.model": [
+   "assorted.model",
+   "b8821186"
+  ],
+  "qiyi-2x2-gear-cube": [
+   "gearworks",
+   "fda6e155"
+  ],
+  "qiyi-2x2-mirror-cube": [
+   "gridmods",
+   "ab081d9d"
+  ],
+  "qiyi-clover-cube": [
+   "cubemods",
+   "45a252da"
+  ],
+  "qiyi-clover-cube-plus": [
+   "cubemods",
+   "fcba12a1"
+  ],
+  "qiyi-clover-cube-plus.model": [
+   "cubemods.model",
+   "73cf29a6"
+  ],
+  "qiyi-clover-cube-plus.scrambles": [
+   "cubemods.scrambles",
+   "4d9ac139"
+  ],
+  "qiyi-clover-cube.model": [
+   "cubemods.model",
+   "4e249f97"
+  ],
+  "qiyi-clover-cube.scrambles": [
+   "cubemods.scrambles",
+   "e7407567"
+  ],
+  "qiyi-clover-pyraminx": [
+   "tetra",
+   "603db632"
+  ],
+  "qiyi-clover-pyraminx.model": [
+   "tetra.model",
+   "aee2e028"
+  ],
+  "qiyi-coin-pyraminx": [
+   "tetra",
+   "7931d02d"
+  ],
+  "qiyi-coin-pyraminx.model": [
+   "tetra.model",
+   "13aac4c4"
+  ],
+  "qiyi-corner-mastermorphix": [
+   "shapemods",
+   "9c0cb0ab"
+  ],
+  "qiyi-corner-mastermorphix.model": [
+   "shapemods.model",
+   "842da8c7"
+  ],
+  "qiyi-crazy-gear-cube": [
+   "gearworks",
+   "7fcd79cd"
+  ],
+  "qiyi-dimension-ivy": [
+   "remold",
+   "99c0fe37"
+  ],
+  "qiyi-dimension-ivy.model": [
+   "remold.model",
+   "a24186ba"
+  ],
+  "qiyi-dimension-pyraminx": [
+   "tetra",
+   "e71e5352"
+  ],
+  "qiyi-dimension-pyraminx.model": [
+   "tetra.model",
+   "cb173851"
+  ],
+  "qiyi-dimension-skewb": [
+   "remold",
+   "beec2ffb"
+  ],
+  "qiyi-dimension-skewb.model": [
+   "remold.model",
+   "97a692b2"
+  ],
+  "qiyi-dna-pyraminx": [
+   "tetra",
+   "e6da9f38"
+  ],
+  "qiyi-dna-pyraminx.model": [
+   "tetra.model",
+   "174b2b9a"
+  ],
+  "qiyi-duomo-cube": [
+   "tetra",
+   "df27938d"
+  ],
+  "qiyi-duomo-cube.model": [
+   "tetra.model",
+   "f144aca9"
+  ],
+  "qiyi-gear-ball": [
+   "gearworks",
+   "cb177783"
+  ],
+  "qiyi-ivy-mastermorphix": [
+   "shapemods",
+   "7ffed125"
+  ],
+  "qiyi-ivy-mastermorphix.model": [
+   "shapemods.model",
+   "f510e26d"
+  ],
+  "qiyi-pentacle": [
+   "remold",
+   "4e438d2e"
+  ],
+  "qiyi-pentacle.model": [
+   "remold.model",
+   "46ad31cf"
+  ],
+  "qiyi-pentacle.scrambles": [
+   "remold.scrambles",
+   "6cfc9d99"
+  ],
+  "qiyi-pyramorphix": [
+   "assorted",
+   "b6e0126b"
+  ],
+  "qiyi-pyramorphix.model": [
+   "assorted.model",
+   "fa528a33"
+  ],
+  "qiyi-sail-2x2": [
+   "assorted",
+   "d4a2391e"
+  ],
+  "qiyi-sail-2x2.model": [
+   "assorted.model",
+   "385dff8d"
+  ],
+  "qiyi-sail-3x3": [
+   "gridmods",
+   "8c2998de"
+  ],
+  "qiyi-sail-4x4": [
+   "gridmods",
+   "eb40aaf0"
+  ],
+  "qiyi-sail-5x5": [
+   "gridmods",
+   "06f4846b"
+  ],
+  "qiyi-sail-7x7": [
+   "gridmods",
+   "945eb454"
+  ],
+  "qiyi-sail-skewb": [
+   "remold",
+   "de9a7aeb"
+  ],
+  "qiyi-sail-skewb.model": [
+   "remold.model",
+   "97a692b2"
+  ],
+  "qiyi-six-spot-cube": [
+   "cubemods",
+   "fd5f1227"
+  ],
+  "qiyi-six-spot-cube.model": [
+   "cubemods.model",
+   "e819e161"
+  ],
+  "qiyi-skewb": [
+   "remold",
+   "76902cf8"
+  ],
+  "qiyi-skewb.model": [
+   "remold.model",
+   "97a692b2"
+  ],
+  "qiyi-speed-gear-cube": [
+   "gearworks",
+   "f4b9d2fd"
+  ],
+  "qiyi-super-ivy": [
+   "remold",
+   "a4764cff"
+  ],
+  "qiyi-super-ivy.model": [
+   "remold.model",
+   "10fd3a3d"
+  ],
+  "qiyi-tori-pyraminx": [
+   "tetra",
+   "939a1d8b"
+  ],
+  "qiyi-tori-pyraminx.model": [
+   "tetra.model",
+   "ec2ab8e3"
+  ],
+  "qiyi-twisty-skewb": [
+   "remold",
+   "7df9b225"
+  ],
+  "qiyi-twisty-skewb.model": [
+   "remold.model",
+   "b07d5795"
+  ],
+  "qiyi-volcano-pyraminx": [
+   "tetra",
+   "4d61e5a1"
+  ],
+  "qiyi-volcano-pyraminx.model": [
+   "tetra.model",
+   "cb173851"
+  ],
+  "qj-jing-pyraminx": [
+   "tetra",
+   "9c9b74bd"
+  ],
+  "qj-jing-pyraminx.model": [
+   "tetra.model",
+   "fd905d89"
+  ],
+  "qj-skewb-diamond": [
+   "remold",
+   "af0d5a17"
+  ],
+  "qj-skewb-diamond.model": [
+   "remold.model",
+   "4e1b2443"
+  ],
+  "qj-skewb-dodecahedron": [
+   "remold",
+   "53fba918"
+  ],
+  "qj-skewb-dodecahedron.model": [
+   "remold.model",
+   "b019616b"
+  ],
+  "qj-skewb-megaminx": [
+   "remold",
+   "30dad50d"
+  ],
+  "qj-skewb-megaminx.model": [
+   "remold.model",
+   "cc388800"
+  ],
+  "qj-skewb-ultimate": [
+   "remold",
+   "0fb43f2e"
+  ],
+  "qj-skewb-ultimate.model": [
+   "remold.model",
+   "6f226286"
+  ],
+  "qj-tetrakaidecahedron": [
+   "remold",
+   "7e820020"
+  ],
+  "qj-tetrakaidecahedron.model": [
+   "remold.model",
+   "cc16c4dc"
+  ],
+  "rainbow-arecibo": [
+   "rounds",
+   "cf5023f6"
+  ],
+  "rainbow-arecibo-plus": [
+   "rounds",
+   "fdd02031"
+  ],
+  "rainbow-arecibo.scrambles": [
+   "rounds.scrambles",
+   "4e9bd281"
+  ],
+  "rhomdo-plus": [
+   "prisms",
+   "223b2aa8"
+  ],
+  "rhomdo-plus.model": [
+   "prisms.model",
+   "c5d3fc30"
+  ],
+  "rhomdo-plus.scrambles": [
+   "prisms.scrambles",
+   "dea9fe6c"
+  ],
+  "sam-gear-orbit-bandaged-2": [
+   "gearworks",
+   "a1f01296"
+  ],
+  "sam-gear-orbit-bandaged-4": [
+   "gearworks",
+   "a1f01296"
+  ],
+  "sam-gear-orbit-city-cube": [
+   "gearworks",
+   "a56ddd04"
+  ],
+  "sam-gear-orbit-cube": [
+   "gearworks",
+   "7fd8e528"
+  ],
+  "sengso-war-drum-2": [
+   "assorted",
+   "0f4db501"
+  ],
+  "sengso-war-drum-2.model": [
+   "assorted.model",
+   "b9d3deed"
+  ],
+  "sengso-war-drum-4": [
+   "assorted",
+   "5b2cd874"
+  ],
+  "sengso-war-drum-4.model": [
+   "assorted.model",
+   "1a2a14b4"
+  ],
+  "sengso-war-drum-4.scrambles": [
+   "assorted.scrambles",
+   "f9fa3c87"
+  ],
+  "sengso-war-drum-5": [
+   "assorted",
+   "45745611"
+  ],
+  "sengso-war-drum-5.model": [
+   "assorted.model",
+   "e7fc6fce"
+  ],
+  "sengso-war-drum-5.scrambles": [
+   "assorted.scrambles",
+   "d03c8a66"
+  ],
+  "shattered-eye-cube": [
+   "cubemods",
+   "11df607b"
+  ],
+  "shattered-eye-cube.model": [
+   "cubemods.model",
+   "ba01f331"
+  ],
+  "shengshou-10x10-mastermorphix": [
+   "gridmods",
+   "bc71b39a"
+  ],
+  "shengshou-2-layer-pentahedron": [
+   "prisms",
+   "97ef41cb"
+  ],
+  "shengshou-2-layer-pentahedron.model": [
+   "prisms.model",
+   "1490c83f"
+  ],
+  "shengshou-3-layer-helicopter-icosahedron": [
+   "icosa",
+   "066c565a"
+  ],
+  "shengshou-3-layer-helicopter-icosahedron.model": [
+   "icosa.model",
+   "9a001945"
+  ],
+  "shengshou-3-layer-helicopter-icosahedron.scrambles": [
+   "icosa.scrambles",
+   "0428e86b"
+  ],
+  "shengshou-3-layer-pentahedron": [
+   "prisms",
+   "a5a2a218"
+  ],
+  "shengshou-3-layer-pentahedron.model": [
+   "prisms.model",
+   "141fb1c2"
+  ],
+  "shengshou-4-layer-pentahedron": [
+   "prisms",
+   "0cc0138d"
+  ],
+  "shengshou-4-layer-pentahedron.model": [
+   "prisms.model",
+   "7c7c80b5"
+  ],
+  "shengshou-4-layer-pyramid-tower": [
+   "prisms",
+   "67000fb9"
+  ],
+  "shengshou-4-layer-pyramid-tower.model": [
+   "prisms.model",
+   "1cc5eed0"
+  ],
+  "shengshou-5-layer-helicopter-icosahedron": [
+   "icosa",
+   "9185316b"
+  ],
+  "shengshou-5-layer-helicopter-icosahedron.model": [
+   "icosa.model",
+   "83d3b17b"
+  ],
+  "shengshou-5-layer-helicopter-icosahedron.scrambles": [
+   "icosa.scrambles",
+   "b4a006af"
+  ],
+  "shengshou-5-layer-pyramid-tower": [
+   "prisms",
+   "0bd64d1f"
+  ],
+  "shengshou-5-layer-pyramid-tower.model": [
+   "prisms.model",
+   "024f64f2"
+  ],
+  "shengshou-6-layer-pyramid-tower": [
+   "prisms",
+   "4ab50ae0"
+  ],
+  "shengshou-6-layer-pyramid-tower.model": [
+   "prisms.model",
+   "4d47c4e2"
+  ],
+  "shengshou-6x6-mastermorphix": [
+   "gridmods",
+   "90d64caf"
+  ],
+  "shengshou-6x6-pyraminx": [
+   "tetra",
+   "a11e3770"
+  ],
+  "shengshou-6x6-pyraminx.model": [
+   "tetra.model",
+   "30d5ba28"
+  ],
+  "shengshou-7-axis-3x3-cube": [
+   "assorted",
+   "f6f5f5db"
+  ],
+  "shengshou-7-axis-3x3-cube.model": [
+   "assorted.model",
+   "d09586b5"
+  ],
+  "shengshou-7-layer-pyramid-tower": [
+   "prisms",
+   "de198a21"
+  ],
+  "shengshou-7-layer-pyramid-tower.model": [
+   "prisms.model",
+   "2e451824"
+  ],
+  "shengshou-7x7-mastermorphix": [
+   "gridmods",
+   "4955ab24"
+  ],
+  "shengshou-8x8-mastermorphix": [
+   "gridmods",
+   "d06a1eae"
+  ],
+  "shengshou-9x9-mastermorphix": [
+   "gridmods",
+   "f2b3ead6"
+  ],
+  "shengshou-crazy-2x2": [
+   "assorted",
+   "87ccfb9b"
+  ],
+  "shengshou-crazy-2x2.model": [
+   "assorted.model",
+   "aa7e61e8"
+  ],
+  "shengshou-crazy-3x3": [
+   "assorted",
+   "e40f0985"
+  ],
+  "shengshou-crazy-3x3.model": [
+   "assorted.model",
+   "34a82a31"
+  ],
+  "shengshou-crazy-3x3.scrambles": [
+   "assorted.scrambles",
+   "b64f66f7"
+  ],
+  "shengshou-crazy-4x4": [
+   "assorted",
+   "c8008a42"
+  ],
+  "shengshou-crazy-4x4-v2": [
+   "assorted",
+   "6658718e"
+  ],
+  "shengshou-crazy-4x4-v2.model": [
+   "assorted.model",
+   "3777c77f"
+  ],
+  "shengshou-crazy-4x4-v2.scrambles": [
+   "assorted.scrambles",
+   "2d39edba"
+  ],
+  "shengshou-crazy-4x4-v3": [
+   "assorted",
+   "0e07eb05"
+  ],
+  "shengshou-crazy-4x4-v3.model": [
+   "assorted.model",
+   "2df06a7d"
+  ],
+  "shengshou-crazy-4x4-v3.scrambles": [
+   "assorted.scrambles",
+   "053d66b6"
+  ],
+  "shengshou-crazy-4x4.model": [
+   "assorted.model",
+   "14ba351e"
+  ],
+  "shengshou-crazy-5x5-v1": [
+   "assorted",
+   "fdda8a5c"
+  ],
+  "shengshou-crazy-5x5-v1.model": [
+   "assorted.model",
+   "a7e119f2"
+  ],
+  "shengshou-crazy-5x5-v1.scrambles": [
+   "assorted.scrambles",
+   "e0ef0930"
+  ],
+  "shengshou-crazy-5x5-v2": [
+   "assorted",
+   "8f541c14"
+  ],
+  "shengshou-crazy-5x5-v2.model": [
+   "assorted.model",
+   "dadd3905"
+  ],
+  "shengshou-crazy-5x5-v2.scrambles": [
+   "assorted.scrambles",
+   "d2283645"
+  ],
+  "shengshou-crazy-5x5-v3": [
+   "assorted",
+   "4b58776d"
+  ],
+  "shengshou-crazy-5x5-v3.model": [
+   "assorted.model",
+   "65692678"
+  ],
+  "shengshou-crazy-5x5-v3.scrambles": [
+   "assorted.scrambles",
+   "b3b012b7"
+  ],
+  "shengshou-crazy-5x5-v4": [
+   "assorted",
+   "2cb55604"
+  ],
+  "shengshou-crazy-5x5-v4.model": [
+   "assorted.model",
+   "57b92462"
+  ],
+  "shengshou-crazy-5x5-v4.scrambles": [
+   "assorted.scrambles",
+   "692b0b7f"
+  ],
+  "shengshou-crazy-magic-tower": [
+   "assorted",
+   "f06c03b6"
+  ],
+  "shengshou-crazy-magic-tower.model": [
+   "assorted.model",
+   "02fd6880"
+  ],
+  "shengshou-crazy-megaminx": [
+   "dodeca",
+   "2760b23e"
+  ],
+  "shengshou-crazy-megaminx.model": [
+   "dodeca.model",
+   "4c69c03d"
+  ],
+  "shengshou-crazy-mirror-3x3": [
+   "assorted",
+   "f918d982"
+  ],
+  "shengshou-crazy-mirror-3x3.model": [
+   "assorted.model",
+   "13af6af2"
+  ],
+  "shengshou-crazy-mirror-3x3.scrambles": [
+   "assorted.scrambles",
+   "163dd48d"
+  ],
+  "shengshou-crazy-tower": [
+   "assorted",
+   "125ced8b"
+  ],
+  "shengshou-crazy-tower.model": [
+   "assorted.model",
+   "d673bc48"
+  ],
+  "shengshou-eye-cube": [
+   "cubemods",
+   "3c0ad848"
+  ],
+  "shengshou-eye-cube.model": [
+   "cubemods.model",
+   "e24e9a5e"
+  ],
+  "shengshou-full-function-crazy-2x2": [
+   "assorted",
+   "ecc3ddb6"
+  ],
+  "shengshou-full-function-crazy-2x2.model": [
+   "assorted.model",
+   "45903333"
+  ],
+  "shengshou-gigamorphix": [
+   "gridmods",
+   "71fc3b72"
+  ],
+  "shengshou-mirror-pyraminx": [
+   "remold",
+   "63b6df8d"
+  ],
+  "shengshou-mirror-pyraminx.model": [
+   "remold.model",
+   "3eea30c4"
+  ],
+  "shengshou-mr-m-square-0": [
+   "shapemods",
+   "c1b1bdc6"
+  ],
+  "shengshou-mr-m-square-0.model": [
+   "shapemods.model",
+   "5662089d"
+  ],
+  "shengshou-phoenix-cube": [
+   "assorted",
+   "8f6a7d5d"
+  ],
+  "shengshou-phoenix-cube.model": [
+   "assorted.model",
+   "dab11c77"
+  ],
+  "shengshou-phoenix-cube.scrambles": [
+   "assorted.scrambles",
+   "0d645a26"
+  ],
+  "shengshou-q-platypus-3": [
+   "tetra",
+   "c6fc8b37"
+  ],
+  "shengshou-q-platypus-3.model": [
+   "tetra.model",
+   "917f5c24"
+  ],
+  "shengshou-void-pyraminx": [
+   "tetra",
+   "75654ad1"
+  ],
+  "shengshou-void-pyraminx.model": [
+   "tetra.model",
+   "c10ddb1d"
+  ],
+  "siamese-mirror-cube-1.scrambles": [
+   "bandaged.scrambles",
+   "a36ac00b"
+  ],
+  "siamese-mirror-cube-2.scrambles": [
+   "bandaged.scrambles",
+   "5a70af48"
+  ],
+  "siamese-octagon-cube-octagon.scrambles": [
+   "bandaged.scrambles",
+   "66a5c234"
+  ],
+  "sidgman-2x4x6-fisher-brick-wall-cube": [
+   "gridmods",
+   "93b75477"
+  ],
+  "sidgman-2x4x6-fisher-cuboid": [
+   "gridmods",
+   "541e5a8e"
+  ],
+  "sidgman-2x4x6-fisher-spiral-cube": [
+   "gridmods",
+   "7cca42c4"
+  ],
+  "sidgman-2x4x6-fisher-spiral-cube.scrambles": [
+   "gridmods.scrambles",
+   "a93b209c"
+  ],
+  "slim-pyraminx": [
+   "shapemods",
+   "93e63a19"
+  ],
+  "slim-pyraminx.model": [
+   "shapemods.model",
+   "87693a7b"
+  ],
+  "smaz-2x2-curvy-chop-cube": [
+   "assorted",
+   "4ed6df6d"
+  ],
+  "smaz-2x2-curvy-chop-cube.model": [
+   "assorted.model",
+   "c05d9bea"
+  ],
+  "smaz-2x2-curvy-chop-cube.scrambles": [
+   "assorted.scrambles",
+   "d537fc5d"
+  ],
+  "sq224-plus": [
+   "assorted",
+   "c71ba555"
+  ],
+  "sq224-plus.model": [
+   "assorted.model",
+   "eccdc218"
+  ],
+  "square-1.scrambles": [
+   "square1.scrambles",
+   "a2787eb5"
+  ],
+  "square-5-cube-3-layers": [
+   "shapemods",
+   "4945cc41"
+  ],
+  "square-5-cube-3-layers.model": [
+   "shapemods.model",
+   "9ceb654f"
+  ],
+  "square-wheel-2x2-ji-mod": [
+   "assorted",
+   "a2e93034"
+  ],
+  "square-wheel-2x2-ji-mod.model": [
+   "assorted.model",
+   "9d680178"
+  ],
+  "super-crazy-2x2": [
+   "assorted",
+   "b3fd2743"
+  ],
+  "super-crazy-2x2.model": [
+   "assorted.model",
+   "7edb7441"
+  ],
+  "super-fisher-3x3-cube": [
+   "gridmods",
+   "a8b6247c"
+  ],
+  "super-gem-iii-cube-tetradecaminx": [
+   "assorted",
+   "82af92ed"
+  ],
+  "super-gem-iii-cube-tetradecaminx.model": [
+   "assorted.model",
+   "c4523060"
+  ],
+  "super-triangle-cube-3x3": [
+   "assorted",
+   "dc4e5270"
+  ],
+  "super-triangle-cube-3x3.model": [
+   "assorted.model",
+   "e3cfd503"
+  ],
+  "timur-gear-cube-extreme": [
+   "gearworks",
+   "738eabc7"
+  ],
+  "timur-gear-octahedron": [
+   "gearocta",
+   "789b8f14"
+  ],
+  "timur-gear-skewb": [
+   "timurgearskewb",
+   "24016558"
+  ],
+  "timur-royal-pyraminx": [
+   "tetra",
+   "36a26c05"
+  ],
+  "timur-royal-pyraminx.model": [
+   "tetra.model",
+   "1aff1e7f"
+  ],
+  "tony-pineapple-cube": [
+   "gridmods",
+   "442d8177"
+  ],
+  "tony-ufo-cube-5x5": [
+   "gridmods",
+   "5a898bdc"
+  ],
+  "tornado-wheel-cube": [
+   "assorted",
+   "ac623bf5"
+  ],
+  "tornado-wheel-cube.model": [
+   "assorted.model",
+   "adc4e9de"
+  ],
+  "tornado-wheel-cube.scrambles": [
+   "assorted.scrambles",
+   "00cbe760"
+  ],
+  "traiphums-dinomorphix": [
+   "remold",
+   "eacf58ac"
+  ],
+  "traiphums-dinomorphix.model": [
+   "remold.model",
+   "0e0492c0"
+  ],
+  "verypuzzle-algol": [
+   "rounds",
+   "8e8e9947"
+  ],
+  "verypuzzle-big-stingray": [
+   "icosa",
+   "253b7af2"
+  ],
+  "verypuzzle-big-stingray-f1": [
+   "icosa",
+   "7868b6b1"
+  ],
+  "verypuzzle-big-stingray-f1.model": [
+   "icosa.model",
+   "2e22f96f"
+  ],
+  "verypuzzle-big-stingray-f2": [
+   "icosa",
+   "9314110d"
+  ],
+  "verypuzzle-big-stingray-f2.model": [
+   "icosa.model",
+   "9b0c8aa2"
+  ],
+  "verypuzzle-big-stingray.model": [
+   "icosa.model",
+   "e947b5c3"
+  ],
+  "verypuzzle-butterfly-geranium": [
+   "rounds",
+   "6067c6e2"
+  ],
+  "verypuzzle-butterfly-geranium.scrambles": [
+   "rounds.scrambles",
+   "15548cdd"
+  ],
+  "verypuzzle-classical-tuttminx": [
+   "icosa",
+   "e7b5633e"
+  ],
+  "verypuzzle-classical-tuttminx.model": [
+   "icosa.model",
+   "327b8c0d"
+  ],
+  "verypuzzle-clover-dodecahedron": [
+   "dodeca",
+   "c9bebcea"
+  ],
+  "verypuzzle-clover-dodecahedron.model": [
+   "dodeca.model",
+   "1d199337"
+  ],
+  "verypuzzle-clover-dodecahedron.scrambles": [
+   "dodeca.scrambles",
+   "10fca48e"
+  ],
+  "verypuzzle-clover-icosahedron-d1": [
+   "icosa",
+   "09f28855"
+  ],
+  "verypuzzle-clover-icosahedron-d1.model": [
+   "icosa.model",
+   "8d414a5a"
+  ],
+  "verypuzzle-clover-icosahedron-d1.scrambles": [
+   "icosa.scrambles",
+   "1e17e7dc"
+  ],
+  "verypuzzle-clover-octahedron": [
+   "cloveroctahedron",
+   "f311ea2e"
+  ],
+  "verypuzzle-clover-octahedron.scrambles": [
+   "cloveroctahedron.scrambles",
+   "b5173d75"
+  ],
+  "verypuzzle-cord": [
+   "assorted",
+   "a30a9493"
+  ],
+  "verypuzzle-cord.model": [
+   "assorted.model",
+   "6cccf8d4"
+  ],
+  "verypuzzle-cord.scrambles": [
+   "assorted.scrambles",
+   "41d84bec"
+  ],
+  "verypuzzle-crazy-chopper": [
+   "assorted",
+   "ea2c5eac"
+  ],
+  "verypuzzle-crazy-chopper-f1": [
+   "assorted",
+   "5cc07cad"
+  ],
+  "verypuzzle-crazy-chopper-f1.model": [
+   "assorted.model",
+   "6220f46f"
+  ],
+  "verypuzzle-crazy-chopper-f1.scrambles": [
+   "assorted.scrambles",
+   "f831109b"
+  ],
+  "verypuzzle-crazy-chopper.model": [
+   "assorted.model",
+   "29311203"
+  ],
+  "verypuzzle-crazy-chopper.scrambles": [
+   "assorted.scrambles",
+   "d6f17a0a"
+  ],
+  "verypuzzle-eliac": [
+   "rounds",
+   "d5767370"
+  ],
+  "verypuzzle-geranium": [
+   "rounds",
+   "0b7e09dc"
+  ],
+  "verypuzzle-geranium-plus": [
+   "rounds",
+   "c5b7be62"
+  ],
+  "verypuzzle-geranium-plus.scrambles": [
+   "rounds.scrambles",
+   "85ace431"
+  ],
+  "verypuzzle-geranium-v": [
+   "rounds",
+   "bac5992e"
+  ],
+  "verypuzzle-geranium-v.scrambles": [
+   "rounds.scrambles",
+   "dfab5156"
+  ],
+  "verypuzzle-geranium-w": [
+   "rounds",
+   "73cb0bb7"
+  ],
+  "verypuzzle-geranium-w.scrambles": [
+   "rounds.scrambles",
+   "2c3df692"
+  ],
+  "verypuzzle-geranium.scrambles": [
+   "rounds.scrambles",
+   "de89e667"
+  ],
+  "verypuzzle-giga-rhombic-tuttminx": [
+   "icosa",
+   "126f3c4d"
+  ],
+  "verypuzzle-giga-rhombic-tuttminx.model": [
+   "icosa.model",
+   "0f922552"
+  ],
+  "verypuzzle-giga-rhombic-tuttminx.scrambles": [
+   "icosa.scrambles",
+   "d8cf37ef"
+  ],
+  "verypuzzle-gigatuttminx": [
+   "icosa",
+   "c294eff6"
+  ],
+  "verypuzzle-gigatuttminx.model": [
+   "icosa.model",
+   "b69bd2e8"
+  ],
+  "verypuzzle-hex-shaper": [
+   "rounds",
+   "f0b1ac78"
+  ],
+  "verypuzzle-icosahedron-77": [
+   "icosa",
+   "bf21b46f"
+  ],
+  "verypuzzle-icosahedron-77.model": [
+   "icosa.model",
+   "6c4c5242"
+  ],
+  "verypuzzle-icosahedron-77.scrambles": [
+   "icosa.scrambles",
+   "194f0222"
+  ],
+  "verypuzzle-icosahedron-chaotic": [
+   "icosa",
+   "2b189d47"
+  ],
+  "verypuzzle-icosahedron-chaotic.model": [
+   "icosa.model",
+   "2293917c"
+  ],
+  "verypuzzle-icosahedron-chaotic.scrambles": [
+   "icosa.scrambles",
+   "f6c3d5f4"
+  ],
+  "verypuzzle-lovebird": [
+   "icosa",
+   "9b3ffd2e"
+  ],
+  "verypuzzle-lovebird.model": [
+   "icosa.model",
+   "aa266e45"
+  ],
+  "verypuzzle-megaminx-ball-c1": [
+   "dodeca",
+   "ee1a585d"
+  ],
+  "verypuzzle-megaminx-ball-c1.model": [
+   "dodeca.model",
+   "0b9fdf46"
+  ],
+  "verypuzzle-megaminx-ball-c1.scrambles": [
+   "dodeca.scrambles",
+   "61e1867f"
+  ],
+  "verypuzzle-mini-geranium": [
+   "rounds",
+   "f4c8a126"
+  ],
+  "verypuzzle-olympic-geranium": [
+   "rounds",
+   "24878cd2"
+  ],
+  "verypuzzle-olympic-geranium.scrambles": [
+   "rounds.scrambles",
+   "d4513c85"
+  ],
+  "verypuzzle-pocket-geranium": [
+   "rounds",
+   "2cdb166f"
+  ],
+  "verypuzzle-rhombic-triacontahedron-f1": [
+   "icosa",
+   "d2c24f69"
+  ],
+  "verypuzzle-rhombic-triacontahedron-f1.model": [
+   "icosa.model",
+   "d017b85e"
+  ],
+  "verypuzzle-rhombic-triacontahedron-f1.scrambles": [
+   "icosa.scrambles",
+   "c8868e12"
+  ],
+  "verypuzzle-rhombic-tuttminx": [
+   "icosa",
+   "a8f987b8"
+  ],
+  "verypuzzle-rhombic-tuttminx-66": [
+   "icosa",
+   "f6c31c68"
+  ],
+  "verypuzzle-rhombic-tuttminx-66.model": [
+   "icosa.model",
+   "5a0a3646"
+  ],
+  "verypuzzle-rhombic-tuttminx-66.scrambles": [
+   "icosa.scrambles",
+   "41ccad6e"
+  ],
+  "verypuzzle-rhombic-tuttminx-f1": [
+   "icosa",
+   "dbedbe8f"
+  ],
+  "verypuzzle-rhombic-tuttminx-f1.model": [
+   "icosa.model",
+   "ea754904"
+  ],
+  "verypuzzle-rhombic-tuttminx-f1.scrambles": [
+   "icosa.scrambles",
+   "6d6604cf"
+  ],
+  "verypuzzle-rhombic-tuttminx-f2": [
+   "icosa",
+   "25524d30"
+  ],
+  "verypuzzle-rhombic-tuttminx-f2.model": [
+   "icosa.model",
+   "94ebeaac"
+  ],
+  "verypuzzle-rhombic-tuttminx-f2.scrambles": [
+   "icosa.scrambles",
+   "6a8a8f41"
+  ],
+  "verypuzzle-rhombic-tuttminx.model": [
+   "icosa.model",
+   "61bc7c12"
+  ],
+  "verypuzzle-rhombic-tuttminx.scrambles": [
+   "icosa.scrambles",
+   "bea47121"
+  ],
+  "verypuzzle-seven-star-ufo": [
+   "rounds",
+   "68a03cb0"
+  ],
+  "verypuzzle-snow-mystery": [
+   "rounds",
+   "f11f8540"
+  ],
+  "verypuzzle-speed-tuttminx": [
+   "icosa",
+   "d449e6fe"
+  ],
+  "verypuzzle-speed-tuttminx.model": [
+   "icosa.model",
+   "0289d911"
+  ],
+  "verypuzzle-stingray": [
+   "assorted",
+   "7deb6886"
+  ],
+  "verypuzzle-stingray.model": [
+   "assorted.model",
+   "84ffbaa7"
+  ],
+  "verypuzzle-super-geranium": [
+   "rounds",
+   "5d9eaba5"
+  ],
+  "verypuzzle-super-geranium-plus": [
+   "rounds",
+   "3f3498f8"
+  ],
+  "verypuzzle-super-geranium-plus.scrambles": [
+   "rounds.scrambles",
+   "eb355815"
+  ],
+  "verypuzzle-super-geranium.scrambles": [
+   "rounds.scrambles",
+   "31de6c5d"
+  ],
+  "verypuzzle-super-star": [
+   "rounds",
+   "1297f0f5"
+  ],
+  "verypuzzle-truncated-icosidodecahedron": [
+   "icosa",
+   "325d2229"
+  ],
+  "verypuzzle-truncated-icosidodecahedron.model": [
+   "icosa.model",
+   "b993aa19"
+  ],
+  "verypuzzle-tuttminx-f2": [
+   "icosa",
+   "9a0589d2"
+  ],
+  "verypuzzle-tuttminx-f2.model": [
+   "icosa.model",
+   "e03e1c89"
+  ],
+  "verypuzzle-tuttminx-f2.scrambles": [
+   "icosa.scrambles",
+   "ef25eae3"
+  ],
+  "verypuzzle-void-truncated-icosidodecahedron": [
+   "icosa",
+   "f149d645"
+  ],
+  "verypuzzle-void-truncated-icosidodecahedron.model": [
+   "icosa.model",
+   "dd464846"
+  ],
+  "verypuzzle-void-tuttminx": [
+   "icosa",
+   "20bfe76c"
+  ],
+  "verypuzzle-void-tuttminx.model": [
+   "icosa.model",
+   "bb6fd200"
+  ],
+  "verypuzzle-wandering-tuttminx": [
+   "icosa",
+   "827c5ad4"
+  ],
+  "verypuzzle-wandering-tuttminx.model": [
+   "icosa.model",
+   "4162c642"
+  ],
+  "vk-3x3-sloping-frame-cube-2-solutions": [
+   "assorted",
+   "3a6f7f7a"
+  ],
+  "vk-3x3-sloping-frame-cube-2-solutions.model": [
+   "assorted.model",
+   "c56ea4a0"
+  ],
+  "void-hanoiminx": [
+   "dodeca",
+   "a50abd38"
+  ],
+  "void-hanoiminx.model": [
+   "dodeca.model",
+   "89f772f1"
+  ],
+  "witeden-2x2-megaminx": [
+   "assorted",
+   "faea0999"
+  ],
+  "witeden-2x2-megaminx.model": [
+   "assorted.model",
+   "67731bf1"
+  ],
+  "witeden-2x2-megaminx.scrambles": [
+   "assorted.scrambles",
+   "4865ab24"
+  ],
+  "witeden-rainbow-cube": [
+   "assorted",
+   "a190ff82"
+  ],
+  "witeden-rainbow-cube.model": [
+   "assorted.model",
+   "110dc9fa"
+  ],
+  "witeden-rainbow-plus-cube": [
+   "assorted",
+   "c621729f"
+  ],
+  "witeden-rainbow-plus-cube.model": [
+   "assorted.model",
+   "c1cc7e7f"
+  ],
+  "wu-duo-axis-cube-ii": [
+   "gridmods",
+   "a4020918"
+  ],
+  "wu-duo-hexagonal-cylinder": [
+   "gridmods",
+   "d6b5c3be"
+  ],
+  "wu-duo-slice-cube": [
+   "gridmods",
+   "a90ee9d3"
+  ],
+  "wu-duo-trapezoid-edge-cube": [
+   "gridmods",
+   "b62003c4"
+  ],
+  "x-cube-master.scrambles": [
+   "bandaged.scrambles",
+   "fc9dafd9"
+  ],
+  "xinglun-star-2x2": [
+   "assorted",
+   "f4fd7a81"
+  ],
+  "xinglun-star-2x2.model": [
+   "assorted.model",
+   "f2e8926b"
+  ],
+  "xj-curvy-face-turning-rhombic-triacontahedron-plus": [
+   "icosa",
+   "0410f5ab"
+  ],
+  "xj-curvy-face-turning-rhombic-triacontahedron-plus.model": [
+   "icosa.model",
+   "29ca253d"
+  ],
+  "xj-curvy-face-turning-rhombic-triacontahedron-plus.scrambles": [
+   "icosa.scrambles",
+   "bde45083"
+  ],
+  "xj-tutt-starminx.scrambles": [
+   "tuttstarminx.scrambles",
+   "fb87921a"
+  ],
+  "xu-ai-bandaged-mirror-4x4": [
+   "gridmods",
+   "968c0228"
+  ],
+  "xu-ai-bandaged-mirror-4x4.scrambles": [
+   "gridmods.scrambles",
+   "a98e33f2"
+  ],
+  "yj-diamond-cube": [
+   "gridmods",
+   "35118b59"
+  ],
+  "yj-fisher-cube": [
+   "gridmods",
+   "47e6b233"
+  ],
+  "yj-inequilateral-3x3": [
+   "gridmods",
+   "86d81e8f"
+  ],
+  "yj-mastermorphix": [
+   "gridmods",
+   "df44b75e"
+  ],
+  "yj-petal-pyraminx": [
+   "tetra",
+   "892bd0c7"
+  ],
+  "yj-petal-pyraminx.model": [
+   "tetra.model",
+   "6aa6c4f4"
+  ],
+  "yj-star-barrel": [
+   "prisms",
+   "57286a5b"
+  ],
+  "yj-star-barrel.model": [
+   "prisms.model",
+   "f363ed95"
+  ],
+  "yj-star-cube": [
+   "gridmods",
+   "5377e289"
+  ],
+  "yj-windmill-cube": [
+   "gridmods",
+   "9f94ec5e"
+  ],
+  "ylogic-square-4": [
+   "shapemods",
+   "a5688ebd"
+  ],
+  "ylogic-square-4.model": [
+   "shapemods.model",
+   "0855c4a4"
+  ],
+  "yuxin-20-axis-soccer-cube": [
+   "icosa",
+   "e004987a"
+  ],
+  "yuxin-20-axis-soccer-cube.model": [
+   "icosa.model",
+   "08f156e0"
+  ],
+  "yuxin-5x5-pyraminx": [
+   "tetra",
+   "6fa4eaae"
+  ],
+  "yuxin-5x5-pyraminx.model": [
+   "tetra.model",
+   "b86efa32"
+  ],
+  "yuxin-8-petals": [
+   "remold",
+   "f7f3a6a8"
+  ],
+  "yuxin-8-petals.model": [
+   "remold.model",
+   "4a445a20"
+  ],
+  "yuxin-corner-helicopter-2x2": [
+   "assorted",
+   "877f3d47"
+  ],
+  "yuxin-corner-helicopter-2x2.model": [
+   "assorted.model",
+   "2a50603f"
+  ],
+  "yuxin-corner-helicopter-2x2.scrambles": [
+   "assorted.scrambles",
+   "7d369ff2"
+  ],
+  "yuxin-multi-skewb-cube": [
+   "multiskewb",
+   "4b70f3a9"
+  ],
+  "yuxin-penrose-pyraminx": [
+   "remold",
+   "546afbd5"
+  ],
+  "yuxin-penrose-pyraminx.model": [
+   "remold.model",
+   "a36bb713"
+  ],
+  "yuxin-petal-dodecahedron": [
+   "dodeca",
+   "88841341"
+  ],
+  "yuxin-petal-dodecahedron.model": [
+   "dodeca.model",
+   "725e2be4"
+  ],
+  "yuxin-petal-dodecahedron.scrambles": [
+   "dodeca.scrambles",
+   "b0e368c7"
+  ],
+  "yuxin-petal-icosahedron": [
+   "icosa",
+   "9a5ae771"
+  ],
+  "yuxin-petal-icosahedron-ultimate": [
+   "icosa",
+   "b92d0479"
+  ],
+  "yuxin-petal-icosahedron-ultimate.model": [
+   "icosa.model",
+   "19fb41e0"
+  ],
+  "yuxin-petal-icosahedron-ultimate.scrambles": [
+   "icosa.scrambles",
+   "35c00f03"
+  ],
+  "yuxin-petal-icosahedron.model": [
+   "icosa.model",
+   "e3b4b334"
+  ],
+  "yuxin-petal-icosahedron.scrambles": [
+   "icosa.scrambles",
+   "a4649aed"
+  ],
+  "z-3x3-cylinder": [
+   "gridmods",
+   "a2465629"
+  ],
+  "z-3x3-mirror-blocks": [
+   "gridmods",
+   "76051f49"
+  ],
+  "z-axis-cube": [
+   "gridmods",
+   "e63e04cb"
+  ],
+  "z-barrel-cube": [
+   "gridmods",
+   "f57041de"
+  ],
+  "z-christmas-tree-3x2x1": [
+   "assorted",
+   "12ae6135"
+  ],
+  "z-christmas-tree-3x2x1.model": [
+   "assorted.model",
+   "1810d3a1"
+  ],
+  "z-corner-cut-helicopter-cube": [
+   "assorted",
+   "f76e251d"
+  ],
+  "z-corner-cut-helicopter-cube.model": [
+   "assorted.model",
+   "41d163ad"
+  ],
+  "z-corner-cut-helicopter-cube.scrambles": [
+   "assorted.scrambles",
+   "a7634064"
+  ],
+  "z-hawkeye-cube": [
+   "cubemods",
+   "a5627457"
+  ],
+  "z-hawkeye-cube.model": [
+   "cubemods.model",
+   "0f0abec1"
+  ],
+  "z-helicopter-cube": [
+   "assorted",
+   "baf9ce2c"
+  ],
+  "z-helicopter-cube.model": [
+   "assorted.model",
+   "0d05966d"
+  ],
+  "z-helicopter-cube.scrambles": [
+   "assorted.scrambles",
+   "a9149831"
+  ],
+  "z-penrose-3x3": [
+   "gridmods",
+   "73f0aed5"
+  ],
+  "z-pillowed-skewb": [
+   "remold",
+   "0fe3f741"
+  ],
+  "z-pillowed-skewb.model": [
+   "remold.model",
+   "1e44c02c"
+  ],
+  "z-wave-3x3": [
+   "gridmods",
+   "18c7a9cb"
+  ],
+  "ze-circle-compy": [
+   "remold",
+   "77514d0f"
+  ],
+  "ze-circle-compy.model": [
+   "remold.model",
+   "53aaaf82"
+  ],
+  "ze-domino-skewb": [
+   "remold",
+   "16cdffc0"
+  ],
+  "ze-domino-skewb.model": [
+   "remold.model",
+   "eabef203"
+  ],
+  "zepuzzles-crazy-fisher-2x3x3-tiled": [
+   "assorted",
+   "3ad4c6f0"
+  ],
+  "zepuzzles-crazy-fisher-2x3x3-tiled.model": [
+   "assorted.model",
+   "da81f172"
+  ],
+  "zepuzzles-devil-fruit-2x2-v1": [
+   "assorted",
+   "c8d24a85"
+  ],
+  "zepuzzles-devil-fruit-2x2-v1.model": [
+   "assorted.model",
+   "cd6606f3"
+  ],
+  "zepuzzles-devil-fruit-2x2-v2": [
+   "assorted",
+   "bb42ff70"
+  ],
+  "zepuzzles-devil-fruit-2x2-v2.model": [
+   "assorted.model",
+   "cd6606f3"
+  ],
+  "zepuzzles-ghost-square-0": [
+   "shapemods",
+   "e75481f6"
+  ],
+  "zepuzzles-ghost-square-0.model": [
+   "shapemods.model",
+   "a22ea08f"
+  ],
+  "zepuzzles-hexecontaminx": [
+   "icosa",
+   "cef0abaa"
+  ],
+  "zepuzzles-hexecontaminx.model": [
+   "icosa.model",
+   "33987b2b"
+  ],
+  "zepuzzles-levinstone-2x2": [
+   "assorted",
+   "fa2441da"
+  ],
+  "zepuzzles-levinstone-2x2.model": [
+   "assorted.model",
+   "f133ba23"
+  ],
+  "zepuzzles-tricky-pyraminx": [
+   "tetra",
+   "d683c5f9"
+  ],
+  "zepuzzles-tricky-pyraminx.model": [
+   "tetra.model",
+   "be495f42"
+  ],
+  "ziina-mirror-illusion-3x3": [
+   "gridmods",
+   "da0b229d"
+  ],
+  "ziina-twisty-3x3": [
+   "assorted",
+   "d0b7d42a"
+  ],
+  "ziina-twisty-3x3.model": [
+   "assorted.model",
+   "2de9662c"
+  ],
+  "zoneden-octic": [
+   "gridmods",
+   "c9a91b37"
+  ],
+  "manqube-3x5x7-axis-cube": [
+   "gridmods",
+   "177daf30"
+  ],
+  "manqube-3x5x7-axis-cube.scrambles": [
+   "gridmods.scrambles",
+   "ef45ce60"
+  ],
+  "manqube-3x5x7-curvy-mirror-cube": [
+   "gridmods",
+   "15e0fa7c"
+  ],
+  "manqube-3x5x7-curvy-mirror-cube.scrambles": [
+   "gridmods.scrambles",
+   "c8ba70af"
+  ],
+  "manqube-3x5x7-fisher-cube": [
+   "gridmods",
+   "9c61bd33"
+  ],
+  "manqube-3x5x7-fisher-cube.scrambles": [
+   "gridmods.scrambles",
+   "7110efa6"
+  ],
+  "manqube-3x5x7-mirror-cube": [
+   "gridmods",
+   "07fb6a54"
+  ],
+  "manqube-3x5x7-mirror-cube.scrambles": [
+   "gridmods.scrambles",
+   "2deacf3b"
+  ]
  },
  "plain": [
   "1x1-megaminx",

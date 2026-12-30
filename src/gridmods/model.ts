@@ -3,7 +3,7 @@
 import { type Mat3, type Vec3, add, axisAngleMat3, cross, dot, length, mat3Vec, normalize, scale, sub } from '../puzzle/vec';
 import { type Scoop, type Surf, across, dip, gap, normalAt, polygonOf, roofAt, swell } from './surface';
 import { type Plane, type Solid, areaOf, box, clip, clipPolygon, cornersOf, middleOf } from './convex';
-import type { Block, Spec } from './spec';
+import type { Block, Face, Spec } from './spec';
 
 /** What a facet of a piece lies on: a face of its body, or a wall between two pieces. */
 export type Tag = { readonly face: number } | { readonly wall: number };
@@ -66,6 +66,7 @@ export function touching(s: Surf): Plane[] {
   // Hollowed out of the body: no plane touches it from outside.
   if (s.kind === 'scoop') return [];
   if (s.kind === 'outline' || s.kind === 'roof') throw new Error('An outline need not be convex: see solidsOf');
+  if (s.kind === 'region') throw new Error('A region only splits a face');
   const u = normalAt(s, add(s.q, Math.abs(s.a[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
   return Array.from({ length: 72 }, (_, i): Plane => {
     const n = mat3Vec(axisAngleMat3(s.a, (i * Math.PI) / 36), u);
@@ -179,8 +180,35 @@ export function partsOf(spec: Spec, body: number, facet: { readonly tag: Tag; re
     if (f.s !== s) return [];
     let pts = [...facet.pts];
     for (const o of f.only ?? []) if (pts.length && o.kind === 'plane') pts = clipPolygon(pts, o);
-    return pts.length > 2 ? [{ face, pts }] : [];
+    if (pts.length < 3) return [];
+    const regions = (f.only ?? []).filter((o) => o.kind === 'region');
+    if (!regions.length) return [{ face, pts }];
+    // A part with a curved border, as triangles.
+    return within(pts, regions).map((t) => ({ face, pts: t }));
   });
+}
+
+/**
+ * The part of a convex polygon inside all of some regions: triangles that lie clearly inside, and near a border small
+ * ones whose middles are inside. A region's value is taken to change no faster than the distance.
+ */
+function within(pts: readonly Vec3[], regions: readonly Surf[], most = 0.04): Vec3[][] {
+  const out: Vec3[][] = [];
+  const split = (a: Vec3, b: Vec3, c: Vec3) => {
+    const mid = scale(add(add(a, b), c), 1 / 3);
+    const far = Math.max(...regions.map((o) => gap(o, mid)));
+    const reach = Math.max(length(sub(a, mid)), length(sub(b, mid)), length(sub(c, mid)));
+    if (far > reach) return;
+    const sides = [length(sub(b, a)), length(sub(c, b)), length(sub(a, c))];
+    const long = Math.max(...sides);
+    if (far < -reach || long <= most) return void (far < 0 && out.push([a, b, c]));
+    const [p, q, r] = long === sides[0] ? [a, b, c] : long === sides[1] ? [b, c, a] : [c, a, b];
+    const m = scale(add(p, q), 0.5);
+    split(p, m, r);
+    split(m, q, r);
+  };
+  for (let i = 1; i + 1 < pts.length; i++) split(pts[0], pts[i], pts[i + 1]);
+  return out;
 }
 
 /** Smaller parts of a face than this are the rounding of numbers. */
@@ -246,7 +274,9 @@ export class Model {
         area.set(face, strip.area);
         spots.push(...strip.points.map((p) => ({ p, face })));
       });
-      const faces = [...area].filter(([f, a]) => a > (own[f].s.kind === 'ball' || own[f].s.kind === 'puffed' ? CURVED_SPECK : SPECK)).map(([f]) => f).sort((a, b) => a - b);
+      // A part with a curved border is measured by small triangles: less than a sticker's worth is none.
+      const least = (f: Face) => (f.only?.some((o) => o.kind === 'region') ? LEAST : f.s.kind === 'ball' || f.s.kind === 'puffed' ? CURVED_SPECK : SPECK);
+      const faces = [...area].filter(([f, a]) => a > least(own[f])).map(([f]) => f).sort((a, b) => a - b);
       // Counted for the flat puzzles whose stickers keep an even border (`inner`), where it is exactly what is drawn.
       if (spec.look.inner) {
         const parts = solid.flatMap((f) => partsOf(spec, block.body, f));

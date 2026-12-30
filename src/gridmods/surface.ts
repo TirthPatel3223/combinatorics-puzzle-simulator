@@ -24,7 +24,9 @@ export type Surf =
   /** The front and the back of a five-pointed star: |z| below a height that falls from a flat middle towards the rim. */
   | ({ readonly kind: 'roof' } & Roof)
   /** The inside of one side of a wavy cube, across an axis; how far out it is over (u, v): f0 + f1 (u² + v²) + f2 u²v² + f3 (u⁴ + v⁴). */
-  | { readonly kind: 'wavy'; readonly k: 0 | 1 | 2; readonly side: 1 | -1; readonly f: readonly [number, number, number, number] }
+  | { readonly kind: 'wavy'; readonly k: 0 | 1 | 2; readonly side: 1 | -1; readonly f: readonly [number, number, number, number]; readonly at?: Height; readonly fold?: Height }
+  /** A part of a face, negative inside: the distance to its border, for a face's `only` list. */
+  | { readonly kind: 'region'; readonly f: (p: Vec3) => number }
   /** A ball with a cap round the end of its axis, then rings of equal angles, and grooves between them. */
   | { readonly kind: 'ridged'; readonly c: Vec3; readonly a: Vec3; readonly r: number; readonly depth: number; readonly cap: number; readonly ring: number };
 
@@ -65,6 +67,14 @@ function hollow({ a, u, w, at, r, dent }: Scoop, p: Vec3): { f: number; ds: numb
 /** The strip across the edge as fractions of the two depths: how far below u it is at a fraction y below w. */
 export const across = (dent: number, y: number): number => (y > 1 ? (1 - y) / (1 - dent) : y < 0 ? 1 - y : (1 - y) / (1 - dent * y));
 
+/**
+ * A side of a body by a height of its own over (u, v), the two coordinates after its axis; f[0] is then only the most it
+ * reaches. Stickers can be laid on it.
+ */
+export type Height = (u: number, v: number) => number;
+export const relief = (k: 0 | 1 | 2, side: 1 | -1, top: number, at: Height, fold?: Height): Surf => ({ kind: 'wavy', k, side, f: [top, 0, 0, 0], at, fold });
+export const region = (f: (p: Vec3) => number): Surf => ({ kind: 'region', f });
+
 /** A star with a tip at the top, measured at its sharp corners. Every tip has a long slope and two steeper ones beside it. */
 export interface Roof {
   /** Distance of a tip and of a notch from the middle, and the rim's height there. */
@@ -90,7 +100,11 @@ export const wavy = (k: 0 | 1 | 2, side: 1 | -1, f: readonly [number, number, nu
 export const ridged = (c: Vec3, a: Vec3, r: number, depth: number, cap: number, ring: number): Surf => ({ kind: 'ridged', c, a: normalize(a), r, depth, cap, ring });
 
 /** How far out a wavy side is over a point, and how fast that grows along the two directions in it. */
-export function wave({ f }: Extract<Surf, { kind: 'wavy' }>, u: number, v: number): readonly [h: number, du: number, dv: number] {
+export function wave({ f, at }: Extract<Surf, { kind: 'wavy' }>, u: number, v: number): readonly [h: number, du: number, dv: number] {
+  if (at) {
+    const e = 1e-5;
+    return [at(u, v), (at(u + e, v) - at(u - e, v)) / (2 * e), (at(u, v + e) - at(u, v - e)) / (2 * e)];
+  }
   const [a, b] = [u * u, v * v];
   return [f[0] + f[1] * (a + b) + f[2] * a * b + f[3] * (a * a + b * b), 2 * u * (f[1] + f[2] * b + 2 * f[3] * a), 2 * v * (f[1] + f[2] * a + 2 * f[3] * b)];
 }
@@ -249,6 +263,7 @@ export function gap(s: Surf, p: Vec3): number {
     return (s.side * p[s.k] - h) / Math.hypot(1, du, dv);
   }
   if (s.kind === 'ridged') return length(sub(p, s.c)) - ridge(s, tilt(s, p))[0];
+  if (s.kind === 'region') return s.f(p);
   return length(spoke(s, p)) - s.r;
 }
 
@@ -284,6 +299,11 @@ export function normalAt(s: Surf, p: Vec3): Vec3 {
     const n = [0, 0, 0];
     [n[s.k], n[(s.k + 1) % 3], n[(s.k + 2) % 3]] = [s.side, -du, -dv];
     return normalize(n as unknown as Vec3);
+  }
+  if (s.kind === 'region') {
+    const e = 1e-5;
+    const along = (k: number) => s.f(p.map((x, i) => (i === k ? x + e : x)) as unknown as Vec3) - s.f(p.map((x, i) => (i === k ? x - e : x)) as unknown as Vec3);
+    return normalize([along(0), along(1), along(2)]);
   }
   // A ridged ball counts as smooth here: its rings are drawn by ridged.ts.
   return normalize(s.kind === 'ball' || s.kind === 'ridged' ? sub(p, s.c) : spoke(s, p));
@@ -383,6 +403,20 @@ export function chartOf(s: Surf, middle: Vec3): Chart {
       from: (x, y, lift) => {
         const p = over(add(scale(u, x), scale(w, y)));
         return add(p, scale(normalAt(s, p), lift));
+      },
+    };
+  }
+  if (s.kind === 'wavy' && s.at) {
+    // Seen square to the side; the two directions in this order so that x × y looks outwards.
+    const [i, j] = s.side > 0 ? [(s.k + 1) % 3, (s.k + 2) % 3] : [(s.k + 2) % 3, (s.k + 1) % 3];
+    return {
+      s,
+      to: (p) => [p[i], p[j]],
+      from: (x, y, lift) => {
+        const p = [0, 0, 0];
+        [p[i], p[j]] = [x, y];
+        p[s.k] = s.side * wave(s, p[(s.k + 1) % 3], p[(s.k + 2) % 3])[0];
+        return add(p as unknown as Vec3, scale(normalAt(s, p as unknown as Vec3), lift));
       },
     };
   }

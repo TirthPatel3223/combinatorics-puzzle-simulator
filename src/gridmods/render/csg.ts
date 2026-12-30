@@ -4,7 +4,7 @@ import type { Manifold, ManifoldToplevel } from 'manifold-3d';
 import { type Mat3, type Vec3, add, cross, dot, length, mat3Vec, normalize, scale, sub } from '../../puzzle/vec';
 import { type FilletOptions, type Surface, bodyData, creaseRemovers, findCreases } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
-import { type Roof, type Scoop, type Surf, across, dip, frameOf, gap, normalAt, heightOf, polygonOf, swell, wave } from '../surface';
+import { type Height, type Roof, type Scoop, type Surf, across, dip, frameOf, gap, normalAt, heightOf, polygonOf, swell, wave } from '../surface';
 import { type Model, type Piece, frameOf as turnedAxes, wallsOf } from '../model';
 import type { Body, Face, Spec, Triple } from '../spec';
 import { stickerOutline } from './outline';
@@ -79,6 +79,107 @@ function meets(s: Scoop, spec: Spec, { block }: Piece): boolean {
   return false;
 }
 
+/** The grid of a side of its own height, in cells each way. */
+const FINE_SIDE = 96;
+
+/**
+ * The solid under a side of its own height, on a fine grid: only the top needs triangles, which creases ask to be small.
+ * Grid points near a fold move onto it, so that the fold runs along edges instead of through triangles.
+ * Laid out along z and then turned to its axis, like the wavy sides.
+ */
+function reliefMesh({ Mesh }: ManifoldToplevel, k: number, side: number, at: Height, fold: Height | undefined, low: number, wide: number): InstanceType<ManifoldToplevel['Mesh']> {
+  const n = FINE_SIDE;
+  const verts: number[] = [];
+  const put = (x: number, y: number, z: number) => {
+    const v = [0, 0, 0];
+    [v[k], v[(k + 1) % 3], v[(k + 2) % 3]] = [side * z, side * x, y];
+    verts.push(...v);
+    return verts.length / 3 - 1;
+  };
+  const along = (i: number) => wide * ((2 * i) / n - 1);
+  const high = (x: number, y: number) => at(side * x, y);
+  const onFold = (x: number, y: number): [number, number] => {
+    if (!fold) return [x, y];
+    const f = (a: number, b: number) => fold(side * a, b);
+    const [e, value] = [1e-5, f(x, y)];
+    const [du, dv] = [(f(x + e, y) - f(x - e, y)) / (2 * e), (f(x, y + e) - f(x, y - e)) / (2 * e)];
+    const to = value / Math.max(1e-6, du * du + dv * dv);
+    // Less than half a cell, so that no cell turns over.
+    return Math.abs(to) * Math.hypot(du, dv) < (0.9 * wide) / n ? [x - to * du, y - to * dv] : [x, y];
+  };
+  const spots: (readonly [number, number])[] = [];
+  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) spots.push(i && j && i < n && j < n ? onFold(along(i), along(j)) : [along(i), along(j)]);
+  const heights = spots.map(([x, y]) => high(x, y));
+  spots.forEach(([x, y], i) => put(x, y, heights[i]));
+  const top = (i: number, j: number) => j * (n + 1) + i;
+  const tris: number[] = [];
+  const turns = (a: number, b: number, c: number) => (spots[b][0] - spots[a][0]) * (spots[c][1] - spots[a][1]) - (spots[b][1] - spots[a][1]) * (spots[c][0] - spots[a][0]) > 1e-9;
+  /** How far the line between two corners is from the surface at its middle. */
+  const off = (a: number, b: number) => Math.abs((heights[a] + heights[b]) / 2 - high((spots[a][0] + spots[b][0]) / 2, (spots[a][1] + spots[b][1]) / 2));
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      // Each cell is split along the diagonal that follows the surface better: the other would saw along a crease.
+      const [a, b, c, d] = [top(i, j), top(i + 1, j), top(i + 1, j + 1), top(i, j + 1)];
+      const first = turns(a, b, c) && turns(a, c, d) && (off(a, c) <= off(b, d) || !turns(a, b, d) || !turns(b, c, d));
+      if (first) tris.push(a, b, c, a, c, d);
+      else tris.push(a, b, d, b, c, d);
+    }
+  }
+  // Round the rim, counter-clockwise, down to a flat bottom.
+  const rim = [0, 1, 2, 3].flatMap((e) => Array.from({ length: n }, (_, i): [number, number] => [[i, 0], [n, i], [n - i, n], [0, n - i]][e] as [number, number]));
+  const down = rim.map(([i, j]) => put(along(i), along(j), -low));
+  const middle = put(0, 0, -low);
+  rim.forEach(([i, j], r) => {
+    const s = (r + 1) % rim.length;
+    const [a, b] = [top(i, j), top(...rim[s])];
+    tris.push(down[r], down[s], b, down[r], b, a, middle, down[s], down[r]);
+  });
+  return new Mesh({ numProp: 3, vertProperties: new Float32Array(verts), triVerts: new Uint32Array(tris) });
+}
+
+/**
+ * The normals beside a fold, each taken a little way into its own triangle: at a point of the fold itself the surface has
+ * two, and a fold would be shaded as a saw.
+ */
+function sharpFolds(data: ReturnType<typeof bodyData>, faces: readonly { readonly s: Surf }[]): ReturnType<typeof bodyData> {
+  const sides = [...new Set(faces.map((f) => f.s))].flatMap((s) => (s.kind === 'wavy' && s.fold ? [{ s, fold: s.fold }] : []));
+  if (!sides.length) return data;
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const indices: number[] = [];
+  const seen = new Map<string, number>();
+  const point = (i: number): Vec3 => [data.positions[3 * i], data.positions[3 * i + 1], data.positions[3 * i + 2]];
+  for (let t = 0; t < data.indices.length; t += 3) {
+    const corners = [data.indices[t], data.indices[t + 1], data.indices[t + 2]];
+    const ps = corners.map(point);
+    const middle: Vec3 = [(ps[0][0] + ps[1][0] + ps[2][0]) / 3, (ps[0][1] + ps[1][1] + ps[2][1]) / 3, (ps[0][2] + ps[1][2] + ps[2][2]) / 3];
+    const on = sides.find(({ s }) => Math.abs(gap(s, middle)) < 0.006);
+    corners.forEach((i, c) => {
+      const p = ps[c];
+      let normal: Vec3 = [data.normals[3 * i], data.normals[3 * i + 1], data.normals[3 * i + 2]];
+      if (on) {
+        const { s, fold } = on;
+        const near = Math.abs(fold(p[(s.k + 1) % 3], p[(s.k + 2) % 3])) < 2.5 / FINE_SIDE;
+        const inward: Vec3 = [p[0] + 0.3 * (middle[0] - p[0]), p[1] + 0.3 * (middle[1] - p[1]), p[2] + 0.3 * (middle[2] - p[2])];
+        const own = near ? normalAt(s, inward) : normal;
+        // Only where it is the same side of the body that the triangle lies on.
+        if (dot(own, normal) > 0.2) normal = own;
+      }
+      const key = [...p, ...normal].map((x) => Math.round(x * 1e5)).join();
+      let at = seen.get(key);
+      if (at === undefined) {
+        seen.set(key, (at = positions.length / 3));
+        positions.push(...p);
+        normals.push(...normal);
+      }
+      indices.push(at);
+    });
+  }
+  return { positions: Float32Array.from(positions), normals: Float32Array.from(normals), indices: Uint32Array.from(indices) };
+}
+
+const reliefs = new WeakMap<Surf, Manifold>();
+
 /** The inside of a surface as a solid, large enough to cut any body. */
 function solidOf(wasm: ManifoldToplevel, s: Surf, keep: Keep): Manifold {
   const { Manifold: M } = wasm;
@@ -94,12 +195,19 @@ function solidOf(wasm: ManifoldToplevel, s: Surf, keep: Keep): Manifold {
   if (s.kind === 'ridged') throw new Error('Ridged balls are built by ridged.ts');
   if (s.kind === 'wavy') {
     const [low, wide] = [1.2, 1.25];
+    if (s.at) {
+      // A side with a height of its own: too slow to make for every piece, so made once and copied out.
+      let made = reliefs.get(s);
+      if (!made) reliefs.set(s, (made = new M(reliefMesh(wasm, s.k, s.side, s.at, s.fold, low, wide))));
+      return made.translate([0, 0, 0]);
+    }
     const block = keep(keep(M.cube([2 * wide, 2 * wide, 1])).refine(44)).warp((v) => {
       const [x, y] = [v[0] - wide, v[1] - wide];
-      const z = v[2] * (wave(s, x, y)[0] + low) - low;
+      const z = v[2] * (wave(s, s.side * x, y)[0] + low) - low;
       // Turned over for the opposite side.
       [v[s.k], v[(s.k + 1) % 3], v[(s.k + 2) % 3]] = [s.side * z, s.side * x, y];
     });
+    // The caller owns what is returned.
     return block;
   }
   if (s.kind === 'scoop') return keep(M.cube([12, 12, 12], true)).subtract(keep(new M(scoopMesh(wasm, s))));
@@ -110,6 +218,7 @@ function solidOf(wasm: ManifoldToplevel, s: Surf, keep: Keep): Manifold {
     const arc = Array.from({ length: 49 }, (_, i): [number, number] => [s.d - s.r + s.r * Math.cos((i * Math.PI) / 96), e - s.r + s.r * Math.sin((i * Math.PI) / 96)]);
     return keep(keep(M.extrude([[[-6, -6], [s.d, -6], ...arc, [-6, e]]], 12)).translate([0, 0, -6])).transform([...s.u, 0, ...s.w, 0, ...cross(s.u, s.w), 0, 0, 0, 0, 1]);
   }
+  if (s.kind === 'region') throw new Error('A region only splits a face');
   const [a, at] = s.kind === 'plane' ? [s.n, scale(s.n, s.d)] : [s.a, s.q];
   const [u, w] = frameOf(a);
   const raw = keep(s.kind === 'plane' ? M.cube([12, 12, 6]) : M.cylinder(12, s.r * fair, s.r * fair, SEGS));
@@ -307,7 +416,8 @@ function buildCurved(wasm: ManifoldToplevel, model: Model, piece: Piece): BuiltP
     let solid: Manifold | null = null;
     const cut = (s: Surf, outer: boolean) => {
       const prim = keep(keep(solidOf(wasm, s, keep)).asOriginal());
-      prims.set(prim.originalID(), [surfaces.push(surfaceOf(s, 1, outer, surfaces.length)) - 1]);
+      // Sides with heights of their own make one group: they cross each other at next to no angle, which leaves nothing to round.
+      prims.set(prim.originalID(), [surfaces.push(surfaceOf(s, 1, outer, s.kind === 'wavy' && s.at ? -1 : surfaces.length)) - 1]);
       solid = solid ? keep(solid.intersect(prim)) : prim;
     };
     faces.forEach(({ s }, i) => {
@@ -345,7 +455,7 @@ function buildCurved(wasm: ManifoldToplevel, model: Model, piece: Piece): BuiltP
     const parts = whole.decompose().map(keep);
     if (parts.length > 1) whole = parts.reduce((a, b) => (b.volume() > a.volume() ? b : a));
 
-    const data = bodyData(whole.getMesh(), surfaces, prims);
+    const data = sharpFolds(bodyData(whole.getMesh(), surfaces, prims), faces);
     const { positions, normals, paint, indices } =
       skin === 'paint'
         ? paintOutside(model, piece, data)

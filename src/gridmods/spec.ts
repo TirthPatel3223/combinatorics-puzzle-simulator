@@ -145,4 +145,8 @@ export interface Recipe {
   readonly deep?: number;
   /** Some pieces only part from the one beside them in the same layer by a rare sequence of turns: scrambles are made until none, or next to none, of these pairs is left whole. */
   readonly parts?: boolean;
+  /** Turns about one axis commute: those of one layer that only such turns part are listed as one. */
+  readonly tidy?: boolean;
+  /** The short runs rather end where at least so many layers are free: a scramble should not end almost shut. */
+  readonly open?: number;
 }

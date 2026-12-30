@@ -153,6 +153,10 @@ export const GRID_MODS = [
   { id: 'manqube-4x4-penrose-mirror', title: 'Manqube 4×4 Penrose Mirror', subtitle: 'A 4×4 mirror cube whose three colours run over round edges', ...MIRROR, badge: 'Penrose' },
   { id: 'lee-super-mirror-4x4', title: 'Lee Super Mirror 4×4', subtitle: 'JuMo · looks like a 4×4, turns like a 7×7 with hidden cuts', ...MIRROR, badge: 'Super' },
   { id: 'xu-ai-bandaged-mirror-4x4', title: 'Xu AI Bandaged Mirror 4×4', subtitle: 'A 4×4 mirror cube with four corners grown to 2×2×2 blocks', ...MIRROR, badge: 'AI' },
+  { id: 'manqube-3x5x7-fisher-cube', title: 'Manqube 3×5×7 Fisher Cube', subtitle: 'A 3×5×7 with its upright cuts at 45° to the sides · changes shape', ...FISHER, badge: '3×5×7' },
+  { id: 'manqube-3x5x7-axis-cube', title: 'Manqube 3×5×7 Axis Cube', subtitle: 'A 3×5×7 turned 60° about a corner inside a cube · changes shape', ...FISHER, badge: '3×5×7' },
+  { id: 'manqube-3x5x7-mirror-cube', title: 'Manqube 3×5×7 Mirror Cube', subtitle: 'A 3×5×7 in a cube of one colour, its outer layers all different · solved by shape', ...MIRROR, badge: '3×5×7' },
+  { id: 'manqube-3x5x7-curvy-mirror-cube', title: 'Manqube 3×5×7 Curvy Mirror Cube', subtitle: 'A 3×5×7 as a mirror cube with twisted sides · one colour', ...MIRROR, badge: '3×5×7' },
 ] as const satisfies readonly GridModEntry[];
 
 export type GridModId = (typeof GRID_MODS)[number]['id'];
