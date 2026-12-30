@@ -53,6 +53,15 @@ const TEMPLATE = /* html */ `
     <p class="brand__meta" data-ref="meta"></p>
   </header>
 
+  <div class="actions">
+    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
+    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo">${ICON.undo}</button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
+  </div>
+
+  ${scrambleCard('random turns')}
+
   <section class="card" aria-labelledby="h-turn">
     <h2 id="h-turn" class="eyebrow">Turn</h2>
     <div class="move-group">
@@ -72,27 +81,11 @@ const TEMPLATE = /* html */ `
         <button type="button" class="mv" data-move="L" data-axis="L" title="Left edge flip">L</button>
       </div>
     </div>
-    <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. Click a piece to turn the highlighted part;
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. Click a piece to turn the highlighted part;
       Shift-click or right-click turns the other way. Keys <kbd>U</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>R</kbd>
       <kbd>L</kbd>, add <kbd>Shift</kbd> for ′.</p>
-  </section>
-
-  <div class="actions">
-    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
-    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo">${ICON.undo}</button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
-  </div>
-
-  ${scrambleCard('random turns')}
-
-  <section class="card" aria-labelledby="h-alg">
-    <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
-    <form class="alg" data-ref="algForm" autocomplete="off">
-      <input id="alg-input" class="alg__input" data-ref="alg" type="text" spellcheck="false" placeholder="U F U' R D2 L" />
-      <button type="submit" class="btn btn--pill">Apply</button>
-    </form>
-    <p class="alg__error" data-ref="algError" role="alert" hidden></p>
+    </details>
   </section>
 
   <section class="card" aria-labelledby="h-moves">
@@ -101,6 +94,15 @@ const TEMPLATE = /* html */ `
       <span class="count" data-ref="count">0</span>
     </div>
     <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-alg">
+    <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
+    <form class="alg" data-ref="algForm" autocomplete="off">
+      <input id="alg-input" class="alg__input" data-ref="alg" type="text" spellcheck="false" placeholder="U F U' R D2 L" />
+      <button type="submit" class="btn btn--pill">Apply</button>
+    </form>
+    <p class="alg__error" data-ref="algError" role="alert" hidden></p>
   </section>
 
   <section class="card" aria-labelledby="h-view">
@@ -212,7 +214,7 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
       if (v.moves.length + v.redoable.length === 0) {
         const empty = document.createElement('p');
         empty.className = 'history__empty';
-        empty.textContent = 'No moves yet. Turn a part, or type an algorithm above.';
+        empty.textContent = 'No moves yet. Turn a part, or type an algorithm below.';
         history.append(empty);
       }
       history.scrollTop = history.scrollHeight;

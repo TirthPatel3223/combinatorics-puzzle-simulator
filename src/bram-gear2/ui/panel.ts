@@ -72,6 +72,15 @@ function template(spec: BramGearSpec): string {
     <p class="brand__meta">${spec.year} · ${spec.sizeMm} mm · 8 corners · 8 ${spec.gearTeeth}-tooth gears${isPlus ? ' · 8 exposed sliders' : ''}</p>
   </header>
 
+  <div class="actions">
+    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
+    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo">${ICON.undo}</button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
+  </div>
+
+  ${scrambleCard('random 2×2 + gear turns')}
+
   <section class="card" aria-labelledby="h-turn">
     <h2 id="h-turn" class="eyebrow">Turn</h2>
     <p class="mode-note">${desc}</p>
@@ -86,18 +95,19 @@ function template(spec: BramGearSpec): string {
       <button type="button" class="mv mv--face" data-face="R" data-ccw="0" title="Right 180° flip">R2</button>
     </div>
     <p class="status" data-ref="status" role="status"></p>
-    <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. Click U/D for 90° geared turn (Shift-click or right-click for ′); click F/B/L/R for 180° flip.
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. Click U/D for 90° geared turn (Shift-click or right-click for ′); click F/B/L/R for 180° flip.
       Keys <kbd>U</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>B</kbd> <kbd>L</kbd> <kbd>R</kbd>.</p>
+    </details>
   </section>
 
-  <div class="actions">
-    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
-    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo">${ICON.undo}</button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
-  </div>
-
-  ${scrambleCard('random 2×2 + gear turns')}
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="bram-alg">Algorithm</label>
@@ -108,14 +118,6 @@ function template(spec: BramGearSpec): string {
     <p class="alg__error" data-ref="algError" role="alert" hidden></p>
     <p class="hint hint--tight">Try <code>(R2 U2)3</code> (swaps adjacent-face gears) or
       <code>R2 U R2 U R2 U2 R2 U2 R2 U R2 U' R2</code> (pure gear cycle preserving all 8 corners).</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">
@@ -232,7 +234,7 @@ export function createBramPanel(
     if (view.moves.length === 0 && view.redoable.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'history__empty';
-      empty.textContent = 'No moves yet. Turn a face, or type an algorithm above.';
+      empty.textContent = 'No moves yet. Turn a face, or type an algorithm below.';
       historyEl.append(empty);
     } else {
       for (const m of view.moves) historyEl.append(chip(formatMove(m), false));

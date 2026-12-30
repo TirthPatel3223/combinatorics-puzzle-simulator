@@ -41,7 +41,7 @@ export function timurCube(): Machine {
 
   return {
     bodies,
-    groups: [{ label: 'Clockwise', tag: '120°', rows: [row(1)] }, { label: 'Anticlockwise', tag: '120°', rows: [row(-1)] }],
+    groups: [{ label: 'Corners', tag: '120°', rows: [row(1), row(-1)] }],
     labels: CORNER_SLOTS.map((c) => ({ name: c.name, at: [c.pos[0] * 1.42, c.pos[1] * 1.42, c.pos[2] * 1.42] })),
     solved: () => [...Array<number>(32).fill(0)],
     blocked: () => null,

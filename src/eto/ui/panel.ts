@@ -79,19 +79,6 @@ function template(model: EtoModel): string {
     <p class="brand__meta">2010 design · ${EDGE_MM} mm edges · ${model.surface} pieces · ${model.stickerCount} stickers</p>
   </header>
 
-  <section class="card" aria-labelledby="h-turn">
-    <div class="card__head">
-      <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn</h2>
-      <div class="seg seg--sm" role="group" aria-label="What a click does">${modes}</div>
-    </div>
-    <div class="edge-grid">${rows}</div>
-    <p class="status" data-ref="status" role="status"></p>
-    <p class="hint">Drag to rotate, scroll or pinch to zoom. Click a piece to turn the edge that lights up; Shift-click or
-      right-click turns it anticlockwise. Keys <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd>
-      · <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> · <kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd><kbd>V</kbd> follow the
-      rows above, <kbd>J</kbd> switches between 180° and Jumble.</p>
-  </section>
-
   <div class="actions">
     <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
     <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
@@ -100,6 +87,29 @@ function template(model: EtoModel): string {
   </div>
 
   ${scrambleCard('180° turns · combo · jumbling')}
+
+  <section class="card" aria-labelledby="h-turn">
+    <div class="card__head">
+      <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn</h2>
+      <div class="seg seg--sm" role="group" aria-label="What a click does">${modes}</div>
+    </div>
+    <div class="edge-grid">${rows}</div>
+    <p class="status" data-ref="status" role="status"></p>
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Drag to rotate, scroll or pinch to zoom. Click a piece to turn the edge that lights up; Shift-click or
+      right-click turns it anticlockwise. Keys <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd>
+      · <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> · <kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd><kbd>V</kbd> follow the
+      rows above, <kbd>J</kbd> switches between 180° and Jumble.</p>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -110,14 +120,6 @@ function template(model: EtoModel): string {
     <p class="alg__error" data-ref="algError" role="alert" hidden></p>
     <p class="hint hint--tight"><code>UF</code> = 180°, <code>UF+</code> / <code>UF-</code> = to the next place where cuts line up, clockwise /
       anticlockwise (seen from outside the edge). <code>UF+2</code> = to the second one.</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">

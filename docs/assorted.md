@@ -80,7 +80,7 @@ Names of turns are the app's own. `UFR+` turns to the next stop, `UFR2-` to the 
 
 ## Scrambles
 
-Every turn is a real one, listed in the Scramble card and played from solved, and undo takes it all back. The Moves card lists only the moves of applied algorithms.
+Every turn is a real one, listed in the Scramble card and played from solved, and undo takes it all back. The Moves card lists the moves of the player, whether made by a button, a key, a click on the puzzle or an algorithm, and not those of the scramble.
 
 - **Jumbling puzzles** (12-, 16-, 30-Axis Hexadecagon, 30-Axis Wheels of Wisdom, 12-Axis Puzzle Ball). `tools/assorted/search.gen.ts` looked for sequences that jumble on the way and end in shape:
   207 for the 12-Axis, 2,299 for the 16-Axis, 553 for the 30-Axis puzzles, 6,893 for the ball. `choose.gen.ts` picked two to five for each. At all the solid's places these bring every kind of piece, but

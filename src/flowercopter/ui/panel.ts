@@ -81,6 +81,15 @@ function template(): string {
     <p class="brand__meta">${PUZZLE_INFO.year} · ${PUZZLE_INFO.edgeMm} mm · ${PUZZLE_INFO.stickeredPieces} pieces · ${PUZZLE_INFO.axes} axes · ${PUZZLE_INFO.shapesPerFace} shapes/face</p>
   </header>
 
+  <div class="actions">
+    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
+    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
+  </div>
+
+  ${scrambleCard('180°/120° · orbit combos · 60°/70.5° jumbling')}
+
   <section class="card" aria-labelledby="h-turn">
     <div class="card__head">
       <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn</h2>
@@ -92,18 +101,19 @@ function template(): string {
     <p class="mode-note" data-ref="modeNote"></p>
     <div class="edge-grid">${rows.join('')}</div>
     <p class="status" data-ref="status" role="status">Building the pieces…</p>
-    <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. Click a piece to turn its highlighted edge
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. Click a piece to turn its highlighted edge
       or corner; Shift-click or right-click turns counter-clockwise. <kbd>J</kbd> toggles Normal / Jumble mode.</p>
+    </details>
   </section>
 
-  <div class="actions">
-    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
-    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
-  </div>
-
-  ${scrambleCard('180°/120° · orbit combos · 60°/70.5° jumbling')}
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -123,14 +133,6 @@ function template(): string {
       3-letter corners (<code>UFR</code> = 120° CW, <code>UFR'</code> = 120° CCW, <code>UFR+</code>/<code>UFR-</code> = 60° midway stops).
       Brackets group, <code>(…) X 6</code> repeats.
     </p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">

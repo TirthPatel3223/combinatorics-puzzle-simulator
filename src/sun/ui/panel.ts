@@ -108,19 +108,6 @@ function template(def: SunVariantDef): string {
     <p class="brand__meta">${def.year} · ${EDGE_MM} mm · ${def.pieces} pieces · ${def.shapesPerFace} shapes per face</p>
   </header>
 
-  <section class="card" aria-labelledby="h-turn">
-    <div class="card__head">
-      <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn</h2>
-      <div class="seg seg--sm" role="group" aria-label="Turn angle">${modeBtns}</div>
-    </div>
-    <p class="mode-note" data-ref="modeNote"></p>
-    <div class="face-grid">${faceBtns}</div>
-    <p class="status" data-ref="status" role="status"></p>
-    <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. Click a face sticker to turn it;
-      Shift-click or right-click turns counter-clockwise. Keys <kbd>U</kbd> <kbd>D</kbd> <kbd>F</kbd>
-      <kbd>B</kbd> <kbd>R</kbd> <kbd>L</kbd> (add <kbd>Shift</kbd> for CCW), <kbd>M</kbd> cycles step.</p>
-  </section>
-
   <div class="actions">
     <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
     <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
@@ -130,14 +117,19 @@ function template(def: SunVariantDef): string {
 
   ${scrambleCard('90°/180° · orbit split algs · 45° jumble')}
 
-  <section class="card" aria-labelledby="h-alg">
-    <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
-    <form class="alg" data-ref="algForm" autocomplete="off">
-      <input id="alg-input" class="alg__input" data-ref="alg" type="text" spellcheck="false" placeholder="${algPlaceholder}" />
-      <button type="submit" class="btn btn--pill">Apply</button>
-    </form>
-    <p class="alg__error" data-ref="algError" role="alert" hidden></p>
-    <p class="hint hint--tight">${algHint}</p>
+  <section class="card" aria-labelledby="h-turn">
+    <div class="card__head">
+      <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn</h2>
+      <div class="seg seg--sm" role="group" aria-label="Turn angle">${modeBtns}</div>
+    </div>
+    <p class="mode-note" data-ref="modeNote"></p>
+    <div class="face-grid">${faceBtns}</div>
+    <p class="status" data-ref="status" role="status"></p>
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. Click a face sticker to turn it;
+      Shift-click or right-click turns counter-clockwise. Keys <kbd>U</kbd> <kbd>D</kbd> <kbd>F</kbd>
+      <kbd>B</kbd> <kbd>R</kbd> <kbd>L</kbd> (add <kbd>Shift</kbd> for CCW), <kbd>M</kbd> cycles step.</p>
+    </details>
   </section>
 
   <section class="card" aria-labelledby="h-moves">
@@ -146,6 +138,16 @@ function template(def: SunVariantDef): string {
       <span class="count" data-ref="count">0</span>
     </div>
     <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-alg">
+    <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
+    <form class="alg" data-ref="algForm" autocomplete="off">
+      <input id="alg-input" class="alg__input" data-ref="alg" type="text" spellcheck="false" placeholder="${algPlaceholder}" />
+      <button type="submit" class="btn btn--pill">Apply</button>
+    </form>
+    <p class="alg__error" data-ref="algError" role="alert" hidden></p>
+    <p class="hint hint--tight">${algHint}</p>
   </section>
 
   <section class="card" aria-labelledby="h-view">
@@ -316,7 +318,7 @@ export function createSunPanel(
       if (r.moves.length + r.redoable.length === 0) {
         const empty = document.createElement('p');
         empty.className = 'history__empty';
-        empty.textContent = 'No moves yet. Turn a face, or type an algorithm above.';
+        empty.textContent = 'No moves yet. Turn a face, or type an algorithm below.';
         history.append(empty);
       }
       history.scrollTop = history.scrollHeight;

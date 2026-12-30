@@ -90,16 +90,6 @@ function template(model: Model): string {
     <p class="brand__meta">${spec.meta} · ${model.count} pieces</p>
   </header>
 
-  <section class="card" aria-labelledby="h-turn">
-    <h2 id="h-turn" class="eyebrow">Turn</h2>
-    ${groups}
-    ${spec.jumbles && spec.grips[0].degrees ? `<div class="seg" role="group" aria-label="How far a click turns"><button type="button" class="is-on" data-stops="1">To the next stop</button><button type="button" data-stops="0">By 180°</button></div>` : ''}
-    ${spec.shifts ? `<div class="seg" role="group" aria-label="How far a click turns a side"><button type="button" class="is-on" data-stops="0">Sides by 180°</button><button type="button" data-stops="1">Sides by 90°</button></div>` : ''}
-    <p class="status" data-ref="status" role="status">Building the pieces…</p>
-    <p class="hint">Click a piece to turn its part clockwise, Shift-click or right-click for anticlockwise.
-      Drag to rotate, pinch to zoom.</p>
-  </section>
-
   <div class="actions">
     <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
     <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
@@ -109,14 +99,16 @@ function template(model: Model): string {
 
   ${scrambleCard(tag)}
 
-  <section class="card" aria-labelledby="h-alg">
-    <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
-    <form class="alg" data-ref="algForm" autocomplete="off">
-      <input id="alg-input" class="alg__input" data-ref="alg" type="text" spellcheck="false" placeholder="${spec.example}" />
-      <button type="submit" class="btn btn--pill">Apply</button>
-    </form>
-    <p class="alg__error" data-ref="algError" role="alert" hidden></p>
-    <p class="hint hint--tight">${legend(model)}</p>
+  <section class="card" aria-labelledby="h-turn">
+    <h2 id="h-turn" class="eyebrow">Turn</h2>
+    ${groups}
+    ${spec.jumbles && spec.grips[0].degrees ? `<div class="seg" role="group" aria-label="How far a click turns"><button type="button" class="is-on" data-stops="1">To the next stop</button><button type="button" data-stops="0">By 180°</button></div>` : ''}
+    ${spec.shifts ? `<div class="seg" role="group" aria-label="How far a click turns a side"><button type="button" class="is-on" data-stops="0">Sides by 180°</button><button type="button" data-stops="1">Sides by 90°</button></div>` : ''}
+    <p class="status" data-ref="status" role="status">Building the pieces…</p>
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Click a piece to turn its part clockwise, Shift-click or right-click for anticlockwise.
+      Drag to rotate, pinch to zoom.</p>
+    </details>
   </section>
 
   <section class="card" aria-labelledby="h-moves">
@@ -125,6 +117,16 @@ function template(model: Model): string {
       <span class="count" data-ref="count">0</span>
     </div>
     <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-alg">
+    <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
+    <form class="alg" data-ref="algForm" autocomplete="off">
+      <input id="alg-input" class="alg__input" data-ref="alg" type="text" spellcheck="false" placeholder="${spec.example}" />
+      <button type="submit" class="btn btn--pill">Apply</button>
+    </form>
+    <p class="alg__error" data-ref="algError" role="alert" hidden></p>
+    <p class="hint hint--tight">${legend(model)}</p>
   </section>
 
   <section class="card" aria-labelledby="h-view">

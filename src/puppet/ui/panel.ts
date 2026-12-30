@@ -133,21 +133,6 @@ function template(variant: PuppetVariantId): string {
     <p class="brand__meta">${def.year} · ${EDGE_MM} mm · ${def.movingPieces} pieces + core · ${def.exteriorStickers} outer (${def.totalStickers} total) stickers · <a class="credit-link" href="${siblingHref}">${siblingLabel}</a></p>
   </header>
 
-  <section class="card" aria-labelledby="h-turn">
-    <div class="card__head">
-      <h2 id="h-turn" class="eyebrow eyebrow--flush">Turns</h2>
-      <div class="seg seg--sm" role="group" aria-label="Turn angle">${stepBtns}</div>
-    </div>
-    <div class="seg" role="group" aria-label="Turn layer mode" style="margin-bottom: 0.45rem;">${layerBtns}</div>
-    <p class="mode-note" data-ref="modeNote"></p>
-    <div class="face-grid">${faceBtns}</div>
-    <div class="face-grid" style="grid-template-columns: repeat(3, 1fr); margin-top: 0.35rem;">${sliceBtns}</div>
-    <p class="status" data-ref="status" role="status"></p>
-    <p class="hint">Drag or swipe to orbit, pinch to zoom. Click a face to turn (Shift/right-click = CCW).
-      Keys <kbd>U</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>B</kbd> <kbd>R</kbd> <kbd>L</kbd>,
-      <kbd>M</kbd> <kbd>E</kbd> <kbd>S</kbd>, <kbd>1</kbd>/<kbd>2</kbd> for 90°/180°, <kbd>W</kbd> for wide.</p>
-  </section>
-
   <div class="actions">
     <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
     <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
@@ -157,14 +142,21 @@ function template(variant: PuppetVariantId): string {
 
   ${scrambleCard('offset-core bandaged')}
 
-  <section class="card" aria-labelledby="h-alg">
-    <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
-    <form class="alg" data-ref="algForm" autocomplete="off">
-      <input id="alg-input" class="alg__input" data-ref="alg" type="text" spellcheck="false" placeholder="${sampleAlg}" />
-      <button type="submit" class="btn btn--pill">Apply</button>
-    </form>
-    <p class="alg__error" data-ref="algError" role="alert" hidden></p>
-    <p class="hint hint--tight">${algHint}</p>
+  <section class="card" aria-labelledby="h-turn" data-cube-axes>
+    <div class="card__head">
+      <h2 id="h-turn" class="eyebrow eyebrow--flush">Turns</h2>
+      <div class="seg seg--sm" role="group" aria-label="Turn angle">${stepBtns}</div>
+    </div>
+    <div class="seg" role="group" aria-label="Turn layer mode" style="margin-bottom: 0.45rem;">${layerBtns}</div>
+    <p class="mode-note" data-ref="modeNote"></p>
+    <div class="face-grid">${faceBtns}</div>
+    <div class="face-grid" style="grid-template-columns: repeat(3, 1fr); margin-top: 0.35rem;">${sliceBtns}</div>
+    <p class="status" data-ref="status" role="status"></p>
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Drag or swipe to orbit, pinch to zoom. Click a face to turn (Shift/right-click = CCW).
+      Keys <kbd>U</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>B</kbd> <kbd>R</kbd> <kbd>L</kbd>,
+      <kbd>M</kbd> <kbd>E</kbd> <kbd>S</kbd>, <kbd>1</kbd>/<kbd>2</kbd> for 90°/180°, <kbd>W</kbd> for wide.</p>
+    </details>
   </section>
 
   <section class="card" aria-labelledby="h-moves">
@@ -173,6 +165,16 @@ function template(variant: PuppetVariantId): string {
       <span class="count" data-ref="count">0</span>
     </div>
     <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-alg">
+    <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
+    <form class="alg" data-ref="algForm" autocomplete="off">
+      <input id="alg-input" class="alg__input" data-ref="alg" type="text" spellcheck="false" placeholder="${sampleAlg}" />
+      <button type="submit" class="btn btn--pill">Apply</button>
+    </form>
+    <p class="alg__error" data-ref="algError" role="alert" hidden></p>
+    <p class="hint hint--tight">${algHint}</p>
   </section>
 
   <section class="card" aria-labelledby="h-view">
@@ -354,7 +356,7 @@ export function createPuppetPanel(
       if (r.moves.length + r.redoable.length === 0) {
         const empty = document.createElement('p');
         empty.className = 'history__empty';
-        empty.textContent = 'No moves yet. Click a face or type an algorithm above.';
+        empty.textContent = 'No moves yet. Click a face or type an algorithm below.';
         history.append(empty);
       }
       history.scrollTop = history.scrollHeight;

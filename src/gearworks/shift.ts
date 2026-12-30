@@ -34,8 +34,7 @@ export function gearShift(spec: ShiftSpec): Machine {
     bodies: CORNER_SLOTS.map((_, i) => ({ id: i, part: large[i] ? 'large' : 'small' })),
     groups: [
       { label: 'All eight gears, closed', tag: '1 tooth', rows: [[{ name: 'G', n: 1 }, { name: 'G', n: -1 }]] },
-      { label: 'Pulled apart, clockwise', tag: '1 tooth', rows: [row(1)] },
-      { label: 'Pulled apart, anticlockwise', tag: '1 tooth', rows: [row(-1)] },
+      { label: 'Pulled apart', tag: '1 tooth', rows: [row(1), row(-1)] },
     ],
     labels: [...faces.map((f) => ({ name: f as string, at: FACE_NORMAL[f] }))],
     solved: () => CORNER_SLOTS.map(() => 0),

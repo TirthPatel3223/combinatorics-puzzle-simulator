@@ -105,7 +105,7 @@ export function gearCube(spec: GearCubeSpec): Machine {
         { label: 'Top and bottom', tag: '90°', rows: [row(['U', 'D'], 1), row(['U', 'D'], -1)] },
         { label: 'Sides, with the middle', tag: '180°', rows: [row(sides, 1), row(sides, -1)] },
       ]
-    : [{ label: 'Clockwise', tag: '180°', rows: [row(all, 1)] }, { label: 'Anticlockwise', tag: '180°', rows: [row(all, -1)] }];
+    : [{ label: 'Faces', tag: '180°', rows: [row(all, 1), row(all, -1)] }];
   /** A corner of the turned puzzle says how the whole thing is held. */
   const upright = (s: State): Mat3 => G[CUBE_GROUP.inv[s[0]]];
 

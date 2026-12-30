@@ -81,6 +81,15 @@ function template(v: CurvyVariantDef): string {
     <p class="brand__meta">${v.designYear} design · 57 mm · ${v.pieces} pieces · ${v.shapesPerFace} shapes per face</p>
   </header>
 
+  <div class="actions">
+    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
+    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo">${ICON.undo}</button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
+  </div>
+
+  ${scrambleCard(`${v.id === 'plus' ? '180° · combo + triangle split · shape shift · jumbling' : '180° turns · combo · jumbling'}`)}
+
   <section class="card" aria-labelledby="h-turn">
     <div class="card__head">
       <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn</h2>
@@ -92,20 +101,21 @@ function template(v: CurvyVariantDef): string {
     <p class="mode-note" data-ref="modeNote"></p>
     <div class="edge-grid">${buttons}</div>
     <p class="status" data-ref="status" role="status"></p>
-    <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. Click a piece to turn its highlighted edge;
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. Click a piece to turn its highlighted edge;
       in Jumble mode Shift-click or right-click turns anticlockwise. Keys <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd>
       · <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> · <kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd><kbd>V</kbd> follow the
       rows above, <kbd>J</kbd> toggles Jumble.</p>
+    </details>
   </section>
 
-  <div class="actions">
-    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
-    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo">${ICON.undo}</button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
-  </div>
-
-  ${scrambleCard(`${v.id === 'plus' ? '180° · combo + triangle split · shape shift · jumbling' : '180° turns · combo · jumbling'}`)}
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -116,14 +126,6 @@ function template(v: CurvyVariantDef): string {
     <p class="alg__error" data-ref="algError" role="alert" hidden></p>
     <p class="hint hint--tight"><code>UF</code> = 180°, <code>UF+</code> / <code>UF-</code> = to the next jumble stop clockwise /
       anticlockwise (seen from outside the edge).</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">
@@ -259,7 +261,7 @@ export function createCurvyPanel(host: HTMLElement, variant: CurvyVariantDef, h:
       if (v.moves.length + v.redoable.length === 0) {
         const empty = document.createElement('p');
         empty.className = 'history__empty';
-        empty.textContent = 'No moves yet. Turn an edge, or type an algorithm above.';
+        empty.textContent = 'No moves yet. Turn an edge, or type an algorithm below.';
         history.append(empty);
       }
       history.scrollTop = history.scrollHeight;

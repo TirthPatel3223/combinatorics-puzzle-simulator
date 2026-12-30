@@ -129,7 +129,7 @@ export async function start(ctx: AppContext, id: PrismId): Promise<void> {
         animator?.reset(state.clone());
         scrambleList = s.turns.map((t) => t.name);
         for (const t of s.turns) {
-          history.push({ turn: t, name: t.name });
+          history.mix({ turn: t, name: t.name });
           state.apply(t, false);
           animator?.enqueue(t, SCRAMBLE_MS / speed);
         }
@@ -149,7 +149,7 @@ export async function start(ctx: AppContext, id: PrismId): Promise<void> {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => history.apply(() => {
+    onAlgorithm: (text) => {
       if (loading) return 'Still building the pieces…';
       let seq: Move[];
       try {
@@ -167,7 +167,7 @@ export async function start(ctx: AppContext, id: PrismId): Promise<void> {
       }
       for (const t of turns) play(t.turn, t.name);
       return null;
-    }),
+    },
     onView: (v) => {
       stage.setView(v, true);
       panel.setView(v);

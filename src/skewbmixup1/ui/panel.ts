@@ -111,6 +111,15 @@ function buildTemplate(variant: MixupVariant): string {
     <p class="brand__meta">${info.sizeMm} mm · ${info.movingPieces} pieces · ${info.stickers} facelets (${info.stickersPerFace} per face)</p>
   </header>
 
+  <div class="actions">
+    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
+    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo">${ICON.undo}</button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
+  </div>
+
+  ${scrambleCard(`Skewb 120° · 60° + ${cDeg}° circle turns`)}
+
   <section class="card" aria-labelledby="h-turn">
     <div class="card__head">
       <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn</h2>
@@ -126,25 +135,26 @@ function buildTemplate(variant: MixupVariant): string {
       ${skewbRow('120° D', SKEWB_BOT, 120)}
       ${skewbRow('60° U', SKEWB_TOP, 60)}
       ${skewbRow('60° D', SKEWB_BOT, 60)}
-      ${circleRow('Circ U', CIRCLES.slice(0, 4), cDeg)}
-      ${circleRow('Circ D', CIRCLES.slice(4, 8), cDeg)}
-      ${circleRow('Circ M', CIRCLES.slice(8, 12), cDeg)}
+      ${circleRow('Circles U', CIRCLES.slice(0, 4), cDeg)}
+      ${circleRow('Circles D', CIRCLES.slice(4, 8), cDeg)}
+      ${circleRow('Circles M', CIRCLES.slice(8, 12), cDeg)}
     </div>
     <p class="status" data-ref="status" role="status"></p>
-    <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. In <b>Auto</b> mode, click any corner/center for a
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. In <b>Auto</b> mode, click any corner/center for a
       <b>120° Skewb</b> turn, or click a circle sector to skew <b>60°</b> and pair 3 circles, then click any aligned
       circle to turn it <b>${cDeg}°</b>; Shift-click or right-click reverses direction. Keys <kbd>1</kbd>–<kbd>8</kbd> turn
       corners, <kbd>M</kbd> cycles click mode.</p>
+    </details>
   </section>
 
-  <div class="actions">
-    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
-    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo">${ICON.undo}</button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo">${ICON.redo}</button>
-  </div>
-
-  ${scrambleCard(`Skewb 120° · 60° + ${cDeg}° circle turns`)}
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -156,14 +166,6 @@ function buildTemplate(variant: MixupVariant): string {
     <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px">${exampleButtons}</div>
     <p class="hint hint--tight"><code>UFR</code> / <code>UFR'</code> = 120° Skewb, <code>UFR+60</code> / <code>UFR-60</code> =
       60° Skewb, ${circleNotation} when skewed. Supports <code>(seq)n</code> and commutators <code>[A, B]</code>.</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">
@@ -355,7 +357,7 @@ export function createMixup1Panel(host: HTMLElement, h: Mixup1PanelHandlers, var
       if (v.moves.length + v.redoable.length === 0) {
         const empty = document.createElement('p');
         empty.className = 'history__empty';
-        empty.textContent = 'No moves yet. Click a sector to skew 60°, or pick an example above.';
+        empty.textContent = 'No moves yet. Click a sector to skew 60°, or pick an example below.';
         history.append(empty);
       }
       history.scrollTop = history.scrollHeight;

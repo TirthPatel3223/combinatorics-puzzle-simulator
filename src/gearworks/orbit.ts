@@ -90,7 +90,7 @@ export function orbit(spec: OrbitSpec = {}): Machine {
   const row = (n: number): Move[] => (['U', 'D', 'L', 'R', 'F', 'B'] as const).map((name) => ({ name, n }));
   return {
     bodies,
-    groups: [{ label: 'Clockwise', tag: '90°', rows: [row(1)] }, { label: 'Anticlockwise', tag: '90°', rows: [row(-1)] }],
+    groups: [{ label: 'Faces', tag: '90°', rows: [row(1), row(-1)] }],
     labels: (['U', 'D', 'L', 'R', 'F', 'B'] as const).map((f) => ({ name: f, at: FACE_NORMAL[f] })),
     solved: () => [...PIECES.map(() => 0), ...START],
     blocked,

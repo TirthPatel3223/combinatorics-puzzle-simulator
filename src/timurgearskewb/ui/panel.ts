@@ -72,19 +72,6 @@ function template(): string {
     <p class="brand__meta">Skewb des Soleils · ${EDGE_MM} mm · ${PIECES.length} pieces · ${STICKER_COUNT} stickers</p>
   </header>
 
-  <section class="card" aria-labelledby="h-turn">
-    <div class="card__head">
-      <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn a corner</h2>
-    </div>
-    ${group('Clockwise', ALL, [1], '120°')}
-    ${group('Anticlockwise', ALL, [-1], '120°')}
-    ${group('Run the gears', [SPIN], [1, -1], '1 tooth')}
-    <p class="status" data-ref="status" role="status"></p>
-    <p class="hint">Drag to rotate, scroll or pinch to zoom. Click near a corner to turn its half of the cube clockwise;
-      Shift-click or right-click turns it back. Keys <kbd>1</kbd> to <kbd>8</kbd> are the corners in the order of the
-      buttons, <kbd>G</kbd> runs all the gears by a tooth while nothing turns.</p>
-  </section>
-
   <div class="actions">
     <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
     <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
@@ -93,6 +80,28 @@ function template(): string {
   </div>
 
   ${scrambleCard(`${SCRAMBLE_LENGTH} random turns`, 'G runs all the gears by one tooth.')}
+
+  <section class="card" aria-labelledby="h-turn">
+    <div class="card__head">
+      <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn a corner</h2>
+    </div>
+    ${group('Corners', ALL, [1, -1], '120°')}
+    ${group('Run the gears', [SPIN], [1, -1], '1 tooth')}
+    <p class="status" data-ref="status" role="status"></p>
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Drag to rotate, scroll or pinch to zoom. Click near a corner to turn its half of the cube clockwise;
+      Shift-click or right-click turns it back. Keys <kbd>1</kbd> to <kbd>8</kbd> are the corners in the order of the
+      buttons, <kbd>G</kbd> runs all the gears by a tooth while nothing turns.</p>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -103,14 +112,6 @@ function template(): string {
     <p class="alg__error" data-ref="algError" role="alert" hidden></p>
     <p class="hint hint--tight">A corner's name turns its half by 120° clockwise, <code>'</code> anticlockwise. <code>G</code> runs the gears by
       one tooth. <code>(UFR)3</code> repeats, <code>[UFR, UBL]</code> is a commutator.</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">

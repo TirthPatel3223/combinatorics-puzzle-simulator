@@ -89,6 +89,15 @@ function template(): string {
     <p class="brand__meta">${PUZZLE_INFO.sizeMm} mm · ${SURFACE_PIECE_COUNT} pieces · ${STICKER_COUNT} stickers · 6 corners, 7 layers</p>
   </header>
 
+  <div class="actions">
+    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
+    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
+  </div>
+
+  ${scrambleCard(`${TIMING.scrambleLines * MOVES_PER_LINE} corner turns + tips`, `Random 2- and 3-layer corner turns from solved, then random tip twists.`)}
+
   <section class="card" aria-labelledby="h-turn">
     <div class="card__head">
       <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn a corner</h2>
@@ -105,20 +114,21 @@ function template(): string {
       ${row('Turn ↺', -1)}
     </div>
     <p class="status" data-ref="status" role="status">Building the pieces…</p>
-    <p class="hint">In Auto, click any sticker to turn 1, 2 or 3 layers from its nearest corner 90°
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">In Auto, click any sticker to turn 1, 2 or 3 layers from its nearest corner 90°
       clockwise; Shift-click or right-click turns back. Keys <kbd>U</kbd> <kbd>R</kbd> <kbd>F</kbd>
       <kbd>L</kbd> <kbd>B</kbd> <kbd>D</kbd> turn corners (Shift reverses); <kbd>A</kbd> <kbd>Q</kbd>
       <kbd>W</kbd> <kbd>E</kbd> <kbd>S</kbd> switch depth.</p>
+    </details>
   </section>
 
-  <div class="actions">
-    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
-    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
-  </div>
-
-  ${scrambleCard(`${TIMING.scrambleLines * MOVES_PER_LINE} corner turns + tips`, `Random 2- and 3-layer corner turns from solved, then random tip twists.`)}
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -133,14 +143,6 @@ function template(): string {
     <p class="hint hint--tight"><code>u..d</code> turn the tip; <code>U..D</code> two layers;
       <code>Uw..Dw</code> three layers; <code>2U</code>, <code>3U</code>, <code>4U</code> single slices;
       <code>'</code> turns back, <code>2</code> turns 180°. <code>(…)2</code> repeats, <code>[X, Y]</code> is X Y X′ Y′.</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">

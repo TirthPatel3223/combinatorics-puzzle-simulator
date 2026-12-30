@@ -21,8 +21,6 @@ const SCRAMBLE_MS = 230;
 interface RecordedMove {
   readonly turn: Turn;
   readonly move: Move;
-  /** Part of an applied algorithm: only those are listed under Moves, all can be undone. */
-  readonly listed: boolean;
 }
 
 /** Interactive 3D simulator of the puzzle `id` (specs.ts). */
@@ -32,7 +30,7 @@ export async function start(ctx: AppContext, id: RoundId): Promise<void> {
 
   const model = new Model(spec);
   let state = State.solved(model);
-  const history = new MoveHistory<RecordedMove>((m) => ({ turn: invertTurn(model, m.turn), move: invertMove(m.move), listed: m.listed }));
+  const history = new MoveHistory<RecordedMove>((m) => ({ turn: invertTurn(model, m.turn), move: invertMove(m.move) }));
 
   let scrambleList: readonly string[] | null = null;
   let speed = 1;
@@ -63,17 +61,17 @@ export async function start(ctx: AppContext, id: RoundId): Promise<void> {
       solved: state.isSolved(),
       inShape: true,
       free: freeNow(),
-      moves: history.moves.filter((m) => m.listed).map(named),
-      redoable: history.redoable.filter((m) => m.listed).map(named),
+      moves: history.listed.map(named),
+      redoable: history.redoableListed.map(named),
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,
     });
   };
 
-  const play = (move: Move, listed: boolean, ms = TURN_MS, way = move.dir * move.steps) => {
+  const play = (move: Move, mixing = false, ms = TURN_MS, way = move.dir * move.steps) => {
     const turn = state.step(move.grip, -way);
-    history.push({ turn, move, listed });
+    history[mixing ? 'mix' : 'push']({ turn, move });
     state.apply(turn);
     animator?.enqueue(turn, ms / speed);
   };
@@ -116,7 +114,7 @@ export async function start(ctx: AppContext, id: RoundId): Promise<void> {
       state = State.solved(model);
       animator?.reset(state.clone());
       scrambleList = scrambleNow('rounds', () => spec.scramble(Math.random, model));
-      for (const move of parseSequence(model, scrambleList.join(' '))) play(move, false, SCRAMBLE_MS);
+      for (const move of parseSequence(model, scrambleList.join(' '))) play(move, true, SCRAMBLE_MS);
       report();
     },
     onReset: () => {
@@ -143,7 +141,7 @@ export async function start(ctx: AppContext, id: RoundId): Promise<void> {
         if (!ahead.inThread(move.grip, -move.dir * move.steps)) return `${formatMove(model, move)} goes past the end of the thread there`;
         ahead.apply(ahead.step(move.grip, -move.dir * move.steps));
       }
-      for (const move of seq) play(move, true);
+      for (const move of seq) play(move);
       report();
       return null;
     },

@@ -78,17 +78,6 @@ function template(model: OctaModel): string {
     <p class="brand__meta">${spec.shape} · ${spec.size} · ${model.surface} pieces · ${model.stickerCount} stickers</p>
   </header>
 
-  <section class="card" aria-labelledby="h-turn">
-    <div class="card__head">
-      <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn</h2>
-      ${modes}
-    </div>
-    ${spec.rows.map(rowHtml).join('')}
-    <p class="status" data-ref="status" role="status"></p>
-    <p class="hint">Drag to rotate, scroll or pinch to zoom. Click a piece to turn the part that lights up; Shift-click or
-      right-click turns it anticlockwise.${spec.rows.some((r) => r.grips.some((g) => g.id === 'U')) ? ' Keys <kbd>U</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>B</kbd> <kbd>R</kbd> <kbd>L</kbd> turn those corners.' : ''}${spec.modes.length ? ' <kbd>J</kbd> switches what a click does.' : ''}</p>
-  </section>
-
   <div class="actions">
     <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
     <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
@@ -98,14 +87,17 @@ function template(model: OctaModel): string {
 
   ${scrambleCard(spec.scrambleNote)}
 
-  <section class="card" aria-labelledby="h-alg">
-    <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
-    <form class="alg" data-ref="algForm" autocomplete="off">
-      <input id="alg-input" class="alg__input" data-ref="alg" type="text" spellcheck="false" placeholder="${spec.example}" />
-      <button type="submit" class="btn btn--pill">Apply</button>
-    </form>
-    <p class="alg__error" data-ref="algError" role="alert" hidden></p>
-    <p class="hint hint--tight">${spec.notation}</p>
+  <section class="card" aria-labelledby="h-turn">
+    <div class="card__head">
+      <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn</h2>
+      ${modes}
+    </div>
+    ${spec.rows.map(rowHtml).join('')}
+    <p class="status" data-ref="status" role="status"></p>
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Drag to rotate, scroll or pinch to zoom. Click a piece to turn the part that lights up; Shift-click or
+      right-click turns it anticlockwise.${spec.rows.some((r) => r.grips.some((g) => g.id === 'U')) ? ' Keys <kbd>U</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>B</kbd> <kbd>R</kbd> <kbd>L</kbd> turn those corners.' : ''}${spec.modes.length ? ' <kbd>J</kbd> switches what a click does.' : ''}</p>
+    </details>
   </section>
 
   <section class="card" aria-labelledby="h-moves">
@@ -114,6 +106,16 @@ function template(model: OctaModel): string {
       <span class="count" data-ref="count">0</span>
     </div>
     <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-alg">
+    <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
+    <form class="alg" data-ref="algForm" autocomplete="off">
+      <input id="alg-input" class="alg__input" data-ref="alg" type="text" spellcheck="false" placeholder="${spec.example}" />
+      <button type="submit" class="btn btn--pill">Apply</button>
+    </form>
+    <p class="alg__error" data-ref="algError" role="alert" hidden></p>
+    <p class="hint hint--tight">${spec.notation}</p>
   </section>
 
   <section class="card" aria-labelledby="h-view">

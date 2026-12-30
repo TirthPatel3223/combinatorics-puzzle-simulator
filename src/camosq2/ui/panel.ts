@@ -74,7 +74,7 @@ function ringRow(face: FaceName, ring: Ring): string {
     const what = `${SIDE[face]} ${RING_NAME[ring]} ${steps > 0 ? 'clockwise' : 'counter-clockwise'} by ${Math.abs(steps) * 22.5} degrees`;
     return `<button type="button" class="mv mv--slice" ${data(m)} aria-label="${what}" title="${what}">${formatMove(m)}</button>`;
   };
-  return `<div class="edge-row"><span class="edge-row__label">${face} ${ring === 'o' ? 'out' : 'in'}</span>${button(-4)}${button(-1)}${button(1)}${button(4)}</div>`;
+  return `<div class="edge-row"><span class="edge-row__label">${SIDE[face]} ${RING_NAME[ring]}</span>${button(-4)}${button(-1)}${button(1)}${button(4)}</div>`;
 }
 
 function template(): string {
@@ -84,6 +84,17 @@ function template(): string {
     <h1 class="brand__title">${PUZZLE_INFO.name}</h1>
     <p class="brand__meta">A 2×2×2 with two Square-2s · 8 corners · 64 wedges</p>
   </header>
+
+  <div class="actions">
+    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
+    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
+  </div>
+
+  ${scrambleCard('random turns, from solved', `<code>U</code> <code>R'</code> <code>F2</code> turn halves by 90° or 180°.
+      <code>Uo3</code> turns the outer ring on top three steps of 22.5°, <code>Ui3</code> the inner one,
+      each clockwise seen from its own side. Turns of different rings play together.`)}
 
   <section class="card" aria-labelledby="h-turn">
     <div class="card__head">
@@ -98,23 +109,22 @@ function template(): string {
       <h2 id="h-rings" class="eyebrow eyebrow--flush">Rings of wedges</h2>
     </div>
     <div class="edge-grid" data-ref="rings"></div>
-    <p class="hint">One step is 22.5°. A ring turns while the four corners on its side point outwards.
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">One step is 22.5°. A ring turns while the four corners on its side point outwards.
       Click a wedge to turn its ring one step, or a brick to turn the half on that side (Shift-click or
       right-click for the other way). Drag to rotate the view, pinch to zoom. Keys <kbd>U</kbd>
       <kbd>D</kbd> <kbd>R</kbd> <kbd>L</kbd> <kbd>F</kbd> <kbd>B</kbd> turn halves and <kbd>1</kbd> to
       <kbd>4</kbd> the rings in the order above (Shift reverses).</p>
+    </details>
   </section>
 
-  <div class="actions">
-    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
-    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
-  </div>
-
-  ${scrambleCard('random turns, from solved', `<code>U</code> <code>R'</code> <code>F2</code> turn halves by 90° or 180°.
-      <code>Uo3</code> turns the outer ring on top three steps of 22.5°, <code>Ui3</code> the inner one,
-      each clockwise seen from its own side. Turns of different rings play together.`)}
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -126,14 +136,6 @@ function template(): string {
     <div class="btn-row">
       ${EXAMPLES.map((e, i) => `<button type="button" class="btn btn--ghost" data-example="${i}">${e.name}</button>`).join('')}
     </div>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">
@@ -176,8 +178,10 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
     const m = moveOf(e);
     if (m) h.onMove(m);
   });
-  for (const type of ['pointerover', 'focusin'] as const) host.addEventListener(type, (e) => h.onHover(moveOf(e)));
-  for (const type of ['pointerleave', 'focusout'] as const) host.addEventListener(type, () => h.onHover(null));
+  for (const b of host.querySelectorAll('[data-move]')) {
+    for (const type of ['pointerenter', 'focus'] as const) b.addEventListener(type, (e) => h.onHover(moveOf(e)));
+    for (const type of ['pointerleave', 'blur'] as const) b.addEventListener(type, () => h.onHover(null));
+  }
 
   const actions: Record<string, () => void> = {
     scramble: h.onScramble,

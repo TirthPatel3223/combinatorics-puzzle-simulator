@@ -74,17 +74,6 @@ function template(): string {
     <p class="brand__meta">2012 design · 60 mm · 56 pieces · 9:12 gear ratio</p>
   </header>
 
-  <section class="card" aria-labelledby="h-turn">
-    <h2 id="h-turn" class="eyebrow">Turn</h2>
-    <p class="mode-note"><code>U</code>, <code>F</code> and <code>L</code> turn those 2×2×2 half-cubes 90° (keeping the <code>DBR</code> reference corner fixed).
-      <code>G</code> twists the opposite control corners (<code>UFL</code>–<code>DBR</code>) 120°, driving all 8 corners 120° and all 6 face centres 90°.</p>
-    <div class="face-grid face-grid--4">${row(false)}${row(true)}</div>
-    <p class="status" data-ref="status" role="status"></p>
-    <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. Click the <code>UFL</code> or <code>DBR</code> corner gear for <code>G</code>;
-      click a piece on <code>U</code>, <code>F</code> or <code>L</code> to turn that face (Shift-click or right-click for ′). Keys
-      <kbd>U</kbd> <kbd>F</kbd> <kbd>L</kbd> <kbd>G</kbd>, add <kbd>Shift</kbd> for ′.</p>
-  </section>
-
   <div class="actions">
     <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
     <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
@@ -93,6 +82,27 @@ function template(): string {
   </div>
 
   ${scrambleCard('U · F · L · G')}
+
+  <section class="card" aria-labelledby="h-turn">
+    <h2 id="h-turn" class="eyebrow">Turn</h2>
+    <p class="mode-note"><code>U</code>, <code>F</code> and <code>L</code> turn those 2×2×2 half-cubes 90° (keeping the <code>DBR</code> reference corner fixed).
+      <code>G</code> twists the opposite control corners (<code>UFL</code>–<code>DBR</code>) 120°, driving all 8 corners 120° and all 6 face centres 90°.</p>
+    <div class="face-grid face-grid--4">${row(false)}${row(true)}</div>
+    <p class="status" data-ref="status" role="status"></p>
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. Click the <code>UFL</code> or <code>DBR</code> corner gear for <code>G</code>;
+      click a piece on <code>U</code>, <code>F</code> or <code>L</code> to turn that face (Shift-click or right-click for ′). Keys
+      <kbd>U</kbd> <kbd>F</kbd> <kbd>L</kbd> <kbd>G</kbd>, add <kbd>Shift</kbd> for ′.</p>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -104,14 +114,6 @@ function template(): string {
     <p class="hint hint--tight"><code>U</code> <code>F</code> <code>L</code> have order 4; <code>G</code> has order 12
       (<code>G3</code> restores all corners while turning centres 270°; <code>G4</code> restores all centres while twisting corners 120°).
       Try <code>(G' F' G F L2) (F' G' F G L2)</code> to swap two top centres with two bottom centres.</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">
@@ -215,7 +217,7 @@ export function createDavidPanel(host: HTMLElement, h: DavidPanelHandlers): Davi
       if (v.moves.length + v.redoable.length === 0) {
         const empty = document.createElement('p');
         empty.className = 'history__empty';
-        empty.textContent = 'No moves yet. Turn U, F, L or G, or type an algorithm above.';
+        empty.textContent = 'No moves yet. Turn U, F, L or G, or type an algorithm below.';
         history.append(empty);
       }
       history.scrollTop = history.scrollHeight;

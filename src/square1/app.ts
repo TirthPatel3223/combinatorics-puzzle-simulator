@@ -154,7 +154,7 @@ export function start(ctx: AppContext): void {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => history.apply(() => {
+    onAlgorithm: (text) => {
       if (loading) return 'Still building geometry…';
       if (blocked()) return 'Wait for the scramble to finish.';
       let moves: Move[];
@@ -170,7 +170,7 @@ export function start(ctx: AppContext): void {
       }
       report();
       return null;
-    }),
+    },
     onView: (v) => {
       stage.setView(v, true);
       panel.setView(v);

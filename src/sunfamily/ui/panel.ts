@@ -85,6 +85,17 @@ function template(model: Model): string {
     <p class="brand__meta">${spec.size} · ${model.pieceCount} pieces · ${model.stickerCount} stickers · 36° turns</p>
   </header>
 
+  <div class="actions">
+    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
+    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
+  </div>
+
+  ${scrambleCard('algorithms · jumbling walk', `Played from solved, so these turns alone make this position. Short
+      algorithms part each piece from its neighbours; turns of 36° and 108° then mix what 72° turns never
+      move, and the last ones break up what is still whole.`)}
+
   <section class="card" aria-labelledby="h-turn">
     <div class="card__head">
       <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn a face</h2>
@@ -101,22 +112,21 @@ function template(model: Model): string {
       ${row('Bot ↺', rows[1], -1)}
     </div>
     <p class="status" data-ref="status" role="status">Building the pieces…</p>
-    <p class="hint">Click a sticker to turn its face clockwise; Shift-click or right-click turns it back.
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Click a sticker to turn its face clockwise; Shift-click or right-click turns it back.
       <kbd>M</kbd> switches between 36°, 72° and 180°. Drag or two-finger swipe to rotate the view, pinch to
       zoom. Keys <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd>, <kbd>-</kbd>, <kbd>=</kbd> turn the faces in
       the order of the buttons (Shift reverses).</p>
+    </details>
   </section>
 
-  <div class="actions">
-    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
-    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
-  </div>
-
-  ${scrambleCard('algorithms · jumbling walk', `Played from solved, so these turns alone make this position. Short
-      algorithms part each piece from its neighbours; turns of 36° and 108° then mix what 72° turns never
-      move, and the last ones break up what is still whole.`)}
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -132,14 +142,6 @@ function template(model: Model): string {
       from outside: <code>${r}</code> is 72°, <code>${r}+</code> 36°, <code>${r}3+</code> 108°,
       <code>${r}2</code> 144°, <code>${r}5+</code> 180°. <code>${r}'</code>, <code>${r}-</code>,
       <code>${r}3-</code>, <code>${r}2'</code> turn back. <code>(…)2</code> repeats, <code>[X, Y]</code> means X Y X′ Y′.</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">

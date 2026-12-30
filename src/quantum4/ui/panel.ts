@@ -176,6 +176,15 @@ function template(variant: QuantumVariant): string {
     <p class="brand__meta">${variant === 'v4' ? 'Huo Weifeng · ' : ''}${EDGE_MM} mm · ${set.surface.length} outer (${set.pieces.length} total) pieces · ${shapesPerFace} shapes/face</p>
   </header>
 
+  <div class="actions">
+    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
+    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
+  </div>
+
+  ${scrambleCard('mixed as a cube, then shape-shifted')}
+
   <section class="card" aria-labelledby="h-turn">
     <div class="card__head">
       <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn</h2>
@@ -185,19 +194,20 @@ function template(variant: QuantumVariant): string {
     <div class="face-grid">${faceBtns}</div>
     <div class="edge-grid" style="margin-top: 10px">${edgeRows}</div>
     <p class="status" data-ref="status" role="status"></p>
-    <p class="hint">Drag to orbit, scroll to zoom. Click a face or near an unlocked edge to turn it;
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Drag to orbit, scroll to zoom. Click a face or near an unlocked edge to turn it;
       Shift-click or right-click turns counter-clockwise. Keys <kbd>U</kbd> <kbd>D</kbd> <kbd>F</kbd>
       <kbd>B</kbd> <kbd>R</kbd> <kbd>L</kbd> (+<kbd>Shift</kbd>), <kbd>M</kbd> cycles step.</p>
+    </details>
   </section>
 
-  <div class="actions">
-    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
-    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
-  </div>
-
-  ${scrambleCard('mixed as a cube, then shape-shifted')}
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -209,14 +219,6 @@ function template(variant: QuantumVariant): string {
     <p class="hint hint--tight">Faces: <code>U+</code>/<code>U-</code> = ±45°, <code>U</code>/<code>U'</code> = ±90°, <code>U3+</code> = +135°, <code>U2</code> = 180°.
       Edges: <code>UF+</code>/<code>UF-</code> = ±70.53°, <code>UFq</code>/<code>UFq'</code> = ±90°, <code>UF2+</code>/<code>UF2-</code> = ±109.47°, <code>UF</code> = 180°.
       Try <code>U D UFq' R L2 B2 L2 R' UFq</code> (split center triangles) or <code>R L F+ B- UR F UR F3- B+ L' R'</code>.</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">

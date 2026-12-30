@@ -132,7 +132,7 @@ export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Pr
         for (const m of moves) {
           const chk = state.applyMut(m);
           if (!chk.ok) break;
-          history.push(m);
+          history.mix(m);
           animator.enqueue(m, chk.moving, TIMING.scrambleMoveMs / speed);
         }
         refreshReport();
@@ -162,7 +162,7 @@ export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Pr
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => history.apply(() => {
+    onAlgorithm: (text) => {
       if (animator.busy) return 'Wait for the current turn animation to finish';
       let moves: QuantumMove[];
       try {
@@ -189,7 +189,7 @@ export async function start(ctx: AppContext, variant: QuantumVariant = 'v4'): Pr
       }
       refreshReport();
       return null;
-    }),
+    },
     onView(view) {
       panel.setView(view);
       stage.setView(view);

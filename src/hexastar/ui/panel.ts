@@ -73,19 +73,6 @@ function template(): string {
     <p class="brand__meta">Wei-Chen Guo · 130 × 130 × 150 mm · ${HEX_PIECES.length} pieces · ${STICKER_COUNT} stickers · dipyramid jumbler</p>
   </header>
 
-  <section class="card" aria-labelledby="h-turn">
-    <h2 id="h-turn" class="eyebrow">Turn</h2>
-    <div class="edge-grid">
-      ${row('Slices', SLICE_ORDER, 'middle star-band slice')}
-      ${row('Tilt ↑', HALF_ORDER.slice(0, 6), 'upper tilted half (+26.57°)')}
-      ${row('Tilt ↓', HALF_ORDER.slice(6), 'lower tilted half (−26.57°)')}
-    </div>
-    <p class="status" data-ref="status" role="status"></p>
-    <p class="hint">Drag to orbit, scroll to zoom. Click a corner or centre to turn a tilted half, or a narrow star-band
-      strip to turn its slice to the next cut alignment; Shift-click or right-click turns anticlockwise. Keys
-      <kbd>1</kbd>–<kbd>6</kbd> turn slices <code>M1</code>–<code>M6</code> (+<kbd>Shift</kbd>).</p>
-  </section>
-
   <div class="actions">
     <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
     <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
@@ -94,6 +81,29 @@ function template(): string {
   </div>
 
   ${scrambleCard('algorithmic · orbits, stored cuts &amp; crystal jumble')}
+
+  <section class="card" aria-labelledby="h-turn">
+    <h2 id="h-turn" class="eyebrow">Turn</h2>
+    <div class="edge-grid">
+      ${row('Slices', SLICE_ORDER, 'middle star-band slice')}
+      ${row('Tilt ↑', HALF_ORDER.slice(0, 6), 'upper tilted half (+26.57°)')}
+      ${row('Tilt ↓', HALF_ORDER.slice(6), 'lower tilted half (−26.57°)')}
+    </div>
+    <p class="status" data-ref="status" role="status"></p>
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Drag to orbit, scroll to zoom. Click a corner or centre to turn a tilted half, or a narrow star-band
+      strip to turn its slice to the next cut alignment; Shift-click or right-click turns anticlockwise. Keys
+      <kbd>1</kbd>–<kbd>6</kbd> turn slices <code>M1</code>–<code>M6</code> (+<kbd>Shift</kbd>).</p>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -105,14 +115,6 @@ function template(): string {
     <p class="hint hint--tight"><code>B1</code>–<code>B12</code> halves, <code>M1</code>–<code>M6</code> slices.
       Bare/prime = ±104.5° (try <code>M1' M5 M1 M5'</code> for a prism-preserving 3-cycle),
       <code>+</code>/<code>-</code> = next alignment stop, or specify degrees like <code>M1+47</code>, <code>B1-151</code>.</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">

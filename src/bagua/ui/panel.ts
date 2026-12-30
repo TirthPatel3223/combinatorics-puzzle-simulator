@@ -90,19 +90,6 @@ function template(): string {
     <p class="brand__meta">2016 · 57 mm · 146 pieces · 33 shapes per face</p>
   </header>
 
-  <section class="card" aria-labelledby="h-turn">
-    <div class="card__head">
-      <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn</h2>
-      <div class="seg seg--sm" role="group" aria-label="Turn angle">${modeBtns}</div>
-    </div>
-    <p class="mode-note" data-ref="modeNote"></p>
-    <div class="face-grid">${faceBtns}</div>
-    <p class="status" data-ref="status" role="status"></p>
-    <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. Click a face sticker to turn it;
-      Shift-click or right-click turns counter-clockwise. Keys <kbd>U</kbd> <kbd>D</kbd> <kbd>F</kbd>
-      <kbd>B</kbd> <kbd>R</kbd> <kbd>L</kbd> (add <kbd>Shift</kbd> for CCW), <kbd>M</kbd> cycles step.</p>
-  </section>
-
   <div class="actions">
     <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
     <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
@@ -111,6 +98,29 @@ function template(): string {
   </div>
 
   ${scrambleCard('90°/180° · orbit split algs · 45° jumble')}
+
+  <section class="card" aria-labelledby="h-turn">
+    <div class="card__head">
+      <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn</h2>
+      <div class="seg seg--sm" role="group" aria-label="Turn angle">${modeBtns}</div>
+    </div>
+    <p class="mode-note" data-ref="modeNote"></p>
+    <div class="face-grid">${faceBtns}</div>
+    <p class="status" data-ref="status" role="status"></p>
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. Click a face sticker to turn it;
+      Shift-click or right-click turns counter-clockwise. Keys <kbd>U</kbd> <kbd>D</kbd> <kbd>F</kbd>
+      <kbd>B</kbd> <kbd>R</kbd> <kbd>L</kbd> (add <kbd>Shift</kbd> for CCW), <kbd>M</kbd> cycles step.</p>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -122,14 +132,6 @@ function template(): string {
     <p class="hint hint--tight"><code>U+</code> / <code>U-</code> = 45° CW / CCW, <code>U</code> / <code>U'</code> = 90°,
       <code>U2</code> = 180°. Try <code>U+ L' U- F2 L' U L F2 U+ L U-</code> (center triangles) or
       <code>F+ B- R2 L2 U2 D2 F- B+ R2 L2 U2 D2 F2 B2</code> (Sun).</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">
@@ -297,7 +299,7 @@ export function createBaguaPanel(host: HTMLElement, h: BaguaPanelHandlers): Bagu
       if (r.moves.length + r.redoable.length === 0) {
         const empty = document.createElement('p');
         empty.className = 'history__empty';
-        empty.textContent = 'No moves yet. Turn a face, or type an algorithm above.';
+        empty.textContent = 'No moves yet. Turn a face, or type an algorithm below.';
         history.append(empty);
       }
       history.scrollTop = history.scrollHeight;

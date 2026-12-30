@@ -169,7 +169,7 @@ function run(ctx: AppContext, model: Model): void {
         scrambleList = moves.map(formatMove);
         scrambling = steps.length;
         for (const s of steps) {
-          history.push(s.move); // so that undoing them all solves it
+          history.mix(s.move); // so that undoing them all solves it
           state.carry(s.move, s.moving);
           animator?.enqueue(s.move, s.moving, TIMING.scrambleMoveMs / speedFactor, true);
         }
@@ -184,7 +184,7 @@ function run(ctx: AppContext, model: Model): void {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => history.apply(() => {
+    onAlgorithm: (text) => {
       if (loading()) return 'Still building geometry…';
       if (busyScrambling()) return 'Wait for the scramble to finish.';
       let moves: Move[];
@@ -205,7 +205,7 @@ function run(ctx: AppContext, model: Model): void {
       }
       report();
       return null;
-    }),
+    },
     onView: (v) => {
       stage.setView(v, true);
       panel.setView(v);

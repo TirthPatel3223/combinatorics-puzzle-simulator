@@ -123,7 +123,7 @@ export async function start(ctx: AppContext, id: RemoldId): Promise<void> {
       restart();
       scrambleList = named(turns).map((t) => t.name);
       for (const t of turns) {
-        history.push(t);
+        history.mix(t);
         run(t, SCRAMBLE_MS);
       }
       report();
@@ -136,7 +136,7 @@ export async function start(ctx: AppContext, id: RemoldId): Promise<void> {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => history.apply(() => {
+    onAlgorithm: (text) => {
       if (loading) return 'Still building the pieces…';
       let turns: Turn[];
       try {
@@ -158,7 +158,7 @@ export async function start(ctx: AppContext, id: RemoldId): Promise<void> {
       }
       report();
       return null;
-    }),
+    },
     onView: (v) => {
       stage.setView(v, true);
       panel.setView(v);

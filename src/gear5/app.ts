@@ -59,14 +59,14 @@ export async function start(ctx: AppContext): Promise<void> {
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => history.apply(() => {
+    onAlgorithm: (text) => {
       if (!ready) return 'Still building 5×5×5 gears…';
       if (!text.trim()) return 'Type some moves first, e.g. (R2 U2)4.';
       const p = parseAlgorithm(text);
       if (!p.ok) return p.error;
       for (const m of p.moves) enqueue(m);
       return null;
-    }),
+    },
     onView: (v) => {
       stage.setView(v);
       panel.setView(v);

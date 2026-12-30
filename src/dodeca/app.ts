@@ -81,14 +81,14 @@ export async function start(ctx: AppContext, id: DodecaId): Promise<void> {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => history.apply(() => {
+    onAlgorithm: (text) => {
       if (scrambling) return 'Wait until the scramble has been played.';
       if (!text.trim()) return `Type some moves first, e.g. ${spec.example}.`;
       const r = resolveAlgorithm(logical, text);
       if (r.error) return r.error;
       for (const t of r.turns) play(t, r.turns.length > 6 ? TIMING.fastMoveMs : TIMING.moveMs);
       return null;
-    }),
+    },
     onView(view) {
       stage.setView(view);
       panel.setView(view);

@@ -79,6 +79,15 @@ function template(): string {
     <p class="brand__meta">${PUZZLE_INFO.designer} · ${PUZZLE_INFO.year} · ${PUZZLE_INFO.edgeMm} mm edge · ${PIECE_COUNT} pieces · ${STICKER_COUNT} stickers</p>
   </header>
 
+  <div class="actions">
+    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
+    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
+    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
+  </div>
+
+  ${scrambleCard('120° turns · jumbling algorithms · jumbling walk')}
+
   <section class="card" aria-labelledby="h-turn">
     <h2 id="h-turn" class="eyebrow">Turn</h2>
     <div class="seg seg--sm seg--depth" role="group" aria-label="How far a corner turns">
@@ -89,18 +98,19 @@ function template(): string {
       the puzzle and blocks some neighbours.</p>
     <div class="edge-grid">${rows.join('')}</div>
     <p class="status" data-ref="status" role="status">Building the pieces…</p>
-    <p class="hint">Click near a corner to turn it clockwise, Shift-click or right-click for
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Click near a corner to turn it clockwise, Shift-click or right-click for
       anticlockwise. Drag to rotate, pinch to zoom.</p>
+    </details>
   </section>
 
-  <div class="actions">
-    <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
-    <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>${ICON.undo}</button>
-    <button type="button" class="btn btn--ghost btn--icon" data-action="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>${ICON.redo}</button>
-  </div>
-
-  ${scrambleCard('120° turns · jumbling algorithms · jumbling walk')}
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -115,14 +125,6 @@ function template(): string {
       <code>A+</code>/<code>A-</code> = to the next stop, <code>A2+</code> = to the second.
       Brackets group, <code>(…) X 3</code> repeats.
     </p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">

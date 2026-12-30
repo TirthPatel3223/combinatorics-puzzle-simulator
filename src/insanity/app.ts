@@ -198,7 +198,7 @@ export async function start(ctx: AppContext): Promise<void> {
       animator.enqueue(m, TIMING.undoStepMs / speed);
       refreshPanel();
     },
-    onAlgorithm: (text) => history.apply(() => {
+    onAlgorithm: (text) => {
       const parsed = parseTurns(text);
       if (!parsed.ok) return parsed.error;
       if (parsed.turns.length === 0) return null;
@@ -218,7 +218,7 @@ export async function start(ctx: AppContext): Promise<void> {
       }
       refreshPanel();
       return null;
-    }),
+    },
     onView(v) {
       panel.setView(v);
       stage.setView(v, true);

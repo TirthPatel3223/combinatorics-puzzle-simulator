@@ -97,19 +97,6 @@ function template(): string {
     <p class="brand__meta">${PUZZLE_INFO.year} · ${PUZZLE_INFO.edgeMm} mm · ${PUZZLE_INFO.movingPieces} pieces + core · ${PUZZLE_INFO.stickersPerFace} stickers per face</p>
   </header>
 
-  <section class="card" aria-labelledby="h-turn">
-    <div class="card__head">
-      <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn Stop</h2>
-      <div class="seg seg--sm" role="group" aria-label="Stop index">${modeBtns}</div>
-    </div>
-    <p class="mode-note" data-ref="modeNote"></p>
-    <div class="face-grid">${faceBtns}</div>
-    <p class="status" data-ref="status" role="status"></p>
-    <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. Click a piece to turn its nearest axis;
-      Shift-click or right-click turns counter-clockwise. Keys <kbd>U</kbd> <kbd>D</kbd> <kbd>F</kbd>
-      <kbd>B</kbd> <kbd>R</kbd> <kbd>L</kbd>, <kbd>1</kbd>–<kbd>4</kbd> select stop, <kbd>M</kbd> cycles.</p>
-  </section>
-
   <div class="actions">
     <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
     <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
@@ -118,6 +105,29 @@ function template(): string {
   </div>
 
   ${scrambleCard('algorithms + jumbling')}
+
+  <section class="card" aria-labelledby="h-turn">
+    <div class="card__head">
+      <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn Stop</h2>
+      <div class="seg seg--sm" role="group" aria-label="Stop index">${modeBtns}</div>
+    </div>
+    <p class="mode-note" data-ref="modeNote"></p>
+    <div class="face-grid">${faceBtns}</div>
+    <p class="status" data-ref="status" role="status"></p>
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Drag or two-finger swipe to rotate, pinch to zoom. Click a piece to turn its nearest axis;
+      Shift-click or right-click turns counter-clockwise. Keys <kbd>U</kbd> <kbd>D</kbd> <kbd>F</kbd>
+      <kbd>B</kbd> <kbd>R</kbd> <kbd>L</kbd>, <kbd>1</kbd>–<kbd>4</kbd> select stop, <kbd>M</kbd> cycles.</p>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -131,14 +141,6 @@ function template(): string {
       (<code>U'R</code> = turn U' until R aligns, <code>Uc</code> = return cap to cube). Try the 11-move
       edge-swap parity fix: <code>${QUUADOR_EDGE_SWAP}</code>.
     </p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">
@@ -312,7 +314,7 @@ export function createInsanityPanel(host: HTMLElement, h: InsanityPanelHandlers)
       if (r.moves.length + r.redoable.length === 0) {
         const empty = document.createElement('p');
         empty.className = 'history__empty';
-        empty.textContent = 'No moves yet. Turn an axis, or type an algorithm above.';
+        empty.textContent = 'No moves yet. Turn an axis, or type an algorithm below.';
         history.append(empty);
       }
       history.scrollTop = history.scrollHeight;

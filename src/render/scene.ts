@@ -70,6 +70,8 @@ export interface Stage {
   zoomBy(factor: number): void;
   /** Advance spin/transitions and render one frame. */
   frame(nowMs: number): void;
+  /** Set to draw something else than the plain scene (src/ui/turnTiles.ts); `draw` draws that. */
+  onDraw: ((draw: () => void) => void) | null;
   resize(): void;
 }
 
@@ -227,9 +229,13 @@ export function createStage(
       spin.vy *= k;
       if (Math.hypot(spin.vx, spin.vy) < 0.003) stopMotion();
     }
-    renderer.render(scene, camera);
+    if (stage.onDraw) stage.onDraw(draw);
+    else draw();
     labelRenderer.render(scene, camera);
   };
+  const draw = () => renderer.render(scene, camera);
+
+  const stage: Stage = { renderer, labelRenderer, scene, camera, root, setView, rotateBy, fling, stopMotion, zoomBy, frame, onDraw: null, resize };
 
   new ResizeObserver(resize).observe(container);
   resize();
@@ -245,7 +251,6 @@ export function createStage(
     document.addEventListener('prerenderingchange', () => clearInterval(timer), { once: true });
   }
 
-  const stage = { renderer, labelRenderer, scene, camera, root, setView, rotateBy, fling, stopMotion, zoomBy, frame, resize };
   stageHook.onStage?.(stage);
   return stage;
 }

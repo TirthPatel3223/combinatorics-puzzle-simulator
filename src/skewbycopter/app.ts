@@ -74,7 +74,7 @@ export async function start(ctx: AppContext): Promise<void> {
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => history.apply(() => {
+    onAlgorithm: (text) => {
       if (!ready) return 'Still building the pieces…';
       if (!text.trim()) return "Type some moves first, e.g. UF+71 UBR UL UBR' UF-71.";
       const p = parseTurns(text);
@@ -83,7 +83,7 @@ export async function start(ctx: AppContext): Promise<void> {
       if (!r.ok) return r.error;
       for (const t of r.turns) enqueue(t);
       return null;
-    }),
+    },
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);

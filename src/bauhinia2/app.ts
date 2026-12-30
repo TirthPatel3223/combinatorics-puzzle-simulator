@@ -135,7 +135,7 @@ export function start(ctx: AppContext): void {
         animator?.reset(state.clone());
         scrambleList = scram.turns.map((t) => t.name);
         for (const t of scram.turns) {
-          history.push({ turn: t, name: t.name });
+          history.mix({ turn: t, name: t.name });
           state.apply(t, false);
           animator?.enqueue(t, TIMING.scrambleMoveMs / speedFactor);
         }
@@ -153,7 +153,7 @@ export function start(ctx: AppContext): void {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => history.apply(() => {
+    onAlgorithm: (text) => {
       if (loading) return 'Still building geometry…';
       let seq;
       try {
@@ -171,7 +171,7 @@ export function start(ctx: AppContext): void {
       }
       for (const item of turns) play(item.turn, item.name);
       return null;
-    }),
+    },
     onView: (v) => {
       stage.setView(v, true);
       panel.setView(v);

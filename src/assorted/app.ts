@@ -26,8 +26,6 @@ const BLOCK_MS = 450;
 interface RecordedMove {
   readonly turn: Turn;
   readonly name: string;
-  /** Part of an applied algorithm: only those are listed under Moves, all can be undone. */
-  readonly listed: boolean;
 }
 
 /** Interactive 3D simulator of the cube mod `id` (specs.ts). */
@@ -40,7 +38,7 @@ export async function start(ctx: AppContext, id: AssortedId): Promise<void> {
   let state = State.solved(model);
   const history = new MoveHistory<RecordedMove>((m) => {
     const turn = invertTurn(model, m.turn);
-    return { turn, name: formatMove(model, nameTurn(state, turn)), listed: m.listed };
+    return { turn, name: formatMove(model, nameTurn(state, turn)) };
   });
 
   let scrambleList: readonly string[] | null = null;
@@ -74,16 +72,16 @@ export async function start(ctx: AppContext, id: AssortedId): Promise<void> {
       solved: state.isSolved(),
       inShape: state.inShape(),
       free: new Set(state.free()),
-      moves: history.moves.filter((m) => m.listed),
-      redoable: history.redoable.filter((m) => m.listed),
+      moves: history.listed,
+      redoable: history.redoableListed,
       canUndo: history.canUndo,
       canRedo: history.canRedo,
       scramble: scrambleList,
     });
   };
 
-  const play = (turn: Turn, name: string, listed: boolean) => {
-    history.push({ turn, name, listed });
+  const play = (turn: Turn, name: string) => {
+    history.push({ turn, name });
     state.apply(turn, false);
     animator?.enqueue(turn, TURN_MS / speed);
     report();
@@ -101,7 +99,7 @@ export async function start(ctx: AppContext, id: AssortedId): Promise<void> {
     const dir: TurnDir = anticlockwise ? 1 : -1;
     const move: Move = { grip: g, steps: toStops || !spec.grips[g].degrees ? 0 : state.leastSteps(g), stop: 1, dir };
     const turn = resolveMove(state, move);
-    if (turn) play(turn, formatMove(model, move), false);
+    if (turn) play(turn, formatMove(model, move));
     else panel.flash(spec.bars ? `${nameOf(g)} runs into another edge that way` : `${nameOf(g)} has nowhere to stop`);
   };
 
@@ -132,7 +130,7 @@ export async function start(ctx: AppContext, id: AssortedId): Promise<void> {
         animator?.reset(state.clone());
         scrambleList = s.turns.map((t) => t.name);
         for (const t of s.turns) {
-          history.push({ turn: t, name: t.name, listed: false });
+          history.mix({ turn: t, name: t.name });
           state.apply(t, false);
           animator?.enqueue(t, SCRAMBLE_MS / speed);
         }
@@ -167,10 +165,10 @@ export async function start(ctx: AppContext, id: AssortedId): Promise<void> {
       for (const move of seq) {
         const turn = resolveMove(test, move);
         if (!turn) return `Blocked at "${formatMove(model, move)}"`;
-        turns.push({ turn, name: formatMove(model, move), listed: true });
+        turns.push({ turn, name: formatMove(model, move) });
         test.apply(turn, false);
       }
-      for (const t of turns) play(t.turn, t.name, true);
+      for (const t of turns) play(t.turn, t.name);
       return null;
     },
     onView: (v) => {

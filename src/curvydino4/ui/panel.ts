@@ -95,19 +95,6 @@ function template(): string {
     <p class="brand__meta">${PUZZLE_INFO.designer} · ${PUZZLE_INFO.year} · ${PUZZLE_INFO.edgeMm} mm edge · ${MOVING_COUNT} moving pieces · ${STICKER_COUNT} stickers</p>
   </header>
 
-  <section class="card" aria-labelledby="h-turn">
-    <div class="card__head">
-      <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn a layer</h2>
-    </div>
-    <div class="seg seg--sm" role="group" aria-label="Layer to turn" style="margin-bottom:12px">${layers}</div>
-    <div class="edge-grid">${rows}</div>
-    <p class="status" data-ref="status" role="status">Building the pieces…</p>
-    <p class="hint">Pick a layer, then click near a corner to turn it a third of a circle clockwise;
-      Shift-click or right-click turns it back. Drag or two-finger swipe to rotate the view, pinch to zoom.
-      Keys <kbd>A</kbd>–<kbd>T</kbd> turn their corner (Shift reverses), <kbd>1</kbd> <kbd>2</kbd>
-      <kbd>3</kbd> pick the layer.</p>
-  </section>
-
   <div class="actions">
     <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
     <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
@@ -117,6 +104,29 @@ function template(): string {
 
   ${scrambleCard(`${TIMING.scrambleTurns} turns`, `Random outer (<code>A</code>) and inner
       (<code>2A</code>) turns, played from solved, so these turns alone make this position.`)}
+
+  <section class="card" aria-labelledby="h-turn">
+    <div class="card__head">
+      <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn a layer</h2>
+    </div>
+    <div class="seg seg--sm" role="group" aria-label="Layer to turn" style="margin-bottom:12px">${layers}</div>
+    <div class="edge-grid">${rows}</div>
+    <p class="status" data-ref="status" role="status">Building the pieces…</p>
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Pick a layer, then click near a corner to turn it a third of a circle clockwise;
+      Shift-click or right-click turns it back. Drag or two-finger swipe to rotate the view, pinch to zoom.
+      Keys <kbd>A</kbd>–<kbd>T</kbd> turn their corner (Shift reverses), <kbd>1</kbd> <kbd>2</kbd>
+      <kbd>3</kbd> pick the layer.</p>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
 
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
@@ -131,14 +141,6 @@ function template(): string {
     <p class="hint hint--tight">The 20 corners are <code>A</code> to <code>T</code>, each turning a third of a
       circle clockwise seen from outside; <code>'</code> turns it back. <code>2A</code> is the inner layer alone,
       <code>Aw</code> both layers. <code>(…)2</code> repeats, <code>[X, Y]</code> means X Y X′ Y′.</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">

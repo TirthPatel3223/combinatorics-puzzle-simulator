@@ -50,16 +50,16 @@ export function start(ctx: AppContext, id: ClockId): void {
       scramble: scrambleList,
     });
 
-  const play = (moves: readonly Move[], record = true) => {
+  const play = (moves: readonly Move[], record: 'push' | 'mix' | null = 'push') => {
     for (const m of moves) {
       clock.play(m);
-      if (record) history.push(m);
+      if (record) history[record](m);
     }
     animator.enqueue(moves);
     report();
   };
   const replay = (move: Move | null) => {
-    if (move) play([move], false);
+    if (move) play([move], null);
   };
   const turn = (hours: number) => play([turnMove(clock, wheel, hours)]);
   const chooseWheel = (w: number) => {
@@ -89,7 +89,7 @@ export function start(ctx: AppContext, id: ClockId): void {
       const moves = scramble(spec);
       restart();
       scrambleList = moves.map((m) => m.name);
-      play(moves);
+      play(moves, 'mix');
     },
     onReset: () => {
       restart();
@@ -98,18 +98,18 @@ export function start(ctx: AppContext, id: ClockId): void {
     },
     onUndo: () => replay(history.undo()),
     onRedo: () => replay(history.redo()),
-    onAlgorithm: (text) => history.apply(() => {
+    onAlgorithm: (text) => {
       try {
         play(parseMoves(clock, text));
         return null;
       } catch (e) {
         return e instanceof Error ? e.message : 'Invalid moves';
       }
-    }),
+    },
     onView: (v) => {
       stage.setView('front', true);
       // Pins and wheels are named as seen, so looking at the other side means turning the clock over. It is no move to undo.
-      if (clock.flipped !== (v === 'back')) play([FLIP], false);
+      if (clock.flipped !== (v === 'back')) play([FLIP], null);
     },
     onLabels: (on) => labels.setVisible(on),
     onSpeed: (f) => {

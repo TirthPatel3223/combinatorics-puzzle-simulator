@@ -83,23 +83,6 @@ function template(): string {
     <p class="brand__meta">${PUZZLE_INFO.sizeMm} mm · 8 corners · 8 edges · a middle in two halves</p>
   </header>
 
-  <section class="card" aria-labelledby="h-turn">
-    <div class="card__head">
-      <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn</h2>
-    </div>
-    <button type="button" class="btn btn--primary sq1-slash" data-ref="slash">Slice <kbd>S</kbd></button>
-    <div class="edge-grid">
-      ${row('Top', 0)}
-      ${row('Bottom', 1)}
-    </div>
-    <p class="status" data-ref="status" role="status">Building the pieces…</p>
-    <p class="hint">The plain arrows turn a layer to the next place where the slice is free; the 30°
-      arrows move it one step. Click a top or bottom piece to turn its layer (Shift-click or
-      right-click for the other way), or a middle piece to slice. Drag to rotate the view, pinch to
-      zoom. Keys <kbd>U</kbd> and <kbd>D</kbd> turn to the next cut, <kbd>E</kbd> and <kbd>C</kbd> turn
-      30° (Shift reverses), and <kbd>S</kbd> slices.</p>
-  </section>
-
   <div class="actions">
     <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
     <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
@@ -111,6 +94,33 @@ function template(): string {
       steps of 30°, each clockwise seen from its own face; <code>/</code> is the slice. Start with
       yellow up and red in front.`)}
 
+  <section class="card" aria-labelledby="h-turn">
+    <div class="card__head">
+      <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn</h2>
+    </div>
+    <button type="button" class="btn btn--primary sq1-slash" data-ref="slash">Slice <kbd>S</kbd></button>
+    <div class="edge-grid">
+      ${row('Top', 0)}
+      ${row('Bottom', 1)}
+    </div>
+    <p class="status" data-ref="status" role="status">Building the pieces…</p>
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">The plain arrows turn a layer to the next place where the slice is free; the 30°
+      arrows move it one step. Click a top or bottom piece to turn its layer (Shift-click or
+      right-click for the other way), or a middle piece to slice. Drag to rotate the view, pinch to
+      zoom. Keys <kbd>U</kbd> and <kbd>D</kbd> turn to the next cut, <kbd>E</kbd> and <kbd>C</kbd> turn
+      30° (Shift reverses), and <kbd>S</kbd> slices.</p>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="h-moves">
+    <div class="card__head">
+      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
+      <span class="count" data-ref="count">0</span>
+    </div>
+    <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
+
   <section class="card" aria-labelledby="h-alg">
     <label id="h-alg" class="field-label" for="alg-input">Algorithm</label>
     <form class="alg" data-ref="algForm" autocomplete="off">
@@ -121,14 +131,6 @@ function template(): string {
     <div class="btn-row">
       ${EXAMPLES.map((e, i) => `<button type="button" class="btn btn--ghost" data-example="${i}">${e.name}</button>`).join('')}
     </div>
-  </section>
-
-  <section class="card" aria-labelledby="h-moves">
-    <div class="card__head">
-      <h2 id="h-moves" class="eyebrow eyebrow--flush">Moves</h2>
-      <span class="count" data-ref="count">0</span>
-    </div>
-    <div class="history" data-ref="history" aria-live="polite"></div>
   </section>
 
   <section class="card" aria-labelledby="h-view">

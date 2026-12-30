@@ -76,18 +76,6 @@ function template(): string {
     <p class="brand__meta">2010 · 75 mm · 98 base pieces · 24 wing carriers · 24 spinning + pinions · 4:40 ratio</p>
   </header>
 
-  <section class="card" aria-labelledby="h-turn">
-    <h2 id="h-turn" class="eyebrow">Turn (180° Outer · 90° Inner)</h2>
-    <p class="mode-note">Every 180° outer face turn (<code>U2</code>) orbits its adjacent inner wing layer
-      at exact half speed (90° CW), spinning both the 4-flute wing gears (<code>52</code>) and 4-petal
-      <code>+</code> cross pinions (<code>51</code>) 2.5 revolutions (900° ≡ 180° wing flip) while keeping the
-      5×5×5 cubic. <code>U2</code> and <code>U2′</code> are distinct inverses (order 4).</p>
-    <div class="face-grid">${row(false)}${row(true)}</div>
-    <p class="status" data-ref="status" role="status"></p>
-    <p class="hint">Click any face for 180° CW (Shift/right-click for 2′ CCW).
-      Keys <kbd>U</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>B</kbd> <kbd>L</kbd> <kbd>R</kbd>.</p>
-  </section>
-
   <div class="actions">
     <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
     <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
@@ -97,14 +85,18 @@ function template(): string {
 
   ${scrambleCard('random 180° geared turns')}
 
-  <section class="card" aria-labelledby="h-alg">
-    <label id="h-alg" class="field-label" for="g5-alg">Algorithm</label>
-    <form class="alg" data-ref="algForm" autocomplete="off">
-      <input id="g5-alg" class="alg__input" data-ref="alg" type="text" spellcheck="false" placeholder="(R2 U2)4" />
-      <button type="submit" class="btn btn--pill">Apply</button>
-    </form>
-    <p class="alg__error" data-ref="algError" role="alert" hidden></p>
-    <p class="hint hint--tight"><code>R2</code> = 180° outer + 90° inner + 180° wing flip. <code>R4</code> rotates only the inner <code>r</code> slice 180°.</p>
+  <section class="card" aria-labelledby="h-turn">
+    <h2 id="h-turn" class="eyebrow">Turn (180° Outer · 90° Inner)</h2>
+    <p class="mode-note">Every 180° outer face turn (<code>U2</code>) orbits its adjacent inner wing layer
+      at exact half speed (90° CW), spinning both the 4-flute wing gears (<code>52</code>) and 4-petal
+      <code>+</code> cross pinions (<code>51</code>) 2.5 revolutions (900° ≡ 180° wing flip) while keeping the
+      5×5×5 cubic. <code>U2</code> and <code>U2′</code> are distinct inverses (order 4).</p>
+    <div class="face-grid">${row(false)}${row(true)}</div>
+    <p class="status" data-ref="status" role="status"></p>
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Click any face for 180° CW (Shift/right-click for 2′ CCW).
+      Keys <kbd>U</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>B</kbd> <kbd>L</kbd> <kbd>R</kbd>.</p>
+    </details>
   </section>
 
   <section class="card" aria-labelledby="h-moves">
@@ -113,6 +105,16 @@ function template(): string {
       <span class="count" data-ref="count">0</span>
     </div>
     <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-alg">
+    <label id="h-alg" class="field-label" for="g5-alg">Algorithm</label>
+    <form class="alg" data-ref="algForm" autocomplete="off">
+      <input id="g5-alg" class="alg__input" data-ref="alg" type="text" spellcheck="false" placeholder="(R2 U2)4" />
+      <button type="submit" class="btn btn--pill">Apply</button>
+    </form>
+    <p class="alg__error" data-ref="algError" role="alert" hidden></p>
+    <p class="hint hint--tight"><code>R2</code> = 180° outer + 90° inner + 180° wing flip. <code>R4</code> rotates only the inner <code>r</code> slice 180°.</p>
   </section>
 
   <section class="card" aria-labelledby="h-view">
@@ -226,7 +228,7 @@ export function createGear5Panel(root: HTMLElement, handlers: Gear5PanelHandlers
     if (view.moves.length === 0 && view.redoable.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'history__empty';
-      empty.textContent = 'No moves yet. Turn a face, or type an algorithm above.';
+      empty.textContent = 'No moves yet. Turn a face, or type an algorithm below.';
       historyEl.append(empty);
     } else {
       for (const m of view.moves) historyEl.append(chip(formatMove(m), false));

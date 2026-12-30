@@ -68,7 +68,7 @@ export async function start(ctx: AppContext): Promise<void> {
     onReset: reset,
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => history.apply(() => algorithm(text)),
+    onAlgorithm: (text) => algorithm(text),
     onView: (view) => {
       stage.setView(view);
       panel.setView(view);

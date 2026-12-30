@@ -59,7 +59,6 @@ const ICON = {
 
 const pretty = (move: string) => move.replace(/-$/, '−');
 const HOURS = [-3, -1, 1, 3, 6];
-const signed = (h: number) => `${Math.abs(h)}${h < 0 ? '−' : '+'}`;
 
 function template(spec: ClockSpec): string {
   const code = (s: string) => `<code>${s}</code>`;
@@ -79,26 +78,6 @@ function template(spec: ClockSpec): string {
     <p class="brand__meta">${spec.meta} · ${spec.dials.length} dials a side · ${spec.pins.length} pins · ${one ? '1 wheel' : `${spec.wheels.length} wheels`}</p>
   </header>
 
-  <section class="card" aria-labelledby="h-turn">
-    <h2 id="h-turn" class="eyebrow">Turn a wheel</h2>
-    ${
-      one
-        ? ''
-        : `<div class="seg seg--wheels" role="group" aria-label="Wheel">${spec.wheels.map((_, i) => `<button type="button" data-wheel="${i}"${i ? '' : ' class="is-on"'}>${wheelName(spec, i)}</button>`).join('')}</div>`
-    }
-    <div class="clock-row">${HOURS.map((h) => `<button type="button" class="mv mv--edge" data-hours="${h}" title="${Math.abs(h)} ${Math.abs(h) === 1 ? 'hour' : 'hours'} ${h < 0 ? 'anticlockwise' : 'clockwise'}">${signed(h)}</button>`).join('')}</div>
-    <p class="field-label">Pins</p>
-    <div class="clock-row">
-      <button type="button" class="mv mv--slice" data-action="up" title="Every pin towards you">All up</button>
-      <button type="button" class="mv mv--slice" data-action="down" title="Every pin away from you">All down</button>
-      <button type="button" class="mv mv--slice" data-action="flip" title="y2 (F)">Turn over</button>
-    </div>
-    <p class="status" data-ref="status" role="status"></p>
-    <p class="hint">Click a pin to push it through. Click ${one ? 'the dial at the slot in the rim' : 'a dial at a wheel'} to turn it an hour clockwise, Shift-click or
-      right-click for anticlockwise. A pin that is up joins the dials around it on this side; one that is down joins them on the other side.</p>
-    <p class="hint hint--tight">Keys: <kbd>←</kbd> <kbd>→</kbd> turn${one ? '' : `, <kbd>1</kbd>–<kbd>${spec.wheels.length}</kbd> choose the wheel`}, <kbd>F</kbd> turn over.</p>
-  </section>
-
   <div class="actions">
     <button type="button" class="btn btn--primary" data-action="scramble">${ICON.shuffle}<span>Scramble</span></button>
     <button type="button" class="btn btn--ghost" data-action="reset" title="Back to solved">${ICON.reset}<span>Reset</span></button>
@@ -108,14 +87,26 @@ function template(spec: ClockSpec): string {
 
   ${scrambleCard(spec.wca ? 'As at competitions' : 'Every position equally likely')}
 
-  <section class="card" aria-labelledby="h-alg">
-    <label id="h-alg" class="field-label" for="alg-input">Moves in writing</label>
-    <form class="alg" data-ref="algForm" autocomplete="off">
-      <input id="alg-input" class="alg__input" data-ref="alg" type="text" spellcheck="false" placeholder="${spec.wca ? 'UR3+ y2 ALL2-' : `1-3v ${w}:3+`}" />
-      <button type="submit" class="btn btn--pill">Apply</button>
-    </form>
-    <p class="alg__error" data-ref="algError" role="alert" hidden></p>
-    <p class="hint hint--tight">${legend}</p>
+  <section class="card" aria-labelledby="h-turn">
+    <h2 id="h-turn" class="eyebrow">Turn a wheel</h2>
+    ${
+      one
+        ? ''
+        : `<div class="seg seg--wheels" role="group" aria-label="Wheel">${spec.wheels.map((_, i) => `<button type="button" data-wheel="${i}"${i ? '' : ' class="is-on"'}>${wheelName(spec, i)}</button>`).join('')}</div>`
+    }
+    <div class="clock-row">${HOURS.map((h) => `<button type="button" class="mv mv--edge" data-hours="${h}" title="${Math.abs(h)} ${Math.abs(h) === 1 ? 'hour' : 'hours'} ${h < 0 ? 'anticlockwise' : 'clockwise'}">${h < 0 ? '↺' : '↻'} ${Math.abs(h)} h</button>`).join('')}</div>
+    <p class="field-label">Pins</p>
+    <div class="clock-row">
+      <button type="button" class="mv mv--slice" data-action="up" title="Every pin towards you">All up</button>
+      <button type="button" class="mv mv--slice" data-action="down" title="Every pin away from you">All down</button>
+      <button type="button" class="mv mv--slice" data-action="flip" title="y2 (F)">Turn over</button>
+    </div>
+    <p class="status" data-ref="status" role="status"></p>
+    <details class="help"><summary>Mouse, touch and keys</summary>
+      <p class="hint">Click a pin to push it through. Click ${one ? 'the dial at the slot in the rim' : 'a dial at a wheel'} to turn it an hour clockwise, Shift-click or
+      right-click for anticlockwise. A pin that is up joins the dials around it on this side; one that is down joins them on the other side.</p>
+    <p class="hint hint--tight">Keys: <kbd>←</kbd> <kbd>→</kbd> turn${one ? '' : `, <kbd>1</kbd>–<kbd>${spec.wheels.length}</kbd> choose the wheel`}, <kbd>F</kbd> turn over.</p>
+    </details>
   </section>
 
   <section class="card" aria-labelledby="h-moves">
@@ -124,6 +115,16 @@ function template(spec: ClockSpec): string {
       <span class="count" data-ref="count">0</span>
     </div>
     <div class="history" data-ref="history" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-alg">
+    <label id="h-alg" class="field-label" for="alg-input">Moves in writing</label>
+    <form class="alg" data-ref="algForm" autocomplete="off">
+      <input id="alg-input" class="alg__input" data-ref="alg" type="text" spellcheck="false" placeholder="${spec.wca ? 'UR3+ y2 ALL2-' : `1-3v ${w}:3+`}" />
+      <button type="submit" class="btn btn--pill">Apply</button>
+    </form>
+    <p class="alg__error" data-ref="algError" role="alert" hidden></p>
+    <p class="hint hint--tight">${legend}</p>
   </section>
 
   <section class="card" aria-labelledby="h-view">

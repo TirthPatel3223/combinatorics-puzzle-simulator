@@ -134,7 +134,7 @@ export function start(ctx: AppContext, id: BigminxId): void {
     },
     onUndo: undo,
     onRedo: redo,
-    onAlgorithm: (text) => history.apply(() => {
+    onAlgorithm: (text) => {
       if (loading) return 'Still building geometry…';
       if (scrambling) return 'Wait for the scramble to finish.';
       let moves: Move[];
@@ -149,7 +149,7 @@ export function start(ctx: AppContext, id: BigminxId): void {
       }
       report();
       return null;
-    }),
+    },
     onView: (v) => {
       stage.setView(v, true);
       panel.setView(v);

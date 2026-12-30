@@ -57,9 +57,9 @@ export function start(ctx: AppContext): void {
     state.apply(turnOf(move));
     animator.enqueue(turnOf(move), ms / speed);
   };
-  const play = (move: Move, ms: number = TIMING.turnMs) => {
+  const play = (move: Move) => {
     history.push(move);
-    show(move, ms);
+    show(move, TIMING.turnMs);
   };
   const turnGrip = (grip: number, anticlockwise: boolean) => {
     play({ grip, steps: 1, stop: 0, dir: anticlockwise ? 1 : -1 });
@@ -87,7 +87,10 @@ export function start(ctx: AppContext): void {
     onScramble: () => {
       restart();
       scrambleList = scrambleNow('masterball', () => scrambleText());
-      for (const move of parseSequence(MODEL, scrambleList.join(' '))) play(move, TIMING.scrambleMs);
+      for (const move of parseSequence(MODEL, scrambleList.join(' '))) {
+        history.mix(move);
+        show(move, TIMING.scrambleMs);
+      }
       report();
     },
     onReset: () => {
@@ -104,7 +107,7 @@ export function start(ctx: AppContext): void {
       } catch (e) {
         return e instanceof Error ? e.message : 'Invalid algorithm';
       }
-      history.apply(() => seq.forEach((move) => play(move)));
+      seq.forEach((move) => play(move));
       report();
       return null;
     },
