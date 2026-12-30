@@ -99,7 +99,7 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
     ...body.flatMap((f, i): [Surf, number][] => (i === face || !!f.inner !== piece.inner || (f.part ?? 0) !== (body[face].part ?? 0) ? [] : [[f.s, -1]])),
     ...(model.spec.holes ?? []).map((h): [Surf, number] => [look.brim === undefined ? h : grown(h, look.brim - border), 1]),
     // The stickers of what is in a shell run on under it.
-    ...cuts.flatMap((c, i): [Surf, number][] => (piece.sides[i] && !(piece.inner && c.s === model.spec.shell) ? [[c.s === model.spec.shell && look.brim !== undefined ? grown(c.s, look.brim - border) : c.s, piece.sides[i]]] : [])),
+    ...cuts.flatMap((c, i): [Surf, number][] => (piece.sides[i] && !c.behind && !(piece.inner && c.s === model.spec.shell) ? [[c.s === model.spec.shell && look.brim !== undefined ? grown(c.s, look.brim - border) : c.s, piece.sides[i]]] : [])),
     ...drawn.map(([q, side]): [Surf, number] => [q, side]),
     ...(body[face].trim ?? []).map(([q, side]): [Surf, number] => [q, side]),
   ];
