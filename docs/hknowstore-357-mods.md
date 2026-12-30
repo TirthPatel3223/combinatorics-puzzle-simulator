@@ -72,7 +72,7 @@ photos each. "Wrong" is the first photo with every cut moved by 0.08 of half the
 | --- | --- | --- |
 | Axis | 0.852, 0.880, 0.863 | 0.793 |
 | Fisher | 0.899, 0.911, 0.909 | 0.846 |
-| Mirror | 0.872, 0.926, 0.897 | 0.813 |
+| Mirror | 0.933, 0.926, 0.897 | 0.846 |
 | Curvy Mirror | 0.894, 0.882, 0.908 | 0.787 |
 
 The photos are the maker's shop pictures, cropped, and are not committed. The borders of the Mirror and the Curvy Mirror
