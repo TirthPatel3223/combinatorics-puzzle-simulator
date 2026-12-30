@@ -55,7 +55,7 @@ What came out, and how sure it is:
 - **Rhomdo.** Fitted freely, one line of the Skewb lay 0.13° from a threefold line of the body and the odd turn was 59.2°. So the exact values are used: that line, a sixth of a turn round it, and 60°.
 - **Copter Ghost.** The fit gave a tilt of 0.7° and edges askew by 28.5° and 29.5°. The app has no tilt and 29° for both.
 - **Copter cuts.** Both copters were fitted on their own, and their curves differ by at most 0.02 on the visible part.
-- **Hexaminx.** Seven frames of the video show all six sides. Each frame fits in one of the 24 ways to hold a cube and is clearly worse in all others, and together they give 12.0° and 44.9°. No third layer makes it better. In the video one layer stands out a little, so the cube bulges on one side; the app's is flush.
+- **Hexaminx.** Seven frames of the video (at 10, 14, 16, 20, 53, 102 and 140 s) show all six sides. Each frame fits in one of the 24 ways to hold a cube and is clearly worse in all others, and together they give 12.0° and 44.9°. No third layer makes it better. An eighth frame, at 98 s, was left out of the fit; it only got a camera of its own afterwards, with the model held fixed (`fits.py cams_hexa`), and scores 0.920. The camera at 10 s was found the same way, from the corners of both sides it shows. In the video one layer stands out a little, so the cube bulges on one side; the app's is flush.
 - **Megaminx Mirror.** The middle moved straight towards an edge of the dodecahedron (to 0.5°).
 - **Curves near the axis.** No photo shows a cut nearer to its axis than about 0.7. There the curves are drawn so that only the layers cross that should, which leaves no scraps inside. That part is a guess.
 
@@ -87,13 +87,13 @@ over each other there is nothing. `hollow` in the spec says which parts are miss
 |---|---|---|---|
 | Megaminx Mirror | 3 | 0.917, 0.916, 0.911 | 0.797–0.813 |
 | Kilohexaminx Mirror | 4 | 0.950, 0.941, 0.942, 0.948 | 0.783–0.825 |
-| Hexaminx Ghost | 7 | 0.936, 0.940, 0.962, 0.933, 0.913, 0.908, 0.946 | 0.755–0.789 |
+| Hexaminx Ghost | 8 | 0.936, 0.940, 0.962, 0.933, 0.913, 0.938, 0.946, 0.920 | 0.755–0.789 |
 | Curvy Copter Mirror | 3 | 0.909, 0.910, 0.893 | 0.762–0.771 |
 | Curvy Copter Ghost | 3 | 0.903, 0.899, 0.892 | 0.789–0.808 |
 | Rhomdo Ghost Skewb | 3 | 0.937, 0.940, 0.932 | 0.875–0.883 |
 | Ghost FTO | 6 | 0.959, 0.950, 0.943, 0.931, 0.945, 0.923 | 0.839–0.882 |
 
-These are the photos the shapes were fitted on; there are no others that show the whole puzzle solved. The makers' sticker logos count against the score.
+These are the photos the shapes were fitted on, except for the last frame of the Hexaminx (98 s), which only its camera was fitted to. The makers' sticker logos count against the score.
 
 ## Guesses
 
