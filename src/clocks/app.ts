@@ -28,9 +28,9 @@ export function start(ctx: AppContext, id: ClockId): void {
   let hover: Hit | null = null;
   let hoverTurn = false;
 
-  const stage = createStage(ctx.stageEl, CLOCK_VIEWS, 'corner');
+  const stage = createStage(ctx.stageEl, CLOCK_VIEWS, 'front');
   const model = new ClockModel(spec);
-  // Turning the clock over (y2) turns this group, so that the three views show whichever side is towards you.
+  // Turning the clock over (y2) turns this group, so that the camera stays where it is.
   const over = new THREE.Group();
   over.add(model.root);
   stage.root.add(over);
@@ -107,8 +107,9 @@ export function start(ctx: AppContext, id: ClockId): void {
       }
     }),
     onView: (v) => {
-      stage.setView(v, true);
-      panel.setView(v);
+      stage.setView('front', true);
+      // Pins and wheels are named as seen, so looking at the other side means turning the clock over. It is no move to undo.
+      if (clock.flipped !== (v === 'back')) play([FLIP], false);
     },
     onLabels: (on) => labels.setVisible(on),
     onSpeed: (f) => {

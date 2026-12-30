@@ -5,7 +5,8 @@
  */
 
 import { type Mat3, type Vec3, axisAngleMat3, dot, length, mat3Transpose, mat3Vec, normalize } from '../../puzzle/vec';
-import { type Draft, type Family, BLACK, BLUE, CUBE, CUBE_VIEWS, D, FACES, GREEN, ORANGE, RED, WHITE, X, Y, YELLOW, Z, at, cutsOf, grip, groupOf, neg } from '../kit';
+import { SILVER, silver } from '../../render/silver';
+import { type Draft, type Family, CUBE, CUBE_VIEWS, D, FACES, X, Y, Z, at, cutsOf, grip, groupOf, neg } from '../kit';
 import type { Cut, Grip, Spec } from '../spec';
 import { cylinder, plane } from '../surface';
 
@@ -49,14 +50,14 @@ const mirror = (): Draft => {
     name: 'Lee Mirror Crazy 3×3×2', kind: 'Crazy mirror cube', meta: 'Lee · JuMo · 7.1 cm wide', example: "M U2 M'",
     about: 'A 3×3×2 in one colour whose layers all differ in thickness, with a circle through both big faces. The circles always go with the layer that holds one glued corner. With a middle slice turned up by a quarter, the top can still make half a turn: that parts the two circles. Only the shape tells when it is solved.',
     body: FACES.map(({ n }) => ({ s: plane(n, Math.abs(dot(n, vec(half))) - dot(n, m)), color: 0 })),
-    colors: ['#d9a53a'],
+    colors: [SILVER],
     offset: m,
     group: ONE,
     cuts,
     grips: turns(cut),
     under: plain(cuts),
     carry: { corner: at('DBL'), still: 'all' },
-    look: { plastic: BLACK, border: 0.04, corner: 0.03, round: 0.024, ridge: 0.036 },
+    look: silver(0.04),
     shifts: true, scramble: 30, phrases: PARTING, rounds: 8,
     views: CUBE_VIEWS,
   };
@@ -82,16 +83,16 @@ const ghost = (): Draft => {
   const view = (dir: Vec3, up: Vec3) => ({ dir: own(dir), up: own(up) });
   return {
     name: 'Lee Ghost Crazy 3×3×2', kind: 'Crazy ghost cube', meta: 'Lee · JuMo · 8 cm', example: `d${askew < 0 ? '' : "'"} R U R`,
-    about: `A cube in six colours round a crazy 3×3×2 that is tilted and stands off its middle. The outer parts of the lower layer are turned away from the rest, so at first only the big layers move: turn the lower one by ${degrees}° (d) and all cuts line up. The two circles go with the upper layer, which holds one glued corner. The pieces all differ, so the shape tells where each belongs.`,
-    body: FACES.map(({ n }, i) => ({ s: plane(own(n), 1 - dot(n, m)), color: i })),
-    colors: [WHITE, YELLOW, ORANGE, RED, GREEN, BLUE],
+    about: `A cube in one colour round a crazy 3×3×2 that is tilted and stands off its middle. The outer parts of the lower layer are turned away from the rest, so at first only the big layers move: turn the lower one by ${degrees}° (d) and all cuts line up. The two circles go with the upper layer, which holds one glued corner. The pieces all differ, so the shape tells where each belongs.`,
+    body: FACES.map(({ n }) => ({ s: plane(own(n), 1 - dot(n, m)), color: 0 })),
+    colors: [SILVER],
     offset: own(m),
     group: ONE,
     cuts,
     grips: [...turns(cut), { ...grip(name, `bottom layer by ${degrees}°`, 'Line up', neg(Y), [[plane(Y, 0), -1]], degrees, 0), cycle: 360 / gcd(360, degrees) }],
     under: plain(cuts),
     carry: { corner: at('UBL'), still: 'all' },
-    look: { plastic: BLACK, border: 0.035, corner: 0.025, round: 0.022, ridge: 0.036 },
+    look: silver(0.038),
     shifts: true, scramble: 30, phrases: PARTING, rounds: 8,
     tips: true,
     opening: askew < 0 ? 'd' : "d'",

@@ -4,7 +4,7 @@ import { AXIS_INDEX, FACE_AXIS, FACE_NORMAL, FACES, type FaceId, rotateFace } fr
 import { type CuboidPieceDef, buildCuboidModel } from '../../src/cuboids/model';
 import { buildCuboidSceneAssets, innerStickers } from '../../src/cuboids/render/meshes';
 import { buildCuboidGeometry } from '../../src/cuboids/render/pieces';
-import { LOOK } from '../../src/cuboids/config';
+import { LOOK, stickerCorner } from '../../src/cuboids/config';
 import { generateDetailedScramble } from '../../src/cuboids/scramble';
 import { CuboidState } from '../../src/cuboids/state';
 import { mulberry32 } from '../../src/puzzle/moves';
@@ -130,7 +130,8 @@ describe('stickers on the hidden sides', () => {
       }
       expect([...area.keys()].sort()).toEqual((p.inner ?? []).map((s) => s.face).sort());
       // One colour or two, a full side carries the same sticker as an outer one.
-      const full = (2 * (unit - geo.stickerMargin)) ** 2 - (4 - Math.PI) * geo.stickerRadius ** 2;
+      const side = 2 * (unit - geo.stickerMargin);
+      const full = side ** 2 - (4 - Math.PI) * stickerCorner(side, side, geo.stickerRadius) ** 2;
       for (const s of p.inner ?? []) if (!s.ring) expect(area.get(s.face)! / full).toBeCloseTo(1, 1);
     }
   });

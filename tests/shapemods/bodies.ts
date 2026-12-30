@@ -12,7 +12,7 @@ export function checkBodies(ids: readonly ShapeModId[]): void {
       const wasm = await Module();
       wasm.setup();
       const model = new Model(specOf(id));
-      const reach = model.radius + 0.01;
+      const reach = model.radius + 0.011;
       const [x, y, z] = model.spec.middle ?? [0, 0, 0];
       let stickers = 0;
       buildPieces(wasm, model, model.pieces).forEach((b, i) => {

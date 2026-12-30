@@ -20,6 +20,7 @@ MINE = [
     ph('tony-v-robot-cube@half', 'ci_rob_0.jpg', (.415, .35, .94, .857), (.6, .6, 1), swap={0: 3, 1: 2, 2: 1, 3: 0, 4: 5, 5: 4}),
     ph('tony-trophy-infinity-cube', 'tony-trophy-infinity-cube_0.jpg', (.515, .245, .96, .868), (1, .45, 1)),
     ph('tony-trophy-infinity-cube', 'lm_inf_4453.jpg', (.04, .055, .945, .932), (-.6, .4, 1)),
+    ph('tony-overlapping-cube', 'lm_ov_2552.jpg', (.16, .085, .848, .855), (0, .5, 1)),
 ]
 L.P = MINE; L.OUT = 'fit-out/bandaged/overlapping/'; os.makedirs(L.OUT, exist_ok=True); L.OLD = {}; os.environ['NOWRONG'] = '1'
 RADII = ('1.9', '1.95', '2', '2.05', '2.1', '2.15', '2.2'); SMALL = '1.8'; PUSH = (-.05, -.025, 0, .025, .05)

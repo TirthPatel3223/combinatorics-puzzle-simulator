@@ -3,7 +3,7 @@
 Seven Ghost Cubes in bodies other than a cube, all by Manish Rathod (Manqube, India), and Ji's Dia-in-Dia Octahedron. The ghosts run on the engine of the
 [N×N mods](gridmods.md), `src/gridmods`; their numbers are in `ghostSolids.ts`. The Dia-in-Dia runs on `src/assorted`, in `families/diamond.ts`.
 
-| Puzzle | `?puzzle=` | Store code | Plastic, stickers | Pieces |
+| Puzzle | `?puzzle=` | Store code | Plastic, stickers in the shop | Pieces |
 |---|---|---|---|---|
 | [3×3 Hexagonal Ghost](https://manqube.com/puzzles/3x3x3-hexagonal-ghost/) | `manqube-3x3-hexagonal-ghost` | CB5512 | blue, white | 26 |
 | [3×3 Hexagonal Bipyramid Ghost](https://thedesignerpuzzles.com/product/3x3x3-hexagonal-bipyramid-ghost-cube/) | `manqube-3x3-hexagonal-bipyramid-ghost` | CB5498 | black, silver | 26 |
@@ -15,7 +15,7 @@ Seven Ghost Cubes in bodies other than a cube, all by Manish Rathod (Manqube, In
 | Dia-in-Dia Octahedron (Ji) | `ji-dia-in-dia-octahedron` | CB5815 | black, eight colours | 26 |
 
 **Ghosts.** A 3×3×3 or 4×4×4 lies tilted in the body, and in the solved puzzle every layer of one stack stands at an angle of its own. The first turns line the layers
-up; they are part of every scramble and are listed like any other. From then on every layer always turns, and every turn changes the shape. All stickers have one colour, so the
+up; they are part of every scramble and are listed like any other. From then on every layer always turns, and every turn changes the shape. In the app they are all black with silver stickers ([why](mirror-and-ghost-look.md)), so the
 puzzle is solved by shape. No puzzle in the app has the same body and cuts.
 
 **Dia-in-Dia.** A plain 3×3×3 under an octahedron. The six tips are the core's centres and reach down to the middles of the edges, so what is left of each side is a triangle, cut into

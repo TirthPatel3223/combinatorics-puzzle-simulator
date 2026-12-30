@@ -51,6 +51,10 @@ Six from HKNowStore. The links go to the collection of the Twisty Puzzles Museum
 | [Pyramium](https://twistypuzzles.com/app/museum/museum_showitem.php?pkey=9997) | `pyramium` | Six circles in a triangle, 90° | 83 |
 | [VeryPuzzle Algol](https://twistypuzzles.com/app/museum/museum_showitem.php?pkey=6103) | `verypuzzle-algol` | Two circles of clear pieces round discs, 36° | 35 |
 
+## Views
+
+Where all circles turn in one plane the panel offers one view, Front (src/rounds/views.ts works that out from the axes). The Seven Star UFO, the Snow Mystery and the Super Star also turn parts out of the plane and keep Corner, Face-on and Edge.
+
 ## The 2-Circle Puzzles
 
 - **Cuts.** Two circles of radius 0.7275 stand 1 apart in a frame of radius 0.872. The part one circle has inside the other is a lens. Turned by 60° about its own middle again and again, the lens's

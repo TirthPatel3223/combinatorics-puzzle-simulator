@@ -54,6 +54,8 @@ export interface Look {
   readonly inner?: number;
   /** No stickers: the outsides of the pieces are plastic in the face's colour. */
   readonly skin?: 'paint';
+  /** Black with silver stickers cut to the plastic of each piece: the look of every mirror and ghost (src/render/silver.ts). */
+  readonly silver?: true;
 }
 
 export interface LookFrom {

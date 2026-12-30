@@ -4,6 +4,7 @@
  */
 
 import { type Mat3, type Vec3, axisAngleMat3, dot, mat3Mul, mat3Transpose, mat3Vec, normalize } from '../puzzle/vec';
+import { SILVER, silver } from '../render/silver';
 import { BOX_VIEWS, CUBE, D, MINX, MINX_VIEWS, O, X, Y, Z, hidden, look, minx, neg, pre, rotvec, skewb, solid } from './frames';
 import type { GhostId } from './ghostIds';
 import type { Grip, Side, Spec } from './spec';
@@ -19,17 +20,15 @@ type Odd = readonly (readonly [name: string, degrees: number])[];
  * No photo shows a cut nearer to its axis than about 0.7: there the curves only keep the layers from crossing where they should not.
  */
 export const GHOSTS_FIT = {
-  megaminx: { center: [-0.0494, 0.1396, -0.0687], curve: [[0.3, 0.36], [0.6, 0.39], [0.72, 0.474], [0.85, 0.617], [1.1, 0.9588]] as Profile, border: 0.018 },
+  megaminx: { center: [-0.0494, 0.1396, -0.0687], curve: [[0.3, 0.36], [0.6, 0.39], [0.72, 0.474], [0.85, 0.617], [1.1, 0.9588]] as Profile, border: 0.022 },
   kilohexaminx: { turn: [0.4244, -0.1526, 0.3654], center: [0.1533, -0.0298, 0.0248], curve: [[0, 0.01], [0.7, 0.43], [1, 0.626], [1.3, 0.8207]] as Profile, border: 0.023, core: 0.55 },
   hexaminx: { turn: [-0.1896, -0.431, 0.242], curve: [[0.3, 0.36], [0.6, 0.39], [0.74, 0.475], [0.85, 0.5793], [1.1, 0.9019]] as Profile, odd: [['D', -12], ['L', 45]] as Odd, border: 0.036 },
   copterMirror: { center: [0.1056, -0.043, 0.1487], curve: [[0.35, 0.4183], [0.65, 0.5814], [0.95, 0.7567], [1.25, 0.9167]] as Profile, border: 0.028, core: 0.45 },
   copterGhost: { turn: [0, 0, 0], curve: [[0.35, 0.3483], [0.65, 0.574], [0.95, 0.7544], [1.25, 0.9229]] as Profile, odd: [['DL', 29], ['UR', -29]] as Odd, border: 0.024, core: 0.45 },
-  rhomdo: { turn: [0.26129, -0.78031, -0.10823], odd: [['DBL', -60]] as Odd, border: 0.018 },
-  fto: { turn: [-0.0389, 0.388, -0.1996], cut: 0.1693, odd: [['UFR', 27], ['DBL', -60]] as Odd, border: 0.013 },
+  rhomdo: { turn: [0.26129, -0.78031, -0.10823], odd: [['DBL', -60]] as Odd, border: 0.03 },
+  fto: { turn: [-0.0389, 0.388, -0.1996], cut: 0.1693, odd: [['UFR', 27], ['DBL', -60]] as Odd, border: 0.018 },
 };
 
-const BLACK = '#15161a';
-const WHITE = '#f1f2f3';
 const DARK = '#0c0d0f';
 const vec = (v: readonly number[]): Vec3 => [v[0], v[1], v[2]];
 const turnOf = (r: readonly number[]): Mat3 | null => (r.some((x) => x) ? rotvec(r) : null);
@@ -63,11 +62,11 @@ const megaminxMirror = (): Rest => {
     name: 'Manish Megaminx Mirror',
     kind: 'Megaminx',
     meta: 'Manish Rathod · Manqube · one colour',
-    about: 'A Curvy Megaminx whose middle lies off the middle of the dodecahedron, so that no two pieces have the same size. Its cuts are bowls, not planes. All stickers are white: it is solved by shape, and turns exactly like a Megaminx.',
+    about: 'A Curvy Megaminx whose middle lies off the middle of the dodecahedron, so that no two pieces have the same size. Its cuts are bowls, not planes. All stickers are silver: it is solved by shape, and turns exactly like a Megaminx.',
     body: solid(minxNormals, null, c),
     middle: neg(c),
-    colors: [WHITE],
-    look: { plastic: BLACK, border, corner: 0.022, round: 0.018 },
+    colors: [SILVER],
+    look: silver(border),
     fine: true,
   };
 };
@@ -80,13 +79,13 @@ const kilohexaminxMirror = (): Rest => {
     name: 'Manish Kilohexaminx Mirror',
     kind: 'Kilominx',
     meta: 'Manish Rathod · Manqube · one colour',
-    about: 'A Kilominx, the 2×2×2 among the dodecahedra, tilted in a cube, with its middle off the middle of the cube. Its twenty pieces all differ and wear the same yellow: it is solved by shape. Where five pieces meet a star is open, and one looks in at the black core.',
+    about: 'A Kilominx, the 2×2×2 among the dodecahedra, tilted in a cube, with its middle off the middle of the cube. Its twenty pieces all differ and wear the same silver: it is solved by shape. Where five pieces meet a star is open, and one looks in at the black core.',
     body: solid(CUBE, null, c),
     middle: neg(c),
-    colors: ['#f7d23e'],
+    colors: [SILVER],
     hollow: threeLayers,
     core: { r: core, color: DARK },
-    look: { plastic: BLACK, border, corner: 0.03, round: 0.025 },
+    look: silver(border),
     views: CUBE_VIEWS,
     scramble: 40,
     legend: INSIDE,
@@ -101,10 +100,10 @@ const hexaminxGhost = (): Rest => {
     name: 'Manish Hexaminx Ghost',
     kind: 'Megaminx',
     meta: 'Manish Rathod · Manqube · one colour',
-    about: `A Curvy Megaminx that was tilted${odd.length ? `, given odd turns on ${odd.length} layers,` : ''} and then cut down to a cube, so that no layer lies along a side.${odd.length ? ` In the solved cube some layers are blocked until ${said(base.lead)} have lined the cuts up.` : ' Every layer can turn at any time.'} All stickers are of glittering gold: it is solved by shape.`,
+    about: `A Curvy Megaminx that was tilted${odd.length ? `, given odd turns on ${odd.length} layers,` : ''} and then cut down to a cube, so that no layer lies along a side.${odd.length ? ` In the solved cube some layers are blocked until ${said(base.lead)} have lined the cuts up.` : ' Every layer can turn at any time.'} All stickers are silver: it is solved by shape.`,
     body: solid(CUBE),
-    colors: ['#dcc262'],
-    look: { plastic: BLACK, border, corner: 0.025, round: 0.02 },
+    colors: [SILVER],
+    look: silver(border),
     views: CUBE_VIEWS,
     example: [...base.lead, 'R', 'U'].join(' '),
     legend: INSIDE,
@@ -163,12 +162,12 @@ const copterMirror = (): Rest => {
   return copterRest(null, copter(curve, null), {
     name: 'Manish Curvy Copter Mirror',
     meta: 'Manish Rathod · Manqube · one colour',
-    about: 'A Curvy Copter whose middle lies off the middle of the cube, so that all its corners, petals and edges differ in size. Every edge turns by 180 degrees; on the way there are stops where only some cuts line up, and from there it jumbles. All stickers are black: it is solved by shape.',
+    about: 'A Curvy Copter whose middle lies off the middle of the cube, so that all its corners, petals and edges differ in size. Every edge turns by 180 degrees; on the way there are stops where only some cuts line up, and from there it jumbles. All stickers are silver: it is solved by shape.',
     body: solid(CUBE, null, c),
     middle: neg(c),
-    colors: ['#1a1b1f'],
-    core: { r: core, color: '#4a2a92' },
-    look: { plastic: '#7a4fd6', border, corner: 0.022, round: 0.016 },
+    colors: [SILVER],
+    core: { r: core, color: DARK },
+    look: silver(border),
   });
 };
 
@@ -181,11 +180,11 @@ const copterGhost = (): Rest => {
     ...solved,
     name: 'Manish Curvy Copter Ghost',
     meta: 'Manish Rathod · Manqube · one colour',
-    about: `A Curvy Copter on which ${odd.length === 2 ? 'two edges' : `${odd.length} edges`} were given odd turns before it was cut down to a cube. In the solved cube many edges are blocked until ${said(solved.lead)} have lined the cuts up. Every edge turns by 180 degrees and to the stops between, where it jumbles. All stickers are white: it is solved by shape.`,
+    about: `A Curvy Copter on which ${odd.length === 2 ? 'two edges' : `${odd.length} edges`} were given odd turns before it was cut down to a cube. In the solved cube many edges are blocked until ${said(solved.lead)} have lined the cuts up. Every edge turns by 180 degrees and to the stops between, where it jumbles. All stickers are silver: it is solved by shape.`,
     body: solid(CUBE),
-    colors: [WHITE],
+    colors: [SILVER],
     core: { r: core, color: DARK },
-    look: { plastic: BLACK, border, corner: 0.022, round: 0.016 },
+    look: silver(border),
     example: [...solved.lead, 'UF', 'UR'].join(' '),
   });
 };
@@ -211,10 +210,10 @@ const rhomdo = (): Rest => {
     ...skewbRest, ...base,
     name: 'Manish Rhomdo Ghost Skewb',
     meta: 'Manish Rathod · Manqube · one colour',
-    about: `A Skewb in a trapezo-rhombic dodecahedron: six rhombs and six trapezoids, the solid of twelve rhombs with one half turned by 60 degrees.${blocked} All stickers are black: it is solved by shape.`,
+    about: `A Skewb in a trapezo-rhombic dodecahedron: six rhombs and six trapezoids, the solid of twelve rhombs with one half turned by 60 degrees.${blocked} All stickers are silver: it is solved by shape.`,
     body: solid(TRAPEZO),
-    colors: ['#141518'],
-    look: { plastic: '#e2ee12', border, corner: 0.03, round: 0.03 },
+    colors: [SILVER],
+    look: silver(border),
     views: { corner: { dir: look(38, 28), up: Y }, face: { dir: Z, up: Y }, edge: { dir: look(30, 0), up: Y } },
     example: [...base.lead, 'UFR', "DFL'"].join(' '),
   };
@@ -247,8 +246,8 @@ const ghostFto = (): Rest => {
     meta: 'Ji · one colour',
     about: `The mechanism of a Master Skewb, whose four pairs of cuts are also those of a Face Turning Octahedron. It was tilted${odd.length ? `, given odd turns on ${odd.length} ${odd.length > 1 ? 'layers' : 'layer'},` : ''} and cut down to a dodecahedron, so that no cut lies along a side.${odd.length ? ` In the solved shape many layers are blocked until ${said(base.lead)} ${odd.length > 1 ? 'have' : 'has'} lined the cuts up.` : ''} It has one colour and is solved by shape.`,
     body: solid(minxNormals),
-    colors: ['#c6c9ce'],
-    look: { plastic: BLACK, border, corner: 0.02, round: 0.016, metal: true },
+    colors: [SILVER],
+    look: silver(border),
     hollow: (sides) => sides.every((s) => s < 0),
     views: MINX_VIEWS,
     scramble: 40,

@@ -6,7 +6,8 @@ with the [Overlapping Cube](siamese.md) and run on the engine of the bandaged cu
 | Part | File |
 | --- | --- |
 | The three puzzles | `src/bandaged/specs/overlapping.ts` |
-| Frame edges and layers, shared with the Overlapping Cube | `src/bandaged/specs/joinedShapes.ts` (`hollowEdge`, `overlapGrips`) |
+| Frame edges and layers, shared with the Overlapping Cube | `src/bandaged/specs/joinedShapes.ts` (`longEdge`, `overlapGrips`) |
+| The solid of a long edge, with its notch | `src/bandaged/notch.ts` |
 | A cubie of a ball | `src/bandaged/ball.ts` |
 | Poses of the photos, layovers | `tools/bandaged/overlapping.ts`, `layover_overlapping.py` |
 | Tests | `tests/bandaged/overlapping.test.ts` |
@@ -28,10 +29,22 @@ The cube's faces lie at 2 from the middle, its cuts at ±1/3 and ±1, as on the 
 All three have numbers of pieces and changes of shape that no other puzzle here has. The family's fourth, the Ball-in-Cube, was built and
 taken out again on 2026-12-29: it has the pieces and turns of the Overlapping Cube.
 
+## The long edges
+
+Rebuilt on 2026-12-29, because gaps and thin bars showed between the centres and the frame. Before, an edge was made of a back and a front with
+a lens-shaped hole between them, and rounding the sharp tips of the front pulled it 0.17 away from the centres.
+
+- **A solid bar.** Over the second layer an edge fills its whole square section and lies against the centres with the same gap as any two parts.
+- **A notch over the middle layer,** a third of a cubie row long, cut round so that the centres can turn in it. A lip covers it from outside. The lip
+  ends 0.02 from the centres (0.012 between other parts), which leaves the hairline slit beside each middle centre that the photos show.
+- **Seen on:** the Trophy Infinity and V-Dome photos of Los Mundos de Rubik, where the ball leaves the notches open to view, and
+  [a video of the Overlapping Cube](https://www.youtube.com/watch?v=78Haq8BHWYE) (from 4:40), which shows the centres flush with the edges, solved and in mid-turn.
+- **Tests** compare the distance of edge and lip from the centres, check that every edge closes up, and that nothing collides.
+
 ## Turns
 
 - Faces, second layers and middle layers turn by quarters, each by itself: `R`, `2R`, `M`. **Nothing ever blocks.** A frame edge reaches over half the middle
-  layer, but its back is hollow there. The corners of the flat centres pass at √5 from the axis, the ball further in.
+  layer, but it is notched there. The rounded corners of the flat centres pass 2.217 from the axis, the notch begins at 2.223, the ball stays further in.
 - Photos of turned puzzles show it: the V-Dome with a ring of frame parts at the top and ball parts below it, the V-Robot and the
   Trophy Infinity with a middle layer turned through the frame. Every side turn changes the shape.
 - **The V-Robot's eyes:** it is sold with the middle layer turned. One shop's photo shows it plain. The model counts the eyes as solved, a quarter turn on as
@@ -59,19 +72,21 @@ The best radius of single photos lies between 2.01 and 2.11, so 2.05 is good to 
 
 | Puzzle | Photo | Turned by | Dice | Ball of 1.8 | Outline | Lines, cuts pushed in 5 %, 2.5 % / as built / out 2.5 %, 5 % |
 | --- | --- | --- | --- | --- | --- | --- |
-| tony-v-dome-cube | Los Mundos de Rubik | solved | **0.950** | 0.894 | 0.992 | 3.7 / 7.9 / **10.6** / 6.5 / 2.6 |
-| tony-v-dome-cube | TheCubicle | `D2` | **0.931** | 0.863 | 0.990 | 7.4 / 8.1 / **9.3** / 8.8 / 6.7 |
-| tony-v-robot-cube | TheCubicle | `U` | **0.948** | 0.889 | 0.994 | 3.9 / 5.3 / **5.2** / 5.4 / 3.1 |
-| tony-v-robot-cube | Los Mundos de Rubik | `U2 E2` | **0.944** | 0.871 | 0.990 | 3.8 / 5.7 / **6.0** / 5.4 / 3.3 |
-| tony-v-robot-cube | Los Mundos de Rubik | `E'` | **0.965** | 0.931 | 0.989 | 3.4 / 5.2 / **6.9** / 6.4 / 3.1 |
-| tony-v-robot-cube | CubeIn | `E`, other colours | **0.957** | 0.925 | 0.990 | 8.4 / 10.7 / **14.2** / 11.5 / 6.2 |
-| tony-trophy-infinity-cube | TheCubicle | solved | **0.949** | 0.927 | 0.988 | 4.1 / 5.9 / **6.9** / 6.2 / 4.5 |
-| tony-trophy-infinity-cube | Los Mundos de Rubik | solved | **0.944** | 0.899 | 0.991 | 3.5 / 5.7 / **9.4** / 7.0 / 5.8 |
+| tony-v-dome-cube | Los Mundos de Rubik | solved | **0.955** | 0.900 | 0.992 | 3.3 / 7.8 / **10.9** / 6.7 / 2.6 |
+| tony-v-dome-cube | TheCubicle | `D2` | **0.934** | 0.872 | 0.991 | 6.9 / 8.6 / **11.1** / 9.7 / 7.3 |
+| tony-v-robot-cube | TheCubicle | `U` | **0.956** | 0.901 | 0.994 | 3.2 / 5.0 / **6.1** / 5.9 / 3.3 |
+| tony-v-robot-cube | Los Mundos de Rubik | `U2 E2` | **0.957** | 0.880 | 0.992 | 1.9 / 5.7 / **9.7** / 6.1 / 3.0 |
+| tony-v-robot-cube | Los Mundos de Rubik | `E'` | **0.970** | 0.938 | 0.990 | 2.8 / 4.7 / **8.7** / 6.9 / 3.3 |
+| tony-v-robot-cube | CubeIn | `E`, other colours | **0.965** | 0.932 | 0.994 | 7.4 / 10.0 / **13.5** / 12.7 / 7.5 |
+| tony-trophy-infinity-cube | TheCubicle | solved | **0.959** | 0.937 | 0.990 | 4.0 / 6.8 / **8.5** / 7.0 / 4.9 |
+| tony-trophy-infinity-cube | Los Mundos de Rubik | solved | **0.951** | 0.912 | 0.991 | 3.1 / 6.0 / **10.8** / 7.6 / 6.0 |
+| tony-overlapping-cube | Los Mundos de Rubik | solved | **0.987** | no ball | 0.995 | 1.2 / 4.4 / **15.0** / 8.5 / 0.9 |
 
 - **Dice** compares the areas of each colour. Every side is one large area, so it judges the shape and not the cuts. Its wrong model has a smaller ball.
 - **Lines** judges the cuts: how much darker the photo is along the borders of the model's parts than beside them, in grey levels, with the camera of the Dice fit.
-  The cuts as built are the best on seven photos. On the V-Robot of TheCubicle it cannot tell them from cuts moved by 2.5 %.
-- Five of the eight photos show turned puzzles (the turns from the model's solved state are in the table), and the V-Robot is seen with its middle layer in all four places.
+  The cuts as built are the best on all nine photos; on the V-Robot of TheCubicle only just.
+- With the edges rebuilt, Dice rose on all eight photos of the three (by 0.003 to 0.013). The radius of the ball was not fitted again.
+- Five of these eight photos show turned puzzles (the turns from the model's solved state are in the table), and the V-Robot is seen with its middle layer in all four places.
 
 ## Scrambles
 
@@ -81,7 +96,7 @@ compare the finished meshes of moving and resting parts at every height, solved 
 
 ## Guesses and limits
 
-- **What lies behind the frame** cannot be seen on photos: the hollow of its edges is the Overlapping Cube's, as wide as the flat centres need.
+- **The far side of the notch** is hard to see on photos: that it is round, and just as deep as the flat centres need, is worked out.
 - **That every layer turns at any time** follows from turned photos and the geometry. No shop says it, and I have not watched a video of it.
 - **The V-Robot's eyes** differ from shop to shop: a quarter turn one way (TheCubicle), the other way (Los Mundos de Rubik) or a half turn (CubeIn).
 - **Trophy Infinity** is modelled as the stickerless one. The limited edition with a yellow body and CubeIn's green one with stickers have the same parts.

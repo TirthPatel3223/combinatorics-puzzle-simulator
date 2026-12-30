@@ -309,6 +309,14 @@ export function checkPuzzles(share: number, of: number): void {
       const parted = id === 'lanlan-wolf-tooth-cube' || id === 'smaz-2x2-curvy-chop-cube' || id === 'lee-ghost-crazy-3x3x2';
       expect(built.filter((b) => (!parted && b.faults) || !b.indices.length)).toEqual([]);
       if (!model.spec.look.skin) expect(model.pieces.filter((p, i) => !p.hidden && built[i].stickersFrom >= built[i].indices.length)).toHaveLength(BARE[id] ?? 0);
+      // Stickerless: coloured all the way through, the part in the middle too. Only pieces that are black outside as well may be bare, like those of the Puzzle Ball or the Nautilus Cube's hub.
+      const { look, colors } = model.spec;
+      if (look.skin) {
+        const parts = model.core && look.through !== 'pieces' ? [...model.pieces, model.core] : model.pieces;
+        const isBlack = ({ spots }: (typeof parts)[number]) => spots.length > 0 && spots.every((s) => colors[s.color] === look.plastic);
+        const meshes = parts === model.pieces ? built : [...built, ...buildPieces(wasm, model, [model.core!])];
+        expect(parts.flatMap((p, i) => (meshes[i].paint.some((c) => c < 0) && !isBlack(p) ? [i] : []))).toEqual([]);
+      }
       // Each point of a piece's mesh lies on that piece's side of every cut, but for the thickness of a sticker.
       model.pieces.forEach((p, i) => {
         if (p.hidden) return;

@@ -58,7 +58,7 @@ export const ORANGE = '#ff7a14';
 /** Top, bottom, front, back, right, left. */
 export const COLORS = [WHITE, YELLOW, GREEN, BLUE, RED, ORANGE];
 export const STICKERS: Look = { plastic: BLACK, border: 0.05, corner: 0.045, round: 0.026, ridge: 0.05 };
-export const PLAIN: Look = { plastic: BLACK, border: 0, corner: 0, round: 0.03, ridge: 0.05, inner: 0.02, skin: 'paint' };
+export const PLAIN: Look = { plastic: BLACK, border: 0, corner: 0, round: 0.03, ridge: 0.05, inner: 0.02, skin: 'paint', through: true };
 
 export const cubeBody: readonly Face[] = FACES.map(({ n }, i) => ({ s: plane(n, 1), color: i }));
 export const CUBE_VIEWS: Spec['views'] = {

@@ -242,8 +242,23 @@ export function insetConvex(poly: readonly P2[], by: number): P2[] | null {
   return own.length >= 3 ? own : null;
 }
 
+/** Rounding that suits the size of a sticker: a share of its width where it is narrowest, and no more than `most`. */
+export interface CornerShare {
+  readonly share: number;
+  readonly most: number;
+}
+
+/** Width of a convex polygon (anticlockwise) where it is narrowest. */
+const narrowest = (poly: readonly P2[]): number =>
+  Math.min(...poly.map((a, i) => {
+    const b = poly[(i + 1) % poly.length];
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return l < 1e-9 ? Infinity : Math.max(...poly.map((p) => ((p[1] - a[1]) * (b[0] - a[0]) - (p[0] - a[0]) * (b[1] - a[1])) / l));
+  }));
+
 /** The same with its corners rounded. */
-export function roundCorners(poly: readonly P2[], radius: number, steps = 5): P2[] {
+export function roundCorners(poly: readonly P2[], corner: number | CornerShare, steps = 5): P2[] {
+  const radius = typeof corner === 'number' ? corner : Math.min(corner.most, corner.share * narrowest(poly));
   const n = poly.length;
   const out: P2[] = [];
   poly.forEach((p, i) => {

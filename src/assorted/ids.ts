@@ -171,7 +171,7 @@ export const ASSORTED = [
   { id: 'qiyi-2x2-fto', title: 'QiYi 2×2 FTO', subtitle: 'An octahedron that turns like a Skewb', badge: '8 sides' },
   { id: 'diansheng-2x2-house-circus', title: 'DianSheng 2×2 House (Circus)', subtitle: 'A clown’s house · starts with a 45° turn · changes shape', badge: 'House' },
   { id: 'lefun-2x2-dart', title: 'Lefun 2×2 Dart', subtitle: 'A two-layer cheese with six points round a split disc', badge: 'Cheese' },
-  { id: 'calvins-horror-mirror-2x2', title: "Calvin's Horror Mirror 2×2", subtitle: 'Solve it by shape or by colour, never both · changes shape', badge: 'Mirror' },
+  { id: 'calvins-horror-mirror-2x2', title: "Calvin's Horror Mirror 2×2", subtitle: 'One colour, eight pieces of eight sizes · solved by shape', badge: 'Mirror' },
   { id: 'witeden-2x2-megaminx', title: 'WitEden 2×2 Megaminx', subtitle: 'A Megaminx round a 2×2×2 whose discs stay put · jumbles', badge: '12 sides' },
   { id: 'lanlan-2x2-dodecahedron', title: 'LanLan 2×2 Dodecahedron', subtitle: 'A 2×2 in twelve colours · changes shape', badge: '12 sides' },
   { id: 'eitans-twist-cube', title: "Eitan's Twist Cube", subtitle: '3×3 twisted by a quarter turn · stickers', badge: 'Shape-shifting' },

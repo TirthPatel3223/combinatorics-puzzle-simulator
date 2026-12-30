@@ -37,7 +37,7 @@ const BUTTERFLY = {
   // In every corner the tips of three petals meet over one part inside.
   hidden: (p: Vec3) => Math.min(...p.map(Math.abs)) > 0.4, yields: true,
 } as const;
-const SOLID = { ...PLAIN, through: true };
+const SOLID = PLAIN;
 const PAINTED = { ...SOLID, round: 0.01, ridge: 0.014, inner: 0.007 };
 const EDGE_TURNS = edgeGrips(cut, EDGES, 'Edges', 2);
 

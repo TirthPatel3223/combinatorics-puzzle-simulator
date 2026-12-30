@@ -4,6 +4,7 @@
  */
 
 import { type Mat3, type Vec3, axisAngleMat3, length, mat3Mul, mat3Vec, normalize } from '../puzzle/vec';
+import { SILVER, silver } from '../render/silver';
 import type { ShapeModId } from './ids';
 import type { Cut, Face, Grip, Side } from './spec';
 import { BOX_VIEWS, D, SQ1, X, Y, Z, box, circleGrips, fiveLayerGrips, innerCuts, layerGrips, look, looseCircle, neg, oddSlice, sliceGrip } from './squareParts';
@@ -85,19 +86,19 @@ function ghost(): Square {
     name: 'Ge Ghost Square-5 Plus',
     kind: 'Square-5',
     meta: 'Ge (Gecube) · 72 mm · 3D printed',
-    about: 'The Square-5 Plus tilted inside a cube, with one half of it turned by 79.3° round the axis of a slice. So in the solved cube no layer meets its other half: line them up first (s′), and the top and bottom layers are free. The two other slices open once those turn. All foil is silver, and the puzzle is solved by shape. It is also made in white with black foil.',
+    about: 'The Square-5 Plus tilted inside a cube, with one half of it turned by 79.3° round the axis of a slice. So in the solved cube no layer meets its other half: line them up first (s′), and the top and bottom layers are free. The two other slices open once those turn. All stickers are silver, and the puzzle is solved by shape.',
     body: box([1, 1, 1, 1, 1, 1]),
-    colors: ['#c3c6cb'],
+    colors: [SILVER],
     cuts: [{ s }, ...right, ...half(L, -1, at, h, above, below, through)],
     grips: [...layerGrips(h, 15, up), slice('/', 0), slice('|', 60), slice('\\', 120), oddSlice(s, twist)],
-    bare: 10,
+    bare: 5,
     bores: [
       { s: cylinder([0, 0, 0], up, bore), within: [[0, 1], [1, 1]] },
       { s: cylinder([0, 0, 0], up, bore), within: [[0, 1], [2, -1]] },
       { s: cylinder([0, 0, 0], up2, bore), within: [[0, -1], [at, 1]] },
       { s: cylinder([0, 0, 0], up2, bore), within: [[0, -1], [at + 1, -1]] },
     ],
-    look: { plastic: '#17181b', border: 0.034, corner: 0.03, round: 0.028, inner: 0.02, metal: true },
+    look: { ...silver(0.034), inner: 0.02 },
     views: { ...BOX_VIEWS, corner: { dir: look(-42, 27), up: Y } },
     square: true,
     rows: { more: 3 },
@@ -169,18 +170,17 @@ function goldenEgg(): Square {
   const R = mat3Mul(L, axisAngleMat3(X, -90 * D));
   const s = plane(mat3Vec(R, X));
   const fan = [30, 90, 120];
-  const gold = '#f3a11a';
   return {
     name: 'Ji Ghost Square Golden Egg',
     kind: 'Square-1',
     meta: 'Ji · 3D printed',
-    about: 'A Square-1 inside a golden egg. Its middle lies off the middle of the egg, and one half stands a quarter turn round the slice’s axis, so the layers of the two halves cross. Line them up first (s′), and it turns like any Square-1. There are no stickers: it is solved when it is an egg again. The cuts and the outline follow the shop’s photo; the wedges on the far side are taken from the Square-1.',
+    about: 'A Square-1 inside an egg. Its middle lies off the middle of the egg, and one half stands a quarter turn round the slice’s axis, so the layers of the two halves cross. Line them up first (s′), and it turns like any Square-1. One colour: it is solved when it is an egg again. The one in the shop is gold. The cuts and the outline follow the shop’s photo; the wedges on the far side are taken from the Square-1.',
     body: [{ s: egg(neg(centre), 1, 1.078, 1.484), color: 0 }],
     middle: neg(centre),
-    colors: [gold],
+    colors: [SILVER],
     cuts: [{ s }, ...half(R, 1, 1, h, fan, fan), ...half(L, -1, 9, h, fan, fan)],
     grips: [...layerGrips(h, 30, mat3Vec(R, Y)), sliceGrip(s), oddSlice(s, 90)],
-    look: { plastic: gold, border: 0, corner: 0, round: 0.016, inner: 0.02, skin: 'none', metal: true },
+    look: { ...silver(0.04), inner: 0.02 },
     views: { corner: { dir: [0.533, 0.084, 0.842], up: [-0.179, 0.984, 0] }, face: { dir: Z, up: Y }, edge: { dir: look(0, 45), up: Y } },
     square: true,
     rows: { more: 'cut' },

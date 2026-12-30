@@ -86,6 +86,10 @@ Nothing published settles these. All of them only change how a clock looks or wh
 
 Up, down, plus and minus always mean as seen from the side that faces you.
 
+## Views
+
+Front and Back, both straight on. Back turns the clock over like `y2`, so the names of pins and wheels fit the side you see, but it is no move: undo and redo pass it by.
+
 ## Scramble
 
 The QiYi clock uses the competition sequence `UR DR DL UL U R D L ALL y2 U R D L ALL` with random hours. The others follow the same idea: each turn uses a train that is independent of all earlier ones, until none is left, and each gets a random number of hours. Every position then comes up equally often. That takes from about 18 moves on the QiYi Triangle to about 245 on the 8×8. The moves are listed in the scramble box and all played from solved.

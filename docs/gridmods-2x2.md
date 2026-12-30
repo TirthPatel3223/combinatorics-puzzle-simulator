@@ -11,7 +11,7 @@
 | [LimCube 2×2 Ghost Cube](https://www.thecubicle.com/products/limcube-2x2-ghost-cube) | `limcube-2x2-ghost-cube` | 25 | `d`, 22.5° |
 | [Lee Ghost Fisher 2×2](https://www.thecubicle.com/products/lee-ghost-fisher-2x2) | `lee-ghost-fisher-2x2` | 20 | `d`, 40.4° |
 | [Lee Ghost Windmill 2×2](https://www.thecubicle.com/products/lee-ghost-windmill-2x2) | `lee-ghost-windmill-2x2` | 24 | `b'`, 38.3° |
-| [Calvin's Ghost Heart 2×2](https://www.thecubicle.com/products/calvins-ghost-heart-2x2) | `calvins-ghost-heart-2x2` | painted | `b`, 30° |
+| [Calvin's Ghost Heart 2×2](https://www.thecubicle.com/products/calvins-ghost-heart-2x2) | `calvins-ghost-heart-2x2` | silver | `b`, 30° |
 | [Lee 2×2 Axis Cube](https://www.thecubicle.com/products/lee-2x2-axis-cube-1) | `lee-2x2-axis-cube-1` | 24 | – |
 | [Lee 2×2 Fisher Cube](https://www.thecubicle.com/products/lee-2x2-fisher-cube-1) | `lee-2x2-fisher-cube-1` | 16 | – |
 | [Lee Dual Fisher 2×2](https://www.thecubicle.com/products/lee-dual-fisher-2x2) | `lee-dual-fisher-2x2` | 24 | – |

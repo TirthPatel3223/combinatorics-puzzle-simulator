@@ -99,6 +99,8 @@ export interface Look {
   readonly core?: string;
   /** 'paint': no stickers. Without a border the pieces have the colours of their outsides all the way through. */
   readonly skin?: Skin;
+  /** Black with silver stickers cut to the plastic of each piece: the look of every mirror and ghost (src/render/silver.ts). */
+  readonly silver?: true;
 }
 
 export interface LookFrom {

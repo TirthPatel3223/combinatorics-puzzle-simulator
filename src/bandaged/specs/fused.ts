@@ -3,7 +3,7 @@
 import type { Vec3 } from '../../puzzle/vec';
 import { type Cell, CUBE_VIEWS, type FaceId, FACE_NAME, NORMAL, cubeGrips, gridPieces } from '../grids';
 import type { Grip } from '../spec';
-import { CALVIN, type Draft, STICKERS } from './common';
+import { BOX, CALVIN, type Draft } from './common';
 
 const line = (n: number, from = 0) => Array.from({ length: n + 1 }, (_, i) => from + i);
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -33,7 +33,7 @@ export function evilTwin(): Draft {
   return {
     name: "Calvin's Evil Twin 4×4", kind: 'Fused cubes', meta: 'Two 3×3×3s in a 4×4×4',
     about: 'Two 3×3×3 cubes that share a 2×2×2 block, with cubies glued on until they look like a 4×4×4. Each has three layers of its own that turn about an axis half a cubie off the middle, so every quarter turn leaves a step. Only top and bottom turn at first.',
-    colors: ['#b8323e', '#0aa83c', '#eceae6', '#f5861c', '#1d62c8', '#e8ea10'], look: { ...STICKERS, radius: 0.09, border: 0.11 },
+    colors: ['#b8323e', '#0aa83c', '#eceae6', '#f5861c', '#1d62c8', '#e8ea10'], look: BOX,
     pieces: gridPieces({ at: [s, s, s], glue }),
     grips: [
       layer('U', 'U', 3, a, 'First cube', 'top layer', 1), layer('L', 'L', 1, a, 'First cube', 'left layer', 1), layer('F', 'F', 3, a, 'First cube', 'front layer', 1),
@@ -61,7 +61,7 @@ export function devilTwin(): Draft {
   return {
     name: 'Devil Twin 5×5', kind: 'Fused cubes', meta: '4×4×4 and 3×3×3 in a 5×5×5',
     about: 'Calvin Fan\'s 4×4×4 and 3×3×3 grown into each other at a 2×2×2 block and filled up to look like a 5×5×5. The two turn about different centres, so layers stick out and jam each other.',
-    colors: CALVIN, look: { ...STICKERS, radius: 0.09, border: 0.11 },
+    colors: CALVIN, look: BOX,
     pieces: gridPieces({ at: [s, s, s], glue }),
     grips: [...pair('U', 4, -1), ...pair('L', 1, 1), ...pair('F', 4, -1), layer('D', 'D', 1, b, '3×3×3', 'bottom layer', 2), layer('R', 'R', 4, b, '3×3×3', 'right layer', 2), layer('B', 'B', 1, b, '3×3×3', 'back layer', 2)],
     example: "Uw R2 Uw'", views: CUBE_VIEWS, middle: [2.5, 2.5, 2.5],
@@ -89,7 +89,7 @@ export function muscleMan(): Draft {
   return {
     name: 'Muscle Man Fused 3×3-4×4-3×3', kind: 'Fused cubes', meta: '3×3×3 + 4×4×4 + 3×3×3',
     about: 'A 4×4×4 with a 3×3×3 on each shoulder. Each small cube shares one corner cubie with the big one: its other pieces turn freely about it, and the whole small cube rides along when the big cube turns that corner.',
-    colors: ['#f3f3f0', '#d3242c', '#12b24a', '#f6d51f', '#f2622a', '#1584d8'], look: { ...STICKERS, radius: 0.09 },
+    colors: ['#f3f3f0', '#d3242c', '#12b24a', '#f6d51f', '#f2622a', '#1584d8'], look: BOX,
     pieces,
     grips: [
       ...cubeGrips(4).map((g) => ({ ...g, group: `4×4×4 · ${g.group.toLowerCase()}` })),

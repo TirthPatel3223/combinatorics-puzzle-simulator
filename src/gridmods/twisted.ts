@@ -4,8 +4,9 @@
  * All sizes are fitted to the makers' photos by tools/twisted: docs/twisted-mirrors.md. Units are halves of the body's width.
  */
 
+import { SILVER, silver } from '../render/silver';
 import type { GridModId } from './ids';
-import { COLOR, type Cuts, type Draft, EDGES, STRAIGHT, X, Y, Z, boxBody, cells, cube, foil, gripsOf, neg, plain, sticker } from './kit';
+import { type Cuts, type Draft, EDGES, STRAIGHT, X, Y, Z, boxBody, cells, cube, gripsOf, neg, plain } from './kit';
 import type { Block, Body, Face, Triple } from './spec';
 import { bend, scoop } from './surface';
 import { type Vec3, dot } from '../puzzle/vec';
@@ -72,7 +73,7 @@ const glued = (cuts: Cuts, boxes: readonly { lo: Triple; hi: Triple }[]): Block[
 };
 const STUCK = 'A turn is blocked where a joined piece lies across the cut.';
 
-function burr(n: 4 | 5, { c, u }: Size, sides: Bricks, colors: readonly [foil: string, plastic: string], meta: string, about: string, page: string): Draft {
+function burr(n: 4 | 5, { c, u }: Size, sides: Bricks, meta: string, about: string, page: string): Draft {
   const cuts = cube(n, u);
   return {
     axes: STRAIGHT,
@@ -83,8 +84,8 @@ function burr(n: 4 | 5, { c, u }: Size, sides: Bricks, colors: readonly [foil: s
     about: `${about} ${STUCK}`,
     source: FROM.manqube(page),
     bodies: mirrorBody(c),
-    colors: [colors[0]],
-    look: { ...foil(n === 4 ? 0.038 : 0.036, 0.035, 0.026), plastic: colors[1] },
+    colors: [SILVER],
+    look: silver(n === 4 ? 0.038 : 0.036),
     middle: neg(c),
     example: n === 4 ? '[U 2D F2, U2]' : '[2U 2D R2, E2]',
   };
@@ -106,8 +107,8 @@ function ai({ c, u }: Size): Draft {
     about: `A 4×4 mirror cube in which four corners have each grown together with everything next to them into a block of 2×2×2. ${STUCK} One colour, solved by shape.`,
     source: FROM.cubein('xucube-ai-bandaged-mirror-4x4x4'),
     bodies: mirrorBody(c),
-    colors: [COLOR.silver],
-    look: foil(0.046, 0.035, 0.026),
+    colors: [SILVER],
+    look: silver(0.044),
     middle: neg(c),
     example: "[2Uw2, 2Rw' 2Lw']",
   };
@@ -131,8 +132,8 @@ function superMirror({ c, thin, u }: typeof SIZES.super): Draft {
     about: 'It looks like a 4×4 mirror cube, but a 7×7 turns inside: its middle cut lies off the middle of the mechanism, so once an outer layer is turned the cuts no longer meet and the inner layers lock. Only the outer layers always turn; the thin middle layer opens up between the hidden cuts. One colour, solved by shape.',
     source: `Modelled on the photos at <a href="https://www.thecubicle.com/products/lee-super-mirror-4x4x4" target="_blank" rel="noopener">TheCubicle</a> and <a href="https://cubein.cn/products/jumo-super-4x4-mirror-cube-3d-printed-custom-puzzle" target="_blank" rel="noopener">CubeIn</a>.`,
     bodies: mirrorBody(c),
-    colors: [COLOR.silver],
-    look: foil(0.046, 0.035, 0.026),
+    colors: [SILVER],
+    look: silver(0.044),
     middle: neg(c),
     example: "[2U, 2R']",
   };
@@ -141,16 +142,16 @@ function superMirror({ c, thin, u }: typeof SIZES.super): Draft {
 // ------------------------------------------------------------------------------------------------ the Penrose Mirror
 
 function penroseMirror({ c, u, round }: typeof SIZES.penrose): Draft {
-  // Three edges that never meet are round, and each colour runs over one of them.
+  // Three edges that never meet are round, and each sticker beside one runs over it.
   const over = (a: Vec3, b: Vec3, r: number): Face['s'] => bend(a, b, 1 - dot(a, c), r, 1 - dot(b, c));
   return {
     ...plain(STRAIGHT, cube(4, u)),
     meta: 'Manqube · 8.5 cm',
-    about: 'A 4×4 mirror cube with three of its twelve edges rounded, no two of which meet. Each of the three colours runs over a round edge from one side to the next. The shape tells where a piece belongs, so the pieces that the colours alone would leave alike are easy to tell apart. Any turn is always possible.',
+    about: 'A 4×4 mirror cube with three of its twelve edges rounded, no two of which meet. The stickers run over a round edge from one side to the next. One colour, solved by shape. Any turn is always possible.',
     source: FROM.manqube('thedesignerpuzzles.com/product/4x4x4-penrose-mirror-cube/'),
-    bodies: [{ faces: [{ s: over(Y, neg(Z), round[0]), color: 0 }, { s: over(Z, neg(X), round[1]), color: 1 }, { s: over(X, neg(Y), round[2]), color: 2 }] }],
-    colors: ['#f4dc18', '#ee5a20', '#0fa04a'],
-    look: sticker(0.04, 0.04, 0.03),
+    bodies: [{ faces: [{ s: over(Y, neg(Z), round[0]), color: 0 }, { s: over(Z, neg(X), round[1]), color: 0 }, { s: over(X, neg(Y), round[2]), color: 0 }] }],
+    colors: [SILVER],
+    look: silver(0.04),
     middle: neg(c),
     example: '[R, 2U]',
   };
@@ -163,7 +164,7 @@ function curvyMirror({ c, u, arc, dent }: typeof SIZES.curvy): Draft {
   const at = neg(c);
   const strips = EDGES.map((e) => ({ ...e, s: scoop(e.a, e.u, at, arc, dent) }));
   const outer = (i: number) => i === 0 || i === 3;
-  // The strips are black on the corners and, as the photos show, on five of the pieces beside them: a small triangle each. Those of
+  // The strips have stickers on the corners and, as the photos show, on five of the pieces beside them: a small triangle each. Those of
   // (0, 1, 0) and (1, 3, 0) are in no photo and left bare.
   const black = new Set(['0,3,1', '1,0,0', '1,3,3', '3,0,1', '3,1,0']);
   const bodies = Array.from({ length: 8 }, (_, bits): Body => ({ faces: [...boxBody([1, 1, 1], undefined, c), ...strips.map(({ s, k }): Face => ({ s, color: (bits >> k) & 1 ? 0 : -1 }))] }));
@@ -176,16 +177,16 @@ function curvyMirror({ c, u, arc, dent }: typeof SIZES.curvy): Draft {
     about: 'A 4×4 mirror cube with twisted sides: each is flat only inside four long arcs, and along every edge a hollow strip winds from one side to the next, so that the corners stand out. One colour, solved by shape. Any turn is always possible.',
     source: FROM.manqube('thedesignerpuzzles.com/product/4x4x4-curvy-mirror-cube/'),
     bodies,
-    colors: ['#15181a'],
-    look: { ...sticker(0.036, 0.02, 0.014), plastic: '#f3e443' },
+    colors: [SILVER],
+    look: silver(0.036),
     middle: neg(c),
     example: '[R, 2U]',
   };
 }
 
 export const TWISTED = {
-  'manqube-4x4-burr-mirror': () => burr(4, SIZES.burr4, BURR4, ['#1565d8', '#a9aaa0'], 'Manqube · 8 cm', 'The Burr Cube, whose 1×1×2 bricks hold each other like those of a wooden burr, as a mirror cube: every layer has another thickness and all stickers one colour, so it is solved by shape.', 'manqube.com/puzzles/4x4x4-burr-mirror-cube/'),
-  'manqube-5x5-burr-mirror': () => burr(5, SIZES.burr5, BURR5, ['#7d2a97', '#f08abb'], 'Manqube · 8.5 cm', 'The 5×5 Burr Cube as a mirror cube: bars of 1×1×2 and 1×1×3 with a few single pieces between them, layers of different thickness and one colour. It is solved by shape.', 'manqube.com/puzzles/5x5x5-burr-mirror/'),
+  'manqube-4x4-burr-mirror': () => burr(4, SIZES.burr4, BURR4, 'Manqube · 8 cm', 'The Burr Cube, whose 1×1×2 bricks hold each other like those of a wooden burr, as a mirror cube: every layer has another thickness and all stickers one colour, so it is solved by shape.', 'manqube.com/puzzles/4x4x4-burr-mirror-cube/'),
+  'manqube-5x5-burr-mirror': () => burr(5, SIZES.burr5, BURR5, 'Manqube · 8.5 cm', 'The 5×5 Burr Cube as a mirror cube: bars of 1×1×2 and 1×1×3 with a few single pieces between them, layers of different thickness and one colour. It is solved by shape.', 'manqube.com/puzzles/5x5x5-burr-mirror/'),
   'manqube-4x4-curvy-mirror': () => curvyMirror(SIZES.curvy),
   'manqube-4x4-penrose-mirror': () => penroseMirror(SIZES.penrose),
   'lee-super-mirror-4x4': () => superMirror(SIZES.super),

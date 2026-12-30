@@ -36,7 +36,7 @@ cameras were fitted to them together. On most photos half the marks lie within 0
 | Spiral | 1/3 | balls of radius 0.306 centred at 0.65; a cap of 26°, then a ring every 18° |
 | Geo | 1/3 | feet cut from a ball of radius 0.716 |
 
-- **Inequilateral.** On each side the colour changes along lines at 45°, a sixth of its diagonal apart. The three sides at one red corner run red, orange, yellow, green, blue, purple; the three at the opposite
+- **Inequilateral.** The model is black and silver ([why](mirror-and-ghost-look.md)). In the shop its stickers are a rainbow: on each side the colour changes along lines at 45°, a sixth of its diagonal apart. The three sides at one red corner run red, orange, yellow, green, blue, purple; the three at the opposite
   corner run red, orange, yellow, purple, blue, green.
 - **Geo A** keeps a closed ring of six corners and six edges. **B** lacks a 2×2×3 block, **C** a 2×2×2 one. The hidden feet of the missing pieces are real pieces of the engine, but look alike, so they need not go home.
 - **Rounded crossings.** Where four painted pieces meet, their corners are rounded, down to a floor: pieces that touch further in, as the real ones do, keep the far side from showing through.

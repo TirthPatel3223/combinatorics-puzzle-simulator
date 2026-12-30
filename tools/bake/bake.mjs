@@ -357,6 +357,8 @@ for (const g of new Set(Object.values(index.files).map(([g]) => g))) {
 }
 // Files of puzzles that are gone.
 for (const key of Object.keys(index.files)) if (!pages.has(key.replace(/\.scrambles$/, '')) && !(only ? key.endsWith('.model') : models.has(key))) delete index.files[key];
+// And groups that have no files any more, as when all scrambles of an engine have become quick: nothing would ever bring them up to date.
+for (const g of Object.keys(index.groups)) if (!Object.values(index.files).some(([own]) => own === g)) delete index.groups[g];
 for (const f of readdirSync(out)) if (f.endsWith('.geo') && index.files[f.slice(0, -13)]?.[1] !== f.slice(-12, -4)) rmSync(join(out, f));
 save();
 console.log(`${(total / 1e6).toFixed(1)} MB written${failed.length ? `, FAILED: ${failed.join(', ')}` : ''}`);

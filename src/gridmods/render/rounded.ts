@@ -4,8 +4,10 @@ import { type Vec3, add, cross, dot, length, normalize, scale, sub } from '../..
 import { type Plane, type Solid, areaOf, clipPolygon, cornersOf } from '../convex';
 import { LEAST, type Piece, type Tag, partsOf, solidOf, wallsOf } from '../model';
 import type { Spec } from '../spec';
+import type { ManifoldToplevel } from 'manifold-3d';
+import { addStickers, fittedFaces } from '../../render/fitted';
 import { colourThrough } from '../../render/through';
-import { gap } from '../surface';
+import { gap, normalAt } from '../surface';
 
 export interface BuiltPiece {
   readonly positions: Float32Array;
@@ -261,7 +263,7 @@ export function lay(mesh: Mesh, outline: readonly Vec3[], n: Vec3, paint: number
   });
 }
 
-export function buildFlat(spec: Spec, piece: Piece): BuiltPiece {
+export function buildFlat(spec: Spec, piece: Piece, wasm?: ManifoldToplevel): BuiltPiece {
   const mesh = new Mesh();
   const { body } = piece.block;
   const skin = spec.bodies[body].skin ?? spec.look.skin;
@@ -273,6 +275,11 @@ export function buildFlat(spec: Spec, piece: Piece): BuiltPiece {
     return { positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices), paint: new Int8Array(paint), stickersFrom: indices.length, faults: 0 };
   }
   const from = mesh.indices.length;
+  if (spec.look.silver) {
+    if (!wasm) throw new Error('Fitted stickers need the mesh kernel');
+    const laid = addStickers(wasm, mesh, { positions: mesh.positions, normals: mesh.normals, indices: mesh.indices.slice() }, fittedFaces(spec.bodies[body].faces.map(({ s, color }) => ({ s, paint: color })), gap, normalAt), spec.look);
+    return mesh.done(from, piece.faces.length - [...laid.values()].reduce((a, b) => a + b, 0));
+  }
   const { border, corner, inner, lift = LIFT, gem: stone, bowl, rim = border } = spec.look;
   const inside = (p: Vec3, face: number) => spec.bodies[body].faces.every((f, i) => i === face || gap(f.s, p) < -0.01);
   const walls = wallsOf(spec, piece.block);

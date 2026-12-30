@@ -32,7 +32,7 @@ export const POCKET_SIZES = {
 
 const ZERO = [X, Y, Z].map((n) => plane(n, 0));
 const HALF = { cuts: cutsOf(...ZERO), grips: HALVES } as const;
-const SOLID = { ...PLAIN, through: true } as const;
+const SOLID = PLAIN;
 const D4 = groupOf([axisAngleMat3(Y, 90 * D), axisAngleMat3(X, 180 * D)]);
 
 // ---------------------------------------------------------------- tetrahedra

@@ -216,7 +216,7 @@ const cornerHelicopter = (): Draft => {
       ...CORNERS.map((c) => grip(c, `${word(c)} corner`, 'Corners', at(c), [[corner(at(c)), 1]], 120, 1)),
       ...edgeGrips(edge, EDGES, 'Edges', 2),
     ],
-    look: { ...PLAIN, through: true, round: 0.024, inner: 0.016 }, scramble: 40,
+    look: { ...PLAIN, round: 0.024, inner: 0.016 }, scramble: 40,
   };
 };
 

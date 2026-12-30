@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import type { Mat3 } from '../../puzzle/vec';
 import { colourBall } from '../../render/colourBall';
 import { loadManifoldKernel } from '../../render/manifold';
+import { SILVER_STICKER } from '../../render/silver';
 import type { GridModId } from '../ids';
 import type { Model } from '../model';
 import { gap } from '../surface';
@@ -88,7 +89,7 @@ export function buildVisuals(model: Model, built: readonly BuiltPiece[]): SceneA
   const plastic = new THREE.Color(look.plastic);
   const palette = colors.map((c) => new THREE.Color(c));
   const bodyLook: THREE.MeshPhysicalMaterialParameters = { vertexColors: true, roughness: 0.45, metalness: 0, specularIntensity: 0.42, clearcoat: 0.25, clearcoatRoughness: 0.3, envMapIntensity: 0.85 };
-  const stickerLook: THREE.MeshPhysicalMaterialParameters = look.metal ? { vertexColors: true, roughness: 0.34, metalness: 0.82, envMapIntensity: 1.25 } : { ...bodyLook };
+  const stickerLook: THREE.MeshPhysicalMaterialParameters = look.silver ? SILVER_STICKER : look.metal ? { vertexColors: true, roughness: 0.34, metalness: 0.82, envMapIntensity: 1.25 } : { ...bodyLook };
   const clear: THREE.MeshPhysicalMaterialParameters = { vertexColors: true, transparent: true, opacity: 0.24, depthWrite: false, roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.5 };
 
   const visuals = built.map((b, id): PieceVisual => {
@@ -116,7 +117,7 @@ export function buildVisuals(model: Model, built: readonly BuiltPiece[]): SceneA
     root.add(ball);
   } else if (model.core > 0.05) {
     const bare = bodies.find((x) => (x.skin ?? look.skin) === 'paint');
-    root.add(bare && look.border === 0
+    root.add(bare && (bare.skin || look.border === 0)
       ? colourBall(model.core - 0.01, bare.faces.map((f) => ({ color: colors[f.color], depth: (p) => gap(f.s, p) })), bare.faces.some((f) => f.s.kind !== 'plane'), bodyLook)
       : new THREE.Mesh(new THREE.SphereGeometry(model.core - 0.01, 64, 40), new THREE.MeshPhysicalMaterial({ ...bodyLook, vertexColors: false, color: bodies.every((x) => x.clear) ? bodies[0].plastic : bodies.some((x) => x.clear) ? '#1c1f24' : look.plastic })));
   }
