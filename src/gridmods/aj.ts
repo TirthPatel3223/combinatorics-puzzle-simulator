@@ -90,7 +90,7 @@ export const TRIANGLE: Prism = { sides: THREE.map(neg), radius: Math.SQRT2, half
 /** Master Triangular Prism: a 4×4×4, its colours as in a video of it. */
 export const MASTER_TRIANGLE: Prism = { sides: THREE.map(neg), radius: 3 / Math.SQRT2, half: 2.25, colors: [C.orange, C.red, C.yellow, C.blue, C.green] };
 /** Master Hexagonal Prism: a 4×4×4 (the white end up). */
-export const HEX: Prism = { sides: HEXAGON, radius: 3 / Math.SQRT2, half: 2.14, colors: [C.purple, C.red, C.blue, C.pink, C.brown, C.green, C.white, C.yellow] };
+export const HEX: Prism = { sides: HEXAGON, radius: 3 / Math.SQRT2, half: 2.14, colors: [C.green, C.purple, C.red, C.blue, C.pink, C.brown, C.white, C.yellow] };
 /** Master Hexagonal Prism III: the same, as long as the long diagonal of the cube inside. */
 export const HEX_III: Prism = { sides: HEXAGON, radius: 3 / Math.SQRT2, half: 2 * Math.sqrt(3), colors: [C.green, C.gray, C.maroon, C.orange, C.purple, C.red, C.yellow, C.blue] };
 
@@ -215,7 +215,7 @@ export const AJ = {
     return { ...draft, ...plain(STRAIGHT, cube(4, U)), example: '[2R, U]' };
   },
   'aj-master-hexagonal-prism': () => {
-    const draft = prismOf([4, 4, 4], HEX, black(0.042), `A 4×4 in a six-sided prism, the long diagonal of the cube upright. Every layer always turns. ${SHIFTS}`, upright(HEX.sides[5], 30, 24, 30));
+    const draft = prismOf([4, 4, 4], HEX, black(0.042), `A 4×4 in a six-sided prism, the long diagonal of the cube upright. Every layer always turns. ${SHIFTS}`, upright(HEX.sides[0], 30, 24, 30));
     return { ...draft, ...plain(STRAIGHT, cube(4, U)), example: '[2R, U]' };
   },
   'aj-master-hexagonal-prism-iii': () => {

@@ -58,30 +58,49 @@ The real puzzles show plain plastic there, and so does the model; the sticker co
 
 ## Layover
 
-`tools/gridmods/aj_layover.py` lays the app's own mesh over each photo (outlines traced by hand, the camera fitted) and
-scores how far the sticker colours of the two agree (Dice, 1 is perfect). `--try` also lays the mirror image and every
-order of the side colours, which is how the handedness of the two triangular cubes and the order of the Tower's sides were
-settled.
+`tools/gridmods/aj_layover.py` lays the app's own mesh over each photo and scores how far the stickers of the two agree
+over the whole silhouette (Dice, 1 is perfect): a part of the puzzle the model misses counts against it, and so does model
+outside the puzzle. The corners of each silhouette were clicked (the museum photos have a white background and need none),
+the camera is fitted to that outline and to sticker colours sampled from the same photo, and every way the body can sit is
+tried. The sampled colours matter: a score that reads each face's colour from whatever lies under it cannot tell one
+colour from another, and a wrong pose then scores as well as the right one. Every overlay was also looked at.
 
 | Puzzle | Views | Dice |
 | --- | --- | --- |
-| Tower Triangle Prism | one view of each end | 0.96, 0.97 |
-| Triangle Domino | five solved sides, one turn from solved | 0.93 to 0.95, 0.88 |
-| Triangular Prism | solved, one turn from solved | 0.95, 0.86 |
-| Master Triangular Prism | three frames of the video | 0.89, 0.88, 0.86 |
-| Master Hexagonal Prism | two museum photos | 0.89, 0.88 |
-| Master Hexagonal Prism III | three photos | 0.91, 0.97, 0.80 |
-| Domino Pyramid | a side, the base | 0.92, 0.97 |
-| AJ Pyramid | two photos | 0.93, 0.88 |
+| Tower Triangle Prism | one view of each end | 0.94, 0.90 |
+| Triangle Domino | five solved sides | 0.92 to 0.95 |
+| Triangle Domino | a turned state | 0.90 |
+| Triangular Prism | solved | 0.95 |
+| Master Triangular Prism | one frame of the video | 0.89 |
+| Master Hexagonal Prism | two museum photos | being refitted |
+| Master Hexagonal Prism III | three photos | 0.89, 0.87, 0.97 |
+| Domino Pyramid | a side, the base | 0.91, 0.95 |
+| AJ Pyramid | two photos | 0.93, 0.90 |
 
-The third photo of Hexagonal Prism III is the weak one, seen along the long sides, where the faces are foreshortened.
+- **The turned Triangle Domino** is three turns from solved: a quarter turn of one 3×3 layer, a half turn of a middle
+  layer across it, and the quarter turn back. No single turn scores above 0.76.
+- **The turned Triangular Prism** has no score. The photo's front layer, with its six green stickers, matches the model's,
+  but no single turn of any layer, mirrored or not, brings the rest of the body with it, and the pose was not found.
+- **Two more frames of the Master Triangular Prism** (240 × 180, the puzzle in moving hands) have no score. Their grooves
+  lie where the model has them on the sharp faces; the blurred faces cannot be told.
+- **Faint grooves** on the yellow face of the first frame read as sticker in the score's difference picture. With the
+  contrast raised they lie under the model's.
+
+The mirror image of the model was laid over the same photos: it loses on the Triangular Prism (0.79 against 0.95), the
+Master Triangular Prism (0.79 against 0.89), Hexagonal III (0.51 against 0.87) and the Domino Pyramid (0.61 against 0.91).
+On the AJ Pyramid the difference is small (0.87 against 0.90), so its handedness rests on less. On the Tower every other
+order of the three sides' colours loses.
+
+The colour order of the Master Hexagonal Prism was one side off at first. The cuts repeat every 120°, so a fit of a
+museum photo does not depend on the colours being right: with the grooves lined up, each of the two photos shows three
+colours side by side, and together they give green, purple, red, blue, pink, brown.
 
 ## Guesses
 
 - **AJ Pyramid:** which axis has the thin layers. A 3×3×5 has them on one axis only, and the solved puzzle does not show
   which; x was taken, the axis along which most corners are halved. The centres of the other two axes are taken as whole.
 - **Triangular Prism:** the colour of the lower end (blue).
-- **Master Hexagonal Prism III:** the order of the six colours round the prism, where two sides were not seen together.
+- **Master Hexagonal Prism III:** the purple side, which no photo shows, placed as the one colour and side left over.
 - **Tower Triangle Prism:** the colour of the third side (red), which no photo shows.
 - **Domino Pyramid:** measured on small video frames, so its base and height are less exact than the others'.
 - **Sticker borders** are even, as wide as the grooves of the photos suggest; they were not fitted to the pixel.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AJ } from '../../src/gridmods/aj';
+import { AJ, HEX } from '../../src/gridmods/aj';
 import { recipeFor } from '../../src/gridmods/algorithms';
 import type { GridModId } from '../../src/gridmods/ids';
 import { Model } from '../../src/gridmods/model';
@@ -104,6 +104,11 @@ describe('the shapes', () => {
   it('has slivers where a groove meets an edge just short of another groove, as the photos do', () => {
     const slivers = (id: GridModId) => modelOf(id).pieces.reduce((n, p) => n + p.faces.length, 0) - modelOf(id).stickerCount;
     expect(IDS.filter((id) => id !== 'aj-pyramid').map(slivers)).toEqual([4, 4, 6, 12, 0, 0, 0]);
+  });
+
+  it('has the six sides of the Master Hexagonal Prism in the order of the museum photos, white and yellow at the ends', () => {
+    // green, purple, red, blue, pink, brown round the prism; then white, yellow
+    expect(HEX.colors).toEqual(['#2f9e44', '#6d3aa8', '#c4202b', '#1f63c4', '#dd8fb4', '#c97152', '#ecebe6', '#efd21f']);
   });
 
   it('shows four pieces on each end of the long hexagonal prism and sixteen on each end of the short one', () => {
