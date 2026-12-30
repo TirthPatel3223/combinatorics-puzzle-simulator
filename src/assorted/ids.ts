@@ -190,6 +190,11 @@ export const ASSORTED = [
   { id: 'shengshou-phoenix-cube', title: 'ShengShou Phoenix Cube', subtitle: 'Curved Fisher Cube in three colours · changes shape', badge: 'Fisher' },
   { id: 'limcube-hollow-xo-cube', title: 'LimCube Hollow XO Cube', subtitle: 'A Dino Cube inside a cube with round holes', badge: 'Dino' },
   { id: 'mefferts-venus-cube', title: 'Meffert’s Venus Cube', subtitle: 'Puffed-up 3×3 with wavy cuts · the Fluffy Cube', badge: '3×3' },
+  { id: 'calvins-x-2x2-v2', title: 'X-2×2 V2', subtitle: 'Lee · twelve wedges, the lower half set a quarter turn round · changes shape', badge: 'Cheese' },
+  { id: 'calvins-x-2x2-v3', title: 'X-2×2 V3', subtitle: 'Lee · two layers of wedges a quarter turn apart · changes shape', badge: 'Cheese' },
+  { id: 'sq224-plus', title: 'SQ224 Plus', subtitle: 'Ji · a 2×2 crossed with a Square-1 · changes shape', badge: '2×2' },
+  { id: 'zepuzzles-devil-fruit-2x2-v1', title: 'Devil Fruit 2×2 V1', subtitle: 'ZePuzzles · a purple fruit full of swirls', badge: '2×2' },
+  { id: 'zepuzzles-devil-fruit-2x2-v2', title: 'Devil Fruit 2×2 V2', subtitle: 'ZePuzzles · a pink fruit of spotted petals', badge: '2×2' },
 ] as const satisfies readonly AssortedEntry[];
 
 export type AssortedId = (typeof ASSORTED)[number]['id'];

@@ -201,6 +201,11 @@ const PIECES: Record<AssortedId, number> = {
   'shengshou-phoenix-cube': 26,
   'limcube-hollow-xo-cube': 13,
   'mefferts-venus-cube': 26,
+  'calvins-x-2x2-v2': 12,
+  'calvins-x-2x2-v3': 12,
+  'sq224-plus': 40,
+  'zepuzzles-devil-fruit-2x2-v1': 8,
+  'zepuzzles-devil-fruit-2x2-v2': 8,
 };
 
 /** Puzzles with a layer that only carries one colour round, as a wheel of one colour: its turn shows no change. The DNA cubes are square on every level. */

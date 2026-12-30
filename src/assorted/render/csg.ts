@@ -10,6 +10,7 @@ import { type Surf, coilRadius, cylinder, frameOf, gap, grown, normalAt, plane }
 import { partsOf } from '../body';
 import { stickerOutlines } from './outline';
 import { paintOutside } from './paint';
+import { sculptPieces } from './sculpt';
 
 export interface BuiltPiece {
   readonly positions: Float32Array;
@@ -123,7 +124,8 @@ const surfaceOf = (s: Surf, sign: number, outer: boolean, group: number): Surfac
 
 export function buildPieces(wasm: ManifoldToplevel, model: Model, pieces: readonly Piece[], fillet = true): BuiltPiece[] {
   const { Manifold: M } = wasm;
-  const { body } = model.spec;
+  const { body, sculpt } = model.spec;
+  if (sculpt) return sculptPieces(wasm, sculpt, pieces);
   return scoped((keep) => {
     const surfaces: Surface[] = [];
     const prims = new Map<number, readonly number[]>();
