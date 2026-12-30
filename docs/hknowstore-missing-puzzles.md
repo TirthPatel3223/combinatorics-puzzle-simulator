@@ -1,305 +1,47 @@
-# HKNowStore puzzles that are not in the app
+# HKNowStore puzzles
 
 [HKNowStore](https://www.hknowstore.com) lists **3,746 products**. That counts every colour, box and accessory, so the number of different puzzles is far smaller.
-**146 puzzles in 29 chunks** are worth adding: 86 with a new mechanism (chunks 1 to 20, without 10, which is built) and 60 that put a known mechanism in a new shape.
-Collected on 2026-12-27 and compared with the 875 library entries on `main` (38f6198).
+On 2026-12-27 its puzzles were compared with the 875 library entries the app had then. The ones worth adding were put into 30 chunks by mechanism, and all chunks are built: **153 puzzles**.
+Five of the listed puzzles turned out to have the same pieces and turns as one in the app; they are under "Left out" with their chunk.
 
-**Built since then**, and no longer listed: chunk 4, Fenz's Bermuda Pyraminx and Flower, seven puzzles in all ([fenz-bermuda.md](fenz-bermuda.md)).
-
-**How to use it:** give one chunk to one agent. Its puzzles share a mechanism, so the agent researches it once. An agent should first look at photos of every puzzle in its chunk,
-drop any that turns out to have the same pieces and turns as a puzzle in the app, and then start from the code named under "Start from".
-
-**How sure this is:** the store's robots.txt shuts out Claude, so its pages were not opened. Everything here comes from web search results for the store: titles, links and extracts of descriptions.
-- The product count is from the search copy of the "All Puzzles" page and may be out of date.
+**How sure this is:** the store's robots.txt shuts out Claude, so its pages were not opened. The list came from web search results for the store: titles, links and extracts of descriptions.
 - The list is not certain to be complete. Categories were searched by brand, type, maker and stock code, but not paged through.
-- "Same as in the app" was judged from names and descriptions, not from photos.
-- A star (\*) means that no product page turned up; the link goes to the store's category. An empty cell means the search results did not say.
-- Many of these are sold out. That does not matter for the app, but it can make photos scarce.
-
-| Chunk | New mechanisms | Puzzles |
-|---|---|---|
-| 1 | Crossing circles, first half | 6 |
-| 2 | Crossing circles, second half | 7 |
-| 3 | Bermuda Megaminxes | 8 |
-| 5 | Large Square-1 relatives | 7 |
-| 6 | Duo cubes | 5 |
-| 7 | Super Fishers | 4 |
-| 8 | Oskar's Sloppy Cube | 1 |
-| 9 | Drum octahedra | 3 |
-| 10 | Rhombic Tuttminxes and their relatives | built |
-| 12 | Balls with a cube's axes | 5 |
-| 14 | Constrained and one-way 3×3s | 8 |
-| 16 | Bandaged Gear Orbits | 2 |
-| 18 | OS Cube | 1 |
-| 20 | Hungarian Rings | 1 |
-
-| Chunk | New shapes | Puzzles |
-|---|---|---|
-| 22 | Ghosts and mirrors on other cores | 7 |
-| 24 | Large Axis and Fisher cubes | 5 |
-| 25 | 3×5×7 mods | 4 |
-| 27 | AJ's prisms and pyramids | 8 |
-| 29 | Tony Fisher's overlapping family | 4 |
-
-## Part 1: new mechanisms
-
-These have axes, cuts, blocks or stops that no puzzle in the app has. Some have a smaller or simpler relative there. Build these first.
-
-### Chunk 1: Crossing circles, first half (6)
-
-**Turns:** Flat puzzles: two or more circles that share pieces. A turn is blocked while a piece lies across a rim.
-
-**Start from:** `src/rounds` (Geraniums, Hex Shaper, Eliac), docs/rounds.md. Only new cut patterns are needed.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Arecibo](https://www.hknowstore.com/locale/en-US/product/Arecibo-Puzzle-2-circle-3D-printing-Mod-NS-CB5344) | CB5344 | 2 circles, stops every 120°, 69 pieces in the RingTwist simulator |
-| [Arecibo Plus](https://www.hknowstore.com/locale/en-US/product/Arecibo-Plus-Puzzle-3-circle-3D-printing-Mod-NS-CB5345) | CB5345 | 3 circles |
-| [Rainbow Arecibo](https://www.hknowstore.com/locale/en-US/product/Rainbow-Arecibo-Puzzle-6-circle-3D-printing-Mod-NS-CB5346) | CB5346 | 6 circles |
-| [Rainbow Arecibo Plus](https://www.hknowstore.com/locale/en-US/product/Rainbow-Arecibo-Plus-Puzzle-6-circle-3D-printing-Mod-NS-CB5347) | CB5347 | 6 circles, probably with more cuts |
-| [Pyramium](https://www.hknowstore.com/locale/en-US/product/Pyramium-Puzzle-6-circle-3D-printing-Mod-NS-CB5172) | CB5172 | 6 circles |
-| [VeryPuzzle Algol](https://www.hknowstore.com/locale/en-US/product/VeryPuzzle-Algol-Intersecting-Circles-Puzzle-limited-edition-NS-CB5196) | CB5196 | crossing circles, limited edition |
-
-### Chunk 2: Crossing circles, second half (7)
-
-**Turns:** As chunk 1.
-
-**Start from:** As chunk 1.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Pocket Tritium](https://www.hknowstore.com/locale/en-US/product/Pocket-Tritium-Puzzle-3-circle-3D-printing-Mod-NS-CB5068) | CB5068 | 3 circles |
-| [Pocket Quatrium](https://www.hknowstore.com/locale/en-US/product/Pocket-Quatrium-Puzzle-2-circle-3D-printing-Mod-NS-CB5066) | CB5066 | 2 circles, stops every 90°, 35 pieces in RingTwist |
-| [Bauhinium](https://www.hknowstore.com/locale/en-US/product/Bauhinium-Puzzle-2-circle-3D-printing-Mod-NS-CB5173) | CB5173 | 2 circles, stops at 72° and 180°, 28 pieces in RingTwist |
-| [Bauhinium Plus](https://www.hknowstore.com/product/Bauhinium-Plus-Puzzle-3-circle-3D-printing-Mod-NS-CB5174) | CB5174 | 3 circles |
-| [Curvystar (Mimosa)](https://www.hknowstore.com/locale/en-US/product/Curvystar-Mimosa-Puzzle-2-circle-3D-printing-Mod-NS-CB5575) | CB5575 | 2 circles |
-| [9P-ring](https://www.hknowstore.com/locale/en-US/product/9P-ring-Puzzle-9-circle-3D-printing-Mod-NS-CB5310) | CB5310 | 9 circles |
-| [Oskar Screw-Enigma](https://www.hknowstore.com/locale/en-US/product/Oskar-Screw-Enigma-Puzzle-3D-printing-Mod-NS-CB5600) | CB5600 | 2 circles as in Engel's Enigma, but a circle climbs 1 mm for every 60°, so height is part of the state |
-
-### Chunk 3: Bermuda Megaminxes (8)
-
-**Turns:** The Megaminx version of the Bermuda Cubes: large triangle, rhombus and trapezoid middles, so some faces turn by smaller steps. The eight planets differ in which faces have which middle.
-
-**Start from:** The Bermuda Cubes in `src/assorted` (docs/assorted.md) for the idea, `src/dodeca` for the twelve axes. One spec with a table of faces should give all eight.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Venus](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=b6bc2b83-26bb-4ef5-854b-0930cb043b5c) |  | own product page |
-| [Uranus](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=47479a84-91e7-4f03-a9dc-c7cbda5daf0f) |  | own product page |
-| [Mercury](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=b6bc2b83-26bb-4ef5-854b-0930cb043b5c) |  | sold in the same set of eight; no page of its own turned up |
-| [Earth](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=b6bc2b83-26bb-4ef5-854b-0930cb043b5c) |  | sold in the same set of eight; no page of its own turned up |
-| [Mars](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=b6bc2b83-26bb-4ef5-854b-0930cb043b5c) |  | sold in the same set of eight; no page of its own turned up |
-| [Jupiter](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=b6bc2b83-26bb-4ef5-854b-0930cb043b5c) |  | sold in the same set of eight; no page of its own turned up |
-| [Saturn](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=b6bc2b83-26bb-4ef5-854b-0930cb043b5c) |  | sold in the same set of eight; no page of its own turned up |
-| [Neptune](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=b6bc2b83-26bb-4ef5-854b-0930cb043b5c) |  | sold in the same set of eight; no page of its own turned up |
-
-### Chunk 5: Large Square-1 relatives (7)
-
-**Turns:** Layers of wedges with a slice through them, but with other wedge angles or more layers than anything in the app.
-
-**Start from:** `src/shapemods/squares.ts` and `mixing.ts`, docs/squares.md. The app has the 3-layer Square-5 and the 2×2 Time Machine to start from.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Square-8, 3 layers (Ge)](https://www.hknowstore.com/locale/en-US/product/3-Layers-Square-8-Cube-Black-Body-Ge-mod-NS-CB5853) | CB5853 | finer wedges than Square-5 |
-| [Square-5, 5 layers (Ge)](https://www.hknowstore.com/locale/en-US/product/5-Layers-Square-5-Cube-Black-Body-Ge-mod-NS-CB5779) | CB5779 | the app's Square-5 with two more layers |
-| [Square-5 Plus (Ge)](https://www.hknowstore.com/locale/en-US/category/Hand%20Mod%20Puzzle)\* |  | name seen in the store's list; look at photos |
-| [Ghost Square-5 Plus (Ge)](https://www.hknowstore.com/locale/en-US/category/Hand%20Mod%20Puzzle)\* | CB5866 | the same, tilted, one colour |
-| [SQ1 Time Machine (Ji)](https://www.hknowstore.com/locale/en-US/product/SQ1-Time-Machine-Cube-Black-Body-Ji-mod-NS-CB5905) | CB5905 | Square-1 core inside the Time Machine's wheels |
-| [Dino Square-1 (AJ)](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=N&itemid=42ad865c-f04e-496d-9ae1-8c609ff6f599) |  | Square-1 core, cut like a Dino Cube outside |
-| [Ghost Square Golden Egg (Ji)](https://www.hknowstore.com/locale/en-US/product/Ghost-Square-Golden-Egg-Ji-mod-NS-CB5750) | CB5750 | an egg; Ji's Ghost Square is a Square-0, so probably the same core |
-
-### Chunk 6: Duo cubes (5)
-
-**Turns:** A cubic 3×3×5 whose middle-layer edges were swapped with outer ones before the new shell was made. Corners and edges come out cut in two.
-
-**Start from:** `src/duoaxis`, docs/duo-axis-cube.md: same core, other shells.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Duo Axis Version II (Wu)](https://www.hknowstore.com/locale/en-US/product/Duo-Axis-Version-II-Cube-Primary-Body-Wu-mod-NS-CB5780) | CB5780 | probably split in another way than the app's Duo Axis |
-| [Duo Trapezoid Edge (Wu)](https://www.hknowstore.com/locale/en-US/product/Duo-Trapezoid-Edge-Cube-Primary-Body-Wu-mod-NS-CB5788) | CB5788 | 3×3×5 core |
-| [Duo Slice (Wu)](https://www.hknowstore.com/locale/en-US/product/Duo-Slice-Cube-Primary-Body-Wu-mod-NS-CB5781) | CB5781 | core not stated |
-| [Duo Hexagonal Cylinder (Wu)](https://www.hknowstore.com/locale/en-US/category/Hand%20Mod%20Puzzle)\* | CB5787 | a cylinder instead of a cube |
-| [Duo Ghost Cube (AJ)](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=4c838f1d-8e9f-490a-be0f-fda8675b7ca4) |  | 3×3×5 core, made from a scrambled state |
-
-### Chunk 7: Super Fishers (4)
-
-**Turns:** A Fisher Cube with extra deep cuts, so its sides turn as on a Fisher Cube and also as on a Ghost Cube. Calvin's Lite-Super cubes are probably simpler relatives; the store does not say how they are cut.
-
-**Start from:** `src/gridmods` for the Fisher shell, `src/cuboids` (super cuboids) for the extra turning parts.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Super Fisher 3×3](https://www.hknowstore.com/locale/en-US/product/Super-Fisher-3x3x3-Cube-Black-Body-6-color-stickers-NS-CB5336) | CB5336 | top and bottom are plain Fisher faces, the sides have the deep cuts |
-| [Lite-Super Fisher](https://www.hknowstore.com/locale/en-US/product/Calvin-Lite-Super-Fisher-Cube-Black-Body-NS-CB3539S) | CB3539S | 57 mm, changes shape; read its cuts off the photos |
-| [Lite-Super Fisher, Type 2](https://www.hknowstore.com/locale/en-US/product/Calvin-Lite-Super-Fisher-Cube-Type-2-Black-Body-NS-CB3539S2) | CB3539S2 | the difference from the first is not described |
-| [Lite-Super Star](https://www.hknowstore.com/locale/en-US/category/Calvin's%20Puzzles)\* |  | the same on the Star Cube |
-
-### Chunk 8: Oskar's Sloppy Cube (1)
-
-**Turns:** A 3×3×3 whose axes meet at about 87° instead of 90° (the cubic form of Melty D). All six sides look alike, yet the layers never line up exactly.
-
-**Start from:** `src/assorted` with tilted axes, or the Insanity Cube engine. Nothing in the app has nearly-square axes.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Sloppy 3×3×3](https://www.hknowstore.com/locale/en-US/product/Oskar-Sloppy-3x3x3-Cube-Black-Body-with-6-Color-Frosted-Tiles-NS-CB5280) | CB5280 | changes shape a little with every turn |
-
-### Chunk 9: Drum octahedra (3)
-
-**Turns:** A truncated tetrahedron (4 triangles, 4 hexagons) that turns by 120° about eight half-axes. The 3-layer one is the Hanoiminx, which the app has.
-
-**Start from:** `hanoiminx` in `src/dodeca` (docs/dodecahedra-27.md), pyramid towers in `src/tetra` for the higher layer counts.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [War-Drum, 2 layers](https://www.hknowstore.com/locale/en-US/product/SengSo-2-Layer-War-Drum-Octahedron-Puzzle-NS-CB5917) | CB5917 | 39 mm edge |
-| [War-Drum, 4 layers](https://www.hknowstore.com/locale/en-US/category/SengSo)\* | CB5892 |  |
-| [War-Drum, 5 layers](https://www.hknowstore.com/locale/en-US/product/SengSo-5-Layer-War-Drum-Octahedron-Puzzle-NS-CB5893) | CB5893 | 57 mm, stickerless |
-
-### Chunk 10: Rhombic Tuttminxes and their relatives (built)
-
-All seven are in the app: [rhombic-tuttminx.md](rhombic-tuttminx.md).
-
-### Chunk 12: Balls with a cube's axes (5)
-
-**Turns:** Two or three of a cube's axis families turn on one ball: faces (6), corners (8), edges (12).
-
-**Start from:** `src/assorted` or `src/cubemods`, the Helicopter Ball in `src/dodeca` for the ball shape. **Compare the cut depths** with the Clover Cube Plus, the Tangram Cube, the Unicorn and the YuXin Corner Helicopter 2×2 first: a ball with the same pieces should be dropped.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Crazy Chopper (#78)](https://www.hknowstore.com/locale/en-US/category/Very%20Puzzles)\* | CB4723 | faces + edges, 18 axes, 92 moving pieces |
-| [Crazy Chopper F1 (#79)](https://www.hknowstore.com/locale/en-US/product/VP-Crazy-Chopper-F1-DIY-Box-Kit-79-115mm-Dia.-NS-CB5017) | CB5017 | the same with extra cuts |
-| [Stingray (#76)](https://www.hknowstore.com/locale/en-US/product/Very-Puzzle-Stingray-DIY-Box-Kit-76-NS-CB4725) | CB4725 | edges + corners |
-| [C1O3-M5 (#86)](https://www.hknowstore.com/locale/en-US/product/VP-C1O3-M5-DIY-Box-Kit-86-95mm-Dia.-NS-CB4722) | CB4722 | faces + corners |
-| [CORD V1.0 (#77)](https://www.hknowstore.com/locale/en-US/category/Very%20Puzzles)\* | CB4724 | the name suggests all three families; not confirmed |
-
-### Chunk 14: Constrained and one-way 3×3s (8)
-
-**Turns:** A 3×3×3 whose faces have stops. The puzzles differ only in which face has which stop.
-
-**Start from:** `src/bandaged` (Constrained Cubes, Cross-Road, Latch Cubes), docs/bandaged.md. Mostly new rows in a table: a cheap chunk.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [TomZ Constrained Mix I](https://www.hknowstore.com/locale/en-US/Item.aspx?itemid=4A3A0EF4-B170-48C1-B3B4-DD60EE7E9EDD) |  | three 90° faces, three 180° faces |
-| [TomZ Constrained Mix II](https://www.hknowstore.com/locale/en-US/category/Calvin's%20Puzzles)\* |  | three 90° faces, three 270° faces |
-| [TomZ Constrained Mix III](https://www.hknowstore.com/locale/en-US/product/TomZ-Constrained-Cube-Mix-III-180--270-in-small-clear-box-%E7%B4%B0%E7%9B%92%E8%A3%9D-NS-CB1547) | CB1547 | three 180° faces, three 270° faces |
-| [TomZ Constrained 180 & 333 Hybrid](https://www.hknowstore.com/locale/en-US/product/TomZ-Constrained-Cube-180--333-Hybrid-in-small-clear-box-NS-CB5043) | CB5043 | 180° stops mixed with free faces; check which |
-| [Evgeniy Edge-Road](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=N&itemid=305742b0-3623-4cad-a89e-f80a569083cd) |  | one face with a road; Cross-Road (in the app) has three |
-| [Evgeniy Corner-Road](https://www.hknowstore.com/locale/en-US/category/Bandaged%20Series)\* |  | one face with a road |
-| [Evgeniy Belt-Road](https://www.hknowstore.com/locale/en-US/category/Bandaged%20Series)\* |  | one face with a road |
-| [Latch Cube, 4 latch faces](https://www.hknowstore.com/product/Latch-Cube-III-4-Latch-Faces-Blue-Body-Mod-NS-CB4749) | CB4749 | the app has the ones with 2 and with 6 |
-
-### Chunk 16: Bandaged Gear Orbits (2)
-
-**Turns:** Sam Jiang's Gear Orbit, with some pieces joined.
-
-**Start from:** `src/gearworks` (`sam-gear-orbit-cube`), docs/gearworks.md.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Gear Orbit Bandaged-2](https://www.hknowstore.com/locale/en-US/product/Sam-Gear-Orbit-Bandaged-2-Cube-Black-Body-NS-CB5571B2) | CB5571B2 | the store does not say what is joined |
-| [Gear Orbit Bandaged-4](https://www.hknowstore.com/locale/en-US/category/Gear%20Series)\* |  | as above |
-
-### Chunk 18: OS Cube (1)
-
-**Turns:** A 2×2×2 whose eight parts are rings with magnets: a turn makes tiles pull in or push out. Solved when every tile is out, or every tile is in.
-
-**Start from:** A 2×2×2 for the turns; the push and pull of the magnets is new. Designed by Ilya Osipov, prize at the 2021 Nob Yoshigahara competition.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [OS Cube](https://www.hknowstore.com/product/OS-Cube-by-Ilya-Osipov-black-body--6-color-stickers-NS-CB5338) | CB5338 | two solved states |
-
-### Chunk 20: Hungarian Rings (1)
-
-**Turns:** Two rings of coloured balls that cross in two places and slide through each other.
-
-**Start from:** `src/rounds` for the page; the balls move as two crossing cycles, nothing blocks.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Hungarian Rings](https://www.hknowstore.com/locale/en-US/Item.aspx?itemid=8614AD02-05A2-4FE0-86AE-3B49A56C6AF1) | CB320 | made in Hungary, 1982. The store's "Vintage Double Rings" (CB412) is probably the same puzzle |
-
-## Part 2: new shapes on a mechanism the app has
-
-The turns are known; the body is new. They are no copies of an app puzzle, but if you only want new mechanisms, skip this part.
-
-### Chunk 22: Ghosts and mirrors on other cores (7)
-
-**Turns:** The same treatment for puzzles that are not N×N×N.
-
-**Start from:** Ghost Megaminx and Lee Mirror Kilominx in `src/remold`; `src/assorted` for the Curvy Copter pair.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Megaminx Mirror](https://www.hknowstore.com/locale/en-US/product/Megaminx-Mirror-Cube-Black-body-with-White-stickers-Manqube-Mod-NS-CB5551) | CB5551 | Megaminx, faces at different depths |
-| [Kilohexaminx Mirror](https://www.hknowstore.com/locale/en-US/category/Hand%20Mod%20Puzzle)\* | CB5578 | by its name, a Kilominx in a cube, mirror style |
-| [Hexaminx Ghost Curvy](https://www.hknowstore.com/locale/en-US/product/Hexaminx-Ghost-Curvy-Cube-Black-Body-with-Glittering-Golden-Stickers-Manqube-Mod-NS-CB5577) | CB5577 | Megaminx in a cube, tilted |
-| [Curvy Copter Ghost](https://www.hknowstore.com/locale/en-US/product/Curvy-Copter-Ghost-cube-Black-Body-with-White-Stickers-Manqube-Mod-NS-CB5616) | CB5616 |  |
-| [Curvy Copter Mirror](https://www.hknowstore.com/locale/en-US/product/Curvy-Copter-Mirror-Cube-Purple-Body-with-Black-stickers-Manqube-Mod-NS-CB5581) | CB5581 |  |
-| [Rhomdo Ghost Skewb](https://www.hknowstore.com/locale/en-US/category/Hand%20Mod%20Puzzle)\* | CB5963 | by its name, a Skewb in a rhombic dodecahedron |
-| [Ghost FTO Dodecahedron (Ji)](https://www.hknowstore.com/locale/en-US/product/Ghost-FTO-Dodecahedron-black-body-with-Silver-LabelJi-mod-NS-CB5708) | CB5708 | face-turning octahedron in a dodecahedron |
-
-### Chunk 24: Large Axis and Fisher cubes (5)
-
-**Turns:** A 5×5×5 or 6×6×6 turned inside a larger cube.
-
-**Start from:** `src/gridmods`: the 4×4 Axis, the 2×2 Dual Fisher and the 5×5 Fisher Cuboid with a larger N.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Axis 5×5 (Lee)](https://www.hknowstore.com/locale/en-US/product/Axis-5x5x5-Cube-Black-Body-Lee-MOD-NS-CB5647) | CB5647 |  |
-| [Axis 6×6 (Lee)](https://www.hknowstore.com/locale/en-US/product/Axis-6x6x6-Cube-Black-Body-Lee-MOD-NS-CB5682) | CB5682 |  |
-| [Dual Fisher 5×5 (Lee)](https://www.hknowstore.com/locale/en-US/product/Dual-Fisher-5x5x5-Cube-Black-Body-Lee-MOD-NS-CB5657) | CB5657 | turned about two lines |
-| [Dual Fisher 6×6 (Lee)](https://www.hknowstore.com/locale/en-US/product/Dual-Fisher-6x6x6-Cube-Black-Body-Lee-MOD-NS-CB5683) | CB5683 | turned about two lines |
-| [Fisher Cuboid 6×6 (Lee)](https://www.hknowstore.com/locale/en-US/product/6x6x6-Fisher-Cuboid-Black-Body-Lee-Mod-NS-CB5849) | CB5849 |  |
-
-### Chunk 25: 3×5×7 mods (4)
-
-**Turns:** A 3×5×7 brick in four other bodies.
-
-**Start from:** The 3×5×7 in `src/cuboids` for the turns, `src/gridmods` for the bodies.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [3×5×7 Axis](https://www.hknowstore.com/locale/en-US/product/3x5x7-Axis-Cube-Black-Body-Manqube-Mod-NS-CB5499) | CB5499 |  |
-| [3×5×7 Fisher](https://www.hknowstore.com/locale/en-US/product/3x5x7-Fisher-Cube-Black-Body-Manqube-Mod-NS-CB5513) | CB5513 |  |
-| [3×5×7 Mirror](https://www.hknowstore.com/locale/en-US/product/3x5x7-Mirror-Cube-Black-Body-with-Pink-Sticker-Manqube-Mod-NS-CB5428) | CB5428 |  |
-| [3×5×7 Curvy Mirror](https://www.hknowstore.com/locale/en-US/product/3x5x7-Curvy-Mirror-Cube-Black-Body-with-Yellow-Stickers-Manqube-Mod-NS-CB5669) | CB5669 | mirror with curved outer faces |
-
-### Chunk 27: AJ's prisms and pyramids (8)
-
-**Turns:** Cuboid and N×N cores inside triangular and hexagonal prisms and pyramids.
-
-**Start from:** `src/prisms`, and `houses.ts` in `src/gridmods` for the hexagonal prism.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Tower Triangle Prism](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=58c63756-57d3-40aa-b09c-d208ef420d7a) |  | 2×2×3 core |
-| [Triangle Domino](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=50755eee-b627-4336-a814-c134f24429c8) |  | a flat triangular prism |
-| [Domino Pyramid](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=72d1ccab-b3b4-4b0c-a478-f7ab33651922) |  | a 3×3×2 in a pyramid |
-| [Triangular Prism](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=N&itemid=fe786cca-600e-409f-a715-7275c1dd6787) |  | 3×3×3 core |
-| [Master Triangular Prism](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=ddb33deb-22f0-4459-826f-89eb01bdc347) |  | 4×4×4 core |
-| [Master Hexagonal Prism](https://www.hknowstore.com/item.aspx?itemid=2f836201-dd10-4589-8524-fc56e5c24997) |  | 4×4×4 in the app's hexagonal prism |
-| [Master Hexagonal Prism III](https://www.hknowstore.com/locale/en-US/product/Master-Hexagonal-Prism-III-AJ-MOD-NS-CB5536) | CB5536 | the difference from the first is not described |
-| [AJ Pyramid](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=7b9dbfae-bfaa-4309-a5fd-29795234422f) |  | core not stated |
-
-### Chunk 29: Tony Fisher's overlapping family (4)
-
-**Turns:** Pieces of a 4×4×4, a 5×5×5 ball and a 5×5×5 joined in different ways.
-
-**Start from:** `tony-overlapping-cube` in `src/bandaged` and the UFO and Pineapple Cubes in `src/gridmods`. The core parts are the same.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Ball-in-Cube](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=1a6dc77f-47ee-4853-bca3-e7e6c38b76e9) |  |  |
-| [V-Dome](https://www.hknowstore.com/product/Tony-V-Dome-Cube-Stickerless-in-Small-Clear-Box-NS-CB4948) | CB4948 |  |
-| [V-Robot](https://www.hknowstore.com/locale/en-US/product/Tony-V-Robot-Cube-Stickerless-in-Small-Clear-Box-NS-CB4949) | CB4949 | there is also a V2 |
-| [Trophy Infinity](https://www.hknowstore.com/locale/en-US/product/Tony-Trophy-Infinity-Cube-Yellow-Body-limited-edition-NS-CB4950Y) | CB4950Y |  |
+- "Same as in the app" was judged from names and descriptions; for the chunks also from photos on other sites.
+- What each puzzle was modelled on, and what is a guess, is in its document.
+
+## Built
+
+| Chunk | What | Puzzles | Document |
+|---|---|---|---|
+| 1 | Crossing circles, first half | Arecibo; Arecibo Plus; Rainbow Arecibo; Rainbow Arecibo Plus; Pyramium; VeryPuzzle Algol | [rounds.md](rounds.md) |
+| 2 | Crossing circles, second half | Pocket Quatrium; Pocket Tritium; 9P-ring; Bauhinium; Bauhinium Plus; Curvystar (Mimosa); Oskar Screw-Enigma | [rounds.md](rounds.md) |
+| 3 | Bermuda Megaminxes | Bermuda Megaminx Mercury; Bermuda Megaminx Venus; Bermuda Megaminx Earth; Bermuda Megaminx Mars; Bermuda Megaminx Jupiter; Bermuda Megaminx Saturn; Bermuda Megaminx Uranus; Bermuda Megaminx Neptune | [bermuda-megaminx.md](bermuda-megaminx.md) |
+| 4 | Fenz's Bermuda Pyraminx and Flower | Fenz Bermuda Pyraminx - Mercury; Fenz Bermuda Pyraminx - Venus; Fenz Bermuda Pyraminx - Earth; Fenz Bermuda Flower - Mercury; Fenz Bermuda Flower - Venus; Fenz Bermuda Flower - Earth; Fenz Bermuda Flower - Mars | [fenz-bermuda.md](fenz-bermuda.md) |
+| 5 | Large Square-1 relatives | AJ Dino Square-1; Ji SQ1 Time Machine; Ji Ghost Square Golden Egg; Ge Square-5 (5 Layers); Ge Square-5 Plus; Ge Ghost Square-5 Plus; Ge Square-8 (3 Layers) | [big-squares.md](big-squares.md) |
+| 6 | Duo cubes | Duo Axis Cube II; Duo Trapezoid Edge Cube; Duo Slice Cube; Duo Hexagonal Cylinder; Duo Ghost Cube | [duo-cubes.md](duo-cubes.md) |
+| 7 | Super Fishers | Lite-Super Fisher, Type 1; Lite-Super Fisher, Type 2; Super Fisher 3×3; Lite-Super Star Cube | [super-fishers.md](super-fishers.md) |
+| 8, 9 | Oskar's Sloppy Cube and the drum octahedra | SengSo War Drum 2-Layer; SengSo War Drum 4-Layer; SengSo War Drum 5-Layer; Oskar’s Sloppy 3×3×3 | [oskar-sloppy-cube.md](oskar-sloppy-cube.md), [war-drums.md](war-drums.md) |
+| 10 | Rhombic Tuttminxes and their relatives | VeryPuzzle Tuttminx F2; Rayminx (Gigatuttminx); VeryPuzzle Rhombic Tuttminx; VeryPuzzle Rhombic Tuttminx F1; VeryPuzzle Rhombic Tuttminx F2; VeryPuzzle Rhombic Tuttminx 66; VeryPuzzle Giga Rhombic Tuttminx | [rhombic-tuttminx.md](rhombic-tuttminx.md) |
+| 11 | Big Stingrays and other balls | VeryPuzzle Icosahedron Chaotic; VeryPuzzle Rhombic Triacontahedron F1; VeryPuzzle Big Stingray; VeryPuzzle Big Stingray F1; VeryPuzzle Big Stingray F2; VeryPuzzle Icosahedron 77 | [big-stingrays.md](big-stingrays.md) |
+| 12 | Balls with a cube's axes | VeryPuzzle Crazy Chopper; VeryPuzzle Crazy Chopper F1; VeryPuzzle Stingray; VeryPuzzle CORD V1.0 | [verypuzzle-cube-balls.md](verypuzzle-cube-balls.md) |
+| 13 | Megaminx balls with misfits | VeryPuzzle Megaminx Ball C1 | [megaminx-ball-c1.md](megaminx-ball-c1.md) |
+| 14 | Constrained and one-way 3×3s | TomZ Constrained Cube Mix I; TomZ Constrained Cube Mix II; TomZ Constrained Cube Mix III; TomZ Constrained Cube 180 & 333 Hybrid; Okamoto Latch Cube III (4 Latch Faces); Evgeniy Edge-Road Bandage Cube; Evgeniy Corner-Road Bandage Cube; Evgeniy Belt-Road Bandage Cube | [bandaged-stops.md](bandaged-stops.md) |
+| 15 | Bandaged 4×4 to 6×6 | CubeTwist Wall Cube 4×4; CubeTwist Bandaged 4×4 B234; CubeTwist Bandaged 4×4 B334; CubeTwist Bandaged 4×4 B443A; CubeTwist Bandaged 4×4 B244; CubeTwist Bandaged Revenge #3; Calvin Dia-Cube 4×4; Calvin Burr-Cube-5; Calvin Master 6×6 AI Bandage | [bandaged.md](bandaged.md) |
+| 16 | Bandaged Gear Orbits | Sam Gear Orbit Bandaged-2 Cube; Sam Gear Orbit Bandaged-4 Cube | [gearworks.md](gearworks.md) |
+| 17 | Boxes with hidden layers | WitEden Camouflage 2×2×3 I; WitEden Camouflage 2×2×3 II; WitEden Camouflage 3×3×4; Xu Mirror Camouflage 2×3×4; Lee Camouflage Mirror 4×4×4; Xu Stealth Cube 3×4×5; Xu Stealth Cube 4×4×4 | [camouflage-cuboids.md](camouflage-cuboids.md) |
+| 18 | OS Cube | OS Cube | [os-cube.md](os-cube.md) |
+| 19 | Masterball | Masterball | [masterball.md](masterball.md) |
+| 20 | Hungarian Rings | Hungarian Rings | [hungarian-rings.md](hungarian-rings.md) |
+| 21 | Ghosts and an octahedron on 3×3 and 4×4 cores | Manqube 3×3 Hexagonal Ghost; Manqube 3×3 Hexagonal Bipyramid Ghost; Manqube 4×4 Hexagonal Bipyramid Ghost; Manqube 3×3 Octahedron Ghost; Manqube 4×4 Octahedron Ghost; Manqube 4×4 Dodecahedron Ghost; Manqube 4×4 Icosahedron Ghost; Ji Dia-in-Dia Octahedron | [solid-ghosts.md](solid-ghosts.md) |
+| 22 | Ghosts and mirrors on other cores | Ji Ghost FTO Dodecahedron; Manish Rhomdo Ghost Skewb; Manish Kilohexaminx Mirror; Manish Megaminx Mirror; Manish Hexaminx Ghost; Manish Curvy Copter Mirror; Manish Curvy Copter Ghost | [ghosts-and-mirrors.md](ghosts-and-mirrors.md) |
+| 23 | Skewb and minx cores in other solids | Lee Pyramid Pentahedron Tower (Fisher); Icosahedron Skewb; Rhombic Dodecahedron Kilominx; Curvy Octahedron Megaminx | [remold-solids.md](remold-solids.md) |
+| 24 | Large Axis and Fisher cubes | Lee 6×6 Fisher Cuboid; Lee Dual Fisher 5×5; Lee Dual Fisher 6×6; Lee Axis Cube 5×5; Lee Axis Cube 6×6 | [large-axis-fisher.md](large-axis-fisher.md) |
+| 25 | 3×5×7 mods | Manqube 3×5×7 Mirror Cube; Manqube 3×5×7 Curvy Mirror Cube; Manqube 3×5×7 Fisher Cube; Manqube 3×5×7 Axis Cube | [hknowstore-357-mods.md](hknowstore-357-mods.md) |
+| 26 | Mirror cubes with a twist | Lee Super Mirror 4×4; Xu AI Bandaged Mirror 4×4; Manqube 4×4 Burr Mirror; Manqube 5×5 Burr Mirror; Manqube 4×4 Penrose Mirror; Manqube 4×4 Curvy Mirror; Lee Mirror Crazy 3×3×2; Lee Ghost Crazy 3×3×2 | [twisted-mirrors.md](twisted-mirrors.md) |
+| 27 | AJ's prisms and pyramids | AJ Master Hexagonal Prism; AJ Master Hexagonal Prism III; AJ Pyramid; AJ Triangular Prism; AJ Master Triangular Prism; AJ Tower Triangle Prism; AJ Triangle Domino; AJ Domino Pyramid | [aj-prisms-and-pyramids.md](aj-prisms-and-pyramids.md) |
+| 28 | Calvin's houses | Calvin's 4×4 Inverted Glassy House Cube V3; Calvin's 4×4 Inverted Glassy House Cube V4; Calvin's Noah Ark 4×4; Calvin's Sydney Opera House 3×3 V1; Calvin's Sydney Opera House 3×3 V2 | [calvin-houses.md](calvin-houses.md) |
+| 29 | Tony Fisher's overlapping family | Tony Ball-in-Cube; Tony V-Dome Cube; Tony V-Robot Cube; Tony Trophy Infinity Cube | [tony-overlapping.md](tony-overlapping.md) |
+| 30 | 2×2s in new bodies | SQ224 Plus; Devil Fruit 2×2 V1; Devil Fruit 2×2 V2; X-2×2 V2; X-2×2 V3 | [new-bodies-2x2.md](new-bodies-2x2.md) |
 
 ## Look before deciding
 
@@ -319,6 +61,8 @@ These may be new, but the store's text does not say enough. One look at photos s
 | [Shape Shift 3×3×5](https://www.hknowstore.com/product/Shape-Shift-3x3x5-Black-Body-NS-CB1183) | Whether it is a plain 3×3×5 |
 | [Flame Mirror](https://www.hknowstore.com/locale/en-US/product/Flame-Mirror-White-Body-NS-CB1292), [Flame Pyraminx](https://www.hknowstore.com/locale/en-US/product/Flame-Pyraminx-Black-Body-NS-CB1289) | Whether only the outline of the tiles differs |
 
+**WitEden SQ224:** left out at first as a 2×2×4. Chunk 30 built its successor, the SQ224 Plus, and found that the SQ224 has a mechanism of its own, so it may be worth adding.
+
 ## Left out
 
 **Same puzzle, other maker or name.** The app has the one on the right:
@@ -336,12 +80,16 @@ These may be new, but the store's text does not say enough. One look at photos s
 | [VeryPuzzle Icosahedron V1.0](https://www.hknowstore.com/locale/en-US/product/Very-Puzzle-Icosahedron-V1.0-DIY-Box-Kit-66-NS-CB4727), Rhombic Triacontahedron V1.0 | Face-turning icosahedra, edge-turning dodecahedra |
 | [Crazy 3×3 Advance](https://www.hknowstore.com/locale/en-US/product/Crazy-3x3x3-Advance-II-4-Center-Locking-Black-Body-NS-CB5230), Crazy Tetrahedron Advance, Super Crazy 3×3, Full Function Crazy Megaminx | The planets and full-function crazy puzzles |
 | [Master Axis Cube (AJ)](https://www.hknowstore.com/item.aspx?corpname=nowstore&itemid=e68d4511-8b11-407f-a87f-c9ea77f4c07b), Duo Axis (AJ), Ghost Square-1 (AJ, Ge, Manqube) | 4×4 Axis Cube, mf8 Duo Axis, Kanyon Ghost Square-1 |
-| WitEden SQ224 | 2×2×4 |
 | Master Pyramorphinx, Royal Pyraminx, Meffert's 14-face Skewb | Megamorphix, 6-layer Pyraminx, Tetrakaidecahedron |
 | CT 3×3×3 bandages (3-Slices, Bicube, Fuse, 2-Bar4, Bandaged 3) | CubeTwist Bandaged Kit, which can take any pattern; they could become ready-made patterns of it |
 | [Oskar's Treasure Chest](https://www.hknowstore.com/locale/en-US/Item.aspx?itemid=9CE61E2F-8190-4441-B776-EB2FB4C9B0A1), Respect Cube, Escher Cube, Birch Beam Cube | 3×3×3 (a box inside, or other pictures) |
 | [Tony Mini 5×5 Ball](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=5a509b81-e3a6-4e8f-b56b-ecd1baa90de6) | 5×5×5 in a round body |
 | Pillow Pyraminx Star 2×2 | Pyraminx Star 2×2 |
+| VeryPuzzle Megaminx Ball D9 (chunk 13) | Curvy Starminx |
+| CubeTwist 4×4 Burr (chunk 15) | CubeTwist Wall Cube 4×4 |
+| VeryPuzzle C1O3-M5 (chunk 12) | Super Gem III |
+| Golden Cube (chunk 23) | FangCun Ghost Skewb |
+| X-2×2 V1 (chunk 30) | Kanyon Square Honeycomb |
 
 **A size or detail away from one in the app:** [2×2×30](https://www.hknowstore.com/locale/en-US/product/2%C3%972%C3%9730-Cube-Black-Body-Ge-mod-NS-CB5827), 3×3×9 Roadblock I and II, 3×3×5 Siamese Mirror, Quadruple Cube, Horror Mirror 4×4 and 5×5,
 Mirror Camouflage 2×2×3, 2×3×3, 3×3×3 and 3×3×4, Sydney Opera House 4×4 V2 (V1 in other colours).
