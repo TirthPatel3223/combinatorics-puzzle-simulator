@@ -5,7 +5,7 @@ import { type Mesher, type P2, type Poly, between, box, clip, insetConvex, plate
 import { type Cell, CUBE_VIEWS, FACES, FACE_NAME, type FaceId, type GridPiece, NORMAL, RIGHT, UP, beyond, cellAt, drawn, even, faceGrips, gridPieces, planeOf } from '../grids';
 import type { Art, Grip, Piece, Spec, Tile } from '../spec';
 import type { State } from '../state';
-import { CALVIN, type Draft, SOLID, STICKERS } from './common';
+import { BOX, CALVIN, type Draft, SOLID_BOX } from './common';
 
 const s3 = even(3);
 export const three = (c = 0.5) => gridPieces({ at: [1, 2, 3].map(() => [-1.5, -c, c, 1.5]) as unknown as [number[], number[], number[]] });
@@ -78,7 +78,7 @@ export function constrained(id: string, limits: Readonly<Record<FaceId, number>>
     kind: 'tooth', cells: [], tiles: [], reach: [[0, 0, 0]], hidden: true,
     arts: [drawn(f, 1.5, [0, 0], [...arc(GROOVE[1], rad(-TOOTH / 2), rad(TOOTH / 2), 8).reverse(), ...arc(0.2, rad(-TOOTH / 2), rad(TOOTH / 2), 8)], FACES.indexOf(f), 3), drawn(f, 1.5, [0, 0], disc(GROOVE[0] - 0.012), FACES.indexOf(f), 2)],
   }));
-  return { ...own, name: `TomZ Constrained Cube ${id}`, kind: 'Constrained 3×3×3', meta: '3×3×3', about, colors, look: SOLID, pieces: [...pieces, ...teeth], example: id === 'Ultimate' ? "R B R' B'" : "R U R' U'", views: CUBE_VIEWS };
+  return { ...own, name: `TomZ Constrained Cube ${id}`, kind: 'Constrained 3×3×3', meta: '3×3×3', about, colors, look: SOLID_BOX, pieces: [...pieces, ...teeth], example: id === 'Ultimate' ? "R B R' B'" : "R U R' U'", views: CUBE_VIEWS };
 }
 
 const same = (n: number): Record<FaceId, number> => ({ U: n, R: n, F: n, D: n, L: n, B: n });
@@ -92,7 +92,7 @@ export function quarterTurn(): Draft {
   return {
     ...own, name: 'Okamoto Quarter-Turn Cube', kind: 'Constrained 3×3×3', meta: '3×3×3',
     about: 'Katsuhiko Okamoto\'s cube, also called Latch Cube II: every face turns a quarter clockwise from home and then only back. The slit in the black dial of each centre shows which way the face stands.',
-    colors: ['#f3f3f0', '#1b3fa8', '#d4232c', '#17814a', '#f0862a', '#f4d51c'], look: { ...STICKERS, border: 0.085 },
+    colors: ['#f3f3f0', '#1b3fa8', '#d4232c', '#17814a', '#f0862a', '#f4d51c'], look: BOX,
     pieces: own.pieces.map((p): Piece => {
       const f = FACES.find((q) => p.kind === 'centre' && p.tiles[0]?.color === FACES.indexOf(q));
       if (!f) return p;
@@ -109,7 +109,7 @@ export function quarterTurn(): Draft {
   };
 }
 
-const LATCH = { ...STICKERS };
+const LATCH = { ...BOX, corner: 0.06 };
 
 /** One-way arrows: which face they start on, on which side of it, and which way they point. */
 export type Arrow = readonly [face: FaceId, side: FaceId, way: 1 | -1];
@@ -203,7 +203,7 @@ export function crossRoad(): Draft {
   return {
     name: 'Evgeniy Cross-Road Bandage Cube', kind: 'Constrained 3×3×3', meta: '3×3×3',
     about: 'Evgeniy Grigoriev\'s Latch Cube with no-entry signs instead of arrows. A face that shows a sign is locked, so the signs have to be led round the roads that are still open.',
-    colors: ['#ee6a2c', '#0b84d6', '#ecdd2f', '#c9202f', '#1c9c66', '#f3f3f0', '#26282c'], look: { ...STICKERS, border: 0.09 },
+    colors: ['#ee6a2c', '#0b84d6', '#ecdd2f', '#c9202f', '#1c9c66', '#f3f3f0', '#26282c'], look: BOX,
     grips,
     pieces: pieces.map((p): Piece => {
       const tiles: Tile[] = [];
@@ -270,7 +270,7 @@ export function buttonCube(): Draft {
   return {
     name: 'Tim Button Cube (1 Hole, 1/2)', kind: 'Constrained 3×3×3', meta: '3×3×3',
     about: 'Tim Selkirk\'s 3×3×3 with one button per face, each split into halves that go with the cubies they stand on. A cut is free only when every button on it is split along it. A whole button twists by itself; half a one holds its two cubies together.',
-    colors: CALVIN, look: { ...STICKERS, border: 0.09 }, pieces: [...cube, ...halves],
+    colors: CALVIN, look: BOX, pieces: [...cube, ...halves],
     grips: [...faceGrips(c), ...twist], example: 'fur R fur U', views: { ...CUBE_VIEWS, corner: { dir: [0.62, 0.5, 1.1], up: [0, 1, 0] } }, spins: 'Buttons',
   };
 }
@@ -287,7 +287,7 @@ export function constrained332(): Draft {
   return {
     name: 'CubeStyle Constrained 3×3×2', kind: 'Constrained 3×3×2', meta: '3×3×2',
     about: 'CubeStyle\'s 3×3×2 with a mechanism inside that holds the two big layers together for good: on the real one the top and the bottom never turn either, so there are no buttons for them. The sides turn by halves and the middle slices also stand up by a quarter, so it plays like a 3×3×1 with a checkerboard on it.',
-    colors: ['#f5f5f3', '#ffe20a', '#1fa0dd', '#a0e02c', '#c8142c', '#ff7d12'], look: SOLID,
+    colors: ['#f5f5f3', '#ffe20a', '#1fa0dd', '#a0e02c', '#c8142c', '#ff7d12'], look: SOLID_BOX,
     pieces: gridPieces({ at: [s3, even(2), s3], color }),
     grips: [half('R'), half('L'), half('F'), half('B'), mid('M', 'L'), mid('S', 'F')],
     example: 'R F R F', views: CUBE_VIEWS,
@@ -367,7 +367,7 @@ export function slip(): Draft {
   return {
     name: 'VeryPuzzle Slip 3×3', kind: 'Slipping 3×3×3', meta: '3×3×3',
     about: 'VeryPuzzle\'s 3×3×3 in which every corner, edge and centre also spins in its place, so only where the pieces are has to be solved. It comes unstickered with a choice of seven colours; six of them are used here.',
-    colors: ['#f3f3f0', '#d4232c', '#1c9c66', '#f4d51c', '#ee6a2c', '#1f63c8'], look: { ...STICKERS, plastic: '#1b1c1f' },
+    colors: ['#f3f3f0', '#d4232c', '#1c9c66', '#f4d51c', '#ee6a2c', '#1f63c8'], look: { ...BOX, plastic: '#1b1c1f' },
     pieces, grips: [...faceGrips(0.5), ...spins], example: "R U R' U'", views: CUBE_VIEWS, spins: 'Pieces',
   };
 }
@@ -404,7 +404,7 @@ export function tricky(): Draft {
   return {
     name: 'David Tricky Cube V1', kind: 'Picture 3×3×3', meta: '3×3×3',
     about: 'David\'s 3×3×3 without a colour per face. Circles sit where four cubies meet, some of them joined by ribbons that run over the edges. Every quarter circle has to find its circle again, and the plain tiles have to stay out of the way.',
-    colors: ['#403c41', '#403c41', '#403c41', '#403c41', '#403c41', '#403c41', '#e8442f', '#f5e31c', '#14a9ea'], look: { ...STICKERS, plastic: '#141517', border: 0.05, corner: 0.12 },
+    colors: ['#403c41', '#403c41', '#403c41', '#403c41', '#403c41', '#403c41', '#e8442f', '#f5e31c', '#14a9ea'], look: { ...BOX, plastic: '#141517', border: 0.055 },
     pieces: pieces.map((p): Piece => {
       const arts: Art[] = [];
       for (const t of p.tiles) {

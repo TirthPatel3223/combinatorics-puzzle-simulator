@@ -12,7 +12,7 @@ import { type Box6, CUBE_GROUP, FACE_NORMAL, type FaceId, boxCenter, rotateBox, 
 import { type CuboidModel, boxKey, drawnBox } from '../model';
 import { type Outline, cubeOutline } from '../proportions';
 import type { CuboidSceneAssets, CuboidVisual, HighlightMode } from './meshes';
-import { type BodyMeshData, buildRoundedBox, buildRoundedStickerSheet } from './pieces';
+import { type BodyMeshData, buildRoundedBox, buildRoundedStickerSheet, marginOf } from './pieces';
 
 interface Kind {
   /** Piece ids; the first is the one the geometry is built for. */
@@ -122,7 +122,7 @@ export function buildBigCubeAssets(model: CuboidModel, rounded = true): CuboidSc
       add(
         bend(
           buildRoundedStickerSheet(face, [hx, hy, hz], pitch, {
-            margin: LOOK.stickerMargin * unit,
+            margin: marginOf(model) * unit,
             radius: LOOK.stickerRadius * unit,
             lift: LOOK.stickerLift * unit,
             cornerSegs: centrePiece ? 3 : 5,

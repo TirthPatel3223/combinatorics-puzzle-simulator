@@ -48,11 +48,11 @@ This matches Jaap Scherphuis's description of the parent TomZ 4×4×6 mechanism:
 Measurements sampled from TheCubicle studio product photos (`crazybad-4x4x5-cuboid-center-shifted`) and RedKB's close-up review thumbnail:
 
 - **Uniform cubie pitch:** Orthographic triad reconstruction of the studio photo gives overall height-to-width `L_5 / L_4 ≈ 1.28` (within perspective foreshortening of exact `5 / 4 = 1.25`), and unobstructed row/column sticker measurements (`48, 46, 45, 46, 44 px` along a vertical column; `38, 39, 39, 41 px` along row 3) confirm uniform `1 : 1 : 1` cubies (`15.0 mm` pitch).
-- **Sticker margin and rounding:** Measured sticker-to-pitch ratio is `45.5 / 61.5 = 0.740` (TheCubicle) and `74 / 101 = 0.733` (RedKB). The model uses:
+- **Sticker margin and rounding:** Measured sticker-to-pitch ratio is `45.5 / 61.5 = 0.740` (TheCubicle) and `74 / 101 = 0.733` (RedKB). The model uses (borders, sticker corners and edges are finer than measured, by choice):
   - inter-cubie gap: `0.30 mm` (body width `14.70 mm`, half-width `7.35 mm`);
-  - edge/corner fillet radius: `1.15 mm` (flat plateau half-width `6.20 mm`);
-  - sticker width: `11.30 mm` (`75.3%` of pitch, leaving `0.55 mm` of flat black plastic outside every sticker before the rounded edge begins);
-  - sticker corner radius: `1.55 mm`, lifted `0.08 mm` with a bevelled vinyl skirt flush into the flat plastic face.
+  - edge/corner fillet radius: `0.6 mm`. The real one has about `1.15 mm`; the app's cubes and cuboids are given crisper edges on purpose;
+  - sticker width: `12.8 mm` (`85.3%` of pitch);
+  - sticker corner radius: `0.9 mm`, lifted `0.08 mm` with a bevelled vinyl skirt flush into the flat plastic face.
 - **Stock colour scheme:** Verified across both TheCubicle studio photos (showing Orange `+Y` top, Green `+Z` front-left, White `+X` front-right, and Blue `-Z` after a 90° yaw) and RedKB's scrambled frame (every single protruding cap piece bears an Orange tip sticker).
 
 ## Notation

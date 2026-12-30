@@ -9,7 +9,7 @@ import { CUT, type Poly, box, clip } from '../geom';
 import { CUBE_VIEWS, type FaceId, FACE_NAME, NORMAL, beyond, gridPieces } from '../grids';
 import type { Grip, Half, Piece, Tile } from '../spec';
 import { type State, move } from '../state';
-import { type Draft, STICKERS } from './common';
+import { BOX, type Draft } from './common';
 import { HIDDEN_PLANS } from './hiddenPlans';
 
 const ORDER: readonly FaceId[] = ['R', 'L', 'U', 'D', 'F', 'B'];
@@ -34,16 +34,14 @@ const five = (): Grip[] => [
   ...ORDER.map((f) => layer(f, 0.5, `${f}w`, `two ${FACE_NAME[f]} layers`, 'Two layers at once', 0)),
 ];
 
-
 const WITEDEN = ['#f4f4f1', '#a2263a', '#1b8a3e', '#e3cf1f', '#f06f1e', '#1f9be8'];
-const LOOK = { ...STICKERS, radius: 0.1, border: 0.1, corner: 0.2 };
 
 /** Big layers are two cells thick, thin ones one: 23 and 11.5 mm. */
 export function camouflage223i(): Draft {
   return {
     name: 'WitEden Camouflage 2×2×3 I', kind: 'Camouflage cuboid', meta: 'Hidden 4×4×4',
     about: 'Looks like a 2×2×3 with a thin middle layer. Inside is a 4×4×4 turning about a point on the edge of that layer. A quarter turn of a side brings its hidden cuts out and leaves pieces across others. Designed by Guan Yang, made by WitEden in 2013.',
-    colors: WITEDEN, look: LOOK, pieces: gridPieces({ at: [[-2, 0, 2], [-3, -1, 0, 2], [-2, 0, 2]] }), grips: four(),
+    colors: WITEDEN, look: BOX, pieces: gridPieces({ at: [[-2, 0, 2], [-3, -1, 0, 2], [-2, 0, 2]] }), grips: four(),
     example: 'D Rw2 Dw', views: CUBE_VIEWS, middle: [0, -0.5, 0],
   };
 }
@@ -97,7 +95,7 @@ export function camouflage223ii(): Draft {
   return {
     name: 'WitEden Camouflage 2×2×3 II', kind: 'Camouflage cuboid', meta: 'Hidden 4×4×4',
     about: 'The Camouflage 2×2×3 with its thin middle layer cut into a ring of twelve. The ring also stops at 27°, where other lines between its pieces meet the cuts. Turn a side there and the small pieces change partners. Designed by Guan Yang, made by WitEden in 2013.',
-    colors: WITEDEN, look: LOOK, pieces: [...big, ...ringPieces()],
+    colors: WITEDEN, look: BOX, pieces: [...big, ...ringPieces()],
     grips: four().map((g) => (g.name[0] === '2' ? { ...g, angles: RING_STOPS, click: 3 } : g)), rule: ringRule,
     example: "2D Rw2 Fw2 Rw2 2D'", views: CUBE_VIEWS, middle: [0, -0.5, 0],
   };
@@ -107,23 +105,20 @@ export function camouflage334(): Draft {
   return {
     name: 'WitEden Camouflage 3×3×4', kind: 'Camouflage cuboid', meta: 'Hidden 4×4×4',
     about: 'A 4×4×4 that shows only three layers from the front and from the side. Its axes run along one face of the thin upright layers, not through their middle, so side turns leave steps. Designed by Guan Yang, made by WitEden in 2013.',
-    colors: WITEDEN, look: LOOK, pieces: gridPieces({ at: [[-3, -1, 0, 2], [-3, -1, 0, 1, 3], [-2, 0, 1, 3]] }), grips: four(),
+    colors: WITEDEN, look: BOX, pieces: gridPieces({ at: [[-3, -1, 0, 2], [-3, -1, 0, 1, 3], [-2, 0, 1, 3]] }), grips: four(),
     example: 'Uw2 Dw R', views: CUBE_VIEWS, middle: [-0.5, 0, 0.5],
   };
 }
 
 /** Thick layers of the Stealth Cubes in layers of the 5×5×5: 2.2 to 2.3 in the photos (tools/camouflage/measure.py), and 68 × 80 × 92 mm. */
 export const STEALTH = 2.25;
-const STEALTH_LOOK = { ...STICKERS, radius: 0.07, border: 0.085, corner: 0.1 };
-/** Smaller stickers on the 4×4×4. */
-const STEALTH_444_LOOK = { ...STEALTH_LOOK, border: 0.125 };
 
 export function stealth444(): Draft {
   const near = [-1.5 - STEALTH, -1.5, -0.5, 0.5, 0.5 + STEALTH];
   return {
     name: 'Xu Stealth Cube 4×4×4', kind: 'Stealth cube', meta: 'Hidden 5×5×5',
     about: 'It looks like a 4×4×4, but turns like nothing of the kind: inside is a 5×5×5, and on every axis one of its four cuts is glued. The axes pass through the middle of a thin layer. Handmade by Xu with printed extensions, after Justin Eplett\'s Stealth Cube.',
-    colors: ['#6cc3ea', '#d8393c', '#f4f4f1', '#55b51f', '#fb7a22', '#f6e524'], look: STEALTH_444_LOOK,
+    colors: ['#6cc3ea', '#d8393c', '#f4f4f1', '#55b51f', '#fb7a22', '#f6e524'], look: BOX,
     pieces: gridPieces({ at: [near, [-0.5 - STEALTH, -0.5, 0.5, 1.5, 1.5 + STEALTH], near] }), grips: five(),
     example: 'E2 Uw Dw2 R', views: CUBE_VIEWS, middle: [-0.5, 0.5, -0.5],
   };
@@ -134,15 +129,13 @@ export function stealth345(): Draft {
   return {
     name: 'Xu Stealth Cube 3×4×5', kind: 'Stealth cube', meta: 'Hidden 5×5×5',
     about: 'A 5×5×5 dressed up as a 3×4×5. All its cuts show along the longest edge, three along the next and two along the shortest; quarter turns bring out the rest. Mohammad Badir\'s design of 2017, handmade by Xu with printed extensions.',
-    colors: ['#3dbd8e', '#f4f4f1', '#c51f3c', '#5a9ede', '#f5d90f', '#ff5a3c'], look: STEALTH_LOOK,
+    colors: ['#3dbd8e', '#f4f4f1', '#c51f3c', '#5a9ede', '#f5d90f', '#ff5a3c'], look: BOX,
     pieces: gridPieces({ at: [[-1.5 - b, -1.5, -0.5, 0.5, 1.5, 1.5 + b], [-0.5 - b, -0.5, 0.5, 0.5 + b], [-1.5 - b, -1.5, -0.5, 0.5, 0.5 + b]] }), grips: five(),
     example: 'E Uw Dw F', views: CUBE_VIEWS, middle: [0, 0, -0.5],
   };
 }
 
 const SILVER = ['#c9ccd2'];
-const MIRROR_LOOK = { ...STICKERS, radius: 0.08, border: 0.09, corner: 0.13 };
-const LEE_LOOK = { ...MIRROR_LOOK, border: 0.13, corner: 0.17 };
 
 /** Outer layers as measured in the photos (tools/camouflage/joint.py), in layers of the core. */
 export const XU_234 = { R: 2.68, L: 2.3, F: 1.6, B: 2.38, U: 1.21, D: 1.77 };
@@ -151,7 +144,7 @@ export function mirror234(): Draft {
   return {
     name: 'Xu Mirror Camouflage 2×3×4', kind: 'Mirror cuboid', meta: 'Hidden 4×4×4',
     about: 'A cube in silver whose cuts all lie off centre: two layers one way, three the next, four the last. Inside is the 4×4×4 of the Camouflage 2×3×4, so the thick layers hide more cuts. Shape is the only guide. Handmade by Xu.',
-    colors: SILVER, look: MIRROR_LOOK,
+    colors: SILVER, look: BOX,
     pieces: gridPieces({ at: [[-e.L, 0, e.R], [-1 - e.D, -1, 0, 1, 1 + e.U], [-e.B, 0, 1, 1 + e.F]], color: () => 0 }), grips: four(),
     example: 'Fw Bw R', views: CUBE_VIEWS, middle: [(e.R - e.L) / 2, (e.U - e.D) / 2, (1 + e.F - e.B) / 2],
   };
@@ -169,7 +162,7 @@ export function leeMirror444(): Draft {
   return {
     name: 'Lee Camouflage Mirror 4×4×4', kind: 'Mirror cube', meta: 'Hidden 4×4×5',
     about: 'A silver mirror 4×4×4 on the core of a centre-shifted 4×4×5: four layers turn about their middle, and a fifth one sits on the front as a cap. The thick layer at the back is two in one. Handmade by Lee.',
-    colors: SILVER, look: LEE_LOOK,
+    colors: SILVER, look: BOX,
     pieces: gridPieces({ at: [[-1 - e.L, -1, 0, 1, 1 + e.R], [-1 - e.D, -1, 0, 1, 1 + e.U], [-e.B, 0, 1, CAP, CAP + e.F]], color: () => 0 }),
     grips: [...four(), ...caps, ...under],
     rule: capRule,

@@ -1,7 +1,7 @@
 /** How a puzzle of this engine is described. */
 
 import type { Vec3 } from '../puzzle/vec';
-import type { Mesher, P2, Plane2, Poly } from './geom';
+import type { CornerShare, Mesher, P2, Plane2, Poly } from './geom';
 import type { BandagedId } from './ids';
 import type { State } from './state';
 
@@ -109,7 +109,7 @@ export interface Look {
   readonly sink?: number;
   /** Border of the tiles to the cut, their corners and thickness above the plastic. */
   readonly border: number;
-  readonly corner: number;
+  readonly corner: number | CornerShare;
   readonly lift: number;
   /** Coloured plastic: the outside itself is painted and there are no tiles. */
   readonly paint?: boolean;
