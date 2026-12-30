@@ -1,6 +1,7 @@
 /**
  * Algorithms that mix pieces and end in shape, by meeting in the middle: two sequences of jumbling turns that reach the
  * same outline with different pieces.  P=<id> AXES=UF,FU,UR DEPTH=6 npx vitest run --config ... tools/icosa/search.gen.ts
+ * MOST=1 lists those first that part the most pairs a move.
  */
 import { it } from 'vitest';
 import { env } from 'node:process';
@@ -85,6 +86,7 @@ it('search', { timeout: 600000 }, () => {
       console.log(set, 'depth', d, 'states', total, 'outlines', byOutline.size, 'kinds', found.size, `${((performance.now() - t0) / 1000).toFixed(1)}s`);
       level = next;
     }
-    [...found.values()].sort((a, b) => a.len - b.len).slice(0, 14).forEach((f) => console.log(`  ${f.len}: ${f.text}   moved ${f.moved} (${f.n})`));
+    const parted = (f: { moved: string }) => Number(f.moved.split('parts ')[1]);
+    [...found.values()].sort((a, b) => (env.MOST ? parted(b) / b.len - parted(a) / a.len : 0) || a.len - b.len).slice(0, 14).forEach((f) => console.log(`  ${f.len}: ${f.text}   moved ${f.moved} (${f.n})`));
   }
 });

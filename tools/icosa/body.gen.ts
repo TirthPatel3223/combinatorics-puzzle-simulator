@@ -17,7 +17,7 @@ it('bodies', async () => {
   for (const s of SPECS.filter((q) => !env.ONLY || env.ONLY.split(',').includes(q.id))) {
     const m = new Model(s); const t = performance.now(); const round = buildShapes(wasm, m); const ms = performance.now() - t; const sharp = buildShapes(wasm, m, false);
     // What the shell between core and surface should hold.
-    let shell = 0; const f0 = s.solid.faces; f0.forEach((f) => { let a = 0; for (let i = 1; i + 1 < f.corners.length; i++) { const [p, q, r] = [f.corners[0], f.corners[i], f.corners[i + 1]]; a += Math.abs(p[0] * (q[1] * r[2] - q[2] * r[1]) - p[1] * (q[0] * r[2] - q[2] * r[0]) + p[2] * (q[0] * r[1] - q[1] * r[0])) / 6; } shell += a; }); shell -= (4 / 3) * Math.PI * s.core ** 3;
+    let shell = 0; const f0 = s.solid.faces; f0.forEach((f) => { let a = 0; for (let i = 1; i + 1 < f.corners.length; i++) { const [p, q, r] = [f.corners[0], f.corners[i], f.corners[i + 1]]; a += Math.abs(p[0] * (q[1] * r[2] - q[2] * r[1]) - p[1] * (q[0] * r[2] - q[2] * r[0]) + p[2] * (q[0] * r[1] - q[1] * r[0])) / 6; } shell += a; }); if (s.solid.ball) shell = (4 / 3) * Math.PI * s.solid.radius ** 3; shell -= (4 / 3) * Math.PI * s.core ** 3;
     const all = sharp.reduce((x, b, i) => x + volume(b) * m.shapes[i].count, 0);
     // Points of the bodies on the wrong side of their own cuts.
     let wrong = 0; let out = 0;
