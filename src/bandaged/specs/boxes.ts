@@ -4,7 +4,7 @@ import type { Vec3 } from '../../puzzle/vec';
 import { insetConvex, tube } from '../geom';
 import { type Cell, CUBE_VIEWS, type FaceId, FACE_NAME, NORMAL, beyond, even, faceGrips, gridPieces } from '../grids';
 import type { Grip, Half, Piece } from '../spec';
-import { type Draft, SOLID, STICKERS } from './common';
+import { type Draft, SOLID_BLOCKS, STICKERS } from './common';
 
 const minus = (n: Vec3): Vec3 => [-n[0], -n[1], -n[2]];
 const slice = (name: string, f: FaceId, from: number, to: number): Grip => ({ name, label: 'middle layer', group: 'Middle layers', axis: NORMAL[f], degrees: 90, region: [beyond(f, from), [minus(NORMAL[f]), -to] as Half] });
@@ -122,7 +122,7 @@ export function padlock(): Draft {
   return {
     name: "Calvin's Padlock Bandaged 3×3 (Metallized)", kind: 'Bandaged 3×3×3', meta: '3×3×3',
     about: 'A metallized 3×3×3 with a steel shackle through two opposite edges of the silver face. The shackle stands over the centre, so the two faces it is locked to cannot turn.',
-    colors: ['#c9ccd0', '#c02233', '#1f8a2c', '#cda42c', '#d9731f', '#1f4fb8', '#c3c7cc'], look: { ...SOLID, plastic: '#3a3d42', metal: true },
+    colors: ['#c9ccd0', '#c02233', '#1f8a2c', '#cda42c', '#d9731f', '#1f4fb8', '#c3c7cc'], look: { ...SOLID_BLOCKS, plastic: '#3a3d42', metal: true },
     pieces: pieces.map((p) => (p.own.length > 1 ? { ...p, kind: 'shackle', solid: (out) => tube(out, path, rod, 6), reach: [[-rod, h, -z - rod], [rod, h, z + rod]] as Vec3[] } : p)),
     grips: [...faceGrips(0.5), ...SLICES],
     example: "R U R' U'", views: CUBE_VIEWS, middle: [0, 0.35, 0],

@@ -1,8 +1,8 @@
 /** Big bandaged cubes, 4×4×4 to 6×6×6. All six faces are read off photos, except where docs/bandaged.md says otherwise. */
 
 import { CUBE_VIEWS, FACE_NAME, type FaceId, type GridOptions, NORMAL, beyond, cubeGrips, even, gridPieces } from '../grids';
-import type { Grip, Half, Look } from '../spec';
-import { BLUE, type Draft, GREEN, ORANGE, RED, STICKERS, TILES, WHITE, YELLOW } from './common';
+import type { Grip, Half } from '../spec';
+import { BLUE, type Draft, GREEN, ORANGE, RED, WHITE, YELLOW, bandagedLook } from './common';
 
 interface Big {
   readonly n: number;
@@ -12,19 +12,18 @@ interface Big {
   readonly blocks?: GridOptions['blocks'];
   /** In the order U R F D L B. */
   readonly colors: readonly string[];
-  readonly look?: Look;
   readonly grips?: readonly Grip[];
   readonly example: string;
   /** How thick the outer layers are, where an inner layer is 1: on the real 5×5×5 and 6×6×6 the corners and edges are bigger. */
   readonly outer?: number;
 }
 
-function big({ n, name, about, tiles, blocks, colors, look = TILES, grips = cubeGrips(n), example, outer = 1 }: Big): Draft {
+function big({ n, name, about, tiles, blocks, colors, grips = cubeGrips(n), example, outer = 1 }: Big): Draft {
   // The cuts stay one cubie apart; only the outside moves out, so the turns are the same.
   const s = even(n).map((x, i) => (i === 0 || i === n ? Math.sign(x) * (n / 2 - 1 + outer) : x));
   return {
-    name, kind: `Bandaged ${n}×${n}×${n}`, about, colors, look, views: CUBE_VIEWS,
-    pieces: gridPieces({ at: [s, s, s], tiles, blocks }),
+    name, kind: `Bandaged ${n}×${n}×${n}`, about, colors, look: bandagedLook(n), views: CUBE_VIEWS,
+    pieces: gridPieces({ at: [s, s, s], tiles, blocks, whole: true }),
     grips, meta: `${n}×${n}×${n}`, example,
   };
 }
@@ -45,8 +44,6 @@ export const master6 = () => big({
   about: 'A 6×6×6 with every other corner grown into a solid 3×3×3 block, so it looks half 2×2×2 and half 6×6×6.',
   blocks: [[[3, 3, 3], [5, 5, 5]], [[0, 3, 0], [2, 5, 2]], [[0, 0, 3], [2, 2, 5]], [[3, 0, 0], [5, 2, 2]]],
   colors: ['#f4f4f1', '#1b8f3e', '#f0682a', '#f3d51c', '#c9202f', '#1d5fc4'],
-  // The plates fill more of each cubie here than on the smaller Calvin cubes (measured on the photos).
-  look: { ...TILES, border: 0.085, corner: 0.16, radius: 0.12 },
   grips: grips6(),
   outer: 1.2,
   example: "3Rw 3Uw 3Rw'",
@@ -61,8 +58,6 @@ export const burr5 = () => big({
     R: 'abcde afcge hfigj kflgm knlom', L: 'abcde afcge hfigj kflgm knlom',
   },
   colors: [RED, BLUE, YELLOW, ORANGE, GREEN, WHITE],
-  // Thick plates that stand proud of the cubies, as on the photos; no taller, so that the black stays visible between them.
-  look: { ...TILES, border: 0.1, lift: 0.08 },
   outer: 1.12,
   example: "2F 2B R",
 });
@@ -75,8 +70,6 @@ export const wall4 = () => big({
     D: 'aabb cdef cdef gghh', L: 'aabb cdde ffgg hiij', B: 'abbc ddee fggh iijj',
   },
   colors: [WHITE, RED, GREEN, YELLOW, ORANGE, BLUE],
-  // CubeTwist's plates reach nearer the cuts than Calvin's (measured on the photos).
-  look: { ...TILES, border: 0.095 },
   example: "U 2D F",
 });
 
@@ -90,7 +83,7 @@ const ROWS = 'aabb ccdd eeff gghh';
 const MIDDLE = 'abcd efgh efgh ijkl';
 const CUBOID: readonly string[] = [RED, BLUE, YELLOW, ORANGE, GREEN, WHITE];
 const cuboid = (code: string, like: string, about: string, tiles: GridOptions['tiles'], example: string) => () => big({
-  n: 4, name: `CubeTwist Bandaged 4×4 (${code}, ${like})`, about, tiles, colors: CUBOID, look: STICKERS, example,
+  n: 4, name: `CubeTwist Bandaged 4×4 (${code}, ${like})`, about, tiles, colors: CUBOID, example,
 });
 
 export const b234 = cuboid('B234', '2×3×4', 'A 4×4×4 bandaged so that its blocks stand in two, three and four rows, as the cubies of a 2×3×4 do. All its turns are quarter turns.', { U: HALVES, D: HALVES, R: ROWS, L: ROWS, F: SPLIT, B: SPLIT }, "R Uw");
@@ -117,7 +110,5 @@ export const dia4 = () => big({
     D: 'abcd efgg hijj klmn', L: 'idda jgeb kgeb lhfc', B: 'abcd efgh ijkl mjkn',
   },
   colors: [WHITE, BLUE, RED, YELLOW, GREEN, ORANGE],
-  // Thick plates (measured on the photos).
-  look: { ...TILES, border: 0.155, lift: 0.08 },
   example: "L U L'",
 });

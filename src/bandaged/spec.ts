@@ -43,6 +43,8 @@ export interface Tile {
   readonly plane: Plane2;
   /** Convex, anticlockwise, before the border is taken off. */
   readonly outline: readonly P2[];
+  /** The rest of a tile that is not convex: more outlines, which overlap the first and each other. */
+  readonly more?: readonly (readonly P2[])[];
   readonly color: number;
   /** Already the final shape: no border is taken off, no corner rounded. */
   readonly exact?: boolean;
@@ -63,6 +65,8 @@ export interface Art {
 export interface Piece {
   readonly kind: string;
   readonly cells: readonly Poly[];
+  /** Drawn instead of the cells: solids that overlap, so that together they look like one. */
+  readonly body?: readonly Poly[];
   readonly tiles: readonly Tile[];
   readonly arts?: readonly Art[];
   /** The cells only tell the cuts where the piece is; `solid` draws it. */

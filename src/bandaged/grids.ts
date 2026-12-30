@@ -45,10 +45,46 @@ export interface GridOptions {
   /** Colour of a facelet; by default the number of its face. */
   readonly color?: (f: FaceId, c: Cell) => number;
   readonly kind?: (cells: readonly Cell[]) => string;
+  /**
+   * Draw every piece as one solid, without lines between its cubies, and with one sticker on each side. Only the drawing changes:
+   * the cells stay as they are for the cuts.
+   */
+  readonly whole?: boolean;
 }
 
 export interface GridPiece extends Piece {
   readonly own: readonly Cell[];
+}
+
+/**
+ * The largest boxes that fit into some cells. Each of them shrunk and rounded alike, they overlap to exactly the shape of all the
+ * cells shrunk and rounded: edges inside one box are covered by another.
+ */
+export function largestBoxes(cells: readonly Cell[]): (readonly [Cell, Cell])[] {
+  const has = new Set(cells.map(id));
+  const full = (a: Cell, b: Cell) => {
+    for (let i = a[0]; i <= b[0]; i++) for (let j = a[1]; j <= b[1]; j++) for (let k = a[2]; k <= b[2]; k++) if (!has.has(id([i, j, k]))) return false;
+    return true;
+  };
+  const all = cells.flatMap((a) => cells.filter((b) => a.every((x, i) => x <= b[i]) && full(a, b)).map((b) => [a, b] as const));
+  return all.filter((p) => !all.some((q) => q !== p && within(p[0], q) && within(p[1], q)));
+}
+const within = (c: Cell, [a, b]: readonly [Cell, Cell]) => c.every((x, i) => x >= a[i] && x <= b[i]);
+
+/** Cells that hang together side by side. */
+function patches(cells: readonly Cell[]): Cell[][] {
+  const left = new Map(cells.map((c) => [id(c), c]));
+  const out: Cell[][] = [];
+  for (const c of cells) {
+    if (!left.delete(id(c))) continue;
+    const own = [c];
+    for (const p of own) for (const f of FACES) {
+      const q = left.get(id(p.map((x, a) => x + NORMAL[f][a]) as unknown as Cell));
+      if (q && left.delete(id(q))) own.push(q);
+    }
+    out.push(own);
+  }
+  return out;
 }
 
 export function gridPieces(o: GridOptions): GridPiece[] {
@@ -109,6 +145,36 @@ export function gridPieces(o: GridOptions): GridPiece[] {
   const paint = (f: FaceId, c: Cell) => o.color?.(f, c) ?? FACES.indexOf(f);
   const groups = new Map<string, Cell[]>();
   for (const c of cells) groups.set(find(id(c)), [...(groups.get(find(id(c))) ?? []), c]);
+  const open = (f: FaceId, c: Cell) => !has(c.map((x, a) => x + NORMAL[f][a]) as unknown as Cell);
+  /** Hidden cubies between the ends of a visible piece can never leave it, so they are drawn as a part of it. */
+  const filling = new Map<readonly Cell[], Cell[]>();
+  const absorbed = new Set<readonly Cell[]>();
+  if (o.whole) {
+    const [seen, hidden] = [true, false].map((v) => [...groups.values()].filter((own) => own.some((c) => FACES.some((f) => open(f, c))) === v));
+    for (const h of hidden) {
+      const host = seen.find((own) => {
+        const end = (pick: (...x: number[]) => number) => [0, 1, 2].map((a) => pick(...own.map((c) => c[a]))) as unknown as Cell;
+        const span = [end(Math.min), end(Math.max)] as const;
+        return h.every((c) => within(c, span));
+      });
+      if (!host) continue;
+      absorbed.add(h);
+      filling.set(host, [...(filling.get(host) ?? []), ...h]);
+    }
+  }
+  const wholeOf = (own: readonly Cell[]): Pick<Piece, 'body' | 'tiles'> => ({
+    body: absorbed.has(own) ? [] : largestBoxes([...own, ...(filling.get(own) ?? [])]).map(([a, b]) => box(lo(a), hi(b), (['R', 'L', 'U', 'D', 'F', 'B'] as const).map((f) => {
+      const end = NORMAL[f][0] + NORMAL[f][1] + NORMAL[f][2] > 0 ? b : a;
+      return open(f, end) ? paint(f, end) : CUT;
+    }))),
+    tiles: FACES.flatMap((f) => {
+      const shown = own.filter((c) => open(f, c));
+      return [...new Set(shown.map((c) => paint(f, c)))].flatMap((color) => patches(shown.filter((c) => paint(f, c) === color)).map((patch): Tile => {
+        const [first, ...rest] = largestBoxes(patch).map(([a, b]) => tileOn(f, [[lo(a), hi(b)]], color));
+        return rest.length ? { ...first, more: rest.map((t) => t.outline) } : first;
+      }));
+    }),
+  });
   return [...groups.values()].map((own): GridPiece => {
     const done = new Set<readonly [Cell, Cell]>();
     const polys: Poly[] = [];
@@ -125,7 +191,7 @@ export function gridPieces(o: GridOptions): GridPiece[] {
     }
     const mine = new Set(own.map(id));
     const flat = tiles.filter((t) => mine.has(id(t.cells[0]))).map((t): Tile => tileOn(t.f, t.cells.map((c) => [lo(c), hi(c)] as const), paint(t.f, t.cells[0])));
-    return { kind: o.kind?.(own) ?? kindOf(flat.length), cells: polys, tiles: flat, hidden: !flat.length, own };
+    return { kind: o.kind?.(own) ?? kindOf(flat.length), cells: polys, tiles: flat, hidden: !flat.length, own, ...(o.whole && wholeOf(own)) };
   });
 }
 

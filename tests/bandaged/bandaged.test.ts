@@ -1,9 +1,9 @@
-import { PLACEMENTS } from '../../src/ui/classification';
+import { CLASSIFICATION, PLACEMENTS } from '../../src/ui/classification';
 import { describe, expect, it } from 'vitest';
 import { BANDAGED, type BandagedId } from '../../src/bandaged/ids';
 import { Collider } from '../../src/bandaged/collide';
 import { Model } from '../../src/bandaged/model';
-import { middleOf } from '../../src/bandaged/geom';
+import { cornersOf, middleOf, to3 } from '../../src/bandaged/geom';
 import { formatTurn, parseTurns } from '../../src/bandaged/notation';
 import { buildPieces } from '../../src/bandaged/render/build';
 import { mulberry32, scramble, togetherness } from '../../src/bandaged/scramble';
@@ -146,6 +146,43 @@ describe('bandaged puzzles', () => {
       expect(Math.max(-1, ...b.paint)).toBeLessThan(model.spec.colors.length);
       // Stickerless: coloured all the way through. Below -1 it is print.
       if (model.spec.look.paint) expect(b.paint.includes(-1)).toBe(false);
+    }
+  });
+});
+
+describe('bandaged cubes drawn as solid pieces', () => {
+  const WHOLE = IDS.filter((id) => modelOf(id).pieces.some((p) => p.body));
+  /** Box that holds some points. */
+  const spanOf = (points: readonly (readonly number[])[]) => [0, 1, 2].map((a) => [Math.min(...points.map((p) => p[a])), Math.max(...points.map((p) => p[a]))]);
+  const holds = (span: readonly number[][], p: readonly number[], by = 1e-6) => span.every(([lo, hi], a) => p[a] > lo - by && p[a] < hi + by);
+
+  it('are all of the two sections but the padlock, which is made of single cubies', () => {
+    const { sections } = CLASSIFICATION.find((c) => c.id === 'bandaged')!;
+    const own = sections.filter((s) => s.name.startsWith('Bandaged ')).flatMap((s) => s.puzzles).filter((id) => id !== 'calvins-padlock-cube');
+    expect([...WHOLE].sort()).toEqual([...own].sort());
+  });
+
+  it.each(WHOLE)('%s: solids fill the cubies of their pieces and nothing else, also when it is scrambled', (id) => {
+    const { pieces } = modelOf(id);
+    const mids = pieces.map((p) => p.cells.map(middleOf));
+    const solids = pieces.map((p) => p.body!.map((b) => spanOf(cornersOf(b))));
+    /** Which piece's solid each piece is drawn by. */
+    const host = pieces.map((_, i) => (solids[i].length ? i : solids.findIndex((s) => mids[i].every((m) => s.some((b) => holds(b, m))))));
+    mids.forEach((own, i) => own.forEach((m) => expect(solids.flatMap((s, k) => (s.some((b) => holds(b, m)) ? [k] : []))).toEqual([host[i]])));
+    // A hidden cubie that is drawn as a part of another piece never leaves it.
+    const s = scramble(modelOf(id), mulberry32(7)).reduce((state, t) => (state.apply(t, false), state), State.solved(modelOf(id)));
+    host.forEach((k, i) => expect(s.at[i]).toBe(s.at[k]));
+  });
+
+  it.each(WHOLE)('%s: a piece has one sticker on each side', (id) => {
+    for (const { tiles } of modelOf(id).pieces) {
+      const spans = tiles.map((t) => spanOf([t.outline, ...(t.more ?? [])].flat().map((q) => to3(t.plane, q))));
+      spans.forEach((a, i) => spans.slice(0, i).forEach((b, k) => {
+        if (tiles[i].plane.o.join() !== tiles[k].plane.o.join()) return;
+        const shared = [0, 1, 2].filter((x) => Math.min(a[x][1], b[x][1]) - Math.max(a[x][0], b[x][0]) > 1e-6);
+        const apart = [0, 1, 2].some((x) => Math.min(a[x][1], b[x][1]) - Math.max(a[x][0], b[x][0]) < -1e-6);
+        expect(!apart && shared.length > 0).toBe(false);
+      }));
     }
   });
 });

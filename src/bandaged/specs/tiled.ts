@@ -2,7 +2,7 @@
 
 import { type Cell, CUBE_VIEWS, type FaceId, type GridOptions, cubeGrips, even, gridPieces } from '../grids';
 import type { Look } from '../spec';
-import { CALVIN, type Draft, SOLID, STICKERS, TILES } from './common';
+import { CALVIN, type Draft, SOLID_BLOCKS, bandagedLook } from './common';
 
 interface Cube {
   readonly n: number;
@@ -18,9 +18,9 @@ interface Cube {
   readonly example?: string;
 }
 
-function cube({ n, name, kind = `Bandaged ${n}×${n}×${n}`, about, tiles, blocks, color, colors = CALVIN, look = TILES, views = CUBE_VIEWS, example }: Cube): Draft {
+function cube({ n, name, kind = `Bandaged ${n}×${n}×${n}`, about, tiles, blocks, color, colors = CALVIN, look = bandagedLook(n), views = CUBE_VIEWS, example }: Cube): Draft {
   const s = even(n);
-  const pieces = gridPieces({ at: [s, s, s], tiles, blocks, color });
+  const pieces = gridPieces({ at: [s, s, s], tiles, blocks, color, whole: true });
   return {
     name, kind, about, colors, look, views, pieces,
     grips: cubeGrips(n),
@@ -74,11 +74,10 @@ export const kit = (pattern?: string | null) => cube({
   about: 'A bare 3×3×3 and a bag of coloured tiles from 1×1 to 3×3 that clip on in any pattern. The first two patterns are the ones on the shop\'s photo; pick one under Pattern.',
   tiles: (KIT[pattern ?? ''] ?? KIT.block).tiles,
   colors: ['#f4d413', '#f07818', '#14725a', '#f3f3f0', '#2343a6', '#d4202c'],
-  look: { ...TILES, border: 0.1, corner: 0.08 },
 });
 
 const Z_COLORS = ['#f7df08', '#76c81e', '#cf0f24', '#f4f4f2', '#1d76d8', '#ff7a14'];
-const z = (letter: string, about: string, blocks: readonly (readonly [Cell, Cell])[]) => cube({ n: 3, name: `Z Bandaged Cube 3×3 ${letter}`, about, blocks, colors: Z_COLORS, look: SOLID });
+const z = (letter: string, about: string, blocks: readonly (readonly [Cell, Cell])[]) => cube({ n: 3, name: `Z Bandaged Cube 3×3 ${letter}`, about, blocks, colors: Z_COLORS, look: SOLID_BLOCKS });
 export const zA = () => z('A', 'A stickerless 3×3×3 with one solid 2×2×2 block. Three faces can turn at first, and the block can never leave its corner without all of them.', [[[0, 1, 1], [1, 2, 2]]]);
 /** Three-fold about the free corner; the bottom centre is the only other single piece. */
 export const zB = () => z('B', 'A stickerless 3×3×3 cast as twelve 1×1×2 blocks round one free corner and one free centre.', [
@@ -127,7 +126,6 @@ export const aiCube = () => cube({
   about: 'WitEden\'s 4×4×4 with every other corner grown into a solid 2×2×2 block, so it looks half 2×2×2 and half 4×4×4.',
   blocks: AI_BLOCKS,
   colors: ['#f4f4f1', '#1b8f3e', '#f0682a', '#f3d51c', '#c9202f', '#1d5fc4'],
-  look: { ...STICKERS, border: 0.09, corner: 0.16, radius: 0.09 },
 });
 
 export const spiral5 = () => cube({

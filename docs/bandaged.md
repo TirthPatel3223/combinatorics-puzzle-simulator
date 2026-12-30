@@ -106,22 +106,14 @@ cubies of a cuboid.
 
 **Guesses and assumptions**
 
-- The B-cubes are drawn with stickers as on the museum's specimens; HKNowStore may sell them with tiles.
 - The 6×6×6: the hidden sixth face and the far corner follow from the symmetry of the four blocks.
 - The colours are those of the specimen on the photos.
 
-**Tiles** (constants in `specs/big.ts`, in cubie widths). The border is what shows of the black cubie round a plate, the height how far
-a plate stands above the cube's face. Both were chosen by laying meshes over the photos; a border under about 0.09 lets the plates of a
-face seen at a slant hide the gaps between them.
-
-| Puzzle | Border | Height |
-| --- | --- | --- |
-| Wall Cube | 0.095 | 0.03 |
-| Dia-Cube 4×4 | 0.155 | 0.08 |
-| Burr-Cube-5 | 0.10 | 0.08 |
-| Master 6×6×6 AI Bandage | 0.085 | 0.03 |
-
-The four B-cubes have the app's usual stickers, the Revenge the usual Calvin plates.
+**Look.** These cubes and the ones in `specs/tiled.ts` are deliberately not drawn as they are made. The real ones mostly have thick
+tiles on rounded single cubies, whose grid shows under the tiles. Here every piece is one solid with flat stickers, one on each side,
+little rounding and a narrow gap (`bandagedLook` in `specs/common.ts`, `whole` in `grids.ts`). A solid is drawn as the largest boxes
+that fit into its cubies; hidden cubies that can never leave a piece are drawn as a part of it. The turns go by the cubies as before.
+The stickerless Z cubes and the metallized Padlock Cube stay without stickers and are only less rounded.
 
 **Outer layers.** On the real 5×5×5 and 6×6×6 the corners and edges are thicker than the inner layers, and so they are drawn (`outer`
 in `specs/big.ts`, an inner layer being 1): 1.12 on the Burr-Cube-5, as on the app's own 5×5×5 (the flattened faces of its photos give
@@ -162,7 +154,7 @@ A shop photo shows three faces, sometimes four with the cube in its box. Whateve
 | Camouflage 3×3×3 | a 4×4×4 with one cut glued | - |
 | DIY Kit | block and one-bar patterns are on the shop's photo | the other ready patterns are ours |
 
-Sizes were measured on the photos: tile borders, the thin and thick layers of the Camouflage (0.6 and 1.2), the stars' middle layer (0.42) and the round cut of the Constrained cubes (0.61).
+Sizes were measured on the photos: the thin and thick layers of the Camouflage (0.6 and 1.2), the stars' middle layer (0.42) and the round cut of the Constrained cubes (0.61).
 
 ## Scrambles
 

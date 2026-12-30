@@ -49,7 +49,7 @@ export function buildPieces(model: Model): BuiltPiece[] {
   const all = look.paint ? facesOf(model.pieces) : [];
   return model.pieces.map((piece): BuiltPiece => {
     const shape = new Mesher();
-    if (!piece.ghost) for (const c of piece.cells) roundedPoly(shape, c, { gap, radius, sink }, (f) => (look.paint && f.tag >= 0 ? f.tag : -1));
+    if (!piece.ghost) for (const c of piece.body ?? piece.cells) roundedPoly(shape, c, { gap, radius, sink }, (f) => (look.paint && f.tag >= 0 ? f.tag : -1));
     piece.solid?.(shape, look);
     const { colors: paint, ...rest } = shape;
     const own = look.paint ? facesOf([piece]) : [];
@@ -58,9 +58,11 @@ export function buildPieces(model: Model): BuiltPiece[] {
     // Half buttons and the like have tiles on coloured plastic too.
     if (!look.paint) {
       for (const t of piece.tiles) {
-        const shape = t.exact ? t.outline : insetConvex(t.outline, t.border ?? border);
-        if (!shape) continue;
-        plate(top, t.plane, t.exact ? shape : roundCorners(shape, corner), -sink - 0.01, lift, Math.min(0.02, lift * 0.7), t.color);
+        for (const outline of [t.outline, ...(t.more ?? [])]) {
+          const shape = t.exact ? outline : insetConvex(outline, t.border ?? border);
+          if (!shape) continue;
+          plate(top, t.plane, t.exact ? shape : roundCorners(shape, corner), -sink - 0.01, lift, Math.min(0.02, lift * 0.7), t.color);
+        }
       }
     }
     for (const a of piece.arts ?? []) flat(top, a.plane, a.outline, a.holes ?? [], lift + PRINT * (1 + (a.layer ?? 0)), a.color);
