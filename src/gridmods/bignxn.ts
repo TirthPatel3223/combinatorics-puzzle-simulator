@@ -43,7 +43,8 @@ function mod(n: 5 | 6, a: number, b: number, frameOf: (cuts: Cuts) => Frame, { b
     about: text,
     bodies: [{ faces: boxBody([1, 1, 1], SIX) }],
     colors: COLOURS,
-    look: sticker(border, corner, round),
+    // The narrow triangles that the slanted cuts leave have their stickers too, with a thinner border.
+    look: { ...sticker(border, corner, round), slivers: true },
     views: { ...TALL_VIEWS, corner: { dir: [Math.sin(38 * D) * Math.cos(24 * D), Math.sin(24 * D), Math.cos(38 * D) * Math.cos(24 * D)], up: [0, 1, 0] } },
     example: '[R, U]',
     ...extra,
@@ -54,13 +55,14 @@ const TURNS = 'Every layer always turns, and every turn changes the shape.';
 
 /**
  * Cut depths in units of half the cube: the mean of the fits to two or three photos each, which agree within 0.008
- * (tools/gridmods/big_fit.py). All came out with the inner layers of one thickness. The borders are read off the photos.
+ * (tools/gridmods/big_fit.py). All came out with the inner layers of one thickness. The borders are those with which the
+ * app's meshes lie best over the photos (big_layover.py).
  */
-const AXIS5 = { a: 0.137, b: 0.405, look: { border: 0.02, corner: 0.012, round: 0.018 } };
-const AXIS6 = { a: 0.214, b: 0.426, look: { border: 0.017, corner: 0.01, round: 0.015 } };
-const DUAL5 = { a: 0.138, b: 0.411, look: { border: 0.02, corner: 0.012, round: 0.018 } };
-const DUAL6 = { a: 0.214, b: 0.429, look: { border: 0.017, corner: 0.01, round: 0.015 } };
-const FISHER6 = { a: 0.236, b: 0.469, look: { border: 0.017, corner: 0.01, round: 0.015 } };
+const AXIS5 = { a: 0.137, b: 0.405, look: { border: 0.036, corner: 0.018, round: 0.018 } };
+const AXIS6 = { a: 0.214, b: 0.426, look: { border: 0.031, corner: 0.015, round: 0.015 } };
+const DUAL5 = { a: 0.138, b: 0.411, look: { border: 0.036, corner: 0.018, round: 0.018 } };
+const DUAL6 = { a: 0.214, b: 0.429, look: { border: 0.031, corner: 0.015, round: 0.015 } };
+const FISHER6 = { a: 0.236, b: 0.469, look: { border: 0.031, corner: 0.015, round: 0.015 } };
 
 export const BIG_MODS = {
   'lee-axis-cube-5x5': () =>
