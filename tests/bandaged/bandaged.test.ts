@@ -55,6 +55,15 @@ const FREE: Partial<Record<BandagedId, string>> = {
   'witeden-camouflage-3x3x3': 'Rw Lw Uw Dw Fw Bw L D B',
   'witeden-roadblock-1': 'R L U D F B',
   'witeden-roadblock-2': 'R L F B 3u 4u 1d 2d 3d 4d',
+  'cubetwist-4x4-wall-cube': 'U D 2U 2D Uw Dw',
+  'cubetwist-4x4-b234': 'R L U D 2U 2D Uw Dw Fw Bw',
+  'cubetwist-4x4-b334': 'R L U D F B 2U 2D Uw Dw',
+  'cubetwist-4x4-b443a': 'R L U D F B 2R 2L 2F 2B Rw Lw Fw Bw',
+  'cubetwist-4x4-b244': 'R L F B 2R 2L 2F 2B Rw Lw Uw Dw Fw Bw',
+  'cubetwist-bandaged-revenge-3': 'R L Uw Dw',
+  'calvins-dia-cube-4x4': 'L U F',
+  'calvins-burr-cube-5': 'F B 2F 2B S Fw Bw',
+  'calvins-master-6x6-ai-bandage': '3Rw 3Lw 3Uw 3Dw 3Fw 3Bw',
 };
 
 /** Fused cubes that turn as one puzzle, with blocked layers: in the library among the joined ones, here among the bandaged. */
@@ -62,13 +71,20 @@ const GROWN: readonly BandagedId[] = ['calvins-evil-twin-4x4', 'devil-twin-5x5',
 const JOINED = BANDAGED.map((p) => p.id).filter((id) => PLACEMENTS.get(id)?.category === 'joined' && !GROWN.includes(id));
 
 describe('bandaged puzzles', () => {
-  it('has 51 bandaged and 23 joined ones, each with its own id', () => {
-    expect(new Set(IDS).size).toBe(74);
+  it('has 60 bandaged and 23 joined ones, each with its own id', () => {
+    expect(new Set(IDS).size).toBe(83);
     expect(JOINED).toHaveLength(23);
   });
 
   it.each(Object.entries(FREE) as [BandagedId, string][])('%s starts with the right parts free', (id, names) => {
     expect(freeNames(State.solved(modelOf(id)))).toBe(names);
+  });
+
+  it.each([
+    'cubetwist-4x4-wall-cube', 'cubetwist-4x4-b234', 'cubetwist-4x4-b334', 'cubetwist-4x4-b443a', 'cubetwist-4x4-b244',
+    'cubetwist-bandaged-revenge-3', 'calvins-dia-cube-4x4', 'calvins-burr-cube-5', 'calvins-master-6x6-ai-bandage',
+  ] as const)('%s: the example algorithm can be played from solved', (id) => {
+    expect(() => after(id, modelOf(id).spec.example!)).not.toThrow();
   });
 
   it.each(IDS)('%s: every part turns round to where it began, and one step back undoes one step', (id) => {
