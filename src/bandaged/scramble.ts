@@ -68,7 +68,7 @@ export function neighbours(model: Model): readonly (readonly [number, number])[]
 
 export function scramble(model: Model, rng: Rng = Math.random): Turn[] {
   const { spec } = model;
-  const { moves, algorithms = [], rounds = 0, loose = Infinity, skip = [], walks = model.visible > 60 ? 4 : 8 } = spec.scramble;
+  const { moves, algorithms = [], rounds = 0, loose = Infinity, skip = [], openers = [], single = 1, walks = model.visible > 60 ? 4 : 8 } = spec.scramble;
   const pick = <T>(list: readonly T[]): T => list[Math.floor(rng() * list.length)];
   const state = State.solved(model);
   const out: Turn[] = [];
@@ -96,6 +96,8 @@ export function scramble(model: Model, rng: Rng = Math.random): Turn[] {
     play(back ? [...alg].reverse().map((t) => ({ ...t, steps: -t.steps })) : alg);
   }
 
+  if (openers.length) play(parseTurns(model, pick(openers)));
+
   /** The stops open to a walk that has made so many turns. */
   const stops = (s: State, grip: number, made: number): number[] => {
     const all = s.stops(grip);
@@ -120,7 +122,7 @@ export function scramble(model: Model, rng: Rng = Math.random): Turn[] {
       if (!choice.length) choice = open;
       const age = (g: number) => i - (last.get(g) ?? -4);
       // Spinning a piece where it sits matters little; layers come first.
-      const weights = choice.map((g) => Math.min(8, age(g)) * (spec.spins === 'Pieces' && spec.grips[g].quiet ? 0.08 : 1));
+      const weights = choice.map((g) => Math.min(8, age(g)) * (spec.spins === 'Pieces' && spec.grips[g].quiet ? 0.08 : (spec.grips[g].rank ?? 0) > 0 ? single : 1));
       let r = rng() * weights.reduce((a, b) => a + b, 0);
       let grip = choice[Math.max(0, weights.findIndex((w) => (r -= w) < 0))];
       let t = { grip, steps: pick(stops(s, grip, turns.length)) };
