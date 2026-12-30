@@ -10,7 +10,7 @@ For an agent given only a puzzle's name and told to follow this file. Do the who
 - [ ] Every move the real puzzle makes, at the real angles and stops, and no move it can't make.
 - [ ] Cut geometry fitted to real photos; every free parameter in one config constant, with how it was fitted.
 - [ ] Stickers centred on their pieces, one uniform visible black border on every side.
-- [ ] Tab, library entry, favicon and README row; Corner / Face-on / Edge views; panel looks like the other puzzles'; nothing spills out of its box at desktop or phone width; no console errors.
+- [ ] Tab, library entry, favicon and README row; Corner / Face-on / Edge views (a flat puzzle of turning tiles: Front only; a clock: Front / Back); panel looks like the other puzzles'; nothing spills out of its box at desktop or phone width; no console errors.
 - [ ] **Scramble** plays every move of a real sequence from solved, lists it, mixes measurably, and undo returns to solved.
 - [ ] **Layover:** the final meshes rendered face-on over ≥ 2 independent real face-on photos, Dice ≥ 0.85 on each, per-family scores, sheet saved under `fit-out/<puzzle>/`.
 - [ ] `npm test` and `npm run build` pass.

@@ -6,14 +6,14 @@ import { scrambleNow } from '../render/readyScrambles';
 import { createStage } from '../render/scene';
 import { type Move, formatMove, invertMove, parseSequence } from '../assorted/notation';
 import { bindKeyboard } from '../assorted/ui/keyboard';
-import { createPanel } from '../assorted/ui/panel';
-import { viewsOf } from '../assorted/views';
+import { type View, createPanel } from '../assorted/ui/panel';
 import type { RoundId } from './ids';
 import { TurnAnimator } from './render/animator';
 import { type SceneAssets, buildVisuals, loadParts } from './render/meshes';
 import { Labels, Picker } from './render/stage';
 import { specOf } from './specs';
 import { Model, State, type Turn, cycleOf, invertTurn } from './state';
+import { roundViews } from './views';
 
 const TURN_MS = 380;
 const SCRAMBLE_MS = 230;
@@ -42,7 +42,9 @@ export async function start(ctx: AppContext, id: RoundId): Promise<void> {
   let dirtyLight = true;
   let loading = true;
 
-  const stage = createStage(ctx.stageEl, viewsOf(spec), 'corner');
+  const views = roundViews(spec);
+  const viewNames = Object.keys(views) as View[];
+  const stage = createStage(ctx.stageEl, views, viewNames[0]);
   const labels = new Labels(stage.root, model);
   let assets: SceneAssets | null = null;
   let animator: TurnAnimator | null = null;
@@ -156,7 +158,7 @@ export async function start(ctx: AppContext, id: RoundId): Promise<void> {
     onSpeed: (f) => {
       speed = f;
     },
-  });
+  }, viewNames);
 
   report();
   bindKeyboard({ onUndo: undo, onRedo: redo, onKey: (code, anticlockwise) => panel.key(code, anticlockwise) });

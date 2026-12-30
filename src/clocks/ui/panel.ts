@@ -4,7 +4,8 @@ import { wheelName } from '../notation';
 import { independentDials } from '../scramble';
 import type { ClockSpec } from '../spec';
 
-export type View = 'corner' | 'face' | 'edge';
+/** The side towards the viewer. */
+export type View = 'front' | 'back';
 
 export interface PanelReport {
   readonly solved: boolean;
@@ -42,7 +43,6 @@ export interface Panel {
   update(report: PanelReport): void;
   /** One more move of the listed scramble has been played. */
   scrambleStep(): void;
-  setView(view: View): void;
   setWheel(wheel: number): void;
   flash(message: string): void;
 }
@@ -129,9 +129,8 @@ function template(spec: ClockSpec): string {
   <section class="card" aria-labelledby="h-view">
     <h2 id="h-view" class="eyebrow">View</h2>
     <div class="seg" role="group" aria-label="Camera">
-      <button type="button" class="is-on" data-view="corner">Corner</button>
-      <button type="button" data-view="face">Face-on</button>
-      <button type="button" data-view="edge">Edge</button>
+      <button type="button" class="is-on" data-view="front">Front</button>
+      <button type="button" data-view="back">Back</button>
     </div>
     <label class="switch">
       <input type="checkbox" data-ref="labels" />
@@ -200,7 +199,6 @@ export function createPanel(host: HTMLElement, spec: ClockSpec, h: PanelHandlers
 
   return {
     scrambleStep: scrambleBox.step,
-    setView,
     setWheel,
     flash(message) {
       window.clearTimeout(flashTimer);
@@ -217,6 +215,7 @@ export function createPanel(host: HTMLElement, spec: ClockSpec, h: PanelHandlers
       const state = r.solved ? 'Solved' : front || back ? `${front ? 'Front' : 'Back'} solved` : 'Scrambled';
       statusText = `${state} · ${r.up} of ${spec.pins.length} pins up${r.flipped ? ' · seen from the back' : ''}`;
       if (!statusEl.classList.contains('is-flash')) statusEl.textContent = statusText;
+      setView(r.flipped ? 'back' : 'front');
       button('undo').disabled = !r.canUndo;
       button('redo').disabled = !r.canRedo;
       scrambleBox.show(r.scramble);
