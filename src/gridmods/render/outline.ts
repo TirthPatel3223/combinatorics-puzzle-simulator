@@ -1,7 +1,7 @@
 /** Sticker outlines: the part of a face that belongs to a piece, with the same border taken off on every side. */
 
 import type { CrossSection, ManifoldToplevel } from 'manifold-3d';
-import { type Vec3, dot, scale, sub } from '../../puzzle/vec';
+import { type Vec3, add, dot, length, scale, sub } from '../../puzzle/vec';
 import { type Model, type Piece, wallsOf } from '../model';
 import { type Chart, type Surf, chartOf, gap, normalAt } from '../surface';
 
@@ -92,7 +92,7 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
         const n = normalAt(s, p);
         let least = Infinity;
         round.forEach(([r, side], i) => {
-          const away = (gap(r, p) * side) / Math.sqrt(Math.max(1e-4, 1 - dot(normalAt(r, p), n) ** 2));
+          const away = r.kind === 'scoop' ? walk(s, r, p) : (gap(r, p) * side) / Math.sqrt(Math.max(1e-4, 1 - dot(normalAt(r, p), n) ** 2));
           least = Math.min(least, i < edges ? away - rim : away);
         });
         return least - border - corner;
@@ -105,6 +105,22 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
   } finally {
     owned.forEach((c) => c.delete());
   }
+}
+
+/** How far it is along a surface to a hollow strip, which bends too much to be taken for flat: step by step. */
+function walk(s: Surf, r: Surf, from: Vec3): number {
+  let p = from;
+  let far = 0;
+  for (let i = 0; i < 4; i++) {
+    const [m, n] = [normalAt(r, p), normalAt(s, p)];
+    const along = sub(m, scale(n, dot(m, n)));
+    const l = Math.max(0.05, length(along));
+    const step = Math.max(-0.15, Math.min(0.15, -gap(r, p) / l));
+    p = add(p, scale(along, step / l));
+    far += step;
+    if (Math.abs(step) < 1e-4) break;
+  }
+  return far;
 }
 
 function size(q: readonly P2[]): number {

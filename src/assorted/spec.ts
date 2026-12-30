@@ -183,15 +183,18 @@ export interface Spec {
   readonly bonds?: Bonds;
   /**
    * The regular puzzle under the extensions of a mirror puzzle: its cuts are ours, in the same order. The piece on the same side of
-   * all of them, not the uneven outside, decides what is in a layer (Grip.hold is then a region of that puzzle).
+   * all of them, not the uneven outside, decides what is in a layer (Grip.hold is then a region of that puzzle). `group`: its rotations,
+   * if they are not ours.
    */
-  readonly under?: Pick<Spec, 'body' | 'cuts'>;
+  readonly under?: Pick<Spec, 'body' | 'cuts'> & Partial<Pick<Spec, 'group'>>;
   /** One corner holds the mechanism, and what turns with a half depends on where it is. */
   readonly carry?: Carry;
   /** Parts no face shows move too, and show while a layer turns: all of them, or those with their middle where this says. */
   readonly hidden?: boolean | ((center: Vec3) => boolean);
   /** Those parts never stand in the way of a turn: the real ones are hollowed. */
   readonly yields?: boolean;
+  /** Pieces may show no more than a tip on a side: it still gets its sticker. */
+  readonly tips?: boolean;
   /** Cells that show less than this share of the outside are left out: the real pieces end before them. */
   readonly crumb?: number;
   /** Where the cuts leave specks that belong to no piece: points there are not looked at. */
@@ -226,6 +229,8 @@ export interface Spec {
   /** Sequences that keep the shape and move pieces about: the first stage of a jumbling scramble, and how many of them. */
   readonly algorithms?: readonly string[];
   readonly rounds?: number;
+  /** Instead of algorithms, where none keeps the shape: sequences that can be played wherever the puzzle is, `rounds` of them in a scramble. */
+  readonly phrases?: readonly string[];
   /** Most turns of the jumbling walk at the end. */
   readonly walk?: number;
   /** An example for the algorithm field. */

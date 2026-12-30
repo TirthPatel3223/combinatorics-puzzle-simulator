@@ -127,6 +127,12 @@ export const GRID_MODS = [
   { id: 'mfjs-geo-cube-c', title: 'MFJS Geo Cube C', subtitle: 'A see-through 3×3 with a 2×2×2 block left out', ...GLASS, badge: 'Geo C' },
   { id: 'ziina-mirror-illusion-3x3', title: 'Ziina Mirror Illusion 3×3', subtitle: 'A silver 2×2×2 grows out of a golden mirror cube · changes shape', ...MIRROR, badge: 'Mirror' },
   { id: 'calvins-horror-mirror-3x3x3-cube', title: "Calvin's Horror Mirror 3×3 Cube", subtitle: 'Mirror cube with two solutions: by shape or by colour', ...MIRROR, badge: 'Mirror' },
+  { id: 'manqube-4x4-burr-mirror', title: 'Manqube 4×4 Burr Mirror', subtitle: 'A 4×4 mirror cube glued into 28 bricks that block each other', ...MIRROR, badge: 'Burr' },
+  { id: 'manqube-5x5-burr-mirror', title: 'Manqube 5×5 Burr Mirror', subtitle: 'A 5×5 mirror cube glued into bricks and bars that block each other', ...MIRROR, badge: 'Burr' },
+  { id: 'manqube-4x4-curvy-mirror', title: 'Manqube 4×4 Curvy Mirror', subtitle: 'A 4×4 mirror cube with twisted sides and hollow edges', ...MIRROR, badge: 'Curvy' },
+  { id: 'manqube-4x4-penrose-mirror', title: 'Manqube 4×4 Penrose Mirror', subtitle: 'A 4×4 mirror cube whose three colours run over round edges', ...MIRROR, badge: 'Penrose' },
+  { id: 'lee-super-mirror-4x4', title: 'Lee Super Mirror 4×4', subtitle: 'JuMo · looks like a 4×4, turns like a 7×7 with hidden cuts', ...MIRROR, badge: 'Super' },
+  { id: 'xu-ai-bandaged-mirror-4x4', title: 'Xu AI Bandaged Mirror 4×4', subtitle: 'A 4×4 mirror cube with four corners grown to 2×2×2 blocks', ...MIRROR, badge: 'AI' },
 ] as const satisfies readonly GridModEntry[];
 
 export type GridModId = (typeof GRID_MODS)[number]['id'];
@@ -143,6 +149,7 @@ export const BARE: Partial<Record<GridModId, number>> = {
   'lee-ghost-cube-5x5': 14,
   'lee-ghost-cube-6x6': 12,
   'lee-ghost-cube-7x7': 10,
+  'manqube-4x4-curvy-mirror': 6,
   'mefferts-ghost-hedgehog': 3,
   'ninja-ghost-cube': 3,
   'yj-windmill-cube': 12,
