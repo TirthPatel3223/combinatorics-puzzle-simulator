@@ -5555,6 +5555,10 @@
   "verypuzzle-megaminx-ball-c1.scrambles": [
    "dodeca.scrambles",
    "61e1867f"
+  ],
+  "okamoto-latch-cube-3.scrambles": [
+   "bandaged.scrambles",
+   "1f3e4ae8"
   ]
  },
  "plain": [
@@ -5621,8 +5625,11 @@
   "double-pyraminx-v1",
   "double-pyraminx-v2",
   "eitans-tricube",
+  "evgeniy-belt-road-cube",
   "evgeniy-bricks-4x4",
+  "evgeniy-corner-road-cube",
   "evgeniy-cross-road-cube",
+  "evgeniy-edge-road-cube",
   "evgeniy-fence-4x4",
   "evgeniy-spiral-3x3",
   "evgeniy-spiral-4x4",
@@ -5660,6 +5667,7 @@
   "muscle-man",
   "okamoto-latch-cube",
   "okamoto-latch-cube-2",
+  "okamoto-latch-cube-3",
   "okamoto-lattice-cube",
   "okamoto-quarter-turn-cube",
   "petaminx",
@@ -5683,9 +5691,13 @@
   "teraminx",
   "tim-button-cube",
   "time-machine",
+  "tomz-constrained-180-hybrid",
   "tomz-constrained-cube-180",
   "tomz-constrained-cube-270",
   "tomz-constrained-cube-90",
+  "tomz-constrained-cube-mix-1",
+  "tomz-constrained-cube-mix-2",
+  "tomz-constrained-cube-mix-3",
   "tomz-constrained-cube-ultimate",
   "tony-overlapping-cube",
   "triple-megaminx",

@@ -85,7 +85,7 @@ A shop photo shows three faces, sometimes four with the cube in its box. Whateve
 | Puzzle | Settled | Guess or assumption |
 | --- | --- | --- |
 | Constrained 90, 180, 270 | limits from the names and texts, same on all faces | - |
-| Constrained Ultimate | white 0°, orange 90°, blue 180° | the opposite faces have the same limits |
+| Constrained Ultimate | white locked, yellow free, orange and red 90°, blue and green 180° (the museum's photos show all six centres) | - |
 | Quarter-Turn Cube | a quarter clockwise from home, then only back; slit in each centre | - |
 | Latch Cube | all twelve arrows (two old photos show the six faces) | - |
 | Latch Cube II | two clockwise arrows on the blue face, on its white and yellow sides | the green face has the same two |
@@ -132,7 +132,7 @@ Measured over 60 scrambles per puzzle (`bash tools/bandaged/mix.sh`), beside wal
 | TomZ Constrained Cube 90 | 6 | 95/95/95 | 0.82 (0.79) | 0.00 (0.05) |
 | TomZ Constrained Cube 180 | 6 | 95/95/95 | 0.85 (0.86) | 0.00 (0.04) |
 | TomZ Constrained Cube 270 | 6 | 93/95/97 | 0.86 (0.87) | 0.00 (0.03) |
-| TomZ Constrained Cube Ultimate | 8 | 94/97/99 | 0.79 (0.75) | 0.02 (0.11) |
+| TomZ Constrained Cube Ultimate | 8 | 94/97/99 | 0.80 (0.78) | 0.00 (0.05) |
 | Okamoto Quarter-Turn Cube | 6 | 95/95/95 | 0.82 (0.79) | 0.00 (0.05) |
 | Okamoto Latch Cube | 6 | 94/95/96 | 0.72 (0.71) | 0.00 (0.04) |
 | Okamoto Latch Cube II (2 Latch Faces) | 5 | 97/97/97 | 0.71 (0.69) | 0.00 (0.03) |
