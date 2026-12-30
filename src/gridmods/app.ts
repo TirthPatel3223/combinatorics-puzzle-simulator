@@ -6,12 +6,14 @@ import { baked } from '../render/baked';
 import { GestureControls } from '../render/controls';
 import { createStage } from '../render/scene';
 import type { GridModId } from './ids';
+import { HALF_LAYERS } from './kit';
 import { Model } from './model';
 import { formatTurn, parseTurns } from './notation';
 import { TurnAnimator } from './render/animator';
 import { AxisLabels } from './render/labels';
 import { type SceneAssets, buildVisuals, loadPieces } from './render/meshes';
 import { Picker } from './render/picking';
+import { reopenerOf } from './reopen';
 import { scramble } from './scramble';
 import { specOf } from './specs';
 import { State, type Turn, invertTurn } from './state';
@@ -74,7 +76,10 @@ export function start(ctx: AppContext, id: GridModId): void {
     dirtyLight = true;
     const g = spec.grips[grip];
     const odd = spec.grips.filter((o, i) => o.odd && state.canTurn(i)).map((o) => o.name);
-    panel.flash(`${g.name} is blocked by a piece across its cut${odd.length ? ` · try ${odd.join(', ')}` : ''}`);
+    // A half layer stays shut after the layers are lined up, until the halves lie flat.
+    const lined = g.group === HALF_LAYERS && spec.grips.every((o, i) => o.group === HALF_LAYERS || state.canTurn(i));
+    if (lined) panel.flash(`${g.name} is shut: a half or a solid edge stands across its cut`);
+    else panel.flash(`${g.name} is blocked by a piece across its cut${odd.length ? ` · try ${odd.join(', ')}` : ''}`);
   };
 
   const turnGrip = (grip: number, anticlockwise: boolean) => {
@@ -186,6 +191,8 @@ export function start(ctx: AppContext, id: GridModId): void {
     animator.onApplied = () => panel.scrambleStep();
     loading = false;
     report();
+    // So that the first scramble does not wait for its search tables.
+    if (spec.thin) window.setTimeout(() => reopenerOf(model), 200);
   });
 
   let lit = '';

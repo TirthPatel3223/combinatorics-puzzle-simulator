@@ -93,7 +93,7 @@ describe('a puzzle belongs where its mechanism does', () => {
   const byRows = (spec: { readonly id: string; readonly rows: readonly { readonly grips: readonly { readonly n: Vec3; readonly order: number }[] }[] }) =>
     [spec.id, linesOf(spec.rows.flatMap((r) => r.grips).map((g) => [g.n, g.order]))] as const;
   const LINES = new Map<string, readonly number[]>([
-    ...REMOLDS.map(({ id }) => byGrips(id, remoldSpec(id).grips)),
+    ...REMOLDS.map(({ id }) => byGrips(id, remoldSpec(id).grips.filter((g) => !g.odd))),
     ...SHAPE_MODS.map(({ id }) => byGrips(id, shapemodSpec(id).grips)),
     ...CUBEMODS.map(({ id }) => byGrips(id, cubemodSpec(id).grips)),
     ...ASSORTED.map(({ id }) => byGrips(id, assortedSpec(id).grips)),
@@ -120,13 +120,14 @@ describe('a puzzle belongs where its mechanism does', () => {
     corners: { fits: (l) => l.length === 4 && l.every((o) => o === 3), but: ['ze-circle-compy'] },
     // One layer thick: its corners can only flip over.
     pyraminxes: { fits: (l) => l.length === 4 && l.filter((o) => o % 3 === 0).length >= 3, but: ['slim-pyraminx'] },
-    megaminxes: { fits: (l) => l.length === 6 && l.filter((o) => o === 5).length >= 3 },
+    // The odd sides of the Bermuda Megaminxes turn in tenths.
+    megaminxes: { fits: (l) => l.length === 6 && l.filter((o) => o === 5 || o === 10).length >= 3 },
     icosahedra: { fits: (l) => l.length >= 10 && l.filter((o) => o === 3).length === 10 },
     // Half a Curvy Copter: only the four edges round its white side turn.
     edges: { fits: (l) => l.filter((o) => o <= 2).length >= 6, but: ['smaz-2x2-curvy-chop-cube'] },
     hybrids: { fits: (l) => l.length >= 7 && new Set(l).size > 1 },
-    // Of the Bermuda Cubes some layers only stop at 90°.
-    mixups: { fits: (l) => l.includes(8) && l.every((o) => o === 8 || o === 4) },
+    // Of the Bermuda Cubes some layers only stop at 90°. Fenz's Bermudas have the four axes of a tetrahedron, or three that turn by sevenths.
+    mixups: { fits: (l) => l.includes(8) && l.every((o) => o === 8 || o === 4), but: ASSORTED.filter((p) => p.id.startsWith('fenz-bermuda-')).map((p) => p.id) },
     tilted: { fits: (l) => l.length >= 6 },
   };
   it.each(Object.entries(RULES))('%s', (category, { fits, but = [] }) => {

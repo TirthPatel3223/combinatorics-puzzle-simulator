@@ -34,7 +34,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** BAKE=1 (2, ...) takes other ports, to bake while another checkout does. */
 const SHIFT = Number(process.env.BAKE ?? 0);
 const PORT = 9393 + SHIFT;
-const PAGES = Math.max(2, Math.min(6, Math.floor(availableParallelism() / 3)));
+/** BAKE_PAGES=2 opens so many pages at once, where memory is short. */
+const PAGES = Number(process.env.BAKE_PAGES) || Math.max(2, Math.min(6, Math.floor(availableParallelism() / 3)));
 /** So many scrambles are stored of a puzzle, if finding one takes longer than this, ms. */
 const STORED = 24;
 const QUICK = 20;
@@ -199,63 +200,80 @@ async function openPage(more = '') {
   await send('Emulation.setFocusEmulationEnabled', { enabled: true });
   if (check) await send('Page.addScriptToEvaluateOnNewDocument', { source: NOISE });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: SINK + more });
-  return { send, run: async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }))?.result?.value };
+  const close = async () => {
+    ws.close();
+    await fetch(`http://127.0.0.1:${PORT}/json/close/${target.id}`);
+  };
+  return { send, close, run: async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }))?.result?.value };
+}
+
+/** A page keeps memory of every puzzle it has opened, several GB after a hundred: a fresh one after each dozen. */
+const FRESH = 12;
+async function eachInPages(queue, more, work) {
+  await Promise.all(Array.from({ length: PAGES }, async () => {
+    let page = await openPage(more);
+    let opened = 0;
+    for (let next; (next = queue.shift()); opened++) {
+      if (opened === FRESH) {
+        await page.close();
+        page = await openPage(more);
+        opened = 0;
+      }
+      await work(page, next);
+    }
+    await page.close();
+  }));
 }
 
 const failed = [];
 const { unpackGeometry } = await server.ssrLoadModule('/src/render/geometryFile.ts');
 let total = 0;
-const queue = [...todo];
-await Promise.all(Array.from({ length: PAGES }, async () => {
-  const page = await openPage();
-  for (let next; (next = queue.shift()); ) {
-    const [key, href] = next;
-    sent.delete(key);
-    await page.send('Page.navigate', { url: base + href });
-    let drawn = 0;
-    let error = null;
-    let since = Date.now();
-    let again = 0;
-    for (const from = Date.now(); Date.now() - from < 240000 && !sent.has(key) && !error; ) {
-      await sleep(100);
-      // Vite answers 504 to a page that asks while it bundles a new dependency: such a page never starts.
-      if (Date.now() - since > 15000 && !(await page.run('!!window.__baking || !!window.__drawn'))) {
-        since = Date.now();
-        await page.send('Page.navigate', { url: base + href });
-      }
-      error = await page.run('window.__error ?? null');
-      // The same while the page is already running.
-      if (/dynamically imported module/.test(error ?? '') && again++ < 5) {
-        error = null;
-        await sleep(1000);
-        await page.send('Page.navigate', { url: base + href });
-      }
-      // Drawn without having cut anything: this puzzle needs no file.
-      if (!(await page.run('!!window.__baking')) && (await page.run('!!window.__drawn')) && ++drawn > 8) break;
+await eachInPages([...todo], '', async (page, [key, href]) => {
+  sent.delete(key);
+  await page.send('Page.navigate', { url: base + href });
+  let drawn = 0;
+  let error = null;
+  let since = Date.now();
+  let again = 0;
+  for (const from = Date.now(); Date.now() - from < 240000 && !sent.has(key) && !error; ) {
+    await sleep(100);
+    // Vite answers 504 to a page that asks while it bundles a new dependency: such a page never starts.
+    if (Date.now() - since > 15000 && !(await page.run('!!window.__baking || !!window.__drawn'))) {
+      since = Date.now();
+      await page.send('Page.navigate', { url: base + href });
     }
-    const got = sent.get(key);
-    if (got && check) {
-      if (process.env.BAKE_KEEP) writeFileSync(join(process.env.BAKE_KEEP, key), got.bytes);
-      const file = readFileSync(join(out, `${key}-${index.files[key][1]}.geo`));
-      const [was, now] = [gunzipSync(file), got.bytes].map((b) => unpackGeometry(new Uint8Array(b)));
-      const d = difference(was, now, 1e-4);
-      if (d) {
-        unlike.push(`${key} ${d}`);
-        console.log(`${key} ${d}`);
-      }
-    } else if (got) {
-      const size = store(key, got.group, got.bytes);
-      plain.delete(key);
-      total += size;
-      console.log(`${key}: ${got.before} -> ${got.after} triangles, ${(size / 1024).toFixed(0)} kB`);
-    } else if (drawn > 8) plain.add(key);
-    else {
-      failed.push(key);
-      console.log(`${key}: FAILED ${error ?? 'nothing came'}`);
+    error = await page.run('window.__error ?? null');
+    // The same while the page is already running.
+    if (/dynamically imported module/.test(error ?? '') && again++ < 5) {
+      error = null;
+      await sleep(1000);
+      await page.send('Page.navigate', { url: base + href });
     }
-    sent.delete(key);
+    // Drawn without having cut anything: this puzzle needs no file.
+    if (!(await page.run('!!window.__baking')) && (await page.run('!!window.__drawn')) && ++drawn > 8) break;
   }
-}));
+  const got = sent.get(key);
+  if (got && check) {
+    if (process.env.BAKE_KEEP) writeFileSync(join(process.env.BAKE_KEEP, key), got.bytes);
+    const file = readFileSync(join(out, `${key}-${index.files[key][1]}.geo`));
+    const [was, now] = [gunzipSync(file), got.bytes].map((b) => unpackGeometry(new Uint8Array(b)));
+    const d = difference(was, now, 1e-4);
+    if (d) {
+      unlike.push(`${key} ${d}`);
+      console.log(`${key} ${d}`);
+    }
+  } else if (got) {
+    const size = store(key, got.group, got.bytes);
+    plain.delete(key);
+    total += size;
+    console.log(`${key}: ${got.before} -> ${got.after} triangles, ${(size / 1024).toFixed(0)} kB`);
+  } else if (drawn > 8) plain.add(key);
+  else {
+    failed.push(key);
+    console.log(`${key}: FAILED ${error ?? 'nothing came'}`);
+  }
+  sent.delete(key);
+});
 
 if (check) {
   console.log(unlike.length ? `NOT ALIKE:\n${unlike.join('\n')}` : failed.length ? `NOT CHECKED: ${failed.join(', ')}` : 'Every file fits.');
@@ -294,38 +312,33 @@ const wanted = check ? [] : [...pages].filter(([key]) => {
   return args.includes('--all') || (group ? stale.has(group) : !quick.has(key));
 });
 if (wanted.length) console.log(`${wanted.length} puzzles to scramble`);
-const lines = [...wanted];
-await Promise.all(Array.from({ length: PAGES }, async () => {
-  const page = await openPage('; window.__bakeScrambles = true; delete window.__bake;');
-  for (let next; (next = lines.shift()); ) {
-    const [key, href] = next;
-    await page.send('Page.navigate', { url: base + href });
-    let found = null;
-    for (const from = Date.now(); Date.now() - from < 60000; ) {
-      await sleep(100);
-      if (!(await page.run('!!window.__drawn'))) continue;
-      const asked = await page.run(`(() => {
-        const b = document.querySelector('[data-action="scramble"]') ?? [...document.querySelectorAll('#panel button')].find((x) => /scramble/i.test(x.textContent));
-        if (!window.__clicked && b && !b.disabled) { b.click(); window.__clicked = performance.now(); }
-        return window.__scrambler ? 'yes' : window.__clicked && performance.now() - window.__clicked > 400 ? 'no' : '';
-      })()`);
-      if (asked === 'yes') found = await page.run(FIND);
-      if (asked) break;
-    }
-    delete index.files[`${key}.scrambles`];
-    quick.delete(key);
-    if (found?.error) {
-      failed.push(`${key} (scrambles)`);
-      console.log(`${key}: FAILED ${found.error}`);
-    } else if (found?.text) {
-      // The longest ones, with thousands of turns in all, get by with fewer.
-      let list = JSON.parse(found.text);
-      while (list.length > 8 && gzipSync(JSON.stringify(list)).length > LARGE) list = list.slice(0, Math.floor(list.length * 0.8));
-      const size = store(`${key}.scrambles`, `${found.engine}.scrambles`, Buffer.from(JSON.stringify(list)));
-      console.log(`${key}: ${found.ms.toFixed(0)} ms a scramble, ${(size / 1024).toFixed(0)} kB`);
-    } else quick.add(key);
+await eachInPages([...wanted], '; window.__bakeScrambles = true; delete window.__bake;', async (page, [key, href]) => {
+  await page.send('Page.navigate', { url: base + href });
+  let found = null;
+  for (const from = Date.now(); Date.now() - from < 60000; ) {
+    await sleep(100);
+    if (!(await page.run('!!window.__drawn'))) continue;
+    const asked = await page.run(`(() => {
+      const b = document.querySelector('[data-action="scramble"]') ?? [...document.querySelectorAll('#panel button')].find((x) => /scramble/i.test(x.textContent));
+      if (!window.__clicked && b && !b.disabled) { b.click(); window.__clicked = performance.now(); }
+      return window.__scrambler ? 'yes' : window.__clicked && performance.now() - window.__clicked > 400 ? 'no' : '';
+    })()`);
+    if (asked === 'yes') found = await page.run(FIND);
+    if (asked) break;
   }
-}));
+  delete index.files[`${key}.scrambles`];
+  quick.delete(key);
+  if (found?.error) {
+    failed.push(`${key} (scrambles)`);
+    console.log(`${key}: FAILED ${found.error}`);
+  } else if (found?.text) {
+    // The longest ones, with thousands of turns in all, get by with fewer.
+    let list = JSON.parse(found.text);
+    while (list.length > 8 && gzipSync(JSON.stringify(list)).length > LARGE) list = list.slice(0, Math.floor(list.length * 0.8));
+    const size = store(`${key}.scrambles`, `${found.engine}.scrambles`, Buffer.from(JSON.stringify(list)));
+    console.log(`${key}: ${found.ms.toFixed(0)} ms a scramble, ${(size / 1024).toFixed(0)} kB`);
+  } else quick.add(key);
+});
 {
   const tried = new Set(wanted.map(([key]) => key));
   for (const g of new Set(Object.values(index.files).map(([g]) => g).filter((g) => g.endsWith('.scrambles')))) {

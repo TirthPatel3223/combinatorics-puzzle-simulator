@@ -41,9 +41,9 @@ export function reduce(g: Grip, steps: number): number {
 
 const TAU = 2 * Math.PI;
 
-/** Where a surface lies round an axis: how high, how far out and in which direction its middle is, and its size. */
+/** Where a surface lies round an axis: how high, how far out and in which direction its middle is, and its size. A turned cut lies where its axis points. */
 function markOf(s: Surf, axis: Vec3, m?: Mat3): { kind: string; h: number; l: number; r: number; at: number }[] {
-  const c = s.kind === 'ball' ? s.c : s.kind === 'plane' ? s.n : null;
+  const c = s.kind === 'ball' ? s.c : s.kind === 'plane' ? s.n : s.kind === 'lathe' ? s.a : null;
   if (!c) return [];
   const p = m ? mat3Vec(m, c) : c;
   const h = dot(p, axis);
@@ -52,7 +52,7 @@ function markOf(s: Surf, axis: Vec3, m?: Mat3): { kind: string; h: number; l: nu
   if (l < EPS) return [];
   const u: Vec3 = Math.abs(axis[1]) < 0.9 ? [0, 1, 0] : [0, 0, -1];
   const e = cross(u, axis); // as long as axis × e, so the angle comes out right
-  const mark = (v: Vec3, k: number) => ({ kind: s.kind, h: dot(v, axis), l, r: (s.kind === 'ball' ? s.r : (s as { d: number }).d) * k, at: Math.atan2(dot(v, cross(axis, e)), dot(v, e)) });
+  const mark = (v: Vec3, k: number) => ({ kind: s.kind, h: dot(v, axis), l, r: (s.kind === 'ball' ? s.r : s.kind === 'plane' ? s.d : s.kind === 'lathe' ? s.curve.reduce((a, p) => a + p[0] + 2 * p[1], 0) : 0) * k, at: Math.atan2(dot(v, cross(axis, e)), dot(v, e)) });
   // A plane is the same seen from both of its sides.
   return s.kind === 'plane' ? [mark(p, 1), mark(scale(p, -1), -1)] : [mark(p, 1)];
 }
@@ -149,8 +149,10 @@ export class State {
     const angles: number[] = [];
     const seen = new Set<string>();
     for (const i of moving) {
-      for (const { s } of this.model.pieces[i].cuts) {
-        const key = `${this.at[i]},${this.model.spec.cuts.indexOf(s)}`;
+      for (const [k, { s }] of this.model.pieces[i].cuts.entries()) {
+        const own = this.model.spec.cuts.indexOf(s);
+        // The cuts round a piece that was turned before the body was shaped are its own.
+        const key = `${this.at[i]},${own < 0 ? `${i}.${k}` : own}`;
         if (seen.has(key)) continue;
         seen.add(key);
         for (const from of markOf(s, axis, this.matrix(i))) {

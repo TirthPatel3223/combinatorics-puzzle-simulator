@@ -19,6 +19,8 @@ export interface Carry {
 
 export class Carrier {
   private readonly glued: number;
+  /** Per piece: its middle, on the regular puzzle under a mirror puzzle. */
+  private readonly seats: readonly Vec3[];
   /** Per piece: the way its circle faces, or null outside the circles. */
   private readonly circle: readonly (Vec3 | null)[];
 
@@ -32,7 +34,8 @@ export class Carrier {
       const s = i < 0 ? null : cuts[i].s;
       return s?.kind === 'lathe' ? scale(s.a, -1) : s?.kind === 'cylinder' ? s.a : null;
     });
-    this.glued = model.pieces.reduce((best, p, i) => (!this.circle[i] && dot(p.center, carry.corner) > dot(model.pieces[best].center, carry.corner) ? i : best), this.circle.indexOf(null));
+    this.seats = model.pieces.map((p) => p.seat ?? p.center);
+    this.glued = model.pieces.reduce((best, _, i) => (!this.circle[i] && dot(this.seats[i], carry.corner) > dot(this.seats[best], carry.corner) ? i : best), this.circle.indexOf(null));
   }
 
   /** Whether a layer's pieces are decided here: the halves are, and of the 3x3x2 only its two big ones. */
@@ -43,7 +46,7 @@ export class Carrier {
   }
 
   private at(state: State, piece: number, axis: Vec3): number {
-    return dot(mat3Vec(state.matrix(piece), this.model.pieces[piece].center), axis);
+    return dot(mat3Vec(state.matrix(piece), this.seats[piece]), axis);
   }
 
   /** Whether a middle slice stands on end: only pieces turned out of their layers have their own up lying down. */

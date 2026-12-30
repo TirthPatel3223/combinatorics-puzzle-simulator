@@ -16,6 +16,8 @@ export interface Face {
   readonly inner?: boolean;
   /** The body is the union of its parts, each convex and bounded by the faces with its number. */
   readonly part?: number;
+  /** Lies in the plane of the face with that index, which belongs to another part: a sticker runs on over both. */
+  readonly same?: number;
   /** On every face of a part that only stands on the others: their stickers need not keep away from it. */
   readonly loose?: boolean;
   /** Plain plastic. */
@@ -31,6 +33,8 @@ export interface Cut {
   readonly within?: ReadonlyArray<readonly [cut: number, side: Side]>;
   /** Or only where this holds; the edges of that region must be cuts themselves. */
   readonly where?: (p: Vec3) => boolean;
+  /** Hollows a piece from behind and nowhere reaches its outside: stickers do not mind it. */
+  readonly behind?: boolean;
 }
 
 /** One layer and the way it turns. */
@@ -74,12 +78,16 @@ export interface Look {
   readonly brim?: number;
   /** Radius of the stickers' corners. */
   readonly corner: number;
+  /** The borders on flat faces are measured along the face: for cuts that bend sharply. */
+  readonly flat?: boolean;
   /** Radius of the rounded edges, outside and between pieces. */
   readonly round: number;
   /** Radius of the ridges between two faces of the body, if it is not `round`. */
   readonly ridge?: number;
   /** Radius of the edges that run inwards. */
   readonly inner?: number;
+  /** The rounding of an edge ends where the edge does, if the piece goes on there: at the inside corners of an opening. */
+  readonly stops?: boolean;
   /** No stickers: the outsides of the pieces are plastic in the face's colour. */
   readonly skin?: 'paint';
   /** With a painted skin: the colours of the outside run all the way through a piece, as in a stickerless puzzle, and the ball in the middle has them too unless only the 'pieces' do. */
@@ -119,6 +127,10 @@ export interface InkCell {
   readonly crop?: ReadonlyArray<readonly [s: Surf, side: Side]>;
   /** Radius of its corners, if it is not the look's. */
   readonly corner?: number;
+  /** An outline of its own, on the outside and anticlockwise seen from there, whatever the cuts would leave. */
+  readonly traced?: readonly Vec3[];
+  /** Only a rim this wide: the plastic shows in its middle. */
+  readonly ring?: number;
 }
 
 /** Something printed or cut into a sticker: a round-ended bar (half its length along `dir`), a disc or a polygon. */
@@ -150,6 +162,32 @@ export interface Bonds {
   readonly by?: string;
 }
 
+/** A thin closed plate, two grids of points of the same size on top of each other, coloured by where a point is. */
+export interface Leaf {
+  readonly top: ReadonlyArray<readonly Vec3[]>;
+  readonly under: ReadonlyArray<readonly Vec3[]>;
+  readonly color: (p: Vec3) => number;
+}
+
+/** A sculpted outside, cut by the three middle planes only: a height and a colour for every direction (render/sculpt.ts). */
+export interface Sculpt {
+  /** Become the spec's colours. */
+  readonly colors: readonly string[];
+  /** So many of them, from the first on, are one colour from light to dark. */
+  readonly shades: number;
+  readonly at: (d: Vec3) => { readonly r: number; readonly color: number };
+  /** Steps of the grid along a sixth of a great circle; plain shells need few. */
+  readonly steps: number;
+  /** What lies on the shell and is cut along with it. */
+  readonly leaves?: readonly Leaf[];
+  /** Round bars, each on the corner it lies in. */
+  readonly tubes: ReadonlyArray<{ readonly path: readonly Vec3[]; readonly r: readonly number[]; readonly color: number }>;
+  /** The colour of the walls between the pieces. */
+  readonly wall: number;
+  /** The radius the stage makes room for: the stem stands out of the ball. */
+  readonly reach: number;
+}
+
 export interface Spec {
   readonly id: AssortedId;
   readonly name: string;
@@ -173,6 +211,8 @@ export interface Spec {
   readonly ink?: readonly InkCell[];
   /** Pieces of coloured plastic all through: the colour of the piece a point of the outside belongs to. */
   readonly dye?: (p: Vec3) => number;
+  /** Drawn instead of the body, which still decides what turns; `dye` then only tells the places apart. */
+  readonly sculpt?: Sculpt;
   /** Cuts of which a part inside all is no piece but the mechanism, seen through the slits: `depth` below the surface, in its own colour. */
   readonly star?: { readonly cuts: readonly number[]; readonly depth: number; readonly color: string };
   readonly marks?: readonly Mark[];
@@ -187,15 +227,18 @@ export interface Spec {
   readonly bonds?: Bonds;
   /**
    * The regular puzzle under the extensions of a mirror puzzle: its cuts are ours, in the same order. The piece on the same side of
-   * all of them, not the uneven outside, decides what is in a layer (Grip.hold is then a region of that puzzle).
+   * all of them, not the uneven outside, decides what is in a layer (Grip.hold is then a region of that puzzle). `group`: its rotations,
+   * if they are not ours.
    */
-  readonly under?: Pick<Spec, 'body' | 'cuts'>;
+  readonly under?: Pick<Spec, 'body' | 'cuts'> & Partial<Pick<Spec, 'group'>>;
   /** One corner holds the mechanism, and what turns with a half depends on where it is. */
   readonly carry?: Carry;
   /** Parts no face shows move too, and show while a layer turns: all of them, or those with their middle where this says. */
   readonly hidden?: boolean | ((center: Vec3) => boolean);
   /** Those parts never stand in the way of a turn: the real ones are hollowed. */
   readonly yields?: boolean;
+  /** Pieces may show no more than a tip on a side: it still gets its sticker. */
+  readonly tips?: boolean;
   /** Cells that show less than this share of the outside are left out: the real pieces end before them. */
   readonly crumb?: number;
   /** Where the cuts leave specks that belong to no piece: points there are not looked at. */
@@ -229,11 +272,17 @@ export interface Spec {
   readonly jumbles?: boolean;
   /** Turns of a scramble; on a jumbling puzzle of its last stage; with a `slice` how often that turns, with `wheels` how often a half does. */
   readonly scramble: number;
+  /** Some pieces easily come back home: of four scrambles the one that leaves the fewest there is played. */
+  readonly spread?: boolean;
   /** Sequences that keep the shape and move pieces about: the first stage of a jumbling scramble, and how many of them. */
   readonly algorithms?: readonly string[];
   readonly rounds?: number;
+  /** Instead of algorithms, where none keeps the shape: sequences that can be played wherever the puzzle is, `rounds` of them in a scramble. */
+  readonly phrases?: readonly string[];
   /** Most turns of the jumbling walk at the end. */
   readonly walk?: number;
   /** An example for the algorithm field. */
   readonly example: string;
+  /** What the names mean, under the algorithm field (HTML), where the text made from the grips would be hard to read. */
+  readonly legend?: string;
 }

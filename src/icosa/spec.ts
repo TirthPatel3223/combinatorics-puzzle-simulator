@@ -2,6 +2,7 @@
 
 import type { Vec3 } from '../puzzle/vec';
 import type { Axis } from './frame';
+import type { ArtKind } from './render/art';
 import type { Solid, Surface } from './solid';
 
 /** Axes of one kind, all cut alike. */
@@ -32,6 +33,51 @@ export interface Split {
   readonly cos?: number;
   /** Only the cuts that two turning parts make alike, and only where the two overlap. */
   readonly shared?: boolean;
+  /** Only the cuts of this family. */
+  readonly of?: number;
+}
+
+/**
+ * Parts cut into more sectors than the puzzle has room for (Rhombic Tuttminx 66): inside each part of `family` the cuts of
+ * `cuts` stand `order` times round, one of them in line with a neighbour. Which one, `lined` says for the solved puzzle.
+ */
+export interface Rings {
+  readonly family: number;
+  readonly cuts: number;
+  readonly order: number;
+  /** For an axis of `family`, the axis of `cuts` its ring is in line with. The same for every rotation that keeps these pairs. */
+  readonly lined: (a: Vec3) => Vec3;
+}
+
+/**
+ * Parts that each carry a ring of cuts of their own, `order` times round, although their neighbours stand only three times round
+ * them (Icosahedron Chaotic and 77). Where two such parts overlap only one ring can go on: whose, `owner` says for the solved
+ * puzzle. The other part then has pieces of a strange cut in it, and those keep some neighbours from turning.
+ */
+export interface Petals {
+  readonly family: number;
+  readonly order: number;
+  /** For an axis of `family`, the neighbour its ring is in line with. */
+  readonly lined: (a: Vec3) => Vec3;
+  /** Of two overlapping parts, whether the first one's ring goes on. */
+  readonly owner: (a: Vec3, b: Vec3) => boolean;
+  /** Everything in such a part has the colour of its middle, whatever field it reaches into. */
+  readonly whole?: boolean;
+  /** A turn stops only where all neighbours can turn, as the maker asks. Otherwise one that can is enough. */
+  readonly strict?: boolean;
+  /** The rule in a sentence or two, for the panel. */
+  readonly hint: string;
+}
+
+/** Stickers of a ball that are not whole, or drawn (render/art.ts). */
+export type Art = 'rim' | 'star' | ArtKind;
+export interface Frames {
+  /** The width of the rim. */
+  readonly rim: number;
+  /** Whether a piece's sticker is one: from the number of axes of each family whose part it is in, and its colour field. */
+  readonly on: (within: readonly number[], field: number) => Art | null;
+  /** Round spots of bare plastic at these places, and how large, in radians. */
+  readonly spots?: { readonly at: readonly Vec3[]; readonly r: number };
 }
 
 export interface Look {
@@ -138,6 +184,11 @@ export interface PuzzleSpec {
   readonly grip?: Grip;
   readonly flowers?: Flowers;
   readonly traced?: TracedOutlines;
+  readonly rings?: Rings;
+  readonly petals?: Petals;
+  readonly frames?: Frames;
+  /** How many stickers there are, where a piece has several of one colour. */
+  readonly stickers?: number;
   /** The part inside this radius never shows. */
   readonly core: number;
   readonly colors: readonly number[];
@@ -145,7 +196,7 @@ export interface PuzzleSpec {
   readonly colorOf?: (face: number, at: Vec3) => number;
   readonly look: Look;
   readonly scramble: {
-    /** Turns that keep the shape. */
+    /** Turns that keep the shape. With `rings`: edge turns, each after the parts at its two ends have been lined up. */
     readonly mix: number;
     /**
      * Short sequences that cycle a few pieces and end in shape, played at random places all over the puzzle (`rounds` of
@@ -153,8 +204,8 @@ export interface PuzzleSpec {
      */
     readonly algorithms?: readonly string[];
     readonly rounds?: number;
-    /** Two shapes that only an extra cut parts: the algorithms go where most such pairs still turn as one. */
-    readonly parts?: readonly [number, number];
+    /** Pairs of shapes that only an extra cut parts: the algorithms go where most such pairs still turn as one. */
+    readonly parts?: readonly (readonly [number, number])[];
     readonly jumble?: number;
     readonly jumbleMin?: number;
     readonly minFree?: number;

@@ -9,6 +9,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { FIT } from '../../src/remold/config';
+import { SEAT } from '../../src/remold/solids';
 import { REMOLD_IDS, type RemoldId } from '../../src/remold/ids';
 import { Model } from '../../src/remold/model';
 import { buildPieces } from '../../src/remold/render/csg';
@@ -26,7 +27,7 @@ function put(changes: Record<string, any>): Record<string, any> {
   for (const [path, value] of Object.entries(changes)) {
     if (path === 'shift' || path.startsWith('look.')) continue;
     const keys = path.split('.');
-    let at: any = FIT;
+    let at: any = keys[0] in FIT ? FIT : SEAT;
     for (const k of keys.slice(0, -1)) at = at[k];
     const last = keys[keys.length - 1];
     if (!(last in at)) throw new Error(`No ${path} in FIT`);

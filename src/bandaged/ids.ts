@@ -1,3 +1,5 @@
+import { HIDDEN } from './hiddenIds';
+
 /** The puzzles of this engine as the library lists them. Kept apart from the specs, which only load with a puzzle. */
 
 export interface BandagedEntry {
@@ -12,11 +14,19 @@ export const BANDAGED = [
   { id: 'tomz-constrained-cube-90', title: 'TomZ Constrained Cube 90', subtitle: 'TomZ · every face turns a quarter turn and back, no further', badge: '90° limit' },
   { id: 'tomz-constrained-cube-180', title: 'TomZ Constrained Cube 180', subtitle: 'TomZ · every face turns up to half a turn and back', badge: '180° limit' },
   { id: 'tomz-constrained-cube-270', title: 'TomZ Constrained Cube 270', subtitle: 'TomZ · every face turns up to three quarters and back', badge: '270° limit' },
-  { id: 'tomz-constrained-cube-ultimate', title: 'TomZ Constrained Cube Ultimate', subtitle: 'TomZ · faces that stop at 0°, 90° or 180°', badge: 'Mixed limits' },
+  { id: 'tomz-constrained-cube-ultimate', title: 'TomZ Constrained Cube Ultimate', subtitle: 'TomZ · one face locked, one free, four that stop', badge: 'Mixed limits' },
   { id: 'okamoto-quarter-turn-cube', title: 'Okamoto Quarter-Turn Cube', subtitle: 'Katsuhiko Okamoto · each face goes a quarter clockwise, then only back', badge: '90° limit' },
   { id: 'okamoto-latch-cube', title: 'Okamoto Latch Cube', subtitle: 'Katsuhiko Okamoto · the arrows on a face say which way it may turn', badge: 'Latches' },
   { id: 'okamoto-latch-cube-2', title: 'Okamoto Latch Cube II (2 Latch Faces)', subtitle: 'Katsuhiko Okamoto · four one-way arrows, on two opposite faces', badge: 'Latches' },
   { id: 'evgeniy-cross-road-cube', title: 'Evgeniy Cross-Road Bandage Cube', subtitle: 'Evgeniy Grigoriev · a face that shows a no-entry sign cannot turn', badge: 'Stop signs' },
+  { id: 'evgeniy-edge-road-cube', title: 'Evgeniy Edge-Road Bandage Cube', subtitle: 'Evgeniy Grigoriev · no-entry signs on the four edges of one face', badge: 'Stop signs' },
+  { id: 'evgeniy-corner-road-cube', title: 'Evgeniy Corner-Road Bandage Cube', subtitle: 'Evgeniy Grigoriev · no-entry signs on the four corners of one face', badge: 'Stop signs' },
+  { id: 'evgeniy-belt-road-cube', title: 'Evgeniy Belt-Road Bandage Cube', subtitle: 'Evgeniy Grigoriev · eight no-entry signs round one face', badge: 'Stop signs' },
+  { id: 'tomz-constrained-cube-mix-1', title: 'TomZ Constrained Cube Mix I', subtitle: 'TomZ · three faces stop at 90°, the other three at 180°', badge: '90° + 180°' },
+  { id: 'tomz-constrained-cube-mix-2', title: 'TomZ Constrained Cube Mix II', subtitle: 'TomZ · three faces stop at 270°, the other three at 90°', badge: '270° + 90°' },
+  { id: 'tomz-constrained-cube-mix-3', title: 'TomZ Constrained Cube Mix III', subtitle: 'TomZ · three faces stop at 180°, the other three at 270°', badge: '180° + 270°' },
+  { id: 'tomz-constrained-180-hybrid', title: 'TomZ Constrained Cube 180 & 333 Hybrid', subtitle: 'TomZ · two faces stop at 180°, four turn all the way round', badge: '180° + free' },
+  { id: 'okamoto-latch-cube-3', title: 'Okamoto Latch Cube III (4 Latch Faces)', subtitle: 'Katsuhiko Okamoto · one-way arrows on four faces, two left plain', badge: 'Latches' },
   { id: 'tim-button-cube', title: 'Tim Button Cube (1 Hole, 1/2)', subtitle: 'Tim Selkirk · split buttons lie across the cuts and turn by themselves', badge: 'Buttons' },
   { id: 'cubestyle-constrained-3x3x2', title: 'CubeStyle Constrained 3×3×2', subtitle: 'CubeStyle · its two big layers never turn', badge: 'Half turns' },
   { id: 'verypuzzle-slip-3x3', title: 'VeryPuzzle Slip 3×3', subtitle: 'VeryPuzzle · every piece also spins in its place', badge: 'Free spins' },
@@ -36,6 +46,15 @@ export const BANDAGED = [
   { id: 'evgeniy-fence-4x4', title: 'Evgeniy Fence Cube 4×4', subtitle: 'Evgeniy Grigoriev · rows of 1×1×3 bars, two layers free at first', badge: '4×4×4' },
   { id: 'evgeniy-spiral-4x4', title: 'Evgeniy Spiral Cube 4×4', subtitle: 'Evgeniy Grigoriev · 1×1×2 bars wind round a corner', badge: '4×4×4' },
   { id: 'witeden-ai-bandaged-cube', title: 'WitEden AI Bandaged Cube', subtitle: 'WitEden · 4×4×4 with four of its corners grown to 2×2×2 blocks', badge: '4×4×4' },
+  { id: 'cubetwist-4x4-wall-cube', title: 'CubeTwist Wall Cube 4×4', subtitle: 'CubeTwist · walled up all round with 1×1×2 bricks', badge: '4×4×4' },
+  { id: 'cubetwist-4x4-b234', title: 'CubeTwist Bandaged 4×4 B234', subtitle: 'CubeTwist · glued into rows of two, three and four, like a 2×3×4', badge: '4×4×4' },
+  { id: 'cubetwist-4x4-b334', title: 'CubeTwist Bandaged 4×4 B334', subtitle: 'CubeTwist · both middle cuts glued shut on two axes, like a 3×3×4', badge: '4×4×4' },
+  { id: 'cubetwist-4x4-b443a', title: 'CubeTwist Bandaged 4×4 B443A', subtitle: 'CubeTwist · a ring of upright 1×1×2 bars, like a 3×4×4', badge: '4×4×4' },
+  { id: 'cubetwist-4x4-b244', title: 'CubeTwist Bandaged 4×4 B244', subtitle: 'CubeTwist · all 1×1×2 bars standing upright, like a 2×4×4', badge: '4×4×4' },
+  { id: 'cubetwist-bandaged-revenge-3', title: 'CubeTwist Bandaged Revenge #3', subtitle: 'CubeTwist · eight 1×2×2 blocks and two that wrap round the middle', badge: '4×4×4' },
+  { id: 'calvins-dia-cube-4x4', title: 'Calvin Dia-Cube 4×4', subtitle: 'Evgeniy Grigoriev · the Bicube\'s bars round one corner of a 4×4×4', badge: '4×4×4' },
+  { id: 'calvins-burr-cube-5', title: 'Calvin Burr-Cube-5', subtitle: 'Calvin\'s · rings and bricks of 1×1×2 and 1×1×3 bars', badge: '5×5×5' },
+  { id: 'calvins-master-6x6-ai-bandage', title: 'Calvin Master 6×6 AI Bandage', subtitle: 'Calvin\'s · four of its corners grown to 3×3×3 blocks', badge: '6×6×6' },
   { id: 'evgeniy-spiral-5x5', title: 'Evgeniy Spiral Cube 5×5', subtitle: 'Evgeniy Grigoriev · 1×1×2 bars wind round a corner, one face turns at first', badge: '5×5×5' },
   { id: 'chimera-5x5-asymmetric', title: 'Chimera Bandaged 5×5 (Asymmetric)', subtitle: 'Four blocks of four different sizes', badge: '5×5×5' },
   { id: 'harley-jammed-512', title: 'Harley Jammed 512 Cube', subtitle: 'Harley · bars and blocks round a cross on every face', badge: '5×5×5' },
@@ -75,6 +94,10 @@ export const BANDAGED = [
   { id: 'siamese-mirror-cube-1', title: 'CubeTwist Siamese Mirror Cube I', subtitle: 'CubeTwist · two mirror cubes grown together in a thin layer', badge: '2 × Mirror' },
   { id: 'siamese-mirror-cube-2', title: 'CubeTwist Siamese Mirror Cube II', subtitle: 'CubeTwist · two mirror cubes grown together in a thick layer', badge: '2 × Mirror' },
   { id: 'tony-overlapping-cube', title: 'Tony Overlapping Cube', subtitle: 'Tony Fisher · the edges of a 4×4×4 round the centres of a 3×3×3', badge: '4×4 + 3×3' },
+  ...HIDDEN,
+  { id: 'tony-v-dome-cube', title: 'Tony V-Dome Cube', subtitle: 'Tony Fisher · a 5×5×5 ball standing in the bottom layer of a 4×4×4', badge: 'Ball + base' },
+  { id: 'tony-v-robot-cube', title: 'Tony V-Robot Cube', subtitle: 'Tony Fisher · a cube with the cap of a 5×5×5 ball for a head', badge: 'Ball + 5×5' },
+  { id: 'tony-trophy-infinity-cube', title: 'Tony Trophy Infinity Cube', subtitle: 'Tony Fisher · a 5×5×5 ball in a stand with four pillars', badge: 'Ball + stand' },
 ] as const satisfies readonly BandagedEntry[];
 
 export type BandagedId = (typeof BANDAGED)[number]['id'];

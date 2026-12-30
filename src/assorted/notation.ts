@@ -23,7 +23,7 @@ export interface Move {
 
 /** Any puzzle whose turns are written this way. */
 export interface Named {
-  readonly spec: { readonly grips: readonly { readonly name: string; readonly degrees: number; readonly cycle?: number }[]; readonly jumbles?: boolean };
+  readonly spec: { readonly grips: readonly { readonly name: string; readonly degrees: number; readonly cycle?: number; /** On a thread a full turn does not lead back, and half a turn is not the same both ways. */ readonly rise?: number }[]; readonly jumbles?: boolean };
 }
 
 const TAU = 2 * Math.PI;
@@ -32,7 +32,7 @@ export function formatMove(model: Named, m: Move): string {
   const g = model.spec.grips[m.grip];
   const { name } = g;
   if (!m.steps) return `${name}${m.stop > 1 ? m.stop : ''}${m.dir < 0 ? '+' : '-'}`;
-  return `${name}${m.steps > 1 ? m.steps : ''}${m.dir > 0 && 2 * m.steps !== cycleOf(g) ? "'" : ''}`;
+  return `${name}${m.steps > 1 ? m.steps : ''}${m.dir > 0 && (g.rise || 2 * m.steps !== cycleOf(g)) ? "'" : ''}`;
 }
 
 export const invertMove = (m: Move): Move => ({ ...m, dir: m.dir > 0 ? -1 : 1 });
@@ -74,6 +74,11 @@ export function parseSequence(model: Named, input: string): Move[] {
         continue;
       }
       if (!grips[grip].degrees) throw new Error(`Write ${t[1]}+ or ${t[1]}-: this layer turns to stops`);
+      if (grips[grip].rise) {
+        const steps = Number(t[4] ?? 1);
+        if (steps) seq.push({ grip, steps, stop: 0, dir: t[5] ? 1 : -1 });
+        continue;
+      }
       const n = cycleOf(grips[grip]);
       const k = (Number(t[4] ?? 1) * (t[5] ? -1 : 1) + 10 * n) % n;
       if (k) seq.push(2 * k > n ? { grip, steps: n - k, stop: 0, dir: 1 } : { grip, steps: k, stop: 0, dir: -1 });

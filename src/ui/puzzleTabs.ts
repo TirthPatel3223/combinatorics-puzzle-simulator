@@ -197,6 +197,7 @@ export type PuzzleTabId =
   | 'meilong-rediminx'
   | 'mf8-bauhinia-rex-dodecahedron'
   | 'mf8-bauhinia-ball'
+  | 'verypuzzle-megaminx-ball-c1'
   | 'mf8-helicopter-dodecahedron'
   | 'mf8-helicopter-ball'
   | 'yuxin-petal-dodecahedron'
@@ -205,8 +206,10 @@ export type PuzzleTabId =
   | 'andromeda-dodecahedron-plus'
   | 'lanlan-12-axis-dodecahedron'
   | 'square-1'
+  | 'masterball'
   | 'ji-2x2x6-sq2'
   | 'time-machine'
+  | 'os-cube'
   | 'cuboids'
   | 'mixup';
 
@@ -214,7 +217,7 @@ export type PuzzleTabId =
  * Puzzles whose code ships but which are hidden from the production site. Dev builds and tests still
  * see them; in a production build they drop out of the tab bar, the library and `?puzzle=` links.
  */
-export const UNRELEASED_PUZZLE_TABS: ReadonlySet<PuzzleTabId> = new Set<PuzzleTabId>(['qiyi-volcano-pyraminx', 'fanxin-pyraminx-v2']);
+export const UNRELEASED_PUZZLE_TABS: ReadonlySet<PuzzleTabId> = new Set<PuzzleTabId>(['qiyi-volcano-pyraminx', 'fanxin-pyraminx-v2', 'diansheng-2x2-house-circus']);
 
 /** True unless the puzzle is unreleased and this is a production build (`import.meta.env.PROD`). */
 export function isPuzzleTabReleased(id: PuzzleTabId, production: boolean = import.meta.env.PROD): boolean {
@@ -387,6 +390,7 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'meilong-rediminx', label: 'MFJS MeiLong Rediminx' },
   { id: 'mf8-bauhinia-rex-dodecahedron', label: 'MF8 Bauhinia Rex Dodecahedron' },
   { id: 'mf8-bauhinia-ball', label: 'MF8 Bauhinia Ball' },
+  { id: 'verypuzzle-megaminx-ball-c1', label: 'VeryPuzzle Megaminx Ball C1' },
   { id: 'mf8-helicopter-dodecahedron', label: 'MF8 Helicopter Dodecahedron' },
   { id: 'mf8-helicopter-ball', label: 'MF8 Helicopter Ball' },
   { id: 'yuxin-petal-dodecahedron', label: 'YuXin Petal Dodecahedron' },
@@ -395,8 +399,10 @@ const ALL_PUZZLE_TABS: ReadonlyArray<{ readonly id: PuzzleTabId; readonly label:
   { id: 'andromeda-dodecahedron-plus', label: 'Andromeda Dodecahedron Plus' },
   { id: 'lanlan-12-axis-dodecahedron', label: 'LanLan 12-Axis Dodecahedron' },
   { id: 'square-1', label: 'Square-1' },
+  { id: 'masterball', label: 'Masterball' },
   { id: 'ji-2x2x6-sq2', label: 'Ji Camouflage 2×2×6 SQ2' },
   { id: 'time-machine', label: '2×2 Time Machine' },
+  { id: 'os-cube', label: 'OS Cube' },
   ...ICOSA_PUZZLES.map((p) => ({ id: p.id, label: p.title })),
   ...PRISMS.map((p) => ({ id: p.id, label: p.title })),
   ...CLOCKS.map((c) => ({ id: c.id, label: c.title })),

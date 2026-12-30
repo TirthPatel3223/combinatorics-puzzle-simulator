@@ -1,8 +1,12 @@
 import type { RoundId } from './ids';
+import { crossings } from './puzzles/arecibo';
 import { twoCircles, wavyCircles } from './puzzles/circles';
 import { eliac } from './puzzles/eliac';
 import { geraniums } from './puzzles/geranium';
 import { hexShaper } from './puzzles/hexshaper';
+import { prints } from './puzzles/rings';
+import { screwEnigma } from './puzzles/screw';
+import { hungarianRings } from './puzzles/hungarian';
 import { snowMystery } from './puzzles/snow';
 import { superStar } from './puzzles/superstar';
 import { ufo } from './puzzles/ufo';
@@ -26,5 +30,14 @@ const ALL: Readonly<Record<RoundId, Omit<Spec, 'id'>>> = {
   'verypuzzle-eliac': eliac,
   'verypuzzle-snow-mystery': snowMystery,
   'verypuzzle-super-star': superStar,
+  ...prints,
+  'oskar-screw-enigma': screwEnigma,
+  arecibo: crossings.arecibo,
+  'arecibo-plus': crossings['arecibo-plus'],
+  'rainbow-arecibo': crossings['rainbow-arecibo'],
+  'rainbow-arecibo-plus': crossings['rainbow-arecibo-plus'],
+  pyramium: crossings.pyramium,
+  'verypuzzle-algol': crossings.algol,
+  'hungarian-rings': hungarianRings,
 };
 export const specOf = (id: RoundId): Spec => ({ id, ...ALL[id] });

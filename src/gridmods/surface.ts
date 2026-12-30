@@ -13,8 +13,9 @@ export type Surf =
    * height. The smaller m, the rounder.
    */
   | { readonly kind: 'puffed'; readonly n: readonly Vec3[]; readonly m: number; readonly ball: number }
-  /** Two flat faces at right angles, both at the distance d, that run into each other over a round edge of radius r: one face with one colour. */
-  | { readonly kind: 'bend'; readonly u: Vec3; readonly w: Vec3; readonly d: number; readonly r: number }
+  /** Two flat faces at right angles, at the distances d and e (d as well, if not given), that run into each other over a round edge of radius r: one face with one colour. */
+  | { readonly kind: 'bend'; readonly u: Vec3; readonly w: Vec3; readonly d: number; readonly r: number; readonly e?: number }
+  | Scoop
   /**
    * An upright outline round the front axis, the same on the left as on the right: its distance from the axis at angles
    * from the top (0) to the bottom (180 degrees), with a smooth line through them. It may have a dent, as a heart has.
@@ -26,6 +27,69 @@ export type Surf =
   | { readonly kind: 'wavy'; readonly k: 0 | 1 | 2; readonly side: 1 | -1; readonly f: readonly [number, number, number, number] }
   /** A ball with a cap round the end of its axis, then rings of equal angles, and grooves between them. */
   | { readonly kind: 'ridged'; readonly c: Vec3; readonly a: Vec3; readonly r: number; readonly depth: number; readonly cap: number; readonly ring: number };
+
+/**
+ * A twisted strip hollowed out along an edge of a cube with half its width 1 and its middle at `at`: the edge runs along a, between
+ * the sides u and w = a × u. On each side the strip ends at an arc of radius r that leaves the edge at one of its two corners, on the
+ * side w at the end a, on the side u at the other end. In between it is dented by `dent`.
+ */
+export interface Scoop {
+  readonly kind: 'scoop';
+  readonly a: Vec3;
+  readonly u: Vec3;
+  readonly w: Vec3;
+  readonly at: Vec3;
+  readonly r: number;
+  readonly dent: number;
+}
+export const scoop = (a: Vec3, u: Vec3, at: Vec3, r: number, dent: number): Scoop => ({ kind: 'scoop', a, u, w: cross(a, u), at, r, dent });
+
+/** How deep the arc on the side w is below the side u, at a place s along the edge, and how fast that grows. For the other side: at -s. */
+export function dip(r: number, s: number): readonly [depth: number, slope: number] {
+  const x = Math.min(0.95 * r, Math.max(0, 1 - s));
+  const y = Math.sqrt(r * r - x * x);
+  // Never quite 0, or the strip would have no width at the corner.
+  return [Math.max(1e-3, r - y), -x / y];
+}
+/** How far down the strip is, as a fraction of its depth, at a fraction y of the way to the other arc, and how fast that grows; straight on past both arcs. */
+function fall(dent: number, y: number): readonly [number, number] {
+  if (y < 0) return [1 - (1 - dent) * y, dent - 1];
+  if (y > 1) return [(1 - y) / (1 - dent), -1 / (1 - dent)];
+  return [(1 - y) / (1 - dent * y), (dent - 1) / (1 - dent * y) ** 2];
+}
+/**
+ * The signed distance to a strip, above 0 where it is hollowed out, and the normal at the nearest point of it. The strip is
+ * taken as a height over the side it is nearer to being level with: a strip can be far shallower than a rounded edge, and
+ * seen any other way it would not tell how deep below it a point is.
+ */
+function hollow({ a, u, w, at, r, dent }: Scoop, p: Vec3): { far: number; n: Vec3 } {
+  const [up, over, end] = dot(a, sub(p, at)) > 0 ? [u, w, 1] : [w, u, -1];
+  let q = p;
+  let n = up;
+  let first = 0;
+  for (let i = 0; i < 5; i++) {
+    const v = sub(q, at);
+    const s = end * dot(a, v);
+    const [[near, dn], [other, d]] = [dip(r, s), dip(r, -s)];
+    const y = (1 - dot(over, v)) / other;
+    const [h, dh] = fall(dent, y);
+    // `dip` of -s grows with s as fast as it falls with its own argument.
+    const ds = dn * h + (near * dh * y * d) / other;
+    const slope = add(up, add(scale(a, end * ds), scale(over, (-near * dh) / other)));
+    const l = length(slope);
+    const high = dot(up, v) - 1 + near * h;
+    n = scale(slope, 1 / l);
+    if (!i) first = high;
+    if (Math.abs(high) < 1e-9) break;
+    // Down along the normal, and back beside p: the nearest point is where the two agree.
+    const foot = sub(q, scale(n, high / l));
+    const off = sub(p, foot);
+    q = add(foot, sub(off, scale(n, dot(off, n))));
+  }
+  return { far: Math.sign(first) * length(sub(p, q)), n };
+}
+/** The strip across the edge as fractions of the two depths: how far below u it is at a fraction y below w. */
+export const across = (dent: number, y: number): number => (y > 1 ? (1 - y) / (1 - dent) : y < 0 ? 1 - y : (1 - y) / (1 - dent * y));
 
 /** A star with a tip at the top, measured at its sharp corners. Every tip has a long slope and two steeper ones beside it. */
 export interface Roof {
@@ -46,7 +110,7 @@ export const plane = (n: Vec3, d = 0): Surf => ({ kind: 'plane', n: normalize(n)
 export const ball = (c: Vec3, r: number): Surf => ({ kind: 'ball', c, r });
 export const cylinder = (q: Vec3, a: Vec3, r: number): Surf => ({ kind: 'cylinder', q, a: normalize(a), r });
 
-export const bend = (u: Vec3, w: Vec3, d: number, r: number): Surf => ({ kind: 'bend', u, w, d, r });
+export const bend = (u: Vec3, w: Vec3, d: number, r: number, e?: number): Surf => ({ kind: 'bend', u, w, d, r, ...(e === undefined ? {} : { e }) });
 
 export const wavy = (k: 0 | 1 | 2, side: 1 | -1, f: readonly [number, number, number, number]): Surf => ({ kind: 'wavy', k, side, f });
 export const ridged = (c: Vec3, a: Vec3, r: number, depth: number, cap: number, ring: number): Surf => ({ kind: 'ridged', c, a: normalize(a), r, depth, cap, ring });
@@ -191,8 +255,11 @@ export function gap(s: Surf, p: Vec3): number {
     return f > 0 ? (f - 1) / length(g) : -1;
   }
   if (s.kind === 'bend') {
-    const [a, b] = [dot(s.u, p) - s.d + s.r, dot(s.w, p) - s.d + s.r];
+    const [a, b] = [dot(s.u, p) - s.d + s.r, dot(s.w, p) - (s.e ?? s.d) + s.r];
     return (a > 0 && b > 0 ? Math.hypot(a, b) : Math.max(a, b)) - s.r;
+  }
+  if (s.kind === 'scoop') {
+    return hollow(s, p).far;
   }
   if (s.kind === 'outline') {
     const [r, slope] = reach(s, Math.atan2(p[0], p[1]));
@@ -220,8 +287,11 @@ export function normalAt(s: Surf, p: Vec3): Vec3 {
   if (s.kind === 'plane') return s.n;
   if (s.kind === 'puffed') return normalize(swell(s, p).g);
   if (s.kind === 'bend') {
-    const [a, b] = [dot(s.u, p) - s.d + s.r, dot(s.w, p) - s.d + s.r];
+    const [a, b] = [dot(s.u, p) - s.d + s.r, dot(s.w, p) - (s.e ?? s.d) + s.r];
     return a > 0 && b > 0 ? normalize(add(scale(s.u, a), scale(s.w, b))) : a > b ? s.u : s.w;
+  }
+  if (s.kind === 'scoop') {
+    return hollow(s, p).n;
   }
   if (s.kind === 'outline') {
     const angle = Math.atan2(p[0], p[1]);
@@ -286,14 +356,57 @@ export function chartOf(s: Surf, middle: Vec3): Chart {
     return {
       s,
       to: (p) => {
-        const [a, b] = [dot(s.u, p) - s.d + s.r, dot(s.w, p) - s.d + s.r];
+        const [a, b] = [dot(s.u, p) - s.d + s.r, dot(s.w, p) - (s.e ?? s.d) + s.r];
         return [a > 0 && b > 0 ? Math.atan2(b, a) * s.r - half : a > b ? b - half : half - a, dot(e, p)];
       },
       from: (x, y, lift) => {
         const t = Math.min(1, Math.max(0, (x + half) / (2 * half))) * (Math.PI / 2);
         const [flatU, flatW] = [Math.min(0, half - x), Math.min(0, x + half)];
-        const [a, b] = [s.d - s.r + (s.r + lift) * Math.cos(t) + flatU, s.d - s.r + (s.r + lift) * Math.sin(t) + flatW];
+        const [a, b] = [s.d - s.r + (s.r + lift) * Math.cos(t) + flatU, (s.e ?? s.d) - s.r + (s.r + lift) * Math.sin(t) + flatW];
         return add(add(scale(s.u, a), scale(s.w, b)), scale(e, y));
+      },
+    };
+  }
+  if (s.kind === 'scoop') {
+    // Seen square to the side that this end of the strip is almost level with.
+    const far = dot(s.a, sub(middle, s.at)) > 0;
+    const [x, y, out] = far ? [s.w, s.a, s.u] : [s.a, s.u, s.w];
+    return {
+      s,
+      to: (p) => [dot(x, sub(p, s.at)), dot(y, sub(p, s.at))],
+      from: (i, j, lift) => {
+        const along = far ? j : i;
+        const [near, other] = [dip(s.r, far ? along : -along)[0], dip(s.r, far ? -along : along)[0]];
+        const h = 1 - near * across(s.dent, (1 - (far ? i : j)) / other);
+        const p = add(s.at, add(scale(out, h), add(scale(x, i), scale(y, j))));
+        return lift ? add(p, scale(normalAt(s, p), lift)) : p;
+      },
+    };
+  }
+  if (s.kind === 'puffed') {
+    // A dome seen square to the side that lies most towards `middle`.
+    const n = normalize(s.n.reduce((a, b) => (dot(b, middle) > dot(a, middle) ? b : a)));
+    const [u, w] = frameOf(n);
+    const depth = 1 / swell(s, n).f;
+    const over = (q: Vec3): Vec3 => {
+      // Newton's way from the dome's depth: the swelling is convex and grows outwards, so it closes in from any start.
+      for (let t = depth, i = 0; i < 40; i++) {
+        const p = add(q, scale(n, t));
+        const { f, g } = swell(s, p);
+        const rise = dot(g, n);
+        if (Math.abs(f - 1) < 1e-10) return p;
+        if (rise <= 1e-9) break;
+        t -= (f - 1) / rise;
+      }
+      // Beside the dome nothing lies over q; the nearest it has is on the way to the middle.
+      return scale(q, 1 / swell(s, q).f);
+    };
+    return {
+      s,
+      to: (p) => [dot(p, u), dot(p, w)],
+      from: (x, y, lift) => {
+        const p = over(add(scale(u, x), scale(w, y)));
+        return add(p, scale(normalAt(s, p), lift));
       },
     };
   }

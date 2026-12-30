@@ -3,6 +3,7 @@
 import { OrientationTable } from '../curvy/orient';
 import { type Mat3, type Vec3, axisAngleMat3, length, mat3Transpose, mat3Vec, sub } from '../puzzle/vec';
 import type { Model, Piece } from './model';
+import { colorAt } from './parts';
 import type { Grip } from './spec';
 import { gap } from './surface';
 
@@ -12,7 +13,7 @@ export interface Turn {
   readonly steps: number;
 }
 
-const EPS = 1e-3;
+export const EPS = 1e-3;
 
 export const invertTurn = (t: Turn): Turn => ({ grip: t.grip, steps: -t.steps });
 /** Counter-clockwise about the grip's axis, in radians. */
@@ -120,7 +121,7 @@ export class State {
           const h = gap(f.s, q);
           if (h > top) [top, on] = [h, i];
         });
-        return Math.abs(top) < EPS && (!colors || spec.body[on].color === spec.body[face].color);
+        return Math.abs(top) < EPS && (!colors || colorAt(spec.body[on], q) === colorAt(spec.body[face], p));
       });
     const tried = new Set<number>();
     for (const id of [0, ...this.at]) {

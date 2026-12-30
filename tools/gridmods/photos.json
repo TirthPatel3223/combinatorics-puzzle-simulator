@@ -2087,5 +2087,633 @@ null
 "shengshou-phoenix-1": [
 "oddities11/photos/mus-07813-04.jpg",
 null
+],
+"fenz-flower-earth1": [
+"fenz/raw/flower_earth1.jpg",
+null
+],
+"fenz-flower-mars1": [
+"fenz/raw/flower_mars1.jpg",
+null
+],
+"fenz-flower-mars2": [
+"fenz/raw/flower_mars2.jpg",
+null
+],
+"fenz-flower-mercury1": [
+"fenz/raw/flower_mercury1.jpg",
+null
+],
+"fenz-flower-mercury2": [
+"fenz/raw/flower_mercury2.jpg",
+null
+],
+"fenz-flower-mercury3": [
+"fenz/raw/flower_mercury3.jpg",
+null
+],
+"fenz-flower-venus1": [
+"fenz/raw/flower_venus1.jpg",
+null
+],
+"fenz-flower-earth3": [
+"fenz/raw/flower_earth3.jpg",
+null
+],
+"fenz-flower-venus2": [
+"fenz/raw/flower_venus2.jpg",
+null
+],
+"fenz-flower-mars3": [
+"fenz/raw/flower_mars3.jpg",
+null
+],
+"fenz-flower-mercury4": [
+"fenz/raw/flower_mercury4.jpg",
+null
+],
+"fenz-flower-earth2": [
+"fenz/pad/flower_earth2.png",
+null
+],
+"fenz-pyraminx-earth1": [
+"fenz/raw/pyraminx_earth1.jpg",
+null
+],
+"fenz-pyraminx-earth2": [
+"fenz/raw/pyraminx_earth2.jpg",
+null
+],
+"fenz-pyraminx-mercury1": [
+"fenz/raw/pyraminx_mercury1.jpg",
+null
+],
+"fenz-pyraminx-mercury2": [
+"fenz/raw/pyraminx_mercury2.jpg",
+null
+],
+"fenz-pyraminx-venus1": [
+"fenz/raw/pyraminx_venus1.jpg",
+null
+],
+"fenz-pyraminx-venus2": [
+"fenz/raw/pyraminx_venus2.jpg",
+null
+],
+"fenz-flower-earth4": [
+"fenz/raw/flower_earth4.jpg",
+null
+],
+"super-fisher-3x3-cube-1": [
+"superfisher4/photos/tc-super-silver.jpg",
+[
+400,
+135,
+895,
+580
+]
+],
+"super-fisher-3x3-cube-2": [
+"superfisher4/photos/tc-super-gold.jpg",
+[
+395,
+135,
+885,
+580
+]
+],
+"super-fisher-3x3-cube-3": [
+"superfisher4/photos/tc-super-blue.jpg",
+[
+385,
+130,
+880,
+590
+]
+],
+"calvins-lite-super-fisher-cube-v1-1": [
+"superfisher4/photos/tc-lite1.jpg",
+[
+385,
+155,
+835,
+560
+]
+],
+"calvins-lite-super-fisher-cube-v2-1": [
+"superfisher4/photos/tc-lite2.jpg",
+[
+355,
+150,
+800,
+540
+]
+],
+"calvins-lite-super-star-cube-1": [
+"superfisher4/photos/tc-star.jpg",
+[
+375,
+105,
+810,
+555
+]
+],
+"duo-axis2-01": [
+"duo/photos/axis2_01.jpg",
+null
+],
+"duo-axis2-02": [
+"duo/photos/axis2_02.jpg",
+null
+],
+"duo-axis2-03": [
+"duo/photos/axis2_03.jpg",
+null
+],
+"duo-axis2-07": [
+"duo/photos/axis2_07.jpg",
+null
+],
+"duo-axis2-08": [
+"duo/photos/axis2_08.jpg",
+null
+],
+"duo-slice-05": [
+"duo/photos/slice_05.jpg",
+null
+],
+"duo-slice-07": [
+"duo/photos/slice_07.jpg",
+null
+],
+"duo-slice-10": [
+"duo/photos/slice_10.jpg",
+null
+],
+"duo-slice-09": [
+"duo/photos/slice_09.jpg",
+null
+],
+"duo-trapezoid-00": [
+"duo/photos/trapezoid_00.jpg",
+null
+],
+"duo-trapezoid-03": [
+"duo/photos/trapezoid_03.jpg",
+null
+],
+"duo-ghost-01": [
+"duo/photos/ghost_01.jpg",
+null
+],
+"duo-hexcyl-00": [
+"duo/photos/hexcyl_00.jpg",
+null
+],
+"duo-hexcyl-01": [
+"duo/photos/hexcyl_01.jpg",
+null
+],
+"duo-hexcyl-02": [
+"duo/photos/hexcyl_02.jpg",
+null
+],
+"drum2-1": [
+"drums/drum/Sengso-War-Drum-2x2-3x3-5x5-4x4-Cube-1.jpg",
+null
+],
+"drum2-2": [
+"drums/drum/20250317164717.jpg",
+null
+],
+"drum2-3": [
+"drums/atout/2x2-76559.jpg",
+null
+],
+"drum4-1": [
+"drums/drum/Sengso-War-Drum-2x2-3x3-5x5-4x4-Cube-44.jpg",
+null
+],
+"drum4-2": [
+"drums/drum/20250504135943.jpg",
+null
+],
+"drum4-3": [
+"drums/drum/20250504135936.jpg",
+null
+],
+"drum4-4": [
+"drums/atout/2x2-76570.jpg",
+null
+],
+"drum5-1": [
+"drums/drum/Sengso-War-Drum-2x2-3x3-5x5-4x4-Cube-55.jpg",
+null
+],
+"drum5-2": [
+"drums/drum/Sengso-War-Drum-2x2-3x3-5x5-4x4-Cube-551.jpg",
+null
+],
+"drum5-3": [
+"drums/drum/20250504135925.jpg",
+null
+],
+"drum5-4": [
+"drums/drum/20250504135929.jpg",
+null
+],
+"drum5-5": [
+"drums/atout/2x2-76580.jpg",
+null
+],
+"sloppy-1": [
+"sloppy/sl2/20260119180838_539_171.jpg",
+null
+],
+"sloppy-2": [
+"sloppy/sl2/20260119180843_540_171.jpg",
+null
+],
+"sloppy-3": [
+"sloppy/museum/mus10.jpg",
+null
+],
+"manqube-4x4-curvy-mirror-1": [
+"twisted-mirrors/photos/curvy/091642.jpg",
+null
+],
+"manqube-4x4-curvy-mirror-2": [
+"twisted-mirrors/photos/curvy/091723.jpg",
+null
+],
+"manqube-4x4-curvy-mirror-3": [
+"twisted-mirrors/photos/curvy/092500.jpg",
+null
+],
+"manqube-4x4-curvy-mirror-4": [
+"twisted-mirrors/photos/curvy/092520.jpg",
+null
+],
+"manqube-4x4-burr-mirror-1": [
+"twisted-mirrors/photos/burr4/mq-203431.jpg",
+null
+],
+"manqube-4x4-burr-mirror-2": [
+"twisted-mirrors/photos/burr4/mq-203532.jpg",
+null
+],
+"manqube-4x4-burr-mirror-3": [
+"twisted-mirrors/photos/burr4/tdp-203350.jpg",
+null
+],
+"manqube-5x5-burr-mirror-1": [
+"twisted-mirrors/photos/burr5/mq-20230508_074044.jpg",
+null
+],
+"manqube-5x5-burr-mirror-2": [
+"twisted-mirrors/photos/burr5/mq-20230508_074103.jpg",
+null
+],
+"manqube-5x5-burr-mirror-3": [
+"twisted-mirrors/photos/burr5/mq-20230508_074207.jpg",
+null
+],
+"manqube-5x5-burr-mirror-4": [
+"twisted-mirrors/photos/burr5/tdp-074257.jpg",
+null
+],
+"xu-ai-bandaged-mirror-4x4-1": [
+"twisted-mirrors/photos/ai/cubein-1.jpg",
+null
+],
+"xu-ai-bandaged-mirror-4x4-2": [
+"twisted-mirrors/photos/ai/cubein.jpg",
+null
+],
+"lee-super-mirror-4x4-1": [
+"twisted-mirrors/photos/super/cubein-1.jpg",
+null
+],
+"lee-super-mirror-4x4-2": [
+"twisted-mirrors/photos/super/cubein-12.jpg",
+null
+],
+"lee-super-mirror-4x4-3": [
+"twisted-mirrors/photos/super/cubein-2.jpg",
+null
+],
+"lee-super-mirror-4x4-4": [
+"twisted-mirrors/photos/super/cubein-4.jpg",
+null
+],
+"lee-super-mirror-4x4-5": [
+"twisted-mirrors/photos/super/cubein-6.jpg",
+null
+],
+"lee-super-mirror-4x4-6": [
+"twisted-mirrors/photos/super/cubein-8.jpg",
+null
+],
+"manqube-4x4-penrose-mirror-1": [
+"twisted-mirrors/photos/penrose/20221009_212804-lens.jpg",
+null
+],
+"manqube-4x4-penrose-mirror-2": [
+"twisted-mirrors/photos/penrose/20221009_212949-lens.jpg",
+null
+],
+"lee-mirror-crazy-3x3x2-1": [
+"twisted-mirrors/photos/m332/cubein-2-lens.jpg",
+null
+],
+"lee-mirror-crazy-3x3x2-2": [
+"twisted-mirrors/photos/m332/cubein-4-lens.jpg",
+null
+],
+"lee-ghost-crazy-3x3x2-1": [
+"twisted-mirrors/photos/g332/cubein-1-lens.jpg",
+null
+],
+"lee-ghost-crazy-3x3x2-2": [
+"twisted-mirrors/photos/g332/cubein-10.jpg",
+null
+],
+"lee-ghost-crazy-3x3x2-3": [
+"twisted-mirrors/photos/g332/cubein-11.jpg",
+null
+],
+"lee-ghost-crazy-3x3x2-4": [
+"twisted-mirrors/photos/g332/cubein-16-lens.jpg",
+null
+],
+"slim-tower": [
+"calvin28/photos/v3-cubicle.jpg",
+[
+380,
+90,
+840,
+545
+]
+],
+"green-house": [
+"calvin28/photos/v4-cubicle.jpg",
+[
+330,
+115,
+865,
+545
+]
+],
+"opera-v1-green": [
+"calvin28/photos/m12281-02.jpg",
+[
+0,
+0,
+350,
+350
+]
+],
+"opera-v1-orange": [
+"calvin28/photos/m12281-03.jpg",
+[
+0,
+0,
+350,
+350
+]
+],
+"opera-v2-blue": [
+"calvin28/photos/m12281-06.jpg",
+[
+0,
+0,
+350,
+350
+]
+],
+"opera-v2-red": [
+"calvin28/photos/m12281-07.jpg",
+[
+0,
+0,
+350,
+350
+]
+],
+"manqube-3x5x7-fisher-cube-1": [
+"hk357/photos/fisher/IMG_20221028_201302.jpg",
+[
+416,
+375,
+1084,
+1056
+]
+],
+"manqube-3x5x7-fisher-cube-2": [
+"hk357/photos/fisher/IMG_20221028_201312.jpg",
+[
+520,
+313,
+1154,
+959
+]
+],
+"manqube-3x5x7-fisher-cube-3": [
+"hk357/photos/fisher/IMG_20221028_201246.jpg",
+[
+418,
+178,
+1151,
+862
+]
+],
+"manqube-3x5x7-mirror-cube-1": [
+"hk357/photos/mirror/IMG_20221008_215429.jpg",
+[
+260,
+61,
+1359,
+1204
+]
+],
+"manqube-3x5x7-mirror-cube-2": [
+"hk357/photos/mirror/IMG_20221008_215350.jpg",
+[
+170,
+41,
+1406,
+1350
+]
+],
+"manqube-3x5x7-mirror-cube-3": [
+"hk357/photos/mirror/IMG_20221008_215508.jpg",
+[
+212,
+44,
+1432,
+1309
+]
+],
+"manqube-3x5x7-curvy-mirror-cube-1": [
+"hk357/photos/twisty/IMG_20230611_163956.jpg",
+[
+78,
+65,
+1518,
+1536
+]
+],
+"manqube-3x5x7-curvy-mirror-cube-2": [
+"hk357/photos/twisty/IMG_20230611_164030.jpg",
+[
+46,
+54,
+1569,
+1625
+]
+],
+"manqube-3x5x7-curvy-mirror-cube-3": [
+"hk357/photos/twisty/IMG_20230611_164117.jpg",
+[
+99,
+78,
+1518,
+1566
+]
+],
+"manqube-3x5x7-axis-cube-1": [
+"hk357/photos/axis/IMG_20221113_181147.jpg",
+[
+135,
+107,
+1436,
+1546
+]
+],
+"manqube-3x5x7-axis-cube-2": [
+"hk357/photos/axis/IMG_20221113_181211.jpg",
+[
+111,
+51,
+1544,
+1570
+]
+],
+"manqube-3x5x7-axis-cube-3": [
+"hk357/photos/axis/IMG_20221113_181301.jpg",
+[
+175,
+87,
+1493,
+1463
+]
+],
+"dia-1": [
+"ghosts21/photos/dia-1-red-yellow.png",
+null
+],
+"dia-2": [
+"ghosts21/photos/dia-2-top-turned.png",
+null
+],
+"dia-3": [
+"ghosts21/photos/dia-3-purple-red.png",
+null
+],
+"hex3-212456": [
+"ghosts21/photos/hex3-212456.jpg",
+null
+],
+"hex3-212517": [
+"ghosts21/photos/hex3-212517.jpg",
+null
+],
+"hex3-212708": [
+"ghosts21/photos/hex3-212708.jpg",
+null
+],
+"bip3-215620": [
+"ghosts21/photos/bip3-215620.jpg",
+null
+],
+"bip3-215642": [
+"ghosts21/photos/bip3-215642.jpg",
+null
+],
+"oct4-192450": [
+"ghosts21/photos/oct4-192450.jpg",
+null
+],
+"oct4-192618": [
+"ghosts21/photos/oct4-192618.jpg",
+null
+],
+"oct4-192645": [
+"ghosts21/photos/oct4-192645.jpg",
+null
+],
+"dod4-115601": [
+"ghosts21/photos/dod4-115601.jpg",
+null
+],
+"dod4-115534": [
+"ghosts21/photos/dod4-115534.jpg",
+null
+],
+"dod4-115623": [
+"ghosts21/photos/dod4-115623.jpg",
+null
+],
+"dod4-115640": [
+"ghosts21/photos/dod4-115640.jpg",
+null
+],
+"dod4-115722": [
+"ghosts21/photos/dod4-115722.jpg",
+null
+],
+"ico4-155743": [
+"ghosts21/photos/ico4-155743.jpg",
+null
+],
+"ico4-155800": [
+"ghosts21/photos/ico4-155800.jpg",
+null
+],
+"ico4-155656": [
+"ghosts21/photos/ico4-155656.jpg",
+null
+],
+"bip4-044755": [
+"ghosts21/photos/bip4-044755.jpg",
+null
+],
+"bip4-044845": [
+"ghosts21/photos/bip4-044845.jpg",
+null
+],
+"bip4-045112": [
+"ghosts21/photos/bip4-045112.jpg",
+null
+],
+"oct3-213518": [
+"ghosts21/photos/oct3-213518.jpg",
+null
+],
+"oct3-213556": [
+"ghosts21/photos/oct3-213556.jpg",
+null
+],
+"oct3-213717": [
+"ghosts21/photos/oct3-213717.jpg",
+null
+],
+"oct3-213733": [
+"ghosts21/photos/oct3-213733.jpg",
+null
+],
+"oct3-213816": [
+"ghosts21/photos/oct3-213816.jpg",
+null
 ]
 }

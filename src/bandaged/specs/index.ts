@@ -1,13 +1,17 @@
 import type { BandagedId } from '../ids';
 import type { ScramblePlan, Spec } from '../spec';
+import * as big from './big';
 import * as boxes from './boxes';
 import type { Draft } from './common';
 import * as fused from './fused';
+import * as hidden from './hidden';
 import * as joined from './joined';
 import * as joinedShapes from './joinedShapes';
+import * as overlapping from './overlapping';
 import * as rules from './rules';
 import { PLANS } from './scrambles';
 import * as shapes from './shapes';
+import * as stops from './stops';
 import * as tiled from './tiled';
 
 const MAKE: Readonly<Record<BandagedId, (pattern?: string | null) => Draft>> = {
@@ -19,6 +23,14 @@ const MAKE: Readonly<Record<BandagedId, (pattern?: string | null) => Draft>> = {
   'okamoto-latch-cube': rules.latchCube,
   'okamoto-latch-cube-2': rules.latchCube2,
   'evgeniy-cross-road-cube': rules.crossRoad,
+  'evgeniy-edge-road-cube': stops.edgeRoad,
+  'evgeniy-corner-road-cube': stops.cornerRoad,
+  'evgeniy-belt-road-cube': stops.beltRoad,
+  'tomz-constrained-cube-mix-1': stops.mix1,
+  'tomz-constrained-cube-mix-2': stops.mix2,
+  'tomz-constrained-cube-mix-3': stops.mix3,
+  'tomz-constrained-180-hybrid': stops.hybrid180,
+  'okamoto-latch-cube-3': stops.latchCube3,
   'tim-button-cube': rules.buttonCube,
   'cubestyle-constrained-3x3x2': rules.constrained332,
   'verypuzzle-slip-3x3': rules.slip,
@@ -42,6 +54,15 @@ const MAKE: Readonly<Record<BandagedId, (pattern?: string | null) => Draft>> = {
   'chimera-5x5-asymmetric': tiled.chimera5,
   'harley-jammed-512': tiled.harley512,
   'justin-pocket-change': tiled.pocketChange,
+  'cubetwist-4x4-wall-cube': big.wall4,
+  'cubetwist-4x4-b234': big.b234,
+  'cubetwist-4x4-b334': big.b334,
+  'cubetwist-4x4-b443a': big.b443a,
+  'cubetwist-4x4-b244': big.b244,
+  'cubetwist-bandaged-revenge-3': big.revenge3,
+  'calvins-dia-cube-4x4': big.dia4,
+  'calvins-burr-cube-5': big.burr5,
+  'calvins-master-6x6-ai-bandage': big.master6,
   'cubetwist-bandaged-pyraminx': shapes.pyraminx,
   'okamoto-lattice-cube': shapes.lattice,
   'eitans-tricube': shapes.triCube,
@@ -77,6 +98,10 @@ const MAKE: Readonly<Record<BandagedId, (pattern?: string | null) => Draft>> = {
   'siamese-mirror-cube-1': joinedShapes.siameseMirror1,
   'siamese-mirror-cube-2': joinedShapes.siameseMirror2,
   'tony-overlapping-cube': joinedShapes.overlappingCube,
+  ...hidden.HIDDEN_MAKE,
+  'tony-v-dome-cube': overlapping.vDome,
+  'tony-v-robot-cube': overlapping.vRobot,
+  'tony-trophy-infinity-cube': overlapping.trophyInfinity,
 };
 
 const PLAN: ScramblePlan = { moves: 40 };

@@ -133,6 +133,10 @@ export function scramble(model: Model, rng: () => number = Math.random): Scrambl
   const split = !!model.spec.bandaged && halvesOf(model).length > 0;
   for (let k = 0; k < 4; k++) {
     const { state, home, ...s } = once(model, rng);
+    if (model.spec.spread) {
+      if (-home > most) [best, most] = [s, -home];
+      continue;
+    }
     if (!model.spec.jumbles && !split) {
       // A puzzle of few states can come back to where it began.
       if (!state.isSolved() && !(model.spec.shifts && state.inShape())) return s;
@@ -302,7 +306,8 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
     state.apply(turn, false);
   };
   const algorithms = algorithmsOf(model);
-  const rounds = algorithms.length ? (spec.rounds ?? 0) : 0;
+  const phrases = (spec.phrases ?? []).map((text) => parseSequence(model, text));
+  const rounds = algorithms.length || phrases.length ? (spec.rounds ?? 0) : 0;
   const halves = halvesOf(model);
   // How often an algorithm has moved each piece: the next one goes where that was least.
   const reached = model.pieces.map(() => 0);
@@ -325,7 +330,9 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
   for (const m of opening) play(resolveMove(state, m)!, m.dir);
   // Turns that keep the shape: all of them on most puzzles, on the jumbling ones those of the solid's own axes.
   /** Layers of one kind take turns; where all are alike every layer is its own kind. */
-  const kindOf = (i: number) => grips[i].among ?? (new Set(grips.map((g) => g.group)).size > 1 ? grips[i].group : grips[i].name);
+  const groups = new Set(grips.map((g) => g.group)).size;
+  const kindNames = grips.map((g) => g.among ?? (groups > 1 ? g.group : g.name));
+  const kindOf = (i: number) => kindNames[i];
   const own = grips.flatMap((g, i) => (g.degrees && !opening.some((m) => m.grip === i) && (!(spec.jumbles || spec.carry) || keeps(model, i)) ? [i] : []));
   /** The layers turned since the last turn about another axis: turning one of them again would only add to it. */
   let last: number[] = [];
@@ -340,7 +347,8 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
   const completes = (i: number) => last.length > 0 && alike(i, last[0]) && last.length + 1 === grips.filter((_, h) => alike(i, h)).length;
   for (let whole = 0; whole < spec.scramble || played < rounds; ) {
     if (rounds && played * spec.scramble <= whole * rounds) {
-      algorithm();
+      if (phrases.length) for (const m of pick(phrases, rng)) play(resolveMove(state, m)!, m.dir);
+      else algorithm();
       played++;
       last = [];
     }
@@ -397,7 +405,16 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
     used.set(kindOf(g), (used.get(kindOf(g)) ?? 0) + 1);
     const n = cycleOf(grips[g]);
     // Halfway between two places of its axis a layer brings other cuts into line, which part the split pieces.
-    const k = halves.length && n === 6 ? 1 + 2 * Math.floor(rng() * 3) : 1 + Math.floor(rng() * (n - 1));
+    let k = halves.length && n === 6 ? 1 + 2 * Math.floor(rng() * 3) : 1 + Math.floor(rng() * (n - 1));
+    if (spec.bandaged && !steps && !halves.length) {
+      // Where nothing else could turn next, the same layer would have to go again: only the stops that free another one count.
+      const good = Array.from({ length: n - 1 }, (_, i) => i + 1).filter((j) => {
+        const to = state.clone();
+        to.apply(state.step(g, 2 * j > n ? j - n : j), false);
+        return own.some((i) => !last.includes(i) && to.canTurn(i));
+      });
+      if (good.length && !good.includes(k)) k = pick(good, rng);
+    }
     play(state.step(g, steps || (2 * k > n ? k - n : k)));
   }
   const mixed = turns.length;
@@ -414,6 +431,8 @@ function once(model: Model, rng: () => number): Scramble & { readonly state: Sta
 function wayTo(from: State, own: readonly number[], last: readonly number[], wanted: (state: State, grip: number) => boolean, rng: () => number): Turn[] | null {
   const { spec, pieces } = from.model;
   const key = (s: State) => pieces.map((_, i) => s.orientation(i)).join();
+  /** Every plain turn of every layer, worked out once. */
+  const plain = new Map(own.map((i) => [i, Array.from({ length: cycleOf(spec.grips[i]) - 1 }, (_, k) => from.step(i, 2 * (k + 1) > cycleOf(spec.grips[i]) ? k + 1 - cycleOf(spec.grips[i]) : k + 1))]));
   const seen = new Set([key(from)]);
   let level: { s: State; way: Turn[] }[] = [{ s: from, way: [] }];
   for (let depth = 0; depth < 6; depth++) {
@@ -424,15 +443,13 @@ function wayTo(from: State, own: readonly number[], last: readonly number[], wan
       for (const i of order) {
         if (way.length ? way[way.length - 1].grip === i : last.includes(i)) continue;
         if (!s.canTurn(i)) continue;
-        const n = cycleOf(spec.grips[i]);
-        for (let k = 1; k < n; k++) {
-          const t = s.step(i, 2 * k > n ? k - n : k);
+        for (const t of plain.get(i)!) {
           const to = s.clone();
           to.apply(t, false);
           const name = key(to);
           if (seen.has(name)) continue;
           seen.add(name);
-          if (own.some((h) => h !== i && to.canTurn(h) && wanted(to, h))) return [...way, t];
+          if (own.some((h) => h !== i && wanted(to, h) && to.canTurn(h))) return [...way, t];
           next.push({ s: to, way: [...way, t] });
         }
       }
@@ -450,6 +467,8 @@ function wayTo(from: State, own: readonly number[], last: readonly number[], wan
 /** Whether one plain turn of a layer leaves the solved puzzle in shape. */
 function keeps(model: Model, grip: number): boolean {
   const st = State.solved(model);
+  // Seen from where the cuts line up: askew ones would hold back the slices that stand on end.
+  for (const m of model.spec.opening ? parseSequence(model, model.spec.opening) : []) st.apply(resolveMove(st, m)!, false);
   st.apply(st.step(grip, 1));
   return (!model.spec.jumbles || st.inShape()) && !model.carrier?.stands(st);
 }

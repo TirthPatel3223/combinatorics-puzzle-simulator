@@ -8,9 +8,9 @@
  */
 
 import { OrientationTable, rotationByAngle } from '../curvy/orient';
-import { type Mat3, type Vec3, add, cross, dot, length, mat3Transpose, mat3Vec, normalize, scale, sub } from '../puzzle/vec';
+import { type Mat3, type Vec3, add, cross, dot, length, mat3Mul, mat3Transpose, mat3Vec, normalize, scale, sub } from '../puzzle/vec';
 import { GROUP, V } from './frame';
-import { type Surface, cutDistance, cutNormal, depth } from './solid';
+import { type Surface, cutDistance, cutNormal, depth, fieldAt } from './solid';
 import { forPuzzle, short, stored } from '../render/modelStore';
 import type { PuzzleSpec } from './spec';
 
@@ -113,6 +113,12 @@ export class Model {
   readonly neighbours: readonly (readonly Int32Array[])[];
   /** Where faces carry flowers: how many sides each axis' face has, and the axes of the faces across them. */
   readonly flowers: { readonly sides: readonly number[]; readonly near: readonly (readonly number[])[] } | null;
+  /** The rotations that take the solved puzzle's cuts into themselves: all sixty, or those that keep the rings in line. */
+  readonly group: readonly Mat3[];
+  /** Per cut, whether it stops at the rings (see `Rings`), and per wall whether it holds one. */
+  private readonly ringed: { readonly family: number; readonly cuts: number } | null;
+  /** Where parts carry rings of their own (see `Petals`): the cuts of those parts, which of them win over which, and the ring cuts another part's cut stands in for. */
+  private readonly petals: { readonly cuts: readonly number[]; readonly wins: ReadonlySet<string>; readonly loses: ReadonlySet<string>; readonly same: ReadonlySet<number> } | null;
   /** Stickers by where they are when solved. */
   private readonly slots = new Map<string, number>();
   private readonly slotColor: number[] = [];
@@ -141,7 +147,7 @@ export class Model {
         for (const angle of s.angles) {
           const m = rotationByAngle(x.a, angle);
           for (const j of real) {
-            if (j.a === x.a || dot(j.a, x.a) < -0.99 || (s.cos !== undefined && Math.abs(dot(j.a, x.a) - s.cos) > 1e-3)) continue;
+            if (j.a === x.a || dot(j.a, x.a) < -0.99 || (s.of !== undefined && j.family !== s.of) || (s.cos !== undefined && Math.abs(dot(j.a, x.a) - s.cos) > 1e-3)) continue;
             const a = mat3Vec(m, j.a);
             // Already a cut there?
             if ([...walls, ...made].some((q) => (q.within < 0 || q.within === within) && q.surface === j.surface && dot(q.a, a) > 1 - 1e-7)) continue;
@@ -153,12 +159,31 @@ export class Model {
       else {
         made.forEach((q, i) =>
           made.slice(i + 1).forEach((r) => {
-            if (q.surface === r.surface && dot(q.a, r.a) > 1 - 1e-7) walls.push({ ...q, also: r.within });
+            if (q.surface === r.surface && dot(q.a, r.a) > 1 - 1e-7 && overlap(walls[q.within], walls[r.within])) walls.push({ ...q, also: r.within });
           }),
         );
       }
     }
+    const { rings } = spec;
+    this.ringed = rings ?? null;
+    if (rings) {
+      for (const x of axes) {
+        if (x.family !== rings.family) continue;
+        const to = rings.lined(x.a);
+        for (let k = 0; k < rings.order; k++) {
+          const a = mat3Vec(rotationByAngle(x.a, (2 * Math.PI * k) / rings.order), to);
+          walls.push({ a, surface: spec.families[rings.cuts].cuts[0], family: rings.cuts, layer: 0, axis: -1, within: x.cuts[0], also: -1 });
+        }
+      }
+    }
+    this.petals = this.addPetals(walls, axes);
     this.walls = walls;
+    this.group = !rings
+      ? this.petals
+        ? // Those that take every part into one of its own kind.
+          GROUP.filter((g) => axes.every((x) => axes.some((y) => y.family === x.family && dot(mat3Vec(g, x.a), y.a) > 1 - 1e-6)))
+        : GROUP
+      : GROUP.filter((g) => axes.every((x) => x.family !== rings.family || dot(rings.lined(mat3Vec(g, x.a)), mat3Vec(g, rings.lined(x.a))) > 1 - 1e-6));
 
     const faceOf = axes.map((x) => spec.solid.faces.find((f) => dot(f.n, x.a) > 1 - 1e-6));
     this.flowers = spec.flowers
@@ -179,16 +204,89 @@ export class Model {
         this.slotAt.push(at);
       }),
     );
-    this.neighbours = stored('neighbours', () => this.findAllNeighbours(this.carried()));
+    this.neighbours = stored('neighbours', () => (this.petals ? axes.map((x, i) => x.cuts.map((_, layer) => this.findNeighbours(i, layer))) : this.findAllNeighbours(this.carried(GROUP, this.cutCount))));
   }
 
-  /** Where each rotation takes each wall. */
-  private carried(): number[][] {
-    const { walls } = this;
-    return GROUP.map((g) => {
+  private addPetals(walls: Wall[], axes: readonly Axis[]): Model['petals'] {
+    const { petals } = this.spec;
+    if (!petals) return null;
+    const mine = axes.filter((x) => x.family === petals.family);
+    const [wins, loses] = [new Set<string>(), new Set<string>()];
+    for (const x of mine) {
+      for (const y of mine) {
+        if (x === y || !overlap(walls[x.cuts[0]], walls[y.cuts[0]])) continue;
+        (petals.owner(x.a, y.a) ? wins : loses).add(`${x.cuts[0]},${y.cuts[0]}`);
+      }
+    }
+    const same = new Set<number>();
+    for (const x of mine) {
+      const to = petals.lined(x.a);
+      const [within] = x.cuts;
+      for (let k = 0; k < petals.order; k++) {
+        const a = mat3Vec(rotationByAngle(x.a, (2 * Math.PI * k) / petals.order), to);
+        const i = walls.push({ a, surface: walls[within].surface, family: petals.family, layer: 0, axis: -1, within, also: -1 }) - 1;
+        if (mine.some((y) => loses.has(`${within},${y.cuts[0]}`) && dot(y.a, a) > 1 - 1e-7)) same.add(i);
+      }
+    }
+    return { cuts: mine.map((x) => x.cuts[0]), wins, loses, same };
+  }
+
+  /** The part with a ring whose pieces are at a place: the winner, where two overlap. -1: none. */
+  private holder(isIn: (wall: number) => boolean): number {
+    let best = -1;
+    for (const c of this.petals!.cuts) if (isIn(c) && (best < 0 || this.petals!.wins.has(`${c},${best}`))) best = c;
+    return best;
+  }
+
+  /** The part with a ring that a shape belongs to when solved, by its cut, or -1. */
+  heldBy(inside: readonly number[]): number {
+    return this.petals ? this.holder((i) => inside.includes(i)) : -1;
+  }
+
+  /** Do the colour fields end at such a part? */
+  isWhole(inside: readonly number[]): boolean {
+    return !!this.spec.petals?.whole && this.heldBy(inside) >= 0;
+  }
+
+  /** `applies` where parts carry rings: only the winner's ring goes on in a part, and only the cuts of parts that win over it. */
+  private petalApplies(i: number, isIn: (wall: number) => boolean, h: number): boolean {
+    const { wins, cuts, same } = this.petals!;
+    const q = this.walls[i];
+    if (q.axis < 0) return cuts.includes(q.within) ? q.within === h && !same.has(i) : h < 0 && isIn(q.within);
+    if (h < 0 || i === h) return true;
+    return cuts.includes(i) && !wins.has(`${h},${i}`);
+  }
+
+  /** Does a wall go on inside the part a cell is in? The cuts of other parts end at a ring. */
+  private applies(i: number, isIn: (wall: number) => boolean): boolean {
+    if (this.petals) return this.petalApplies(i, isIn, this.holder(isIn));
+    const q = this.walls[i];
+    if ((q.within >= 0 && !isIn(q.within)) || (q.also >= 0 && !isIn(q.also))) return false;
+    if (!this.ringed || q.within >= 0 || q.family !== this.ringed.cuts) return true;
+    return !this.holdsRing(isIn);
+  }
+
+  private holdsRing(isIn: (wall: number) => boolean): boolean {
+    return this.axes.some((x) => x.family === this.ringed!.family && isIn(x.cuts[0]));
+  }
+
+  /** Is a piece inside a part cut as a ring? Cuts that end there never line up with all of it. */
+  ringHolds(r: Relation): boolean {
+    return !!this.ringed && this.holdsRing((w) => (r.inside[w >> 5] & (1 << (w & 31))) !== 0);
+  }
+
+  /** The colour field that now shows at a place. */
+  fieldAt(p: Vec3): number {
+    return fieldAt(this.spec.solid, p);
+  }
+
+  /** Where each rotation takes each wall, or each of the first `n`. */
+  private carried(group: readonly Mat3[], n = this.walls.length): number[][] {
+    const walls = this.walls.slice(0, n);
+    return group.map((g) => {
       const moved = walls.map((q) => mat3Vec(g, q.a));
       const real = moved.map((a, i) => (i < this.cutCount ? this.wallAt(a, walls[i], -1, -1) : -1));
-      return moved.map((a, i) => (i < this.cutCount ? real[i] : this.wallAt(a, walls[i], real[walls[i].within], walls[i].also < 0 ? -1 : real[walls[i].also])));
+      return moved.map((a, i) => (i < this.cutCount ? real[i] : real[walls[i].within] < 0 ? -1 : this.wallAt(a, walls[i], real[walls[i].within], walls[i].also < 0 ? -1 : real[walls[i].also])));
     });
   }
 
@@ -197,7 +295,17 @@ export class Model {
     const cells = this.findCells();
     const shapes: Shape[] = [];
     const pieces: Piece[] = [];
-    const to = this.carried();
+    const to = this.carried(this.group);
+    // What is in a part with a ring may be the same as what is in another one, or further round in its own.
+    const rounds = new Map<number, { readonly group: readonly Mat3[]; readonly to: readonly (readonly number[])[] }>();
+    const roundFrom = (cut: number) => {
+      let r = rounds.get(cut);
+      if (!r) {
+        const group = this.petalTurns(cut);
+        rounds.set(cut, (r = { group, to: this.carried(group) }));
+      }
+      return r;
+    };
     const keyed = new Map<string, Cell[]>();
     for (const c of cells) keyed.set(c.key, [...(keyed.get(c.key) ?? []), c]);
     const done = new Set<Cell>();
@@ -205,14 +313,16 @@ export class Model {
       if (done.has(c)) continue;
       const index = shapes.length;
       const mine: Piece[] = [];
-      GROUP.forEach((g, gi) => {
-        const key = this.keyOf(c.inside.map((i) => to[gi][i]));
+      const whole = this.isWhole(c.inside);
+      const by = whole ? roundFrom(this.heldBy(c.inside)) : { group: this.group, to };
+      by.group.forEach((g, gi) => {
+        const key = this.keyOf(c.inside.map((i) => by.to[gi][i]));
         const at = mat3Vec(g, c.center);
-        const hit = keyed.get(key)?.find((q) => length(sub(q.center, at)) < 1e-3);
-        if (!hit) throw new Error(`${spec.id}: a piece has no counterpart`);
-        if (done.has(hit)) return;
+        const hit = keyed.get(key)?.find((q) => whole || length(sub(q.center, at)) < 1e-3);
+        if (!hit && !this.petals) throw new Error(`${spec.id}: a piece has no counterpart`);
+        if (!hit || done.has(hit)) return;
         done.add(hit);
-        const colors = c.faces.map((f, k) => {
+        const colors = whole ? hit.faces : c.faces.map((f, k) => {
           const m = mat3Vec(g, c.middles[k]);
           const face = spec.solid.faces.findIndex((q) => dot(q.n, mat3Vec(g, spec.solid.faces[f].n)) > 1 - 1e-6);
           return spec.colorOf ? spec.colorOf(face, m) : face;
@@ -223,6 +333,20 @@ export class Model {
       pieces.push(...mine);
     }
     return { shapes, pieces };
+  }
+
+  /** Every rotation that takes the part with a ring inside this cut, and that ring, into another one or itself. */
+  private petalTurns(cut: number): Mat3[] {
+    const { family, order, lined } = this.spec.petals!;
+    const frame = ({ a }: { readonly a: Vec3 }): Mat3 => {
+      const u = normalize(sub(lined(a), scale(a, dot(lined(a), a))));
+      const w = cross(a, u);
+      return [u[0], w[0], a[0], u[1], w[1], a[1], u[2], w[2], a[2]];
+    };
+    const back = mat3Transpose(frame(this.walls[cut]));
+    return this.axes
+      .filter((x) => x.family === family)
+      .flatMap((x) => Array.from({ length: order }, (_, k) => mat3Mul(rotationByAngle(x.a, (2 * Math.PI * k) / order), mat3Mul(frame(x), back))));
   }
 
   /** Layers a player can turn at an axis: its cuts, then its flower alone. */
@@ -240,7 +364,8 @@ export class Model {
 
   private wallAt(a: Vec3, like: Wall, within: number, also: number): number {
     const i = this.walls.findIndex((q) => q.surface === like.surface && ((q.within === within && q.also === also) || (q.within === also && q.also === within)) && dot(q.a, a) > 1 - 1e-6);
-    if (i < 0) throw new Error(`${this.spec.id}: the cuts are not symmetric`);
+    // Rings need not lie alike.
+    if (i < 0 && !this.petals) throw new Error(`${this.spec.id}: the cuts are not symmetric`);
     return i;
   }
 
@@ -253,9 +378,20 @@ export class Model {
   /** The walls a point is inside of, or null on a cut. */
   private side(p: Vec3): number[] | null {
     const out: number[] = [];
+    if (this.petals) {
+      const d = this.walls.map((_, i) => this.dist(i, p));
+      const raw = (i: number) => d[i] < 0;
+      const h = this.holder(raw);
+      for (let i = 0; i < d.length; i++) {
+        if (!this.petalApplies(i, raw, h)) continue;
+        if (Math.abs(d[i]) < 1e-6) return null;
+        if (d[i] < 0) out.push(i);
+      }
+      return out;
+    }
+    const isIn = (i: number) => out.includes(i);
     for (let i = 0; i < this.walls.length; i++) {
-      const q = this.walls[i];
-      if (!(q.within < 0 || out.includes(q.within)) || !(q.also < 0 || out.includes(q.also))) continue;
+      if (!this.applies(i, isIn)) continue;
       const d = this.dist(i, p);
       if (Math.abs(d) < 1e-6) return null;
       if (d < 0) out.push(i);
@@ -376,6 +512,8 @@ export class Model {
       const all = faces.flatMap((f) => g[f]);
       const center = mean(all);
       const reach = all.reduce((m, p) => Math.max(m, length(sub(p, center))), 0);
+      const inside = key ? key.split(',').map(Number) : [];
+      if (this.isWhole(inside)) return { key, inside, faces: [this.fieldAt(this.walls[this.heldBy(inside)].a)], center, middles: [center], reach };
       return { key, inside: key ? key.split(',').map(Number) : [], faces, center, middles: faces.map((f) => mean(g[f])), reach };
     });
   }
@@ -388,10 +526,12 @@ export class Model {
     const reach = c.reach + 0.1;
     const near = this.walls
       .map((_, i) => i)
-      .filter((i) => (this.walls[i].within < 0 || isIn.has(this.walls[i].within)) && (this.walls[i].also < 0 || isIn.has(this.walls[i].also)) && Math.abs(this.dist(i, c.center)) < reach + 1.2 - spec.core);
+      .filter((i) => this.applies(i, (w) => isIn.has(w)) && Math.abs(this.dist(i, c.center)) < reach + 1.2 - spec.core);
     const out: number[] = [];
     const least = this.walls.map(() => Infinity);
     const bounds = new Set<number>();
+    /** On a ball the points lie on the ball itself, not on the flat faces between its fields' corners. */
+    let ballR = 0;
     const keep = (p: Vec3, on: readonly number[] = []): void => {
       if (depth(solid, p) > 1 + 1e-7) return;
       const ds = near.map((i) => this.dist(i, p));
@@ -404,11 +544,13 @@ export class Model {
       }
       ds.forEach((d, k) => (least[near[k]] = Math.min(least[near[k]], Math.abs(d))));
       on.forEach((i) => bounds.add(i));
+      if (ballR) p = scale(p, ballR / length(p));
       out.push(p[0], p[1], p[2]);
     };
     const n = 14;
     for (let level = 0; level <= LEVELS; level++) {
       const s = 1 - ((1 - spec.core) * level) / LEVELS;
+      if (solid.ball) ballR = s * solid.radius;
       solid.faces.forEach((face, f) => {
         // Faces it does not show can only matter far from here.
         if (!c.faces.includes(f) && !c.faces.some((g) => dot(solid.faces[g].n, face.n) > 0.6)) return;
@@ -622,6 +764,10 @@ export class Model {
 
 /** The model of a puzzle as it is, with what is stored for it. */
 export const modelOf = (spec: PuzzleSpec): Model => forPuzzle(spec.id, () => new Model(spec));
+
+/** Do two parts of a ball reach into each other? Of other solids nothing is ruled out. */
+const overlap = (a: Wall, b: Wall): boolean =>
+  a.surface.kind !== 'cone' || b.surface.kind !== 'cone' || a.surface.t !== 0 || b.surface.t !== 0 || Math.acos(Math.min(1, dot(a.a, b.a))) < a.surface.w + b.surface.w;
 
 const slotKey = (p: Vec3): string => `${Math.round(p[0] * 1e5) + 0},${Math.round(p[1] * 1e5) + 0},${Math.round(p[2] * 1e5) + 0}`;
 

@@ -68,7 +68,7 @@ export interface Piece {
   /** The cells only tell the cuts where the piece is; `solid` draws it. */
   readonly ghost?: boolean;
   /** Anything else it is made of. */
-  readonly solid?: (out: Mesher) => void;
+  readonly solid?: (out: Mesher, look: Pick<Look, 'gap' | 'radius'>) => void;
   /** Corner points of `solid`, for the cuts and for the size of the puzzle. */
   readonly reach?: readonly Vec3[];
   /** What the cuts go by instead of its corner points: a piece whose outside reaches under another layer. */
@@ -159,6 +159,10 @@ export interface ScramblePlan {
   readonly walks?: number;
   /** Only this many turns at the end of the walk may stop part-way (uneven stops); the ones before go right round, so that few pieces stand between two places. */
   readonly loose?: number;
+  /** Turns that open a part which a walk would hardly ever find free, and then turn it. One of them is played before the walk. */
+  readonly openers?: readonly string[];
+  /** How much more often the walk takes a single layer than a wide part when both are free: 1 unless given. */
+  readonly single?: number;
   /** Grips that a random walk leaves out. */
   readonly skip?: readonly string[];
 }

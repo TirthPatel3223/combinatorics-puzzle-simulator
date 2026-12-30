@@ -9,6 +9,13 @@ import { length, sub } from '../../src/puzzle/vec';
 
 /** Pieces, and how many layers are free in the solved puzzle. */
 const FACTS: Record<GridModId, readonly [pieces: number, free: number]> = {
+  'manqube-3x3-hexagonal-ghost': [26, 5],
+  'manqube-3x3-hexagonal-bipyramid-ghost': [26, 5],
+  'manqube-4x4-hexagonal-bipyramid-ghost': [56, 7],
+  'manqube-3x3-octahedron-ghost': [26, 5],
+  'manqube-4x4-octahedron-ghost': [56, 7],
+  'manqube-4x4-dodecahedron-ghost': [56, 7],
+  'manqube-4x4-icosahedron-ghost': [56, 7],
   'cubestyle-4x4-axis-cube': [56, 12],
   'calvins-4x4-fisher-cube': [56, 12],
   'lefun-4x4-windmill-cube': [56, 12],
@@ -40,6 +47,10 @@ const FACTS: Record<GridModId, readonly [pieces: number, free: number]> = {
   'calvins-4x4-glassy-house-cube-i': [56, 12],
   'calvins-4x4-inverted-glassy-house-cube-i': [56, 12],
   'calvins-sydney-opera-house-4x4-i': [56, 12],
+  'calvins-4x4-inverted-glassy-house-cube-v3': [56, 12],
+  'calvins-4x4-inverted-glassy-house-cube-v4': [56, 12],
+  'calvins-sydney-opera-house-3x3-v1': [26, 9],
+  'calvins-sydney-opera-house-3x3-v2': [26, 9],
   'tony-ufo-cube-5x5': [94, 20],
   'calvins-3x3x5-fisher-barrel-cuboid': [42, 19],
   'calvins-3x3x5-fisher-rocket-v1': [42, 19],
@@ -114,6 +125,38 @@ const FACTS: Record<GridModId, readonly [pieces: number, free: number]> = {
   'mfjs-geo-cube-c': [26, 9],
   'ziina-mirror-illusion-3x3': [26, 9],
   'calvins-horror-mirror-3x3x3-cube': [26, 9],
+  'super-fisher-3x3-cube': [26, 9],
+  'calvins-lite-super-fisher-cube-v1': [26, 9],
+  'calvins-lite-super-fisher-cube-v2': [26, 9],
+  'calvins-lite-super-star-cube': [26, 9],
+  'wu-duo-axis-cube-ii': [42, 13],
+  'wu-duo-trapezoid-edge-cube': [42, 4],
+  'wu-duo-slice-cube': [42, 9],
+  'wu-duo-hexagonal-cylinder': [42, 13],
+  'aj-duo-ghost-cube': [42, 5],
+  'lee-axis-cube-5x5': [98, 15],
+  'lee-axis-cube-6x6': [152, 18],
+  'lee-dual-fisher-5x5': [98, 15],
+  'lee-dual-fisher-6x6': [152, 18],
+  'lee-6x6-fisher-cuboid': [152, 18],
+  'manqube-4x4-burr-mirror': [28, 6],
+  'manqube-5x5-burr-mirror': [46, 9],
+  'manqube-4x4-curvy-mirror': [56, 12],
+  'manqube-4x4-penrose-mirror': [56, 12],
+  'lee-super-mirror-4x4': [56, 15],
+  'xu-ai-bandaged-mirror-4x4': [32, 6],
+  'manqube-3x5x7-axis-cube': [90, 12],
+  'manqube-3x5x7-fisher-cube': [90, 12],
+  'manqube-3x5x7-mirror-cube': [90, 12],
+  'manqube-3x5x7-curvy-mirror-cube': [90, 12],
+  'aj-tower-triangle-prism': [12, 7],
+  'aj-triangle-domino': [18, 8],
+  'aj-triangular-prism': [26, 9],
+  'aj-master-triangular-prism': [56, 12],
+  'aj-master-hexagonal-prism': [56, 12],
+  'aj-master-hexagonal-prism-iii': [56, 12],
+  'aj-domino-pyramid': [18, 8],
+  'aj-pyramid': [46, 9],
 };
 /** The share of neighbouring pieces that a scramble may leave together: the Meson Cube is mostly joints. */
 const JOINED: Partial<Record<GridModId, number>> = { 'bump-meson-cube-6x6-xu-mod': 0.36 };
@@ -141,7 +184,8 @@ describe.each(GRID_MODS.map((p) => [p.id] as const))('%s', (id) => {
     const state = State.solved(model);
     expect(state.free().size).toBe(free);
     expect(state.isSolved()).toBe(true);
-    if (lead.length) expect(lined().free().size).toBe(grips.length);
+    // The half layers of a Duo cube may still be shut then.
+    if (lead.length) expect(lined().free().size).toBe(grips.length - (model.spec.thin ? 4 : 0));
   });
 
   it('comes round after whole turns, and refuses a blocked one without moving anything', () => {

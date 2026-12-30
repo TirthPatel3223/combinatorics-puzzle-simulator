@@ -6,6 +6,7 @@ import type { Mat3 } from '../../puzzle/vec';
 import { baked } from '../../render/baked';
 import { loadManifoldKernel } from '../../render/manifold';
 import type { Model } from '../model';
+import { paletteOf } from '../parts';
 import { type BuiltPiece, buildPieces } from './csg';
 
 /** Radius of every puzzle on the stage. */
@@ -36,13 +37,13 @@ export async function loadPieces(model: Model): Promise<BuiltPiece[]> {
 }
 
 export function buildVisuals(model: Model, built: readonly BuiltPiece[]): SceneAssets {
-  const { look, colors, body, middle } = model.spec;
+  const { look, middle } = model.spec;
   const root = new THREE.Group();
   const size = STAGE_RADIUS / model.radius;
   root.scale.setScalar(size);
   if (middle) root.position.set(...middle).multiplyScalar(-size);
   const plastic = new THREE.Color(look.plastic);
-  const palette = body.map((f) => new THREE.Color(colors[f.color]));
+  const palette = paletteOf(model.spec).map((c) => new THREE.Color(c));
   const bodyLook: THREE.MeshPhysicalMaterialParameters = { vertexColors: true, roughness: 0.45, metalness: 0, specularIntensity: 0.42, clearcoat: 0.25, clearcoatRoughness: 0.3, envMapIntensity: 0.85 };
   const stickerLook: THREE.MeshPhysicalMaterialParameters = look.metal ? { vertexColors: true, roughness: 0.32, metalness: 0.35, envMapIntensity: 1.1 } : bodyLook;
 

@@ -6,10 +6,16 @@ import { type Vec3, add, dot, length, normalize, scale, sub } from '../../src/pu
 import { ROUNDS, type RoundId } from '../../src/rounds/ids';
 import { CIRCLE, TILES, wave } from '../../src/rounds/puzzles/circles';
 import { BALLS, EIGHTHS, ballAt, frameOf } from '../../src/rounds/puzzles/ufo';
+import { modesOf } from '../../src/assorted/ui/panel';
+import { CROSSING_OF, circlesOf } from '../../src/rounds/puzzles/arecibo';
 import { ELIAC } from '../../src/rounds/puzzles/eliac';
 import { HEX_TILES } from '../../src/rounds/puzzles/hexshaper';
+import { PRINTS, type PrintId, prints } from '../../src/rounds/puzzles/rings';
+import { CLIMB, SCREW } from '../../src/rounds/puzzles/screw';
+import type { P2, Tile } from '../../src/rounds/puzzles/flat';
 import { SHARDS, STARS } from '../../src/rounds/puzzles/superstar';
 import { buildParts } from '../../src/rounds/render/csg';
+import { inside, rays } from '../../src/rounds/render/flat';
 import { specOf } from '../../src/rounds/specs';
 import { Model, State, invertTurn, place } from '../../src/rounds/state';
 
@@ -30,13 +36,16 @@ const PIECES: Record<RoundId, number> = {
   'verypuzzle-mini-geranium': 46, 'verypuzzle-pocket-geranium': 60, 'verypuzzle-geranium': 71, 'verypuzzle-geranium-plus': 86, 'verypuzzle-geranium-v': 116, 'verypuzzle-geranium-w': 279,
   'verypuzzle-olympic-geranium': 106, 'verypuzzle-butterfly-geranium': 146, 'verypuzzle-super-geranium': 156, 'verypuzzle-super-geranium-plus': 186,
   'verypuzzle-hex-shaper': 31, 'verypuzzle-eliac': 55, 'verypuzzle-snow-mystery': 14, 'verypuzzle-super-star': 90,
+  'pocket-quatrium': 35, 'pocket-tritium': 48, '9p-ring': 109, bauhinium: 28, 'bauhinium-plus': 34, curvystar: 73, 'oskar-screw-enigma': 23,
+  arecibo: 69, 'arecibo-plus': 112, 'rainbow-arecibo': 139, 'rainbow-arecibo-plus': 301, pyramium: 83, 'verypuzzle-algol': 35,
+  'hungarian-rings': 38,
 };
 const UFO = 'verypuzzle-seven-star-ufo';
 
 describe.each(IDS)('%s', (id) => {
   it('has the pieces of the real puzzle', () => expect(new Model(specOf(id)).count).toBe(PIECES[id]));
 
-  it.skipIf(specOf(id).blocks)('every turn takes places to places, and enough of them lead back', () => {
+  it.skipIf(specOf(id).blocks || id === 'oskar-screw-enigma')('every turn takes places to places, and enough of them lead back', () => {
     const model = new Model(specOf(id));
     const homes = model.spec.parts.map((p) => p.center);
     model.spec.grips.forEach(({ degrees, name }, g) => {
@@ -85,7 +94,8 @@ describe.each(IDS)('%s', (id) => {
       expect(model.spec.parts.every((_, i) => st.poseId(i) === 0)).toBe(true);
     }
     // Poses that come back are found again.
-    expect(model.poses.size).toBeLessThan(model.spec.blocks ? 25000 : 2500);
+    // A ball of the Hungarian Rings can stand on 38 places in 20 directions, so there are far more poses than pieces and grips would give.
+    expect(model.poses.size).toBeLessThan(model.spec.blocks ? 25000 : id === 'hungarian-rings' ? 38 * 38 * 20 : 2500);
   });
 
   it('has a button for every turn, in styled rows', () => {
@@ -100,7 +110,7 @@ describe.each(IDS)('%s', (id) => {
   it('builds sound solids whose pieces lie round their middles', async () => {
     const { parts, colors, radius } = specOf(id);
     const built = await buildParts(id, kernel);
-    expect(built.length).toBe(parts.length + (id === UFO || id === 'verypuzzle-snow-mystery' ? 0 : 1));
+    expect(built.length).toBe(parts.length + (id === UFO || id === 'verypuzzle-snow-mystery' ? 0 : id === 'verypuzzle-algol' ? 3 : 1));
     built.forEach((b, k) => {
       expect(b.indices.length).toBeGreaterThan(100);
       expect(b.positions.every(Number.isFinite) && b.normals.every(Number.isFinite)).toBe(true);
@@ -211,7 +221,7 @@ it.each(IDS)('%s: the example in the algorithm field can be played, and mixes', 
   expect(st.isSolved()).toBe(false);
 });
 
-describe('the Geraniums', () => {
+describe('circles that block', () => {
   const ids = IDS.filter((id) => specOf(id).blocks);
   const across = (st: State, g: number) => st.model.spec.parts.filter((_, i) => st.model.heldAt(i, st.poseId(i))[g] === 2).length;
 
@@ -235,7 +245,7 @@ describe('the Geraniums', () => {
       model.spec.grips.forEach((g, i) => expect(st.canTurn(i), `${id} ${g.name}`).toBe(g.group !== 'Hidden circles'));
     }
     const hidden = Object.fromEntries(ids.map((id) => [id, specOf(id).grips.filter((g) => g.group === 'Hidden circles').length]).filter(([, n]) => n));
-    expect(hidden).toEqual({ 'verypuzzle-geranium-v': 5, 'verypuzzle-geranium-w': 10, 'verypuzzle-butterfly-geranium': 1 });
+    expect(hidden).toEqual({ 'verypuzzle-geranium-v': 5, 'verypuzzle-geranium-w': 10, 'verypuzzle-butterfly-geranium': 1, 'rainbow-arecibo': 1 });
   });
 
   it('hidden circles come into play in a scramble', () => {
@@ -327,5 +337,208 @@ describe('the Super Star', () => {
   it('a star turns with exactly the pieces that end in it', () => {
     const st = State.solved(new Model(specOf('verypuzzle-super-star')));
     STARS.forEach((_, k) => expect(st.members(k)).toEqual(SHARDS.flatMap((p, i) => (p.ends.includes(k) ? [i] : []))));
+  });
+});
+
+describe('the printed circles', () => {
+  const ids = Object.keys(PRINTS) as PrintId[];
+
+  it.each(ids)('%s: no wall of a piece crosses a rim, so no turn is ever blocked', (id) => {
+    for (const { corners, walls, middle } of prints[id].parts as readonly Tile[]) for (const { at, r } of PRINTS[id].discs) {
+      const off = corners.map((p) => Math.hypot(p[0] - at[0], p[1] - at[1]) - r);
+      const inside = Math.hypot(middle[0] - at[0], middle[1] - at[1]) < r;
+      expect(inside ? Math.max(...off) : -Math.min(...off)).toBeLessThan(1e-4);
+      expect(walls.length).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it.each(ids)('%s: the outlines drawn lie side by side: none overlap, and together they fill the circles', (id) => {
+    const outlines = (prints[id].parts as readonly Tile[]).map((t) => inside(t, rays(t, 16), 0, 1e-4));
+    const area = (at: readonly P2[]) => at.reduce((sum, p, i) => sum + (p[0] * at[(i + 1) % at.length][1] - at[(i + 1) % at.length][0] * p[1]) / 2, 0);
+    const holds = (at: readonly P2[], x: number, y: number) => at.reduce((odd, p, i) => {
+      const q = at[(i + 1) % at.length];
+      return p[1] > y !== q[1] > y && x < p[0] + ((y - p[1]) * (q[0] - p[0])) / (q[1] - p[1]) ? !odd : odd;
+    }, false);
+    const n = 160;
+    const [w, h] = [0, 1].map((k) => Math.max(...PRINTS[id].discs.map((d) => Math.abs(d.at[k]) + d.r)));
+    let [covered, twice, bare] = [0, 0, 0];
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const [x, y] = [w * ((2 * i + 1.013) / n - 1), h * ((2 * j + 1.017) / n - 1)];
+      const k = outlines.filter((at) => holds(at, x, y)).length;
+      // How far inside the circles the point lies.
+      const deep = Math.max(...PRINTS[id].discs.map((d) => d.r - Math.hypot(x - d.at[0], y - d.at[1])));
+      if (deep > 0) covered++;
+      if (k > 1) twice++;
+      if (k === 0 && deep > 0.02) bare++;
+    }
+    // A point may fall right on a cut.
+    expect(twice).toBeLessThan(covered * 0.004);
+    expect(bare).toBeLessThan(covered * 0.004);
+    const whole = outlines.reduce((sum, at) => sum + Math.abs(area(at)), 0);
+    expect(whole / ((covered * 4 * w * h) / (n * n))).toBeCloseTo(1, 1.7);
+  });
+
+  it('a circle turned by itself is not solved, and like pieces may stand for each other', () => {
+    for (const id of ids) {
+      const st = State.solved(new Model(specOf(id)));
+      run(st, st.model.spec.grips[0].name);
+      expect(st.isSolved(), id).toBe(false);
+    }
+  });
+});
+
+describe('the Screw-Enigma', () => {
+  const start = () => State.solved(new Model(specOf('oskar-screw-enigma')));
+  const height = (st: State, i: number) => st.center(i)[1] - st.model.spec.parts[i].center[1];
+
+  it('has two middles, eleven edges and ten corners with 54 stickers', () => {
+    const count = (kind: string) => SCREW.filter((t) => t.kind === kind).length;
+    expect([count('middle'), count('edge'), count('corner')]).toEqual([2, 11, 10]);
+    expect(SCREW.flatMap((t) => t.patches)).toHaveLength(2 + 22 + 30);
+  });
+
+  it('a turn lifts its thirteen pieces by a step, and after six the circle is six steps lower, not back', () => {
+    const st = start();
+    const [l] = ['L', 'R'].map((n) => st.model.gripNamed(n));
+    expect(st.members(l)).toHaveLength(13);
+    run(st, "L'");
+    for (const i of st.members(l)) expect(height(st, i)).toBeCloseTo(CLIMB, 9);
+    run(st, 'L L6');
+    for (const i of st.members(l)) expect(height(st, i)).toBeCloseTo(-6 * CLIMB, 9);
+    expect(st.isSolved()).toBe(false);
+    run(st, "L6'");
+    expect(st.isSolved()).toBe(true);
+  });
+
+  it('pieces the circles share carry their height across, and the thread ends', () => {
+    const st = start();
+    const [l, r] = ['L', 'R'].map((n) => st.model.gripNamed(n));
+    const shared = st.members(l).filter((i) => st.members(r).includes(i));
+    expect(shared).toHaveLength(3);
+    run(st, "R2' L'");
+    expect(new Set(st.members(l).map((i) => Math.round(height(st, i) / CLIMB)))).toEqual(new Set([1, 3]));
+    // On and on one way: at some point it stops, and the other way is still free.
+    let n = 0;
+    while (st.inThread(l, -1) && n < 50) {
+      st.apply(st.step(l, -1));
+      n++;
+    }
+    expect(n).toBeGreaterThan(2);
+    expect(n).toBeLessThan(12);
+    expect(st.free().has(l)).toBe(true);
+    expect(st.inThread(l, 1)).toBe(true);
+  });
+
+  it('a scramble never leaves the thread', () => {
+    const model = new Model(specOf('oskar-screw-enigma'));
+    for (const seed of [1, 2, 3, 4]) {
+      const st = State.solved(model);
+      for (const m of parseSequence(model, model.spec.scramble(seeded(seed * 7919), model).join(' '))) {
+        expect(st.inThread(m.grip, -m.dir * m.steps)).toBe(true);
+        st.apply(st.step(m.grip, -m.dir * m.steps));
+      }
+    }
+  });
+});
+
+describe('the Arecibos, the Pyramium and the Algol', () => {
+  const ids = Object.keys(CROSSING_OF) as (keyof typeof CROSSING_OF)[];
+  const solved = (id: RoundId) => State.solved(new Model(specOf(id)));
+  /** Signed area between the arcs of a piece's outline. */
+  const area = (t: Tile) => Math.abs(t.outline!.reduce((s, p, i, all) => s + p[0] * all[(i + 1) % all.length][2] - p[2] * all[(i + 1) % all.length][0], 0)) / 2;
+
+  it('the pieces fill their circles, and have no more shapes than the real ones', () => {
+    const shapes = { arecibo: 6, 'arecibo-plus': 6, 'rainbow-arecibo': 6, 'rainbow-arecibo-plus': 5, pyramium: 4, 'verypuzzle-algol': 5 };
+    for (const id of ids) {
+      const tiles = specOf(id).parts.filter((p) => !p.housing) as Tile[];
+      // Algol's horn comes in two hands: the four pieces of the real one lie either side up.
+      expect(new Set(tiles.map((t) => t.kind)).size, id).toBe(shapes[id]);
+      if (id === 'verypuzzle-algol') continue;
+      const circles = circlesOf(CROSSING_OF[id]);
+      let inside = 0;
+      const n = 700;
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (circles.some(([x, y]) => Math.hypot(x - (i + 0.5) * (6 / n) + 3, y - (j + 0.5) * (6 / n) + 3) < 1)) inside++;
+      expect(tiles.reduce((s, t) => s + area(t), 0) / ((inside * 36) / n / n), id).toBeCloseTo(1, 2);
+    }
+  });
+
+  it('colours: as many pieces of each as on the photos', () => {
+    const count = (id: RoundId) => {
+      const { parts } = specOf(id);
+      const n: number[] = [];
+      for (const p of parts as Tile[]) if (!p.housing) n[p.color] = (n[p.color] ?? 0) + 1;
+      return n;
+    };
+    expect(count('arecibo')).toEqual([23, 23, 23]);
+    expect(count('arecibo-plus')).toEqual([29, 29, 29, 8, 8, 8, 1]);
+    expect(count('rainbow-arecibo')).toEqual([23, 23, 23, 23, 23, 23, 1]);
+    expect(count('rainbow-arecibo-plus')).toEqual([50, 50, 50, 50, 50, 50, 1]);
+    expect(count('pyramium')).toEqual([9, 17, 17, 13, 9, 13, 5]);
+    expect(count('verypuzzle-algol')).toEqual([20, 15]);
+  });
+
+  it('turned by 120° only, no circle of the Arecibo Plus and the Rainbow Arecibo is ever stuck', () => {
+    for (const id of ['arecibo-plus', 'rainbow-arecibo'] as const) {
+      const st = solved(id);
+      const random = seeded(99);
+      const open = st.model.spec.grips.flatMap((g, i) => (g.group === 'Hidden circles' ? [] : [i]));
+      for (let k = 0; k < 120; k++) {
+        st.apply(st.step(open[Math.floor(random() * open.length)], random() < 0.5 ? 2 : -2));
+        for (const g of open) expect(st.canTurn(g), `${id} after ${k}`).toBe(true);
+      }
+    }
+  });
+
+  it('at 60° the middle circle of the Plus and the neighbours of a circle of the Rainbow, and the one across, are stuck', () => {
+    const names = (st: State) => [...st.free()].map((g) => st.model.spec.grips[g].name).join('');
+    const plus = solved('arecibo-plus');
+    run(plus, 'A');
+    expect(names(plus)).toBe('ABC');
+    const rainbow = solved('rainbow-arecibo');
+    run(rainbow, 'A');
+    expect(names(rainbow)).toBe('ACE');
+    run(rainbow, "C' E3");
+    expect(names(rainbow)).toBe('ACEM');
+    expect(rainbow.stops(rainbow.model.gripNamed('M'), true)).toEqual([2, 4]);
+  });
+
+  it('their scrambles use every circle, and the Rainbow also the hidden one', () => {
+    for (const id of ['arecibo-plus', 'rainbow-arecibo'] as const) {
+      const model = new Model(specOf(id));
+      for (const seed of [3, 4, 5]) {
+        const list = model.spec.scramble(seeded(seed * 7919), model);
+        const n = model.spec.grips.map((g) => list.filter((t) => t[0] === g.name).length);
+        model.spec.grips.forEach((g, i) => expect(n[i], `${id} ${g.name}`).toBeGreaterThan(g.group === 'Hidden circles' ? 0 : 4));
+      }
+    }
+  });
+
+  it('a scramble never turns one circle twice running', () => {
+    for (const id of ids) {
+      const model = new Model(specOf(id));
+      for (const seed of [1, 2, 3, 4]) model.spec.scramble(seeded(seed * 7919), model).forEach((t, i, all) => i && expect(t[0], `${id} ${i}`).not.toBe(all[i - 1][0]));
+    }
+  });
+
+  it('the Algol: a turn goes on until the other circle is free, and pieces change over', () => {
+    const st = solved('verypuzzle-algol');
+    const [l, r] = ['L', 'R'].map((n) => st.model.gripNamed(n));
+    expect(st.stops(l, true)).toEqual([2, 4, 5, 6, 7, 8, 9]);
+    expect(st.stops(r, true)).toEqual([4, 5, 6, 7, 9]);
+    run(st, 'L');
+    expect(st.canTurn(r)).toBe(false);
+    run(st, "L'");
+    expect(st.isSolved()).toBe(true);
+    const count = (g: number) => st.members(g).map((i) => st.model.spec.parts[i].kind).sort().join();
+    const before = count(l);
+    run(st, st.model.spec.scramble(seeded(8), st.model).join(' '));
+    expect(count(l)).not.toBe(before);
+  });
+
+  it('the panel offers 120° and 60° where both make sense', () => {
+    for (const id of ids) {
+      const modes = modesOf(specOf(id));
+      expect(modes && [modes.full.name, modes.jumble.name], id).toEqual(['arecibo-plus', 'rainbow-arecibo'].includes(id) ? ['120°', '60°'] : null);
+    }
   });
 });

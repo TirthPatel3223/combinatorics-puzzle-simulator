@@ -173,9 +173,11 @@ export class State {
   /** Would the moving pieces, turned, leave some neighbour's cut clear? */
   private frees(moving: readonly number[], near: Int32Array, rotId: number): boolean {
     const clear = near.slice();
+    const strict = !!this.model.spec.petals?.strict;
     for (const i of moving) {
       const { across } = this.model.relation(this.model.pieces[i].shape, this.model.table.mul(rotId, this.worldIds[i]));
       let any = 0;
+      if (strict && across.some((bits, w) => bits & near[w])) return false;
       for (let w = 0; w < clear.length; w++) any |= clear[w] &= ~across[w];
       if (!any) return false;
     }
@@ -199,7 +201,10 @@ export class State {
   }
 
   isOut(piece: number): boolean {
+    if (this.model.spec.petals) return false;
     const r = this.relation(piece);
+    // A ring is across some neighbour's cut wherever it stands.
+    if (this.model.ringHolds(r)) return false;
     return r.protrudes || r.across.some((w) => w !== 0);
   }
 
@@ -211,7 +216,9 @@ export class State {
 
   /** Every cut clear and nothing sticking out: the solid it was. */
   inShape(): boolean {
-    if (!this.model.spec.jumbles) return true;
+    // With rings of their own the parts stay a ball wherever they stop.
+    if (!this.model.spec.jumbles || this.model.spec.petals) return true;
+    if (this.model.spec.rings) return this.outCount() === 0;
     return this.blocked().every((w) => w === 0) && this.outCount() === 0;
   }
 
@@ -219,6 +226,7 @@ export class State {
   isSolved(): boolean {
     if (!this.inShape() || this.flowers.some((k) => k !== 0)) return false;
     const { model } = this;
+    if (model.spec.rings || model.spec.petals) return this.isSorted();
     const shown = new Int32Array(model.stickerCount).fill(-1);
     for (let i = 0; i < this.worldIds.length; i++) {
       const p = model.pieces[i];
@@ -234,6 +242,29 @@ export class State {
       const to = model.turnedSlots(g);
       for (let s = 0; s < shown.length; s++) if (shown[to[s]] !== model.slotColorAt(s)) return false;
       return true;
+    });
+  }
+
+  /** Every sticker in the field of its own colour, wherever in it: all that can be asked of a ring, which looks alike at any stop. */
+  private isSorted(): boolean {
+    const { model } = this;
+    const at: [Vec3, number][] = [];
+    /** Pieces in parts of one colour throughout, and the parts' own fields. */
+    const held: [number[], number][] = [];
+    const parts = model.spec.petals?.whole ? model.axes.filter((x) => x.family === model.spec.petals!.family) : [];
+    const inside = (i: number, cut: number) => (this.relation(i).inside[cut >> 5] & (1 << (cut & 31))) !== 0;
+    for (let i = 0; i < this.worldIds.length; i++) {
+      const p = model.pieces[i];
+      if (model.shapes[p.shape].bare) continue;
+      const m = this.matrix(i);
+      const mine = parts.filter((x) => inside(i, x.cuts[0]));
+      if (mine.length) held.push([mine.map((x) => model.fieldAt(x.a)), p.colors[0]]);
+      else model.shapes[p.shape].middles.forEach((q, k) => at.push([mat3Vec(m, q), p.colors[k]]));
+    }
+    const { faces } = model.spec.solid;
+    return GROUP.some((g) => {
+      const to = faces.map((f) => model.fieldAt(mat3Vec(g, f.n)));
+      return at.every(([p, c]) => model.fieldAt(p) === to[c]) && held.every(([fields, c]) => fields.includes(to[c]));
     });
   }
 }

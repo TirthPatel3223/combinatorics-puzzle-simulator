@@ -19,6 +19,8 @@ export interface Grip {
   readonly degrees: number;
   /** Radius of its rim, on a puzzle that `blocks`: it is stuck while a piece lies across. */
   readonly rim?: number;
+  /** On a thread: how far a plain clockwise turn lifts everything along the axis. */
+  readonly rise?: number;
   /** Whether a piece whose middle is here turns along. */
   readonly holds: (p: Vec3) => boolean;
   /** Where its name floats; none if it shares that of another. */
@@ -31,6 +33,8 @@ export interface Part {
   readonly center: Vec3;
   /** Points round its outline when solved, on a puzzle that `blocks`. */
   readonly outline?: readonly Vec3[];
+  /** On a thread: how far it may sink and rise from home before it comes out. */
+  readonly travel?: readonly [low: number, high: number];
   /** Moves no matter how it is asked: a housing. */
   readonly housing?: boolean;
 }
@@ -52,6 +56,10 @@ export interface Spec {
   readonly core?: boolean;
   /** Its circles may be stuck, and one turn goes on until a circle beside it comes free. */
   readonly blocks?: boolean;
+  /** How many plain turns a click makes, on a puzzle that `blocks` but mostly turns by more than one: a switch in the panel, the first as a start. With 1 it goes on to where another circle comes free. */
+  readonly strides?: readonly [number, 1];
+  /** See-through plastic: how much of the light the pieces keep back, and each of the parts that never move. */
+  readonly clear?: { readonly pieces: number; readonly fixed: readonly number[] };
   /** What the panel says about the notation, if the usual words do not do. */
   readonly legend?: string;
   /** Whether the groups of buttons take turns behind a switch. */

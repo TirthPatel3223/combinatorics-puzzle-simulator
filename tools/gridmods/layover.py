@@ -93,7 +93,7 @@ def classify_free(L, r, col, bg, least=2, reach=None):
         for i, f in enumerate(fs):
             if f > 1: D[..., i + 1][cv2.distanceTransform((r != f).astype(np.uint8), cv2.DIST_L2, 5) > reach] = 1e9
     # A side as white as the background: the background is only what lies outside.
-    pale = np.min([np.linalg.norm(col[f] - bg) for f in fs if f > 1]) < 14
+    pale = min((np.linalg.norm(col[f] - bg) for f in fs if f > 1), default=99) < 14
     if pale: D[..., 0][lone] = 1e9
     return np.where(di(r > 0, 25), np.array([0] + fs)[D.argmin(-1)], 0)
 paint_of = lambda a: np.where(a > 1, (a - 2) % 32 + 2, a)
@@ -141,12 +141,14 @@ def run(a):
             fun, d = nm(loss, np.zeros(7), st * z, it); c = near(c, d)
     S = 640; v.aim(c); p, L, ok = scene(S); hh, ww = ok.shape; r, own = v.see(c, S); r, own = r[:hh, :ww], own[:hh, :ww]; col = colours(L, np.where(ok, r, 0) if u.get('clean') else r, light); bg = back(L); q = classify_free(L, r, col, bg, 1, u.get('near')) if u.get('inks') else classify_free(L, r, col, bg) if u.get('free') else classify(L, r, col, bg, bare); res = dict(cam=[round(float(x), 5) for x in c], loss=0 if RAW else round(fun, 3)); e = cv2.morphologyEx((r > 1).astype(np.uint8), cv2.MORPH_GRADIENT, np.ones((2, 2), np.uint8)) > 0
     if bare: e = (seams(own) | e) & (r > 0); H = hat(L[..., 0]); inner = er(r > 0, 9) & ok; g = (H > np.percentile(H[inner], 95)) & inner; far = cv2.distanceTransform((~(seams(own) | (own < 0))).astype(np.uint8), cv2.DIST_L2, 5)[g]; res['seam'] = round(float(np.median(far)) / S * 100, 2)
+    # "dark": black stickers on light plastic (with "mono"): a sticker is what is darker than this lightness, for the right model and the wrong one alike.
+    if u.get('dark'): q = np.where(L[..., 0] < u['dark'], 2, 1) * ok; col = {1: np.array([100., 0, 0]), 2: np.array([0., 0, 0])}
     if plain:
         A = solid(L) & ok; A = cv2.morphologyEx(A.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9))) > 0; q = A.astype(np.int32) * 2; r = (r > 0) * 2; col = {2: bg}
     clear = [f for f in col if f > 1 and (1 not in col or np.linalg.norm(col[f] - col[1]) > 14)]; A = np.isin(q, clear) & ok; B = np.isin(r, clear) & ok; same = A & B & (paint_of(q) == paint_of(r)); res['dice'] = round(float(2 * same.sum() / max(1, A.sum() + B.sum())), 3); res['faces'] = len(clear); ov = p.copy(); ov[e] = (255, 0, 255); ov[~ok] //= 2; diff = np.zeros_like(p); diff[same] = 200; diff[A & ~B] = (0, 0, 255); diff[B & ~A] = (255, 120, 0); diff[A & B & (q != r)] = (0, 200, 255); res['s'] = round(time.time() - t0, 1); return key, which, res, np.hstack([p, ov, diff]) if which != 'wrong' else np.hstack([ov, diff])
 if __name__ == '__main__':
     args = sys.argv[1:]; save = '--save' in args; names = args[args.index('--vary') + 1].split(',') if '--vary' in args else ['right', 'wrong']; keys = [k for k in USE if any(a in (k, USE[k]['puzzle'], 'all') for a in args)]; raster(np.zeros((3, 3)), np.zeros(1, np.int64), 4, 4); quick = '--quick' in args; jobs = [(k, w, quick) for k in keys for w in names if os.path.exists(f"fit-out/gridmods/mesh/{USE[k]['puzzle']}.{file_of(USE[k], w)}.bin")]; got = {}
-    with ProcessPoolExecutor(4) as ex:
+    with ProcessPoolExecutor(int(os.environ.get('JOBS', 4))) as ex:
         for k, w, res, pic in ex.map(run, jobs):
             id = USE[k]['puzzle']; os.makedirs(f'fit-out/gridmods/layover/{id}', exist_ok=True); cv2.imwrite(f'fit-out/gridmods/layover/{id}/{k}.{w}.png', pic); got.setdefault(k, {})[w] = res; print(f"{k:9} {id:26} {w:8}", ' '.join(f'{a} {res[a]}' for a in ('dice', 'seam', 'loss', 'faces', 's') if a in res), flush=True)
     for k, r in got.items():

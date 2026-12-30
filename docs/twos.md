@@ -3,6 +3,8 @@
 Ten puzzles from TheCubicle with three cuts through the middle in all sorts of solids (the QiYi 2×2 FTO has the four cuts of a Skewb). They run on the engine of
 [`src/assorted`](../src/assorted) ([assorted.md](assorted.md)); their cuts and sizes are in [`families/twos.ts`](../src/assorted/families/twos.ts).
 
+The House (Circus) is finished but hidden from the production build (`UNRELEASED_PUZZLE_TABS`).
+
 | Puzzle | `?puzzle=` | What it is | Pieces | Changes shape |
 |---|---|---|---|---|
 | [QiYi Sail 2×2](https://www.thecubicle.com/products/qiyi-sail-2x2) | `qiyi-sail-2x2` | The plain 2×2×2 | 8 | no |

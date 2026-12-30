@@ -19,10 +19,12 @@ import { finish, ghost, pillowed, specOf } from '../../src/gridmods/specs';
 import { State } from '../../src/gridmods/state';
 import { type Surf, gap, normalAt } from '../../src/gridmods/surface';
 import { dipyramid, fourCorner, house, leaning, prism as hexPrism } from '../../src/gridmods/houses';
+import { ark, glassy, opera } from '../../src/gridmods/calvin';
 import { blade, shield, wall } from '../../src/gridmods/walls';
 import { heart, leeGhost, limcube, mirrorTwo, windmillTwo } from '../../src/gridmods/twos';
 import { axisThree, barrelThree, cylinderThree, fisherThree, flatMorphix, mirrorThree, star, windmillThree } from '../../src/gridmods/threes';
 import { bowls, octahedron, penrose, pillow, prism, rhombicFour, rhombicThree, saucer, stones } from '../../src/gridmods/solids';
+import { superFisher, superFisherLite, superStar } from '../../src/gridmods/supers';
 import { SIDES } from '../../src/gridmods/kit';
 import { CUBE_GROUP as CUBE_TURNS } from '../../src/assorted/kit';
 import { type Vec3, dot, mat3Vec, scale } from '../../src/puzzle/vec';
@@ -57,6 +59,7 @@ function changed(spec: Spec, c: Change): Spec {
     else if (s.kind === 'roof') hit = { ...s, tip: s.tip * size, notch: s.notch * size, inner: s.inner * size };
     else if (s.kind === 'wavy') hit = { ...s, f: c.wavy ?? s.f };
     else if (s.kind === 'ridged') hit = { ...s, c: scale(s.c, c.balls?.[0] ?? 1), r: s.r * (c.balls?.[1] ?? 1) };
+    else if (s.kind === 'scoop') hit = s;
     else hit = { ...s, n: s.n.map((n) => scale(n, 1 / (size * (c.h ?? 1)))), m: s.m * (c.m ?? 1), ball: s.ball * size * (c.ball ?? 1) };
     seen.set(s, hit);
     return hit;
@@ -73,7 +76,7 @@ function changed(spec: Spec, c: Change): Spec {
 }
 
 /** "two": [name, ...arguments] builds a 2x2, a 3x3, one of solids.ts, houses.ts or walls.ts from other numbers. */
-const TWO = { dipyramid, fourCorner, house, leaning, hexPrism, blade, shield, wall, bowls, octahedron, penrose, pillow, prism, rhombicFour, rhombicThree, saucer, stones, heart, leeGhost, limcube, mirrorTwo, windmillTwo, axisThree, barrelThree, cylinderThree, fisherThree, flatMorphix, mirrorThree, star, windmillThree } as Record<string, (...args: any[]) => Draft>;
+const TWO = { superFisher, superFisherLite, superStar, ark, glassy, opera, dipyramid, fourCorner, house, leaning, hexPrism, blade, shield, wall, bowls, octahedron, penrose, pillow, prism, rhombicFour, rhombicThree, saucer, stones, heart, leeGhost, limcube, mirrorTwo, windmillTwo, axisThree, barrelThree, cylinderThree, fisherThree, flatMorphix, mirrorThree, star, windmillThree } as Record<string, (...args: any[]) => Draft>;
 const base = (id: GridModId, c: Change): Spec => {
   if (c.two) return finish(id, TWO[c.two[0]](...c.two.slice(1)));
   if (c.ghost) return finish(id, ghost(...(c.ghost as Parameters<typeof ghost>)));

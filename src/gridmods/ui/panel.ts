@@ -86,11 +86,11 @@ function template(model: Model): string {
     .join('');
   const count = model.stickerCount && model.stickerCount - (BARE[spec.id as GridModId] ?? 0);
   const stickers = count ? ` · ${count} stickers` : '';
-  const tag = spec.lead.length ? 'Lines up, then turns' : 'Random turns';
+  const tag = spec.thin ? 'Opens and mixes the halves' : spec.lead.length ? 'Lines up, then turns' : spec.recipe?.algorithms.length ? 'Algorithms and turns' : 'Random turns';
   return /* html */ `
   <header class="panel__header">
     <p class="eyebrow eyebrow--brand">${ICON.solid}<span>${spec.kind}</span></p>
-    <h1 class="brand__title">${spec.name}</h1>
+    <h1 class="brand__title">${spec.name.replace(/ (\S{1,2})$/, '&nbsp;$1')}</h1>
     <p class="brand__meta">${spec.meta} · ${model.pieces.length} pieces${stickers}</p>
   </header>
 

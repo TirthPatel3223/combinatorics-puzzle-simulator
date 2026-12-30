@@ -1,11 +1,11 @@
-# Bandaged, constrained and fused cubes (43 puzzles)
+# Bandaged, constrained and fused cubes (52 puzzles)
 
-All 43 run on one engine, `src/bandaged/`. A puzzle is a list of cuts, the parts that turn about them, and what holds pieces together
+All 52 run on one engine, `src/bandaged/`. A puzzle is a list of cuts, the parts that turn about them, and what holds pieces together
 (tiles, blocks, a shackle, a printed arrow). Everything else (which turns are blocked, jumbling stops, undo, scrambles, the panel) follows from that.
 
 | Part | File |
 | --- | --- |
-| Definitions | `src/bandaged/specs/` (`rules` for arrows, limits and buttons, `tiled` for bandaged grids, `fused`, `boxes`, `shapes`) |
+| Definitions | `src/bandaged/specs/` (`rules` for arrows, limits and buttons, `tiled` and `big` for bandaged grids, `fused`, `boxes`, `shapes`) |
 | Turns, blocking, stops, undo | `state.ts`, `model.ts`, `grids.ts`, `geom.ts` |
 | Notation | `notation.ts` |
 | Scrambles | `scramble.ts`, `specs/scrambles.ts` |
@@ -78,6 +78,56 @@ The twistypuzzles.com museum refuses automated visits, so it was not used.
 | [Troy 3D-Star](https://www.thecubicle.com/products/troy-3d-star) | `troy-3d-star` |
 | [Troy Truncated 3D-Star](https://www.thecubicle.com/products/calvins-troy-truncated-3d-star) | `troy-truncated-3d-star` |
 
+## Nine big cubes from HKNowStore
+
+The bandaged 4×4×4 to 6×6×6 of chunk 15 in [the missing list](hknowstore-missing-puzzles.md), in `specs/big.ts`. Ten were listed and
+nine are built: **CT 4×4 Burr is the Wall Cube** with its bricks in another position
+([Twisty Puzzles on the Wall Cube](https://twistypuzzles.com/cgi-bin/puzzle.cgi?pkey=612)), and on the engine the Wall Cube reaches the
+top face of the photo of the Burr Cube. CubeTwist's B234, which looks a likely second copy, is not one: it has 2×2 blocks, and no two
+bricks of the Wall Cube stay together (`tools/bandaged/same.gen.ts`).
+
+The photos come from the Twisty Puzzles museum (read on 2026-12-29), PuzzleMaster and SpeedCubeShop. hknowstore.com was not opened.
+
+| Puzzle | Tab id | Photos | Faces read |
+| --- | --- | --- | --- |
+| CubeTwist Wall Cube 4×4 | `cubetwist-4x4-wall-cube` | [museum 612](https://twistypuzzles.com/cgi-bin/puzzle.cgi?pkey=612) | all six |
+| CubeTwist Bandaged 4×4 B234 | `cubetwist-4x4-b234` | [museum 538](https://twistypuzzles.com/cgi-bin/puzzle.cgi?pkey=538) | all six |
+| CubeTwist Bandaged 4×4 B334 | `cubetwist-4x4-b334` | [museum 530](https://twistypuzzles.com/cgi-bin/puzzle.cgi?pkey=530) | all six |
+| CubeTwist Bandaged 4×4 B443A | `cubetwist-4x4-b443a` | [museum 550](https://twistypuzzles.com/cgi-bin/puzzle.cgi?pkey=550) | all six |
+| CubeTwist Bandaged 4×4 B244 | `cubetwist-4x4-b244` | [museum 600](https://twistypuzzles.com/cgi-bin/puzzle.cgi?pkey=600) | all six |
+| CubeTwist Bandaged Revenge #3 | `cubetwist-bandaged-revenge-3` | [museum 599](https://twistypuzzles.com/cgi-bin/puzzle.cgi?pkey=599) | all six |
+| Calvin's Dia-Cube 4×4 | `calvins-dia-cube-4x4` | [museum 4682](https://twistypuzzles.com/cgi-bin/puzzle.cgi?pkey=4682) | all six |
+| Calvin's Burr-Cube-5 | `calvins-burr-cube-5` | [PuzzleMaster](https://www.puzzlemaster.ca/browse/cubepuzzle/otherrubiks/16087-burr-cube-5-bandaged-5x5x5-black-body) | all six |
+| Calvin's Master 6×6×6 AI Bandage | `calvins-master-6x6-ai-bandage` | [SpeedCubeShop](https://speedcubeshop.com/collections/bandaged), black and white bodies | five |
+
+Turns: face turns, inner layers and two layers together, on the 6×6×6 also the third layer and three layers together. Blocking is the
+engine's: a layer turns when no piece lies across its cut. All are quarter turns, also on the four B-cubes, whose blocks stand like the
+cubies of a cuboid.
+
+**Guesses and assumptions**
+
+- The B-cubes are drawn with stickers as on the museum's specimens; HKNowStore may sell them with tiles.
+- The 6×6×6: the hidden sixth face and the far corner follow from the symmetry of the four blocks.
+- The colours are those of the specimen on the photos.
+
+**Tiles** (constants in `specs/big.ts`, in cubie widths). The border is what shows of the black cubie round a plate, the height how far
+a plate stands above the cube's face. Both were chosen by laying meshes over the photos; a border under about 0.09 lets the plates of a
+face seen at a slant hide the gaps between them.
+
+| Puzzle | Border | Height |
+| --- | --- | --- |
+| Wall Cube | 0.095 | 0.03 |
+| Dia-Cube 4×4 | 0.155 | 0.08 |
+| Burr-Cube-5 | 0.10 | 0.08 |
+| Master 6×6×6 AI Bandage | 0.085 | 0.03 |
+
+The four B-cubes have the app's usual stickers, the Revenge the usual Calvin plates.
+
+**Outer layers.** On the real 5×5×5 and 6×6×6 the corners and edges are thicker than the inner layers, and so they are drawn (`outer`
+in `specs/big.ts`, an inner layer being 1): 1.12 on the Burr-Cube-5, as on the app's own 5×5×5 (the flattened faces of its photos give
+about 1.11 to 1.15), and 1.2 on the 6×6×6 (about 1.17 to 1.26; the app's plain 6×6×6 has 1.33). The cuts stay one cubie apart, so
+the turns do not change. The 4×4×4s have equal layers.
+
 ## What the photos settle, and what is a guess
 
 A shop photo shows three faces, sometimes four with the cube in its box. Whatever sits on the hidden faces has to be worked out.
@@ -85,7 +135,7 @@ A shop photo shows three faces, sometimes four with the cube in its box. Whateve
 | Puzzle | Settled | Guess or assumption |
 | --- | --- | --- |
 | Constrained 90, 180, 270 | limits from the names and texts, same on all faces | - |
-| Constrained Ultimate | white 0°, orange 90°, blue 180° | the opposite faces have the same limits |
+| Constrained Ultimate | white locked, yellow free, orange and red 90°, blue and green 180° (the museum's photos show all six centres) | - |
 | Quarter-Turn Cube | a quarter clockwise from home, then only back; slit in each centre | - |
 | Latch Cube | all twelve arrows (two old photos show the six faces) | - |
 | Latch Cube II | two clockwise arrows on the blue face, on its white and yellow sides | the green face has the same two |
@@ -132,7 +182,7 @@ Measured over 60 scrambles per puzzle (`bash tools/bandaged/mix.sh`), beside wal
 | TomZ Constrained Cube 90 | 6 | 95/95/95 | 0.82 (0.79) | 0.00 (0.05) |
 | TomZ Constrained Cube 180 | 6 | 95/95/95 | 0.85 (0.86) | 0.00 (0.04) |
 | TomZ Constrained Cube 270 | 6 | 93/95/97 | 0.86 (0.87) | 0.00 (0.03) |
-| TomZ Constrained Cube Ultimate | 8 | 94/97/99 | 0.79 (0.75) | 0.02 (0.11) |
+| TomZ Constrained Cube Ultimate | 8 | 94/97/99 | 0.80 (0.78) | 0.00 (0.05) |
 | Okamoto Quarter-Turn Cube | 6 | 95/95/95 | 0.82 (0.79) | 0.00 (0.05) |
 | Okamoto Latch Cube | 6 | 94/95/96 | 0.72 (0.71) | 0.00 (0.04) |
 | Okamoto Latch Cube II (2 Latch Faces) | 5 | 97/97/97 | 0.71 (0.69) | 0.00 (0.03) |
@@ -172,10 +222,21 @@ Measured over 60 scrambles per puzzle (`bash tools/bandaged/mix.sh`), beside wal
 | WitEden Roadblock II | 10 | 104/114/123 | 0.89 (0.89) | 0.11 (0.15) |
 | Troy 3D-Star | random turns only | 35/35/35 | 0.70 (0.69) | 0.00 (0.05) |
 | Troy Truncated 3D-Star | 6 | 77/84/93 | 0.70 (0.69) | 0.00 (0.05) |
+| CubeTwist Wall Cube 4×4 | 6 | 105/112/123 | 0.95 (0.95) | 0.01 (0.04) |
+| CubeTwist Bandaged 4×4 B234 | 6 | 81/88/96 | 0.95 (0.95) | 0.05 (0.10) |
+| CubeTwist Bandaged 4×4 B334 | 8 | 81/86/91 | 0.87 (0.84) | 0.01 (0.10) |
+| CubeTwist Bandaged 4×4 B443A | 10 | 91/98/102 | 0.94 (0.95) | 0.01 (0.05) |
+| CubeTwist Bandaged 4×4 B244 | 7 | 92/101/104 | 0.96 (0.96) | 0.02 (0.06) |
+| CubeTwist Bandaged Revenge #3 | random turns only | 40/40/40 | 0.87 (0.89) | 0.01 (0.16) |
+| Calvin's Dia-Cube 4×4 | 6 | 165/172/179 | 0.94 (0.94) | 0.15 (0.14) |
+| Calvin's Burr-Cube-5 | 9 | 154/165/184 | 0.94 (0.95) | 0.01 (0.04) |
+| Calvin's Master 6×6×6 AI Bandage | 11 | 134/141/148 | 0.94 (0.95) | 0.11 (0.07) |
 
 - **Harley Jammed 512** mixes slowest of all: 0.28 together, against 0.17 for a very long walk. More rounds or a longer walk (up to 300 moves) brought it to 0.22 at best.
 - **Cross-Road Cube** keeps about a quarter of its neighbours together however long it is turned: the signs leave few roads open.
 - **3×3×2** has few places for its pieces, and half turns hardly part them.
+- **The nine big cubes** were also checked for reach over 40 scrambles each (`tools/bandaged/bigreach.gen.ts`; the B234 and Burr-Cube-5 over
+  150): every piece that a walk of 20,000 free turns moves is moved by the scrambles, and every turn the walk uses is played.
 
 ## Photo layovers
 
@@ -243,6 +304,32 @@ How far the scores can be trusted:
 - On the **Bandaged Pyraminx** the wrong model scores 0.01 higher, so its photo does not settle the depth of the cuts.
 - **Roadblock I in its box** could not be fitted (0.42) and proves nothing.
 - The **Evil Twin** mid-turn photo separates the two directions clearly: 0.88 for `U'`, 0.31 for `U`.
+
+### The nine big cubes
+
+`python tools/bandaged/layover_big.py` (after `layover.gen.ts`) does the same for these, one photo after another; sheets go to
+`fit-out/bandaged-big/layover/`, the photos are in `dev-assets/bandaged-big/photos/` (not in the repository). Its camera starts from the
+cube's corners as marked on each photo. A shop photo may be cropped off centre, so the camera's axis need not pass through the middle of
+the cube. The second Burr-Cube-5 photo is cut off at two edges, and there the camera starts from the marked middles of twenty plates.
+
+| Puzzle | Photo 1 (right / wrong) | Photo 2 (right / wrong) |
+| --- | --- | --- |
+| CubeTwist Wall Cube 4×4 | 0.88 / 0.83 | 0.89 / 0.86 |
+| CubeTwist Bandaged 4×4 B234 | 0.93 / 0.90 | 0.93 / 0.89 |
+| CubeTwist Bandaged 4×4 B334 | 0.93 / 0.87 | 0.89 / 0.85 |
+| CubeTwist Bandaged 4×4 B443A | 0.92 / 0.87 | 0.91 / 0.86 |
+| CubeTwist Bandaged 4×4 B244 | 0.91 / 0.88 | 0.93 / 0.89 |
+| CubeTwist Bandaged Revenge #3 | 0.90 / 0.88 | 0.90 / 0.87 |
+| Calvin's Dia-Cube 4×4 | 0.85 / 0.78 | 0.87 / 0.81 |
+| Calvin's Burr-Cube-5 | 0.879 / 0.848 | 0.849 / 0.828 |
+| Calvin's Master 6×6×6 AI Bandage | 0.88 / 0.86 | 0.91 / 0.88 |
+
+On the second Burr-Cube-5 photo the outline is traced too, since the automatic cut-out loses a white plate against the white
+background. The second 6×6×6 photo is the white-bodied cube in a hand: it is laid over the model with white plastic, two colours the other way
+round, and the thumb left out.
+
+**17 of the 18 photos reach 0.85**; the second Burr-Cube-5 photo stops at 0.849. There the colour fit drifts off the marked plates, so
+the camera is then searched on the score itself, for the right and the wrong model alike.
 
 ## Limits
 

@@ -16,20 +16,23 @@ export function checkScrambles(ids: readonly IcosaId[]): void {
       expect(s.apply(t)).toBe(true);
     }
     expect(s.isSolved()).toBe(false);
-    expect(s.inShape()).toBe(!m.spec.jumbles);
+    // The 66 stops everywhere but stays round and whole.
+    const jumbles = m.spec.jumbles && !m.spec.rings && !m.spec.petals;
+    expect(s.inShape()).toBe(!jumbles);
     // Nothing that can move stays where it was, but for what chance leaves; middles of faces only spin.
     placedShares(s).forEach((share, k) => {
       const shape = m.shapes[k];
       if (share === 1) expect(shape.count <= 30 || shape.absent, `${id} ${shape.name}`).toBe(true);
     });
-    if (m.spec.jumbles) {
-      expect(s.outCount() / m.pieces.length).toBeGreaterThan(0.45);
+    if (jumbles) {
+      // The balls with extra cuts have many small pieces that lie between all cuts even then.
+      expect(s.outCount() / m.pieces.length).toBeGreaterThan(m.spec.solid.ball ? 0.2 : 0.45);
       expect(calmestSide(s)).toBeGreaterThanOrEqual(0);
     }
     const { parts } = m.spec.scramble;
-    if (parts) {
+    for (const two of parts ?? []) {
       // What only the extra cut parts is parted.
-      const pair = pairShares(s).find((p) => p.name === parts.join('-'))!;
+      const pair = pairShares(s).find((p) => p.name === two.join('-'))!;
       expect(pair.count).toBe(60);
       expect(pair.share, id).toBeLessThan(0.2);
     }

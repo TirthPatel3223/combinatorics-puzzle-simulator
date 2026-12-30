@@ -34,6 +34,13 @@ export const SHAPE_MODS = [
   { id: 'kanyon-2x3-square-1', title: 'Kanyon 2×3 Square-1', subtitle: 'Kanyon · brick with four corners of 72° and two edges of 36° a layer', badge: 'Shape shift' },
   { id: 'kanyon-2x2-constrained-square-1', title: 'Kanyon 2×2 Constrained Square-1', subtitle: 'Kanyon · Square-1 above, 2×2 below · wide corners block the slice, so the shapes form a maze', badge: 'Bandaged' },
   { id: 'kanyon-bandaged-circle-square-1', title: 'Kanyon Bandaged Circle Square-1', subtitle: 'Kanyon · circle Square-1 with one corner of each layer fused to its circle · 32 pieces', badge: 'Bandaged' },
+  { id: 'ge-square-8-3-layers', title: 'Ge Square-8 (3 Layers)', subtitle: 'Gecube SQ-8 · 36 wedges of 6°, 12° and 18° a layer, two slices that cross · SQ8', badge: 'Shape shift' },
+  { id: 'ge-square-5-5-layers', title: 'Ge Square-5 (5 Layers)', subtitle: 'Gecube SQ-5 · four layers of 24 wedges, each turned by itself, round one slice · SQ5', badge: 'Shape shift' },
+  { id: 'ge-square-5-plus', title: 'Ge Square-5 Plus', subtitle: 'Gecube SQ-5 V3 · 16 wedges of 15° and 30° a layer, three slices 60° apart', badge: 'Shape shift' },
+  { id: 'ge-ghost-square-5-plus', title: 'Ge Ghost Square-5 Plus', subtitle: 'Gecube Ghost SQ-5 · Square-5 Plus tilted inside a silver cube, one half turned · solved by shape', badge: 'Ghost' },
+  { id: 'ji-sq1-time-machine', title: 'Ji SQ1 Time Machine', subtitle: 'Square-1 with a free circle in both outer layers, ringed in the colours of the sides', badge: 'Shape shift' },
+  { id: 'aj-dino-square-1', title: 'AJ Dino Square-1', subtitle: 'AJ · four quarters a layer in the four colours of a Dino Cube · always a cube', badge: 'Half turns' },
+  { id: 'ji-ghost-square-golden-egg', title: 'Ji Ghost Square Golden Egg', subtitle: 'Ji · Square-1 inside a golden egg, one half a quarter turn round · solved by shape', badge: 'Ghost' },
 ] as const satisfies readonly ShapeModEntry[];
 
 export type ShapeModId = (typeof SHAPE_MODS)[number]['id'];

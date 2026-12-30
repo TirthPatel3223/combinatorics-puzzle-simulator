@@ -6,6 +6,7 @@ A puzzle is a dict, as in src/remold/spec.ts:
   cuts    surfaces between pieces
   pre     turns made before the body was shaped: (axis, angle, [(cut, side), ...]) in the order they were made
   scores  surfaces that only part stickers: (surface, border or None)
+  void    from the cuts' signs (cuts, N; true beyond a cut, outside it) which points lie in cells without a piece
 Surfaces: ('plane', n, d)  ('ball', c, r)  ('cyl', q, a, r)  ('cone', q, a, w)  ('twist', n, d, k, s): the plane n.p = d turned about y by k*y + s.
 Every number may be a tensor. A camera is (rotation vector, x, y, distance, log focal length); the photo is 2 wide or high."""
 import math, os, sys, json, numpy as np, cv2, torch
@@ -80,7 +81,9 @@ def shoot(puz, cam, xy, steps=70):
         for i, side in reg: a, groove = seam(i, q, nn, groove); isin &= a * side > 0
         M = about(axis, -T(ang)); q = torch.where(isin[:, None], q @ M.T, q); nn = torch.where(isin[:, None], nn @ M.T, nn)
     key = torch.zeros(N, dtype=torch.long, device=DEV)
-    for i in range(len(cuts)): a, groove = seam(i, q, nn, groove); key = key * 2 + (a > 0)
+    S = []
+    for i in range(len(cuts)): a, groove = seam(i, q, nn, groove); key = key * 2 + (a > 0); S.append(a > 0)
+    if 'void' in puz: groove = torch.where(puz['void'](torch.stack(S)), -.2, groove)   # cells without a piece show the dark inside
     split = torch.full((N,), 9., device=DEV)
     for j, r, mid in puz.get('discs', []):   # a round sticker of radius r on the centre piece of face j (key `mid`: its cells' signs)
         a = vec(puz['body'][j][1]); l = (p - (p @ a)[:, None] * a).norm(dim=1); split = torch.minimum(split, torch.where((face == j) & (l < mid), (r - l).clamp(min=-.2) + .03, 9.))
