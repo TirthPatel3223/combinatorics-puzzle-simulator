@@ -28,13 +28,13 @@ layer turns at every moment, as on the real puzzles, and every turn of a layer t
 Half the cube is 1. The mechanism is a plain NxN: parallel flat cuts, at ±`a` and ±`b` from the middle (6×6: also at 0), crossing at the
 middle of the cube. Only how it is turned in the cube differs:
 
-| Puzzle | Axes against the cube | `a` | `b` |
-|---|---|---|---|
-| Axis 5×5 | turned 60° about the diagonal (1, 1, 1) | 0.137 | 0.405 |
-| Axis 6×6 | turned 60° about the diagonal (−1, −1, 1) | 0.214 | 0.426 |
-| Dual Fisher 5×5 | those of the Dual Fisher 2×2 | 0.138 | 0.411 |
-| Dual Fisher 6×6 | those of the Dual Fisher 2×2 | 0.214 | 0.429 |
-| Fisher 6×6 | turned 45° about the front axis | 0.236 | 0.469 |
+| Puzzle | Axes against the cube | `a` | `b` | Sticker border |
+|---|---|---|---|---|
+| Axis 5×5 | turned 60° about the diagonal (1, 1, 1) | 0.137 | 0.405 | 0.036 |
+| Axis 6×6 | turned 60° about the diagonal (−1, −1, 1) | 0.208 | 0.415 | 0.031 |
+| Dual Fisher 5×5 | those of the Dual Fisher 2×2, mirrored | 0.138 | 0.411 | 0.036 |
+| Dual Fisher 6×6 | those of the Dual Fisher 2×2, mirrored | 0.208 | 0.418 | 0.031 |
+| Fisher 6×6 | turned 45° about the front axis | 0.224 | 0.453 | 0.028 |
 
 (x is to the right, y up, z to the front; red, blue and white are there in the solved cube.) The two Axis Cubes turn about different
 diagonals against their stickers: that is what each one's photos show.
@@ -64,20 +64,44 @@ plastic, for every choice of the axes. A score of 1 means no relation.
 The fitted middle of the mechanism was within 0.06 of the middle of the cube, so it is put there. In all five `b` came out two or three
 times `a`: the inner layers have one thickness, and the outer ones take what is left of the cube.
 
+The 5×5s take these numbers. On the 6×6s the finished meshes then lay better over the photos with smaller ones, tried in steps with the
+layover below: `a` − 0.006 and `b` − 0.011 on the Axis and the Dual Fisher, `a` − 0.012 and `b` − 0.016 on the Fisher. The sticker
+borders were chosen the same way, from 0.02 to 0.037: the photos show much black between the stickers. The narrow triangles that the
+slanted cuts leave have their stickers with a thinner border.
+
 ## Layover
 
 The app's final meshes over the photos, with only the camera fitted (`tools/gridmods/big_layover.py`, which uses `layover.py`'s fitter).
 "Wrong" is the same model with every cut moved by 0.08. Dice compares what is sticker in the photo with the model's stickers, face by face.
 
-LAYOVER_TABLE
+The pictures are in `fit-out/gridmods/layover/<puzzle>/` (not committed): photo, photo with the model's outlines, and the difference.
+
+| Puzzle | Photo | Dice | Wrong |
+|---|---|---|---|
+| Axis 5×5 | kostek 31393 | 0.890 | 0.795 |
+| | kostek 31394 | 0.870 | 0.800 |
+| Axis 6×6 | CubeIn 1 | 0.850 | 0.738 |
+| | CubeIn 3 | 0.895 | 0.745 |
+| | CubeIn 2 | 0.839 | 0.740 |
+| Dual Fisher 5×5 | kostek 32735 | 0.888 | 0.824 |
+| | kostek 32584 | 0.853 | 0.795 |
+| Dual Fisher 6×6 | CubeIn 1 | 0.862 | 0.785 |
+| | CubeIn 2 | 0.861 | 0.813 |
+| | CubeIn 4 | 0.857 | 0.648 |
+| Fisher 6×6 | CubeIn 1 | 0.850 | 0.746 |
+| | CubeIn 3 | 0.853 | 0.812 |
+| | CubeIn 6 | 0.848 | 0.819 |
+| | CubeIn 2 | 0.836 | 0.794 |
 
 ## Guesses and limits
 
-- The borders, rounding and colour shades are read off the photos by eye, not fitted: the fit's groove width ran to its upper limit and
-  says nothing about them.
+- The rounding and the colour shades are read off the photos by eye.
+- The Fisher 6×6 passes by little: two of its four photos reach 0.85, the others stay at 0.836 and 0.848. What is left there are offsets of
+  a few pixels on the thin layers. The same holds for the Axis 6×6's first photo (0.850).
+- The layover picked the borders and the 6×6 depths, so on those it is no independent test; the wrong model and the fit above are.
 - The mechanism is put exactly at the middle of the cube and the cube is exactly a cube.
-- On the Dual Fisher 6×6 eight outsides are triangles about 0.02 by 0.015 (half the cube being 1) at the cube's edges: too small
-  for a sticker, they are left black (`BARE` in `ids.ts`). Whether the real cube has these tips does not show in the photos.
 - Inside the puzzle the pieces are solid blocks cut by flat planes; the real hidden mechanism is not modelled.
 - How the real layers feel (which ones catch or lock up on a thin piece) is not known. Every layer turns.
+- The handedness of the two large Dual Fishers follows their photos. It is the mirror of the app's 2×2 Dual Fisher, which was not
+  checked again here.
 - The Dual Fisher 5×5's two solved photos are from the same shop, taken from nearly the same side.

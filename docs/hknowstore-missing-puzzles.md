@@ -42,7 +42,6 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 | 21 | Ghosts and an octahedron on 3×3 and 4×4 cores | 8 |
 | 22 | Ghosts and mirrors on other cores | 7 |
 | 23 | Skewb and Megaminx in other solids | 5 |
-| 24 | Large Axis and Fisher cubes | 5 |
 | 25 | 3×5×7 mods | 4 |
 | 26 | Mirror cubes with a twist | 8 |
 | 27 | AJ's prisms and pyramids | 8 |
@@ -377,20 +376,6 @@ The turns are known; the body is new. They are no copies of an app puzzle, but i
 | [Rhombic Dodecahedron Kilominx](https://www.hknowstore.com/locale/en-US/product/Rhombic-Dodecahedron-Kilominx-White-Body-with-Classic-Stickers-Manqube-Mod-NS-CB5668) | CB5668 |  |
 | [Tony Fisher Golden Cube](https://www.hknowstore.com/locale/en-US/Item.aspx?itemid=16D069E5-7BB4-495D-8CC6-259818E4A3CD) |  | Skewb set askew in a cube, one colour |
 | [Large Pyramid Pentahedron Tower, Fisher based (Lee)](https://www.hknowstore.com/locale/en-US/product/Large-Pyramid-Pentahedron-Tower-fisher-based-Black-Body-Lee-Mod-NS-CB5270B) | CB5270B | the app has the "3×3 based" one; also a Skewb inside |
-
-### Chunk 24: Large Axis and Fisher cubes (5)
-
-**Turns:** A 5×5×5 or 6×6×6 turned inside a larger cube.
-
-**Start from:** `src/gridmods`: the 4×4 Axis, the 2×2 Dual Fisher and the 5×5 Fisher Cuboid with a larger N.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Axis 5×5 (Lee)](https://www.hknowstore.com/locale/en-US/product/Axis-5x5x5-Cube-Black-Body-Lee-MOD-NS-CB5647) | CB5647 |  |
-| [Axis 6×6 (Lee)](https://www.hknowstore.com/locale/en-US/product/Axis-6x6x6-Cube-Black-Body-Lee-MOD-NS-CB5682) | CB5682 |  |
-| [Dual Fisher 5×5 (Lee)](https://www.hknowstore.com/locale/en-US/product/Dual-Fisher-5x5x5-Cube-Black-Body-Lee-MOD-NS-CB5657) | CB5657 | turned about two lines |
-| [Dual Fisher 6×6 (Lee)](https://www.hknowstore.com/locale/en-US/product/Dual-Fisher-6x6x6-Cube-Black-Body-Lee-MOD-NS-CB5683) | CB5683 | turned about two lines |
-| [Fisher Cuboid 6×6 (Lee)](https://www.hknowstore.com/locale/en-US/product/6x6x6-Fisher-Cuboid-Black-Body-Lee-Mod-NS-CB5849) | CB5849 |  |
 
 ### Chunk 25: 3×5×7 mods (4)
 
