@@ -104,4 +104,5 @@ The pictures are in `fit-out/gridmods/layover/<puzzle>/` (not committed): photo,
 - How the real layers feel (which ones catch or lock up on a thin piece) is not known. Every layer turns.
 - The handedness of the two large Dual Fishers follows their photos. It is the mirror of the app's 2×2 Dual Fisher, which was not
   checked again here.
-- The Dual Fisher 5×5's two solved photos are from the same shop, taken from nearly the same side.
+- The photos scored for any one puzzle all come from one shop (Strefa Kostek for the 5×5s, CubeIn for the 6×6s), probably of one
+  sample. The Dual Fisher 5×5's two solved photos are taken from nearly the same side.
