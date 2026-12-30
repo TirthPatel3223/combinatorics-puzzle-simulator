@@ -45,7 +45,7 @@ A layer that is held up has a red button.
 
 ## The fruits' shells
 
-The camera of each photo was fitted to the cut lines, their crossings and the stem (to within 1 to 2% of the radius). Then the photos were laid out on a
+The camera of each photo was fitted to the cut lines, their crossings and the stem. Then the photos were laid out on a
 ball and the shell traced by hand: the grooves of the V1 on the six sides of a cube round it, the petals of the V2 on a flat map about each flower.
 `render/sculpt.ts` builds them: the V1 as a height over a ball, the V2 as separate thin petals, cut and joined.
 
@@ -54,7 +54,7 @@ The stem stands in the middle of one corner. On the V2 the two flowers lie acros
 ## Guesses
 
 - **V1 shell:** the lower left and back, about a third of it, are on no photo. The swirls there (`SWIRLS`) are made up.
-- **V2 shell:** two rows of petals lie under all the traced ones and show where no photo does (`ROWS`). They are made up, and so is how far the petals stand off.
+- **V2 shell:** two rows of petals lie under all the traced ones and show where no photo does (`ROWS`). They are made up.
 - **V2 stem:** the shops disagree. At Cubein the curl points one way, at Globalcube the other, with a brighter green. Cubein's is built.
 - Inside the fruits: a black cube half as wide as the fruit, and a black ball just under the shell so that the cuts show as dark lines.
 - **SQ224 Plus:** the rings are as high as the caps (0.5 of a half edge).
@@ -89,3 +89,20 @@ The final meshes, seen through a camera fitted to the photo's corners and refine
 
 The height of the ring is weakly held: 0.47 scores 0.907 and 0.53 scores 0.911.
 
+### The fruits
+
+Laid over with the cameras of `tools/assorted/fruit-poses.json` (`fruitlay.py`, then `fruitoutline.py`). "Grooves or spots" compares the dark lines of the V1 and the dark spots of the V2,
+within 0.86 of the radius; "turned" is the best of the same model turned by one, two or three quarters.
+
+| Puzzle | Photo | Outline without stem | Size | Stem | Grooves or spots | Turned |
+|---|---|---|---|---|---|---|
+| V1 | Cubein 1 | 0.907 | 0.92 | 0.815 | 0.644 | 0.31 |
+| V1 | Cubein 3 | 0.931 | 0.96 | 0.714 | 0.655 | 0.30 |
+| V1 | Globalcube 1 | 0.972 | 1.00 | 0.618 | 0.463 | 0.23 |
+| V1 | Globalcube 4 | 0.931 | 1.00 | 0.561 | 0.622 | 0.26 |
+| V2 | Cubein 10 | 0.929 | 0.98 | 0.600 | 0.546 | 0.40 |
+| V2 | Cubein 8 | 0.935 | 0.99 | 0.836 | 0.686 | 0.40 |
+
+**The outlines pass 0.85; the grooves, spots and stems do not.** They are thin, and a camera that is off by a few percent of the radius moves them by their own width: on Cubein 1 the ball
+stands 9% of its radius to the side, on Globalcube 4 it is 11% too high. Shading in the photos is read as groove or spot as well. Each swirl, petal and stem can be told on the sheets and is where it belongs.
+Two more photos of the V2 are left out of the table: on Cubein 9 (outline 0.867) a shadow and on Globalcube 1 (0.858) the background count as fruit, and the latter has its stem the other way round.
