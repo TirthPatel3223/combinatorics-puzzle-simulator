@@ -19,7 +19,7 @@ const COLOURS = [COLOR.red, COLOR.orange, COLOR.blue, COLOR.green, COLOR.white, 
 const still = (cuts: Cuts): number[] => [0, ...cuts[1].map(() => 0)];
 /** A frame turned by 60° about one of the long diagonals: the Axis Cube. Which diagonal differs between the two, as their photos show. */
 const axisFrame = (diagonal: Vec3, cuts: Cuts): Frame => settled(about(diagonal, 60), cuts, 1, still(cuts)).axes;
-/** Turned by 45° twice, about two lines: the frame of the app's Dual Fisher 2×2, mirrored, as the photos of the large ones show it. */
+/** Turned by 45° twice, about two lines: the frame of the app's Dual Fisher 2×2, held a quarter turn further round, as the photos of the large ones show it. */
 const R = Math.SQRT1_2;
 const dualFrame = (cuts: Cuts): Frame => settled([[R, R, 0], [0.5, -0.5, R], [-0.5, 0.5, R]], cuts, 1, still(cuts)).axes;
 /** Turned by 45° about the front axis: the Fisher Cube. */
