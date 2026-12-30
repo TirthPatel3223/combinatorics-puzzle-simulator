@@ -1,16 +1,19 @@
-/** Pictures and numbers without a browser: OUT/<id>-<view>.svg-like PNG dumps are drawn by quicklook.py. IDS=a,b OUT=dir npx vite-node tools/assorted/quicklook.gen.ts */
+/** Meshes and numbers without a browser, drawn by rast.py. PACK=1: thinned out as `npm run bake` does it. IDS=a,b OUT=dir npx vite-node tools/assorted/quicklook.gen.ts */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { env } from 'node:process';
+import { gzipSync } from 'node:zlib';
 import Module from 'manifold-3d';
 import type { AssortedId } from '../../src/assorted/ids';
 import { Model } from '../../src/assorted/model';
 import { parseSequence, resolveMove } from '../../src/assorted/notation';
-import { INK, buildPieces } from '../../src/assorted/render/csg';
+import { type BuiltPiece, INK, buildPieces } from '../../src/assorted/render/csg';
 import type { Spec } from '../../src/assorted/spec';
 import { specOf } from '../../src/assorted/specs';
 import { State } from '../../src/assorted/state';
 import { plane } from '../../src/assorted/surface';
 import { type Vec3, mat3Vec } from '../../src/puzzle/vec';
+import { unpackGeometry } from '../../src/render/geometryFile';
+import { packGeometry } from '../../src/render/geometryPack';
 
 /** A deliberately wrong model, to see what the layover makes of it: SLANT=<degrees from the horizontal, not 60>, CAP=<height of the ring, not 0.5>. */
 function altered(spec: Spec): Spec {
@@ -43,7 +46,12 @@ for (const id of env.IDS!.split(',') as AssortedId[]) {
   console.log(id, 'pieces', model.pieces.length, 'core', !!model.core, 'group', spec.group.length, 'free', st.free().map((g) => spec.grips[g].name).join(' '), Date.now() - t0, 'ms');
   for (const m of parseSequence(model, env.SEQ ?? '')) if (!st.apply(resolveMove(st, m)!)) throw new Error('blocked');
   const rgb = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
-  const built = buildPieces(wasm, model, model.pieces);
+  let built = buildPieces(wasm, model, model.pieces);
+  if (env.PACK) {
+    const bytes = await packGeometry(built);
+    built = unpackGeometry(bytes) as BuiltPiece[];
+    console.log('  packed', Math.round(gzipSync(bytes).length / 1024), 'kB');
+  }
   const [v, n, c, f]: number[][] = [[], [], [], []];
   built.forEach((b, i) => {
     const base = v.length / 3;

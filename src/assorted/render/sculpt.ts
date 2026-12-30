@@ -5,6 +5,7 @@ import { type Vec3, add, cross, dot, length, normalize, scale, sub } from '../..
 import type { Piece } from '../model';
 import { scoped } from '../../render/manifold';
 import type { Leaf, Sculpt } from '../spec';
+import { UNIT } from '../../render/geometryFile';
 import { type BuiltPiece, GAP, INK } from './csg';
 
 /** Radius of the edges beside a cut. */
@@ -12,6 +13,42 @@ const ROUND = 0.016;
 /** The small cube the shell is glued to, half as long as this from the middle. */
 const CORE = 0.5;
 const AROUND = 14;
+/** Shades that make one band, see `banded`. */
+const BAND = 4;
+/** Enough to tell two normals apart in a stored file (geometryFile.ts), a tenth of a degree. */
+const NUDGE = 1.2 / UNIT;
+
+/**
+ * `npm run bake` thins the triangles out by shape and shading and does not look at the paint: on a smooth shell it would smear the picture.
+ * It does keep the edges where two surfaces meet. So the shell is taken apart into bands of about the same shade: beside each other their
+ * vertices lie in the same places but have normals that differ a hair.
+ */
+function banded(positions: number[], normals: number[], paint: number[], indices: number[], shades: number): void {
+  const of = (p: number) => (p < INK ? -1 : p < INK + shades ? Math.floor((p - INK) / BAND) : p);
+  const band = new Map<number, number>();
+  const copies = new Map<string, number>();
+  for (let t = 0; t < indices.length; t += 3) {
+    const own = [0, 1, 2].map((k) => of(paint[indices[t + k]])).sort((a, b) => a - b)[1];
+    for (let k = t; k < t + 3; k++) {
+      const v = indices[k];
+      if (!band.has(v)) band.set(v, own);
+      if (band.get(v) === own) continue;
+      const key = `${v},${own}`;
+      let to = copies.get(key);
+      if (to === undefined) {
+        copies.set(key, (to = paint.length));
+        const n = normals.slice(3 * v, 3 * v + 3);
+        const least = [0, 1, 2].reduce((a, b) => (Math.abs(n[b]) < Math.abs(n[a]) ? b : a));
+        n[least] += NUDGE * (own < band.get(v)! ? -1 : 1);
+        normals.push(...normalize(n as unknown as Vec3));
+        positions.push(positions[3 * v], positions[3 * v + 1], positions[3 * v + 2]);
+        paint.push(paint[v]);
+        band.set(to, own);
+      }
+      indices[k] = to;
+    }
+  }
+}
 /** A black ball under the shell, whole across the cuts: what shows in the gaps between the eighths, instead of the daylight behind. */
 const LINER = 0.895;
 const LINER_STEPS = 16;
@@ -199,5 +236,6 @@ function sculptPiece(wasm: ManifoldToplevel, sculpt: Sculpt, piece: Piece): Buil
     }));
     for (const end of [rings[0], rings[rings.length - 1]]) for (let a = 2; a < AROUND; a++) face(end[0], end[a - 1], end[a]);
   }
+  banded(positions, normals, paint, indices, sculpt.shades);
   return { positions: new Float32Array(positions), normals: new Float32Array(normals), indices: new Uint32Array(indices), paint: new Int16Array(paint), stickersFrom: indices.length, faults: 0 };
 }

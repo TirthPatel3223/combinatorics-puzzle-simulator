@@ -153,6 +153,7 @@ export function swirled(): Sculpt {
   const GREEN = SHADES;
   return {
     colors: [...shades('#7d55c4', '#2c2136', SHADES), '#2f9e5b'],
+    shades: SHADES,
     reach: 1.3, wall: 0, steps: 76,
     at: (d) => {
       const far = near(d);
@@ -258,6 +259,7 @@ export function petalled(): Sculpt {
   });
   return {
     colors: [...shades('#f2a9a2', '#cd5a83', SHADES), '#f2bf12', '#fff3c4', '#5fa877'],
+    shades: SHADES,
     reach: 1.3, wall: PINK, steps: 20, leaves,
     at: () => ({ r: BASE, color: PINK + 9 }),
     tubes: stem([0.784, 0.474, 0.402], [0.615, -0.682, -0.396], PINK_BAR, [0.06, 0.028], GREEN),

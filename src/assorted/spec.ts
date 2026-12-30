@@ -159,6 +159,8 @@ export interface Leaf {
 export interface Sculpt {
   /** Become the spec's colours. */
   readonly colors: readonly string[];
+  /** So many of them, from the first on, are one colour from light to dark. */
+  readonly shades: number;
   readonly at: (d: Vec3) => { readonly r: number; readonly color: number };
   /** Steps of the grid along a sixth of a great circle; plain shells need few. */
   readonly steps: number;

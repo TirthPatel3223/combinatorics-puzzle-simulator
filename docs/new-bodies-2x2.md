@@ -106,3 +106,8 @@ within 0.86 of the radius; "turned" is the best of the same model turned by one,
 **The outlines pass 0.85; the grooves, spots and stems do not.** They are thin, and a camera that is off by a few percent of the radius moves them by their own width: on Cubein 1 the ball
 stands 9% of its radius to the side, on Globalcube 4 it is 11% too high. Shading in the photos is read as groove or spot as well. Each swirl, petal and stem can be told on the sheets and is where it belongs.
 Two more photos of the V2 are left out of the table: on Cubein 9 (outline 0.867) a shadow and on Globalcube 1 (0.858) the background count as fruit, and the latter has its stem the other way round.
+
+## Stored geometry
+
+`npm run bake` thins triangles out by shape and shading and does not look at the paint, which smeared the pictures on these two smooth shells. `banded` in `render/sculpt.ts`
+takes the shell apart into bands of about the same shade, whose edges the bake keeps. `PACK=1` with `tools/assorted/quicklook.gen.ts` shows a mesh as it is stored.
