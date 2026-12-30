@@ -5,7 +5,7 @@
   "andromeda": "10d67351b533",
   "andromeda.scrambles": "95be5d218500",
   "assorted": "0eb1563bf9ce",
-  "assorted.model": "d8740e85eb1b",
+  "assorted.model": "642e808aff46",
   "assorted.scrambles": "a12543d6d3f2",
   "bagua.scrambles": "35c7629ed708",
   "bandaged.scrambles": "b03e52a9a6d9",
@@ -2370,7 +2370,7 @@
   ],
   "mefferts-pyraminx-diamond": [
    "assorted",
-   "865b5c05"
+   "440f7fed"
   ],
   "mefferts-pyraminx-diamond.model": [
    "assorted.model",
@@ -4290,7 +4290,7 @@
   ],
   "smaz-2x2-curvy-chop-cube": [
    "assorted",
-   "99af7563"
+   "4ed6df6d"
   ],
   "smaz-2x2-curvy-chop-cube.model": [
    "assorted.model",
@@ -5307,6 +5307,62 @@
   "ji-sq1-time-machine.model": [
    "shapemods.model",
    "b90fe7f1"
+  ],
+  "fenz-bermuda-flower-earth": [
+   "assorted",
+   "57003af9"
+  ],
+  "fenz-bermuda-flower-earth.model": [
+   "assorted.model",
+   "f9816e5b"
+  ],
+  "fenz-bermuda-flower-mars": [
+   "assorted",
+   "af265af0"
+  ],
+  "fenz-bermuda-flower-mars.model": [
+   "assorted.model",
+   "5f99d729"
+  ],
+  "fenz-bermuda-flower-mercury": [
+   "assorted",
+   "88d2036a"
+  ],
+  "fenz-bermuda-flower-mercury.model": [
+   "assorted.model",
+   "d72ae912"
+  ],
+  "fenz-bermuda-flower-venus": [
+   "assorted",
+   "7484343b"
+  ],
+  "fenz-bermuda-flower-venus.model": [
+   "assorted.model",
+   "ed7b4caa"
+  ],
+  "fenz-bermuda-pyraminx-earth": [
+   "assorted",
+   "004bf62f"
+  ],
+  "fenz-bermuda-pyraminx-earth.model": [
+   "assorted.model",
+   "bd3844ba"
+  ],
+  "fenz-bermuda-pyraminx-mercury": [
+   "assorted",
+   "9713c0c4"
+  ],
+  "fenz-bermuda-pyraminx-mercury.model": [
+   "assorted.model",
+   "d7124f85"
+  ],
+  "fenz-bermuda-pyraminx-venus": [
+   "assorted",
+   "b720c588"
+  ],
+  "fenz-bermuda-pyraminx-venus.model": [
+   "assorted.model",
+   "a77a2318"
   ]
  },
  "plain": [

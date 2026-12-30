@@ -209,6 +209,14 @@ const PIECES: Record<AssortedId, number> = {
   'shengshou-phoenix-cube': 26,
   'limcube-hollow-xo-cube': 13,
   'mefferts-venus-cube': 26,
+  'fenz-bermuda-pyraminx-earth': 14,
+  'fenz-bermuda-pyraminx-venus': 14,
+  'fenz-bermuda-pyraminx-mercury': 14,
+  // Sixteen that turn and the fixed middle, which shows at the back.
+  'fenz-bermuda-flower-earth': 17,
+  'fenz-bermuda-flower-venus': 17,
+  'fenz-bermuda-flower-mars': 17,
+  'fenz-bermuda-flower-mercury': 17,
 };
 
 /** Puzzles with a layer that only carries one colour round, as a wheel of one colour: its turn shows no change. The DNA cubes are square on every level. */

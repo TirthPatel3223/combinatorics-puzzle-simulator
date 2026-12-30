@@ -95,16 +95,20 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
   const { s } = body[face];
   const chart = chartOf(s, s.kind === 'ball' && dot(s.c, s.c) > 1e-6 ? [0, 0, 0] : mean);
   /** Every surface round the sticker, with the side it is on. */
+  const sides = body.flatMap((f, i): [Surf, number][] => (i === face || !!f.inner !== piece.inner || (f.part ?? 0) !== (body[face].part ?? 0) ? [] : [[f.s, -1]]));
+  const ends = sides.length;
   const round: [Surf, number][] = [
-    ...body.flatMap((f, i): [Surf, number][] => (i === face || !!f.inner !== piece.inner || (f.part ?? 0) !== (body[face].part ?? 0) ? [] : [[f.s, -1]])),
+    ...sides,
     ...(model.spec.holes ?? []).map((h): [Surf, number] => [look.brim === undefined ? h : grown(h, look.brim - border), 1]),
     // The stickers of what is in a shell run on under it.
     ...cuts.flatMap((c, i): [Surf, number][] => (piece.sides[i] && !(piece.inner && c.s === model.spec.shell) ? [[c.s === model.spec.shell && look.brim !== undefined ? grown(c.s, look.brim - border) : c.s, piece.sides[i]]] : [])),
     ...drawn.map(([q, side]): [Surf, number] => [q, side]),
     ...(body[face].trim ?? []).map(([q, side]): [Surf, number] => [q, side]),
   ];
+  /** The parts of the body whose own faces carry this one on. */
+  const carried = partsOf(body, piece.inner).filter((p) => p.some((i) => body[i].same === face));
   /** The other parts of the body: a sticker ends where the face goes into them. */
-  const others = partsOf(body, piece.inner).filter((p) => !p.includes(face) && !p.every((i) => body[i].loose)).map((p) => p.map((i) => body[i].s));
+  const others = partsOf(body, piece.inner).filter((p) => !p.includes(face) && !carried.includes(p) && !p.every((i) => body[i].loose)).map((p) => p.map((i) => body[i].s));
   const owned: CrossSection[] = [];
   const keep = (c: CrossSection) => {
     owned.push(c);
@@ -113,7 +117,7 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
   try {
     let area: CrossSection | null = null;
     const theirs = s.kind === 'plane' ? others.map((p) => p.map((r) => trace(chart, r))) : [];
-    const traces = s.kind === 'plane' ? [...round.map(([r]) => trace(chart, r)), ...(theirs.some((p) => p.includes(null)) ? [null] : [])] : [null];
+    const traces = s.kind === 'plane' && !carried.length ? [...round.map(([r]) => trace(chart, r)), ...(theirs.some((p) => p.includes(null)) ? [null] : [])] : [null];
     if (!traces.includes(null)) {
       area = keep(new wasm.CrossSection([[[-FAR, -FAR], [FAR, -FAR], [FAR, FAR], [-FAR, FAR]]], 'NonZero'));
       for (let i = 0; i < round.length; i++) {
@@ -137,9 +141,20 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
       const at = own.map((o) => chart.to(o.p));
       const span = (k: 0 | 1, reach: number): P2 => [Math.min(...at.map((q) => q[k])) - reach, Math.max(...at.map((q) => q[k])) + reach];
       // Under a shell the cuts run on close below a face: only their traces on the face count, and the border is taken off afterwards.
-      const isTraced = !!model.spec.shell && s.kind === 'plane';
+      const isTraced = (!!model.spec.shell || !!carried.length || !!look.flat) && s.kind === 'plane';
+      /** Other parts carry the face on, or stand beside it inside a shell. */
+      const isUnited = carried.length > 0 || (isTraced && (!!look.flat || (!!piece.inner && others.length > 0)));
+      /** How far inside the face as a whole, over every part that carries it, and clear of the others. */
+      const [walls, cutsRound] = [round.slice(0, ends), round.slice(ends)];
+      const parts = [walls.map(([r]) => r), ...carried.map((p) => p.filter((i) => body[i].same !== face).map((i) => body[i].s))];
+      const overAll = (p: Vec3) => Math.min(
+        Math.max(...parts.map((part) => Math.min(...part.map((r) => -gap(r, p))))),
+        ...cutsRound.map(([r, side]) => gap(r, p) * side),
+        ...others.map((part) => Math.max(...part.map((r) => gap(r, p)))),
+      );
       const inside = (x: number, y: number): number => {
         const p = chart.from(x, y, 0);
+        if (isUnited) return overAll(p);
         const gaps = round.map(([r, side]) => gap(r, p) * side);
         const deepest = Math.min(...gaps);
         if (isTraced) return deepest;
@@ -154,14 +169,24 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
         for (const part of others) least = Math.min(least, Math.max(...part.map((r) => gap(r, p))));
         return least - border - corner;
       };
-      const [wide, high] = [span(0, 0.12), span(1, 0.12)];
-      /** Whether the sticker goes on beyond the narrow box that does for most puzzles with a shell. */
-      const isCut = () => Array.from({ length: 101 }, (_, i) => i / 100).some((t) => {
+      /** Whether the sticker goes on beyond a box this much larger than what is known of it. */
+      const isCut = (by: number) => Array.from({ length: 101 }, (_, i) => i / 100).some((t) => {
+        const [wide, high] = [span(0, by), span(1, by)];
         const [x, y] = [wide[0] + t * (wide[1] - wide[0]), high[0] + t * (high[1] - high[0])];
         return inside(x, high[0]) > 0 || inside(x, high[1]) > 0 || inside(wide[0], y) > 0 || inside(wide[1], y) > 0;
       });
-      const reach = model.spec.shell && !isCut() ? 0.12 : 0.4;
-      const loops = contour(span(0, reach), span(1, reach), isTraced ? 0.006 : 0.01, inside);
+      let reach = model.spec.shell && !isCut(0.12) ? 0.12 : 0.4;
+      // A long sharp corner reaches farther.
+      while (!(piece.inner && model.spec.shell) && reach < 2 && isCut(reach)) reach += 0.4;
+      // True distances tell of a whole patch at once that no outline crosses it.
+      const isTrue = [...round.map(([r]) => r), ...others.flat()].every((r) => ['plane', 'ball', 'cylinder', 'lathe'].includes(r.kind));
+      const clear = (x: number, y: number, far: number): number => {
+        if (!isTrue) return 0;
+        const p = chart.from(x, y, 0);
+        const d = isUnited ? overAll(p) : Math.min(...round.map(([r, side]) => gap(r, p) * side));
+        return d < -far - (isUnited ? 0 : 0.05) ? -1 : (isUnited || !others.length) && d > far + border + corner ? 1 : 0;
+      };
+      const loops = contour(span(0, reach), span(1, reach), isTraced ? 0.006 : 0.01, inside, s.kind === 'plane' ? clear : undefined);
       if (!loops.length) return { chart, loops: [] };
       area = keep(new wasm.CrossSection(loops, 'NonZero'));
       if (isTraced) area = keep(area.offset(-(border + corner), 'Miter', 4, 48));
@@ -188,10 +213,19 @@ function size(q: readonly P2[]): number {
   return Math.abs(twice) / 2;
 }
 
-/** The closed curves f = 0 round f > 0 inside a box, by marching squares. */
-function contour([x0, x1]: P2, [y0, y1]: P2, h: number, f: (x: number, y: number) => number): P2[][] {
+/** The closed curves f = 0 round f > 0 inside a box, by marching squares. `clear` tells the sign of f all round a point, 0 if it may change. */
+function contour([x0, x1]: P2, [y0, y1]: P2, h: number, f: (x: number, y: number) => number, clear?: (x: number, y: number, far: number) => number): P2[][] {
   const [n, m] = [Math.ceil((x1 - x0) / h), Math.ceil((y1 - y0) / h)];
-  const v = Array.from({ length: n + 1 }, (_, i) => Float64Array.from({ length: m + 1 }, (_, j) => (i === 0 || j === 0 || i === n || j === m ? -1 : f(x0 + i * h, y0 + j * h) || 1e-12)));
+  /** Patches of nodes that lie on one side, as do the nodes next to them. */
+  const known = new Map<number, number>();
+  const signAt = (i: number, j: number): number => {
+    if (!clear) return 0;
+    const [a, b] = [i >> 3, j >> 3];
+    const key = a * 65536 + b;
+    if (!known.has(key)) known.set(key, clear(x0 + (8 * a + 3.5) * h, y0 + (8 * b + 3.5) * h, 7 * h));
+    return known.get(key)!;
+  };
+  const v = Array.from({ length: n + 1 }, (_, i) => Float64Array.from({ length: m + 1 }, (_, j) => (i === 0 || j === 0 || i === n || j === m ? -1 : signAt(i, j) || f(x0 + i * h, y0 + j * h) || 1e-12)));
   const next = new Map<string, readonly [string, P2]>();
   for (let i = 0; i < n; i++) {
     for (let j = 0; j < m; j++) {

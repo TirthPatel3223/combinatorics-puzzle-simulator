@@ -198,6 +198,13 @@ export const ASSORTED = [
   { id: 'dayan-bermuda-megaminx-saturn', title: 'Bermuda Megaminx Saturn', subtitle: 'A turned pentagon, a rhombus, a trapezoid · changes shape', badge: 'Megaminx' },
   { id: 'dayan-bermuda-megaminx-uranus', title: 'Bermuda Megaminx Uranus', subtitle: 'Two rhombi, two trapezoids · changes shape', badge: 'Megaminx' },
   { id: 'dayan-bermuda-megaminx-neptune', title: 'Bermuda Megaminx Neptune', subtitle: 'Two turned pentagons, two rhombi, two trapezoids · changes shape', badge: 'Megaminx' },
+  { id: 'fenz-bermuda-pyraminx-earth', title: 'Fenz Bermuda Pyraminx - Earth', subtitle: 'Four faces turn · one is half and half, by 60°', badge: 'Shape-shifting' },
+  { id: 'fenz-bermuda-pyraminx-venus', title: 'Fenz Bermuda Pyraminx - Venus', subtitle: 'Four faces turn · two of them by 60°', badge: 'Shape-shifting' },
+  { id: 'fenz-bermuda-pyraminx-mercury', title: 'Fenz Bermuda Pyraminx - Mercury', subtitle: 'Four faces turn · one sits turned by 60°', badge: 'Shape-shifting' },
+  { id: 'fenz-bermuda-flower-earth', title: 'Fenz Bermuda Flower - Earth', subtitle: 'Three faces that turn by a seventh', badge: 'Shape-shifting' },
+  { id: 'fenz-bermuda-flower-venus', title: 'Fenz Bermuda Flower - Venus', subtitle: 'Turns by a seventh · all three faces start turned', badge: 'Shape-shifting' },
+  { id: 'fenz-bermuda-flower-mars', title: 'Fenz Bermuda Flower - Mars', subtitle: 'Turns by a seventh · two faces start turned', badge: 'Shape-shifting' },
+  { id: 'fenz-bermuda-flower-mercury', title: 'Fenz Bermuda Flower - Mercury', subtitle: 'Turns by a seventh · one face starts turned', badge: 'Shape-shifting' },
 ] as const satisfies readonly AssortedEntry[];
 
 export type AssortedId = (typeof ASSORTED)[number]['id'];

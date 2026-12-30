@@ -4,6 +4,8 @@
 **146 puzzles in 29 chunks** are worth adding: 86 with a new mechanism (chunks 1 to 20, without 10, which is built) and 60 that put a known mechanism in a new shape.
 Collected on 2026-12-27 and compared with the 875 library entries on `main` (38f6198).
 
+**Built since then**, and no longer listed: chunk 4, Fenz's Bermuda Pyraminx and Flower, seven puzzles in all ([fenz-bermuda.md](fenz-bermuda.md)).
+
 **How to use it:** give one chunk to one agent. Its puzzles share a mechanism, so the agent researches it once. An agent should first look at photos of every puzzle in its chunk,
 drop any that turns out to have the same pieces and turns as a puzzle in the app, and then start from the code named under "Start from".
 
@@ -19,7 +21,6 @@ drop any that turns out to have the same pieces and turns as a puzzle in the app
 | 1 | Crossing circles, first half | 6 |
 | 2 | Crossing circles, second half | 7 |
 | 3 | Bermuda Megaminxes | 8 |
-| 4 | Fenz's Bermuda shapes | 2 |
 | 5 | Large Square-1 relatives | 7 |
 | 6 | Duo cubes | 5 |
 | 7 | Super Fishers | 4 |
@@ -101,17 +102,6 @@ These have axes, cuts, blocks or stops that no puzzle in the app has. Some have 
 | [Jupiter](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=b6bc2b83-26bb-4ef5-854b-0930cb043b5c) |  | sold in the same set of eight; no page of its own turned up |
 | [Saturn](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=b6bc2b83-26bb-4ef5-854b-0930cb043b5c) |  | sold in the same set of eight; no page of its own turned up |
 | [Neptune](https://www.hknowstore.com/locale/en-US/item.aspx?corpname=nowstore&itemid=b6bc2b83-26bb-4ef5-854b-0930cb043b5c) |  | sold in the same set of eight; no page of its own turned up |
-
-### Chunk 4: Fenz's Bermuda shapes (2)
-
-**Turns:** The Bermuda idea on a tetrahedron and on a flower-shaped body. Hand-made and rare, so photos will be few.
-
-**Start from:** Do this after chunk 3. `src/tetra` for the Pyraminx.
-
-| Puzzle | Code | What is known |
-|---|---|---|
-| [Fenz Bermuda Pyraminx](https://www.hknowstore.com/locale/en-US/category/Others)\* | CB4221 | sold in planet versions as well; look at photos first |
-| [Fenz Bermuda Flower](https://www.hknowstore.com/locale/en-US/category/Others)\* | CB4223 | as above |
 
 ### Chunk 5: Large Square-1 relatives (7)
 
