@@ -12,9 +12,9 @@ describe('the tests of a deploy', () => {
     expect(Math.max(...sums) - Math.min(...sums)).toBeLessThan(50);
   });
 
-  it('know every test file, and do not trust those that read files on their own', () => {
+  it('know every test file, and do not trust those that read files on their own', async () => {
     const own = Object.keys(import.meta.glob('./**/*.test.ts')).map((f) => `tests/${f.slice(2)}`);
-    const now = fingerprints('.');
+    const now = await fingerprints('.');
     expect(Object.keys(now).sort()).toEqual([...own, 'tests/deployTests.test.ts'].sort());
     for (const f of ['tests/baked.test.ts', 'tests/landing.test.ts', 'tests/rungs.test.ts']) expect(now[f], f).toBeNull();
     for (const f of ['tests/history.test.ts', 'tests/sunfamily/mesh.test.ts']) expect(now[f], f).toMatch(/^[0-9a-f]{16}$/);

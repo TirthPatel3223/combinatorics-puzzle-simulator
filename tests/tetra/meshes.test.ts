@@ -5,11 +5,11 @@ import { type Mat3, dot, mat3Vec } from '../../src/puzzle/vec';
 import { tetraModel } from '../../src/tetra/pieces';
 import { bodyGeometry, shrink } from '../../src/tetra/render/meshes';
 import { generateScramble } from '../../src/tetra/scramble';
-import { TETRA_IDS, TETRA_SPECS } from '../../src/tetra/specs';
+import { TETRA_IDS } from '../../src/tetra/specs';
 
 const turned = (p: Plane, m: Mat3): Plane => ({ n: mat3Vec(m, p.n), d: p.d });
 
-describe.each(TETRA_IDS.filter((id) => !TETRA_SPECS[id].round))('%s meshes', (id) => {
+describe.each(TETRA_IDS.filter((id) => !tetraModel(id).spec.round))('%s meshes', (id) => {
   const model = tetraModel(id);
   const outside = model.pieces.slice(0, model.surface).filter((p): p is typeof p & { atom: NonNullable<typeof p.atom> } => p.atom !== null);
 

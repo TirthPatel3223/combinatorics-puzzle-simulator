@@ -41,3 +41,9 @@ export async function readyPieces<T>(model: { readonly spec: { readonly id: stri
   // The part in the middle, if there is one, comes last in the file.
   return only ? only.map((i) => stored[i]) : stored.slice(0, model.pieces.length);
 }
+
+/** Scrambles of a puzzle that takes long to find one, as the page plays them (src/render/readyScrambles.ts): `count` at most, or null if none are stored. */
+export function readyScrambles<T>(key: string, count: number): T[] | null {
+  const bytes = read(`${key}.scrambles`);
+  return bytes ? (JSON.parse(new TextDecoder().decode(bytes)) as T[]).slice(0, count) : null;
+}

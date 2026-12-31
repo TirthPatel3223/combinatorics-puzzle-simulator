@@ -36,7 +36,7 @@ if (opt('merge')) {
   process.exit(0);
 }
 
-const now = fingerprints(root);
+const now = await fingerprints(root);
 const before = args.includes('--all') ? {} : read(ledgerFile(ledger));
 const files = Object.keys(now).sort();
 const due = files.filter((f) => !now[f] || before[f] !== now[f]);

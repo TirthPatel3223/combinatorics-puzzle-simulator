@@ -5,11 +5,11 @@ import { ANGLES, CHOPPER_COLORS, CORD_COLORS, STINGRAY_COLORS } from '../../src/
 import { parseSequence, resolveMove } from '../../src/assorted/notation';
 import { buildPieces } from '../../src/assorted/render/csg';
 import { stickerOutlines } from '../../src/assorted/render/outline';
-import { halvesOf, kindsOf, pairShares, scramble, seededRng } from '../../src/assorted/scramble';
+import { halvesOf, kindsOf, pairShares, scramble, seededRng, hydrateScramble, type PortableScramble } from '../../src/assorted/scramble';
 import { State, invertTurn } from '../../src/assorted/state';
 import { gap } from '../../src/assorted/surface';
 import { type Vec3, dot, length, mat3Vec, sub } from '../../src/puzzle/vec';
-import { readyPieces } from '../ready';
+import { readyPieces, readyScrambles } from '../ready';
 import { modelOf } from './checks';
 
 const STINGRAY = 'verypuzzle-stingray';
@@ -159,9 +159,11 @@ describe("VeryPuzzle's balls with a cube's axes", () => {
     const turned = model.pieces.map(() => 0);
     let apart = 0;
     const seeds = Array.from({ length: 10 }, (_, i) => i + 1);
+    // Most of them are those that the page plays first.
+    const found = readyScrambles<PortableScramble>(id, seeds.length - 1);
     for (const seed of seeds) {
       const st = State.solved(model);
-      const { turns } = scramble(model, seededRng(seed));
+      const { turns } = found?.[seed - 2] ? hydrateScramble(model, found[seed - 2]) : scramble(model, seededRng(seed));
       for (const t of turns) expect(st.apply(t)).toBe(true);
       model.pieces.forEach((_, i) => (turned[i] += st.orientation(i) ? 1 : 0));
       if (id === F1) apart += halves.filter(([a, b]) => st.orientation(a) !== st.orientation(b)).length / halves.length;

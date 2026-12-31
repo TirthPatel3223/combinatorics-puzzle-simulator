@@ -65,10 +65,17 @@ export function apart(p: Float64Array, q: Float64Array, m: ArrayLike<number>): b
   return false;
 }
 
+/** What two solids have in common: its volume and its surface. */
+export interface Shared {
+  readonly volume: number;
+  readonly area: number;
+}
+const NOTHING: Shared = { volume: 0, area: 0 };
+
 /** Remembers what it has measured; keep one for as long as the shapes are the same. The shapes must not be deleted before. */
 export class Overlaps {
   private readonly shapes = new Map<Manifold, { id: number; corners: Float64Array }>();
-  private readonly known = new Map<string, number>();
+  private readonly known = new Map<string, Shared>();
   /** Pairs that had to be cut. */
   cuts = 0;
 
@@ -87,6 +94,10 @@ export class Overlaps {
 
   /** The volume that a and b share. */
   volume(a: Placed, b: Placed): number {
+    return this.shared(a, b).volume;
+  }
+
+  shared(a: Placed, b: Placed): Shared {
     let [s, t] = [this.look(a.shape), this.look(b.shape)];
     if (s.id > t.id) [a, b, s, t] = [b, a, t, s];
     let m = seenFrom(a.at, b.at);
@@ -101,12 +112,12 @@ export class Overlaps {
     key = `${s.id} ${t.id} ${key}`;
     let v = this.known.get(key);
     if (v === undefined) {
-      v = 0;
+      v = NOTHING;
       if (s.corners.length && t.corners.length && !apart(s.corners, t.corners, m)) {
         this.cuts++;
         const there = b.shape.transform(m);
         const both = a.shape.intersect(there);
-        v = both.volume();
+        v = { volume: both.volume(), area: both.surfaceArea() };
         both.delete();
         there.delete();
       }

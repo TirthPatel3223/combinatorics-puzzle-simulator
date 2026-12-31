@@ -59,9 +59,8 @@ describe('Mixup engine catalog & invariants across all 29 puzzles', () => {
     }
   });
 
-  it('thoroughly scrambles, separates multi-layer/cap/split orbits, and shape-shifts all models', () => {
-    for (let i = 0; i < MIXUP_CATALOG.length; i++) {
-      const spec = MIXUP_CATALOG[i];
+  it.each(MIXUP_CATALOG.map((spec, i) => [spec.id, spec, i] as const))('thoroughly scrambles %s, separates multi-layer/cap/split orbits, and shape-shifts it', (_, spec, i) => {
+    {
       const state = MixupState.solved(spec);
       const moves = scrambleMixup(state, undefined, 0x517ed3a1 + i * 97);
       expect(moves.length, `${spec.id} full scramble length`).toBeGreaterThanOrEqual(30);

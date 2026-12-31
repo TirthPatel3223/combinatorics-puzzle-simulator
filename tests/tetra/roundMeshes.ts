@@ -4,14 +4,14 @@ import { loadManifoldKernel } from '../../src/render/manifold';
 import { tetraModel } from '../../src/tetra/pieces';
 import { buildVisuals, roundSolids } from '../../src/tetra/render/meshes';
 import { generateScramble } from '../../src/tetra/scramble';
-import { TETRA_IDS, TETRA_SPECS } from '../../src/tetra/specs';
+import { TETRA_IDS } from '../../src/tetra/specs';
 import { TetraState } from '../../src/tetra/state';
 import { Overlaps } from '../../tools/test/overlap';
 import { clashes } from '../../tools/tetra/solids';
 
 /** The round puzzles are many: every file takes its share of them, so that they run side by side. */
 export function checkRound(part: number, parts: number): void {
-  describe.each(TETRA_IDS.filter((id) => TETRA_SPECS[id].round).filter((_, i) => i % parts === part))('%s meshes', (id) => {
+  describe.each(TETRA_IDS.filter((id) => tetraModel(id).spec.round).filter((_, i) => i % parts === part))('%s meshes', (id) => {
     const model = tetraModel(id);
     // The drawn bodies as closed solids, one per kind of piece, and what is drawn of them.
     const solids: Manifold[] = [];

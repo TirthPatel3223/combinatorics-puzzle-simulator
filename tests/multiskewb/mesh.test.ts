@@ -20,6 +20,7 @@ import {
 import { buildVisuals, groupPlacement } from '../../src/multiskewb/render/meshes';
 import { scrambleMoves } from '../../src/multiskewb/scramble';
 import { MultiSkewbState } from '../../src/multiskewb/state';
+import { Overlaps, mat4Of } from '../../tools/test/overlap';
 
 let wasm: ManifoldToplevel;
 let geo: Record<PieceKind, ShapeGeometry>;
@@ -295,6 +296,7 @@ describe('Multi-Skewb meshes', () => {
       const place = (solid: Manifold, m: Mat3) =>
         keep(solid.transform([m[0], m[3], m[6], 0, m[1], m[4], m[7], 0, m[2], m[5], m[8], 0, 0, 0, 0, 1]));
 
+      const overlaps = new Overlaps();
       const state = MultiSkewbState.solved();
       const check = (move: Move, t: number) => {
         const axis = normalize(CORNERS[move.corner].vertex);
@@ -308,13 +310,13 @@ describe('Multi-Skewb meshes', () => {
           z * x * (1 - c) - y * s, z * y * (1 - c) + x * s, c + z * z * (1 - c),
         ];
         const moving = new Set(state.members(move.corner));
-        const solids = PIECES.map((p, i) => {
+        const placed = PIECES.map((p, i) => {
           const pose = mat3Mul(state.pose(i), p.rot);
-          return place(shapes.get(p.kind)!, moving.has(i) ? mat3Mul(spin, pose) : pose);
+          return { shape: shapes.get(p.kind)!, at: mat4Of(moving.has(i) ? mat3Mul(spin, pose) : pose) };
         });
-        const still = keep(wasm.Manifold.union(solids.filter((_, i) => !moving.has(i))));
-        const turned = keep(wasm.Manifold.union(solids.filter((_, i) => moving.has(i))));
-        expect(keep(still.intersect(turned)).volume()).toBeLessThan(1e-7);
+        let shared = 0;
+        for (const i of moving) placed.forEach((other, j) => (shared += moving.has(j) ? 0 : overlaps.volume(placed[i], other)));
+        expect(shared).toBeLessThan(1e-7);
       };
       // at rest: every pair
       const rest = PIECES.map((p) => place(shapes.get(p.kind)!, p.rot));
