@@ -10,7 +10,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { rolldown } from 'rolldown';
 
-/** Whatever these say holds for every test. */
+/** Whatever these say holds for every test: after a change to one of them, all run. */
 const SHARED = ['package-lock.json', 'vite.config.ts', 'tsconfig.json', 'tests/setup.ts', 'tests/ready.ts', 'src/render/modelStore.ts', 'src/render/geometryFile.ts', 'tools/bake/plugin.mjs', 'tools/bake/groups.mjs', 'tools/test/fingerprint.mjs'];
 /**
  * Hands out ready-made models and pieces. They count only while the code that made them is unchanged, and every test that asks for them

@@ -63,11 +63,11 @@ describe("VeryPuzzle's balls with a cube's axes", () => {
     for (const list of [STINGRAY_COLORS, CORD_COLORS, CHOPPER_COLORS]) expect(new Set(Object.values(list)).size).toBe(Object.keys(list).length);
   });
 
-  it('draw every sticker in one part, a frame with one window, and the marks on top', async () => {
+  it.each(ALL)('draw every sticker in one part, a frame with one window, and the marks on top: %s', async (id) => {
     const wasm = await Module();
     wasm.setup();
     const area = (l: readonly (readonly [number, number])[]) => l.reduce((s, a, i) => s + a[0] * l[(i + 1) % l.length][1] - l[(i + 1) % l.length][0] * a[1], 0) / 2;
-    for (const id of ALL) {
+    {
       const model = modelOf(id);
       let [frames, marks] = [0, 0];
       model.pieces.forEach((p) => {

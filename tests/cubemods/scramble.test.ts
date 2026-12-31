@@ -7,22 +7,27 @@ import { specOf } from '../../src/cubemods/specs';
 import { State, invertTurn } from '../../src/cubemods/state';
 import { type Vec3, length, mat3Vec, sub } from '../../src/puzzle/vec';
 import { readyScrambles } from '../ready';
+import { lazy } from '../lazy';
 
 const mean = (a: readonly number[]) => a.reduce((x, y) => x + y, 0) / a.length;
 
 describe.each(CUBEMODS.map((p) => [p.id] as const))('scrambles of %s', (id) => {
-  const model = modelOf(specOf(id));
-  const seeds = model.spec.jumbles ? [1, 2, 3, 4, 5, 6] : Array.from({ length: id === 'limcube-mixup-skewb-prism' ? 10 : 20 }, (_, i) => i + 1);
-  // Where finding one takes long, one new one and some of those that the page plays first. What jumbles has to be broken up well in every single one: all new.
-  const ready = model.spec.jumbles ? null : readyScrambles<PortableScramble>(id, seeds.length - 1);
-  const made = new Map<number, PortableScramble>();
-  const list = seeds.map((seed, i) => () => {
-    if (i && ready?.[i - 1]) return ready[i - 1];
-    if (!made.has(seed)) made.set(seed, scramblePortable(model, seed));
-    return made.get(seed)!;
+  const setup = lazy(() => {
+    const model = modelOf(specOf(id));
+    const seeds = model.spec.jumbles ? [1, 2, 3, 4, 5, 6] : Array.from({ length: id === 'limcube-mixup-skewb-prism' ? 10 : 20 }, (_, i) => i + 1);
+    // Where finding one takes long, one new one and some of those that the page plays first. What jumbles has to be broken up well in every single one: all new.
+    const ready = model.spec.jumbles ? null : readyScrambles<PortableScramble>(id, seeds.length - 1);
+    const made = new Map<number, PortableScramble>();
+    const list = seeds.map((seed, i) => () => {
+      if (i && ready?.[i - 1]) return ready[i - 1];
+      if (!made.has(seed)) made.set(seed, scramblePortable(model, seed));
+      return made.get(seed)!;
+    });
+    return { model, list };
   });
 
   it('are real turns, listed by name, that undo back to solved, and mix every kind of piece', () => {
+    const { model, list } = setup();
     const home: number[] = [];
     const together: number[] = [];
     const halves = halvesOf(model);
@@ -61,6 +66,7 @@ describe.each(CUBEMODS.map((p) => [p.id] as const))('scrambles of %s', (id) => {
   });
 
   it('reach the page from the worker unchanged', () => {
+    const { model, list } = setup();
     if (!model.spec.jumbles) return;
     const other = modelOf(specOf(id));
     const s = hydrateScramble(other, structuredClone(list[0]()));

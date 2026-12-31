@@ -23,6 +23,7 @@
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { join, resolve } from 'node:path';
 import { readIndex } from '../bake/plugin.mjs';
 import { LONG, plan, readTimings } from './deal.mjs';
@@ -89,7 +90,8 @@ else {
 const went = {};
 let status = 0;
 if (own.length) {
-  const run = runTests(root, own, known, ['--reporter=dot']);
+  // All cores: left to itself vitest keeps one free.
+  const run = runTests(root, own, known, ['--reporter=dot', `--maxWorkers=${availableParallelism()}`]);
   status = run.status;
   for (const f of run.files) {
     const u = own.find((o) => o.path === f.path);
