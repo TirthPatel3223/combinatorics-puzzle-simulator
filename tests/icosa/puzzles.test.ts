@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { GROUP } from '../../src/icosa/frame';
 import { ICOSA_PUZZLES, type IcosaId } from '../../src/icosa/ids';
-import { Model } from '../../src/icosa/model';
+import { type Model, modelOf as storedModelOf } from '../../src/icosa/model';
 import { formatMove, invertMove, parseSequence, resolveMove } from '../../src/icosa/notation';
 import { SPECS, specOf } from '../../src/icosa/specs';
 import { State, flowerTurns, gripAxis, gripLayer, stepsIn } from '../../src/icosa/state';
 
 const models = new Map<string, Model>();
-const modelOf = (id: string) => models.get(id) ?? models.set(id, new Model(specOf(id))).get(id)!;
+const modelOf = (id: string) => models.get(id) ?? models.set(id, storedModelOf(specOf(id))).get(id)!;
 
 /** Turning parts and what shows, checked against the makers' and the museum's descriptions (docs/icosahedra.md). */
 const COUNTS: Record<IcosaId, { axes: number; pieces: number; stickers: number }> = {

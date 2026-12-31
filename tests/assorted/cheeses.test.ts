@@ -1,13 +1,13 @@
-import Module from 'manifold-3d';
 import { describe, expect, it } from 'vitest';
 import type { AssortedId } from '../../src/assorted/ids';
-import { Model } from '../../src/assorted/model';
+import { type Model, modelOf } from '../../src/assorted/model';
 import { parseSequence, resolveMove } from '../../src/assorted/notation';
 import { INK, buildPieces } from '../../src/assorted/render/csg';
 import { specOf } from '../../src/assorted/specs';
 import { State } from '../../src/assorted/state';
+import { readyPieces } from '../ready';
 
-const model = (id: AssortedId) => new Model(specOf(id));
+const model = (id: AssortedId) => modelOf(specOf(id));
 const after = (m: Model, text: string) => {
   const st = State.solved(m);
   for (const move of parseSequence(m, text)) expect(st.apply(resolveMove(st, move)!)).toBe(true);
@@ -44,10 +44,8 @@ describe('cheeses, the star and the magic wheel', () => {
   });
 
   it.each(['kanyon-square-honeycomb', 'lefun-2-layered-cheese-puzzle', 'diansheng-galaxy-2x2-magic-wheel'] as const)('%s: its pieces have their own colours all the way through', async (id) => {
-    const wasm = await Module();
-    wasm.setup();
     const m = model(id);
-    buildPieces(wasm, m, m.pieces).forEach((b, i) => {
+    (await readyPieces(m, (wasm) => buildPieces(wasm, m, m.pieces))).forEach((b, i) => {
       const own = new Set(m.pieces[i].spots.map((s) => m.spec.colors[s.color]));
       const shown = new Set(Array.from(b.paint, (f) => (f < 0 ? 'plastic' : f >= INK ? m.spec.colors[f - INK] : m.spec.colors[m.spec.body[f].color])));
       expect([...shown].sort()).toEqual([...own].sort());

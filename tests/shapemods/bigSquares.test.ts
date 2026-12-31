@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ShapeModId } from '../../src/shapemods/ids';
-import { Model } from '../../src/shapemods/model';
+import { type Model, modelOf as storedModelOf } from '../../src/shapemods/model';
 import { formatTurn, parseTurns } from '../../src/shapemods/notation';
 import { colorAt } from '../../src/shapemods/parts';
 import { mulberry32, openSteps, scramble, slicesOf } from '../../src/shapemods/scramble';
@@ -9,7 +9,7 @@ import { State } from '../../src/shapemods/state';
 
 const made = new Map<string, Model>();
 const modelOf = (id: ShapeModId): Model => {
-  if (!made.has(id)) made.set(id, new Model(specOf(id)));
+  if (!made.has(id)) made.set(id, storedModelOf(specOf(id)));
   return made.get(id)!;
 };
 const after = (model: Model, alg: string): State => {

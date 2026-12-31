@@ -1,21 +1,19 @@
-import Module from 'manifold-3d';
 import { describe, expect, it } from 'vitest';
 import type { ShapeModId } from '../../src/shapemods/ids';
-import { Model } from '../../src/shapemods/model';
+import { modelOf } from '../../src/shapemods/model';
 import { buildPieces } from '../../src/shapemods/render/csg';
 import { specOf } from '../../src/shapemods/specs';
+import { readyPieces } from '../ready';
 
 /** Builds the meshes of some puzzles. In several test files, so that they run side by side. */
 export function checkBodies(ids: readonly ShapeModId[]): void {
   describe('bodies', () => {
     it.each(ids.map((id) => [id] as const))('%s has whole meshes, and no sticker in two parts', async (id) => {
-      const wasm = await Module();
-      wasm.setup();
-      const model = new Model(specOf(id));
+      const model = modelOf(specOf(id));
       const reach = model.radius + 0.011;
       const [x, y, z] = model.spec.middle ?? [0, 0, 0];
       let stickers = 0;
-      buildPieces(wasm, model, model.pieces).forEach((b, i) => {
+      (await readyPieces(model, (wasm) => buildPieces(wasm, model, model.pieces))).forEach((b, i) => {
         stickers += new Set(b.paint.filter((p) => p >= 0)).size;
         expect(b.indices.length, `piece ${i}`).toBeGreaterThan(30);
         expect(b.faults, `piece ${i}`).toBe(0);

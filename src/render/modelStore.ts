@@ -38,7 +38,16 @@ export const decodeParts = (text: string): Parts =>
     return o && typeof o === 'object' && o.$ ? TYPED[o.$].from(o.v) : v;
   }) as Parts;
 
-export const storedModel = (key: string): Parts | undefined => loaded.get(key);
+/** Where to look for a model that nobody has provided yet: the tests read the files from the disk (tests/setup.ts). */
+let source: ((key: string) => Parts | undefined) | null = null;
+export const modelsFrom = (look: typeof source): void => {
+  source = look;
+};
+
+export const storedModel = (key: string): Parts | undefined => {
+  if (source && !loaded.has(key)) provideModel(key, source(key));
+  return loaded.get(key);
+};
 export const provideModel = (key: string, parts: Parts | undefined): void => void (parts && loaded.set(key, parts));
 
 /** What `make` finds with `stored` belongs to this puzzle. */
@@ -58,8 +67,8 @@ export function stored<T>(part: string, make: () => T): T {
   const { key, used } = current;
   if (used.has(part)) throw new Error(`${key}: two parts are called ${part}`);
   used.add(part);
-  const known = loaded.get(key);
-  if (known && !recorder && Object.hasOwn(known, part)) return known[part] as T;
+  const known = recorder ? undefined : storedModel(key);
+  if (known && Object.hasOwn(known, part)) return known[part] as T;
   const value = make();
   recorder?.(key, part, value);
   return value;

@@ -2,7 +2,7 @@
 import Module from 'manifold-3d';
 import { describe, expect, it } from 'vitest';
 import type { AssortedId } from '../../src/assorted/ids';
-import { Model } from '../../src/assorted/model';
+import { type Model, modelOf as storedModelOf } from '../../src/assorted/model';
 import { parseSequence, resolveMove } from '../../src/assorted/notation';
 import { buildPieces } from '../../src/assorted/render/csg';
 import { halvesOf } from '../../src/assorted/scramble';
@@ -11,7 +11,7 @@ import { State } from '../../src/assorted/state';
 import { gap } from '../../src/assorted/surface';
 
 const models = new Map<AssortedId, Model>();
-const modelOf = (id: AssortedId) => models.get(id) ?? models.set(id, new Model(specOf(id))).get(id)!;
+const modelOf = (id: AssortedId) => models.get(id) ?? models.set(id, storedModelOf(specOf(id))).get(id)!;
 const after = (id: AssortedId, text: string) => {
   const model = modelOf(id);
   const st = State.solved(model);

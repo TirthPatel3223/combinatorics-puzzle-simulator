@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { ASSORTED, type AssortedId } from '../../src/assorted/ids';
-import { Model } from '../../src/assorted/model';
+import { modelOf } from '../../src/assorted/model';
 import { cycleOf } from '../../src/assorted/spec';
 import { specOf } from '../../src/assorted/specs';
 import { groupHtml, hasModes, keysHint, turnKeys, turnLayout } from '../../src/assorted/ui/turns';
 
 describe('turn buttons', () => {
   it.each(ASSORTED.map((p) => p.id))('%s: every turn has its button, both ways unless it is a half turn, in styled rows', (id) => {
-    const model = new Model(specOf(id));
+    const model = modelOf(specOf(id));
     const layout = turnLayout(model);
     const html = layout.groups.map((g) => groupHtml(model, g)).join('');
     model.spec.grips.forEach((g, i) => {
@@ -19,12 +19,12 @@ describe('turn buttons', () => {
   });
 
   it('offer whole turns or the next stop only where some layer has both', () => {
-    const modes = (id: AssortedId) => hasModes(new Model(specOf(id)));
+    const modes = (id: AssortedId) => hasModes(modelOf(specOf(id)));
     expect(modes('oskar-sloppy-3x3x3')).toBe(false);
     expect(modes('dayan-12-axis-hexadecagon')).toBe(false);
     expect(modes('mf8-curvy-copter-iii')).toBe(true);
     expect(modes('sengso-war-drum-4')).toBe(false);
-    const sloppy = new Model(specOf('oskar-sloppy-3x3x3'));
+    const sloppy = modelOf(specOf('oskar-sloppy-3x3x3'));
     expect(keysHint(sloppy, turnLayout(sloppy))).not.toContain('Jumble');
   });
 });

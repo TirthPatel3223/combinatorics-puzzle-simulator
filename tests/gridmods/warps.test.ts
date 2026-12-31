@@ -1,4 +1,3 @@
-import Module from 'manifold-3d';
 import { describe, expect, it } from 'vitest';
 import type { GridModId } from '../../src/gridmods/ids';
 import { Model } from '../../src/gridmods/model';
@@ -9,6 +8,7 @@ import { State } from '../../src/gridmods/state';
 import { gap, normalAt, ridged, wavy } from '../../src/gridmods/surface';
 import { WARPS, inRing } from '../../src/gridmods/warps';
 import { type Vec3, add, length, scale, sub } from '../../src/puzzle/vec';
+import { readyPieces } from '../ready';
 import { checkBodies } from './bodies';
 
 const IDS = Object.keys(WARPS) as GridModId[];
@@ -34,10 +34,8 @@ describe.each(IDS)('%s', (id) => {
   });
 
   it('shows as many colours on every piece as it should', async () => {
-    const wasm = await Module();
-    wasm.setup();
     let i = 0;
-    for (const b of pieceBuilder(wasm, model, model.pieces)) {
+    for (const b of await readyPieces(model, (wasm) => pieceBuilder(wasm, model, model.pieces))) {
       const { block } = model.pieces[i++];
       const outer = [0, 1, 2].filter((k) => !Number.isFinite(block.lo[k]) || !Number.isFinite(block.hi[k])).length;
       const colors = new Set([...b.paint].filter((p) => p >= 0)).size;

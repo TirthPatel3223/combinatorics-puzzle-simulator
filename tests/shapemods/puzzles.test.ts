@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SHAPE_MODS, type ShapeModId } from '../../src/shapemods/ids';
-import { Model } from '../../src/shapemods/model';
+import { type Model, modelOf } from '../../src/shapemods/model';
 import { formatTurn, parseTurns } from '../../src/shapemods/notation';
 import { mulberry32, scramble } from '../../src/shapemods/scramble';
 import { specOf } from '../../src/shapemods/specs';
@@ -46,7 +46,7 @@ const FACTS: Record<ShapeModId, readonly [pieces: number, free: string]> = {
 const run = (model: Model, state: State, turns: readonly Turn[]) => turns.forEach((t) => expect(state.apply(t), formatTurn(model, t)).toBe(true));
 
 describe.each(SHAPE_MODS.map((p) => [p.id] as const))('%s', (id) => {
-  const model = new Model(specOf(id));
+  const model = modelOf(specOf(id));
   const { grips, circle, loose } = model.spec;
   /** Of the three slices one or two always meet a wide wedge. */
   const shut = id === 'ge-square-5-plus' ? 1 : id === 'ge-ghost-square-5-plus' ? 2 : 0;

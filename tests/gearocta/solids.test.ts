@@ -10,6 +10,7 @@ import { FACE_DIST, PART_KINDS, buildGearOctaGeometry, buildParts, defaultFillet
 import { generateScramble } from '../../src/gearocta/scramble';
 import { GearOctaState } from '../../src/gearocta/state';
 import { type Mat3, axisAngleMat3, dot, mat3Mul, mat3Vec } from '../../src/puzzle/vec';
+import { Overlaps } from '../../tools/test/overlap';
 
 let wasm: ManifoldToplevel;
 beforeAll(async () => {
@@ -78,12 +79,13 @@ describe('nothing collides', () => {
     scoped((keep) => {
       const parts = buildParts(wasm, keep);
       const st = GearOctaState.solved().applyAll(prefix);
+      const overlaps = new Overlaps();
       let worst = { mm3: 0, at: '' };
       for (const mv of moves) {
         const moving = new Set(st.moving(mv.corner));
         for (let i = 0; i <= steps; i++) {
           const q = i / steps;
-          scoped((k) => {
+          scoped(() => {
             const layer = axisAngleMat3(CORNER_AXIS[mv.corner], (-q * Math.PI) / 2);
             const body = [
               ...PIECES.map((p) => ({ name: p.name, on: moving.has(p.id), solid: parts[p.kind === 'corner' ? 'cornerGear' : p.kind === 'edge' ? 'edgeGear' : 'face'].solid, m: moving.has(p.id) ? midTurn(st, mv, q, p.id) : st.matrix(p.id) })),
@@ -91,13 +93,11 @@ describe('nothing collides', () => {
                 const on = dot(CORNER_AXIS[mv.corner], s.dir) > 0.3;
                 return { name: `carrier ${s.id}`, on, solid, m: on ? mat3Mul(layer, s.frame) : s.frame };
               }),
-            ].map((b) => ({ ...b, placed: k(b.solid.transform(mat4(b.m))) }));
-            const boxes = body.map((b) => b.placed.boundingBox());
+            ].map(({ name, on, solid, m }) => ({ name, on, shape: solid, at: mat4(m) }));
             for (let a = 0; a < body.length; a++) {
               for (let b = a + 1; b < body.length; b++) {
                 if (!body[a].on && !body[b].on && i > 0) continue;
-                if ([0, 1, 2].some((x) => boxes[a].min[x] > boxes[b].max[x] || boxes[b].min[x] > boxes[a].max[x])) continue;
-                const v = k(body[a].placed.intersect(body[b].placed)).volume() * CORNER_MM ** 3;
+                const v = overlaps.volume(body[a], body[b]) * CORNER_MM ** 3;
                 if (v > worst.mm3) worst = { mm3: v, at: `${body[a].name} / ${body[b].name} at ${q} of ${mv.corner}` };
               }
             }

@@ -1,11 +1,13 @@
 /** What every scramble must be; the test files share the puzzles out. */
 import { describe, expect, it } from 'vitest';
 import { ASSORTED, type AssortedId } from '../../src/assorted/ids';
-import { Model } from '../../src/assorted/model';
+import { modelOf } from '../../src/assorted/model';
 import { parseSequence, resolveMove } from '../../src/assorted/notation';
-import { homeShare, hydrateScramble, intact, pairShares, scramble, scramblePortable, seededRng } from '../../src/assorted/scramble';
+import { type PortableScramble, homeShare, hydrateScramble, intact, pairShares, scramblePortable } from '../../src/assorted/scramble';
 import { specOf } from '../../src/assorted/specs';
 import { State, invertTurn } from '../../src/assorted/state';
+import { readyScrambles } from '../ready';
+import { lazy } from '../lazy';
 
 const mean = (a: readonly number[]) => a.reduce((x, y) => x + y, 0) / a.length;
 
@@ -18,14 +20,25 @@ const HOME: Partial<Record<AssortedId, number>> = { 'lanlan-five-star': 0.7, 'wi
 
 export function checkScrambles(share: number, of: number): void {
 describe.each(ASSORTED.map((p) => [p.id] as const).filter((_, i) => i % of === share))('scrambles of %s', (id) => {
-  const model = new Model(specOf(id));
-  const seeds = model.spec.jumbles ? [1, 2] : model.count > 120 || id === 'fangshi-limcube-3x3-dreidel-v2' ? [1, 2, 3, 4] : Array.from({ length: 12 }, (_, i) => i + 1);
+  const setup = lazy(() => {
+    const model = modelOf(specOf(id));
+    const seeds = model.spec.jumbles ? [1, 2] : model.count > 120 || id === 'fangshi-limcube-3x3-dreidel-v2' ? [1, 2, 3, 4] : Array.from({ length: 12 }, (_, i) => i + 1);
+    // Where finding one takes long, one new one and some of those that the page plays first.
+    const ready = readyScrambles<PortableScramble>(id, seeds.length - 1);
+    const made = new Map<number, PortableScramble>();
+    const list = seeds.map((seed, i) => () => {
+      if (i && ready?.[i - 1]) return ready[i - 1];
+      if (!made.has(seed)) made.set(seed, scramblePortable(model, seed));
+      return made.get(seed)!;
+    });
+    return { model, list };
+  });
 
   it('are real turns, listed by name, that undo back to solved, and mix every kind of piece', () => {
+    const { model, list } = setup();
     const home: number[] = [];
     const together: number[] = [];
-    for (const seed of seeds) {
-      const s = scramble(model, seededRng(seed));
+    for (const s of list.map((p) => hydrateScramble(model, p()))) {
       const st = State.solved(model);
       const listed = State.solved(model);
       s.turns.forEach((t, i) => {
@@ -55,9 +68,10 @@ describe.each(ASSORTED.map((p) => [p.id] as const).filter((_, i) => i % of === s
   });
 
   it('reach the page from the worker unchanged', () => {
+    const { model, list } = setup();
     if (!model.spec.jumbles) return;
-    const other = new Model(specOf(id));
-    const s = hydrateScramble(other, structuredClone(scramblePortable(model, 11)));
+    const other = modelOf(specOf(id));
+    const s = hydrateScramble(other, structuredClone((list[1] ?? list[0])()));
     const st = State.solved(other);
     for (const t of s.turns) expect(st.apply(t)).toBe(true);
     expect(st.isSolved()).toBe(false);

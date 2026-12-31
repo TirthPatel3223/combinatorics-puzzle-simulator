@@ -10,6 +10,7 @@ import { BauhiniaState } from '../../src/bauhinia2/state';
 import { type Mat3, type Vec3, add, axisAngleMat3, length, mat3Mul, scale, sub } from '../../src/puzzle/vec';
 import { AXES } from '../../src/bauhinia2/geometry';
 import { loadManifoldKernel } from '../../src/render/manifold';
+import { Overlaps, mat4Of } from '../../tools/test/overlap';
 
 const wasm = await loadManifoldKernel();
 const margin = LOOK.stickerMarginMm * MM;
@@ -69,11 +70,11 @@ it('gives every sticker one border, the same distance from every edge of its pie
 });
 
 const solids = SHAPES.map((_, i) => buildShapeSolid(wasm, i));
-const mat4 = (m: Mat3) => [m[0], m[3], m[6], 0, m[1], m[4], m[7], 0, m[2], m[5], m[8], 0, 0, 0, 0, 1] as Parameters<(typeof solids)[0]['transform']>[0];
+const overlaps = new Overlaps();
 
 /** The largest overlap, in cubic millimetres, between any two pieces placed by the matrices. */
 function worstOverlap(at: readonly Mat3[], ids: readonly number[]): number {
-  const placed = ids.map((i) => solids[PIECES[i].shape].transform(mat4(at[i])));
+  const placed = ids.map((i) => ({ shape: solids[PIECES[i].shape], at: mat4Of(at[i]) }));
   const middle = ids.map((i) => {
     const m = at[i];
     const c = SHAPE_SAMPLES[PIECES[i].shape].center;
@@ -84,12 +85,9 @@ function worstOverlap(at: readonly Mat3[], ids: readonly number[]): number {
     for (let b = a + 1; b < ids.length; b++) {
       const reach = SHAPE_SAMPLES[PIECES[ids[a]].shape].radius + SHAPE_SAMPLES[PIECES[ids[b]].shape].radius;
       if (length(sub(middle[a], middle[b])) > reach) continue;
-      const x = placed[a].intersect(placed[b]);
-      worst = Math.max(worst, x.volume() / MM ** 3);
-      x.delete();
+      worst = Math.max(worst, overlaps.volume(placed[a], placed[b]) / MM ** 3);
     }
   }
-  placed.forEach((m) => m.delete());
   return worst;
 }
 

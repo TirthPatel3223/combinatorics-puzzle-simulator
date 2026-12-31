@@ -8,6 +8,7 @@ import { buildPlateauStickerCrossSection, buildShapeCsg, buildShapeSolid } from 
 import { SunflowerModel, SunflowerState } from '../../src/sunflower/state';
 import { loadManifoldKernel } from '../../src/render/manifold';
 import { rotationByAngle } from '../../src/curvy/orient';
+import { Overlaps } from '../../tools/test/overlap';
 
 const MM3_PER_UNIT3 = Math.pow(EDGE_MM / 2, 3);
 
@@ -80,28 +81,16 @@ describe('LanLan Sunflower Cube CSG meshes and physical clearance', () => {
 
     const rawBodies = SHAPES.map((_, i) => buildShapeSolid(wasm, i));
 
+    const overlaps = new Overlaps();
     const maxPairOverlapMm3 = (matrices: readonly Mat3[]): number => {
-      const placed = PIECES.map((p, i) => rawBodies[p.shape].transform(toColMajor4x4(matrices[i])));
-      const bbs = placed.map((m) => m.boundingBox());
+      const placed = PIECES.map((p, i) => ({ shape: rawBodies[p.shape], at: toColMajor4x4(matrices[i]) }));
       let worst = 0;
       for (let i = 0; i < PIECE_COUNT; i++) {
         for (let j = i + 1; j < PIECE_COUNT; j++) {
-          const a = bbs[i];
-          const b = bbs[j];
-          if (
-            a.max[0] < b.min[0] || b.max[0] < a.min[0] ||
-            a.max[1] < b.min[1] || b.max[1] < a.min[1] ||
-            a.max[2] < b.min[2] || b.max[2] < a.min[2]
-          ) {
-            continue;
-          }
-          const ov = placed[i].intersect(placed[j]);
-          const vol = ov.volume() * MM3_PER_UNIT3;
-          ov.delete();
+          const vol = overlaps.volume(placed[i], placed[j]) * MM3_PER_UNIT3;
           if (vol > worst) worst = vol;
         }
       }
-      placed.forEach((m) => m.delete());
       return worst;
     };
 

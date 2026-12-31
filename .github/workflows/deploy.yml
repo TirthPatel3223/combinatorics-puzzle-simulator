@@ -1,12 +1,13 @@
 name: Deploy to GitHub Pages
 
+# Started by hand on another branch it only runs the tests and the build: the site is made of main.
 on:
   push:
     branches: [main]
   workflow_dispatch:
     inputs:
       all_tests:
-        description: Run all tests, also those whose code has not changed since they passed
+        description: Run all tests, also those whose code has not changed since they passed, and without the ready-made models and pieces
         type: boolean
         default: false
 
@@ -21,49 +22,59 @@ concurrency:
 
 jobs:
   # The tests, dealt out to machines that work side by side. A test file whose code has not changed since it passed is not run again
-  # (tools/test/run.mjs). The site goes out only if all pass.
+  # (tools/test/run.mjs). The site goes out only if all pass. ARM machines are the faster ones; GitHub runs 20 jobs at a time: these and the build.
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     steps:
+      # Without the 270 MB of public/: run.mjs fetches what the tests of this machine read.
       - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/public/
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: npm
+          node-version: 24
       - uses: actions/cache/restore@v4
         with:
-          path: .test-ledger
-          key: test-ledger-${{ github.run_id }}
-          restore-keys: test-ledger-
-      - run: npm ci --prefer-offline --no-audit --no-fund
-      - run: node tools/test/run.mjs --shard=${{ matrix.shard }}/10 ${{ inputs.all_tests && '--all' || '' }}
+          path: .test-ledger/ledger.json
+          key: test-ledger-2-${{ github.run_id }}
+          restore-keys: test-ledger-2-
+      - run: npm ci --no-audit --no-fund
+      - run: node tools/test/run.mjs --shard=${{ matrix.shard }}/${{ strategy.job-total }} ${{ inputs.all_tests && '--all' || '' }} ${{ github.run_attempt > 1 && '--again' || '' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: test-ledger-${{ matrix.shard }}
-          path: .test-ledger/passed.json
+          path: .test-ledger/part.json
           include-hidden-files: true
+          overwrite: true
           retention-days: 1
 
-  # What has passed, for the next deploy.
+  # What has passed and how long it took, for the next deploy.
   remember:
     needs: test
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /tests/
       - uses: actions/cache/restore@v4
         with:
-          path: .test-ledger
-          key: test-ledger-${{ github.run_id }}
-          restore-keys: test-ledger-
+          path: .test-ledger/ledger.json
+          key: test-ledger-2-${{ github.run_id }}
+          restore-keys: test-ledger-2-
       - uses: actions/download-artifact@v4
         with:
           pattern: test-ledger-*
@@ -71,26 +82,36 @@ jobs:
       - run: node tools/test/run.mjs --merge=ledgers
       - uses: actions/cache/save@v4
         with:
-          path: .test-ledger
-          key: test-ledger-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .test-ledger/ledger.json
+          key: test-ledger-2-${{ github.run_id }}-${{ github.run_attempt }}
 
+  # The site, and the tests that look at its files.
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: npm
-      - run: npm ci --prefer-offline --no-audit --no-fund
-      - run: npm run build
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+      - run: |
+          node tools/test/run.mjs --site > site-tests.log 2>&1 & tests=$!
+          npm run build & build=$!
+          wait $build; built=$?
+          wait $tests; tested=$?
+          cat site-tests.log
+          exit $((built || tested))
+        shell: bash --noprofile --norc {0}
       - uses: actions/configure-pages@v5
+        if: github.ref == 'refs/heads/main'
       - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
         with:
           path: dist
 
   deploy:
     needs: [test, build]
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

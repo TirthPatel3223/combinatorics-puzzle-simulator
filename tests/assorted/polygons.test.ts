@@ -1,4 +1,3 @@
-import Module from 'manifold-3d';
 import { describe, expect, it } from 'vitest';
 import type { AssortedId } from '../../src/assorted/ids';
 import { parseSequence, resolveMove } from '../../src/assorted/notation';
@@ -7,6 +6,7 @@ import { gripAt } from '../../src/assorted/render/picking';
 import { scramble, seededRng } from '../../src/assorted/scramble';
 import { State } from '../../src/assorted/state';
 import { type Vec3, dot, length, mat3Vec, sub, scale } from '../../src/puzzle/vec';
+import { readyPieces } from '../ready';
 import { modelOf } from './checks';
 
 const ODD = ['kanyon-triangle-1', 'kanyon-curvy-pentagon-1', 'kanyon-heptagon-1'] as const;
@@ -116,11 +116,9 @@ describe('Square-1s of other shapes', () => {
   });
 
   it('are coloured plastic all through', async () => {
-    const wasm = await Module();
-    wasm.setup();
     for (const id of ALL.filter((i) => i !== 'mf8-super-square-1')) {
       const model = modelOf(id);
-      for (const b of buildPieces(wasm, model, model.pieces, false)) expect(b.paint.some((c) => c < 0), id).toBe(false);
+      for (const b of await readyPieces(model, (wasm) => buildPieces(wasm, model, model.pieces, false))) expect(b.paint.some((c) => c < 0), id).toBe(false);
     }
   });
 
@@ -129,10 +127,8 @@ describe('Square-1s of other shapes', () => {
    * pass each other where, at every distance, the resting half ends lower than the turning one begins.
    */
   it.each(ODD)('lets the halves of %s pass each other with like pieces above and below, and not otherwise', async (id) => {
-    const wasm = await Module();
-    wasm.setup();
     const model = modelOf(id);
-    const built = buildPieces(wasm, model, model.pieces);
+    const built = await readyPieces(model, (wasm) => buildPieces(wasm, model, model.pieces));
     const axis = model.spec.grips[model.gripNamed('S')].axis;
     const overlap = (text: string): number => {
       const st = after(id, text);

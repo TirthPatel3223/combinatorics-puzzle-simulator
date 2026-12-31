@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { REMOLDS, type RemoldId } from '../../src/remold/ids';
-import { Model } from '../../src/remold/model';
+import { type Model, modelOf } from '../../src/remold/model';
 import { formatTurn, parseTurns } from '../../src/remold/notation';
 import { mulberry32, scramble } from '../../src/remold/scramble';
 import { specOf } from '../../src/remold/specs';
 import { State, type Turn, invertTurn, stepsOf } from '../../src/remold/state';
+import { readyScrambles } from '../ready';
 
 /** Pieces, those that can be seen, stickers (0 on puzzles of coloured plastic), and the turns that are free in the solved puzzle. */
 const FACTS: Record<RemoldId, readonly [pieces: number, outside: number, stickers: number, free: string]> = {
@@ -97,7 +98,7 @@ const run = (model: Model, state: State, turns: readonly Turn[]) => {
 };
 
 describe.each(REMOLDS.map((p) => [p.id] as const))('%s', (id) => {
-  const model = new Model(specOf(id));
+  const model = modelOf(specOf(id));
   const { grips, lead } = model.spec;
 
   it('has its pieces and starts with the right turns free', () => {
@@ -143,8 +144,10 @@ describe.each(REMOLDS.map((p) => [p.id] as const))('%s', (id) => {
       expect(s.key()).toBe(start.key());
     });
     const seen = new Set<string>();
+    // Where finding one takes long, those that the page plays first, and one new one.
+    const found = readyScrambles<Turn[]>(id, 11);
     for (let seed = 1; seed <= 12; seed++) {
-      const turns = scramble(model, mulberry32(seed));
+      const turns = found?.[seed - 2] ?? scramble(model, mulberry32(seed));
       expect(turns.length).toBeGreaterThanOrEqual(model.spec.scramble * (model.spec.recipe ? 0.6 : 1));
       turns.forEach((t, i) => i && expect(t.grip).not.toBe(turns[i - 1].grip));
       const s = State.solved(model);

@@ -1,6 +1,5 @@
 import type { Manifold } from 'manifold-3d';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { Mat3 } from '../../src/puzzle/vec';
 import { loadManifoldKernel } from '../../src/render/manifold';
 import { BODIES, bodyMatrix } from '../../src/timurgearskewb/bodies';
 import { EDGE_MM } from '../../src/timurgearskewb/config';
@@ -8,6 +7,7 @@ import { CORNERS } from '../../src/timurgearskewb/geometry';
 import { type Move, SPIN, parseAlgorithm } from '../../src/timurgearskewb/notation';
 import { type PartKind, PART_KINDS, buildParts, defaultFillet, roundedSolid } from '../../src/timurgearskewb/render/solids';
 import { TimurGearSkewbState } from '../../src/timurgearskewb/state';
+import { Overlaps, mat4Of } from '../../tools/test/overlap';
 
 const MM3 = (EDGE_MM / 2) ** 3;
 let solids: Record<PartKind, Manifold>;
@@ -19,26 +19,19 @@ beforeAll(async () => {
   solids = Object.fromEntries(PART_KINDS.map((k) => [k, parts[k].solid])) as typeof solids;
   rounded = Object.fromEntries(PART_KINDS.map((k) => [k, roundedSolid(parts[k], defaultFillet())])) as typeof solids;
 }, 60000);
-const place = (m: Manifold, r: Mat3) => m.transform([r[0], r[3], r[6], 0, r[1], r[4], r[7], 0, r[2], r[5], r[8], 0, 0, 0, 0, 1]);
+const shared = new Overlaps();
 
 /** Overlaps in mm³ between any two bodies, by pair of kinds. */
 export function overlaps(s: TimurGearSkewbState, m: Move | null = null, t = 0): Map<string, number> {
-  const placed = BODIES.map((b) => {
-    const solid = place(solids[b.part], bodyMatrix(s, b, m, t));
-    return { b, solid, box: solid.boundingBox() };
-  });
+  const placed = BODIES.map((b) => ({ b, shape: solids[b.part], at: mat4Of(bodyMatrix(s, b, m, t)) }));
   const out = new Map<string, number>();
   for (let i = 0; i < placed.length; i++)
     for (let j = i + 1; j < placed.length; j++) {
       const [a, b] = [placed[i], placed[j]];
-      if ([0, 1, 2].some((k) => a.box.min[k] > b.box.max[k] || b.box.min[k] > a.box.max[k])) continue;
-      const x = a.solid.intersect(b.solid);
-      const v = x.volume() * MM3;
-      x.delete();
+      const v = shared.volume(a, b) * MM3;
       const key = [a.b.part, b.b.part].sort().join('+');
       if (v > 1e-6) out.set(key, Math.max(out.get(key) ?? 0, v));
     }
-  for (const p of placed) p.solid.delete();
   return out;
 }
 const after = (text: string) => TimurGearSkewbState.solved().applyAll(parseAlgorithm(text) as Move[]);

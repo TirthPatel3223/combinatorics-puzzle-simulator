@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { DIAMOND_SIZES, HIGH, sweep } from '../../src/assorted/families/diamond';
 import { FACES } from '../../src/assorted/kit';
-import { Model } from '../../src/assorted/model';
+import { modelOf } from '../../src/assorted/model';
 import { State } from '../../src/assorted/state';
 import { specOf } from '../../src/assorted/specs';
 import { gap } from '../../src/assorted/surface';
 import { type Vec3, axisAngleMat3, mat3Vec } from '../../src/puzzle/vec';
 
 describe('ji-dia-in-dia-octahedron', () => {
-  const model = new Model(specOf('ji-dia-in-dia-octahedron'));
+  const model = modelOf(specOf('ji-dia-in-dia-octahedron'));
 
   it('has six tips with four colours, twelve edges with two and eight corners with one', () => {
     const by = [1, 2, 4].map((n) => model.pieces.filter((p) => p.faces.length === n).length);

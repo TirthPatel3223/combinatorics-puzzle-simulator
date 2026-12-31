@@ -21,7 +21,8 @@ import { REMOLDS } from '../src/remold/ids';
 import { specOf as remoldSpec } from '../src/remold/specs';
 import { SHAPE_MODS } from '../src/shapemods/ids';
 import { specOf as shapemodSpec } from '../src/shapemods/specs';
-import { TETRA_SPECS } from '../src/tetra/specs';
+import { tetraModel } from '../src/tetra/pieces';
+import { TETRA_IDS } from '../src/tetra/specs';
 import { CLASSIFICATION, type LibraryCategoryId } from '../src/ui/classification';
 import { PUZZLE_LIBRARY } from '../src/ui/puzzleLibrary';
 
@@ -111,7 +112,7 @@ describe('a puzzle stands with its family', () => {
     ...GRID_MODS.map(({ id }) => byGrips(id, gridmodSpec(id).grips)),
     ...BANDAGED.map(({ id }) => byGrips(id, bandagedSpec(id, null).grips)),
     ...Object.values(DODECA_SPECS).map((s) => [s.id, linesOf(s.grips.map((g) => [g.n, g.order]))] as const),
-    ...Object.values(TETRA_SPECS).map(byRows),
+    ...TETRA_IDS.map((id) => byRows(tetraModel(id).spec)),
     ...Object.values(OCTA_SPECS).map(byRows),
     ...Object.values(GEM_SPECS).map(byRows),
     ...ICOSA_SPECS.map((s) => [s.id, linesOf(s.families.flatMap((f) => f.axes.map((a) => [a.a, f.order] as const)))] as const),

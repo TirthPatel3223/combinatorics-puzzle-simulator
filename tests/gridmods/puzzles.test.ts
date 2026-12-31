@@ -6,6 +6,7 @@ import { mulberry32, partners, scramble } from '../../src/gridmods/scramble';
 import { specOf } from '../../src/gridmods/specs';
 import { State, type Turn, invertTurn, stepsOf } from '../../src/gridmods/state';
 import { length, sub } from '../../src/puzzle/vec';
+import { lazy } from '../lazy';
 
 /** Pieces, and how many layers are free in the solved puzzle. */
 const FACTS: Record<GridModId, readonly [pieces: number, free: number]> = {
@@ -170,15 +171,19 @@ function pairs(model: Model): [number, number][] {
 }
 
 describe.each(GRID_MODS.map((p) => [p.id] as const))('%s', (id) => {
-  const model = new Model(specOf(id));
-  const { grips, lead, example } = model.spec;
-  const lined = () => {
-    const state = State.solved(model);
-    run(model, state, lead.flatMap((n) => parseTurns(model, n)));
-    return state;
-  };
+  const made = lazy(() => {
+    const model = new Model(specOf(id));
+    const { grips, lead, example } = model.spec;
+    const lined = () => {
+      const state = State.solved(model);
+      run(model, state, lead.flatMap((n) => parseTurns(model, n)));
+      return state;
+    };
+    return { model, grips, lead, example, lined };
+  });
 
   it('has its pieces and starts with the right turns free', () => {
+    const { model, grips, lead, lined } = made();
     const [pieces, free] = FACTS[id];
     expect(model.pieces.length).toBe(pieces);
     const state = State.solved(model);
@@ -189,6 +194,7 @@ describe.each(GRID_MODS.map((p) => [p.id] as const))('%s', (id) => {
   });
 
   it('comes round after whole turns, and refuses a blocked one without moving anything', () => {
+    const { grips, lined } = made();
     const start = lined();
     grips.forEach((g, grip) => {
       if (g.odd) return;
@@ -204,12 +210,14 @@ describe.each(GRID_MODS.map((p) => [p.id] as const))('%s', (id) => {
   });
 
   it('plays its example', () => {
+    const { model, example } = made();
     const s = State.solved(model);
     run(model, s, parseTurns(model, example));
     expect(s.key()).not.toBe(State.solved(model).key());
   });
 
   it('scrambles by legal turns that mix it, reads them back and undoes them', () => {
+    const { model } = made();
     const near = pairs(model);
     let joined = 0;
     const seeds = 6;
@@ -229,6 +237,7 @@ describe.each(GRID_MODS.map((p) => [p.id] as const))('%s', (id) => {
   });
 
   it('writes the same algorithms the scramble was given', () => {
+    const { model, lined } = made();
     // Every algorithm of the recipe is legal in the solved puzzle, or after the turns that line it up.
     const { recipe } = model.spec;
     recipe?.algorithms.forEach((a) => run(model, lined(), parseTurns(model, a)));

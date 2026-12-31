@@ -6,6 +6,7 @@ import { parseAlgorithm } from '../../src/gearworks/notation';
 import { buildParts, filletOf, roundedSolid } from '../../src/gearworks/render/solids';
 import { type GearworkSpec, specOf } from '../../src/gearworks/specs';
 import { loadManifoldKernel } from '../../src/render/manifold';
+import { Overlaps } from '../../tools/test/overlap';
 
 let wasm: ManifoldToplevel;
 beforeAll(async () => {
@@ -13,23 +14,18 @@ beforeAll(async () => {
 });
 
 /** Largest overlap in mm³ between two bodies, `t` of the way through a turn. */
-function worst(spec: GearworkSpec, k: Machine, solids: Record<string, Manifold>, s: State, m: Move | null = null, t = 0): [number, string] {
+function worst(spec: GearworkSpec, k: Machine, solids: Record<string, Manifold>, overlaps: Overlaps, s: State, m: Move | null = null, t = 0): [number, string] {
   const placed = k.bodies.map((b) => {
     const { m: r, at = [0, 0, 0] } = k.place(s, b.id, m, t);
-    const solid = solids[b.part].transform([r[0], r[3], r[6], 0, r[1], r[4], r[7], 0, r[2], r[5], r[8], 0, at[0], at[1], at[2], 1]);
-    return { part: b.part, solid, box: solid.boundingBox() };
+    return { part: b.part, shape: solids[b.part], at: [r[0], r[3], r[6], 0, r[1], r[4], r[7], 0, r[2], r[5], r[8], 0, at[0], at[1], at[2], 1] };
   });
   let max: [number, string] = [0, ''];
   for (let i = 0; i < placed.length; i++)
     for (let j = i + 1; j < placed.length; j++) {
       const [a, b] = [placed[i], placed[j]];
-      if ([0, 1, 2].some((c) => a.box.min[c] > b.box.max[c] || b.box.min[c] > a.box.max[c])) continue;
-      const x = a.solid.intersect(b.solid);
-      const v = x.volume() * (spec.mm / 2) ** 3;
-      x.delete();
+      const v = overlaps.volume(a, b) * (spec.mm / 2) ** 3;
       if (v > max[0]) max = [v, `${a.part}+${b.part}`];
     }
-  for (const p of placed) p.solid.delete();
   return max;
 }
 /** The turns to follow for every puzzle, after a few others. */
@@ -59,6 +55,7 @@ describe.each(GEARWORKS.map((g) => g.id))('%s', (id) => {
       for (const s of p.stickers) expect(s.indices.length, name).toBeGreaterThan(0);
     }
     const solids = Object.fromEntries(Object.entries(parts).map(([n, p]) => [n, p.solid]));
+    const overlaps = new Overlaps();
     const k = spec.machine();
     const report: string[] = [];
     let max = 0;
@@ -66,7 +63,7 @@ describe.each(GEARWORKS.map((g) => g.id))('%s', (id) => {
       const s = applyAll(k, k.solved(), parseAlgorithm(k, from) as Move[]);
       const [m] = parseAlgorithm(k, turn) as Move[];
       for (let i = 0; i < SAMPLES; i++) {
-        const [v, pair] = worst(spec, k, solids, s, m, i / (SAMPLES - 1));
+        const [v, pair] = worst(spec, k, solids, overlaps, s, m, i / (SAMPLES - 1));
         max = Math.max(max, v);
         if (v > 0.05) report.push(`${from} | ${turn} ${i}/${SAMPLES - 1}: ${pair} ${v.toFixed(3)} mm³`);
       }
@@ -79,6 +76,7 @@ it('a gear train with a wrong tooth count is caught', async () => {
   const { gearCube } = await import('../../src/gearworks/gearcube');
   const spec = specOf('qiyi-speed-gear-cube');
   const solids = Object.fromEntries(Object.entries(buildParts(wasm, (m) => m, spec)).map(([n, p]) => [n, p.solid]));
+  const overlaps = new Overlaps();
   const k = gearCube({ teeth: 4 });
-  expect(Math.max(...[0.25, 0.5, 0.75].map((t) => worst(spec, k, solids, k.solved(), { name: 'R', n: 1 }, t)[0]))).toBeGreaterThan(5);
+  expect(Math.max(...[0.25, 0.5, 0.75].map((t) => worst(spec, k, solids, overlaps, k.solved(), { name: 'R', n: 1 }, t)[0]))).toBeGreaterThan(5);
 }, 60_000);

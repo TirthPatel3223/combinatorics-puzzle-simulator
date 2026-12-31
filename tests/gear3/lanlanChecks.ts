@@ -1,9 +1,9 @@
-import type { Manifold, Mat4 } from 'manifold-3d';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { getGear3Spec } from '../../src/gear3/catalog';
 import { CUBE_GROUP, FACE_NORMAL, UF_FRAME, rotAxisAngle } from '../../src/gear3/geometry';
 import { buildGear3Model } from '../../src/gear3/model';
 import { GEAR_SPIN_PER_HALF_RAD, QUARTER_RAD, SLICE_RATIO } from '../../src/gear3/moves';
+import type { Keep } from '../../src/gear3/render/envelopes';
 import { meshVolume, toManifold } from '../../src/gear3/render/ballSolid';
 import { buildLanlanStickerSolids, lanlanShape, lanlanShell } from '../../src/gear3/render/lanlan';
 import { type Gear3Geometry, buildGear3Geometry, buildGear3Solids } from '../../src/gear3/render/pieces';
@@ -11,30 +11,25 @@ import { shellHit } from '../../src/gear3/render/shellSolid';
 import { generateGear3Scramble } from '../../src/gear3/scramble';
 import { Gear3State } from '../../src/gear3/state';
 import { mulberry32 } from '../../src/puzzle/moves';
-import { type Mat3, mat3Mul, mat3Transpose, mat3Vec, normalize } from '../../src/puzzle/vec';
+import { IDENTITY3, type Mat3, mat3Mul, mat3Transpose, mat3Vec, normalize } from '../../src/puzzle/vec';
 import type { BodyData } from '../../src/render/fillet';
-import { loadManifoldKernel, scoped } from '../../src/render/manifold';
+import { loadManifoldKernel } from '../../src/render/manifold';
+import { Overlaps, type Placed, mat4Of } from '../../tools/test/overlap';
 
-const toMat4 = (m: Mat3): Mat4 => [m[0], m[3], m[6], 0, m[1], m[4], m[7], 0, m[2], m[5], m[8], 0, 0, 0, 0, 1];
 /** Largest overlap allowed between two parts, in model units³ (1 unit = 30 mm): nothing but rounding noise. */
 const LIMIT = 1e-8;
 
-interface Item {
-  m: Manifold;
-  owner: string;
+interface Item extends Placed {
+  readonly owner: string;
 }
 
-function worstOverlap(items: readonly Item[]): { vol: number; pair: string } {
-  const boxes = items.map((i) => i.m.boundingBox());
+function worstOverlap(items: readonly Item[], overlaps: Overlaps): { vol: number; pair: string } {
   let vol = 0;
   let pair = '';
   for (let i = 0; i < items.length; i++) {
     for (let j = i + 1; j < items.length; j++) {
       if (items[i].owner === items[j].owner) continue; // a sticker lies on its own body
-      if ([0, 1, 2].some((k) => boxes[i].max[k] < boxes[j].min[k] || boxes[j].max[k] < boxes[i].min[k])) continue;
-      const x = items[i].m.intersect(items[j].m);
-      const v = x.volume();
-      x.delete();
+      const v = overlaps.volume(items[i], items[j]);
       if (v > vol) [vol, pair] = [v, `${items[i].owner} x ${items[j].owner}`];
     }
   }
@@ -131,68 +126,87 @@ export function checkLanlan({ id, stickers, colours }: LanlanFacts): void {
       }
     });
 
-    it('every piece is one solid, and no part passes through another (solved, one move, scrambled, mid-turn)', () => {
-      scoped((keep) => {
-        const solids = buildGear3Solids(wasm, keep, model);
-        const vinyl = buildLanlanStickerSolids(wasm, keep, model);
+    describe('every piece is one solid, and no part passes through another', () => {
+      const kept: { delete(): void }[] = [];
+      let solids: ReturnType<typeof buildGear3Solids>;
+      let vinyl: ReturnType<typeof buildLanlanStickerSolids>;
+      const overlaps = new Overlaps();
+      beforeAll(() => {
+        const keep: Keep = (m) => {
+          kept.push(m);
+          return m;
+        };
+        solids = buildGear3Solids(wasm, keep, model);
+        vinyl = buildLanlanStickerSolids(wasm, keep, model);
+      }, 300_000);
+      afterAll(() => kept.forEach((m) => m.delete()));
+
+      const place = (out: Item[], pid: number, gear: boolean, d: Mat3): void => {
+        const p = model.pieces[pid];
+        const owner = gear ? `${p.name}.gear` : p.name;
+        const body = gear ? solids.cogs[p.edgeIndex]! : solids.parts[pid];
+        for (const m of [body, ...(gear ? vinyl.cogs[p.edgeIndex] : vinyl.parts[pid])]) out.push({ shape: m, at: mat4Of(d), owner });
+      };
+      const pose = (st: Gear3State): Item[] => {
+        const out: Item[] = [{ shape: solids.core, at: mat4Of(IDENTITY3), owner: 'core' }];
+        for (const p of model.pieces) {
+          const back = mat3Transpose(CUBE_GROUP.elements[p.homeOri]);
+          place(out, p.id, false, mat3Mul(st.baseMatrix(p.id), back));
+          if (p.kind === 'edge') place(out, p.id, true, mat3Mul(st.cogMatrix(p.edgeIndex), back));
+        }
+        return out;
+      };
+      const check = (items: Item[], what: string): void => {
+        const o = worstOverlap(items, overlaps);
+        expect(o.vol, `${what} ${o.pair}`).toBeLessThan(LIMIT);
+      };
+      // The same scramble in every test, so that each can run on its own.
+      const mixed = () => Gear3State.solved(model).applyAll(generateGear3Scramble(model, mulberry32(123)));
+
+      it('one solid each', () => {
         for (const s of [...solids.parts, ...solids.cogs]) {
           const list = s!.decompose();
           expect(list).toHaveLength(1);
           list.forEach((m) => m.delete());
         }
-        const place = (out: Item[], pid: number, gear: boolean, d: Mat3): void => {
-          const p = model.pieces[pid];
-          const owner = gear ? `${p.name}.gear` : p.name;
-          const body = gear ? solids.cogs[p.edgeIndex]! : solids.parts[pid];
-          for (const m of [body, ...(gear ? vinyl.cogs[p.edgeIndex] : vinyl.parts[pid])]) out.push({ m: keep(m.transform(toMat4(d))), owner });
-        };
-        const pose = (st: Gear3State): Item[] => {
-          const out: Item[] = [{ m: solids.core, owner: 'core' }];
-          for (const p of model.pieces) {
-            const back = mat3Transpose(CUBE_GROUP.elements[p.homeOri]);
-            place(out, p.id, false, mat3Mul(st.baseMatrix(p.id), back));
-            if (p.kind === 'edge') place(out, p.id, true, mat3Mul(st.cogMatrix(p.edgeIndex), back));
-          }
-          return out;
-        };
-        const check = (items: Item[], what: string): void => {
-          const o = worstOverlap(items);
-          expect(o.vol, `${what} ${o.pair}`).toBeLessThan(LIMIT);
-        };
+      });
+
+      it('solved and after one move', () => {
         check(pose(Gear3State.solved(model)), 'solved');
         const one = Gear3State.solved(model);
         one.apply({ face: 'R', amount: 2 });
         check(pose(one), 'after R2');
-        const mixed = Gear3State.solved(model).applyAll(generateGear3Scramble(model, mulberry32(123)));
-        check(pose(mixed), 'scrambled');
+      }, 300_000);
 
-        // Turning from the scrambled state too: the pieces of these bodies differ from place to place.
-        for (const [st, face, times] of [
-          [Gear3State.solved(model), 'R', [0.07, 0.125, 0.25, 0.375, 0.44]],
-          [mixed, 'U', [0.1, 0.3]],
-        ] as const) {
-          const { layer, slice } = st.movingParts(face);
-          const axis = FACE_NORMAL[face];
-          for (const t of times) {
-            const outer = rotAxisAngle(axis, -QUARTER_RAD * 2 * t);
-            const middle = rotAxisAngle(axis, -QUARTER_RAD * 2 * SLICE_RATIO * t);
-            const [c, s] = [Math.cos(GEAR_SPIN_PER_HALF_RAD * t), Math.sin(GEAR_SPIN_PER_HALF_RAD * t)];
-            const spin = mat3Mul(mat3Mul(UF_FRAME, [c, -s, 0, s, c, 0, 0, 0, 1]), mat3Transpose(UF_FRAME));
-            const out: Item[] = [{ m: solids.core, owner: 'core' }];
-            for (const p of model.pieces) {
-              const back = mat3Transpose(CUBE_GROUP.elements[p.homeOri]);
-              const m: Mat3 = layer.includes(p.id) ? outer : slice.includes(p.id) ? middle : [1, 0, 0, 0, 1, 0, 0, 0, 1];
-              const base = st.baseMatrix(p.id);
-              place(out, p.id, false, mat3Mul(m, mat3Mul(base, back)));
-              if (p.kind !== 'edge') continue;
-              const cog = st.cogMatrix(p.edgeIndex);
-              place(out, p.id, true, mat3Mul(m, mat3Mul(slice.includes(p.id) ? mat3Mul(cog, spin) : cog, back)));
-            }
-            check(out, `mid-turn ${face}2 t=${t}`);
+      it('scrambled', () => check(pose(mixed()), 'scrambled'), 300_000);
+
+      // Turning from the scrambled state too: the pieces of these bodies differ from place to place.
+      it.each([
+        ['solved', 'R', [0.07, 0.125, 0.25, 0.375, 0.44]],
+        ['scrambled', 'U', [0.1, 0.3]],
+      ] as const)('mid-turn, %s', (from, face, times) => {
+        const st = from === 'solved' ? Gear3State.solved(model) : mixed();
+        const { layer, slice } = st.movingParts(face);
+        const axis = FACE_NORMAL[face];
+        for (const t of times) {
+          const outer = rotAxisAngle(axis, -QUARTER_RAD * 2 * t);
+          const middle = rotAxisAngle(axis, -QUARTER_RAD * 2 * SLICE_RATIO * t);
+          const [c, s] = [Math.cos(GEAR_SPIN_PER_HALF_RAD * t), Math.sin(GEAR_SPIN_PER_HALF_RAD * t)];
+          const spin = mat3Mul(mat3Mul(UF_FRAME, [c, -s, 0, s, c, 0, 0, 0, 1]), mat3Transpose(UF_FRAME));
+          const out: Item[] = [{ shape: solids.core, at: mat4Of(IDENTITY3), owner: 'core' }];
+          for (const p of model.pieces) {
+            const back = mat3Transpose(CUBE_GROUP.elements[p.homeOri]);
+            const m: Mat3 = layer.includes(p.id) ? outer : slice.includes(p.id) ? middle : [1, 0, 0, 0, 1, 0, 0, 0, 1];
+            const base = st.baseMatrix(p.id);
+            place(out, p.id, false, mat3Mul(m, mat3Mul(base, back)));
+            if (p.kind !== 'edge') continue;
+            const cog = st.cogMatrix(p.edgeIndex);
+            place(out, p.id, true, mat3Mul(m, mat3Mul(slice.includes(p.id) ? mat3Mul(cog, spin) : cog, back)));
           }
+          check(out, `mid-turn ${face}2 t=${t}`);
         }
-      });
-    }, 300_000);
+      }, 300_000);
+    });
   });
 }
 

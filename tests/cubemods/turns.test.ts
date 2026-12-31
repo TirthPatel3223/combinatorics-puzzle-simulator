@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { CUBEMODS } from '../../src/cubemods/ids';
-import { Model } from '../../src/cubemods/model';
+import { modelOf } from '../../src/cubemods/model';
 import { specOf } from '../../src/cubemods/specs';
 import { groupHtml, turnKeys, turnLayout } from '../../src/cubemods/ui/turns';
 
 describe('turn buttons', () => {
   it.each(CUBEMODS.map((p) => p.id))('%s: every turn has its button, both ways unless it is a half turn, in styled rows', (id) => {
-    const model = new Model(specOf(id));
+    const model = modelOf(specOf(id));
     const layout = turnLayout(model);
     const html = layout.groups.map((g) => groupHtml(model, g)).join('');
     model.spec.grips.forEach((g, i) => {
@@ -18,6 +18,6 @@ describe('turn buttons', () => {
   });
 
   it('only the prism shows one kind of layer at a time', () => {
-    expect(CUBEMODS.filter((p) => turnLayout(new Model(specOf(p.id))).switched).map((p) => p.id)).toEqual(['limcube-mixup-skewb-prism']);
+    expect(CUBEMODS.filter((p) => turnLayout(modelOf(specOf(p.id))).switched).map((p) => p.id)).toEqual(['limcube-mixup-skewb-prism']);
   });
 });

@@ -1,14 +1,14 @@
-import Module from 'manifold-3d';
 import { describe, expect, it } from 'vitest';
 import type { Vec3 } from '../../src/puzzle/vec';
 import { FIT } from '../../src/remold/config';
-import { Model } from '../../src/remold/model';
+import { modelOf } from '../../src/remold/model';
 import { buildPieces } from '../../src/remold/render/csg';
 import { specOf } from '../../src/remold/specs';
+import { readyPieces } from '../ready';
 
 /** The real Barrel Redi has eight corners and twelve edges and nothing else: no scraps where the cuts meet in the middle of a face. */
 describe('MFJS Barrel Redi Cube', () => {
-  const model = new Model(specOf('mfjs-barrel-redi'));
+  const model = modelOf(specOf('mfjs-barrel-redi'));
   const { r, half } = FIT.barrelRedi;
   const layers = (p: { sides: readonly number[] }) => p.sides.filter((s) => s > 0).length;
 
@@ -46,9 +46,7 @@ describe('MFJS Barrel Redi Cube', () => {
   });
 
   it('is of one colour all the way through, piece by piece', { timeout: 120_000 }, async () => {
-    const wasm = await Module();
-    wasm.setup();
-    buildPieces(wasm, model).forEach((b, i) => {
+    (await readyPieces(model, (wasm) => buildPieces(wasm, model))).forEach((b, i) => {
       const { sites } = model.pieces[i];
       expect(new Set(sites.map((s) => s.color)).size).toBe(1);
       expect([...new Set(b.paint)]).toEqual([sites[0].color]);

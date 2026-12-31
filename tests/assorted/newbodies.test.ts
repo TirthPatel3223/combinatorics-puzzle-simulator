@@ -1,16 +1,16 @@
-import Module from 'manifold-3d';
 import { describe, expect, it } from 'vitest';
 import type { AssortedId } from '../../src/assorted/ids';
-import { Model } from '../../src/assorted/model';
+import { type Model, modelOf } from '../../src/assorted/model';
 import { parseSequence, resolveMove } from '../../src/assorted/notation';
 import { INK, buildPieces } from '../../src/assorted/render/csg';
 import { scramble, seededRng } from '../../src/assorted/scramble';
 import { specOf } from '../../src/assorted/specs';
 import { State } from '../../src/assorted/state';
 import { mat3Vec } from '../../src/puzzle/vec';
+import { readyPieces } from '../ready';
 
 const models = new Map<AssortedId, Model>();
-const model = (id: AssortedId) => models.get(id) ?? models.set(id, new Model(specOf(id))).get(id)!;
+const model = (id: AssortedId) => models.get(id) ?? models.set(id, modelOf(specOf(id))).get(id)!;
 const after = (id: AssortedId, text: string) => {
   const m = model(id);
   const st = State.solved(m);
@@ -122,11 +122,9 @@ describe('Devil Fruits', () => {
   });
 
   it.each(FRUITS)('%s: closed pieces, a stem on one of them, all in the colours of the fruit', async (id) => {
-    const wasm = await Module();
-    wasm.setup();
     const m = model(id);
     const { colors, sculpt } = m.spec;
-    const built = buildPieces(wasm, m, m.pieces);
+    const built = await readyPieces(m, (wasm) => buildPieces(wasm, m, m.pieces));
     const green = INK + sculpt!.tubes[0].color;
     expect(built.map((b) => b.paint.includes(green)).filter(Boolean)).toHaveLength(1);
     built.forEach((b, i) => {

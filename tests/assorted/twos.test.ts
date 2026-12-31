@@ -1,13 +1,13 @@
-import Module from 'manifold-3d';
 import { describe, expect, it } from 'vitest';
 import { TWOS } from '../../src/assorted/families/twos';
 import type { AssortedId } from '../../src/assorted/ids';
 import { parseSequence, resolveMove } from '../../src/assorted/notation';
 import { INK, buildPieces } from '../../src/assorted/render/csg';
 import { innerShare, solidShare, wholeShare } from '../../src/assorted/halving';
-import { scramble, seededRng, stillest } from '../../src/assorted/scramble';
+import { scramble, seededRng, stillest, hydrateScramble, type PortableScramble } from '../../src/assorted/scramble';
 import { State } from '../../src/assorted/state';
 import { dot, normalize } from '../../src/puzzle/vec';
+import { readyPieces, readyScrambles } from '../ready';
 import { modelOf } from './checks';
 
 /** The state after some moves, all of which must be possible. */
@@ -138,8 +138,10 @@ describe('the WitEden Megaminx', () => {
   });
   it('scrambles leave no corner, edge or centre whole, mix the 2x2x2 and end out of shape', () => {
     const m = modelOf(id);
+    // One new one, and some of those that the page plays first.
+    const found = readyScrambles<PortableScramble>(id, 5);
     for (let seed = 40; seed < 46; seed++) {
-      const { turns, mixed } = scramble(m, seededRng(seed));
+      const { turns, mixed } = found?.[seed - 41] ? hydrateScramble(m, found[seed - 41]) : scramble(m, seededRng(seed));
       const st = State.solved(m);
       turns.forEach((t, i) => {
         if (i === mixed) {
@@ -172,11 +174,9 @@ describe('the Dart', () => {
 
 describe('what the stickerless ones show', () => {
   it.each(['xinglun-star-2x2', 'lefun-2x2-dart', 'witeden-2x2-megaminx'] as const)('%s: every piece only has its own colours, all the way through', async (id) => {
-    const wasm = await Module();
-    wasm.setup();
     const m = modelOf(id);
     const some = m.pieces.filter((_, i) => i % Math.ceil(m.pieces.length / 24) === 0);
-    buildPieces(wasm, m, some).forEach((b, i) => {
+    (await readyPieces(m, (wasm) => buildPieces(wasm, m, some), some.map((p) => m.pieces.indexOf(p)))).forEach((b, i) => {
       const shown = new Set(Array.from(b.paint).filter((f) => f < INK).map((f) => (f < 0 ? 'plastic' : m.spec.colors[m.spec.body[f].color])));
       expect([...shown].sort()).toEqual([...new Set(some[i].spots.map((s) => m.spec.colors[s.color]))].sort());
     });

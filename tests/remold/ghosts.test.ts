@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { dot } from '../../src/puzzle/vec';
 import { GHOST_SPECS } from '../../src/remold/ghosts';
 import { GHOSTS, type GhostId } from '../../src/remold/ghostIds';
-import { Model } from '../../src/remold/model';
+import { modelOf } from '../../src/remold/model';
 import { parseTurns } from '../../src/remold/notation';
 import { cook } from '../../src/remold/recipes';
 import { mulberry32, scramble, twinOf } from '../../src/remold/scramble';
@@ -16,7 +16,7 @@ describe('ghosts and mirrors', () => {
   it('has a description for each', () => expect(Object.keys(GHOST_SPECS)).toEqual(GHOSTS.map((g) => g.id)));
 
   it.each(GHOSTS.map((g) => [g.id] as const))('%s: its first turns free every layer, and scrambles begin with them', (id) => {
-    const model = new Model(specOf(id));
+    const model = modelOf(specOf(id));
     const { grips, lead } = model.spec;
     const state = State.solved(model);
     const main = grips.flatMap((g, i) => (g.odd ? [] : [i]));
@@ -39,7 +39,7 @@ describe('ghosts and mirrors', () => {
 });
 
 describe.each(COPTERS.map((id) => [id] as const))('%s scrambles', (id) => {
-  const model = new Model(specOf(id));
+  const model = modelOf(specOf(id));
   const twin = twinOf(model);
 
   it('take petals out of the groups that half turns leave them in', () => {

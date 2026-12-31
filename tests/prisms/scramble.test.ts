@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PRISMS } from '../../src/prisms/ids';
-import { Model } from '../../src/prisms/model';
+import { modelOf } from '../../src/prisms/model';
 import { parseSequence, resolveMove } from '../../src/prisms/notation';
 import { calmestSide, halvesOf, homeShare, hydrateScramble, intact, pairShares, scramble, scramblePortable, seededRng } from '../../src/prisms/scramble';
 import { specOf } from '../../src/prisms/specs';
@@ -9,7 +9,7 @@ import { State, invertTurn } from '../../src/prisms/state';
 const mean = (a: readonly number[]) => a.reduce((x, y) => x + y, 0) / a.length;
 
 describe.each(PRISMS.map((p) => [p.id] as const))('scrambles of %s', (id) => {
-  const model = new Model(specOf(id));
+  const model = modelOf(specOf(id));
   const seeds = model.spec.jumbles ? [1, 2, 3, 4, 5, 6] : Array.from({ length: 30 }, (_, i) => i + 1);
 
   it('are real turns, listed by name, that undo back to solved, and mix every kind of piece', () => {
@@ -57,7 +57,7 @@ describe.each(PRISMS.map((p) => [p.id] as const))('scrambles of %s', (id) => {
 
   it('reach the page from the worker unchanged', () => {
     if (!model.spec.jumbles) return;
-    const other = new Model(specOf(id));
+    const other = modelOf(specOf(id));
     const s = hydrateScramble(other, structuredClone(scramblePortable(model, 11)));
     const st = State.solved(other);
     for (const t of s.turns) expect(st.apply(t)).toBe(true);
@@ -67,7 +67,7 @@ describe.each(PRISMS.map((p) => [p.id] as const))('scrambles of %s', (id) => {
 
 describe.each([['jumble-prism-1'], ['rhomdo-plus']] as const)('algorithms of %s', (id) => {
   it('end in shape with only some pieces moved', () => {
-    const model = new Model(specOf(id));
+    const model = modelOf(specOf(id));
     for (const text of model.spec.algorithms!) {
       const st = State.solved(model);
       for (const m of parseSequence(model, text)) expect(st.apply(resolveMove(st, m)!), text).toBe(true);
