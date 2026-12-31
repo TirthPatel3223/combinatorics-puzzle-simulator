@@ -22,13 +22,13 @@ concurrency:
 
 jobs:
   # The tests, dealt out to machines that work side by side. A test file whose code has not changed since it passed is not run again
-  # (tools/test/run.mjs). The site goes out only if all pass. ARM machines are the faster ones; GitHub runs 20 jobs at a time.
+  # (tools/test/run.mjs). The site goes out only if all pass. ARM machines are the faster ones; GitHub runs 20 jobs at a time: these and the build.
   test:
     runs-on: ubuntu-24.04-arm
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     steps:
       # Without the 270 MB of public/: run.mjs fetches what the tests of this machine read.
       - uses: actions/checkout@v4

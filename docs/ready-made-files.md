@@ -36,7 +36,7 @@ Packing joins and thins out triangles, so a number such as "the stickers start a
 
 ## Tests in the deploy
 
-`npm test` runs all tests. The deploy (`.github/workflows/deploy.yml`) spreads them over 18 machines and builds the site beside them. The site goes out only if everything passes.
+`npm test` runs all tests. The deploy (`.github/workflows/deploy.yml`) spreads them over 19 machines and builds the site beside them. The site goes out only if everything passes.
 
 - **What runs:** a test file that has passed is not run again until its own code or the code it uses changes, the installed packages or the test settings. `tools/test/fingerprint.mjs` bundles each test file, which leaves out what it does not use, so a comment or a new function in a shared file changes nothing for the others. Files that read others from the disk always run.
 - **Where it runs:** `tools/test/deal.mjs` deals the files out by how long each took the last time, and cuts long ones into parts by their single cases. `tools/test/parts.mjs` is the vitest runner that runs one part. The times come from the last deploy, or from `tests/timings.json` (`npm run test:time` renews it) for files it does not know.

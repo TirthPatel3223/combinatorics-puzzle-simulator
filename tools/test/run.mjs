@@ -1,7 +1,7 @@
 /**
  * The tests of a deploy (.github/workflows/deploy.yml):
  *
- *   node tools/test/run.mjs --shard=2/18 [--ledger=dir] [--all] [--again]
+ *   node tools/test/run.mjs --shard=2/19 [--ledger=dir] [--all] [--again]
  *
  * A test file that has passed is not run again as long as nothing it depends on has changed: its own code, the code it uses, the
  * installed packages and the test settings (fingerprint.mjs). The ledger remembers those fingerprints between deploys; without one,

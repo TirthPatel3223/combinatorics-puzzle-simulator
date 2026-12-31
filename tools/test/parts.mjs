@@ -52,8 +52,8 @@ const prepares = (suite) => {
 };
 /** As the times of the last run have it, so that every machine sees the same units; a suite they do not know stays together. */
 const asBefore = (times = {}) => (suite, name) => prepares(suite) && !Object.keys(times).some((k) => k.startsWith(`${name} > `));
-/** After a run of the whole file: preparing that is over soon can be done on several machines. */
-const asSeen = (suite) => prepares(suite) && suite.result?.duration - suite.tasks.reduce((s, t) => s + (t.result?.duration ?? 0), 0) > Math.max(1000, suite.result?.duration / 10);
+/** After a run of the whole suite: preparing that takes little of its time can be done on several machines. */
+const asSeen = (suite) => prepares(suite) && suite.result?.duration - suite.tasks.reduce((s, t) => s + (t.result?.duration ?? 0), 0) > Math.max(1000, suite.result?.duration / 4);
 const count = (task) => (task.type === 'suite' ? task.tasks.reduce((n, t) => n + count(t), 0) : 1);
 
 export default class PartRunner extends TestRunner {
@@ -83,7 +83,9 @@ export default class PartRunner extends TestRunner {
     await super.onAfterRunFiles(files);
     for (const file of files) {
       const path = this.pathOf(file.filepath);
-      const units = unitsOf(file, this.plan.parts[path]?.of > 1 ? asBefore(this.plan.parts[path].times) : asSeen);
+      const own = this.plan.parts[path];
+      const before = own?.of > 1 ? asBefore(own.times) : () => true;
+      const units = unitsOf(file, (suite, name) => before(suite, name) && asSeen(suite));
       const cases = Object.fromEntries(units.filter((u) => u.task.result?.duration !== undefined).map((u) => [u.name, Math.round(u.task.result.duration) / 1000]));
       const seconds = Math.round(performance.now() - this.started.get(path)) / 1000;
       // A run that did not get through the file has nothing to say about it.
