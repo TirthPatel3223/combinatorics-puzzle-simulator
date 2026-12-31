@@ -2,6 +2,8 @@ import { defineConfig } from 'vitest/config';
 import { bakedGeometry } from './tools/bake/plugin.mjs';
 import LongestFirst from './tools/test/sequencer.mjs';
 
+declare const process: { env: Record<string, string | undefined> };
+
 export default defineConfig({
   // Relative asset paths, so the site works from a GitHub Pages project URL (/<repo>/) or any sub-folder.
   base: './',
@@ -19,6 +21,8 @@ export default defineConfig({
     // The whole suite runs on a 2-core CI runner, where heavy engine tests take longer than vitest's 5 s
     // default. Tests that need more still set their own timeout.
     testTimeout: 180_000,
+    // On the machines of a deploy: parts of long files (tools/test/run.mjs).
+    runner: process.env.TEST_PLAN ? './tools/test/parts.mjs' : undefined,
     sequence: { sequencer: LongestFirst },
   },
 });
