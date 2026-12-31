@@ -82,8 +82,8 @@ export interface Stage {
   repaint(): void;
   /** For the checks. */
   readonly painter: Painter;
-  /** Set to draw something else than the plain scene (src/ui/turnTiles.ts); `draw` draws that. */
-  onDraw: ((draw: () => void) => void) | null;
+  /** Set to draw something else than the plain scene (src/ui/turnTiles.ts); `draw` draws that, and says whether anything has moved. */
+  onDraw: ((draw: () => boolean) => void) | null;
   /**
    * A rotation of the puzzle on the screen for a moment, on top of how the user holds it (src/ui/turnTiles.ts). When the
    * user turns the puzzle it becomes part of how they hold it, so the puzzle follows the hand from where it is seen.
@@ -315,11 +315,13 @@ export function createStage(
   let stale = true;
   /** Something has been drawn in this frame. */
   let drawn = false;
-  const draw = () => {
-    if (!painter.look(camera) && !stale) return;
+  const draw = (): boolean => {
+    const moved = painter.look(camera);
+    if (!moved && !stale) return false;
     painter.paint(camera);
     stale = false;
     drawn = true;
+    return moved;
   };
   const drawScene = (eye = camera) => {
     painter.look(eye);

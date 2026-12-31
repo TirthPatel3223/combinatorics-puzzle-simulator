@@ -221,7 +221,8 @@ export class Spotlight {
   /** The rotation on the screen, from how the user holds the puzzle, that brings a hidden part into sight. */
   leanTo(direction: THREE.Vector3): THREE.Quaternion {
     const { root, lean } = this.stage;
-    const held = lean.clone().invert().multiply(root.quaternion);
+    // Of length 1 exactly: the lean follows what comes out of this, so an error would grow from frame to frame.
+    const held = lean.clone().invert().multiply(root.quaternion).normalize();
     if (direction.clone().applyQuaternion(held).z >= HIDDEN) return new THREE.Quaternion();
     return this.facing(direction, held).multiply(held.invert());
   }
