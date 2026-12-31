@@ -100,9 +100,9 @@ describe('boxes with hidden layers', () => {
     const model = modelOf(id);
     const stops = (s: State) => s.stops(model.gripNamed('2D')).sort((a, b) => a - b);
     expect(stops(State.solved(model))).toHaveLength(11);
-    // 27° on: back, on by quarter turns, or to the next line that is a cut.
+    // The stops are places: 27° on, the same twelve are open, each as far away as it is from there.
     const s = after(id, '2D');
-    expect(stops(s)).toHaveLength(7);
+    expect(stops(s)).toHaveLength(11);
     for (const name of ['Rw', 'Uw', 'Fw', 'D']) expect(free(s)).toContain(name);
     // A side turned there takes one corner with two pieces of one side, so the small pieces change partners.
     const t = after(id, "2D Rw2 Fw2 Rw2 2D'");

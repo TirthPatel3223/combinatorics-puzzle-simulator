@@ -53,6 +53,10 @@ export async function start(ctx: AppContext, id: RoundId): Promise<void> {
   const freeNow = () => (spec.blocks ? state.free() : everyGrip);
   const named = (m: RecordedMove) => ({ name: formatMove(model, m.move) });
 
+  /** How many steps a click turns a circle. */
+  const stepsFor = (g: number, anticlockwise: boolean) => (long ? spec.strides![0] : spec.blocks ? (state.stops(g, !anticlockwise)[0] ?? 1) : 1);
+  const threaded = (g: number, anticlockwise: boolean) => state.inThread(g, (anticlockwise ? -1 : 1) * stepsFor(g, anticlockwise));
+
   const report = () => {
     dirtyLight = true;
     panel.update({
@@ -61,6 +65,7 @@ export async function start(ctx: AppContext, id: RoundId): Promise<void> {
       solved: state.isSolved(),
       inShape: true,
       free: freeNow(),
+      open: threaded,
       moves: history.listed.map(named),
       redoable: history.redoableListed.map(named),
       canUndo: history.canUndo,
@@ -82,8 +87,8 @@ export async function start(ctx: AppContext, id: RoundId): Promise<void> {
       panel.flash(`Blocked: a piece lies across the rim of ${spec.grips[g].name}`);
       return;
     }
-    const steps = long ? spec.strides![0] : spec.blocks ? (state.stops(g, !anticlockwise)[0] ?? 1) : 1;
-    if (!state.inThread(g, anticlockwise ? -steps : steps)) {
+    const steps = stepsFor(g, anticlockwise);
+    if (!threaded(g, anticlockwise)) {
       panel.flash(`End of the thread: ${spec.grips[g].name}${anticlockwise ? "'" : ''} would screw a piece out`);
       return;
     }
@@ -152,6 +157,7 @@ export async function start(ctx: AppContext, id: RoundId): Promise<void> {
     onLabels: (on) => labels.setVisible(on),
     onStops: (on) => {
       long = !!spec.strides && !on;
+      if (!loading) report();
     },
     onSpeed: (f) => {
       speed = f;

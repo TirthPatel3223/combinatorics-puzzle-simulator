@@ -225,7 +225,9 @@ export class DodecaState {
   /** A turn by whole steps, whether or not something else lines up there. */
   stepTurn(grip: number, steps: number): Turn {
     const g = this.model.grips[grip];
-    return { grip, angle: shortest(g, steps) * g.step, label: stepLabel(g, steps) };
+    const k = shortest(g, steps);
+    // Half a turn goes the way that was asked for.
+    return { grip, angle: (2 * k === g.order && steps < 0 ? -k : k) * g.step, label: stepLabel(g, steps) };
   }
   /** How many steps a face stands from its solved place, -2 to 2, for puzzles whose faces turn only part of the way. */
   position(grip: number): number {

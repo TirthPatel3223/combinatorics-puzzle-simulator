@@ -2,6 +2,7 @@ import type { Quaternion, Vector3 } from 'three';
 import type { Lit, Spotlight } from '../render/spotlight';
 import type { Stage } from '../render/scene';
 import { stageHook } from '../render/stageHook';
+import { axisOf } from './turnButtons';
 import { backName, directionOf, forwardName, partName, placeOf, wayOf, type ButtonWay } from './turnNames';
 
 /**
@@ -301,7 +302,9 @@ export function mountTurnTiles(panel: HTMLElement, stageEl: HTMLElement): TurnTi
     for (const b of panel.querySelectorAll<HTMLButtonElement>('.turn__back')) {
       const main = b.parentElement!.querySelector<HTMLButtonElement>('.mv:not(.turn__back)');
       if (!main) continue;
-      const look = `${main.className} turn__back`;
+      const { other } = main.dataset;
+      const own = other ? main.className.replace(/\s*\bis-blocked\b/g, '') + (other === 'blocked' ? ' is-blocked' : '') : main.className;
+      const look = `${own} turn__back`;
       if (b.className !== look) b.className = look;
       if (b.disabled !== main.disabled) b.disabled = main.disabled;
       if (b.style.cssText !== main.style.cssText) b.style.cssText = main.style.cssText;
@@ -321,7 +324,7 @@ export function mountTurnTiles(panel: HTMLElement, stageEl: HTMLElement): TurnTi
       if (built || named) order();
     }
     mirror();
-  }).observe(panel, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'disabled', 'style'] });
+  }).observe(panel, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'disabled', 'style', 'data-other'] });
   // Another setting may leave the names as they are and still turn something else.
   panel.addEventListener('click', (e) => {
     if ((e.target as Element).closest('.seg button')) order();
@@ -402,8 +405,11 @@ export function mountTurnTiles(panel: HTMLElement, stageEl: HTMLElement): TurnTi
     tile.el.addEventListener('pointerup', (e) => {
       if (e.pointerType === 'touch') shown = { direction: tile.faces, from: 0, until: performance.now() + TAP_MS };
     });
-    // The picture is a large, easy target: it turns the part the plain way.
-    tile.picture.addEventListener('click', (e) => tile.main.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: e.shiftKey })));
+    // All of the tile is a target: beside its buttons it turns the part the plain way.
+    tile.el.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('button') || tile.main.disabled) return;
+      tile.main.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: e.shiftKey }));
+    });
   };
 
   // ---------- pictures ----------
@@ -468,8 +474,8 @@ export function mountTurnTiles(panel: HTMLElement, stageEl: HTMLElement): TurnTi
     return true;
   };
 
-  /** The middle slices of a cube, whose pieces are all round the core, and puzzles whose names float beside the axis. */
-  const knownAxis = (tile: Tile) => (!lettered && (/^[MES]$/.test(tile.name) || tile.el.closest('[data-cube-axes]')) ? directionOf(tile.name) : undefined);
+  /** As the panel tells it, or by the name: the middle slices of a cube, and puzzles whose names float beside the axis. */
+  const knownAxis = (tile: Tile) => axisOf(tile.main)?.axis ?? (!lettered && (/^[MES]$/.test(tile.name) || tile.el.closest('[data-cube-axes]')) ? directionOf(tile.name) : undefined);
 
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
   /** There quickly, back slowly, and a short rest: 0 to 1. */
@@ -544,7 +550,7 @@ export function mountTurnTiles(panel: HTMLElement, stageEl: HTMLElement): TurnTi
     // The colours as they are; only where a turn is blocked does the glow tell something more: which pieces are in the way.
     if (button.classList.contains('is-blocked')) return s.show(lit, null, 0);
     // In a card marked data-spins the pieces spin where they are, so nothing goes round the axis of the part.
-    const axis = way && !tile.el.closest('[data-spins]') ? s.axis(lit, knownAxis(tile)) : null;
+    const axis = way && !tile.el.closest('[data-spins]') ? s.axis(lit, knownAxis(tile), axisOf(tile.main)?.centre) : null;
     const far = still.matches ? 0.6 : swing(performance.now() - since);
     s.unlit(() => s.show(lit, axis, (way === 'ccw' ? 1 : -1) * NUDGE * far));
     if (axis) nudge = { axis: axis.direction.toArray(), way: way! };

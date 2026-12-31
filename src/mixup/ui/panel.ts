@@ -1,3 +1,4 @@
+import { markAxis, markBlocked } from '../../ui/turnButtons';
 import { DISCLAIMER_HTML, OSKAR } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import { type MixupSpec } from '../catalog';
@@ -25,6 +26,8 @@ export interface MixupPanelView {
   readonly spec: MixupSpec;
   readonly slices: readonly SliceSpec[];
   readonly blockedSlices: ReadonlySet<SliceId>;
+  /** Those that cannot turn anticlockwise. */
+  readonly blockedBack: ReadonlySet<SliceId>;
   readonly clickMode: ClickLayerMode;
   readonly solved: boolean;
   readonly moves: readonly MixupMove[];
@@ -352,16 +355,18 @@ export function createMixupPanel(host: HTMLElement, h: MixupPanelHandlers): Mixu
 
     for (const btn of sliceButtons) {
       const id = btn.dataset.slice as SliceId;
-      const blocked = v.blockedSlices.has(id);
+      const [there, back] = [v.blockedSlices.has(id), v.blockedBack.has(id)];
+      const blocked = there && back;
       const sl = v.sliceMap.get(id);
       const deg = sl?.stepOrder === 4 ? 90 : stepDeg;
-      btn.classList.toggle('is-blocked', blocked);
+      if (sl) markAxis(btn, [0, 1, 2].map((k) => (k === sl.axis ? -sl.cwSign : 0)) as [number, number, number]);
+      markBlocked(btn, there, back);
       btn.title = blocked
         ? `${SLICE_LABELS[id]} — currently bandaged`
         : `${SLICE_LABELS[id]} (${deg}° CW · Shift/right-click = ′)`;
     }
 
-    const locked = v.blockedSlices.size;
+    const locked = [...v.blockedSlices].filter((id) => v.blockedBack.has(id)).length;
     const msg = `${v.solved ? 'Solved ✓' : 'Scrambled'} · ${locked > 0 ? `${locked} bandaged` : 'all slices free'}`;
     lastStatus = msg;
     statusEl.classList.toggle('is-good', v.solved);

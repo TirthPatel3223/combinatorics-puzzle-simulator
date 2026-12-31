@@ -196,7 +196,7 @@ export class TetraState {
   stepTurn(grip: number, steps: number): TetraTurn {
     const g = this.model.grips[grip];
     let k = ((steps % g.order) + g.order) % g.order;
-    if (2 * k > g.order) k -= g.order;
+    if (2 * k > g.order || (2 * k === g.order && steps < 0)) k -= g.order;
     return { grip, angle: k * g.step, label: stepLabel(g, steps) };
   }
 

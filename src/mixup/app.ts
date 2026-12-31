@@ -106,13 +106,8 @@ export async function start(ctx: AppContext): Promise<void> {
     window.dispatchEvent(new CustomEvent('mixup-model-changed', { detail: { id: spec.id } }));
   }
 
-  function blockedSet(): Set<SliceId> {
-    const out = new Set<SliceId>();
-    for (const s of logical.slices) {
-      if (!logical.checkTurn(s.id, 1).ok && !(spec.octa && logical.checkTurn(s.id, -1).ok)) out.add(s.id);
-    }
-    return out;
-  }
+  /** The slices that a click cannot turn now, one way or the other. */
+  const blockedSet = (steps: 1 | -1): Set<SliceId> => new Set(logical.slices.filter((s) => !logical.checkTurn(s.id, steps).ok).map((s) => s.id));
 
   const placeLabels = () => labels.setHeight(spec.family === 'icosahedral' ? 1.6 : 1.24);
   placeLabels();
@@ -121,7 +116,8 @@ export async function start(ctx: AppContext): Promise<void> {
     panel.update({
       spec,
       slices: logical.slices,
-      blockedSlices: blockedSet(),
+      blockedSlices: blockedSet(1),
+      blockedBack: blockedSet(-1),
       clickMode,
       solved: logical.isSolved().solved,
       moves: history.listed,

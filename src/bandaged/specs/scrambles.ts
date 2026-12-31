@@ -328,12 +328,12 @@ export const PLANS: Partial<Readonly<Record<BandagedId, Partial<ScramblePlan>>>>
     loose: 2,
     rounds: 8,
     algorithms: [
-      "DF FL3 DF2 FR3 UL3 UB2' UR3 UB'",
-      "UF FR3 DR3 DB3 BL3 UF3 UL3 UF'",
-      "DL2 FL2' DL FL3 UF' FL2 UF2'",
-      "DB BR' DB2 BR2' BR UB' BR' UB2'",
-      "BL2 DL3 BL2' UL3 UF3 FR2' DF3 FR'",
-      "BL DB3 DR3 FR BL' DL3 DF3 FR'",
+      "DF2 FL5 DF3 FR5 UL5 UB3' UR5 UB2'",
+      "UF2 FR5 DR5 DB5 BL5 UF5 UL5 UF2'",
+      "DL3 FL3' DL2 FL5 UF2' FL3 UF3'",
+      "DB2 BR2' DB3 BR3' BR2 UB2' BR2' UB3'",
+      "BL3 DL5 BL3' UL5 UF5 FR3' DF5 FR2'",
+      "BL2 DB5 DR5 FR2 BL2' DL5 DF5 FR2'",
     ],
   },
   'calvins-evil-twin-4x4': {

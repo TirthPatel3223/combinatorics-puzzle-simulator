@@ -5,7 +5,7 @@ import { MoveHistory } from '../puzzle/history';
 import { GestureControls } from '../render/controls';
 import { createStage, type ViewPreset } from '../render/scene';
 import { TIMING } from './config';
-import type { AxisId, SliceId } from './geometry';
+import { AXIS_ORDER, type AxisId, type SliceId } from './geometry';
 import { formatMove, resolveAlgorithm } from './notation';
 import { HEX_PIECES } from './pieces';
 import { HexAnimator } from './render/animator';
@@ -143,12 +143,14 @@ export async function start(ctx: AppContext): Promise<void> {
   function refreshReport(): void {
     const shown = animator.busy ? animator.visualState : state;
     const blocked = shown.blockedAxes();
+    const stuck = (way: 1 | -1) => new Set(AXIS_ORDER.filter((a) => blocked.has(a) || !shown.nextStop(a, way)));
     panel.update({
       solved: shown.isSolved(),
       isPrism: shown.isPrismShape(),
       unlockedHalves: shown.unlockedHalves().length,
       unlockedSlices: shown.unlockedSlices().length,
-      blockedAxes: blocked,
+      blockedAxes: stuck(1),
+      blockedBack: stuck(-1),
       moves: history.listed,
       redoable: history.redoableListed,
       canUndo: !animator.busy && history.canUndo,

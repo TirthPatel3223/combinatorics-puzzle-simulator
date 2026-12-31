@@ -1,8 +1,8 @@
+import { markAxis } from '../../ui/turnButtons';
 import { DISCLAIMER_HTML } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import { BARE, type GridModId } from '../ids';
 import type { Model } from '../model';
-import { stepsOf } from '../state';
 
 export type View = 'corner' | 'face' | 'edge';
 
@@ -173,10 +173,11 @@ export function createPanel(host: HTMLElement, model: Model, h: PanelHandlers): 
 
   gripButtons.forEach((b) => {
     const grip = Number(b.dataset.grip);
+    markAxis(b, model.spec.grips[grip].axis);
     b.addEventListener('click', (e) => h.onGrip(grip, e.shiftKey));
     b.addEventListener('contextmenu', (e) => {
       e.preventDefault();
-      h.onGrip(grip, stepsOf(grips[grip]) !== 2);
+      h.onGrip(grip, true);
     });
     for (const type of ['pointerenter', 'focus'] as const) b.addEventListener(type, () => h.onHoverGrip(grip));
     for (const type of ['pointerleave', 'blur'] as const) b.addEventListener(type, () => h.onHoverGrip(null));

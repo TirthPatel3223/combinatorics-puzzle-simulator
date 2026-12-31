@@ -68,11 +68,12 @@ function squareWheel(): Draft {
   const layers = FACES.map(({ n }) => plane(n, LIFTED));
   /** The two directions along a side. */
   const along = (n: Vec3): readonly [Vec3, Vec3] => (n[1] ? [X, Z] : n[2] ? [X, Y] : [Z, Y]);
-  const blocks = FACES.flatMap(({ n }, i): Face[] => [
+  // Their corners reach a hair over the disc, but not over the border round it.
+  const blocks = FACES.flatMap(({ n }, i) => [
     { s: plane(n, 1 + high), color: i, part: i + 1 },
     { s: plane(neg(n), 0.4), color: i, part: i + 1, bare: true },
     ...FACES.flatMap(({ n: m }, j): Face[] => (Math.abs(dot(m, n)) < 0.5 ? [{ s: plane(m, half), color: j, part: i + 1 }] : [])),
-  ]);
+  ].map((f): Face => ({ ...f, loose: true })));
   const parts = FACES.flatMap(({ n }, i): Cut[] => {
     const [u, w] = along(n);
     return SQ1.map((a) => ({ s: plane(add(scale(u, -Math.sin(a * D)), scale(w, Math.cos(a * D)))), within: [[i, 1]] }));

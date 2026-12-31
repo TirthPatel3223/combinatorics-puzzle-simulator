@@ -14,7 +14,7 @@ import { Picker } from './render/picking';
 import type { Scramble } from './scramble';
 import { Scrambler } from './scrambler';
 import { specOf } from './specs';
-import { State, type Turn, type TurnDir, invertTurn } from './state';
+import { State, type Turn, invertTurn } from './state';
 import { bindKeyboard } from './ui/keyboard';
 import { createPanel } from './ui/panel';
 import { viewsOf } from './views';
@@ -64,6 +64,9 @@ export async function start(ctx: AppContext, id: AssortedId): Promise<void> {
 
   const nameOf = (g: number) => spec.grips[g].name;
 
+  /** What a click on a part makes. */
+  const moveOf = (g: number, anticlockwise: boolean): Move => ({ grip: g, steps: toStops || !spec.grips[g].degrees ? 0 : state.leastSteps(g), stop: 1, dir: anticlockwise ? 1 : -1 });
+
   const report = () => {
     dirtyLight = true;
     panel.update({
@@ -72,6 +75,7 @@ export async function start(ctx: AppContext, id: AssortedId): Promise<void> {
       solved: state.isSolved(),
       inShape: state.inShape(),
       free: new Set(state.free()),
+      open: (g, anticlockwise) => resolveMove(state, moveOf(g, anticlockwise)) !== null,
       moves: history.listed,
       redoable: history.redoableListed,
       canUndo: history.canUndo,
@@ -96,8 +100,7 @@ export async function start(ctx: AppContext, id: AssortedId): Promise<void> {
       panel.flash(`${nameOf(g)} is blocked by ${state.isBound(g) ? (spec.bonds?.by ?? 'a bound corner') : spec.bars && spec.grips[g].middle ? 'another edge' : 'pieces crossing its cut'}`);
       return;
     }
-    const dir: TurnDir = anticlockwise ? 1 : -1;
-    const move: Move = { grip: g, steps: toStops || !spec.grips[g].degrees ? 0 : state.leastSteps(g), stop: 1, dir };
+    const move = moveOf(g, anticlockwise);
     const turn = resolveMove(state, move);
     if (turn) play(turn, formatMove(model, move));
     else panel.flash(spec.bars ? `${nameOf(g)} runs into another edge that way` : `${nameOf(g)} has nowhere to stop`);
@@ -178,6 +181,8 @@ export async function start(ctx: AppContext, id: AssortedId): Promise<void> {
     onLabels: (on) => labels.setVisible(on),
     onStops: (on) => {
       toStops = on;
+      // The panel sets its mode while it is made, before there is anything to report.
+      if (!loading) report();
     },
     onSpeed: (f) => {
       speed = f;

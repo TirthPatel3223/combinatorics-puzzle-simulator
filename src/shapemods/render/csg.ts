@@ -4,7 +4,7 @@ import type { Manifold, ManifoldToplevel } from 'manifold-3d';
 import { type Mat3, type Vec3, cross, dot, length, mat3Vec, scale, sub } from '../../puzzle/vec';
 import { type FilletOptions, type Surface, bodyData, creaseRemovers, findCreases } from '../../render/fillet';
 import { scoped } from '../../render/manifold';
-import { addStickers, fittedFaces } from '../../render/fitted';
+import { addStickers, edgeOf, fittedFaces } from '../../render/fitted';
 import { type Model, type Piece, bodyOf, holeOf } from '../model';
 import type { Face } from '../spec';
 import { type Surf, frameOf, gap, grown, levelAt, normalAt } from '../surface';
@@ -192,7 +192,11 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
     const stickersFrom = indices.length;
     let faults = 0;
     if (look.silver && piece !== model.core) {
-      addStickers(wasm, { positions, normals, paint, indices }, data, fittedFaces(bodyOf(model.spec, piece).map(({ s }, i) => ({ s, paint: i })), gap, normalAt), look);
+      const faces = bodyOf(model.spec, piece);
+      const cut = [...model.spec.cuts.flatMap((c, i): [Surf, number][] => (piece.sides[i] ? [[c.s, piece.sides[i]]] : [])), ...(hole ? [[hole, 1] as [Surf, number]] : [])];
+      const fitted = fittedFaces(faces.map(({ s }, i) => ({ s, paint: i })), gap, normalAt).map((f) =>
+        f.plane ? f : { ...f, edge: edgeOf(faces[f.index!].s, [...faces.flatMap((o, i): [Surf, number][] => (i === f.index ? [] : [[o.s, -1]])), ...cut], gap, normalAt, look) });
+      addStickers(wasm, { positions, normals, paint, indices }, data, fitted, look);
     } else if (!look.skin && piece !== model.core) {
       for (const { chart, loops, paint: face } of piece.faces.flatMap((f) => stickerShapes(wasm, model, piece, f))) {
         if (loops.length > 1) faults++;

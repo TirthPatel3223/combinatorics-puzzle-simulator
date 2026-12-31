@@ -2,11 +2,11 @@
 
 import type { CrossSection, ManifoldToplevel } from 'manifold-3d';
 import { type EdgeLook, crispCorner, edgeLoss, turnOf } from '../../render/crisp';
-import { type Vec3, dot, scale, sub } from '../../puzzle/vec';
+import { type Vec3, add, dot, scale, sub } from '../../puzzle/vec';
 import { partsOf } from '../body';
 import type { Model, Piece } from '../model';
 import { INK } from './csg';
-import { type Chart, type Surf, chartOf, gap, grown, normalAt } from '../surface';
+import { type Chart, type Surf, chartOf, gap, grown, normalAt, profileOf } from '../surface';
 
 export type P2 = [number, number];
 const FAR = 8;
@@ -61,6 +61,73 @@ function trace(chart: Chart, s: Surf): P2[] | 'all' | 'none' | null {
     }
   }
   return null;
+}
+
+/** The inside of a swept surface on a face square to its axis: rings round the axis, each as the radii where it starts and ends. */
+export function ringsOf(chart: Chart, s: Extract<Surf, { kind: 'lathe' }>): (readonly [from: number, to: number])[] | null {
+  const f = chart.s as Extract<Surf, { kind: 'plane' }>;
+  const c = dot(s.a, f.n);
+  if (Math.abs(c) < 1 - 1e-6) return null;
+  const line = profileOf(s);
+  const [q, r] = line.slice(-2);
+  line.push([r[0] + 50 * (r[0] - q[0]), r[1] + 50 * (r[1] - q[1])]);
+  const h = f.d * c;
+  const radii = line.slice(1).flatMap(([x, y], i) => (line[i][1] > h !== y > h ? [line[i][0] + ((h - line[i][1]) / (y - line[i][1])) * (x - line[i][0])] : []));
+  const edges = [0, ...radii.sort((a, b) => a - b), 3 * FAR];
+  const o = chart.to(scale(f.n, f.d));
+  return edges.slice(1).flatMap((to, i) => (to > edges[i] && gap(s, chart.from(o[0] + (edges[i] + Math.min(to, edges[i] + 2)) / 2, o[1], 0)) < 0 ? [[edges[i], to] as const] : []));
+}
+
+/** What of a flat face lies beyond a swept surface, from its profile point by point; null if they do not meet in one line from end to end. */
+export function beyondOf(chart: Chart, s: Extract<Surf, { kind: 'lathe' }>): P2[] | null {
+  const f = chart.s as Extract<Surf, { kind: 'plane' }>;
+  const c = dot(s.a, f.n);
+  const sin = Math.sqrt(Math.max(0, 1 - c * c));
+  if (sin < 1e-3) return null;
+  const line = profileOf(s);
+  const [q, r] = line.slice(-2);
+  const on = (3 * FAR) / Math.hypot(r[0] - q[0], r[1] - q[1]);
+  line[line.length - 1] = [r[0] + on * (r[0] - q[0]), r[1] + on * (r[1] - q[1])];
+  // A point of the profile, turned round the axis, meets the face twice: `up` along it, on either side of the middle; or not at all.
+  const find = (i: number, t: number) => {
+    const [a, b] = [line[i], line[i + 1]];
+    const [rho, h] = [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
+    const up = (h - f.d * c) / sin;
+    return { up, left: rho * rho - (f.d * sin - up * c) ** 2 };
+  };
+  const isOn = (o: ReturnType<typeof find>) => o.left >= -1e-12;
+  const found: ReturnType<typeof find>[] = [];
+  for (let i = 0; i + 1 < line.length; i++) {
+    const isLast = i + 2 === line.length;
+    const steps = isLast ? 150 : Math.max(2, Math.ceil(Math.hypot(line[i + 1][0] - line[i][0], line[i + 1][1] - line[i][1]) / 0.02));
+    let [before, last] = [0, find(i, 0)];
+    for (let k = 0; k <= steps; k++) {
+      // The last stretch is long: its steps are small where it starts.
+      const t = isLast ? (k / steps) ** 3 : k / steps;
+      const next = find(i, t);
+      if (isOn(next) !== isOn(last)) {
+        if (found.length) return null;
+        let [off, at] = [before, t];
+        for (let j = 0; j < 40; j++) {
+          const mid = (off + at) / 2;
+          if (isOn(find(i, mid))) at = mid;
+          else off = mid;
+        }
+        found.push(find(i, at));
+      }
+      if (isOn(next) && (k || !found.length)) found.push(next);
+      [before, last] = [t, next];
+    }
+  }
+  if (found.length < 2) return null;
+  const o = chart.to(scale(f.n, f.d));
+  const tip = chart.to(add(scale(f.n, f.d), scale(sub(s.a, scale(f.n, c)), 1 / sin)));
+  const [u, w] = [tip[0] - o[0], tip[1] - o[1]];
+  const put = (up: number, y: number): P2 => [o[0] + u * up - w * y, o[1] + w * up + u * y];
+  const half = (side: 1 | -1) => found.map(({ up, left }) => put(up, side * Math.sqrt(Math.max(0, left))));
+  const end = found[found.length - 1];
+  const [wide, high] = [Math.sqrt(Math.max(0, end.left)), Math.max(end.up, 3 * FAR)];
+  return [...half(-1).reverse(), ...half(1), put(high, wide), put(high, -wide)];
 }
 
 /** Smaller than this a sticker would not be there. */
@@ -151,12 +218,50 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
   try {
     let area: CrossSection | null = null;
     const theirs = s.kind === 'plane' ? others.map((p) => p.map((r) => trace(chart, r))) : [];
-    const traces = s.kind === 'plane' && !carried.length ? [...round.map(([r, side], i) => trace(chart, kindOf(i) ? moved(r, side, s, edge, kindOf(i) === 'ridge') : r)), ...(theirs.some((p) => p.includes(null)) ? [null] : [])] : [null];
+    const onAxis: Vec3 = s.kind === 'plane' ? scale(s.n, s.d) : [0, 0, 0];
+    const isFlat = s.kind === 'plane' && !carried.length && !look.flat && !model.spec.shell;
+    const box = () => keep(new wasm.CrossSection([[[-FAR, -FAR], [FAR, -FAR], [FAR, FAR], [-FAR, FAR]]], 'NonZero'));
+    /** The inside of a surface that no plain polygon tells, moved by what the edge loses: a swept one, or some of several. */
+    const regionOf = (r: Surf, side: number, kind: ReturnType<typeof kindOf>): CrossSection | 'all' | 'none' | null => {
+      if (r.kind === 'join') {
+        let all = r.all ? box() : keep(box().subtract(box()));
+        for (const [q, own] of r.parts) {
+          const part = regionOf(q, side < 0 ? own : -own, kind);
+          if (!part) return null;
+          const held = part === 'all' ? box() : part === 'none' ? keep(box().subtract(box())) : part;
+          const kept = own < 0 ? held : keep(box().subtract(held));
+          all = keep(r.all ? all.intersect(kept) : all.add(kept));
+        }
+        return all;
+      }
+      const plain = trace(chart, kind ? moved(r, side, s, edge, kind === 'ridge') : r);
+      if (plain) return typeof plain === 'string' ? plain : keep(new wasm.CrossSection([plain], 'NonZero'));
+      const loss = kind ? -side * edgeLoss(edge, Math.PI / 2, kind === 'ridge') : 0;
+      const rings = r.kind === 'lathe' ? ringsOf(chart, r) : null;
+      if (rings) {
+        const [x, y] = chart.to(onAxis);
+        const disc = (radius: number) => keep(new wasm.CrossSection([Array.from({ length: 360 }, (_, i): P2 => [x + radius * Math.cos((i * Math.PI) / 180), y + radius * Math.sin((i * Math.PI) / 180)])], 'NonZero'));
+        if (!rings.length) return 'none';
+        if (rings[0][0] === 0 && rings[0][1] >= 3 * FAR) return 'all';
+        return rings.reduce((all, [from, to]) => {
+          const whole = to >= 3 * FAR ? box() : disc(to - loss);
+          return keep(all.add(from + loss > 0 && from > 0 ? keep(whole.subtract(disc(from + loss))) : whole));
+        }, keep(box().subtract(box())));
+      }
+      const beyond = r.kind === 'lathe' ? beyondOf(chart, r) : null;
+      if (!beyond) return null;
+      const own = keep(new wasm.CrossSection([beyond], 'NonZero'));
+      // The same all along, though the surface leans more or less: the sticker follows the curve itself.
+      return keep(box().subtract(kind ? keep(own.offset(loss, 'Round', 2, 96)) : own));
+    };
+    const regions = round.map(([r, side], i) => (isFlat && (r.kind === 'join' || (r.kind === 'lathe' && !trace(chart, r))) ? regionOf(r, side, kindOf(i)) : null));
+    const traces = isFlat ? [...round.map(([r, side], i) => regions[i] ? 'all' : trace(chart, kindOf(i) ? moved(r, side, s, edge, kindOf(i) === 'ridge') : r)), ...(theirs.some((p) => p.includes(null)) ? [null] : [])] : [null];
     if (!traces.includes(null)) {
-      area = keep(new wasm.CrossSection([[[-FAR, -FAR], [FAR, -FAR], [FAR, FAR], [-FAR, FAR]]], 'NonZero'));
+      area = box();
       for (let i = 0; i < round.length; i++) {
         const t = traces[i]!;
         const isIn = round[i][1] < 0;
+        if (regions[i]) continue;
         if (typeof t === 'string') {
           if ((t === 'all') !== isIn) return { chart, loops: [] };
           continue;
@@ -166,11 +271,22 @@ function outlineAt(wasm: ManifoldToplevel, model: Model, piece: Piece, face: num
       }
       for (const p of theirs) {
         if (p.includes('none')) continue;
-        let block = keep(new wasm.CrossSection([[[-FAR, -FAR], [FAR, -FAR], [FAR, FAR], [-FAR, FAR]]], 'NonZero'));
+        let block = box();
         for (const t of p) if (t && typeof t !== 'string') block = keep(block.intersect(keep(new wasm.CrossSection([t], 'NonZero'))));
         area = keep(area.subtract(block));
       }
       area = keep(area.offset(-(border + corner), 'Miter', 4, 48));
+      // The same distance from every point of a bend.
+      for (const [i, r] of regions.entries()) {
+        if (!r) continue;
+        const isIn = round[i][1] < 0;
+        if (typeof r === 'string') {
+          if ((r === 'all') !== isIn) return { chart, loops: [] };
+          continue;
+        }
+        const c = keep(r.offset((isIn ? -1 : 1) * (border + corner), 'Round', 2, 96));
+        area = keep(isIn ? area.intersect(c) : area.subtract(c));
+      }
     } else {
       const at = own.map((o) => chart.to(o.p));
       const span = (k: 0 | 1, reach: number): P2 => [Math.min(...at.map((q) => q[k])) - reach, Math.max(...at.map((q) => q[k])) + reach];

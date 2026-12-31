@@ -176,6 +176,13 @@ export async function start(ctx: AppContext): Promise<void> {
     else show(null);
   }
 
+  /** The parts that a click cannot turn now, one way or the other. */
+  const stuck = (at: EtoState, alternate: boolean): Set<string> =>
+    new Set(model.grips.filter((g) => {
+      if (!at.check(g.index).ok) return true;
+      return !nextTurn(at, g, alternate);
+    }).map((g) => g.id));
+
   function refresh(): void {
     // While a scramble plays, the panel follows what is on screen.
     const at = scrambling ? animator.state : logical;
@@ -183,7 +190,8 @@ export async function start(ctx: AppContext): Promise<void> {
       mode,
       solved: at.isSolved(),
       out: at.protruding(),
-      blocked: new Set(model.grips.filter((g) => !(mode === 'half' ? at.canFlip(g.index) : at.canTurn(g.index))).map((g) => g.id)),
+      blocked: stuck(at, false),
+      blockedBack: stuck(at, true),
       moves: history.listed.map((t) => t.label),
       redoable: history.redoableListed.map((t) => t.label),
       canUndo: !scrambling && history.canUndo,

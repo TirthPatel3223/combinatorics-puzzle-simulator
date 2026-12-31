@@ -20,7 +20,10 @@ export interface Grip {
   /** A point of the axis. */
   readonly centre?: Vec3;
   readonly degrees: number;
-  /** Uneven stops, clockwise from 0 to under 360 and the same both ways round; a step goes to the next one. Instead of `degrees`. */
+  /**
+   * Uneven stops, clockwise from 0 to under 360 and the same both ways round, instead of `degrees`: every way from one stop to
+   * another. Where a part stands decides which of them end at a stop (State.canStop).
+   */
   readonly angles?: readonly number[];
   /** Steps of a click, 1 unless given. */
   readonly click?: number;

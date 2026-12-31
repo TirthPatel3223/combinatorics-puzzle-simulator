@@ -49,7 +49,8 @@ export function camouflage223i(): Draft {
 
 /** From the middle of a side of the ring to the next line between two of its pieces: atan 1/2. */
 const STEP = (Math.atan(0.5) * 180) / Math.PI;
-const RING_STOPS = [0, 1, 2, 3].flatMap((k) => [90 * k, 90 * k + STEP, 90 * k + 90 - STEP]);
+/** Every way from one of its stops to another. */
+const RING_STOPS = [0, 1, 2, 3].flatMap((k) => [0, STEP, 90 - 2 * STEP, 2 * STEP, 90 - STEP].map((a) => 90 * k + a));
 
 /** The thin layer is a ring of twelve: four corners and eight side pieces that run to the middle like slices of a cake. */
 function ringPieces(): Piece[] {
@@ -97,7 +98,7 @@ export function camouflage223ii(): Draft {
     name: 'WitEden Camouflage 2×2×3 II', kind: 'Camouflage cuboid', meta: 'Hidden 4×4×4',
     about: 'The Camouflage 2×2×3 with its thin middle layer cut into a ring of twelve. The ring also stops at 27°, where other lines between its pieces meet the cuts. Turn a side there and the small pieces change partners. Designed by Guan Yang, made by WitEden in 2013.',
     colors: WITEDEN, look: BOX, pieces: [...big, ...ringPieces()],
-    grips: four().map((g) => (g.name[0] === '2' ? { ...g, angles: RING_STOPS, click: 3 } : g)), rule: ringRule,
+    grips: four().map((g) => (g.name[0] === '2' ? { ...g, angles: RING_STOPS, click: 5 } : g)), rule: ringRule,
     example: "2D Rw2 Fw2 Rw2 2D'", views: CUBE_VIEWS, middle: [0, -0.5, 0],
   };
 }

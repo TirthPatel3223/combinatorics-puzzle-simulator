@@ -1,3 +1,4 @@
+import { markAxis, markBlocked } from '../../ui/turnButtons';
 import { DISCLAIMER_HTML } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import type { Model } from '../model';
@@ -13,6 +14,8 @@ export interface PanelReport {
   readonly inShape: boolean;
   /** The grips that can turn. */
   readonly free: ReadonlySet<number>;
+  /** Whether a click on a part that is free turns it that way round. */
+  readonly open: (grip: number, anticlockwise: boolean) => boolean;
   /** The moves of applied algorithms: neither the scramble nor single turns. */
   readonly moves: readonly { readonly name: string }[];
   readonly redoable: readonly { readonly name: string }[];
@@ -189,6 +192,7 @@ export function createPanel(host: HTMLElement, model: Model, h: PanelHandlers): 
 
   gripButtons.forEach((b) => {
     const grip = Number(b.dataset.grip);
+    markAxis(b, model.spec.grips[grip].axis);
     const back = b.hasAttribute('data-anticlockwise');
     b.addEventListener('click', (e) => h.onGrip(grip, e.shiftKey !== back));
     b.addEventListener('contextmenu', (e) => {
@@ -269,7 +273,11 @@ export function createPanel(host: HTMLElement, model: Model, h: PanelHandlers): 
       const can = turnable < grips.length ? ` · ${turnable}/${grips.length} can turn` : '';
       statusText = r.loading ? 'Building the pieces…' : r.seeking ? 'Finding a scramble…' : r.solved ? `Solved${can}` : `${r.inShape ? 'Scrambled' : 'Shape-shifted'}${can}`;
       if (!statusEl.classList.contains('is-flash')) statusEl.textContent = statusText;
-      gripButtons.forEach((b) => b.classList.toggle('is-blocked', !r.loading && !r.free.has(Number(b.dataset.grip))));
+      gripButtons.forEach((b) => {
+        const back = b.hasAttribute('data-anticlockwise');
+        const stuck = (anticlockwise: boolean) => !r.loading && !(r.free.has(Number(b.dataset.grip)) && r.open(Number(b.dataset.grip), anticlockwise));
+        markBlocked(b, stuck(back), stuck(!back));
+      });
       undoBtn.disabled = r.loading || !r.canUndo;
       redoBtn.disabled = r.loading || !r.canRedo;
       scrambleBox.show(r.scramble);

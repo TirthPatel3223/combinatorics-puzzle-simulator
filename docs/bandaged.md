@@ -17,7 +17,7 @@ All 52 run on one engine, `src/bandaged/`. A puzzle is a list of cuts, the parts
 - **Blocking.** A layer turns when no piece lies across its cut. A bar that sticks out of a layer blocks it. Nothing is hard-coded per position.
 - **Limits.** Constrained cubes keep the standing of every face; a turn that would pass the stop is refused, and `R R` is not the same as `R'`.
 - **Arrows and signs** travel with their edges. A face turns only the way its arrows point, or not at all under a no-entry sign.
-- **Odd angles.** TriCube's edges also stop where another cut opens: at arccos(1/3) = 70.53° and its complements. Click mode "Next stop" goes from one to the next.
+- **Odd angles.** TriCube's edges also stop where another cut opens: at arccos(1/3) = 70.53° and its complements. Click mode "Next stop" goes from one to the next, and only to angles at which the turned pieces come clear of a cut that they lie across just beside it (`landsWell` in `state.ts`), so clicks in a row end where they began.
 - **Fused cubes** have a separate axis for each cube in them.
 - Refused moves say so, buttons of blocked parts are marked, and the status line counts what can turn.
 

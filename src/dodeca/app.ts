@@ -197,6 +197,14 @@ export async function start(ctx: AppContext, id: DodecaId): Promise<void> {
     else show(null);
   }
 
+  /** The parts that a click cannot turn now, one way or the other. */
+  const stuck = (at: DodecaState, alternate: boolean): Set<string> =>
+    new Set(model.grips.filter((g) => {
+      if (!at.canTurn(g.index)) return true;
+      const t = nextTurn(at, g, alternate);
+      return !t || !at.within(t);
+    }).map((g) => g.id));
+
   function refresh(): void {
     // While a scramble plays, the panel follows what is on screen.
     const at = scrambling ? animator.state : logical;
@@ -204,7 +212,8 @@ export async function start(ctx: AppContext, id: DodecaId): Promise<void> {
       mode,
       solved: at.isSolved(),
       out: at.protruding(),
-      blocked: new Set(model.grips.filter((g) => !at.canTurn(g.index)).map((g) => g.id)),
+      blocked: stuck(at, false),
+      blockedBack: stuck(at, true),
       tints: spec.tinted ? at.faceColours() : null,
       moves: history.listed.map((t) => t.label),
       redoable: history.redoableListed.map((t) => t.label),

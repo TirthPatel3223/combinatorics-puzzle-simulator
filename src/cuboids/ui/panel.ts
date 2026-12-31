@@ -1,7 +1,8 @@
+import { markAxis } from '../../ui/turnButtons';
 import { DISCLAIMER_HTML } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import type { CuboidRule, CuboidSpec } from '../catalog';
-import type { AxisId } from '../geometry';
+import type { AxisId, FaceId } from '../geometry';
 import type { CuboidModel } from '../model';
 import type { CuboidMoveCatalog } from '../moves';
 import { formatMove } from '../notation';
@@ -23,6 +24,8 @@ export interface CuboidPanelHandlers {
   onLabels(on: boolean): void;
   onSpeed(factor: number): void;
 }
+
+const OUTWARDS: Readonly<Record<FaceId, readonly [number, number, number]>> = { R: [1, 0, 0], L: [-1, 0, 0], U: [0, 1, 0], D: [0, -1, 0], F: [0, 0, 1], B: [0, 0, -1] };
 
 export interface CuboidPanelView {
   readonly model: CuboidModel;
@@ -317,6 +320,7 @@ export function createCuboidPanel(host: HTMLElement, h: CuboidPanelHandlers): Cu
     currentButtons = Array.from(sliceHost.querySelectorAll<HTMLButtonElement>('[data-token]'));
     for (const b of currentButtons) {
       const token = b.dataset.token!;
+      markAxis(b, OUTWARDS[catalog.byToken.get(token)!.face]);
       b.addEventListener('click', (e) => h.onMoveButton(token, e.shiftKey));
       b.addEventListener('contextmenu', (e) => {
         e.preventDefault();
@@ -378,7 +382,7 @@ export function createCuboidPanel(host: HTMLElement, h: CuboidPanelHandlers): Cu
         const suf = !q || v.mode === 'half' ? '2' : '';
         b.classList.toggle('is-idle', idle);
         b.textContent = `${token}${suf}`;
-        b.classList.toggle('is-blocked', blocked);
+        b.classList.toggle('is-blocked', blocked || idle);
         b.title = idle
           ? `${token}: nothing sticks out there now`
           : blocked

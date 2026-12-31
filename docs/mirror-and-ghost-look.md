@@ -15,7 +15,7 @@ A spec asks for it with `colors: [SILVER]` and `look: silver(border)`. The borde
 A sticker's outline does not come from the puzzle's cuts. It is taken from the finished plastic: `addStickers` finds the part of a face that the rounded edges leave over and takes one margin off all round. So the border is even beside slanting cuts too, the sticker sits in the middle of its piece, and a pointed piece has a pointed sticker. The corners are rounded by 0.3 of the border and no more.
 
 - **Flat faces:** the outline is offset exactly (Manifold's `CrossSection`).
-- **Curved faces** (egg, pillow, barrel, heart, the Curvy Mirrors): the face is divided until the outline runs straight through every triangle, then cut along it.
+- **Curved faces** (egg, pillow, barrel, heart, the Curvy Mirrors): the face is divided until the outline runs straight through every triangle, then cut along it. Where the engine can say how far a point is from the rounded edges (`edgeOf`), the outline follows that, and not the triangles, so it is smooth.
 - **Small faces:** the margin shrinks to 0.7 and 0.45 before a face goes without a sticker.
 
 The bandaged engine has only rectangular tiles, whose borders are even anyway. It shares the colours and the foil.

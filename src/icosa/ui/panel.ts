@@ -1,3 +1,4 @@
+import { markBlocked } from '../../ui/turnButtons';
 import { dot, type Vec3 } from '../../puzzle/vec';
 import { DISCLAIMER_HTML } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
@@ -32,6 +33,8 @@ export interface PanelReport {
   readonly outOfShape: number;
   /** The grips that can turn. */
   readonly free: ReadonlySet<number>;
+  /** Whether a click on a grip that is free turns it that way round. */
+  readonly open: (grip: number, anticlockwise: boolean) => boolean;
   readonly moves: readonly { readonly name: string }[];
   readonly redoable: readonly { readonly name: string }[];
   readonly canUndo: boolean;
@@ -230,7 +233,9 @@ export function createPanel(host: HTMLElement, model: Model, h: PanelHandlers): 
     axisButtons.forEach((b) => {
       const axis = Number(b.dataset.axis);
       const l = Math.min(layer, model.layersOf(axis) - 1);
-      b.classList.toggle('is-blocked', !!last && !last.loading && !model.isFlower(axis, l) && !last.free.has(grip(axis, l)));
+      const g = grip(axis, l);
+      const stuck = (anticlockwise: boolean) => !!last && !last.loading && !model.isFlower(axis, l) && !(last.free.has(g) && last.open(g, anticlockwise));
+      markBlocked(b, stuck(false), stuck(true));
     });
   axisButtons.forEach((b) => {
     const axis = Number(b.dataset.axis);

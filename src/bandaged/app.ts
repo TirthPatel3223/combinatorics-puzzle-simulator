@@ -15,7 +15,7 @@ import { Picker } from './render/picking';
 import { scramble } from './scramble';
 import { specOf } from './specs';
 import { KIT } from './specs/tiled';
-import { State, type Turn, reduce, stepsOf } from './state';
+import { State, type Turn } from './state';
 import { bindKeyboard } from './ui/keyboard';
 import { createPanel } from './ui/panel';
 import { viewsOf } from './views';
@@ -54,12 +54,22 @@ export function start(ctx: AppContext, id: BandagedId): void {
 
   const named = (turns: readonly Turn[]) => turns.map((t) => ({ name: formatTurn(model, t) }));
 
+  /** How far a click turns a part: on to the nearest stop that is open that way round. */
+  const stepsFor = (grip: number, anticlockwise: boolean): number => {
+    const g = spec.grips[grip];
+    const way = anticlockwise ? -1 : 1;
+    const steps = way * (g.angles && !second ? (g.click ?? 1) : 1);
+    return g.angles && !state.canStop(grip, steps) ? (state.nextStop(grip, way) ?? steps) : steps;
+  };
+
   const report = () => {
     dirtyLight = true;
     panel.update({
       loading,
       solved: state.isSolved(),
       free: state.free(),
+      lineOf: (grip) => state.lineOf(grip),
+      open: (grip, anticlockwise) => state.canStep(grip, stepsFor(grip, anticlockwise)),
       moves: named(history.listed),
       redoable: named(history.redoableListed),
       canUndo: history.canUndo,
@@ -82,15 +92,7 @@ export function start(ctx: AppContext, id: BandagedId): void {
 
   const turnGrip = (grip: number, anticlockwise: boolean) => {
     if (loading) return;
-    const g = spec.grips[grip];
-    const way = anticlockwise ? -1 : 1;
-    let steps = way * (g.angles && !second ? (g.click ?? 1) : 1);
-    if (g.angles && !state.canStep(grip, steps)) {
-      // On to the nearest stop that is open that way round.
-      const n = stepsOf(g);
-      const open = Array.from({ length: n - 1 }, (_, i) => way * (i + 1)).find((k) => state.canStep(grip, k));
-      if (open !== undefined) steps = reduce(g, open);
-    }
+    const steps = stepsFor(grip, anticlockwise);
     if (!state.canStep(grip, steps)) {
       blocked(grip, steps);
       return;
@@ -168,6 +170,7 @@ export function start(ctx: AppContext, id: BandagedId): void {
     },
     onMode: (on) => {
       second = on;
+      report();
     },
     onPattern: (to) => {
       const u = new URLSearchParams(location.search);

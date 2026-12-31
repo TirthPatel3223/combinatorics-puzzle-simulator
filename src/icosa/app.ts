@@ -12,7 +12,7 @@ import { type SceneAssets, buildVisuals, loadBodies } from './render/meshes';
 import { Picker } from './render/picking';
 import { Scrambler } from './scrambler';
 import { specOf } from './specs';
-import { State, type Turn, type TurnDir, grip, gripAxis, flowerTurns, gripLayer, invertTurn } from './state';
+import { State, type Turn, grip, gripAxis, flowerTurns, gripLayer, invertTurn } from './state';
 import { bindKeyboard } from './ui/keyboard';
 import { createPanel } from './ui/panel';
 import { VIEWS } from './views';
@@ -61,6 +61,9 @@ export async function start(ctx: AppContext, id: string): Promise<void> {
   const gripFor = (axis: number) => grip(axis, Math.min(layer, model.layersOf(axis) - 1));
   const nameOf = (g: number) => `${layerMark(model, gripAxis(g), gripLayer(g))}${model.axes[gripAxis(g)].name}`;
 
+  /** What a click on a part makes. */
+  const moveOf = (g: number, anticlockwise: boolean): Move => ({ axis: gripAxis(g), layer: gripLayer(g), steps: toStops && spec.jumbles ? 0 : 1, stop: 1, dir: anticlockwise ? 1 : -1 });
+
   const report = () => {
     dirtyLight = true;
     panel.update({
@@ -69,6 +72,7 @@ export async function start(ctx: AppContext, id: string): Promise<void> {
       inShape: state.inShape(),
       outOfShape: state.outCount(),
       free: new Set(state.free()),
+      open: (g, anticlockwise) => resolveMove(state, moveOf(g, anticlockwise)) !== null,
       moves: history.listed,
       redoable: history.redoableListed,
       canUndo: history.canUndo,
@@ -94,8 +98,7 @@ export async function start(ctx: AppContext, id: string): Promise<void> {
       panel.flash(`${nameOf(g)} is blocked by pieces crossing its cut`);
       return;
     }
-    const dir: TurnDir = anticlockwise ? 1 : -1;
-    const move: Move = { axis, layer: gripLayer(g), steps: toStops && spec.jumbles ? 0 : 1, stop: 1, dir };
+    const move = moveOf(g, anticlockwise);
     const turn = resolveMove(state, move);
     if (turn) play(turn, formatMove(model, move));
     else panel.flash(`${nameOf(g)} has nowhere to stop that frees a neighbour`);
@@ -171,6 +174,7 @@ export async function start(ctx: AppContext, id: string): Promise<void> {
     onLabels: (on) => labels.setVisible(on),
     onStops: (on) => {
       toStops = on;
+      report();
     },
     onLayer: (l) => {
       layer = l;

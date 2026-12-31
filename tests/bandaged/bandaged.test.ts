@@ -10,7 +10,7 @@ import { buildPieces } from '../../src/bandaged/render/build';
 import { mulberry32, scramble, togetherness } from '../../src/bandaged/scramble';
 import { specOf } from '../../src/bandaged/specs';
 import { KIT } from '../../src/bandaged/specs/tiled';
-import { State, type Turn, move } from '../../src/bandaged/state';
+import { degreesOf, State, type Turn, move } from '../../src/bandaged/state';
 
 const IDS = BANDAGED.map((p) => p.id);
 const models = new Map<BandagedId, Model>();
@@ -253,10 +253,42 @@ describe('fused cubes and odd stops', () => {
 
   it('jumbles the TriCube: a stop of an edge part-way frees other parts', () => {
     const m = modelOf('eitans-tricube');
-    const s = after('eitans-tricube', 'UF');
+    const s = after('eitans-tricube', 'UF2');
     const others = [...s.free()].filter((g) => g !== m.gripNamed('UF') && g !== m.gripNamed('DB'));
     expect(others.length).toBeGreaterThan(0);
     expect(m.radius).toBeLessThan(2);
+  });
+
+  it.each(['eitans-tricube', 'witeden-camouflage-2x2x3-2'] as const)('%s: "Next stop" clicked again and again leads round to where the part began', (id) => {
+    const m = modelOf(id);
+    for (const seed of [1, 2, 3, 4]) {
+      const s = State.solved(m);
+      for (const [n, t] of [null, ...scramble(m, mulberry32(seed))].entries()) {
+        if (t) s.apply(t);
+        if (n > 0 && n % 5) continue;
+        for (const grip of s.free()) for (const way of m.spec.grips[grip].angles ? ([1, -1] as const) : []) {
+          const round = s.clone();
+          let clicks = 0;
+          do round.apply({ grip, steps: round.nextStop(grip, way)! });
+          while (++clicks < 30 && round.key() !== s.key());
+          expect(clicks, `${m.spec.grips[grip].name} after ${n} turns`).toBeLessThan(30);
+        }
+      }
+    }
+  });
+
+  it('stops an edge of the TriCube where cuts line up, wherever it stands', () => {
+    const m = modelOf('eitans-tricube');
+    const s = State.solved(m);
+    const grip = m.gripNamed('UF');
+    const at: number[] = [];
+    for (let sum = 0; at.length < 6; ) {
+      const steps = s.nextStop(grip, 1)!;
+      at.push(Math.round((sum += degreesOf(m.spec.grips[grip], steps))));
+      s.apply({ grip, steps });
+    }
+    expect(at).toEqual([71, 109, 180, 251, 289, 360]);
+    expect(s.isSolved()).toBe(true);
   });
 
   it('keeps every ready pattern of the kit playable', () => {

@@ -13,6 +13,9 @@ A panel writes plain buttons (`.mv`) in rows or grids and lights up the pieces o
 - Which buttons belong together is read from their data attributes (`PART_DATA`), otherwise from the name.
 - A button that only knew Shift-click gets a second one for the way back. Half turns do not.
 - `src/ui/turnNames.ts` puts names into words (DBL: bottom back left). Panels whose parts are lettered A, B, C or after colours get no words.
+- A click anywhere on a tile turns its part the plain way (Shift: the other way); its buttons turn it as they say. No button has a colour of its own.
+- **Red** (`is-blocked`) means that a click there turns nothing now. `disabled` only greys a button out, so it is for waiting (loading, a scramble that plays), never for a blocked part. A part may be blocked one way round only: `markBlocked(button, blocked, back)` in `src/ui/turnButtons.ts` tells both, and the app has to work them out with the same function that makes the turn of a click.
+- `markAxis(button, axis, centre)` tells which line the part turns about, for the nudge and for parts at the back. Without it the axis is guessed from where the name floats or where the lit pieces lie, which is wrong for layers of a shape whose middle is elsewhere (a bandaged or joined cube, a slice of a Fisher). Panels made from a list of grips do it for every button.
 - `data-spins` on a card: the pieces spin in place, so the part is not nudged. `data-cube-axes`: the names float beside the axis, so the axis is taken from the name.
 - Four tiles a row, five from 17 parts on, six from 33 on.
 
@@ -29,5 +32,8 @@ A hover ends when the pointer is outside the tile, whether or not a `pointerleav
     node tools/panel/shots.mjs <out dir> megaminx square-1 --hover=3 --theme=dark
     node tools/panel/audit.mjs <out.json> megaminx --turns=6
     node tools/panel/mouse.mjs megaminx cuboid:3x3x3
+    node tools/panel/turns.mjs <out.json> square-1 'kanyon-*' --part=1/4
 
 The audit opens puzzles in Chrome and checks that every tile has a picture, that the nudge has the axis and the way of the real turn, that hovered parts at the back come into sight and the puzzle goes back after, that a scramble leaves Moves empty, and that buttons and clicks on the puzzle fill it. `mouse.mjs` works with a real mouse: after a click and leaving, nothing stays lit, and a drag turns the puzzle with the hand.
+
+`turns.mjs` clicks every turn button, solved, after 10 and 20 turns and scrambled: a turn that cannot be made has to be red and a red one must not turn, the nudge has to have the axis and the way of the real turn, and a click beside the buttons has to turn the part. Its pages have a clock of their own and draw nothing, so all puzzles take about ten minutes in five parts.

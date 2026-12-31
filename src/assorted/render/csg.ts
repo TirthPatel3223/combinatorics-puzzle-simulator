@@ -7,7 +7,7 @@ import { scoped } from '../../render/manifold';
 import { addStickers, fittedFaces } from '../../render/fitted';
 import { type OwnFace, colourThrough } from '../../render/through';
 import type { Model, Piece } from '../model';
-import { type Surf, coilRadius, cylinder, frameOf, gap, grown, normalAt, plane } from '../surface';
+import { type Surf, coilRadius, cylinder, frameOf, gap, grown, normalAt, plane, profileOf } from '../surface';
 import { partsOf } from '../body';
 import { stickerOutlines } from './outline';
 import { paintOutside } from './paint';
@@ -91,12 +91,7 @@ function solidOf(wasm: ManifoldToplevel, s: Surf, keep: Keep): Manifold {
     return new M(new wasm.Mesh({ numProp: 3, vertProperties: new Float32Array(points), triVerts: new Uint32Array(triangles) }));
   }
   if (s.kind === 'lathe') {
-    const { line } = s;
-    const moved = line.map((p, i): [number, number] => {
-      const [q, r] = [line[Math.max(0, i - 1)], line[Math.min(line.length - 1, i + 1)]];
-      const l = Math.hypot(r[0] - q[0], r[1] - q[1]);
-      return [i ? p[0] - (s.by * (r[1] - q[1])) / l : 0, p[1] + (s.by * (r[0] - q[0])) / l];
-    });
+    const moved = profileOf(s) as [number, number][];
     // The last stretch runs on for ever.
     const [before, end] = [moved[moved.length - 2], moved[moved.length - 1]];
     const on = 4 / Math.hypot(end[0] - before[0], end[1] - before[1]);
@@ -413,7 +408,7 @@ function buildPiece(wasm: ManifoldToplevel, model: Model, piece: Piece, whole: M
         creaseRemovers(wasm, surfaces[c.a], surfaces[c.b], c.points, {
           ...(surfaces[c.a].outer && surfaces[c.b].outer ? (look.stops && piece.inner ? { ...ridge, outerRadius: look.round } : ridge) : { ...opts, innerRadius: within(surfaces[c.a], surfaces[c.b], c.points[c.points.length >> 1]) }),
           // A straight crease needs no profiles between its ends.
-          step: surfaces[c.a].kind === 'plane' && surfaces[c.b].kind === 'plane' ? 0.4 : 0.08,
+          step: surfaces[c.a].kind === 'plane' && surfaces[c.b].kind === 'plane' ? 0.4 : (look.along ?? 0.08),
         }).map(keep).map((m) => (look.stops ? stopped(m, c) : m)),
       );
       if (removers.length) solid = keep(M.difference([solid, ...removers]));

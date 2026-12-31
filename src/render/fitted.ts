@@ -18,6 +18,8 @@ export interface FittedFace {
   /** Signed distance from the face, and its outward normal. */
   gap(p: Vec3): number;
   normal(p: Vec3): Vec3;
+  /** How far along a curved face a point is from where the rounding of the nearest edge starts, if that is known better than from the plastic. */
+  edge?(p: Vec3): number;
   /** What the sticker's vertices are marked with. */
   readonly paint: number;
   /** Its place in the list of the body's faces. */
@@ -218,6 +220,116 @@ function distanceTo(lines: readonly Segment[], far: number): (p: Vec3) => number
   };
 }
 
+/** How far apart the points of an evened edge lie, how much of the edge a point is evened over, and from where to where its direction is taken. */
+const EVEN = { step: 0.012, over: 0.055, look: 0.06 };
+/** The cosine of a turn that is a corner of the face, not a bump. */
+const CORNER = Math.cos((38 * Math.PI) / 180);
+
+/**
+ * The edge of a curved face without its bumps. The plastic is made of flat triangles that stand off a curved face by different
+ * amounts, so the line where the rounding of an edge starts wavers a little. Between the corners every point becomes the mean of
+ * its neighbourhood, which leaves a line or a wide bend as it is.
+ */
+function evened(lines: readonly Segment[], onto: (p: Vec3) => Vec3): Segment[] {
+  const from = new Map<string, number[]>();
+  const ends = new Set<string>();
+  lines.forEach(([a, b], i) => {
+    const k = key(a);
+    from.set(k, [...(from.get(k) ?? []), i]);
+    ends.add(key(b));
+  });
+  const left = new Set(lines.keys());
+  /** The segments that follow each other from one on. */
+  const chain = (first: number): Vec3[] => {
+    const line: Vec3[] = [lines[first][0]];
+    for (let i: number | undefined = first; i !== undefined; ) {
+      left.delete(i);
+      line.push(lines[i][1]);
+      i = from.get(key(lines[i][1]))?.find((j) => left.has(j));
+    }
+    return line;
+  };
+  const chains: Vec3[][] = [];
+  // Open ones from their start, then those that close.
+  lines.forEach(([a], i) => {
+    if (left.has(i) && !ends.has(key(a))) chains.push(chain(i));
+  });
+  while (left.size) chains.push(chain(left.values().next().value!));
+  return chains.flatMap((line) => {
+    const total = line.slice(1).reduce((sum, p, i) => sum + length(sub(p, line[i])), 0);
+    const n = Math.max(1, Math.round(total / EVEN.step));
+    if (n < 12) return line.slice(1).map((p, i): Segment => [line[i], p]);
+    const step = total / n;
+    const at: Vec3[] = [line[0]];
+    let done = 0;
+    for (let i = 1; i < line.length; i++) {
+      const long = length(sub(line[i], line[i - 1]));
+      while (at.length < n && at.length * step <= done + long) at.push(add(line[i - 1], scale(sub(line[i], line[i - 1]), (at.length * step - done) / Math.max(1e-12, long))));
+      done += long;
+    }
+    at.push(line[line.length - 1]);
+    const isLoop = key(at[0]) === key(at[n]);
+    const reach = Math.max(2, Math.round(EVEN.look / step));
+    const point = (i: number): Vec3 => at[isLoop ? ((i % n) + n) % n : Math.min(n, Math.max(0, i))];
+    const straight = at.map((p, i) => {
+      if (!isLoop && (i < 2 || i > n - 2)) return 1;
+      return dot(normalize(sub(p, point(i - reach))), normalize(sub(point(i + reach), p)));
+    });
+    /** Where the direction turns most within reach of a corner. */
+    const corners = straight.flatMap((c, i) => {
+      if (isLoop && i === n) return [];
+      if (c > CORNER) return [];
+      for (let k = 1; k <= reach; k++) {
+        const [a, b] = isLoop ? [(i - k + n) % n, (i + k) % n] : [Math.max(0, i - k), Math.min(n, i + k)];
+        if (straight[a] < c || straight[b] < c || (straight[a] === c && a < i)) return [];
+      }
+      return [i];
+    });
+    const stops = isLoop ? (corners.length ? [...corners, corners[0] + n] : []) : [...new Set([0, ...corners, n])];
+    const mean = (i: number, first: number, last: number, over: number): Vec3 => {
+      let sum: Vec3 = [0, 0, 0];
+      let all = 0;
+      const far = Math.ceil((2.5 * over) / step);
+      for (let k = -far; k <= far; k++) {
+        const w = Math.exp(-0.5 * ((k * step) / over) ** 2);
+        const j = i + k;
+        // Beyond an end the line goes on turned half round about it, so that the end stays where it is.
+        const p = j < first ? sub(scale(point(first), 2), point(Math.min(last, 2 * first - j))) : j > last ? sub(scale(point(last), 2), point(Math.max(first, 2 * last - j))) : point(j);
+        sum = add(sum, scale(p, w));
+        all += w;
+      }
+      return onto(scale(sum, 1 / all));
+    };
+    const smooth: Vec3[] = [];
+    if (!stops.length) for (let i = 0; i <= n; i++) smooth.push(mean(i, -Infinity, Infinity, EVEN.over));
+    stops.slice(1).forEach((last, k) => {
+      const first = stops[k];
+      const over = Math.min(EVEN.over, ((last - first) * step) / 5);
+      for (let i = first; i <= last; i++) if (i > first || !k) smooth.push(mean(i, first, last, over));
+    });
+    return smooth.slice(1).map((p, i): Segment => [smooth[i], p]);
+  });
+}
+
+/**
+ * How far along a face a point is from where the rounded edges start, worked out from the surfaces round it: each with the side of
+ * it that the piece is on.
+ */
+export function edgeOf<S>(face: S, round: readonly (readonly [s: S, side: number])[], gap: (s: S, p: Vec3) => number, normalAt: (s: S, p: Vec3) => Vec3, { round: radius, border }: FittedLook): (p: Vec3) => number {
+  return (p) => {
+    const n = normalAt(face, p);
+    let least = Infinity;
+    for (const [s, side] of round) {
+      const cos = -side * dot(normalAt(s, p), n);
+      const sin = Math.sqrt(Math.max(1e-3, 1 - cos * cos));
+      // The tangent of half the angle between the outward normals.
+      const half = Math.sqrt((1 - cos) / Math.max(1e-3, 1 + cos));
+      least = Math.min(least, (gap(s, p) * side - GAP) / sin - Math.min(radius * half, 0.62 * border));
+    }
+    return least;
+  };
+}
+
 /** A mesh with a value at every corner, whose triangles share their corners. */
 interface Field {
   readonly at: Vec3[];
@@ -343,12 +455,12 @@ function layCurved(out: Growing, own: readonly Triangle[], face: FittedFace, mar
     if (nn < 1e-18 || Math.abs(dot(n, sub(p, a))) > 0.002 * Math.sqrt(nn)) return false;
     return ([[a, b], [b, c], [c, a]] as const).every(([q, r]) => dot(cross(sub(r, q), sub(p, q)), n) > 0);
   });
-  const edge = distanceTo([...count.values()].filter(([a, b, times]) => {
+  const edge = face.edge ?? distanceTo(evened([...count.values()].filter(([a, b, times]) => {
     if (times !== 1) return false;
     const [p, q] = [mesh.at[a], mesh.at[b]];
     const mid = scale(add(p, q), 0.5);
     return !isWithin(add(mid, scale(normalize(cross(sub(q, p), face.normal(mid))), 6e-4)));
-  }).map(([a, b]): Segment => [mesh.at[a], mesh.at[b]]), 2 * (margin + corner));
+  }).map(([a, b]): Segment => [mesh.at[a], mesh.at[b]]), onto), 2 * (margin + corner));
   for (const by of MARGINS) {
     const r = corner * by;
     // First where the middle of a disc as large as the corners may be, then all that the disc reaches from there.

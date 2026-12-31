@@ -12,9 +12,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /**
  * `names`: puzzle ids, with * at the end for any ending, or none for all. `run(page, entry)` gets `page.js(expression)`; every page
- * has `window.__stage`, the stage of its puzzle. `width` and `height` are those of the window.
+ * has `window.__stage`, the stage of its puzzle. `width` and `height` are those of the window. `before`: a script that runs before
+ * the page's own. `skip`: leaves out the puzzles of these numbers in the list.
  */
-export async function eachPuzzle(names, run, { pages = Number(process.env.PAGES) || 6, port = Number(process.env.PORT) || 4593, width = 1000, height = 640, query = '', close = true } = {}) {
+export async function eachPuzzle(names, run, { pages = Number(process.env.PAGES) || 6, port = Number(process.env.PORT) || 4593, width = 1000, height = 640, query = '', close = true, before = '', skip = () => false } = {}) {
   const server = await createServer({
     root,
     cacheDir: `node_modules/.vite-stickers-${port}`,
@@ -28,7 +29,7 @@ export async function eachPuzzle(names, run, { pages = Number(process.env.PAGES)
   await server.listen();
   const base = server.resolvedUrls.local[0];
   const { ALL_ENTRIES } = await server.ssrLoadModule('/tools/stickers/entries.ts');
-  const list = ALL_ENTRIES.filter((e) => !names.length || names.some((n) => (n.endsWith('*') ? e.id.startsWith(n.slice(0, -1)) : e.id === n)));
+  const list = ALL_ENTRIES.filter((e) => !names.length || names.some((n) => (n.endsWith('*') ? e.id.startsWith(n.slice(0, -1)) : e.id === n))).filter((_, i) => !skip(i));
 
   const profile = mkdtempSync(join(tmpdir(), 'stickers-'));
   const chrome = spawn(process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', [
@@ -70,6 +71,7 @@ export async function eachPuzzle(names, run, { pages = Number(process.env.PAGES)
         return r?.exceptionDetails ? { error: r.exceptionDetails.exception?.description ?? r.exceptionDetails.text } : (r?.result?.value ?? { error: 'no answer' });
       };
       await send(sid, 'Page.enable');
+      if (before) await send(sid, 'Page.addScriptToEvaluateOnNewDocument', { source: before });
       // A page in the background gets no animation frames.
       await send(sid, 'Emulation.setFocusEmulationEnabled', { enabled: true });
       await send(sid, 'Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });

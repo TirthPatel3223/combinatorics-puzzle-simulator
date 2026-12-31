@@ -148,14 +148,13 @@ export class State {
     const k = piece * 1e6 + id;
     let s = memo.get(k);
     if (s === undefined) {
-      s = this.look(piece, id, g);
+      s = this.look(piece, model.motions.get(id), g);
       memo.set(k, s);
     }
     return s;
   }
 
-  private look(piece: number, id: number, g: Grip): number {
-    const m = this.model.motions.get(id);
+  private look(piece: number, m: Motion, g: Grip): number {
     const hull = g.body === undefined ? this.model.hulls[piece] : this.model.bodies[g.body].hulls.get(piece)!;
     const pts = hull.map((p) => move(m, p));
     let inside = true;
@@ -215,6 +214,51 @@ export class State {
     return this.obstacle(grip, steps) === null;
   }
 
+  /**
+   * Whether a turn ends where the cuts line up. Uneven stops are places, and how far it is to the next one depends on where the
+   * part stands. So `angles` has every way from one place to another, and only the ones that end in one count: where the
+   * turned pieces are clear of another part's cut that they lie across just beside it.
+   */
+  private landsWell(grip: number, steps: number, moving: readonly number[]): boolean {
+    const { spec, motions, besides } = this.model;
+    const g = spec.grips[grip];
+    // Half a turn brings the cuts onto each other.
+    if (!g.angles || spec.rule || Math.abs(degreesOf(g, steps)) === 180) return true;
+    const by = this.turnMotion({ grip, steps });
+    const to = moving.map((i) => motions.mul(by, this.at[i]));
+    const beside = (i: number, id: number, h: number): boolean => {
+      const key = `${grip},${h},${i},${id}`;
+      let crosses = besides.get(key);
+      if (crosses === undefined) {
+        const { r, t } = motions.get(id);
+        crosses = [0.01, -0.01].some((a) => this.look(i, { r: mat3Mul(axisAngleMat3(g.axis, a), r), t }, spec.grips[h]) === 0);
+        besides.set(key, crosses);
+      }
+      return crosses;
+    };
+    return spec.grips.some((o, h) => {
+      if (Math.abs(dot(o.axis, g.axis)) > 0.999) return false;
+      const clear = (i: number, id: number) => {
+        const memo = this.model.sides[h];
+        const k = i * 1e6 + id;
+        if (!memo.has(k)) memo.set(k, this.look(i, motions.get(id), o));
+        return memo.get(k) !== 0;
+      };
+      return moving.every((i, k) => clear(i, to[k])) && moving.some((i, k) => beside(i, to[k], h));
+    });
+  }
+
+  /** Whether a part can turn that far, and has a place to stop there. */
+  canStop(grip: number, steps: number): boolean {
+    return this.canStep(grip, steps) && this.landsWell(grip, steps, this.members(grip)!);
+  }
+
+  /** The steps to the nearest stop one way round (1 clockwise, -1 anticlockwise), or null. */
+  nextStop(grip: number, way: 1 | -1): number | null {
+    for (let k = 1; k < stepsOf(this.model.spec.grips[grip]); k++) if (this.canStop(grip, way * k)) return way * k;
+    return null;
+  }
+
   /** The steps a part can make now: 1 … n-1 one way or the other, each stop once. */
   stops(grip: number): number[] {
     const g = this.model.spec.grips[grip];
@@ -226,7 +270,7 @@ export class State {
     for (let k = 1; k < n; k++) {
       const r = reduce(g, k);
       if (!rule) {
-        if (m.length > (g.only === 'half' ? 1 : 0)) out.push(r);
+        if (m.length > (g.only === 'half' ? 1 : 0) && this.landsWell(grip, r, m)) out.push(r);
         continue;
       }
       const s = [r, r > 0 ? r - n : r + n].find((x) => this.canStep(grip, x));
@@ -243,6 +287,14 @@ export class State {
   free(): ReadonlySet<number> {
     if (!this.freed) this.freed = new Set(this.model.spec.grips.flatMap((_, i) => (this.stops(i).length ? [i] : [])));
     return this.freed;
+  }
+
+  /** The line a part turns about, as things stand. */
+  lineOf(grip: number): { readonly axis: Vec3; readonly centre?: Vec3 } {
+    const { axis, centre, frame } = this.model.spec.grips[grip];
+    if (frame === undefined) return { axis, centre };
+    const m = this.motion(frame);
+    return { axis: mat3Vec(m.r, axis), centre: move(m, centre ?? [0, 0, 0]) };
   }
 
   /** The motion of a turn, as things stand. */

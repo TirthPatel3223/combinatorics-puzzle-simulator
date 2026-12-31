@@ -27,6 +27,8 @@ export class Model {
   readonly motions = new Motions();
   /** Per part: the side a piece in a given place is on. */
   readonly sides: Map<number, number>[];
+  /** Whether a piece crosses a part's cut just beside a place, found for the parts with uneven stops. */
+  readonly besides = new Map<string, boolean>();
   /** Corner points of every piece. */
   readonly hulls: readonly (readonly Vec3[])[];
   readonly features: readonly (readonly Feature[])[];
