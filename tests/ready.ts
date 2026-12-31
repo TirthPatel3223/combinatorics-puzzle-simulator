@@ -24,9 +24,8 @@ const used: Set<string> = ((globalThis as { __readyFiles?: Set<string> }).__read
 
 function read(key: string): Uint8Array<ArrayBuffer> | null {
   if (process.env.LIVE || !Object.hasOwn(files, key)) return null;
-  const name = `${key}-${files[key]}.geo`;
-  const file = `public/geometry/${name}`;
-  used.add(name);
+  const file = `public/geometry/${key}-${files[key]}.geo`;
+  used.add(key);
   if (existsSync(file)) return new Uint8Array(gunzipSync(readFileSync(file)));
   // The machines of a deploy check out without these files: git fetches this one.
   if (process.env.TEST_PLAN) return new Uint8Array(gunzipSync(execFileSync('git', ['show', `HEAD:${file}`], { maxBuffer: 2 ** 28 })));

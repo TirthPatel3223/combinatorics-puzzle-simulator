@@ -24,8 +24,8 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { readIndex } from '../bake/plugin.mjs';
 import { LONG, plan, readTimings } from './deal.mjs';
-import { fingerprints, siteTests } from './fingerprint.mjs';
 import { mergeLedgers } from './ledger.mjs';
 import { runTests } from './vitest.mjs';
 
@@ -54,6 +54,8 @@ if (opt('merge')) {
   process.exit(0);
 }
 
+// It needs the installed packages, which --merge does without.
+const { fingerprints, siteTests } = await import('./fingerprint.mjs');
 if (args.includes('--site')) process.exit(runTests(root, siteTests(root).map((path) => ({ path, part: 1, of: 1, cost: 1 })), {}, ['--reporter=default']).status);
 
 const site = new Set(siteTests(root));
@@ -70,10 +72,16 @@ console.log(`${files.length} test files, ${files.length - due.length} unchanged 
 
 if (all) process.env.LIVE = '1';
 else {
-  const wanted = [...new Set(own.flatMap((u) => before.reads[u.path] ?? []))].filter((f) => !existsSync(resolve(root, 'public/geometry', f)));
+  const { files: ready } = readIndex(root);
+  // Of a file that never ran here: the models and scrambles of the puzzles it is about.
+  const guess = (path) => {
+    const engine = path.split('/')[1];
+    return Object.keys(ready).filter((k) => ready[k][0] === `${engine}.model` || ready[k][0] === `${engine}.scrambles`);
+  };
+  const keys = new Set(own.flatMap((u) => before.reads[u.path] ?? (before.times[u.path] === undefined ? guess(u.path) : [])));
+  const wanted = [...keys].filter((k) => ready[k]).map((k) => `${k}-${ready[k][1]}.geo`).filter((f) => !existsSync(resolve(root, 'public/geometry', f)));
   if (wanted.length) {
     const start = performance.now();
-    // One that is not there any more matches nothing.
     spawnSync('git', ['sparse-checkout', 'add', '--stdin'], { cwd: root, input: wanted.map((f) => `/public/geometry/${f}\n`).join(''), stdio: ['pipe', 'inherit', 'inherit'] });
     console.log(`${wanted.length} ready-made files fetched in ${((performance.now() - start) / 1000).toFixed(1)} s`);
   }

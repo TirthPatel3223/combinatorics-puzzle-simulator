@@ -68,7 +68,7 @@ jobs:
           filter: blob:none
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /tools/test/
+            /tools/
             /tests/
       - uses: actions/cache/restore@v4
         with:

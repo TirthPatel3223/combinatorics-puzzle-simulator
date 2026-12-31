@@ -44,13 +44,13 @@ describe('the tests of a deploy', () => {
   });
 
   it('count a file as passed only if every part of it has, of the same code', () => {
-    const report = (r: Partial<Report>): Record<string, Report> => ({ f: { part: 1, of: 2, print: 'new', state: 'pass', seconds: 9, all: 3, cases: { a: 8 }, reads: ['x.geo'], ...r } });
+    const report = (r: Partial<Report>): Record<string, Report> => ({ f: { part: 1, of: 2, print: 'new', state: 'pass', seconds: 9, all: 3, cases: { a: 8 }, reads: ['x'], ...r } });
     const before = { passed: { f: 'old', g: 'g' }, times: { f: 1, g: 2 }, reads: {} };
-    const second = { part: 2, cases: { b: 5, c: 0 }, seconds: 7, reads: ['y.geo'] };
+    const second = { part: 2, cases: { b: 5, c: 0 }, seconds: 7, reads: ['y'] };
     const good = mergeLedgers(before, [report({}), report(second)], 5);
     expect(good.passed).toEqual({ f: 'new', g: 'g' });
     expect(good.times).toEqual({ f: { base: 2, cases: { a: 8, b: 5 } }, g: 2 });
-    expect(good.reads).toEqual({ f: ['x.geo', 'y.geo'] });
+    expect(good.reads).toEqual({ f: ['x', 'y'] });
     for (const bad of [[report({})], [report({}), report({})], [report({}), report({ ...second, state: 'fail' })], [report({}), report({ ...second, print: 'other' })], [report({}), report({ ...second, all: 4 })], [report({ print: null }), report({ ...second, print: null })]]) {
       expect(mergeLedgers(before, bad, 5).passed.f).toBe('old');
     }
