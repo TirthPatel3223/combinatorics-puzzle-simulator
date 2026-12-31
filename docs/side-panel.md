@@ -27,13 +27,16 @@ A part that faces away from the viewer cannot be shown that way, so the puzzle o
 
 A hover ends when the pointer is outside the tile, whether or not a `pointerleave` came: a panel that writes its buttons anew after a move takes the tile away from under the pointer. The panel's handler has to obey the end of a hover also while something turns.
 
+The panel only hears of its own buttons. Whenever the pointer comes onto another place of the tile (picture, name, edge, added button) the tile tells the panel that its main button is hovered, also when it comes from that very button, which has just been left. And if the part is still dark once the puzzle has come to rest, as after a turn or when the button lost the focus, the panel is told again (`askAgain`).
+
 ## Checks
 
     node tools/panel/shots.mjs <out dir> megaminx square-1 --hover=3 --theme=dark
     node tools/panel/audit.mjs <out.json> megaminx --turns=6
     node tools/panel/mouse.mjs megaminx cuboid:3x3x3
+    node tools/panel/hover.mjs megaminx cuboid:3x3x3
     node tools/panel/turns.mjs <out.json> square-1 'kanyon-*' --part=1/4
 
-The audit opens puzzles in Chrome and checks that every tile has a picture, that the nudge has the axis and the way of the real turn, that hovered parts at the back come into sight and the puzzle goes back after, that a scramble leaves Moves empty, and that buttons and clicks on the puzzle fill it. `mouse.mjs` works with a real mouse: after a click and leaving, nothing stays lit, and a drag turns the puzzle with the hand.
+The audit opens puzzles in Chrome and checks that every tile has a picture, that the nudge has the axis and the way of the real turn, that hovered parts at the back come into sight and the puzzle goes back after, that a scramble leaves Moves empty, and that buttons and clicks on the puzzle fill it. `mouse.mjs` works with a real mouse: after a click and leaving, nothing stays lit, and a drag turns the puzzle with the hand. `hover.mjs` moves a real mouse into tiles from all four sides and clicks inside them: wherever it rests, that tile's part has to stand out. `--part=1/24` takes every 24th puzzle.
 
 `turns.mjs` clicks every turn button, solved, after 10 and 20 turns and scrambled: a turn that cannot be made has to be red and a red one must not turn, the nudge has to have the axis and the way of the real turn, and a click beside the buttons has to turn the part. Its pages have a clock of their own and draw nothing, so all puzzles take about ten minutes in five parts.

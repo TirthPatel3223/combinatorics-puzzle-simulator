@@ -42,6 +42,11 @@ const LEAN_MS = 75;
 const LEAN_AFTER_MS = 140;
 /** How long the puzzle leans round after a tap. */
 const TAP_MS = 1300;
+/** A hovered part that stays dark this long while the puzzle is still is asked for again, ms, and how often; some have nothing to light. */
+const ASK_AFTER_MS = 120;
+const ASK_TIMES = 3;
+/** See-through puzzles are drawn anew all the time and never count as still: there it is asked for after this long. */
+const ASK_ANYWAY_MS = 1000;
 /** Frames to wait for a part to light up before going on to the next tile. */
 const PATIENCE = 5;
 
@@ -67,6 +72,8 @@ export interface TurnTiles {
   /** How far the hovered part faces the viewer (1 straight at them, -1 away), and how far the puzzle leans for it, radians. */
   readonly sight: number | null;
   readonly lean: number;
+  /** The name of the hovered tile, and whether its part stood out in the last frame. */
+  readonly hovered: { name: string; lit: boolean } | null;
 }
 
 export function mountTurnTiles(panel: HTMLElement, stageEl: HTMLElement): TurnTiles {
@@ -363,18 +370,21 @@ export function mountTurnTiles(panel: HTMLElement, stageEl: HTMLElement): TurnTi
   document.documentElement.addEventListener('pointerleave', () => leave());
   window.addEventListener('blur', () => leave());
 
+  /** On a button of the panel itself, which the panel hears of without help; not on the rest of a tile. */
+  const onOwn = (target: EventTarget | null) => !!(target as Element | null)?.closest('.mv:not(.turn__back), .sq1-slash');
+
   const listen = (tile: Tile) => {
     const over = (target: EventTarget | null) => {
       const button = (target as Element | null)?.closest<HTMLButtonElement>('.mv, .sq1-slash') ?? tile.main;
-      if (hovered?.button === button) return;
       if (hovered && hovered.tile !== tile) leave();
       stopProbe();
-      const own = !button.classList.contains('turn__back');
-      // The panel hears of its own buttons by itself.
-      if (!own || target === tile.picture || !(target as Element).closest('button')) send(tile.main, 'pointerenter');
+      // Also when the pointer comes from the main button, which has just told the panel that it was left.
+      if (!onOwn(target)) send(tile.main, 'pointerenter');
+      if (hovered?.button === button) return;
       const way = (button.dataset.turns as ButtonWay | undefined) ?? null;
       if (hovered?.tile !== tile) shown = { direction: tile.faces, from: performance.now() + (hovered || shown ? 0 : LEAN_AFTER_MS), until: Infinity };
       hovered = { tile, button, way };
+      notDark();
       since = 0;
       const where = whereIs(tile.name, tile.deep);
       const written = button.querySelector('.turn__code')?.textContent ?? '';
@@ -486,6 +496,26 @@ export function mountTurnTiles(panel: HTMLElement, stageEl: HTMLElement): TurnTi
   };
   let nudge: TurnTiles['nudge'] = null;
   let since = 0;
+  /** Whether the hovered part was lit in the last frame. */
+  let standsOut = false;
+  /** The hovered part is dark: since when, since when nothing has moved either, and how often the panel has been asked. */
+  let dark = { since: 0, still: 0, asked: 0 };
+  const notDark = () => {
+    const now = performance.now();
+    dark = { since: now, still: now, asked: 0 };
+  };
+  /**
+   * Many panels put the light out when a turn starts, take no notice of the pointer until it is over, or put it out when
+   * their button loses the focus. So they are told again what is hovered once the puzzle is still.
+   */
+  const askAgain = (moved: boolean) => {
+    if (!hovered) return notDark();
+    const now = performance.now();
+    if (moved) dark = { ...dark, still: now, asked: 0 };
+    if ((dark.asked >= ASK_TIMES || now - dark.still < ASK_AFTER_MS) && now - dark.since < ASK_ANYWAY_MS) return;
+    dark = { since: now, still: now, asked: dark.asked + 1 };
+    send(hovered.button.classList.contains('turn__back') ? hovered.tile.main : hovered.button, 'pointerenter');
+  };
   let pointed: string | null = null;
   /** Marks the tile of the part under the pointer on the model. */
   const point = () => {
@@ -522,27 +552,31 @@ export function mountTurnTiles(panel: HTMLElement, stageEl: HTMLElement): TurnTi
     }
     const step = still.matches ? 1 : 1 - Math.exp(-Math.min(64, now - leaned) / LEAN_MS);
     leaned = now;
-    guide.slerp(goal, step);
-    stage!.lean.slerp(guide, step);
-    if (!going && stage!.lean.angleTo(goal) < 1e-3) stage!.lean.copy(guide.copy(goal));
+    if (stage!.lean.angleTo(goal) > 1e-3 || guide.angleTo(goal) > 1e-3) {
+      guide.slerp(goal, step);
+      stage!.lean.slerp(guide, step).normalize();
+      // There, it stays as it is: the rest cannot be seen, and the puzzle would not come to rest.
+    } else if (!going) stage!.lean.copy(guide.copy(goal));
     left = stage!.lean.clone();
     return !!shown?.direction && stage!.lean.angleTo(going ? goal : spotlight!.leanTo(shown.direction)) > 0.08;
   };
 
-  const onDraw = (draw: () => void) => {
+  const onDraw = (draw: () => boolean) => {
     const s = spotlight!;
     if (hovered && !hovered.tile.el.isConnected) leave();
     const leaning = lean(performance.now());
     const forPicture = step(performance.now());
     point();
     nudge = null;
-    if (forPicture) return s.unlit(draw);
+    if (forPicture) return s.unlit(() => void draw());
     const lit: Lit | null = hovered ? s.lit() : null;
+    standsOut = !!lit;
     if (!lit) {
       // While something turns nothing is lit; the nudge then starts anew.
       since = 0;
-      return draw();
+      return askAgain(draw());
     }
+    notDark();
     // The nudge waits until the part is in sight.
     if (leaning || !since) since = performance.now();
     const { way, button, tile } = hovered!;
@@ -599,6 +633,9 @@ export function mountTurnTiles(panel: HTMLElement, stageEl: HTMLElement): TurnTi
     },
     get sight() {
       return shown?.direction && stage ? shown.direction.clone().applyQuaternion(stage.root.quaternion).applyQuaternion(stage.lean).z : null;
+    },
+    get hovered() {
+      return hovered && { name: hovered.tile.name, lit: standsOut };
     },
     get lean() {
       return stage && guide ? stage.lean.angleTo(guide.clone().identity()) : 0;
