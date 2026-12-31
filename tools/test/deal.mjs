@@ -35,6 +35,8 @@ export function deal(items, count, cost) {
 
 /** Files shorter than this are not worth a list of their cases, seconds. */
 export const LONG = 5;
+/** No part is made shorter than this, seconds. */
+const LEAST = 2.5;
 /** How many test files a machine runs at a time (4 cores). */
 const WORKERS = 4;
 
@@ -46,7 +48,7 @@ export function plan(paths, machines, known) {
   const cost = costs(known);
   const total = sum(paths.map(cost));
   // Half of what each worker has to do at least: parts of that size fit together well.
-  const size = Math.max(LONG, total / (machines * WORKERS) / 2);
+  const size = Math.max(LEAST, total / (machines * WORKERS) / 2);
   const units = [];
   for (const path of paths) {
     const t = known[path];

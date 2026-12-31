@@ -52,8 +52,13 @@ const prepares = (suite) => {
 };
 /** As the times of the last run have it, so that every machine sees the same units; a suite they do not know stays together. */
 const asBefore = (times = {}) => (suite, name) => prepares(suite) && !Object.keys(times).some((k) => k.startsWith(`${name} > `));
-/** After a run of the whole suite: preparing that takes little of its time can be done on several machines. */
-const asSeen = (suite) => prepares(suite) && suite.result?.duration - suite.tasks.reduce((s, t) => s + (t.result?.duration ?? 0), 0) > Math.max(1000, suite.result?.duration / 4);
+/** After a run of the whole suite: preparing that takes little of its time can be done on several machines, and so can more of it if the suite is one of the longest. */
+const asSeen = (suite) => {
+  if (!prepares(suite)) return false;
+  const all = suite.result?.duration ?? 0;
+  const preparing = all - suite.tasks.reduce((s, t) => s + (t.result?.duration ?? 0), 0);
+  return preparing > Math.max(1000, all / (all > 20_000 ? 2 : 4));
+};
 const count = (task) => (task.type === 'suite' ? task.tasks.reduce((n, t) => n + count(t), 0) : 1);
 
 export default class PartRunner extends TestRunner {
