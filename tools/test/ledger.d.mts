@@ -8,6 +8,7 @@ export interface Report {
   all: number;
   cases: Record<string, number>;
   reads: string[];
+  live?: boolean;
 }
 export interface Ledger {
   passed: Record<string, string>;

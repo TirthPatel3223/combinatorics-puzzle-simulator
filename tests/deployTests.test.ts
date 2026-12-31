@@ -51,6 +51,8 @@ describe('the tests of a deploy', () => {
     expect(good.passed).toEqual({ f: 'new', g: 'g' });
     expect(good.times).toEqual({ f: { base: 2, cases: { a: 8, b: 5 } }, g: 2 });
     expect(good.reads).toEqual({ f: ['x', 'y'] });
+    const live = mergeLedgers(before, [report({ live: true, reads: [] }), report({ ...second, live: true, reads: [] })], 5);
+    expect([live.passed.f, live.times.f]).toEqual(['new', 1]);
     for (const bad of [[report({})], [report({}), report({})], [report({}), report({ ...second, state: 'fail' })], [report({}), report({ ...second, print: 'other' })], [report({}), report({ ...second, all: 4 })], [report({ print: null }), report({ ...second, print: null })]]) {
       expect(mergeLedgers(before, bad, 5).passed.f).toBe('old');
     }

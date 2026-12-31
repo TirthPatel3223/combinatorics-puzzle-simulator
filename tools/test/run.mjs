@@ -95,7 +95,7 @@ if (own.length) {
   status = run.status;
   for (const f of run.files) {
     const u = own.find((o) => o.path === f.path);
-    went[f.path] = { ...f, part: u.part, of: u.of, print: now[f.path] };
+    went[f.path] = { ...f, part: u.part, of: u.of, print: now[f.path], live: all };
   }
   const missing = own.filter((u) => !went[u.path]).map((u) => u.path);
   if (missing.length) {
