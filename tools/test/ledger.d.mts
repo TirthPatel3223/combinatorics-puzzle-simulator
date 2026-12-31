@@ -7,9 +7,11 @@ export interface Report {
   seconds: number;
   all: number;
   cases: Record<string, number>;
+  reads: string[];
 }
 export interface Ledger {
   passed: Record<string, string>;
   times: Record<string, Timing>;
+  reads: Record<string, string[]>;
 }
 export function mergeLedgers(before: Ledger, reports: readonly Record<string, Report>[], long: number): Ledger;

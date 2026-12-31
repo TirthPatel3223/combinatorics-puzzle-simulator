@@ -36,8 +36,11 @@ Packing joins and thins out triangles, so a number such as "the stickers start a
 
 ## Tests in the deploy
 
-`npm test` runs all tests. The deploy (`.github/workflows/deploy.yml`) does this:
+`npm test` runs all tests. The deploy (`.github/workflows/deploy.yml`) spreads them over 18 machines and builds the site beside them. The site goes out only if everything passes.
 
-- It deals the test files out to ten machines, by the times in `tests/timings.json` (`npm run test:time` renews it), and builds the site beside them. The site goes out only if everything passes.
-- A test file that has passed is not run again until something it depends on changes: the file itself, anything it imports directly or through others, the installed packages or the test settings. `tools/test/fingerprint.mjs` works that out, and GitHub's cache keeps the list between deploys. Files that read others from the disk always run. Without the list, all run.
-- To run everything regardless, start the workflow by hand and tick "Run all tests".
+- **What runs:** a test file that has passed is not run again until its own code or the code it uses changes, the installed packages or the test settings. `tools/test/fingerprint.mjs` bundles each test file, which leaves out what it does not use, so a comment or a new function in a shared file changes nothing for the others. Files that read others from the disk always run.
+- **Where it runs:** `tools/test/deal.mjs` deals the files out by how long each took the last time, and cuts long ones into parts by their single cases. `tools/test/parts.mjs` is the vitest runner that runs one part. The times come from the last deploy, or from `tests/timings.json` (`npm run test:time` renews it) for files it does not know.
+- **What it remembers:** GitHub's cache keeps the ledger between deploys: what passed, how long it took, and which ready-made files each test reads. Without it, all run.
+- **Ready-made files in tests:** `tests/ready.ts` gives tests the models, cut pieces and scrambles that the page loads, as long as they fit the code. `tests/baked.test.ts` checks that they do. `LIVE=1 npm test` works everything out instead. The machines check out without `public/` and fetch only what their tests read. Tests that look at `public/` run beside the build, which has it.
+- **Overlap checks:** `tools/test/overlap.ts` measures what two solids share once for each way they lie to each other, however often that comes up in a scramble. Use it in new overlap tests.
+- **Everything regardless:** start the workflow by hand and tick "Run all tests". That also works out all models and pieces instead of reading the ready-made ones, so it takes longer. On another branch than `main` the workflow tests and builds but does not deploy.

@@ -61,6 +61,11 @@ async function codeOf(root, test) {
   }
 }
 
+const testsOf = (root) => readdirSync(resolve(root, 'tests'), { recursive: true }).map(String).filter((f) => f.endsWith('.test.ts')).map((f) => resolve(root, 'tests', f));
+
+/** The test files that look at the files of the site in public/. */
+export const siteTests = (root) => testsOf(root).filter((f) => readFileSync(f, 'utf8').includes('public/')).map((f) => relative(root, f).replaceAll('\\', '/')).sort();
+
 /** The fingerprint of every test file under tests/, by its path; null for one that must always run. */
 export async function fingerprints(root) {
   root = resolve(root);
@@ -99,7 +104,7 @@ export async function fingerprints(root) {
   const shared = createHash('sha256').update(process.version.split('.')[0]);
   for (const f of SHARED) shared.update(read(resolve(root, f)));
   const base = shared.digest('hex');
-  const tests = readdirSync(resolve(root, 'tests'), { recursive: true }).map(String).filter((f) => f.endsWith('.test.ts')).map((f) => resolve(root, 'tests', f));
+  const tests = testsOf(root);
   const name = (f) => relative(root, f).replaceAll('\\', '/');
   return Object.fromEntries(await Promise.all(tests.map(async (test) => {
     const code = await codeOf(root, test);

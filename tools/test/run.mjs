@@ -14,12 +14,18 @@
  * `--again` is for a machine that GitHub starts once more after a failure: the ledger may have changed since, and with it the dealing,
  * so it runs all that has not passed.
  *
+ *   node tools/test/run.mjs --site     runs the tests that look at the files of the site in public/, always all of them
+ *
+ * Those run beside the build, which has these files. The other machines do without: they fetch only the ready-made models and pieces
+ * that their tests read (tests/ready.ts; the ledger knows which).
+ *
  *   node tools/test/run.mjs --merge=from --ledger=to     puts the ledgers of all machines together
  */
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { LONG, plan, readTimings } from './deal.mjs';
-import { fingerprints } from './fingerprint.mjs';
+import { fingerprints, siteTests } from './fingerprint.mjs';
 import { mergeLedgers } from './ledger.mjs';
 import { runTests } from './vitest.mjs';
 
@@ -29,7 +35,7 @@ const root = resolve(import.meta.dirname, '../..');
 const dir = resolve(root, opt('ledger') ?? '.test-ledger');
 const read = (file) => {
   const it = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
-  return { passed: it.passed ?? {}, times: it.times ?? {} };
+  return { passed: it.passed ?? {}, times: it.times ?? {}, reads: it.reads ?? {} };
 };
 const write = (name, ledger) => {
   mkdirSync(dir, { recursive: true });
@@ -42,15 +48,18 @@ if (opt('merge')) {
   const parts = existsSync(from) ? readdirSync(from, { recursive: true }).map(String).filter((f) => f.endsWith('part.json')) : [];
   const ledger = mergeLedgers(before, parts.map((f) => JSON.parse(readFileSync(join(from, f), 'utf8'))), LONG);
   // Only of files that are still there.
-  for (const list of [ledger.passed, ledger.times]) for (const f of Object.keys(list)) if (!existsSync(resolve(root, f))) delete list[f];
+  for (const list of [ledger.passed, ledger.times, ledger.reads]) for (const f of Object.keys(list)) if (!existsSync(resolve(root, f))) delete list[f];
   write('ledger.json', ledger);
   console.log(`${parts.length} ledgers put together`);
   process.exit(0);
 }
 
+if (args.includes('--site')) process.exit(runTests(root, siteTests(root).map((path) => ({ path, part: 1, of: 1, cost: 1 })), {}, ['--reporter=default']).status);
+
+const site = new Set(siteTests(root));
 const now = await fingerprints(root);
 const all = args.includes('--all');
-const files = Object.keys(now).sort();
+const files = Object.keys(now).filter((f) => !site.has(f)).sort();
 const due = files.filter((f) => all || !now[f] || before.passed[f] !== now[f]);
 const [index, count] = (args.includes('--again') ? '1/1' : (opt('shard') ?? '1/1')).split('/').map(Number);
 const known = { ...readTimings(root), ...before.times };
@@ -60,6 +69,15 @@ const seconds = (list) => Math.round(list.reduce((s, u) => s + u.cost, 0));
 console.log(`${files.length} test files, ${files.length - due.length} unchanged since they passed, ${due.length} to run (${seconds(machines.flat())} s). Here: ${own.length} (${seconds(own)} s), of which ${own.filter((u) => u.of > 1).length} in part`);
 
 if (all) process.env.LIVE = '1';
+else {
+  const wanted = [...new Set(own.flatMap((u) => before.reads[u.path] ?? []))].filter((f) => !existsSync(resolve(root, 'public/geometry', f)));
+  if (wanted.length) {
+    const start = performance.now();
+    // One that is not there any more matches nothing.
+    spawnSync('git', ['sparse-checkout', 'add', '--stdin'], { cwd: root, input: wanted.map((f) => `/public/geometry/${f}\n`).join(''), stdio: ['pipe', 'inherit', 'inherit'] });
+    console.log(`${wanted.length} ready-made files fetched in ${((performance.now() - start) / 1000).toFixed(1)} s`);
+  }
+}
 const went = {};
 let status = 0;
 if (own.length) {

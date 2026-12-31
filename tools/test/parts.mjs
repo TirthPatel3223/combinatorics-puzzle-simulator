@@ -88,7 +88,7 @@ export default class PartRunner extends TestRunner {
       const seconds = Math.round(performance.now() - this.started.get(path)) / 1000;
       // A run that did not get through the file has nothing to say about it.
       const all = file.tasks.reduce((n, t) => n + count(t), 0);
-      writeFileSync(join(this.plan.dir, `${path.replace(/[^\w.-]/g, '_')}.json`), JSON.stringify({ path, seconds, all, state: file.result?.state ?? file.mode, cases }));
+      writeFileSync(join(this.plan.dir, `${path.replace(/[^\w.-]/g, '_')}.json`), JSON.stringify({ path, seconds, all, state: file.result?.state ?? file.mode, cases, reads: [...(globalThis.__readyFiles ?? [])] }));
     }
   }
 }

@@ -6,6 +6,8 @@
  * `LIVE=1 npm test` uses none of the files.
  */
 // @ts-expect-error The project has no types for Node.
+import { execFileSync } from 'node:child_process';
+// @ts-expect-error The same.
 import { existsSync, readFileSync } from 'node:fs';
 // @ts-expect-error The same.
 import { gunzipSync } from 'node:zlib';
@@ -17,10 +19,18 @@ import { type Parts, decodeParts } from '../src/render/modelStore';
 
 declare const process: { env: Record<string, string | undefined> };
 
+/** The files that a test has read: a machine of the next deploy gets them beforehand (tools/test/run.mjs). */
+const used: Set<string> = ((globalThis as { __readyFiles?: Set<string> }).__readyFiles ??= new Set());
+
 function read(key: string): Uint8Array<ArrayBuffer> | null {
   if (process.env.LIVE || !Object.hasOwn(files, key)) return null;
-  const file = `public/geometry/${key}-${files[key]}.geo`;
-  return existsSync(file) ? new Uint8Array(gunzipSync(readFileSync(file))) : null;
+  const name = `${key}-${files[key]}.geo`;
+  const file = `public/geometry/${name}`;
+  used.add(name);
+  if (existsSync(file)) return new Uint8Array(gunzipSync(readFileSync(file)));
+  // The machines of a deploy check out without these files: git fetches this one.
+  if (process.env.TEST_PLAN) return new Uint8Array(gunzipSync(execFileSync('git', ['show', `HEAD:${file}`], { maxBuffer: 2 ** 28 })));
+  return null;
 }
 
 export function readyModel(key: string): Parts | undefined {
