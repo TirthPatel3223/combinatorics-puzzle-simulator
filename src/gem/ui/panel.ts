@@ -1,3 +1,4 @@
+import { markBlocked } from '../../ui/turnButtons';
 import { DISCLAIMER_HTML } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import type { GemModel } from '../pieces';
@@ -24,7 +25,9 @@ export interface GemReport {
   readonly solved: boolean;
   /** Pieces standing out of the solved shape. */
   readonly out: number;
+  /** The parts that a click cannot turn, and those that cannot turn the other way round. */
   readonly blocked: ReadonlySet<string>;
+  readonly blockedBack: ReadonlySet<string>;
   readonly moves: readonly string[];
   readonly redoable: readonly string[];
   readonly canUndo: boolean;
@@ -215,7 +218,7 @@ export function createGemPanel(host: HTMLElement, model: GemModel, h: GemPanelHa
       status.classList.toggle('is-good', r.solved);
       if (!status.classList.contains('is-alert')) status.textContent = line;
       all('mode').forEach((b) => b.classList.toggle('is-on', b.dataset.mode === r.mode));
-      all('grip').forEach((b) => b.classList.toggle('is-blocked', r.blocked.has(b.dataset.grip!)));
+      all('grip').forEach((b) => markBlocked(b, r.blocked.has(b.dataset.grip!), r.blockedBack.has(b.dataset.grip!)));
       undo.disabled = !r.canUndo;
       redo.disabled = !r.canRedo;
       scrambleBox.show(r.scramble);

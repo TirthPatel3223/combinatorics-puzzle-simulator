@@ -1,3 +1,5 @@
+import type { Vec3 } from '../../puzzle/vec';
+import { markAxis, markBlocked } from '../../ui/turnButtons';
 import { DISCLAIMER_HTML } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import type { Model } from '../model';
@@ -10,6 +12,10 @@ export interface PanelReport {
   readonly solved: boolean;
   /** The grips that can turn. */
   readonly free: ReadonlySet<number>;
+  /** The line a part turns about; it moves along with the puzzle that the part belongs to. */
+  readonly lineOf: (grip: number) => { readonly axis: Vec3; readonly centre?: Vec3 };
+  /** Whether a click on a part that is free turns it that way round. */
+  readonly open: (grip: number, anticlockwise: boolean) => boolean;
   readonly moves: readonly { readonly name: string }[];
   readonly redoable: readonly { readonly name: string }[];
   readonly canUndo: boolean;
@@ -204,7 +210,7 @@ export function createPanel(host: HTMLElement, model: Model, h: PanelHandlers, p
     b.addEventListener('click', (e) => h.onGrip(grip, e.shiftKey));
     b.addEventListener('contextmenu', (e) => {
       e.preventDefault();
-      h.onGrip(grip, stepsOf(grips[grip]) !== 2);
+      h.onGrip(grip, true);
     });
     for (const type of ['pointerenter', 'focus'] as const) b.addEventListener(type, () => h.onHoverGrip(grip));
     for (const type of ['pointerleave', 'blur'] as const) b.addEventListener(type, () => h.onHoverGrip(null));
@@ -256,7 +262,12 @@ export function createPanel(host: HTMLElement, model: Model, h: PanelHandlers, p
       const can = turnable < plain.length ? ` · ${turnable}/${plain.length} can turn` : '';
       statusText = r.loading ? 'Building the pieces…' : r.solved ? `Solved${can}` : `Scrambled${can}`;
       if (!statusEl.classList.contains('is-flash')) statusEl.textContent = statusText;
-      gripButtons.forEach((b) => b.classList.toggle('is-blocked', !r.loading && !r.free.has(Number(b.dataset.grip))));
+      gripButtons.forEach((b) => {
+        const line = r.lineOf(Number(b.dataset.grip));
+        markAxis(b, line.axis, line.centre);
+        const stuck = (anticlockwise: boolean) => !r.loading && !(r.free.has(Number(b.dataset.grip)) && r.open(Number(b.dataset.grip), anticlockwise));
+        markBlocked(b, stuck(false), stuck(true));
+      });
       undoBtn.disabled = r.loading || !r.canUndo;
       redoBtn.disabled = r.loading || !r.canRedo;
       scrambleBox.show(r.scramble);

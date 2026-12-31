@@ -92,6 +92,16 @@ export function lathe(a: Vec3, through: readonly P2[]): Surf {
   return { kind: 'lathe', a: normalize(a), line, by: 0 };
 }
 
+/** The profile of a swept surface with what moves it outwards. */
+export function profileOf({ line, by }: Extract<Surf, { kind: 'lathe' }>): P2[] {
+  if (!by) return [...line];
+  return line.map((p, i): P2 => {
+    const [q, r] = [line[Math.max(0, i - 1)], line[Math.min(line.length - 1, i + 1)]];
+    const l = Math.hypot(r[0] - q[0], r[1] - q[1]);
+    return [i ? p[0] - (by * (r[1] - q[1])) / l : 0, p[1] + (by * (r[0] - q[0])) / l];
+  });
+}
+
 const spoke = (s: Extract<Surf, { kind: 'cylinder' }>, p: Vec3): Vec3 => {
   const v = sub(p, s.q);
   return sub(v, scale(s.a, dot(v, s.a)));

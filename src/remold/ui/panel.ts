@@ -1,7 +1,7 @@
+import { markAxis, markBlocked } from '../../ui/turnButtons';
 import { DISCLAIMER_HTML } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import type { Model } from '../model';
-import { stepsOf } from '../state';
 
 export type View = 'corner' | 'face' | 'edge';
 
@@ -11,6 +11,8 @@ export interface PanelReport {
   readonly inShape: boolean;
   /** The grips that can turn. */
   readonly free: ReadonlySet<number>;
+  /** Whether a click on a part that is free turns it that way round. */
+  readonly open: (grip: number, anticlockwise: boolean) => boolean;
   readonly moves: readonly { readonly name: string }[];
   readonly redoable: readonly { readonly name: string }[];
   readonly canUndo: boolean;
@@ -185,9 +187,7 @@ export function createPanel(host: HTMLElement, model: Model, h: PanelHandlers): 
   const { grips } = model.spec;
   const plain = grips.flatMap((g, i) => (g.odd ? [] : [i]));
 
-  let jumble = !!model.spec.jumbles;
   const setMode = (on: boolean) => {
-    jumble = on;
     all('[data-mode]').forEach((b) => b.classList.toggle('is-on', (b.dataset.mode === 'jumble') === on));
     ref('modeNote').textContent = MODE_NOTES[on ? 'jumble' : 'full'];
     h.onStops(on);
@@ -199,10 +199,11 @@ export function createPanel(host: HTMLElement, model: Model, h: PanelHandlers): 
 
   gripButtons.forEach((b) => {
     const grip = Number(b.dataset.grip);
+    markAxis(b, model.spec.grips[grip].axis);
     b.addEventListener('click', (e) => h.onGrip(grip, e.shiftKey));
     b.addEventListener('contextmenu', (e) => {
       e.preventDefault();
-      h.onGrip(grip, jumble || stepsOf(grips[grip]) !== 2);
+      h.onGrip(grip, true);
     });
     for (const type of ['pointerenter', 'focus'] as const) b.addEventListener(type, () => h.onHoverGrip(grip));
     for (const type of ['pointerleave', 'blur'] as const) b.addEventListener(type, () => h.onHoverGrip(null));
@@ -252,7 +253,10 @@ export function createPanel(host: HTMLElement, model: Model, h: PanelHandlers): 
       const can = turnable < plain.length ? ` · ${turnable}/${plain.length} can turn` : '';
       statusText = r.loading ? 'Building the pieces…' : r.solved ? `Solved${can}` : `${r.inShape ? 'Scrambled' : 'Shape-shifted'}${can}`;
       if (!statusEl.classList.contains('is-flash')) statusEl.textContent = statusText;
-      gripButtons.forEach((b) => b.classList.toggle('is-blocked', !r.loading && !r.free.has(Number(b.dataset.grip))));
+      gripButtons.forEach((b) => {
+        const stuck = (anticlockwise: boolean) => !r.loading && !(r.free.has(Number(b.dataset.grip)) && r.open(Number(b.dataset.grip), anticlockwise));
+        markBlocked(b, stuck(false), stuck(true));
+      });
       undoBtn.disabled = r.loading || !r.canUndo;
       redoBtn.disabled = r.loading || !r.canRedo;
       scrambleBox.show(r.scramble);

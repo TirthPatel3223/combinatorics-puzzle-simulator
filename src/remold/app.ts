@@ -51,6 +51,10 @@ export async function start(ctx: AppContext, id: RemoldId): Promise<void> {
 
   const named = (turns: readonly Turn[]) => turns.map((t) => ({ name: formatTurn(model, t) }));
 
+  /** What a click on a part makes, or null. */
+  const turnOf = (grip: number, anticlockwise: boolean): Turn | null =>
+    state.settled(spec.grips[grip].degrees && (!toStops || spec.grips[grip].odd) ? { grip, steps: anticlockwise ? -1 : 1 } : { grip, steps: anticlockwise ? -1 : 1, angle: NaN });
+
   const report = () => {
     dirtyLight = true;
     panel.update({
@@ -58,6 +62,7 @@ export async function start(ctx: AppContext, id: RemoldId): Promise<void> {
       solved: state.isSolved(),
       inShape: state.inShape(),
       free: state.free(),
+      open: (grip, anticlockwise) => turnOf(grip, anticlockwise) !== null,
       moves: named(history.listed),
       redoable: named(history.redoableListed),
       canUndo: history.canUndo,
@@ -86,7 +91,7 @@ export async function start(ctx: AppContext, id: RemoldId): Promise<void> {
       blocked(grip);
       return;
     }
-    const turn = state.settled(spec.grips[grip].degrees && (!toStops || spec.grips[grip].odd) ? { grip, steps: anticlockwise ? -1 : 1 } : { grip, steps: anticlockwise ? -1 : 1, angle: NaN });
+    const turn = turnOf(grip, anticlockwise);
     if (!turn) {
       blocked(grip);
       return;
@@ -166,6 +171,7 @@ export async function start(ctx: AppContext, id: RemoldId): Promise<void> {
     onLabels: (on) => labels.setVisible(on),
     onStops: (on) => {
       toStops = on;
+      report();
     },
     onSpeed: (f) => {
       speed = f;

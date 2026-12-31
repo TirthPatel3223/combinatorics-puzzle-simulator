@@ -203,6 +203,8 @@ export function triCube(): Draft {
   const axisName = (n: Vec3) => `${n[1] ? (n[1] > 0 ? 'U' : 'D') : ''}${n[2] ? (n[2] > 0 ? 'F' : 'B') : ''}${n[0] ? (n[0] > 0 ? 'R' : 'L') : ''}`;
   const order = 'RLUDFB';
   const J = (Math.acos(1 / 3) * 180) / Math.PI;
+  // An edge stops at 0, J, 180 - J and 180 from where the cuts line up. These are the ways between any two of them.
+  const EDGE_STOPS = [0, 180 - 2 * J, J, 180 - J, 2 * J].flatMap((a) => [a, 180 + a]).sort((a, b) => a - b);
   const front = normalize([1, 1, 0]);
   return {
     name: "Eitan's TriCube", kind: 'Hybrid jumbler', meta: 'Compound of three cubes',
@@ -211,9 +213,9 @@ export function triCube(): Draft {
     pieces,
     grips: [
       ...[...faces].sort((a, b) => order.indexOf(axisName(a)) - order.indexOf(axisName(b))).map((n): Grip => ({ name: axisName(n), label: `${axisName(n)} face`, group: 'Faces · 90°', axis: n, degrees: 90, region: [[n, 1]], rank: 0 })),
-      ...edges.map((n): Grip => ({ name: axisName(n), label: `${axisName(n)} edge`, group: 'Edges · 180° and jumbling stops', axis: n, degrees: 180, angles: [0, J, 180 - J, 180, 180 + J, 360 - J], click: 3, region: [[n, 1]], rank: 1 })),
+      ...edges.map((n): Grip => ({ name: axisName(n), label: `${axisName(n)} edge`, group: 'Edges · 180° and jumbling stops', axis: n, degrees: 180, angles: EDGE_STOPS, click: 5, region: [[n, 1]], rank: 1 })),
     ],
-    example: 'UF3 U UF3 U',
+    example: 'UF5 U UF5 U',
     views: { corner: { dir: [1, 0.8, 1.15], up: [0, 1, 0] }, face: { dir: front, up: normalize(cross([0, 0, 1], front)) }, edge: { dir: [0, 0, 1], up: [0, 1, 0] } },
   };
 }

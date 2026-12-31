@@ -1,3 +1,4 @@
+import { markBlocked } from '../../ui/turnButtons';
 import { DISCLAIMER_HTML } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import { codeText } from '../crazy';
@@ -28,7 +29,9 @@ export interface DodecaReport {
   readonly solved: boolean;
   /** Pieces standing out of the solved shape. */
   readonly out: number;
+  /** The parts that a click cannot turn, and those that cannot turn the other way round. */
   readonly blocked: ReadonlySet<string>;
+  readonly blockedBack: ReadonlySet<string>;
   /** Colour of the centre on each face now, for `DodecaSpec.tinted`. */
   readonly tints: readonly number[] | null;
   readonly moves: readonly string[];
@@ -266,7 +269,11 @@ export function createDodecaPanel(host: HTMLElement, model: DodecaModel, h: Dode
       status.classList.toggle('is-good', r.solved);
       if (!status.classList.contains('is-alert')) status.textContent = line;
       all('mode').forEach((b) => b.classList.toggle('is-on', b.dataset.mode === r.mode));
-      all('grip').forEach((b) => b.classList.toggle('is-blocked', r.blocked.has(b.dataset.grip!)));
+      all('grip').forEach((b) => {
+        const [there, back] = [r.blocked, r.blockedBack].map((set) => set.has(b.dataset.grip!));
+        if (b.hasAttribute('data-back')) markBlocked(b, back, there);
+        else markBlocked(b, there, back);
+      });
       r.tints?.forEach((c, i) => host.querySelector<HTMLElement>(`[data-grip="${DODECA_FACES[i].id}"]`)!.style.setProperty('--tint', `#${c.toString(16).padStart(6, '0')}`));
       undo.disabled = !r.canUndo;
       redo.disabled = !r.canRedo;

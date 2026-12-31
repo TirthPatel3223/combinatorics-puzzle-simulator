@@ -90,17 +90,14 @@ export async function start(ctx: AppContext, variant: PuppetVariantId = 'v1'): P
   const picker = new PuppetPicker(stage.renderer.domElement, stage.camera, stage.root, visuals);
 
   function refreshPanel(): void {
-    const blockedAxes = new Set<TurnAxisId>();
-    for (const ax of ALL_TURN_AXES) {
-      const mode: LayerMode = isSliceAxis(ax) ? 'slice' : layerMode;
-      if (!logical.checkTurn(ax, stepMode, mode).ok) blockedAxes.add(ax);
-    }
+    const stuck = (turns: -1 | 1 | 2) => new Set<TurnAxisId>(ALL_TURN_AXES.filter((ax) => !logical.checkTurn(ax, turns, isSliceAxis(ax) ? 'slice' : layerMode).ok));
     const protruding = logical.protrudingCount();
     panel.update({
       solved: logical.isSolved(false),
       isCube: protruding === 0,
       protruding,
-      blockedAxes,
+      blockedAxes: stuck(stepMode),
+      blockedBack: stuck(stepMode === 2 ? 2 : -1),
       moves: history.listed,
       redoable: history.redoableListed,
       canUndo: history.canUndo,

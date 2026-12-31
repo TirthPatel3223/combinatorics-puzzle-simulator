@@ -1,3 +1,4 @@
+import { markBlocked } from '../../ui/turnButtons';
 import { DISCLAIMER_HTML } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import { PUZZLE_INFO } from '../config';
@@ -98,7 +99,7 @@ function template(): string {
     <div class="card__head">
       <h2 id="h-turn" class="eyebrow eyebrow--flush">Turn</h2>
     </div>
-    <button type="button" class="btn btn--primary sq1-slash" data-ref="slash">Slice <kbd>S</kbd></button>
+    <button type="button" class="mv sq1-slash" data-ref="slash">Slice <kbd>S</kbd></button>
     <div class="edge-grid">
       ${row('Top', 0)}
       ${row('Bottom', 1)}
@@ -240,7 +241,8 @@ export function createPanel(host: HTMLElement, h: PanelHandlers): Panel {
                 ...(r.middleFlipped ? ['middle turned over'] : []),
                 ...(r.canSlash ? [] : ['slice blocked']),
               ].join(' · ');
-      slash.disabled = r.loading || !r.canSlash || !!r.scrambling || r.preparing;
+      slash.disabled = r.loading || !!r.scrambling || r.preparing;
+      markBlocked(slash, !slash.disabled && !r.canSlash);
       slash.title = r.canSlash ? 'Slice (S)' : 'Blocked: a corner lies across the slice';
       undoBtn.disabled = r.loading || !r.canUndo;
       redoBtn.disabled = r.loading || !r.canRedo;

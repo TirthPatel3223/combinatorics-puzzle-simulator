@@ -184,13 +184,14 @@ export class Spotlight {
 
   /**
    * The axis that the lit pieces turn about, in the frame of the puzzle: where their name floats, or the middle of
-   * the pieces. `towards`: that axis, where it is known. Null for a slice through the middle of a puzzle without names.
+   * the pieces. `towards`: that axis, where it is known, and `centre` a point of it. Null for a slice through the middle of a
+   * puzzle without names.
    */
-  axis(lit: Lit, towards?: readonly [number, number, number]): Axis | null {
+  axis(lit: Lit, towards?: readonly [number, number, number], centre?: readonly [number, number, number]): Axis | null {
     const flat = this.flat(lit);
-    if (flat) return flat;
     const direction = this.outwards(lit, towards);
-    return direction && { direction, through: new THREE.Vector3() };
+    if (flat && (!towards || Math.abs(flat.direction.dot(direction!)) > 0.99)) return towards ? { direction: direction!, through: centre ? new THREE.Vector3(...centre) : flat.through } : flat;
+    return direction && { direction, through: new THREE.Vector3(...(centre ?? [0, 0, 0])) };
   }
 
   /** The discs of a flat puzzle turn in its plane, each about its own middle, wherever their names are. */

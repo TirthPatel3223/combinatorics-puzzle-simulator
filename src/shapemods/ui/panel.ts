@@ -1,8 +1,8 @@
+import { markAxis } from '../../ui/turnButtons';
 import { DISCLAIMER_HTML } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import type { Model } from '../model';
 import { INNER, SLICES, isSlice } from '../squareParts';
-import { stepsOf } from '../state';
 
 export type View = 'corner' | 'face' | 'edge';
 
@@ -107,7 +107,7 @@ function squareRows(model: Model): string {
     return `<div class="edge-row${more === null ? ' edge-row--two' : ''}"><span class="edge-row__label">${label}</span>${more === 'cut' ? pair('cut') + pair(1) : pair(1) + (more === null ? '' : pair(more))}</div>`;
   };
   const slices = SLICES.filter((n) => model.gripNamed(n) >= 0);
-  const button = (n: string) => `<button type="button" class="btn btn--primary sq1-slash" data-grip="${model.gripNamed(n)}">${slices.length > 1 ? n : 'Slice'} <kbd>${SLICE_KEYS[n]}</kbd></button>`;
+  const button = (n: string) => `<button type="button" class="mv sq1-slash" data-grip="${model.gripNamed(n)}">${slices.length > 1 ? n : 'Slice'} <kbd>${SLICE_KEYS[n]}</kbd></button>`;
   /** The odd turn of the other half, both ways. */
   const lineUp = grips.flatMap((g, i) => (g.odd ? [`<div class="edge-row edge-row--two"><span class="edge-row__label">Line up</span>${[-1, 1].map((dir) => {
     const what = `${cap(g.label)} ${dir > 0 ? 'clockwise' : 'anticlockwise'} (${g.name}${dir > 0 ? '' : '′'})`;
@@ -216,12 +216,13 @@ export function createPanel(host: HTMLElement, model: Model, h: PanelHandlers): 
 
   gripButtons.forEach((b) => {
     const grip = Number(b.dataset.grip);
+    markAxis(b, model.spec.grips[grip].axis);
     const { by, way } = b.dataset;
     if (by) b.addEventListener('click', () => h.onGrip(grip, way === '-1', by === 'cut' ? by : Number(by)));
     else b.addEventListener('click', (e) => h.onGrip(grip, e.shiftKey));
     if (!by) b.addEventListener('contextmenu', (e) => {
       e.preventDefault();
-      h.onGrip(grip, stepsOf(grips[grip]) !== 2);
+      h.onGrip(grip, true);
     });
     for (const type of ['pointerenter', 'focus'] as const) b.addEventListener(type, () => h.onHoverGrip(grip));
     for (const type of ['pointerleave', 'blur'] as const) b.addEventListener(type, () => h.onHoverGrip(null));

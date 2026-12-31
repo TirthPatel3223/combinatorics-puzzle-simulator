@@ -42,7 +42,7 @@ Proportions are in one object a family: `CURVY_33`, `CURVY_3`, `MANISH`, `OCTA`,
 - **Clover Octahedron.** Twenty-four discs, two on every edge, whose curved cut ends in the corner of the octahedron. Its curve was fitted to the outlines of the stickers on a face flattened
   from three photos, 0.9 px of 580 off on average. The discs stop only at 96.38° and 131.81°, never at 180°.
 - **Honey Copter.** A Redi Cube: the eight corners turn. The outline of the hearts was traced from a flattened face and turned round the corner's axis.
-- **Gear Honey Copter.** Only half turns. Hidden gears take the middle layer along at half the angle (`drags` in the spec), as in a Gear Cube.
+- **Gear Honey Copter.** Only half turns. Hidden gears take the middle layer along at half the angle (`drags` in the spec), as in a Gear Cube. The hearts are arcs and the straight lines that touch them. Between the four hearts of a face lies a hollow, as on the photos of the real cube; its cuts end at a ball round the core, so that nothing can be seen through.
 - **Scopperil.** A 4×4×4 inside a rhombic dodecahedron, cut at 0 and ±0.3; one colour for each eighth.
 - **YuXin Corner Helicopter 2×2.** Three planes, eight corner cones, twelve edge cones; every one of the 26 layers is always free.
 - **Morphos.** Twelve edge cones whose sides steepen towards the outside, so that a petal runs from the middle of a face to the cube's corner. With them come the four planes of a Skewb, and on the

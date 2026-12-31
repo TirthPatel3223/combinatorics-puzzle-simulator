@@ -1317,6 +1317,7 @@ kbd {
   border: 1px solid var(--glass-border);
   border-radius: 11px;
   background: var(--fill-subtle);
+  cursor: pointer;
   transition:
     border-color 0.15s,
     box-shadow 0.15s;
@@ -1342,7 +1343,6 @@ kbd {
   width: 54px;
   max-width: 100%;
   aspect-ratio: 1;
-  cursor: pointer;
 }
 
 .turns__grid--many .turn__picture {
@@ -2266,10 +2266,6 @@ input:focus-visible {
   margin-bottom: 12px;
 }
 
-.sq1-slash.is-blocked {
-  opacity: 0.55;
-}
-
 .sq1-slashes {
   display: flex;
   gap: 8px;
@@ -2277,10 +2273,6 @@ input:focus-visible {
 
 .edge-row--two {
   grid-template-columns: 54px repeat(2, minmax(0, 1fr));
-}
-
-.sq1-slash kbd {
-  color: var(--title);
 }
 
 /* ---------- 2×2 Time Machine: a gap between the layer and dial buttons ---------- */

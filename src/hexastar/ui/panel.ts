@@ -1,3 +1,4 @@
+import { markBlocked } from '../../ui/turnButtons';
 import { DISCLAIMER_HTML } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import {
@@ -16,7 +17,9 @@ export interface HexReport {
   readonly isPrism: boolean;
   readonly unlockedHalves: number;
   readonly unlockedSlices: number;
+  /** The axes that a click cannot turn, and those that cannot turn the other way round. */
   readonly blockedAxes: ReadonlySet<AxisId>;
+  readonly blockedBack: ReadonlySet<AxisId>;
   readonly moves: readonly HexMove[];
   readonly redoable: readonly HexMove[];
   readonly canUndo: boolean;
@@ -224,7 +227,7 @@ export function createHexPanel(host: HTMLElement, h: HexPanelHandlers): HexPanel
       lastStatusText = formatStatus(r);
       statusEl.classList.toggle('is-good', r.solved || r.isPrism);
       if (!statusEl.classList.contains('is-alert')) statusEl.textContent = lastStatusText;
-      for (const [ax, b] of axisButtons) b.classList.toggle('is-blocked', r.blockedAxes.has(ax));
+      for (const [ax, b] of axisButtons) markBlocked(b, r.blockedAxes.has(ax), r.blockedBack.has(ax));
       undoBtn.disabled = !r.canUndo;
       redoBtn.disabled = !r.canRedo;
       scrambleBox.show(r.scramble);

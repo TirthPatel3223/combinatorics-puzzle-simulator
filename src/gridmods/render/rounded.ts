@@ -92,6 +92,9 @@ function roundedBody(mesh: Mesh, spec: Spec, piece: Piece, painted: boolean, { c
     if (parts.length > 1) for (const { face, pts } of parts) mesh.polygon(pts.map(out), f.n, spec.bodies[body].faces[face].color);
     else mesh.polygon(rings[i].map((c) => out(corners[c])), f.n, colors[i]);
   });
+  // Where colours meet, the line between them runs through the triangles of a rounded edge or corner: colourThrough divides those.
+  const isPart = core.map((f) => 'face' in f.tag && !!spec.bodies[body].faces[f.tag.face].only);
+  const isSeam = (own: readonly number[]) => painted && !own.some((i) => isPart[i]) && new Set(own.map((i) => colors[i]).filter((x) => x >= 0)).size > 1;
   rings.forEach((ring, i) => {
     ring.forEach((a, k) => {
       const b = ring[(k + 1) % ring.length];
@@ -101,7 +104,7 @@ function roundedBody(mesh: Mesh, spec: Spec, piece: Piece, painted: boolean, { c
       for (let s = 0; s + 1 < dirs.length; s++) {
         // An edge to a wall has the colour of the face; between two faces the line runs down its middle.
         const mid = 2 * s + 1 - dirs.length + 1;
-        const paint = colors[i] < 0 ? colors[j] : colors[j] < 0 ? colors[i] : mid < 0 ? colors[i] : colors[j];
+        const paint = isSeam([i, j]) ? -1 : colors[i] < 0 ? colors[j] : colors[j] < 0 ? colors[i] : mid < 0 ? colors[i] : colors[j];
         const q = ([[a, s], [a, s + 1], [b, s + 1], [b, s]] as const).map(([c, d]) => mesh.vertex(add(corners[c], scale(dirs[d], r)), dirs[d], paint));
         mesh.indices.push(q[0], q[1], q[2], q[0], q[2], q[3]);
       }
@@ -117,7 +120,7 @@ function roundedBody(mesh: Mesh, spec: Spec, piece: Piece, painted: boolean, { c
     own.sort((a, b) => turn(a) - turn(b));
     own.forEach((i, k) => {
       const j = own[(k + 1) % own.length];
-      const paint = Math.max(colors[i], colors[j]) < 0 ? Math.max(...own.map((o) => colors[o])) : colors[i] < 0 ? colors[j] : colors[i];
+      const paint = isSeam(own) ? -1 : Math.max(colors[i], colors[j]) < 0 ? Math.max(...own.map((o) => colors[o])) : colors[i] < 0 ? colors[j] : colors[i];
       const dirs = i < j ? arc(core[i].n, core[j].n, STEP) : arc(core[j].n, core[i].n, STEP).reverse();
       const top = mesh.vertex(add(c, scale(mean, r)), mean, paint);
       const rim = dirs.map((d) => mesh.vertex(add(c, scale(d, r)), d, paint));

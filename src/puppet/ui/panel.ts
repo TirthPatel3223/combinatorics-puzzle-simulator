@@ -1,3 +1,4 @@
+import { markBlocked } from '../../ui/turnButtons';
 import { DISCLAIMER_HTML } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import {
@@ -39,6 +40,8 @@ export interface PuppetReport {
   readonly isCube: boolean;
   readonly protruding: number;
   readonly blockedAxes: ReadonlySet<TurnAxisId>;
+  /** Those that cannot turn anticlockwise. */
+  readonly blockedBack: ReadonlySet<TurnAxisId>;
   readonly moves: readonly PuppetMove[];
   readonly redoable: readonly PuppetMove[];
   readonly canUndo: boolean;
@@ -344,7 +347,7 @@ export function createPuppetPanel(
 
       for (const [ax, btn] of axisButtons) {
         const blocked = r.blockedAxes.has(ax);
-        btn.classList.toggle('is-blocked', blocked);
+        markBlocked(btn, blocked, r.blockedBack.has(ax));
         btn.title = blocked ? `${AXIS_TITLE[ax]} (bandaged)` : AXIS_TITLE[ax];
       }
 

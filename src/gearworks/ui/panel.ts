@@ -1,3 +1,4 @@
+import { markBlocked } from '../../ui/turnButtons';
 import { DISCLAIMER_HTML } from '../../ui/credits';
 import { createScrambleBox, scrambleCard } from '../../ui/scrambleBox';
 import { type Machine, type Move, invertMove } from '../machine';
@@ -193,7 +194,10 @@ export function createPanel(host: HTMLElement, spec: GearworkSpec, k: Machine, h
       line = r.loading ? 'Cutting the gears…' : r.solved ? 'Solved ✓' : r.line;
       status.classList.toggle('is-good', r.solved && !r.loading);
       if (!status.classList.contains('is-alert')) status.textContent = line;
-      all('turn').forEach((b) => (b.disabled = r.loading || r.blocked.includes(b.dataset.turn!)));
+      all('turn').forEach((b) => {
+        b.disabled = r.loading;
+        markBlocked(b, r.blocked.includes(b.dataset.turn!));
+      });
       host.querySelector<HTMLButtonElement>('[data-action="scramble"]')!.disabled = r.loading;
       undo.disabled = !r.canUndo;
       redo.disabled = !r.canRedo;

@@ -82,6 +82,8 @@ export interface Look {
   readonly flat?: boolean;
   /** Radius of the rounded edges, outside and between pieces. */
   readonly round: number;
+  /** How far apart the profiles of a rounded edge lie, if not 0.08: less where cuts bend tightly. */
+  readonly along?: number;
   /** Radius of the ridges between two faces of the body, if it is not `round`. */
   readonly ridge?: number;
   /** Radius of the edges that run inwards. */
