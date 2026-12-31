@@ -107,10 +107,9 @@ describe('LimCube Master Mixups', () => {
     }
   });
 
-  it('scrambles part the neighbours, also those that plain turns never part', () => {
-    // Most neighbours joined over all, and across a middle plane; a random walk leaves up to 0.34 and 1.
-    const most: Record<string, readonly [number, number]> = { '0': [0.04, 0], i: [0.04, 0.05], ii: [0.05, 0.08], iii: [0.05, 0.08], vii: [0.06, 0.2] };
-    for (const [n, [all, middle]] of Object.entries(most)) {
+  // Most neighbours joined over all, and across a middle plane; a random walk leaves up to 0.34 and 1.
+  it.each([['0', 0.04, 0], ['i', 0.04, 0.05], ['ii', 0.05, 0.08], ['iii', 0.05, 0.08], ['vii', 0.06, 0.2]] as const)('scrambles of %s part the neighbours, also those that plain turns never part', (n, all, middle) => {
+    {
       for (const seed of [3, 41]) {
         const s = solved(n);
         const moves = scrambleMixup(s, undefined, seed);

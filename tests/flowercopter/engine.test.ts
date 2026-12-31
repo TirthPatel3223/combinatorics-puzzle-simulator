@@ -154,15 +154,17 @@ describe('LanLan Flower Copter engine', () => {
     }
   }, 60_000);
 
-  it('round-trips notation (including UFR+/UFR-) and generates invertible, shape-shifting scrambles', () => {
-    const model = new FlowerCopterModel();
+  it('round-trips notation (including UFR+/UFR-)', () => {
     const moves = parseSequence("UL- FR- UF FR+ UL+ UFR- DF UFR+ (UFR' UF UFR2) X 2");
     expect(moves.map(formatMove).join(' ')).toBe(
       "UL- FR- UF FR+ UL+ UFR- DF UFR+ UFR' UF UFR2 UFR' UF UFR2",
     );
+  });
 
+  it.each([1, 42, 1337])('generates invertible, shape-shifting scrambles (seed %i)', (seed) => {
+    const model = new FlowerCopterModel();
     const refSolved = FlowerCopterState.solved(model);
-    for (const seed of [1, 42, 1337]) {
+    {
       const scram = scramble(model, seededRng(seed));
       expect(scram.turns.length).toBeGreaterThanOrEqual(24);
       const st = FlowerCopterState.solved(model);

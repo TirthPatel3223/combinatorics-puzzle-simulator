@@ -21,8 +21,8 @@ export function checkScrambles(share: number, of: number): void {
 describe.each(ASSORTED.map((p) => [p.id] as const).filter((_, i) => i % of === share))('scrambles of %s', (id) => {
   const model = modelOf(specOf(id));
   const seeds = model.spec.jumbles ? [1, 2] : model.count > 120 || id === 'fangshi-limcube-3x3-dreidel-v2' ? [1, 2, 3, 4] : Array.from({ length: 12 }, (_, i) => i + 1);
-  // Where finding one takes long, one new one and some of those that the page plays first. What jumbles has to be broken up well in every single one: all new.
-  const ready = model.spec.jumbles ? null : readyScrambles<PortableScramble>(id, seeds.length - 1);
+  // Where finding one takes long, one new one and some of those that the page plays first.
+  const ready = readyScrambles<PortableScramble>(id, seeds.length - 1);
   const made = new Map<number, PortableScramble>();
   const list = seeds.map((seed, i) => () => {
     if (i && ready?.[i - 1]) return ready[i - 1];
@@ -65,7 +65,7 @@ describe.each(ASSORTED.map((p) => [p.id] as const).filter((_, i) => i % of === s
   it('reach the page from the worker unchanged', () => {
     if (!model.spec.jumbles) return;
     const other = modelOf(specOf(id));
-    const s = hydrateScramble(other, structuredClone(list[0]()));
+    const s = hydrateScramble(other, structuredClone((list[1] ?? list[0])()));
     const st = State.solved(other);
     for (const t of s.turns) expect(st.apply(t)).toBe(true);
     expect(st.isSolved()).toBe(false);

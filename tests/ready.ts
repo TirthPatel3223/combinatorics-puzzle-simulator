@@ -19,7 +19,7 @@ import { type Parts, decodeParts } from '../src/render/modelStore';
 
 declare const process: { env: Record<string, string | undefined> };
 
-/** The files that a test has read: a machine of the next deploy gets them beforehand (tools/test/run.mjs). */
+/** What a test has read: the machine that runs it in the next deploy fetches that beforehand, all at once (tools/test/run.mjs). */
 const used: Set<string> = ((globalThis as { __readyFiles?: Set<string> }).__readyFiles ??= new Set());
 
 function read(key: string): Uint8Array<ArrayBuffer> | null {
