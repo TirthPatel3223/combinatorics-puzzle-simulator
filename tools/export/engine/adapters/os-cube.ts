@@ -1,25 +1,30 @@
 /**
  * The OS Cube (src/oscube): a 2x2x2 whose 24 tiles are pulled in or pushed out by magnets. A tile stands out when its rod
- * meets a like pole across the cut, so which tiles stand out follows from where the corners are. Never blocked.
+ * meets a like pole across the cut. Never blocked.
  *
  * Tokens: the quarter turns of all six faces, both ways.
  *
  * Stickers: the 24 tiles, three on each corner, in the colour of the face they lie on when the cube is solved, carried by
- * the corner's rotation. A tile that stands out (`raised()`) is reported further out along its normal, so the shape of
- * the puzzle is the set of tiles that stand out.
+ * the corner's rotation. So the export is a plain 2x2x2.
+ *
+ * Whether a tile stands out is NOT part of the frames. It follows from the poles of the magnets, which the colours do not
+ * show and which differ between tiles of one colour, so the set of tiles that stand out is not a shape in the harness's
+ * sense: two states with the same tiles out can differ in which tiles a turn pushes out next. (A first version reported
+ * raised tiles further out; the harness answered with 4,788 findings that a move's effect did not follow from the shape.)
+ * Which tiles stand out is a function of where the corners are, so it adds no states to the 2x2x2's.
  *
  * GOALS. The app calls the cube solved when every tile is in (`isFlat`), whatever the colours show; it also knows the
- * second solution with every tile out (`isRaised`) and says apart whether the colours match. So its goal is a shape, not a
- * colouring: every state of the flat shape is a goal by that test. The export's solved state is the one with matching
- * colours; the census has to be told that the goal here is the shape.
+ * second solution with every tile out (`isRaised`) and says apart whether the colours match. So the app's goal is a set of
+ * states that the colours do not define. The export's solved state is the one with matching colours; the poles are given
+ * in the notes for whoever wants to count the flat states.
  */
+import { POLES } from '../../../../src/oscube/config';
 import { FACE_LETTERS, FACES, type Move, OsCubeState, cornerSigns, turn } from '../../../../src/oscube/state';
 import { formatMove } from '../../../../src/oscube/notation';
 import { NORMALS } from '../../../../src/timemachine/geometry';
 import type { Mat3, Vec3 } from '../../../../src/puzzle/vec';
 import type { EngineAdapter, StickerFrame } from '../adapter';
 
-const OUT = 0.15;
 const MOVES = new Map<string, Move>(FACES.flatMap((face) => [turn(face, 1), turn(face, 3)]).map((m) => [formatMove(m), m]));
 const TOKENS = [...MOVES.keys()];
 const INVERSE: Record<string, string> = Object.fromEntries(TOKENS.map((t) => [t, t.endsWith("'") ? t.slice(0, -1) : `${t}'`]));
@@ -56,19 +61,16 @@ export const adapter: EngineAdapter<OsCubeState> = {
     return next;
   },
   stickers(state): StickerFrame[] {
-    const raised = state.raised();
     return TILE_LIST.map((t) => {
       const m = state.corners[t.corner];
-      const normal = mulVec(m, t.normal);
-      const flat = mulVec(m, t.centre);
-      const out = raised[3 * t.corner + t.axis] ? OUT : 0;
-      return { key: `${t.corner}:${t.axis}`, colour: t.colour, centre: [flat[0] + normal[0] * out, flat[1] + normal[1] * out, flat[2] + normal[2] * out], normal, part: 'tile' };
+      return { key: `${t.corner}:${t.axis}`, colour: t.colour, centre: mulVec(m, t.centre), normal: mulVec(m, t.normal), part: 'tile' };
     });
   },
   notes: [
     'a 2x2x2 with all six faces; never blocked',
-    'a tile that stands out is reported further out along its normal: the shape is the set of tiles that stand out',
-    'GOAL BY SHAPE: the app calls the cube solved when every tile is in (isFlat), whatever the colours show; every state of the flat shape is a goal by that test',
-    'the poles are those of config.ts (one of two layouts that fit the photo; which the real cube has is a guess there)',
+    'which tiles stand out is not exported: it follows from the magnets, not from the colours or the places, and adds no states',
+    'GOAL BY A HIDDEN RULE: the app calls the cube solved when every tile is in (isFlat), whatever the colours show',
+    `poles by home corner (signs x,y,z -> poles of its x, y, z tile), from src/oscube/config.ts: ${JSON.stringify(POLES)}`,
+    'the poles are one of two layouts that fit the photo; which the real cube has is a guess there',
   ],
 };
