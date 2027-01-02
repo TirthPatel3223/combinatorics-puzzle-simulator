@@ -7,7 +7,10 @@ const modules = import.meta.glob(['./adapters/*.ts', '!./adapters/*.test.ts']) a
 
 export async function allAdapters(log: (msg: string) => void = console.log): Promise<AnyAdapter[]> {
   const out: AnyAdapter[] = [];
+  // ADAPTER_FILES=gridmods-family,cuboids loads those modules only: faster, and nobody else's unfinished file is touched
+  const only = (process.env.ADAPTER_FILES ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   for (const [file, load] of Object.entries(modules)) {
+    if (only.length && !only.some((name) => file === `./adapters/${name}.ts`)) continue;
     try {
       const mod = await load();
       if (mod.adapter) out.push(mod.adapter);

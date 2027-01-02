@@ -32,6 +32,12 @@ export interface StickerFrame {
   readonly centre: Vec3;
   readonly normal: Vec3;
   readonly tangent?: Vec3;
+  /**
+   * OPTIONAL, read in the solved state only: what the app itself calls the sort of piece this sticker is on ("corner", "edge",
+   * "centre", "wing", "petal", "tip", "gear", "circle" ...), if its code says so. Never made up by the adapter. The export keeps
+   * it beside the sticker's key, and the solving pipeline uses it to name the sets of pieces it finds.
+   */
+  readonly part?: string;
 }
 
 export interface EngineAdapter<S> {

@@ -36,6 +36,15 @@ export interface HarnessOptions {
   readonly walkLength: number;
   readonly seed: number;
   readonly log: (msg: string) => void;
+  /**
+   * Before the breadth-first search, follow one long random walk and try every token in each state of it (default on).
+   * A puzzle whose turns are never blocked is a permutation group on its positions, and the walk finds all of them in a
+   * few thousand states, where the search would need every shape within many turns of home. The first blocked token
+   * ends the walk, and the search starts from nothing.
+   */
+  readonly walkFirst?: boolean;
+  /** At most so many states of the walk (default 60000). */
+  readonly walkStates?: number;
 }
 
 export interface HarnessResult {
@@ -152,7 +161,7 @@ export function exportEngine<S>(adapter: EngineAdapter<S>, opts: HarnessOptions)
   const t0 = Date.now();
   const log = opts.log;
   const findings = new Findings();
-  const positions = new Positions(adapter.decimals ?? 4, findings);
+  let positions = new Positions(adapter.decimals ?? 4, findings);
   const home = adapter.solved();
   const homeStickers = adapter.stickers(home);
   const keyIndex = new Map<string, number>();
@@ -184,8 +193,9 @@ export function exportEngine<S>(adapter: EngineAdapter<S>, opts: HarnessOptions)
   };
 
   // -- moves -------------------------------------------------------------------------------------------
-  const moves: MoveRec[] = [];
-  const byToken = new Map<string, number[]>();
+  let moves: MoveRec[] = [];
+  let byToken = new Map<string, number[]>();
+  let observations = 0; // (move, position) pairs seen
   const newMove = (token: string): number => {
     moves.push({ token, img: new Map(), pre: new Map(), partner: -1 });
     const list = byToken.get(token) ?? [];
@@ -204,6 +214,7 @@ export function exportEngine<S>(adapter: EngineAdapter<S>, opts: HarnessOptions)
   };
   const merge = (m: MoveRec, a: Int32Array, b: Int32Array): void => {
     for (let i = 0; i < a.length; i++) {
+      if (!m.img.has(a[i])) observations += 1;
       m.img.set(a[i], b[i]);
       m.pre.set(b[i], a[i]);
     }
@@ -236,6 +247,78 @@ export function exportEngine<S>(adapter: EngineAdapter<S>, opts: HarnessOptions)
     return m;
   };
 
+  // -- never blocked? one long random walk ----------------------------------------------------------------
+  const homeSnap = snap(home);
+  const rng = mulberry32(opts.seed);
+  const same = (x: Int32Array, y: Int32Array): boolean => x.every((v, i) => v === y[i]);
+  let walkGroup = false;
+  let walkStates = 0;
+  if (opts.walkFirst !== false) {
+    const limit = opts.walkStates ?? 60_000;
+    let state = home;
+    let a = homeSnap;
+    let quiet = 0;
+    let blocked = '';
+    let checks = 0;
+    while (walkStates < limit && !blocked) {
+      const seenBefore = positions.frames.length;
+      const obsBefore = observations;
+      const nexts: S[] = [];
+      for (const token of adapter.tokens) {
+        const nx = adapter.apply(state, token);
+        if (nx === null) {
+          blocked = token;
+          break;
+        }
+        const b = snap(nx);
+        if (checks < 3000) {
+          checks += 1;
+          if (!same(snap(state).pos, a.pos)) findings.add('apply_mutated_its_input', { walk: walkStates, token });
+          const back = adapter.apply(nx, adapter.inverse[token]);
+          if (back === null) findings.add('inverse_token_blocked', { walk: walkStates, token });
+          else if (!same(snap(back).pos, a.pos)) findings.add('inverse_token_does_not_undo', { walk: walkStates, token });
+        }
+        observe(token, a.pos, b.pos);
+        nexts.push(nx);
+      }
+      if (blocked) break;
+      if (adapter.tokens.some((t) => (byToken.get(t) ?? []).length > 1)) {
+        blocked = 'that turns differently in different shapes';
+        break;
+      }
+      walkStates += 1;
+      quiet = positions.frames.length > seenBefore || observations > obsBefore ? 0 : quiet + 1;
+      // a position is met once in about N / W states: forty times that without anything new is enough
+      const need = Math.max(300, Math.ceil((40 * positions.frames.length) / W));
+      const full = moves.every((m) => m.img.size === positions.frames.length);
+      if (quiet >= need && full) {
+        walkGroup = adapter.tokens.every((t) => (byToken.get(t) ?? []).length === 1);
+        break;
+      }
+      if ((Date.now() - t0) / 1000 > opts.maxSeconds) break;
+      if (walkStates % 2000 === 0) {
+        log(`  ${adapter.id}: walk: ${walkStates} states, ${positions.frames.length} positions, ${moves.length} moves, ` +
+            `${observations} of ${moves.length * positions.frames.length} seen (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+      }
+      state = nexts[Math.floor(rng() * nexts.length)];
+      a = snap(state);
+    }
+    if (walkGroup) {
+      log(`  ${adapter.id}: walk: never blocked in ${walkStates} states, ${positions.frames.length} positions, ` +
+          `${moves.length} moves (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+    } else {
+      log(`  ${adapter.id}: walk: ${blocked ? `a token (${blocked}) is blocked or changes, seen after ${walkStates} states` : `no end after ${walkStates} states`}; ` +
+          'searching the shapes instead');
+      positions = new Positions(adapter.decimals ?? 4, findings);
+      moves = [];
+      byToken = new Map();
+      observations = 0;
+      const again = snap(home);
+      homeSnap.pos.set(again.pos);
+      homeSnap.key = again.key;
+    }
+  }
+
   // -- breadth-first search over shapes ------------------------------------------------------------------
   // Forward edges (the engine made them with a token) are kept in typed arrays in expansion order; the reverse of
   // every edge is added after the search, so no per-edge map is needed (millions of shapes fit).
@@ -248,11 +331,9 @@ export function exportEngine<S>(adapter: EngineAdapter<S>, opts: HarnessOptions)
   // colour-blindness check: second arrivals at a shape not yet expanded, and that shape's token edges once it is
   const sampleEdges = new Map<number, Map<string, { m: number; t: number }>>();
 
-  const homeSnap = snap(home);
   shapeId.set(homeSnap.key, 0);
-  let frontier: Array<{ id: number; state: S; snap: Snap }> = [{ id: 0, state: home, snap: homeSnap }];
+  let frontier: Array<{ id: number; state: S; snap: Snap }> = walkGroup ? [] : [{ id: 0, state: home, snap: homeSnap }];
   const samples: Array<{ shape: number; state: S }> = [];
-  const rng = mulberry32(opts.seed);
   const depths: Array<{ depth: number; shapes: number; total: number; seconds: number }> = [
     { depth: 0, shapes: 1, total: 1, seconds: 0 },
   ];
@@ -263,7 +344,6 @@ export function exportEngine<S>(adapter: EngineAdapter<S>, opts: HarnessOptions)
   let depth = 0;
   let selfChecks = 0;
   const SELF_CHECKS = 3000;
-  const same = (x: Int32Array, y: Int32Array): boolean => x.every((v, i) => v === y[i]);
   while (frontier.length) {
     const next: typeof frontier = [];
     const firstNext = parent.length; // ids from here on belong to the next level (not expanded yet)
@@ -351,10 +431,10 @@ export function exportEngine<S>(adapter: EngineAdapter<S>, opts: HarnessOptions)
   const Nseen = positions.frames.length;
   const oneMovePerToken = adapter.tokens.every((t) => (byToken.get(t) ?? []).length === 1);
   const groupModel = everyTokenLegal && oneMovePerToken && moves.every((m) => m.img.size === Nseen);
-  const groupEvidence = parent.length;
-  if (groupModel && parent.length > 1) {
+  const groupEvidence = walkGroup ? walkStates : parent.length;
+  if (groupModel && (parent.length > 1 || walkGroup)) {
     complete = true;
-    reason = `a permutation group: every token was legal in all ${parent.length} shapes expanded, each token is one ` +
+    reason = `a permutation group: every token was legal in all ${groupEvidence} ${walkGroup ? 'states of a random walk' : 'shapes expanded'}, each token is one ` +
       `fixed permutation, observed on all ${Nseen} positions (no shape graph needed)`;
     parent.length = 1;
     parentMove.length = 1;
@@ -544,7 +624,8 @@ export function exportEngine<S>(adapter: EngineAdapter<S>, opts: HarnessOptions)
     group_evidence_shapes: groupModel ? groupEvidence : 0,
     moves: moves.map((m, i) => ({ name: names[i], token: m.token, inverse: m.partner, observed: m.img.size })),
     positions: positions.frames,
-    home: { positions: Array.from(homeSnap.pos), colours: Array.from(colourOf) },
+    // keys are `${piece}:${sticker}` by the adapters' convention: which stickers the app holds to be one piece
+    home: { positions: Array.from(homeSnap.pos), colours: Array.from(colourOf), keys: homeStickers.map((s) => s.key), parts: homeStickers.map((s) => s.part ?? '') },
     complete,
     reason,
     depths,
