@@ -98,7 +98,10 @@ class Positions {
   readonly ids = new Map<string, number>();
   readonly coarse = new Map<string, string>();
   readonly frames: number[][] = [];
-  constructor(private readonly decimals: number, private readonly findings: Findings) {}
+  private readonly scale: number;
+  constructor(private readonly decimals: number, private readonly findings: Findings) {
+    this.scale = 10 ** decimals;
+  }
 
   private key(v: number[], d: number): string {
     const f = 10 ** d;
@@ -109,13 +112,15 @@ class Positions {
   }
 
   /**
-   * A coordinate as it was first seen: a later one within a twentieth of the rounding step is the same number. Two routes
-   * to one position differ in the last bits (1e-15), and where the true value lies on a rounding boundary (0.93275 at
-   * four decimals, which the tiles of a big Megaminx hit) they would round apart and one position would become two.
+   * Two routes to one position differ in the last bits (1e-15). Where the true value lies on a rounding boundary (0.93275
+   * at four decimals, which the tiles of a big Megaminx hit) the two would round apart and one position would become
+   * two. So a coordinate within a thousandth of a rounding step of a boundary is taken as the first one seen that near
+   * it; every other coordinate rounds the same as all its near neighbours and is left alone (this is the fast path).
    */
+  private static readonly NEAR = 1e-3;
   private readonly seen = new Map<number, number[]>();
   private snap(x: number): number {
-    const tol = 0.05 * 10 ** -this.decimals;
+    const tol = Positions.NEAR / this.scale;
     const cell = Math.floor(x / tol);
     for (const c of [cell, cell - 1, cell + 1]) {
       const list = this.seen.get(c);
@@ -128,7 +133,11 @@ class Positions {
   }
 
   id(s: StickerFrame): number {
-    const v = [...s.centre, ...s.normal, ...(s.tangent ?? [0, 0, 0])].map((x) => this.snap(x));
+    const v = [...s.centre, ...s.normal, ...(s.tangent ?? [0, 0, 0])];
+    for (let i = 0; i < v.length; i++) {
+      const y = v[i] * this.scale;
+      if (Math.abs(y - Math.floor(y) - 0.5) <= Positions.NEAR) v[i] = this.snap(v[i]);
+    }
     const k = this.key(v, this.decimals);
     let id = this.ids.get(k);
     if (id === undefined) {
