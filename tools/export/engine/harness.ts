@@ -108,8 +108,27 @@ class Positions {
     }).join(',');
   }
 
+  /**
+   * A coordinate as it was first seen: a later one within a twentieth of the rounding step is the same number. Two routes
+   * to one position differ in the last bits (1e-15), and where the true value lies on a rounding boundary (0.93275 at
+   * four decimals, which the tiles of a big Megaminx hit) they would round apart and one position would become two.
+   */
+  private readonly seen = new Map<number, number[]>();
+  private snap(x: number): number {
+    const tol = 0.05 * 10 ** -this.decimals;
+    const cell = Math.floor(x / tol);
+    for (const c of [cell, cell - 1, cell + 1]) {
+      const list = this.seen.get(c);
+      if (list) for (const y of list) if (Math.abs(y - x) <= tol) return y;
+    }
+    const list = this.seen.get(cell);
+    if (list) list.push(x);
+    else this.seen.set(cell, [x]);
+    return x;
+  }
+
   id(s: StickerFrame): number {
-    const v = [...s.centre, ...s.normal, ...(s.tangent ?? [0, 0, 0])];
+    const v = [...s.centre, ...s.normal, ...(s.tangent ?? [0, 0, 0])].map((x) => this.snap(x));
     const k = this.key(v, this.decimals);
     let id = this.ids.get(k);
     if (id === undefined) {
