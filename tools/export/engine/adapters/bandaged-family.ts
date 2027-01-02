@@ -484,12 +484,19 @@ class Build {
       }
       if (hiddenColour < 0) hiddenColour = pseudo('corner point of a piece that shows nothing');
       const out: Def[] = [];
+      // Two hulls of one piece can share a corner point seen from the same side (the block two joined cubes share has the
+      // same hull in both): the piece carries both, so the second says nothing new and would sit on the first.
+      const laid = new Set<string>();
       hulls.forEach((hull, k) => {
         const c = mean(hull);
         hull.forEach((q, j) => {
           const d = sub(q, c);
           if (Math.hypot(...d) < 1e-6) return;
-          out.push({ key: `${i}:hull${k}.${j}`, colour: hiddenColour, centre: q, normal: normalize(d), fold: 1, part });
+          const normal = normalize(d);
+          const at = [...q, ...normal].map((x) => Math.round(x * 1e4) + 0).join();
+          if (laid.has(at)) return;
+          laid.add(at);
+          out.push({ key: `${i}:hull${k}.${j}`, colour: hiddenColour, centre: q, normal, fold: 1, part });
         });
       });
       corners += out.length;
