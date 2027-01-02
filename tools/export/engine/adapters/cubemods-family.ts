@@ -4,8 +4,8 @@
  *
  * The engine is a fork of the assorted engine (src/assorted): a puzzle is a Spec (body, cuts, grips), its Model finds the
  * pieces by sampling the body, a State is one interned orientation per piece. The adapter is therefore the one of
- * assorted-family.ts, written over a small `Kit` of the engine's own functions so that the other fork of that engine
- * (src/prisms, see prisms-family.ts) uses the same code. What the forks do not have is left out: carried circles, dragged
+ * assorted-family.ts, written over a small `Kit` of the engine's own functions so that the other engines that sample
+ * their pieces (src/prisms and src/shapemods, see prisms-family.ts and shapemods-family.ts) use the same code. What the forks do not have is left out: carried circles, dragged
  * layers, bars, bodies of several parts.
  *
  *   tokens   per grip what a click in the app makes (app.ts `moveOf`, notation.ts `resolveMove`): one plain turn each way
@@ -43,8 +43,10 @@ export interface KitSpec {
   readonly kind: string;
   readonly body: ReadonlyArray<{ readonly s: any; readonly color: number; readonly inner?: boolean }>;
   readonly colors: readonly string[];
-  readonly grips: ReadonlyArray<{ readonly name: string; readonly group: string; readonly axis: Vec3; readonly degrees: number }>;
-  readonly group: readonly Mat3[];
+  /** `odd`: a grip that only lines the cuts of the solved shape up (shapemods); it is no token and no turn in place. */
+  readonly grips: ReadonlyArray<{ readonly name: string; readonly group: string; readonly axis: Vec3; readonly degrees: number; readonly odd?: boolean }>;
+  /** Rotations that take the uncoloured solid and its cuts to themselves, where the engine knows them. */
+  readonly group?: readonly Mat3[];
   readonly ink?: ReadonlyArray<{ readonly face: number; readonly sides: ReadonlyArray<readonly [s: any, side: 1 | -1]> }>;
   readonly marks?: ReadonlyArray<{ readonly at: Vec3; readonly dir: Vec3; readonly half: number; readonly r: number; readonly color: number; readonly level?: number }>;
   readonly hidden?: boolean;
@@ -64,30 +66,68 @@ export interface KitPiece {
   readonly center: Vec3;
   /** Inside a fixed shell (cubemods only). */
   readonly inner?: boolean;
+  /** The faces that bound this piece, index for index those of the spec's body, where they are not the body's own (shapemods: a sunken circle). */
+  readonly body?: ReadonlyArray<{ readonly s: any }>;
 }
 
 export interface KitModel {
   readonly pieces: readonly KitPiece[];
-  readonly table: { get(id: number): Mat3 };
   colorAt(p: Vec3, face: number): number;
   sidesOf(p: Vec3): readonly number[] | null;
 }
 
-export interface KitState {
-  orientation(piece: number): number;
+export interface KitToken<M> {
+  readonly name: string;
+  readonly inverse: string;
+  readonly move: M;
 }
 
-/** One engine: the functions of its own modules, nothing re-implemented. */
-export interface Kit<St extends KitState> {
+/** One engine: the functions of its own modules, nothing re-implemented. St is its state, M what it calls a move. */
+export interface Kit<St, M> {
   readonly app: string;
   readonly entries: ReadonlyArray<{ readonly id: string; readonly title: string }>;
   specOf(id: string): KitSpec;
   modelOf(spec: KitSpec): KitModel;
+  /** The home state; every call gives a state of its own. */
   solved(model: KitModel): St;
+  tokensOf(spec: KitSpec, model: KitModel): ReadonlyArray<KitToken<M>>;
   /** The state after the move (a new object), or null where the engine refuses it. */
-  move(state: St, move: { grip: number; steps: number; stop: number; dir: 1 | -1 }): St | null;
+  move(state: St, move: M): St | null;
+  /** How a piece lies: the engine's interned rotation and its number (equal numbers, equal rotations, for all states of a model). */
+  pose(state: St, piece: number): { readonly id: number; readonly m: Mat3 };
   gap(s: any, p: Vec3): number;
   normalAt(s: any, p: Vec3): Vec3;
+  /** Said of the tokens in the export's notes. */
+  readonly tokenNote?: string;
+}
+
+/** A move of the assorted engine and its forks (notation.ts `Move`). */
+export interface ForkMove {
+  readonly grip: number;
+  /** Plain turns, or 0 for a turn to a stop. */
+  readonly steps: number;
+  readonly stop: number;
+  /** -1 clockwise, 1 anticlockwise. */
+  readonly dir: 1 | -1;
+}
+
+/** What a click makes in the forks of the assorted engine: one plain turn each way, and to the next stop where layers jumble. */
+export function forkTokens(spec: KitSpec): KitToken<ForkMove>[] {
+  const out: KitToken<ForkMove>[] = [];
+  spec.grips.forEach((g, grip) => {
+    if (g.degrees > 0) {
+      if (Math.round(360 / g.degrees) === 2) out.push({ name: g.name, inverse: g.name, move: { grip, steps: 1, stop: 1, dir: -1 } });
+      else {
+        out.push({ name: g.name, inverse: `${g.name}'`, move: { grip, steps: 1, stop: 1, dir: -1 } });
+        out.push({ name: `${g.name}'`, inverse: g.name, move: { grip, steps: 1, stop: 1, dir: 1 } });
+      }
+    }
+    if (spec.jumbles || !g.degrees) {
+      out.push({ name: `${g.name}+`, inverse: `${g.name}-`, move: { grip, steps: 0, stop: 1, dir: -1 } });
+      out.push({ name: `${g.name}-`, inverse: `${g.name}+`, move: { grip, steps: 0, stop: 1, dir: 1 } });
+    }
+  });
+  return out;
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
@@ -168,14 +208,7 @@ const squareTo = (n: Vec3): Vec3 => {
   return normalize(sub(e, scale(n, dot(e, n))));
 };
 
-interface TokenDef {
-  readonly grip: number;
-  readonly stop: boolean;
-  /** The engine's sense: -1 clockwise, 1 anticlockwise. */
-  readonly dir: 1 | -1;
-}
-
-export class ForkPuzzle<St extends KitState> {
+export class ForkPuzzle<St, M> {
   readonly spec: KitSpec;
   readonly model: KitModel;
   readonly colours: string[];
@@ -184,7 +217,7 @@ export class ForkPuzzle<St extends KitState> {
   readonly notes: string[] = [];
   /** For the self-test: sample points left out, stickers that cannot be compared, tangents, places met. */
   readonly counts = { unsure: 0, blind: 0, tangents: 0, places: 0, spots: 0, lostMarks: 0 };
-  private readonly defs = new Map<string, TokenDef>();
+  private readonly defs = new Map<string, M>();
   private prep: Prep[];
   /** The places found so far, by where their middle is. */
   private readonly places = new Map<string, Place[]>();
@@ -193,7 +226,7 @@ export class ForkPuzzle<St extends KitState> {
   private readonly hiddenColour: number = -1;
 
   constructor(
-    readonly kit: Kit<St>,
+    readonly kit: Kit<St, M>,
     readonly id: string,
   ) {
     const spec = (this.spec = kit.specOf(id));
@@ -201,19 +234,12 @@ export class ForkPuzzle<St extends KitState> {
     this.colours = spec.colors.map((c, i) => (spec.colors.indexOf(c) === i ? c : `${c} (${i})`));
 
     // -- tokens: what a click makes ---------------------------------------------------------------------------------------
-    spec.grips.forEach((g, grip) => {
-      if (g.degrees > 0) {
-        if (Math.round(360 / g.degrees) === 2) this.token(g.name, g.name, { grip, stop: false, dir: -1 });
-        else {
-          this.token(g.name, `${g.name}'`, { grip, stop: false, dir: -1 });
-          this.token(`${g.name}'`, g.name, { grip, stop: false, dir: 1 });
-        }
-      }
-      if (spec.jumbles || !g.degrees) {
-        this.token(`${g.name}+`, `${g.name}-`, { grip, stop: true, dir: -1 });
-        this.token(`${g.name}-`, `${g.name}+`, { grip, stop: true, dir: 1 });
-      }
-    });
+    for (const t of kit.tokensOf(spec, model)) {
+      if (this.defs.has(t.name)) throw new Error(`${id}: two tokens are called ${t.name}`);
+      this.defs.set(t.name, t.move);
+      this.tokens.push(t.name);
+      this.inverse[t.name] = t.inverse;
+    }
 
     // -- what is printed on which sticker ---------------------------------------------------------------------------------
     const bySides = new Map(model.pieces.map((p, i) => [p.sides.join(), i]));
@@ -253,7 +279,7 @@ export class ForkPuzzle<St extends KitState> {
         const marks = printAt.get(`${i}:${label}`);
         let colour = g.colour;
         const centre = mean(g.pts);
-        const normal = normalize(g.pts.reduce((a, p) => add(a, kit.normalAt(spec.body[g.face].s, p)), [0, 0, 0] as Vec3));
+        const normal = normalize(g.pts.reduce((a, p) => add(a, kit.normalAt((piece.body?.[g.face] ?? spec.body[g.face]).s, p)), [0, 0, 0] as Vec3));
         if (marks) {
           const key = `${g.colour}:${marks.map((m) => m.sign).sort().join(' ')}`;
           if (!printColour.has(key)) {
@@ -278,8 +304,8 @@ export class ForkPuzzle<St extends KitState> {
       stickers: prep.stickers.map((s, k) => {
         if (!onAxis(s)) return s;
         const turns: Mat3[] = [];
-        for (const g of spec.grips) if (Math.abs(dot(g.axis, s.normal)) > 0.999) turns.push(rotationByAngle(g.axis, g.degrees ? (g.degrees * Math.PI) / 180 : 1));
-        for (const g of spec.group) if (!g.every((x, j) => Math.abs(x - IDENTITY3[j]) < 1e-6) && dot(mat3Vec(g, s.normal), s.normal) > 0.999) turns.push(g);
+        for (const g of spec.grips) if (!g.odd && Math.abs(dot(g.axis, s.normal)) > 0.999) turns.push(rotationByAngle(g.axis, g.degrees ? (g.degrees * Math.PI) / 180 : 1));
+        for (const g of spec.group ?? []) if (!g.every((x, j) => Math.abs(x - IDENTITY3[j]) < 1e-6) && dot(mat3Vec(g, s.normal), s.normal) > 0.999) turns.push(g);
         if (!prep.printed[k] && turns.every((g) => this.fits(i, i, g) && this.same(i, k, i, k, g))) return s;
         this.counts.tangents++;
         return { ...s, tangent: squareTo(s.normal) };
@@ -298,8 +324,8 @@ export class ForkPuzzle<St extends KitState> {
     const { unsure, blind, tangents, lostMarks } = this.counts;
     this.notes.push(
       `${spec.name} (${spec.kind}): ${shown} pieces with stickers${hidden ? `, ${hidden} hidden pieces that move and block (one pseudo-sticker each, colour "hidden piece")` : ''}${model.pieces.length - shown - hidden ? `, ${model.pieces.length - shown - hidden} hidden pieces that give way (not exported: they never block)` : ''}`,
-      `grips: ${[...new Set(spec.grips.map((g) => `${g.group} ${g.degrees ? `${Math.round(g.degrees * 10) / 10} deg` : 'to stops'}`))].join('; ')}`,
-      `tokens: plain turns as a click makes them${spec.jumbles ? ', and + / - = to the next stop clockwise / anticlockwise (the angle depends on the state)' : ''}; legality from the engine (resolveMove)`,
+      `grips: ${[...new Set(spec.grips.map((g) => `${g.group} ${g.degrees ? `${Math.round(g.degrees * 10) / 10} deg` : 'to stops'}${g.odd ? ' (lines the solved shape up: no token)' : ''}`))].join('; ')}`,
+      kit.tokenNote ?? `tokens: plain turns as a click makes them${spec.jumbles ? ', and + / - = to the next stop clockwise / anticlockwise (the angle depends on the state)' : ''}; legality from the engine (resolveMove)`,
       `spec flags: ${(['jumbles', 'bandaged', 'shifts', 'bonds', 'slots', 'shell', 'hidden', 'yields'] as const).filter((k) => spec[k]).join(', ') || 'none'}`,
       "frames: sampled sticker centres; stickers that cover the same part of the same placed form share exact frames (compared with the engine's cut tests)",
       ...(tangents ? [`${tangents} stickers on a turning axis carry a tangent: their turn in place shows or matters`] : []),
@@ -309,26 +335,20 @@ export class ForkPuzzle<St extends KitState> {
     );
   }
 
-  private token(name: string, inverse: string, def: TokenDef): void {
-    if (this.defs.has(name)) throw new Error(`${this.id}: two tokens are called ${name}`);
-    this.defs.set(name, def);
-    this.tokens.push(name);
-    this.inverse[name] = inverse;
-  }
-
   /** The ink cell of a face a point is in, or -1. */
   private cellOf(p: Vec3, face: number): number {
     const { ink } = this.spec;
     return ink ? ink.findIndex((c) => c.face === face && c.sides.every(([s, side]) => this.kit.gap(s, p) * side > 0)) : -1;
   }
 
-  /** How far a point is outside the body (negative inside) and the face it is nearest to, among the faces a piece can show. */
-  private outsideBy(p: Vec3, inner: boolean): { readonly d: number; readonly face: number } {
+  /** How far a point is outside the body of a piece (negative inside) and the face it is nearest to, among the faces the piece can show. */
+  private outsideBy(p: Vec3, piece: KitPiece): { readonly d: number; readonly face: number } {
+    const inner = !!piece.inner;
     let d = -Infinity;
     let face = 0;
     this.spec.body.forEach((f, i) => {
       if (!!f.inner !== inner) return;
-      const h = this.kit.gap(f.s, p);
+      const h = this.kit.gap((piece.body?.[i] ?? f).s, p);
       if (h > d) [d, face] = [h, i];
     });
     return { d, face };
@@ -336,7 +356,7 @@ export class ForkPuzzle<St extends KitState> {
 
   /** Which sticker of a piece in its home pose a point of the outside is on, by the engine's tests, and how deep it lies. */
   private labelAt(piece: KitPiece, q: Vec3): { readonly label: string; readonly depth: number } {
-    const { d, face } = this.outsideBy(q, !!piece.inner);
+    const { d, face } = this.outsideBy(q, piece);
     return { label: `${face}|${this.cellOf(q, face)}|${this.model.colorAt(q, face)}`, depth: d };
   }
 
@@ -360,7 +380,7 @@ export class ForkPuzzle<St extends KitState> {
         const q = mat3Vec(g, p);
         const sides = this.model.sidesOf(q);
         if (!sides) unsure++;
-        else if (sides.join() !== B.sides || Math.abs(this.outsideBy(q, !!piece.inner).d - depth) > DEPTH) return false;
+        else if (sides.join() !== B.sides || Math.abs(this.outsideBy(q, piece).d - depth) > DEPTH) return false;
       }
     }
     for (const p of A.inside) {
@@ -422,12 +442,11 @@ export class ForkPuzzle<St extends KitState> {
   }
 
   /** The stickers of a piece in an orientation, with the frames of the place it is in. */
-  private placed(piece: number, orientation: number): readonly StickerFrame[] {
+  private placed(piece: number, orientation: number, m: Mat3): readonly StickerFrame[] {
     const memo = this.known[piece];
     let out = memo.get(orientation);
     if (out) return out;
     const prep = this.prep[piece];
-    const m = this.model.table.get(orientation);
     const place = this.placeOf(piece, m);
     const back = mat3Transpose(m);
     if (prep.pseudo) {
@@ -456,9 +475,8 @@ export class ForkPuzzle<St extends KitState> {
   }
 
   apply(state: St, token: string): St | null {
-    const def = this.defs.get(token);
-    if (!def) return null;
-    return this.kit.move(state, { grip: def.grip, steps: def.stop ? 0 : 1, stop: 1, dir: def.dir });
+    const move = this.defs.get(token);
+    return move === undefined ? null : this.kit.move(state, move);
   }
 
   stickers(state: St): StickerFrame[] {
@@ -467,16 +485,17 @@ export class ForkPuzzle<St extends KitState> {
     for (let i = 0; i < n; i++) {
       const prep = this.prep[i];
       if (!prep.pseudo && !prep.stickers.length) continue;
-      for (const s of this.placed(i, state.orientation(i))) out.push(s);
+      const { id, m } = this.kit.pose(state, i);
+      for (const s of this.placed(i, id, m)) out.push(s);
     }
     return out;
   }
 }
 
 /** The adapters of one engine, each of which builds its puzzle on first use. */
-export function familyOf<St extends KitState>(kit: Kit<St>): { readonly puzzleOf: (id: string) => ForkPuzzle<St>; readonly adapters: EngineAdapter<St>[] } {
-  const built = new Map<string, ForkPuzzle<St>>();
-  const puzzleOf = (id: string): ForkPuzzle<St> => {
+export function familyOf<St, M>(kit: Kit<St, M>): { readonly puzzleOf: (id: string) => ForkPuzzle<St, M>; readonly adapters: EngineAdapter<St>[] } {
+  const built = new Map<string, ForkPuzzle<St, M>>();
+  const puzzleOf = (id: string): ForkPuzzle<St, M> => {
     let p = built.get(id);
     if (!p) built.set(id, (p = new ForkPuzzle(kit, id)));
     return p;
@@ -507,12 +526,14 @@ export function familyOf<St extends KitState>(kit: Kit<St>): { readonly puzzleOf
 }
 
 // -- the cube mods ------------------------------------------------------------------------------------------------------------
-const CUBEMODS_KIT: Kit<State> = {
+const CUBEMODS_KIT: Kit<State, ForkMove> = {
   app: 'cubemods',
   entries: CUBEMODS,
   specOf: (id) => specOf(id as CubeModId),
   modelOf: (spec) => modelOf(spec as ReturnType<typeof specOf>),
   solved: (model) => State.solved(model as ReturnType<typeof modelOf>),
+  tokensOf: forkTokens,
+  pose: (state, piece) => ({ id: state.orientation(piece), m: state.matrix(piece) }),
   move(state, move) {
     const turn = resolveMove(state, move);
     if (!turn) return null;

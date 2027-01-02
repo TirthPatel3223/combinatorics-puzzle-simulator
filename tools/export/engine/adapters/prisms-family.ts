@@ -18,14 +18,16 @@ import { specOf } from '../../../../src/prisms/specs';
 import { State } from '../../../../src/prisms/state';
 import { gap, normalAt } from '../../../../src/prisms/surface';
 import type { EngineAdapter } from '../adapter';
-import { type Kit, familyOf } from './cubemods-family';
+import { type ForkMove, type Kit, familyOf, forkTokens } from './cubemods-family';
 
-const PRISMS_KIT: Kit<State> = {
+const PRISMS_KIT: Kit<State, ForkMove> = {
   app: 'prisms',
   entries: PRISMS,
   specOf: (id) => specOf(id as PrismId),
   modelOf: (spec) => modelOf(spec as ReturnType<typeof specOf>),
   solved: (model) => State.solved(model as ReturnType<typeof modelOf>),
+  tokensOf: forkTokens,
+  pose: (state, piece) => ({ id: state.orientation(piece), m: state.matrix(piece) }),
   move(state, move) {
     const turn = resolveMove(state, move);
     if (!turn) return null;
