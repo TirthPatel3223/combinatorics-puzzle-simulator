@@ -1,6 +1,6 @@
 /**
  * The seven LanLan gear shapes of src/gear3 (Gear Octahedron, Rhombic Dodecahedron, Hexadecahedron, Tetrakaidecahedron,
- * Hexagonal Prism, Hexagonal Dipyramid, Tetra-Pyramid). They are the Gear Cube mechanism in another body: the same
+ * Hexagonal Prism, Hexagonal Dipyramid, Tetra-Pyramid) and the LanLan Gear Megaminx, which plays the same engine. They are the Gear Cube mechanism in another body: the same
  * pieces, the same twelve half turns X2 / X2' as gear3-catalog.ts, never blocked.
  *
  * The bodies are not modelled here. What a solved one must show is taken from the engine's own test
@@ -20,6 +20,7 @@
 import { GEAR3_CATALOG, type Gear3Spec } from '../../../../src/gear3/catalog';
 import { CUBE_GROUP, FACE_NORMAL, FACES } from '../../../../src/gear3/geometry';
 import { buildGear3Model } from '../../../../src/gear3/model';
+import { GEAR_MEGAMINX_SPEC } from '../../../../src/gearmegaminx/model';
 import { type Gear3Move } from '../../../../src/gear3/moves';
 import { formatMove } from '../../../../src/gear3/notation';
 import { Gear3State } from '../../../../src/gear3/state';
@@ -160,4 +161,5 @@ function lanlan(spec: Gear3Spec): EngineAdapter<Gear3State> {
   };
 }
 
-export const adapters: EngineAdapter<Gear3State>[] = GEAR3_CATALOG.filter((s) => !s.unreleased && s.family === 'lanlan').map(lanlan);
+// The Gear Megaminx (src/gearmegaminx) is the same engine with a spec of its own.
+export const adapters: EngineAdapter<Gear3State>[] = [...GEAR3_CATALOG.filter((s) => !s.unreleased && s.family === 'lanlan'), GEAR_MEGAMINX_SPEC].map(lanlan);

@@ -15,6 +15,8 @@ export interface PlainSticker {
   readonly colour: number;
   readonly centre: Vec3;
   readonly normal: Vec3;
+  /** A direction in the sticker that its piece carries, where a turn in place shows. */
+  readonly tangent?: Vec3;
   readonly part?: string;
 }
 
@@ -71,6 +73,8 @@ interface Built<S, M> {
   readonly notes: string[];
 }
 
+const lookOf = (f: StickerFrame): string => [...f.centre, ...f.normal, ...(f.tangent ?? [])].map((x) => Math.round(x * 1e4) + 0).join();
+
 function build<S, M>(id: string, spec: PlainSpec<S, M>): Built<S, M> {
   const keys = spec.stickers.map((s, i) => `${s.piece}:${i}`);
   const frames = (state: S): StickerFrame[] => {
@@ -78,15 +82,15 @@ function build<S, M>(id: string, spec: PlainSpec<S, M>): Built<S, M> {
     return spec.stickers.map((s, i) => {
       let r = poses.get(s.piece);
       if (!r) poses.set(s.piece, (r = spec.pose(state, s.piece)));
-      return { key: keys[i], colour: s.colour, centre: mat3Vec(r, s.centre), normal: mat3Vec(r, s.normal), ...(s.part ? { part: s.part } : {}) };
+      return { key: keys[i], colour: s.colour, centre: mat3Vec(r, s.centre), normal: mat3Vec(r, s.normal), ...(s.tangent ? { tangent: mat3Vec(r, s.tangent) } : {}), ...(s.part ? { part: s.part } : {}) };
     });
   };
   const after = (m: M): string => {
     const state = spec.solved();
     spec.play(state, m);
-    return frames(state).map((f) => [...f.centre, ...f.normal].map((x) => Math.round(x * 1e4) + 0).join()).join(';');
+    return frames(state).map(lookOf).join(';');
   };
-  const still = frames(spec.solved()).map((f) => [...f.centre, ...f.normal].map((x) => Math.round(x * 1e4) + 0).join()).join(';');
+  const still = frames(spec.solved()).map(lookOf).join(';');
   const byLook = new Map<string, string>();
   const byToken = new Map<string, M>();
   let same = 0;
