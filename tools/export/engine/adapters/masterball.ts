@@ -8,7 +8,7 @@
  * segment. The slot of a piece tells how it lies there (geometry.ts), so no tangent is needed. The two cap pieces of a
  * colour are alike, and so are its two band pieces.
  */
-import { GRIPS, LAYERS, PIECES, SEGMENTS, State, type Turn, layerOf, segmentOf } from '../../../../src/masterball/geometry';
+import { GRIPS, LAYERS, PIECES, SEGMENTS, State, type Turn, layerOf, segmentOf } from '../../../../src/masterball/state';
 import type { Vec3 } from '../../../../src/puzzle/vec';
 import type { EngineAdapter } from '../adapter';
 import { type PlainSticker, plainAdapter } from '../plain';
