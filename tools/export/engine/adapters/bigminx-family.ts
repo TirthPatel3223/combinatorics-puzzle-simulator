@@ -20,13 +20,28 @@ function bigminx(id: BigminxId): EngineAdapter<BigminxState> {
     const model = bigminxModel(id);
     const up = FACES[0].n;
     const stickers: PlainSticker[] = [];
+    const near = (a: Vec3, b: Vec3): boolean => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 1e-6;
     model.pieces.forEach((p, piece) => {
-      for (const s of model.kinds[p.kind].stickers) {
+      const raw = model.kinds[p.kind].stickers.map((s) => {
         const flat = s.tile.flat;
         const mid: [number, number] = [flat.reduce((a, q) => a + q[0], 0) / flat.length, flat.reduce((a, q) => a + q[1], 0) / flat.length];
         const lay = (v: Vec3): Vec3 => mat3Vec(GROUP[p.home], mat3Vec(GROUP[s.turn], v));
-        const normal = lay(up);
-        stickers.push({ piece, colour: FACES.findIndex((f) => f.n[0] * normal[0] + f.n[1] * normal[1] + f.n[2] * normal[2] > 0.999), centre: lay(onFlat(mid, 1)), normal });
+        return { centre: lay(onFlat(mid, 1)), normal: lay(up) };
+      });
+      // The model keeps one tile of a piece for each face, and of a tile that its fifth of the face cuts through only the
+      // part inside. So the middles are made the same under every turn that keeps the piece in place: then a piece turned
+      // in its own place shows its stickers exactly where they were.
+      const keeps = GROUP.filter((g) => near(mat3Vec(g, p.rep), p.rep));
+      for (const st of raw) {
+        let sum: Vec3 = [0, 0, 0];
+        for (const g of keeps) {
+          const from = raw.find((o) => near(mat3Vec(g, o.normal), st.normal))!;
+          const c = mat3Vec(g, from.centre);
+          sum = [sum[0] + c[0], sum[1] + c[1], sum[2] + c[2]];
+        }
+        const centre: Vec3 = [sum[0] / keeps.length, sum[1] / keeps.length, sum[2] / keeps.length];
+        const n = st.normal;
+        stickers.push({ piece, colour: FACES.findIndex((f) => f.n[0] * n[0] + f.n[1] * n[1] + f.n[2] * n[2] > 0.999), centre, normal: n });
       }
     });
     const slabs = model.spec.cuts.length;
