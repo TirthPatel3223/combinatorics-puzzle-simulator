@@ -15,7 +15,9 @@ export const adapter = plainAdapter<DinominxState, Move>({ id: 'aj-4x4-curvy-din
     // the core never moves: its stickers are the middles of the faces
     if (p.kind === 'core') return p.faces.map((f) => ({ piece, colour: f, centre: FACE_NORMAL[f], normal: FACE_NORMAL[f], part: p.kind }));
     const dir = normalize([...p.outer.map((a) => AXES[a]), ...p.inner.map((a) => scale(AXES[a], 0.5))].reduce<Vec3>((s, v) => add(s, v), [0, 0, 0]));
-    return p.faces.map((f) => ({ piece, colour: f, centre: onFace(dir, FACE_NORMAL[f]), normal: FACE_NORMAL[f], part: p.kind }));
+    // a star lies under its corner, towards the middles of the same three faces
+    const lean = p.kind === 'star' ? 0.8 : 0;
+    return p.faces.map((f) => ({ piece, colour: f, centre: onFace(normalize(add(dir, scale(FACE_NORMAL[f], lean))), FACE_NORMAL[f]), normal: FACE_NORMAL[f], part: p.kind }));
   }),
   solved: () => DinominxState.solved(),
   clone: (s) => s.clone(),
